@@ -7,14 +7,17 @@ implements only a narrow, fail-closed subset:
 
 * a physical normal ``杀`` in its user's play phase, once per entered play
   phase, against another living player at base distance at most one; no
-  equipment, skills, wine, elemental Slash or extra targets;
+  equipment, skills, elemental Slash or extra targets;
 * the target may commit an actual ``闪`` from hand to discard to cancel the
   Slash; otherwise one normal damage is settled and the Slash is discarded;
+* ``酒`` method 1 once per turn in the user's play phase commits the physical
+  card and arms +1 base damage for that user's next Slash used in the same
+  turn; it is consumed when that Slash is committed, whether evaded or not;
 * lethal damage enters an explicitly injected prototype dying profile, never
-  the fixture rescue defaults. Living rescuers, beginning with the dying
-  player, may commit actual ``桃`` cards one per opportunity; unresolved dying
-  kills the target and discards their hand. Alcohol and dying-state skills are
-  not implemented;
+  the fixture rescue defaults. Living rescuers may commit actual ``桃`` method
+  2 cards; the dying player itself may alternatively commit actual ``酒``
+  method 2. Each committed card recovers one; unresolved dying kills the
+  target and discards their hand. Dying-state skills are not implemented;
 * ``桃`` recovers one health for its wounded living user in their play phase;
 * ``无中生有`` draws two cards from the existing deck, without recycling or
   a 无懈可击 response.
@@ -22,11 +25,11 @@ implements only a narrow, fail-closed subset:
 S0 effect and settlement evidence is still pending cross-review and the
 formal catalog is not frozen. The base-distance/range rule, per-phase usage
 accounting and atomicity on abandoned responses remain prototype hypotheses.
-The dying response-window order is aligned with the historical draft's
-``sn=118`` dying clause to the extent implemented below, but its skills, Wine
-and full death consequences are absent. This module establishes no formal
-coverage claim and unsupported interactions are rejected, never approximated
-with fixture skills.
+Dying response-window order and Peach/Wine method 2 eligibility follow the
+historical draft's ``sn=118``/``sn=121`` to the extent implemented below, but
+skills and full death consequences are absent. This module establishes no
+formal coverage claim and unsupported interactions are rejected, never
+approximated with fixture skills.
 """
 
 from __future__ import annotations
@@ -62,13 +65,14 @@ from sgs.trace.recorder import MemoryRecorder
 SLASH = "杀"
 EVADE = "闪"
 PEACH = "桃"
+WINE = "酒"
 INSIGHT = "无中生有"
 NULLIFY = "无懈可击"
 MARK_NAMESPACE = "standard_military.basic_use.prototype"
 PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v0"
 """Explicitly non-admitted rules version; never the selected baseline version."""
 
-type BasicUseStatus = Literal["damaged", "evaded", "healed", "drawn"]
+type BasicUseStatus = Literal["damaged", "evaded", "healed", "wine_armed", "drawn"]
 
 
 class UseRejected(ValueError):
@@ -80,8 +84,10 @@ class BasicUseResult:
     """Observed result of one completed prototype action.
 
     ``damage`` is present only for an un-evaded Slash, ``response_card`` only
-    for an Evade actually committed, ``recovery`` only for Peach and ``drawn``
-    only for a completed 无中生有. This is not a formal event or Outcome schema.
+    for an Evade actually committed, ``recovery`` only for play-phase Peach and
+    ``drawn`` only for a completed 无中生有. ``wine_armed`` means Wine method 1
+    has been committed for this turn; its +1 is observable on the next Slash's
+    ``damage.requested``. This is not a formal event or Outcome schema.
     """
 
     status: BasicUseStatus
@@ -180,13 +186,15 @@ async def resolve_basic_dying(
     mirrors these observations with ascending seat order as counterclockwise:
 
     * the first window begins at the current turn player;
-    * each living responder may commit one held 桃 when offered, or decline;
-    * if a committed 桃 leaves health positive the process ends rescued;
+    * each living responder may commit one eligible held card when offered,
+      or decline: a 桃 (method 2) may be used for any dying character; a 酒
+      (method 2) is offered only to the dying player itself;
+    * if a committed card leaves health positive the process ends rescued;
     * if it leaves health nonpositive, a new window begins with that same
-      rescuer (so they may commit another 桃 before the others respond);
-    * completing a window with no committed 桃 confirms death.
+      rescuer (so they may commit another card before the others respond);
+    * completing a window with no committed card confirms death.
 
-    Only physical 桃 in hand is handled. Dying skills and Wine method 2 are
+    Physical 桃/酒 in hand are the only responses handled. Dying skills are
     not implemented, so this is not a complete implementation of the clause;
     it also reuses the simplified low-level death cleanup without identity
     reveal/rewards or terminal victory. The caller must have entered a turn so
@@ -221,33 +229,42 @@ async def resolve_basic_dying(
         while True:
             rescuer = cursor
             if state.players[rescuer].alive:
-                peaches = tuple(card for card in ctx.hand(rescuer) if ctx.card(card).name == PEACH)
+                allowed_names = {PEACH, WINE} if rescuer == target else {PEACH}
+                rescuers_cards = tuple(
+                    card for card in ctx.hand(rescuer) if ctx.card(card).name in allowed_names
+                )
                 chosen: CardId | None = None
-                if peaches:
+                if rescuers_cards:
                     options: tuple[ChoiceOption[CardId], ...] = tuple(
-                        ChoiceOption(f"使用{describe(ctx.card(card))}", card) for card in peaches
+                        ChoiceOption(f"使用{describe(ctx.card(card))}", card)
+                        for card in rescuers_cards
+                    )
+                    offers_wine = rescuer == target and any(
+                        ctx.card(card).name == WINE for card in rescuers_cards
+                    )
+                    prompt = (
+                        f"{ctx.player_name(target)}处于濒死状态，是否使用一张【桃】或【酒】？"
+                        if offers_wine
+                        else f"{ctx.player_name(target)}处于濒死状态，是否使用一张【桃】救援？"
                     )
                     chosen = await ctx.choose(
                         rescuer,
-                        Optional(
-                            f"{ctx.player_name(target)}处于濒死状态，是否使用一张「桃」？",
-                            Options("选择要使用的【桃】", options),
-                        ),
+                        Optional(prompt, Options("选择要使用的救援牌", options)),
                         reason="standard_military.prototype/dying_rescue",
                     )
                 if chosen is not None:
-                    if chosen not in peaches or chosen not in ctx.hand(rescuer):
-                        raise RuleViolation("rescue no longer selects a 桃 held by that rescuer")
+                    if chosen not in rescuers_cards or chosen not in ctx.hand(rescuer):
+                        raise RuleViolation("rescue no longer selects a held 桃 or self-use 酒")
                     await engine.move_cards(
                         (chosen,),
                         ZoneRef(ZoneKind.DISCARD),
-                        reason="basic-use prototype: Peach rescue committed",
+                        reason="basic-use prototype: dying rescue card committed",
                         actor=rescuer,
                     )
                     recovery = await ctx.recover_health(
                         target,
                         1,
-                        reason="basic-use prototype: Peach rescue recovers 1",
+                        reason="basic-use prototype: dying rescue recovers 1",
                         actor=rescuer,
                     )
                     rescues.append(DyingRescue(rescuer, chosen, recovery))
@@ -388,8 +405,11 @@ class BasicUsePrototype:
         without rolling back that use; the card stays in processing and the
         table then rejects further prototype actions. Lethal damage delegates
         to :func:`resolve_basic_dying` through this table's explicit context,
-        not the fixture dying defaults. The Slash is still discarded and the
-        ``damaged`` result carries the typed ``damage.dying`` outcome.
+        not the fixture dying defaults. If this user committed Wine method 1
+        in the same turn and this is their next Slash, the damage request is
+        2 instead of 1 and the armed bonus is consumed on commitment. The
+        Slash is still discarded and the ``damaged`` result carries the typed
+        ``damage.dying`` outcome.
         """
 
         self._require_supported_table()
@@ -407,6 +427,12 @@ class BasicUsePrototype:
             raise UseRejected("prototype permits one Slash use per entered play phase")
 
         self.runtime.set_mark(user, MARK_NAMESPACE, mark, 1)
+        pending_key = "wine_pending_turn_plus_one"
+        bonus = self.runtime.mark(user, MARK_NAMESPACE, pending_key) == self.state.turn_number + 1
+        if bonus:
+            # The next Slash declared this turn consumes Wine method 1 even if
+            # an Evade later cancels that Slash.
+            self.runtime.set_mark(user, MARK_NAMESPACE, pending_key, 0)
         await self.runtime.move_cards(
             (card,),
             ZoneRef(ZoneKind.PROCESSING),
@@ -448,7 +474,10 @@ class BasicUsePrototype:
             )
             return BasicUseResult("evaded", user, card, (target,), response_card=chosen)
 
-        damage = await self.context.damage(user, target, 1, nature=DamageNature.NORMAL, card=card)
+        amount = 2 if bonus else 1
+        damage = await self.context.damage(
+            user, target, amount, nature=DamageNature.NORMAL, card=card
+        )
         await self.runtime.move_cards(
             (card,),
             ZoneRef(ZoneKind.DISCARD),
@@ -456,6 +485,35 @@ class BasicUsePrototype:
             actor=user,
         )
         return BasicUseResult("damaged", user, card, (target,), damage=damage)
+
+    async def use_wine(self, user: PlayerId, card: CardId) -> BasicUseResult:
+        """Use Wine method 1 once per turn in the user's own play phase.
+
+        The physical Wine is committed to discard and arms +1 base damage for
+        that user's next Slash committed in the same turn instance. This
+        prototype has no damage modifiers beyond this armed bonus. Wine method
+        2 is offered separately by :func:`resolve_basic_dying` only to a dying
+        player itself and never counts as this method's once-per-turn use.
+        """
+
+        self._require_supported_table()
+        self._require_play_card(user, card, WINE)
+        if self.state.players[user].health <= 0:
+            raise UseRejected("Wine method 1 needs a living user not in dying")
+        used_key = f"wine_method1_used_turn_{self.state.turn_number}"
+        if self.runtime.mark(user, MARK_NAMESPACE, used_key) != 0:
+            raise UseRejected("Wine method 1 is limited to once per turn")
+        self.runtime.set_mark(user, MARK_NAMESPACE, used_key, 1)
+        self.runtime.set_mark(
+            user, MARK_NAMESPACE, "wine_pending_turn_plus_one", self.state.turn_number + 1
+        )
+        await self.runtime.move_cards(
+            (card,),
+            ZoneRef(ZoneKind.DISCARD),
+            reason="basic-use prototype: Wine method 1 used; next Slash this turn +1",
+            actor=user,
+        )
+        return BasicUseResult("wine_armed", user, card, (user,))
 
     async def use_peach(self, user: PlayerId, card: CardId) -> BasicUseResult:
         """Recover one health for the play-phase user if wounded; never while dying."""
@@ -504,6 +562,7 @@ __all__ = [
     "PEACH",
     "PROTOTYPE_RULES_VERSION",
     "SLASH",
+    "WINE",
     "BasicUsePrototype",
     "BasicUseResult",
     "UseRejected",

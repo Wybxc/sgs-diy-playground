@@ -171,6 +171,10 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 
 这是 S0.5 问题9/10的**证据增补**而非正式冻结：尚未实现技能回应、酒法②、完整死亡窗口/身份奖惩/即时终局，目标历史稿其他时序与修正器仍未审定；正式覆盖仍0/130、准入blocked、不是MVP。详见[定点来源记录](../../docs/references/bahamut-rules.md)、[S0.5候选清单](../../../rulesets/standard-military/s0/settlement.md)与[原型说明](../proposals/basic-use-settlement-prototype.md)。
 
+### 21. 两法【酒】的主稿对齐原型与消费边界（2026-12-18）
+
+定点回读 `sn=121` 后，模拟原型增加真实目标牌的 `use_wine`：法①仅非濒死自己在已开启出牌阶段一次/回合，实体酒进弃牌并置回合标记；同回合下一张提交的普通杀伤害请求+1基数（2而非1），在杀提交时消费，即使随后被闪抵消也不留到下一回合；新回合旧标记失效并重置法①次数。仅该原型窄语义，牌直接入弃牌/窗口等仍未冻结。`resolve_basic_dying` 增加实体酒法②：只有濒死目标本人可选择，其他存活角色仍只能以真实桃救援；酒与桃都只回复1并记 `DyingRescue`。酒强化杀的2点伤害可把1体力目标降到-1，测试验证本人先酒后桃跨两个从本人重开的窗口救回；他人持酒不询问且无效果。`BasicUseResult` 增 `wine_armed` 状态，模块版本串保留 `v0` 仍显式非正式；未修改夹具或正式声明。新增 `tests/test_standard_military_wine.py` 5项，全套264项CPython/PyPy通过，Ruff/ty通过。证据增补见[来源记录](../../docs/references/bahamut-rules.md)，仍无正式覆盖、S0/S2–S4未完、不是MVP。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。

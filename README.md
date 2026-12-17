@@ -13,7 +13,7 @@
 - 一份自然对局轨迹可以离线统计结果、判定、主动技、决策漏斗和移牌记录；同一进程不重新模拟即可反复分析。
 - 动态扩展装载：`ExtensionLoader` 用 `importlib` 加载可信 Python 扩展，生成内容摘要和不可变 `ContentBundle`；`RuleBook` 只能从快照构建。
 - 正式实验准入检查（S0.6 机制）：从候选清单派生 130 条规则义务（含身份模式 6 条、结算／修正／计数 16 条），校验台账版本、实现与测试引用是否齐全；当前真实结果为 `blocked`，夹具不计入覆盖。详见 [覆盖门禁说明](docs/coverage-gate.md)。
-- 目标牌堆上的首个用牌结算原型（非正式、不计覆盖）：`sgs.simulation.standard_military_basic_use` 以空规则簿在 161 张真实目标牌面上运行普通【杀】的实体【闪】响应/取消或普通伤害（含致命时进入显式原型求桃档案、真实桃救援、拒绝后死亡弃手牌）、【桃】出牌阶段回复，以及受限的【无中生有】摸两张；策略只经普通观察与不透明选项作答。领域层同时新增类型化 `DyingOutcome`/`DyingRescue` 与可注入 `DyingResolver`，默认夹具档案保持兼容；原型求桃连续窗口已按选定历史稿 `sn=118` 候选对齐（当前回合起、实际回应未救回则从回应者重开），但只有实体桃且死亡后果简化，整套正式时序未冻结。其他牌、装备/技能、无懈链、酒/技能救援、身份奖惩胜负与完整回合未实现且拒绝冒充。范围、假设和测试见[原型说明](docs/proposals/basic-use-settlement-prototype.md)与 [ADR-0004](docs/adr/0004-skill-context-invocation-and-authoring-direction.md) §19–20。
+- 目标牌堆上的首个用牌结算原型（非正式、不计覆盖）：`sgs.simulation.standard_military_basic_use` 以空规则簿在 161 张真实目标牌面上运行普通【杀】的实体【闪】响应/取消或普通伤害（含致命时进入显式原型濒死档案、真实桃或濒死本人酒自救、拒绝后死亡弃手牌）、【桃】出牌阶段回复、【酒】出牌阶段每回合一次蓄力下一张杀+1基数以及濒死自救，和受限的【无中生有】摸两张；策略只经普通观察与不透明选项作答。领域层同时新增类型化 `DyingOutcome`/`DyingRescue` 与可注入 `DyingResolver`，默认夹具档案保持兼容；原型求桃连续窗口已按选定历史稿 `sn=118` 候选对齐（当前回合起、实际回应未救回则从回应者重开），回应牌为实体桃/濒死本人实体酒，死亡后果仍简化，整套正式时序未冻结。其他牌、装备/技能、无懈链、技能救援、身份奖惩胜负与完整回合未实现且拒绝冒充。范围、假设和测试见[原型说明](docs/proposals/basic-use-settlement-prototype.md)与 [ADR-0004](docs/adr/0004-skill-context-invocation-and-authoring-direction.md) §19–21。
 
 ## 夹具内容
 
