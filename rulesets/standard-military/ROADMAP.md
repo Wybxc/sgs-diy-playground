@@ -12,7 +12,7 @@
 | S0.5 | 冻结结算与修正器契约 | 进行中（仅候选议题与分歧） | 已机读化 16 条义务：12 条时机、2 条修正器、2 条计数；记录不同年代／载体口径分歧，正式语义未冻结、覆盖 0 |
 | S0.6 | 建立机器可校验的覆盖台账与门禁 | 进行中 | 已从候选 manifest 派生 130 条义务、建立摘要绑定台账与拒绝 API/CLI；真实现状 blocked（0 覆盖、全部为候选），尚无冻结清单与正式运行入口接入 |
 | S1 | 补齐运行时与稳定规则 SDK | 进行中（仅纵切片地基） | 已有 Effect/Choice/状态/事件/随机/重放、类武将、领域上下文与类型化伤害；Schema v3 结构化 Patch、不可变伤害提案/窗口关闭、`SkillContext` 自动归因及发动生命周期记录已落地，四名武将不再直接依赖 engine/fixture 且不手填来源技能。另新增公开 `sgs.rules.authoring` 首段、不可变惰性伤害/弃牌/摸牌/判定 Action、纯可用性检查/公开 `ActionView`、过滤不可用选项的 `choose_one`、普通 `confirm` 是非询问与 Trace v4；刚烈的弃牌/受伤二选一已迁移并验证公开 ActionView。后续作者纵切片已分离不可重绑的 `BoundAction` 与纯 Action；新增 `PlayerRef`/`BoundPlayer`，刚烈整段已不再接收 ctx：绑定 self 完成显式确认、惰性判定及第二段择优，分开提示/记录/局部 key，权限随 Invocation 关闭。最新提交前参数纵切片新增 `SelectOwnCards`/`SelectedCards`、`OncePerTurn`、`DiscardSelectedCards` 与 `BoundPlayer.discard_selected`；制衡先在无 Invocation 时选妥手牌或装备区牌，成功后次数→`committed`→`started`，可选选空为 `declined`，失败保留已提交次数；Trace v5 区分这些记录；触发不伪造提交，当时黄盖旧入口尚未迁移。随后新增受限回复领域操作 `recover_health`/`RecoveryOutcome`、惰性 `RecoverHealth`、`RuleContext/SkillContext.recover_health` 与 `BoundPlayer.recover`：存活未满目标按上限截断实际回复、拒绝非法量/死亡/满血、记录 healed 载荷并自动归因，夹具正常桃回复已走该操作；仍属夹具/通用原语，不冻结濒死或正式卡牌时序。完整选择、正式卡牌语义、泛型事件、通用提交、可见性、动态 Capability、类型化查询、检查点与隔离仍缺 |
-| S2 | 完整目标卡牌规则 | 未开始 | 全部牌与交互有实现和测试，台账零缺口 |
+| S2 | 完整目标卡牌规则 | 进行中（仅非正式原型；正式覆盖仍 0） | 已有目标牌堆基本牌用牌/响应首段可执行原型，不计覆盖；仍需冻结证据并实现全部目标牌与交互、台账零缺口 |
 | S3 | 八人身份局、参考池与 DIY 扩展 | 未开始 | 模式与武将技能交互通过覆盖门禁 |
 | S4 | 策略、批量实验、分析和配对干预 | 未开始 | 同一街轨迹可统计、可追溯、可配对复现 |
 
@@ -36,3 +36,5 @@ GOAL 已完成记录；S0.1 用户已选定历史基线；S0.2 已生成 160 张
 
 
 2026-12-17 规则侧元组关系 `where_group` / `SameBy`：在 §16 的 `SelectionSpec` 上增加不可变关系约束，对解码后的完整已选元组做 AND 校验，既有 `Filtered`/引擎把非法组合记为 accepted=False 决策并抛 `DecisionRejectedError`，不静默修复、不产生伪造选中值。`SameBy(key)` 要求所有已选值的可信规则 key 相等（空/单元素真），候选应保留不同实体身份；提交前非法组合不扣次/不进入 handler，提交后失败保留原生命周期。公开视图仍展示全部候选项和数量界限，尚无关系剪枝或结构化关系解释，自动采样策略可能被拒绝，属于已知 P1 富可用性限制；亦无依赖选择、真实 CardRef 花色集合或 Cost。`tests/test_selection_spec.py` 新增 4 项（共 10 项）覆盖纯关系/不可变、合法接受、非法拒绝、提交前懒只读异花色拒绝不扣次及同花色接受扣次；全量 237 项 CPython/PyPy 通过，Trace 仍 schema v5。详见 ADR-0004 §17。仍属 S1 规则/作者接口地基，**没有新增正式对局结算规则**；S0 未全部冻结、S2–S4 未完成、正式覆盖仍 0/130，不是 MVP。
+
+2026-12-18 目标牌堆上的基本牌用牌/响应结算原型（本条之后为最新进展）：新增 `sgs.simulation.standard_military_basic_use.BasicUsePrototype`，在真实 161 张目标牌堆与空规则簿上，经引擎原子移牌、策略选择、领域伤害/回复真实运行普通【杀】的非致命伤害与实体【闪】取消、【桃】出牌阶段回复及受限【无中生有】顶两张摸牌；有专属原型规则版本、实际结果/拒绝类型与 12 项新测试。它不是夹具新技能，也不是已冻结正式规则：装备/技能/判定区、火杀雷杀、距离修正、致命伤害、无懈链、属性连环、正式濒死死亡和完整回合继续 fail closed/未实现。S0 仍未冻结，正式覆盖仍 0/130、准入仍 blocked、S2 仅记非正式原型进行中，S2–S4 未完成，不是 MVP。详见 [原型范围与假设](../../docs/proposals/basic-use-settlement-prototype.md) 与 [ADR-0004 §18](../../docs/adr/0004-skill-context-invocation-and-authoring-direction.md)。

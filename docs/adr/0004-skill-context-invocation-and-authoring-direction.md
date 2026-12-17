@@ -151,11 +151,19 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **验证：**`tests/test_selection_spec.py` 增加四项——纯函数 `SameBy` 与不可变 AND；进入 handler 后同余两项合法接受、Trace 接受且无状态改动；异类组合由引擎拒绝、无选中结果且 active 失败；提交前懒只读候选 `(ID,花色)` 先以异花色拒绝不扣次、同花色接受后只剩 tuple 值、正常 committed/started/completed 并扣一次回合额度。全量 CPython/PyPy 237 项通过，Trace schema 仍 v5（没有新增记录形状）。
 - **剩余：**没有元组关系剪枝/满足性可用性、策略可见关系 key 分组或解释、任意关系公开元数据、非笛卡尔依赖选择、跨牌张真实花色 key 的 `CardRef` 集合，也没有 Cost/Conversion v2。关系函数是可信代码，不是安全沙箱。
 
+### 18. 目标牌堆上的基本牌用牌与响应结算原型（2026-12-18）
+
+用户询问正式对局结算进展后，停止扩充 `SelectionSpec`，转向可执行结算。新增纯模拟装配模块 `sgs.simulation.standard_military_basic_use`（不放入 `sgs.rules`，因为需要组合策略 oracle 与轨迹；导入边界测试保持规则层单向依赖）。`BasicUsePrototype` 在 161 张 `build_target_deck()` 真实牌面上，以空 `RuleBook(ContentBundle(...))`、普通引擎状态/原子移牌、策略决策、领域伤害/回复与既有随机源组装，不使用夹具武将或夹具牌效果；`rules_version="standard_military.basic-use.prototype.v0"` 明确不是冻结基线版本，Trace schema 仍为 v5。
+
+首个可执行闭环：普通实体【杀】在己方已开启出牌阶段提交（阶段 token 每玩家一次使用记账、基础存活座位环距离≤1、另一活着的非致命目标），写入已用标记并把手牌实体杀移入公开处理区；目标持有实体闪时经标准决策投影选择不透明 handles，可实际弃置所选闪并取消，或保留闪并让杀造成 1 点普通伤害后进弃牌堆。返回 `BasicUseResult` 携带状态、实际实体牌与领域 `DamageOutcome`/`RecoveryOutcome`/摸到的 IDs，响应与伤害均进入既有记录。策略提交后返回非法选择由引擎拒绝、不扣血不弃闪，已提交标记与处理区牌不回滚且原型封闭后续动作；无闪不发空询问。另实现出牌阶段存活且受伤自己的实体【桃】回复 1 点（不涉及濒死求桃）及严格限定的【无中生有】按真实牌堆顺序摸两张（不回收弃牌堆，任何存活角色手牌可能有实体无懈可击即整体拒绝）。
+
+明确 fail closed：火杀/雷杀不冒充普通杀；装备区/判定区有牌或有技能、目标体力≤1、仅部分牌或非法归属等均不写状态地拒绝。没有实现其他牌、属性/连环、酒、装备/距离修正、无懈链、正式濒死与死亡、身份胜负、完整回合循环、洗牌/重放适配。基础距离、攻击范围 1、阶段 token、失败不回滚、桃次数等待交叉复核，不能称作 S0 冻结语义或官方完成。新增 `tests/test_standard_military_basic_use.py` 12 项行为/边界/隐私测试；不修改正式 manifest、台账或准入，正式覆盖仍 **0/130**、S2 正式完成仍未开始（状态仅记录非正式原型）、S2–S4 未完成，不是 MVP。详见[原型范围、假设与后续](proposals/basic-use-settlement-prototype.md)。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。
 2. 作者子集的下一条可组合能力：只读领域集合与 `SelectionSpec` 通用值/己方牌数量、元素过滤、可选取消（§16）以及规则侧 `where_group`/`SameBy` 元组关系校验（§17）已实现首段；公开关系解释/剪枝、依赖选择、跨角色 helpers、Cost、UsageAccount/History、Conversion/UseRequest、类型化 RuleQuery/Constraint/Permission/Exemption 与扩展 Editor/Outcome 仍待实现，详见[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)。仍保留更完整观察者 ActionView 投影与文字/key 一致性；查询采用窄接口，避免 `RuleContext` 堆成 God Object。
 3. 泛化次数类型与正式作用域/重置合同（当前仅引擎按 turn id 维护的 `OncePerTurn`，更细定义未冻结）、提交前触发参数、伤害以外及其他角色的 EventPattern 目录。`Skill` 多能力容器与统一 `SkillDef` 元组已实现（§15），但跨武将动态共享/获得、所有权查询与按能力权限仍未实现；类型化 RuleQuery、统一 Selection/Cost/Conversion/Constraint 与 History/Account 按新提案分阶段结合正式规则验证。
-4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。
+4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。§18 仅落地非正式的目标牌堆基本牌用牌/响应原型，下一步须冻结相应证据并把原型语义提升为正式规则模块与覆盖证据。
 
 ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。

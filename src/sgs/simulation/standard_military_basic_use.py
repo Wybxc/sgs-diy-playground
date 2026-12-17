@@ -1,0 +1,388 @@
+"""Executable prototype for basic-use settlement (not admitted formal rules).
+
+This slice runs outside the fixture on the 161-card target structure and the
+engine's state, move, choice, damage, recovery and draw operations. It uses an
+empty rule book, so no fixture general skill participates. It deliberately
+implements only a narrow, fail-closed subset:
+
+* a physical normal ``杀`` in its user's play phase, once per entered play
+  phase, against another living player at base distance at most one; no
+  equipment, skills, wine, elemental Slash, extra targets or lethal damage;
+* the target may commit an actual ``闪`` from hand to discard to cancel the
+  Slash; otherwise one normal damage is settled and the Slash is discarded;
+* ``桃`` recovers one health for its wounded living user in their play phase;
+* ``无中生有`` draws two cards from the existing deck, without recycling or
+  a 无懈可击 response.
+
+S0 effect and settlement evidence is still pending cross-review and the
+formal catalog is not frozen. The base-distance/range rule, per-phase usage
+accounting and atomicity on abandoned responses are prototype hypotheses, not
+quoted official rules. This module establishes no formal coverage claim and
+unsupported interactions are rejected, never approximated with fixture skills.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Literal
+
+from sgs.contracts.choice import ChoiceOption, Optional, Options
+from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.observation import Observation, PlayerView, VisibleCard
+from sgs.engine.randomness import SeededChanceOracle
+from sgs.engine.runtime import GameRuntime
+from sgs.engine.scheduler import TurnScheduler
+from sgs.engine.state import Card, GameState, PlayerState, ZoneKind, ZoneRef
+from sgs.rules.domain import DamageNature, DamageOutcome, RecoveryOutcome, RuleContext
+from sgs.rules.domain.cards import describe
+from sgs.rules.sdk import ContentBundle, RuleBook
+from sgs.rules.standard_military import build_target_deck
+from sgs.strategy.sdk.oracle import PolicyDecisionOracle
+from sgs.strategy.sdk.policy import Policy
+from sgs.trace.recorder import MemoryRecorder
+
+SLASH = "杀"
+EVADE = "闪"
+PEACH = "桃"
+INSIGHT = "无中生有"
+NULLIFY = "无懈可击"
+MARK_NAMESPACE = "standard_military.basic_use.prototype"
+PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v0"
+"""Explicitly non-admitted rules version; never the selected baseline version."""
+
+type BasicUseStatus = Literal["damaged", "evaded", "healed", "drawn"]
+
+
+class UseRejected(ValueError):
+    """A requested prototype action is illegal or uses an unsupported rule."""
+
+
+@dataclass(frozen=True, slots=True)
+class BasicUseResult:
+    """Observed result of one completed prototype action.
+
+    ``damage`` is present only for an un-evaded Slash, ``response_card`` only
+    for an Evade actually committed, ``recovery`` only for Peach and ``drawn``
+    only for a completed 无中生有. This is not a formal event or Outcome schema.
+    """
+
+    status: BasicUseStatus
+    user: PlayerId
+    card: CardId
+    targets: tuple[PlayerId, ...]
+    damage: DamageOutcome | None = None
+    response_card: CardId | None = None
+    recovery: RecoveryOutcome | None = None
+    drawn: tuple[CardId, ...] = ()
+
+
+def alive_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
+    """Compute the prototype's base seat distance among living players.
+
+    Adjacent living seats are distance one in either direction, dead seats are
+    skipped, and the shorter directed distance wins. Equipment, mount, skill
+    and mode modifiers are outside this function and this prototype.
+    """
+
+    for player in (source, target):
+        if player not in state.players:
+            raise UseRejected(f"unknown player {player!r}")
+        if not state.players[player].alive:
+            raise UseRejected(f"dead player {player!r} has no distance")
+    if source == target:
+        return 0
+    alive = sorted(
+        (player for player in state.players.values() if player.alive), key=lambda item: item.seat
+    )
+    if len(alive) < 2:
+        raise UseRejected("distance needs at least two living players")
+    indices = {player.id: index for index, player in enumerate(alive)}
+    size = len(alive)
+    forward = (indices[target] - indices[source]) % size
+    backward = (indices[source] - indices[target]) % size
+    return min(forward, backward)
+
+
+def _visible(card: Card) -> VisibleCard:
+    return VisibleCard(card.id, card.name, card.suit, card.rank)
+
+
+def _observe(runtime: GameRuntime, observer: PlayerId) -> Observation:
+    """Minimal role-filtered observation for the prototype's Evade decision."""
+
+    state = runtime.state
+    views: list[PlayerView] = []
+    for player in state.players.values():
+        own = player.id == observer
+        hand = tuple(_visible(state.cards[card]) for card in state.hand(player.id)) if own else None
+        equipment = tuple(
+            _visible(state.cards[card])
+            for card in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player.id))
+        )
+        views.append(
+            PlayerView(
+                id=player.id,
+                name=player.name,
+                health=player.health,
+                max_health=player.max_health,
+                alive=player.alive,
+                hand_count=len(state.hand(player.id)),
+                hand=hand,
+                equipment=equipment,
+                faction=player.faction,
+            )
+        )
+    processing = tuple(
+        _visible(state.cards[card]) for card in state.cards_in(ZoneRef(ZoneKind.PROCESSING))
+    )
+    discard = tuple(
+        _visible(state.cards[card]) for card in state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    )
+    return Observation(
+        observer=observer,
+        turn=state.turn_number,
+        phase=state.current_phase or "",
+        active_player=state.current_player,
+        alive=tuple(player.id for player in state.alive_players()),
+        players=tuple(views),
+        public_events=(),
+        discard=discard,
+        processing=processing,
+        deck_count=len(state.cards_in(ZoneRef(ZoneKind.DECK))),
+    )
+
+
+class BasicUsePrototype:
+    """Standalone target-deck table for basic-use settlement experiments.
+
+    The caller supplies public policies for every seat and opens each play
+    phase via :meth:`enter_play`. No fixture skills or shortcuts participate.
+    Trace v5 records engine operations and choices; replay is not added here.
+    """
+
+    def __init__(
+        self,
+        policies: Mapping[PlayerId, Policy],
+        *,
+        players: int = 3,
+        deck: tuple[Card, ...] | None = None,
+        seed: int = 7,
+        deal: int = 4,
+    ) -> None:
+        if isinstance(players, bool) or not isinstance(players, int) or players < 2:
+            raise ValueError("prototype needs at least two players")
+        if isinstance(deal, bool) or not isinstance(deal, int) or not 0 <= deal <= 4:
+            raise ValueError("prototype deal count must be an integer from 0 to 4")
+        cards = build_target_deck() if deck is None else deck
+        states = tuple(
+            PlayerState(PlayerId(index + 1), f"seat-{index + 1}", index, 4, 4)
+            for index in range(players)
+        )
+        missing = tuple(seat.id for seat in states if seat.id not in policies)
+        if missing:
+            raise ValueError(f"prototype requires a policy for every seat; missing {missing!r}")
+        state = GameState(cards, states)
+        self.state = state
+        deck_ref = ZoneRef(ZoneKind.DECK)
+        state.place_new_cards(tuple(card.id for card in cards), deck_ref)
+        for _ in range(deal):
+            for seat in states:
+                remaining = state.cards_in(deck_ref)
+                if not remaining:
+                    break
+                state.move_cards((remaining[0],), ZoneRef(ZoneKind.HAND, seat.id))
+        self.recorder = MemoryRecorder()
+        triggers = RuleBook(ContentBundle(packages=(), skills=(), generals=(), cards=()))
+        self.rules = triggers
+        scheduler = TurnScheduler(
+            ("play",),
+            tuple(seat.id for seat in states),
+            lambda player: state.players[player].alive,
+        )
+        self.runtime = GameRuntime(
+            game_id="standard-military-basic-use-prototype",
+            rules_version=PROTOTYPE_RULES_VERSION,
+            seed=seed,
+            state=state,
+            scheduler=scheduler,
+            triggers=triggers,
+            decision_oracle=PolicyDecisionOracle(policies),
+            chance_oracle=SeededChanceOracle(seed),
+            recorder=self.recorder,
+            observer=_observe,
+        )
+        self.context = RuleContext.wrap(self.runtime)
+        self._play_phase_token = 0
+
+    def enter_play(self, turn: int, player: PlayerId) -> None:
+        """Open a distinct play-phase instance for a living player.
+
+        Each call allocates a new phase token regardless of turn number. The
+        prototype has no skill or scheduler support for reopening a phase;
+        callers must open each real phase once. Turn numbers are recorded in
+        the trace and the token owns Slash use accounting.
+        """
+
+        if player not in self.state.players or not self.state.players[player].alive:
+            raise UseRejected("a dead or unknown player cannot start a play phase")
+        self._play_phase_token += 1
+        self.runtime.set_phase_context(turn, player, "play")
+
+    def _require_supported_table(self) -> None:
+        if self.state.cards_in(ZoneRef(ZoneKind.PROCESSING)):
+            raise UseRejected("the prototype has no workflow for cards left in processing")
+        for player in self.state.players.values():
+            if player.skills:
+                raise UseRejected("skills are outside this prototype slice")
+            if self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player.id)):
+                raise UseRejected("equipment effects are outside this prototype slice")
+            if self.state.cards_in(ZoneRef(ZoneKind.JUDGE, player.id)):
+                raise UseRejected("judgment-area cards are outside this prototype slice")
+
+    def _require_play_card(self, user: PlayerId, card: CardId, name: str) -> None:
+        if user not in self.state.players or not self.state.players[user].alive:
+            raise UseRejected("only a living player may use a card")
+        if self.state.current_player != user or self.state.current_phase != "play":
+            raise UseRejected("prototype card uses require the user's own entered play phase")
+        if card not in self.state.hand(user):
+            raise UseRejected("the physical card is not in the user's hand")
+        if self.state.cards[card].name != name:
+            raise UseRejected(f"this prototype action requires a physical {name}")
+
+    def _has_nullify_response(self) -> bool:
+        return any(
+            self.state.cards[card].name == NULLIFY
+            for player in self.state.alive_players()
+            for card in self.state.hand(player.id)
+        )
+
+    async def use_slash(self, user: PlayerId, card: CardId, target: PlayerId) -> BasicUseResult:
+        """Use normal Slash against one living target at prototype range one.
+
+        The use is committed by recording this phase's Slash and moving the
+        physical card to the public processing area before asking for Evade.
+        A policy error or illegal response after commitment aborts the action
+        without rolling back that use; the card stays in processing and the
+        table then rejects further prototype actions. Damage is bounded to a
+        target above one health, so the simplified domain dying operation is
+        never entered.
+        """
+
+        self._require_supported_table()
+        self._require_play_card(user, card, SLASH)
+        if target not in self.state.players or not self.state.players[target].alive:
+            raise UseRejected("Slash target must be another living player")
+        if target == user:
+            raise UseRejected("Slash target must be another living player")
+        if alive_distance(self.state, user, target) > 1:
+            raise UseRejected("target is outside prototype base attack range 1")
+        mark = f"slash_used_phase_{self._play_phase_token}"
+        if self.runtime.mark(user, MARK_NAMESPACE, mark) != 0:
+            raise UseRejected("prototype permits one Slash use per entered play phase")
+        if self.state.players[target].health <= 1:
+            raise UseRejected("lethal Slash requires formal dying windows outside this prototype")
+
+        self.runtime.set_mark(user, MARK_NAMESPACE, mark, 1)
+        await self.runtime.move_cards(
+            (card,),
+            ZoneRef(ZoneKind.PROCESSING),
+            reason="basic-use prototype: commit Slash use",
+            actor=user,
+        )
+
+        evades = tuple(
+            option for option in self.state.hand(target) if self.state.cards[option].name == EVADE
+        )
+        chosen: CardId | None = None
+        if evades:
+            options: tuple[ChoiceOption[CardId], ...] = tuple(
+                ChoiceOption(f"打出{describe(self.state.cards[current])}", current)
+                for current in evades
+            )
+            chosen = await self.context.choose(
+                target,
+                Optional(
+                    "是否打出一张「闪」抵消此【杀】？",
+                    Options("请选择要打出的「闪」", options),
+                ),
+                reason="standard_military.prototype/evade",
+            )
+        if chosen is not None:
+            if chosen not in evades or chosen not in self.state.hand(target):
+                raise UseRejected("response no longer selects an Evade held by the target")
+            await self.runtime.move_cards(
+                (chosen,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason="basic-use prototype: Evade responds to Slash",
+                actor=target,
+            )
+            await self.runtime.move_cards(
+                (card,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason="basic-use prototype: Slash evaded and placed in discard",
+                actor=user,
+            )
+            return BasicUseResult("evaded", user, card, (target,), response_card=chosen)
+
+        damage = await self.context.damage(user, target, 1, nature=DamageNature.NORMAL, card=card)
+        await self.runtime.move_cards(
+            (card,),
+            ZoneRef(ZoneKind.DISCARD),
+            reason="basic-use prototype: Slash settled and placed in discard",
+            actor=user,
+        )
+        return BasicUseResult("damaged", user, card, (target,), damage=damage)
+
+    async def use_peach(self, user: PlayerId, card: CardId) -> BasicUseResult:
+        """Recover one health for the play-phase user if wounded; never while dying."""
+
+        self._require_supported_table()
+        self._require_play_card(user, card, PEACH)
+        player = self.state.players[user]
+        if player.health <= 0 or player.health >= player.max_health:
+            raise UseRejected("Peach in play phase needs a living wounded user")
+        await self.runtime.move_cards(
+            (card,),
+            ZoneRef(ZoneKind.DISCARD),
+            reason="basic-use prototype: Peach used for recovery",
+            actor=user,
+        )
+        recovery = await self.context.recover_health(user, 1, reason="Peach recovery", actor=user)
+        return BasicUseResult("healed", user, card, (user,), recovery=recovery)
+
+    async def use_insight(self, user: PlayerId, card: CardId) -> BasicUseResult:
+        """Use 无中生有 only when two deck cards and no 无懈可击 response exist."""
+
+        self._require_supported_table()
+        self._require_play_card(user, card, INSIGHT)
+        deck = self.state.cards_in(ZoneRef(ZoneKind.DECK))
+        if len(deck) < 2:
+            raise UseRejected("prototype draw needs two cards already in the deck; no recycle")
+        if self._has_nullify_response():
+            raise UseRejected("无懈可击 response is outside this prototype slice")
+        await self.runtime.move_cards(
+            (card,),
+            ZoneRef(ZoneKind.DISCARD),
+            reason="basic-use prototype: 无中生有 used",
+            actor=user,
+        )
+        drawn = await self.runtime.draw_cards(
+            user, 2, reason="basic-use prototype: 无中生有 draws 2"
+        )
+        return BasicUseResult("drawn", user, card, (user,), drawn=drawn)
+
+
+__all__ = [
+    "EVADE",
+    "INSIGHT",
+    "MARK_NAMESPACE",
+    "NULLIFY",
+    "PEACH",
+    "PROTOTYPE_RULES_VERSION",
+    "SLASH",
+    "BasicUsePrototype",
+    "BasicUseResult",
+    "UseRejected",
+    "alive_distance",
+]
