@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from sgs.rules.sdk.types import SelectedCards
 
     from .actions import ActionOption, BoundAction
+    from .cardplay import CardOperation, CommittedCard
     from .damage import DamageNature, DamageOutcome
     from .recovery import RecoveryOutcome
     from .selection import SelectionSpec
@@ -280,6 +281,39 @@ class BoundPlayer:
         if context.health(self.id) <= 0:
             await context.resolve_dying(self.id, None)
         context._ensure_open()
+
+    def commit_card(
+        self,
+        name: str,
+        materials: tuple[CardId, ...],
+        *,
+        operation: CardOperation | None = None,
+        message: str | None = None,
+    ) -> BoundAction[CommittedCard]:
+        """Commit a converted logical card attributed to this grant.
+
+        This is an explicit author action, not an implicit consequence of
+        recording a skill fact. It revalidates this invocation's skill grant
+        and exact provider offer; it neither resolves the card nor waives any
+        outer use limit. The default operation is formal use (使用).
+        """
+
+        from .cardplay import CardOperation
+
+        context = self._action_context()
+        selected = CardOperation.USE if operation is None else operation
+        reason = (
+            f"skill {self.skill} commits {name} as {selected.value}" if message is None else message
+        )
+        return context.commit_card(
+            self.id,
+            name,
+            materials,
+            operation=selected,
+            source_skill=self.skill,
+            source_instance=self.instance,
+            reason=reason,
+        )
 
     def judge(self, *, reason: str = "判定") -> BoundAction[Card]:
         """Return a lazy judgment action attributed to this invocation."""

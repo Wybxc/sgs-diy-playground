@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from sgs.engine.runtime import GameRuntime
 
     from .actions import ActionOption, BoundAction
+    from .cardplay import CardOperation, CommittedCard
     from .damage import DamageNature, DamageOutcome
     from .dying import DyingOutcome, DyingResolver
     from .recovery import RecoveryOutcome
@@ -241,6 +242,39 @@ class RuleContext:
         return DrawCards(player=player, count=count, reason=reason, source_skill=source_skill).bind(
             self
         )
+
+    def commit_card(
+        self,
+        player: PlayerId,
+        name: str,
+        materials: tuple[CardId, ...],
+        *,
+        operation: CardOperation | None = None,
+        source_skill: SkillId | None = None,
+        source_instance: int | None = None,
+        reason: str = "commit logical card",
+    ) -> BoundAction[CommittedCard]:
+        """Return a lazy atomic commitment of physical or converted cards.
+
+        ``operation`` defaults to :class:`CardOperation.USE`; passing another
+        type is rejected by the immutable action's validation. Converted-card
+        attribution is explicit here: a root or skill context does not infer
+        it from who called. This keeps physical use distinct from conversion
+        while still revalidating any supplied skill grant and provider offer.
+        """
+
+        from .cardplay import CardOperation, CommitCard
+
+        selected = CardOperation.USE if operation is None else operation
+        return CommitCard(
+            player=player,
+            name=name,
+            materials=materials,
+            operation=selected,
+            source_skill=source_skill,
+            source_instance=source_instance,
+            reason=reason,
+        ).bind(self)
 
     def judge(
         self, player: PlayerId, *, reason: str, source_skill: SkillId | None = None

@@ -10,6 +10,7 @@ remain proposals in ``docs/proposals`` until real, tested implementations exist.
 """
 
 from sgs.rules.domain import (
+    CARD_COMMITTED_EVENT,
     DAMAGE_AFTER,
     DAMAGE_BEFORE,
     Action,
@@ -20,6 +21,9 @@ from sgs.rules.domain import (
     BoundAction,
     BoundPlayer,
     Cardinality,
+    CardOperation,
+    CommitCard,
+    CommittedCard,
     Damage,
     DamageEditor,
     DamageNature,
@@ -36,6 +40,7 @@ from sgs.rules.domain import (
     Exactly,
     InvocationClosedError,
     Judge,
+    LogicalCard,
     PlayerRef,
     RecoverHealth,
     RecoveryOutcome,
@@ -63,6 +68,7 @@ from sgs.rules.sdk import (
 )
 
 __all__ = [
+    "CARD_COMMITTED_EVENT",
     "DAMAGE_AFTER",
     "DAMAGE_BEFORE",
     "Action",
@@ -72,8 +78,11 @@ __all__ = [
     "Between",
     "BoundAction",
     "BoundPlayer",
+    "CardOperation",
     "CardZone",
     "Cardinality",
+    "CommitCard",
+    "CommittedCard",
     "Damage",
     "DamageEditor",
     "DamageNature",
@@ -91,6 +100,7 @@ __all__ = [
     "General",
     "InvocationClosedError",
     "Judge",
+    "LogicalCard",
     "ModifierOp",
     "ModifierSpec",
     "OncePerTurn",

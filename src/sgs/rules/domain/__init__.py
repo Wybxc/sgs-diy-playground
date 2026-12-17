@@ -12,6 +12,13 @@ from .actions import (
     RecoverHealth,
     option,
 )
+from .cardplay import (
+    CARD_COMMITTED_EVENT,
+    CardOperation,
+    CommitCard,
+    CommittedCard,
+    LogicalCard,
+)
 from .cards import RED_SUITS, SUIT_SYMBOLS, Suit, describe, is_red
 from .context import RuleContext
 from .damage import (
@@ -42,6 +49,7 @@ from .selection import (
 from .skill import ReadOnlySkillContext, SkillContext
 
 __all__ = [
+    "CARD_COMMITTED_EVENT",
     "DAMAGE_AFTER",
     "DAMAGE_BEFORE",
     "RED_SUITS",
@@ -53,7 +61,10 @@ __all__ = [
     "Between",
     "BoundAction",
     "BoundPlayer",
+    "CardOperation",
     "Cardinality",
+    "CommitCard",
+    "CommittedCard",
     "Damage",
     "DamageEditor",
     "DamageNature",
@@ -72,6 +83,7 @@ __all__ = [
     "Exactly",
     "InvocationClosedError",
     "Judge",
+    "LogicalCard",
     "PlayerRef",
     "ReadOnlySkillContext",
     "RecoverHealth",

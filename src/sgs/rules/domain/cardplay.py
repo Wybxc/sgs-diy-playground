@@ -1,0 +1,290 @@
+"""Atomic commitment of physical or converted logical cards.
+
+This module is the first shared kernel operation for formal card play. It
+records what a player committed as a logical card and which physical materials
+it consumes; it does not decide any card's targeting, effect, resolution,
+counter limit or final discard. Those belong to the standard-military rule
+pack built on top of this primitive.
+
+The existing author provider spells its use argument ``"play"`` for what this
+module calls a committed *use* (使用), and ``"respond"`` for what it calls a
+committed *play* (打出). That bridge is explicit below; provider results are
+never trusted without revalidating the material zones and declared attribution.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import TYPE_CHECKING, Any
+
+from sgs.contracts.action import ActionView
+from sgs.contracts.ids import CardId, EventId, PlayerId, SkillId
+from sgs.engine.state import CardMove, SkillGrant, ZoneKind, ZoneRef
+
+from .actions import Action
+from .errors import RuleViolation
+
+if TYPE_CHECKING:
+    from .context import RuleContext
+
+CARD_COMMITTED_EVENT = "card_committed"
+
+
+class CardOperation(StrEnum):
+    """How the logical card is committed.
+
+    ``USE`` corresponds to 使用; ``PLAY`` corresponds to 打出. These are rule
+    input meanings, not a statement that both have identical settlement.
+    """
+
+    USE = "use"
+    PLAY = "play"
+
+
+# Translate formal operations to the legacy strings accepted by view-as
+# providers. Only providers for the same operation may authorize a conversion.
+_PROVIDER_ARGUMENT = {
+    CardOperation.USE: "play",
+    CardOperation.PLAY: "respond",
+}
+_OWNED_MATERIAL_ZONES = frozenset({ZoneKind.HAND, ZoneKind.EQUIPMENT})
+
+
+@dataclass(frozen=True, slots=True)
+class LogicalCard:
+    """The effective card and exact materials committed for one operation.
+
+    A physical commitment has exactly one material, no source skill/instance,
+    and an effective name equal to that physical card's printed name. A
+    converted commitment comes from one existing skill grant's view-as offer;
+    its materials can be physical cards in the owner's hand or equipment zone.
+    The value contains no mutable game state and grants no further actions.
+    """
+
+    name: str
+    operation: CardOperation
+    materials: tuple[CardId, ...]
+    source_skill: SkillId | None = None
+    source_instance: int | None = None
+
+    @property
+    def virtual(self) -> bool:
+        return self.source_skill is not None
+
+
+@dataclass(frozen=True, slots=True)
+class CommittedCard:
+    """Typed observation of one logical-card commitment already moved.
+
+    ``moves`` are the actual atomic moves from the engine. ``event_id`` names
+    the public ``card_committed`` fact. Triggers may subsequently change state
+    while that fact is dispatched; the initial moves and logical identity stay
+    as recorded. Resolution and final placement of the committed materials are
+    deliberately outside this result.
+    """
+
+    logical: LogicalCard
+    moves: tuple[CardMove, ...]
+    event_id: EventId
+
+
+def _validate_material_owner(ctx: RuleContext, action: CommitCard) -> SkillGrant | None:
+    engine = ctx._engine
+    state = engine.state
+    actor = state.players.get(action.player)
+    if actor is None:
+        msg = f"cannot commit a card for unknown player {action.player!r}"
+        raise RuleViolation(msg)
+    if not actor.alive:
+        msg = f"dead player {action.player} cannot commit a card"
+        raise RuleViolation(msg)
+
+    if action.source_skill is None:
+        if len(action.materials) != 1:
+            msg = "a physical card commitment consumes exactly one material"
+            raise RuleViolation(msg)
+        material = action.materials[0]
+        physical = state.cards.get(material)
+        if physical is None:
+            msg = f"unknown physical material {material!r}"
+            raise RuleViolation(msg)
+        if physical.name != action.name:
+            msg = (
+                f"physical card {material} is {physical.name!r}, "
+                f"not declared logical card {action.name!r}"
+            )
+            raise RuleViolation(msg)
+        if material not in state.hand(action.player):
+            msg = "a physical card commitment requires the card in its player's hand"
+            raise RuleViolation(msg)
+        return None
+
+    assert action.source_instance is not None
+    grant = state.grant_of(action.player, action.source_instance)
+    if grant is None or grant.skill != action.source_skill:
+        msg = (
+            f"player {action.player} does not hold skill {action.source_skill} "
+            f"as instance {action.source_instance}"
+        )
+        raise RuleViolation(msg)
+    for material in action.materials:
+        if material not in state.cards:
+            msg = f"unknown physical material {material!r}"
+            raise RuleViolation(msg)
+        zone = state.locations.get(material)
+        if zone is None or zone.owner != action.player or zone.kind not in _OWNED_MATERIAL_ZONES:
+            msg = (
+                f"material {material} for a converted card must be in player "
+                f"{action.player}'s hand or equipment zone"
+            )
+            raise RuleViolation(msg)
+
+    providers: Any = getattr(engine.triggers, "virtual_cards", None)
+    if not callable(providers):
+        msg = "selected trigger source cannot validate converted card offers"
+        raise RuleViolation(msg)
+    provider_argument = _PROVIDER_ARGUMENT[action.operation]
+    offered = tuple(providers(state, action.player, provider_argument))
+    accepted = any(
+        getattr(candidate, "name", None) == action.name
+        and getattr(candidate, "materials", None) == action.materials
+        and getattr(candidate, "use", None) == provider_argument
+        and getattr(candidate, "source_skill", None) == action.source_skill
+        and getattr(candidate, "source_instance", None) == action.source_instance
+        for candidate in offered
+    )
+    if not accepted:
+        msg = (
+            f"converted card {action.name!r} from materials {action.materials!r} "
+            f"is not currently offered by {action.source_skill}"
+        )
+        raise RuleViolation(msg)
+    return grant
+
+
+@dataclass(frozen=True, slots=True)
+class CommitCard(Action["CommittedCard"]):
+    """Immutable intent to commit one physical or converted logical card.
+
+    All structural checks happen at construction. Availability and execution
+    re-read the live state, the skill grant and the provider's exact offer.
+    A physical commitment consumes one card from the actor's hand. A converted
+    commitment needs a matching grant and materials owned in hand/equipment;
+    the same offer must be produced by the provider for this operation. A
+    failed check does not move any material, write state or emit an event.
+    """
+
+    player: PlayerId
+    name: str
+    materials: tuple[CardId, ...]
+    operation: CardOperation = CardOperation.USE
+    source_skill: SkillId | None = None
+    source_instance: int | None = None
+    reason: str = "commit logical card"
+
+    def __post_init__(self) -> None:
+        if isinstance(self.player, bool) or not isinstance(self.player, int):
+            msg = f"invalid card-commit player {self.player!r}"
+            raise ValueError(msg)
+        if not isinstance(self.name, str) or not self.name or self.name != self.name.strip():
+            msg = f"invalid logical card name {self.name!r}"
+            raise ValueError(msg)
+        if not isinstance(self.operation, CardOperation):
+            msg = f"unknown card operation {self.operation!r}"
+            raise ValueError(msg)
+        if not isinstance(self.materials, tuple) or not self.materials:
+            msg = "a logical card needs a non-empty tuple of physical materials"
+            raise ValueError(msg)
+        if any(isinstance(card, bool) or not isinstance(card, int) for card in self.materials):
+            msg = "logical card materials must be integer card identifiers"
+            raise ValueError(msg)
+        if len(set(self.materials)) != len(self.materials):
+            msg = "a logical card cannot consume the same material twice"
+            raise ValueError(msg)
+        if (self.source_skill is None) != (self.source_instance is None):
+            msg = "converted card needs both source_skill and source_instance"
+            raise ValueError(msg)
+        if self.source_skill is not None and (
+            not isinstance(self.source_skill, str) or not self.source_skill.strip()
+        ):
+            msg = f"invalid source skill {self.source_skill!r}"
+            raise ValueError(msg)
+        if self.source_instance is not None and (
+            isinstance(self.source_instance, bool)
+            or not isinstance(self.source_instance, int)
+            or self.source_instance < 0
+        ):
+            msg = f"invalid source instance {self.source_instance!r}"
+            raise ValueError(msg)
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            msg = "CommitCard needs a non-empty reason"
+            raise ValueError(msg)
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        _validate_material_owner(ctx, self)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        del ctx
+        # Material identities may come from a hidden hand; publish only the
+        # logical declaration and its extent.
+        return ActionView(
+            "commit_card",
+            (
+                ("player", int(self.player)),
+                ("name", self.name),
+                ("operation", self.operation.value),
+                ("material_count", len(self.materials)),
+                ("virtual", self.source_skill is not None),
+                ("source_skill", None if self.source_skill is None else str(self.source_skill)),
+                (
+                    "source_instance",
+                    None if self.source_instance is None else self.source_instance,
+                ),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> CommittedCard:
+        _validate_material_owner(ctx, self)
+        logical = LogicalCard(
+            name=self.name,
+            operation=self.operation,
+            materials=self.materials,
+            source_skill=self.source_skill,
+            source_instance=self.source_instance,
+        )
+        engine = ctx._engine
+        moves = await engine.move_cards(
+            self.materials,
+            ZoneRef(ZoneKind.PROCESSING),
+            reason=self.reason,
+            actor=self.player,
+            source_skill=self.source_skill,
+            placement="append",
+        )
+        event = await engine.dispatch(
+            CARD_COMMITTED_EVENT,
+            actor=self.player,
+            targets=(self.player,),
+            source_card=self.materials[0] if not logical.virtual else None,
+            source_skill=self.source_skill,
+            summary=self.reason,
+            payload={
+                "player": int(self.player),
+                "name": logical.name,
+                "operation": logical.operation.value,
+                "materials": [int(card) for card in logical.materials],
+                "virtual": logical.virtual,
+                "source_instance": logical.source_instance,
+            },
+        )
+        return CommittedCard(logical=logical, moves=moves, event_id=event.id)
+
+
+__all__ = [
+    "CARD_COMMITTED_EVENT",
+    "CardOperation",
+    "CommitCard",
+    "CommittedCard",
+    "LogicalCard",
+]

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.engine.events import GameEvent, TriggerInvocation
-from sgs.engine.state import GameState
+from sgs.engine.state import GameState, ZoneKind, ZoneRef
 
 from .content import ContentBundle
 from .types import (
@@ -165,6 +165,8 @@ class RuleBook:
     ) -> tuple[VirtualCard, ...]:
         cards: list[VirtualCard] = []
         hand = set(state.hand(player))
+        equipment = set(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player)))
+        owned_materials = hand | equipment
         for instance, definition in self.grants(state, player):
             if definition.view_as is None:
                 continue
@@ -178,8 +180,11 @@ class RuleBook:
                 if not card.materials or len(set(card.materials)) != len(card.materials):
                     msg = f"view-as {definition.id} must use non-empty unique materials"
                     raise RuleDefinitionError(msg)
-                if not all(material in hand for material in card.materials):
-                    msg = f"view-as {definition.id} proposed materials outside the owner's hand"
+                if not all(material in owned_materials for material in card.materials):
+                    msg = (
+                        f"view-as {definition.id} proposed materials outside the owner's "
+                        "hand or equipment zone"
+                    )
                     raise RuleDefinitionError(msg)
                 cards.append(card)
         return tuple(cards)
