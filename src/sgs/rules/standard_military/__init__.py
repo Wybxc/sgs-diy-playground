@@ -49,6 +49,18 @@ def build_target_deck(path: Path | None = None) -> tuple[Card, ...]:
     rows = data.get("cards")
     if not isinstance(rows, list) or len(rows) != 161:
         raise ValueError("target identity deck must contain 161 physical cards")
+    row_ids = [row.get("id") if isinstance(row, dict) else None for row in rows]
+    if (
+        any(
+            not isinstance(entry_id, str) or not entry_id or entry_id != entry_id.strip()
+            for entry_id in row_ids
+        )
+        or len(set(row_ids)) != 161
+    ):
+        raise ValueError("target manifest entries must have 161 distinct non-null string ids")
+    labels = Counter(row.get("suit") for row in rows if isinstance(row, dict))
+    if dict(labels) != {"spade": 40, "heart": 40, "club": 40, "diamond": 41}:
+        raise ValueError("target manifest suit counts do not match the locked 161-card structure")
     cards: list[Card] = []
     for index, row in enumerate(rows, 1):
         if not isinstance(row, dict):
@@ -65,8 +77,9 @@ def build_target_deck(path: Path | None = None) -> tuple[Card, ...]:
         if suit not in SUITS:
             raise ValueError(f"invalid suit at target row {index}")
         cards.append(Card(CardId(index), name, cast(Suit, suit), rank))
-    if len(set(cards)) != 161:
-        raise ValueError("target physical cards are not unique")
+    names = Counter(card.name for card in cards)
+    if names["杀"] != 30 or names["闪"] != 24 or names["桃"] != 12:
+        raise ValueError("target manifest core card-name counts do not match the locked structure")
     return tuple(cards)
 
 

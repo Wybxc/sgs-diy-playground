@@ -36,3 +36,31 @@ def test_target_deck_builder_rejects_wrong_baseline_and_keeps_effects_out_of_sco
     wrong.write_text(json.dumps({**original, "baseline": "modern-unfrozen"}), encoding="utf-8")
     with pytest.raises(ValueError, match="selected structure-only baseline"):
         build_target_deck(wrong)
+    duplicate = {
+        **original,
+        "cards": [
+            {**original["cards"][0], "id": original["cards"][1]["id"]},
+            *original["cards"][1:],
+        ],
+    }
+    dup_path = tmp_path / "duplicate.json"
+    dup_path.write_text(json.dumps(duplicate), encoding="utf-8")
+    with pytest.raises(ValueError, match="161 distinct non-null"):
+        build_target_deck(dup_path)
+    wrong_suit = {
+        **original,
+        "cards": [{**original["cards"][0], "suit": "club"}, *original["cards"][1:]],
+    }
+    suit_path = tmp_path / "wrong-suit.json"
+    suit_path.write_text(json.dumps(wrong_suit), encoding="utf-8")
+    with pytest.raises(ValueError, match="suit counts"):
+        build_target_deck(suit_path)
+    for bad_id in (None, "", " std-001", ["std-001"]):
+        malformed_id = {
+            **original,
+            "cards": [{**original["cards"][0], "id": bad_id}, *original["cards"][1:]],
+        }
+        id_path = tmp_path / "malformed-id.json"
+        id_path.write_text(json.dumps(malformed_id), encoding="utf-8")
+        with pytest.raises(ValueError, match="distinct non-null string ids"):
+            build_target_deck(id_path)
