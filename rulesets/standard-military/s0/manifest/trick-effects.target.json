@@ -1,0 +1,293 @@
+{
+  "schema": "sgs.s0.target-card-effects/1",
+  "status": "normalized-pending-cross-review",
+  "baseline": "bahamut-2018.3-16",
+  "scope": "标准＋军争身份局普通与延时锦囊的规范化规格；不是完整流程实现或覆盖证明。",
+  "sources": [
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=122",
+      "section": "第五章 遊戲卡牌：二、錦囊牌（仅标准/军争身份适用条目）",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "entries": [
+    {
+      "name": "过河拆桥",
+      "kind": "ordinary_trick",
+      "use": {
+        "timing": "play_phase",
+        "target": "other_character_with_cards_in_any_zone"
+      },
+      "effect": {
+        "kind": "discard",
+        "count_from_target_zones": 1,
+        "chosen_by": "user"
+      }
+    },
+    {
+      "name": "顺手牵羊",
+      "kind": "ordinary_trick",
+      "use": {
+        "timing": "play_phase",
+        "target": "other_character_with_cards_in_any_zone_at_distance_1"
+      },
+      "effect": {
+        "kind": "obtain",
+        "count_from_target_zones": 1,
+        "to": "user"
+      }
+    },
+    {
+      "name": "决斗",
+      "kind": "ordinary_trick",
+      "use": {
+        "timing": "play_phase",
+        "target": "other_character"
+      },
+      "effect": {
+        "kind": "alternating_play",
+        "card_name": "杀",
+        "first": "target",
+        "alternating": [
+          "target",
+          "user"
+        ],
+        "until": "one_fails_to_play",
+        "on_failure": {
+          "damage": 1,
+          "nature": "normal",
+          "target": "failing_character",
+          "source": "other_participant"
+        }
+      }
+    },
+    {
+      "name": "借刀杀人",
+      "kind": "ordinary_trick",
+      "use": {
+        "timing": "play_phase",
+        "target": "other_character_with_weapon_and_legal_slash_target",
+        "parameter": "that_legal_slash_target_B"
+      },
+      "effect": {
+        "target_A": "must_use_slash_on_B_else_give_weapon_to_user"
+      },
+      "pending": [
+        "Slash legality is checked twice: when choosing B and during required Slash use.",
+        "B must be a legal Slash target within A attack range; target/source identity mapping follows general rule."
+      ]
+    },
+    {
+      "name": "无中生有",
+      "kind": "ordinary_trick",
+      "use": {
+        "timing": "play_phase",
+        "target": "self"
+      },
+      "effect": {
+        "kind": "draw",
+        "count": 2,
+        "to": "user"
+      }
+    },
+    {
+      "name": "无懈可击",
+      "kind": "ordinary_trick",
+      "use": {
+        "timing": "before_trick_takes_effect_on_target",
+        "target": "that_trick"
+      },
+      "effect": {
+        "kind": "negate",
+        "object": "that_trick"
+      },
+      "pending": [
+        "Nested nullification chain and ordinary versus nation-war variants follow event rules; target only ordinary rule."
+      ]
+    },
+    {
+      "name": "万箭齐发",
+      "kind": "ordinary_trick",
+      "use": {
+        "timing": "play_phase",
+        "target": "all_other_characters"
+      },
+      "effect": {
+        "kind": "required_response_else_damage",
+        "response": "闪",
+        "damage": 1,
+        "nature": "normal",
+        "source": "user"
+      }
+    },
+    {
+      "name": "南蛮入侵",
+      "kind": "ordinary_trick",
+      "use": {
+        "timing": "play_phase",
+        "target": "all_other_characters"
+      },
+      "effect": {
+        "kind": "required_response_else_damage",
+        "response": "杀",
+        "damage": 1,
+        "nature": "normal",
+        "source": "user"
+      }
+    },
+    {
+      "name": "桃园结义",
+      "kind": "ordinary_trick",
+      "use": {
+        "timing": "play_phase",
+        "target": "all_characters"
+      },
+      "effect": {
+        "kind": "recover_health",
+        "amount": 1,
+        "per_target": "unwounded_target_invalid"
+      }
+    },
+    {
+      "name": "五谷丰登",
+      "kind": "ordinary_trick",
+      "use": {
+        "timing": "play_phase",
+        "target": "all_characters"
+      },
+      "effect": {
+        "kind": "reveal_and_each_target_obtains_one",
+        "reveal_source": "top_of_draw_pile",
+        "reveal_count": "number_of_targets"
+      },
+      "actions": [
+        {
+          "timing": "after_use_preparation",
+          "operation": "reveal X top cards to processing area"
+        },
+        {
+          "timing": "after_use_resolution",
+          "operation": "user moves cards revealed this way from processing area to discard pile"
+        },
+        {
+          "per_target": "obtains one of those cards"
+        }
+      ],
+      "pending": [
+        "Target order and choice details follow use settlement."
+      ]
+    },
+    {
+      "name": "闪电",
+      "kind": "delayed_trick",
+      "use": {
+        "timing": "play_phase",
+        "target": "self"
+      },
+      "effect": {
+        "kind": "judgment_then_damage",
+        "suits": [
+          "spade"
+        ],
+        "rank_min": 2,
+        "rank_max": 9,
+        "damage": 3,
+        "nature": "thunder",
+        "source": null
+      },
+      "rule_note": "If judgment fails or effect is nullified before executing judgment, the special delayed-trick use moves this card to next legal target judgment zone; on success remains to discard. Exact target legality requires full flow.",
+      "pending": [
+        "Special delayed-trick default destination mutation; do not implement as plain discard on failure."
+      ]
+    },
+    {
+      "name": "乐不思蜀",
+      "kind": "delayed_trick",
+      "use": {
+        "timing": "play_phase",
+        "target": "other_character"
+      },
+      "effect": {
+        "kind": "judgment_then_skip_phase",
+        "suits_failing": [
+          "heart"
+        ],
+        "skip_phase": "play"
+      }
+    },
+    {
+      "name": "铁索连环",
+      "kind": "ordinary_trick",
+      "methods": [
+        {
+          "timing": "play_phase",
+          "target": "one_character",
+          "per_target_effect": {
+            "choice": [
+              "chain",
+              "unchain"
+            ],
+            "chosen_by": "target"
+          }
+        },
+        {
+          "timing": "play_phase",
+          "target": "two_characters",
+          "per_target_effect": {
+            "choice": [
+              "chain",
+              "unchain"
+            ],
+            "chosen_by": "target"
+          }
+        }
+      ]
+    },
+    {
+      "name": "火攻",
+      "kind": "ordinary_trick",
+      "use": {
+        "timing": "play_phase",
+        "target": "character_with_hand"
+      },
+      "effect": {
+        "steps": [
+          {
+            "target": "reveals one hand card"
+          },
+          {
+            "optional_user_cost": "discard one own hand card same suit as revealed card"
+          },
+          {
+            "if_paid": {
+              "damage": 1,
+              "nature": "fire",
+              "target": "target",
+              "source": "user"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "兵粮寸断",
+      "kind": "delayed_trick",
+      "use": {
+        "timing": "play_phase",
+        "target": "other_character_at_distance_1"
+      },
+      "effect": {
+        "kind": "judgment_then_skip_phase",
+        "suits_failing": [
+          "club"
+        ],
+        "skip_phase": "draw"
+      }
+    }
+  ],
+  "excluded": "1V1/3V3/国战/SP/活动模式的版本和其他模式牌不纳入；这些规则常紧邻目标条目。",
+  "unresolved": [
+    "所有复杂交互、多目标顺序、无懈链、判定/移动/伤害流程需与sn115–118及sn136等交叉核对。",
+    "规范字段是项目释义，不是历史原文；尚未第二人复核或绑定实现覆盖。"
+  ]
+}

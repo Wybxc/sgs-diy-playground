@@ -228,3 +228,49 @@ def test_basic_effect_normalization_records_three_slash_natures_and_explicit_met
     }
     assert wine["methods"][1]["effect"] == {"kind": "recover_health", "amount": 1}
     assert "face_name" not in wine
+
+
+def test_trick_normalization_covers_target_ordinary_and_delayed_names_without_other_modes() -> None:
+    doc = json.loads((MANIFEST.with_name("trick-effects.target.json")).read_text(encoding="utf-8"))
+    assert (
+        doc["schema"] == "sgs.s0.target-card-effects/1"
+        and doc["status"] == "normalized-pending-cross-review"
+    )
+    assert doc["baseline"] == "bahamut-2018.3-16" and doc["sources"][0]["article"].endswith(
+        "sn=122"
+    )
+    entries = {entry["name"]: entry for entry in doc["entries"]}
+    assert len(entries) == 15 and list(entries) == [
+        "过河拆桥",
+        "顺手牵羊",
+        "决斗",
+        "借刀杀人",
+        "无中生有",
+        "无懈可击",
+        "万箭齐发",
+        "南蛮入侵",
+        "桃园结义",
+        "五谷丰登",
+        "闪电",
+        "乐不思蜀",
+        "铁索连环",
+        "火攻",
+        "兵粮寸断",
+    ]
+    assert {name for name, entry in entries.items() if entry["kind"] == "delayed_trick"} == {
+        "闪电",
+        "乐不思蜀",
+        "兵粮寸断",
+    }
+    assert entries["无中生有"]["effect"] == {
+        "kind": "draw",
+        "count": 2,
+        "to": "user",
+    }
+    assert entries["火攻"]["effect"]["steps"][1]["optional_user_cost"].startswith("discard")
+    assert entries["闪电"]["effect"]["source"] is None and entries["闪电"]["effect"]["damage"] == 3
+    assert {"闪电", "借刀杀人", "五谷丰登", "无懈可击"} <= {
+        name for name, entry in entries.items() if entry.get("pending")
+    }
+    card_names = {card["name"] for card in load()["cards"]}
+    assert set(entries) <= card_names
