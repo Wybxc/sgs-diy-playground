@@ -1,10 +1,12 @@
 """Candidate printed-geometry queries for equipment, awaiting S0.5 review.
 
-Only the normalized static numbers in the target equipment, mount and weapon
+Only the normalized static values in the target equipment, mount and weapon
 manifests are interpreted: living-seat base distance, directional mount ±1
-deltas with a floor of one, and a weapon's printed attack range. Weapon,
-armor and treasure effects, skills, multiple-slot stacking, replacement timing
-and formal precedence are not implemented here. The values remain candidate
+deltas with a floor of one, printed attack ranges, and two narrow self-contained
+weapon effects (诸葛连弩 removing its owner's Slash use limit, 古锭刀 adding
+one damage to its owner's Slash against a handless target). The remaining
+weapon effects, armor and treasure effects, skills, replacement timing and
+formal precedence are not implemented here. These values remain candidate
 rules, not frozen official semantics or admission evidence.
 """
 
@@ -43,9 +45,16 @@ class EquipmentGeometryError(ValueError):
 
 
 @dataclass(frozen=True, slots=True)
+class _WeaponEffects:
+    ignores_slash_limit: bool
+    empty_hand_slash_bonus: int
+
+
+@dataclass(frozen=True, slots=True)
 class _Catalog:
     kinds: Mapping[str, str]
     weapon_ranges: Mapping[str, int]
+    weapon_effects: Mapping[str, _WeaponEffects]
     mount_deltas: Mapping[str, int]
 
 
@@ -111,6 +120,7 @@ def _catalog() -> _Catalog:
     ):
         raise EquipmentGeometryError("unsupported weapon candidate manifest")
     weapon_ranges: dict[str, int] = {}
+    weapon_effects: dict[str, _WeaponEffects] = {}
     raw_weapons = weapons.get("entries")
     if not isinstance(raw_weapons, list):
         raise EquipmentGeometryError("weapon candidate manifest has no entries list")
@@ -127,13 +137,43 @@ def _catalog() -> _Catalog:
         ):
             raise EquipmentGeometryError(f"unsupported weapon candidate {name!r}")
         weapon_ranges[name] = attack_range
+        effect = entry.get("effect")
+        if name == "诸葛连弩":
+            if (
+                entry.get("locked") is not True
+                or not isinstance(effect, dict)
+                or set(effect) != {"kind", "scope"}
+                or effect.get("kind") != "remove_slash_use_limit"
+                or effect.get("scope") != "owner"
+            ):
+                raise EquipmentGeometryError("unexpected candidate effect for 诸葛连弩")
+            weapon_effects[name] = _WeaponEffects(
+                ignores_slash_limit=True, empty_hand_slash_bonus=0
+            )
+        elif name == "古锭刀":
+            if (
+                entry.get("locked") is not True
+                or entry.get("trigger")
+                != "when_owner_would_cause_damage_by_executing_slash_to_target_without_hand"
+                or not isinstance(effect, dict)
+                or set(effect) != {"damage_delta"}
+                or type(effect.get("damage_delta")) is not int
+                or effect.get("damage_delta") != 1
+            ):
+                raise EquipmentGeometryError("unexpected candidate effect for 古锭刀")
+            weapon_effects[name] = _WeaponEffects(
+                ignores_slash_limit=False, empty_hand_slash_bonus=1
+            )
 
     if set(mount_deltas) | set(weapon_ranges) != set(kinds) - {
         name for name, kind in kinds.items() if kind in {"armor", "treasure"}
     }:
         raise EquipmentGeometryError("equipment profiles and effect manifests disagree")
     return _Catalog(
-        MappingProxyType(kinds), MappingProxyType(weapon_ranges), MappingProxyType(mount_deltas)
+        MappingProxyType(kinds),
+        MappingProxyType(weapon_ranges),
+        MappingProxyType(weapon_effects),
+        MappingProxyType(mount_deltas),
     )
 
 
@@ -297,6 +337,52 @@ def candidate_attack_range(state: GameState, player: PlayerId) -> AttackRangeBre
     )
 
 
+@dataclass(frozen=True, slots=True)
+class EquippedWeapon:
+    """One candidate-supported weapon with printed range and narrow passive effects."""
+
+    name: str
+    attack_range: int
+    ignores_slash_limit: bool
+    empty_hand_slash_bonus: int
+
+
+def is_supported_candidate_weapon(name: str) -> bool:
+    """Whether a weapon's printed effect has an implemented candidate subset."""
+
+    return name in _catalog().weapon_effects
+
+
+def candidate_weapon_names() -> frozenset[str]:
+    """Weapon names whose whole manifest effect is executable in the prototype."""
+
+    return frozenset(_catalog().weapon_effects)
+
+
+def equipped_weapon(state: GameState, player: PlayerId) -> EquippedWeapon | None:
+    """Read one living player's supported candidate weapon, failing closed otherwise.
+
+    Unknown, duplicate or unsupported-effect weapons are rejected rather than
+    treated as plain stat sticks. With no weapon equipped this returns ``None``.
+    """
+
+    catalog = _catalog()
+    breakdown = candidate_attack_range(state, player)
+    if breakdown.weapon is None:
+        return None
+    effects = catalog.weapon_effects.get(breakdown.weapon)
+    if effects is None:
+        raise EquipmentGeometryError(
+            f"weapon effect {breakdown.weapon!r} is outside the implemented candidate subset"
+        )
+    return EquippedWeapon(
+        name=breakdown.weapon,
+        attack_range=breakdown.attack_range,
+        ignores_slash_limit=effects.ignores_slash_limit,
+        empty_hand_slash_bonus=effects.empty_hand_slash_bonus,
+    )
+
+
 __all__ = [
     "EQUIPMENT_MANIFEST",
     "MOUNT_MANIFEST",
@@ -305,11 +391,15 @@ __all__ = [
     "DistanceBreakdown",
     "EquipmentGeometryError",
     "EquippedMount",
+    "EquippedWeapon",
     "MountKind",
     "candidate_attack_range",
     "candidate_distance",
     "candidate_mount_names",
+    "candidate_weapon_names",
     "equipped_mounts",
+    "equipped_weapon",
     "is_candidate_mount",
+    "is_supported_candidate_weapon",
     "printed_mount_kind",
 ]

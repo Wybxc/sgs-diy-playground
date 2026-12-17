@@ -374,7 +374,9 @@ def test_slash_legality_rejects_wrong_phase_ownership_card_type_and_range() -> N
         table, table.use_slash(P1, slash.id, PlayerId(99)), "another living"
     )
     _assert_rejected_without_change(
-        table, table.use_slash(P1, slash.id, P3), "candidate attack range 1 after mount distance"
+        table,
+        table.use_slash(P1, slash.id, P3),
+        "candidate attack range 1 after mount distance and supported printed weapon range",
     )
     assert table.state.hand(P1) == (slash.id, *(card.id for card in wrong_faces))
     assert _decisions(table) == [] and _processing(table) == ()
@@ -388,7 +390,9 @@ def test_unsupported_table_interactions_fail_closed_without_mutation() -> None:
     slash = _named(deck, SLASH)[0]
     peach = _named(deck, PEACH)[0]
     insight = _named(deck, INSIGHT)[0]
-    weapon = _one(deck, "诸葛连弩")
+    # 麒麟弓's optional on-damage effect is outside this prototype, so a
+    # recognized but unsupported weapon still poisons the table for all actions.
+    weapon = _one(deck, "麒麟弓")
     table = _table()
     _give(table, P1, slash, peach, insight)
     table.enter_play(1, P1)

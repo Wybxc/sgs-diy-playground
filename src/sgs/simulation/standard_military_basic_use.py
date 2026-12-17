@@ -6,10 +6,13 @@ empty rule book, so no fixture general skill participates. It deliberately
 implements only a narrow, fail-closed subset:
 
 * a physical normal ``杀``, ``火杀`` or ``雷杀`` in its user's play phase,
-  once per entered play phase, against another living player at base
-  distance at most one; the face selects normal, fire or thunder typed
-  damage. This is base damage only: no armor, skills, chained elemental
-  transmission or extra targets;
+  once per entered play phase unless the equipped candidate weapon is
+  诸葛连弩, against another living player within candidate directed distance
+  no greater than base one or the equipped supported weapon's printed range.
+  The face selects normal, fire or thunder typed damage. Base damage is one,
+  plus armed Wine and, only for an equipped 古锭刀 against a target who still
+  has no hand when damage is applied, its printed +1. No armor, skills,
+  chained elemental transmission, other weapon effects or extra targets;
 * the target may commit an actual ``闪`` from hand to discard to cancel any
   such Slash; otherwise its base damage is settled and the Slash discarded;
 * ``酒`` method 1 once per turn in the user's play phase commits the physical
@@ -19,7 +22,7 @@ implements only a narrow, fail-closed subset:
   the fixture rescue defaults. Living rescuers may commit actual ``桃`` method
   2 cards; the dying player itself may alternatively commit actual ``酒``
   method 2. Each committed card recovers one; unresolved dying kills the
-  target and discards their hand and equipped mounts in one batch.
+  target and discards their whole hand and equipment area in one batch.
   Dying-state skills are not implemented;
 * ``桃`` recovers one health for its wounded living user in their play phase;
 * ``无中生有`` moves the physical card to processing, then asks every living
@@ -46,16 +49,19 @@ implements only a narrow, fail-closed subset:
   roster, gives the lord its +1 maximum/starting health and exposes only the
   lord's public role plus each observer's own private role. Confirmed death
   records the candidate identity consequence: a killer of a rebel draws
-  three real cards, a lord killing a loyalist discards their hand and any
-  equipped passive candidate mounts; then terminal ``Victory`` is stored and
-  all further prototype actions are rejected. No skills, lord selection, role
-  dealing randomization or formal mode runtime;
-* ``use_equip`` may place a real printed mount from the user's hand into an
-  empty printed slot in their equipment zone. Only the passive candidate
-  mount distance profiles are allowed; weapons, armor, treasures, mount
-  replacement and all active equipment effects are rejected. Candidate
-  directional distance then affects Slash range and 顺手牵羊 eligibility.
-  Confirmed death discards the dead player's hand and equipment together.
+  three real cards, a lord killing a loyalist discards their hand and all
+  equipped cards; then terminal ``Victory`` is stored and all further
+  prototype actions are rejected. No skills, lord selection, role dealing
+  randomization or formal mode runtime;
+* ``use_equip`` may place a real printed mount or one of two fully modeled
+  candidate weapons (诸葛连弩 or 古锭刀) from the user's hand into an empty
+  printed slot in their equipment zone. Other weapons, armor, treasures,
+  replacement and every unimplemented equipment effect are rejected. Candidate
+  directional distance and supported printed attack range then affect Slash
+  targeting; 顺手牵羊 still uses candidate distance only. Confirmed death
+  discards the dead player's hand and equipment together. These weapon effects
+  are candidate interpretations of normalized historical entries, not formal
+  equipment rules.
 
 S0 effect and settlement evidence is still pending cross-review and the
 formal catalog is not frozen. Candidate directed mount distance/printed
@@ -117,8 +123,11 @@ from sgs.rules.standard_military.geometry import (
     EquipmentGeometryError,
     candidate_distance,
     candidate_mount_names,
+    candidate_weapon_names,
     equipped_mounts,
+    equipped_weapon,
     is_candidate_mount,
+    is_supported_candidate_weapon,
     printed_mount_kind,
 )
 from sgs.strategy.sdk.oracle import PolicyDecisionOracle
@@ -143,7 +152,7 @@ _SLASH_DAMAGE_NATURE = {
     THUNDER_SLASH: DamageNature.THUNDER,
 }
 MARK_NAMESPACE = "standard_military.basic_use.prototype"
-PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v6"
+PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v7"
 """Explicitly non-admitted rules version; never the selected baseline version."""
 
 type BasicUseStatus = Literal[
@@ -692,13 +701,15 @@ class BasicUsePrototype:
             if equipment:
                 for equipped in equipment:
                     name = self.state.cards[equipped].name
-                    if not is_candidate_mount(name):
+                    if not is_candidate_mount(name) and not is_supported_candidate_weapon(name):
                         raise UseRejected(
-                            "equipment effects are outside this prototype slice; "
-                            "only passive candidate mounts are supported"
+                            "equipment effects are outside this prototype slice; only passive "
+                            "candidate mounts and self-contained candidate weapons 诸葛连弩/古锭刀 "
+                            "are supported"
                         )
                 try:
                     equipped_mounts(self.state, player.id)
+                    equipped_weapon(self.state, player.id)
                 except EquipmentGeometryError as error:
                     raise UseRejected(f"unsupported equipment geometry: {error}") from error
             if self.state.cards_in(ZoneRef(ZoneKind.JUDGE, player.id)):
@@ -810,23 +821,28 @@ class BasicUsePrototype:
         return False, ()
 
     async def use_slash(self, user: PlayerId, card: CardId, target: PlayerId) -> BasicUseResult:
-        """Use a physical Slash face against one living target at prototype range one.
+        """Use a physical Slash face against one living target in candidate range.
 
         ``杀`` requests typed normal damage, ``火杀`` fire damage and ``雷杀``
-        thunder damage. Their base one damage is the only implemented effect:
-        no armor, skill or chained elemental transmission is applied. The use
-        is committed by recording this phase's Slash and moving the physical
-        card to the public processing area before asking for Evade. A policy
-        error or illegal response after commitment aborts the action without
-        rolling back that use; the card stays in processing and the table then
-        rejects further prototype actions. Lethal damage delegates to
-        :func:`resolve_basic_dying` through this table's explicit context,
-        not the fixture dying defaults. If this user committed Wine method 1
-        in the same turn and this is their next Slash, the damage request is
-        2 instead of 1 and the armed bonus is consumed on commitment,
-        whatever the damage nature or whether Evade later cancels the Slash.
-        The Slash is still discarded and the ``damaged`` result carries the
-        typed damage nature and ``damage.dying`` outcome when lethal.
+        thunder damage. Candidate directed distance must not exceed base one
+        or the equipped supported weapon's printed range. One Slash per entered
+        play phase is allowed unless an equipped candidate 诸葛连弩 removes
+        that limit. Base one damage may gain +1 from armed Wine and, when an
+        equipped candidate 古锭刀's owner damages a target whose hand is empty
+        at application, its printed +1. No armor, skill or chained elemental
+        transmission is applied; Duel damage never receives the weapon bonus.
+        The use is committed by recording this phase's Slash count and moving
+        the physical card to the public processing area before asking for
+        Evade. A policy error or illegal response after commitment aborts the
+        action without rolling back that use; the card stays in processing and
+        the table then rejects further prototype actions. Lethal damage
+        delegates to :func:`resolve_basic_dying` through this table's explicit
+        context, not the fixture dying defaults. If this user committed Wine
+        method 1 in the same turn and this is their next Slash, the Wine bonus
+        is consumed on commitment, whatever the damage nature or whether Evade
+        later cancels the Slash. The Slash is still discarded and the
+        ``damaged`` result carries the typed damage nature and
+        ``damage.dying`` outcome when lethal.
         """
 
         self._require_supported_table()
@@ -839,19 +855,21 @@ class BasicUsePrototype:
             raise UseRejected("Slash target must have positive health")
         try:
             distance = candidate_distance(self.state, user, target).distance
+            weapon = equipped_weapon(self.state, user)
         except EquipmentGeometryError as error:  # pragma: no cover - table check rejects first
             raise UseRejected(f"unsupported equipment geometry: {error}") from error
-        # Only passive mounts can be equipped here, so printed attack range is
-        # still base one. The candidate directional distance may reduce it.
-        if distance > 1:
+        attack_range = 1 if weapon is None else weapon.attack_range
+        if distance > attack_range:
             raise UseRejected(
-                "target is outside prototype candidate attack range 1 after mount distance"
+                f"target is outside prototype candidate attack range {attack_range} "
+                "after mount distance and supported printed weapon range"
             )
         mark = f"slash_used_phase_{self._play_phase_token}"
-        if self.runtime.mark(user, MARK_NAMESPACE, mark) != 0:
+        used_this_phase = self.runtime.mark(user, MARK_NAMESPACE, mark)
+        if used_this_phase != 0 and (weapon is None or not weapon.ignores_slash_limit):
             raise UseRejected("prototype permits one Slash use per entered play phase")
 
-        self.runtime.set_mark(user, MARK_NAMESPACE, mark, 1)
+        self.runtime.set_mark(user, MARK_NAMESPACE, mark, used_this_phase + 1)
         pending_key = "wine_pending_turn_plus_one"
         bonus = self.runtime.mark(user, MARK_NAMESPACE, pending_key) == self.state.turn_number + 1
         if bonus:
@@ -900,6 +918,10 @@ class BasicUsePrototype:
             return BasicUseResult("evaded", user, card, (target,), response_card=chosen)
 
         amount = 2 if bonus else 1
+        if weapon is not None and weapon.empty_hand_slash_bonus and not self.state.hand(target):
+            # Candidate 古锭刀 contribution is applied only to damage actually
+            # about to be dealt by this Slash; an Evade already returned above.
+            amount += weapon.empty_hand_slash_bonus
         damage = await self.context.damage(
             user,
             target,
@@ -1188,25 +1210,39 @@ class BasicUsePrototype:
         )
 
     async def use_equip(self, user: PlayerId, card: CardId) -> BasicUseResult:
-        """Equip a passive candidate mount into its empty printed slot.
+        """Equip a candidate mount or fully modeled candidate weapon into an empty slot.
 
-        Requires the living user's own entered play phase and a real target
-        mount (赤兔/大宛/紫骍 offensive or 的卢/绝影/爪黄飞电/骅骝 defensive) in
-        their hand. The corresponding slot must be empty: replacing equipment
-        is not implemented. The physical card moves directly from hand to the
-        public equipment zone; it is not a trick, so no nullification chain is
-        opened and no usage counter is written. Weapons, armor and treasures
-        remain unsupported because their effects are not modeled. A mount has
-        only its candidate directional distance delta; all skills ignored.
+        Requires the living user's own entered play phase and a real physical
+        candidate mount (赤兔/大宛/紫骍 offensive or 的卢/绝影/爪黄飞电/骅骝
+        defensive) or supported candidate weapon (诸葛连弩 or 古锭刀) in hand.
+        The corresponding printed slot must be empty: replacement is not
+        implemented. The physical card moves directly from hand to the public
+        equipment zone; it is not a trick, so no nullification chain is opened
+        and no usage counter is written. Those weapons are admitted only
+        because their complete normalized effects fit this prototype; other
+        weapons, armor and treasures remain rejected rather than treated as
+        stat-only cards. Candidate mounts contribute only directional distance;
+        the two weapons contribute printed range and their documented narrow
+        candidate effects. All skills are ignored.
         """
 
         self._require_supported_table()
-        self._require_play_card(user, card, candidate_mount_names(), label="坐骑")
+        allowed = candidate_mount_names() | candidate_weapon_names()
+        self._require_play_card(user, card, allowed, label="可执行的候选装备")
         name = self.state.cards[card].name
-        kind = printed_mount_kind(name)
-        if kind is None:  # pragma: no cover - physical-card name checked above
-            raise UseRejected("use_equip requires a physical candidate 坐骑")
-        if any(item.kind == kind for item in equipped_mounts(self.state, user)):
+        mount_kind = printed_mount_kind(name)
+        if mount_kind is not None:
+            kind: str = mount_kind
+            occupied = any(item.kind == kind for item in equipped_mounts(self.state, user))
+        elif is_supported_candidate_weapon(name):
+            kind = "weapon"
+            try:
+                occupied = equipped_weapon(self.state, user) is not None
+            except EquipmentGeometryError as error:  # pragma: no cover - table validated
+                raise UseRejected(f"unsupported equipment geometry: {error}") from error
+        else:  # pragma: no cover - physical-card name checked above
+            raise UseRejected("use_equip requires a physical supported candidate equipment card")
+        if occupied:
             raise UseRejected(
                 f"prototype does not implement replacing an occupied {kind} equipment slot"
             )

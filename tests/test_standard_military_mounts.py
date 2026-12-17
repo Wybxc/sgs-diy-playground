@@ -67,7 +67,7 @@ def test_use_equip_moves_real_passive_mounts_to_empty_slots_and_rejects_other_ca
         _assert_rejected_without_change(
             table,
             table.use_equip(P1, card.id),
-            "requires a physical 坐骑",
+            "requires a physical 可执行的候选装备",
         )
     assert _equipment(table, P1) == () and _discard(table) == () and _processing(table) == ()
 
@@ -163,7 +163,10 @@ def test_defensive_mount_blocks_incoming_slash_and_snatch_but_not_owner_outgoing
 
     assert candidate_distance(table.state, P1, P2).distance == 2
     snapshot, count = _slot_snapshot(table)
-    with pytest.raises(UseRejected, match="candidate attack range 1 after mount distance"):
+    with pytest.raises(
+        UseRejected,
+        match="candidate attack range 1 after mount distance and supported printed weapon range",
+    ):
         drive(table.runtime, table.use_slash(P1, incoming_slash.id, P2))
     with pytest.raises(UseRejected, match="candidate distance 1 after mounts"):
         drive(table.runtime, table.use_snatch(P1, snatch.id, P2))
