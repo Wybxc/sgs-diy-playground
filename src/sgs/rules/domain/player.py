@@ -8,6 +8,7 @@ the invocation closes, its operations raise ``InvocationClosedError``.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -50,6 +51,35 @@ class BoundPlayer:
     def name(self) -> str:
         self._context._ensure_open()
         return self._context.player_name(self.id)
+
+    @property
+    def instance(self) -> int:
+        """The granted skill instance whose active execution uses this proxy."""
+
+        self._context._ensure_open()
+        return self._context.instance
+
+    def is_play_phase(self) -> bool:
+        self._context._ensure_open()
+        return self._context.is_play_phase(self.id)
+
+    def counter(self, name: str) -> int:
+        """Read a counter attached to this actor and the current skill grant."""
+
+        self._context._ensure_open()
+        return self._context.counter(self.id, self.instance, name)
+
+    def set_counter(self, name: str, value: int) -> int:
+        self._context._ensure_open()
+        return self._context.set_counter(self.id, self.instance, name, value)
+
+    async def record_use(
+        self, *, summary: str, details: Mapping[str, object] | None = None
+    ) -> None:
+        """Record a public skill-use fact for the current grant."""
+
+        self._context._ensure_open()
+        await self._context.record_use(summary=summary, details=details)
 
     @property
     def hp(self) -> int:

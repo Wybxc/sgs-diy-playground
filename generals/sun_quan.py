@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from sgs.contracts.ids import PlayerId, SkillId
-from sgs.rules.domain import RuleContext, RuleViolation, SkillContext
+from sgs.rules.domain import BoundPlayer, RuleContext, RuleViolation
 from sgs.rules.sdk import ActiveOffer, General, active_execute, active_offers
 
 ZHIHENG = SkillId("standard.zhiheng")
@@ -29,33 +29,27 @@ class SunQuan(General):
         return (ActiveOffer("zhiheng", "制衡：弃置任意张手牌，然后摸等量的牌"),)
 
     @active_execute(ZHIHENG, "制衡")
-    async def zhiheng_execute(self, ctx: SkillContext, offer: ActiveOffer) -> None:
+    async def zhiheng_execute(self: BoundPlayer, offer: ActiveOffer) -> None:
         del offer
-        player = ctx.owner
-        instance = ctx.instance
-        if not ctx.is_play_phase(player):
+        if not self.is_play_phase():
             msg = "制衡 can only be activated in the owner's play phase"
             raise RuleViolation(msg)
-        if ctx.counter(player, instance, TURN_USED) != 0:
+        if self.counter(TURN_USED) != 0:
             msg = "制衡 has already been used this turn"
             raise RuleViolation(msg)
-        hand = ctx.hand(player)
+        hand = self.hand
         if not hand:
             msg = "制衡 needs at least one card to discard"
             raise RuleViolation(msg)
 
-        ctx.set_counter(player, instance, TURN_USED, 1)
-        chosen = await ctx.discard_hand_cards(
-            player,
-            count=(1, len(hand)),
+        self.set_counter(TURN_USED, 1)
+        chosen = await self.discard_hand(
+            (1, len(hand)),
             prompt="制衡：选择任意张牌弃置，然后摸等量的牌",
-            options_prompt="选择要弃置的牌",
-            decision_reason="zhiheng_discard",
-            reason="制衡：弃置牌",
-            actor=player,
+            message="制衡：弃置牌",
         )
-        await ctx.draw_with_recycle(player, len(chosen), reason="制衡：摸牌")
-        await ctx.record_use(
+        await self.draw(len(chosen), message="制衡：摸牌")
+        await self.record_use(
             summary="制衡：弃置并摸等量的牌",
             details={"discarded": [int(card) for card in chosen], "drawn": len(chosen)},
         )

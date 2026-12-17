@@ -54,7 +54,7 @@ class DemoPolicy:
                 if "受到" in option.label:
                     return pick(option.handle)
             return pick(choice.options[-1].handle)
-        if reason == "zhiheng_discard" and choice.kind == "subset":
+        if reason == "standard.zhiheng/discard" and choice.kind == "subset":
             count = min(2, len(choice.options))
             return self._pick_cheapest(choice, count)
         if reason in ("discard", "standard.ganglie/discard") and choice.kind == "subset":

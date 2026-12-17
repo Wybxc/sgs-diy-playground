@@ -184,7 +184,7 @@ def test_zhiheng_once_per_turn_discards_any_chosen_subset_then_draws_the_same_co
 
     def sun_quan(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
         del observation
-        if request.context.reason == "zhiheng_discard":
+        if request.context.reason == "standard.zhiheng/discard":
             handles = tuple(pick(option_named(view, text)) for text in chosen_labels)
             return Selection("list", items=handles)
         raise AssertionError(f"unexpected decision {request.context.reason}")
@@ -239,7 +239,7 @@ def test_zhiheng_once_per_turn_discards_any_chosen_subset_then_draws_the_same_co
         if isinstance(option.value, UseActive) and option.value.skill == ZHIHENG
     ]
     decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
-    assert [record.context for record in decisions] == ["zhiheng_discard"]
+    assert [record.context for record in decisions] == ["standard.zhiheng/discard"]
     assert isinstance(decisions[0].selected, Selection)
     assert decisions[0].selected.kind == "list" and len(decisions[0].selected.items) == 2
 

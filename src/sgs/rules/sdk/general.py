@@ -311,8 +311,11 @@ def _active_offers(
 
 
 def _active_execute(
-    bound: Callable[..., Any], skill: SkillId
+    bound: Callable[..., Any], raw: Callable[..., Any], skill: SkillId
 ) -> Callable[[Any, PlayerId, int, ActiveOffer], Awaitable[None]]:
+    first = next(iter(inspect.signature(raw).parameters.values()))
+    bound_self = first.annotation in {"BoundPlayer", BoundPlayer}
+
     async def execute(runtime: Any, player: PlayerId, instance: int, offer: ActiveOffer) -> None:
         async with runtime.invocation(skill=skill, owner=player, instance=instance) as scope:
             ctx = SkillContext(
@@ -322,7 +325,10 @@ def _active_execute(
                 instance=instance,
                 invocation=scope.id,
             )
-            await bound(ctx, offer)
+            if bound_self:
+                await raw(BoundPlayer(PlayerRef(player), ctx), offer)
+            else:
+                await bound(ctx, offer)
 
     return execute
 
@@ -384,7 +390,7 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
                 raise fail("active execution must be async")
             if execute is not None:
                 raise fail("only one active execution method is allowed per skill")
-            execute = _active_execute(bound, skill_id)
+            execute = _active_execute(bound, raw, skill_id)
         else:
             raise fail(f"unknown capability {part!r}")
 
