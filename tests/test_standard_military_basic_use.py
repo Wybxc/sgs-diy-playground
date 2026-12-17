@@ -463,29 +463,17 @@ def test_insight_draws_the_top_two_target_cards_without_decisions_or_recycling()
     assert table.state.cards_in(ZoneRef(ZoneKind.DECK)) == deck_before[2:]
     assert _discard(table) == (insight.id,) and _processing(table) == ()
     assert table.state.players[P1].health == 4 and table.state.players[P2].health == 4
-    assert _timings(table) == ["cards_moved", "cards_moved", "cards_drawn"]
+    assert _timings(table) == [
+        "cards_moved",
+        "cards_moved",
+        "cards_drawn",
+        "cards_moved",
+    ]
     assert _decisions(table) == []
     assert not any(isinstance(record, InvocationRecord) for record in table.recorder.records)
 
 
-def test_insight_rejects_nullify_availability_or_short_deck_before_committing() -> None:
-    deck = build_target_deck()
-    insight = _one(deck, INSIGHT)
-    nullify = _one(deck, NULLIFY)
-    table = _table()
-    _give(table, P1, insight)
-    _give(table, P2, nullify)
-    table.enter_play(1, P1)
-    _assert_rejected_without_change(
-        table, table.use_insight(P1, insight.id), "无懈可击 response is outside"
-    )
-    # Held by the user is also fail-closed; no nullification response is modeled.
-    table.state.move_cards((nullify.id,), ZoneRef(ZoneKind.HAND, P1))
-    _assert_rejected_without_change(
-        table, table.use_insight(P1, insight.id), "无懈可击 response is outside"
-    )
-    assert table.state.cards_in(ZoneRef(ZoneKind.DISCARD)) == () and _timings(table) == []
-
+def test_insight_rejects_short_deck_before_committing() -> None:
     short = _table(deck=build_target_deck())
     short_insight = _one(build_target_deck(), INSIGHT)
     _give(short, P1, short_insight)

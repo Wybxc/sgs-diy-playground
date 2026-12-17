@@ -19,17 +19,22 @@ implements only a narrow, fail-closed subset:
   method 2. Each committed card recovers one; unresolved dying kills the
   target and discards their hand. Dying-state skills are not implemented;
 * ``桃`` recovers one health for its wounded living user in their play phase;
-* ``无中生有`` draws two cards from the existing deck, without recycling or
-  a 无懈可击 response.
+* ``无中生有`` moves the physical card to processing, then asks every living
+  player for an actual ``无懈可击`` response. Each committed 无懈可击 opens
+  its own nested before-effect response against that physical card; only
+  an uncanceled outermost 无懈可击 stops the two-card draw. All physical
+  Wuxie cards settle to discard in nested (innermost-first) order.
 
 S0 effect and settlement evidence is still pending cross-review and the
 formal catalog is not frozen. The base-distance/range rule, per-phase usage
 accounting and atomicity on abandoned responses remain prototype hypotheses.
 Dying response-window order and Peach/Wine method 2 eligibility follow the
 historical draft's ``sn=118``/``sn=121`` to the extent implemented below, but
-skills and full death consequences are absent. This module establishes no
-formal coverage claim and unsupported interactions are rejected, never
-approximated with fixture skills.
+skills and full death consequences are absent. The 无懈可击 candidate follows
+the same draft's general response-order and before-effect rules
+(``sn=112``/``sn=117``/``sn=122``) only for this single-target trick. This
+module establishes no formal coverage claim and unsupported interactions are
+rejected, never approximated with fixture skills.
 """
 
 from __future__ import annotations
@@ -69,14 +74,30 @@ WINE = "酒"
 INSIGHT = "无中生有"
 NULLIFY = "无懈可击"
 MARK_NAMESPACE = "standard_military.basic_use.prototype"
-PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v0"
+PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v1"
 """Explicitly non-admitted rules version; never the selected baseline version."""
 
-type BasicUseStatus = Literal["damaged", "evaded", "healed", "wine_armed", "drawn"]
+type BasicUseStatus = Literal["damaged", "evaded", "healed", "wine_armed", "drawn", "nullified"]
 
 
 class UseRejected(ValueError):
     """A requested prototype action is illegal or uses an unsupported rule."""
+
+
+@dataclass(frozen=True, slots=True)
+class NullificationUse:
+    """One physical 无懈可击 committed against a public trick card.
+
+    ``target_card`` is the original trick or the immediately preceding
+    无懈可击. ``effective`` is true only if no nested 无懈可击 canceled this
+    use, so it took effect against its target. This is a prototype result, not
+    a formal event or Outcome schema.
+    """
+
+    user: PlayerId
+    card: CardId
+    target_card: CardId
+    effective: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,9 +106,12 @@ class BasicUseResult:
 
     ``damage`` is present only for an un-evaded Slash, ``response_card`` only
     for an Evade actually committed, ``recovery`` only for play-phase Peach and
-    ``drawn`` only for a completed 无中生有. ``wine_armed`` means Wine method 1
-    has been committed for this turn; its +1 is observable on the next Slash's
-    ``damage.requested``. This is not a formal event or Outcome schema.
+    ``drawn`` only for an uncanceled 无中生有. ``nullifications`` lists every
+    actually committed 无懈可击 in chronological commitment order (empty when
+    none was used), including a chain that ultimately failed to cancel the
+    trick. ``wine_armed`` means Wine method 1 has been committed for this turn;
+    its +1 is observable on the next Slash's ``damage.requested``. This is not
+    a formal event or Outcome schema.
     """
 
     status: BasicUseStatus
@@ -98,6 +122,7 @@ class BasicUseResult:
     response_card: CardId | None = None
     recovery: RecoveryOutcome | None = None
     drawn: tuple[CardId, ...] = ()
+    nullifications: tuple[NullificationUse, ...] = ()
 
 
 def alive_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -389,12 +414,89 @@ class BasicUsePrototype:
         if self.state.cards[card].name != name:
             raise UseRejected(f"this prototype action requires a physical {name}")
 
-    def _has_nullify_response(self) -> bool:
-        return any(
-            self.state.cards[card].name == NULLIFY
-            for player in self.state.alive_players()
-            for card in self.state.hand(player.id)
+    async def _resolve_nullification(
+        self, target_card: CardId
+    ) -> tuple[bool, tuple[NullificationUse, ...]]:
+        """Resolve one before-effect response window around ``target_card``.
+
+        The selected historical draft (``sn=112``) orders multiple characters
+        responding at one timing from the current turn player counterclockwise
+        (ascending prototype seats). The draft explicitly notes that some
+        online implementations use a different Wuxie prompt; this candidate
+        follows the general rule, starting every nested window afresh at the
+        turn player. Each living player holding at least one physical
+        无懈可击 is offered their own cards once. Declines advance the cursor;
+        the first actual use immediately starts the nested use flow of that
+        无懈可击, whose target is ``target_card``. As in the draft's
+        before-effect flow (``sn=117``), the outer window ends when that
+        response card's use flow finishes, so it does not resume for others.
+
+        Returns ``(canceled, uses)`` where ``canceled`` says whether an
+        effective 无懈可击 took effect against ``target_card``, and ``uses``
+        contains every commitment in this nested chain in chronological order.
+        The caller has already put ``target_card`` in the public processing
+        zone. A rejected policy answer propagates without rolling back an
+        already accepted use; processing cards then make the table fail closed.
+        """
+
+        state = self.state
+        processing = state.cards_in(ZoneRef(ZoneKind.PROCESSING))
+        if target_card not in processing:
+            raise RuleViolation("prototype nullification target must be in processing")
+        current = state.current_player
+        if current is None:
+            raise RuleViolation("prototype nullification requires a current turn player")
+        seats = tuple(
+            player.id
+            for player in sorted(state.players.values(), key=lambda item: item.seat)
+            if player.alive
         )
+        if current not in seats:
+            raise RuleViolation("prototype nullification requires a living current turn player")
+        positions = {player: index for index, player in enumerate(seats)}
+        target_name = state.cards[target_card].name
+        cursor = current
+        for _ in range(len(seats)):
+            responder = cursor
+            held_nullifiers = tuple(
+                card for card in state.hand(responder) if state.cards[card].name == NULLIFY
+            )
+            chosen: CardId | None = None
+            if held_nullifiers:
+                options: tuple[ChoiceOption[CardId], ...] = tuple(
+                    ChoiceOption(f"使用{describe(state.cards[card])}", card)
+                    for card in held_nullifiers
+                )
+                chosen = await self.context.choose(
+                    responder,
+                    Optional(
+                        f"是否使用一张【无懈可击】抵消【{target_name}】？",
+                        Options("请选择要使用的【无懈可击】", options),
+                    ),
+                    reason="standard_military.prototype/nullify",
+                )
+            if chosen is not None:
+                if chosen not in held_nullifiers or chosen not in state.hand(responder):
+                    raise UseRejected("nullification response no longer selects a held 无懈可击")
+                await self.runtime.move_cards(
+                    (chosen,),
+                    ZoneRef(ZoneKind.PROCESSING),
+                    reason="basic-use prototype: commit 无懈可击 use",
+                    actor=responder,
+                )
+                canceled_nested, nested_uses = await self._resolve_nullification(chosen)
+                effective = not canceled_nested
+                disposition = "takes effect" if effective else "is canceled"
+                await self.runtime.move_cards(
+                    (chosen,),
+                    ZoneRef(ZoneKind.DISCARD),
+                    reason=f"basic-use prototype: 无懈可击 {disposition}; placed in discard",
+                    actor=responder,
+                )
+                committed = NullificationUse(responder, chosen, target_card, effective)
+                return effective, (committed, *nested_uses)
+            cursor = seats[(positions[responder] + 1) % len(seats)]
+        return False, ()
 
     async def use_slash(self, user: PlayerId, card: CardId, target: PlayerId) -> BasicUseResult:
         """Use normal Slash against one living target at prototype range one.
@@ -533,25 +635,53 @@ class BasicUsePrototype:
         return BasicUseResult("healed", user, card, (user,), recovery=recovery)
 
     async def use_insight(self, user: PlayerId, card: CardId) -> BasicUseResult:
-        """Use 无中生有 only when two deck cards and no 无懈可击 response exist."""
+        """Use 无中生有 with nested 无懈可击 responses before its draw effect.
+
+        The pre-commit deck check still requires two existing deck cards even
+        if the trick later gets canceled: recycling is outside this slice.
+        After the physical trick is committed to processing, every living
+        seat may use actual 无懈可击 cards through the candidate nested window
+        in :meth:`_resolve_nullification`. An uncanceled 无懈可击 chain ends in
+        ``status="nullified"`` with no draw; otherwise the real top two cards
+        are drawn and the trick goes to discard after its effect. Either way
+        the physical trick leaves processing only when its use flow finishes.
+        "无中生有" is never itself an available Wuxie response; only physical
+        无懈可击 in hand can be committed. Skills, other tricks, recycling and
+        multi-target timing are not modeled by this candidate.
+        """
 
         self._require_supported_table()
         self._require_play_card(user, card, INSIGHT)
         deck = self.state.cards_in(ZoneRef(ZoneKind.DECK))
         if len(deck) < 2:
             raise UseRejected("prototype draw needs two cards already in the deck; no recycle")
-        if self._has_nullify_response():
-            raise UseRejected("无懈可击 response is outside this prototype slice")
         await self.runtime.move_cards(
             (card,),
-            ZoneRef(ZoneKind.DISCARD),
-            reason="basic-use prototype: 无中生有 used",
+            ZoneRef(ZoneKind.PROCESSING),
+            reason="basic-use prototype: commit 无中生有 use",
             actor=user,
         )
+        canceled, nullifications = await self._resolve_nullification(card)
+        if canceled:
+            await self.runtime.move_cards(
+                (card,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason="basic-use prototype: 无中生有 canceled by 无懈可击; placed in discard",
+                actor=user,
+            )
+            return BasicUseResult("nullified", user, card, (user,), nullifications=nullifications)
         drawn = await self.runtime.draw_cards(
             user, 2, reason="basic-use prototype: 无中生有 draws 2"
         )
-        return BasicUseResult("drawn", user, card, (user,), drawn=drawn)
+        await self.runtime.move_cards(
+            (card,),
+            ZoneRef(ZoneKind.DISCARD),
+            reason="basic-use prototype: 无中生有 resolved and placed in discard",
+            actor=user,
+        )
+        return BasicUseResult(
+            "drawn", user, card, (user,), drawn=drawn, nullifications=nullifications
+        )
 
 
 __all__ = [
@@ -565,6 +695,7 @@ __all__ = [
     "WINE",
     "BasicUsePrototype",
     "BasicUseResult",
+    "NullificationUse",
     "UseRejected",
     "alive_distance",
     "resolve_basic_dying",
