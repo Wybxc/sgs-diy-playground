@@ -18,6 +18,7 @@ from .errors import RuleViolation
 
 if TYPE_CHECKING:
     from sgs.engine.state import Card
+    from sgs.rules.sdk.types import SelectedCards
 
     from .actions import ActionOption, BoundAction
     from .damage import DamageNature, DamageOutcome
@@ -103,6 +104,13 @@ class BoundPlayer:
         self._context._ensure_open()
         return self._context.hand(self.id)
 
+    @property
+    def equipment(self) -> tuple[CardId, ...]:
+        """Trusted rule-author view of this role's equipment-zone cards."""
+
+        self._context._ensure_open()
+        return self._context.equipment(self.id)
+
     def player(self, player: PlayerId) -> BoundPlayer:
         """Bind another role to the same active invocation for passing as a target."""
 
@@ -156,6 +164,25 @@ class BoundPlayer:
             reason=visible_message,
             actor=self.id,
         )
+
+    def discard_selected(
+        self, selected: SelectedCards, *, message: str
+    ) -> BoundAction[tuple[CardId, ...]]:
+        """Discard cards already accepted by an active parameter decision."""
+
+        from sgs.rules.sdk.types import SelectedCards
+
+        from .actions import DiscardSelectedCards
+
+        self._context._ensure_open()
+        if not isinstance(selected, SelectedCards):
+            msg = "discard_selected needs the SelectedCards accepted before commit"
+            raise RuleViolation(msg)
+        return DiscardSelectedCards(
+            actor=self.id,
+            cards=selected.cards,
+            reason=message,
+        ).bind(self._context)
 
     def draw(self, count: int, *, message: str | None = None) -> BoundAction[tuple[CardId, ...]]:
         self._context._ensure_open()

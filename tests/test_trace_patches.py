@@ -111,13 +111,13 @@ def test_invalid_operations_fail_loudly_instead_of_guessing() -> None:
     assert snapshot == {"items": [1], "scalar": 5}
 
 
-def test_real_trace_is_schema_v4_with_structured_record_roundtrip() -> None:
-    assert SCHEMA_VERSION == 4
+def test_real_trace_is_schema_v5_with_structured_record_roundtrip() -> None:
+    assert SCHEMA_VERSION == 5
     document = run_fixture_game(
         FixtureConfig(seed=7, game_id="patch-roundtrip", generals=("孙权", "夏侯惇")),
         {PlayerId(1): DemoPolicy(1), PlayerId(2): DemoPolicy(2)},
     ).document
-    assert document.schema_version == 4
+    assert document.schema_version == 5
     assert document.invocations and document.invocations[0].kind == "invocation"
     raw = document_to_dict(document)
     state_records = [record for record in raw["records"] if record["kind"] == "state"]
@@ -145,7 +145,7 @@ def test_old_or_malformed_state_records_are_rejected_not_reinterpreted() -> None
     old["schema_version"] = 1
     with pytest.raises(ValueError, match="unsupported trace schema version 1"):
         document_from_dict(old)
-    for unsupported in (2, 3):
+    for unsupported in (2, 3, 4):
         structured_only = copy.deepcopy(raw)
         structured_only["schema_version"] = unsupported
         with pytest.raises(ValueError, match=f"unsupported trace schema version {unsupported}"):

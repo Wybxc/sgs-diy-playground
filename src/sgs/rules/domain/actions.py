@@ -375,6 +375,80 @@ class Judge(Action["Card"]):
         )
 
 
+def _validate_selected_discard(
+    ctx: RuleContext, actor: PlayerId, cards: tuple[CardId, ...]
+) -> tuple[ZoneKind, ...]:
+    state = ctx._engine.state
+    if actor not in state.players or not state.players[actor].alive:
+        msg = f"cannot discard selected cards for unavailable player {actor!r}"
+        raise RuleViolation(msg)
+    if not cards or len(set(cards)) != len(cards):
+        msg = "selected discard needs a non-empty tuple of distinct cards"
+        raise RuleViolation(msg)
+    origins: list[ZoneKind] = []
+    for card in cards:
+        zone = state.locations.get(card)
+        if (
+            not isinstance(zone, ZoneRef)
+            or zone.owner != actor
+            or zone.kind not in {ZoneKind.HAND, ZoneKind.EQUIPMENT}
+        ):
+            msg = f"selected card {card} is not in the actor's hand or equipment zone"
+            raise RuleViolation(msg)
+        origins.append(zone.kind)
+    return tuple(origins)
+
+
+@dataclass(frozen=True, slots=True)
+class DiscardSelectedCards(Action[tuple[CardId, ...]]):
+    """Discard already chosen cards from their actor's hand or equipment zone.
+
+    This is the cost/action half of a pre-committed selection; it never asks a
+    second question. Legality is rechecked when available or executed.
+    """
+
+    actor: PlayerId
+    cards: tuple[CardId, ...]
+    reason: str
+    source_skill: SkillId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("DiscardSelectedCards needs a non-empty visible reason")
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        _validate_selected_discard(ctx, self.actor, self.cards)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "discard_cards",
+            (
+                ("player", int(self.actor)),
+                ("zone", "selected_owned"),
+                ("count", len(self.cards)),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> tuple[CardId, ...]:
+        _validate_selected_discard(ctx, self.actor, self.cards)
+        await ctx._engine.move_cards(
+            self.cards,
+            ZoneRef(ZoneKind.DISCARD),
+            reason=self.reason,
+            actor=self.actor,
+            source_skill=self._effective_skill(ctx),
+            placement="append",
+        )
+        return self.cards
+
+
 @dataclass(frozen=True, slots=True)
 class ActionOption[T]:
     """One labelled offer; an Action is bound to the offering scope when chosen."""
@@ -402,6 +476,7 @@ __all__ = [
     "BoundAction",
     "DealDamage",
     "DiscardHandCards",
+    "DiscardSelectedCards",
     "DrawCards",
     "Judge",
     "option",

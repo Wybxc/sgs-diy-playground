@@ -6,7 +6,7 @@ from typing import Any, Literal
 from .choice import ChoiceView, Selection
 from .ids import CardId, DecisionId, EventId, InvocationId, PlayerId, SkillId
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 Json = Any
 StatePathSegment = str | int
 StatePath = tuple[StatePathSegment, ...]
@@ -95,17 +95,20 @@ class ChanceRecord:
     kind: Literal["chance"] = "chance"
 
 
-InvocationStatus = Literal["opportunity", "started", "completed", "failed"]
+InvocationStatus = Literal["opportunity", "committed", "declined", "started", "completed", "failed"]
 
 
 @dataclass(frozen=True)
 class InvocationRecord:
-    """One stage of a collected skill opportunity or actual invocation.
+    """One stage of a skill opportunity, activation, or entered handler.
 
-    ``parent`` is the invocation active when this one was entered. A trigger
-    has an ``opportunity`` record before ``started``; an actively executed
-    skill starts without an opportunity record. ``completed`` means the handler
-    returned, not that its gameplay effect succeeded or was beneficial.
+    ``opportunity`` marks a trigger collected for resolution. A parameterized
+    active skill has an explicit pre-commit decision: accepted parameters emit
+    ``committed`` before handler ``started``; an optional none answer emits
+    ``declined`` without entering the handler or charging its limit. Legacy
+    trigger and active paths still begin at ``started`` and do not claim a
+    commit occurred. ``completed`` means only that the handler returned, not
+    that its effect succeeded or was beneficial; ``failed`` means it raised.
     """
 
     seq: int

@@ -204,6 +204,68 @@ class GameRuntime:
                 event_id=cause,
             )
 
+    @asynccontextmanager
+    async def committed_invocation(
+        self,
+        *,
+        skill: SkillId,
+        owner: PlayerId,
+        instance: int,
+        counter: str | None = None,
+    ) -> AsyncGenerator[InvocationScope]:
+        """Enter the handler only after pre-commit parameters were accepted.
+
+        With ``counter`` the one-per-turn limit is consumed before the commit
+        record is emitted. The subsequent ``started/completed/failed`` records
+        share this invocation id. A failed handler does not refund the limit.
+        """
+
+        if counter is not None and self.counter(owner, instance, counter) != 0:
+            msg = f"active limit {counter!r} was already consumed"
+            raise ValueError(msg)
+        invocation_id = InvocationId(self._next_invocation + 1)
+        self._next_invocation += 1
+        if counter is not None:
+            self.set_counter(owner, instance, counter, 1)
+        parent = self.current_invocation_id
+        cause = None if self.current_event is None else self.current_event.id
+        self._record_invocation(
+            invocation_id,
+            skill=skill,
+            owner=owner,
+            instance=instance,
+            status="committed",
+            parent=parent,
+            event_id=cause,
+        )
+        async with self.invocation(
+            skill=skill,
+            owner=owner,
+            instance=instance,
+            event_id=cause,
+            invocation_id=invocation_id,
+        ) as scope:
+            yield scope
+
+    def record_declined_invocation(
+        self, *, skill: SkillId, owner: PlayerId, instance: int
+    ) -> InvocationId:
+        """Record an explicit pre-commit decline without starting a handler."""
+
+        invocation_id = InvocationId(self._next_invocation + 1)
+        self._next_invocation += 1
+        cause = None if self.current_event is None else self.current_event.id
+        self._record_invocation(
+            invocation_id,
+            skill=skill,
+            owner=owner,
+            instance=instance,
+            status="declined",
+            parent=self.current_invocation_id,
+            event_id=cause,
+        )
+        return invocation_id
+
     def _record(self, record: Any) -> None:
         self._recorder.add(record)
 

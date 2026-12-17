@@ -5,11 +5,11 @@
 ## 现在能做什么
 
 - 面向作者的领域层：武将只依赖 SDK、领域操作与公共契约，不直接接引擎运行时、牌区或事件 payload；`RuleContext` 提供受控领域操作，`SkillContext` 绑定当前技能拥有者、授予实例与发动作用域，自动传播技能归因并拒绝作用域结束后的操作。伤害提案不可变，写入由窗口内 `DamageEditor` 独占，结果区分即时扣血与最终体力。
-- 行动语义首段：`sgs.rules.authoring` 公开当前已实现的作者接口；`DealDamage`/`DiscardHandCards`/`DrawCards`/`Judge` 是不可变惰性 Action，可检查可用性、给出不含隐藏牌的 `ActionView`，执行时重新校验。`choose_one` 只向策略提供当前可用行动，自动过滤不可用选项，并记录其结构化语义；`ActionView` 是 Trace v4 的公共契约。纯 Action 与不可重绑的 `BoundAction` 已分离；`PlayerRef`/`BoundPlayer` 将稳定角色身份与短生命周期技能权限组合，刚烈的第二段弃牌或受伤已用绑定 `self`/`source` 写成 `source.choose_one(... source.discard_hand(...) self.damage(...))`，刚烈整段方法已不再接收 `ctx`：显式 `self.confirm` 询问、惰性 `self.judge`、`source.choose_one` 择优与 `self.damage` 均经绑定角色完成。关闭 Invocation 后代理读与行动均拒绝。
+- 行动语义首段：`sgs.rules.authoring` 公开当前已实现的作者接口；`DealDamage`/`DiscardHandCards`/`DrawCards`/`Judge` 是不可变惰性 Action，可检查可用性、给出不含隐藏牌的 `ActionView`，执行时重新校验。`choose_one` 只向策略提供当前可用行动，自动过滤不可用选项，并记录其结构化语义；`ActionView` 由 Trace v5 保留。纯 Action 与不可重绑的 `BoundAction` 已分离；`PlayerRef`/`BoundPlayer` 将稳定角色身份与短生命周期技能权限组合，刚烈的第二段弃牌或受伤已用绑定 `self`/`source` 写成 `source.choose_one(... source.discard_hand(...) self.damage(...))`，刚烈整段方法已不再接收 `ctx`：显式 `self.confirm` 询问、惰性 `self.judge`、`source.choose_one` 择优与 `self.damage` 均经绑定角色完成。关闭 Invocation 后代理读与行动均拒绝。制衡已改为在提交前用 `SelectOwnCards` 声明可选牌区/数量，经 `active_execute(..., parameters=..., limit=OncePerTurn())` 接受手牌或装备区牌后才写入 `committed`；`discard_selected` 原子弃置已选牌，随后摸等量牌。
 - 无事件循环的 one-shot Effect 驱动：`src/sgs/effects`。规则与策略使用不同的处理器，未知效果显式报错。
 - 规则侧 `Choice`／公开 `ChoiceView` 分离：选项句柄按决策签发，不含内部值或谓词；策略返回纯数据 `Selection`，规则再次校验。
 - 私有状态、原子批量移牌、嵌套事件与父事件链、调度器、修正器确定性组合、技能授予实例。
-- 观察投影、集中记录、JSON 轨迹（schema v4）、从开局逐条校验的确定性重放；轨迹用保真结构化操作记录状态变更，并记录技能触发机会、处理器进入/完成或失败、嵌套发动及决策/事件/状态/随机归因；随机数使用跨解释器一致的整数流，不依赖 `random` 实现或哈希顺序。
+- 观察投影、集中记录、JSON 轨迹（schema v5）、从开局逐条校验的确定性重放；轨迹用保真结构化操作记录状态变更，并记录技能触发机会、参数化主动技的提交/拒绝、处理器进入/完成或失败、嵌套发动及决策/事件/状态/随机归因；随机数使用跨解释器一致的整数流，不依赖 `random` 实现或哈希顺序。
 - 一份自然对局轨迹可以离线统计结果、判定、主动技、决策漏斗和移牌记录；同一进程不重新模拟即可反复分析。
 - 动态扩展装载：`ExtensionLoader` 用 `importlib` 加载可信 Python 扩展，生成内容摘要和不可变 `ContentBundle`；`RuleBook` 只能从快照构建。
 - 正式实验准入检查（S0.6 机制）：从候选清单派生 130 条规则义务（含身份模式 6 条、结算／修正／计数 16 条），校验台账版本、实现与测试引用是否齐全；当前真实结果为 `blocked`，夹具不计入覆盖。详见 [覆盖门禁说明](docs/coverage-gate.md)。
@@ -19,7 +19,7 @@
 夹具是**非官方的双人运行时测试环境**，只用于验证引擎机制：
 
 - 牌面来自标准版真实牌：杀、闪、桃、无中生有的 57 张实际花色点数副本；实现了出牌阶段使用杀、闪响应、桃回复与濒死救援、无中生有摸牌、基础弃牌和死亡。
-- 武将和技能是标准版真实内容：关羽「武圣」、张飞「咆哮」、孙权「制衡」、夏侯惇「刚烈」。每名武将是顶层 `generals/` 中独立的一个类，元数据与已实现技能全部写在类内；各模块与 [generals/README.md](generals/README.md) 说明夹具覆盖范围，不代表完整官方技能文本。
+- 武将和技能是标准版真实内容：关羽「武圣」、张飞「咆哮」、孙权「制衡」、夏侯惇「刚烈」、黄盖「苦肉」、周瑜「英姿」。每名武将是顶层 `generals/` 中独立的一个类，元数据与已实现技能全部写在类内；各模块与 [generals/README.md](generals/README.md) 说明夹具覆盖范围，不代表完整官方技能文本。
 - 没有装备、判定区延时锦囊、无懈可击、身份局、军争篇牌堆或其余武将。夹具不是标准模式／1v1 规则包，不输出正式强度报告。
 
 ## 架构
@@ -59,7 +59,7 @@ class ZhangFei(General):
 
 内容包在 `__init__.py` 导出 `SGS_EXTENSION: ExtensionPackage`，用 `ExtensionPackage.from_generals(name=..., version=..., generals=(GuanYu, ZhangFei, ...))` 显式选择类；也可精确依赖其他包摘要。装载器计算目录全部 `.py` 的 SHA-256，在唯一模块名下导入，再由 `ContentRegistry.resolve()` 检查缺失依赖、摘要不符、重复技能 ID、重复武将及引用未实现技能。完整示例见 [generals/](generals/README.md) 与 `tests/extension_examples/two_generals`。设计决定见 [ADR-0002](docs/adr/0002-general-as-a-class.md)，对无名杀的参考与边界见 [参考记录](docs/references/noname.md)。
 
-现在武将类只依赖领域 API，夹具内置操作已委托给领域层；但这些操作的语义仍是**非官方夹具配置**，不是完整官方规则。已实现结构化 Trace 与技能归因首段，但 `started/completed` 仅表示处理器进入/返回，不等于发动提交或收益。统一浅嵌入作者 DSL 的方向见[设计草案](docs/proposals/authoring-dsl-draft.md)：惰性 Action 与首个绑定角色代理纵切片已实现，其余仍是设计。正式卡牌定义、泛型类型化事件、完整结算权限、行动语义、查询类型、策略知识库与覆盖门禁的后续阶段仍未完成，进程内加载也不是不可信代码隔离。完整开发边界见 [docs/architecture.md](docs/architecture.md)；领域层决定及其修订见 [ADR-0003](docs/adr/0003-domain-operations-and-typed-settlement.md)、[ADR-0004](docs/adr/0004-skill-context-invocation-and-authoring-direction.md)；持续目标、当前基线和逐项状态见 [docs/adr/0001-complete-mvp-goal.md](docs/adr/0001-complete-mvp-goal.md) 与 [MVP 推进表](rulesets/standard-military/ROADMAP.md)。
+现在武将类只依赖领域 API，夹具内置操作已委托给领域层；但这些操作的语义仍是**非官方夹具配置**，不是完整官方规则。已实现结构化 Trace 与技能归因首段，但 `started/completed` 仅表示处理器进入/返回，不等于发动提交或收益；只有参数化主动技显式写入 `committed`，旧触发/旧主动入口与可选的 `confirm` 均不补造提交记录。统一浅嵌入作者 DSL 的方向见[设计草案](docs/proposals/authoring-dsl-draft.md)：惰性 Action 与首个绑定角色代理纵切片已实现，其余仍是设计。正式卡牌定义、泛型类型化事件、完整结算权限、行动语义、查询类型、策略知识库与覆盖门禁的后续阶段仍未完成，进程内加载也不是不可信代码隔离。完整开发边界见 [docs/architecture.md](docs/architecture.md)；领域层决定及其修订见 [ADR-0003](docs/adr/0003-domain-operations-and-typed-settlement.md)、[ADR-0004](docs/adr/0004-skill-context-invocation-and-authoring-direction.md)；持续目标、当前基线和逐项状态见 [docs/adr/0001-complete-mvp-goal.md](docs/adr/0001-complete-mvp-goal.md) 与 [MVP 推进表](rulesets/standard-military/ROADMAP.md)。
 
 ## 运行
 

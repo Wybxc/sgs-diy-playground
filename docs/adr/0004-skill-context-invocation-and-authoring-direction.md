@@ -1,6 +1,6 @@
 # ADR-0004：技能绑定上下文、发动归因与浅嵌入作者 DSL 方向
 
-- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义与首个 BoundPlayer 作者纵切片已实现；刚烈整段方法已使用完整绑定 self；Selector、EventPattern、主动技提交点、RuleQuery 等仍是设计
+- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义与 BoundPlayer 作者纵切片已实现；刚烈整段方法已使用完整绑定 self；制衡已采用提交前参数、显式提交/拒绝记录与声明次数，仍保留过渡 offer；Selector、EventPattern、通用提交原语、RuleQuery 等仍是设计
 - 日期：2026-12-17
 - 关联：[ADR-0003](0003-domain-operations-and-typed-settlement.md)、[统一设计草案](../proposals/authoring-dsl-draft.md)、[架构说明](../architecture.md)
 
@@ -51,6 +51,16 @@
 新增冻结的 `PlayerRef`（稳定座位/角色身份）和 `BoundPlayer`（角色身份 + 当前 `SkillContext` 权限）。`SkillContext.player(id)` 或已有 `BoundPlayer.player(id)` 只在该次发动内取得代理；可读 `id/name/hp/max_hp/alive/hand`（规则作者的可信读视图，不是策略投影），可组合 `damage/draw/discard_hand/draw/judge/confirm/choose_one`。关闭后读与行动都抛 `InvocationClosedError`。General 的类元数据仍然只是内容定义，不因角色身份而使用继承代理；真正执行时新签名作者方法的 self 是运行时 `BoundPlayer`，即使技能被非原武将角色获得也读取实际角色。旧方法仍可接收显式 `SkillContext`，迁移期兼容，不声称所有入口都已收口。
 
 刚烈整段方法已改为 `(self: BoundPlayer, event: Damage)`，作者不再接收或转发 `SkillContext`。是否发动使用显式 `self.confirm(..., accept_label="发动【刚烈】", decline_label="不发动", key="activate")`，判定通过惰性的 `self.judge()`，第二段用 `source.choose_one(... source.discard_hand(...) self.damage(...))`。`discard_hand` 分开玩家 `prompt`、可选记录 `message`、局部 `key` 与可选嵌套提示；默认局部 key 组成 `standard.ganglie/discard`，`choose_one` 默认 `standard.ganglie/choose_one`，确认 key 组成 `standard.ganglie/activate`，内部来源技能仍自动归因。普通 confirm 的两个可读选项替代了旧 Optional 单选项，不改变接受/拒绝两种语义，也不构成发动提交。未实现 `invoke/commit_skill`、统一提交后次数扣除、任意观察者 ActionView 投影、Selector 或 EventPattern；制衡的主动执行现已用 `(self: BoundPlayer, offer)`：通过代理读取出牌阶段/次数/手牌、设置 grant 计数、调用 `discard_hand/draw/record_use`，显示文字与局部 key 仍分开；这不等同于用户提出的主动技重构，因为可选参数仍在发动之后询问，offer 枚举仍使用过渡 `RuleContext`，次数仍在询问前计入。关羽、张飞尚未迁到绑定 self。该切片只改善作者 API 与权限，不增加任何正式规则覆盖。
+
+### 8. 主动技提交前参数与 Trace v5（2026-12-17）
+
+`active_execute(..., parameters=SelectOwnCards(...), limit=OncePerTurn())` 是首个提交前参数纵切片。`SelectOwnCards` 声明玩家提示、非空 `CardZone` 子集（手牌/装备区）、最小/最大张数、可选显式取消 `optional`、独立的局部决策 key 与选项提示；`SelectedCards` 保存实际接受的实体牌及其选择时所在区。参数不符或声明字段非法在构造/编译时拒绝，不在执行中悄悄钳制最小值。此契约是夹具执行模型，不宣称所有历史主动技交互时序已冻结。
+
+执行顺序由框架保证：先确认 offer 声明的次数未耗尽；在**尚无 Invocation** 时向当前角色询问一次，决策仍可用既有不透明句柄与 `ActionView` 安全边界，不接受不在当前可用牌中的值。必选非法选择由引擎按原规则拒绝且不提交、不扣次；可选选择显式 `none` 写 `declined`，不进入处理器。成功选择后按序写次数状态、`committed`、`started`，同一 InvocationId 执行绑定 `self` 的方法 `(self: BoundPlayer, selected: SelectedCards)`，返回/异常分别写 `completed`/`failed`。已提交后失败不回滚次数；`completed` 仍只说明处理器返回，不表示效果有利。`OncePerTurn` 在本纵切片只指夹具回合循环会重置的 `used_this_turn` 计数，框架也据它自动过滤过期 offer；不是通用次数规则引擎。
+
+`DiscardSelectedCards` / `BoundPlayer.discard_selected(selected, message=...)` 是提交后支付成本的窄领域 Action：只接受 `SelectedCards`，再次核对每张牌仍属于该角色手牌或装备区，原子移入弃牌堆，不二次询问；公开 `ActionView` 不含实体牌 ID。制衡已迁到此路径：`SelectOwnCards(zones={HAND, EQUIPMENT}, minimum=1, key="discard")` 在提交前选定手牌及装备区牌；提交并扣次数后，handler 不再读取阶段/次数或自设计数，仅调用 `discard_selected`、`draw(len(selected.cards))`、`record_use`。其可用性 offer 仍是只读 `RuleContext` 方法，所以不声称全部主动入口已声明化；黄盖仍用旧 `(self, offer)` 路径，没有 `committed` 记录。普通 `confirm` 仍只是是非询问；`invoke/commit_skill`、其他时机/次数类型、完整结构化 ActionView 观察者投影、Selector、EventPattern 与 RuleQuery 未实现。
+
+Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧版本和未知状态显式拒绝，不推断兼容。`GameRuntime` 新增显式提交/拒绝记录原语；旧触发和旧主动路径行为不变。`tests/test_active_commit.py` 覆盖手牌+装备区实际弃置及 Trace 次序、声明次数/自动过滤 offer、非法参数不扣次不提交、可选选空拒绝且可再次尝试、提交后失败保留提交与次数；既有整局重放与结构化往返测试在 v5 下校验。
 
 ## 仍然未完成/后续顺序
 

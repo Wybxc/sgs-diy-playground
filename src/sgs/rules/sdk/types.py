@@ -9,6 +9,79 @@ from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
 from sgs.rules.domain.view import ViewContext
 
+ONCE_PER_TURN_COUNTER = "used_this_turn"
+
+
+class CardZone(StrEnum):
+    """Own card zones selectable by an active-skill parameter declaration."""
+
+    HAND = "hand"
+    EQUIPMENT = "equipment"
+
+
+@dataclass(frozen=True, slots=True)
+class SelectOwnCards:
+    """Pre-commit parameter schema for selecting cards owned by the activator.
+
+    The runtime asks this question before allocating a committed invocation.
+    ``optional`` wraps the selection in an explicit none/some decision; choosing
+    none is a decline, not an empty successful activation. This is an execution
+    contract, not a frozen official rule text.
+    """
+
+    prompt: str
+    zones: frozenset[CardZone]
+    minimum: int = 1
+    maximum: int | None = None
+    optional: bool = False
+    key: str = "select_cards"
+    options_prompt: str = "请选择牌"
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.prompt, str) or not self.prompt.strip():
+            raise ValueError("SelectOwnCards needs a non-empty player prompt")
+        if (
+            not isinstance(self.zones, frozenset)
+            or not self.zones
+            or any(not isinstance(zone, CardZone) for zone in self.zones)
+        ):
+            raise ValueError("SelectOwnCards zones must be a non-empty frozenset of CardZone")
+        if isinstance(self.minimum, bool) or not isinstance(self.minimum, int) or self.minimum < 1:
+            raise ValueError("SelectOwnCards minimum must be a positive integer")
+        if self.maximum is not None and (
+            isinstance(self.maximum, bool)
+            or not isinstance(self.maximum, int)
+            or self.maximum < self.minimum
+        ):
+            raise ValueError("SelectOwnCards maximum must be None or an integer >= minimum")
+        if not isinstance(self.optional, bool):
+            raise ValueError("SelectOwnCards optional must be a bool")
+        for value, label in ((self.key, "key"), (self.options_prompt, "options_prompt")):
+            if not isinstance(value, str) or not value.strip() or "/" in value:
+                raise ValueError(f"SelectOwnCards {label} must be a non-empty local key or label")
+
+
+@dataclass(frozen=True, slots=True)
+class SelectedCards:
+    """Cards accepted before commit, with the zone each occupied at selection."""
+
+    cards: tuple[CardId, ...]
+    zones: tuple[CardZone, ...]
+
+    def __post_init__(self) -> None:
+        if len(self.cards) != len(self.zones) or len(set(self.cards)) != len(self.cards):
+            raise ValueError("SelectedCards needs distinct cards paired with one origin zone each")
+
+
+@dataclass(frozen=True, slots=True)
+class OncePerTurn:
+    """Declare one commit per turn for this granted active skill.
+
+    The slice resets this framework counter in the fixture turn loop. A decline
+    or rejected parameter selection does not consume it; a committed handler
+    keeps it even if its later effect fails.
+    """
+
 
 @dataclass(frozen=True)
 class TriggerSpec:

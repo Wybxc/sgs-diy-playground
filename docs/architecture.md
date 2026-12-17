@@ -48,13 +48,13 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 [ADR-0004](adr/0004-skill-context-invocation-and-authoring-direction.md) 增加 `SkillContext`：编译后的触发与主动执行方法从绑定的上下文读取拥有者/技能/实例/发动 ID，不再手填 `source_skill`；领域操作自动归因，主动技使用通过 `record_use` 发布。保留上下文在发动结束后只能查看元数据，不能继续决策或变更。返回 `RuleViolation` 子类 `InvocationClosedError`。
 
-运行时将技能生命周期记录为 `InvocationRecord`：触发有 `opportunity`，处理器进入为 `started`，返回为 `completed`，异常为 `failed`；主动执行直接 started。父子发动 ID 保留嵌套关系，状态变更、决策、随机与事件记录可携带当前 `invocation_id`。失败的事件仍以 `EventRecord.status="failed"` 保留并重新抛出原异常。**这些阶段只描述执行事实，不表示玩家已提交发动或技能有利；尚无显式提交点/EventPattern。** 统一浅嵌入 DSL 的底层 Action 首段见上节；完整草案见 [设计记录](proposals/authoring-dsl-draft.md)，其中角色代理、领域 Selector、EventPattern、RuleQuery 等尚未实现。
+运行时将技能生命周期记录为 `InvocationRecord`：触发有 `opportunity`，处理器进入为 `started`，返回为 `completed`，异常为 `failed`。声明 `parameters` 的主动技在预提交选择被接受后写 `committed`，`OncePerTurn` 次数在进入处理器前计入并过滤后续 offer；可选参数显式选空写 `declined`，不进入处理器也不计次。旧触发与尚未迁移的旧主动入口从 `started` 开始，不伪造提交。父子发动 ID 保留嵌套关系，状态变更、决策、随机与事件记录可携带当前 `invocation_id`；提交前参数决策只有 `source_skill`，没有发动 ID，实际弃牌等效果归入已提交的 ID。失败的事件仍以 `EventRecord.status="failed"` 保留并重新抛出原异常。**除参数化主动技的 `committed` 外，其他阶段不自动证明提交或收益；EventPattern 与通用 invoke/commit 仍未实现。** 完整草案见 [设计记录](proposals/authoring-dsl-draft.md)，其中领域 Selector、EventPattern、RuleQuery 等尚未实现。
 
 ## Action 与显式选择首段
 
 `sgs.rules.authoring` 是已实现接口的稳定公开入口（只导出真实可用项）。`DealDamage`、`DiscardHandCards` 等是冻结且按完整行动参数比较的 dataclass Action：构造与显式 `available(ctx)` 只检查、不写状态；`describe()` 返回不含闭包、隐藏牌 ID 或引擎结构的 `ActionView`；执行必须重新校验。`bind(ctx)` 返回独立且不可重绑的 `BoundAction(action, context)`；`RuleContext`/`SkillContext` 工厂返回该类绑定句柄，作用域关闭后它的可用性、执行和由上下文派生的归因均不可绕过。纯 Action 可以独立绑定不同对局，每次执行都是新结算；不替代 one-shot Effect。
 
-`RuleContext/SkillContext` 的 `damage`、`discard_hand_cards`、`draw_with_recycle` 与 `judge` 返回四类惰性 Action，仍支持原 `await` 写法；其他夹具摸牌路径仍可直接使用引擎或夹具兼容入口。`DealDamage` 的公开描述明确省略物理牌 ID（可能关联隐藏手牌）。`option(label, action)` 与 `choose_one` 先检查每个 Action 的纯可用性，排除不可用项再询问策略，私有不透明句柄仍解析为 Action；选中后重新检查可用性再执行。可用不代表成功：例如合法伤害仍可被 before 窗口防止。策略/轨迹看到 `OptionView.action`；其他上下文的绑定选项不会被接受。`PlayerRef` 是稳定角色引用，`BoundPlayer` 把该引用与活跃 `SkillContext` 组合为作者代理；新签名技能的运行时 `self` 是该代理，可读取 `id/name/hp/max_hp/alive/hand` 或组合 `damage/draw/discard_hand/judge/confirm/choose_one`，归因来自当前执行上下文，关闭后不再可用。刚烈整段已采用 `(self: BoundPlayer, event)`：显式是非确认、惰性判定、第二段择优、玩家提示/记录消息/局部 key 分开；普通 confirm 不产生提交。旧技能方法仍可接收 `SkillContext`，迁移期不强制一步替换。制衡的主动执行也迁为 BoundPlayer，并以 grant 作用域计数器/记录接口封装实例细节；制衡的 offer 枚举仍是过渡只读 RuleContext，尚未实现“提交前选妥参数”的原子主动行动。任意 coroutine factory、完整受限 self、Selector/`EventPattern`、依赖选择与 `invoke/commit_skill` 尚未实现。
+`RuleContext/SkillContext` 的 `damage`、`discard_hand_cards`、`draw_with_recycle` 与 `judge` 返回四类惰性 Action，仍支持原 `await` 写法；其他夹具摸牌路径仍可直接使用引擎或夹具兼容入口。`DealDamage` 的公开描述明确省略物理牌 ID（可能关联隐藏手牌）。`option(label, action)` 与 `choose_one` 先检查每个 Action 的纯可用性，排除不可用项再询问策略，私有不透明句柄仍解析为 Action；选中后重新检查可用性再执行。可用不代表成功：例如合法伤害仍可被 before 窗口防止。策略/轨迹看到 `OptionView.action`；其他上下文的绑定选项不会被接受。`PlayerRef` 是稳定角色引用，`BoundPlayer` 把该引用与活跃 `SkillContext` 组合为作者代理；新签名技能的运行时 `self` 是该代理，可读取 `id/name/hp/max_hp/alive/hand` 或组合 `damage/draw/discard_hand/judge/confirm/choose_one`，归因来自当前执行上下文，关闭后不再可用。刚烈整段已采用 `(self: BoundPlayer, event)`：显式是非确认、惰性判定、第二段择优、玩家提示/记录消息/局部 key 分开；普通 confirm 不产生提交。旧技能方法仍可接收 `SkillContext`，迁移期不强制一步替换。制衡的主动执行也迁为 BoundPlayer，并以 grant 作用域计数器/记录接口封装实例细节。其执行现已声明 `SelectOwnCards(zones=手牌|装备区, minimum=1)`、局部 key `discard` 与 `OncePerTurn`：运行时在发动前询问一次并校验手牌或装备区实体牌，接受后独立记录 `committed`、扣次数、再进入 `(self: BoundPlayer, selected: SelectedCards)`；新增的 `discard_selected` 只原子弃置已选牌，不再重复询问。可选参数显式选空可产生 `declined`。制衡的 offer 可用性枚举仍使用过渡只读 `RuleContext`，次数过滤由声明自动执行；任意 coroutine factory、完整受限 self、Selector/`EventPattern`、依赖选择与通用 `invoke/commit_skill` 尚未实现。
 
 ## 仍需补全的架构工作
 
@@ -72,5 +72,5 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 - 随机流由种子和名称经 SHA-256 派生，使用纯整数 SplitMix64 与拒绝采样。
 - 修正器只作用于其拥有者，按层、优先级、座次、技能实例排序；不依赖注册顺序。
 - 事件参与者窗口在打开时收集；结算中失去的技能在轮到时跳过，新授予的技能不自动加入已开窗口。
-- 状态轨迹使用 schema v4 的结构化操作 `SetValue`/`InsertValue`/`DeleteValue`，元组路径保真，`None` 是普通值，列表增长与缩短有独立操作；畸形操作整体拒绝。`OptionView.action` 是可空的 `ActionView`，策略与轨迹共享结构化行动语义，旧 schema 显式拒绝。
+- 状态轨迹使用 schema v5 的结构化操作（v4 增加 `ActionView`，v5 增加 `committed`/`declined` 发动状态） `SetValue`/`InsertValue`/`DeleteValue`，元组路径保真，`None` 是普通值，列表增长与缩短有独立操作；畸形操作整体拒绝。`OptionView.action` 是可空的 `ActionView`，策略与轨迹共享结构化行动语义，旧 schema 显式拒绝。
 - 轨迹序号按逻辑开始顺序分配，输出按序号排序；嵌套事件必然晚于父事件，成功或失败的事件都保留其预留序号。状态差分可重建终局。失败处理器留下 `failed` 事件与发动记录后仍抛出原异常，不将模拟错误伪装为普通结果。

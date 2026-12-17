@@ -48,7 +48,12 @@ def test_real_skill_trace_separates_opportunities_invocations_and_attribution() 
         by_id[record.invocation_id][record.status] = record
 
     assert invocations and document.decisions
-    assert {record.status for record in invocations} == {"opportunity", "started", "completed"}
+    assert {record.status for record in invocations} == {
+        "opportunity",
+        "committed",
+        "started",
+        "completed",
+    }
     for stages in by_id.values():
         started = stages["started"]
         completed = stages["completed"]
@@ -66,8 +71,17 @@ def test_real_skill_trace_separates_opportunities_invocations_and_attribution() 
             assert opportunity.event_id == started.event_id
             assert str(opportunity.skill) in {"standard.ganglie", "standard.zhiheng"}
         else:
-            # Active skills are invoked directly; only triggers have a collected opportunity.
+            # Parameterized Zhiheng commits before entering its handler. Triggers
+            # still have no explicit commit record and never claim one was forged.
             assert started.skill == SkillId("standard.zhiheng")
+            committed = stages["committed"]
+            assert started.skill == committed.skill
+            assert (committed.owner, committed.instance, committed.parent) == (
+                started.owner,
+                started.instance,
+                started.parent,
+            )
+            assert committed.seq < started.seq
 
     # Nested ganglie invocations retain their outer invocation while a child runs.
     nested = [

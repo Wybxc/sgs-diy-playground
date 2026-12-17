@@ -1,8 +1,9 @@
 """Public authoring facade for the currently implemented subset.
 
-Only implemented interfaces are exported. Names from the unified DSL draft
-(PlayerRef, Selector, EventPattern, confirm, RuleQuery, ...) are intentionally
-absent until real, tested implementations exist; see docs/proposals for design.
+Only implemented interfaces are exported. PlayerRef/BoundPlayer, confirm and
+pre-commit active parameters are present; names such as Selector, EventPattern,
+RuleQuery and invoke/commit_skill remain absent until real, tested
+implementations exist. See docs/proposals for the wider design.
 """
 
 from sgs.rules.domain import (
@@ -18,6 +19,7 @@ from sgs.rules.domain import (
     DamageTiming,
     DealDamage,
     DiscardHandCards,
+    DiscardSelectedCards,
     DrawCards,
     InvocationClosedError,
     Judge,
@@ -29,9 +31,13 @@ from sgs.rules.domain import (
 )
 from sgs.rules.sdk import (
     ActiveOffer,
+    CardZone,
     General,
     ModifierOp,
     ModifierSpec,
+    OncePerTurn,
+    SelectedCards,
+    SelectOwnCards,
     active_execute,
     active_offers,
     modifier,
@@ -45,6 +51,7 @@ __all__ = [
     "ActiveOffer",
     "BoundAction",
     "BoundPlayer",
+    "CardZone",
     "Damage",
     "DamageEditor",
     "DamageNature",
@@ -53,15 +60,19 @@ __all__ = [
     "DamageTiming",
     "DealDamage",
     "DiscardHandCards",
+    "DiscardSelectedCards",
     "DrawCards",
     "General",
     "InvocationClosedError",
     "Judge",
     "ModifierOp",
     "ModifierSpec",
+    "OncePerTurn",
     "PlayerRef",
     "RuleContext",
     "RuleViolation",
+    "SelectOwnCards",
+    "SelectedCards",
     "SkillContext",
     "active_execute",
     "active_offers",

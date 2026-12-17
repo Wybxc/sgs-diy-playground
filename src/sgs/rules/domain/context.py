@@ -91,6 +91,13 @@ class RuleContext:
     def hand(self, player: PlayerId) -> tuple[CardId, ...]:
         return self._engine.state.hand(player)
 
+    def equipment(self, player: PlayerId) -> tuple[CardId, ...]:
+        """Return this player's equipped cards as a trusted rule-author read."""
+
+        from sgs.engine.state import ZoneKind, ZoneRef
+
+        return self._engine.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player))
+
     def card(self, card: CardId) -> Card:
         """Return the immutable physical card face for an id held by the caller."""
 

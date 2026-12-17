@@ -3,11 +3,21 @@
 from __future__ import annotations
 
 from sgs.contracts.ids import PlayerId, SkillId
-from sgs.rules.domain import BoundPlayer, RuleContext, RuleViolation
-from sgs.rules.sdk import ActiveOffer, General, active_execute, active_offers
+from sgs.rules.domain import BoundPlayer, RuleContext
+from sgs.rules.sdk import (
+    ONCE_PER_TURN_COUNTER,
+    ActiveOffer,
+    CardZone,
+    General,
+    OncePerTurn,
+    SelectedCards,
+    SelectOwnCards,
+    active_execute,
+    active_offers,
+)
 
 ZHIHENG = SkillId("standard.zhiheng")
-TURN_USED = "used_this_turn"
+TURN_USED = ONCE_PER_TURN_COUNTER
 
 
 class SunQuan(General):
@@ -22,34 +32,28 @@ class SunQuan(General):
     ) -> tuple[ActiveOffer, ...]:
         if not ctx.is_play_phase(player):
             return ()
-        if ctx.counter(player, instance, TURN_USED) != 0:
+        if not ctx.hand(player) and not ctx.equipment(player):
             return ()
-        if not ctx.hand(player):
-            return ()
-        return (ActiveOffer("zhiheng", "制衡：弃置任意张手牌，然后摸等量的牌"),)
+        return (ActiveOffer("zhiheng", "制衡：弃置任意张手牌或装备区牌，然后摸等量的牌"),)
 
-    @active_execute(ZHIHENG, "制衡")
-    async def zhiheng_execute(self: BoundPlayer, offer: ActiveOffer) -> None:
-        del offer
-        if not self.is_play_phase():
-            msg = "制衡 can only be activated in the owner's play phase"
-            raise RuleViolation(msg)
-        if self.counter(TURN_USED) != 0:
-            msg = "制衡 has already been used this turn"
-            raise RuleViolation(msg)
-        hand = self.hand
-        if not hand:
-            msg = "制衡 needs at least one card to discard"
-            raise RuleViolation(msg)
-
-        self.set_counter(TURN_USED, 1)
-        chosen = await self.discard_hand(
-            (1, len(hand)),
-            prompt="制衡：选择任意张牌弃置，然后摸等量的牌",
-            message="制衡：弃置牌",
-        )
-        await self.draw(len(chosen), message="制衡：摸牌")
+    @active_execute(
+        ZHIHENG,
+        "制衡",
+        parameters=SelectOwnCards(
+            prompt="制衡：选择任意张手牌或装备区牌弃置，然后摸等量的牌",
+            zones=frozenset({CardZone.HAND, CardZone.EQUIPMENT}),
+            key="discard",
+            options_prompt="制衡：请选择要弃置的牌",
+        ),
+        limit=OncePerTurn(),
+    )
+    async def zhiheng_execute(self: BoundPlayer, selected: SelectedCards) -> None:
+        # Selection is already accepted, the limit is charged, and this handler
+        # was entered by an explicit committed record. Only now pay the cost.
+        await self.discard_selected(selected, message="制衡：弃置牌")
+        count = len(selected.cards)
+        await self.draw(count, message="制衡：摸牌")
         await self.record_use(
             summary="制衡：弃置并摸等量的牌",
-            details={"discarded": [int(card) for card in chosen], "drawn": len(chosen)},
+            details={"discarded": [int(card) for card in selected.cards], "drawn": count},
         )

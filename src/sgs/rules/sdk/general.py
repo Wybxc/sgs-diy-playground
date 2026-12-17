@@ -31,20 +31,29 @@ from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
-from sgs.contracts.ids import PlayerId, SkillId
+from sgs.contracts.choice import Choice, ChoiceOption, Optional, Options, Subset
+from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
+from sgs.engine.state import ZoneKind, ZoneRef
+from sgs.rules.domain.cards import describe
 from sgs.rules.domain.context import RuleContext
 from sgs.rules.domain.damage import typed_window
+from sgs.rules.domain.errors import RuleViolation
 from sgs.rules.domain.player import BoundPlayer, PlayerRef
 from sgs.rules.domain.skill import SkillContext
 from sgs.rules.domain.view import ViewContext
 
 from .content import ContentError
 from .types import (
+    ONCE_PER_TURN_COUNTER,
     ActiveOffer,
     ActiveSpec,
+    CardZone,
     GeneralDef,
     ModifierSpec,
+    OncePerTurn,
+    SelectedCards,
+    SelectOwnCards,
     SkillDef,
     TriggerSpec,
     ViewAsProvider,
@@ -61,6 +70,8 @@ class _Capability:
     display_name: str
     timing: str = ""
     priority: int = 0
+    parameters: SelectOwnCards | None = None
+    limit: OncePerTurn | None = None
 
 
 @dataclass(slots=True)
@@ -171,12 +182,31 @@ def active_offers(
 
 
 def active_execute(
-    skill_id: str | SkillId, display_name: str
+    skill_id: str | SkillId,
+    display_name: str,
+    *,
+    parameters: SelectOwnCards | None = None,
+    limit: OncePerTurn | None = None,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Mark the async execution half of an active skill."""
+    """Mark the async execution half of an active skill.
+
+    Supplying ``parameters`` opts into pre-commit selection: the bound-owner
+    method receives the accepted :class:`SelectedCards` after any declared
+    limit and the ``committed`` record, never before. Without parameters the
+    transitional offer/execute path is unchanged and does not claim commit.
+    """
 
     stable_id, name = _skill_identity(skill_id, display_name)
-    capability = _Capability("active_execute", stable_id, name)
+    if parameters is not None and not isinstance(parameters, SelectOwnCards):
+        msg = f"active {name}: parameters must be a SelectOwnCards declaration"
+        raise ContentError(msg)
+    if limit is not None and not isinstance(limit, OncePerTurn):
+        msg = f"active {name}: limit must be an OncePerTurn declaration"
+        raise ContentError(msg)
+    if limit is not None and parameters is None:
+        msg = f"active {name}: a limit needs pre-commit parameters"
+        raise ContentError(msg)
+    capability = _Capability("active_execute", stable_id, name, parameters=parameters, limit=limit)
 
     def decorate(method: Callable[..., Any]) -> Callable[..., Any]:
         return _tag(method, capability)
@@ -302,22 +332,128 @@ def _view_provider(bound: Callable[..., Any]) -> ViewAsProvider:
 
 
 def _active_offers(
-    bound: Callable[..., Any],
+    bound: Callable[..., Any], limit: OncePerTurn | None = None
 ) -> Callable[[Any, PlayerId, int], Iterable[ActiveOffer]]:
     def offers(runtime: Any, player: PlayerId, instance: int) -> Iterable[ActiveOffer]:
+        if limit is not None and runtime.counter(player, instance, ONCE_PER_TURN_COUNTER) != 0:
+            return ()
         return bound(RuleContext.wrap(runtime), player, instance)
 
     return offers
 
 
+async def _select_active_parameters(
+    runtime: Any,
+    player: PlayerId,
+    skill: SkillId,
+    spec: SelectOwnCards,
+) -> SelectedCards | None:
+    """Ask one pre-commit decision using only currently owned card options."""
+
+    state = runtime.state
+    if player not in state.players or not state.players[player].alive:
+        msg = f"active {skill} needs a living owner to select parameters"
+        raise RuleViolation(msg)
+    available: list[tuple[CardId, CardZone]] = []
+    for zone in (CardZone.HAND, CardZone.EQUIPMENT):
+        if zone in spec.zones:
+            owned = state.cards_in(ZoneRef(ZoneKind(zone.value), player))
+            available.extend((card, zone) for card in owned)
+    if len(available) < spec.minimum:
+        msg = f"active {skill} needs at least {spec.minimum} selectable owned cards"
+        raise RuleViolation(msg)
+    maximum = len(available) if spec.maximum is None else min(spec.maximum, len(available))
+    options = tuple(
+        ChoiceOption(describe(state.cards[card]), (card, zone)) for card, zone in available
+    )
+    choice: Choice[Any] = Subset(
+        spec.prompt,
+        Options(spec.options_prompt, options),
+        minimum=spec.minimum,
+        maximum=maximum,
+    )
+    if spec.optional:
+        choice = Optional(
+            spec.prompt,
+            Subset(
+                spec.options_prompt,
+                Options(spec.options_prompt, options),
+                minimum=spec.minimum,
+                maximum=maximum,
+            ),
+        )
+    chosen: Any = await RuleContext.wrap(runtime).choose(
+        player,
+        choice,
+        reason=f"{skill}/{spec.key}",
+        source_skill=skill,
+    )
+    if chosen is None:
+        if not spec.optional:
+            msg = "a required active parameter decision cannot be declined"
+            raise RuleViolation(msg)
+        return None
+    if not isinstance(chosen, tuple):
+        msg = "active card parameters must decode to a tuple"
+        raise RuleViolation(msg)
+    origins = dict(available)
+    cards: list[CardId] = []
+    zones: list[CardZone] = []
+    for item in chosen:
+        if (
+            not isinstance(item, tuple)
+            or len(item) != 2
+            or item[0] not in origins
+            or origins[item[0]] is not item[1]
+        ):
+            msg = "active parameters contain a card or origin that was not offered"
+            raise RuleViolation(msg)
+        card, zone = item
+        cards.append(card)
+        zones.append(zone)
+    if not spec.minimum <= len(cards) <= maximum or len(set(cards)) != len(cards):
+        msg = "active parameters no longer satisfy the declared card bounds"
+        raise RuleViolation(msg)
+    return SelectedCards(tuple(cards), tuple(zones))
+
+
 def _active_execute(
-    bound: Callable[..., Any], raw: Callable[..., Any], skill: SkillId
+    bound: Callable[..., Any],
+    raw: Callable[..., Any],
+    skill: SkillId,
+    parameters: SelectOwnCards | None = None,
+    limit: OncePerTurn | None = None,
 ) -> Callable[[Any, PlayerId, int, ActiveOffer], Awaitable[None]]:
     first = next(iter(inspect.signature(raw).parameters.values()))
     bound_self = first.annotation in {"BoundPlayer", BoundPlayer}
 
     async def execute(runtime: Any, player: PlayerId, instance: int, offer: ActiveOffer) -> None:
-        async with runtime.invocation(skill=skill, owner=player, instance=instance) as scope:
+        if parameters is None:
+            async with runtime.invocation(skill=skill, owner=player, instance=instance) as scope:
+                ctx = SkillContext(
+                    RuleContext.wrap(runtime),
+                    owner=player,
+                    skill=skill,
+                    instance=instance,
+                    invocation=scope.id,
+                )
+                if bound_self:
+                    await raw(BoundPlayer(PlayerRef(player), ctx), offer)
+                else:
+                    await bound(ctx, offer)
+            return
+
+        if limit is not None and runtime.counter(player, instance, ONCE_PER_TURN_COUNTER) != 0:
+            msg = f"active {skill} has already been committed this turn"
+            raise RuleViolation(msg)
+        selected = await _select_active_parameters(runtime, player, skill, parameters)
+        if selected is None:
+            runtime.record_declined_invocation(skill=skill, owner=player, instance=instance)
+            return
+        counter = None if limit is None else ONCE_PER_TURN_COUNTER
+        async with runtime.committed_invocation(
+            skill=skill, owner=player, instance=instance, counter=counter
+        ) as scope:
             ctx = SkillContext(
                 RuleContext.wrap(runtime),
                 owner=player,
@@ -325,10 +461,7 @@ def _active_execute(
                 instance=instance,
                 invocation=scope.id,
             )
-            if bound_self:
-                await raw(BoundPlayer(PlayerRef(player), ctx), offer)
-            else:
-                await bound(ctx, offer)
+            await raw(BoundPlayer(PlayerRef(player), ctx), selected)
 
     return execute
 
@@ -337,8 +470,10 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
     triggers: list[TriggerSpec] = []
     modifiers: list[ModifierSpec] = []
     view: ViewAsProvider | None = None
+    offer_provider: Callable[[Any, PlayerId, int], Iterable[ActiveOffer]] | None = None
     offers: Callable[[Any, PlayerId, int], Iterable[ActiveOffer]] | None = None
     execute: Callable[[Any, PlayerId, int, ActiveOffer], Awaitable[None]] | None = None
+    execute_limit: OncePerTurn | None = None
     label = f"general {general_name}, skill {skill_id}"
 
     def fail(detail: str) -> ContentError:
@@ -382,18 +517,26 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
         elif part == "active_offers":
             if inspect.iscoroutinefunction(bound):
                 raise fail("active offer enumeration must be synchronous")
-            if offers is not None:
+            if offer_provider is not None:
                 raise fail("only one active offer method is allowed per skill")
-            offers = _active_offers(bound)
+            offer_provider = bound
         elif part == "active_execute":
             if not inspect.iscoroutinefunction(bound):
                 raise fail("active execution must be async")
             if execute is not None:
                 raise fail("only one active execution method is allowed per skill")
-            execute = _active_execute(bound, raw, skill_id)
+            if capability.parameters is not None and raw.__annotations__.get("self") not in {
+                "BoundPlayer",
+                BoundPlayer,
+            }:
+                raise fail("pre-commit parameters need a BoundPlayer self annotation")
+            execute = _active_execute(bound, raw, skill_id, capability.parameters, capability.limit)
+            execute_limit = capability.limit
         else:
             raise fail(f"unknown capability {part!r}")
 
+    if offer_provider is not None:
+        offers = _active_offers(offer_provider, execute_limit)
     if (offers is None) != (execute is None):
         raise fail("an active skill needs both an offers method and an execute method")
     active = ActiveSpec(offers, execute) if offers is not None and execute is not None else None
