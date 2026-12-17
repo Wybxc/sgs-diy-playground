@@ -16,6 +16,7 @@ from sgs.rules.standard_military.armor import (
     ArmorEffectError,
     EquippedArmor,
     armor_invalidates_slash,
+    armor_judgment_evades,
     candidate_armor_names,
     equipped_armor,
     is_supported_candidate_armor,
@@ -78,18 +79,19 @@ def _give_armor(table: Any, deck: tuple[Card, ...], player: PlayerId, name: str,
     return armor
 
 
-def test_only_renwang_and_vine_profiles_are_supported_with_narrow_candidate_pure_effects() -> None:
-    assert candidate_armor_names() == frozenset({"仁王盾", "藤甲"})
+def test_bagua_renwang_and_vine_profiles_are_supported_with_narrow_candidate_pure_effects() -> None:
+    assert candidate_armor_names() == frozenset({"八卦阵", "仁王盾", "藤甲"})
+    assert is_supported_candidate_armor("八卦阵")
     assert is_supported_candidate_armor("仁王盾")
     assert is_supported_candidate_armor("藤甲")
-    assert not is_supported_candidate_armor("八卦阵")
     assert not is_supported_candidate_armor("白银狮子")
     assert not is_supported_candidate_armor("古锭刀")
 
     deck = build_target_deck()
     expected = {
-        "仁王盾": EquippedArmor("仁王盾", True, False, 0),
-        "藤甲": EquippedArmor("藤甲", False, True, 1),
+        "八卦阵": EquippedArmor("八卦阵", False, False, 0, True),
+        "仁王盾": EquippedArmor("仁王盾", True, False, 0, False),
+        "藤甲": EquippedArmor("藤甲", False, True, 1, False),
     }
     profiles: dict[str, EquippedArmor] = {}
     for name, profile in expected.items():
@@ -100,7 +102,7 @@ def test_only_renwang_and_vine_profiles_are_supported_with_narrow_candidate_pure
         assert equipped_armor(table.state, P1) == profile
         profiles[name] = profile
 
-    renwang, vine = profiles["仁王盾"], profiles["藤甲"]
+    bagua, renwang, vine = profiles["八卦阵"], profiles["仁王盾"], profiles["藤甲"]
     red_normal = _red(deck, SLASH)
     black_normal = _black(deck, SLASH)
     fire = _red(deck, FIRE_SLASH)
@@ -115,6 +117,15 @@ def test_only_renwang_and_vine_profiles_are_supported_with_narrow_candidate_pure
     assert not armor_invalidates_slash(vine, fire)
     assert not armor_invalidates_slash(vine, thunder)
 
+    for slash_face in (red_normal, black_normal, fire, thunder):
+        assert not armor_invalidates_slash(bagua, slash_face)
+    for armor in (bagua, renwang, vine):
+        for suit in ("heart", "diamond", "spade", "club"):
+            candidate = next(card for card in deck if card.suit == suit)
+            assert armor_judgment_evades(armor, candidate) is (
+                armor is bagua and suit in ("heart", "diamond")
+            )
+
 
 def test_candidate_armor_query_rejects_unsupported_ambiguous_unknown_and_dead_state() -> None:
     deck = build_target_deck()
@@ -124,13 +135,13 @@ def test_candidate_armor_query_rejects_unsupported_ambiguous_unknown_and_dead_st
     assert equipped_armor(other.state, P1) is None
 
     unsupported = _table(players=4)
-    bagua = _one(deck, "八卦阵")
-    unsupported.state.move_cards((bagua.id,), ZoneRef(ZoneKind.EQUIPMENT, P1))
+    lion = _one(deck, "白银狮子")
+    unsupported.state.move_cards((lion.id,), ZoneRef(ZoneKind.EQUIPMENT, P1))
     with pytest.raises(ArmorEffectError, match="outside the implemented candidate subset"):
         equipped_armor(unsupported.state, P1)
 
     ambiguous = _table(players=4)
-    for name in ("仁王盾", "藤甲"):
+    for name in ("八卦阵", "仁王盾"):
         card = _one(deck, name)
         ambiguous.state.move_cards((card.id,), ZoneRef(ZoneKind.EQUIPMENT, P1))
     with pytest.raises(ArmorEffectError, match="multiple armor"):
@@ -159,12 +170,11 @@ def test_use_equip_places_each_supported_armor_in_an_empty_slot_without_replacem
     _give(table, P1, renwang, first_vine, second_vine, bagua, lion)
     table.enter_play(1, P1)
 
-    for unsupported in (bagua, lion):
-        _assert_rejected_without_change(
-            table,
-            table.use_equip(P1, unsupported.id),
-            "requires a physical 可执行的候选装备",
-        )
+    _assert_rejected_without_change(
+        table,
+        table.use_equip(P1, lion.id),
+        "requires a physical 可执行的候选装备",
+    )
     assert _equipment(table, P1) == () and _discard(table) == () and _decisions(table) == []
 
     equipped = drive(table.runtime, table.use_equip(P1, renwang.id))
@@ -173,7 +183,7 @@ def test_use_equip_places_each_supported_armor_in_an_empty_slot_without_replacem
     assert _discard(table) == () and _processing(table) == () and _decisions(table) == []
     assert table.runtime.mark(P1, MARK_NAMESPACE, "slash_used_phase_1") == 0
     assert table.runtime.mark(P1, MARK_NAMESPACE, "wine_method1_used_turn_1") == 0
-    for other_armor in (first_vine, second_vine):
+    for other_armor in (first_vine, second_vine, bagua):
         _assert_rejected_without_change(
             table,
             table.use_equip(P1, other_armor.id),
@@ -183,13 +193,26 @@ def test_use_equip_places_each_supported_armor_in_an_empty_slot_without_replacem
     assert table.state.hand(P1) == (first_vine.id, second_vine.id, bagua.id, lion.id)
 
     alternative = _table(players=4)
-    _give(alternative, P2, first_vine)
+    _give(alternative, P2, first_vine, bagua)
     alternative.enter_play(1, P2)
     assert drive(alternative.runtime, alternative.use_equip(P2, first_vine.id)).status == "equipped"
     assert _equipment(alternative, P2) == (int(first_vine.id),)
+    _assert_rejected_without_change(
+        alternative,
+        alternative.use_equip(P2, bagua.id),
+        "does not implement replacing an occupied armor equipment slot",
+    )
+
+    bagua_table = _table(players=4)
+    _give(bagua_table, P2, bagua)
+    bagua_table.enter_play(1, P2)
+    assert drive(bagua_table.runtime, bagua_table.use_equip(P2, bagua.id)) == BasicUseResult(
+        "equipped", P2, bagua.id, (P2,)
+    )
+    assert _equipment(bagua_table, P2) == (int(bagua.id),)
 
 
-@pytest.mark.parametrize("name", ["八卦阵", "白银狮子"])
+@pytest.mark.parametrize("name", ["白银狮子"])
 def test_unsupported_candidate_armor_on_table_still_fails_closed(name: str) -> None:
     deck = build_target_deck()
     armor, slash = _one(deck, name), _one(deck, SLASH)
@@ -210,7 +233,7 @@ def test_public_actions_reject_ambiguous_directly_injected_supported_armor_zone(
     table = _table(players=4)
     _give(table, P1, slash)
     table.enter_play(1, P1)
-    for name in ("仁王盾", "藤甲"):
+    for name in ("八卦阵", "仁王盾"):
         armor = _one(deck, name)
         table.state.move_cards((armor.id,), ZoneRef(ZoneKind.EQUIPMENT, P1))
     _assert_rejected_without_change(
@@ -478,7 +501,7 @@ def test_runner_records_and_replays_armor_invalidated_result_and_real_equipment_
     assert [result.status for result in original.results] == ["equipped", "invalidated"]
     assert original.results[1] == BasicUseResult("invalidated", P1, normal_slash.id, (P2,))
     assert original.document.rules_version == PROTOTYPE_RULES_VERSION
-    assert original.document.rules_version == "standard_military.basic-use.prototype.v8"
+    assert original.document.rules_version == "standard_military.basic-use.prototype.v9"
     assert original.document.final_state is not None
     assert original.document.final_state["zones"]["equipment:2"] == [int(vine.id)]
     assert original.document.final_state["zones"]["discard:"] == [int(normal_slash.id)]
@@ -486,6 +509,7 @@ def test_runner_records_and_replays_armor_invalidated_result_and_real_equipment_
     assert original.document.outcome["results"][1]["status"] == "invalidated"
     assert original.document.outcome["results"][1]["damage"] is None
     assert original.document.outcome["results"][1]["response_card"] is None
+    assert original.document.outcome["results"][1]["bagua_judgment"] is None
     assert original.table.state.players[P2].health == 4
     assert original.table.state.hand(P2) == (p2_peach_one.id, p2_peach_two.id)
     restored = document_from_json(document_to_json(original.document))

@@ -264,11 +264,23 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **仅来向火焰伤害 +1。** 未被无效且未打出【闪】后，原伤害计算保留基础1＋酒＋古锭刀无手牌条件增量；若目标自己的甲为候选【藤甲】且性质是火焰，再直接 +1，性质不变。故酒+古锭刀+藤甲请求4并走现有原型濒死/死亡/装备收回；仅甲为2、酒+甲或古锭刀+甲为3，雷电保持1。穿戴者自己的火杀攻击别人不加伤，【决斗】中打出的杀仍只是响应、其普通1点伤害不被任何候选防具无效或修改。规范中藤甲对南蛮入侵/万箭齐发等分支当前无法由原型产生对应主动牌，故未执行；不声称群体锦囊或正式修正器已实现。加伤直接相加/确切时点只是候选假设。
 - **重放与验证。** `PrototypeAction` 无新命令名；`use_equip` 接纳两真实防具，Trace v8 将真实装备移动、`invalidated` 状态、空伤害/响应及保留手牌完整写入并由 `replay_prototype` 原样重建。新增 `tests/test_standard_military_armor.py` 19 项（参数化按用例计）：候选档案/纯颜色牌面、非法状态、真实两甲装备/替换/不支持封闭；仁王黑普通及黑雷无效且不询问闪、红普通/红火照常、只保本人；藤甲红普通无效、无效仍耗酒且弩可下一击、火/雷元素请求2/1、酒/甲/古锭刀参数组合3/3/4含致命弃甲；穿戴者出向与决斗不增伤；Trace v8 JSON 往返重放。既有坐骑回归原用【仁王盾】作为不支持防具的负例改用仍不支持的【八卦阵】，武器用例的当前版本断言升 v8。全套 **385 项**在 CPython 3.13.14 与 PyPy 3.12.15 上通过，Ruff format/check 与 ty 通过。其余防具/武器/宝物、替换、正式装备与死亡时序仍未实现；这是非正式候选增量，正式覆盖仍 **0/130**、`sgs-gate` blocked，MVP 未完成。
 
+### 31. 候选防具扩展：八卦阵可选判定、真实领域判定观察与虚拟回避（2026-12-18）
+
+§30 后原型有共享领域 `RuleContext.judge` 与公共 `judgment` 事实，但防具只接了两条锁定无效/增量。本次进一步对规范化历史条目【八卦阵】的 `optional_trigger` 做窄候选执行，为原型首次加入“玩家可选确认 → 真实翻判定牌 → 公共事件 → 红黑分支改变后续响应”的纵向流程；它是非正式原型语义迭代，不冻结可选触发窗口，不将甲效果登记成通用技能，也不改变正式覆盖 0/130。
+
+- **为什么由模拟层编排、规则层只做纯判断。** 共享领域 `perform_judgment` 已负责校验/供应判定牌、移入处理区、派发公共 `judgment` 事件并弃置；`RuleContext.confirm` 已有普通二选一决策，无需修改引擎或通用触发系统。`sgs.rules.standard_military.armor` 只校验模板并保持纯查询，`BasicUsePrototype.use_slash` 编排存在条件、目标拥有、确认与响应的控制流；引擎仍不知道具体牌或规则。
+- **第三张候选档案。** `_catalog` 精确核对【八卦阵】`kind=armor`、`skill_kind=optional_trigger`、触发 `when_owner_needs_to_use_or_play_dodge` 及可选判定/红判虚拟闪两项效果；`EquippedArmor` 加必填布尔 `optional_judgment_evade`（八卦阵真，仁王盾/藤甲假），`candidate_armor_names` 精确含三张。新增纯 `armor_judgment_evades(armor, card)` 只对八卦阵且真实牌 `is_red` 为真；`armor_invalidates_slash` 对八卦阵三种杀面恒假。`use_equip` 允许真实八卦阵进空甲槽；仍拒绝替换、剩余真实白银狮子和支持表外装备。
+- **何时问、怎样判定。** 只有目标自己装备已支持八卦阵、实体杀未被锁定甲无效且需要【闪】时，才在实体手牌响应之前通过 `RuleContext.confirm` 问目标，标签「发动八卦阵」「不发动」、reason `standard_military.prototype/bagua`。若牌堆与弃牌堆皆空则不提供无法执行的选项；处理区中已提交的杀不是判定牌来源。拒绝不调用 `judge`、不产生判定事件、不改牌堆/弃牌堆。接受才 `await RuleContext.judge(target, reason="八卦阵")`，观察到真实顶牌进入处理区、公共 `judgment` 事件（含真实牌 ID/名/花色/点数与 heart 标志）再入弃牌堆。共享判定在牌堆空而弃牌堆有牌时沿用其夹具回收重洗，不宣称正式洗牌或时机窗口。普通 `confirm` 不提交技能、不写 `InvocationRecord` 或技能 reason，不能误称正式可选触发生命周期。
+- **红判虚拟闪而非空响应。** 红桃/方块红判返回 `status="evaded"`、`damage=None`、`response_card=None` 和新增原型观察 `BaguaJudgment(owner, armor_card, judgment_card, name, suit, rank, red=True, produced_evade=True)`。不要求手牌有实体闪，持有也保留；判定牌先弃、实体杀再弃，八卦阵仍留在装备区。没有伪造实体响应 CardId：`response_card` 仍仅指实际从手牌打出的牌，虚拟响应用类型化判定事实区分。实体杀提交已耗的本阶段次数与酒不返还，因此带酒红判仍清 pending 标记但不造成伤害。
+- **黑判落回真实手牌路径。** 黑桃/梅花时 `red=False`、`produced_evade=False`，判定牌真实弃置但不抵消；随后仍发本来的一次实体闪询问（无实体闪则不发空决策）。打出实体闪可得到 `status="evaded"` 且 `response_card` 有值、`bagua_judgment.produced_evade=False`；拒绝或没有则照旧请求伤害，仍有古锭刀空手/酒等既有普通伤害加值。判定牌不在手牌中，判定不改变手牌，接受黑判的空手目标配酒与古锭刀可请求3点普通伤害，非致命保留甲。`bagua_judgment=None` 表示未实际执行判定，不区分拒绝、未装备或未轮到（决策日志另有拒绝记录）。
+- **一次性与边界。** 每条未失效实体杀至多一次确认/一次判定，红判直接结束响应、黑判只落回原一次实体闪路径；同步 one-shot 在判定期间没有重入甲触发的入口。此非正式候选不包含通用触发栈、技能提交/取消、虚拟牌实体对象、其他需闪来源/技能、南蛮/万箭、主动甲技、替换/失去甲、白银狮子或正式装备/伤害修正器时序；【决斗】要求打出杀，不触发八卦阵。
+- **兼容与验证。** `PROTOTYPE_RULES_VERSION` 升 `standard_military.basic-use.prototype.v9`（v8 保留为历史候选版本），Trace schema 仍 v5、通用封套不增字段；原型专属 outcome 现在每个 `BasicUseResult` 都含 `bagua_judgment`，旧动作/未判定为 JSON `null`，新红/黑判为完整对象，重放逐项校验。新增 `tests/test_standard_military_bagua.py` 14 项（红桃/方块配三种杀面虚拟闪并留手、黑桃/梅花空手实际受伤、拒绝不发判定并仍可拒实体闪、黑判后实际出实体闪并保留另一张、仅目标甲生效、决斗不触发、酒/古锭刀黑判伤害3、红判仍耗酒、牌堆空但弃牌堆有牌经共享回收成功判定、两堆皆空不提供确认、v9 脚本轨迹/事件/outcome JSON 往返重放与篡改 `produced_evade` 被拒）。防具原测试更新为三档案/装备/失败关闭并保留18项（旧“不支持八卦阵”参数例收敛），坐骑/武器回归同步剩余不支持真实牌白银狮子及 v9 版本。全套 **398 项**在 CPython 3.13.14 与 PyPy 3.12.15 通过，Ruff format/check 与 ty 通过；`sgs-gate` 仍 blocked、正式覆盖 0/130，MVP 未完成。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。
 2. 作者子集的下一条可组合能力：只读领域集合与 `SelectionSpec` 通用值/己方牌数量、元素过滤、可选取消（§16）以及规则侧 `where_group`/`SameBy` 元组关系校验（§17）已实现首段；公开关系解释/剪枝、依赖选择、跨角色 helpers、Cost、UsageAccount/History、Conversion/UseRequest、类型化 RuleQuery/Constraint/Permission/Exemption 与扩展 Editor/Outcome 仍待实现，详见[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)。仍保留更完整观察者 ActionView 投影与文字/key 一致性；查询采用窄接口，避免 `RuleContext` 堆成 God Object。
 3. 泛化次数类型与正式作用域/重置合同（当前仅引擎按 turn id 维护的 `OncePerTurn`，更细定义未冻结）、提交前触发参数、伤害以外及其他角色的 EventPattern 目录。`Skill` 多能力容器与统一 `SkillDef` 元组已实现（§15），但跨武将动态共享/获得、所有权查询与按能力权限仍未实现；类型化 RuleQuery、统一 Selection/Cost/Conversion/Constraint 与 History/Account 按新提案分阶段结合正式规则验证。
-4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。§18–30 仅落地非正式的目标牌堆用牌/身份原型、候选装备几何、被动坐骑、两种自包含候选武器与两种锁定候选防具子集及脚本运行/重放适配，下一步须冻结相应证据并把原型语义提升为正式规则模块与覆盖证据。
+4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。§18–31 仅落地非正式的目标牌堆用牌/身份原型、候选装备几何、被动坐骑、两种自包含候选武器与三种候选防具（含八卦阵窄判定）子集及脚本运行/重放适配，下一步须冻结相应证据并把原型语义提升为正式规则模块与覆盖证据。
 
 ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。

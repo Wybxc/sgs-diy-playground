@@ -382,8 +382,8 @@ def test_runner_records_and_replays_supported_crossbow_and_repeated_slashes() ->
     assert [result.status for result in original.results] == ["equipped", "damaged", "damaged"]
     assert [result.card for result in original.results] == [crossbow.id, first.id, second.id]
     assert original.document.rules_version == PROTOTYPE_RULES_VERSION
-    assert original.document.rules_version.endswith(".v8")
-    assert PROTOTYPE_RULES_VERSION == "standard_military.basic-use.prototype.v8"
+    assert original.document.rules_version.endswith(".v9")
+    assert PROTOTYPE_RULES_VERSION == "standard_military.basic-use.prototype.v9"
     assert original.document.final_state is not None
     assert original.document.final_state["zones"]["equipment:1"] == [int(crossbow.id)]
     assert original.document.final_state["zones"]["hand:1"] == []

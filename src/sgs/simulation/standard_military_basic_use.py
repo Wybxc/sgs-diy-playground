@@ -11,18 +11,24 @@ implements only a narrow, fail-closed subset:
   no greater than base one or the equipped supported weapon's printed range.
   The face selects normal, fire or thunder typed damage. Base damage is one,
   plus armed Wine and, only for an equipped 古锭刀 against a target who still
-  has no hand when damage is applied, its printed +1. Two candidate armors
+  has no hand when damage is applied, its printed +1. Three candidate armors
   are recognized: 仁王盾 makes a black physical Slash ineffective against its
   owner as target; 藤甲 makes a normal Slash ineffective and adds one to fire
-  damage that owner receives (typed thunder is unchanged). Other armor
+  damage that owner receives (typed thunder is unchanged). 八卦阵 belongs to
+  the target and, when that owner needs a 闪 in response to a Slash, offers an
+  optional judgment; a red judged card yields a virtual 闪 without consuming
+  or requiring a hand card, while black does not itself evade. Other armor
   effects, skills, chained elemental transmission, other weapon effects or
   extra targets are absent;
-* for a Slash not invalidated by candidate armor, the target may commit an
-  actual ``闪`` from hand to discard to cancel it; otherwise its damage is
-  settled and the Slash discarded. An invalidated Slash is still committed:
-  its use count increments and armed Wine is consumed, but no Evade is asked,
-  no damage is requested, and the card is discarded with status
-  ``invalidated``;
+* for a Slash not invalidated by candidate armor, an equipped candidate 八卦阵
+  first lets its owner decline or accept a real domain judgment (when the
+  shared judgment operation can supply a card). If red it produces the
+  ``evaded`` result with no physical response card; after black or a decline
+  the target may commit an actual ``闪`` from hand to discard to cancel the
+  Slash. Otherwise its damage is settled and the Slash discarded. An
+  invalidated Slash is still committed: its use count increments and armed
+  Wine is consumed, but no Evade or armor judgment is offered, no damage is
+  requested, and the card is discarded with status ``invalidated``;
 * ``酒`` method 1 once per turn in the user's play phase commits the physical
   card and arms +1 base damage for that user's next Slash used in the same
   turn; it is consumed when that Slash is committed, whether evaded or not;
@@ -62,18 +68,21 @@ implements only a narrow, fail-closed subset:
   prototype actions are rejected. No skills, lord selection, role dealing
   randomization or formal mode runtime;
 * ``use_equip`` may place a real printed mount or an executable candidate
-  weapon (诸葛连弩 or 古锭刀) or armor (仁王盾 or 藤甲) from the user's hand
-  into an empty printed slot in their equipment zone. Other weapons
-  (including 麒麟弓), armor (八卦阵 or 白银狮子), treasures, replacement and
-  every unimplemented equipment effect are rejected. Candidate directional
-  distance and supported printed attack range affect Slash targeting;
-  顺手牵羊 still uses candidate distance only. Target-owned armor only can
-  invalidate the incoming physical Slash or increase incoming fire damage;
-  it does not modify outgoing damage from its wearer or Duel damage. Confirmed
-  death discards the dead player's hand and equipment together. Equipment
-  effects are candidate interpretations of normalized historical entries, not
-  formal rules; fire damage from sources other than active Slash cannot arise
-  in this prototype, and AOE armor clauses remain unused.
+  weapon (诸葛连弩 or 古锭刀) or armor (八卦阵, 仁王盾 or 藤甲) from the user's
+  hand into an empty printed slot in their equipment zone. Other weapons
+  (including 麒麟弓), armor (白银狮子), treasures, replacement and every
+  unimplemented equipment effect are rejected. Candidate directional distance
+  and supported printed attack range affect Slash targeting; 顺手牵羊 still
+  uses candidate distance only. Target-owned armor only can cause an
+  optional judgment for a virtual Evade, invalidate the incoming physical
+  Slash or increase incoming fire damage; it does not modify outgoing damage
+  from its wearer or Duel damage. Confirmed death discards the dead player's
+  hand and equipment together. Equipment effects are candidate interpretations
+  of normalized historical entries, not formal rules. 八卦阵 uses the shared
+  judgment operation's fixture recycling and publishes its public judgment
+  fact; formal reshuffle, trigger ordering, skill commitment and cancellation
+  windows are not claimed. Fire damage from sources other than active Slash
+  cannot arise in this prototype, and AOE armor clauses remain unused.
 
 S0 effect and settlement evidence is still pending cross-review and the
 formal catalog is not frozen. Candidate directed mount distance/printed
@@ -115,7 +124,7 @@ from sgs.rules.domain import (
     RuleContext,
     RuleViolation,
 )
-from sgs.rules.domain.cards import describe
+from sgs.rules.domain.cards import describe, is_red
 from sgs.rules.domain.dying import die
 from sgs.rules.identity import (
     STANDARD_EIGHT_PLAYER_IDENTITY,
@@ -134,6 +143,7 @@ from sgs.rules.standard_military import build_target_deck
 from sgs.rules.standard_military.armor import (
     ArmorEffectError,
     armor_invalidates_slash,
+    armor_judgment_evades,
     candidate_armor_names,
     equipped_armor,
     is_supported_candidate_armor,
@@ -171,7 +181,7 @@ _SLASH_DAMAGE_NATURE = {
     THUNDER_SLASH: DamageNature.THUNDER,
 }
 MARK_NAMESPACE = "standard_military.basic_use.prototype"
-PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v8"
+PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v9"
 """Explicitly non-admitted rules version; never the selected baseline version."""
 
 type BasicUseStatus = Literal[
@@ -234,14 +244,47 @@ class IdentityDeathSettlement:
 
 
 @dataclass(frozen=True, slots=True)
+class BaguaJudgment:
+    """One judgment actually performed for an equipped candidate 八卦阵.
+
+    ``owner`` chose to activate the armor, ``armor_card`` was still in that
+    player's equipment zone, and ``judgment_card`` was revealed by the shared
+    domain judgment operation. ``red`` reflects the revealed physical card's
+    suit; ``produced_evade`` records whether that red result yielded the
+    virtual 闪 for this Slash response. A black judgment is not itself an
+    Evade: a later physical 闪 may still cancel the Slash, in which case the
+    enclosing result is ``evaded`` with a ``response_card`` but this field's
+    ``produced_evade`` remains false. This is a prototype observation, not a
+    formal skill-use or outcome schema.
+    """
+
+    owner: PlayerId
+    armor_card: CardId
+    judgment_card: CardId
+    name: str
+    suit: str
+    rank: int
+    red: bool
+    produced_evade: bool
+
+
+@dataclass(frozen=True, slots=True)
 class BasicUseResult:
     """Observed result of one completed prototype action.
 
     ``damage`` is present for an un-evaded Slash actually settled or a
-    resolved Duel, ``response_card`` only for an Evade actually committed.
-    A committed Slash made ineffective by candidate armor returns
-    ``status="invalidated"`` with neither damage nor response_card; its use
-    count and armed Wine are already consumed. ``recovery`` only
+    resolved Duel, ``response_card`` only for a physical 闪 actually committed
+    from hand. A red candidate 八卦阵 judgment produces ``status="evaded"``
+    with ``response_card=None`` and ``bagua_judgment.produced_evade=True``;
+    its physical hand is retained. A black judgment can be followed by a
+    physical 闪 (both fields present, ``produced_evade=False``) or by damage
+    (``bagua_judgment`` present, no response_card). ``bagua_judgment`` is
+    present only when its owner actually accepted and performed the judgment;
+    it is ``None`` after declining, when no 八卦阵 applies, or when an armor
+    invalidation returns before any Evade need. A committed Slash made
+    ineffective by candidate armor returns ``status="invalidated"`` with
+    neither damage nor response_card; its use count and armed Wine are already
+    consumed. ``recovery`` only
     for play-phase Peach, ``drawn`` only for an uncanceled 无中生有 and
     ``duel_slashes`` only for Slash cards actually played during a Duel, in
     play order. A canceled Duel or 无中生有 returns ``status="nullified"``;
@@ -268,6 +311,7 @@ class BasicUseResult:
     nullifications: tuple[NullificationUse, ...] = ()
     duel_slashes: tuple[DuelSlash, ...] = ()
     target_hand_card: CardId | None = None
+    bagua_judgment: BaguaJudgment | None = None
 
 
 def alive_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -732,7 +776,7 @@ class BasicUsePrototype:
                         raise UseRejected(
                             "equipment effects are outside this prototype slice; only passive "
                             "candidate mounts, self-contained candidate weapons 诸葛连弩/古锭刀 "
-                            "and candidate armors 仁王盾/藤甲 are supported"
+                            "and candidate armors 八卦阵/仁王盾/藤甲 are supported"
                         )
                 try:
                     equipped_mounts(self.state, player.id)
@@ -860,10 +904,17 @@ class BasicUsePrototype:
         at application, its printed +1. Candidate 仁王盾 invalidates a black
         physical Slash against its owner as target; candidate 藤甲 invalidates
         a normal Slash and adds +1 to incoming fire damage (not thunder or
-        outgoing damage). No skill, chained elemental transmission or other
-        armor/weapon effect is applied; Duel damage never receives either
-        weapon or armor modifiers. The use is committed by recording this
-        phase's Slash count and moving
+        outgoing damage). Candidate 八卦阵, worn by the target, first asks that
+        owner whether to perform a judgment whenever a 闪 is needed and the
+        shared judgment operation has a card to supply. Accepting reveals and
+        discards the actual top judgment card through ``RuleContext.judge``:
+        red (heart/diamond) yields a virtual Evade, returning ``evaded`` with
+        no physical ``response_card`` and leaving the hand untouched; black
+        continues to the ordinary physical-闪 question or damage. Declining
+        performs no judgment and continues the same way. No skill, chained
+        elemental transmission or other armor/weapon effect is applied; Duel
+        damage never receives either weapon or armor modifiers. The use is
+        committed by recording this phase's Slash count and moving
         the physical card to the public processing area before asking for
         Evade. A policy error or illegal response after commitment aborts the
         action without rolling back that use; the card stays in processing and
@@ -874,7 +925,10 @@ class BasicUsePrototype:
         is consumed on commitment, whatever the damage nature or whether Evade
         later cancels the Slash. Armor invalidation is observed only after
         that commitment: it returns ``invalidated`` without asking for Evade
-        or requesting damage, and the physical Slash is discarded. The
+        or requesting damage, and the physical Slash is discarded. A judgment
+        performed for 八卦阵 is reported in ``bagua_judgment`` and as the
+        public ``judgment`` trace event; it is one-shot and never offers the
+        armor again while that same judgment is being performed. The
         ``damaged`` result carries the typed damage nature and
         ``damage.dying`` outcome when lethal.
         """
@@ -928,6 +982,59 @@ class BasicUsePrototype:
             )
             return BasicUseResult("invalidated", user, card, (target,))
 
+        bagua_judgment: BaguaJudgment | None = None
+        if armor is not None and armor.optional_judgment_evade:
+            # The shared Judge action needs at least one card in deck or
+            # discard; do not offer an activation that cannot execute. The
+            # Slash itself is already in processing, not a judgment card source.
+            can_judge = bool(
+                self.state.cards_in(ZoneRef(ZoneKind.DECK))
+                or self.state.cards_in(ZoneRef(ZoneKind.DISCARD))
+            )
+            if can_judge:
+                armor_card = next(
+                    item
+                    for item in self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target))
+                    if self.state.cards[item].name == armor.name
+                )
+                if await self.context.confirm(
+                    target,
+                    "是否发动【八卦阵】进行判定？若判定结果为红色，视为打出一张【闪】。",
+                    reason="standard_military.prototype/bagua",
+                    accept_label="发动八卦阵",
+                    decline_label="不发动",
+                ):
+                    # This one-shot path has no re-entry between the answer and
+                    # the judgment result, so the armor cannot trigger again
+                    # during its own judgment. A red result finishes this
+                    # Evade need with a virtual card and no hand card is moved.
+                    judged = await self.context.judge(target, reason="八卦阵")
+                    produced = armor_judgment_evades(armor, judged)
+                    bagua_judgment = BaguaJudgment(
+                        owner=target,
+                        armor_card=armor_card,
+                        judgment_card=judged.id,
+                        name=judged.name,
+                        suit=judged.suit,
+                        rank=judged.rank,
+                        red=is_red(judged),
+                        produced_evade=produced,
+                    )
+                    if produced:
+                        await self.runtime.move_cards(
+                            (card,),
+                            ZoneRef(ZoneKind.DISCARD),
+                            reason="basic-use prototype: candidate 八卦阵 virtual Evade responds",
+                            actor=user,
+                        )
+                        return BasicUseResult(
+                            "evaded",
+                            user,
+                            card,
+                            (target,),
+                            bagua_judgment=bagua_judgment,
+                        )
+
         evades = tuple(
             option for option in self.state.hand(target) if self.state.cards[option].name == EVADE
         )
@@ -960,7 +1067,14 @@ class BasicUsePrototype:
                 reason="basic-use prototype: Slash evaded and placed in discard",
                 actor=user,
             )
-            return BasicUseResult("evaded", user, card, (target,), response_card=chosen)
+            return BasicUseResult(
+                "evaded",
+                user,
+                card,
+                (target,),
+                response_card=chosen,
+                bagua_judgment=bagua_judgment,
+            )
 
         amount = 2 if bonus else 1
         if weapon is not None and weapon.empty_hand_slash_bonus and not self.state.hand(target):
@@ -985,7 +1099,9 @@ class BasicUsePrototype:
             reason="basic-use prototype: Slash settled and placed in discard",
             actor=user,
         )
-        return BasicUseResult("damaged", user, card, (target,), damage=damage)
+        return BasicUseResult(
+            "damaged", user, card, (target,), damage=damage, bagua_judgment=bagua_judgment
+        )
 
     async def use_duel(self, user: PlayerId, card: CardId, target: PlayerId) -> BasicUseResult:
         """Use 决斗 against any other living target, with nested 无懈可击 first.
@@ -1265,18 +1381,19 @@ class BasicUsePrototype:
         Requires the living user's own entered play phase and a real physical
         candidate mount (赤兔/大宛/紫骍 offensive or 的卢/绝影/爪黄飞电/骅骝
         defensive), supported candidate weapon (诸葛连弩 or 古锭刀) or
-        supported candidate armor (仁王盾 or 藤甲) in hand. The corresponding
-        printed slot must be empty: replacement is not implemented. The
-        physical card moves directly from hand to the public equipment zone;
-        it is not a trick, so no nullification chain is opened and no usage
-        counter is written. Those weapons and armors are admitted only because
-        their normalized effects fit events this prototype can produce; other
-        weapons, armor (八卦阵/白银狮子) and treasures remain rejected rather
-        than treated as stat-only cards. Candidate mounts contribute directional
-        distance; the two weapons contribute printed range and their documented
-        Slash count/damage effects; the two armors contribute only their
-        documented incoming-Slash invalidation or incoming-fire effect. All
-        skills are ignored.
+        supported candidate armor (八卦阵, 仁王盾 or 藤甲) in hand. The
+        corresponding printed slot must be empty: replacement is not
+        implemented. The physical card moves directly from hand to the public
+        equipment zone; it is not a trick, so no nullification chain is opened
+        and no usage counter is written. Those weapons and armors are admitted
+        only because their normalized effects fit events this prototype can
+        produce; other weapons, armor (白银狮子) and treasures remain rejected
+        rather than treated as stat-only cards. Candidate mounts contribute
+        directional distance; the two weapons contribute printed range and
+        their documented Slash count/damage effects; 八卦阵 contributes its
+        optional red-judgment virtual Evade, while 仁王盾/藤甲 contribute only
+        their documented incoming-Slash invalidation or incoming-fire effect.
+        All general skills are ignored.
         """
 
         self._require_supported_table()
@@ -1425,6 +1542,7 @@ __all__ = [
     "SNATCH",
     "THUNDER_SLASH",
     "WINE",
+    "BaguaJudgment",
     "BasicUsePrototype",
     "BasicUseResult",
     "DuelSlash",
