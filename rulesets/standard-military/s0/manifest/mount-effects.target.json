@@ -1,0 +1,190 @@
+{
+  "schema": "sgs.s0.target-card-effects/1",
+  "status": "normalized-pending-cross-review",
+  "baseline": "bahamut-2018.3-16",
+  "scope": "七种目标坐骑的历史主稿规范化距离修正；只记录方向与 ±1，不实现距离计算、装备槽、替换或正式运行时。",
+  "sources": [
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=123",
+      "section": "第五章 遊戲卡牌：三、裝備牌（坐騎）",
+      "accessed": "2026-12-17"
+    },
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=110",
+      "section": "#距離（定義、修正及赤兔／的盧示例）",
+      "accessed": "2026-12-17"
+    },
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=129",
+      "section": "【進攻馬】／【防禦馬】身份牌堆逐花色标注",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "entries": [
+    {
+      "name": "赤兔",
+      "kind": "offensive_mount",
+      "labels": [
+        "界限突破",
+        "3V3",
+        "国-标"
+      ],
+      "skill_kind": "continuous_distance_modifier",
+      "operation": "add",
+      "direction": "owner_to_other_characters",
+      "distance_delta": -1,
+      "effect": {
+        "kind": "modify_distance",
+        "relative_to": "the_equipped_owners_direction",
+        "delta": -1
+      },
+      "evidence": {
+        "sn123": "Listed as a category mount; the historical compilation states the direction in sn129 and illustrates this category in sn110.",
+        "sn129_annotation": "-1"
+      }
+    },
+    {
+      "name": "大宛",
+      "kind": "offensive_mount",
+      "labels": [
+        "界限突破",
+        "3V3",
+        "国-标"
+      ],
+      "skill_kind": "continuous_distance_modifier",
+      "operation": "add",
+      "direction": "owner_to_other_characters",
+      "distance_delta": -1,
+      "effect": {
+        "kind": "modify_distance",
+        "relative_to": "the_equipped_owners_direction",
+        "delta": -1
+      },
+      "evidence": {
+        "sn123": "Listed as a category mount; the historical compilation states the direction in sn129 and illustrates this category in sn110.",
+        "sn129_annotation": "-1"
+      }
+    },
+    {
+      "name": "紫骍",
+      "kind": "offensive_mount",
+      "labels": [
+        "界限突破",
+        "3V3",
+        "国-标",
+        "国-势备"
+      ],
+      "skill_kind": "continuous_distance_modifier",
+      "operation": "add",
+      "direction": "owner_to_other_characters",
+      "distance_delta": -1,
+      "effect": {
+        "kind": "modify_distance",
+        "relative_to": "the_equipped_owners_direction",
+        "delta": -1
+      },
+      "evidence": {
+        "sn123": "Printed together with 驚帆 under the offensive-mount clause 「你至其他角色的距離-1」; only 紫騂 is target.",
+        "sn129_annotation": "-1"
+      }
+    },
+    {
+      "name": "的卢",
+      "kind": "defensive_mount",
+      "labels": [
+        "界限突破",
+        "3V3",
+        "国-标"
+      ],
+      "skill_kind": "continuous_distance_modifier",
+      "operation": "add",
+      "direction": "other_characters_to_owner",
+      "distance_delta": 1,
+      "effect": {
+        "kind": "modify_distance",
+        "relative_to": "the_equipped_owners_direction",
+        "delta": 1
+      },
+      "evidence": {
+        "sn123": "Listed as a category mount; the historical compilation states the direction in sn129 and illustrates this category in sn110.",
+        "sn129_annotation": "+1"
+      }
+    },
+    {
+      "name": "绝影",
+      "kind": "defensive_mount",
+      "labels": [
+        "界限突破",
+        "3V3",
+        "国-标"
+      ],
+      "skill_kind": "continuous_distance_modifier",
+      "operation": "add",
+      "direction": "other_characters_to_owner",
+      "distance_delta": 1,
+      "effect": {
+        "kind": "modify_distance",
+        "relative_to": "the_equipped_owners_direction",
+        "delta": 1
+      },
+      "evidence": {
+        "sn123": "Listed as a category mount; the historical compilation states the direction in sn129 and illustrates this category in sn110.",
+        "sn129_annotation": "+1"
+      }
+    },
+    {
+      "name": "爪黄飞电",
+      "kind": "defensive_mount",
+      "labels": [
+        "界限突破",
+        "3V3",
+        "国-标"
+      ],
+      "skill_kind": "continuous_distance_modifier",
+      "operation": "add",
+      "direction": "other_characters_to_owner",
+      "distance_delta": 1,
+      "effect": {
+        "kind": "modify_distance",
+        "relative_to": "the_equipped_owners_direction",
+        "delta": 1
+      },
+      "evidence": {
+        "sn123": "Printed together with 驊騮 under the defensive-mount clause 「其他角色至你的距離+1」; only 爪黃飛電 is target.",
+        "sn129_annotation": "+1"
+      }
+    },
+    {
+      "name": "骅骝",
+      "kind": "defensive_mount",
+      "labels": [
+        "军争",
+        "3V3"
+      ],
+      "skill_kind": "continuous_distance_modifier",
+      "operation": "add",
+      "direction": "other_characters_to_owner",
+      "distance_delta": 1,
+      "effect": {
+        "kind": "modify_distance",
+        "relative_to": "the_equipped_owners_direction",
+        "delta": 1
+      },
+      "evidence": {
+        "sn123": "Printed with the clause 「其他角色至你的距離+1」; 驊騮 is the military target mount.",
+        "sn129_annotation": "+1"
+      }
+    }
+  ],
+  "distance_rule_context": [
+    "sn110 defines a directed distance from A to B and distinguishes effects that set distance from those that add a delta; modified distance is max(sum of deltas plus base, 1).",
+    "sn110 examples state that 的盧 affects other roles to its equipped owner, not the reverse, while 赤兔 affects its equipped owner to other roles, not the reverse.",
+    "sn129 identity-list annotations give 赤兔/紫騂/大宛 as -1 and 的盧/絕影/驊騮/爪黃飛電 as +1; this corroborates direction for all seven target names."
+  ],
+  "pending": [
+    "Only normalized deltas are recorded; seat-distance calculation, minimum distance 1, stacking/override precedence and change-of-equipment timing are not frozen or implemented.",
+    "The source labels mix modes; 驚帆 and other-mode variants are excluded. Identity applicability of each printed version still needs cross-review.",
+    "sn123 prints explicit skill text alongside 紫騂/驚帆 and 爪黃飛電/驊騮; the other five target mounts rely on category, sn129 annotations and sn110 examples rather than separate per-card clauses.",
+    "No runtime modifier key, rule coverage credit or official strength claim follows from these specs."
+  ]
+}

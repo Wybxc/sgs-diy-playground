@@ -1,0 +1,124 @@
+{
+  "schema": "sgs.s0.target-card-effects/1",
+  "status": "normalized-pending-cross-review",
+  "baseline": "bahamut-2018.3-16",
+  "scope": "历史身份列表额外收入的「木牛流马」的规范化条款提纲；不是完整可执行规格，不宣称通用性、官方适用性或实现覆盖。",
+  "sources": [
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=123",
+      "section": "第五章 遊戲卡牌：三、裝備牌（寶物：木牛流馬）与脚注67/68",
+      "accessed": "2026-12-17"
+    },
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=129",
+      "section": "各模式牌堆資料：身份牌堆含方块5木牛流馬",
+      "accessed": "2026-12-17"
+    },
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=110",
+      "section": "#距離／前言关于仓廪与府库的文字（仅作术语线索）",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "entries": [
+    {
+      "name": "木牛流马",
+      "kind": "treasure",
+      "card_name": "木牛流马",
+      "printed_labels": [
+        "界限突破",
+        "国-势备"
+      ],
+      "applicability": "included_once_as_diamond_5_in_sn129_identity_structure_but_printed_labels_fit_is_pending",
+      "skill_kind": "mixed_active_permission_and_delayed_effect",
+      "abilities": [
+        {
+          "id": 1,
+          "kind": "active",
+          "when": "owner_play_phase",
+          "frequency": "once_per_play_phase",
+          "steps": [
+            {
+              "optional": true,
+              "action": "place_one_hand_card",
+              "to": "warehouse_仓廪",
+              "card_label": "辎"
+            },
+            {
+              "optional": true,
+              "action": "move_this_equipped_card",
+              "from": "owner_equipment_zone",
+              "to": "another_players_equipment_zone"
+            }
+          ],
+          "visibility": {
+            "辎": "visible_to_owner"
+          },
+          "pending": [
+            "Whether the second optional move may be performed independently and its exact nesting/frequency scope",
+            "Warehouse zone state, legality when destination already has a treasure/equipment, movement-corridor rules and marker lifetime"
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "continuous_permission",
+          "permissions": [
+            {
+              "actor": "owner",
+              "target": "辎",
+              "effect": "may_use_or_play_as_hand_cards"
+            },
+            {
+              "actor": "owner",
+              "conditions": [
+                "using_this_skill",
+                "this_wooden_ox_is_operable"
+              ],
+              "effect": "may_operate_this_equipped_wooden_ox_while_using_this_skill"
+            }
+          ],
+          "pending": [
+            "Exact boundaries of 「用到此技能」 and 「能操作」; sn123 gives 神赵云龙魂 as an illustration, not an exhaustive executable rule",
+            "How virtual-card providers select warehouse cards or equipped treasure alongside hand cards"
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "persistent_delayed_effect",
+          "before_loss": {
+            "timing": "before_losing_this_equipped_card_1",
+            "conditions": [
+              "not_lost_because_of_exchange",
+              "destination_zone_is_not_another_players_equipment_zone"
+            ],
+            "effect": {
+              "grant_to_owner": {
+                "marker": "覆",
+                "count": 1
+              }
+            }
+          },
+          "after_loss": {
+            "timing": "after_losing_this_equipped_card_1",
+            "effect": {
+              "move_all_辎_associated_with_this_owner_to": "discard_pile"
+            }
+          },
+          "death_note": "sn123 states this delayed effect can be executed during the owner's death process.",
+          "pending": [
+            "Marker 覆 is gained to create an immediate effect followed by delayed handling per note68; engine support, exact owner when the card changes hands, destination qualification for death/discard and timing relative to other loss triggers remain unresolved"
+          ]
+        }
+      ],
+      "excluded_sources": [
+        "Other-mode treasure variants and later revisions are not merged into this entry."
+      ]
+    }
+  ],
+  "pending": [
+    "Normalized synopsis only: 仓廪/府库, 辎/覆 markers, delayed triggers and permissions have no implementation or frozen timing in this repository.",
+    "sn123 prints this card under 界限突破/国-势备 while sn129 lists it once in the identity structure; scope conflict remains visible and is not silently erased.",
+    "Examples and footnotes in the historical compilation are notes rather than independently verified official rulings.",
+    "No coverage credit; coverage stays 0/130."
+  ]
+}

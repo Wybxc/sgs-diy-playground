@@ -276,7 +276,7 @@ def test_trick_normalization_covers_target_ordinary_and_delayed_names_without_ot
     assert set(entries) <= card_names
 
 
-def test_target_equipment_static_profiles_cover_twenty_two_distinct_equip_names_only() -> None:
+def test_target_equipment_static_profiles_cover_twenty_three_distinct_equip_names_only() -> None:
     doc = json.loads(
         (MANIFEST.with_name("equipment-profiles.target.json")).read_text(encoding="utf-8")
     )
@@ -285,7 +285,7 @@ def test_target_equipment_static_profiles_cover_twenty_two_distinct_equip_names_
         and doc["baseline"] == "bahamut-2018.3-16"
     )
     rows = {row["name"]: row for row in doc["entries"]}
-    assert len(rows) == 22 and len(rows) == len(doc["entries"])
+    assert len(rows) == 23 and len(rows) == len(doc["entries"])
     weapons = {name: row["attack_range"] for name, row in rows.items() if row["kind"] == "weapon"}
     assert weapons == {
         "诸葛连弩": 1,
@@ -317,7 +317,12 @@ def test_target_equipment_static_profiles_cover_twenty_two_distinct_equip_names_
         "爪黄飞电",
         "骅骝",
     }
+    assert rows["木牛流马"]["kind"] == "treasure"
+    assert set(rows["木牛流马"]) == {"name", "kind", "labels_note"}
     assert all(row.get("effect") is None for row in rows.values())
+    assert all(
+        row.get("attack_range") is None for name, row in rows.items() if row["kind"] != "weapon"
+    )
     # Static profiles do not claim any effects or formal coverage.
     target_names = {
         card["name"]
@@ -391,3 +396,99 @@ def test_weapon_normalization_covers_all_eleven_profiles_and_marks_optional_or_l
     ]
     assert rows["方天画戟"]["effect"]["amount"] == 2
     assert "pending" in rows["贯石斧"] and "pending" in rows["青釭剑"]
+
+
+def test_mount_normalization_matches_static_directions_and_keeps_distance_runtime_pending() -> None:
+    doc = json.loads((MANIFEST.with_name("mount-effects.target.json")).read_text(encoding="utf-8"))
+    profiles = json.loads(
+        (MANIFEST.with_name("equipment-profiles.target.json")).read_text(encoding="utf-8")
+    )
+    assert (
+        doc["schema"] == "sgs.s0.target-card-effects/1"
+        and doc["status"] == "normalized-pending-cross-review"
+        and doc["baseline"] == "bahamut-2018.3-16"
+    )
+    assert [source["article"].rsplit("sn=", 1)[1] for source in doc["sources"]] == [
+        "123",
+        "110",
+        "129",
+    ]
+    rows = {row["name"]: row for row in doc["entries"]}
+    static_mounts = {
+        row["name"]: row
+        for row in profiles["entries"]
+        if row["kind"] in {"offensive_mount", "defensive_mount"}
+    }
+    assert list(rows) == ["赤兔", "大宛", "紫骍", "的卢", "绝影", "爪黄飞电", "骅骝"]
+    assert set(rows) == set(static_mounts) and "惊帆" not in rows
+    for name, row in rows.items():
+        profile = static_mounts[name]
+        assert row["kind"] == profile["kind"]
+        assert row["skill_kind"] == "continuous_distance_modifier" and row["operation"] == "add"
+        if row["kind"] == "offensive_mount":
+            assert profile["distance_from_owner_to_others"] == "-1"
+            assert row["distance_delta"] == -1
+            assert row["direction"] == "owner_to_other_characters"
+            assert row["evidence"]["sn129_annotation"] == "-1"
+        else:
+            assert profile["distance_from_others_to_owner"] == "+1"
+            assert row["distance_delta"] == 1
+            assert row["direction"] == "other_characters_to_owner"
+            assert row["evidence"]["sn129_annotation"] == "+1"
+        assert row["effect"] == {
+            "kind": "modify_distance",
+            "relative_to": "the_equipped_owners_direction",
+            "delta": row["distance_delta"],
+        }
+    assert "only 紫騂 is target" in rows["紫骍"]["evidence"]["sn123"]
+    assert "only 爪黃飛電 is target" in rows["爪黄飞电"]["evidence"]["sn123"]
+    assert "驊騮 is the military target" in rows["骅骝"]["evidence"]["sn123"]
+    assert any("seat-distance calculation" in note for note in doc["pending"])
+    assert any("驚帆" in note for note in doc["pending"])
+
+
+def test_wooden_ox_normalization_is_an_unimplemented_multi_ability_synopsis() -> None:
+    doc = json.loads(
+        (MANIFEST.with_name("treasure-effects.target.json")).read_text(encoding="utf-8")
+    )
+    assert (
+        doc["schema"] == "sgs.s0.target-card-effects/1"
+        and doc["status"] == "normalized-pending-cross-review"
+        and doc["baseline"] == "bahamut-2018.3-16"
+    )
+    assert len(doc["entries"]) == 1
+    entry = doc["entries"][0]
+    assert entry["name"] == "木牛流马" and entry["kind"] == "treasure"
+    assert entry["printed_labels"] == ["界限突破", "国-势备"]
+    assert entry["applicability"].startswith("included_once_as_diamond_5_in_sn129")
+    assert entry["skill_kind"] == "mixed_active_permission_and_delayed_effect"
+    abilities = {ability["id"]: ability for ability in entry["abilities"]}
+    assert list(abilities) == [1, 2, 3]
+    active = abilities[1]
+    assert active["kind"] == "active" and active["frequency"] == "once_per_play_phase"
+    assert [step["optional"] for step in active["steps"]] == [True, True]
+    assert "warehouse" in active["steps"][0]["to"] and active["visibility"] == {
+        "辎": "visible_to_owner"
+    }
+    permission = abilities[2]
+    assert permission["kind"] == "continuous_permission"
+    assert permission["permissions"][0]["effect"] == "may_use_or_play_as_hand_cards"
+    assert permission["permissions"][1]["effect"] == (
+        "may_operate_this_equipped_wooden_ox_while_using_this_skill"
+    )
+    delayed = abilities[3]
+    assert delayed["kind"] == "persistent_delayed_effect"
+    assert delayed["before_loss"]["conditions"] == [
+        "not_lost_because_of_exchange",
+        "destination_zone_is_not_another_players_equipment_zone",
+    ]
+    assert delayed["before_loss"]["effect"] == {"grant_to_owner": {"marker": "覆", "count": 1}}
+    assert (
+        "discard_pile"
+        in delayed["after_loss"]["effect"]["move_all_辎_associated_with_this_owner_to"]
+    )
+    assert "death process" in delayed["death_note"]
+    assert active["pending"] and permission["pending"] and delayed["pending"]
+    assert any("仓廪/府库" in note for note in doc["pending"])
+    assert any("scope conflict" in note for note in doc["pending"])
+    assert any("No coverage credit" in note for note in doc["pending"])
