@@ -363,3 +363,34 @@ def test_confirm_is_plain_yes_no_decision_without_implicit_commitment() -> None:
     with pytest.raises(RuleViolation, match="non-empty"):
         drive(runtime, ctx.confirm(P1, " "))
     assert runtime.state.snapshot() == before
+
+
+def test_draw_action_is_lazy_revalidates_recycle_and_describes_public_intent() -> None:
+    runtime, _rules, recorder = build_runtime(generals=("关羽", "张飞"))
+    ctx = RuleContext.wrap(runtime)
+    action = ctx.draw_with_recycle(P1, 2, reason="probe draw", source_skill=SkillId("test.draw"))
+    assert runtime.state.hand(P1) == () and recorder.records == []
+    assert action.available()
+    assert action.describe().to_dict() == {
+        "kind": "draw_cards",
+        "parameters": {
+            "player": 1,
+            "count": 2,
+            "recycle_discard": True,
+            "source_skill": "test.draw",
+        },
+    }
+    drawn = drive(runtime, action)
+    assert len(drawn) == 2 and runtime.state.hand(P1) == drawn
+    drawn_events = [
+        record
+        for record in recorder.records
+        if isinstance(record, EventRecord) and record.timing == "cards_drawn"
+    ]
+    assert len(drawn_events) == 1 and drawn_events[0].source_skill == "test.draw"
+    impossible = ctx.draw_with_recycle(P1, 1000, reason="too many")
+    assert not impossible.available()
+    snapshot = runtime.state.snapshot()
+    with pytest.raises(RuleViolation, match="not enough cards"):
+        drive(runtime, impossible)
+    assert runtime.state.snapshot() == snapshot

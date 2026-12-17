@@ -174,18 +174,20 @@ class RuleContext:
 
     # -- card-flow domain operations ------------------------------------
 
-    async def draw_with_recycle(
+    def draw_with_recycle(
         self,
         player: PlayerId,
         count: int,
         *,
         reason: str,
         source_skill: SkillId | None = None,
-    ) -> tuple[CardId, ...]:
-        from .deck import draw_with_recycle
+    ) -> Action[tuple[CardId, ...]]:
+        """Return a lazy draw action with the fixture recycle policy."""
 
-        return await draw_with_recycle(
-            self, player, count, reason=reason, source_skill=source_skill
+        from .actions import DrawCards
+
+        return DrawCards(player=player, count=count, reason=reason, source_skill=source_skill).bind(
+            self
         )
 
     async def judge(

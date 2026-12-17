@@ -258,6 +258,58 @@ class DiscardHandCards(Action[tuple[CardId, ...]]):
         return chosen
 
 
+@dataclass(frozen=True, slots=True, eq=False)
+class DrawCards(Action[tuple[CardId, ...]]):
+    """Draw cards from the deck, recycling the discard pile when required."""
+
+    player: PlayerId
+    count: int
+    reason: str
+    source_skill: SkillId | None = None
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        if isinstance(self.count, bool) or not isinstance(self.count, int) or self.count < 0:
+            msg = f"cannot draw {self.count!r} cards"
+            raise RuleViolation(msg)
+        state = ctx._engine.state
+        if self.player not in state.players:
+            msg = f"unknown player {self.player!r}"
+            raise RuleViolation(msg)
+        deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+        discard = state.cards_in(ZoneRef(ZoneKind.DISCARD))
+        if len(deck) + len(discard) < self.count:
+            msg = "not enough cards in draw and discard piles"
+            raise RuleViolation(msg)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "draw_cards",
+            (
+                ("player", int(self.player)),
+                ("count", self.count),
+                ("recycle_discard", True),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> tuple[CardId, ...]:
+        from .deck import draw_with_recycle
+
+        return await draw_with_recycle(
+            ctx,
+            self.player,
+            self.count,
+            reason=self.reason,
+            source_skill=self._effective_skill(ctx),
+        )
+
+
 @dataclass(frozen=True, slots=True)
 class ActionOption[T]:
     """One labelled choice of action; its public view is derived from describe()."""
@@ -282,6 +334,7 @@ __all__ = [
     "ActionOption",
     "DealDamage",
     "DiscardHandCards",
+    "DrawCards",
     "option",
     "validate_discard_request",
 ]

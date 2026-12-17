@@ -140,18 +140,23 @@ class SkillContext(RuleContext):
             options_prompt=options_prompt,
         ).bind(self)
 
-    async def draw_with_recycle(
+    def draw_with_recycle(
         self,
         player: PlayerId,
         count: int,
         *,
         reason: str,
         source_skill: SkillId | None = None,
-    ) -> tuple[CardId, ...]:
+    ) -> Action[tuple[CardId, ...]]:
         self._ensure_open()
-        return await super().draw_with_recycle(
-            player, count, reason=reason, source_skill=self._attribute(source_skill)
-        )
+        from .actions import DrawCards
+
+        return DrawCards(
+            player=player,
+            count=count,
+            reason=reason,
+            source_skill=self._attribute(source_skill),
+        ).bind(self)
 
     async def judge(
         self, player: PlayerId, *, reason: str, source_skill: SkillId | None = None
