@@ -186,6 +186,12 @@ class EquippedMount:
     distance_delta: int
 
 
+def printed_equipment_kind(name: str) -> str | None:
+    """Return the normalized profile kind for a printed equipment name, if known."""
+
+    return _catalog().kinds.get(name)
+
+
 def is_candidate_mount(name: str) -> bool:
     """Whether ``name`` has a passive candidate mount profile in the manifests."""
 
@@ -401,5 +407,6 @@ __all__ = [
     "equipped_weapon",
     "is_candidate_mount",
     "is_supported_candidate_weapon",
+    "printed_equipment_kind",
     "printed_mount_kind",
 ]

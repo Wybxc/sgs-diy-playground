@@ -11,10 +11,18 @@ implements only a narrow, fail-closed subset:
   no greater than base one or the equipped supported weapon's printed range.
   The face selects normal, fire or thunder typed damage. Base damage is one,
   plus armed Wine and, only for an equipped 古锭刀 against a target who still
-  has no hand when damage is applied, its printed +1. No armor, skills,
-  chained elemental transmission, other weapon effects or extra targets;
-* the target may commit an actual ``闪`` from hand to discard to cancel any
-  such Slash; otherwise its base damage is settled and the Slash discarded;
+  has no hand when damage is applied, its printed +1. Two candidate armors
+  are recognized: 仁王盾 makes a black physical Slash ineffective against its
+  owner as target; 藤甲 makes a normal Slash ineffective and adds one to fire
+  damage that owner receives (typed thunder is unchanged). Other armor
+  effects, skills, chained elemental transmission, other weapon effects or
+  extra targets are absent;
+* for a Slash not invalidated by candidate armor, the target may commit an
+  actual ``闪`` from hand to discard to cancel it; otherwise its damage is
+  settled and the Slash discarded. An invalidated Slash is still committed:
+  its use count increments and armed Wine is consumed, but no Evade is asked,
+  no damage is requested, and the card is discarded with status
+  ``invalidated``;
 * ``酒`` method 1 once per turn in the user's play phase commits the physical
   card and arms +1 base damage for that user's next Slash used in the same
   turn; it is consumed when that Slash is committed, whether evaded or not;
@@ -53,15 +61,19 @@ implements only a narrow, fail-closed subset:
   equipped cards; then terminal ``Victory`` is stored and all further
   prototype actions are rejected. No skills, lord selection, role dealing
   randomization or formal mode runtime;
-* ``use_equip`` may place a real printed mount or one of two fully modeled
-  candidate weapons (诸葛连弩 or 古锭刀) from the user's hand into an empty
-  printed slot in their equipment zone. Other weapons, armor, treasures,
-  replacement and every unimplemented equipment effect are rejected. Candidate
-  directional distance and supported printed attack range then affect Slash
-  targeting; 顺手牵羊 still uses candidate distance only. Confirmed death
-  discards the dead player's hand and equipment together. These weapon effects
-  are candidate interpretations of normalized historical entries, not formal
-  equipment rules.
+* ``use_equip`` may place a real printed mount or an executable candidate
+  weapon (诸葛连弩 or 古锭刀) or armor (仁王盾 or 藤甲) from the user's hand
+  into an empty printed slot in their equipment zone. Other weapons
+  (including 麒麟弓), armor (八卦阵 or 白银狮子), treasures, replacement and
+  every unimplemented equipment effect are rejected. Candidate directional
+  distance and supported printed attack range affect Slash targeting;
+  顺手牵羊 still uses candidate distance only. Target-owned armor only can
+  invalidate the incoming physical Slash or increase incoming fire damage;
+  it does not modify outgoing damage from its wearer or Duel damage. Confirmed
+  death discards the dead player's hand and equipment together. Equipment
+  effects are candidate interpretations of normalized historical entries, not
+  formal rules; fire damage from sources other than active Slash cannot arise
+  in this prototype, and AOE armor clauses remain unused.
 
 S0 effect and settlement evidence is still pending cross-review and the
 formal catalog is not frozen. Candidate directed mount distance/printed
@@ -119,6 +131,13 @@ from sgs.rules.identity import (
 )
 from sgs.rules.sdk import ContentBundle, RuleBook
 from sgs.rules.standard_military import build_target_deck
+from sgs.rules.standard_military.armor import (
+    ArmorEffectError,
+    armor_invalidates_slash,
+    candidate_armor_names,
+    equipped_armor,
+    is_supported_candidate_armor,
+)
 from sgs.rules.standard_military.geometry import (
     EquipmentGeometryError,
     candidate_distance,
@@ -152,12 +171,13 @@ _SLASH_DAMAGE_NATURE = {
     THUNDER_SLASH: DamageNature.THUNDER,
 }
 MARK_NAMESPACE = "standard_military.basic_use.prototype"
-PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v7"
+PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v8"
 """Explicitly non-admitted rules version; never the selected baseline version."""
 
 type BasicUseStatus = Literal[
     "damaged",
     "evaded",
+    "invalidated",
     "healed",
     "wine_armed",
     "drawn",
@@ -217,8 +237,11 @@ class IdentityDeathSettlement:
 class BasicUseResult:
     """Observed result of one completed prototype action.
 
-    ``damage`` is present for an un-evaded Slash or a resolved Duel,
-    ``response_card`` only for an Evade actually committed, ``recovery`` only
+    ``damage`` is present for an un-evaded Slash actually settled or a
+    resolved Duel, ``response_card`` only for an Evade actually committed.
+    A committed Slash made ineffective by candidate armor returns
+    ``status="invalidated"`` with neither damage nor response_card; its use
+    count and armed Wine are already consumed. ``recovery`` only
     for play-phase Peach, ``drawn`` only for an uncanceled 无中生有 and
     ``duel_slashes`` only for Slash cards actually played during a Duel, in
     play order. A canceled Duel or 无中生有 returns ``status="nullified"``;
@@ -701,17 +724,22 @@ class BasicUsePrototype:
             if equipment:
                 for equipped in equipment:
                     name = self.state.cards[equipped].name
-                    if not is_candidate_mount(name) and not is_supported_candidate_weapon(name):
+                    if (
+                        not is_candidate_mount(name)
+                        and not is_supported_candidate_weapon(name)
+                        and not is_supported_candidate_armor(name)
+                    ):
                         raise UseRejected(
                             "equipment effects are outside this prototype slice; only passive "
-                            "candidate mounts and self-contained candidate weapons 诸葛连弩/古锭刀 "
-                            "are supported"
+                            "candidate mounts, self-contained candidate weapons 诸葛连弩/古锭刀 "
+                            "and candidate armors 仁王盾/藤甲 are supported"
                         )
                 try:
                     equipped_mounts(self.state, player.id)
                     equipped_weapon(self.state, player.id)
-                except EquipmentGeometryError as error:
-                    raise UseRejected(f"unsupported equipment geometry: {error}") from error
+                    equipped_armor(self.state, player.id)
+                except (EquipmentGeometryError, ArmorEffectError) as error:
+                    raise UseRejected(f"unsupported equipment state: {error}") from error
             if self.state.cards_in(ZoneRef(ZoneKind.JUDGE, player.id)):
                 raise UseRejected("judgment-area cards are outside this prototype slice")
 
@@ -829,9 +857,13 @@ class BasicUsePrototype:
         play phase is allowed unless an equipped candidate 诸葛连弩 removes
         that limit. Base one damage may gain +1 from armed Wine and, when an
         equipped candidate 古锭刀's owner damages a target whose hand is empty
-        at application, its printed +1. No armor, skill or chained elemental
-        transmission is applied; Duel damage never receives the weapon bonus.
-        The use is committed by recording this phase's Slash count and moving
+        at application, its printed +1. Candidate 仁王盾 invalidates a black
+        physical Slash against its owner as target; candidate 藤甲 invalidates
+        a normal Slash and adds +1 to incoming fire damage (not thunder or
+        outgoing damage). No skill, chained elemental transmission or other
+        armor/weapon effect is applied; Duel damage never receives either
+        weapon or armor modifiers. The use is committed by recording this
+        phase's Slash count and moving
         the physical card to the public processing area before asking for
         Evade. A policy error or illegal response after commitment aborts the
         action without rolling back that use; the card stays in processing and
@@ -840,7 +872,9 @@ class BasicUsePrototype:
         context, not the fixture dying defaults. If this user committed Wine
         method 1 in the same turn and this is their next Slash, the Wine bonus
         is consumed on commitment, whatever the damage nature or whether Evade
-        later cancels the Slash. The Slash is still discarded and the
+        later cancels the Slash. Armor invalidation is observed only after
+        that commitment: it returns ``invalidated`` without asking for Evade
+        or requesting damage, and the physical Slash is discarded. The
         ``damaged`` result carries the typed damage nature and
         ``damage.dying`` outcome when lethal.
         """
@@ -856,8 +890,11 @@ class BasicUsePrototype:
         try:
             distance = candidate_distance(self.state, user, target).distance
             weapon = equipped_weapon(self.state, user)
+            armor = equipped_armor(self.state, target)
         except EquipmentGeometryError as error:  # pragma: no cover - table check rejects first
             raise UseRejected(f"unsupported equipment geometry: {error}") from error
+        except ArmorEffectError as error:  # pragma: no cover - table check rejects first
+            raise UseRejected(f"unsupported armor state: {error}") from error
         attack_range = 1 if weapon is None else weapon.attack_range
         if distance > attack_range:
             raise UseRejected(
@@ -882,6 +919,14 @@ class BasicUsePrototype:
             reason="basic-use prototype: commit Slash use",
             actor=user,
         )
+        if armor is not None and armor_invalidates_slash(armor, self.state.cards[card]):
+            await self.runtime.move_cards(
+                (card,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason=f"basic-use prototype: candidate {armor.name} makes Slash ineffective",
+                actor=user,
+            )
+            return BasicUseResult("invalidated", user, card, (target,))
 
         evades = tuple(
             option for option in self.state.hand(target) if self.state.cards[option].name == EVADE
@@ -920,13 +965,18 @@ class BasicUsePrototype:
         amount = 2 if bonus else 1
         if weapon is not None and weapon.empty_hand_slash_bonus and not self.state.hand(target):
             # Candidate 古锭刀 contribution is applied only to damage actually
-            # about to be dealt by this Slash; an Evade already returned above.
+            # about to be dealt by this Slash; armor invalidation and a played
+            # Evade have already returned above.
             amount += weapon.empty_hand_slash_bonus
+        nature = _SLASH_DAMAGE_NATURE[self.state.cards[card].name]
+        if armor is not None and nature is DamageNature.FIRE:
+            # Only the armor worn by the receiving target can add fire damage.
+            amount += armor.fire_damage_bonus
         damage = await self.context.damage(
             user,
             target,
             amount,
-            nature=_SLASH_DAMAGE_NATURE[self.state.cards[card].name],
+            nature=nature,
             card=card,
         )
         await self.runtime.move_cards(
@@ -1210,24 +1260,27 @@ class BasicUsePrototype:
         )
 
     async def use_equip(self, user: PlayerId, card: CardId) -> BasicUseResult:
-        """Equip a candidate mount or fully modeled candidate weapon into an empty slot.
+        """Equip a candidate mount, weapon or armor into an empty printed slot.
 
         Requires the living user's own entered play phase and a real physical
         candidate mount (赤兔/大宛/紫骍 offensive or 的卢/绝影/爪黄飞电/骅骝
-        defensive) or supported candidate weapon (诸葛连弩 or 古锭刀) in hand.
-        The corresponding printed slot must be empty: replacement is not
-        implemented. The physical card moves directly from hand to the public
-        equipment zone; it is not a trick, so no nullification chain is opened
-        and no usage counter is written. Those weapons are admitted only
-        because their complete normalized effects fit this prototype; other
-        weapons, armor and treasures remain rejected rather than treated as
-        stat-only cards. Candidate mounts contribute only directional distance;
-        the two weapons contribute printed range and their documented narrow
-        candidate effects. All skills are ignored.
+        defensive), supported candidate weapon (诸葛连弩 or 古锭刀) or
+        supported candidate armor (仁王盾 or 藤甲) in hand. The corresponding
+        printed slot must be empty: replacement is not implemented. The
+        physical card moves directly from hand to the public equipment zone;
+        it is not a trick, so no nullification chain is opened and no usage
+        counter is written. Those weapons and armors are admitted only because
+        their normalized effects fit events this prototype can produce; other
+        weapons, armor (八卦阵/白银狮子) and treasures remain rejected rather
+        than treated as stat-only cards. Candidate mounts contribute directional
+        distance; the two weapons contribute printed range and their documented
+        Slash count/damage effects; the two armors contribute only their
+        documented incoming-Slash invalidation or incoming-fire effect. All
+        skills are ignored.
         """
 
         self._require_supported_table()
-        allowed = candidate_mount_names() | candidate_weapon_names()
+        allowed = candidate_mount_names() | candidate_weapon_names() | candidate_armor_names()
         self._require_play_card(user, card, allowed, label="可执行的候选装备")
         name = self.state.cards[card].name
         mount_kind = printed_mount_kind(name)
@@ -1240,6 +1293,12 @@ class BasicUsePrototype:
                 occupied = equipped_weapon(self.state, user) is not None
             except EquipmentGeometryError as error:  # pragma: no cover - table validated
                 raise UseRejected(f"unsupported equipment geometry: {error}") from error
+        elif is_supported_candidate_armor(name):
+            kind = "armor"
+            try:
+                occupied = equipped_armor(self.state, user) is not None
+            except ArmorEffectError as error:  # pragma: no cover - table validated
+                raise UseRejected(f"unsupported armor state: {error}") from error
         else:  # pragma: no cover - physical-card name checked above
             raise UseRejected("use_equip requires a physical supported candidate equipment card")
         if occupied:
@@ -1258,9 +1317,10 @@ class BasicUsePrototype:
         """Use Wine method 1 once per turn in the user's own play phase.
 
         The physical Wine is committed to discard and arms +1 base damage for
-        that user's next Slash committed in the same turn instance. This
-        prototype has no damage modifiers beyond this armed bonus. Wine method
-        2 is offered separately by :func:`resolve_basic_dying` only to a dying
+        that user's next Slash committed in the same turn instance. Wine itself
+        contributes only that +1; candidate 古锭刀 or target 藤甲 may add their
+        own increments to a Slash that actually settles. Wine method 2 is
+        offered separately by :func:`resolve_basic_dying` only to a dying
         player itself and never counts as this method's once-per-turn use.
         """
 

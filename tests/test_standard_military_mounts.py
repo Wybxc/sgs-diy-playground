@@ -58,7 +58,9 @@ def test_use_equip_moves_real_passive_mounts_to_empty_slots_and_rejects_other_ca
     deck = build_target_deck()
     offensive, defensive = _one(deck, "赤兔"), _one(deck, "的卢")
     second_offensive = _one(deck, "大宛")
-    weapon, armor, treasure = _one(deck, "麒麟弓"), _one(deck, "仁王盾"), _one(deck, "木牛流马")
+    # These three remain outside the executable equipment subset; 仁王盾 and
+    # 藤甲 later became supported candidate armors and are tested separately.
+    weapon, armor, treasure = _one(deck, "麒麟弓"), _one(deck, "八卦阵"), _one(deck, "木牛流马")
     table = _table(players=4)
     _give(table, P1, weapon, armor, treasure, offensive, defensive, second_offensive)
     table.enter_play(1, P1)
