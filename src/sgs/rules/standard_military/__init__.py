@@ -1,7 +1,8 @@
 """Target ruleset foundations for the selected Bahamut 2018.3-16 baseline.
 
-Only the physical identity-deck bootstrap is executable here. Card effects,
-official-mode rules and game admission are not implemented by this module.
+This module itself provides the physical target-deck bootstrap. Adjacent
+modules hold candidate rule queries and a narrow production basic-card slice;
+neither freezes S0, runs an admitted game, or counts as formal coverage.
 """
 
 from __future__ import annotations
