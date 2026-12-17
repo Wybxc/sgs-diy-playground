@@ -23,7 +23,14 @@ implements only a narrow, fail-closed subset:
   player for an actual ``无懈可击`` response. Each committed 无懈可击 opens
   its own nested before-effect response against that physical card; only
   an uncanceled outermost 无懈可击 stops the two-card draw. All physical
-  Wuxie cards settle to discard in nested (innermost-first) order.
+  Wuxie cards settle to discard in nested (innermost-first) order;
+* ``决斗`` targets any other living player without base-range restriction.
+  The same nested 无懈可击 candidate can cancel it; otherwise its target
+  starts an alternating sequence of actually played Slash cards (normal,
+  fire or thunder face). A player who cannot or declines to play keeps
+  their hand, stops the sequence and takes one normal damage from the other
+  participant. Played Slash cards are not Slash uses, do not consume this
+  phase's use count or armed Wine, and the Duel itself is not boosted by it.
 
 S0 effect and settlement evidence is still pending cross-review and the
 formal catalog is not frozen. The base-distance/range rule, per-phase usage
@@ -32,7 +39,8 @@ Dying response-window order and Peach/Wine method 2 eligibility follow the
 historical draft's ``sn=118``/``sn=121`` to the extent implemented below, but
 skills and full death consequences are absent. The 无懈可击 candidate follows
 the same draft's general response-order and before-effect rules
-(``sn=112``/``sn=117``/``sn=122``) only for this single-target trick. This
+(``sn=112``/``sn=117``/``sn=122``) only for single-target tricks (insight and
+duel below), not as a general multi-target settlement engine. This
 module establishes no formal coverage claim and unsupported interactions are
 rejected, never approximated with fixture skills.
 """
@@ -68,13 +76,17 @@ from sgs.strategy.sdk.policy import Policy
 from sgs.trace.recorder import MemoryRecorder
 
 SLASH = "杀"
+FIRE_SLASH = "火杀"
+THUNDER_SLASH = "雷杀"
 EVADE = "闪"
 PEACH = "桃"
 WINE = "酒"
 INSIGHT = "无中生有"
 NULLIFY = "无懈可击"
+DUEL = "决斗"
+SLASH_FACES = frozenset((SLASH, FIRE_SLASH, THUNDER_SLASH))
 MARK_NAMESPACE = "standard_military.basic_use.prototype"
-PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v1"
+PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v2"
 """Explicitly non-admitted rules version; never the selected baseline version."""
 
 type BasicUseStatus = Literal["damaged", "evaded", "healed", "wine_armed", "drawn", "nullified"]
@@ -101,17 +113,29 @@ class NullificationUse:
 
 
 @dataclass(frozen=True, slots=True)
+class DuelSlash:
+    """One physical Slash card actually played (not used) during a Duel."""
+
+    player: PlayerId
+    card: CardId
+
+
+@dataclass(frozen=True, slots=True)
 class BasicUseResult:
     """Observed result of one completed prototype action.
 
-    ``damage`` is present only for an un-evaded Slash, ``response_card`` only
-    for an Evade actually committed, ``recovery`` only for play-phase Peach and
-    ``drawn`` only for an uncanceled 无中生有. ``nullifications`` lists every
-    actually committed 无懈可击 in chronological commitment order (empty when
-    none was used), including a chain that ultimately failed to cancel the
-    trick. ``wine_armed`` means Wine method 1 has been committed for this turn;
-    its +1 is observable on the next Slash's ``damage.requested``. This is not
-    a formal event or Outcome schema.
+    ``damage`` is present for an un-evaded Slash or a resolved Duel,
+    ``response_card`` only for an Evade actually committed, ``recovery`` only
+    for play-phase Peach, ``drawn`` only for an uncanceled 无中生有 and
+    ``duel_slashes`` only for Slash cards actually played during a Duel, in
+    play order. A canceled Duel or 无中生有 returns ``status="nullified"``;
+    a resolved Duel still returns ``status="damaged"`` and its damage may be
+    on either participant. ``nullifications`` lists every actually committed
+    无懈可击 in chronological commitment order (empty when none was used),
+    including a chain that ultimately failed to cancel the trick. ``wine_armed``
+    means Wine method 1 has been committed for this turn; its +1 is observable
+    on the next Slash's ``damage.requested``. This is not a formal event or
+    Outcome schema.
     """
 
     status: BasicUseStatus
@@ -123,6 +147,7 @@ class BasicUseResult:
     recovery: RecoveryOutcome | None = None
     drawn: tuple[CardId, ...] = ()
     nullifications: tuple[NullificationUse, ...] = ()
+    duel_slashes: tuple[DuelSlash, ...] = ()
 
 
 def alive_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -588,6 +613,105 @@ class BasicUsePrototype:
         )
         return BasicUseResult("damaged", user, card, (target,), damage=damage)
 
+    async def use_duel(self, user: PlayerId, card: CardId, target: PlayerId) -> BasicUseResult:
+        """Use 决斗 against any other living target, with nested 无懈可击 first.
+
+        The physical Duel is committed to processing and passes through the
+        same candidate before-effect nullification chain as 无中生有. An
+        effective outermost 无懈可击 cancels it without any Slash request.
+        Otherwise the target is asked first and the two participants alternate
+        optional responses to actually play a held Slash card (normal, fire or
+        thunder face) to discard. No card means no empty decision; declining
+        keeps every held card. The first participant not to play takes one
+        normal damage from the other participant as the Duel's effect, then
+        the Duel moves to discard even if that damage was lethal.
+
+        These are plays ("打出"), not Slash uses ("使用"): they do not write
+        the phase Slash mark, do not consume Wine method 1's armed bonus, and
+        Wine does not increase this Duel's damage. Illegal Slash responses
+        propagate as rejected decisions after the Duel was committed and do
+        not roll back its processing state. Other players are not asked for
+        Slash; no distance limit, skills, elemental damage or multi-target
+        Duel variants participate.
+        """
+
+        self._require_supported_table()
+        self._require_play_card(user, card, DUEL)
+        if target not in self.state.players or not self.state.players[target].alive:
+            raise UseRejected("Duel target must be another living player")
+        if target == user:
+            raise UseRejected("Duel target must be another living player")
+        await self.runtime.move_cards(
+            (card,),
+            ZoneRef(ZoneKind.PROCESSING),
+            reason="basic-use prototype: commit 决斗 use",
+            actor=user,
+        )
+        canceled, nullifications = await self._resolve_nullification(card)
+        if canceled:
+            await self.runtime.move_cards(
+                (card,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason="basic-use prototype: 决斗 canceled by 无懈可击; placed in discard",
+                actor=user,
+            )
+            return BasicUseResult("nullified", user, card, (target,), nullifications=nullifications)
+
+        played: list[DuelSlash] = []
+        responder = target
+        other = user
+        while True:
+            slash_cards = tuple(
+                held
+                for held in self.state.hand(responder)
+                if self.state.cards[held].name in SLASH_FACES
+            )
+            chosen: CardId | None = None
+            if slash_cards:
+                options: tuple[ChoiceOption[CardId], ...] = tuple(
+                    ChoiceOption(f"打出{describe(self.state.cards[held])}", held)
+                    for held in slash_cards
+                )
+                chosen = await self.context.choose(
+                    responder,
+                    Optional(
+                        "是否打出一张【杀】响应【决斗】？",
+                        Options("请选择要打出的【杀】", options),
+                    ),
+                    reason="standard_military.prototype/duel_slash",
+                )
+            if chosen is None:
+                break
+            if chosen not in slash_cards or chosen not in self.state.hand(responder):
+                raise UseRejected("duel response no longer selects a held 杀")
+            await self.runtime.move_cards(
+                (chosen,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason="basic-use prototype: Slash played in response to Duel",
+                actor=responder,
+            )
+            played.append(DuelSlash(responder, chosen))
+            responder, other = other, responder
+
+        damage = await self.context.damage(
+            other, responder, 1, nature=DamageNature.NORMAL, card=card
+        )
+        await self.runtime.move_cards(
+            (card,),
+            ZoneRef(ZoneKind.DISCARD),
+            reason="basic-use prototype: Duel resolved and placed in discard",
+            actor=user,
+        )
+        return BasicUseResult(
+            "damaged",
+            user,
+            card,
+            (target,),
+            damage=damage,
+            duel_slashes=tuple(played),
+            nullifications=nullifications,
+        )
+
     async def use_wine(self, user: PlayerId, card: CardId) -> BasicUseResult:
         """Use Wine method 1 once per turn in the user's own play phase.
 
@@ -685,16 +809,21 @@ class BasicUsePrototype:
 
 
 __all__ = [
+    "DUEL",
     "EVADE",
+    "FIRE_SLASH",
     "INSIGHT",
     "MARK_NAMESPACE",
     "NULLIFY",
     "PEACH",
     "PROTOTYPE_RULES_VERSION",
     "SLASH",
+    "SLASH_FACES",
+    "THUNDER_SLASH",
     "WINE",
     "BasicUsePrototype",
     "BasicUseResult",
+    "DuelSlash",
     "NullificationUse",
     "UseRejected",
     "alive_distance",
