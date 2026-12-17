@@ -1,0 +1,158 @@
+{
+  "schema": "sgs.s0.target-card-effects/1",
+  "status": "normalized-pending-cross-review",
+  "baseline": "bahamut-2018.3-16",
+  "sources": [
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=123",
+      "section": "第五章 遊戲卡牌：三、裝備牌（目标武器）",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "scope": "11种目标武器的规范化条款摘要；青釭剑/寒冰剑/贯石斧等长例证与精确时机待复核，不是运行实现。",
+  "entries": [
+    {
+      "name": "诸葛连弩",
+      "kind": "weapon",
+      "attack_range": 1,
+      "locked": true,
+      "effect": {
+        "kind": "remove_slash_use_limit",
+        "scope": "owner"
+      }
+    },
+    {
+      "name": "雌雄双股剑",
+      "kind": "weapon",
+      "attack_range": 2,
+      "locked": false,
+      "trigger": "after_slash_targets_owner_uses_and_target_different_sex",
+      "optional": true,
+      "effect": {
+        "target_chooses": [
+          {
+            "discard": "one_hand_card"
+          },
+          {
+            "owner_draws": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "青釭剑",
+      "kind": "weapon",
+      "attack_range": 2,
+      "locked": true,
+      "trigger": "after_slash_targets_owner_uses",
+      "effect": {
+        "gain_marker": "铮",
+        "target_armor_skills_invalid_until": [
+          "invalid_slash_use_process_ends",
+          "slash_cancelled_by_dodge",
+          "before_preventing_damage_caused_by_this_slash",
+          "when_determining_final_damage_value_caused_by_this_slash"
+        ]
+      },
+      "pending": "Marker lifetime and timing labels require event-flow audit."
+    },
+    {
+      "name": "寒冰剑",
+      "kind": "weapon",
+      "attack_range": 2,
+      "locked": false,
+      "trigger": "when_owner_would_deal_slash_damage_to_target_with_cards",
+      "optional": true,
+      "cost": "prevent_this_damage",
+      "effect": {
+        "discard_from_target_cards": 2,
+        "order": "sequential"
+      },
+      "pending": "Check latest wording against sn123 original around this weapon."
+    },
+    {
+      "name": "青龙偃月刀",
+      "kind": "weapon",
+      "attack_range": 3,
+      "locked": false,
+      "trigger": "after_owner_slash_negated_by_dodge",
+      "effect": {
+        "optional": "use_another_slash_on_that_character",
+        "ignore_distance": true,
+        "target_restriction": "only_that_character_until_target_timing",
+        "pending": "Restriction ceases to constrain legality from first-target timing; example skills not included."
+      }
+    },
+    {
+      "name": "丈八蛇矛",
+      "kind": "weapon",
+      "attack_range": 3,
+      "locked": false,
+      "trigger": "when_owner_declares_using_or_playing_normal_slash",
+      "optional": true,
+      "effect": {
+        "substitute_physical_material_selector": "two_hand_cards"
+      }
+    },
+    {
+      "name": "贯石斧",
+      "kind": "weapon",
+      "attack_range": 3,
+      "locked": false,
+      "trigger": "after_owner_slash_negated_by_target_dodge_and_target_alive",
+      "optional": true,
+      "cost": "discard_two_cards",
+      "note": "Slash still does not generate on-target-effect timing solely due to this dodge cancellation.",
+      "pending": "Exact generated timings and target-hit semantics require flow audit."
+    },
+    {
+      "name": "方天画戟",
+      "kind": "weapon",
+      "attack_range": 4,
+      "locked": true,
+      "effect": {
+        "kind": "slash_target_limit_add",
+        "amount": 2,
+        "condition": "physical_materials_are_all_owner_hand_cards"
+      }
+    },
+    {
+      "name": "麒麟弓",
+      "kind": "weapon",
+      "attack_range": 5,
+      "locked": false,
+      "trigger": "when_owner_causes_damage_by_executing_slash_effect",
+      "optional": true,
+      "effect": {
+        "discard": "one_mount_card_from_target_equipment_zone"
+      }
+    },
+    {
+      "name": "古锭刀",
+      "kind": "weapon",
+      "attack_range": 2,
+      "locked": true,
+      "trigger": "when_owner_would_cause_damage_by_executing_slash_to_target_without_hand",
+      "effect": {
+        "damage_delta": 1
+      }
+    },
+    {
+      "name": "朱雀羽扇",
+      "kind": "weapon",
+      "attack_range": 4,
+      "locked": false,
+      "trigger": "after_owner_declares_slash",
+      "condition": "slash_is_normal",
+      "optional": true,
+      "effect": {
+        "change_slash_nature_to": "fire"
+      }
+    }
+  ],
+  "unresolved": [
+    "多角色目标、武器替换、响应合法性、伤害窗口及标记期限需结合sn116–118、121–122。",
+    "寒冰剑条目标识需再次对照原楼；例证中其他技能不纳入目标义务。",
+    "未第二人复核或计入实现覆盖。"
+  ]
+}

@@ -359,3 +359,35 @@ def test_armor_effect_normalization_covers_four_target_armors_and_keeps_timing_u
     ] == ["set_damage", "gain_one_qi_marker", "recover_health"]
     assert any("时机" in note or "时序" in note for note in doc["unresolved"])
     assert doc["sources"][0]["article"].endswith("sn=123")
+
+
+def test_weapon_normalization_covers_all_eleven_profiles_and_marks_optional_or_locked() -> None:
+    doc = json.loads((MANIFEST.with_name("weapon-effects.target.json")).read_text(encoding="utf-8"))
+    profiles = json.loads(
+        (MANIFEST.with_name("equipment-profiles.target.json")).read_text(encoding="utf-8")
+    )
+    expected = {
+        row["name"]: row["attack_range"] for row in profiles["entries"] if row["kind"] == "weapon"
+    }
+    rows = {row["name"]: row for row in doc["entries"]}
+    assert (
+        doc["status"] == "normalized-pending-cross-review"
+        and doc["baseline"] == "bahamut-2018.3-16"
+    )
+    assert {name: row["attack_range"] for name, row in rows.items()} == expected and len(rows) == 11
+    assert {name for name, row in rows.items() if row["locked"]} == {
+        "诸葛连弩",
+        "青釭剑",
+        "方天画戟",
+        "古锭刀",
+    }
+    assert rows["古锭刀"]["effect"] == {"damage_delta": 1}
+    assert rows["朱雀羽扇"]["effect"] == {"change_slash_nature_to": "fire"}
+    assert rows["麒麟弓"]["effect"] == {"discard": "one_mount_card_from_target_equipment_zone"}
+    assert rows["丈八蛇矛"]["effect"]["substitute_physical_material_selector"] == "two_hand_cards"
+    assert rows["雌雄双股剑"]["effect"]["target_chooses"] == [
+        {"discard": "one_hand_card"},
+        {"owner_draws": 1},
+    ]
+    assert rows["方天画戟"]["effect"]["amount"] == 2
+    assert "pending" in rows["贯石斧"] and "pending" in rows["青釭剑"]
