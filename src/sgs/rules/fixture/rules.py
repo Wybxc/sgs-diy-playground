@@ -42,9 +42,11 @@ from sgs.rules.sdk.types import ActiveOffer
 
 from .cards import describe, fixture_deck
 from .constants import (
+    BASE_DRAW_COUNT,
     BASE_HAND_LIMIT_KEY,
     BASE_STRIKE_LIMIT,
     DISCARD_PHASE,
+    DRAW_COUNT_KEY,
     DRAW_PHASE,
     EVADE,
     INSIGHT,
@@ -668,7 +670,11 @@ async def play_fixture_game(runtime: GameRuntime, rules: RuleBook) -> dict[str, 
 
         if state.players[job.player].alive and fixture_outcome(runtime) is None:
             if job.phase == DRAW_PHASE:
-                await draw_with_recycle(runtime, job.player, 2, reason="摸牌阶段摸两张牌")
+                draw_count = rules.query_modifier(
+                    DRAW_COUNT_KEY, BASE_DRAW_COUNT, state, subject=job.player
+                )
+                count = 0 if draw_count.forbidden else max(0, draw_count.value)
+                await draw_with_recycle(runtime, job.player, count, reason=f"摸牌阶段摸{count}张牌")
             elif job.phase == PLAY_PHASE:
                 await play_phase(runtime, rules, job.player)
             elif job.phase == DISCARD_PHASE:

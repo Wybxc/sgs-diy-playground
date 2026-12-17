@@ -45,7 +45,7 @@ P2 = PlayerId(2)
 def test_general_classes_depend_only_on_domain_sdk_and_public_contracts() -> None:
     allowed = ("sgs.rules.sdk", "sgs.rules.domain", "sgs.contracts")
     paths = sorted((ROOT / "generals").glob("*.py"))
-    assert len(paths) == 6
+    assert len(paths) == 7
     for path in paths:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
