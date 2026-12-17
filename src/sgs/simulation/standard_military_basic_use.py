@@ -5,11 +5,13 @@ engine's state, move, choice, damage, recovery and draw operations. It uses an
 empty rule book, so no fixture general skill participates. It deliberately
 implements only a narrow, fail-closed subset:
 
-* a physical normal ``杀`` in its user's play phase, once per entered play
-  phase, against another living player at base distance at most one; no
-  equipment, skills, elemental Slash or extra targets;
-* the target may commit an actual ``闪`` from hand to discard to cancel the
-  Slash; otherwise one normal damage is settled and the Slash is discarded;
+* a physical normal ``杀``, ``火杀`` or ``雷杀`` in its user's play phase,
+  once per entered play phase, against another living player at base
+  distance at most one; the face selects normal, fire or thunder typed
+  damage. This is base damage only: no armor, skills, chained elemental
+  transmission or extra targets;
+* the target may commit an actual ``闪`` from hand to discard to cancel any
+  such Slash; otherwise its base damage is settled and the Slash discarded;
 * ``酒`` method 1 once per turn in the user's play phase commits the physical
   card and arms +1 base damage for that user's next Slash used in the same
   turn; it is consumed when that Slash is committed, whether evaded or not;
@@ -85,8 +87,13 @@ INSIGHT = "无中生有"
 NULLIFY = "无懈可击"
 DUEL = "决斗"
 SLASH_FACES = frozenset((SLASH, FIRE_SLASH, THUNDER_SLASH))
+_SLASH_DAMAGE_NATURE = {
+    SLASH: DamageNature.NORMAL,
+    FIRE_SLASH: DamageNature.FIRE,
+    THUNDER_SLASH: DamageNature.THUNDER,
+}
 MARK_NAMESPACE = "standard_military.basic_use.prototype"
-PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v2"
+PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v3"
 """Explicitly non-admitted rules version; never the selected baseline version."""
 
 type BasicUseStatus = Literal["damaged", "evaded", "healed", "wine_armed", "drawn", "nullified"]
@@ -429,15 +436,19 @@ class BasicUsePrototype:
             if self.state.cards_in(ZoneRef(ZoneKind.JUDGE, player.id)):
                 raise UseRejected("judgment-area cards are outside this prototype slice")
 
-    def _require_play_card(self, user: PlayerId, card: CardId, name: str) -> None:
+    def _require_play_card(self, user: PlayerId, card: CardId, name: str | frozenset[str]) -> None:
         if user not in self.state.players or not self.state.players[user].alive:
             raise UseRejected("only a living player may use a card")
         if self.state.current_player != user or self.state.current_phase != "play":
             raise UseRejected("prototype card uses require the user's own entered play phase")
         if card not in self.state.hand(user):
             raise UseRejected("the physical card is not in the user's hand")
-        if self.state.cards[card].name != name:
-            raise UseRejected(f"this prototype action requires a physical {name}")
+        actual = self.state.cards[card].name
+        if isinstance(name, str):
+            if actual != name:
+                raise UseRejected(f"this prototype action requires a physical {name}")
+        elif actual not in name:
+            raise UseRejected("this prototype action requires a physical 杀")
 
     async def _resolve_nullification(
         self, target_card: CardId
@@ -524,23 +535,27 @@ class BasicUsePrototype:
         return False, ()
 
     async def use_slash(self, user: PlayerId, card: CardId, target: PlayerId) -> BasicUseResult:
-        """Use normal Slash against one living target at prototype range one.
+        """Use a physical Slash face against one living target at prototype range one.
 
-        The use is committed by recording this phase's Slash and moving the
-        physical card to the public processing area before asking for Evade.
-        A policy error or illegal response after commitment aborts the action
-        without rolling back that use; the card stays in processing and the
-        table then rejects further prototype actions. Lethal damage delegates
-        to :func:`resolve_basic_dying` through this table's explicit context,
+        ``杀`` requests typed normal damage, ``火杀`` fire damage and ``雷杀``
+        thunder damage. Their base one damage is the only implemented effect:
+        no armor, skill or chained elemental transmission is applied. The use
+        is committed by recording this phase's Slash and moving the physical
+        card to the public processing area before asking for Evade. A policy
+        error or illegal response after commitment aborts the action without
+        rolling back that use; the card stays in processing and the table then
+        rejects further prototype actions. Lethal damage delegates to
+        :func:`resolve_basic_dying` through this table's explicit context,
         not the fixture dying defaults. If this user committed Wine method 1
         in the same turn and this is their next Slash, the damage request is
-        2 instead of 1 and the armed bonus is consumed on commitment. The
-        Slash is still discarded and the ``damaged`` result carries the typed
-        ``damage.dying`` outcome.
+        2 instead of 1 and the armed bonus is consumed on commitment,
+        whatever the damage nature or whether Evade later cancels the Slash.
+        The Slash is still discarded and the ``damaged`` result carries the
+        typed damage nature and ``damage.dying`` outcome when lethal.
         """
 
         self._require_supported_table()
-        self._require_play_card(user, card, SLASH)
+        self._require_play_card(user, card, SLASH_FACES)
         if target not in self.state.players or not self.state.players[target].alive:
             raise UseRejected("Slash target must be another living player")
         if target == user:
@@ -603,7 +618,11 @@ class BasicUsePrototype:
 
         amount = 2 if bonus else 1
         damage = await self.context.damage(
-            user, target, amount, nature=DamageNature.NORMAL, card=card
+            user,
+            target,
+            amount,
+            nature=_SLASH_DAMAGE_NATURE[self.state.cards[card].name],
+            card=card,
         )
         await self.runtime.move_cards(
             (card,),

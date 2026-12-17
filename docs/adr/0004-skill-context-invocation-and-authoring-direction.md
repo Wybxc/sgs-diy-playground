@@ -194,6 +194,14 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **失败与限制：** 决斗已提交而杀回应伪造/过期时由引擎记 rejected 决策并抛 `DecisionRejectedError`，该杀留在手、无伤害/切换、不回滚处理区；后续原型动作因处理区非空封闭。没实现技能替代/追加杀、无懈杀、火雷属性伤害/铁索、装备或其他模式决斗、正式时序。`PROTOTYPE_RULES_VERSION` 升为 `standard_military.basic-use.prototype.v2`；无新增 Trace schema 字段或领域事件，夹具/正式规则/准入门禁不动。
 - **验证：** 新增 `tests/test_standard_military_duel.py` 8 项：目标无杀受伤与来源事件；三实体面轮替至使用者无杀且受伤者为使用者、顺序弃牌；使用者拒绝保留真实杀且稍后可主动用；无懈取消无杀询问/伤害；伪造杀回应关闭；酒/杀次数边界；四座距离二及非法请求零变更；致命伤害类型化濒死、死亡弃手牌与决斗最终弃置。全套 **284 项** CPython 3.13.14 / PyPy 3.12.15 通过，Ruff/ty 通过；正式覆盖仍 **0/130**、准入 blocked、S0/S2–S4 未完成、不是 MVP。详见[原型说明](../proposals/basic-use-settlement-prototype.md)。
 
+### 24. 三种实体【杀】面的主动用牌与类型化火/雷基础伤害（2026-12-18）
+
+按已蒸馏的 `sn=121`（普/火/雷三面同属牌名杀，分别关联普通/火焰/雷电伤害）把主动 `use_slash` 从仅普通实体扩大到目标牌堆真实的普通杀、火杀、雷杀。三者共享原有每已开启出牌阶段每玩家一次的使用记账、基础距离≤1、活着的另一目标、实体闪响应/取消、非法提交后不回滚与注入原型濒死边界；错误物理牌、错误阶段/归属/范围等仍零变更拒绝。`_require_play_card` 接受精确牌名或杀面集合仅为该窄接口服务，其他牌仍精确检查，没有新建通用卡牌 DSL。
+
+- **类型化基础伤害：** 未取消时用实体面的映射选择既有领域 `DamageNature.NORMAL`/`FIRE`/`THUNDER` 传入 `context.damage`；请求量仍为基础1或已蓄酒+1成为2，实际量、防止、扣血前后与存活等沿用 `DamageOutcome`。记录的真实 `damage.before`/`damage.after` 的 nature/amount/health_after/alive 可检；致命火杀的 `DamageOutcome` 保留 nature=FIRE 与注入 `DyingOutcome`，死亡后仍弃杀，没有由性质自动虚构第二次伤害、其他目标或连环事件。防具/技能减伤、铁索横置与传导、属性附加效果、额外目标均未实现，因此这只是所有物理杀面的基础用牌/伤害子集，不是完整火杀雷杀规则。
+- **酒与决斗分界：** 酒法①强化同回合下一张实际使用并提交的任一实体杀面：火杀/雷杀被强化后仍为火/雷性质、请求2；被实体闪抵消仍消费。决斗中打出的三面仅为顺序响应，不改固定普通1点伤害、不耗杀次数/酒，保持 §23 的打出/使用分离。新增 `SLASH_FACES` 导出集合与 `FIRE_SLASH`/`THUNDER_SLASH` 常量。
+- **验证与边界：** 新增 `tests/test_standard_military_elemental_slash.py` 7 个参数化用例：火/雷各1点对应类型及事件事实、不附带属性链效果；火/雷各被酒强化为2仍保留性质并消费；火/雷各被真实闪取消无伤害；致命火杀类型化濒死/死亡且无额外伤害事件。原基本杀错误实体用例改用非杀牌，普通杀原行为/既有夹具不变。`PROTOTYPE_RULES_VERSION` 升为 `standard_military.basic-use.prototype.v3`；Trace schema v5、领域伤害实现无改动，正式 manifest/台账/门禁未动。全套 **291 项** CPython 3.13.14 与 PyPy 3.12.15 通过，Ruff/ty 通过。正式覆盖仍 **0/130**、S0/S2–S4 未完成、不是 MVP。详见[原型说明](../proposals/basic-use-settlement-prototype.md)。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。

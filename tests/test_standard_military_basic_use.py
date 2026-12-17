@@ -344,11 +344,10 @@ def test_slash_legality_rejects_wrong_phase_ownership_card_type_and_range() -> N
     deck = build_target_deck()
     slashes = _named(deck, SLASH)
     slash, other = slashes[0], slashes[1]
-    fire, thunder = _one(deck, "火杀"), _one(deck, "雷杀")
-    evade = _named(deck, EVADE)[0]
+    wrong_faces = tuple(_one(deck, name) for name in (EVADE, "酒", PEACH, NULLIFY, "决斗"))
     # Four seats are needed for a target at distance two from P1.
     table = _table(players=4)
-    _give(table, P1, slash, fire, thunder, evade)
+    _give(table, P1, slash, *wrong_faces)
     _give(table, P2, other)
 
     _assert_rejected_without_change(
@@ -364,7 +363,7 @@ def test_slash_legality_rejects_wrong_phase_ownership_card_type_and_range() -> N
     _assert_rejected_without_change(
         table, table.use_slash(P1, CardId(999), P2), "not in the user's hand"
     )
-    for wrong_face in (fire, thunder, evade):
+    for wrong_face in wrong_faces:
         _assert_rejected_without_change(
             table, table.use_slash(P1, wrong_face.id, P2), "requires a physical 杀"
         )
@@ -375,7 +374,7 @@ def test_slash_legality_rejects_wrong_phase_ownership_card_type_and_range() -> N
         table, table.use_slash(P1, slash.id, PlayerId(99)), "another living"
     )
     _assert_rejected_without_change(table, table.use_slash(P1, slash.id, P3), "base attack range 1")
-    assert table.state.hand(P1) == (slash.id, fire.id, thunder.id, evade.id)
+    assert table.state.hand(P1) == (slash.id, *(card.id for card in wrong_faces))
     assert _decisions(table) == [] and _processing(table) == ()
 
     assert table.state.hand(P2) == (other.id,)
