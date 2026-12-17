@@ -1,0 +1,5 @@
+# 架构与目标决策记录
+
+这里记录持续目标、范围决定及偏离设计时的理由。ADR 状态只描述决定是否生效，不代表对应实现已经完成；实现进度见 `rulesets/standard-military/ROADMAP.md`。
+
+- [ADR-0001：以完成完整 MVP 为持续目标](0001-complete-mvp-goal.md)

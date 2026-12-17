@@ -37,7 +37,7 @@
 
 包目录的 `__init__.py` 导出 `SGS_EXTENSION: ExtensionPackage`。扩展声明技能、武将和已实现的牌名，并可精确依赖其他包的内容摘要。装载器计算该目录全部 `.py` 的 SHA-256，在唯一模块名下导入，再由 `ContentRegistry.resolve()` 检查缺失依赖、摘要不符、重复技能 ID、重复武将及引用未实现技能。完整示例见 `tests/extension_examples/two_generals`。
 
-目前扩展回调仍直接使用公开的引擎运行时操作，规则 SDK 的受控上下文与完整覆盖门禁尚未完成；不能把进程内加载当作不可信代码隔离。完整开发边界见 [docs/architecture.md](docs/architecture.md)。
+目前扩展回调仍直接使用公开的引擎运行时操作，规则 SDK 的受控上下文与完整覆盖门禁尚未完成；不能把进程内加载当作不可信代码隔离。完整开发边界见 [docs/architecture.md](docs/architecture.md)；持续目标、当前基线和逐项状态见 [docs/adr/0001-complete-mvp-goal.md](docs/adr/0001-complete-mvp-goal.md) 与 [MVP 推进表](rulesets/standard-military/ROADMAP.md)。
 
 ## 运行
 
