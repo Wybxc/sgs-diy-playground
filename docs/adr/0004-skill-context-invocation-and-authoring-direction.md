@@ -1,6 +1,6 @@
 # ADR-0004：技能绑定上下文、发动归因与浅嵌入作者 DSL 方向
 
-- 状态：方向接受；底层技能上下文与结构化 Trace 已实现首段，作者 DSL 仅记录设计、尚未实现
+- 状态：方向接受；底层技能上下文、归因 Trace 与惰性 Action / 公共行动语义首段已实现，其余作者 DSL（角色代理、Selector、EventPattern、提交点、RuleQuery 等）仍是设计
 - 日期：2026-12-17
 - 关联：[ADR-0003](0003-domain-operations-and-typed-settlement.md)、[统一设计草案](../proposals/authoring-dsl-draft.md)、[架构说明](../architecture.md)
 
@@ -34,14 +34,20 @@
 
 草案是**待验证方向**，不是冻结语法或已完成验收。Action 执行协议、提交点与主动技原子语义未定，必须结合 S0.5 正式时序与真实规则；不凭本 ADR 声称已实现。
 
-### 5. Trace schema v3 与结构化状态补丁
+### 5. Trace schema v4、结构化状态补丁与行动语义
 
-在已提交的 schema v2 上加入 `InvocationRecord` 及归因字段并升为 v3；旧版和畸形记录显式拒绝，不猜兼容。状态记录仍是保真元组路径的 `SetValue/InsertValue/DeleteValue`；普通 `None` 与删除分开，列表增长/缩短无需拆字符串路径。Trace 序列号为全局逻辑顺序：触发机会位于 start 前，started/completed 位于处理器实际期间；状态、决策、随机和事件可在记录类型中交叉读取。
+在已提交的 schema v2 上加入 `InvocationRecord` 及归因字段升为 v3，随后在选项视图加入 `ActionView` 并升为 v4；旧版和畸形记录显式拒绝，不猜兼容。状态记录仍是保真元组路径的 `SetValue/InsertValue/DeleteValue`；普通 `None` 与删除分开，列表增长/缩短无需拆字符串路径。Trace 序列号为全局逻辑顺序：触发机会位于 start 前，started/completed 位于处理器实际期间；状态、决策、随机和事件可在记录类型中交叉读取。
+
+### 6. 惰性 Action 与显式 choose_one 首段已实现
+
+新增 `sgs.rules.authoring` 公开入口，仅导出当前真实可用项。`DealDamage` 与 `DiscardHandCards` 是不可变 Action：构造/`available` 无副作用，`describe` 输出策略安全的结构化参数，`execute/await` 重新校验并委托领域结算。绑定到同一局上下文后才可无参 await；禁止跨局，保留到作用域结束后的 SkillContext 绑定 Action 会抛 `InvocationClosedError`。`OptionView.action: ActionView | None` 使策略看到行动种类与公开参数（例如伤害数值/属性、弃牌数量与区域），不暴露内部值或隐藏牌，随决策进入 v4 Trace。
+
+`option` + `choose_one` 自动排除当前不可用的行动，再使用现有不透明 Choice 询问，取得内部 Action 后在执行前重新检查。可用不代表效果发生：测试覆盖合法伤害在 before 窗口被防止。首段只有伤害与单手牌弃置两类 Action；`draw_with_recycle`、`judge` 仍是普通领域协程。尚未实现任意 coroutine factory、`confirm/choose_dependent`、通用 `when`、atomically committing active choice、PlayerRef 绑定 DSL 或把现有四名武将全部迁到 `choose_one`。
 
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；更细窗口权限、统一操作结果；无 `DamageDraft` 旧名兼容负担。
-2. PlayerRef/受限 self 绑定拥有者；Action 与领域 Selector/显式 Decision、公开 `OptionView.action`；再迁移真实武将验证而非只做示例。`RuleContext` 后续按能力分命名空间，避免继续堆成 God Object。
+2. 在现已落地的 Action / `choose_one` 上继续实现 PlayerRef/受限 self 绑定拥有者、加载更丰富行动结果的结构化语义、领域 Selector、显式 confirm/依赖 Decision；逐步迁移真实武将验证而非只做示例。`RuleContext` 后续按能力分命名空间，避免继续堆成 God Object。
 3. 提交点与次数规则、EventPattern、Skill 多能力/共享技能、类型化 RuleQuery。
 4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。
 

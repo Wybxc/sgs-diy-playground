@@ -4,6 +4,7 @@ import json
 from dataclasses import replace
 from typing import Any
 
+from sgs.contracts.action import ActionView
 from sgs.contracts.choice import ChoiceView, OptionView, Selection
 from sgs.contracts.ids import CardId, DecisionId, EventId, InvocationId, PlayerId, SkillId
 from sgs.contracts.trace import (
@@ -24,11 +25,23 @@ from sgs.contracts.trace import (
 
 
 def option_to_dict(option: OptionView) -> dict[str, Any]:
-    return {"handle": option.handle, "label": option.label, "detail": option.detail}
+    return {
+        "handle": option.handle,
+        "label": option.label,
+        "detail": option.detail,
+        "action": None if option.action is None else option.action.to_dict(),
+    }
 
 
 def option_from_dict(data: dict[str, Any]) -> OptionView:
-    return OptionView(str(data["handle"]), str(data["label"]), str(data["detail"]))
+    raw_action = data.get("action")
+    action = None
+    if raw_action is not None:
+        if not isinstance(raw_action, dict):
+            msg = "option action must be a mapping or null"
+            raise ValueError(msg)
+        action = ActionView.from_dict(raw_action)
+    return OptionView(str(data["handle"]), str(data["label"]), str(data["detail"]), action)
 
 
 def view_to_dict(view: ChoiceView) -> dict[str, Any]:

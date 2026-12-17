@@ -205,7 +205,7 @@ class DamageOutcome:
         return self.alive_after_resolution
 
 
-async def deal_damage(
+def validate_damage_request(
     ctx: RuleContext,
     source: PlayerId | None,
     target: PlayerId,
@@ -213,9 +213,8 @@ async def deal_damage(
     *,
     nature: DamageNature = DamageNature.NORMAL,
     card: CardId | None = None,
-    source_skill: SkillId | None = None,
-) -> DamageOutcome:
-    """Resolve one damage instance through before, prevention, HP, dying, after."""
+) -> None:
+    """Pure precondition check shared by action availability and execution."""
 
     engine = ctx._engine
     state = engine.state
@@ -238,6 +237,21 @@ async def deal_damage(
         msg = f"cannot deal damage to dead player {target}"
         raise RuleViolation(msg)
 
+
+async def deal_damage(
+    ctx: RuleContext,
+    source: PlayerId | None,
+    target: PlayerId,
+    amount: int,
+    *,
+    nature: DamageNature = DamageNature.NORMAL,
+    card: CardId | None = None,
+    source_skill: SkillId | None = None,
+) -> DamageOutcome:
+    """Resolve one damage instance through before, prevention, HP, dying, after."""
+
+    validate_damage_request(ctx, source, target, amount, nature=nature, card=card)
+    engine = ctx._engine
     hp_before = engine.player(target).health
     request_payload: dict[str, Any] = {
         "source": None if source is None else int(source),

@@ -15,11 +15,11 @@ and richer action semantics will extend it behind the same boundary.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar
 
-from sgs.contracts.choice import Choice, ChoiceOption, Options, Subset
+from sgs.contracts.choice import Choice, ChoiceOption, Options
 from sgs.contracts.ids import CardId, PlayerId, SkillId
-from sgs.engine.state import Card, ZoneKind, ZoneRef
+from sgs.engine.state import Card
 
 from .cards import describe
 from .errors import RuleViolation
@@ -27,7 +27,11 @@ from .errors import RuleViolation
 if TYPE_CHECKING:
     from sgs.engine.runtime import GameRuntime
 
+    from .actions import Action, ActionOption
     from .damage import DamageNature, DamageOutcome
+
+
+_T = TypeVar("_T")
 
 
 class RuleContext:
@@ -45,6 +49,14 @@ class RuleContext:
         if isinstance(runtime, RuleContext):
             return runtime
         return RuleContext(runtime)
+
+    # -- internal action/attribution hooks ------------------------------
+
+    def _ensure_open(self) -> None:
+        """Base contexts remain usable; SkillContext narrows this lifetime."""
+
+    def _bound_source_skill(self) -> SkillId | None:
+        return None
 
     # -- read-only queries ----------------------------------------------
 
@@ -133,7 +145,7 @@ class RuleContext:
 
     # -- card operations -------------------------------------------------
 
-    async def discard_hand_cards(
+    def discard_hand_cards(
         self,
         player: PlayerId,
         *,
@@ -144,63 +156,21 @@ class RuleContext:
         source_skill: SkillId | None = None,
         actor: PlayerId | None = None,
         options_prompt: str = "选择要弃置的手牌",
-    ) -> tuple[CardId, ...]:
-        """Choose and atomically discard cards from exactly this player's hand.
+    ) -> Action[tuple[CardId, ...]]:
+        """Return a lazy atomic discard action; legality is checked when queried/executed."""
 
-        The option list, subset bounds, ownership re-check, and atomic move are
-        owned by the domain operation. A stale answer raises ``RuleViolation``
-        without moving any card.
-        """
+        from .actions import DiscardHandCards
 
-        engine = self._engine
-        state = engine.state
-        if player not in state.players or not state.players[player].alive:
-            msg = f"cannot discard cards for unavailable player {player!r}"
-            raise RuleViolation(msg)
-        if isinstance(count, bool):
-            msg = f"invalid discard count {count!r}"
-            raise RuleViolation(msg)
-        minimum, maximum = (count, count) if isinstance(count, int) else count
-        if (
-            isinstance(minimum, bool)
-            or isinstance(maximum, bool)
-            or not isinstance(minimum, int)
-            or not isinstance(maximum, int)
-            or minimum < 1
-            or maximum < minimum
-        ):
-            msg = f"invalid discard count bounds {count!r}"
-            raise RuleViolation(msg)
-        hand = state.hand(player)
-        if len(hand) < minimum or len(hand) < maximum:
-            msg = f"player {player} cannot discard between {minimum} and {maximum} cards"
-            raise RuleViolation(msg)
-        options = tuple(ChoiceOption(describe(state.cards[card]), card) for card in hand)
-        chosen: tuple[CardId, ...] = await engine.choose(
-            player,
-            Subset(
-                prompt,
-                Options(options_prompt, options),
-                minimum=minimum,
-                maximum=maximum,
-            ),
-            reason=reason if decision_reason is None else decision_reason,
-            source_skill=source_skill,
-        )
-        # Engine validation covers structure and membership in the decision's
-        # original domain. Re-check current ownership as a domain transaction.
-        if any(card not in hand for card in chosen):
-            msg = "discard selection contains a card no longer held by the player"
-            raise RuleViolation(msg)
-        await engine.move_cards(
-            chosen,
-            ZoneRef(ZoneKind.DISCARD),
+        return DiscardHandCards(
+            player=player,
+            count=count,
+            prompt=prompt,
             reason=reason,
-            actor=player if actor is None else actor,
+            decision_reason=decision_reason,
             source_skill=source_skill,
-            placement="append",
-        )
-        return chosen
+            actor=actor,
+            options_prompt=options_prompt,
+        ).bind(self)
 
     # -- card-flow domain operations ------------------------------------
 
@@ -227,7 +197,7 @@ class RuleContext:
 
     # -- combat domain operation ----------------------------------------
 
-    async def damage(
+    def damage(
         self,
         source: PlayerId | None,
         target: PlayerId,
@@ -236,15 +206,64 @@ class RuleContext:
         nature: DamageNature | None = None,
         card: CardId | None = None,
         source_skill: SkillId | None = None,
-    ) -> DamageOutcome:
-        from .damage import DamageNature, deal_damage
+    ) -> Action[DamageOutcome]:
+        from .actions import DealDamage
+        from .damage import DamageNature
 
-        return await deal_damage(
-            self,
-            source,
-            target,
-            amount,
+        return DealDamage(
+            source=source,
+            target=target,
+            amount=amount,
             nature=DamageNature.NORMAL if nature is None else nature,
             card=card,
             source_skill=source_skill,
+        ).bind(self)
+
+    async def choose_one(
+        self,
+        player: PlayerId,
+        prompt: str,
+        *options: ActionOption[Any],
+        reason: str = "choose_one",
+        source_skill: SkillId | None = None,
+    ) -> Any:
+        """Offer only currently available domain actions, then execute the chosen one.
+
+        Availability does not promise eventual effect. The selected action is
+        revalidated before execution; cancelled/declined choices are explicit
+        options supplied by the caller, not inferred by the engine.
+        """
+
+        from .actions import Action, ActionOption
+
+        available: list[ActionOption[Any]] = []
+        for item in options:
+            if not isinstance(item, ActionOption) or not isinstance(item.action, Action):
+                msg = "choose_one accepts only ActionOption values built with option()"
+                raise RuleViolation(msg)
+            action = item.action if item.action.bound else item.action.bind(self)
+            checked = ActionOption(item.label, action, item.detail)
+            if action.available(self):
+                available.append(checked)
+        if not available:
+            msg = f"no legal action is available for {prompt!r}"
+            raise RuleViolation(msg)
+        items = tuple(
+            ChoiceOption(
+                item.label,
+                item.action,
+                item.detail,
+                action=item.action.describe(self),
+            )
+            for item in available
         )
+        chosen: Action[Any] = await self.choose(
+            player,
+            Options(prompt, items),
+            reason=reason,
+            source_skill=source_skill,
+        )
+        if not chosen.available(self):
+            msg = f"chosen action for {prompt!r} is no longer available"
+            raise RuleViolation(msg)
+        return await chosen.execute(self)

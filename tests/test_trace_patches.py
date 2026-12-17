@@ -111,13 +111,13 @@ def test_invalid_operations_fail_loudly_instead_of_guessing() -> None:
     assert snapshot == {"items": [1], "scalar": 5}
 
 
-def test_real_trace_is_schema_v3_with_structured_record_roundtrip() -> None:
-    assert SCHEMA_VERSION == 3
+def test_real_trace_is_schema_v4_with_structured_record_roundtrip() -> None:
+    assert SCHEMA_VERSION == 4
     document = run_fixture_game(
         FixtureConfig(seed=7, game_id="patch-roundtrip", generals=("孙权", "夏侯惇")),
         {PlayerId(1): DemoPolicy(1), PlayerId(2): DemoPolicy(2)},
     ).document
-    assert document.schema_version == 3
+    assert document.schema_version == 4
     assert document.invocations and document.invocations[0].kind == "invocation"
     raw = document_to_dict(document)
     state_records = [record for record in raw["records"] if record["kind"] == "state"]
@@ -135,7 +135,7 @@ def test_real_trace_is_schema_v3_with_structured_record_roundtrip() -> None:
     assert document_to_dict(restored) == raw
 
 
-def test_v1_v2_or_malformed_state_records_are_rejected_not_reinterpreted() -> None:
+def test_old_or_malformed_state_records_are_rejected_not_reinterpreted() -> None:
     document = run_fixture_game(
         FixtureConfig(seed=7, game_id="patch-reject", generals=("孙权", "夏侯惇")),
         {PlayerId(1): DemoPolicy(1), PlayerId(2): DemoPolicy(2)},
@@ -145,10 +145,11 @@ def test_v1_v2_or_malformed_state_records_are_rejected_not_reinterpreted() -> No
     old["schema_version"] = 1
     with pytest.raises(ValueError, match="unsupported trace schema version 1"):
         document_from_dict(old)
-    structured_only = copy.deepcopy(raw)
-    structured_only["schema_version"] = 2
-    with pytest.raises(ValueError, match="unsupported trace schema version 2"):
-        document_from_dict(structured_only)
+    for unsupported in (2, 3):
+        structured_only = copy.deepcopy(raw)
+        structured_only["schema_version"] = unsupported
+        with pytest.raises(ValueError, match=f"unsupported trace schema version {unsupported}"):
+            document_from_dict(structured_only)
     broken = copy.deepcopy(raw)
     state = next(record for record in broken["records"] if record["kind"] == "state")
     del state["operations"]

@@ -1,5 +1,6 @@
 """Three-Kingdoms-Kill domain operations for trusted rule and general authors."""
 
+from .actions import Action, ActionOption, DealDamage, DiscardHandCards, option
 from .cards import RED_SUITS, SUIT_SYMBOLS, Suit, describe, is_red
 from .context import RuleContext
 from .damage import (
@@ -18,6 +19,8 @@ from .view import ViewContext
 __all__ = [
     "RED_SUITS",
     "SUIT_SYMBOLS",
+    "Action",
+    "ActionOption",
     "Damage",
     "DamageEditor",
     "DamageNature",
@@ -25,6 +28,8 @@ __all__ = [
     "DamageProposal",
     "DamageTiming",
     "DamageWindow",
+    "DealDamage",
+    "DiscardHandCards",
     "InvocationClosedError",
     "RuleContext",
     "RuleViolation",
@@ -33,4 +38,5 @@ __all__ = [
     "ViewContext",
     "describe",
     "is_red",
+    "option",
 ]

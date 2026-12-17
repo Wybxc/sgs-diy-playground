@@ -5,10 +5,11 @@
 ## 现在能做什么
 
 - 面向作者的领域层：武将只依赖 SDK、领域操作与公共契约，不直接接引擎运行时、牌区或事件 payload；`RuleContext` 提供受控领域操作，`SkillContext` 绑定当前技能拥有者、授予实例与发动作用域，自动传播技能归因并拒绝作用域结束后的操作。伤害提案不可变，写入由窗口内 `DamageEditor` 独占，结果区分即时扣血与最终体力。
+- 行动语义首段：`sgs.rules.authoring` 公开当前已实现的作者接口；`DealDamage`/`DiscardHandCards` 是不可变惰性 Action，可检查可用性、给出不含隐藏牌的 `ActionView`，执行时重新校验。`choose_one` 只向策略提供当前可用行动，自动过滤不可用选项，并记录其结构化语义；`ActionView` 是 Trace v4 的公共契约。
 - 无事件循环的 one-shot Effect 驱动：`src/sgs/effects`。规则与策略使用不同的处理器，未知效果显式报错。
 - 规则侧 `Choice`／公开 `ChoiceView` 分离：选项句柄按决策签发，不含内部值或谓词；策略返回纯数据 `Selection`，规则再次校验。
 - 私有状态、原子批量移牌、嵌套事件与父事件链、调度器、修正器确定性组合、技能授予实例。
-- 观察投影、集中记录、JSON 轨迹（schema v3）、从开局逐条校验的确定性重放；轨迹用保真结构化操作记录状态变更，并记录技能触发机会、处理器进入/完成或失败、嵌套发动及决策/事件/状态/随机归因；随机数使用跨解释器一致的整数流，不依赖 `random` 实现或哈希顺序。
+- 观察投影、集中记录、JSON 轨迹（schema v4）、从开局逐条校验的确定性重放；轨迹用保真结构化操作记录状态变更，并记录技能触发机会、处理器进入/完成或失败、嵌套发动及决策/事件/状态/随机归因；随机数使用跨解释器一致的整数流，不依赖 `random` 实现或哈希顺序。
 - 一份自然对局轨迹可以离线统计结果、判定、主动技、决策漏斗和移牌记录；同一进程不重新模拟即可反复分析。
 - 动态扩展装载：`ExtensionLoader` 用 `importlib` 加载可信 Python 扩展，生成内容摘要和不可变 `ContentBundle`；`RuleBook` 只能从快照构建。
 - 正式实验准入检查（S0.6 机制）：从候选清单派生 130 条规则义务（含身份模式 6 条、结算／修正／计数 16 条），校验台账版本、实现与测试引用是否齐全；当前真实结果为 `blocked`，夹具不计入覆盖。详见 [覆盖门禁说明](docs/coverage-gate.md)。
@@ -29,7 +30,7 @@
 | 规则无关内核 | `sgs.engine` | 只依赖 `effects`、`contracts`，不导入规则、策略或轨迹 |
 | 三国杀领域操作 | `sgs.rules.domain` | `RuleContext`、只读 `ViewContext`、类型化伤害窗口与弃牌/判定/回复等领域操作；当前语义仍为夹具配置 |
 | 武将作者 API、规则 SDK 与内容快照 | `sgs.rules.sdk`、`sgs.rules.domain` | `General` 子类编译为不可变定义；`SkillContext` 绑定发动并自动归因；扩展包、依赖校验与 `RuleBook` |
-| 拟议浅嵌入作者 DSL | `docs/proposals/authoring-dsl-draft.md` | 仅设计记录：角色代理、Action、Selector、EventPattern 等尚未实现 |
+| 作者体验与行动语义 | `sgs.rules.authoring`；[设计草案](docs/proposals/authoring-dsl-draft.md) | 已实现 Action / ActionView / `choose_one` 首段；角色代理、Selector、EventPattern、提交点等仍是设计，不冒充已实现 API |
 | 可信扩展装载 | `sgs.rules.sdk.loader`（`sgs.extensions` 兼容导出） | 按源码 SHA-256 隔离模块名；不提供安全沙箱 |
 | 武将内容 | 顶层 `generals/`，在 `src/sgs` 之外 | 一名武将＝一个类，技能是该类的装饰方法；模拟器不导入具体武将 |
 | 策略 | `sgs.strategy` | 只能用 `contracts` 与自身 SDK，禁止导入 `engine`、`rules` |

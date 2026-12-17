@@ -9,7 +9,7 @@ ends; operations that decide or mutate raise ``InvocationClosedError``.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from sgs.contracts.choice import Choice
 from sgs.contracts.ids import CardId, InvocationId, PlayerId, SkillId
@@ -20,6 +20,7 @@ from .errors import InvocationClosedError
 if TYPE_CHECKING:
     from sgs.engine.state import Card
 
+    from .actions import Action, ActionOption
     from .damage import DamageNature, DamageOutcome
 
 
@@ -113,7 +114,7 @@ class SkillContext(RuleContext):
             self._owner, self._instance, self._skill, summary=summary, details=details
         )
 
-    async def discard_hand_cards(
+    def discard_hand_cards(
         self,
         player: PlayerId,
         *,
@@ -124,10 +125,12 @@ class SkillContext(RuleContext):
         source_skill: SkillId | None = None,
         actor: PlayerId | None = None,
         options_prompt: str = "选择要弃置的手牌",
-    ) -> tuple[CardId, ...]:
+    ) -> Action[tuple[CardId, ...]]:
         self._ensure_open()
-        return await super().discard_hand_cards(
-            player,
+        from .actions import DiscardHandCards
+
+        return DiscardHandCards(
+            player=player,
             count=count,
             prompt=prompt,
             reason=reason,
@@ -135,7 +138,7 @@ class SkillContext(RuleContext):
             source_skill=self._attribute(source_skill),
             actor=actor,
             options_prompt=options_prompt,
-        )
+        ).bind(self)
 
     async def draw_with_recycle(
         self,
@@ -158,7 +161,7 @@ class SkillContext(RuleContext):
             player, reason=reason, source_skill=self._attribute(source_skill)
         )
 
-    async def damage(
+    def damage(
         self,
         source: PlayerId | None,
         target: PlayerId,
@@ -167,14 +170,34 @@ class SkillContext(RuleContext):
         nature: DamageNature | None = None,
         card: CardId | None = None,
         source_skill: SkillId | None = None,
-    ) -> DamageOutcome:
+    ) -> Action[DamageOutcome]:
         self._ensure_open()
-        return await super().damage(
-            source,
-            target,
-            amount,
-            nature=nature,
+        from .actions import DealDamage
+        from .damage import DamageNature
+
+        return DealDamage(
+            source=source,
+            target=target,
+            amount=amount,
+            nature=DamageNature.NORMAL if nature is None else nature,
             card=card,
+            source_skill=self._attribute(source_skill),
+        ).bind(self)
+
+    async def choose_one(
+        self,
+        player: PlayerId,
+        prompt: str,
+        *options: ActionOption[Any],
+        reason: str = "choose_one",
+        source_skill: SkillId | None = None,
+    ) -> Any:
+        self._ensure_open()
+        return await super().choose_one(
+            player,
+            prompt,
+            *options,
+            reason=reason,
             source_skill=self._attribute(source_skill),
         )
 

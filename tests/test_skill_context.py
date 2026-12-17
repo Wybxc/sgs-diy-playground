@@ -131,6 +131,7 @@ def _bundle(*classes: type[General]) -> ContentBundle:
 def test_skill_context_identity_nested_attribution_and_closing() -> None:
     skill = SkillId("test.context.nested_probe")
     captured: list[SkillContext] = []
+    pending_actions: list[Any] = []
 
     class NestedProbe(General):
         id = "test.context.nested_probe.general"
@@ -153,7 +154,12 @@ def test_skill_context_identity_nested_attribution_and_closing() -> None:
                 return
             if ctx.counter(P2, ctx.instance, "nested") == 0:
                 ctx.set_counter(P2, ctx.instance, "nested", 1)
-                inner = await ctx.damage(ctx.owner, P1, 1)
+                action = ctx.damage(ctx.owner, P1, 1)
+                assert action.bound and action.available()
+                assert action.describe().kind == "deal_damage"
+                assert action.describe().get("source_skill") == str(skill)
+                pending_actions.append(action)
+                inner = await action
                 assert inner.dealt == 1 and inner.hp_after_application == 3
                 # Entering the child did not replace or close the parent's binding.
                 assert ctx.open and ctx._engine.current_invocation_id == ctx.invocation
@@ -231,7 +237,9 @@ def test_skill_context_identity_nested_attribution_and_closing() -> None:
     with pytest.raises(InvocationClosedError, match="has ended"):
         outer.set_counter(P2, 1, "late", 1)
     with pytest.raises(InvocationClosedError, match="has ended"):
-        drive(runtime, outer.damage(P2, P1, 1))
+        outer.damage(P2, P1, 1)
+    with pytest.raises(InvocationClosedError, match="has ended"):
+        drive(runtime, pending_actions[0].execute())
     with pytest.raises(InvocationClosedError, match="has ended"):
         drive(runtime, outer.record_use(summary="late"))
     assert runtime.state.snapshot() == snapshot

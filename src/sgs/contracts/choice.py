@@ -8,6 +8,8 @@ from typing import Any, Literal
 
 from sgs.effects import InvalidSelectionError
 
+from .action import ActionView
+
 CHOSEN = "chosen"
 
 
@@ -23,6 +25,7 @@ class OptionView:
     handle: str
     label: str
     detail: str = ""
+    action: ActionView | None = None
 
 
 @dataclass(frozen=True)
@@ -55,6 +58,8 @@ class ChoiceOption[T]:
     label: str
     value: T
     detail: str = ""
+    # Public semantics may be supplied independently of the private value.
+    action: ActionView | None = None
 
 
 class HandleTable:
@@ -116,6 +121,7 @@ class Options[T](Choice[T]):
                 handle=handles.add(path, index, item.value),
                 label=item.label,
                 detail=item.detail,
+                action=item.action,
             )
             for index, item in enumerate(self.items)
         )

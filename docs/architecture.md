@@ -48,11 +48,17 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 [ADR-0004](adr/0004-skill-context-invocation-and-authoring-direction.md) 增加 `SkillContext`：编译后的触发与主动执行方法从绑定的上下文读取拥有者/技能/实例/发动 ID，不再手填 `source_skill`；领域操作自动归因，主动技使用通过 `record_use` 发布。保留上下文在发动结束后只能查看元数据，不能继续决策或变更。返回 `RuleViolation` 子类 `InvocationClosedError`。
 
-运行时将技能生命周期记录为 `InvocationRecord`：触发有 `opportunity`，处理器进入为 `started`，返回为 `completed`，异常为 `failed`；主动执行直接 started。父子发动 ID 保留嵌套关系，状态变更、决策、随机与事件记录可携带当前 `invocation_id`。失败的事件仍以 `EventRecord.status="failed"` 保留并重新抛出原异常。**这些阶段只描述执行事实，不表示玩家已提交发动或技能有利；尚无显式提交点/EventPattern。** 统一浅嵌入 DSL 草案见 [设计记录](proposals/authoring-dsl-draft.md)，其中角色代理、Action、Selector、EventPattern、RuleQuery 等尚未实现。
+运行时将技能生命周期记录为 `InvocationRecord`：触发有 `opportunity`，处理器进入为 `started`，返回为 `completed`，异常为 `failed`；主动执行直接 started。父子发动 ID 保留嵌套关系，状态变更、决策、随机与事件记录可携带当前 `invocation_id`。失败的事件仍以 `EventRecord.status="failed"` 保留并重新抛出原异常。**这些阶段只描述执行事实，不表示玩家已提交发动或技能有利；尚无显式提交点/EventPattern。** 统一浅嵌入 DSL 的底层 Action 首段见上节；完整草案见 [设计记录](proposals/authoring-dsl-draft.md)，其中角色代理、领域 Selector、EventPattern、RuleQuery 等尚未实现。
+
+## Action 与显式选择首段
+
+`sgs.rules.authoring` 是已实现接口的稳定公开入口（只导出真实可用项）。领域层的 `DealDamage` 与 `DiscardHandCards` 是冻结 dataclass Action：构造与 `available()` 只检查、不写状态；`describe()` 返回不含闭包、隐藏牌 ID 或引擎结构的 `ActionView`；`await`/`execute(ctx)` 必须重新校验并走原领域结算。对象可绑定到同一局的 `RuleContext` 或 `SkillContext`，禁止跨局执行；发动结束后保留的已绑定 Action 也被拒绝。Action 是可复用描述，每次执行都是一次新结算；它不替代 one-shot Effect，决策与随机仍由引擎 Effect Handler 处理。
+
+`RuleContext/SkillContext.damage` 与 `discard_hand_cards` 现在返回 Action，仍支持原 `await ctx.damage(...)` 写法；`draw_with_recycle` 与 `judge` 尚未 Action 化。`DealDamage` 的公开描述明确省略物理牌 ID（可能关联隐藏手牌）。`option(label, action)` 与 `choose_one` 先检查每个 Action 的纯可用性，排除不可用项再询问策略，私有不透明句柄仍解析为 Action；选中后重新检查可用性再执行。可用不代表成功：例如合法伤害仍可被 before 窗口防止。策略/轨迹看到 `OptionView.action`，而任意 coroutine factory、`confirm`、依赖选择、通用 `when`、`When` 提交及更多行动类型尚未实现。现有刚烈/制衡脚本仍走原领域接口，不声称已经迁移到完整 DSL。
 
 ## 仍需补全的架构工作
 
-1. 规则 SDK 与领域层：`RuleContext`/`SkillContext`/`ViewContext` 与发动作用域首段已迁移，四名武将不再导入引擎运行时或 fixture。仍需正式规则语义、更细窗口权限、泛型事件、完整弃牌/用牌/拼点/发动提交与次数生命周期、动态技能组合、SkillDef Capability 化、查询专用类型及行动语义；当前领域实现不等于完整官方 SDK。
+1. 规则 SDK 与领域层：`RuleContext`/`SkillContext`/`ViewContext`、发动作用域及伤害/弃牌 Action 首段已迁移，四名武将不再导入引擎运行时或 fixture。仍需正式规则语义、更细窗口权限、泛型事件、完整弃牌/用牌/拼点/发动提交与次数生命周期、动态技能组合、SkillDef Capability 化、查询专用类型及更多行动语义；当前领域实现不等于完整官方 SDK。
 2. 卡牌定义与牌堆构建器：当前扩展包的 `cards` 只是已实现牌名声明；牌面文本、效果绑定、目标参数、完整牌堆 manifest 还没建模。
 3. 实验门禁：`sgs.experiment.admission` 已有静态义务清单、摘要绑定、缺口报告和 `require()` 拒绝入口，真实候选清单为 0/130 覆盖，候选义务虽已覆盖各类别，但规则集尚未冻结且没有正式实现证据；仍需冻结 S0 清单、绑定实际测试运行与实现摘要，并由正式运行入口强制调用后才算完成。详见 [覆盖门禁](coverage-gate.md)。
 4. 检查点与 Worker：当前只支持从开局重放。任意 coroutine 不序列化；搜索和不可信策略以后使用安全边界上的检查点及独立受控 Worker。
@@ -66,5 +72,5 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 - 随机流由种子和名称经 SHA-256 派生，使用纯整数 SplitMix64 与拒绝采样。
 - 修正器只作用于其拥有者，按层、优先级、座次、技能实例排序；不依赖注册顺序。
 - 事件参与者窗口在打开时收集；结算中失去的技能在轮到时跳过，新授予的技能不自动加入已开窗口。
-- 状态轨迹使用 schema v3 的结构化操作 `SetValue`/`InsertValue`/`DeleteValue`，元组路径保真，`None` 是普通值，列表增长与缩短有独立操作；畸形操作整体拒绝。
+- 状态轨迹使用 schema v4 的结构化操作 `SetValue`/`InsertValue`/`DeleteValue`，元组路径保真，`None` 是普通值，列表增长与缩短有独立操作；畸形操作整体拒绝。`OptionView.action` 是可空的 `ActionView`，策略与轨迹共享结构化行动语义，旧 schema 显式拒绝。
 - 轨迹序号按逻辑开始顺序分配，输出按序号排序；嵌套事件必然晚于父事件，成功或失败的事件都保留其预留序号。状态差分可重建终局。失败处理器留下 `failed` 事件与发动记录后仍抛出原异常，不将模拟错误伪装为普通结果。

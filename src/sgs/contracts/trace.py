@@ -6,7 +6,7 @@ from typing import Any, Literal
 from .choice import ChoiceView, Selection
 from .ids import CardId, DecisionId, EventId, InvocationId, PlayerId, SkillId
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 Json = Any
 StatePathSegment = str | int
 StatePath = tuple[StatePathSegment, ...]

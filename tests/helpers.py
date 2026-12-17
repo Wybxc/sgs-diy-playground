@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Coroutine, Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from typing import Any
 
 from sgs.contracts.choice import ChoiceView, Selection, pick
@@ -79,8 +79,14 @@ def build_runtime(
     return runtime, rules, recorder
 
 
-def drive(runtime: GameRuntime, program: Coroutine[Any, Any, Any]) -> Any:
-    return run(program, RuleEffectHandler(runtime))
+async def _await_program(program: Awaitable[Any]) -> Any:
+    return await program
+
+
+def drive(runtime: GameRuntime, program: Awaitable[Any]) -> Any:
+    """Drive one-shot effects in any awaitable, including lazy domain Actions."""
+
+    return run(_await_program(program), RuleEffectHandler(runtime))
 
 
 def enter_play(runtime: GameRuntime, player: int = 1, turn: int = 1) -> None:

@@ -1,0 +1,287 @@
+"""Immutable, lazy domain actions shared by rules, strategies and analysis.
+
+An action is a value describing an intent. Construction and availability checks
+have no game side effects. ``await action`` or ``await action.execute(ctx)``
+revalidates and executes it. Actions do not replace one-shot Effects: player
+choices and random numbers remain engine Effects requested by rule code.
+"""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from collections.abc import Generator
+from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING, Any, Self
+
+from sgs.contracts.action import ActionView
+from sgs.contracts.choice import ChoiceOption, Options, Subset
+from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.engine.state import ZoneKind, ZoneRef
+
+from .cards import describe
+from .errors import RuleViolation
+
+if TYPE_CHECKING:
+    from .context import RuleContext
+    from .damage import DamageOutcome
+
+
+@dataclass(frozen=True, slots=True)
+class Action[T](ABC):
+    """A reusable, immutable domain intent; each await performs a fresh execution."""
+
+    _context: RuleContext | None = field(
+        default=None, repr=False, compare=False, hash=False, kw_only=True
+    )
+
+    @property
+    def bound(self) -> bool:
+        return self._context is not None
+
+    def bind(self: Self, ctx: RuleContext) -> Self:
+        """Return an equivalent action bound to this context, without side effects."""
+
+        from .context import RuleContext
+
+        if not isinstance(ctx, RuleContext):
+            msg = f"an action can only bind a RuleContext, got {type(ctx).__name__}"
+            raise TypeError(msg)
+        if self._context is not None and self._context._engine is not ctx._engine:
+            msg = "an action bound to one game cannot be rebound to another"
+            raise RuleViolation(msg)
+        return replace(self, _context=ctx)
+
+    def _resolve_context(self, ctx: RuleContext | None) -> RuleContext:
+        if self._context is not None:
+            if ctx is not None and ctx._engine is not self._context._engine:
+                msg = "an action cannot execute against a different game"
+                raise RuleViolation(msg)
+            selected = self._context
+        elif ctx is not None:
+            selected = ctx
+        else:
+            msg = f"{type(self).__name__} is not bound; call bind(ctx) or execute(ctx)"
+            raise RuleViolation(msg)
+        selected._ensure_open()
+        return selected
+
+    def available(self, ctx: RuleContext | None = None) -> bool:
+        """Pure legality pre-check; true does not promise the action will succeed."""
+
+        selected = self._resolve_context(ctx)
+        try:
+            self._is_available(selected)
+        except RuleViolation:
+            return False
+        return True
+
+    @abstractmethod
+    def _is_available(self, ctx: RuleContext) -> None:
+        """Raise RuleViolation when this action cannot currently be attempted."""
+
+    @abstractmethod
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        """Return the policy-safe semantic description of this intent."""
+
+    async def execute(self, ctx: RuleContext | None = None) -> T:
+        """Revalidate in the selected game and perform the domain operation."""
+
+        selected = self._resolve_context(ctx)
+        return await self._execute(selected)
+
+    @abstractmethod
+    async def _execute(self, ctx: RuleContext) -> T:
+        """Perform the operation; implementations must revalidate legality."""
+
+    def __await__(self) -> Generator[Any, Any, T]:
+        return self.execute().__await__()
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class DealDamage(Action["DamageOutcome"]):
+    source: PlayerId | None
+    target: PlayerId
+    amount: int
+    nature: Any = None
+    card: CardId | None = None
+    source_skill: SkillId | None = None
+
+    def __post_init__(self) -> None:
+        from .damage import DamageNature
+
+        if self.nature is None:
+            object.__setattr__(self, "nature", DamageNature.NORMAL)
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        from .damage import validate_damage_request
+
+        validate_damage_request(
+            ctx,
+            self.source,
+            self.target,
+            self.amount,
+            nature=self.nature,
+            card=self.card,
+        )
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        # Physical card ids are deliberately omitted: they may identify hidden
+        # hand cards. Public target/source players, count, nature and skill are safe.
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "deal_damage",
+            (
+                ("source", None if self.source is None else int(self.source)),
+                ("target", int(self.target)),
+                ("amount", self.amount),
+                ("nature", self.nature.value),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> DamageOutcome:
+        from .damage import deal_damage
+
+        # Domain execution performs the authoritative validation again.
+        return await deal_damage(
+            ctx,
+            self.source,
+            self.target,
+            self.amount,
+            nature=self.nature,
+            card=self.card,
+            source_skill=self._effective_skill(ctx),
+        )
+
+
+def _discard_bounds(count: int | tuple[int, int]) -> tuple[int, int]:
+    if isinstance(count, bool):
+        msg = f"invalid discard count {count!r}"
+        raise RuleViolation(msg)
+    minimum, maximum = (count, count) if isinstance(count, int) else count
+    if (
+        isinstance(minimum, bool)
+        or isinstance(maximum, bool)
+        or not isinstance(minimum, int)
+        or not isinstance(maximum, int)
+        or minimum < 1
+        or maximum < minimum
+    ):
+        msg = f"invalid discard count bounds {count!r}"
+        raise RuleViolation(msg)
+    return minimum, maximum
+
+
+def validate_discard_request(
+    ctx: RuleContext, player: PlayerId, count: int | tuple[int, int]
+) -> tuple[int, int, tuple[CardId, ...]]:
+    state = ctx._engine.state
+    if player not in state.players or not state.players[player].alive:
+        msg = f"cannot discard cards for unavailable player {player!r}"
+        raise RuleViolation(msg)
+    minimum, maximum = _discard_bounds(count)
+    hand = state.hand(player)
+    if len(hand) < minimum or len(hand) < maximum:
+        msg = f"player {player} cannot discard between {minimum} and {maximum} cards"
+        raise RuleViolation(msg)
+    return minimum, maximum, hand
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class DiscardHandCards(Action[tuple[CardId, ...]]):
+    """Choose cards from exactly one living player's hand, then discard atomically."""
+
+    player: PlayerId
+    count: int | tuple[int, int]
+    prompt: str
+    reason: str
+    decision_reason: str | None = None
+    source_skill: SkillId | None = None
+    actor: PlayerId | None = None
+    options_prompt: str = "选择要弃置的手牌"
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        validate_discard_request(ctx, self.player, self.count)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        minimum, maximum = _discard_bounds(self.count)
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "discard_cards",
+            (
+                ("player", int(self.player)),
+                ("zone", "hand"),
+                ("min_count", minimum),
+                ("max_count", maximum),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> tuple[CardId, ...]:
+        engine = ctx._engine
+        state = engine.state
+        minimum, maximum, hand = validate_discard_request(ctx, self.player, self.count)
+        source_skill = self._effective_skill(ctx)
+        options = tuple(ChoiceOption(describe(state.cards[card]), card) for card in hand)
+        chosen: tuple[CardId, ...] = await engine.choose(
+            self.player,
+            Subset(
+                self.prompt,
+                Options(self.options_prompt, options),
+                minimum=minimum,
+                maximum=maximum,
+            ),
+            reason=self.reason if self.decision_reason is None else self.decision_reason,
+            source_skill=source_skill,
+        )
+        if any(card not in hand for card in chosen):
+            msg = "discard selection contains a card no longer held by the player"
+            raise RuleViolation(msg)
+        await engine.move_cards(
+            chosen,
+            ZoneRef(ZoneKind.DISCARD),
+            reason=self.reason,
+            actor=self.player if self.actor is None else self.actor,
+            source_skill=source_skill,
+            placement="append",
+        )
+        return chosen
+
+
+@dataclass(frozen=True, slots=True)
+class ActionOption[T]:
+    """One labelled choice of action; its public view is derived from describe()."""
+
+    label: str
+    action: Action[T]
+    detail: str = ""
+
+
+def option[T](label: str, action: Action[T], *, detail: str = "") -> ActionOption[T]:
+    if not label.strip():
+        msg = "an action option needs a non-empty player-visible label"
+        raise ValueError(msg)
+    if not isinstance(action, Action):
+        msg = "option() requires a domain Action"
+        raise TypeError(msg)
+    return ActionOption(label, action, detail)
+
+
+__all__ = [
+    "Action",
+    "ActionOption",
+    "DealDamage",
+    "DiscardHandCards",
+    "option",
+    "validate_discard_request",
+]
