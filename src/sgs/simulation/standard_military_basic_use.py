@@ -32,7 +32,15 @@ implements only a narrow, fail-closed subset:
   fire or thunder face). A player who cannot or declines to play keeps
   their hand, stops the sequence and takes one normal damage from the other
   participant. Played Slash cards are not Slash uses, do not consume this
-  phase's use count or armed Wine, and the Duel itself is not boosted by it.
+  phase's use count or armed Wine, and the Duel itself is not boosted by it;
+* ``过河拆桥`` targets any other living player with at least one hand card
+  in this prototype's hand-only area subset. ``顺手牵羊`` has the same
+  target requirement at base distance exactly one. Both share the candidate
+  single-target nullification chain. If not canceled and the target still
+  has hand cards, the user picks one through handles whose identical labels
+  hide its face; it is discarded or gained into the user's hand, respectively.
+  If a target spent its last hand card in a failed nullification exchange,
+  the unresolved effect simply finds no card and the trick still settles.
 
 S0 effect and settlement evidence is still pending cross-review and the
 formal catalog is not frozen. The base-distance/range rule, per-phase usage
@@ -41,8 +49,9 @@ Dying response-window order and Peach/Wine method 2 eligibility follow the
 historical draft's ``sn=118``/``sn=121`` to the extent implemented below, but
 skills and full death consequences are absent. The 无懈可击 candidate follows
 the same draft's general response-order and before-effect rules
-(``sn=112``/``sn=117``/``sn=122``) only for single-target tricks (insight and
-duel below), not as a general multi-target settlement engine. This
+(``sn=112``/``sn=117``/``sn=122``) only for the single-target tricks below
+(insight, duel and the two hand-area tricks), not as a general multi-target
+settlement engine. This
 module establishes no formal coverage claim and unsupported interactions are
 rejected, never approximated with fixture skills.
 """
@@ -86,6 +95,8 @@ WINE = "酒"
 INSIGHT = "无中生有"
 NULLIFY = "无懈可击"
 DUEL = "决斗"
+DISMANTLE = "过河拆桥"
+SNATCH = "顺手牵羊"
 SLASH_FACES = frozenset((SLASH, FIRE_SLASH, THUNDER_SLASH))
 _SLASH_DAMAGE_NATURE = {
     SLASH: DamageNature.NORMAL,
@@ -93,10 +104,20 @@ _SLASH_DAMAGE_NATURE = {
     THUNDER_SLASH: DamageNature.THUNDER,
 }
 MARK_NAMESPACE = "standard_military.basic_use.prototype"
-PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v3"
+PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v4"
 """Explicitly non-admitted rules version; never the selected baseline version."""
 
-type BasicUseStatus = Literal["damaged", "evaded", "healed", "wine_armed", "drawn", "nullified"]
+type BasicUseStatus = Literal[
+    "damaged",
+    "evaded",
+    "healed",
+    "wine_armed",
+    "drawn",
+    "nullified",
+    "discarded",
+    "gained",
+    "no_card",
+]
 
 
 class UseRejected(ValueError):
@@ -141,8 +162,11 @@ class BasicUseResult:
     无懈可击 in chronological commitment order (empty when none was used),
     including a chain that ultimately failed to cancel the trick. ``wine_armed``
     means Wine method 1 has been committed for this turn; its +1 is observable
-    on the next Slash's ``damage.requested``. This is not a formal event or
-    Outcome schema.
+    on the next Slash's ``damage.requested``. For a resolved 过河拆桥 or
+    顺手牵羊, ``target_hand_card`` is the actual card discarded or gained and
+    the status is ``"discarded"`` or ``"gained"``; if a failed nullification
+    exchange already emptied the target's hand, status is ``"no_card"`` and
+    this field is ``None``. This is not a formal event or Outcome schema.
     """
 
     status: BasicUseStatus
@@ -155,6 +179,7 @@ class BasicUseResult:
     drawn: tuple[CardId, ...] = ()
     nullifications: tuple[NullificationUse, ...] = ()
     duel_slashes: tuple[DuelSlash, ...] = ()
+    target_hand_card: CardId | None = None
 
 
 def alive_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -731,6 +756,171 @@ class BasicUsePrototype:
             nullifications=nullifications,
         )
 
+    async def _choose_hidden_target_hand_card(
+        self, user: PlayerId, target: PlayerId, *, prompt: str, reason: str
+    ) -> CardId | None:
+        """Let ``user`` pick an actual target hand card without seeing its face.
+
+        All offered cards have the same public label; only the per-decision
+        handles distinguish their hidden values. No decision is made when the
+        target's hand is empty. The caller rechecks that the returned actual
+        card is still held before moving it.
+        """
+
+        held = tuple(self.state.hand(target))
+        if not held:
+            return None
+        options: tuple[ChoiceOption[CardId], ...] = tuple(
+            ChoiceOption("目标的一张暗置手牌", card) for card in held
+        )
+        chosen = await self.context.choose(user, Options(prompt, options), reason=reason)
+        if chosen not in held or chosen not in self.state.hand(target):
+            raise UseRejected("hidden-hand choice no longer selects a card held by the target")
+        return chosen
+
+    async def use_dismantle(self, user: PlayerId, card: CardId, target: PlayerId) -> BasicUseResult:
+        """Use 过河拆桥 to discard one hidden hand card of another living target.
+
+        Only the hand area is modeled; equipment and judgment areas are
+        rejected table-wide. The target must hold at least one hand card at
+        commit and may be at any base distance. After a canceled nullification
+        exchange the target might have spent its last hand card; then no
+        choice is made and the resolved trick returns ``status="no_card"``.
+        Otherwise the user chooses one of the target's actual hand cards by
+        opaque handle and identical hidden labels, and it moves to discard.
+        """
+
+        self._require_supported_table()
+        self._require_play_card(user, card, DISMANTLE)
+        if target not in self.state.players or not self.state.players[target].alive:
+            raise UseRejected("过河拆桥 target must be another living player")
+        if target == user:
+            raise UseRejected("过河拆桥 target must be another living player")
+        if not self.state.hand(target):
+            raise UseRejected("过河拆桥 target must have a hand card in this prototype")
+        await self.runtime.move_cards(
+            (card,),
+            ZoneRef(ZoneKind.PROCESSING),
+            reason="basic-use prototype: commit 过河拆桥 use",
+            actor=user,
+        )
+        canceled, nullifications = await self._resolve_nullification(card)
+        if canceled:
+            await self.runtime.move_cards(
+                (card,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason="basic-use prototype: 过河拆桥 canceled by 无懈可击; placed in discard",
+                actor=user,
+            )
+            return BasicUseResult("nullified", user, card, (target,), nullifications=nullifications)
+        chosen = await self._choose_hidden_target_hand_card(
+            user,
+            target,
+            prompt="请选择要弃置的目标手牌",
+            reason="standard_military.prototype/dismantle_hand",
+        )
+        if chosen is None:
+            await self.runtime.move_cards(
+                (card,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason="basic-use prototype: 过河拆桥 resolved with no target hand card",
+                actor=user,
+            )
+            return BasicUseResult("no_card", user, card, (target,), nullifications=nullifications)
+        await self.runtime.move_cards(
+            (chosen,),
+            ZoneRef(ZoneKind.DISCARD),
+            reason="basic-use prototype: 过河拆桥 discards chosen target hand card",
+            actor=user,
+        )
+        await self.runtime.move_cards(
+            (card,),
+            ZoneRef(ZoneKind.DISCARD),
+            reason="basic-use prototype: 过河拆桥 resolved and placed in discard",
+            actor=user,
+        )
+        return BasicUseResult(
+            "discarded",
+            user,
+            card,
+            (target,),
+            nullifications=nullifications,
+            target_hand_card=chosen,
+        )
+
+    async def use_snatch(self, user: PlayerId, card: CardId, target: PlayerId) -> BasicUseResult:
+        """Use 顺手牵羊 to gain one hidden hand card at prototype base distance one.
+
+        Hand area only, another living target with at least one hand card, and
+        the unmodified living-seat base distance must equal one. Shares the
+        same candidate nested nullification handling and hidden-hand choice as
+        :meth:`use_dismantle`; the chosen actual card is appended to the user's
+        hand instead of being discarded. If a failed nullification exchange
+        emptied the target's hand, returns ``status="no_card"`` and gains
+        nothing. The trick itself always leaves processing to discard once
+        resolved or canceled.
+        """
+
+        self._require_supported_table()
+        self._require_play_card(user, card, SNATCH)
+        if target not in self.state.players or not self.state.players[target].alive:
+            raise UseRejected("顺手牵羊 target must be another living player")
+        if target == user:
+            raise UseRejected("顺手牵羊 target must be another living player")
+        if alive_distance(self.state, user, target) != 1:
+            raise UseRejected("顺手牵羊 target must be at prototype base distance 1")
+        if not self.state.hand(target):
+            raise UseRejected("顺手牵羊 target must have a hand card in this prototype")
+        await self.runtime.move_cards(
+            (card,),
+            ZoneRef(ZoneKind.PROCESSING),
+            reason="basic-use prototype: commit 顺手牵羊 use",
+            actor=user,
+        )
+        canceled, nullifications = await self._resolve_nullification(card)
+        if canceled:
+            await self.runtime.move_cards(
+                (card,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason="basic-use prototype: 顺手牵羊 canceled by 无懈可击; placed in discard",
+                actor=user,
+            )
+            return BasicUseResult("nullified", user, card, (target,), nullifications=nullifications)
+        chosen = await self._choose_hidden_target_hand_card(
+            user,
+            target,
+            prompt="请选择要获得的目标手牌",
+            reason="standard_military.prototype/snatch_hand",
+        )
+        if chosen is None:
+            await self.runtime.move_cards(
+                (card,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason="basic-use prototype: 顺手牵羊 resolved with no target hand card",
+                actor=user,
+            )
+            return BasicUseResult("no_card", user, card, (target,), nullifications=nullifications)
+        await self.runtime.move_cards(
+            (chosen,),
+            ZoneRef(ZoneKind.HAND, user),
+            reason="basic-use prototype: 顺手牵羊 gains chosen target hand card",
+            actor=user,
+        )
+        await self.runtime.move_cards(
+            (card,),
+            ZoneRef(ZoneKind.DISCARD),
+            reason="basic-use prototype: 顺手牵羊 resolved and placed in discard",
+            actor=user,
+        )
+        return BasicUseResult(
+            "gained",
+            user,
+            card,
+            (target,),
+            nullifications=nullifications,
+            target_hand_card=chosen,
+        )
+
     async def use_wine(self, user: PlayerId, card: CardId) -> BasicUseResult:
         """Use Wine method 1 once per turn in the user's own play phase.
 
@@ -828,6 +1018,7 @@ class BasicUsePrototype:
 
 
 __all__ = [
+    "DISMANTLE",
     "DUEL",
     "EVADE",
     "FIRE_SLASH",
@@ -838,6 +1029,7 @@ __all__ = [
     "PROTOTYPE_RULES_VERSION",
     "SLASH",
     "SLASH_FACES",
+    "SNATCH",
     "THUNDER_SLASH",
     "WINE",
     "BasicUsePrototype",
