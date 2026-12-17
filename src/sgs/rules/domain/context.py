@@ -219,6 +219,37 @@ class RuleContext:
             source_skill=source_skill,
         ).bind(self)
 
+    async def confirm(
+        self,
+        player: PlayerId,
+        prompt: str,
+        *,
+        reason: str = "confirm",
+        source_skill: SkillId | None = None,
+        accept_label: str = "是",
+        decline_label: str = "否",
+    ) -> bool:
+        """Ask one explicit yes/no decision; this does not commit a skill use."""
+
+        from sgs.contracts.choice import ChoiceOption, Options
+
+        if not prompt.strip() or not accept_label.strip() or not decline_label.strip():
+            msg = "confirm needs a prompt and two non-empty player-visible labels"
+            raise RuleViolation(msg)
+        if accept_label == decline_label:
+            msg = "confirm labels must be distinguishable"
+            raise RuleViolation(msg)
+        answer: bool = await self.choose(
+            player,
+            Options(
+                prompt,
+                (ChoiceOption(accept_label, True), ChoiceOption(decline_label, False)),
+            ),
+            reason=reason,
+            source_skill=source_skill,
+        )
+        return answer
+
     async def choose_one(
         self,
         player: PlayerId,

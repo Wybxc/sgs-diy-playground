@@ -184,6 +184,26 @@ class SkillContext(RuleContext):
             source_skill=self._attribute(source_skill),
         ).bind(self)
 
+    async def confirm(
+        self,
+        player: PlayerId,
+        prompt: str,
+        *,
+        reason: str = "confirm",
+        source_skill: SkillId | None = None,
+        accept_label: str = "是",
+        decline_label: str = "否",
+    ) -> bool:
+        self._ensure_open()
+        return await super().confirm(
+            player,
+            prompt,
+            reason=reason,
+            source_skill=self._attribute(source_skill),
+            accept_label=accept_label,
+            decline_label=decline_label,
+        )
+
     async def choose_one(
         self,
         player: PlayerId,

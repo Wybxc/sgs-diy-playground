@@ -313,3 +313,53 @@ def test_action_view_and_option_serialization_reject_malformed_structures() -> N
         ActionView("")
     with pytest.raises(TypeError, match="domain Action"):
         option("bad", cast(Any, "not-an-action"))
+
+
+def test_confirm_is_plain_yes_no_decision_without_implicit_commitment() -> None:
+    seen: list[tuple[list[str], str, str | None]] = []
+
+    def decline(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        del observation
+        assert request.context.reason == "probe_confirm"
+        seen.append(
+            (
+                [item.label for item in view.options],
+                request.context.reason,
+                request.context.source_skill,
+            )
+        )
+        assert request.context.invocation_id is None
+        return pick(view.options[1].handle)
+
+    runtime, _rules, recorder = build_runtime(
+        generals=("关羽", "张飞"), policies={P1: ScriptedPolicy(decline)}
+    )
+    ctx = RuleContext.wrap(runtime)
+    before = runtime.state.snapshot()
+    skill = SkillId("test.only_question")
+    answer = drive(
+        runtime,
+        ctx.confirm(
+            P1,
+            "你可以执行这个动作吗？",
+            reason="probe_confirm",
+            source_skill=skill,
+            accept_label="确认执行",
+            decline_label="暂不执行",
+        ),
+    )
+    assert answer is False
+    assert seen == [(["确认执行", "暂不执行"], "probe_confirm", str(skill))]
+    assert runtime.state.snapshot() == before
+    events = [record for record in recorder.records if isinstance(record, EventRecord)]
+    assert not any(event.timing == "skill_used" for event in events)
+    assert not any(
+        record.context == "probe_confirm" and record.source_skill != skill
+        for record in recorder.records
+        if isinstance(record, DecisionRecord)
+    )
+    with pytest.raises(RuleViolation, match="distinguishable"):
+        drive(runtime, ctx.confirm(P1, "x", accept_label="同", decline_label="同"))
+    with pytest.raises(RuleViolation, match="non-empty"):
+        drive(runtime, ctx.confirm(P1, " "))
+    assert runtime.state.snapshot() == before
