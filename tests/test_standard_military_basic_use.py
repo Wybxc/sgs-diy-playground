@@ -373,7 +373,9 @@ def test_slash_legality_rejects_wrong_phase_ownership_card_type_and_range() -> N
     _assert_rejected_without_change(
         table, table.use_slash(P1, slash.id, PlayerId(99)), "another living"
     )
-    _assert_rejected_without_change(table, table.use_slash(P1, slash.id, P3), "base attack range 1")
+    _assert_rejected_without_change(
+        table, table.use_slash(P1, slash.id, P3), "candidate attack range 1 after mount distance"
+    )
     assert table.state.hand(P1) == (slash.id, *(card.id for card in wrong_faces))
     assert _decisions(table) == [] and _processing(table) == ()
 

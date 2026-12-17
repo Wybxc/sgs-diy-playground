@@ -232,11 +232,22 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **引擎缺陷修复：** 以 `diff_snapshots` 对真实原型初始/终态生成补丁并应用到深拷贝初始快照时，重建本身正确，但 `apply_operations` 的 `InsertValue`/`SetValue` 原先把 `operation.value` 容器直接放进重建快照；后续对重建列表/字典的原地写入会别名修改 `TraceDocument.records` 中此前操作载荷，同一日志随后重放失败。这是公共轨迹合同 bug，不是原型规则问题。现在 `src/sgs/contracts/trace.py` 对这两类写入的载荷先 `deepcopy`，重建出的快照自行拥有所有可变值，既得到与原终态相等的结果也保持记录不变；无需改 schema/格式。原夹具测试未触发该形状，新原型状态差分和历史补丁直接回归覆盖。
 - **验证与边界：** 新增 `tests/test_standard_military_prototype_run.py` 8 项：两座真实牌序脚本中酒强化杀命中、受伤角色下阶段回复、新阶段第二杀被真实闪取消，校验 typed/JSON结果、记录序号、状态差分重建终态、JSON往返及原样重放；全新策略实例确定性；有效但不同的选择导致后续命令失效仍报告 `ReplayMismatch`；伪造句柄非法重放；初态/终态/outcome篡改；错误schema/规则版本/场景标签/截断脚本；真实八人身份脚本 P2 用两张酒各强化一张杀后 P8 最后一杀确认主公死亡，序列化并重放比较规范 `victory` 与 `identity_deaths`；命令/场景/oracle边界。`tests/test_trace_patches.py` 增1项断言插入/替换容器不与日志或调用者原值别名。全套 **323 项** CPython 3.13.14 / PyPy 3.12.15 通过，Ruff/ty通过；正式覆盖仍 **0/130**、准入 blocked、S0/S2–S4未完成、不是MVP。详见[原型说明](../proposals/basic-use-settlement-prototype.md)。
 
+### 28. 候选装备几何、真实被动坐骑装备与死亡装备清理（2026-12-18）
+
+§27 已让原型从开局重放，但桌面仍无法真正装备目标牌堆的坐骑，距离固定为基础环距离，死亡也假设装备区为空。本次把三张**已规范整理、仍待交叉复核的静态候选表**变成规则层纯查询，再把其中范围最窄的被动坐骑接入真实原型；`PROTOTYPE_RULES_VERSION` 升为 `standard_military.basic-use.prototype.v6`，Trace schema 仍为 v5，没有新增 Trace 字段、没有冻结 S0.5，也没有正式覆盖或准入变化。
+
+- **候选几何留在规则层。** 新增 `sgs.rules.standard_military.geometry`：只读校验并加载 `rulesets/standard-military/s0/manifest` 下的 `equipment-profiles.target.json`、`mount-effects.target.json`、`weapon-effects.target.json`（基线及 `normalized-pending-cross-review` 状态、档位方向/增量与正打印范围）；不修改这些候选表，不把它们称为冻结规范。`equipped_mounts` 读取实际装备区实体牌，至多一张进攻与一张防御；`candidate_distance` 仅以存活座位的最短环距离为基数，来源拥有的进攻坐骑仅减其出向、目标拥有的防御坐骑仅加其来向，`raw = base + deltas` 后取 `max(1, raw)`，`DistanceBreakdown` 保存来源与数值。未知/死亡角色、重复存活座位、未知装备或同栏重复等抛 `EquipmentGeometryError`，不回退到基础距离。`candidate_attack_range` 只提供打印武器的纯查询（无武器为 1）；防具/宝物不产生几何效果，合法非坐骑不影响坐骑读取。它是候选规则计算，不注册装备技能、修正器、触发时机或玩家动作。
+- **只装备真实被动坐骑。** `BasicUsePrototype.use_equip(user, card)` 仅在自己的已开启出牌阶段、实际手牌中的真实坐骑牌可放入对应空栏（七种真实牌名：进攻【赤兔】【大宛】【紫骍】，防御【的卢】【绝影】【爪黄飞电】【骅骝】），经既有 `move_cards` 直接进 `equipment` 并归因使用者，返回 `equipped`。两栏可各装一张；同栏替换、非坐骑牌、他人牌、错阶段或坏桌均在移牌前拒绝且无状态变化。它不消耗阶段次数、不建用牌声明/使用计数、不进处理区、不发起响应或无懈、不含技能。公开动作的桌面盾仍拒绝其他武器/防具/宝物牌，纯打印范围查询没有被接入合法性，所有原型攻击范围仍固定为 1。
+- **让候选距离影响真实结算。** 【杀】的目标合法性改查 `candidate_distance(...).distance <= 1`，【顺手牵羊】改查最终距离 `== 1`；【决斗】/【过河拆桥】仍无距离限制，其余牌流程不读取坐骑。于是四座中来源装备进攻坐骑可以杀到或顺到原基础距离 2 的目标，目标装备防御坐骑会阻止相邻来源的来向杀/顺但不妨碍目标自己的出向动作；相邻来源装进攻坐骑时 `1−1=0` 触底为 1，来源进攻与目标防御可同时计入。武器、防具/宝物效果、替换、主动弃置/夺取装备、技能与其他修正仍未实现。
+- **共享死亡清理真实覆盖装备区。** `sgs.rules.domain.dying.die` 标记死亡后把死者手牌与实际装备区牌按该顺序收集，经一次真实批量 `move_cards` 进弃牌，再发 `death`。原型致命杀因此实际弃置已装备坐骑；可选身份的 `_settle_identity_death` 沿用既有手牌/装备统一收集，主公杀忠臣的惩罚测试现在真实包含非空装备区坐骑，反贼奖励仍经真实摸牌并结算候选终局。这只是低层共享清理增量，不表示判定区、标记、失去装备/死亡技能、正式时点与完整死亡后果已实现；夹具默认行为因装备为空保持兼容。
+- **运行/重放适配 v6。** `PrototypeAction` 接受 `use_equip`（仅 `card`），`_perform` 调用真实原型方法；`PrototypeConfig`、Trace v5、outcome 与重放实现不另造规则。真实装备移动进入日志及终态 `equipment` 区，原样重放和 JSON 往返保留 `equipped` 结果；v6 之前模式不追溯改称 v6。
+- **验证与边界。** 新增 `tests/test_standard_military_geometry.py` 22 项（七种坐骑参数化、有向与触底/攻防项、双栏、死者跳座、静态防具/宝物隔离、十一张武器打印范围参数化及非法状态）与 `tests/test_standard_military_mounts.py` 9 项（真实牌装备/拒绝、杀与顺手牵羊实际命中/阻止、死者清理、主公身份非空装备惩罚、脚本轨迹 v6/重放、残余非坐骑封闭）。全套 **354 项**在 CPython 3.13.14 与 PyPy 3.12.15 上通过，Ruff format/check 与 ty 通过。该增量是目标牌堆原型的候选装备几何与最小可执行子集，不增加正式覆盖台账条目；正式 MVP 仍未完成，S0/S0.5 未冻结、正式覆盖仍 **0/130**、`sgs-gate` 仍 blocked。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。
 2. 作者子集的下一条可组合能力：只读领域集合与 `SelectionSpec` 通用值/己方牌数量、元素过滤、可选取消（§16）以及规则侧 `where_group`/`SameBy` 元组关系校验（§17）已实现首段；公开关系解释/剪枝、依赖选择、跨角色 helpers、Cost、UsageAccount/History、Conversion/UseRequest、类型化 RuleQuery/Constraint/Permission/Exemption 与扩展 Editor/Outcome 仍待实现，详见[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)。仍保留更完整观察者 ActionView 投影与文字/key 一致性；查询采用窄接口，避免 `RuleContext` 堆成 God Object。
 3. 泛化次数类型与正式作用域/重置合同（当前仅引擎按 turn id 维护的 `OncePerTurn`，更细定义未冻结）、提交前触发参数、伤害以外及其他角色的 EventPattern 目录。`Skill` 多能力容器与统一 `SkillDef` 元组已实现（§15），但跨武将动态共享/获得、所有权查询与按能力权限仍未实现；类型化 RuleQuery、统一 Selection/Cost/Conversion/Constraint 与 History/Account 按新提案分阶段结合正式规则验证。
-4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。§18–27 仅落地非正式的目标牌堆用牌/身份原型及脚本运行/重放适配，下一步须冻结相应证据并把原型语义提升为正式规则模块与覆盖证据。
+4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。§18–28 仅落地非正式的目标牌堆用牌/身份原型、候选装备几何与被动坐骑子集及脚本运行/重放适配，下一步须冻结相应证据并把原型语义提升为正式规则模块与覆盖证据。
 
 ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。

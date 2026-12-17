@@ -1,0 +1,315 @@
+"""Candidate printed-geometry queries for equipment, awaiting S0.5 review.
+
+Only the normalized static numbers in the target equipment, mount and weapon
+manifests are interpreted: living-seat base distance, directional mount ±1
+deltas with a floor of one, and a weapon's printed attack range. Weapon,
+armor and treasure effects, skills, multiple-slot stacking, replacement timing
+and formal precedence are not implemented here. The values remain candidate
+rules, not frozen official semantics or admission evidence.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+from types import MappingProxyType
+from typing import Any, Literal
+
+from sgs.contracts.ids import PlayerId
+from sgs.engine.state import GameState, ZoneKind, ZoneRef
+
+from . import BASELINE
+
+MountKind = Literal["offensive_mount", "defensive_mount"]
+
+MOUNT_MANIFEST = (
+    Path(__file__).resolve().parents[4]
+    / "rulesets"
+    / "standard-military"
+    / "s0"
+    / "manifest"
+    / "mount-effects.target.json"
+)
+WEAPON_MANIFEST = MOUNT_MANIFEST.with_name("weapon-effects.target.json")
+EQUIPMENT_MANIFEST = MOUNT_MANIFEST.with_name("equipment-profiles.target.json")
+_CANDIDATE_STATUS = "normalized-pending-cross-review"
+
+
+class EquipmentGeometryError(ValueError):
+    """Equipment state is ambiguous, dead, unknown or outside this candidate."""
+
+
+@dataclass(frozen=True, slots=True)
+class _Catalog:
+    kinds: Mapping[str, str]
+    weapon_ranges: Mapping[str, int]
+    mount_deltas: Mapping[str, int]
+
+
+@lru_cache(maxsize=1)
+def _catalog() -> _Catalog:
+    def load(path: Path) -> dict[str, Any]:
+        data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+        if data.get("baseline") != BASELINE:
+            raise EquipmentGeometryError(f"{path.name} is not for baseline {BASELINE}")
+        return data
+
+    profiles = load(EQUIPMENT_MANIFEST)
+    if profiles.get("schema") != "sgs.s0.target-equipment-profiles/1":
+        raise EquipmentGeometryError("unsupported equipment profile manifest schema")
+    kinds: dict[str, str] = {}
+    raw_profiles = profiles.get("entries")
+    if not isinstance(raw_profiles, list):
+        raise EquipmentGeometryError("equipment profile manifest has no entries list")
+    for entry in raw_profiles:
+        if not isinstance(entry, dict):
+            raise EquipmentGeometryError("malformed equipment profile entry")
+        name, kind = entry.get("name"), entry.get("kind")
+        if not isinstance(name, str) or not name or name in kinds:
+            raise EquipmentGeometryError("equipment profile names must be unique non-empty strings")
+        if kind not in {"weapon", "armor", "treasure", "offensive_mount", "defensive_mount"}:
+            raise EquipmentGeometryError(f"unsupported equipment kind {kind!r}")
+        kinds[name] = kind
+
+    mounts = load(MOUNT_MANIFEST)
+    if (
+        mounts.get("schema") != "sgs.s0.target-card-effects/1"
+        or mounts.get("status") != _CANDIDATE_STATUS
+    ):
+        raise EquipmentGeometryError("unsupported mount candidate manifest")
+    mount_deltas: dict[str, int] = {}
+    raw_mounts = mounts.get("entries")
+    if not isinstance(raw_mounts, list):
+        raise EquipmentGeometryError("mount candidate manifest has no entries list")
+    for entry in raw_mounts:
+        if not isinstance(entry, dict):
+            raise EquipmentGeometryError("malformed mount candidate entry")
+        name, kind, delta = entry.get("name"), entry.get("kind"), entry.get("distance_delta")
+        direction = entry.get("direction")
+        expected = {
+            "offensive_mount": ("owner_to_other_characters", -1),
+            "defensive_mount": ("other_characters_to_owner", 1),
+        }.get(kind)
+        if (
+            expected is None
+            or not isinstance(name, str)
+            or kinds.get(name) != kind
+            or name in mount_deltas
+            or type(delta) is not int
+            or (direction, delta) != expected
+        ):
+            raise EquipmentGeometryError(f"unsupported mount candidate {name!r}")
+        mount_deltas[name] = delta
+
+    weapons = load(WEAPON_MANIFEST)
+    if (
+        weapons.get("schema") != "sgs.s0.target-card-effects/1"
+        or weapons.get("status") != _CANDIDATE_STATUS
+    ):
+        raise EquipmentGeometryError("unsupported weapon candidate manifest")
+    weapon_ranges: dict[str, int] = {}
+    raw_weapons = weapons.get("entries")
+    if not isinstance(raw_weapons, list):
+        raise EquipmentGeometryError("weapon candidate manifest has no entries list")
+    for entry in raw_weapons:
+        if not isinstance(entry, dict):
+            raise EquipmentGeometryError("malformed weapon candidate entry")
+        name, attack_range = entry.get("name"), entry.get("attack_range")
+        if (
+            not isinstance(name, str)
+            or kinds.get(name) != "weapon"
+            or name in weapon_ranges
+            or type(attack_range) is not int
+            or attack_range < 1
+        ):
+            raise EquipmentGeometryError(f"unsupported weapon candidate {name!r}")
+        weapon_ranges[name] = attack_range
+
+    if set(mount_deltas) | set(weapon_ranges) != set(kinds) - {
+        name for name, kind in kinds.items() if kind in {"armor", "treasure"}
+    }:
+        raise EquipmentGeometryError("equipment profiles and effect manifests disagree")
+    return _Catalog(
+        MappingProxyType(kinds), MappingProxyType(weapon_ranges), MappingProxyType(mount_deltas)
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class EquippedMount:
+    """One recognized passive mount with its candidate signed distance delta."""
+
+    name: str
+    kind: MountKind
+    distance_delta: int
+
+
+def is_candidate_mount(name: str) -> bool:
+    """Whether ``name`` has a passive candidate mount profile in the manifests."""
+
+    return name in _catalog().mount_deltas
+
+
+def candidate_mount_names() -> frozenset[str]:
+    """All printed target-deck mount names with candidate distance profiles."""
+
+    return frozenset(_catalog().mount_deltas)
+
+
+def printed_mount_kind(name: str) -> MountKind | None:
+    """Return the candidate mount slot for a printed name, else ``None``."""
+
+    if name not in _catalog().mount_deltas:
+        return None
+    kind = _catalog().kinds[name]
+    if kind == "offensive_mount":
+        return "offensive_mount"
+    if kind == "defensive_mount":
+        return "defensive_mount"
+    raise EquipmentGeometryError(f"mount {name!r} has inconsistent profile kind {kind!r}")
+
+
+def equipped_mounts(state: GameState, player: PlayerId) -> tuple[EquippedMount, ...]:
+    """Read one's recognized equipment, failing closed on unknown/duplicate mounts."""
+
+    if player not in state.players or not state.players[player].alive:
+        raise EquipmentGeometryError("equipment geometry requires a known living player")
+    catalog = _catalog()
+    found: dict[str, EquippedMount] = {}
+    for card in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player)):
+        name = state.cards[card].name
+        kind = catalog.kinds.get(name)
+        if kind is None:
+            raise EquipmentGeometryError(f"unknown equipment {name!r} in player {player}'s zone")
+        if name not in catalog.mount_deltas:
+            continue
+        if kind not in ("offensive_mount", "defensive_mount"):  # pragma: no cover - catalog check
+            raise EquipmentGeometryError(f"mount {name!r} has non-mount profile kind {kind!r}")
+        if kind in found:
+            raise EquipmentGeometryError(f"multiple {kind} entries in player {player}'s zone")
+        found[kind] = EquippedMount(name, kind, catalog.mount_deltas[name])
+    return tuple(found[kind] for kind in ("offensive_mount", "defensive_mount") if kind in found)
+
+
+@dataclass(frozen=True, slots=True)
+class DistanceBreakdown:
+    """Directed candidate distance after only printed mount contributions."""
+
+    source: PlayerId
+    target: PlayerId
+    living_seats: tuple[PlayerId, ...]
+    base_distance: int
+    offensive_mount: str | None
+    offensive_delta: int
+    defensive_mount: str | None
+    defensive_delta: int
+    raw_distance: int
+    distance: int
+    floored: bool
+
+
+def candidate_distance(state: GameState, source: PlayerId, target: PlayerId) -> DistanceBreakdown:
+    """Compute directed distance from ``source`` to ``target`` at this snapshot.
+
+    The base is the shorter living-seat ring distance (zero to self). Only an
+    offensive mount owned by ``source`` and a defensive mount owned by
+    ``target`` contribute; the reverse-directed mounts do not. The final
+    distance between distinct living players is clamped to at least one.
+    """
+
+    for player in (source, target):
+        if player not in state.players:
+            raise EquipmentGeometryError(f"unknown player {player!r}")
+        if not state.players[player].alive:
+            raise EquipmentGeometryError(f"dead player {player!r} has no distance")
+    living = sorted(state.alive_players(), key=lambda item: (item.seat, item.id))
+    if len({item.seat for item in living}) != len(living):
+        raise EquipmentGeometryError("living players must occupy distinct seats")
+    ring = tuple(item.id for item in living)
+    if source == target:
+        return DistanceBreakdown(source, target, ring, 0, None, 0, None, 0, 0, 0, False)
+    if len(ring) < 2:
+        raise EquipmentGeometryError("distance needs at least two living players")
+    index = {player: position for position, player in enumerate(ring)}
+    forward = (index[target] - index[source]) % len(ring)
+    backward = (index[source] - index[target]) % len(ring)
+    base = min(forward, backward)
+    source_mount = next(
+        (item for item in equipped_mounts(state, source) if item.kind == "offensive_mount"), None
+    )
+    target_mount = next(
+        (item for item in equipped_mounts(state, target) if item.kind == "defensive_mount"), None
+    )
+    offensive = 0 if source_mount is None else source_mount.distance_delta
+    defensive = 0 if target_mount is None else target_mount.distance_delta
+    raw = base + offensive + defensive
+    distance = max(1, raw)
+    return DistanceBreakdown(
+        source=source,
+        target=target,
+        living_seats=ring,
+        base_distance=base,
+        offensive_mount=None if source_mount is None else source_mount.name,
+        offensive_delta=offensive,
+        defensive_mount=None if target_mount is None else target_mount.name,
+        defensive_delta=defensive,
+        raw_distance=raw,
+        distance=distance,
+        floored=raw < 1,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class AttackRangeBreakdown:
+    """Printed weapon attack range only; other weapon effects are absent."""
+
+    player: PlayerId
+    weapon: str | None
+    base_range: int
+    attack_range: int
+
+
+def candidate_attack_range(state: GameState, player: PlayerId) -> AttackRangeBreakdown:
+    """Return the candidate printed weapon range (base one), without skills."""
+
+    if player not in state.players or not state.players[player].alive:
+        raise EquipmentGeometryError("attack range requires a known living player")
+    catalog = _catalog()
+    weapon: str | None = None
+    for card in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player)):
+        name = state.cards[card].name
+        kind = catalog.kinds.get(name)
+        if kind is None:
+            raise EquipmentGeometryError(f"unknown equipment {name!r} in player {player}'s zone")
+        if kind != "weapon":
+            continue
+        if weapon is not None:
+            raise EquipmentGeometryError(f"multiple weapon entries in player {player}'s zone")
+        weapon = name
+    base = 1
+    return AttackRangeBreakdown(
+        player=player,
+        weapon=weapon,
+        base_range=base,
+        attack_range=base if weapon is None else catalog.weapon_ranges[weapon],
+    )
+
+
+__all__ = [
+    "EQUIPMENT_MANIFEST",
+    "MOUNT_MANIFEST",
+    "WEAPON_MANIFEST",
+    "AttackRangeBreakdown",
+    "DistanceBreakdown",
+    "EquipmentGeometryError",
+    "EquippedMount",
+    "MountKind",
+    "candidate_attack_range",
+    "candidate_distance",
+    "candidate_mount_names",
+    "equipped_mounts",
+    "is_candidate_mount",
+    "printed_mount_kind",
+]

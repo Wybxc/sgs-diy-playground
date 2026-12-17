@@ -19,7 +19,8 @@ implements only a narrow, fail-closed subset:
   the fixture rescue defaults. Living rescuers may commit actual ``桃`` method
   2 cards; the dying player itself may alternatively commit actual ``酒``
   method 2. Each committed card recovers one; unresolved dying kills the
-  target and discards their hand. Dying-state skills are not implemented;
+  target and discards their hand and equipped mounts in one batch.
+  Dying-state skills are not implemented;
 * ``桃`` recovers one health for its wounded living user in their play phase;
 * ``无中生有`` moves the physical card to processing, then asks every living
   player for an actual ``无懈可击`` response. Each committed 无懈可击 opens
@@ -45,14 +46,21 @@ implements only a narrow, fail-closed subset:
   roster, gives the lord its +1 maximum/starting health and exposes only the
   lord's public role plus each observer's own private role. Confirmed death
   records the candidate identity consequence: a killer of a rebel draws
-  three real cards, a lord killing a loyalist discards their hand (equipment
-  is unsupported and empty); then terminal ``Victory`` is stored and all
-  further prototype actions are rejected. No skills, lord selection, role
-  dealing randomization, equipment-area penalty or formal mode runtime.
+  three real cards, a lord killing a loyalist discards their hand and any
+  equipped passive candidate mounts; then terminal ``Victory`` is stored and
+  all further prototype actions are rejected. No skills, lord selection, role
+  dealing randomization or formal mode runtime;
+* ``use_equip`` may place a real printed mount from the user's hand into an
+  empty printed slot in their equipment zone. Only the passive candidate
+  mount distance profiles are allowed; weapons, armor, treasures, mount
+  replacement and all active equipment effects are rejected. Candidate
+  directional distance then affects Slash range and 顺手牵羊 eligibility.
+  Confirmed death discards the dead player's hand and equipment together.
 
 S0 effect and settlement evidence is still pending cross-review and the
-formal catalog is not frozen. The base-distance/range rule, per-phase usage
-accounting and atomicity on abandoned responses remain prototype hypotheses.
+formal catalog is not frozen. Candidate directed mount distance/printed
+range use, per-phase usage accounting and atomicity on abandoned responses
+remain prototype hypotheses.
 Dying response-window order and Peach/Wine method 2 eligibility follow the
 historical draft's ``sn=118``/``sn=121`` to the extent implemented below, but
 skills and full death windows remain absent; the optional identity behavior
@@ -105,6 +113,14 @@ from sgs.rules.identity import (
 )
 from sgs.rules.sdk import ContentBundle, RuleBook
 from sgs.rules.standard_military import build_target_deck
+from sgs.rules.standard_military.geometry import (
+    EquipmentGeometryError,
+    candidate_distance,
+    candidate_mount_names,
+    equipped_mounts,
+    is_candidate_mount,
+    printed_mount_kind,
+)
 from sgs.strategy.sdk.oracle import PolicyDecisionOracle
 from sgs.strategy.sdk.policy import Policy
 from sgs.trace.recorder import MemoryRecorder
@@ -127,7 +143,7 @@ _SLASH_DAMAGE_NATURE = {
     THUNDER_SLASH: DamageNature.THUNDER,
 }
 MARK_NAMESPACE = "standard_military.basic_use.prototype"
-PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v5"
+PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v6"
 """Explicitly non-admitted rules version; never the selected baseline version."""
 
 type BasicUseStatus = Literal[
@@ -140,6 +156,7 @@ type BasicUseStatus = Literal[
     "discarded",
     "gained",
     "no_card",
+    "equipped",
 ]
 
 
@@ -671,12 +688,30 @@ class BasicUsePrototype:
         for player in self.state.players.values():
             if player.skills:
                 raise UseRejected("skills are outside this prototype slice")
-            if self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player.id)):
-                raise UseRejected("equipment effects are outside this prototype slice")
+            equipment = self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player.id))
+            if equipment:
+                for equipped in equipment:
+                    name = self.state.cards[equipped].name
+                    if not is_candidate_mount(name):
+                        raise UseRejected(
+                            "equipment effects are outside this prototype slice; "
+                            "only passive candidate mounts are supported"
+                        )
+                try:
+                    equipped_mounts(self.state, player.id)
+                except EquipmentGeometryError as error:
+                    raise UseRejected(f"unsupported equipment geometry: {error}") from error
             if self.state.cards_in(ZoneRef(ZoneKind.JUDGE, player.id)):
                 raise UseRejected("judgment-area cards are outside this prototype slice")
 
-    def _require_play_card(self, user: PlayerId, card: CardId, name: str | frozenset[str]) -> None:
+    def _require_play_card(
+        self,
+        user: PlayerId,
+        card: CardId,
+        name: str | frozenset[str],
+        *,
+        label: str = "杀",
+    ) -> None:
         if user not in self.state.players or not self.state.players[user].alive:
             raise UseRejected("only a living player may use a card")
         if self.state.current_player != user or self.state.current_phase != "play":
@@ -688,7 +723,7 @@ class BasicUsePrototype:
             if actual != name:
                 raise UseRejected(f"this prototype action requires a physical {name}")
         elif actual not in name:
-            raise UseRejected("this prototype action requires a physical 杀")
+            raise UseRejected(f"this prototype action requires a physical {label}")
 
     async def _resolve_nullification(
         self, target_card: CardId
@@ -802,8 +837,16 @@ class BasicUsePrototype:
             raise UseRejected("Slash target must be another living player")
         if self.state.players[target].health <= 0:
             raise UseRejected("Slash target must have positive health")
-        if alive_distance(self.state, user, target) > 1:
-            raise UseRejected("target is outside prototype base attack range 1")
+        try:
+            distance = candidate_distance(self.state, user, target).distance
+        except EquipmentGeometryError as error:  # pragma: no cover - table check rejects first
+            raise UseRejected(f"unsupported equipment geometry: {error}") from error
+        # Only passive mounts can be equipped here, so printed attack range is
+        # still base one. The candidate directional distance may reduce it.
+        if distance > 1:
+            raise UseRejected(
+                "target is outside prototype candidate attack range 1 after mount distance"
+            )
         mark = f"slash_used_phase_{self._play_phase_token}"
         if self.runtime.mark(user, MARK_NAMESPACE, mark) != 0:
             raise UseRejected("prototype permits one Slash use per entered play phase")
@@ -996,9 +1039,10 @@ class BasicUsePrototype:
     async def use_dismantle(self, user: PlayerId, card: CardId, target: PlayerId) -> BasicUseResult:
         """Use 过河拆桥 to discard one hidden hand card of another living target.
 
-        Only the hand area is modeled; equipment and judgment areas are
-        rejected table-wide. The target must hold at least one hand card at
-        commit and may be at any base distance. After a canceled nullification
+        Only the hand area is selectable; passive candidate mounts may be
+        equipped elsewhere on the table, but this trick does not choose
+        equipment or judgment cards. The target must hold at least one hand
+        card at commit and may be at any candidate distance. After a canceled nullification
         exchange the target might have spent its last hand card; then no
         choice is made and the resolved trick returns ``status="no_card"``.
         Otherwise the user chooses one of the target's actual hand cards by
@@ -1067,7 +1111,8 @@ class BasicUsePrototype:
         """Use 顺手牵羊 to gain one hidden hand card at prototype base distance one.
 
         Hand area only, another living target with at least one hand card, and
-        the unmodified living-seat base distance must equal one. Shares the
+        the candidate directed distance after passive equipped mounts must
+        equal one. Shares the
         same candidate nested nullification handling and hidden-hand choice as
         :meth:`use_dismantle`; the chosen actual card is appended to the user's
         hand instead of being discarded. If a failed nullification exchange
@@ -1082,8 +1127,14 @@ class BasicUsePrototype:
             raise UseRejected("顺手牵羊 target must be another living player")
         if target == user:
             raise UseRejected("顺手牵羊 target must be another living player")
-        if alive_distance(self.state, user, target) != 1:
-            raise UseRejected("顺手牵羊 target must be at prototype base distance 1")
+        try:
+            distance = candidate_distance(self.state, user, target).distance
+        except EquipmentGeometryError as error:  # pragma: no cover - table check rejects first
+            raise UseRejected(f"unsupported equipment geometry: {error}") from error
+        if distance != 1:
+            raise UseRejected(
+                "顺手牵羊 target must be at prototype candidate distance 1 after mounts"
+            )
         if not self.state.hand(target):
             raise UseRejected("顺手牵羊 target must have a hand card in this prototype")
         await self.runtime.move_cards(
@@ -1135,6 +1186,37 @@ class BasicUsePrototype:
             nullifications=nullifications,
             target_hand_card=chosen,
         )
+
+    async def use_equip(self, user: PlayerId, card: CardId) -> BasicUseResult:
+        """Equip a passive candidate mount into its empty printed slot.
+
+        Requires the living user's own entered play phase and a real target
+        mount (赤兔/大宛/紫骍 offensive or 的卢/绝影/爪黄飞电/骅骝 defensive) in
+        their hand. The corresponding slot must be empty: replacing equipment
+        is not implemented. The physical card moves directly from hand to the
+        public equipment zone; it is not a trick, so no nullification chain is
+        opened and no usage counter is written. Weapons, armor and treasures
+        remain unsupported because their effects are not modeled. A mount has
+        only its candidate directional distance delta; all skills ignored.
+        """
+
+        self._require_supported_table()
+        self._require_play_card(user, card, candidate_mount_names(), label="坐骑")
+        name = self.state.cards[card].name
+        kind = printed_mount_kind(name)
+        if kind is None:  # pragma: no cover - physical-card name checked above
+            raise UseRejected("use_equip requires a physical candidate 坐骑")
+        if any(item.kind == kind for item in equipped_mounts(self.state, user)):
+            raise UseRejected(
+                f"prototype does not implement replacing an occupied {kind} equipment slot"
+            )
+        await self.runtime.move_cards(
+            (card,),
+            ZoneRef(ZoneKind.EQUIPMENT, user),
+            reason=f"basic-use prototype: equip candidate {kind} {name}",
+            actor=user,
+        )
+        return BasicUseResult("equipped", user, card, (user,))
 
     async def use_wine(self, user: PlayerId, card: CardId) -> BasicUseResult:
         """Use Wine method 1 once per turn in the user's own play phase.

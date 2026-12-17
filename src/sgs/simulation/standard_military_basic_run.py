@@ -46,6 +46,7 @@ type PrototypeActionName = Literal[
     "use_wine",
     "use_peach",
     "use_insight",
+    "use_equip",
 ]
 _ACTIONS: frozenset[str] = frozenset(
     {
@@ -57,9 +58,10 @@ _ACTIONS: frozenset[str] = frozenset(
         "use_wine",
         "use_peach",
         "use_insight",
+        "use_equip",
     }
 )
-_CARD_ONLY: frozenset[str] = frozenset({"use_wine", "use_peach", "use_insight"})
+_CARD_ONLY: frozenset[str] = frozenset({"use_wine", "use_peach", "use_insight", "use_equip"})
 _TARGETED: frozenset[str] = frozenset({"use_slash", "use_duel", "use_dismantle", "use_snatch"})
 
 
@@ -283,6 +285,8 @@ async def _perform(table: BasicUsePrototype, command: PrototypeAction) -> BasicU
             return await table.use_wine(player, command.card)
         if action == "use_peach":
             return await table.use_peach(player, command.card)
+        if action == "use_equip":
+            return await table.use_equip(player, command.card)
         return await table.use_insight(player, command.card)
     assert command.card is not None and command.target is not None
     if action == "use_slash":

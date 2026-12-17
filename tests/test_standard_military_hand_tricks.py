@@ -236,7 +236,7 @@ def test_dismantle_allows_distance_two_while_snatch_requires_exactly_one() -> No
     # Snatch rejects P3 at distance two before committing or opening Wuxie.
     snapshot = table.state.snapshot()
     count = len(table.recorder.records)
-    with pytest.raises(UseRejected, match="base distance 1"):
+    with pytest.raises(UseRejected, match="candidate distance 1 after mounts"):
         drive(table.runtime, table.use_snatch(P1, snatch.id, P3))
     assert table.state.snapshot() == snapshot and len(table.recorder.records) == count
     assert table.state.hand(P1) == (retained.id, snatch.id)
