@@ -32,7 +32,7 @@
 ## 5. 用户提供的巴哈姆特索引
 
 - 用户链接：<https://forum.gamer.com.tw/G2.php?bsn=18630&parent=109&sn=111&lorder=2&ptitle=官方規則集>。
-- 本环境直接抓取与 curl 均超时，未取得标题正文、发布者、版本或附件，故没有据此写入任何规则结论。需要用户提供可见页面全文/附件或换可访问镜像后再核对。
+- WebFetch、curl、DeepSeek fetch 与重新加载后的 Lightpanda 均未取得内容：curl 连接超时；Lightpanda 对原链接和去掉排序/标题参数的 `G2.php?bsn=18630&sn=111` 两次均报 `navigation failed: OperationTimedout`。未取得标题正文、发布者、版本或附件，故没有据此写入任何规则结论。需要用户提供可见页面全文/附件或换可访问镜像后再核对。
 
 ## 对 S0 的影响
 
