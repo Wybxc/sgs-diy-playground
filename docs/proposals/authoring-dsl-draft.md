@@ -54,7 +54,7 @@
 
 ### EventPattern：区分窗口与规则关系
 
-- 引擎 `Damage.After` 是结算窗口；玩家文本“当你受到伤害后”还包含角色关系。拟引入 `EventPattern[T]`，如 `Damaged = Damage.After.where(lambda owner, event: event.target == owner)`；`DamageDealt`、`DamageInflicted`、`CardUsed`、`CardTargeted`、`CardsLost`、`PhaseStart(Draw)`、`OtherPlayerDying` 等是不同模式，可共享底层事件。
+- 首个落地切片见文末“与当前实现的关系”：目前只有 `DAMAGE_BEFORE`/`DAMAGE_AFTER` 两个伤害目录值，不是下面的全部目录。引擎伤害窗口是结算窗口；玩家文本“当你受到伤害后”还包含角色关系。拟引入 `EventPattern[T]`，如 `Damaged = Damage.After.where(lambda owner, event: event.target == owner)`；`DamageDealt`、`DamageInflicted`、`CardUsed`、`CardTargeted`、`CardsLost`、`PhaseStart(Draw)`、`OtherPlayerDying` 等是不同模式，可共享底层事件。
 - 可用 `Damaged.where(lambda self, event: event.amount >= 2)`，或在处理器体内 `if`。前者影响**触发资格、机会统计、顺序与可用性**；后者是取得机会后处理器内部的控制流。哪些条件应在资格阶段公开/可分析须明确，不能把两者当同一种筛选。
 
 ### Action：惰性、不可变、可描述、可执行
@@ -141,4 +141,4 @@ generals/      # 外部可信武将内容，将来优先只导入公开作者入
 
 初记时仓库已有类武将、静态 `SkillDef`、显式 `Choice`、不可变伤害提案、`SkillContext` 与 `InvocationRecord`。随后落地 `sgs.rules.authoring`：不可变惰性 Action 与不可重绑 `BoundAction`、`PlayerRef`/`BoundPlayer`、`option`/`choose_one` 的 `ActionView`、普通 `confirm`（只是是非询问），以及隐式归因和关闭后拒绝。2026-12-17 的完整迁移把六名内置武将统一到新的绑定作者接口：`@trigger` 的 `(self: BoundPlayer, event)`、同步 `@view_as(self, use) -> Iterable[VirtualCard]`、编译时求值一次的零参数 `@modifier`，以及单一 `@active(offer=..., when=..., parameters=..., limit=...)`。旧 `active_offers`/`active_execute`、显式上下文/`(self, offer)` handler 签名与 `ViewContext` 已移除；`RuleContext`/`SkillContext` 仅作为低层领域工具保留，`ReadOnlySkillContext` 只供 `view_as` 与 `when` 的只读 `BoundPlayer`，行动/决策被拒绝。
 
-主动技统一由框架检查 grant、存活、次数与 `when`。制衡在提交前以 `SelectOwnCards` 选择手牌/装备区牌，接受后写次数状态→`committed`→`started` 进入 `(self: BoundPlayer, selected: SelectedCards)`，`discard_selected` 原子弃置已选牌并随后摸等量；`declined` 只由可选参数显式选空产生。黄盖的无参数 `@active` 选中即提交，再进入 `(self: BoundPlayer)`。Trace schema v5 保留这些记录，触发与普通 `confirm` 不自动提交。恢复领域操作 `recover_health`/`RecoverHealth`/`BoundPlayer.recover` 已实现并接入正常【桃】路径。限制：没有通用 `invoke/commit_skill`、正式条件/参数类型库、Selector、EventPattern、RuleQuery、`choose_dependent`、完整观察者 ActionView 投影、动态技能组合或完整次数规则；六将只是夹具语义，不是完整官方技能实现或正式覆盖。引用、事件归属、提交/拒绝/完成与收益的区别、操作生命周期仍以现状与正式规则为准；不能把目标代码示例当运行语法或验收证据。
+主动技统一由框架检查 grant、存活、次数与 `when`。制衡在提交前以 `SelectOwnCards` 选择手牌/装备区牌，接受后写次数状态→`committed`→`started` 进入 `(self: BoundPlayer, selected: SelectedCards)`，`discard_selected` 原子弃置已选牌并随后摸等量；`declined` 只由可选参数显式选空产生。黄盖的无参数 `@active` 选中即提交，再进入 `(self: BoundPlayer)`。Trace schema v5 保留这些记录，触发与普通 `confirm` 不自动提交。恢复领域操作 `recover_health`/`RecoverHealth`/`BoundPlayer.recover` 已实现并接入正常【桃】路径。触发资格落地首个 `EventPattern[T]` 纵切片：`DAMAGE_BEFORE`/`DAMAGE_AFTER` 的只读、不可变 `.where(...)` 在 `opportunity` 之前筛选实际技能拥有者，刚烈已迁移；引擎仍以原始 timing 驱动，仅伤害窗口有类型化模式目录。限制：没有通用 `invoke/commit_skill`、正式条件/参数类型库、Selector、完整 EventPattern 目录/自定义 decoder、RuleQuery、`choose_dependent`、完整观察者 ActionView 投影、动态技能组合或完整次数规则；六将只是夹具语义，不是完整官方技能实现或正式覆盖。引用、事件归属、提交/拒绝/完成与收益的区别、操作生命周期仍以现状与正式规则为准；不能把目标代码示例当运行语法或验收证据。

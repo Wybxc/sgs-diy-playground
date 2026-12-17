@@ -1,0 +1,114 @@
+"""Typed, read-only trigger patterns over engine windows.
+
+An ``EventPattern`` turns one engine timing plus an optional owner-relative
+predicate into trigger *eligibility*. ``RuleBook.collect`` evaluates it while
+opening a window, before any opportunity or started record is written. A false
+predicate therefore removes the opportunity itself; checking the same condition
+inside a handler can only return after that opportunity has been recorded.
+
+The first catalog covers the two typed damage windows. The after predicate sees
+the immutable ``Damage`` fact; the before predicate sees the initial immutable
+``DamageProposal`` snapshot. It never receives the mutable ``DamageEditor``.
+Predicates are synchronous trusted rule code and run against a grant-bound
+``ReadOnlySkillContext``: they can read current state through ``BoundPlayer``
+but cannot decide, mutate, or call an Action.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, field, replace
+
+from sgs.contracts.ids import PlayerId, SkillId
+from sgs.engine.events import GameEvent
+from sgs.engine.state import GameState
+
+from .damage import Damage, DamageProposal, DamageTiming
+from .player import BoundPlayer, PlayerRef
+from .skill import ReadOnlySkillContext
+
+
+@dataclass(frozen=True, slots=True)
+class EventPattern[T]:
+    """Engine timing plus a pure read-only qualification predicate for its owner.
+
+    Construct reusable patterns from the typed catalog (``DAMAGE_BEFORE`` or
+    ``DAMAGE_AFTER``) and narrow them with :meth:`where`. Predicates compose by
+    logical AND into a new value; the base pattern is not modified.
+    """
+
+    timing: str
+    _decode: Callable[[GameEvent], T] = field(repr=False, compare=False)
+    _predicate: Callable[[BoundPlayer, T], bool] | None = field(
+        default=None, repr=False, compare=False
+    )
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.timing, str) or not self.timing.strip():
+            raise ValueError("EventPattern timing must be a non-empty string")
+        if not callable(self._decode):
+            raise ValueError("EventPattern needs an event decoder")
+        if self._predicate is not None and not callable(self._predicate):
+            raise ValueError("EventPattern predicate must be callable")
+
+    def where(self, predicate: Callable[[BoundPlayer, T], bool]) -> EventPattern[T]:
+        """Return a narrowed pattern without changing this value or its timing."""
+
+        if not callable(predicate):
+            msg = "EventPattern.where needs a callable predicate"
+            raise ValueError(msg)
+        previous = self._predicate
+        if previous is None:
+            return replace(self, _predicate=predicate)
+
+        def both(owner: BoundPlayer, event: T) -> bool:
+            return bool(previous(owner, event)) and bool(predicate(owner, event))
+
+        return replace(self, _predicate=both)
+
+    def matches(
+        self,
+        state: GameState,
+        *,
+        owner: PlayerId,
+        skill: SkillId,
+        instance: int,
+        event: GameEvent,
+    ) -> bool:
+        """Evaluate eligibility for one granted skill before allocating a chance.
+
+        No predicate means every event at this timing matches. A predicate that
+        raises is not treated as ``False``: the error propagates to the event's
+        failed-dispatch path. Revoked grants never match and their read binding
+        is closed.
+        """
+
+        if event.timing != self.timing:
+            msg = f"pattern for {self.timing!r} cannot inspect {event.timing!r}"
+            raise ValueError(msg)
+        binding = ReadOnlySkillContext(state, owner=owner, skill=skill, instance=instance)
+        if not binding.open:
+            return False
+        if self._predicate is None:
+            return True
+        typed = self._decode(event)
+        owner_view = BoundPlayer(PlayerRef(owner), binding)
+        return bool(self._predicate(owner_view, typed))
+
+
+def _decode_before(event: GameEvent) -> DamageProposal:
+    return DamageProposal.from_payload(event.payload)
+
+
+def _decode_after(event: GameEvent) -> Damage:
+    return Damage.from_event(event)
+
+
+# Qualify the opening damage.before window from its initial immutable proposal.
+DAMAGE_BEFORE: EventPattern[DamageProposal] = EventPattern(
+    DamageTiming.BEFORE.value, _decode_before
+)
+# Qualify the final damage.after window from its immutable damage fact.
+DAMAGE_AFTER: EventPattern[Damage] = EventPattern(DamageTiming.AFTER.value, _decode_after)
+
+__all__ = ["DAMAGE_AFTER", "DAMAGE_BEFORE", "EventPattern"]

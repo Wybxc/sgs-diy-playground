@@ -24,11 +24,14 @@ from .damage import (
     DamageWindow,
 )
 from .errors import InvocationClosedError, RuleViolation
+from .patterns import DAMAGE_AFTER, DAMAGE_BEFORE, EventPattern
 from .player import BoundPlayer, PlayerRef
 from .recovery import RecoveryOutcome
 from .skill import ReadOnlySkillContext, SkillContext
 
 __all__ = [
+    "DAMAGE_AFTER",
+    "DAMAGE_BEFORE",
     "RED_SUITS",
     "SUIT_SYMBOLS",
     "Action",
@@ -46,6 +49,7 @@ __all__ = [
     "DiscardHandCards",
     "DiscardSelectedCards",
     "DrawCards",
+    "EventPattern",
     "InvocationClosedError",
     "Judge",
     "PlayerRef",

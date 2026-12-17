@@ -84,20 +84,25 @@ def test_real_skill_trace_separates_opportunities_invocations_and_attribution() 
             )
             assert committed.seq < started.seq
 
-    # Nested ganglie invocations retain their outer invocation while a child runs.
-    nested = [
-        started
-        for started in (stages["started"] for stages in by_id.values())
-        if started.parent is not None
+    # Qualified Ganglie opportunities belong only to the actual damage target.
+    # In particular the damage Ganglie itself deals back to its source must not
+    # fabricate a nested opportunity for the skill owner. Genuine nested skill
+    # attribution is exercised separately by NestedProbe below.
+    ganglie = [
+        stages
+        for stages in by_id.values()
+        if stages["started"].skill == SkillId("standard.ganglie")
     ]
-    assert nested
-    assert all(str(item.skill) == "standard.ganglie" for item in nested)
-    for child in nested:
-        assert child.parent is not None
-        parent = by_id[child.parent]["started"]
-        parent_done = by_id[child.parent]["completed"]
-        assert parent.seq < child.seq < parent_done.seq
-        assert str(parent.skill) == "standard.ganglie"
+    assert ganglie
+    events_by_id = {
+        record.id: record for record in document.records if isinstance(record, EventRecord)
+    }
+    for stages in ganglie:
+        opportunity = stages["opportunity"]
+        damage = events_by_id[opportunity.event_id] if opportunity.event_id is not None else None
+        assert damage is not None and damage.timing == "damage.after"
+        assert damage.payload["target"] == int(opportunity.owner)
+        assert stages["started"].parent is None
     assert any(
         started.skill == SkillId("standard.zhiheng") and started.parent is None
         for started in (stages["started"] for stages in by_id.values())

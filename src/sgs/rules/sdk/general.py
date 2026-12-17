@@ -45,6 +45,7 @@ from sgs.rules.domain.cards import describe
 from sgs.rules.domain.context import RuleContext
 from sgs.rules.domain.damage import typed_window
 from sgs.rules.domain.errors import RuleViolation
+from sgs.rules.domain.patterns import EventPattern
 from sgs.rules.domain.player import BoundPlayer, PlayerRef
 from sgs.rules.domain.skill import ReadOnlySkillContext, SkillContext
 
@@ -75,6 +76,7 @@ class _Capability:
     display_name: str
     timing: str = ""
     priority: int = 0
+    pattern: EventPattern[Any] | None = None
     offer: str = ""
     when: Callable[[BoundPlayer], bool] | None = None
     parameters: SelectOwnCards | None = None
@@ -121,18 +123,33 @@ def _tag[F: Callable[..., Any]](method: F, capability: _Capability) -> F:
 def trigger(
     skill_id: str | SkillId,
     display_name: str,
-    timing: str,
+    timing: str | EventPattern[Any],
     *,
     priority: int = 0,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Mark an async method as a trigger handler for ``timing``."""
+    """Mark an async method as a trigger handler for a timing or typed pattern.
+
+    A bare timing string/enum matches every occurrence of that window. Passing
+    ``DAMAGE_BEFORE.where(...)`` or ``DAMAGE_AFTER.where(...)`` narrows the
+    eligible owners before an opportunity or invocation is recorded. The
+    predicate sees the actual skill owner's read-only ``BoundPlayer`` and the
+    immutable typed event; the handler still receives a full invocation binding
+    only after eligibility succeeds.
+    """
 
     stable_id, name = _skill_identity(skill_id, display_name)
-    event_timing = _text(timing, "trigger timing")
+    if isinstance(timing, EventPattern):
+        event_timing = timing.timing
+        pattern: EventPattern[Any] | None = timing
+    else:
+        event_timing = _text(timing, "trigger timing")
+        pattern = None
     if isinstance(priority, bool) or not isinstance(priority, int):
         msg = f"trigger {name}: priority must be an integer"
         raise ContentError(msg)
-    capability = _Capability("trigger", stable_id, name, timing=event_timing, priority=priority)
+    capability = _Capability(
+        "trigger", stable_id, name, timing=event_timing, priority=priority, pattern=pattern
+    )
 
     def decorate(method: Callable[..., Any]) -> Callable[..., Any]:
         return _tag(method, capability)
@@ -482,7 +499,12 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
             if len(inspect.signature(raw).parameters) != 2:
                 raise fail("a trigger handler must accept (self: BoundPlayer, event)")
             triggers.append(
-                TriggerSpec(capability.timing, capability.priority, _trigger_handler(raw, skill_id))
+                TriggerSpec(
+                    capability.timing,
+                    capability.priority,
+                    _trigger_handler(raw, skill_id),
+                    capability.pattern,
+                )
             )
         elif part == "view_as":
             if inspect.iscoroutinefunction(raw):

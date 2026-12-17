@@ -78,6 +78,14 @@ class RuleBook:
                 for spec in definition.triggers:
                     if spec.timing != event.timing:
                         continue
+                    if spec.pattern is not None and not spec.pattern.matches(
+                        state,
+                        owner=player.id,
+                        skill=grant.skill,
+                        instance=grant.instance,
+                        event=event,
+                    ):
+                        continue
                     key = (-spec.priority, player.seat, grant.instance, str(grant.skill))
                     found.append(
                         (

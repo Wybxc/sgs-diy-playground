@@ -5,7 +5,7 @@ import pytest
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
-from sgs.contracts.trace import DecisionRecord, EventRecord
+from sgs.contracts.trace import DecisionRecord, EventRecord, InvocationRecord
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import Card, Suit, ZoneKind, ZoneRef
 from sgs.rules.fixture.cards import card_from_spec
@@ -326,6 +326,13 @@ def test_ganglie_non_heart_lets_damage_source_choose_to_discard_two_cards() -> N
     assert judgment.parent == outer_damage.id
     assert judgment.payload["suit"] == "club" and judgment.payload["heart"] is False
     assert [event.timing for event in events].count("damage.before") == 1
+    invocations = [r for r in recorder.ordered() if isinstance(r, InvocationRecord)]
+    assert [(r.status, r.owner, r.skill) for r in invocations] == [
+        ("opportunity", P2, GANGLIE),
+        ("started", P2, GANGLIE),
+        ("completed", P2, GANGLIE),
+    ]
+    assert invocations[0].event_id == outer_damage.id
 
 
 def test_ganglie_damage_option_deals_nested_damage_from_xiahou_dun() -> None:
@@ -390,6 +397,15 @@ def test_ganglie_damage_option_deals_nested_damage_from_xiahou_dun() -> None:
     ]
     assert views[0].get("min_count") == 2 and views[0].get("max_count") == 2
     assert views[1].get("amount") == 1 and views[1].get("target") == 1
+    # The nested damage targets the attacker, not the Ganglie owner. It must
+    # not allocate a second opportunity/invocation for the same skill owner.
+    invocations = [r for r in recorder.ordered() if isinstance(r, InvocationRecord)]
+    assert [(r.status, r.owner, r.skill) for r in invocations] == [
+        ("opportunity", P2, GANGLIE),
+        ("started", P2, GANGLIE),
+        ("completed", P2, GANGLIE),
+    ]
+    assert invocations[0].event_id == outer.id
 
 
 def test_ganglie_heart_judgment_ends_effect_without_asking_damage_source() -> None:
@@ -485,3 +501,6 @@ def test_dead_xiahou_dun_cannot_activate_ganglie_after_lethal_damage() -> None:
     assert not any(isinstance(r, EventRecord) and r.timing == "judgment" for r in recorder.records)
     death = next(r for r in recorder.records if isinstance(r, EventRecord) and r.timing == "death")
     assert death.targets == (P2,)
+    # The grader owner was dead when the after-window opened, so no chance
+    # was allocated for the handler to decline internally.
+    assert not any(isinstance(r, InvocationRecord) for r in recorder.records)

@@ -8,6 +8,7 @@ from typing import Any
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
 from sgs.engine.state import GameState
+from sgs.rules.domain.patterns import EventPattern
 
 ONCE_PER_TURN_COUNTER = "used_this_turn"
 
@@ -88,6 +89,8 @@ class TriggerSpec:
     timing: str
     priority: int
     handler: TriggerHandler
+    # Optional typed owner-relative qualification checked before opportunity.
+    pattern: EventPattern[Any] | None = None
 
 
 class ModifierOp(StrEnum):

@@ -4,11 +4,14 @@ Only the new bound-self authoring surface is exported: BoundPlayer/PlayerRef,
 lazy Actions, and the trigger, view_as, zero-argument modifier and active
 declarations. Explicit SkillContext/RuleContext remain low-level domain tools,
 not general method parameters or authoring-facade exports. Names such as
-Selector, EventPattern, RuleQuery and invoke/commit_skill remain absent until
-real, tested implementations exist. See docs/proposals for the wider design.
+Selector, RuleQuery and invoke/commit_skill remain absent until real, tested
+implementations exist; EventPattern covers only the two typed damage
+windows. See docs/proposals for the wider design.
 """
 
 from sgs.rules.domain import (
+    DAMAGE_AFTER,
+    DAMAGE_BEFORE,
     Action,
     ActionOption,
     BoundAction,
@@ -23,6 +26,7 @@ from sgs.rules.domain import (
     DiscardHandCards,
     DiscardSelectedCards,
     DrawCards,
+    EventPattern,
     InvocationClosedError,
     Judge,
     PlayerRef,
@@ -46,6 +50,8 @@ from sgs.rules.sdk import (
 )
 
 __all__ = [
+    "DAMAGE_AFTER",
+    "DAMAGE_BEFORE",
     "Action",
     "ActionOption",
     "BoundAction",
@@ -61,6 +67,7 @@ __all__ = [
     "DiscardHandCards",
     "DiscardSelectedCards",
     "DrawCards",
+    "EventPattern",
     "General",
     "InvocationClosedError",
     "Judge",

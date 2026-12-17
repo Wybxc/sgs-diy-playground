@@ -1,18 +1,28 @@
 """夏侯惇：刚烈（受到伤害后的可选触发与嵌套领域操作）。
 
-整段结算使用绑定当前技能发动的角色代理：作者以 ``self`` 和 ``source``
-表达谁行动，显式确认是否发动，再判定并让伤害来源择优。玩家提示、可选
-结算日志与局部稳定 key 分开书写。发动提交状态机尚未实现，不把处理器
-进入或普通 confirm 的正常返回当作技能提交。
+「每当你受到伤害后」的资格由 ``DAMAGE_AFTER.where(...)`` 在机会记录前按
+实际拥有者判定：只有仍存活且成为伤害目标的夏侯惇获得机会，无来源或零伤害
+不触发。进入机会后，整段结算使用绑定当前技能发动的角色代理：作者以
+``self`` 和 ``source`` 表达谁行动，显式确认是否发动，再判定并让伤害来源
+择优。普通 confirm 和处理器进入仍不等于发动提交；通用触发 commit 原语
+尚未实现。
 """
 
 from __future__ import annotations
 
 from sgs.contracts.ids import SkillId
-from sgs.rules.domain import BoundPlayer, Damage, DamageTiming, Suit, option
+from sgs.rules.domain import DAMAGE_AFTER, BoundPlayer, Damage, Suit, option
 from sgs.rules.sdk import General, trigger
 
 GANGLIE = SkillId("standard.ganglie")
+
+# Eligibility, not handler control flow: no opportunity is recorded for other
+# players, a source-less/zero damage event, or a dead owner.
+GANG_LIE_TRIGGER = DAMAGE_AFTER.where(
+    lambda self, event: bool(
+        self.alive and event.target == self.id and event.source is not None and event.amount > 0
+    )
+)
 
 
 class XiahouDun(General):
@@ -21,11 +31,14 @@ class XiahouDun(General):
     faction = "魏"
     max_health = 4
 
-    @trigger(GANGLIE, "刚烈", DamageTiming.AFTER)
+    @trigger(GANGLIE, "刚烈", GANG_LIE_TRIGGER)
     async def ganglie(self: BoundPlayer, event: Damage) -> None:
-        if not self.alive or event.target != self.id:
+        # Qualification held when the window opened. An earlier listener in
+        # the same window could still have killed the owner before our turn.
+        if not self.alive:
             return
-        if event.source is None or event.amount <= 0:
+        if event.source is None:
+            # Excluded by GANG_LIE_TRIGGER; keeps the optional source narrowed.
             return
         source = self.player(event.source)
 

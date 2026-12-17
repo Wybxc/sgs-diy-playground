@@ -1,6 +1,6 @@
 # ADR-0004：技能绑定上下文、发动归因与浅嵌入作者 DSL 方向
 
-- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复、全部六名内置武将的新绑定作者接口已实现；2026-12-17 完成迁移并移除旧双主动装饰器、旧显式上下文签名与 `ViewContext`，见 §10。Selector、EventPattern、通用提交原语、RuleQuery 等仍是设计
+- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复、全部六名内置武将的新绑定作者接口已实现；2026-12-17 完成迁移并移除旧双主动装饰器、旧显式上下文签名与 `ViewContext`，见 §10；首个类型化伤害触发模式已在机会收集前生效（§11）。Selector、伤害以外事件目录、通用提交原语、RuleQuery 等仍是设计
 - 日期：2026-12-17
 - 关联：[ADR-0003](0003-domain-operations-and-typed-settlement.md)、[统一设计草案](../proposals/authoring-dsl-draft.md)、[架构说明](../architecture.md)
 
@@ -26,7 +26,7 @@
 
 运行时分配稳定 `InvocationId`；触发时机的机会与其 started 共用同一 ID，进入处理器写 `started`，正常返回写 `completed`，异常写 `failed` 并保持失败 scope 关闭。主动执行直接 `started`（不伪造触发机会）。嵌套父 ID 固定为进入时的外层 scope，结束时恢复外层。状态操作、决策、随机、事件记录携带当前发动 ID；技能内部派发的嵌套事件归当前技能。若处理器抛错，事件仍以原预留序号写入 `EventRecord.status="failed"`，原异常继续传播；正常事件为 `completed`，完整与部分失败轨迹都保持连续序号。
 
-**边界：** `started/completed` 只表示处理器进入/返回，不代表玩家已确认发动、消耗次数、产生有效效果或对拥有者有利。`opportunity` 仅表示进入处理器的资格机会，当前没有 EventPattern 资格筛选、显式提交点或收益标签。分析必须用决策、领域结果及后续状态判断，不能把 completed 当发动/收益。
+**边界：** `started/completed` 只表示处理器进入/返回，不代表玩家已确认发动、消耗次数、产生有效效果或对拥有者有利。`opportunity` 仅表示进入处理器的资格机会；该历史切片的触发器没有 EventPattern 资格筛选（伤害窗口模式见 §11）、显式提交点或收益标签。分析必须用决策、领域结果及后续状态判断，不能把 completed 当发动/收益。
 
 ### 4. 作者体验采用浅嵌入 DSL 的长期方向
 
@@ -79,11 +79,20 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **内置六将：**关羽「武圣」改用只读 `BoundPlayer` 遍历手牌并通过 `self.card` 读实体牌，返回带 materials/use 的 `VirtualCard` 提案，职责仍是出牌阶段红色非杀手牌视为杀使用、响应时打出，不含装备区。张飞「咆哮」、周瑜「英姿」为无参静态修正。孙权「制衡」为带 `SelectOwnCards`、`OncePerTurn`、只读 `when` 的 `@active`，保留提交前手牌/装备区选择、`discard_selected`、摸等量、记录使用。夏侯惇「刚烈」已是绑定触发，保留显式普通 confirm/判定/择优的夹具语义。黄盖「苦肉」改为无参 `@active`，先提交再失去1点体力、若存活摸两张；其获得显式 `committed`/框架可用性检查是实际行为变化，仍是非官方夹具。低层 `RuleContext` 工厂的恢复归因修正为保留纯 Action 的 `source_skill=None`，直至绑定或执行时解析有效来源。
 - **回归与边界：**`tests/test_general_classes.py` 增加公开门面与已删模块的移除守卫；`tests/test_active_commit.py` 覆盖统一主动声明、只读谓词、提交与失败、黄盖显式提交；`tests/test_domain.py` 覆盖只读绑定能读但行动与决策被拒。恢复操作现状见 §9。迁移不增加正式规则覆盖，不实现通用 `invoke/commit_skill`、通用 Selector/EventPattern/RuleQuery、动态技能或正式濒死时序，亦不表示 MVP 完成。
 
+### 11. 类型化触发模式在机会前筛选（2026-12-17）
+
+为让“每当你受到伤害后”等角色关系影响资格与机会统计，而不只是进入处理器后 `return`，新增 `sgs.rules.domain.patterns.EventPattern[T]`，并通过 `sgs.rules.authoring` 公开。当前目录仅 `DAMAGE_BEFORE: EventPattern[DamageProposal]` 与 `DAMAGE_AFTER: EventPattern[Damage]`；它们不是完整事件分类。`pattern.where(predicate)` 同步接收实际技能拥有者的只读 `BoundPlayer` 与类型化事件，返回新 `EventPattern`，多次 `.where` 收窄以 AND 组合并短路，基础目录值不被修改。伤害之外 timing 仍使用原始字符串/枚举，所有发生均匹配；没有通用自定义 decoder 或稳定可序列化谓词。
+
+- **引擎位置：**`@trigger` 第三参接受 timing 或 `EventPattern`，编译为 `TriggerSpec.pattern`。`RuleBook.collect` 在打开窗口、写 `opportunity` 之前逐实际 grant 调 `pattern.matches(state, owner=实际拥有者, skill=实际技能, instance=实际实例, event)`。返回真才进入排序与机会分配；假不产生机会、`started`、处理器调用或决策。谓词是可信的同步规则代码，由运行时在窗口打开时调用，不是声明式索引查询。资格以窗口打开时状态与事件为准；同窗口更早处理器之后的状态变化不重新筛选，处理函数仍可防守自己的不变量。
+- **读权限与事件不可变：**`matches` 用当前 grant 构造 `ReadOnlySkillContext` 和 `BoundPlayer`，谓词只能读取当前实际角色状态，不能 `draw/confirm/record_use` 或写计数；grant 已撤销时不匹配，保留的只读代理随后也拒绝读取。`DAMAGE_AFTER` 的 decoder 是 `Damage.from_event`；`DAMAGE_BEFORE` 只给初始 `DamageProposal.from_payload` 快照，不给可写 `DamageEditor`，所以资格不会改数值/防止。处理函数仍由现有 `typed_window` 拿到开放的 `DamageEditor`（before）或 `Damage`（after）。谓词抛错不被吞成 `False`：`GameRuntime.dispatch` 保序写 `failed` 事件并重抛原异常；此前已落盘伤害不因 after 资格失败回滚，也不写虚假机会。
+- **真实武将：**刚烈声明 `DAMAGE_AFTER.where(lambda self,event: self.alive and event.target == self.id and event.source is not None and event.amount > 0)`。资格排除别的角色受伤、无来源/零伤害、已死亡拥有者；保留原 handler 的存活复查以应对同窗口先行动者击杀。此前刚烈的嵌套伤害会把拥有者自己产生的伤害也记成一次虚假 opportunity/started/completed 再由 handler 返回，现在只保留实际目标的那一次调用；普通 `confirm` 仍不代表提交，也不新增 `committed`。这只修正夹具资格与 Trace 事实，不冻结正式时机或收益。
+- **验证与剩余：**`tests/test_trigger_patterns.py` 覆盖三个 narrowing 条件均不写机会、成功时 typed after 事实与生命周期、before 只读 proposal 对比 handler editor、谓词异常走失败派发、只读/撤销 grant 与参数校验；`tests/test_skill_context.py` 与 `tests/test_skills.py` 更新真实整局/刚烈机会断言。仅伤害窗口；其他 EventPattern 目录、泛化自定义模式、通用触发 `invoke/commit_skill`、次数规则、Selector、RuleQuery 与正式事件合同仍未实现。
+
 ## 仍然未完成/后续顺序
 
-1. 泛型类型化事件与去字符串 payload 的传输；更细窗口权限、统一操作结果；无 `DamageDraft` 旧名兼容负担。
-2. 扩展 BoundPlayer 的首个作者纵切片：进一步用受限 self 隐藏刚烈第一段仍需显式传递的 `SkillContext`，将文字/局部 key 接口推广到制衡与其他技能，并按观察者投影 ActionView；随后再增加领域 Selector、依赖 Decision 与提交点。`RuleContext` 后续按能力分命名空间，避免继续堆成 God Object。
-3. 提交点与次数规则、EventPattern、Skill 多能力/共享技能、类型化 RuleQuery。
+1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。
+2. 作者子集的下一条可组合能力：领域 Selector、依赖 Decision/dependent choice、更完整的观察者 ActionView 投影与文字/key 一致性；类型化查询采用窄接口，避免 `RuleContext` 继续堆成 God Object。
+3. 提交点与次数规则、伤害以外及其他角色的 EventPattern 目录、Skill 多能力/共享技能、类型化 RuleQuery。
 4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。
 
 ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。
