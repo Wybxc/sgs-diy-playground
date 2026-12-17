@@ -1,12 +1,12 @@
 """Public authoring facade for the currently implemented subset.
 
-Only the new bound-self authoring surface is exported: BoundPlayer/PlayerRef,
-lazy Actions, and the trigger, view_as, zero-argument modifier and active
-declarations. Explicit SkillContext/RuleContext remain low-level domain tools,
-not general method parameters or authoring-facade exports. Names such as
-Selector, RuleQuery and invoke/commit_skill remain absent until real, tested
-implementations exist; EventPattern covers only the two typed damage
-windows. See docs/proposals for the wider design.
+The primary declarations are named ``Skill`` objects and bound-self methods;
+standalone decorators remain single-capability shorthand. Unified
+``SelectionSpec`` spaces cover generic values and owned cards in this slice.
+Explicit SkillContext/RuleContext remain low-level domain tools, not method
+parameters or authoring-facade exports. Selectors of other domain collections,
+relational/dependent spaces, RuleQuery and full lifecycle/cost abstractions
+remain proposals in ``docs/proposals`` until real, tested implementations exist.
 """
 
 from sgs.rules.domain import (
@@ -14,8 +14,12 @@ from sgs.rules.domain import (
     DAMAGE_BEFORE,
     Action,
     ActionOption,
+    AtLeast,
+    AtMost,
+    Between,
     BoundAction,
     BoundPlayer,
+    Cardinality,
     Damage,
     DamageEditor,
     DamageNature,
@@ -27,13 +31,17 @@ from sgs.rules.domain import (
     DiscardSelectedCards,
     DrawCards,
     EventPattern,
+    Exactly,
     InvocationClosedError,
     Judge,
     PlayerRef,
     RecoverHealth,
     RecoveryOutcome,
     RuleViolation,
+    SelectionSpec,
     option,
+    select,
+    select_cards,
 )
 from sgs.rules.sdk import (
     CardZone,
@@ -56,9 +64,13 @@ __all__ = [
     "DAMAGE_BEFORE",
     "Action",
     "ActionOption",
+    "AtLeast",
+    "AtMost",
+    "Between",
     "BoundAction",
     "BoundPlayer",
     "CardZone",
+    "Cardinality",
     "Damage",
     "DamageEditor",
     "DamageNature",
@@ -70,6 +82,7 @@ __all__ = [
     "DiscardSelectedCards",
     "DrawCards",
     "EventPattern",
+    "Exactly",
     "General",
     "InvocationClosedError",
     "Judge",
@@ -82,11 +95,14 @@ __all__ = [
     "RuleViolation",
     "SelectOwnCards",
     "SelectedCards",
+    "SelectionSpec",
     "Skill",
     "SkillTag",
     "active",
     "modifier",
     "option",
+    "select",
+    "select_cards",
     "trigger",
     "view_as",
 ]

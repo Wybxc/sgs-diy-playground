@@ -1,6 +1,6 @@
 # ADR-0004：技能绑定上下文、发动归因与浅嵌入作者 DSL 方向
 
-- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复、全部六名内置武将的新绑定作者接口已实现。2026-12-17 的纵切片依次完成旧接口迁移（§10）、类型化伤害触发资格（§11）、已进入触发的显式提交/拒绝（§12）、触发 `OncePerTurn`（§13）、回合标记自动过期（§14）与 `Skill` 对象统一能力快照（§15）。后续可组合 DSL 的建议边界与分阶段验收单列于[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)；除本文明确记录的首段外，其 SelectionSpec、Cost、Conversion v2、RuleQuery/Constraint、History/Account、Actions 组合与完整 Editor/Outcome 仍是提案。
+- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复、全部六名内置武将的新绑定作者接口已实现。2026-12-17 的纵切片依次完成旧接口迁移（§10）、类型化伤害触发资格（§11）、已进入触发的显式提交/拒绝（§12）、触发 `OncePerTurn`（§13）、回合标记自动过期（§14）、`Skill` 对象统一能力快照（§15）与 `SelectionSpec` 通用值/己方牌选择首段（§16）。后续可组合 DSL 的建议边界与分阶段验收单列于[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)；除本文明确记录的首段外，其元组关系/依赖选择、Cost、Conversion v2、类型化 RuleQuery/Constraint、History/Account、Actions 组合与完整 Editor/Outcome 等仍是提案。较新真实武将的非官方探针及候选见[扩展性夹具清单](../proposals/newer-general-fixtures.md)。
 - 日期：2026-12-17
 - 关联：[ADR-0003](0003-domain-operations-and-typed-settlement.md)、[统一设计草案](../proposals/authoring-dsl-draft.md)、[架构说明](../architecture.md)
 
@@ -128,10 +128,23 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **六将迁移：**关羽「武圣」、张飞「咆哮」、孙权「制衡」、夏侯惇「刚烈」、黄盖「苦肉」、周瑜「英姿」都改为类体内命名 `Skill` + 对应绑定装饰器，显式 `standard.*` ID 不变。为保留原方法名与主动 key，声明属性用 `*_skill`；这只是内置写法，不是新命名要求。没有给夹具技能擅加正式标签或描述文本；它们的行为、显式提交、次数及非官方夹具边界不变，修改类源码会改变内容摘要故夹具 digest 更新。
 - **验证与未完成：**新增 `tests/test_skill_object.py` 六项覆盖：多能力元数据/顺序/冻结、显式 ID 与视图、与旧简写合并、非法作者声明、跨类/别名复用及冲突拒绝、带 `LOCKED` 的同一技能在伤害前后双时点按能力运行且只有显式接受扣共享额度，普通观察与拒绝不提交。既有低层 `SkillDef` 测试构造迁移到 `capabilities=`；CPython 3.13.14 与 PyPy 3.12.15 全量 222 项通过。本段只建立可扩展的命名容器与数据模型；`SkillTag` 的正式分类含义、独立 InvocationPolicy/UsageLimit/DecisionOptionality、SelectionSpec、Cost、Conversion/UseRequest、RuleQuery/Constraint/Permission/Exemption、History/Account、Action 组合、动态技能授予与完整 Editor/Outcome 均未实现，正式规则覆盖仍为 0/130。
 
+### 16. `SelectionSpec` 统一选择空间的首段（2026-12-17）
+
+§15 的统一 `Skill` 容器之后，按可语义组合提案 P0-2 先实现规则侧选择描述与现有策略/决策管道之间的通用入口。它不是完整选择框架：本段仅支持通用可信值或卡片的数量区间、元素过滤与可选取消；元组关系、依赖选择、完整牌区集合和统一支付尚未实现。项外语义严格保留未知，不把简单元素过滤冒充 `SameBy` 或依赖选择。
+
+- **声明模型：**新增 `sgs.rules.domain.selection`，经 `sgs.rules.authoring`/`domain` 导出 `Cardinality(minimum=1, maximum=None)`、`Exactly`、`Between`、`AtLeast`、`AtMost`、`SelectionSpec[T]`、`select`、`select_cards`。数量校验是非负整数（拒绝 bool）、最大值不小于最小值；`SelectionSpec` 为冻结 slot 值，`where(predicate)` 返回带追加谓词的新值，原声明不变。提示、`options_prompt`、局部 `key`、可选标签/详情函数与 `optional` 均在构造时检查。
+- **来源快照与只读解析：**`select(source, ...)` 对已求值 iterable（包括一次性生成器）立刻冻结为元组，避免资格预检与真正询问两次耗尽；`source` 也可为 `Callable[[BoundPlayer], Iterable[T]]`，每次在当前 `(state, actor, skill, instance)` 的 `ReadOnlySkillContext` 包装上重新求值。绑定失效、只读来源尝试行动、标签非法、候选重复、返回非 iterable/字符串均明确报错。通用值默认 `str(value)`，作者可提供 `label/detail`；这要求作者为公开文字负责，未提供通用领域翻译器。`select_cards` 是卡片便利入口，经只读 `BoundPlayer.card` 与 `describe` 输出真实牌面文字，绝不把物理 `CardId` 交给策略或写入 ChoiceView。
+- **先过滤再发布视图：**`_prepare` 在规则侧按 `where` 顺序求元素谓词，仅传出仍符合条件的 `ChoiceOption`（公开 label/detail 与私有值）。过滤后候选数不足声明下界或为零即返回不可用，不询问策略、不记录决定。`optional=True` 通过既有 `Optional` 包装“显式取消”与“已选择但零张”的区别；required 答案总是有序 `tuple[T, ...]`（即使 `Exactly(1)` 也是单元素元组）。策略仍仅返回 handles/结构化 `Selection`，由既有 `Subset/Optional.decode` 完整校验数量、重复、位置与未知句柄；无新 ChoiceView 种类、公开协议或 Trace schema 变更，继续 v5。
+- **进入后入口：**`BoundPlayer.select(spec)` 只可由完整 `SkillContext` 调用，经同一 `resolve_selection` 与 `SkillContext.choose` 询问自己，一次返回元组或可选 `None`。决定归因当前技能/实例/Invocation；它只选择规则值，不在返回时自动移动牌或提交。只读 `BoundPlayer` 尝试选择被原权限边界拒绝；关闭上下文/撤销 grant 后不能拿保留声明重新决定。选择本身不会提交或消耗次数，是否发动及提交后何时支付仍由所在能力规则表达。
+- **主动提交前参数：**`Skill.active(parameters=...)` 与 `@active(..., parameters=...)` 现在接受 `SelectOwnCards` 或 `SelectionSpec`。对 `SelectionSpec`：offer 枚举/执行前均用只读绑定检查过滤后的最小候选数；执行时先经领域 `resolve_selection` 在无 Invocation 权限阶段提问，显式取消照既有参数路径只写 `declined` 不进入 handler 也不扣 `OncePerTurn`；接受到元组后沿原路径检查/扣计数→`committed`→`started`，handler 收到解出的 tuple。编译要求该 handler 第二参注解为 `tuple[...]`，旧 `SelectOwnCards` 要求 `SelectedCards` 不变，错误声明在 `ContentError` 拒绝。旧 `SelectOwnCards/_select_active_parameters` 路径未删除也未改成第二套引擎。
+- **失败与归因：**候选不足发生在进入后的 `self.select` 时是 `RuleViolation`，不写策略决定；若在已提交主动 handler 中抛错则沿用 `failed` 并保留提交/计次。策略非法答案（如 `Exactly(2)` 只选一项）由现有引擎写 rejected DecisionRecord 并抛 `DecisionRejectedError`，handler 失败不伪装收益。可选参数取消时决策先被接受记录，随后写 `declined`；成功后同一决策清楚标为提交前 `invocation_id=None`，提交后的 `self.select` 决策带当前 Invocation；嵌套由另一角色决定仍沿其绑定归因，不强制所有 `select` 都在提交后。
+- **验证：**新增 `tests/test_selection_spec.py` 六项：数值/冻结/工厂校验；进入 handler 后己方红牌过滤与通用奇数过滤的顺序决定、不透明句柄、无状态改动和归因；主动提交前懒只读来源、真实牌面标签、取消不扣次与接受后扣次/进入；不足候选不产生 offer 或决定及进入后失败；非法策略答案拒绝；注释与参数声明错误。`tests/test_newer_generals.py` 新增五项真实较新武将探针：一将成名2012 荀攸原版「智愚」单技能非官方子集，验证命名 Skill 元数据、typed trigger、显式提交、摸牌后动态颜色判断，以及来源自己作嵌套弃牌决定与无来源分支；未实现奇策、统一展示事件或界荀攸修订，见[扩展性夹具清单](../proposals/newer-general-fixtures.md)。CPython 3.13.14 / PyPy 3.12.15 全量 233 项均通过；Ruff 与 ty 通过。
+- **剩余：**`SameBy` 等元组关系尚不能表达（现有 `where` 只过滤单元素）；没有 `self.hand.red`、`self.others.alive` 等只读领域集合/跨角色 helpers；依赖参数、非笛卡尔策略视图、真实动作与选择一体确认的 Cost、Attribute 型隐藏资格解释、零候选/AtMost(0) 最终规则均未实现。较新武将的后续真实样例需要这些语义或更多规则服务，不能将本段当作完整 DSL。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。
-2. 作者子集的下一条可组合能力：只读领域对象/集合、统一 SelectionSpec（关系与依赖选择）、Cost、UsageAccount/History、Conversion/UseRequest、类型化 RuleQuery/Constraint/Permission/Exemption 与扩展 Editor/Outcome，详见[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)；这些尚未实现。仍保留更完整观察者 ActionView 投影与文字/key 一致性；查询采用窄接口，避免 `RuleContext` 堆成 God Object。
+2. 作者子集的下一条可组合能力：只读领域集合与 `SelectionSpec` 的通用值/己方牌数量、元素过滤、可选取消已实现首段（§16）；元组关系与依赖选择、跨角色 helpers、Cost、UsageAccount/History、Conversion/UseRequest、类型化 RuleQuery/Constraint/Permission/Exemption 与扩展 Editor/Outcome 仍待实现，详见[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)。仍保留更完整观察者 ActionView 投影与文字/key 一致性；查询采用窄接口，避免 `RuleContext` 堆成 God Object。
 3. 泛化次数类型与正式作用域/重置合同（当前仅引擎按 turn id 维护的 `OncePerTurn`，更细定义未冻结）、提交前触发参数、伤害以外及其他角色的 EventPattern 目录。`Skill` 多能力容器与统一 `SkillDef` 元组已实现（§15），但跨武将动态共享/获得、所有权查询与按能力权限仍未实现；类型化 RuleQuery、统一 Selection/Cost/Conversion/Constraint 与 History/Account 按新提案分阶段结合正式规则验证。
 4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。
 

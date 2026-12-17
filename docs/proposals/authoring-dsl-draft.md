@@ -139,7 +139,7 @@ generals/      # 外部可信武将内容，将来优先只导入公开作者入
 
 ## 与当前实现的关系
 
-> 本节的实现进度记录以来，已继续落地 `Skill` 对象统一能力快照，并把后续 SelectionSpec、Cost、Conversion v2、规则查询、账户/历史与 Editor 方向整理为[可语义组合 DSL 提案](semantic-composability-dsl.md)。若两文对下一步有不同表述，以新提案和代码测试为准；本文保留原初稿内容。
+> 本节的实现进度记录以来，已继续落地 `Skill` 对象统一能力快照与 `SelectionSpec` 通用值/己方牌元素过滤首段，并把后续元组关系/依赖选择、Cost、Conversion v2、规则查询、账户/历史与 Editor 方向整理为[可语义组合 DSL 提案](semantic-composability-dsl.md)；较新真实武将的探针见[扩展性夹具清单](newer-general-fixtures.md)。若两文对下一步有不同表述，以新提案和代码测试为准；本文保留原初稿内容。
 
 初记时仓库已有类武将、静态 `SkillDef`、显式 `Choice`、不可变伤害提案、`SkillContext` 与 `InvocationRecord`。随后落地 `sgs.rules.authoring`：不可变惰性 Action 与不可重绑 `BoundAction`、`PlayerRef`/`BoundPlayer`、`option`/`choose_one` 的 `ActionView`、普通 `confirm`（只是是非询问），以及隐式归因和关闭后拒绝。2026-12-17 的完整迁移把六名内置武将统一到新的绑定作者接口：`@trigger` 的 `(self: BoundPlayer, event)`、同步 `@view_as(self, use) -> Iterable[VirtualCard]`、编译时求值一次的零参数 `@modifier`，以及单一 `@active(offer=..., when=..., parameters=..., limit=...)`。旧 `active_offers`/`active_execute`、显式上下文/`(self, offer)` handler 签名与 `ViewContext` 已移除；`RuleContext`/`SkillContext` 仅作为低层领域工具保留，`ReadOnlySkillContext` 只供 `view_as` 与 `when` 的只读 `BoundPlayer`，行动/决策被拒绝。
 

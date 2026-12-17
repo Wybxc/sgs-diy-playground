@@ -23,6 +23,7 @@ if TYPE_CHECKING:
     from .actions import ActionOption, BoundAction
     from .damage import DamageNature, DamageOutcome
     from .recovery import RecoveryOutcome
+    from .selection import SelectionSpec
     from .skill import ReadOnlySkillContext, SkillContext
 
 
@@ -314,6 +315,25 @@ class BoundPlayer:
             *options,
             reason=self._scoped_key("choose_one", None),
             auto_single=auto_single,
+        )
+
+    async def select[T](self, spec: SelectionSpec[T]) -> tuple[T, ...] | None:
+        """Ask this actor to answer an in-invocation SelectionSpec.
+
+        Required spaces return an ordered tuple; only ``optional=True`` may
+        return ``None`` for explicit cancellation. Candidate values stay on the
+        rule side and the choice uses the current invocation's attribution.
+        Never forwards physical card IDs through the public ChoiceView.
+        """
+
+        from .selection import resolve_selection
+
+        context = self._action_context()
+        return await resolve_selection(
+            context,
+            self.id,
+            spec,
+            reason=self._scoped_key("select", spec.key),
         )
 
 

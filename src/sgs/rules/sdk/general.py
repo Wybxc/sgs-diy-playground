@@ -33,6 +33,7 @@ RuleContext, ViewContext, PlayerId or instance parameters.
 from __future__ import annotations
 
 import inspect
+import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from typing import Any, ClassVar
@@ -47,6 +48,7 @@ from sgs.rules.domain.damage import typed_window
 from sgs.rules.domain.errors import RuleViolation
 from sgs.rules.domain.patterns import EventPattern
 from sgs.rules.domain.player import BoundPlayer, PlayerRef
+from sgs.rules.domain.selection import SelectionSpec, resolve_selection, selection_available
 from sgs.rules.domain.skill import ReadOnlySkillContext, SkillContext
 
 from .content import ContentError
@@ -83,7 +85,7 @@ class _Capability:
     pattern: EventPattern[Any] | None = None
     offer: str = ""
     when: Callable[[BoundPlayer], bool] | None = None
-    parameters: SelectOwnCards | None = None
+    parameters: SelectOwnCards | SelectionSpec[Any] | None = None
     limit: OncePerTurn | None = None
 
 
@@ -239,15 +241,15 @@ def _active_capability(
     *,
     offer: str,
     when: Callable[[BoundPlayer], bool],
-    parameters: SelectOwnCards | None,
+    parameters: SelectOwnCards | SelectionSpec[Any] | None,
     limit: OncePerTurn | None,
 ) -> _Capability:
     label = _text(offer, "active offer label")
     if not callable(when):
         msg = f"active {name}: when must be a callable predicate"
         raise ContentError(msg)
-    if parameters is not None and not isinstance(parameters, SelectOwnCards):
-        msg = f"active {name}: parameters must be a SelectOwnCards declaration"
+    if parameters is not None and not isinstance(parameters, (SelectOwnCards, SelectionSpec)):
+        msg = f"active {name}: parameters must be a SelectOwnCards or SelectionSpec declaration"
         raise ContentError(msg)
     if limit is not None and not isinstance(limit, OncePerTurn):
         msg = f"active {name}: limit must be an OncePerTurn declaration"
@@ -263,7 +265,7 @@ def active(
     *,
     offer: str,
     when: Callable[[BoundPlayer], bool],
-    parameters: SelectOwnCards | None = None,
+    parameters: SelectOwnCards | SelectionSpec[Any] | None = None,
     limit: OncePerTurn | None = None,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Shorthand for a single active capability with an explicit commit point.
@@ -416,7 +418,7 @@ class Skill:
         *,
         offer: str,
         when: Callable[[BoundPlayer], bool],
-        parameters: SelectOwnCards | None = None,
+        parameters: SelectOwnCards | SelectionSpec[Any] | None = None,
         limit: OncePerTurn | None = None,
     ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
         capability = _active_capability(
@@ -677,7 +679,7 @@ def _active_spec(
     *,
     offer: str,
     when: Callable[[BoundPlayer], bool],
-    parameters: SelectOwnCards | None,
+    parameters: SelectOwnCards | SelectionSpec[Any] | None,
     limit: OncePerTurn | None,
 ) -> ActiveSpec:
     key = str(getattr(raw, "__name__", "activate"))
@@ -690,10 +692,13 @@ def _active_spec(
             return False
         if not when(BoundPlayer(PlayerRef(player), binding)):
             return False
-        return (
-            parameters is None
-            or len(_owned_cards(runtime.state, player, parameters)) >= parameters.minimum
-        )
+        if isinstance(parameters, SelectOwnCards):
+            return len(_owned_cards(runtime.state, player, parameters)) >= parameters.minimum
+        if isinstance(parameters, SelectionSpec):
+            return selection_available(
+                runtime.state, actor=player, spec=parameters, skill=skill, instance=instance
+            )
+        return True
 
     def enumerate_offers(runtime: Any, player: PlayerId, instance: int) -> Iterable[ActiveRequest]:
         if not available(runtime, player, instance):
@@ -705,9 +710,21 @@ def _active_spec(
         if not available(runtime, player, instance):
             msg = f"active {skill} is no longer available"
             raise RuleViolation(msg)
-        selected: SelectedCards | None = None
-        if parameters is not None:
+        selected: SelectedCards | tuple[Any, ...] | None = None
+        if isinstance(parameters, SelectOwnCards):
             selected = await _select_active_parameters(runtime, player, skill, parameters)
+            if selected is None:
+                runtime.record_declined_invocation(skill=skill, owner=player, instance=instance)
+                return
+        elif isinstance(parameters, SelectionSpec):
+            selected = await resolve_selection(
+                RuleContext.wrap(runtime),
+                player,
+                parameters,
+                reason=f"{skill}/{parameters.key}",
+                source_skill=skill,
+                grant=(skill, instance),
+            )
             if selected is None:
                 runtime.record_declined_invocation(skill=skill, owner=player, instance=instance)
                 return
@@ -800,14 +817,23 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
             expected = 2 if capability.parameters is not None else 1
             parameters = list(inspect.signature(raw).parameters.values())
             if len(parameters) != expected:
-                raise fail(
-                    "an active handler must accept (self) or (self, selected: SelectedCards)"
-                )
-            if capability.parameters is not None and parameters[1].annotation not in {
+                raise fail("an active handler must accept (self) or (self, selected: ...)")
+            if isinstance(capability.parameters, SelectOwnCards) and parameters[
+                1
+            ].annotation not in {
                 "SelectedCards",
                 SelectedCards,
             }:
-                raise fail("a parameterized active handler must annotate selected: SelectedCards")
+                raise fail("a SelectOwnCards active handler must annotate selected: SelectedCards")
+            if isinstance(capability.parameters, SelectionSpec):
+                annotation = parameters[1].annotation
+                annotated_tuple = annotation is tuple or (
+                    isinstance(annotation, str) and re.fullmatch(r"tuple\[.+\]", annotation)
+                )
+                if not annotated_tuple:
+                    raise fail(
+                        "a SelectionSpec active handler must annotate selected as a tuple[...]"
+                    )
             if active_spec is not None:
                 raise fail("only one active method is allowed per skill")
             if capability.when is None:

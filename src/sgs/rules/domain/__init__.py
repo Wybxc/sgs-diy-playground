@@ -27,6 +27,16 @@ from .errors import InvocationClosedError, RuleViolation
 from .patterns import DAMAGE_AFTER, DAMAGE_BEFORE, EventPattern
 from .player import BoundPlayer, PlayerRef
 from .recovery import RecoveryOutcome
+from .selection import (
+    AtLeast,
+    AtMost,
+    Between,
+    Cardinality,
+    Exactly,
+    SelectionSpec,
+    select,
+    select_cards,
+)
 from .skill import ReadOnlySkillContext, SkillContext
 
 __all__ = [
@@ -36,8 +46,12 @@ __all__ = [
     "SUIT_SYMBOLS",
     "Action",
     "ActionOption",
+    "AtLeast",
+    "AtMost",
+    "Between",
     "BoundAction",
     "BoundPlayer",
+    "Cardinality",
     "Damage",
     "DamageEditor",
     "DamageNature",
@@ -50,6 +64,7 @@ __all__ = [
     "DiscardSelectedCards",
     "DrawCards",
     "EventPattern",
+    "Exactly",
     "InvocationClosedError",
     "Judge",
     "PlayerRef",
@@ -58,9 +73,12 @@ __all__ = [
     "RecoveryOutcome",
     "RuleContext",
     "RuleViolation",
+    "SelectionSpec",
     "SkillContext",
     "Suit",
     "describe",
     "is_red",
     "option",
+    "select",
+    "select_cards",
 ]

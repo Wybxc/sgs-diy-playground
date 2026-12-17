@@ -1,0 +1,395 @@
+"""Unified rule-side selection spaces over trusted domain values.
+
+A ``SelectionSpec`` is an immutable *description*, not a decision and not a
+mutable controller. It snapshots an eager candidate collection or retains a
+lazy read-only resolver for pre-commit parameters, narrows candidates before
+building the public view, and delegates handles/answer validation to the
+existing ``Choice`` engine. Policies still see only opaque handles and labels;
+candidate values and predicates remain on the rule side.
+
+This is the first card/generic-value slice. Relational and dependent spaces,
+full domain card collections, usage/cost policy and richer availability remain
+separate design work.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING, Any, cast
+
+from sgs.contracts.choice import Choice, ChoiceOption, Optional, Options, Subset
+from sgs.contracts.ids import CardId, PlayerId, SkillId
+
+from .cards import describe
+from .errors import RuleViolation
+
+if TYPE_CHECKING:
+    from sgs.engine.state import GameState
+
+    from .context import RuleContext
+    from .player import BoundPlayer
+
+
+@dataclass(frozen=True, slots=True)
+class Cardinality:
+    """Allowed result count, inclusive; ``None`` maximum means unbounded."""
+
+    minimum: int = 1
+    maximum: int | None = None
+
+    def __post_init__(self) -> None:
+        if isinstance(self.minimum, bool) or not isinstance(self.minimum, int):
+            raise ValueError("selection minimum must be an integer")
+        if self.minimum < 0:
+            raise ValueError("selection minimum must be non-negative")
+        if self.maximum is not None:
+            if isinstance(self.maximum, bool) or not isinstance(self.maximum, int):
+                raise ValueError("selection maximum must be an integer or None")
+            if self.maximum < self.minimum:
+                raise ValueError("selection maximum must be >= minimum")
+
+    def upper_for(self, candidate_count: int) -> int:
+        if self.maximum is None:
+            return candidate_count
+        return min(self.maximum, candidate_count)
+
+
+def Exactly(count: int) -> Cardinality:
+    """Require exactly ``count`` candidates."""
+
+    return Cardinality(minimum=count, maximum=count)
+
+
+def Between(minimum: int, maximum: int) -> Cardinality:
+    """Allow an inclusive count interval."""
+
+    return Cardinality(minimum=minimum, maximum=maximum)
+
+
+def AtLeast(minimum: int) -> Cardinality:
+    """Allow ``minimum`` or more candidates."""
+
+    return Cardinality(minimum=minimum, maximum=None)
+
+
+def AtMost(maximum: int) -> Cardinality:
+    """Allow zero through ``maximum`` candidates."""
+
+    return Cardinality(minimum=0, maximum=maximum)
+
+
+type SelectionSource[T] = Iterable[T] | Callable[[BoundPlayer], Iterable[T]]
+type SelectionLabel[T] = Callable[[T], str]
+
+
+@dataclass(frozen=True, slots=True)
+class _Candidate[T]:
+    value: T
+    label: str
+    detail: str
+
+
+@dataclass(frozen=True, slots=True)
+class PreparedSelection[T]:
+    """Rule-side candidates and effective bounds for one current decision."""
+
+    candidates: tuple[_Candidate[T], ...]
+    minimum: int
+    maximum: int
+
+
+@dataclass(frozen=True, slots=True)
+class SelectionSpec[T]:
+    """Immutable selection space for a trusted rule/author decision.
+
+    ``source`` is either an already evaluated iterable (snapshotted by
+    ``select`` at construction) or a resolver receiving a read-only
+    ``BoundPlayer`` for the actual grant. Element predicates added by
+    ``where`` are evaluated in order on the rule side before options are
+    published. This slice always answers with an ordered tuple; ``Exactly(1)``
+    therefore yields a one-element tuple unless ``optional=True`` permits the
+    explicit cancellation answer ``None``. Cancellation is not an empty tuple.
+    """
+
+    prompt: str
+    options_prompt: str
+    count: Cardinality
+    source: SelectionSource[T] = field(repr=False, compare=False)
+    label: SelectionLabel[T] | None = field(default=None, repr=False, compare=False)
+    detail: SelectionLabel[T] | None = field(default=None, repr=False, compare=False)
+    key: str = "select"
+    optional: bool = False
+    predicates: tuple[Callable[[T], bool], ...] = field(default=(), repr=False, compare=False)
+    _bound_label: Callable[[BoundPlayer, T], tuple[str, str]] | None = field(
+        default=None, repr=False, compare=False
+    )
+
+    def __post_init__(self) -> None:
+        _validate_spec(self)
+
+    def where(self, predicate: Callable[[T], bool]) -> SelectionSpec[T]:
+        """Return a new space narrowed by an element predicate (AND order)."""
+
+        if not callable(predicate):
+            raise ValueError("selection element filter must be callable")
+        return replace(self, predicates=(*self.predicates, predicate))
+
+
+def _validate_spec[T](spec: SelectionSpec[T]) -> None:
+    if not isinstance(spec.prompt, str) or not spec.prompt.strip():
+        raise ValueError("selection needs a non-empty prompt")
+    if not isinstance(spec.options_prompt, str) or not spec.options_prompt.strip():
+        raise ValueError("selection needs a non-empty options_prompt")
+    if not isinstance(spec.count, Cardinality):
+        raise ValueError("selection count must be a Cardinality declaration")
+    if not isinstance(spec.optional, bool):
+        raise ValueError("selection optional must be a bool")
+    if not isinstance(spec.key, str) or not spec.key.strip() or "/" in spec.key:
+        raise ValueError("selection key must be a non-empty local key without '/'")
+    if spec.label is not None and not callable(spec.label):
+        raise ValueError("selection label must be callable or None")
+    if spec.detail is not None and not callable(spec.detail):
+        raise ValueError("selection detail must be callable or None")
+    if not callable(spec.source) and isinstance(spec.source, (str, bytes)):
+        raise ValueError("selection source must be a collection of values, not a string")
+
+
+def select[T](
+    source: SelectionSource[T],
+    *,
+    count: Cardinality | None = None,
+    prompt: str,
+    options_prompt: str | None = None,
+    label: SelectionLabel[T] | None = None,
+    detail: SelectionLabel[T] | None = None,
+    key: str = "select",
+    optional: bool = False,
+) -> SelectionSpec[T]:
+    """Describe a selection from an eager collection or lazy read-only resolver.
+
+    Eager iterables (including generators) are frozen to a tuple immediately so
+    offer availability checks and execution cannot exhaust a one-shot iterator.
+    Lazy callables are evaluated again against the current state at each check.
+    """
+
+    frozen_source: SelectionSource[T]
+    if callable(source):
+        frozen_source = source
+    else:
+        if isinstance(source, (str, bytes)):
+            raise ValueError("selection source must be a collection of values, not a string")
+        try:
+            frozen_source = tuple(source)
+        except TypeError as error:
+            raise ValueError("selection source must be an iterable or a callable") from error
+    return SelectionSpec(
+        prompt=prompt,
+        options_prompt=prompt if options_prompt is None else options_prompt,
+        count=Exactly(1) if count is None else count,
+        source=frozen_source,
+        label=label,
+        detail=detail,
+        key=key,
+        optional=optional,
+    )
+
+
+def select_cards(
+    source: SelectionSource[CardId],
+    *,
+    count: Cardinality | None = None,
+    prompt: str,
+    options_prompt: str | None = None,
+    key: str = "select_cards",
+    optional: bool = False,
+) -> SelectionSpec[CardId]:
+    """Card-selection convenience with public face labels and opaque handles.
+
+    The source is trusted rule code. Card faces are rendered through a
+    read-only owner binding; the engine never exposes physical card IDs in the
+    ChoiceView or DecisionRecord.
+    """
+
+    spec = select(
+        source,
+        count=count,
+        prompt=prompt,
+        options_prompt=options_prompt,
+        key=key,
+        optional=optional,
+    )
+    return replace(spec, _bound_label=_describe_card)
+
+
+def _describe_card(owner: BoundPlayer, card: CardId) -> tuple[str, str]:
+    if isinstance(card, bool) or not isinstance(card, int):
+        raise RuleViolation(f"card selection candidate must be a CardId, got {card!r}")
+    return describe(owner.card(card)), ""
+
+
+def _prepare[T](
+    state: GameState,
+    *,
+    actor: PlayerId,
+    spec: SelectionSpec[T],
+    skill: SkillId,
+    instance: int,
+) -> PreparedSelection[T] | None:
+    """Enumerate visible candidates for the actual actor and grant, or None."""
+
+    from .player import BoundPlayer, PlayerRef
+    from .skill import ReadOnlySkillContext
+
+    view = ReadOnlySkillContext(state, owner=actor, skill=skill, instance=instance)
+    # Even an eager value space is executable only while the owning grant is
+    # installed; a retained stale declaration cannot obtain a fresh decision.
+    view._ensure_open()
+    owner = BoundPlayer(PlayerRef(actor), view)
+    source = spec.source
+    produced: Iterable[T]
+    if callable(source):
+        resolver = cast(Callable[[BoundPlayer], Iterable[T]], source)
+        produced = resolver(owner)
+    else:
+        produced = source
+    if isinstance(produced, (str, bytes)):
+        raise RuleViolation("selection source must yield individual candidate values")
+    try:
+        values = tuple(produced)
+    except TypeError as error:
+        raise RuleViolation("selection source did not produce an iterable of candidates") from error
+
+    candidates: list[_Candidate[T]] = []
+    for value in values:
+        if spec._bound_label is not None:
+            # A bound renderer reads the current grant; keep its denial explicit.
+            view._ensure_open()
+            rendered = spec._bound_label(owner, value)
+            if not isinstance(rendered, tuple) or len(rendered) != 2:
+                raise RuleViolation("bound selection renderer must return (label, detail)")
+            label, detail = rendered
+        else:
+            raw_label = str(value) if spec.label is None else spec.label(value)
+            label = raw_label
+            detail = "" if spec.detail is None else spec.detail(value)
+        if not isinstance(label, str) or not label.strip():
+            raise RuleViolation("selection label must be a non-empty string")
+        if not isinstance(detail, str):
+            raise RuleViolation("selection detail must be a string")
+        if any(value == existing.value for existing in candidates):
+            raise RuleViolation(f"selection source contains duplicate value {value!r}")
+        allowed = True
+        for predicate in spec.predicates:
+            allowed = bool(predicate(value))
+            if not allowed:
+                break
+        if allowed:
+            candidates.append(_Candidate(value, label, detail))
+
+    if not candidates or len(candidates) < spec.count.minimum:
+        return None
+    maximum = spec.count.upper_for(len(candidates))
+    if maximum < spec.count.minimum:
+        return None
+    return PreparedSelection(tuple(candidates), spec.count.minimum, maximum)
+
+
+def selection_available(
+    state: GameState,
+    *,
+    actor: PlayerId,
+    spec: SelectionSpec[Any],
+    skill: SkillId,
+    instance: int,
+) -> bool:
+    """Whether the current filtered space can satisfy the minimum count."""
+
+    return _prepare(state, actor=actor, spec=spec, skill=skill, instance=instance) is not None
+
+
+def _choice_for[T](spec: SelectionSpec[T], prepared: PreparedSelection[T]) -> Choice[Any]:
+    options = Options(
+        spec.options_prompt,
+        tuple(ChoiceOption(item.label, item.value, item.detail) for item in prepared.candidates),
+    )
+    subset_prompt = spec.options_prompt if spec.optional else spec.prompt
+    subset: Subset[Any] = Subset(
+        subset_prompt,
+        options,
+        minimum=prepared.minimum,
+        maximum=prepared.maximum,
+    )
+    if spec.optional:
+        return Optional(spec.prompt, subset)
+    return subset
+
+
+async def resolve_selection[T](
+    context: RuleContext,
+    actor: PlayerId,
+    spec: SelectionSpec[T],
+    *,
+    reason: str,
+    source_skill: SkillId | None = None,
+    grant: tuple[SkillId, int] | None = None,
+) -> tuple[T, ...] | None:
+    """Ask one subset decision through the existing Choice/opaque-handle path.
+
+    Returns an ordered tuple, or ``None`` only for an explicitly cancelled
+    ``optional`` selection. Insufficient candidates raise before any decision
+    is recorded; invalid policy answers are rejected by the choice engine.
+    """
+
+    if not isinstance(spec, SelectionSpec):
+        raise RuleViolation("expected a SelectionSpec declaration")
+    state = context._engine.state
+    from .skill import SkillContext
+
+    if isinstance(context, SkillContext):
+        binding_skill, binding_instance = context.skill, context.instance
+    elif grant is not None:
+        binding_skill, binding_instance = grant
+    else:
+        raise RuleViolation("selection needs the skill grant that owns its read-only source")
+    prepared = _prepare(
+        state,
+        actor=actor,
+        spec=spec,
+        skill=binding_skill,
+        instance=binding_instance,
+    )
+    if prepared is None:
+        raise RuleViolation(
+            f"selection {spec.prompt!r} cannot offer at least {spec.count.minimum} candidate(s)"
+        )
+    choice = _choice_for(spec, prepared)
+    answer: Any = await context.choose(actor, choice, reason=reason, source_skill=source_skill)
+    if answer is None:
+        if not spec.optional:
+            raise RuleViolation("a required selection cannot be cancelled")
+        return None
+    if not isinstance(answer, tuple):
+        raise RuleViolation("selection answer must decode to a tuple")
+    # Choice handles already bind each value to this decision. Recheck the
+    # snapshot's bounds/cardinality as a defensive invariant before returning.
+    if not prepared.minimum <= len(answer) <= prepared.maximum:
+        raise RuleViolation("selection answer no longer satisfies the declared bounds")
+    if any(
+        answer[index] == answer[other] for other in range(len(answer)) for index in range(other)
+    ):
+        raise RuleViolation("selection answer contains duplicate candidates")
+    return cast(tuple[T, ...], answer)
+
+
+__all__ = [
+    "AtLeast",
+    "AtMost",
+    "Between",
+    "Cardinality",
+    "Exactly",
+    "SelectionSpec",
+    "select",
+    "select_cards",
+    "selection_available",
+]

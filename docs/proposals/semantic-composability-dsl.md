@@ -2,7 +2,7 @@
 
 - 记录日期：2026-12-17
 - 来源：用户基于四个 DIY 技能提出的下一阶段作者接口评审；这是设计建议，不是已经支持的 API。
-- 状态：**方向提案，分阶段结合正式规则验证。** 已实现的首段只有 `Skill` 声明对象、技能元数据、有序 `SkillCapability` 与 `SkillDef` 统一快照，见 [ADR-0004 §15](../adr/0004-skill-context-invocation-and-authoring-direction.md) 与 `tests/test_skill_object.py`。下文的 `SelectionSpec`、`Cost`、`Conversion`/`UseRequest`、类型化 `RuleQuery`/约束、`UsageAccount` 与 `History`、Action 组合、Editor 扩展、Outcome 富语义等均**未实现**。当前可用接口仍以 `generals/README.md`、ADR-0004 和源码测试为准。
+- 状态：**方向提案，分阶段结合正式规则验证。** 已实现 `Skill` 声明对象、技能元数据、有序 `SkillCapability` 与 `SkillDef` 统一快照（[ADR-0004 §15](../adr/0004-skill-context-invocation-and-authoring-direction.md)），以及 `SelectionSpec` 的首个只读通用值/己方手牌选择切片（ADR-0004 §16、`tests/test_selection_spec.py`）。下文的元组关系与依赖选择、`Cost`、`Conversion`/`UseRequest`、类型化 `RuleQuery`/约束、`UsageAccount` 与 `History`、Action 组合、Editor 扩展、Outcome 富语义等仍**未实现**。当前可用接口以 `generals/README.md`、ADR-0004 和源码测试为准；较新真实武将的探针与候选另见[扩展性夹具清单](newer-general-fixtures.md)。
 - 与已有设计的关系：保留 [第一版浅嵌入草案](authoring-dsl-draft.md) 的 Python 原生控制流、类武将、不可变惰性 Action、显式决策与受控低层出口；本文进一步要求正交能力共享领域原语，使技能之间的交互由规则系统产生，而非某个技能识别并调用另一个技能。本文不改变完整正式规则 MVP 的验收范围。
 
 ## 1. 目的：从书写方便到语义可组合
@@ -53,7 +53,7 @@ def pindian_points(...): ...
 - 原单能力 `@trigger`、`@view_as`、`@modifier`、`@active` 保留为自然简写，编译到同一表示；不是第二套运行机制。
 - 显式稳定 ID 支持重命名、共享与迁移；未指定时可从武将稳定 ID 与类属性名派生，但跨版本引用不能依赖显示名。
 
-**已实现的 P0 首段**仅包括这一命名对象、元数据、四类既有能力的统一元组与运行时原样使用这些能力。下文的约束、费用、转换 v2、次数账户等不是已有装饰器的新参数。
+**已实现的 P0 首段**包括这一命名对象、元数据、四类既有能力的统一元组与运行时原样使用这些能力。下文的约束、费用、转换 v2、次数账户等不是已有装饰器的新参数。已开始以真实较新武将做非官方扩展性探针，首项为原版荀攸「智愚」子集，见[夹具清单](newer-general-fixtures.md)。
 
 ### 2.2 正交的策略维度
 
@@ -85,6 +85,17 @@ select(self.hand).where(lambda cards: SameBy(lambda card: card.suit)(cards))
 3. **依赖选择不是笛卡尔积。** 先选目标，再从该目标当前装备/手牌定义下一步空间。运行时保存已选结果并在当下再求值；不可预先把所有 target×card 组合静态列举，更不能把中间隔着判定的两个真实玩家决定合成一个一次提交的乘积。
 4. **同一空间可出现在不同阶段。** 主动提交前参数、进入技能后的选择、转化材料、用牌目标都描述可选对象，但提交/支付/使用合法性时机不同。共享 SelectionSpec 不意味着共享提交语义，也不能绕过决策权限。
 5. **错误与过期。** 选项在决策时重新校验真实状态、归属、数量、重复与关系；隐藏候选的校验仍只在规则侧。失败决定不能偷偷换一个可接受选项。
+
+### 3.1 已落地首段：SelectionSpec 通用值／己方牌选择
+
+ADR-0004 §16 记录了实际实现，当前可导入 `sgs.rules.authoring` 的 `Cardinality / Exactly / Between / AtLeast / AtMost`、`SelectionSpec[T]`、`select(...)` 与 `select_cards(...)`：
+
+- 通用 `select(source, count=..., prompt=..., label=..., detail=..., key=..., optional=...)` 接受任意可信规则值集合。普通值以作者渲染函数给出公开标签；已求值集合（含迭代器）在声明时冻结为元组，也可传只读视图解析器 `Callable[[BoundPlayer], Iterable[T]]` 延迟求值。
+- `select_cards(source, ...)` 是卡片便利入口，从当前 grant 的只读绑定读取实体牌面并渲染如 `「桃」♥3`；视图与决策记录只出现不透明句柄和公开文字，不回传真实 `CardId`。
+- `.where(predicate)` 返回新空间，以 AND 顺序在策略看到选项前作元素过滤；谓词异常是规则失败而非静默忽略。`optional=True` 用显式 none/some 把取消与空元组分开；否则 `minimum=0` 是合法空元组而不是取消。
+- **两处同一引擎入口：**`await self.select(spec)` 供已进入的触发/主动 handler 使用，决定归因当前 Invocation；`@active(parameters=spec)` 在提交前用只读 grant 求值懒来源、过滤/资格检查、询问并在接受后继续原扣次→`committed`→handler 路径，明确取消只写 `declined` 不扣次，handler 注解为 `tuple[T, ...]`。旧 `SelectOwnCards` 仍走领域门面的兼容路径，不被迫迁移；没有第二套策略接口或 handles。
+- **资格与真实边界：**过滤后候选不足 `minimum` 时，提交前资格为假不产生 offer；进入后请求不足则不写决定而是规则错误。额度耗尽仍按原主动路径。谓词只在可信规则侧运行，不能假装已实现不可信沙箱或可序列化闭包。
+- **本段尚未包含：**`SameBy`/任意元组关系、同花/点数和关系、依赖选择及非笛卡尔求值、`PlayerView`/`CardRef` 完整领域集合、跨角色的统一选择便利接口、与动作确认一起结算的 Cost，以及零候选时 AtMost/零操作的最终规则。这些仍是目标；本段只说明统一选择入口已跑通真实策略、提交与归因链。
 
 ## 4. 领域对象与集合
 
@@ -258,7 +269,7 @@ PindianPointQuery(pindian: PindianRef, player: PlayerRef, card: CardRef)
 | 阶段 | 内容 | 验证样例 | 当前状态 |
 | --- | --- | --- | --- |
 | P0-1 | Skill 作为主要命名作者接口，能力有序元组、元数据、简写兼容 | 多触发/规则/主动组合、既有六将迁移 | **已实现最小首段**（ADR-0004 §15）；无新约束/费用语法 |
-| P0-2 | 只读领域对象/集合、`SelectionSpec`、关系与依赖选择；验证制衡/武圣/胜论材料 | 隐藏信息、过期/非法选择、非笛卡尔依赖、同花色两张 | 未实现；现有 `SelectOwnCards`/`Choice`/`choose_one` 仅首段 |
+| P0-2 | 只读领域对象/集合、`SelectionSpec`、关系与依赖选择；验证制衡/武圣/胜论材料 | 隐藏信息、过期/非法选择、非笛卡尔依赖、同花色两张 | **首段已实现**：通用值/己方牌不可变 SelectionSpec、数量、元素过滤、可选取消、handler 与提交前参数统一入口（ADR-0004 §16）；关系/依赖、完整领域集合未实现 |
 | P1-1 | 统一激活/提交/放弃/失败协议、框架归因；`Cost` 可组合支付；`UsageAccount` 作用域/重置/退还与 `History` 分离 | 暴袭弃牌触发嵌套、讨逆重置多次、支付失败与部分成功 | 未实现；现有 OncePerTurn/turn usage_scopes、显式 invoke/commit 是原型 |
 | P1-2 | 正式用牌模型前置的 `LogicalCard`、`Conversion`、`UseRequest/UseContext`、目标/合法性管线与 Outcome | 武圣/讨逆/胜论来源共用规则，闪避不算伤害，实际使用事实 | 未实现；现有 `VirtualCard`、夹具出牌不是 v2 |
 | P1-3 | 具名类型化 `RuleQuery`、Modifier/Constraint/Permission/Exemption 组合与解释 | 胜论+咆哮独立；胜论+武圣共限；荫嗣跨角色拼点修正 | 未实现；仅静态数值 `ModifierSpec` |
