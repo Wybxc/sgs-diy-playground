@@ -223,11 +223,20 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **终局与失败语义：** 奖惩移动完成后在当前存活集合调用纯 `victory`，结果存于 `table.victory`（或继续为 `None`）。确认时已是死亡钩子，不再有策略询问；已提交的杀/决斗仍完成其引擎事件与自身入弃牌后返回，后续新动作无此豁免。`enter_play` 与全部公开用牌统一先拒绝已终局/已中断桌，抛 `UseRejected` 且不改状态、阶段 token 或记录。无回收，若反贼奖励需3张而牌堆不足，`DeckExhaustedError` 发生在真实死亡之后：桌标为结算中断并封闭，不伪造 `IdentityDeathSettlement`、胜负或补足奖励；这是“不回滚且 fail closed”，不宣称正式牌堆耗尽裁定。原型选择“奖惩移动后发布胜利、当前用牌收尾”为可测试候选，正式死亡技能先于奖惩、终局是否先于部分奖惩及嵌套死亡仍归 S0.5，不由此冻结。
 - **边界与验证：** 新增 `tests/test_standard_military_identity_prototype.py` 13 项：构造边界/无身份兼容；体力与角色观察无泄漏；三种来源杀反贼真实摸三及类型化记录；主公杀忠臣强制弃牌+亡者公开、非主公无奖惩；获救不发奖励/公开/终局且决策内私有身份正确；主公死于他人存活、仅存内奸、主公杀最后威胁、主公死而反贼全灭四种终局真值及封闭；奖励短牌堆后死亡已发生、桌关闭且不再改变状态。多死场景仅直接布置存活标志以隔离终局函数接入，不冒充完整自然对局/重放。`PROTOTYPE_RULES_VERSION` 升为 `standard_military.basic-use.prototype.v5`；Trace schema 仍 v5、无新事件/字段，夹具、正式 manifest/台账/门禁不变。全套 **314 项** CPython 3.13.14 与 PyPy 3.12.15 通过，Ruff/ty 通过；正式覆盖仍 **0/130**、准入 blocked，S0 未冻结、S2–S4 未完，不是 MVP。详见[原型说明](../proposals/basic-use-settlement-prototype.md)。
 
+### 27. 原型脚本的 Trace v5 运行/重放与轨迹补丁别名修复（2026-12-18）
+
+上一节的原型能运行选择与身份终局，却只有内存记录、没有从开局重放；同时编写真实状态差分重建测试暴露了公共轨迹工具会修改已记录操作载荷的缺陷。本次优先补引擎可复现性基础设施，不改用牌规则：`PROTOTYPE_RULES_VERSION` 仍为 `standard_military.basic-use.prototype.v5`，`SCHEMA_VERSION` 仍为 5，没有正式覆盖或准入变化。
+
+- **运行适配器：** 新 `sgs.simulation.standard_military_basic_run`（经 `sgs.simulation` 导出）定义冻结 `PrototypeAction`（八个现有公开动作的显式命令，构造校验 `enter_play`/仅牌/牌加目标参数形状，拒绝未知键或布尔冒充整数）与 `PrototypeConfig`（种子、game_id、人数、发牌数、可选完整真实牌序、可选角色阵容及动作元组）。`run_prototype_game(config, policies)` 正常构造原型与 `PolicyDecisionOracle`，逐条 await 真实公开动作并收集 `BasicUseResult`；产生 Trace v5 `TraceDocument`，`policies` 取各座位策略版本、`scenario` 固定输入与动作、`outcome` 保存类型化结果/`victory`/`identity_deaths` 的规范 JSON 值。显式脚本是场景输入，不是由通用策略产生的自然行动；规则合法性、决策与状态变化仍由原引擎/原型执行。`BasicUsePrototype` 构造器允许可信组合代码以 `decision_oracle`/可选 `chance_oracle` 替代公开策略，不改变原策略入口、默认 game_id 或规则。
+- **从开局重放：** `replay_prototype(document)` 检查 schema 与规则版本，要求 `scenario.prototype == "standard_military.basic_use.prototype"`，严格解析座位/身份/牌表/命令后重新构造；先比较初始快照，再在 `Playback`/`PlaybackChanceOracle` 下重新运行真实规则与同一动作脚本，不复制 continuation。与夹具一样核验请求身份/原因/来源技能/视图及消费完全部回答；再把完整有序记录、牌区不变量、终态和原型 outcome 与日志比较。日志内伪造句柄由引擎拒绝，转报 `ReplayMismatch`；若日志中某种有效但不同的选择使后续已记录命令不再合法，`UseRejected` 也转报为重放偏离。此适配器只接受调用者脚本提供的确定性步骤，不是自动对局循环、正式模式执行器或中途检查点。
+- **引擎缺陷修复：** 以 `diff_snapshots` 对真实原型初始/终态生成补丁并应用到深拷贝初始快照时，重建本身正确，但 `apply_operations` 的 `InsertValue`/`SetValue` 原先把 `operation.value` 容器直接放进重建快照；后续对重建列表/字典的原地写入会别名修改 `TraceDocument.records` 中此前操作载荷，同一日志随后重放失败。这是公共轨迹合同 bug，不是原型规则问题。现在 `src/sgs/contracts/trace.py` 对这两类写入的载荷先 `deepcopy`，重建出的快照自行拥有所有可变值，既得到与原终态相等的结果也保持记录不变；无需改 schema/格式。原夹具测试未触发该形状，新原型状态差分和历史补丁直接回归覆盖。
+- **验证与边界：** 新增 `tests/test_standard_military_prototype_run.py` 8 项：两座真实牌序脚本中酒强化杀命中、受伤角色下阶段回复、新阶段第二杀被真实闪取消，校验 typed/JSON结果、记录序号、状态差分重建终态、JSON往返及原样重放；全新策略实例确定性；有效但不同的选择导致后续命令失效仍报告 `ReplayMismatch`；伪造句柄非法重放；初态/终态/outcome篡改；错误schema/规则版本/场景标签/截断脚本；真实八人身份脚本 P2 用两张酒各强化一张杀后 P8 最后一杀确认主公死亡，序列化并重放比较规范 `victory` 与 `identity_deaths`；命令/场景/oracle边界。`tests/test_trace_patches.py` 增1项断言插入/替换容器不与日志或调用者原值别名。全套 **323 项** CPython 3.13.14 / PyPy 3.12.15 通过，Ruff/ty通过；正式覆盖仍 **0/130**、准入 blocked、S0/S2–S4未完成、不是MVP。详见[原型说明](../proposals/basic-use-settlement-prototype.md)。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。
 2. 作者子集的下一条可组合能力：只读领域集合与 `SelectionSpec` 通用值/己方牌数量、元素过滤、可选取消（§16）以及规则侧 `where_group`/`SameBy` 元组关系校验（§17）已实现首段；公开关系解释/剪枝、依赖选择、跨角色 helpers、Cost、UsageAccount/History、Conversion/UseRequest、类型化 RuleQuery/Constraint/Permission/Exemption 与扩展 Editor/Outcome 仍待实现，详见[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)。仍保留更完整观察者 ActionView 投影与文字/key 一致性；查询采用窄接口，避免 `RuleContext` 堆成 God Object。
 3. 泛化次数类型与正式作用域/重置合同（当前仅引擎按 turn id 维护的 `OncePerTurn`，更细定义未冻结）、提交前触发参数、伤害以外及其他角色的 EventPattern 目录。`Skill` 多能力容器与统一 `SkillDef` 元组已实现（§15），但跨武将动态共享/获得、所有权查询与按能力权限仍未实现；类型化 RuleQuery、统一 Selection/Cost/Conversion/Constraint 与 History/Account 按新提案分阶段结合正式规则验证。
-4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。§18 仅落地非正式的目标牌堆基本牌用牌/响应原型，下一步须冻结相应证据并把原型语义提升为正式规则模块与覆盖证据。
+4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。§18–27 仅落地非正式的目标牌堆用牌/身份原型及脚本运行/重放适配，下一步须冻结相应证据并把原型语义提升为正式规则模块与覆盖证据。
 
 ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。

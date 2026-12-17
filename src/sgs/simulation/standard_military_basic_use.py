@@ -75,6 +75,7 @@ from typing import Literal
 from sgs.contracts.choice import ChoiceOption, Optional, Options
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.contracts.observation import Observation, PlayerView, VisibleCard
+from sgs.engine.decisions import ChanceOracle, DecisionOracle
 from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
@@ -458,17 +459,25 @@ class BasicUsePrototype:
     records ``victory`` when terminal. It does not randomly assign roles, run
     turns automatically or implement any general skill. Without ``roles`` the
     original role-free table keeps its configurable deal and seat count.
+
+    Public policies are the normal decision source. Trusted composition code
+    may instead inject a ``decision_oracle`` and optional ``chance_oracle``
+    (for example the trace playback adapters) without passing policies; both
+    answer through the same engine protocol and do not alter rule semantics.
     """
 
     def __init__(
         self,
-        policies: Mapping[PlayerId, Policy],
+        policies: Mapping[PlayerId, Policy] | None = None,
         *,
         players: int = 3,
         deck: tuple[Card, ...] | None = None,
         seed: int = 7,
         deal: int = 4,
         roles: Mapping[PlayerId, Role] | None = None,
+        game_id: str = "standard-military-basic-use-prototype",
+        decision_oracle: DecisionOracle | None = None,
+        chance_oracle: ChanceOracle | None = None,
     ) -> None:
         if isinstance(players, bool) or not isinstance(players, int) or players < 2:
             raise ValueError("prototype needs at least two players")
@@ -513,9 +522,22 @@ class BasicUsePrototype:
             )
             for index in range(players)
         )
-        missing = tuple(seat.id for seat in states if seat.id not in policies)
-        if missing:
-            raise ValueError(f"prototype requires a policy for every seat; missing {missing!r}")
+        policy_versions: dict[str, str] = {}
+        oracle: DecisionOracle
+        if decision_oracle is None:
+            if policies is None:
+                raise ValueError("prototype requires policies for every seat or a decision oracle")
+            missing = tuple(seat.id for seat in states if seat.id not in policies)
+            if missing:
+                raise ValueError(f"prototype requires a policy for every seat; missing {missing!r}")
+            policy_oracle = PolicyDecisionOracle(policies)
+            oracle = policy_oracle
+            policy_versions = policy_oracle.versions
+        else:
+            if policies is not None:
+                raise ValueError("provide either public policies or a decision oracle, not both")
+            oracle = decision_oracle
+        self.policy_versions = policy_versions
         self.roles: Mapping[PlayerId, Role] | None = roster
         self.identity_deaths: list[IdentityDeathSettlement] = []
         self.victory: Victory | None = None
@@ -539,14 +561,14 @@ class BasicUsePrototype:
             lambda player: state.players[player].alive,
         )
         self.runtime = GameRuntime(
-            game_id="standard-military-basic-use-prototype",
+            game_id=game_id,
             rules_version=PROTOTYPE_RULES_VERSION,
             seed=seed,
             state=state,
             scheduler=scheduler,
             triggers=triggers,
-            decision_oracle=PolicyDecisionOracle(policies),
-            chance_oracle=SeededChanceOracle(seed),
+            decision_oracle=oracle,
+            chance_oracle=(SeededChanceOracle(seed) if chance_oracle is None else chance_oracle),
             recorder=self.recorder,
             observer=_observe,
         )

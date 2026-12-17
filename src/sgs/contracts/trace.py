@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -234,12 +235,14 @@ def apply_operations(snapshot: dict[str, Json], operations: tuple[StateOperation
                 if not 0 <= last < len(parent):
                     msg = f"SetValue list index {last} outside length {len(parent)}"
                     raise TracePatchError(msg)
-                parent[last] = operation.value
+                # The reconstructed snapshot owns its values: later operations
+                # may mutate inserted containers and must never mutate the log.
+                parent[last] = deepcopy(operation.value)
             elif isinstance(parent, dict):
                 if not isinstance(last, str):
                     msg = f"mapping path segment must be a str, got {last!r}"
                     raise TracePatchError(msg)
-                parent[last] = operation.value
+                parent[last] = deepcopy(operation.value)
             else:
                 msg = f"cannot SetValue a child of a scalar on path {path!r}"
                 raise TracePatchError(msg)
@@ -253,7 +256,7 @@ def apply_operations(snapshot: dict[str, Json], operations: tuple[StateOperation
             if not 0 <= last <= len(parent):
                 msg = f"InsertValue index {last} outside length {len(parent)}"
                 raise TracePatchError(msg)
-            parent.insert(last, operation.value)
+            parent.insert(last, deepcopy(operation.value))
         else:
             if isinstance(parent, list):
                 if not isinstance(last, int) or isinstance(last, bool):

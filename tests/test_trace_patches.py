@@ -89,6 +89,27 @@ def test_nested_replacements_type_changes_and_noops_are_lossless() -> None:
     assert diff_snapshots([], []) == ()
 
 
+def test_patch_reconstruction_does_not_alias_or_mutate_recorded_container_values() -> None:
+    inserted = [1, "wine_pending", 2]
+    replacement = {"nested": [1]}
+    operations = (
+        InsertValue(("marks", 0), inserted),
+        SetValue(("marks", 0, 2), 3),
+        SetValue(("replacement",), replacement),
+    )
+    snapshot: dict[str, Any] = {"marks": [], "replacement": {"nested": []}}
+    apply_operations(snapshot, operations)
+    assert snapshot == {"marks": [[1, "wine_pending", 3]], "replacement": {"nested": [1]}}
+    # Later in-place patches during reconstruction changed only the rebuilt
+    # snapshot, never the immutable trace's recorded operation payloads.
+    assert inserted == [1, "wine_pending", 2]
+    assert operations[0] == InsertValue(("marks", 0), [1, "wine_pending", 2])
+    snapshot["marks"][0].append("local")
+    snapshot["replacement"]["nested"].append(2)
+    assert replacement == {"nested": [1]}
+    assert operations[2] == SetValue(("replacement",), {"nested": [1]})
+
+
 def test_invalid_operations_fail_loudly_instead_of_guessing() -> None:
     snapshot: dict[str, Any] = {"items": [1], "scalar": 5}
     with pytest.raises(TracePatchError, match="outside length"):
