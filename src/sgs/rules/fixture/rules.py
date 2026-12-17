@@ -28,6 +28,15 @@ from sgs.engine.state import (
     ZoneKind,
     ZoneRef,
 )
+from sgs.rules.domain.context import RuleContext
+from sgs.rules.domain.damage import deal_damage as _domain_deal_damage
+from sgs.rules.domain.deck import draw_with_recycle as _domain_draw_with_recycle
+from sgs.rules.domain.deck import ensure_deck_has_card as _domain_ensure_deck_has_card
+from sgs.rules.domain.deck import move_to_recycled_deck as _domain_move_to_recycled_deck
+from sgs.rules.domain.dying import die as _domain_die
+from sgs.rules.domain.dying import resolve_dying as _domain_resolve_dying
+from sgs.rules.domain.judgment import perform_judgment as _domain_perform_judgment
+from sgs.rules.domain.recovery import use_mend as _domain_use_mend
 from sgs.rules.sdk.registry import RuleBook, RuleDefinitionError
 from sgs.rules.sdk.types import ActiveOffer
 
@@ -200,81 +209,23 @@ def fixture_outcome(runtime: GameRuntime) -> dict[str, Any] | None:
 async def draw_with_recycle(
     runtime: GameRuntime, player: PlayerId, count: int, *, reason: str
 ) -> tuple[CardId, ...]:
-    """Fixture draw: recycle the discard pile when the draw pile is short."""
+    """Compatibility delegate; the domain operation owns the behaviour."""
 
-    deck = runtime.state.cards_in(DECK)
-    discard = runtime.state.cards_in(DISCARD)
-    if len(deck) < count:
-        if len(deck) + len(discard) < count:
-            msg = "not enough cards in draw and discard piles"
-            raise FixtureRuleError(msg)
-        await move_to_recycled_deck(runtime, discard)
-        await runtime.shuffle_zone(DECK, reason="牌堆不足时重洗弃牌堆")
-    return await runtime.draw_cards(player, count, reason=reason)
+    return await _domain_draw_with_recycle(RuleContext.wrap(runtime), player, count, reason=reason)
 
 
 async def move_to_recycled_deck(runtime: GameRuntime, discard: tuple[CardId, ...]) -> None:
-    await runtime.move_cards(
-        discard,
-        DECK,
-        reason="弃牌堆洗回牌堆",
-        actor=None,
-        placement="append",
-    )
+    await _domain_move_to_recycled_deck(RuleContext.wrap(runtime), discard)
 
 
 async def ensure_deck_has_card(runtime: GameRuntime) -> None:
-    """Recycle the discard pile when the draw pile is empty."""
-
-    state = runtime.state
-    if state.cards_in(DECK):
-        return
-    discard = state.cards_in(DISCARD)
-    if not discard:
-        msg = "both draw pile and discard pile are empty"
-        raise FixtureRuleError(msg)
-    await move_to_recycled_deck(runtime, discard)
-    await runtime.shuffle_zone(DECK, reason="牌堆为空时重洗弃牌堆")
+    await _domain_ensure_deck_has_card(RuleContext.wrap(runtime))
 
 
 async def perform_judgment(runtime: GameRuntime, player: PlayerId, *, reason: str) -> Card:
-    """Reveal the top card as a fixture judgment and put it in the discard pile."""
+    """Compatibility delegate to the judgment domain operation."""
 
-    state = runtime.state
-    await ensure_deck_has_card(runtime)
-    card_id = state.cards_in(DECK)[0]
-    card = state.cards[card_id]
-    await runtime.move_cards(
-        (card_id,),
-        PROCESSING,
-        reason=f"判定：{reason}",
-        actor=player,
-        placement="append",
-    )
-    await runtime.dispatch(
-        "judgment",
-        actor=player,
-        targets=(player,),
-        source_card=card_id,
-        summary=f"{reason} 判定，结果为{describe(card)}",
-        payload={
-            "player": int(player),
-            "reason": reason,
-            "card": int(card_id),
-            "name": card.name,
-            "suit": card.suit,
-            "rank": card.rank,
-            "heart": card.suit == "heart",
-        },
-    )
-    await runtime.move_cards(
-        (card_id,),
-        DISCARD,
-        reason="判定牌进入弃牌堆",
-        actor=None,
-        placement="append",
-    )
-    return card
+    return await _domain_perform_judgment(RuleContext.wrap(runtime), player, reason=reason)
 
 
 # -- damage, dying, death -----------------------------------------------
@@ -288,129 +239,20 @@ async def deal_damage(
     *,
     source_skill: SkillId | None = None,
 ) -> int:
-    """Damage window owned by the fixture, not by the engine."""
+    """Compatibility delegate returning the applied amount, not the outcome object."""
 
-    async def resolve(event: Any) -> None:
-        if event.cancelled:
-            await runtime.dispatch(
-                "damage.prevented",
-                actor=source,
-                targets=(target,),
-                source_skill=source_skill,
-                summary=f"{runtime.player(target).name} 防止了伤害",
-                payload={"target": int(target), "amount": amount},
-            )
-            return
-        actual = event.payload["amount"]
-        if not isinstance(actual, int) or actual < 0:
-            msg = f"invalid damage amount {actual!r}"
-            raise FixtureRuleError(msg)
-        if actual == 0:
-            return
-        runtime.change_health(target, -actual, reason="受到伤害")
-        event.payload["health_after"] = runtime.player(target).health
-        if runtime.player(target).health <= 0:
-            await resolve_dying(runtime, target, source)
-        await runtime.dispatch(
-            "damage.after",
-            actor=source,
-            targets=(target,),
-            source_skill=source_skill,
-            summary=f"{runtime.player(target).name} 受到 {actual} 点伤害",
-            payload={
-                "source": None if source is None else int(source),
-                "target": int(target),
-                "amount": actual,
-                "alive": runtime.player(target).alive,
-            },
-        )
-
-    await runtime.dispatch(
-        "damage.before",
-        actor=source,
-        targets=(target,),
-        source_skill=source_skill,
-        summary=f"{runtime.player(target).name} 即将受到伤害",
-        payload={
-            "source": None if source is None else int(source),
-            "target": int(target),
-            "amount": amount,
-        },
-        during=resolve,
+    outcome = await _domain_deal_damage(
+        RuleContext.wrap(runtime), source, target, amount, source_skill=source_skill
     )
-    return amount
+    return outcome.dealt
 
 
 async def resolve_dying(runtime: GameRuntime, target: PlayerId, source: PlayerId | None) -> None:
-    state = runtime.state
-    await runtime.dispatch(
-        "dying.enter",
-        actor=source,
-        targets=(target,),
-        summary=f"{state.players[target].name} 濒死",
-        payload={"target": int(target), "health": state.players[target].health},
-    )
-    while state.players[target].alive and state.players[target].health <= 0:
-        healed_in_pass = False
-        order = [target, *(pid for pid in state.players if pid != target)]
-        for rescuer in order:
-            if state.players[target].health > 0:
-                break
-            if not state.players[rescuer].alive:
-                continue
-            mends = tuple(card for card in state.hand(rescuer) if state.cards[card].name == MEND)
-            if not mends:
-                continue
-            options = tuple(ChoiceOption(describe(state.cards[card]), card) for card in mends)
-            chosen = await runtime.choose(
-                rescuer,
-                _dying_choice(options, state.players[target].name),
-                reason="dying_rescue",
-            )
-            if chosen is None:
-                continue
-            if chosen not in state.hand(rescuer) or state.cards[chosen].name != MEND:
-                msg = "rescue card is no longer a 桃 in hand"
-                raise FixtureRuleError(msg)
-            await use_mend(runtime, rescuer, target, (chosen,), reason="濒死救援")
-            healed_in_pass = True
-        if state.players[target].health > 0:
-            return
-        if not healed_in_pass:
-            break
-
-    if state.players[target].alive:
-        await die(runtime, target, source)
-
-
-def _dying_choice(options: tuple[ChoiceOption[CardId], ...], name: str) -> Any:
-    from sgs.contracts.choice import Optional
-
-    return Optional(
-        DYING_PROMPT.format(name=name),
-        Options("选择要使用的【桃】", options),
-    )
+    await _domain_resolve_dying(RuleContext.wrap(runtime), target, source)
 
 
 async def die(runtime: GameRuntime, target: PlayerId, source: PlayerId | None) -> None:
-    state = runtime.state
-    runtime.set_alive(target, False, reason="角色死亡")
-    hand = state.hand(target)
-    if hand:
-        await runtime.move_cards(
-            hand,
-            DISCARD,
-            reason="死亡角色弃置手牌",
-            actor=None,
-            placement="append",
-        )
-    await runtime.dispatch(
-        "death",
-        actor=source,
-        targets=(target,),
-        summary=f"{state.players[target].name} 死亡",
-        payload={"target": int(target), "source": None if source is None else int(source)},
-    )
+    await _domain_die(RuleContext.wrap(runtime), target, source)
 
 
 # -- card use -----------------------------------------------------------
@@ -424,55 +266,7 @@ async def use_mend(
     *,
     reason: str,
 ) -> None:
-    await runtime.move_cards(
-        materials,
-        PROCESSING,
-        reason=f"{reason}：使用【桃】",
-        actor=user,
-        placement="append",
-    )
-
-    async def resolve(event: Any) -> None:
-        del event
-        before = runtime.player(target).health
-        maximum = runtime.player(target).max_health
-        if before < maximum:
-            runtime.change_health(target, 1, reason="【桃】回复体力")
-        await runtime.dispatch(
-            "healed",
-            actor=user,
-            targets=(target,),
-            summary=f"{runtime.player(target).name} 回复体力",
-            payload={
-                "user": int(user),
-                "target": int(target),
-                "before": before,
-                "after": runtime.player(target).health,
-            },
-        )
-
-    await runtime.dispatch(
-        "card_used",
-        actor=user,
-        targets=(target,),
-        source_card=materials[0] if len(materials) == 1 else None,
-        summary=f"{runtime.player(user).name} 使用【桃】",
-        payload={
-            "name": MEND,
-            "materials": [int(card) for card in materials],
-            "targets": [int(target)],
-            "virtual": False,
-            "context": reason,
-        },
-        during=resolve,
-    )
-    await runtime.move_cards(
-        materials,
-        DISCARD,
-        reason="【桃】结算完毕",
-        actor=None,
-        placement="append",
-    )
+    await _domain_use_mend(RuleContext.wrap(runtime), user, target, materials, reason=reason)
 
 
 async def use_insight(runtime: GameRuntime, user: PlayerId, materials: tuple[CardId, ...]) -> None:

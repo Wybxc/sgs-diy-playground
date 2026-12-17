@@ -4,3 +4,4 @@
 
 - [ADR-0001：以完成完整 MVP 为持续目标](0001-complete-mvp-goal.md)
 - [ADR-0002：一名武将就是一个类，武将内容位于模拟器之外](0002-general-as-a-class.md)
+- [ADR-0003：以领域操作和类型化结算隔离武将作者与引擎内部](0003-domain-operations-and-typed-settlement.md)

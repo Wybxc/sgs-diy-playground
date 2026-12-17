@@ -10,7 +10,7 @@ each capability of each skill is a decorated method on that same class::
         max_health = 4
 
         @trigger(GANGLIE, "刚烈", "damage.after")
-        async def ganglie(self, runtime, event, player, instance):
+        async def ganglie(self, ctx: RuleContext, event: Damage, player, instance):
             ...
 
 The class is a declarative content unit, not a live game object. Compiling it
@@ -31,7 +31,9 @@ from typing import Any, ClassVar
 
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
-from sgs.engine.state import GameState
+from sgs.rules.domain.context import RuleContext
+from sgs.rules.domain.damage import typed_window
+from sgs.rules.domain.view import ViewContext
 
 from .content import ContentError
 from .types import (
@@ -243,16 +245,18 @@ class General:
 
 def _trigger_handler(bound: Callable[..., Any]) -> TriggerHandler:
     async def handle(runtime: Any, event: Any, player: PlayerId, instance: int | None) -> None:
-        await bound(runtime, event, player, instance)
+        ctx = RuleContext.wrap(runtime)
+        typed = typed_window(event)
+        await bound(ctx, event if typed is None else typed, player, instance)
 
     return handle
 
 
 def _view_provider(bound: Callable[..., Any]) -> ViewAsProvider:
     def provider(
-        state: GameState, player: PlayerId, instance: int, use: str
+        view: ViewContext, player: PlayerId, instance: int, use: str
     ) -> Iterable[VirtualCard]:
-        return bound(state, player, instance, use)
+        return bound(view, player, instance, use)
 
     return provider
 
@@ -261,7 +265,7 @@ def _active_offers(
     bound: Callable[..., Any],
 ) -> Callable[[Any, PlayerId, int], Iterable[ActiveOffer]]:
     def offers(runtime: Any, player: PlayerId, instance: int) -> Iterable[ActiveOffer]:
-        return bound(runtime, player, instance)
+        return bound(RuleContext.wrap(runtime), player, instance)
 
     return offers
 
@@ -270,7 +274,7 @@ def _active_execute(
     bound: Callable[..., Any],
 ) -> Callable[[Any, PlayerId, int, ActiveOffer], Awaitable[None]]:
     async def execute(runtime: Any, player: PlayerId, instance: int, offer: ActiveOffer) -> None:
-        await bound(runtime, player, instance, offer)
+        await bound(RuleContext.wrap(runtime), player, instance, offer)
 
     return execute
 

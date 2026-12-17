@@ -1,2 +1,7 @@
-class FixtureRuleError(Exception):
-    """A fixture action was stale, malformed, or used a missing skill instance."""
+"""Compatibility name for rule violations raised by the fixture delegates."""
+
+from sgs.rules.domain.errors import RuleViolation
+
+FixtureRuleError = RuleViolation
+
+__all__ = ["FixtureRuleError"]

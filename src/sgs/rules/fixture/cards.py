@@ -96,7 +96,11 @@ def red_suits() -> frozenset[str]:
 
 
 def describe(card: Card) -> str:
-    return f"「{card.name}」{SUIT_SYMBOLS[card.suit]}{_rank_label(card.rank)}"
+    """Compatibility alias for the domain card presentation helper."""
+
+    from sgs.rules.domain.cards import describe as domain_describe
+
+    return domain_describe(card)
 
 
 def _rank_label(rank: int) -> str:

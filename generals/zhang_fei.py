@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from sgs.rules.fixture.constants import (
-    PAOXIAO,
-    STRIKE_LIMIT_KEY,
-    UNLIMITED_STRIKES,
-)
+from sgs.contracts.ids import SkillId
 from sgs.rules.sdk import General, ModifierOp, ModifierSpec, modifier
+
+PAOXIAO = SkillId("standard.paoxiao")
+STRIKE_LIMIT_KEY = "strike_limit"
+UNLIMITED_STRIKES = 1_000_000_000
 
 
 class ZhangFei(General):

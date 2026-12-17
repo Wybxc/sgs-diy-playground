@@ -7,7 +7,7 @@ from typing import Any
 
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
-from sgs.engine.state import GameState
+from sgs.rules.domain.view import ViewContext
 
 
 @dataclass(frozen=True)
@@ -51,7 +51,7 @@ class VirtualCard:
     use: str = "play"
 
 
-ViewAsProvider = Callable[[GameState, PlayerId, int, str], Iterable[VirtualCard]]
+ViewAsProvider = Callable[[ViewContext, PlayerId, int, str], Iterable[VirtualCard]]
 
 
 @dataclass(frozen=True)

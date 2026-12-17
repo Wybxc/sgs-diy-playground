@@ -27,6 +27,6 @@ class ZhangFei(General):
 | `SunQuan`／`sun_quan.py` | 孙权「制衡」「救援」 | 仅「制衡」：出牌阶段限一次，弃置任意张手牌再摸等量 | 「救援」及装备区制衡不在夹具内 |
 | `XiahouDun`／`xia_hou_dun.py` | 夏侯惇「刚烈」 | 受伤后可选发动、判定、非红桃来源二选一；仅手牌≥2时可弃牌 | 装备区弃牌等完整情形 |
 
-这些类的方法直接调用当前运行时与夹具规则操作，绑定类型是具体的 `GameRuntime`。这是可运行纵切片的作者接口，稳定受控 SDK、动态技能组合与正式规则实现仍待 S1–S3。进程内导入只适用于可信代码，不是沙箱。
+这些类的方法只导入 `sgs.rules.sdk`、`sgs.rules.domain` 与公共 `contracts`，不直接访问 `GameRuntime`、牌区或事件 payload。触发方法收到 `RuleContext` 与类型化 `Damage`；弃牌、判定、摸回牌与伤害由领域操作统一校验和结算，完整规则过程不再散落在各武将中。领域实现目前仍是夹具配置，完整受控 SDK、动态技能组合与正式规则实现仍待 S1–S3。进程内导入只适用于可信代码，不是沙箱。
 
 设计理由、未采用方案与参考边界见 [ADR-0002](../docs/adr/0002-general-as-a-class.md) 和 [无名杀参考记录](../docs/references/noname.md)。

@@ -2,7 +2,7 @@
 
 - 状态：接受，首个纵向切片已迁移；正式参考池未完成
 - 日期：2026-12-17
-- 关联：[ADR-0001](0001-complete-mvp-goal.md)、[架构说明](../architecture.md)、[无名杀参考记录](../references/noname.md)
+- 关联：[ADR-0001](0001-complete-mvp-goal.md)、[ADR-0003](0003-domain-operations-and-typed-settlement.md)、[架构说明](../architecture.md)、[无名杀参考记录](../references/noname.md)
 
 ## 背景
 
@@ -67,7 +67,7 @@ generals/
 ## 本次没有宣称完成的事
 
 - 当前四个类是**非官方双人夹具**的消费者，只覆盖已测试的简化情形。例如孙权的君主技救援不在该夹具范围内；不能把四个类当作标准版完整技能实现或正式参考池。
-- 技能方法仍直接使用当前公开的运行时对象与夹具规则操作（摸牌、伤害、判定等）。稳定、受控、可版本化的规则上下文尚未完成；把代码移出 `src/sgs` 只是内聚和依赖方向的第一步，不等于 SDK 已冻结。
+- 本条决定落地时，技能方法仍直接使用运行时对象与夹具规则操作。后续 [ADR-0003](0003-domain-operations-and-typed-settlement.md) 已把现有四名武将迁移到 `RuleContext` / `ViewContext` 与领域操作，去除了对引擎运行时及 fixture 模块的直接依赖；领域语义仍是非官方夹具配置，不等于正式 SDK 已冻结。
 - 顶层目录当前服务于仓库内可信内容及测试装载；wheel 的正式内容打包、外部插件发现和签名分发尚未定案。
 - 选择本结构不等于对无名杀数据结构的逐行移植。无名杀是重要机制参考，见 [参考记录](../references/noname.md)。
 
