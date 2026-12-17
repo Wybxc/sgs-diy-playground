@@ -67,18 +67,19 @@ def test_real_candidate_catalog_is_derived_from_all_manifest_entries() -> None:
     catalog = load_candidate_catalog(S0 / "manifest")
     assert catalog.name == "standard-military"
     assert catalog.status == "candidate-not-locked"
-    assert len(catalog.requirements) == 108
+    assert len(catalog.requirements) == 114
     by_kind = {
         kind: [item for item in catalog.requirements if item.kind == kind]
-        for kind in ("card", "general", "skill")
+        for kind in ("card", "general", "skill", "mode")
     }
     assert {kind: len(items) for kind, items in by_kind.items()} == {
         "card": 43,
         "general": 25,
         "skill": 40,
+        "mode": 6,
     }
-    assert catalog.facets == {"card", "general", "skill"}
-    assert len({item.id for item in catalog.requirements}) == 108
+    assert catalog.facets == {"card", "general", "skill", "mode"}
+    assert len({item.id for item in catalog.requirements}) == 114
 
     by_id = {item.id: item for item in catalog.requirements}
     assert by_id["card-rule:杀"].title == "杀（30 张实体牌）"
@@ -90,6 +91,10 @@ def test_real_candidate_catalog_is_derived_from_all_manifest_entries() -> None:
     assert "skill:std-general-10:咆哮" in by_id
     assert "skill:std-general-15:制衡" in by_id
     assert len([item for item in catalog.requirements if item.kind == "skill"]) == 40
+    assert by_id["mode:eight-player:terminal-victory"].kind == "mode"
+    assert by_id["mode:eight-player:death-consequences"].sources == (
+        "identity.candidate.json#mode:eight-player:death-consequences",
+    )
 
 
 def test_checked_in_candidate_ledger_is_well_formed_but_blocks_formal_experiments() -> None:
@@ -107,12 +112,15 @@ def test_checked_in_candidate_ledger_is_well_formed_but_blocks_formal_experiment
     report = evaluate_admission(catalog, ledger)
     assert report.status == "blocked"
     assert not report.admitted
-    assert report.required == 108 and report.covered == 0
-    assert len(report.missing) == 108
+    assert report.required == 114 and report.covered == 0
+    assert len(report.missing) == 114
     found = codes(report)
-    assert found.count("MISSING_COVERAGE") == 108
+    assert found.count("MISSING_COVERAGE") == 114
     assert found.count("RULESET_NOT_FROZEN") == 1
-    assert found.count("REQUIRED_FACET_MISSING") == 2
+    assert found.count("REQUIRED_FACET_MISSING") == 1
+    assert [issue.subject for issue in report.issues if issue.code == "REQUIRED_FACET_MISSING"] == [
+        "timing"
+    ]
     assert not {"LEDGER_STALE", "LEDGER_RULESET_MISMATCH"} & set(found)
     with pytest.raises(ExperimentNotAdmitted) as raised:
         report.require()
@@ -261,7 +269,7 @@ def test_ledger_loader_validates_schema_and_cli_reports_blocked(tmp_path: Path, 
     payload = json.loads(captured.out)
     assert payload["schema"] == REPORT_SCHEMA
     assert payload["status"] == "blocked"
-    assert payload["required"] == 108 and payload["covered"] == 0
+    assert payload["required"] == 114 and payload["covered"] == 0
     assert "RULESET_NOT_FROZEN" in [issue["code"] for issue in payload["issues"]]
 
     assert main(["--s0-dir", str(tmp_path / "absent")]) == 2

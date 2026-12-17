@@ -1,0 +1,61 @@
+{
+  "schema": "sgs.s0.identity-mode.candidate/1",
+  "status": "candidate-not-locked",
+  "id": "standard.identity.eight",
+  "ruleset": "standard-military",
+  "sources": [
+    {
+      "url": "https://baike.baidu.com/item/三国杀/10981",
+      "title": "百度百科：三国杀（身份模式规则摘要，社区可编辑，待权威规则集核对）",
+      "accessed": "2026-12-17"
+    },
+    {
+      "url": "https://mzh.moegirl.org.cn/三国杀/游戏规则",
+      "title": "萌娘百科：三国杀/游戏规则（身份模式及结算顺序摘要，待权威规则集核对）",
+      "accessed": "2026-12-17"
+    },
+    {
+      "url": "https://sanguosha.com/news/20151020_9798_4319",
+      "title": "三国杀官网：忠胆英杰模式介绍（仅用于交叉核对“游戏结束与身份局相同”的公开说明；该变体规则本身不适用）",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "player_count": 8,
+  "role_counts": [
+    {"role": "lord", "count": 1},
+    {"role": "loyalist", "count": 2},
+    {"role": "rebel", "count": 4},
+    {"role": "renegade", "count": 1}
+  ],
+  "setup": {
+    "role_assignment": "uniform_random_without_replacement",
+    "lord_is_first_player": true,
+    "initial_hand_size_each": 4,
+    "lord_max_health_bonus": 1,
+    "lord_public_at_start": true,
+    "hidden_roles_reveal_on_death": true
+  },
+  "death_consequences": {
+    "killer_of_rebel_draws": 3,
+    "lord_kills_loyalist_discard_zones": ["hand", "equipment"],
+    "killer_of_renegade_or_loyalist_other_than_lord": "none"
+  },
+  "victory": {
+    "lord_dead_with_sole_surviving_renegade": "sole_renegade",
+    "lord_dead_otherwise": "all_rebels_declared_winners_regardless_of_alive",
+    "lord_alive_and_all_rebels_and_renegades_dead": "lord_and_all_loyalists_who_are_declared_winners_regardless_of_alive",
+    "otherwise": "game_continues"
+  },
+  "selection": {
+    "status": "unresolved-for-target-printing",
+    "note": "候选资料对主公与其余玩家的候选武将数量、是否优先包含主公技武将及同时亮将细则存在重印差异。选将属于 S0.1/S0.4 的版本工作；本契约不提前冻结，也不以任意简化选将代替。"
+  },
+  "requirements": [
+    {"id": "mode:eight-player:role-roster", "title": "八人局身份牌配置及唯一主公"},
+    {"id": "mode:eight-player:initial-setup", "title": "每名角色四张起始手牌、主公先行动及均匀随机的身份分配义务"},
+    {"id": "mode:eight-player:lord-health", "title": "八人局主公体力上限在武将基础值上加一"},
+    {"id": "mode:eight-player:identity-visibility", "title": "主公初始公开；其余存活身份隐藏，死亡时公开"},
+    {"id": "mode:eight-player:death-consequences", "title": "击杀反贼摸三张；主公击杀忠臣弃置手牌与装备；死亡公开身份"},
+    {"id": "mode:eight-player:terminal-victory", "title": "主公即死分支、唯一存活内奸例外、反贼全员名义获胜与主忠胜利边界"}
+  ]
+}

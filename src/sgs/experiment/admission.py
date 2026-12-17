@@ -26,6 +26,7 @@ LEDGER_SCHEMA = "sgs.coverage-ledger/1"
 REPORT_SCHEMA = "sgs.experiment.admission-report/1"
 CARDS_SCHEMA = "sgs.s0.card-manifest.candidate/1"
 GENERALS_SCHEMA = "sgs.s0.general-roster.candidate/1"
+IDENTITY_SCHEMA = "sgs.s0.identity-mode.candidate/1"
 CANDIDATE_STATUS = "candidate-not-locked"
 FROZEN_STATUS = "frozen"
 
@@ -167,11 +168,13 @@ def load_candidate_catalog(
     Card effects are requirements per card name (one implementation covers all
     of its physical copies); every physical card ID stays attached as a source.
     Each general and each of its listed skills is also a separate obligation.
-    Only the card/general/skill facets are present in this candidate snapshot.
+    Mode obligations are read from the candidate eight-player identity contract;
+    timing and other unprovided facets remain absent.
     """
 
     cards_doc = _read_object(manifest_dir / "cards.candidate.json")
     generals_doc = _read_object(manifest_dir / "generals.candidate.json")
+    identity_doc = _read_object(manifest_dir / "identity.candidate.json")
     if cards_doc.get("schema") != CARDS_SCHEMA or cards_doc.get("status") != CANDIDATE_STATUS:
         msg = "cards.candidate.json is not the expected candidate card manifest"
         raise AdmissionInputError(msg)
@@ -181,10 +184,21 @@ def load_candidate_catalog(
     ):
         msg = "generals.candidate.json is not the expected candidate general roster"
         raise AdmissionInputError(msg)
+    if (
+        identity_doc.get("schema") != IDENTITY_SCHEMA
+        or identity_doc.get("status") != CANDIDATE_STATUS
+    ):
+        msg = "identity.candidate.json is not the expected candidate identity-mode contract"
+        raise AdmissionInputError(msg)
     raw_cards = cards_doc.get("cards")
     raw_generals = generals_doc.get("generals")
-    if not isinstance(raw_cards, list) or not isinstance(raw_generals, list):
-        msg = "candidate manifests need card and general lists"
+    raw_mode_requirements = identity_doc.get("requirements")
+    if (
+        not isinstance(raw_cards, list)
+        or not isinstance(raw_generals, list)
+        or not isinstance(raw_mode_requirements, list)
+    ):
+        msg = "candidate manifests need card, general, and mode requirement lists"
         raise AdmissionInputError(msg)
 
     requirements: list[Requirement] = []
@@ -240,11 +254,28 @@ def load_candidate_catalog(
                 )
             )
 
+    for mode_requirement in raw_mode_requirements:
+        if (
+            not isinstance(mode_requirement, dict)
+            or not isinstance(mode_requirement.get("id"), str)
+            or not isinstance(mode_requirement.get("title"), str)
+        ):
+            msg = "each candidate mode requirement needs string id and title"
+            raise AdmissionInputError(msg)
+        requirements.append(
+            Requirement(
+                id=mode_requirement["id"],
+                kind="mode",
+                title=mode_requirement["title"],
+                sources=(f"identity.candidate.json#{mode_requirement['id']}",),
+            )
+        )
+
     ids = [item.id for item in requirements]
     if len(ids) != len(set(ids)):
         msg = "candidate manifests produce duplicate requirement ids"
         raise AdmissionInputError(msg)
-    facets = frozenset({"card", "general", "skill"})
+    facets = frozenset({"card", "general", "skill", "mode"})
     return RequirementCatalog(
         name=ruleset,
         version="s0-candidate-2026-12-17",
