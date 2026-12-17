@@ -1,0 +1,26 @@
+class EffectRuntimeError(Exception):
+    """Base class for failures in the effect runtime itself."""
+
+
+class InvalidYieldError(EffectRuntimeError):
+    """A driven program yielded something that is not an Effect."""
+
+
+class DriverStateError(EffectRuntimeError):
+    """A driver was resumed or closed in a state that does not allow it."""
+
+
+class StepBudgetExceeded(EffectRuntimeError):
+    """Diagnostic step budget was exhausted.
+
+    This is not a timeout mechanism. An unbounded synchronous loop never yields
+    to the driver and must be stopped outside this process.
+    """
+
+
+class UnhandledEffectError(EffectRuntimeError):
+    """A handler received an effect it does not understand."""
+
+
+class InvalidSelectionError(EffectRuntimeError):
+    """A decision response is not valid for the offered choice."""

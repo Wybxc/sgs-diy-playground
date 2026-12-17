@@ -1,0 +1,18 @@
+# Python bytecode and build output
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environments and tool caches
+.venv/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.mypy_cache/
+.ty_cache/
+
+# Local traces and agent data
+*.trace.json
+.DS_Store

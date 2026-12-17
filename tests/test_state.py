@@ -1,0 +1,198 @@
+from __future__ import annotations
+
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+
+from sgs.contracts.ids import CardId, PlayerId
+from sgs.engine.scheduler import TurnScheduler
+from sgs.engine.state import GameState, IllegalMoveError, PlayerState, ZoneKind, ZoneRef
+from sgs.rules.fixture.cards import fixture_deck
+
+DECK = ZoneRef(ZoneKind.DECK)
+DISCARD = ZoneRef(ZoneKind.DISCARD)
+HAND1 = ZoneRef(ZoneKind.HAND, PlayerId(1))
+
+
+def fresh_state(card_count: int = 12) -> GameState:
+    cards = fixture_deck()[:card_count]
+    state = GameState(
+        cards,
+        (
+            PlayerState(PlayerId(1), "关羽", 0, 4, 4),
+            PlayerState(PlayerId(2), "张飞", 1, 4, 4),
+        ),
+    )
+    state.place_new_cards(tuple(card.id for card in cards), DECK)
+    return state
+
+
+def test_batch_move_updates_zones_and_locations_together() -> None:
+    state = fresh_state()
+    moves = state.move_cards((CardId(2), CardId(5)), HAND1)
+    assert state.hand(PlayerId(1)) == (CardId(2), CardId(5))
+    assert state.cards_in(DECK) == tuple(CardId(i) for i in (1, 3, 4, 6, 7, 8, 9, 10, 11, 12))
+    assert [(move.card, move.from_zone, move.to_zone) for move in moves] == [
+        (CardId(2), DECK, HAND1),
+        (CardId(5), DECK, HAND1),
+    ]
+    assert state.invariant_violations() == []
+
+
+def test_top_placement_preserves_batch_order() -> None:
+    state = fresh_state(6)
+    state.move_cards((CardId(2), CardId(4), CardId(5)), HAND1)
+    state.move_cards((CardId(4), CardId(2)), DECK, placement="top")
+    assert state.cards_in(DECK) == (
+        CardId(4),
+        CardId(2),
+        CardId(1),
+        CardId(3),
+        CardId(6),
+    )
+    assert state.invariant_violations() == []
+
+
+def test_invalid_batch_leaves_every_zone_unchanged() -> None:
+    state = fresh_state()
+    before = state.snapshot()
+    invalid_calls = [
+        lambda: state.move_cards((CardId(1), CardId(999)), HAND1),
+        lambda: state.move_cards((CardId(1), CardId(1)), HAND1),
+        lambda: state.move_cards((CardId(1),), ZoneRef(ZoneKind.HAND, PlayerId(99))),
+        lambda: state.move_cards((CardId(1),), ZoneRef(ZoneKind.DECK)),
+        lambda: state.move_cards((CardId(1), CardId(1000)), DISCARD),
+    ]
+    for call in invalid_calls:
+        with pytest.raises((IllegalMoveError, KeyError)):
+            call()
+        assert state.snapshot() == before
+        assert state.invariant_violations() == []
+
+
+def test_cards_cannot_be_placed_twice_during_setup() -> None:
+    state = fresh_state(3)
+    with pytest.raises(IllegalMoveError):
+        state.place_new_cards((CardId(1),), HAND1)
+    assert state.invariant_violations() == []
+
+
+@given(st.lists(st.integers(1, 20), min_size=0, max_size=20, unique=True))
+def test_arbitrary_batches_keep_each_physical_card_in_exactly_one_zone(ids: list[int]) -> None:
+    state = fresh_state(20)
+    original = {card for card in state.cards}
+    selected = tuple(CardId(value) for value in ids)
+    state.move_cards(selected, HAND1)
+    assert state.invariant_violations() == []
+    assert set(state.zones[DECK]) | set(state.zones[HAND1]) == original
+    assert set(state.zones[DECK]) & set(state.zones[HAND1]) == set()
+    state.move_cards(selected, DISCARD)
+    assert state.invariant_violations() == []
+    assert set(state.cards_in(DISCARD)) == set(selected)
+
+
+def make_scheduler() -> tuple[TurnScheduler, set[PlayerId]]:
+    alive = {PlayerId(1), PlayerId(2), PlayerId(3)}
+    return (
+        TurnScheduler(
+            ("prepare", "play", "end"),
+            (PlayerId(1), PlayerId(2), PlayerId(3)),
+            lambda p: p in alive,
+        ),
+        alive,
+    )
+
+
+def test_scheduler_cycles_live_players_and_allocates_unique_instances() -> None:
+    scheduler, alive = make_scheduler()
+    jobs = [scheduler.next_phase() for _ in range(3)]
+    assert all(job is not None for job in jobs)
+    sequence = [(job.player, job.phase) for job in jobs if job is not None]
+    assert sequence == [
+        (PlayerId(1), "prepare"),
+        (PlayerId(1), "play"),
+        (PlayerId(1), "end"),
+    ]
+    alive.remove(PlayerId(2))
+    rest = [scheduler.next_phase() for _ in range(3)]
+    assert [(job.player, job.phase) for job in rest if job is not None] == [
+        (PlayerId(3), "prepare"),
+        (PlayerId(3), "play"),
+        (PlayerId(3), "end"),
+    ]
+    ids = [job.phase_id for job in jobs if job is not None]
+    assert len(ids) == len(set(ids))
+
+
+def test_scheduler_records_skip_reason_and_does_not_return_skipped_phase() -> None:
+    scheduler, _alive = make_scheduler()
+    first = scheduler.next_phase()
+    assert first is not None
+    upcoming = scheduler.next_phase()
+    assert upcoming is not None and upcoming.phase == "play"
+    # The scheduler has already returned `upcoming`; skip a queued phase instead.
+    second_turn_prepare_id = first.phase_id + 3
+    scheduler.schedule_skip(second_turn_prepare_id, "prevented by test")
+    following = scheduler.next_phase()
+    assert following is not None and following.phase == "end"
+    next_after = scheduler.next_phase()
+    assert next_after is not None
+    assert (next_after.player, next_after.phase) == (PlayerId(2), "play")
+    assert scheduler.skipped[-1].phase_id == second_turn_prepare_id
+    assert scheduler.skipped[-1].reason == "prevented by test"
+    assert scheduler.skipped[-1].player == PlayerId(2)
+
+
+def test_skip_current_phase_and_invalid_skip_states() -> None:
+    scheduler, _alive = make_scheduler()
+    with pytest.raises(RuntimeError):
+        scheduler.skip_current("nothing")
+    job = scheduler.next_phase()
+    assert job is not None
+    scheduler.skip_current("already in progress")
+    with pytest.raises(ValueError, match="already marked"):
+        scheduler.schedule_skip(job.phase_id, "again")
+
+
+def test_extra_phases_insert_before_the_remaining_current_turn() -> None:
+    scheduler, _alive = make_scheduler()
+    first = scheduler.next_phase()
+    assert first is not None and first.phase == "prepare"
+    inserted = scheduler.insert_extra_phases(
+        first.player, ("extra_one", "extra_two"), round_number=first.round_number
+    )
+    assert len(inserted) == 2
+    jobs = [scheduler.next_phase() for _ in range(4)]
+    assert [(job.phase, job.extra) for job in jobs if job is not None] == [
+        ("extra_one", True),
+        ("extra_two", True),
+        ("play", False),
+        ("end", False),
+    ]
+    assert all(
+        job.player == PlayerId(1) and job.turn_id == first.turn_id
+        for job in jobs
+        if job is not None
+    )
+
+
+def test_extra_turns_run_after_the_current_turn_before_normal_rotation() -> None:
+    scheduler, _alive = make_scheduler()
+    first = scheduler.next_phase()
+    assert first is not None
+    scheduler.insert_extra_turn(PlayerId(3), new_round=True)
+    seen: list[tuple[PlayerId, bool, int]] = []
+    for _ in range(6):
+        job = scheduler.next_phase()
+        assert job is not None
+        seen.append((job.player, job.extra, job.round_number))
+    # The already running turn finishes, then player 3's extra turn starts a new round.
+    assert seen[:2] == [
+        (PlayerId(1), False, first.round_number),
+        (PlayerId(1), False, first.round_number),
+    ]
+    assert [entry[0] for entry in seen[2:]] == [PlayerId(3)] * 3 + [PlayerId(2)]
+    assert all(entry[1] for entry in seen[2:5])
+    assert not seen[5][1]
+    assert all(entry[2] == first.round_number + 1 for entry in seen[2:5])
+    assert seen[5][2] == first.round_number + 2

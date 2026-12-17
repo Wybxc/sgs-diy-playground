@@ -1,0 +1,74 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Literal
+
+from .ids import CardId, PlayerId
+
+
+@dataclass(frozen=True)
+class VisibleCard:
+    id: CardId
+    name: str
+    suit: str
+    rank: int
+
+
+@dataclass(frozen=True)
+class PlayerView:
+    id: PlayerId
+    name: str
+    health: int
+    max_health: int
+    alive: bool
+    hand_count: int
+    hand: tuple[VisibleCard, ...] | None
+    equipment: tuple[VisibleCard, ...] = ()
+    revealed_role: str | None = None
+    faction: str | None = None
+
+
+@dataclass(frozen=True)
+class PublicEvent:
+    sequence: int
+    kind: str
+    actor: PlayerId | None
+    targets: tuple[PlayerId, ...]
+    summary: str
+
+
+@dataclass(frozen=True)
+class Observation:
+    """What one player may know when making a decision.
+
+    The policy receives this value and a ChoiceView. There is no route from
+    either to the engine state.
+    """
+
+    observer: PlayerId
+    turn: int
+    phase: str
+    active_player: PlayerId | None
+    alive: tuple[PlayerId, ...]
+    players: tuple[PlayerView, ...]
+    public_events: tuple[PublicEvent, ...] = ()
+    discard: tuple[VisibleCard, ...] = ()
+    processing: tuple[VisibleCard, ...] = ()
+    deck_count: int = 0
+
+
+@dataclass(frozen=True)
+class DecisionContext:
+    decision_id: int
+    player: PlayerId
+    reason: str
+    turn: int
+    phase: str
+    source_skill: str | None = None
+    event_id: int | None = None
+
+
+@dataclass(frozen=True)
+class DecisionRequest:
+    context: DecisionContext
+    choice_kind: Literal["options", "optional", "subset", "product"]

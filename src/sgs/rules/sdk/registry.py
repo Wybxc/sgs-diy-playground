@@ -1,0 +1,183 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from sgs.contracts.ids import PlayerId, SkillId
+from sgs.engine.events import GameEvent, TriggerInvocation
+from sgs.engine.state import GameState
+
+from .content import ContentBundle
+from .types import (
+    ActiveOffer,
+    ModifierOp,
+    ModifierSpec,
+    SkillDef,
+    VirtualCard,
+)
+
+
+class RuleDefinitionError(Exception):
+    """A rule pack or installed skill is internally inconsistent."""
+
+
+@dataclass(frozen=True)
+class ModifierContribution:
+    skill: SkillId
+    player: PlayerId
+    instance: int
+    layer: int
+    priority: int
+    op: ModifierOp
+    value: int
+
+
+@dataclass(frozen=True)
+class ModifierResult:
+    value: int
+    forbidden: tuple[str, ...]
+    contributions: tuple[ModifierContribution, ...]
+
+
+class RuleBook:
+    """Registry and resolver for one versioned rule pack.
+
+    It implements the engine's trigger-source protocol and owns modifier
+    composition. It contains no policy or statistics code.
+    """
+
+    def __init__(self, bundle: ContentBundle) -> None:
+        """Build an immutable execution view from a resolved content snapshot."""
+
+        self.bundle = bundle
+        self.version = bundle.version
+        self.skills: dict[SkillId, SkillDef] = {}
+        for definition in bundle.skills:
+            self.skills[definition.id] = definition
+
+    def definition(self, skill: SkillId) -> SkillDef:
+        try:
+            return self.skills[skill]
+        except KeyError:
+            msg = f"skill {skill} is not implemented by the selected rule content"
+            raise RuleDefinitionError(msg) from None
+
+    def grants(self, state: GameState, player: PlayerId) -> tuple[tuple[int, SkillDef], ...]:
+        target = state.players[player]
+        return tuple((grant.instance, self.definition(grant.skill)) for grant in target.skills)
+
+    # -- triggers --------------------------------------------------------
+
+    def collect(
+        self, timing: str, event: GameEvent, state: GameState
+    ) -> tuple[TriggerInvocation, ...]:
+        del timing
+        found: list[tuple[tuple[int, int, int, str], TriggerInvocation]] = []
+        for player in state.players.values():
+            for grant in player.skills:
+                definition = self.definition(grant.skill)
+                for spec in definition.triggers:
+                    if spec.timing != event.timing:
+                        continue
+                    key = (-spec.priority, player.seat, grant.instance, str(grant.skill))
+                    found.append(
+                        (
+                            key,
+                            TriggerInvocation(
+                                skill=grant.skill,
+                                player=player.id,
+                                instance=grant.instance,
+                                order=(-spec.priority, player.seat, grant.instance),
+                                handler=spec.handler,
+                            ),
+                        )
+                    )
+        found.sort(key=lambda pair: pair[0])
+        return tuple(invocation for _, invocation in found)
+
+    # -- modifiers -------------------------------------------------------
+
+    def query_modifier(
+        self, key: str, base: int, state: GameState, *, subject: PlayerId
+    ) -> ModifierResult:
+        """Evaluate modifiers that apply to ``subject``'s own rule.
+
+        All modifiers in the slice are owner-scoped (for example a general's
+        own limit on using 杀). Other players' skills are never folded into the
+        subject's result.
+        """
+
+        active: list[
+            tuple[tuple[int, int, int, int, str], ModifierSpec, PlayerId, int, SkillId]
+        ] = []
+        player = state.players[subject]
+        for grant in player.skills:
+            definition = self.definition(grant.skill)
+            for spec in definition.modifiers:
+                if spec.key != key:
+                    continue
+                order = (spec.layer, spec.priority, player.seat, grant.instance, str(grant.skill))
+                active.append((order, spec, player.id, grant.instance, grant.skill))
+        active.sort(key=lambda item: item[0])
+
+        value = base
+        forbidden: list[str] = []
+        contributions: list[ModifierContribution] = []
+        for _, spec, player_id, instance, skill in active:
+            if spec.op is ModifierOp.ADD:
+                if not isinstance(value, int):
+                    msg = f"add modifier {skill} needs an integer value"
+                    raise RuleDefinitionError(msg)
+                value += spec.value
+            elif spec.op is ModifierOp.SET:
+                value = spec.value
+            else:
+                forbidden.append(spec.reason or str(skill))
+            contributions.append(
+                ModifierContribution(
+                    skill,
+                    player_id,
+                    instance,
+                    spec.layer,
+                    spec.priority,
+                    spec.op,
+                    spec.value,
+                )
+            )
+        return ModifierResult(value, tuple(forbidden), tuple(contributions))
+
+    # -- virtual cards and active offers ---------------------------------
+
+    def virtual_cards(
+        self, state: GameState, player: PlayerId, use: str
+    ) -> tuple[VirtualCard, ...]:
+        cards: list[VirtualCard] = []
+        hand = set(state.hand(player))
+        for instance, definition in self.grants(state, player):
+            if definition.view_as is None:
+                continue
+            for card in definition.view_as(state, player, instance, use):
+                if card.use != use or card.source_skill != definition.id:
+                    msg = f"view-as provider for {definition.id} returned an invalid card"
+                    raise RuleDefinitionError(msg)
+                if card.source_instance != instance:
+                    msg = f"view-as provider for {definition.id} returned the wrong instance"
+                    raise RuleDefinitionError(msg)
+                if not card.materials or len(set(card.materials)) != len(card.materials):
+                    msg = f"view-as {definition.id} must use non-empty unique materials"
+                    raise RuleDefinitionError(msg)
+                if not all(material in hand for material in card.materials):
+                    msg = f"view-as {definition.id} proposed materials outside the owner's hand"
+                    raise RuleDefinitionError(msg)
+                cards.append(card)
+        return tuple(cards)
+
+    def active_offers(
+        self, runtime: object, state: GameState, player: PlayerId
+    ) -> tuple[tuple[int, SkillDef, ActiveOffer], ...]:
+        offers: list[tuple[int, SkillDef, ActiveOffer]] = []
+        for instance, definition in self.grants(state, player):
+            if definition.active is None:
+                continue
+            for offer in definition.active.enumerate(runtime, player, instance):
+                offers.append((instance, definition, offer))
+        return tuple(offers)

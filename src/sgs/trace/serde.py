@@ -1,0 +1,230 @@
+from __future__ import annotations
+
+import json
+from dataclasses import replace
+from typing import Any
+
+from sgs.contracts.choice import ChoiceView, OptionView, Selection
+from sgs.contracts.ids import CardId, DecisionId, EventId, PlayerId, SkillId
+from sgs.contracts.trace import (
+    SCHEMA_VERSION,
+    ChanceRecord,
+    DecisionRecord,
+    EventRecord,
+    StateRecord,
+    TraceDocument,
+    TraceRecord,
+)
+
+
+def option_to_dict(option: OptionView) -> dict[str, Any]:
+    return {"handle": option.handle, "label": option.label, "detail": option.detail}
+
+
+def option_from_dict(data: dict[str, Any]) -> OptionView:
+    return OptionView(str(data["handle"]), str(data["label"]), str(data["detail"]))
+
+
+def view_to_dict(view: ChoiceView) -> dict[str, Any]:
+    return {
+        "kind": view.kind,
+        "prompt": view.prompt,
+        "options": [option_to_dict(option) for option in view.options],
+        "children": [view_to_dict(child) for child in view.children],
+        "minimum": view.minimum,
+        "maximum": view.maximum,
+    }
+
+
+def view_from_dict(data: dict[str, Any]) -> ChoiceView:
+    return ChoiceView(
+        kind=data["kind"],
+        prompt=str(data["prompt"]),
+        options=tuple(option_from_dict(item) for item in data["options"]),
+        children=tuple(view_from_dict(item) for item in data["children"]),
+        minimum=int(data["minimum"]),
+        maximum=None if data["maximum"] is None else int(data["maximum"]),
+    )
+
+
+def selection_to_dict(selection: Selection) -> dict[str, Any]:
+    return {
+        "kind": selection.kind,
+        "handle": selection.handle,
+        "items": [selection_to_dict(item) for item in selection.items],
+    }
+
+
+def selection_from_dict(data: dict[str, Any]) -> Selection:
+    return Selection(
+        kind=data["kind"],
+        handle=None if data["handle"] is None else str(data["handle"]),
+        items=tuple(selection_from_dict(item) for item in data["items"]),
+    )
+
+
+def record_to_dict(record: TraceRecord) -> dict[str, Any]:
+    base = {"kind": record.kind, "seq": record.seq}
+    if isinstance(record, StateRecord):
+        return base | {
+            "reason": record.reason,
+            "changes": [
+                {"path": change.path, "before": change.before, "after": change.after}
+                for change in record.changes
+            ],
+        }
+    if isinstance(record, EventRecord):
+        return base | {
+            "id": int(record.id),
+            "parent": None if record.parent is None else int(record.parent),
+            "timing": record.timing,
+            "actor": record.actor,
+            "targets": list(record.targets),
+            "source_card": record.source_card,
+            "source_skill": record.source_skill,
+            "summary": record.summary,
+            "payload": record.payload,
+        }
+    if isinstance(record, DecisionRecord):
+        return base | {
+            "decision_id": int(record.decision_id),
+            "player": record.player,
+            "view": view_to_dict(record.view),
+            "context": record.context,
+            "source_skill": record.source_skill,
+            "selected": None if record.selected is None else selection_to_dict(record.selected),
+            "accepted": record.accepted,
+            "rejection_reason": record.rejection_reason,
+            "event_id": None if record.event_id is None else int(record.event_id),
+        }
+    return base | {
+        "stream": record.stream,
+        "purpose": record.purpose,
+        "lower": record.lower,
+        "upper": record.upper,
+        "result": record.result,
+    }
+
+
+def record_from_dict(data: dict[str, Any]) -> TraceRecord:
+    kind = data["kind"]
+    seq = int(data["seq"])
+    if kind == "state":
+        from sgs.contracts.trace import FieldChange
+
+        return StateRecord(
+            seq,
+            str(data["reason"]),
+            tuple(
+                FieldChange(str(item["path"]), item["before"], item["after"])
+                for item in data["changes"]
+            ),
+        )
+    if kind == "event":
+        return EventRecord(
+            seq=seq,
+            id=EventId(int(data["id"])),
+            parent=None if data["parent"] is None else EventId(int(data["parent"])),
+            timing=str(data["timing"]),
+            actor=None if data["actor"] is None else PlayerId(int(data["actor"])),
+            targets=tuple(PlayerId(int(player)) for player in data["targets"]),
+            source_card=None if data["source_card"] is None else CardId(int(data["source_card"])),
+            source_skill=None
+            if data["source_skill"] is None
+            else SkillId(str(data["source_skill"])),
+            summary=str(data["summary"]),
+            payload=dict(data["payload"]),
+        )
+    if kind == "decision":
+        raw_selection = data["selected"]
+        return DecisionRecord(
+            seq=seq,
+            decision_id=DecisionId(int(data["decision_id"])),
+            player=PlayerId(int(data["player"])),
+            view=view_from_dict(data["view"]),
+            context=str(data["context"]),
+            source_skill=None
+            if data["source_skill"] is None
+            else SkillId(str(data["source_skill"])),
+            selected=None if raw_selection is None else selection_from_dict(raw_selection),
+            accepted=bool(data["accepted"]),
+            rejection_reason=None
+            if data["rejection_reason"] is None
+            else str(data["rejection_reason"]),
+            event_id=None if data.get("event_id") is None else EventId(int(data["event_id"])),
+        )
+    if kind == "chance":
+        return ChanceRecord(
+            seq=seq,
+            stream=str(data["stream"]),
+            purpose=str(data["purpose"]),
+            lower=int(data["lower"]),
+            upper=int(data["upper"]),
+            result=int(data["result"]),
+        )
+    msg = f"unknown trace record kind {kind!r}"
+    raise ValueError(msg)
+
+
+def document_to_dict(document: TraceDocument) -> dict[str, Any]:
+    return {
+        "schema_version": document.schema_version,
+        "game_id": document.game_id,
+        "rules_version": document.rules_version,
+        "seed": document.seed,
+        "policies": dict(document.policies),
+        "initial_state": document.initial_state,
+        "records": [record_to_dict(record) for record in document.records],
+        "final_state": document.final_state,
+        "outcome": document.outcome,
+        "scenario": document.scenario,
+    }
+
+
+def document_from_dict(data: dict[str, Any]) -> TraceDocument:
+    version = int(data["schema_version"])
+    if version != SCHEMA_VERSION:
+        msg = f"unsupported trace schema version {version}; expected {SCHEMA_VERSION}"
+        raise ValueError(msg)
+    return TraceDocument(
+        game_id=str(data["game_id"]),
+        rules_version=str(data["rules_version"]),
+        seed=int(data["seed"]),
+        policies={str(key): str(value) for key, value in data["policies"].items()},
+        initial_state=dict(data["initial_state"]),
+        records=tuple(record_from_dict(item) for item in data["records"]),
+        final_state=data["final_state"],
+        outcome=data["outcome"],
+        schema_version=version,
+        scenario=dict(data.get("scenario", {})),
+    )
+
+
+def document_to_json(document: TraceDocument, *, indent: int | None = None) -> str:
+    return json.dumps(
+        document_to_dict(document), ensure_ascii=False, indent=indent, sort_keys=False
+    )
+
+
+def document_from_json(text: str) -> TraceDocument:
+    return document_from_dict(json.loads(text))
+
+
+def with_replaced_selection(
+    document: TraceDocument, record: DecisionRecord, selection: Selection
+) -> TraceDocument:
+    """Test and analysis helper; never mutates the original document."""
+
+    records = tuple(
+        replace(item, selected=selection) if item is record else item for item in document.records
+    )
+    return replace(document, records=records)
+
+
+def with_replaced_chance(
+    document: TraceDocument, record: ChanceRecord, result: int
+) -> TraceDocument:
+    records = tuple(
+        replace(item, result=result) if item is record else item for item in document.records
+    )
+    return replace(document, records=records)

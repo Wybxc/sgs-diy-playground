@@ -1,0 +1,57 @@
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
+from typing import Any, Protocol
+
+from sgs.contracts.ids import CardId, EventId, PlayerId, SkillId
+
+from .state import GameState
+
+TriggerHandler = Callable[[Any, "GameEvent", PlayerId, int | None], Awaitable[None]]
+
+
+@dataclass
+class GameEvent:
+    id: EventId
+    timing: str
+    parent: EventId | None
+    actor: PlayerId | None
+    targets: tuple[PlayerId, ...]
+    source_card: CardId | None
+    source_skill: SkillId | None
+    summary: str
+    payload: dict[str, Any] = field(default_factory=dict)
+    cancelled: bool = False
+
+
+@dataclass(frozen=True)
+class TriggerInvocation:
+    """One skill instance participating in a timing.
+
+    ``instance`` set to ``None`` marks a mode or rule-level listener that is not
+    tied to a skill grant. A granted listener is skipped if its grant was
+    removed before its turn in the window.
+    """
+
+    skill: SkillId
+    player: PlayerId
+    instance: int | None
+    order: tuple[int, ...]
+    handler: TriggerHandler
+
+
+class TriggerSource(Protocol):
+    """Rule-side collector for one event timing."""
+
+    def collect(
+        self, timing: str, event: GameEvent, state: GameState
+    ) -> tuple[TriggerInvocation, ...]:
+        """Return participants in settlement order.
+
+        This is called once when a window opens. The returned tuple is a
+        snapshot: skills acquired during the window do not join it unless the
+        rule pack explicitly builds a different settlement mechanism.
+        """
+
+        raise NotImplementedError
