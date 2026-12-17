@@ -9,6 +9,7 @@ from .actions import (
     DiscardSelectedCards,
     DrawCards,
     Judge,
+    RecoverHealth,
     option,
 )
 from .cards import RED_SUITS, SUIT_SYMBOLS, Suit, describe, is_red
@@ -24,6 +25,7 @@ from .damage import (
 )
 from .errors import InvocationClosedError, RuleViolation
 from .player import BoundPlayer, PlayerRef
+from .recovery import RecoveryOutcome
 from .skill import SkillContext
 from .view import ViewContext
 
@@ -48,6 +50,8 @@ __all__ = [
     "InvocationClosedError",
     "Judge",
     "PlayerRef",
+    "RecoverHealth",
+    "RecoveryOutcome",
     "RuleContext",
     "RuleViolation",
     "SkillContext",

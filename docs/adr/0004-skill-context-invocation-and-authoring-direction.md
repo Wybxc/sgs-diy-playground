@@ -1,6 +1,6 @@
 # ADR-0004：技能绑定上下文、发动归因与浅嵌入作者 DSL 方向
 
-- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义与 BoundPlayer 作者纵切片已实现；刚烈整段方法已使用完整绑定 self；制衡已采用提交前参数、显式提交/拒绝记录与声明次数，仍保留过渡 offer；Selector、EventPattern、通用提交原语、RuleQuery 等仍是设计
+- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复与 BoundPlayer 作者纵切片已实现；刚烈整段方法已使用完整绑定 self；制衡已采用提交前参数、显式提交/拒绝记录与声明次数，仍保留过渡 offer；Selector、EventPattern、通用提交原语、RuleQuery 等仍是设计
 - 日期：2026-12-17
 - 关联：[ADR-0003](0003-domain-operations-and-typed-settlement.md)、[统一设计草案](../proposals/authoring-dsl-draft.md)、[架构说明](../architecture.md)
 
@@ -42,7 +42,7 @@
 
 新增 `sgs.rules.authoring` 公开入口，仅导出当前真实可用项。`DealDamage`、`DiscardHandCards`、`DrawCards`（由 `draw_with_recycle` 返回）与 `Judge` 是冻结 dataclass Action：构造、值比较/哈希、显式 `available(ctx)` 不写状态；`describe` 输出策略安全的结构化参数，纯 `execute(ctx)` 重新校验并委托领域结算。`bind(ctx)` 返回独立 `BoundAction(action, context)`，不再是同一个 dataclass 的可选字段。纯 Action 可独立绑定多局；BoundAction 没有 `bind`，绑定的上下文与 Invocation 结束即拒绝可用性查询、描述归因操作或执行。自动来源技能由绑定上下文解析，不会在纯 Action 中固化后借换绑另用。`OptionView.action: ActionView | None` 使策略看到行动种类与公开参数，不暴露内部值或隐藏牌，随决策进入 v4 Trace。
 
-`option` + `choose_one` 自动排除当前不可用的行动，再使用现有不透明 Choice 询问，取得内部 Action 后在执行前重新检查。显式 `auto_single=True` 允许调用方在仅一个行动可用时直接重新校验并执行，不产生多余决策；默认仍询问。刚烈第二段选项已通过 SkillContext 迁移：ActionView 自动带来源技能，弃牌/伤害可用性由 Action 判断，仅伤害可用时不询问，两选项时标签和决策结构保持兼容。可用不代表效果发生：测试覆盖合法伤害在 before 窗口被防止。当前有伤害、单手牌弃置、摸牌回收与判定四类 Action；其他摸牌路径仍可直接使用引擎或夹具兼容入口。随后补充普通是非原语 `confirm`：显式可读标签编译为 Options，SkillContext 自动归因，不附带发动提交。普通 `confirm` 仍不附带提交。尚未实现任意 coroutine factory、`choose_dependent`、通用 `when`、`invoke/commit_skill`、atomically committing active choice、完整 Selector/EventPattern 或把现有四名武将全部迁到新决策原语。
+`option` + `choose_one` 自动排除当前不可用的行动，再使用现有不透明 Choice 询问，取得内部 Action 后在执行前重新检查。显式 `auto_single=True` 允许调用方在仅一个行动可用时直接重新校验并执行，不产生多余决策；默认仍询问。刚烈第二段选项已通过 SkillContext 迁移：ActionView 自动带来源技能，弃牌/伤害可用性由 Action 判断，仅伤害可用时不询问，两选项时标签和决策结构保持兼容。可用不代表效果发生：测试覆盖合法伤害在 before 窗口被防止。当时有伤害、单手牌弃置、摸牌回收与判定四类 Action（现另有受限回复 `RecoverHealth` 及已选牌弃置）；其他摸牌路径仍可直接使用引擎或夹具兼容入口。随后补充普通是非原语 `confirm`：显式可读标签编译为 Options，SkillContext 自动归因，不附带发动提交。普通 `confirm` 仍不附带提交。尚未实现任意 coroutine factory、`choose_dependent`、通用 `when`、`invoke/commit_skill`、atomically committing active choice、完整 Selector/EventPattern 或把现有四名武将全部迁到新决策原语。
 
 ### 7. 作者纵切片首段：BoundAction、PlayerRef 与 BoundPlayer
 
@@ -61,6 +61,12 @@
 `DiscardSelectedCards` / `BoundPlayer.discard_selected(selected, message=...)` 是提交后支付成本的窄领域 Action：只接受 `SelectedCards`，再次核对每张牌仍属于该角色手牌或装备区，原子移入弃牌堆，不二次询问；公开 `ActionView` 不含实体牌 ID。制衡已迁到此路径：`SelectOwnCards(zones={HAND, EQUIPMENT}, minimum=1, key="discard")` 在提交前选定手牌及装备区牌；提交并扣次数后，handler 不再读取阶段/次数或自设计数，仅调用 `discard_selected`、`draw(len(selected.cards))`、`record_use`。其可用性 offer 仍是只读 `RuleContext` 方法，所以不声称全部主动入口已声明化；黄盖仍用旧 `(self, offer)` 路径，没有 `committed` 记录。普通 `confirm` 仍只是是非询问；`invoke/commit_skill`、其他时机/次数类型、完整结构化 ActionView 观察者投影、Selector、EventPattern 与 RuleQuery 未实现。
 
 Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧版本和未知状态显式拒绝，不推断兼容。`GameRuntime` 新增显式提交/拒绝记录原语；旧触发和旧主动路径行为不变。`tests/test_active_commit.py` 覆盖手牌+装备区实际弃置及 Trace 次序、声明次数/自动过滤 offer、非法参数不扣次不提交、可选选空拒绝且可再次尝试、提交后失败保留提交与次数；既有整局重放与结构化往返测试在 v5 下校验。
+
+### 9. 受限回复领域操作与作者 Action（2026-12-17）
+
+为后续正式回复效果补可组合的运行时原语，新增 `sgs.rules.domain.recovery.RecoveryOutcome` 与 `recover_health(ctx, target, amount, reason=..., actor=..., source_skill=...)`。它只处理存活目标、正整数请求与未满体力，实际回复量为 `min(amount, max_health - health)`，通过引擎原子 `change_health` 写入，并派发 `healed` 事件；事件载荷记录 target/before/after/requested/recovered。非法目标、死亡或满体力、非正/布尔/非整数量以 `RuleViolation` 拒绝且不写状态。这是通用运行时能力，不自行决定濒死窗口、卡牌合法性、属性/技能加成或正式历史版本时序。
+
+`RecoverHealth` 是不可变惰性 `Action[RecoveryOutcome]`，可显式 `available/describe/execute(ctx)`，公开 `ActionView(kind="recover_health", target, amount, source_skill)` 不含隐藏信息。`RuleContext.recover_health` / `SkillContext.recover_health` 及 `BoundPlayer.recover(target, amount, message=...)` 返回绑定 Action；归属由绑定 SkillContext 自动解析，动作纯值本身不固化来源。关闭 Invocation 后工厂与已绑定执行均拒绝。夹具 `use_mend` 的正常回复分支已改走 `recover_health`，仅在 `before < max_health` 时调用；满体力直接 use_mend 的退化 no-op 保留旧事件，不冒充通用 Action 合法。普通 `confirm`、濒死救援顺序、桃的完整目标与使用流程仍未因此冻结；这也不是正式卡牌覆盖。
 
 ## 仍然未完成/后续顺序
 

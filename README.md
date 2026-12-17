@@ -5,7 +5,7 @@
 ## 现在能做什么
 
 - 面向作者的领域层：武将只依赖 SDK、领域操作与公共契约，不直接接引擎运行时、牌区或事件 payload；`RuleContext` 提供受控领域操作，`SkillContext` 绑定当前技能拥有者、授予实例与发动作用域，自动传播技能归因并拒绝作用域结束后的操作。伤害提案不可变，写入由窗口内 `DamageEditor` 独占，结果区分即时扣血与最终体力。
-- 行动语义首段：`sgs.rules.authoring` 公开当前已实现的作者接口；`DealDamage`/`DiscardHandCards`/`DrawCards`/`Judge` 是不可变惰性 Action，可检查可用性、给出不含隐藏牌的 `ActionView`，执行时重新校验。`choose_one` 只向策略提供当前可用行动，自动过滤不可用选项，并记录其结构化语义；`ActionView` 由 Trace v5 保留。纯 Action 与不可重绑的 `BoundAction` 已分离；`PlayerRef`/`BoundPlayer` 将稳定角色身份与短生命周期技能权限组合，刚烈的第二段弃牌或受伤已用绑定 `self`/`source` 写成 `source.choose_one(... source.discard_hand(...) self.damage(...))`，刚烈整段方法已不再接收 `ctx`：显式 `self.confirm` 询问、惰性 `self.judge`、`source.choose_one` 择优与 `self.damage` 均经绑定角色完成。关闭 Invocation 后代理读与行动均拒绝。制衡已改为在提交前用 `SelectOwnCards` 声明可选牌区/数量，经 `active_execute(..., parameters=..., limit=OncePerTurn())` 接受手牌或装备区牌后才写入 `committed`；`discard_selected` 原子弃置已选牌，随后摸等量牌。
+- 行动语义首段：`sgs.rules.authoring` 公开当前已实现的作者接口；`DealDamage`/`DiscardHandCards`/`DrawCards`/`Judge`/`RecoverHealth` 是不可变惰性 Action，可检查可用性、给出不含隐藏牌的 `ActionView`，执行时重新校验。`choose_one` 只向策略提供当前可用行动，自动过滤不可用选项，并记录其结构化语义；`ActionView` 由 Trace v5 保留。纯 Action 与不可重绑的 `BoundAction` 已分离；`PlayerRef`/`BoundPlayer` 将稳定角色身份与短生命周期技能权限组合，刚烈的第二段弃牌或受伤已用绑定 `self`/`source` 写成 `source.choose_one(... source.discard_hand(...) self.damage(...))`，刚烈整段方法已不再接收 `ctx`：显式 `self.confirm` 询问、惰性 `self.judge`、`source.choose_one` 择优与 `self.damage` 均经绑定角色完成。关闭 Invocation 后代理读与行动均拒绝。制衡已改为在提交前用 `SelectOwnCards` 声明可选牌区/数量，经 `active_execute(..., parameters=..., limit=OncePerTurn())` 接受手牌或装备区牌后才写入 `committed`；`discard_selected` 原子弃置已选牌，随后摸等量牌。`RecoverHealth` / `BoundPlayer.recover` 以领域恢复操作回复体力，最多补到体力上限，返回请求量、前后体力与实际回复量，并对死亡、满体力、非正整数拒绝；夹具正常回复路径的【桃】也已复用同一恢复操作，普通 `confirm`、濒死结算等正式规则仍未冻结。
 - 无事件循环的 one-shot Effect 驱动：`src/sgs/effects`。规则与策略使用不同的处理器，未知效果显式报错。
 - 规则侧 `Choice`／公开 `ChoiceView` 分离：选项句柄按决策签发，不含内部值或谓词；策略返回纯数据 `Selection`，规则再次校验。
 - 私有状态、原子批量移牌、嵌套事件与父事件链、调度器、修正器确定性组合、技能授予实例。
@@ -30,7 +30,7 @@
 | 规则无关内核 | `sgs.engine` | 只依赖 `effects`、`contracts`，不导入规则、策略或轨迹 |
 | 三国杀领域操作 | `sgs.rules.domain` | `RuleContext`、只读 `ViewContext`、类型化伤害窗口与弃牌/判定/回复等领域操作；当前语义仍为夹具配置 |
 | 武将作者 API、规则 SDK 与内容快照 | `sgs.rules.sdk`、`sgs.rules.domain` | `General` 子类编译为不可变定义；`SkillContext` 绑定发动并自动归因；扩展包、依赖校验与 `RuleBook` |
-| 作者体验与行动语义 | `sgs.rules.authoring`；[设计草案](docs/proposals/authoring-dsl-draft.md) | 已实现伤害/弃牌/摸牌/判定 Action、ActionView、`choose_one`、普通 `confirm` 与首个 `PlayerRef`/`BoundPlayer`/`BoundAction` 作者纵切片；刚烈以绑定玩家代理完成显式确认、判定、择优并分开玩家提示、结算消息和局部 key，不再由作者传递 ctx。Selector、EventPattern、主动技参数提交与发动提交点等仍是设计。制衡的主动执行也已用 BoundPlayer 写次数、弃牌、摸牌与使用记录，但参数仍在进入后选择，offer 枚举/关羽/张飞仍用过渡入口。新增第五个真实技能黄盖「苦肉」：可重复主动失去体力，濒死救援后继续摸牌，未以此宣称正式规则覆盖。新增第六个真实技能周瑜「英姿」：通用摸牌数修正，在真实摸牌阶段令拥有者摸3张而对手仍摸2张 |
+| 作者体验与行动语义 | `sgs.rules.authoring`；[设计草案](docs/proposals/authoring-dsl-draft.md) | 已实现伤害/弃牌/摸牌/判定/受限回复 Action、ActionView、`choose_one`、普通 `confirm` 与 `PlayerRef`/`BoundPlayer`/`BoundAction`；刚烈以绑定角色完成显式确认、判定与择优。制衡使用提交前 `SelectOwnCards`（手牌/装备区）、`OncePerTurn` 和 Trace v5 `committed`/`declined`，以 `discard_selected` 执行已选牌弃置；黄盖仍走旧入口。恢复操作现为 `RecoverHealth`/`BoundPlayer.recover`，具有请求/实际回复结果与满体力/死亡校验，并接入夹具正常【桃】回复路径。既有六个真实技能的最低行为仍是夹具语义，Selector、EventPattern、通用提交原语与正式覆盖未完成 |
 | 可信扩展装载 | `sgs.rules.sdk.loader`（`sgs.extensions` 兼容导出） | 按源码 SHA-256 隔离模块名；不提供安全沙箱 |
 | 武将内容 | 顶层 `generals/`，在 `src/sgs` 之外 | 一名武将＝一个类，技能是该类的装饰方法；模拟器不导入具体武将 |
 | 策略 | `sgs.strategy` | 只能用 `contracts` 与自身 SDK，禁止导入 `engine`、`rules` |

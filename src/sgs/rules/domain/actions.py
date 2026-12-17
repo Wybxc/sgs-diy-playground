@@ -24,6 +24,7 @@ from .errors import RuleViolation
 if TYPE_CHECKING:
     from .context import RuleContext
     from .damage import DamageOutcome
+    from .recovery import RecoveryOutcome
 
 
 def _require_context(ctx: RuleContext | None) -> RuleContext:
@@ -174,6 +175,54 @@ class DealDamage(Action["DamageOutcome"]):
             nature=self.nature,
             card=self.card,
             source_skill=self._effective_skill(ctx),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class RecoverHealth(Action["RecoveryOutcome"]):
+    """Recover positive health up to a living target's maximum; never exceeds it."""
+
+    target: PlayerId
+    amount: int
+    reason: str
+    actor: PlayerId | None = None
+    source_skill: SkillId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("RecoverHealth needs a non-empty visible reason")
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        from .recovery import validate_recovery
+
+        validate_recovery(ctx, self.target, self.amount)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "recover_health",
+            (
+                ("target", int(self.target)),
+                ("amount", self.amount),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> RecoveryOutcome:
+        from .recovery import recover_health
+
+        return await recover_health(
+            ctx,
+            self.target,
+            self.amount,
+            reason=self.reason,
+            source_skill=self._effective_skill(ctx),
+            actor=self.actor,
         )
 
 
@@ -479,6 +528,7 @@ __all__ = [
     "DiscardSelectedCards",
     "DrawCards",
     "Judge",
+    "RecoverHealth",
     "option",
     "validate_discard_request",
 ]

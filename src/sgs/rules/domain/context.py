@@ -29,6 +29,7 @@ if TYPE_CHECKING:
 
     from .actions import ActionOption, BoundAction
     from .damage import DamageNature, DamageOutcome
+    from .recovery import RecoveryOutcome
 
 
 _T = TypeVar("_T")
@@ -231,6 +232,27 @@ class RuleContext:
             amount=amount,
             nature=DamageNature.NORMAL if nature is None else nature,
             card=card,
+            source_skill=source_skill,
+        ).bind(self)
+
+    def recover_health(
+        self,
+        target: PlayerId,
+        amount: int,
+        *,
+        reason: str,
+        actor: PlayerId | None = None,
+        source_skill: SkillId | None = None,
+    ) -> BoundAction[RecoveryOutcome]:
+        """Return a lazy bounded recovery action; legality is rechecked on execution."""
+
+        from .actions import RecoverHealth
+
+        return RecoverHealth(
+            target=target,
+            amount=amount,
+            reason=reason,
+            actor=actor,
             source_skill=source_skill,
         ).bind(self)
 

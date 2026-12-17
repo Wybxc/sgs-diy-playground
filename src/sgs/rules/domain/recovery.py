@@ -2,15 +2,92 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.state import ZoneKind, ZoneRef
 
 from .errors import RuleViolation
 
 if TYPE_CHECKING:
     from .context import RuleContext
+
+
+@dataclass(frozen=True, slots=True)
+class RecoveryOutcome:
+    """Result of one bounded recovery attempt; only ``recovered`` changed health."""
+
+    target: PlayerId
+    requested: int
+    health_before: int
+    health_after: int
+    recovered: int
+
+
+def validate_recovery(ctx: RuleContext, target: PlayerId, amount: int) -> None:
+    """Reject malformed amounts, dead targets, and recovery at full health."""
+
+    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
+        msg = f"recovery amount must be a positive integer, got {amount!r}"
+        raise RuleViolation(msg)
+    state = ctx._engine.state
+    if target not in state.players:
+        msg = f"unknown recovery target {target!r}"
+        raise RuleViolation(msg)
+    player = state.players[target]
+    if not player.alive:
+        msg = f"dead player {target!r} cannot recover health"
+        raise RuleViolation(msg)
+    if player.health >= player.max_health:
+        msg = f"player {target!r} is already at full health"
+        raise RuleViolation(msg)
+
+
+async def recover_health(
+    ctx: RuleContext,
+    target: PlayerId,
+    amount: int,
+    *,
+    reason: str,
+    source_skill: SkillId | None = None,
+    actor: PlayerId | None = None,
+) -> RecoveryOutcome:
+    """Recover up to ``amount`` health without exceeding the target's maximum.
+
+    This is a generic domain operation for the non-official runtime profile.
+    It does not itself decide whether dying, a card, or a skill may call it.
+    """
+
+    validate_recovery(ctx, target, amount)
+    if not isinstance(reason, str) or not reason.strip():
+        msg = "recovery needs a non-empty visible reason"
+        raise RuleViolation(msg)
+    engine = ctx._engine
+    before = engine.state.players[target].health
+    maximum = engine.state.players[target].max_health
+    recovered = min(amount, maximum - before)
+    if recovered <= 0:
+        msg = "recovery validation produced no recoverable health"
+        raise RuleViolation(msg)
+    engine.change_health(target, recovered, reason=reason)
+    after = engine.state.players[target].health
+    outcome = RecoveryOutcome(target, amount, before, after, recovered)
+    await engine.dispatch(
+        "healed",
+        actor=target if actor is None else actor,
+        targets=(target,),
+        source_skill=source_skill,
+        summary=f"{engine.state.players[target].name} 回复体力",
+        payload={
+            "target": int(target),
+            "before": before,
+            "after": after,
+            "requested": amount,
+            "recovered": recovered,
+        },
+    )
+    return outcome
 
 
 async def use_mend(
@@ -50,19 +127,29 @@ async def use_mend(
         before = engine.player(target).health
         maximum = engine.player(target).max_health
         if before < maximum:
-            engine.change_health(target, 1, reason="【桃】回复体力")
-        await engine.dispatch(
-            "healed",
-            actor=user,
-            targets=(target,),
-            summary=f"{engine.player(target).name} 回复体力",
-            payload={
-                "user": int(user),
-                "target": int(target),
-                "before": before,
-                "after": engine.player(target).health,
-            },
-        )
+            await recover_health(
+                ctx,
+                target,
+                1,
+                reason="【桃】回复体力",
+                source_skill=ctx._bound_source_skill(),
+                actor=user,
+            )
+        else:
+            # Preserve the fixture's observable no-op for a degenerate direct
+            # use at full health; the generic RecoverHealth action rejects it.
+            await engine.dispatch(
+                "healed",
+                actor=user,
+                targets=(target,),
+                summary=f"{engine.player(target).name} 回复体力",
+                payload={
+                    "user": int(user),
+                    "target": int(target),
+                    "before": before,
+                    "after": engine.player(target).health,
+                },
+            )
 
     await engine.dispatch(
         "card_used",

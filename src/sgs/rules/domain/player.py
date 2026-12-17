@@ -22,6 +22,7 @@ if TYPE_CHECKING:
 
     from .actions import ActionOption, BoundAction
     from .damage import DamageNature, DamageOutcome
+    from .recovery import RecoveryOutcome
     from .skill import SkillContext
 
 
@@ -136,6 +137,24 @@ class BoundPlayer:
             _target_id(target),
             amount,
             nature=nature,
+        )
+
+    def recover(
+        self,
+        target: BoundPlayer | PlayerRef,
+        amount: int,
+        *,
+        message: str | None = None,
+    ) -> BoundAction[RecoveryOutcome]:
+        """Recover a bound target's health lazily, capped at its maximum."""
+
+        self._context._ensure_open()
+        reason = f"令目标回复{amount}点体力" if message is None else message
+        return self._context.recover_health(
+            _target_id(target),
+            amount,
+            reason=reason,
+            actor=self.id,
         )
 
     def discard_hand(
