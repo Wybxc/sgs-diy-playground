@@ -1,0 +1,427 @@
+"""Static admission gate for formal experiments (S0.6).
+
+The fixture is deliberately *not* an input here. A formal run may start only
+when a frozen requirement catalog is fully covered by a ledger bound to that
+exact catalog. Coverage claims are declarations with implementation and test
+references; this module validates their completeness and provenance binding,
+not whether a test passes or whether an effect implementation is correct. CI
+must run the referenced tests, and human review still owns rule correctness.
+
+A candidate manifest or an empty/incomplete ledger always produces a blocked
+report. No policy, seed, or CLI flag can bypass these conditions.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Literal
+
+LEDGER_SCHEMA = "sgs.coverage-ledger/1"
+REPORT_SCHEMA = "sgs.experiment.admission-report/1"
+CARDS_SCHEMA = "sgs.s0.card-manifest.candidate/1"
+GENERALS_SCHEMA = "sgs.s0.general-roster.candidate/1"
+CANDIDATE_STATUS = "candidate-not-locked"
+FROZEN_STATUS = "frozen"
+
+# Formal runs need all of these; candidate manifests currently supply only the
+# first three. Mode/timing contracts remain separate S0 work.
+REQUIRED_FACETS = frozenset({"card", "general", "skill", "mode", "timing"})
+ReportStatus = Literal["admitted", "blocked"]
+
+
+class AdmissionInputError(ValueError):
+    """A manifest or ledger cannot be interpreted under its declared schema."""
+
+
+class ExperimentNotAdmitted(Exception):
+    """A formal experiment attempted to start without a complete frozen ruleset."""
+
+    def __init__(self, report: AdmissionReport) -> None:
+        self.report = report
+        first = report.issues[0] if report.issues else None
+        detail = "no issues recorded" if first is None else f"{first.code}: {first.detail}"
+        super().__init__(f"formal experiment blocked by rules coverage gate ({detail})")
+
+
+@dataclass(frozen=True, slots=True)
+class Requirement:
+    """One testable obligation derived from a ruleset manifest."""
+
+    id: str
+    kind: str
+    title: str
+    sources: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class RequirementCatalog:
+    name: str
+    version: str
+    status: str
+    requirements: tuple[Requirement, ...]
+    facets: frozenset[str] = frozenset()
+
+    @property
+    def digest(self) -> str:
+        """Digest binding a ledger to exact requirement identities and content."""
+
+        payload = {
+            "name": self.name,
+            "version": self.version,
+            "requirements": [
+                {
+                    "id": item.id,
+                    "kind": item.kind,
+                    "title": item.title,
+                    "sources": list(item.sources),
+                }
+                for item in self.requirements
+            ],
+        }
+        encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class CoverageClaim:
+    """Declared implementation and test references for one requirement."""
+
+    requirement_id: str
+    implementation: str
+    tests: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class CoverageLedger:
+    ruleset: str
+    catalog_digest: str
+    entries: tuple[CoverageClaim, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class AdmissionIssue:
+    code: str
+    subject: str
+    detail: str
+
+    def to_dict(self) -> dict[str, str]:
+        return {"code": self.code, "subject": self.subject, "detail": self.detail}
+
+
+@dataclass(frozen=True, slots=True)
+class AdmissionReport:
+    status: ReportStatus
+    ruleset: str
+    ruleset_version: str
+    required: int
+    covered: int
+    missing: tuple[str, ...]
+    issues: tuple[AdmissionIssue, ...]
+
+    @property
+    def admitted(self) -> bool:
+        return self.status == "admitted"
+
+    def require(self) -> None:
+        """Raise unless the report admits a formal experiment."""
+
+        if not self.admitted:
+            raise ExperimentNotAdmitted(self)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema": REPORT_SCHEMA,
+            "status": self.status,
+            "ruleset": self.ruleset,
+            "ruleset_version": self.ruleset_version,
+            "required": self.required,
+            "covered": self.covered,
+            "missing": list(self.missing),
+            "issues": [issue.to_dict() for issue in self.issues],
+        }
+
+
+def _read_object(path: Path) -> dict[str, Any]:
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        msg = f"cannot read JSON object {path}: {error}"
+        raise AdmissionInputError(msg) from error
+    if not isinstance(raw, dict):
+        msg = f"{path} must contain a JSON object"
+        raise AdmissionInputError(msg)
+    return raw
+
+
+def load_candidate_catalog(
+    manifest_dir: Path, *, ruleset: str = "standard-military"
+) -> RequirementCatalog:
+    """Derive behavior requirements from the checked-in candidate S0 manifests.
+
+    Card effects are requirements per card name (one implementation covers all
+    of its physical copies); every physical card ID stays attached as a source.
+    Each general and each of its listed skills is also a separate obligation.
+    Only the card/general/skill facets are present in this candidate snapshot.
+    """
+
+    cards_doc = _read_object(manifest_dir / "cards.candidate.json")
+    generals_doc = _read_object(manifest_dir / "generals.candidate.json")
+    if cards_doc.get("schema") != CARDS_SCHEMA or cards_doc.get("status") != CANDIDATE_STATUS:
+        msg = "cards.candidate.json is not the expected candidate card manifest"
+        raise AdmissionInputError(msg)
+    if (
+        generals_doc.get("schema") != GENERALS_SCHEMA
+        or generals_doc.get("status") != CANDIDATE_STATUS
+    ):
+        msg = "generals.candidate.json is not the expected candidate general roster"
+        raise AdmissionInputError(msg)
+    raw_cards = cards_doc.get("cards")
+    raw_generals = generals_doc.get("generals")
+    if not isinstance(raw_cards, list) or not isinstance(raw_generals, list):
+        msg = "candidate manifests need card and general lists"
+        raise AdmissionInputError(msg)
+
+    requirements: list[Requirement] = []
+    by_card_name: dict[str, list[str]] = {}
+    for card in raw_cards:
+        if (
+            not isinstance(card, dict)
+            or not isinstance(card.get("id"), str)
+            or not isinstance(card.get("name"), str)
+        ):
+            msg = "each candidate card needs string id and name"
+            raise AdmissionInputError(msg)
+        by_card_name.setdefault(card["name"], []).append(card["id"])
+    for card_name, physical_ids in by_card_name.items():
+        requirements.append(
+            Requirement(
+                id=f"card-rule:{card_name}",
+                kind="card",
+                title=f"{card_name}（{len(physical_ids)} 张实体牌）",
+                sources=tuple(f"cards.candidate.json#{card_id}" for card_id in physical_ids),
+            )
+        )
+
+    for general in raw_generals:
+        if (
+            not isinstance(general, dict)
+            or not isinstance(general.get("id"), str)
+            or not isinstance(general.get("name"), str)
+            or not isinstance(general.get("skills"), list)
+        ):
+            msg = "each candidate general needs string id, name, and a skill list"
+            raise AdmissionInputError(msg)
+        general_id = general["id"]
+        general_name = general["name"]
+        requirements.append(
+            Requirement(
+                id=f"general:{general_id}",
+                kind="general",
+                title=general_name,
+                sources=(f"generals.candidate.json#{general_id}",),
+            )
+        )
+        for skill_name in general["skills"]:
+            if not isinstance(skill_name, str) or not skill_name:
+                msg = f"general {general_id} has an invalid skill name"
+                raise AdmissionInputError(msg)
+            requirements.append(
+                Requirement(
+                    id=f"skill:{general_id}:{skill_name}",
+                    kind="skill",
+                    title=f"{general_name}·{skill_name}",
+                    sources=(f"generals.candidate.json#{general_id}/{skill_name}",),
+                )
+            )
+
+    ids = [item.id for item in requirements]
+    if len(ids) != len(set(ids)):
+        msg = "candidate manifests produce duplicate requirement ids"
+        raise AdmissionInputError(msg)
+    facets = frozenset({"card", "general", "skill"})
+    return RequirementCatalog(
+        name=ruleset,
+        version="s0-candidate-2026-12-17",
+        status=CANDIDATE_STATUS,
+        requirements=tuple(requirements),
+        facets=facets,
+    )
+
+
+def load_ledger(path: Path) -> CoverageLedger:
+    raw = _read_object(path)
+    if raw.get("schema") != LEDGER_SCHEMA:
+        msg = f"{path} is not a {LEDGER_SCHEMA} coverage ledger"
+        raise AdmissionInputError(msg)
+    ruleset = raw.get("ruleset")
+    digest = raw.get("catalog_digest")
+    entries = raw.get("entries")
+    if not isinstance(ruleset, str) or not isinstance(digest, str) or not isinstance(entries, list):
+        msg = "coverage ledger needs ruleset, catalog_digest, and entries"
+        raise AdmissionInputError(msg)
+    claims: list[CoverageClaim] = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            msg = "coverage ledger entries must be objects"
+            raise AdmissionInputError(msg)
+        requirement = entry.get("requirement")
+        implementation = entry.get("implementation")
+        tests = entry.get("tests")
+        if (
+            not isinstance(requirement, str)
+            or not isinstance(implementation, str)
+            or not isinstance(tests, list)
+            or not all(isinstance(test, str) for test in tests)
+        ):
+            msg = "coverage entry needs requirement, implementation, and string test references"
+            raise AdmissionInputError(msg)
+        claims.append(CoverageClaim(requirement, implementation, tuple(tests)))
+    return CoverageLedger(ruleset, digest, tuple(claims))
+
+
+def evaluate_admission(catalog: RequirementCatalog, ledger: CoverageLedger) -> AdmissionReport:
+    """Evaluate all admission obligations without skipping any failure."""
+
+    issues: list[AdmissionIssue] = []
+    if catalog.status != FROZEN_STATUS:
+        issues.append(
+            AdmissionIssue(
+                "RULESET_NOT_FROZEN",
+                catalog.name,
+                f"ruleset status is {catalog.status!r}, expected {FROZEN_STATUS!r}",
+            )
+        )
+    for facet in sorted(REQUIRED_FACETS - catalog.facets):
+        issues.append(
+            AdmissionIssue(
+                "REQUIRED_FACET_MISSING",
+                facet,
+                f"frozen requirements for {facet!r} are not present in the catalog",
+            )
+        )
+    if ledger.ruleset != catalog.name:
+        issues.append(
+            AdmissionIssue(
+                "LEDGER_RULESET_MISMATCH",
+                ledger.ruleset,
+                f"ledger targets {ledger.ruleset!r}, catalog is {catalog.name!r}",
+            )
+        )
+    if ledger.catalog_digest != catalog.digest:
+        issues.append(
+            AdmissionIssue(
+                "LEDGER_STALE",
+                catalog.name,
+                "ledger catalog_digest does not match this requirement catalog",
+            )
+        )
+
+    by_id = {item.id: item for item in catalog.requirements}
+    seen: set[str] = set()
+    valid_claims: set[str] = set()
+    for claim in ledger.entries:
+        requirement_id = claim.requirement_id
+        if requirement_id in seen:
+            issues.append(
+                AdmissionIssue(
+                    "DUPLICATE_CLAIM",
+                    requirement_id,
+                    "more than one coverage entry targets this requirement",
+                )
+            )
+            continue
+        seen.add(requirement_id)
+        if requirement_id not in by_id:
+            issues.append(
+                AdmissionIssue(
+                    "UNKNOWN_REQUIREMENT",
+                    requirement_id,
+                    "ledger claims coverage for an id absent from the catalog",
+                )
+            )
+            continue
+        invalid = False
+        if not claim.implementation.strip():
+            invalid = True
+            issues.append(
+                AdmissionIssue(
+                    "MISSING_IMPLEMENTATION",
+                    requirement_id,
+                    "coverage entry has no implementation reference",
+                )
+            )
+        if not claim.tests or any(not test.strip() for test in claim.tests):
+            invalid = True
+            issues.append(
+                AdmissionIssue(
+                    "MISSING_TEST_EVIDENCE",
+                    requirement_id,
+                    "coverage entry needs at least one non-empty test reference",
+                )
+            )
+        if not invalid:
+            valid_claims.add(requirement_id)
+
+    missing = tuple(item.id for item in catalog.requirements if item.id not in valid_claims)
+    for requirement_id in missing:
+        issues.append(
+            AdmissionIssue(
+                "MISSING_COVERAGE",
+                requirement_id,
+                f"{by_id[requirement_id].kind}: {by_id[requirement_id].title}",
+            )
+        )
+    status: ReportStatus = "admitted" if not issues else "blocked"
+    return AdmissionReport(
+        status=status,
+        ruleset=catalog.name,
+        ruleset_version=catalog.version,
+        required=len(catalog.requirements),
+        covered=len(valid_claims),
+        missing=missing,
+        issues=tuple(issues),
+    )
+
+
+def evaluate_s0_workspace(s0_dir: Path, ledger_path: Path | None = None) -> AdmissionReport:
+    """Evaluate a checked-in S0 workspace against its candidate ledger."""
+
+    catalog = load_candidate_catalog(s0_dir / "manifest")
+    ledger = load_ledger(ledger_path or s0_dir / "coverage.candidate.json")
+    return evaluate_admission(catalog, ledger)
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="sgs-gate",
+        description="Check whether formal experiments may start for the S0 ruleset snapshot.",
+    )
+    parser.add_argument(
+        "--s0-dir",
+        type=Path,
+        default=Path("rulesets/standard-military/s0"),
+        help="directory containing manifest/ and the coverage ledger",
+    )
+    parser.add_argument("--ledger", type=Path, help="override coverage ledger path")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = _parser().parse_args(argv)
+    try:
+        report = evaluate_s0_workspace(args.s0_dir, args.ledger)
+    except AdmissionInputError as error:
+        print(f"invalid admission input: {error}", file=sys.stderr)
+        return 2
+    print(json.dumps(report.to_dict(), ensure_ascii=False, indent=2))
+    return 0 if report.admitted else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

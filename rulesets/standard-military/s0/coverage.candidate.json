@@ -1,0 +1,7 @@
+{
+  "schema": "sgs.coverage-ledger/1",
+  "ruleset": "standard-military",
+  "catalog_digest": "0898c10fd9518f6d2a5fa82e2436b42bac6662b08d2dfa37e4a859a635cfb4ee",
+  "entries": [],
+  "note": "S0 候选台账：尚无正式规则实现证据。夹具及非官方双人规则不计入；每项须有真实实现与测试引用。"
+}

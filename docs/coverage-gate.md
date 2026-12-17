@@ -1,0 +1,48 @@
+# S0.6 覆盖台账与正式实验准入门禁
+
+实现：`src/sgs/experiment/admission.py`；CLI：`uv run sgs-gate`；测试：`tests/test_admission.py`。
+
+## 当前事实
+
+- 从候选 manifest 派生 **108 条义务**：43 个按牌名归并的卡牌规则（其来源仍列出全部 160 张实体牌 ID）、25 名武将、40 个技能。状态是 `candidate-not-locked`，不是冻结规则。
+- 候选台账 `rulesets/standard-military/s0/coverage.candidate.json` 有 0 条覆盖声明。夹具中的四个真实武将类、57 张真实牌面副本和可重放对局都不计入正式覆盖。
+- `uv run sgs-gate` 当前输出 `status: blocked`、退出码 1：108 个 `MISSING_COVERAGE`，`RULESET_NOT_FROZEN`，以及缺少 `mode`、`timing` 两类冻结义务的 `REQUIRED_FACET_MISSING`。
+- 因此 S0.6 是“门禁机制已落地、真实规则尚未通过”，不是 S0.6 或 MVP 完成。
+
+## 判定规则
+
+`evaluate_admission(catalog, ledger)` 汇总全部问题，不因发现第一个缺口而提前返回。只有没有任何问题时报告才是 `admitted`：
+
+1. 规则集状态必须为 `frozen`；候选状态明确阻止正式准入。
+2. 必须存在 `REQUIRED_FACETS` 的全部义务类别：`card`、`general`、`skill`、`mode`、`timing`。候选 manifest 只提供前三类；八人身份模式与结算时机契约仍缺。
+3. 台账的 `ruleset` 必须匹配目录名。
+4. 台账的 `catalog_digest` 必须匹配当前义务清单的规范化 JSON SHA-256。义务 ID、类别、标题、来源或目录版本变化都会使旧台账失效，必须重新评审，不能复用旧证据。
+5. 每个义务 ID 至多一条声明；未知 ID、空实现引用、缺失或空白的测试引用均被拒绝。
+6. 每项义务必须由有效声明覆盖。缺失、无测试引用或实现为空的条目都出现在 `missing` 中。报告统计探明的声明数量，但只要有任一问题，状态仍是 `blocked`。
+
+调用 `report.require()` 会在未准入时抛出 `ExperimentNotAdmitted`，携带完整报告；准入时正常返回。这对调用者是不可覆盖的条件。当前尚无正式规则运行入口，夹具 `sgs-demo` 不是正式实验，故意不调用该门禁；以后新增正式运行、批量模拟或 MCP 运行接口时必须先调用它。
+
+## 台账格式
+
+```json
+{
+  "schema": "sgs.coverage-ledger/1",
+  "ruleset": "standard-military",
+  "catalog_digest": "<规范化义务清单的 SHA-256>",
+  "entries": [
+    {
+      "requirement": "这是一个格式示例，不是现有覆盖声明",
+      "implementation": "实现符号或源码位置",
+      "tests": ["pytest 测试节点 ID"]
+    }
+  ]
+}
+```
+
+候选台账没有虚构任何条目。`Catalog digest` 校验的是规则义务版本，不校验实现文件内容；未来冻结版本还应把实现包摘要与测试运行报告绑定进来。当前门禁是**静态完整性检查**：它校验证据声明是否齐备、对应哪一版义务，不执行测试，也不证明声明真实或规则语义正确。CI 必须实际运行所列测试；人工评审仍对技能文本、交互和规则正确性负责。不能把这个门禁当作形式化验证或安全性证明。
+
+## 下一步
+
+1. S0.1–S0.5 锁定来源、卡牌效果文本、身份局模式、参考技能与结算契约，产出真正 `frozen` 清单；候选 loader 到时扩展或替换为严格冻结清单 loader。
+2. 每实现一项正式规则，在对应测试通过的 PR 中填写实现与测试证据；仅当 CI 有通过记录才可合并。
+3. S2–S4 的正式模拟和分析入口统一调用 `report.require()`；夹具与干预实验走独立标记，绝不混入正式数据。

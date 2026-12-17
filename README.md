@@ -10,6 +10,7 @@
 - 观察投影、集中记录、JSON 轨迹、从开局逐条校验的确定性重放；随机数使用跨解释器一致的整数流，不依赖 `random` 实现或哈希顺序。
 - 一份自然对局轨迹可以离线统计结果、判定、主动技、决策漏斗和移牌记录；同一进程不重新模拟即可反复分析。
 - 动态扩展装载：`ExtensionLoader` 用 `importlib` 加载可信 Python 扩展，生成内容摘要和不可变 `ContentBundle`；`RuleBook` 只能从快照构建。
+- 正式实验准入检查（S0.6 机制）：从候选清单派生 108 条规则义务，校验台账版本、实现与测试引用是否齐全；当前真实结果为 `blocked`，夹具不计入覆盖。详见 [覆盖门禁说明](docs/coverage-gate.md)。
 
 ## 夹具内容
 
@@ -30,6 +31,7 @@
 | 武将内容 | 顶层 `generals/`，在 `src/sgs` 之外 | 一名武将＝一个类，技能是该类的装饰方法；模拟器不导入具体武将 |
 | 策略 | `sgs.strategy` | 只能用 `contracts` 与自身 SDK，禁止导入 `engine`、`rules` |
 | 轨迹与重放 | `sgs.trace` | 只依赖公共记录类型，不读取引擎状态 |
+| 实验准入与后续实验层 | `sgs.experiment` | 静态覆盖门禁只读 manifest 与台账，不把夹具当作正式覆盖 |
 | 组装 | `sgs.simulation` | 唯一同时知道规则、策略、记录和内核的组装层 |
 
 层方向由 `tests/test_imports.py` 检查。
@@ -65,6 +67,9 @@ uv run pytest
 uv run ty check
 uv run ruff check
 uv run ruff format --check
+
+# 检查真实规则覆盖准入；候选阶段按设计返回退出码 1 与 blocked 报告
+uv run sgs-gate
 
 # 跑一局真实武将技能的夹具对局并保存轨迹，然后只凭日志重放
 uv run sgs-demo --seed 7 --first 孙权 --second 夏侯惇 --trace-out demo.trace.json
