@@ -190,12 +190,12 @@ class RuleContext:
             self
         )
 
-    async def judge(
+    def judge(
         self, player: PlayerId, *, reason: str, source_skill: SkillId | None = None
-    ) -> Card:
-        from .judgment import perform_judgment
+    ) -> Action[Card]:
+        from .actions import Judge
 
-        return await perform_judgment(self, player, reason=reason, source_skill=source_skill)
+        return Judge(player=player, reason=reason, source_skill=source_skill).bind(self)
 
     # -- combat domain operation ----------------------------------------
 

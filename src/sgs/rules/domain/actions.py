@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any, Self
 from sgs.contracts.action import ActionView
 from sgs.contracts.choice import ChoiceOption, Options, Subset
 from sgs.contracts.ids import CardId, PlayerId, SkillId
-from sgs.engine.state import ZoneKind, ZoneRef
+from sgs.engine.state import Card, ZoneKind, ZoneRef
 
 from .cards import describe
 from .errors import RuleViolation
@@ -310,6 +310,53 @@ class DrawCards(Action[tuple[CardId, ...]]):
         )
 
 
+@dataclass(frozen=True, slots=True, eq=False)
+class Judge(Action["Card"]):
+    """Reveal a judgment card, publish its public fact, then discard it."""
+
+    player: PlayerId
+    reason: str
+    source_skill: SkillId | None = None
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        state = ctx._engine.state
+        if self.player not in state.players or not state.players[self.player].alive:
+            msg = f"cannot perform judgment for unavailable player {self.player!r}"
+            raise RuleViolation(msg)
+        if not state.cards_in(ZoneRef(ZoneKind.DECK)) and not state.cards_in(
+            ZoneRef(ZoneKind.DISCARD)
+        ):
+            msg = "both draw pile and discard pile are empty"
+            raise RuleViolation(msg)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "judge",
+            (
+                ("player", int(self.player)),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> Card:
+        from .judgment import perform_judgment
+
+        # perform_judgment itself predates the action guard and does not check life.
+        self._is_available(ctx)
+        return await perform_judgment(
+            ctx,
+            self.player,
+            reason=self.reason,
+            source_skill=self._effective_skill(ctx),
+        )
+
+
 @dataclass(frozen=True, slots=True)
 class ActionOption[T]:
     """One labelled choice of action; its public view is derived from describe()."""
@@ -335,6 +382,7 @@ __all__ = [
     "DealDamage",
     "DiscardHandCards",
     "DrawCards",
+    "Judge",
     "option",
     "validate_discard_request",
 ]

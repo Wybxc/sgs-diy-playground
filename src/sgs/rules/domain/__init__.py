@@ -1,6 +1,6 @@
 """Three-Kingdoms-Kill domain operations for trusted rule and general authors."""
 
-from .actions import Action, ActionOption, DealDamage, DiscardHandCards, DrawCards, option
+from .actions import Action, ActionOption, DealDamage, DiscardHandCards, DrawCards, Judge, option
 from .cards import RED_SUITS, SUIT_SYMBOLS, Suit, describe, is_red
 from .context import RuleContext
 from .damage import (
@@ -32,6 +32,7 @@ __all__ = [
     "DiscardHandCards",
     "DrawCards",
     "InvocationClosedError",
+    "Judge",
     "RuleContext",
     "RuleViolation",
     "SkillContext",

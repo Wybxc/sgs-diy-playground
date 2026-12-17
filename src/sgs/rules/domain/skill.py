@@ -158,12 +158,14 @@ class SkillContext(RuleContext):
             source_skill=self._attribute(source_skill),
         ).bind(self)
 
-    async def judge(
+    def judge(
         self, player: PlayerId, *, reason: str, source_skill: SkillId | None = None
-    ) -> Card:
+    ) -> Action[Card]:
         self._ensure_open()
-        return await super().judge(
-            player, reason=reason, source_skill=self._attribute(source_skill)
+        from .actions import Judge
+
+        return Judge(player=player, reason=reason, source_skill=self._attribute(source_skill)).bind(
+            self
         )
 
     def damage(

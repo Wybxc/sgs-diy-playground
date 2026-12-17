@@ -394,3 +394,29 @@ def test_draw_action_is_lazy_revalidates_recycle_and_describes_public_intent() -
     with pytest.raises(RuleViolation, match="not enough cards"):
         drive(runtime, impossible)
     assert runtime.state.snapshot() == snapshot
+
+
+def test_judge_action_is_lazy_checks_available_pile_and_publishes_typed_fact() -> None:
+    runtime, _rules, recorder = build_runtime(generals=("关羽", "张飞"))
+    ctx = RuleContext.wrap(runtime)
+    action = ctx.judge(P2, reason="probe judge", source_skill=SkillId("test.judge"))
+    assert action.available() and recorder.records == []
+    assert action.describe() == ActionView("judge", (("player", 2), ("source_skill", "test.judge")))
+    drawn = action.execute(ctx)
+    card = drive(runtime, drawn)
+    assert runtime.state.hand(P2) == () and card.id not in runtime.state.hand(P2)
+    facts = [
+        record
+        for record in recorder.records
+        if isinstance(record, EventRecord) and record.timing == "judgment"
+    ]
+    assert len(facts) == 1 and facts[0].source_skill == "test.judge"
+    assert facts[0].payload["card"] == int(card.id) and facts[0].payload["heart"] == (
+        card.suit == "heart"
+    )
+    runtime.set_alive(P2, False, reason="probe dead judge")
+    assert not action.available()
+    dead_snapshot = runtime.state.snapshot()
+    with pytest.raises(RuleViolation, match="unavailable player"):
+        drive(runtime, action)
+    assert runtime.state.snapshot() == dead_snapshot
