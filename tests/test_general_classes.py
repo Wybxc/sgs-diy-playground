@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 import sgs
-from generals import GuanYu, SunQuan, XiahouDun, ZhangFei
+from generals import GuanYu, HuangGai, SunQuan, XiahouDun, ZhangFei
 from sgs.rules.fixture.package import GENERALS_DIRECTORY, fixture_bundle, fixture_digest
 from sgs.rules.sdk import (
     ContentError,
@@ -29,13 +29,14 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
     assert not GENERALS_DIRECTORY.is_relative_to(simulator)
     assert not (simulator / "generals").exists()
 
-    classes = (GuanYu, ZhangFei, SunQuan, XiahouDun)
+    classes = (GuanYu, ZhangFei, SunQuan, XiahouDun, HuangGai)
     assert all(issubclass(general, General) for general in classes)
     assert [(general.name, general.id, general.max_health) for general in classes] == [
         ("关羽", "standard.guan_yu", 4),
         ("张飞", "standard.zhang_fei", 4),
         ("孙权", "standard.sun_quan", 4),
         ("夏侯惇", "standard.xia_hou_dun", 4),
+        ("黄盖", "standard.huang_gai", 4),
     ]
 
     bundle = fixture_bundle()
@@ -60,7 +61,14 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
 def test_each_general_module_declares_exactly_one_top_level_general_class() -> None:
     modules = sorted(GENERALS_DIRECTORY.glob("*.py"))
     names = [path.name for path in modules]
-    assert names == ["__init__.py", "guan_yu.py", "sun_quan.py", "xia_hou_dun.py", "zhang_fei.py"]
+    assert names == [
+        "__init__.py",
+        "guan_yu.py",
+        "huang_gai.py",
+        "sun_quan.py",
+        "xia_hou_dun.py",
+        "zhang_fei.py",
+    ]
     for path in modules:
         if path.name == "__init__.py":
             continue

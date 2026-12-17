@@ -30,7 +30,7 @@
 | 规则无关内核 | `sgs.engine` | 只依赖 `effects`、`contracts`，不导入规则、策略或轨迹 |
 | 三国杀领域操作 | `sgs.rules.domain` | `RuleContext`、只读 `ViewContext`、类型化伤害窗口与弃牌/判定/回复等领域操作；当前语义仍为夹具配置 |
 | 武将作者 API、规则 SDK 与内容快照 | `sgs.rules.sdk`、`sgs.rules.domain` | `General` 子类编译为不可变定义；`SkillContext` 绑定发动并自动归因；扩展包、依赖校验与 `RuleBook` |
-| 作者体验与行动语义 | `sgs.rules.authoring`；[设计草案](docs/proposals/authoring-dsl-draft.md) | 已实现伤害/弃牌/摸牌/判定 Action、ActionView、`choose_one`、普通 `confirm` 与首个 `PlayerRef`/`BoundPlayer`/`BoundAction` 作者纵切片；刚烈以绑定玩家代理完成显式确认、判定、择优并分开玩家提示、结算消息和局部 key，不再由作者传递 ctx。Selector、EventPattern、主动技参数提交与发动提交点等仍是设计。制衡的主动执行也已用 BoundPlayer 写次数、弃牌、摸牌与使用记录，但参数仍在进入后选择，offer 枚举/关羽/张飞仍用过渡入口，不冒充已实现 API |
+| 作者体验与行动语义 | `sgs.rules.authoring`；[设计草案](docs/proposals/authoring-dsl-draft.md) | 已实现伤害/弃牌/摸牌/判定 Action、ActionView、`choose_one`、普通 `confirm` 与首个 `PlayerRef`/`BoundPlayer`/`BoundAction` 作者纵切片；刚烈以绑定玩家代理完成显式确认、判定、择优并分开玩家提示、结算消息和局部 key，不再由作者传递 ctx。Selector、EventPattern、主动技参数提交与发动提交点等仍是设计。制衡的主动执行也已用 BoundPlayer 写次数、弃牌、摸牌与使用记录，但参数仍在进入后选择，offer 枚举/关羽/张飞仍用过渡入口。新增第五个真实技能黄盖「苦肉」：可重复主动失去体力，濒死救援后继续摸牌，未以此宣称正式规则覆盖 |
 | 可信扩展装载 | `sgs.rules.sdk.loader`（`sgs.extensions` 兼容导出） | 按源码 SHA-256 隔离模块名；不提供安全沙箱 |
 | 武将内容 | 顶层 `generals/`，在 `src/sgs` 之外 | 一名武将＝一个类，技能是该类的装饰方法；模拟器不导入具体武将 |
 | 策略 | `sgs.strategy` | 只能用 `contracts` 与自身 SDK，禁止导入 `engine`、`rules` |

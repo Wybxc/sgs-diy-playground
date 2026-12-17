@@ -8,6 +8,7 @@
 from sgs.rules.sdk import ExtensionPackage
 
 from .guan_yu import GuanYu
+from .huang_gai import HuangGai
 from .sun_quan import SunQuan
 from .xia_hou_dun import XiahouDun
 from .zhang_fei import ZhangFei
@@ -19,7 +20,7 @@ DECLARED_CARDS = ("杀", "闪", "桃", "无中生有")
 SGS_EXTENSION = ExtensionPackage.from_generals(
     name=PACKAGE_NAME,
     version=PACKAGE_VERSION,
-    generals=(GuanYu, ZhangFei, SunQuan, XiahouDun),
+    generals=(GuanYu, ZhangFei, SunQuan, XiahouDun, HuangGai),
     cards=DECLARED_CARDS,
 )
 
@@ -29,6 +30,7 @@ __all__ = [
     "PACKAGE_VERSION",
     "SGS_EXTENSION",
     "GuanYu",
+    "HuangGai",
     "SunQuan",
     "XiahouDun",
     "ZhangFei",

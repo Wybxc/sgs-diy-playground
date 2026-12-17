@@ -40,10 +40,17 @@ def test_builtin_fixture_is_an_immutable_pinned_bundle() -> None:
     assert {skill.id for skill in first.skills} == {
         SkillId("standard.wusheng"),
         SkillId("standard.paoxiao"),
+        SkillId("standard.kurou"),
         SkillId("standard.zhiheng"),
         GANGLIE,
     }
-    assert {general.name for general in first.generals} == {"关羽", "张飞", "孙权", "夏侯惇"}
+    assert {general.name for general in first.generals} == {
+        "关羽",
+        "张飞",
+        "孙权",
+        "夏侯惇",
+        "黄盖",
+    }
     assert first.general("关羽").max_health == 4
     with pytest.raises(ContentError):
         first.general("吕布")

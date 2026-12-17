@@ -162,6 +162,24 @@ class BoundPlayer:
         reason = f"{self.name}摸{count}张牌" if message is None else message
         return self._context.draw_with_recycle(self.id, count, reason=reason)
 
+    async def lose_health(self, amount: int, *, message: str = "失去体力") -> None:
+        """Lose health directly (not damage); enter dying when health reaches zero."""
+
+        self._context._ensure_open()
+        if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
+            msg = f"lose_health needs a positive integer, got {amount!r}"
+            raise RuleViolation(msg)
+        if not self.alive:
+            msg = f"dead player {self.id} cannot lose health"
+            raise RuleViolation(msg)
+        engine = self._context._engine
+        engine.change_health(self.id, -amount, reason=message)
+        if self._context.health(self.id) <= 0:
+            from .dying import resolve_dying
+
+            await resolve_dying(self._context, self.id, None)
+        self._context._ensure_open()
+
     def judge(self, *, reason: str = "判定") -> BoundAction[Card]:
         """Return a lazy judgment action attributed to this invocation."""
 
