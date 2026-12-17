@@ -4,9 +4,9 @@
 
 ## 当前事实
 
-- 从候选 manifest 派生 **114 条义务**：43 个按牌名归并的卡牌规则（其来源仍列出全部 160 张实体牌 ID）、25 名武将、40 个技能、6 条八人身份局模式义务。状态是 `candidate-not-locked`，不是冻结规则。
+- 从候选 manifest 派生 **130 条义务**：43 个按牌名归并的卡牌规则（其来源仍列出全部 160 张实体牌 ID）、25 名武将、40 个技能、6 条八人身份局模式义务，以及 16 条结算／修正器／计数义务（12 timing、2 modifier、2 counter）。状态是 `candidate-not-locked`，不是冻结规则。
 - 候选台账 `rulesets/standard-military/s0/coverage.candidate.json` 有 0 条覆盖声明。夹具中的四个真实武将类、57 张真实牌面副本和可重放对局都不计入正式覆盖。
-- `uv run sgs-gate` 当前输出 `status: blocked`、退出码 1：114 个 `MISSING_COVERAGE`，`RULESET_NOT_FROZEN`，以及缺少冻结 `timing` 契约的 `REQUIRED_FACET_MISSING`。`mode` 条目已由 S0.3 候选身份契约提供，但仍是候选文本、没有正式运行时实现证据。
+- `uv run sgs-gate` 当前输出 `status: blocked`、退出码 1：130 个 `MISSING_COVERAGE` 与 `RULESET_NOT_FROZEN`。`mode`、`timing`、`modifier`、`counter` 的**候选义务清单**已经存在，所以不再报告类别缺失；但候选文本与当前切片机制没有正式运行时实现证据，仍全部未覆盖。
 - 因此 S0.6 是“门禁机制已落地、真实规则尚未通过”，不是 S0.6 或 MVP 完成。
 
 ## 判定规则
@@ -14,7 +14,7 @@
 `evaluate_admission(catalog, ledger)` 汇总全部问题，不因发现第一个缺口而提前返回。只有没有任何问题时报告才是 `admitted`：
 
 1. 规则集状态必须为 `frozen`；候选状态明确阻止正式准入。
-2. 必须存在 `REQUIRED_FACETS` 的全部义务类别：`card`、`general`、`skill`、`mode`、`timing`。候选清单已提供前四类（其中身份模式是 S0.3 候选纯契约）；结算时机与其他待识别义务仍缺。
+2. 必须存在 `REQUIRED_FACETS` 的全部义务类别：`card`、`general`、`skill`、`mode`、`timing`、`modifier`、`counter`。候选清单已提供各类别的候选义务（身份模式是 S0.3 纯契约候选，结算等是 S0.5 待决清单）；有类别不等于有已冻结、已实现语义。
 3. 台账的 `ruleset` 必须匹配目录名。
 4. 台账的 `catalog_digest` 必须匹配当前义务清单的规范化 JSON SHA-256。义务 ID、类别、标题、来源或目录版本变化都会使旧台账失效，必须重新评审，不能复用旧证据。
 5. 每个义务 ID 至多一条声明；未知 ID、空实现引用、缺失或空白的测试引用均被拒绝。
@@ -43,6 +43,6 @@
 
 ## 下一步
 
-1. S0.1–S0.5 锁定来源、卡牌效果文本、身份局模式、参考技能与结算契约，产出真正 `frozen` 清单；候选 loader 到时扩展或替换为严格冻结清单 loader。
+1. S0.1–S0.5 锁定来源、卡牌效果文本、身份局模式、参考技能与结算契约，把候选义务变成真正 `frozen` 清单；候选 loader 到时扩展或替换为严格冻结清单 loader。
 2. 每实现一项正式规则，在对应测试通过的 PR 中填写实现与测试证据；仅当 CI 有通过记录才可合并。
 3. S2–S4 的正式模拟和分析入口统一调用 `report.require()`；夹具与干预实验走独立标记，绝不混入正式数据。

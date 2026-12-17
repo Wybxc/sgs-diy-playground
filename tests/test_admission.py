@@ -67,19 +67,30 @@ def test_real_candidate_catalog_is_derived_from_all_manifest_entries() -> None:
     catalog = load_candidate_catalog(S0 / "manifest")
     assert catalog.name == "standard-military"
     assert catalog.status == "candidate-not-locked"
-    assert len(catalog.requirements) == 114
+    assert len(catalog.requirements) == 130
     by_kind = {
         kind: [item for item in catalog.requirements if item.kind == kind]
-        for kind in ("card", "general", "skill", "mode")
+        for kind in ("card", "general", "skill", "mode", "timing", "modifier", "counter")
     }
     assert {kind: len(items) for kind, items in by_kind.items()} == {
         "card": 43,
         "general": 25,
         "skill": 40,
         "mode": 6,
+        "timing": 12,
+        "modifier": 2,
+        "counter": 2,
     }
-    assert catalog.facets == {"card", "general", "skill", "mode"}
-    assert len({item.id for item in catalog.requirements}) == 114
+    assert catalog.facets == {
+        "card",
+        "general",
+        "skill",
+        "mode",
+        "timing",
+        "modifier",
+        "counter",
+    }
+    assert len({item.id for item in catalog.requirements}) == 130
 
     by_id = {item.id: item for item in catalog.requirements}
     assert by_id["card-rule:杀"].title == "杀（30 张实体牌）"
@@ -94,6 +105,12 @@ def test_real_candidate_catalog_is_derived_from_all_manifest_entries() -> None:
     assert by_id["mode:eight-player:terminal-victory"].kind == "mode"
     assert by_id["mode:eight-player:death-consequences"].sources == (
         "identity.candidate.json#mode:eight-player:death-consequences",
+    )
+    assert by_id["timing:trigger-order"].kind == "timing"
+    assert by_id["modifier:composition-and-conflict"].kind == "modifier"
+    assert by_id["counter:turn-phase-lifecycle"].kind == "counter"
+    assert by_id["timing:damage-windows"].sources == (
+        "timing.candidate.json#timing:damage-windows",
     )
 
 
@@ -112,15 +129,12 @@ def test_checked_in_candidate_ledger_is_well_formed_but_blocks_formal_experiment
     report = evaluate_admission(catalog, ledger)
     assert report.status == "blocked"
     assert not report.admitted
-    assert report.required == 114 and report.covered == 0
-    assert len(report.missing) == 114
+    assert report.required == 130 and report.covered == 0
+    assert len(report.missing) == 130
     found = codes(report)
-    assert found.count("MISSING_COVERAGE") == 114
+    assert found.count("MISSING_COVERAGE") == 130
     assert found.count("RULESET_NOT_FROZEN") == 1
-    assert found.count("REQUIRED_FACET_MISSING") == 1
-    assert [issue.subject for issue in report.issues if issue.code == "REQUIRED_FACET_MISSING"] == [
-        "timing"
-    ]
+    assert "REQUIRED_FACET_MISSING" not in found
     assert not {"LEDGER_STALE", "LEDGER_RULESET_MISMATCH"} & set(found)
     with pytest.raises(ExperimentNotAdmitted) as raised:
         report.require()
@@ -168,8 +182,12 @@ def test_candidate_or_missing_facet_blocks_even_with_all_claimed_evidence() -> N
         facets=frozenset({"card", "general", "skill", "timing"}),
     )
     partial_report = evaluate_admission(partial, complete_ledger(partial))
-    assert codes(partial_report) == ["REQUIRED_FACET_MISSING"]
-    assert partial_report.issues[0].subject == "mode"
+    assert codes(partial_report) == ["REQUIRED_FACET_MISSING"] * 3
+    assert [issue.subject for issue in partial_report.issues] == [
+        "counter",
+        "mode",
+        "modifier",
+    ]
     assert not partial_report.admitted
 
 
@@ -269,7 +287,7 @@ def test_ledger_loader_validates_schema_and_cli_reports_blocked(tmp_path: Path, 
     payload = json.loads(captured.out)
     assert payload["schema"] == REPORT_SCHEMA
     assert payload["status"] == "blocked"
-    assert payload["required"] == 114 and payload["covered"] == 0
+    assert payload["required"] == 130 and payload["covered"] == 0
     assert "RULESET_NOT_FROZEN" in [issue["code"] for issue in payload["issues"]]
 
     assert main(["--s0-dir", str(tmp_path / "absent")]) == 2

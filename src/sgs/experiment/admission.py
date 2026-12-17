@@ -27,12 +27,14 @@ REPORT_SCHEMA = "sgs.experiment.admission-report/1"
 CARDS_SCHEMA = "sgs.s0.card-manifest.candidate/1"
 GENERALS_SCHEMA = "sgs.s0.general-roster.candidate/1"
 IDENTITY_SCHEMA = "sgs.s0.identity-mode.candidate/1"
+SETTLEMENT_SCHEMA = "sgs.s0.settlement-contract.candidate/1"
 CANDIDATE_STATUS = "candidate-not-locked"
 FROZEN_STATUS = "frozen"
 
 # Formal runs need all of these; candidate manifests currently supply only the
 # first three. Mode/timing contracts remain separate S0 work.
-REQUIRED_FACETS = frozenset({"card", "general", "skill", "mode", "timing"})
+REQUIRED_FACETS = frozenset({"card", "general", "skill", "mode", "timing", "modifier", "counter"})
+SETTLEMENT_KINDS = frozenset({"timing", "modifier", "counter"})
 ReportStatus = Literal["admitted", "blocked"]
 
 
@@ -168,13 +170,15 @@ def load_candidate_catalog(
     Card effects are requirements per card name (one implementation covers all
     of its physical copies); every physical card ID stays attached as a source.
     Each general and each of its listed skills is also a separate obligation.
-    Mode obligations are read from the candidate eight-player identity contract;
-    timing and other unprovided facets remain absent.
+    Mode obligations come from the candidate eight-player identity contract;
+    timing/modifier/counter obligations come from the candidate settlement
+    contract. Candidate presence never counts as implementation coverage.
     """
 
     cards_doc = _read_object(manifest_dir / "cards.candidate.json")
     generals_doc = _read_object(manifest_dir / "generals.candidate.json")
     identity_doc = _read_object(manifest_dir / "identity.candidate.json")
+    timing_doc = _read_object(manifest_dir / "timing.candidate.json")
     if cards_doc.get("schema") != CARDS_SCHEMA or cards_doc.get("status") != CANDIDATE_STATUS:
         msg = "cards.candidate.json is not the expected candidate card manifest"
         raise AdmissionInputError(msg)
@@ -190,15 +194,23 @@ def load_candidate_catalog(
     ):
         msg = "identity.candidate.json is not the expected candidate identity-mode contract"
         raise AdmissionInputError(msg)
+    if (
+        timing_doc.get("schema") != SETTLEMENT_SCHEMA
+        or timing_doc.get("status") != CANDIDATE_STATUS
+    ):
+        msg = "timing.candidate.json is not the expected candidate settlement contract"
+        raise AdmissionInputError(msg)
     raw_cards = cards_doc.get("cards")
     raw_generals = generals_doc.get("generals")
     raw_mode_requirements = identity_doc.get("requirements")
+    raw_settlement_requirements = timing_doc.get("requirements")
     if (
         not isinstance(raw_cards, list)
         or not isinstance(raw_generals, list)
         or not isinstance(raw_mode_requirements, list)
+        or not isinstance(raw_settlement_requirements, list)
     ):
-        msg = "candidate manifests need card, general, and mode requirement lists"
+        msg = "candidate manifests need card, general, mode, and settlement requirement lists"
         raise AdmissionInputError(msg)
 
     requirements: list[Requirement] = []
@@ -271,11 +283,32 @@ def load_candidate_catalog(
             )
         )
 
+    for settlement_requirement in raw_settlement_requirements:
+        if (
+            not isinstance(settlement_requirement, dict)
+            or not isinstance(settlement_requirement.get("id"), str)
+            or not isinstance(settlement_requirement.get("title"), str)
+            or settlement_requirement.get("kind") not in SETTLEMENT_KINDS
+        ):
+            msg = "each candidate settlement requirement needs string id, title, and known kind"
+            raise AdmissionInputError(msg)
+        requirement_id = settlement_requirement["id"]
+        requirements.append(
+            Requirement(
+                id=requirement_id,
+                kind=settlement_requirement["kind"],
+                title=settlement_requirement["title"],
+                sources=(f"timing.candidate.json#{requirement_id}",),
+            )
+        )
+
     ids = [item.id for item in requirements]
     if len(ids) != len(set(ids)):
         msg = "candidate manifests produce duplicate requirement ids"
         raise AdmissionInputError(msg)
-    facets = frozenset({"card", "general", "skill", "mode"})
+    facets = frozenset({"card", "general", "skill", "mode"}) | {
+        item.kind for item in requirements if item.kind in SETTLEMENT_KINDS
+    }
     return RequirementCatalog(
         name=ruleset,
         version="s0-candidate-2026-12-17",

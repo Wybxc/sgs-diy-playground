@@ -1,7 +1,7 @@
 {
   "schema": "sgs.coverage-ledger/1",
   "ruleset": "standard-military",
-  "catalog_digest": "a0f72443620e3c9fdf0ec107e33a916846e0781a41d1a5cd4ec3e82a88ab038e",
+  "catalog_digest": "fb86c5516c49808448494c81395f809d6f370ba279b2f0b89884fd7167cb5733",
   "entries": [],
   "note": "S0 候选台账：尚无正式规则实现证据。夹具及非官方双人规则不计入；覆盖数为 0。"
 }

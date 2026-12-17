@@ -1,0 +1,97 @@
+{
+  "schema": "sgs.s0.settlement-contract.candidate/1",
+  "status": "candidate-not-locked",
+  "id": "standard.settlement.profile-undecided",
+  "ruleset": "standard-military",
+  "sources": [
+    {
+      "url": "https://www.bilibili.com/opus/1058480125923819552",
+      "title": "B站：三国杀一般性规则（社区整理，2025-04；仅作候选时序线索，待官方规则集核对）",
+      "accessed": "2026-12-17"
+    },
+    {
+      "url": "https://book.qq.com/book-read/657532/8",
+      "title": "《中国经典桌游指南》2012新版三国杀游戏流程详解（第三方历史资料，仅用于识别版本差异）",
+      "accessed": "2026-12-17"
+    },
+    {
+      "url": "https://mzh.moegirl.org.cn/三国杀/游戏术语",
+      "title": "萌娘百科：三国杀/游戏术语（事件、插入结算、濒死与来源说明，社区资料）",
+      "accessed": "2026-12-17"
+    },
+    {
+      "url": "https://www.sanguosha.cn/pc/news-detail-97.html",
+      "title": "三国杀移动版官网：其他规则调整汇总（2015-12；说明同机顺序、杀次数及无效等口径随版本变化，不等于标准实体版规则）",
+      "accessed": "2026-12-17"
+    },
+    {
+      "url": "https://github.com/zz412000428/sgsrule",
+      "title": "sgsrule：参考性规则集目录（称参考官方规则集 V2.2；仅核对议题范围，未据此宣告目标印次）",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "authority": {
+    "status": "unresolved-target-printing-and-errata",
+    "note": "候选资料分属不同年代、实体与线上口径，且部分为社区整理或第三方指南。本清单只固定需要回答的契约问题与已观察到的分歧，不把任一版本的时序写成全部标准版的官方规则。"
+  },
+  "known_divergences": [
+    {
+      "topic": "same_timing_skill_order",
+      "observations": [
+        "2012 第三方流程指南描述按当前回合角色起逆时针、武将技能先于装备技能、同一角色多个武将技能自选顺序，并称锁定技不天然优先。",
+        "2015 移动版官网调整汇总称同时机发动技能或执行效果改为可自选顺序，并重定义杀的次数限制。",
+        "因此不能把单一的 priority 整数排序当作已确认的官方同机规则；需确定目标口径、角色内顺序、强制/非强制与装备来源。"
+      ]
+    },
+    {
+      "topic": "damage_and_linked_chain",
+      "observations": [
+        "候选一般性规则摘要分出造成伤害前/时、受到伤害前/时、解除连环、插入濒死、受到伤害后、造成伤害后等时段，并称属性伤害结算后启动连环事件。",
+        "2012 指南列举的具体时机与插入濒死的细节更细，且与线上版本、后续武将修订可能不同。",
+        "需冻结最终伤害的修改与防止发生在哪个时点、结算中技能失效/获得的影响、连环来源与伤害值传递及每个时点结束条件。"
+      ]
+    },
+    {
+      "topic": "died_and_rewards_timing",
+      "observations": [
+        "候选资料均指出濒死插入伤害结算、游戏结束可终止后续结算；死亡技能、弃牌、身份奖惩与胜利判定的先后仍有版本及技能交互差异。",
+        "需按目标规则集写出可执行结算表，而不是仅用事件名称近似。"
+      ]
+    },
+    {
+      "topic": "card_usage_counter",
+      "observations": [
+        "2015 移动版调整明确区分使用次数上限、无次数限制与不计入限制；并对换武器后诸葛连弩次数、转化杀是否计数作说明。",
+        "S0 卡牌清单含标准版与军争篇，但正式采用哪一版修订会改变杀次数、无效、伤害等互动，需在 S0.1 冻结后逐项回归。"
+      ]
+    }
+  ],
+  "implementation_evidence_in_current_slice": {
+    "available_mechanisms": [
+      "engine.runtime.dispatch 支持嵌套事件、父事件链、收集窗口、取消与规则自定义 payload。",
+      "engine.runtime 在结算中失去的授予会跳过，新授予不会自动加入已打开窗口；这是切片约定，尚未证明是完整官方的动态时机契约。",
+      "RuleBook.query_modifier 支持 owner-scoped 整数键的 ADD/SET/PROHIBIT，按层、优先级、座次、授予实例、技能 ID 稳定排序并返回 contributions。",
+      "runtime counters/marks 按玩家、授予实例或命名空间分别存储，夹具已测试出杀次数、制衡每回合限一次及内置回合重置。",
+      "当前夹具没有官方判定阶段、装备区完整能力、连环、无懈链、完整伤害修正或参考池交互，不能计入本节任何正式义务。"
+    ],
+    "formal_obligations_covered": 0
+  },
+  "requirements": [
+    {"id": "timing:turn-phases", "kind": "timing", "title": "回合六阶段的顺序、细分时点、跳过与无角色回合的归属"},
+    {"id": "timing:delayed-trick-judgment", "kind": "timing", "title": "判定区延时锦囊后置先判、判定牌揭示与弃置、判定修改及阶段跳过"},
+    {"id": "timing:draw-and-deck-recycle", "kind": "timing", "title": "摸牌数量与来源、牌堆不足时洗弃牌堆、无牌可用及重洗上限边界"},
+    {"id": "timing:card-use-windows", "kind": "timing", "title": "声明使用、选择目标、使用结算、响应、置入弃牌与结算完成各窗口"},
+    {"id": "timing:inserted-and-multi-target", "kind": "timing", "title": "插入结算优先、多目标按行动顺序逐一完成、取消一个目标不误取消其他目标"},
+    {"id": "timing:trigger-order", "kind": "timing", "title": "同一时机多技能发动顺序、锁定技与装备/武将来源、强制与非强制及版本差异取舍"},
+    {"id": "timing:dynamic-skill-membership", "kind": "timing", "title": "结算中获得或失去技能、死亡或失效时已收集与新增触发项的处理"},
+    {"id": "timing:damage-windows", "kind": "timing", "title": "伤害来源归属、造成/受到伤害前后时机、伤害值修正与防止、最终扣减体力的顺序"},
+    {"id": "timing:dying-interruption", "kind": "timing", "title": "体力降至零或以下的濒死插入、救援顺序与循环、嵌套濒死及死亡条件"},
+    {"id": "timing:death-and-terminal", "kind": "timing", "title": "死亡技能、弃置、身份奖惩、濒死续结、即时胜负终止及同归于尽边界"},
+    {"id": "timing:nullification-and-invalidity", "kind": "timing", "title": "无懈可击链的嵌套顺序、目标无效与效果无效、何时停止后续效果结算"},
+    {"id": "timing:attribute-and-linked-chain", "kind": "timing", "title": "属性伤害、横置解除与连环传导的伤害来源、顺序、同值传递和终止"},
+    {"id": "modifier:composition-and-conflict", "kind": "modifier", "title": "修正器的分层、优先级、加法/覆盖/禁止冲突结果与稳定消解来源"},
+    {"id": "modifier:official-keys-and-scope", "kind": "modifier", "title": "距离、攻击范围、使用次数、手牌上限、伤害与目标合法性等官方规则键及拥有者/全局作用域"},
+    {"id": "counter:grant-instance-scope", "kind": "counter", "title": "技能次数、标记与修正绑定到具体玩家和技能授予实例，同名技能多实例及撤销隔离"},
+    {"id": "counter:turn-phase-lifecycle", "kind": "counter", "title": "每回合/每阶段限制、延迟重置、死亡清理与获得技能当回合可用规则"}
+  ]
+}
