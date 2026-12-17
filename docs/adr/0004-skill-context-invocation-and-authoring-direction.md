@@ -163,7 +163,13 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 
 §18 之后，结算继续前移到原先被原型拒绝的致命伤害。领域层新增 `DyingOutcome(target, source, entered_at_health, rescues, died, health_after)`、`DyingRescue(rescuer, card, recovery)` 与由规则档案实现的 `DyingResolver`；`DamageOutcome` 末尾增加默认 `None` 的 `dying` 字段，致命伤害时携带结果并区分直接扣血后的非正体力与求桃后的最终体力/存活。`RuleContext.resolve_dying` 委托默认非官方夹具档案或显式注入档案，并检查返回类型、身份、起始/最终体力及生死标志与真实状态一致；`SkillContext` 继承父上下文的档案。既有夹具 `resolve_dying` 改用同一结果类型（记录实际 `DyingRescue`），`use_mend` 返回真实 `RecoveryOutcome` 或退化满体力时的 `None`，`BoundPlayer.lose_health` 走上下文档案；默认夹具事件序列、计数、回放保持不变。没有把夹具顺序提升为正式时序，也没有实现奖励/胜负/死亡技能。
 
-模拟原型注入自己的 `resolve_basic_dying`（`sgs.simulation.standard_military_basic_use`），保留独立 `standard_military.basic-use.prototype.v0`：致命普通杀进入 `dying.enter`，从目标开始按座位升序询问其他存活角色（来源也可救），每名角色每轮只获一次机会，仅以手中的真实桃通过既有不透明 Options 选择，不产生空询问；接受则桃进弃牌堆、经领域 `recover_health` 回复 1 点并记 `DyingRescue`。一轮有实际承诺且仍未脱离时继续下一轮，整轮无人出桃才调用共享低层 `die`（死亡、仅弃死者手牌、发布 `death`），其他角色未打出的桃保留。此顺序、资格、每轮机制、简化死亡后果均为明确非官方假设，未实现酒/技能救援/正式结算切断。新增 `tests/test_dying_outcomes.py` 8 项：本人桃救回与类型化结果、来源拒绝第三座救回、全员拒绝死亡与手牌处理、负体力多轮真回复、入口拒绝、夹具默认仍产出类型化结果、绑定 `SkillContext` 继承注入档案、矛盾档案结果被拒。全套 257 项 CPython/PyPy 通过；正式覆盖仍 **0/130**、S0/S2–S4 未完成、不是 MVP。详见[原型范围、假设与后续](proposals/basic-use-settlement-prototype.md)。
+模拟原型注入自己的 `resolve_basic_dying`（`sgs.simulation.standard_military_basic_use`），保留独立 `standard_military.basic-use.prototype.v0`：本节记录当时首个求桃切片；其响应顺序「从目标开始」已被 §20 的主稿对齐候选取代（类型化结果/注入边界仍有效）。当时的致命普通杀进入 `dying.enter`，从目标开始按座位升序询问其他存活角色（来源也可救），每名角色每轮只获一次机会，仅以手中的真实桃通过既有不透明 Options 选择，不产生空询问；接受则桃进弃牌堆、经领域 `recover_health` 回复 1 点并记 `DyingRescue`。一轮有实际承诺且仍未脱离时继续下一轮，整轮无人出桃才调用共享低层 `die`（死亡、仅弃死者手牌、发布 `death`），其他角色未打出的桃保留。此顺序、资格、每轮机制、简化死亡后果均为明确非官方假设，未实现酒/技能救援/正式结算切断。新增 `tests/test_dying_outcomes.py` 8 项：本人桃救回与类型化结果、来源拒绝第三座救回、全员拒绝死亡与手牌处理、负体力多轮真回复、入口拒绝、夹具默认仍产出类型化结果、绑定 `SkillContext` 继承注入档案、矛盾档案结果被拒。全套 257 项 CPython/PyPy 通过；正式覆盖仍 **0/130**、S0/S2–S4 未完成、不是 MVP。详见[原型范围、假设与后续](proposals/basic-use-settlement-prototype.md)。
+
+### 20. 核对 `sn=118` 并将原型求桃窗口改为来源对齐候选（2026-12-18）
+
+针对评审指出§19原型顺序仅为任意假设，重新只读取得选定历史稿 `sn=118` 主文并在仓库仅记录蒸馏依据（不收录正文）。它把濒死分成进入时/后及连续「处于濒死状态时」窗口，第一窗口从当前回合角色起逆时针，实际回应后仍未脱离的新窗口从该回应者起至当前回合角色上家；死亡条款列确认身份前/死亡时/离场前/死亡后。据此替换 `resolve_basic_dying` 的顺序假设：升序座位解释逆时针，以 `state.current_player` 锚定第一窗口，无当前角色即拒绝；每名存活且持实体桃者一轮一次选择，回正即止；实际出桃后仍非正就从同一出桃者重启窗口（可立即再出桃，无桃则推进），无新承诺绕完一圈才死亡。保留独立原型版本与 `DyingOutcome`，未改夹具默认。新增两项边界测试，`tests/test_dying_outcomes.py` 9项，全套259项CPython/PyPy通过。
+
+这是 S0.5 问题9/10的**证据增补**而非正式冻结：尚未实现技能回应、酒法②、完整死亡窗口/身份奖惩/即时终局，目标历史稿其他时序与修正器仍未审定；正式覆盖仍0/130、准入blocked、不是MVP。详见[定点来源记录](../../docs/references/bahamut-rules.md)、[S0.5候选清单](../../../rulesets/standard-military/s0/settlement.md)与[原型说明](../proposals/basic-use-settlement-prototype.md)。
 
 ## 仍然未完成/后续顺序
 

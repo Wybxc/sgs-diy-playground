@@ -21,10 +21,12 @@ implements only a narrow, fail-closed subset:
 
 S0 effect and settlement evidence is still pending cross-review and the
 formal catalog is not frozen. The base-distance/range rule, per-phase usage
-accounting, atomicity on abandoned responses and the dying profile below are
-prototype hypotheses, not quoted official rules. This module establishes no
-formal coverage claim and unsupported interactions are rejected, never
-approximated with fixture skills.
+accounting and atomicity on abandoned responses remain prototype hypotheses.
+The dying response-window order is aligned with the historical draft's
+``sn=118`` dying clause to the extent implemented below, but its skills, Wine
+and full death consequences are absent. This module establishes no formal
+coverage claim and unsupported interactions are rejected, never approximated
+with fixture skills.
 """
 
 from __future__ import annotations
@@ -171,16 +173,24 @@ def _observe(runtime: GameRuntime, observer: PlayerId) -> Observation:
 async def resolve_basic_dying(
     ctx: RuleContext, target: PlayerId, source: PlayerId | None
 ) -> DyingOutcome:
-    """Resolve the prototype's explicitly nonofficial dying hypothesis.
+    """Resolve this prototype's source-aligned, still nonformal dying subset.
 
-    Starting with the dying player, then other living seats in ascending seat
-    order, each rescuer holding an actual 桃 is offered one at a time through
-    the ordinary opaque choice boundary. A rescuer with several 桃 gets one
-    opportunity per pass; a pass with any committed 桃 starts another pass
-    while health stays nonpositive. A pass with no commitment means death.
-    Unplayed cards stay in hand; death uses the existing low-level death
-    cleanup (mark dead, discard the dead player's hand, emit ``death``).
-    No 酒, skills, reward, victory, or terminal rule participates.
+    The selected historical draft's dying-event clause (Bahamut ``sn=118``)
+    describes successive "while dying" response windows. This candidate
+    mirrors these observations with ascending seat order as counterclockwise:
+
+    * the first window begins at the current turn player;
+    * each living responder may commit one held 桃 when offered, or decline;
+    * if a committed 桃 leaves health positive the process ends rescued;
+    * if it leaves health nonpositive, a new window begins with that same
+      rescuer (so they may commit another 桃 before the others respond);
+    * completing a window with no committed 桃 confirms death.
+
+    Only physical 桃 in hand is handled. Dying skills and Wine method 2 are
+    not implemented, so this is not a complete implementation of the clause;
+    it also reuses the simplified low-level death cleanup without identity
+    reveal/rewards or terminal victory. The caller must have entered a turn so
+    ``current_player`` anchors response order.
     """
 
     engine = ctx._engine
@@ -189,6 +199,8 @@ async def resolve_basic_dying(
         raise RuleViolation("prototype dying requires a living target")
     if state.players[target].health > 0:
         raise RuleViolation("prototype dying cannot start above zero health")
+    if state.current_player is None:
+        raise RuleViolation("prototype dying requires a current turn player")
     entered_at = state.players[target].health
     await engine.dispatch(
         "dying.enter",
@@ -198,52 +210,59 @@ async def resolve_basic_dying(
         payload={"target": int(target), "health": entered_at},
     )
     rescues: list[DyingRescue] = []
+    seats = tuple(
+        player.id for player in sorted(state.players.values(), key=lambda item: item.seat)
+    )
+    positions = {player: index for index, player in enumerate(seats)}
+    cursor = state.current_player
     while state.players[target].alive and state.players[target].health <= 0:
-        committed_in_pass = False
-        others = sorted(
-            (
-                player.id
-                for player in state.players.values()
-                if player.alive and player.id != target
-            ),
-            key=lambda player: state.players[player].seat,
-        )
-        for rescuer in (target, *others):
-            if state.players[target].health > 0:
+        window_start = cursor
+        restarted_by_rescue = False
+        while True:
+            rescuer = cursor
+            if state.players[rescuer].alive:
+                peaches = tuple(card for card in ctx.hand(rescuer) if ctx.card(card).name == PEACH)
+                chosen: CardId | None = None
+                if peaches:
+                    options: tuple[ChoiceOption[CardId], ...] = tuple(
+                        ChoiceOption(f"使用{describe(ctx.card(card))}", card) for card in peaches
+                    )
+                    chosen = await ctx.choose(
+                        rescuer,
+                        Optional(
+                            f"{ctx.player_name(target)}处于濒死状态，是否使用一张「桃」？",
+                            Options("选择要使用的【桃】", options),
+                        ),
+                        reason="standard_military.prototype/dying_rescue",
+                    )
+                if chosen is not None:
+                    if chosen not in peaches or chosen not in ctx.hand(rescuer):
+                        raise RuleViolation("rescue no longer selects a 桃 held by that rescuer")
+                    await engine.move_cards(
+                        (chosen,),
+                        ZoneRef(ZoneKind.DISCARD),
+                        reason="basic-use prototype: Peach rescue committed",
+                        actor=rescuer,
+                    )
+                    recovery = await ctx.recover_health(
+                        target,
+                        1,
+                        reason="basic-use prototype: Peach rescue recovers 1",
+                        actor=rescuer,
+                    )
+                    rescues.append(DyingRescue(rescuer, chosen, recovery))
+                    if state.players[target].health > 0:
+                        break
+                    # A new response window starts with B, the rescuer.
+                    cursor = rescuer
+                    restarted_by_rescue = True
+                    break
+            cursor = seats[(positions[cursor] + 1) % len(seats)]
+            if cursor == window_start:
                 break
-            if not state.players[rescuer].alive:
-                continue
-            peaches = tuple(card for card in ctx.hand(rescuer) if ctx.card(card).name == PEACH)
-            if not peaches:
-                continue
-            options: tuple[ChoiceOption[CardId], ...] = tuple(
-                ChoiceOption(f"使用{describe(ctx.card(card))}", card) for card in peaches
-            )
-            chosen: CardId | None = await ctx.choose(
-                rescuer,
-                Optional(
-                    f"{ctx.player_name(target)}处于濒死状态，是否使用一张「桃」？",
-                    Options("选择要使用的【桃】", options),
-                ),
-                reason="standard_military.prototype/dying_rescue",
-            )
-            if chosen is None:
-                continue
-            if chosen not in peaches or chosen not in ctx.hand(rescuer):
-                raise RuleViolation("rescue no longer selects a 桃 held by that rescuer")
-            await engine.move_cards(
-                (chosen,),
-                ZoneRef(ZoneKind.DISCARD),
-                reason="basic-use prototype: Peach rescue committed",
-                actor=rescuer,
-            )
-            recovery = await ctx.recover_health(
-                target, 1, reason="basic-use prototype: Peach rescue recovers 1", actor=rescuer
-            )
-            rescues.append(DyingRescue(rescuer, chosen, recovery))
-            committed_in_pass = True
-        if not committed_in_pass:
-            break
+        if restarted_by_rescue:
+            continue
+        break
     if state.players[target].alive and state.players[target].health <= 0:
         await die(ctx, target, source)
     return DyingOutcome(

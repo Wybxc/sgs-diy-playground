@@ -214,7 +214,8 @@ def test_lethal_slash_declined_by_every_rescuer_kills_and_discards_only_dead_han
     assert dying is not None and dying.died and not dying.rescued
     assert (result.damage.hp_before, result.damage.hp_after_application) == (1, 0)
     assert (result.damage.hp_after_resolution, result.damage.alive_after_resolution) == (0, False)
-    assert asked == [P2, P1, P3]
+    # Current turn player P1 responds first, then seat order reaches P2 and P3.
+    assert asked == [P1, P2, P3]
     assert not table.state.players[P2].alive and table.state.players[P2].health == 0
     assert table.state.hand(P2) == ()
     assert table.state.hand(P1) == (source_peach.id,) and table.state.hand(P3) == (third_peach.id,)
@@ -237,12 +238,12 @@ def test_lethal_slash_declined_by_every_rescuer_kills_and_discards_only_dead_han
     assert death.actor == P1 and death.targets == (P2,)
     assert death.payload == {"target": int(P2), "source": int(P1)}
     decisions = _decisions(table)
-    assert [record.player for record in decisions] == [P2, P1, P3]
+    assert [record.player for record in decisions] == [P1, P2, P3]
     assert all(record.accepted and record.selected == Selection("none") for record in decisions)
     assert all(record.context == "standard_military.prototype/dying_rescue" for record in decisions)
 
 
-def test_basic_dying_profile_needs_repeated_recoveries_to_clear_negative_health() -> None:
+def test_basic_dying_profile_restarts_window_at_committed_rescuer_for_negative_health() -> None:
     deck = build_target_deck()
     peaches = _named(deck, PEACH)
     first, second, third = peaches[0], peaches[1], peaches[2]
@@ -266,6 +267,7 @@ def test_basic_dying_profile_needs_repeated_recoveries_to_clear_negative_health(
     _give(table, P3, third)
     table.runtime.change_health(P2, -5, reason="test setup: negative health")
     assert table.state.players[P2].health == -1 and table.state.players[P2].alive
+    table.enter_play(1, P1)
     snapshot_before = table.state.snapshot()
 
     outcome = drive(table.runtime, resolve_basic_dying(table.context, P2, P1))
@@ -281,9 +283,10 @@ def test_basic_dying_profile_needs_repeated_recoveries_to_clear_negative_health(
         died=False,
         health_after=1,
     )
-    # Each pass offers one Peach to the dying player, then P3; no action by P3
-    # means another pass only because P2 committed a card in the previous pass.
-    assert asked == [P2, P3, P2]
+    # Responser order begins with current turn player P1 (no Peach, no ask).
+    # P2's first Peach -1 -> 0 starts a new window at that rescuer P2, who can
+    # commit the second Peach immediately; P3 is never reached in this window.
+    assert asked == [P2, P2]
     assert table.state.players[P2].alive and table.state.players[P2].health == 1
     assert table.state.hand(P2) == () and table.state.hand(P3) == (third.id,)
     assert _discard(table) == (first.id, second.id)
@@ -298,9 +301,60 @@ def test_basic_dying_profile_needs_repeated_recoveries_to_clear_negative_health(
         for record, selected_kind in zip(decisions, selected_kinds, strict=True)
     ] == [
         (P2, True, "some"),
-        (P3, True, "none"),
         (P2, True, "some"),
     ]
+
+
+def test_dying_window_after_partial_rescue_wraps_to_next_living_seat() -> None:
+    deck = build_target_deck()
+    peaches = _named(deck, PEACH)
+    first, second = peaches[0], peaches[1]
+    asked: list[PlayerId] = []
+
+    def source_begins_rescue(
+        observation: Observation, request: DecisionRequest, view: ChoiceView
+    ) -> Selection:
+        assert request.context.reason == "standard_military.prototype/dying_rescue"
+        assert view.kind == "optional" and view.children[0].kind == "options"
+        asked.append(observation.observer)
+        option = view.children[0].options[0]
+        return Selection("some", items=(pick(option.handle),))
+
+    table = _table(source_begins_rescue)
+    _give(table, P1, first)
+    _give(table, P2, second)
+    table.runtime.change_health(P2, -5, reason="test setup: negative health")
+    table.enter_play(1, P1)
+
+    outcome = drive(table.runtime, resolve_basic_dying(table.context, P2, P1))
+
+    assert outcome == DyingOutcome(
+        target=P2,
+        source=P1,
+        entered_at_health=-1,
+        rescues=(
+            DyingRescue(P1, first.id, RecoveryOutcome(P2, 1, -1, 0, 1)),
+            DyingRescue(P2, second.id, RecoveryOutcome(P2, 1, 0, 1, 1)),
+        ),
+        died=False,
+        health_after=1,
+    )
+    # The new window starts at P1 again; with no second Peach P1 is not asked
+    # and the seat cursor advances to P2, who closes the window with a rescue.
+    assert asked == [P1, P2]
+    assert table.state.players[P2].alive and table.state.players[P2].health == 1
+    assert table.state.hand(P1) == () and table.state.hand(P2) == ()
+    assert _discard(table) == (first.id, second.id)
+
+
+def test_dying_profile_requires_entered_turn_anchor_before_emitting_events() -> None:
+    table = _table()
+    table.runtime.change_health(P2, -4, reason="test setup: zero health")
+    recorded = len(table.recorder.records)
+    before = table.state.snapshot()
+    with pytest.raises(RuleViolation, match="requires a current turn player"):
+        drive(table.runtime, table.context.resolve_dying(P2, P1))
+    assert table.state.snapshot() == before and len(table.recorder.records) == recorded
 
 
 def test_basic_dying_profile_rejects_invalid_entry_without_records_or_mutation() -> None:
@@ -378,6 +432,7 @@ def test_custom_profile_is_inherited_by_bound_skill_context() -> None:
     skill = SkillId("test.prototype.profile_probe")
     instance = 999
     table.runtime.change_health(P2, -3, reason="test setup: target at one health")
+    table.enter_play(1, P1)
 
     async def program() -> DamageOutcome:
         async with runtime.invocation(skill=skill, owner=P1, instance=instance) as scope:
