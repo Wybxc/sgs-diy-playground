@@ -4,6 +4,8 @@ Immutable ``DamageProposal`` is the current proposed damage. A ``DamageEditor``
 is the sole mutation capability, valid only while the before-window is open.
 ``Damage`` is an immutable after-window fact. ``DamageOutcome`` separates the
 direct HP application from final state after dying/after-trigger settlement.
+Its optional ``dying`` carries the typed result returned by the context's
+resolver when HP becomes nonpositive; profiles are injected, not hard-coded.
 
 The order is the tested fixture profile, not a claim that all S0.5 official
 timing questions are settled. Engine events still transport plain payloads
@@ -23,6 +25,7 @@ from .errors import RuleViolation
 
 if TYPE_CHECKING:
     from .context import RuleContext
+    from .dying import DyingOutcome
 
 
 class DamageTiming(StrEnum):
@@ -193,6 +196,7 @@ class DamageOutcome:
     hp_after_application: int
     hp_after_resolution: int
     alive_after_resolution: bool
+    dying: DyingOutcome | None = None
 
     @property
     def health_after(self) -> int:
@@ -262,8 +266,10 @@ async def deal_damage(
         "source_skill": None if source_skill is None else str(source_skill),
     }
     applied = {"dealt": 0, "prevented": False, "hp_after_application": hp_before}
+    dying_outcome: DyingOutcome | None = None
 
     async def resolve(event: GameEvent) -> None:
+        nonlocal dying_outcome
         # Reuse the instance handed to before-window listeners: it carries their edits.
         window = typed_window(event)
         if not isinstance(window, DamageEditor):
@@ -295,9 +301,7 @@ async def deal_damage(
         applied["hp_after_application"] = engine.player(target).health
         event.payload["health_after"] = applied["hp_after_application"]
         if engine.player(target).health <= 0:
-            from .dying import resolve_dying
-
-            await resolve_dying(ctx, target, source)
+            dying_outcome = await ctx.resolve_dying(target, source)
         await engine.dispatch(
             DamageTiming.AFTER,
             actor=source,
@@ -336,6 +340,7 @@ async def deal_damage(
         hp_after_application=int(applied["hp_after_application"]),
         hp_after_resolution=engine.player(target).health,
         alive_after_resolution=ctx.is_alive(target),
+        dying=dying_outcome,
     )
 
 

@@ -340,7 +340,7 @@ def _assert_rejected_without_change(table: BasicUsePrototype, request: Any, patt
     assert table.state.snapshot() == before and len(table.recorder.records) == count
 
 
-def test_slash_legality_rejects_wrong_phase_ownership_card_type_range_and_lethal() -> None:
+def test_slash_legality_rejects_wrong_phase_ownership_card_type_and_range() -> None:
     deck = build_target_deck()
     slashes = _named(deck, SLASH)
     slash, other = slashes[0], slashes[1]
@@ -378,14 +378,6 @@ def test_slash_legality_rejects_wrong_phase_ownership_card_type_range_and_lethal
     assert table.state.hand(P1) == (slash.id, fire.id, thunder.id, evade.id)
     assert _decisions(table) == [] and _processing(table) == ()
 
-    table.runtime.change_health(P2, -3, reason="test setup: target at one health")
-    assert table.state.players[P2].health == 1
-    _assert_rejected_without_change(
-        table, table.use_slash(P1, slash.id, P2), "lethal Slash requires formal dying windows"
-    )
-    assert (
-        table.runtime.mark(P1, "standard_military.basic_use.prototype", "slash_used_phase_1") == 0
-    )
     assert table.state.hand(P2) == (other.id,)
     assert _decisions(table) == [] and _timings(table) == []
 

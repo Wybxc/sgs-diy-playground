@@ -23,6 +23,7 @@ from .damage import (
     DamageTiming,
     DamageWindow,
 )
+from .dying import DyingOutcome, DyingRescue, DyingResolver
 from .errors import InvocationClosedError, RuleViolation
 from .patterns import DAMAGE_AFTER, DAMAGE_BEFORE, EventPattern
 from .player import BoundPlayer, PlayerRef
@@ -64,6 +65,9 @@ __all__ = [
     "DiscardHandCards",
     "DiscardSelectedCards",
     "DrawCards",
+    "DyingOutcome",
+    "DyingRescue",
+    "DyingResolver",
     "EventPattern",
     "Exactly",
     "InvocationClosedError",

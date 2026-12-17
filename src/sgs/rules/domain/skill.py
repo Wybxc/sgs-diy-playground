@@ -41,7 +41,7 @@ class SkillContext(RuleContext):
         invocation: InvocationId,
         usage_counter: str | None = None,
     ) -> None:
-        super().__init__(runtime._engine)
+        super().__init__(runtime._engine, dying=runtime._dying)
         self._owner = owner
         self._skill = skill
         self._instance = instance

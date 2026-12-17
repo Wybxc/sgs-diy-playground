@@ -159,6 +159,12 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 
 明确 fail closed：火杀/雷杀不冒充普通杀；装备区/判定区有牌或有技能、目标体力≤1、仅部分牌或非法归属等均不写状态地拒绝。没有实现其他牌、属性/连环、酒、装备/距离修正、无懈链、正式濒死与死亡、身份胜负、完整回合循环、洗牌/重放适配。基础距离、攻击范围 1、阶段 token、失败不回滚、桃次数等待交叉复核，不能称作 S0 冻结语义或官方完成。新增 `tests/test_standard_military_basic_use.py` 12 项行为/边界/隐私测试；不修改正式 manifest、台账或准入，正式覆盖仍 **0/130**、S2 正式完成仍未开始（状态仅记录非正式原型）、S2–S4 未完成，不是 MVP。详见[原型范围、假设与后续](proposals/basic-use-settlement-prototype.md)。
 
+### 19. 类型化濒死结果、可注入档案与原型致命伤害（2026-12-18）
+
+§18 之后，结算继续前移到原先被原型拒绝的致命伤害。领域层新增 `DyingOutcome(target, source, entered_at_health, rescues, died, health_after)`、`DyingRescue(rescuer, card, recovery)` 与由规则档案实现的 `DyingResolver`；`DamageOutcome` 末尾增加默认 `None` 的 `dying` 字段，致命伤害时携带结果并区分直接扣血后的非正体力与求桃后的最终体力/存活。`RuleContext.resolve_dying` 委托默认非官方夹具档案或显式注入档案，并检查返回类型、身份、起始/最终体力及生死标志与真实状态一致；`SkillContext` 继承父上下文的档案。既有夹具 `resolve_dying` 改用同一结果类型（记录实际 `DyingRescue`），`use_mend` 返回真实 `RecoveryOutcome` 或退化满体力时的 `None`，`BoundPlayer.lose_health` 走上下文档案；默认夹具事件序列、计数、回放保持不变。没有把夹具顺序提升为正式时序，也没有实现奖励/胜负/死亡技能。
+
+模拟原型注入自己的 `resolve_basic_dying`（`sgs.simulation.standard_military_basic_use`），保留独立 `standard_military.basic-use.prototype.v0`：致命普通杀进入 `dying.enter`，从目标开始按座位升序询问其他存活角色（来源也可救），每名角色每轮只获一次机会，仅以手中的真实桃通过既有不透明 Options 选择，不产生空询问；接受则桃进弃牌堆、经领域 `recover_health` 回复 1 点并记 `DyingRescue`。一轮有实际承诺且仍未脱离时继续下一轮，整轮无人出桃才调用共享低层 `die`（死亡、仅弃死者手牌、发布 `death`），其他角色未打出的桃保留。此顺序、资格、每轮机制、简化死亡后果均为明确非官方假设，未实现酒/技能救援/正式结算切断。新增 `tests/test_dying_outcomes.py` 8 项：本人桃救回与类型化结果、来源拒绝第三座救回、全员拒绝死亡与手牌处理、负体力多轮真回复、入口拒绝、夹具默认仍产出类型化结果、绑定 `SkillContext` 继承注入档案、矛盾档案结果被拒。全套 257 项 CPython/PyPy 通过；正式覆盖仍 **0/130**、S0/S2–S4 未完成、不是 MVP。详见[原型范围、假设与后续](proposals/basic-use-settlement-prototype.md)。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。

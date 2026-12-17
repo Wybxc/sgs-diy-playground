@@ -54,7 +54,7 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 ## 目标牌堆基本牌结算原型（非正式）
 
-`src/sgs/simulation/standard_military_basic_use.py` 是首个在真实目标牌堆而非夹具上运行的用牌结算原型，因此位于模拟装配层、可组合策略与轨迹，不反向进入规则层。它以空 `RuleBook` 构造 `BasicUsePrototype`，用普通引擎状态、批量移牌、策略观察/选择、领域伤害与回复执行有限语义：普通【杀】提交后询问目标是否实际打出实体【闪】，取消或结算 1 点非致命普通伤害；【桃】只回复出牌阶段受伤的存活己方；【无中生有】只在无懈可击不可用、牌堆足够时按顶实际摸两张。原型只暴露 `BasicUseResult` 与 `UseRejected`，使用独立 `standard_military.basic-use.prototype.v0` 版本和内存记录；不是正式事件/Outcome schema，未接重放、正式模式或准入台账。其余牌、技能、装备/修正、属性链、无懈、濒死/死亡与完整回合均明确拒绝或未实现。范围、证据依据和未冻结假设见[基本牌用牌结算原型](proposals/basic-use-settlement-prototype.md)及 [ADR-0004](adr/0004-skill-context-invocation-and-authoring-direction.md) §18；正式覆盖仍为零。
+`src/sgs/simulation/standard_military_basic_use.py` 是首个在真实目标牌堆而非夹具上运行的用牌结算原型，因此位于模拟装配层、可组合策略与轨迹，不反向进入规则层。它以空 `RuleBook` 构造 `BasicUsePrototype`，用普通引擎状态、批量移牌、策略观察/选择、领域伤害与回复执行有限语义：普通【杀】提交后询问目标是否实际打出实体【闪】，取消或结算 1 点普通伤害，致命时经显式注入的 `resolve_basic_dying` 原型档案求桃或确认死亡；领域 `DamageOutcome.dying` 与 `DyingOutcome/DyingRescue` 类型化记录进入濒死、已承诺的救援牌及最终生死/体力，`RuleContext` 可注入并校验档案而不把夹具顺序写死。原型顺序/资格与简化死亡后果仍是版本化假设；【桃】普通出牌阶段回复不同于该档案，【无中生有】只在无懈可击不可用、牌堆足够时按顶实际摸两张。原型只暴露 `BasicUseResult` 与 `UseRejected`，使用独立 `standard_military.basic-use.prototype.v0` 版本和内存记录；不是正式事件/Outcome schema，未接重放、正式模式或准入台账。其余牌、技能、装备/修正、属性链、无懈、酒/技能救援、正式死亡后果与完整回合均明确拒绝或未实现。范围、证据依据和未冻结假设见[基本牌用牌结算原型](proposals/basic-use-settlement-prototype.md)及 [ADR-0004](adr/0004-skill-context-invocation-and-authoring-direction.md) §18–19；正式覆盖仍为零。
 
 ## Action 与显式选择首段
 

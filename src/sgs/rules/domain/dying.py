@@ -1,8 +1,15 @@
-"""Dying, rescue, and death operations for the non-official fixture profile."""
+"""Typed dying outcomes and the non-official fixture rescue profile.
+
+``DyingOutcome``/``DyingRescue`` describe entry, committed rescue cards and the
+final state. ``RuleContext.resolve_dying`` may delegate to an explicitly
+injected ``DyingResolver`` profile; without one it uses ``resolve_dying`` here,
+which is still the fixture's simplified order and is not frozen official rules.
+"""
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any, Protocol
 
 from sgs.contracts.choice import ChoiceOption, Optional, Options
 from sgs.contracts.ids import CardId, PlayerId
@@ -14,9 +21,55 @@ from .recovery import use_mend
 
 if TYPE_CHECKING:
     from .context import RuleContext
+    from .recovery import RecoveryOutcome
 
 DISCARD = ZoneRef(ZoneKind.DISCARD)
 DYING_PROMPT = "是否对濒死的{name}使用【桃】？"
+
+
+@dataclass(frozen=True, slots=True)
+class DyingRescue:
+    """One committed rescue card and the bounded recovery it produced."""
+
+    rescuer: PlayerId
+    card: CardId
+    recovery: RecoveryOutcome
+
+
+@dataclass(frozen=True, slots=True)
+class DyingOutcome:
+    """Typed entry and final result of one dying settlement.
+
+    ``entered_at_health`` is the nonpositive health on entry. ``rescues`` lists
+    committed cards in order. ``died`` is authoritative even when a profile
+    leaves a dead target's health at or below zero; it does not by itself assert
+    any official order, eligible rescuer, reward, or terminal rule.
+    """
+
+    target: PlayerId
+    source: PlayerId | None
+    entered_at_health: int
+    rescues: tuple[DyingRescue, ...]
+    died: bool
+    health_after: int
+
+    @property
+    def rescued(self) -> bool:
+        return not self.died and self.health_after > 0
+
+
+class DyingResolver(Protocol):
+    """Rule-profile hook called when damage leaves a target at nonpositive health.
+
+    The callable is trusted rule code and receives the domain context through
+    which choices, card movement and recovery can be requested. The default
+    domain resolver is the nonofficial fixture order. A profile must return
+    after the target is rescued or has died.
+    """
+
+    async def __call__(
+        self, ctx: RuleContext, target: PlayerId, source: PlayerId | None
+    ) -> DyingOutcome: ...
 
 
 def _dying_choice(options: tuple[ChoiceOption[CardId], ...], name: str) -> Any:
@@ -26,11 +79,15 @@ def _dying_choice(options: tuple[ChoiceOption[CardId], ...], name: str) -> Any:
     )
 
 
-async def resolve_dying(ctx: RuleContext, target: PlayerId, source: PlayerId | None) -> None:
-    """Offer rescue in fixture order until the target is saved or dies."""
+async def resolve_dying(
+    ctx: RuleContext, target: PlayerId, source: PlayerId | None
+) -> DyingOutcome:
+    """Resolve the nonofficial fixture rescue profile and return its outcome."""
 
     engine = ctx._engine
     state = engine.state
+    entered_at = state.players[target].health
+    rescues: list[DyingRescue] = []
     await engine.dispatch(
         "dying.enter",
         actor=source,
@@ -60,19 +117,42 @@ async def resolve_dying(ctx: RuleContext, target: PlayerId, source: PlayerId | N
             if chosen not in state.hand(rescuer) or state.cards[chosen].name != "桃":
                 msg = "rescue card is no longer a 桃 in hand"
                 raise RuleViolation(msg)
-            await use_mend(ctx, rescuer, target, (chosen,), reason="濒死救援")
+            recovery = await use_mend(ctx, rescuer, target, (chosen,), reason="濒死救援")
+            if recovery is None:
+                msg = "a dying target must actually recover from a rescue Peach"
+                raise RuleViolation(msg)
+            rescues.append(DyingRescue(rescuer, chosen, recovery))
             healed_in_pass = True
         if state.players[target].health > 0:
-            return
+            return DyingOutcome(
+                target,
+                source,
+                entered_at,
+                tuple(rescues),
+                died=False,
+                health_after=state.players[target].health,
+            )
         if not healed_in_pass:
             break
 
     if state.players[target].alive:
         await die(ctx, target, source)
+    return DyingOutcome(
+        target,
+        source,
+        entered_at,
+        tuple(rescues),
+        died=not state.players[target].alive,
+        health_after=state.players[target].health,
+    )
 
 
 async def die(ctx: RuleContext, target: PlayerId, source: PlayerId | None) -> None:
-    """Mark dead, discard hand cards, and publish the death event (fixture scope)."""
+    """Shared low-level cleanup: mark dead, discard hand, publish ``death``.
+
+    This does not decide when death is confirmed or apply identity rewards,
+    victory or further death-trigger windows.
+    """
 
     engine = ctx._engine
     state = engine.state

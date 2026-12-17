@@ -97,8 +97,12 @@ async def use_mend(
     materials: tuple[CardId, ...],
     *,
     reason: str,
-) -> None:
-    """Resolve one 桃 in the fixture profile, emitting its complete event chain."""
+) -> RecoveryOutcome | None:
+    """Resolve one 桃 in the fixture profile and return actual recovery, if any.
+
+    The degenerate direct-use-at-full-health fixture path returns ``None``;
+    callers performing a dying rescue require a non-None bounded outcome.
+    """
 
     engine = ctx._engine
     state = engine.state
@@ -122,12 +126,15 @@ async def use_mend(
         placement="append",
     )
 
+    recovered: RecoveryOutcome | None = None
+
     async def resolve(event: object) -> None:
+        nonlocal recovered
         del event
         before = engine.player(target).health
         maximum = engine.player(target).max_health
         if before < maximum:
-            await recover_health(
+            recovered = await recover_health(
                 ctx,
                 target,
                 1,
@@ -173,3 +180,4 @@ async def use_mend(
         actor=None,
         placement="append",
     )
+    return recovered

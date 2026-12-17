@@ -33,6 +33,7 @@ from sgs.rules.domain.damage import deal_damage as _domain_deal_damage
 from sgs.rules.domain.deck import draw_with_recycle as _domain_draw_with_recycle
 from sgs.rules.domain.deck import ensure_deck_has_card as _domain_ensure_deck_has_card
 from sgs.rules.domain.deck import move_to_recycled_deck as _domain_move_to_recycled_deck
+from sgs.rules.domain.dying import DyingOutcome
 from sgs.rules.domain.dying import die as _domain_die
 from sgs.rules.domain.dying import resolve_dying as _domain_resolve_dying
 from sgs.rules.domain.judgment import perform_judgment as _domain_perform_judgment
@@ -249,8 +250,10 @@ async def deal_damage(
     return outcome.dealt
 
 
-async def resolve_dying(runtime: GameRuntime, target: PlayerId, source: PlayerId | None) -> None:
-    await _domain_resolve_dying(RuleContext.wrap(runtime), target, source)
+async def resolve_dying(
+    runtime: GameRuntime, target: PlayerId, source: PlayerId | None
+) -> DyingOutcome:
+    return await _domain_resolve_dying(RuleContext.wrap(runtime), target, source)
 
 
 async def die(runtime: GameRuntime, target: PlayerId, source: PlayerId | None) -> None:

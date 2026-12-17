@@ -278,9 +278,7 @@ class BoundPlayer:
         engine = context._engine
         engine.change_health(self.id, -amount, reason=message)
         if context.health(self.id) <= 0:
-            from .dying import resolve_dying
-
-            await resolve_dying(context, self.id, None)
+            await context.resolve_dying(self.id, None)
         context._ensure_open()
 
     def judge(self, *, reason: str = "判定") -> BoundAction[Card]:

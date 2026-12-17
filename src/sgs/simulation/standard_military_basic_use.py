@@ -7,18 +7,24 @@ implements only a narrow, fail-closed subset:
 
 * a physical normal ``杀`` in its user's play phase, once per entered play
   phase, against another living player at base distance at most one; no
-  equipment, skills, wine, elemental Slash, extra targets or lethal damage;
+  equipment, skills, wine, elemental Slash or extra targets;
 * the target may commit an actual ``闪`` from hand to discard to cancel the
   Slash; otherwise one normal damage is settled and the Slash is discarded;
+* lethal damage enters an explicitly injected prototype dying profile, never
+  the fixture rescue defaults. Living rescuers, beginning with the dying
+  player, may commit actual ``桃`` cards one per opportunity; unresolved dying
+  kills the target and discards their hand. Alcohol and dying-state skills are
+  not implemented;
 * ``桃`` recovers one health for its wounded living user in their play phase;
 * ``无中生有`` draws two cards from the existing deck, without recycling or
   a 无懈可击 response.
 
 S0 effect and settlement evidence is still pending cross-review and the
 formal catalog is not frozen. The base-distance/range rule, per-phase usage
-accounting and atomicity on abandoned responses are prototype hypotheses, not
-quoted official rules. This module establishes no formal coverage claim and
-unsupported interactions are rejected, never approximated with fixture skills.
+accounting, atomicity on abandoned responses and the dying profile below are
+prototype hypotheses, not quoted official rules. This module establishes no
+formal coverage claim and unsupported interactions are rejected, never
+approximated with fixture skills.
 """
 
 from __future__ import annotations
@@ -34,8 +40,17 @@ from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
 from sgs.engine.state import Card, GameState, PlayerState, ZoneKind, ZoneRef
-from sgs.rules.domain import DamageNature, DamageOutcome, RecoveryOutcome, RuleContext
+from sgs.rules.domain import (
+    DamageNature,
+    DamageOutcome,
+    DyingOutcome,
+    DyingRescue,
+    RecoveryOutcome,
+    RuleContext,
+    RuleViolation,
+)
 from sgs.rules.domain.cards import describe
+from sgs.rules.domain.dying import die
 from sgs.rules.sdk import ContentBundle, RuleBook
 from sgs.rules.standard_military import build_target_deck
 from sgs.strategy.sdk.oracle import PolicyDecisionOracle
@@ -153,6 +168,94 @@ def _observe(runtime: GameRuntime, observer: PlayerId) -> Observation:
     )
 
 
+async def resolve_basic_dying(
+    ctx: RuleContext, target: PlayerId, source: PlayerId | None
+) -> DyingOutcome:
+    """Resolve the prototype's explicitly nonofficial dying hypothesis.
+
+    Starting with the dying player, then other living seats in ascending seat
+    order, each rescuer holding an actual 桃 is offered one at a time through
+    the ordinary opaque choice boundary. A rescuer with several 桃 gets one
+    opportunity per pass; a pass with any committed 桃 starts another pass
+    while health stays nonpositive. A pass with no commitment means death.
+    Unplayed cards stay in hand; death uses the existing low-level death
+    cleanup (mark dead, discard the dead player's hand, emit ``death``).
+    No 酒, skills, reward, victory, or terminal rule participates.
+    """
+
+    engine = ctx._engine
+    state = engine.state
+    if target not in state.players or not state.players[target].alive:
+        raise RuleViolation("prototype dying requires a living target")
+    if state.players[target].health > 0:
+        raise RuleViolation("prototype dying cannot start above zero health")
+    entered_at = state.players[target].health
+    await engine.dispatch(
+        "dying.enter",
+        actor=source,
+        targets=(target,),
+        summary=f"{ctx.player_name(target)} enters dying (prototype)",
+        payload={"target": int(target), "health": entered_at},
+    )
+    rescues: list[DyingRescue] = []
+    while state.players[target].alive and state.players[target].health <= 0:
+        committed_in_pass = False
+        others = sorted(
+            (
+                player.id
+                for player in state.players.values()
+                if player.alive and player.id != target
+            ),
+            key=lambda player: state.players[player].seat,
+        )
+        for rescuer in (target, *others):
+            if state.players[target].health > 0:
+                break
+            if not state.players[rescuer].alive:
+                continue
+            peaches = tuple(card for card in ctx.hand(rescuer) if ctx.card(card).name == PEACH)
+            if not peaches:
+                continue
+            options: tuple[ChoiceOption[CardId], ...] = tuple(
+                ChoiceOption(f"使用{describe(ctx.card(card))}", card) for card in peaches
+            )
+            chosen: CardId | None = await ctx.choose(
+                rescuer,
+                Optional(
+                    f"{ctx.player_name(target)}处于濒死状态，是否使用一张「桃」？",
+                    Options("选择要使用的【桃】", options),
+                ),
+                reason="standard_military.prototype/dying_rescue",
+            )
+            if chosen is None:
+                continue
+            if chosen not in peaches or chosen not in ctx.hand(rescuer):
+                raise RuleViolation("rescue no longer selects a 桃 held by that rescuer")
+            await engine.move_cards(
+                (chosen,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason="basic-use prototype: Peach rescue committed",
+                actor=rescuer,
+            )
+            recovery = await ctx.recover_health(
+                target, 1, reason="basic-use prototype: Peach rescue recovers 1", actor=rescuer
+            )
+            rescues.append(DyingRescue(rescuer, chosen, recovery))
+            committed_in_pass = True
+        if not committed_in_pass:
+            break
+    if state.players[target].alive and state.players[target].health <= 0:
+        await die(ctx, target, source)
+    return DyingOutcome(
+        target=target,
+        source=source,
+        entered_at_health=entered_at,
+        rescues=tuple(rescues),
+        died=not state.players[target].alive,
+        health_after=state.players[target].health,
+    )
+
+
 class BasicUsePrototype:
     """Standalone target-deck table for basic-use settlement experiments.
 
@@ -212,7 +315,7 @@ class BasicUsePrototype:
             recorder=self.recorder,
             observer=_observe,
         )
-        self.context = RuleContext.wrap(self.runtime)
+        self.context = RuleContext(self.runtime, dying=resolve_basic_dying)
         self._play_phase_token = 0
 
     def enter_play(self, turn: int, player: PlayerId) -> None:
@@ -264,9 +367,10 @@ class BasicUsePrototype:
         physical card to the public processing area before asking for Evade.
         A policy error or illegal response after commitment aborts the action
         without rolling back that use; the card stays in processing and the
-        table then rejects further prototype actions. Damage is bounded to a
-        target above one health, so the simplified domain dying operation is
-        never entered.
+        table then rejects further prototype actions. Lethal damage delegates
+        to :func:`resolve_basic_dying` through this table's explicit context,
+        not the fixture dying defaults. The Slash is still discarded and the
+        ``damaged`` result carries the typed ``damage.dying`` outcome.
         """
 
         self._require_supported_table()
@@ -275,13 +379,13 @@ class BasicUsePrototype:
             raise UseRejected("Slash target must be another living player")
         if target == user:
             raise UseRejected("Slash target must be another living player")
+        if self.state.players[target].health <= 0:
+            raise UseRejected("Slash target must have positive health")
         if alive_distance(self.state, user, target) > 1:
             raise UseRejected("target is outside prototype base attack range 1")
         mark = f"slash_used_phase_{self._play_phase_token}"
         if self.runtime.mark(user, MARK_NAMESPACE, mark) != 0:
             raise UseRejected("prototype permits one Slash use per entered play phase")
-        if self.state.players[target].health <= 1:
-            raise UseRejected("lethal Slash requires formal dying windows outside this prototype")
 
         self.runtime.set_mark(user, MARK_NAMESPACE, mark, 1)
         await self.runtime.move_cards(
@@ -385,4 +489,5 @@ __all__ = [
     "BasicUseResult",
     "UseRejected",
     "alive_distance",
+    "resolve_basic_dying",
 ]
