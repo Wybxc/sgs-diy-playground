@@ -6,22 +6,43 @@ from typing import Any, Literal
 from .choice import ChoiceView, Selection
 from .ids import CardId, DecisionId, EventId, PlayerId, SkillId
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 Json = Any
+StatePathSegment = str | int
+StatePath = tuple[StatePathSegment, ...]
 
 
-@dataclass(frozen=True)
-class FieldChange:
-    path: str
-    before: Json
-    after: Json
+@dataclass(frozen=True, slots=True)
+class SetValue:
+    """Set a mapping key or replace an existing list element; ``None`` is a value."""
+
+    path: StatePath
+    value: Json
+
+
+@dataclass(frozen=True, slots=True)
+class InsertValue:
+    """Insert at an existing list index (``len(list)`` appends); never deletes."""
+
+    path: StatePath
+    value: Json
+
+
+@dataclass(frozen=True, slots=True)
+class DeleteValue:
+    """Delete one mapping key or one list index. Distinct from setting ``None``."""
+
+    path: StatePath
+
+
+StateOperation = SetValue | InsertValue | DeleteValue
 
 
 @dataclass(frozen=True)
 class StateRecord:
     seq: int
     reason: str
-    changes: tuple[FieldChange, ...]
+    operations: tuple[StateOperation, ...]
     kind: Literal["state"] = "state"
 
 
@@ -91,53 +112,127 @@ class TraceDocument:
         return tuple(r for r in self.records if isinstance(r, ChanceRecord))
 
 
-def diff_snapshots(before: Json, after: Json, path: str = "") -> tuple[FieldChange, ...]:
-    """Produce ordered leaf diffs between two JSON-like snapshots."""
+class TracePatchError(ValueError):
+    """A structured state operation cannot be applied to this snapshot shape."""
+
+
+def diff_snapshots(before: Json, after: Json, path: StatePath = ()) -> tuple[StateOperation, ...]:
+    """Produce an ordered, lossless structured patch between JSON-like values.
+
+    Mapping keys remain complete path segments: a key such as ``"standard.foo"``
+    is never split. JSON null is an ordinary value and always uses SetValue or
+    InsertValue. List shrinks emit deletes from the highest index down so they
+    can be applied sequentially without index drift.
+    """
 
     if isinstance(before, dict) and isinstance(after, dict):
-        changes: list[FieldChange] = []
+        operations: list[StateOperation] = []
         for key in dict.fromkeys((*before.keys(), *after.keys())):
-            child = f"{path}.{key}" if path else str(key)
-            changes.extend(diff_snapshots(before.get(key), after.get(key), child))
-        return tuple(changes)
+            child: StatePath = (*path, str(key))
+            if key not in after:
+                operations.append(DeleteValue(child))
+            elif key not in before:
+                operations.append(SetValue(child, after[key]))
+            else:
+                operations.extend(diff_snapshots(before[key], after[key], child))
+        return tuple(operations)
     if isinstance(before, list) and isinstance(after, list):
-        changes = []
-        for index in range(max(len(before), len(after))):
-            child = f"{path}.{index}"
-            old = before[index] if index < len(before) else None
-            new = after[index] if index < len(after) else None
-            changes.extend(diff_snapshots(old, new, child))
-        return tuple(changes)
+        operations = []
+        common = min(len(before), len(after))
+        for index in range(common):
+            operations.extend(diff_snapshots(before[index], after[index], (*path, index)))
+        if len(after) > common:
+            for index in range(common, len(after)):
+                operations.append(InsertValue((*path, index), after[index]))
+        elif len(before) > common:
+            for index in range(len(before) - 1, common - 1, -1):
+                operations.append(DeleteValue((*path, index)))
+        return tuple(operations)
     if before != after:
-        return (FieldChange(path, before, after),)
+        return (SetValue(path, after),)
     return ()
 
 
-def apply_changes(snapshot: dict[str, Json], changes: tuple[FieldChange, ...]) -> None:
-    """Apply a leaf diff to a copy of a snapshot.
-
-    The function is used by trace tests and analysis helpers, not by the engine.
-    """
-
-    for change in changes:
-        parts = change.path.split(".")
-        cursor: Any = snapshot
-        for part in parts[:-1]:
-            cursor = cursor[int(part)] if isinstance(cursor, list) else cursor[part]
-        last = parts[-1]
+def _parent(snapshot: dict[str, Json], path: StatePath) -> Any:
+    if not path:
+        msg = "a state operation path cannot be empty"
+        raise TracePatchError(msg)
+    cursor: Any = snapshot
+    for segment in path[:-1]:
         if isinstance(cursor, list):
-            index = int(last)
-            if change.after is None and change.before is not None and index < len(cursor):
-                # Ordered state diffs mark each removed tail element as before->None.
-                # Snapshot lists contain values (IDs, counters), never JSON null, so
-                # the first such change is the truncation boundary.
-                del cursor[index:]
-            elif index < len(cursor):
-                cursor[index] = change.after
-            elif change.after is None:
-                continue
-            else:
-                cursor.extend([None] * (index - len(cursor)))
-                cursor.append(change.after)
+            if not isinstance(segment, int) or isinstance(segment, bool):
+                msg = f"list path segment must be an int, got {segment!r}"
+                raise TracePatchError(msg)
+            if not 0 <= segment < len(cursor):
+                msg = f"list index {segment} outside length {len(cursor)}"
+                raise TracePatchError(msg)
+            cursor = cursor[segment]
+        elif isinstance(cursor, dict):
+            if not isinstance(segment, str) or segment not in cursor:
+                msg = f"missing mapping key {segment!r} on patch path {path!r}"
+                raise TracePatchError(msg)
+            cursor = cursor[segment]
         else:
-            cursor[last] = change.after
+            msg = f"cannot traverse scalar at {segment!r} on patch path {path!r}"
+            raise TracePatchError(msg)
+    return cursor
+
+
+def apply_operations(snapshot: dict[str, Json], operations: tuple[StateOperation, ...]) -> None:
+    """Apply structured operations in order; invalid shapes fail instead of guessing."""
+
+    for operation in operations:
+        path = operation.path
+        parent = _parent(snapshot, path)
+        last = path[-1]
+        if isinstance(operation, SetValue):
+            if isinstance(parent, list):
+                if not isinstance(last, int) or isinstance(last, bool):
+                    msg = f"list path segment must be an int, got {last!r}"
+                    raise TracePatchError(msg)
+                if not 0 <= last < len(parent):
+                    msg = f"SetValue list index {last} outside length {len(parent)}"
+                    raise TracePatchError(msg)
+                parent[last] = operation.value
+            elif isinstance(parent, dict):
+                if not isinstance(last, str):
+                    msg = f"mapping path segment must be a str, got {last!r}"
+                    raise TracePatchError(msg)
+                parent[last] = operation.value
+            else:
+                msg = f"cannot SetValue a child of a scalar on path {path!r}"
+                raise TracePatchError(msg)
+        elif isinstance(operation, InsertValue):
+            if not isinstance(parent, list):
+                msg = f"InsertValue parent must be a list on path {path!r}"
+                raise TracePatchError(msg)
+            if not isinstance(last, int) or isinstance(last, bool):
+                msg = f"list path segment must be an int, got {last!r}"
+                raise TracePatchError(msg)
+            if not 0 <= last <= len(parent):
+                msg = f"InsertValue index {last} outside length {len(parent)}"
+                raise TracePatchError(msg)
+            parent.insert(last, operation.value)
+        else:
+            if isinstance(parent, list):
+                if not isinstance(last, int) or isinstance(last, bool):
+                    msg = f"list path segment must be an int, got {last!r}"
+                    raise TracePatchError(msg)
+                if not 0 <= last < len(parent):
+                    msg = f"DeleteValue list index {last} outside length {len(parent)}"
+                    raise TracePatchError(msg)
+                del parent[last]
+            elif isinstance(parent, dict):
+                if not isinstance(last, str) or last not in parent:
+                    msg = f"DeleteValue mapping key {last!r} is absent on path {path!r}"
+                    raise TracePatchError(msg)
+                del parent[last]
+            else:
+                msg = f"cannot DeleteValue a child of a scalar on path {path!r}"
+                raise TracePatchError(msg)
+
+
+def apply_changes(snapshot: dict[str, Json], changes: tuple[StateOperation, ...]) -> None:
+    """Backward-compatible function name for :func:`apply_operations`."""
+
+    apply_operations(snapshot, changes)

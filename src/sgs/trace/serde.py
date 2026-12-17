@@ -10,7 +10,12 @@ from sgs.contracts.trace import (
     SCHEMA_VERSION,
     ChanceRecord,
     DecisionRecord,
+    DeleteValue,
     EventRecord,
+    InsertValue,
+    SetValue,
+    StateOperation,
+    StatePath,
     StateRecord,
     TraceDocument,
     TraceRecord,
@@ -63,15 +68,43 @@ def selection_from_dict(data: dict[str, Any]) -> Selection:
     )
 
 
+def _operation_to_dict(operation: StateOperation) -> dict[str, Any]:
+    if isinstance(operation, SetValue):
+        return {"op": "set", "path": list(operation.path), "value": operation.value}
+    if isinstance(operation, InsertValue):
+        return {"op": "insert", "path": list(operation.path), "value": operation.value}
+    return {"op": "delete", "path": list(operation.path)}
+
+
+def _operation_from_dict(data: dict[str, Any]) -> StateOperation:
+    raw_path = data.get("path")
+    if not isinstance(raw_path, list) or not raw_path:
+        msg = "state operation path must be a non-empty list"
+        raise ValueError(msg)
+    path_parts: list[str | int] = []
+    for segment in raw_path:
+        if isinstance(segment, bool) or not isinstance(segment, (str, int)):
+            msg = f"state path segment must be a string or integer, got {segment!r}"
+            raise ValueError(msg)
+        path_parts.append(segment)
+    path: StatePath = tuple(path_parts)
+    kind = data.get("op")
+    if kind == "set":
+        return SetValue(path, data["value"])
+    if kind == "insert":
+        return InsertValue(path, data["value"])
+    if kind == "delete":
+        return DeleteValue(path)
+    msg = f"unknown state operation {kind!r}"
+    raise ValueError(msg)
+
+
 def record_to_dict(record: TraceRecord) -> dict[str, Any]:
     base = {"kind": record.kind, "seq": record.seq}
     if isinstance(record, StateRecord):
         return base | {
             "reason": record.reason,
-            "changes": [
-                {"path": change.path, "before": change.before, "after": change.after}
-                for change in record.changes
-            ],
+            "operations": [_operation_to_dict(operation) for operation in record.operations],
         }
     if isinstance(record, EventRecord):
         return base | {
@@ -110,15 +143,14 @@ def record_from_dict(data: dict[str, Any]) -> TraceRecord:
     kind = data["kind"]
     seq = int(data["seq"])
     if kind == "state":
-        from sgs.contracts.trace import FieldChange
-
+        raw_ops = data.get("operations")
+        if not isinstance(raw_ops, list):
+            msg = "schema v2 state records require a structured operations list"
+            raise ValueError(msg)
         return StateRecord(
             seq,
             str(data["reason"]),
-            tuple(
-                FieldChange(str(item["path"]), item["before"], item["after"])
-                for item in data["changes"]
-            ),
+            tuple(_operation_from_dict(item) for item in raw_ops),
         )
     if kind == "event":
         return EventRecord(

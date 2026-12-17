@@ -12,6 +12,7 @@ from sgs.contracts.trace import (
     ChanceRecord,
     DecisionRecord,
     EventRecord,
+    InsertValue,
     StateRecord,
     TraceRecord,
 )
@@ -81,7 +82,10 @@ def test_batch_move_records_one_event_and_an_ordered_state_diff() -> None:
     assert isinstance(state_record, StateRecord)
     assert state_record.reason == "test move"
     assert any(
-        change.path == "zones.hand:1.0" and change.after == 1 for change in state_record.changes
+        isinstance(change, InsertValue)
+        and change.path == ("zones", "hand:1", 0)
+        and change.value == 1
+        for change in state_record.operations
     )
     assert isinstance(event_record, EventRecord)
     assert event_record.timing == "cards_moved"

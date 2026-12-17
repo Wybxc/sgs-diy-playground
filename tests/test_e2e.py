@@ -94,7 +94,7 @@ def test_state_diffs_recorded_in_trace_reconstruct_final_state() -> None:
     rebuilt: dict[str, Any] = copy.deepcopy(document.initial_state)
     for record in document.records:
         if isinstance(record, StateRecord):
-            apply_changes(rebuilt, record.changes)
+            apply_changes(rebuilt, record.operations)
     assert rebuilt == document.final_state
 
 
