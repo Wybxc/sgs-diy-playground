@@ -112,6 +112,9 @@ class GameState:
         self.current_player: PlayerId | None = None
         self.current_phase: str | None = None
         self.counters: dict[tuple[PlayerId, int, str], int] = {}
+        # Engine metadata for framework-consumed counters: (scope, marker).
+        # A "turn" entry expires when ``turn_number`` advances to a new marker.
+        self.usage_scopes: dict[tuple[PlayerId, int, str], tuple[str, int]] = {}
         self.marks: dict[tuple[PlayerId, str, str], int] = {}
 
     # -- queries ---------------------------------------------------------
@@ -279,6 +282,10 @@ class GameState:
                 [player, instance, name, value]
                 for (player, instance, name), value in self.counters.items()
                 if value
+            ],
+            "usage_scopes": [
+                [player, instance, name, scope, marker]
+                for (player, instance, name), (scope, marker) in sorted(self.usage_scopes.items())
             ],
             "marks": [
                 [player, namespace, name, value]

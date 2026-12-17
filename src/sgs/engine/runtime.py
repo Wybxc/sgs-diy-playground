@@ -232,7 +232,8 @@ class GameRuntime:
         invocation_id = InvocationId(self._next_invocation + 1)
         self._next_invocation += 1
         if counter is not None:
-            self.set_counter(owner, instance, counter, 1)
+            # Pre-handler charge keeps its historical unattributed state record.
+            self._consume_usage_counter(owner, instance, counter, invocation_id=None)
         parent = self.current_invocation_id
         cause = None if self.current_event is None else self.current_event.id
         self._invocation_decisions[invocation_id] = "committed"
@@ -307,19 +308,23 @@ class GameRuntime:
             raise ValueError(msg)
         return scope
 
-    def _consume_invocation_counter(
+    def _consume_usage_counter(
         self,
-        invocation_id: InvocationId,
-        *,
         owner: PlayerId,
         instance: int,
         counter: str,
+        *,
+        invocation_id: InvocationId | None,
     ) -> None:
-        """Charge a declared usage counter before commit, attributed to its id."""
+        """Charge a turn-scoped framework counter and remember its expiry marker."""
 
         key = (owner, instance, counter)
+        if self.state.counters.get(key, 0) != 0:
+            msg = f"usage limit {counter!r} was already consumed"
+            raise ValueError(msg)
         before = self.state.snapshot()
         self.state.counters[key] = 1
+        self.state.usage_scopes[key] = ("turn", self.state.turn_number)
         changes = diff_snapshots(before, self.state.snapshot())
         if changes:
             self._record(
@@ -330,6 +335,18 @@ class GameRuntime:
                     invocation_id=invocation_id,
                 )
             )
+
+    def _expire_turn_usages(self) -> None:
+        """Clear framework counters from earlier turns, whoever owned them."""
+
+        current = self.state.turn_number
+        expired = [
+            key
+            for key, (scope, marker) in self.state.usage_scopes.items()
+            if scope == "turn" and marker != current
+        ]
+        for owner, instance, name in expired:
+            self.set_counter(owner, instance, name, 0)
 
     def record_invocation_decision(
         self,
@@ -362,9 +379,7 @@ class GameRuntime:
             invocation_id, skill=skill, owner=owner, instance=instance, counter=counter
         )
         if counter is not None:
-            self._consume_invocation_counter(
-                invocation_id, owner=owner, instance=instance, counter=counter
-            )
+            self._consume_usage_counter(owner, instance, counter, invocation_id=invocation_id)
         parent, event_id = self._invocation_meta[invocation_id]
         self._record_invocation(
             invocation_id,
@@ -601,7 +616,15 @@ class GameRuntime:
         return cards
 
     def set_phase_context(self, turn_number: int, player: PlayerId, phase: str) -> None:
-        """Publish the scheduler's current turn and phase in rule state."""
+        """Publish scheduler turn/phase and expire prior-turn framework usages.
+
+        A turn id is a distinct turn instance. Starting one clears the declared
+        turn-scoped counters of every player, not only the incoming actor: a
+        trigger may have been committed during somebody else's turn. Expiry is
+        recorded as state changes and is independent of the fixture's helper.
+        """
+
+        new_turn = turn_number != self.state.turn_number
 
         def apply() -> None:
             self.state.turn_number = turn_number
@@ -609,6 +632,8 @@ class GameRuntime:
             self.state.current_phase = phase
 
         self._mutate(f"enter phase {phase}", apply)
+        if new_turn:
+            self._expire_turn_usages()
 
     # -- player state operations ----------------------------------------
 
@@ -672,6 +697,9 @@ class GameRuntime:
 
         def apply() -> int:
             self.state.counters[key] = value
+            if value == 0:
+                # An external/manual clear also detaches framework expiry metadata.
+                self.state.usage_scopes.pop(key, None)
             return value
 
         return self._mutate(f"set counter {name}", apply)

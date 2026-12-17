@@ -80,9 +80,10 @@ class OncePerTurn:
 
     Active skills check it before offering and charge it before ``committed``;
     triggers check it before allocating an opportunity and charge it only on an
-    explicit commit. The fixture turn loop resets this counter. A decline,
-    rejected parameters, or ordinary confirm does not consume it; a committed
-    handler keeps it even if its later effect fails.
+    explicit commit. The runtime attaches a turn marker to each charge and
+    clears every player's expired turn usages when ``set_phase_context`` starts
+    a new turn id. A decline, rejected parameters, or ordinary confirm does not
+    consume it; a committed handler keeps it even if its later effect fails.
     """
 
 

@@ -1,6 +1,6 @@
 # ADR-0004：技能绑定上下文、发动归因与浅嵌入作者 DSL 方向
 
-- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复、全部六名内置武将的新绑定作者接口已实现；2026-12-17 完成迁移并移除旧双主动装饰器、旧显式上下文签名与 `ViewContext`，见 §10；首个类型化伤害触发模式已在机会收集前生效（§11），已进入的触发 handler 可用显式 `invoke`/`commit_skill` 记录最终决定（§12，刚烈已迁移）。`@trigger(..., limit=OncePerTurn())` 已可声明并在显式提交时扣除单回合计数（§13）。Selector、伤害以外事件目录、通用次数类型、RuleQuery 等仍是设计
+- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复、全部六名内置武将的新绑定作者接口已实现；2026-12-17 完成迁移并移除旧双主动装饰器、旧显式上下文签名与 `ViewContext`，见 §10；首个类型化伤害触发模式已在机会收集前生效（§11），已进入的触发 handler 可用显式 `invoke`/`commit_skill` 记录最终决定（§12，刚烈已迁移）。`@trigger(..., limit=OncePerTurn())` 已可声明并在显式提交时扣除单回合计数（§13）。引擎已按回合标记自动过期所有玩家的旧计数（§14，取代 §13 的夹具重置现状）。Selector、伤害以外事件目录、通用次数类型、RuleQuery 等仍是设计
 - 日期：2026-12-17
 - 关联：[ADR-0003](0003-domain-operations-and-typed-settlement.md)、[统一设计草案](../proposals/authoring-dsl-draft.md)、[架构说明](../architecture.md)
 
@@ -107,11 +107,21 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **失败与重置：**提交后 handler/效果失败保留计数并写 `failed`，后续本回合机会被抑制；下层异常解开后对局仍可继续结算其他事件。重置仍只由夹具回合循环在首位玩家回合开始调用 `reset_turn_state`，把每个 grant 的 `used_this_turn` 清 0；正式模式的自有重置时点、每阶段/每轮/每局次数、按牌/目标计次、额外回合与重复获得技能策略均未冻结。没有新增真实武将迁移：现有黄盖仍以无限次夹具主动、刚烈仍无次数声明，二者为明确夹具语义，不能把示例声明当成官方技能文本。
 - **验证与剩余：**`tests/test_trigger_limits.py` 覆盖受限直接 `commit_skill` 扣次后抑制机会及夹具重置重新可用、`invoke` 拒绝不扣且第二次可再询问、接受后决策→归因计数→committed 次序、提交后失败保留且不重入、未显式决定不扣、非法声明拒绝与编译冻结；既有主动/刚烈全量回归保持不变。仍未实现任意次数类型、每阶段/轮/局作用域、通用计数查询/重置协议、提交前触发参数、正式技能时序或收益判断。
 
+### 14. `OncePerTurn` 的回合标记与引擎自动过期（2026-12-17）
+
+§13 将首个回合计数接入后，重置仍由夹具环对即将行动者逐个 `set_counter(...,0)`。这会让“在他人回合消耗的触发”无法在下一个回合可靠重置，并且把回合边界语义留在夹具而非引擎。本节取代 §13 中“仅夹具重置/仍是夹具策略”的现状；声明、提交扣次和不扣条件不变。
+
+- **持久状态：**`GameState.usage_scopes` 为框架消费的计数保存 `(owner, instance, counter) -> (scope, marker)`，当前只用 scope `"turn"`、marker 为计数时的 `state.turn_number`。它进入 `GameState.snapshot()["usage_scopes"]`，排序稳定且随 StateRecord 结构化 diff 一起记录/重放；不新增 Trace schema 版本或记录种类。普通玩家自定义 counters 无该标记，不受自动过期波及。
+- **消费路径统一：**主动技进入前扣次（`committed_invocation`，历史无 Invocation 归因的 state record）与触发显式提交扣次（`record_invocation_decision`，归因同一 Invocation）都经 `_consume_usage_counter`。它拒绝对已非零计数重复扣，原子地把计数值置1、写入当前 scope/marker，并把两者变化记入一个 `set counter used_this_turn` StateRecord。手工 `set_counter(...,0)` 在同一个 mutation 中清除标记；非零的手工计数不伪装成框架作用域计数。
+- **回合边界：**`GameRuntime.set_phase_context(turn_number, player, phase)` 检测 turn id 与旧值不同，先把新回合身份写入状态，再调用 `_expire_turn_usages`：找出所有 marker 不等于新 turn id 的 `"turn"` 标记，逐项以普通归因空的 `set_counter(...,0)` 清除计数和标记。它遍历所有玩家/技能授予，故 P2 在 P1 回合用过的触发到下一回合（不论谁行动）都会过期；同一 turn id 内切到弃牌等其他阶段不会清用户声明的回合额度。因 marker 是唯一 turn id，额外回合只有调用方给它新的 turn id 才形成新回合；当前仍是调用者提供 turn id 的夹具调度契约，不宣称正式“回合/阶段/轮”定义或官方次数文本已冻结。
+- **夹具与兼容：**真实夹具回合循环照旧把调度器唯一 `turn_id` 传给 `set_phase_context`，因此自动过期在该循环中实际生效；随后 `reset_turn_state(job.player)` 仍负责【杀】次数并显式归零该角色声明计数，此时已为空操作但保留为直接测试/工具调用的显式重置入口。
+- **验证与剩余：**`tests/test_trigger_limits.py` 新增两个引擎路径测试：P2 在自己回合消耗的受限触发，在下一 P1 回合仅经 `set_phase_context` 即过期，无需调用夹具 reset；同一框架对受限主动技也自动重置。原手动 reset、拒绝不扣、提交失败保留等测试继续通过。仍只有 `OncePerTurn` 一种范围；每阶段/每轮/每局、多次数、费用条件、正式重置规则及 SkillDef Capability 化未完成。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。
 2. 作者子集的下一条可组合能力：领域 Selector、依赖 Decision/dependent choice、更完整的观察者 ActionView 投影与文字/key 一致性；类型化查询采用窄接口，避免 `RuleContext` 继续堆成 God Object。
-3. 泛化次数类型与正式重置/作用域（当前仅 `OncePerTurn` 夹具重置）、提交前触发参数、伤害以外及其他角色的 EventPattern 目录、Skill 多能力/共享技能、类型化 RuleQuery。
+3. 泛化次数类型与正式作用域/重置合同（当前仅引擎按 turn id 维护的 `OncePerTurn`，更细定义未冻结）、提交前触发参数、伤害以外及其他角色的 EventPattern 目录、Skill 多能力/共享技能、类型化 RuleQuery。
 4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。
 
 ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。

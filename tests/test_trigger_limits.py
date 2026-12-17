@@ -14,6 +14,7 @@ from sgs.rules.authoring import (
     Damage,
     General,
     OncePerTurn,
+    active,
     trigger,
 )
 from sgs.rules.domain import RuleContext
@@ -294,6 +295,121 @@ def test_limited_declaration_does_not_charge_without_an_explicit_decision() -> N
     ]
     assert len({r.invocation_id for r in stages}) == 2
     assert _charges(recorder) == []
+
+
+def test_new_turn_expires_trigger_usage_for_every_player_without_fixture_reset() -> None:
+    skill = SkillId("test.trigger_limits.other_turn")
+    used: list[int] = []
+
+    class LimitedOwner(General):
+        id = "test.trigger_limits.other_turn_probe"
+        name = "limited-owner"
+        faction = "test"
+        max_health = 4
+
+        @trigger(skill, "limited owner", DAMAGE_AFTER, limit=OncePerTurn())
+        async def watch(self: BoundPlayer, event: Damage) -> None:
+            self.commit_skill()
+            used.append(event.amount)
+
+    runtime, _rules, recorder = build_runtime(
+        generals=("bystander", "limited-owner"), bundle=_bundle(LimitedOwner, _Bystander)
+    )
+    damage = RuleContext.wrap(runtime).damage
+    # P2 owns and commits the skill during P2's turn, not during P1's turn.
+    runtime.set_phase_context(1, P2, "play")
+    assert drive(runtime, damage(P1, P2, 1)).dealt == 1
+    assert used == [1] and runtime.counter(P2, 1, ONCE_PER_TURN_COUNTER) == 1
+    assert runtime.state.usage_scopes[(P2, 1, ONCE_PER_TURN_COUNTER)] == ("turn", 1)
+    first = _stages(recorder)
+
+    assert drive(runtime, damage(P1, P2, 1)).dealt == 1
+    assert used == [1] and _stages(recorder) == first
+
+    # P1's next turn is a new turn instance. The engine expires P2's counter
+    # even though reset_turn_state(P1) is never invoked and P1 is not the owner.
+    runtime.set_phase_context(2, P1, "play")
+    assert runtime.state.current_player == P1 and runtime.state.turn_number == 2
+    assert runtime.counter(P2, 1, ONCE_PER_TURN_COUNTER) == 0
+    assert runtime.state.usage_scopes == {}
+    expired = [
+        record
+        for record in recorder.ordered()
+        if isinstance(record, StateRecord)
+        and record.reason == f"set counter {ONCE_PER_TURN_COUNTER}"
+        and record.invocation_id is None
+    ]
+    assert len(expired) == 1
+
+    runtime.change_health(P2, 2, reason="test: restore health for next turn")
+    assert drive(runtime, damage(P1, P2, 1)).dealt == 1
+    assert used == [1, 1]
+    stages = _stages(recorder)
+    second = stages[len(first) :]
+    assert [r.status for r in second] == ["opportunity", "started", "committed", "completed"]
+    assert second[0].invocation_id != first[0].invocation_id
+    assert runtime.counter(P2, 1, ONCE_PER_TURN_COUNTER) == 1
+    assert runtime.state.usage_scopes[(P2, 1, ONCE_PER_TURN_COUNTER)] == ("turn", 2)
+    charge = _charges(recorder, second[2].invocation_id)
+    assert len(charge) == 1 and second[1].seq < charge[0].seq < second[2].seq
+
+
+def test_new_turn_expires_once_per_turn_active_without_manual_reset() -> None:
+    skill = SkillId("test.trigger_limits.active_scope")
+    uses: list[PlayerId] = []
+
+    class LimitedActive(General):
+        id = "test.trigger_limits.active_scope_probe"
+        name = "limited-active"
+        faction = "test"
+        max_health = 4
+
+        @active(
+            skill,
+            "limited active",
+            offer="探针：限一次",
+            when=lambda self: True,
+            limit=OncePerTurn(),
+        )
+        async def use(self: BoundPlayer) -> None:
+            uses.append(self.id)
+
+    runtime, rules, recorder = build_runtime(
+        generals=("limited-active", "bystander"), bundle=_bundle(LimitedActive, _Bystander)
+    )
+    runtime.set_phase_context(1, P1, "play")
+
+    def activate() -> None:
+        requests = rules.active_requests(runtime, runtime.state, P1)
+        assert len(requests) == 1
+        instance, definition, request = requests[0]
+        assert definition.active is not None
+        drive(runtime, definition.active.execute(runtime, P1, instance, request))
+
+    activate()
+    assert uses == [P1] and runtime.counter(P1, 1, ONCE_PER_TURN_COUNTER) == 1
+    assert rules.active_requests(runtime, runtime.state, P1) == ()
+    assert runtime.state.usage_scopes[(P1, 1, ONCE_PER_TURN_COUNTER)] == ("turn", 1)
+    first = _stages(recorder)
+    assert [r.status for r in first] == ["committed", "started", "completed"]
+
+    # Another phase within the same turn id keeps the per-turn usage.
+    runtime.set_phase_context(1, P2, "discard")
+    assert runtime.counter(P1, 1, ONCE_PER_TURN_COUNTER) == 1
+    assert rules.active_requests(runtime, runtime.state, P1) == ()
+    assert _stages(recorder) == first
+
+    runtime.set_phase_context(2, P2, "draw")
+    assert runtime.counter(P1, 1, ONCE_PER_TURN_COUNTER) == 0
+    assert runtime.state.usage_scopes == {}
+    activate()
+    assert uses == [P1, P1]
+    stages = _stages(recorder)
+    second = stages[len(first) :]
+    assert [r.status for r in second] == ["committed", "started", "completed"]
+    assert second[0].invocation_id != first[0].invocation_id
+    assert runtime.counter(P1, 1, ONCE_PER_TURN_COUNTER) == 1
+    assert runtime.state.usage_scopes[(P1, 1, ONCE_PER_TURN_COUNTER)] == ("turn", 2)
 
 
 def test_trigger_limit_declaration_is_validated_and_frozen_in_compiled_spec() -> None:
