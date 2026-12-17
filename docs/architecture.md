@@ -30,7 +30,7 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 ## 武将作者接口与内容装载
 
-**一名武将就是一个类。** 顶层 `generals/` 在 `sgs` 模拟器包之外；每名武将的元数据与全部已实现技能都封装在一个 `sgs.rules.sdk.General` 子类中。`@trigger`、`@view_as`、零参数 `@modifier` 与单一 `@active` 标记同一类上的具名方法，同一技能 ID 的方法在 `General.compile()` 时归并为既有 `SkillDef`。编译只保存原始函数并生成规则值，不再创建“绑定方法的类实例外壳”。运行时触发与主动 handler 的 `self` 是绑定实际角色与 Invocation 权限的 `BoundPlayer`；视为牌 provider 与主动 `when` 得到只读 grant 绑定；对局状态、次数仍归运行时的角色与技能授予实例，不放进方法 `self`。理由和取舍见 [ADR-0002](adr/0002-general-as-a-class.md)。
+**一名武将就是一个类。** 顶层 `generals/` 在 `sgs` 模拟器包之外；每名武将的元数据与全部已实现技能都封装在一个 `sgs.rules.sdk.General` 子类中。主要作者接口是在类体内声明 `skill = Skill("技能名", id=..., description=..., tags=...)`，再以 `@skill.trigger`、`@skill.view_as`、`@skill.modifier`、`@skill.active` 挂接方法；原 `@trigger`、`@view_as`、零参数 `@modifier`、单一 `@active` 保留为单能力简写。`General.compile()` 将元数据与按声明顺序排列的 `SkillCapability` 不可变元组冻结为 `SkillDef`；`SkillTag` 只是分类元数据，不强制发动或提交。编译只保存原始函数并生成规则值，不创建“绑定方法的类实例外壳”，也不给对局数据建立技能单例。运行时触发与主动 handler 的 `self` 是绑定实际角色与 Invocation 权限的 `BoundPlayer`；视为牌 provider 与主动 `when` 得到只读 grant 绑定；对局状态、次数仍归运行时的角色与技能授予实例，不放进方法 `self`。理由和取舍见 [ADR-0002](adr/0002-general-as-a-class.md)。
 
 `ExtensionPackage.from_generals(...)` 从武将类派生武将表与技能表，内容包不必维护平行登记表。夹具的 `sgs.rules.fixture.package` 只指向 `generals/` 并调用通用装载器，不含具体武将名称或行为；引擎、规则簿和模拟运行器都不知道这些类。当前六个真实武将类是非官方双人夹具的消费者，不能算正式规则包。
 
@@ -60,11 +60,12 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 ## 仍需补全的架构工作
 
-1. 规则 SDK 与领域层：低层 `RuleContext`/`SkillContext`、只读 `ReadOnlySkillContext`、发动作用域及行动已落地；六名武将已全部迁移到绑定 self 的 `@trigger/@view_as/@modifier/@active`，旧签名、旧双主动接口与 `ViewContext` 已移除，也不再导入引擎运行时或 fixture。仍需正式规则语义、更细窗口权限、泛型事件、完整弃牌/用牌/拼点/发动提交与次数生命周期、动态技能组合、SkillDef Capability 化、查询专用类型及更多行动语义；当前领域实现不等于完整官方 SDK。
-2. 卡牌定义与牌堆构建器：当前扩展包的 `cards` 只是已实现牌名声明；牌面文本、效果绑定、目标参数、完整牌堆 manifest 还没建模。
-3. 实验门禁：`sgs.experiment.admission` 已有静态义务清单、摘要绑定、缺口报告和 `require()` 拒绝入口，真实候选清单为 0/130 覆盖，候选义务虽已覆盖各类别，但规则集尚未冻结且没有正式实现证据；仍需冻结 S0 清单、绑定实际测试运行与实现摘要，并由正式运行入口强制调用后才算完成。详见 [覆盖门禁](coverage-gate.md)。
-4. 检查点与 Worker：当前只支持从开局重放。任意 coroutine 不序列化；搜索和不可信策略以后使用安全边界上的检查点及独立受控 Worker。
-5. 轨迹分析只是对记录的直接统计，尚无独立指标注册表、分组置信区间、配对对照或生成式分析产物。
+1. 规则 SDK 与领域层：低层 `RuleContext`/`SkillContext`、只读 `ReadOnlySkillContext`、发动作用域及行动已落地；六名武将已全部迁移到绑定 self 的 `@trigger/@view_as/@modifier/@active`，旧签名、旧双主动接口与 `ViewContext` 已移除，也不再导入引擎运行时或 fixture。仍需正式规则语义、更细窗口权限、泛型事件、完整弃牌/用牌/拼点/发动提交与次数生命周期、动态技能组合、查询专用类型及更多行动语义；当前领域实现不等于完整官方 SDK。`Skill` 元数据与统一 `SkillDef.capabilities` 已实现，但只是可组合 DSL 的结构首段。
+2. 作者体验的下一批正交原语见[可语义组合 DSL 提案](proposals/semantic-composability-dsl.md)：只读领域集合、统一 SelectionSpec、Cost/UsageAccount/History、Conversion/UseRequest、类型化 RuleQuery/Constraint 与 Outcome/Editor。它们仍是提案，不是现有 API；须先窄接口并结合正式规则验证，不能把 `RuleContext` 堆成第二运行时。
+3. 卡牌定义与牌堆构建器：当前扩展包的 `cards` 只是已实现牌名声明；牌面文本、效果绑定、目标参数、完整牌堆 manifest 还没建模。
+4. 实验门禁：`sgs.experiment.admission` 已有静态义务清单、摘要绑定、缺口报告和 `require()` 拒绝入口，真实候选清单为 0/130 覆盖，候选义务虽已覆盖各类别，但规则集尚未冻结且没有正式实现证据；仍需冻结 S0 清单、绑定实际测试运行与实现摘要，并由正式运行入口强制调用后才算完成。详见 [覆盖门禁](coverage-gate.md)。
+5. 检查点与 Worker：当前只支持从开局重放。任意 coroutine 不序列化；搜索和不可信策略以后使用安全边界上的检查点及独立受控 Worker。
+6. 轨迹分析只是对记录的直接统计，尚无独立指标注册表、分组置信区间、配对对照或生成式分析产物。
 
 ## 当前不变量
 

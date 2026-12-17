@@ -2,7 +2,7 @@
 
 这个目录在 `src/sgs` 模拟器包之外。一名武将在自己的模块里就是一个继承 `sgs.rules.sdk.General` 的类：元数据、技能触发、视为牌、修正和主动技都写在同一个类里。不要把技能拆回平行函数表。
 
-作者入口在 `sgs.rules.authoring`：处理器首参注解为 `BoundPlayer`，不再接收显式 `SkillContext`、`RuleContext`、`ViewContext`、`PlayerId` 或 `instance`：
+作者入口在 `sgs.rules.authoring`：主要写法是在类体内声明命名的 `Skill`，再以它绑定方法。也可用独立装饰器声明单能力简写；两者编译到同一不可变 `SkillDef`。处理器首参注解为 `BoundPlayer`，不再接收显式 `SkillContext`、`RuleContext`、`ViewContext`、`PlayerId` 或 `instance`：
 
 ```python
 from sgs.rules.authoring import (
@@ -12,7 +12,7 @@ from sgs.rules.authoring import (
     OncePerTurn,
     SelectedCards,
     SelectOwnCards,
-    active,
+    Skill,
 )
 
 
@@ -22,9 +22,9 @@ class Example(General):
     faction = "群"
     max_health = 4
 
-    @active(
-        "example.skill",
-        "示例技能",
+    use_skill = Skill("示例技能", id="example.skill")
+
+    @use_skill.active(
         offer="示例技能：弃置一张手牌，然后摸一张牌",
         when=lambda self: self.is_play_phase(),
         parameters=SelectOwnCards(
@@ -37,9 +37,11 @@ class Example(General):
     async def use(self: BoundPlayer, selected: SelectedCards) -> None: ...
 ```
 
-这是接口示意，`example.*` 不是内置内容。四类写法各有固定契约：
+这是接口示意，`example.*` 不是内置内容。`Skill(name, *, id=None, description="", tags=())` 的显示名必填，稳定 `id` 可选（缺省编译为 `<武将id>.<属性名>`）；`description` 是作者技能描述，`tags` 只接受 `SkillTag` 值。标签只是冻结的规则分类元数据，`LOCKED` 并不会让框架自动选择、提交或扣次；强制发动、次数与决定能否取消是分开的规则维度。编译输出 `SkillDef(id, display_name, description, tags, capabilities)`（`name` 是 `display_name` 的读写别名属性），其中 `capabilities` 按声明顺序保存触发/修正/视为/主动各项，旧的分类查询属性从同一元组派生。一个 `Skill` 只能绑定一个类属性，不能跨类/别名复用或在类创建后追加方法；同 `id` 的冲突显示名或两个 `Skill` 声明会在编译时拒绝。
 
-| 写法 | 作者方法 | 运行时授予 |
+单能力文件可使用下表的独立装饰器简写。同 `id` 的简写与一个 `Skill` 对象可在迁移期合并，元数据取 `Skill`。六名内置武将现均以 `Skill` 对象 + 对应 `@*_skill.trigger()/view_as()/modifier()/active()` 声明，稳定 ID 与夹具行为不变。四类能力各有固定契约：
+
+| 能力（独立简写） | 作者方法 | 运行时授予 |
 | --- | --- | --- |
 | `@trigger(skill, name, timing, *, priority=0, limit=None)` | `async def handler(self: BoundPlayer, event: ...)` | 真实 Invocation 权限；`self` 可读取实际角色、组合行动并在关闭后失效；`limit=OncePerTurn()` 在机会前检查计数，显式提交时扣次 |
 | `@view_as(skill, name)` | 同步 `def provider(self: BoundPlayer, use: str) -> Iterable[VirtualCard]` | 只读 grant 绑定；返回 `VirtualCard(name=..., materials=..., use=...)`，运行时统一附加有效技能来源与实例 |
@@ -63,6 +65,6 @@ class Example(General):
 
 已实现的行为只依赖 `sgs.rules.sdk`、`sgs.rules.domain` 与公共 contracts，不直接访问 `GameRuntime`、牌区或事件 payload。编译后的触发与主动 handler 在运行时收到 `BoundPlayer`（实际角色身份 + 当前 `SkillContext` 权限），作者不接收或转发 `SkillContext`。触发路径可读 `id/name/hp/max_hp/alive/hand/equipment/counter/card/skill`，行动包括 `damage/recover/draw/discard_hand/discard_selected/judge/confirm/choose_one/record_use` 等；`PlayerRef` 是稳定引用，代理不能重绑，Invocation 关闭后读与行动均抛 `InvocationClosedError`。`@view_as` 与 `when` 收到的绑定没有行动权限，只用于同步读查询。
 
-主动技统一由 `@active` 声明入口、只读可用条件和参数。有 `parameters=SelectOwnCards(...)` 时，运行时先在无 Invocation 权限的阶段询问并验证参数，接受后扣声明次数、写 `committed`，再进入 handler；`discard_selected` 只执行已选牌，不重新询问。可选参数的显式空选择写 `declined`，不计次。无参数主动技被选中即声明发动，直接写 `committed` 后进入 handler。`started/completed` 仍仅表示处理器进入/返回；提交后失败不回滚次数。`confirm` 仍是普通是非询问，不提交发动。真实触发 handler 可用 `await self.invoke(prompt, accept_label=..., decline_label=..., key=...)` 在已启动的同一 Invocation 上记录决定：`True` 写 `committed`，`False` 写 `declined`，均不自动扣次；或确定发动时直接同步 `self.commit_skill()`。决定只能记录一次；grant 失效、Invocation 结束、重复决定或已提交主动 handler 再决定被 `RuleViolation` 拒绝。触发还可声明 `limit=OncePerTurn()`：框架在写机会前跳过已耗尽该 grant 计数的触发；`invoke` 接受或 `commit_skill` 时先写 `used_this_turn` 状态（归因同一 Invocation）再写 `committed`，拒绝、普通 `confirm`、只观察返回或无决定均不扣，提交后失败保留计数。该计数与同名主动 `OncePerTurn` 共用；运行时在 `set_phase_context` 进入新回合 id 时自动清除所有玩家上一回合的计数（不要求新回合角色是技能拥有者），夹具 `reset_turn_state` 仍可显式清零。它不是正式全量次数规则。触发 handler 不经这些原语时不会伪造 `committed`/`declined`，提交后抛错保留提交并写 `failed`。低层 `SkillContext` 另有 `decline_skill()`。「刚烈」的机会前资格由 `@trigger` 第三个参数 `DAMAGE_AFTER.where(...)` 声明，谓词只读且看到不可变 `Damage`；非目标、无来源、零伤害或已死亡不作为机会，其他玩家或刚烈自身造成的伤害不会凭空记录第二次机会。刚烈的已接受分支按 `opportunity→started→committed→completed` 记录，拒绝分支为 `opportunity→started→declined→completed`，决策位于 `started` 与对应决定之间；这是夹具行为，不冻结官方次数或时效。当前 `OncePerTurn` 的计数由引擎按回合标记自动过期，夹具循环也传入唯一 turn id；这仍不是完整次数规则引擎。
+主动技统一由 `@active` 声明入口、只读可用条件和参数。有 `parameters=SelectOwnCards(...)` 时，运行时先在无 Invocation 权限的阶段询问并验证参数，接受后扣声明次数、写 `committed`，再进入 handler；`discard_selected` 只执行已选牌，不重新询问。可选参数的显式空选择写 `declined`，不计次。无参数主动技被选中即声明发动，直接写 `committed` 后进入 handler。`started/completed` 仍仅表示处理器进入/返回；提交后失败不回滚次数。`confirm` 仍是普通是非询问，不提交发动。真实触发 handler 可用 `await self.invoke(prompt, accept_label=..., decline_label=..., key=...)` 在已启动的同一 Invocation 上记录决定：声明了次数时 `True` 先扣对应计数再写 `committed`，`False` 只写 `declined`、不扣次；也可确定发动时直接同步 `self.commit_skill()`。决定只能记录一次；grant 失效、Invocation 结束、重复决定或已提交主动 handler 再决定被 `RuleViolation` 拒绝。触发还可声明 `limit=OncePerTurn()`：框架在写机会前跳过已耗尽该 grant 计数的触发；`invoke` 接受或 `commit_skill` 时先写 `used_this_turn` 状态（归因同一 Invocation）再写 `committed`，拒绝、普通 `confirm`、只观察返回或无决定均不扣，提交后失败保留计数。该计数与同名主动 `OncePerTurn` 共用；运行时在 `set_phase_context` 进入新回合 id 时自动清除所有玩家上一回合的计数（不要求新回合角色是技能拥有者），夹具 `reset_turn_state` 仍可显式清零。它不是正式全量次数规则。触发 handler 不经这些原语时不会伪造 `committed`/`declined`，提交后抛错保留提交并写 `failed`。低层 `SkillContext` 另有 `decline_skill()`。「刚烈」的机会前资格由 `@trigger` 第三个参数 `DAMAGE_AFTER.where(...)` 声明，谓词只读且看到不可变 `Damage`；非目标、无来源、零伤害或已死亡不作为机会，其他玩家或刚烈自身造成的伤害不会凭空记录第二次机会。刚烈的已接受分支按 `opportunity→started→committed→completed` 记录，拒绝分支为 `opportunity→started→declined→completed`，决策位于 `started` 与对应决定之间；这是夹具行为，不冻结官方次数或时效。当前 `OncePerTurn` 的计数由引擎按回合标记自动过期，夹具循环也传入唯一 turn id；这仍不是完整次数规则引擎。
 
-完整设计、未实现项与边界见 [作者 DSL 方向草案](../docs/proposals/authoring-dsl-draft.md)、[ADR-0002](../docs/adr/0002-general-as-a-class.md)、[ADR-0004](../docs/adr/0004-skill-context-invocation-and-authoring-direction.md) 和 [无名杀参考记录](../docs/references/noname.md)。进程内导入只适用于可信代码，不是沙箱；这些夹具不计正式覆盖。
+完整设计、未实现项与边界见 [可语义组合 DSL 提案](../docs/proposals/semantic-composability-dsl.md)（后续选择、费用、转化、规则查询与账本方向，均非现有语法）与[第一版作者 DSL 方向草案](../docs/proposals/authoring-dsl-draft.md)、[ADR-0002](../docs/adr/0002-general-as-a-class.md)、[ADR-0004](../docs/adr/0004-skill-context-invocation-and-authoring-direction.md) 和 [无名杀参考记录](../docs/references/noname.md)。进程内导入只适用于可信代码，不是沙箱；这些夹具不计正式覆盖。

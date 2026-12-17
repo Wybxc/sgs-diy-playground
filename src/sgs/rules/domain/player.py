@@ -121,8 +121,10 @@ class BoundPlayer:
         This is an author-declared optional invocation, not plain ``confirm``:
         the decision is attributed to this invocation, then ``True`` records
         ``committed`` or ``False`` records ``declined`` on the same id. The
-        handler is already running and still decides whether to return early;
-        no counter is charged and no effect is inferred from the answer.
+        handler is already running and still decides whether to return early.
+        An accepted decision charges any limit declared on this invocation before
+        the commit is recorded; a decline charges nothing. No effect or success
+        is inferred from the answer.
         """
 
         context = self._action_context()

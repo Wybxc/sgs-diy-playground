@@ -6,14 +6,15 @@
 ``self`` 和 ``source`` 表达谁行动，以 ``self.invoke`` 明确询问是否发动：
 接受才在本次已进入的 Invocation 上记录 ``committed``，拒绝记录
 ``declined``，随后仅已发动时判定并让伤害来源择优。普通 ``confirm`` 与正常
-返回仍不代表提交；每次提交不自动扣次数或证明收益。
+返回仍不代表提交；声明 `limit=OncePerTurn()` 时只有显式接受才扣该框架计数
+（本夹具刚烈未声明），提交不证明收益。
 """
 
 from __future__ import annotations
 
 from sgs.contracts.ids import SkillId
 from sgs.rules.domain import DAMAGE_AFTER, BoundPlayer, Damage, Suit, option
-from sgs.rules.sdk import General, trigger
+from sgs.rules.sdk import General, Skill
 
 GANGLIE = SkillId("standard.ganglie")
 
@@ -32,7 +33,9 @@ class XiahouDun(General):
     faction = "魏"
     max_health = 4
 
-    @trigger(GANGLIE, "刚烈", GANG_LIE_TRIGGER)
+    ganglie_skill = Skill("刚烈", id=GANGLIE)
+
+    @ganglie_skill.trigger(GANG_LIE_TRIGGER)
     async def ganglie(self: BoundPlayer, event: Damage) -> None:
         # Qualification held when the window opened. An earlier listener in
         # the same window could still have killed the owner before our turn.

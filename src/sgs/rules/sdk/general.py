@@ -34,7 +34,7 @@ from __future__ import annotations
 
 import inspect
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, ClassVar
 
 from sgs.contracts.choice import Choice, ChoiceOption, Optional, Options, Subset
@@ -60,19 +60,23 @@ from .types import (
     OncePerTurn,
     SelectedCards,
     SelectOwnCards,
+    SkillCapability,
     SkillDef,
+    SkillTag,
     TriggerSpec,
+    ViewAsCapability,
     ViewAsProvider,
     VirtualCard,
 )
 
 _CAPABILITY_ATTRIBUTE = "__sgs_general_capability__"
+_SKILL_BOUND_ATTRIBUTE = "__sgs_skill_member__"
 
 
 @dataclass(frozen=True, slots=True)
 class _Capability:
     part: str
-    skill_id: SkillId
+    skill_id: SkillId | None
     display_name: str
     timing: str = ""
     priority: int = 0
@@ -87,6 +91,9 @@ class _Capability:
 class _SkillBuilder:
     display_name: str
     parts: list[tuple[_Capability, Callable[..., Any]]] = field(default_factory=list)
+    description: str = ""
+    tags: frozenset[SkillTag] = frozenset()
+    declared_by_skill_object: bool = False
 
 
 @dataclass(frozen=True)
@@ -113,37 +120,21 @@ def _tag[F: Callable[..., Any]](method: F, capability: _Capability) -> F:
     if not inspect.isfunction(method):
         msg = f"{capability.display_name}: capability decorators require a plain method"
         raise ContentError(msg)
-    if hasattr(method, _CAPABILITY_ATTRIBUTE):
+    if hasattr(method, _CAPABILITY_ATTRIBUTE) or hasattr(method, _SKILL_BOUND_ATTRIBUTE):
         msg = f"{method.__name__}: a method can declare only one skill capability"
         raise ContentError(msg)
     setattr(method, _CAPABILITY_ATTRIBUTE, capability)
     return method
 
 
-def trigger(
-    skill_id: str | SkillId,
-    display_name: str,
+def _trigger_capability(
+    stable_id: SkillId | None,
+    name: str,
     timing: str | EventPattern[Any],
     *,
-    priority: int = 0,
-    limit: OncePerTurn | None = None,
-) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Mark an async method as a trigger handler for a timing or typed pattern.
-
-    A bare timing string/enum matches every occurrence of that window. Passing
-    ``DAMAGE_BEFORE.where(...)`` or ``DAMAGE_AFTER.where(...)`` narrows the
-    eligible owners before an opportunity or invocation is recorded. The
-    predicate sees the actual skill owner's read-only ``BoundPlayer`` and the
-    immutable typed event; the handler still receives a full invocation binding
-    only after eligibility succeeds.
-
-    With ``limit=OncePerTurn()`` a consumed commit counter suppresses later
-    opportunities for that grant until the turn loop resets it. The handler
-    must declare an accepted invocation through ``invoke`` or ``commit_skill``
-    for the counter to be charged; declines and plain confirm do not charge.
-    """
-
-    stable_id, name = _skill_identity(skill_id, display_name)
+    priority: int,
+    limit: OncePerTurn | None,
+) -> _Capability:
     if isinstance(timing, EventPattern):
         event_timing = timing.timing
         pattern: EventPattern[Any] | None = timing
@@ -156,7 +147,7 @@ def trigger(
     if limit is not None and not isinstance(limit, OncePerTurn):
         msg = f"trigger {name}: limit must be an OncePerTurn declaration"
         raise ContentError(msg)
-    capability = _Capability(
+    return _Capability(
         "trigger",
         stable_id,
         name,
@@ -166,42 +157,104 @@ def trigger(
         limit=limit,
     )
 
+
+def trigger(
+    skill_id: str | SkillId,
+    display_name: str,
+    timing: str | EventPattern[Any],
+    *,
+    priority: int = 0,
+    limit: OncePerTurn | None = None,
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """Shorthand for a single-capability skill: mark an async trigger handler.
+
+    A bare timing string/enum matches every occurrence of that window. Passing
+    ``DAMAGE_BEFORE.where(...)`` or ``DAMAGE_AFTER.where(...)`` narrows the
+    eligible owners before an opportunity or invocation is recorded. The
+    predicate sees the actual skill owner's read-only ``BoundPlayer`` and the
+    immutable typed event; the handler still receives a full invocation binding
+    only after eligibility succeeds.
+
+    With ``limit=OncePerTurn()`` a consumed commit counter suppresses later
+    opportunities for that grant until the turn loop resets it. The handler
+    must declare an accepted invocation through ``invoke`` or ``commit_skill``
+    for the counter to be charged; declines and plain confirm do not charge.
+
+    Multi-capability skills use :class:`Skill` and its ``trigger`` method.
+    """
+
+    stable_id, name = _skill_identity(skill_id, display_name)
+    capability = _trigger_capability(stable_id, name, timing, priority=priority, limit=limit)
+
     def decorate(method: Callable[..., Any]) -> Callable[..., Any]:
         return _tag(method, capability)
 
     return decorate
+
+
+def _view_as_capability(stable_id: SkillId | None, name: str) -> _Capability:
+    return _Capability("view_as", stable_id, name)
 
 
 def view_as(
     skill_id: str | SkillId, display_name: str
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Mark a method returning proposed :class:`VirtualCard` values."""
+    """Shorthand for a single-capability skill: propose virtual cards."""
 
     stable_id, name = _skill_identity(skill_id, display_name)
-    capability = _Capability("view_as", stable_id, name)
+    capability = _view_as_capability(stable_id, name)
 
     def decorate(method: Callable[..., Any]) -> Callable[..., Any]:
         return _tag(method, capability)
 
     return decorate
+
+
+def _modifier_capability(stable_id: SkillId | None, name: str) -> _Capability:
+    return _Capability("modifier", stable_id, name)
 
 
 def modifier(
     skill_id: str | SkillId, display_name: str
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Declare static ``ModifierSpec`` value(s) through a zero-argument method.
+    """Shorthand for a static ``ModifierSpec`` declaration.
 
-    The declaration runs once when the general is compiled; it receives no
-    player proxy and is not a per-turn hook. Its result is frozen into content.
+    The decorated zero-argument method runs once when the general is compiled;
+    it receives no player proxy and is not a per-turn hook. Its result is frozen
+    into content.
     """
 
     stable_id, name = _skill_identity(skill_id, display_name)
-    capability = _Capability("modifier", stable_id, name)
+    capability = _modifier_capability(stable_id, name)
 
     def decorate(method: Callable[..., Any]) -> Callable[..., Any]:
         return _tag(method, capability)
 
     return decorate
+
+
+def _active_capability(
+    stable_id: SkillId | None,
+    name: str,
+    *,
+    offer: str,
+    when: Callable[[BoundPlayer], bool],
+    parameters: SelectOwnCards | None,
+    limit: OncePerTurn | None,
+) -> _Capability:
+    label = _text(offer, "active offer label")
+    if not callable(when):
+        msg = f"active {name}: when must be a callable predicate"
+        raise ContentError(msg)
+    if parameters is not None and not isinstance(parameters, SelectOwnCards):
+        msg = f"active {name}: parameters must be a SelectOwnCards declaration"
+        raise ContentError(msg)
+    if limit is not None and not isinstance(limit, OncePerTurn):
+        msg = f"active {name}: limit must be an OncePerTurn declaration"
+        raise ContentError(msg)
+    return _Capability(
+        "active", stable_id, name, offer=label, when=when, parameters=parameters, limit=limit
+    )
 
 
 def active(
@@ -213,35 +266,191 @@ def active(
     parameters: SelectOwnCards | None = None,
     limit: OncePerTurn | None = None,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Declare one bound-self active capability with an explicit commit point.
+    """Shorthand for a single active capability with an explicit commit point.
 
-    ``offer`` is the player-visible label and ``when`` is a synchronous
-    availability predicate over a read-only :class:`BoundPlayer`. With
-    ``parameters`` the runtime asks one pre-commit question; without them the
-    chosen offered action is already the activation. Accepted activation
-    records ``committed`` and charges any declared limit before entering the
-    async bound-self handler. There is no separate legacy offers/execute pair.
+    ``offer`` is the visible label and ``when`` a read-only predicate. Accepted
+    activation charges a declared limit, records ``committed`` and enters the
+    async bound-self handler. Multi-capability skills use :class:`Skill`.
     """
 
     stable_id, name = _skill_identity(skill_id, display_name)
-    label = _text(offer, "active offer label")
-    if not callable(when):
-        msg = f"active {name}: when must be a callable predicate"
-        raise ContentError(msg)
-    if parameters is not None and not isinstance(parameters, SelectOwnCards):
-        msg = f"active {name}: parameters must be a SelectOwnCards declaration"
-        raise ContentError(msg)
-    if limit is not None and not isinstance(limit, OncePerTurn):
-        msg = f"active {name}: limit must be an OncePerTurn declaration"
-        raise ContentError(msg)
-    capability = _Capability(
-        "active", stable_id, name, offer=label, when=when, parameters=parameters, limit=limit
+    capability = _active_capability(
+        stable_id,
+        name,
+        offer=offer,
+        when=when,
+        parameters=parameters,
+        limit=limit,
     )
 
     def decorate(method: Callable[..., Any]) -> Callable[..., Any]:
         return _tag(method, capability)
 
     return decorate
+
+
+class Skill:
+    """A named, documented author object that owns any number of capabilities.
+
+    Declare one as a class attribute on a :class:`General`, then attach plain
+    methods through ``@skill.trigger``, ``@skill.active``, ``@skill.modifier``
+    or ``@skill.view_as``. The object is a mutable declaration builder only
+    during class creation; ``General.compile()`` snapshots its metadata and
+    ordered capabilities into an immutable :class:`SkillDef`.
+
+    ``id`` may be an explicit stable SkillId/string; otherwise compilation
+    derives ``<general id>.<attribute name>``. Tags are metadata, not an
+    execution policy. One skill can combine capabilities, e.g. multiple
+    triggers plus an active or conversion, without those capabilities calling
+    each other.
+    """
+
+    def __init__(
+        self,
+        name: str,
+        *,
+        id: str | SkillId | None = None,
+        description: str = "",
+        tags: Iterable[SkillTag] = (),
+    ) -> None:
+        if not isinstance(name, str) or not name.strip():
+            msg = "Skill needs a non-empty display name"
+            raise ContentError(msg)
+        stable_id: SkillId | None = None
+        if id is not None:
+            stable_id, _ = _skill_identity(id, name)
+        if not isinstance(description, str):
+            msg = f"skill {name}: description must be a string"
+            raise ContentError(msg)
+        try:
+            declared_tags = tuple(tags)
+        except TypeError as error:
+            msg = f"skill {name}: tags must be an iterable of SkillTag"
+            raise ContentError(msg) from error
+        # Validate before building the set: StrEnum members compare equal to
+        # plain strings, so deduplication would otherwise hide an invalid value.
+        if any(not isinstance(tag, SkillTag) for tag in declared_tags):
+            msg = f"skill {name}: tags may contain only SkillTag values"
+            raise ContentError(msg)
+        selected_tags = frozenset(declared_tags)
+        self._display_name = name
+        self._id = stable_id
+        self._description = description
+        self._tags = selected_tags
+        self._parts: list[tuple[_Capability, Callable[..., Any]]] = []
+        self._owner: type[Any] | None = None
+        self._attribute: str | None = None
+        self._bindings: set[tuple[type[Any], str]] = set()
+
+    @property
+    def name(self) -> str:
+        return self._display_name
+
+    @property
+    def id(self) -> SkillId | None:
+        """Explicit identity, or ``None`` until the declaration is compiled."""
+
+        return self._id
+
+    @property
+    def description(self) -> str:
+        return self._description
+
+    @property
+    def tags(self) -> frozenset[SkillTag]:
+        return self._tags
+
+    def __set_name__(self, owner: type[Any], name: str) -> None:
+        self._bindings.add((owner, name))
+        self._owner = owner
+        self._attribute = name
+
+    def _attach(self, raw: Callable[..., Any], capability: _Capability) -> Callable[..., Any]:
+        if self._owner is not None:
+            msg = f"{self._display_name}: capabilities must be attached while declaring the class"
+            raise ContentError(msg)
+        if not inspect.isfunction(raw):
+            msg = f"{self._display_name}: capability decorators require a plain method"
+            raise ContentError(msg)
+        if hasattr(raw, _CAPABILITY_ATTRIBUTE) or hasattr(raw, _SKILL_BOUND_ATTRIBUTE):
+            msg = f"{getattr(raw, '__name__', raw)}: a method can declare only one skill capability"
+            raise ContentError(msg)
+        setattr(raw, _SKILL_BOUND_ATTRIBUTE, self)
+        self._parts.append((capability, raw))
+        return raw
+
+    def trigger(
+        self,
+        timing: str | EventPattern[Any],
+        *,
+        priority: int = 0,
+        limit: OncePerTurn | None = None,
+    ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        capability = _trigger_capability(
+            None, self._display_name, timing, priority=priority, limit=limit
+        )
+
+        def decorate(raw: Callable[..., Any]) -> Callable[..., Any]:
+            return self._attach(raw, capability)
+
+        return decorate
+
+    def modifier(self) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        capability = _modifier_capability(None, self._display_name)
+
+        def decorate(raw: Callable[..., Any]) -> Callable[..., Any]:
+            return self._attach(raw, capability)
+
+        return decorate
+
+    def view_as(self) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        capability = _view_as_capability(None, self._display_name)
+
+        def decorate(raw: Callable[..., Any]) -> Callable[..., Any]:
+            return self._attach(raw, capability)
+
+        return decorate
+
+    def active(
+        self,
+        *,
+        offer: str,
+        when: Callable[[BoundPlayer], bool],
+        parameters: SelectOwnCards | None = None,
+        limit: OncePerTurn | None = None,
+    ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        capability = _active_capability(
+            None,
+            self._display_name,
+            offer=offer,
+            when=when,
+            parameters=parameters,
+            limit=limit,
+        )
+
+        def decorate(raw: Callable[..., Any]) -> Callable[..., Any]:
+            return self._attach(raw, capability)
+
+        return decorate
+
+    def _compiled_parts(
+        self, owner: type[Any], owner_id: str, attribute: str
+    ) -> tuple[SkillId, list[tuple[_Capability, Callable[..., Any]]]]:
+        if (
+            self._bindings != {(owner, attribute)}
+            or self._owner is not owner
+            or self._attribute != attribute
+        ):
+            msg = (
+                f"skill declaration {self._display_name!r} must be owned by exactly one "
+                "General class attribute; do not reuse one Skill object"
+            )
+            raise ContentError(msg)
+        stable_id = self._id
+        if stable_id is None:
+            stable_id = SkillId(f"{owner_id}.{attribute}")
+        parts = [(replace(capability, skill_id=stable_id), raw) for capability, raw in self._parts]
+        return stable_id, parts
 
 
 class General:
@@ -277,12 +486,37 @@ class General:
 
         builders: dict[SkillId, _SkillBuilder] = {}
         for method_name, raw in cls.__dict__.items():
+            if isinstance(raw, Skill):
+                stable_id, declared_parts = raw._compiled_parts(cls, identifier, method_name)
+                builder = builders.get(stable_id)
+                if builder is None:
+                    builder = _SkillBuilder(
+                        raw.name,
+                        description=raw.description,
+                        tags=raw.tags,
+                        declared_by_skill_object=True,
+                    )
+                    builders[stable_id] = builder
+                else:
+                    if builder.display_name != raw.name:
+                        msg = f"general {name}: skill {stable_id} has conflicting display names"
+                        raise ContentError(msg)
+                    if builder.declared_by_skill_object:
+                        msg = f"general {name}: skill {stable_id} has multiple Skill declarations"
+                        raise ContentError(msg)
+                    # A standalone shorthand and a Skill object may contribute to
+                    # the same id during migration; metadata comes from Skill.
+                    builder.description = raw.description
+                    builder.tags = raw.tags
+                    builder.declared_by_skill_object = True
+                builder.parts.extend(declared_parts)
+                continue
             if not inspect.isfunction(raw):
                 continue
             capability = getattr(raw, _CAPABILITY_ATTRIBUTE, None)
             if capability is None:
                 continue
-            if not isinstance(capability, _Capability):
+            if not isinstance(capability, _Capability) or capability.skill_id is None:
                 msg = f"general {name}: malformed capability declaration on {method_name}"
                 raise ContentError(msg)
             builder = builders.get(capability.skill_id)
@@ -501,8 +735,7 @@ def _active_spec(
 
 
 def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder) -> SkillDef:
-    triggers: list[TriggerSpec] = []
-    modifiers: list[ModifierSpec] = []
+    capabilities: list[SkillCapability] = []
     view: ViewAsProvider | None = None
     active_spec: ActiveSpec | None = None
     label = f"general {general_name}, skill {skill_id}"
@@ -518,7 +751,7 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
             _bound_self(raw, fail)
             if len(inspect.signature(raw).parameters) != 2:
                 raise fail("a trigger handler must accept (self: BoundPlayer, event)")
-            triggers.append(
+            capabilities.append(
                 TriggerSpec(
                     capability.timing,
                     capability.priority,
@@ -536,6 +769,7 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
             if view is not None:
                 raise fail("only one view-as method is allowed per skill")
             view = _view_provider(raw, skill_id)
+            capabilities.append(ViewAsCapability(view))
         elif part == "modifier":
             if inspect.iscoroutinefunction(raw):
                 raise fail("a modifier declaration must be synchronous")
@@ -558,7 +792,7 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
             for item in items:
                 if not isinstance(item, ModifierSpec):
                     raise fail("modifier method returned a non-ModifierSpec value")
-                modifiers.append(item)
+                capabilities.append(item)
         elif part == "active":
             if not inspect.iscoroutinefunction(raw):
                 raise fail("an active skill handler must be async")
@@ -586,16 +820,16 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
                 parameters=capability.parameters,
                 limit=capability.limit,
             )
+            capabilities.append(active_spec)
         else:
             raise fail(f"unknown capability {part!r}")
 
-    if not triggers and not modifiers and view is None and active_spec is None:
+    if not capabilities:
         raise fail("skill declares no behaviour")
     return SkillDef(
         id=skill_id,
         display_name=builder.display_name,
-        triggers=tuple(triggers),
-        modifiers=tuple(modifiers),
-        view_as=view,
-        active=active_spec,
+        description=builder.description,
+        tags=builder.tags,
+        capabilities=tuple(capabilities),
     )

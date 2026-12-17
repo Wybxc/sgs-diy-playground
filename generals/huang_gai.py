@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from sgs.contracts.ids import SkillId
 from sgs.rules.domain import BoundPlayer
-from sgs.rules.sdk import General, active
+from sgs.rules.sdk import General, Skill
 
 KUROU = SkillId("standard.kurou")
 
@@ -15,9 +15,9 @@ class HuangGai(General):
     faction = "吴"
     max_health = 4
 
-    @active(
-        KUROU,
-        "苦肉",
+    kurou_skill = Skill("苦肉", id=KUROU)
+
+    @kurou_skill.active(
         offer="苦肉：失去1点体力，然后摸两张牌",
         when=lambda self: self.is_play_phase(),
     )

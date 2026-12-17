@@ -2,7 +2,7 @@
 
 - 记录日期：2026-12-17
 - 来源：用户提供的统一设计草案（综合前两版评审）；本文件保存设计意图，不是已实现 API 文档。
-- 状态：**提案，待结合正式规则逐段验证**。下面所有代码片段都是目标语法示意，不能当作仓库当前支持的接口。当前接口以 `generals/README.md`、`docs/adr/0004-*` 与源码测试为准。
+- 状态：**保留为第一版设计记录；后续语义组合边界以[可语义组合 DSL 提案](semantic-composability-dsl.md)为准。** 下面所有代码片段都是目标语法示意，不能当作仓库当前支持的接口。当前接口以 `generals/README.md`、`docs/adr/0004-*` 与源码测试为准。
 
 ## 目标与原则
 
@@ -50,7 +50,7 @@
 
 - 单一能力保留简写装饰器；复杂技能可显式构造 `skill = Skill("某技能", description=...)`，再挂 `skill.trigger(...)`、`skill.active(...)`、`skill.modifier(...)`。两种写法编译到 `SkillDef(id, name, description, capabilities)` 的统一表示。
 - 技能可被其他武将共享／获得：目标 API 如 `await target.grant_skill(GuanYu.wusheng)`、`if target.has_skill(...)`。身份应引用可版本化的稳定技能定义，不仅是显示名。
-- 技能 ID 可从稳定武将 ID 与声明名派生，但必须允许显式指定，以支持共享、跨版本与重命名。当前 `SkillDef` 仍是固定字段的临时形式，Capability 元组化尚未实现。
+- 技能 ID 可从稳定武将 ID 与声明名派生，但必须允许显式指定，以支持共享、跨版本与重命名。初稿时 `SkillDef` 仍是固定字段的临时形式；现已在 ADR-0004 §15 落地 `Skill` 作者对象、元数据与有序 `SkillCapability` 元组。动态共享/获得与独立次数账户等仍以新提案的现状表为准。
 
 ### EventPattern：区分窗口与规则关系
 
@@ -138,6 +138,8 @@ generals/      # 外部可信武将内容，将来优先只导入公开作者入
 - 文本描述所有权及覆盖、DIY 扩展稳定 ID、安全边界仍按可信 Python 非沙箱处理。
 
 ## 与当前实现的关系
+
+> 本节的实现进度记录以来，已继续落地 `Skill` 对象统一能力快照，并把后续 SelectionSpec、Cost、Conversion v2、规则查询、账户/历史与 Editor 方向整理为[可语义组合 DSL 提案](semantic-composability-dsl.md)。若两文对下一步有不同表述，以新提案和代码测试为准；本文保留原初稿内容。
 
 初记时仓库已有类武将、静态 `SkillDef`、显式 `Choice`、不可变伤害提案、`SkillContext` 与 `InvocationRecord`。随后落地 `sgs.rules.authoring`：不可变惰性 Action 与不可重绑 `BoundAction`、`PlayerRef`/`BoundPlayer`、`option`/`choose_one` 的 `ActionView`、普通 `confirm`（只是是非询问），以及隐式归因和关闭后拒绝。2026-12-17 的完整迁移把六名内置武将统一到新的绑定作者接口：`@trigger` 的 `(self: BoundPlayer, event)`、同步 `@view_as(self, use) -> Iterable[VirtualCard]`、编译时求值一次的零参数 `@modifier`，以及单一 `@active(offer=..., when=..., parameters=..., limit=...)`。旧 `active_offers`/`active_execute`、显式上下文/`(self, offer)` handler 签名与 `ViewContext` 已移除；`RuleContext`/`SkillContext` 仅作为低层领域工具保留，`ReadOnlySkillContext` 只供 `view_as` 与 `when` 的只读 `BoundPlayer`，行动/决策被拒绝。
 

@@ -6,7 +6,7 @@ from collections.abc import Iterable
 
 from sgs.contracts.ids import SkillId
 from sgs.rules.domain import BoundPlayer, is_red
-from sgs.rules.sdk import General, VirtualCard, view_as
+from sgs.rules.sdk import General, Skill, VirtualCard
 
 WUSHENG = SkillId("standard.wusheng")
 
@@ -17,7 +17,9 @@ class GuanYu(General):
     faction = "蜀"
     max_health = 4
 
-    @view_as(WUSHENG, "武圣")
+    wusheng_skill = Skill("武圣", id=WUSHENG)
+
+    @wusheng_skill.view_as()
     def wusheng(self: BoundPlayer, use: str) -> Iterable[VirtualCard]:
         if use == "play":
             if not self.is_play_phase():

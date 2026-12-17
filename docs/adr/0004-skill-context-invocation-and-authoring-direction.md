@@ -1,6 +1,6 @@
 # ADR-0004：技能绑定上下文、发动归因与浅嵌入作者 DSL 方向
 
-- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复、全部六名内置武将的新绑定作者接口已实现；2026-12-17 完成迁移并移除旧双主动装饰器、旧显式上下文签名与 `ViewContext`，见 §10；首个类型化伤害触发模式已在机会收集前生效（§11），已进入的触发 handler 可用显式 `invoke`/`commit_skill` 记录最终决定（§12，刚烈已迁移）。`@trigger(..., limit=OncePerTurn())` 已可声明并在显式提交时扣除单回合计数（§13）。引擎已按回合标记自动过期所有玩家的旧计数（§14，取代 §13 的夹具重置现状）。Selector、伤害以外事件目录、通用次数类型、RuleQuery 等仍是设计
+- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复、全部六名内置武将的新绑定作者接口已实现。2026-12-17 的纵切片依次完成旧接口迁移（§10）、类型化伤害触发资格（§11）、已进入触发的显式提交/拒绝（§12）、触发 `OncePerTurn`（§13）、回合标记自动过期（§14）与 `Skill` 对象统一能力快照（§15）。后续可组合 DSL 的建议边界与分阶段验收单列于[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)；除本文明确记录的首段外，其 SelectionSpec、Cost、Conversion v2、RuleQuery/Constraint、History/Account、Actions 组合与完整 Editor/Outcome 仍是提案。
 - 日期：2026-12-17
 - 关联：[ADR-0003](0003-domain-operations-and-typed-settlement.md)、[统一设计草案](../proposals/authoring-dsl-draft.md)、[架构说明](../architecture.md)
 
@@ -115,13 +115,24 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **消费路径统一：**主动技进入前扣次（`committed_invocation`，历史无 Invocation 归因的 state record）与触发显式提交扣次（`record_invocation_decision`，归因同一 Invocation）都经 `_consume_usage_counter`。它拒绝对已非零计数重复扣，原子地把计数值置1、写入当前 scope/marker，并把两者变化记入一个 `set counter used_this_turn` StateRecord。手工 `set_counter(...,0)` 在同一个 mutation 中清除标记；非零的手工计数不伪装成框架作用域计数。
 - **回合边界：**`GameRuntime.set_phase_context(turn_number, player, phase)` 检测 turn id 与旧值不同，先把新回合身份写入状态，再调用 `_expire_turn_usages`：找出所有 marker 不等于新 turn id 的 `"turn"` 标记，逐项以普通归因空的 `set_counter(...,0)` 清除计数和标记。它遍历所有玩家/技能授予，故 P2 在 P1 回合用过的触发到下一回合（不论谁行动）都会过期；同一 turn id 内切到弃牌等其他阶段不会清用户声明的回合额度。因 marker 是唯一 turn id，额外回合只有调用方给它新的 turn id 才形成新回合；当前仍是调用者提供 turn id 的夹具调度契约，不宣称正式“回合/阶段/轮”定义或官方次数文本已冻结。
 - **夹具与兼容：**真实夹具回合循环照旧把调度器唯一 `turn_id` 传给 `set_phase_context`，因此自动过期在该循环中实际生效；随后 `reset_turn_state(job.player)` 仍负责【杀】次数并显式归零该角色声明计数，此时已为空操作但保留为直接测试/工具调用的显式重置入口。
-- **验证与剩余：**`tests/test_trigger_limits.py` 新增两个引擎路径测试：P2 在自己回合消耗的受限触发，在下一 P1 回合仅经 `set_phase_context` 即过期，无需调用夹具 reset；同一框架对受限主动技也自动重置。原手动 reset、拒绝不扣、提交失败保留等测试继续通过。仍只有 `OncePerTurn` 一种范围；每阶段/每轮/每局、多次数、费用条件、正式重置规则及 SkillDef Capability 化未完成。
+- **验证与剩余：**`tests/test_trigger_limits.py` 新增两个引擎路径测试：P2 在自己回合消耗的受限触发，在下一 P1 回合仅经 `set_phase_context` 即过期，无需调用夹具 reset；同一框架对受限主动技也自动重置。原手动 reset、拒绝不扣、提交失败保留等测试继续通过。仍只有 `OncePerTurn` 一种范围；每阶段/每轮/每局、多次数、费用条件、正式重置规则未完成；彼时 SkillDef 也尚未 Capability 化，随后由 §15 实现。
+
+### 15. `Skill` 对象统一元数据与正交能力快照（2026-12-17）
+
+此前同一 `skill_id` 的多个装饰方法只能在编译时按种类归并成固定 `SkillDef(triggers, modifiers, view_as, active)`，技能没有独立作者对象，也没有描述/标签槽。根据用户以四个 DIY 技能提出的可语义组合建议，先落地其 P0 的命名与结构首段；完整建议与未实现部分另见[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)，不能把本段当作整套提案落地。
+
+- **作者对象：**`sgs.rules.sdk` 与 `sgs.rules.authoring` 导出 `Skill(name, *, id=None, description="", tags=())`；`name` 非空字符串，`description` 为字符串，`tags` 只接受 `SkillTag` 可迭代值，`id` 可为稳定字符串或 `SkillId`。`SkillTag` 是 `StrEnum`，本段有 `LOCKED/LORD/AWAKENING/LIMITED` 四值，仅冻结为内容分类元数据；没有新增任何因标签而自动选择、强制发动、提交或扣次的运行时分支。尤其 `LOCKED` 不等于自动 `committed`，也不是整技能 `compulsory=True`。
+- **挂接方式：**在一个 `General` 类体内把 `Skill` 对象绑定为类属性，再用其 `@skill.trigger(...)`、`@skill.view_as()`、`@skill.modifier()` 或 `@skill.active(...)` 装饰普通方法。它们复用既有声明的编译校验，但暂由对象保存、编译时打上稳定技能 ID；参数仍是现有四类能力各自已实现的参数，没有由此新增约束、费用、转化 v2 等。`Standalone @trigger/@view_as/@modifier/@active` 全部保留为单能力简写；同一声明 ID 的简写可以与一个 `Skill` 对象合并，元数据取 `Skill`，显示名冲突抛 `ContentError`。
+- **ID 与所有权：**未显式给 `id` 时编译派生 `SkillId(f"{general.id}.{类属性名}")`，因此改绑定属性名是身份变化；需要稳定身份、重命名或未来共享时显式给 `id`。一个声明只能属于一个 `(General, 属性名)`；把同一 `Skill` 复用到另一类或别名会在编译时拒绝；一个技能 ID 不能由两个 `Skill` 对象分别声明；类的 `__set_name__` 完成后不再允许追加装饰方法。装饰器拒绝非普通函数与重复能力标记。`Skill` 自身是仅供类体声明的构建器，不是带对局状态的对象。
+- **不可变快照：**唯一编译表示为 `SkillDef(id, display_name, description, tags, capabilities)`，`name` 为显示名规范属性；`capabilities` 是冻结有序元组，元素为 `TriggerSpec`、`ModifierSpec`、`ViewAsCapability(provider)` 或 `ActiveSpec`（`SkillCapability` 可导入）。同一 `Skill` 对象的各挂接方法按声明顺序展开到类属性在类体出现的位置；同技能不再强行按“全部触发→全部修正→视为→主动”重排。零参 `modifier` 仍在编译时求值一次，其返回的一个/多个静态 `ModifierSpec` 作为各项贡献进入元组。原有 `.triggers/.modifiers/.view_as/.active/.display_name` 保留为从同一元组派生的兼容只读视图，消费方无需平行真值；不是两套分别维护的执行规则。
+- **六将迁移：**关羽「武圣」、张飞「咆哮」、孙权「制衡」、夏侯惇「刚烈」、黄盖「苦肉」、周瑜「英姿」都改为类体内命名 `Skill` + 对应绑定装饰器，显式 `standard.*` ID 不变。为保留原方法名与主动 key，声明属性用 `*_skill`；这只是内置写法，不是新命名要求。没有给夹具技能擅加正式标签或描述文本；它们的行为、显式提交、次数及非官方夹具边界不变，修改类源码会改变内容摘要故夹具 digest 更新。
+- **验证与未完成：**新增 `tests/test_skill_object.py` 六项覆盖：多能力元数据/顺序/冻结、显式 ID 与视图、与旧简写合并、非法作者声明、跨类/别名复用及冲突拒绝、带 `LOCKED` 的同一技能在伤害前后双时点按能力运行且只有显式接受扣共享额度，普通观察与拒绝不提交。既有低层 `SkillDef` 测试构造迁移到 `capabilities=`；CPython 3.13.14 与 PyPy 3.12.15 全量 222 项通过。本段只建立可扩展的命名容器与数据模型；`SkillTag` 的正式分类含义、独立 InvocationPolicy/UsageLimit/DecisionOptionality、SelectionSpec、Cost、Conversion/UseRequest、RuleQuery/Constraint/Permission/Exemption、History/Account、Action 组合、动态技能授予与完整 Editor/Outcome 均未实现，正式规则覆盖仍为 0/130。
 
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。
-2. 作者子集的下一条可组合能力：领域 Selector、依赖 Decision/dependent choice、更完整的观察者 ActionView 投影与文字/key 一致性；类型化查询采用窄接口，避免 `RuleContext` 继续堆成 God Object。
-3. 泛化次数类型与正式作用域/重置合同（当前仅引擎按 turn id 维护的 `OncePerTurn`，更细定义未冻结）、提交前触发参数、伤害以外及其他角色的 EventPattern 目录、Skill 多能力/共享技能、类型化 RuleQuery。
+2. 作者子集的下一条可组合能力：只读领域对象/集合、统一 SelectionSpec（关系与依赖选择）、Cost、UsageAccount/History、Conversion/UseRequest、类型化 RuleQuery/Constraint/Permission/Exemption 与扩展 Editor/Outcome，详见[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)；这些尚未实现。仍保留更完整观察者 ActionView 投影与文字/key 一致性；查询采用窄接口，避免 `RuleContext` 堆成 God Object。
+3. 泛化次数类型与正式作用域/重置合同（当前仅引擎按 turn id 维护的 `OncePerTurn`，更细定义未冻结）、提交前触发参数、伤害以外及其他角色的 EventPattern 目录。`Skill` 多能力容器与统一 `SkillDef` 元组已实现（§15），但跨武将动态共享/获得、所有权查询与按能力权限仍未实现；类型化 RuleQuery、统一 Selection/Cost/Conversion/Constraint 与 History/Account 按新提案分阶段结合正式规则验证。
 4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。
 
 ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。

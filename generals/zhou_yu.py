@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from sgs.contracts.ids import SkillId
-from sgs.rules.sdk import General, ModifierOp, ModifierSpec, modifier
+from sgs.rules.sdk import General, ModifierOp, ModifierSpec, Skill
 
 YINGZI = SkillId("standard.yingzi")
 
@@ -14,7 +14,9 @@ class ZhouYu(General):
     faction = "吴"
     max_health = 3
 
-    @modifier(YINGZI, "英姿")
+    yingzi_skill = Skill("英姿", id=YINGZI)
+
+    @yingzi_skill.modifier()
     def yingzi() -> ModifierSpec:
         return ModifierSpec(
             key="draw_count",

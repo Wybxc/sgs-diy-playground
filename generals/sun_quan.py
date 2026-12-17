@@ -10,7 +10,7 @@ from sgs.rules.sdk import (
     OncePerTurn,
     SelectedCards,
     SelectOwnCards,
-    active,
+    Skill,
 )
 
 ZHIHENG = SkillId("standard.zhiheng")
@@ -22,9 +22,9 @@ class SunQuan(General):
     faction = "吴"
     max_health = 4
 
-    @active(
-        ZHIHENG,
-        "制衡",
+    zhiheng_skill = Skill("制衡", id=ZHIHENG)
+
+    @zhiheng_skill.active(
         offer="制衡：弃置任意张手牌或装备区牌，然后摸等量的牌",
         when=lambda self: self.is_play_phase(),
         parameters=SelectOwnCards(

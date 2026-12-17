@@ -10,6 +10,7 @@ from .content import (
 from .general import (
     CompiledGeneral,
     General,
+    Skill,
     active,
     modifier,
     trigger,
@@ -26,8 +27,11 @@ from .types import (
     OncePerTurn,
     SelectedCards,
     SelectOwnCards,
+    SkillCapability,
     SkillDef,
+    SkillTag,
     TriggerSpec,
+    ViewAsCapability,
     VirtualCard,
 )
 
@@ -53,8 +57,12 @@ __all__ = [
     "RuleDefinitionError",
     "SelectOwnCards",
     "SelectedCards",
+    "Skill",
+    "SkillCapability",
     "SkillDef",
+    "SkillTag",
     "TriggerSpec",
+    "ViewAsCapability",
     "VirtualCard",
     "active",
     "modifier",

@@ -181,7 +181,7 @@ def _probe_bundle(handler: TriggerHandler) -> ContentBundle:
     skill = SkillDef(
         id=skill_id,
         display_name="domain damage probe",
-        triggers=(TriggerSpec("damage.before", 0, handler),),
+        capabilities=(TriggerSpec("damage.before", 0, handler),),
     )
     package = ExtensionPackage(
         name="test.domain.probes",
@@ -436,7 +436,7 @@ def test_damage_outcome_separates_application_from_later_resolution_effects() ->
     skill = SkillDef(
         id=SkillId("test.domain.after_probe"),
         display_name="after probe",
-        triggers=(TriggerSpec("damage.after", 0, restore_after),),
+        capabilities=(TriggerSpec("damage.after", 0, restore_after),),
     )
     package = ExtensionPackage(
         name="test.domain.after_probes",

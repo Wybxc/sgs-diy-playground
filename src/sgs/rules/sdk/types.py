@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
@@ -11,6 +11,20 @@ from sgs.engine.state import GameState
 from sgs.rules.domain.patterns import EventPattern
 
 ONCE_PER_TURN_COUNTER = "used_this_turn"
+
+
+class SkillTag(StrEnum):
+    """Rule-facing skill classifications, separate from invocation policy.
+
+    Tags are frozen content metadata in this slice. In particular ``LOCKED``
+    does not force an invocation, make decisions for a player, or auto-commit;
+    those are separate policy/lifecycle declarations.
+    """
+
+    LOCKED = "locked"
+    LORD = "lord"
+    AWAKENING = "awakening"
+    LIMITED = "limited"
 
 
 class CardZone(StrEnum):
@@ -148,14 +162,59 @@ class ActiveSpec:
     execute: Callable[[Any, PlayerId, int, ActiveRequest], Awaitable[None]]
 
 
+@dataclass(frozen=True, slots=True)
+class ViewAsCapability:
+    """One conversion provider compiled into a skill's capability tuple."""
+
+    provider: ViewAsProvider = field(repr=False)
+
+
+# Canonical compiled content is an ordered tuple of orthogonal capabilities.
+# Convenience accessors on SkillDef are views over that single representation.
+type SkillCapability = TriggerSpec | ModifierSpec | ViewAsCapability | ActiveSpec
+
+
 @dataclass(frozen=True)
 class SkillDef:
+    """Immutable compiled skill: identity/metadata plus ordered capabilities.
+
+    ``name`` is the canonical metadata spelling. ``display_name`` and the
+    four capability views remain compatibility conveniences for existing rule
+    consumers; compilation and new code share ``capabilities`` as the source of
+    truth. ``tags`` classify content and never execute policy on their own.
+    """
+
     id: SkillId
     display_name: str
-    triggers: tuple[TriggerSpec, ...] = ()
-    modifiers: tuple[ModifierSpec, ...] = ()
-    view_as: ViewAsProvider | None = None
-    active: ActiveSpec | None = None
+    description: str = ""
+    tags: frozenset[SkillTag] = frozenset()
+    capabilities: tuple[SkillCapability, ...] = ()
+
+    @property
+    def name(self) -> str:
+        return self.display_name
+
+    @property
+    def triggers(self) -> tuple[TriggerSpec, ...]:
+        return tuple(item for item in self.capabilities if isinstance(item, TriggerSpec))
+
+    @property
+    def modifiers(self) -> tuple[ModifierSpec, ...]:
+        return tuple(item for item in self.capabilities if isinstance(item, ModifierSpec))
+
+    @property
+    def view_as(self) -> ViewAsProvider | None:
+        for item in self.capabilities:
+            if isinstance(item, ViewAsCapability):
+                return item.provider
+        return None
+
+    @property
+    def active(self) -> ActiveSpec | None:
+        for item in self.capabilities:
+            if isinstance(item, ActiveSpec):
+                return item
+        return None
 
 
 @dataclass(frozen=True)
