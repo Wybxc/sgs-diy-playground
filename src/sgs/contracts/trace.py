@@ -4,9 +4,9 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from .choice import ChoiceView, Selection
-from .ids import CardId, DecisionId, EventId, PlayerId, SkillId
+from .ids import CardId, DecisionId, EventId, InvocationId, PlayerId, SkillId
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 Json = Any
 StatePathSegment = str | int
 StatePath = tuple[StatePathSegment, ...]
@@ -43,7 +43,11 @@ class StateRecord:
     seq: int
     reason: str
     operations: tuple[StateOperation, ...]
+    invocation_id: InvocationId | None = None
     kind: Literal["state"] = "state"
+
+
+EventStatus = Literal["completed", "failed"]
 
 
 @dataclass(frozen=True)
@@ -58,6 +62,8 @@ class EventRecord:
     source_skill: SkillId | None
     summary: str
     payload: dict[str, Json] = field(default_factory=dict)
+    invocation_id: InvocationId | None = None
+    status: EventStatus = "completed"
     kind: Literal["event"] = "event"
 
 
@@ -73,6 +79,7 @@ class DecisionRecord:
     accepted: bool
     rejection_reason: str | None = None
     event_id: EventId | None = None
+    invocation_id: InvocationId | None = None
     kind: Literal["decision"] = "decision"
 
 
@@ -84,10 +91,35 @@ class ChanceRecord:
     lower: int
     upper: int
     result: int
+    invocation_id: InvocationId | None = None
     kind: Literal["chance"] = "chance"
 
 
-TraceRecord = StateRecord | EventRecord | DecisionRecord | ChanceRecord
+InvocationStatus = Literal["opportunity", "started", "completed", "failed"]
+
+
+@dataclass(frozen=True)
+class InvocationRecord:
+    """One stage of a collected skill opportunity or actual invocation.
+
+    ``parent`` is the invocation active when this one was entered. A trigger
+    has an ``opportunity`` record before ``started``; an actively executed
+    skill starts without an opportunity record. ``completed`` means the handler
+    returned, not that its gameplay effect succeeded or was beneficial.
+    """
+
+    seq: int
+    invocation_id: InvocationId
+    skill: SkillId
+    owner: PlayerId
+    instance: int | None
+    status: InvocationStatus
+    parent: InvocationId | None = None
+    event_id: EventId | None = None
+    kind: Literal["invocation"] = "invocation"
+
+
+TraceRecord = StateRecord | EventRecord | DecisionRecord | ChanceRecord | InvocationRecord
 
 
 @dataclass(frozen=True)
@@ -110,6 +142,10 @@ class TraceDocument:
     @property
     def chances(self) -> tuple[ChanceRecord, ...]:
         return tuple(r for r in self.records if isinstance(r, ChanceRecord))
+
+    @property
+    def invocations(self) -> tuple[InvocationRecord, ...]:
+        return tuple(r for r in self.records if isinstance(r, InvocationRecord))
 
 
 class TracePatchError(ValueError):

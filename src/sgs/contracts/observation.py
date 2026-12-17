@@ -66,6 +66,7 @@ class DecisionContext:
     phase: str
     source_skill: str | None = None
     event_id: int | None = None
+    invocation_id: int | None = None
 
 
 @dataclass(frozen=True)

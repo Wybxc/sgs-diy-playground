@@ -23,6 +23,9 @@ class GameEvent:
     summary: str
     payload: dict[str, Any] = field(default_factory=dict)
     cancelled: bool = False
+    # Domain-owned transient settlement data; never serialized into EventRecord.
+    # For example the damage domain stores its editor here for the open window.
+    context: object | None = field(default=None, repr=False, compare=False)
 
 
 @dataclass(frozen=True)

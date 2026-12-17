@@ -10,7 +10,9 @@ each capability of each skill is a decorated method on that same class::
         max_health = 4
 
         @trigger(GANGLIE, "刚烈", "damage.after")
-        async def ganglie(self, ctx: RuleContext, event: Damage, player, instance):
+        async def ganglie(self, ctx: SkillContext, event: Damage):
+            # ctx.owner, ctx.skill, ctx.instance and ctx.invocation are bound.
+            # ctx.damage(...) and ctx.choose(...) attribute to this skill.
             ...
 
 The class is a declarative content unit, not a live game object. Compiling it
@@ -33,6 +35,7 @@ from sgs.contracts.ids import PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
 from sgs.rules.domain.context import RuleContext
 from sgs.rules.domain.damage import typed_window
+from sgs.rules.domain.skill import SkillContext
 from sgs.rules.domain.view import ViewContext
 
 from .content import ContentError
@@ -243,11 +246,28 @@ class General:
         return CompiledGeneral(definition=definition, skills=skills)
 
 
-def _trigger_handler(bound: Callable[..., Any]) -> TriggerHandler:
+def _trigger_handler(bound: Callable[..., Any], skill: SkillId) -> TriggerHandler:
     async def handle(runtime: Any, event: Any, player: PlayerId, instance: int | None) -> None:
-        ctx = RuleContext.wrap(runtime)
+        scope = runtime.current_invocation
+        if (
+            instance is None
+            or scope is None
+            or scope.id != runtime.current_invocation_id
+            or scope.skill != skill
+            or scope.owner != player
+            or scope.instance != instance
+        ):
+            msg = f"trigger {skill} was not entered through an engine invocation scope"
+            raise ContentError(msg)
+        ctx = SkillContext(
+            RuleContext.wrap(runtime),
+            owner=player,
+            skill=skill,
+            instance=instance,
+            invocation=scope.id,
+        )
         typed = typed_window(event)
-        await bound(ctx, event if typed is None else typed, player, instance)
+        await bound(ctx, event if typed is None else typed)
 
     return handle
 
@@ -271,10 +291,18 @@ def _active_offers(
 
 
 def _active_execute(
-    bound: Callable[..., Any],
+    bound: Callable[..., Any], skill: SkillId
 ) -> Callable[[Any, PlayerId, int, ActiveOffer], Awaitable[None]]:
     async def execute(runtime: Any, player: PlayerId, instance: int, offer: ActiveOffer) -> None:
-        await bound(RuleContext.wrap(runtime), player, instance, offer)
+        async with runtime.invocation(skill=skill, owner=player, instance=instance) as scope:
+            ctx = SkillContext(
+                RuleContext.wrap(runtime),
+                owner=player,
+                skill=skill,
+                instance=instance,
+                invocation=scope.id,
+            )
+            await bound(ctx, offer)
 
     return execute
 
@@ -296,7 +324,9 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
             if not inspect.iscoroutinefunction(bound):
                 raise fail("a trigger handler must be async")
             triggers.append(
-                TriggerSpec(capability.timing, capability.priority, _trigger_handler(bound))
+                TriggerSpec(
+                    capability.timing, capability.priority, _trigger_handler(bound, skill_id)
+                )
             )
         elif part == "view_as":
             if inspect.iscoroutinefunction(bound):
@@ -334,7 +364,7 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
                 raise fail("active execution must be async")
             if execute is not None:
                 raise fail("only one active execution method is allowed per skill")
-            execute = _active_execute(bound)
+            execute = _active_execute(bound, skill_id)
         else:
             raise fail(f"unknown capability {part!r}")
 

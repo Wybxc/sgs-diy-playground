@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from sgs.contracts.ids import PlayerId, SkillId
-from sgs.rules.domain import RuleContext, RuleViolation
+from sgs.rules.domain import RuleContext, RuleViolation, SkillContext
 from sgs.rules.sdk import ActiveOffer, General, active_execute, active_offers
 
 ZHIHENG = SkillId("standard.zhiheng")
@@ -29,14 +29,10 @@ class SunQuan(General):
         return (ActiveOffer("zhiheng", "制衡：弃置任意张手牌，然后摸等量的牌"),)
 
     @active_execute(ZHIHENG, "制衡")
-    async def zhiheng_execute(
-        self,
-        ctx: RuleContext,
-        player: PlayerId,
-        instance: int,
-        offer: ActiveOffer,
-    ) -> None:
+    async def zhiheng_execute(self, ctx: SkillContext, offer: ActiveOffer) -> None:
         del offer
+        player = ctx.owner
+        instance = ctx.instance
         if not ctx.is_play_phase(player):
             msg = "制衡 can only be activated in the owner's play phase"
             raise RuleViolation(msg)
@@ -57,13 +53,9 @@ class SunQuan(General):
             decision_reason="zhiheng_discard",
             reason="制衡：弃置牌",
             actor=player,
-            source_skill=ZHIHENG,
         )
         await ctx.draw_with_recycle(player, len(chosen), reason="制衡：摸牌")
-        await ctx.skill_used(
-            player,
-            instance,
-            ZHIHENG,
+        await ctx.record_use(
             summary="制衡：弃置并摸等量的牌",
             details={"discarded": [int(card) for card in chosen], "drawn": len(chosen)},
         )

@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from sgs.contracts.choice import Choice
-from sgs.contracts.ids import PlayerId, SkillId
+from sgs.contracts.ids import InvocationId, PlayerId, SkillId
 from sgs.effects import Effect
 
 
@@ -15,6 +15,7 @@ class Choose[T](Effect[T]):
     choice: Choice[T]
     reason: str
     source_skill: SkillId | None = None
+    invocation_id: InvocationId | None = None
 
 
 @dataclass(frozen=True)
@@ -25,3 +26,4 @@ class RandomInt(Effect[int]):
     lower: int
     upper: int
     purpose: str
+    invocation_id: InvocationId | None = None

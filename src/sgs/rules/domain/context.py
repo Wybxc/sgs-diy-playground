@@ -205,16 +205,25 @@ class RuleContext:
     # -- card-flow domain operations ------------------------------------
 
     async def draw_with_recycle(
-        self, player: PlayerId, count: int, *, reason: str
+        self,
+        player: PlayerId,
+        count: int,
+        *,
+        reason: str,
+        source_skill: SkillId | None = None,
     ) -> tuple[CardId, ...]:
         from .deck import draw_with_recycle
 
-        return await draw_with_recycle(self, player, count, reason=reason)
+        return await draw_with_recycle(
+            self, player, count, reason=reason, source_skill=source_skill
+        )
 
-    async def judge(self, player: PlayerId, *, reason: str) -> Card:
+    async def judge(
+        self, player: PlayerId, *, reason: str, source_skill: SkillId | None = None
+    ) -> Card:
         from .judgment import perform_judgment
 
-        return await perform_judgment(self, player, reason=reason)
+        return await perform_judgment(self, player, reason=reason, source_skill=source_skill)
 
     # -- combat domain operation ----------------------------------------
 

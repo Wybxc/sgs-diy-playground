@@ -14,8 +14,9 @@ from sgs.engine.events import GameEvent, TriggerHandler
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import (
     Damage,
-    DamageDraft,
+    DamageEditor,
     DamageNature,
+    DamageProposal,
     RuleContext,
     RuleViolation,
     Suit,
@@ -184,9 +185,10 @@ async def _increase_damage(
 ) -> None:
     del runtime, player, instance
     window = typed_window(event)
-    assert isinstance(window, DamageDraft)
-    assert not window.prevented
-    window.set_amount(window.amount + 1)
+    assert isinstance(window, DamageEditor)
+    assert window.open and not window.proposal.prevented
+    window.set_amount(window.proposal.amount + 1)
+    assert window.proposal.amount == 2
 
 
 async def _prevent_damage(
@@ -194,9 +196,9 @@ async def _prevent_damage(
 ) -> None:
     del runtime, player, instance
     window = typed_window(event)
-    assert isinstance(window, DamageDraft)
+    assert isinstance(window, DamageEditor)
     window.prevent("probe prevention")
-    assert window.prevented
+    assert window.proposal.prevented
 
 
 def _probe_runtime(handler: TriggerHandler) -> tuple[Any, Any]:
@@ -232,7 +234,7 @@ async def _noop_probe(
     del runtime, event, player, instance
 
 
-def test_typed_draft_can_modify_amount_before_hp_is_lost() -> None:
+def test_typed_editor_can_modify_amount_before_hp_is_lost() -> None:
     runtime, recorder = _probe_runtime(_increase_damage)
     ctx = RuleContext.wrap(runtime)
     outcome = drive(runtime, ctx.damage(P1, P2, 1))
@@ -248,7 +250,7 @@ def test_typed_draft_can_modify_amount_before_hp_is_lost() -> None:
     assert after_events[0].payload["nature"] == "normal"
 
 
-def test_typed_draft_prevention_short_circuits_hp_and_after_window() -> None:
+def test_typed_editor_prevention_short_circuits_hp_and_after_window() -> None:
     runtime, recorder = _probe_runtime(_prevent_damage)
     ctx = RuleContext.wrap(runtime)
     outcome = drive(runtime, ctx.damage(P1, P2, 1, nature=DamageNature.FIRE))
@@ -322,13 +324,124 @@ def test_damage_after_view_is_typed_and_does_not_alias_mutable_payload() -> None
         },
     )
     view = typed_window(event)
-    assert isinstance(view, Damage) and not isinstance(view, DamageDraft)
+    assert isinstance(view, Damage) and not isinstance(view, DamageEditor)
     assert view.source == P1 and view.target == P2
     assert view.amount == 2 and view.nature is DamageNature.THUNDER
     assert view.card == CardId(7) and view.source_skill == SkillId("standard.ganglie")
     assert view.health_after == 1 and view.target_alive
     event.payload["amount"] = 99
     assert view.amount == 2
+
+
+def test_damage_proposal_is_immutable_and_editor_is_the_only_capability() -> None:
+    captured: list[tuple[DamageEditor, DamageProposal]] = []
+
+    async def hold(runtime: Any, event: GameEvent, player: PlayerId, instance: int | None) -> None:
+        del runtime, player, instance
+        editor = typed_window(event)
+        assert isinstance(editor, DamageEditor)
+        initial = editor.proposal
+        assert initial == DamageProposal(
+            source=P1,
+            target=P2,
+            amount=1,
+            nature=DamageNature.NORMAL,
+            source_skill=SkillId("test.domain.damage_probe"),
+        )
+        for target, field, value in (
+            (initial, "amount", 99),
+            (initial, "target", P1),
+            (initial, "source", P2),
+            (editor, "proposal", initial),
+            (editor, "amount", 99),
+            (editor, "prevented", True),
+        ):
+            with pytest.raises(AttributeError):
+                setattr(target, field, value)
+        editor.set_amount(3)
+        assert initial.amount == 1 and editor.proposal.amount == 3
+        assert event.payload["amount"] == 3
+        captured.append((editor, initial))
+
+    runtime, _rules, _recorder = build_runtime(
+        generals=("probe-owner", "probe-other"), bundle=_probe_bundle(hold)
+    )
+    outcome = drive(
+        runtime,
+        RuleContext.wrap(runtime).damage(
+            P1, P2, 1, source_skill=SkillId("test.domain.damage_probe")
+        ),
+    )
+    assert outcome.requested == 1 and outcome.dealt == 3
+    assert len(captured) == 1
+    editor, initial = captured[0]
+    assert not editor.open and editor.proposal.amount == 3
+    assert initial.amount == 1
+    with pytest.raises(RuleViolation, match="closed"):
+        editor.set_amount(4)
+    with pytest.raises(RuleViolation, match="closed"):
+        editor.prevent("too late")
+    assert runtime.state.players[P2].health == 1
+    assert editor.proposal.amount == 3 and not editor.proposal.prevented
+
+
+def test_editor_window_closes_even_when_a_trigger_raises() -> None:
+    captured: list[DamageEditor] = []
+
+    async def hold_and_fail(
+        runtime: Any, event: GameEvent, player: PlayerId, instance: int | None
+    ) -> None:
+        del runtime, player, instance
+        editor = typed_window(event)
+        assert isinstance(editor, DamageEditor)
+        captured.append(editor)
+        raise LookupError("probe failure")
+
+    runtime, _rules, _recorder = build_runtime(
+        generals=("probe-owner", "probe-other"), bundle=_probe_bundle(hold_and_fail)
+    )
+    with pytest.raises(LookupError, match="probe failure"):
+        drive(runtime, RuleContext.wrap(runtime).damage(P1, P2, 1))
+    assert len(captured) == 1 and not captured[0].open
+    with pytest.raises(RuleViolation, match="closed"):
+        captured[0].set_amount(2)
+    assert runtime.state.players[P2].health == 4
+
+
+def test_damage_outcome_separates_application_from_later_resolution_effects() -> None:
+    async def restore_after(
+        runtime: Any, event: GameEvent, player: PlayerId, instance: int | None
+    ) -> None:
+        del event, player, instance
+        # Simulate a later after-damage recovery, outside the damage operation.
+        runtime.change_health(P2, 2, reason="probe later recovery")
+
+    skill = SkillDef(
+        id=SkillId("test.domain.after_probe"),
+        display_name="after probe",
+        triggers=(TriggerSpec("damage.after", 0, restore_after),),
+    )
+    package = ExtensionPackage(
+        name="test.domain.after_probes",
+        version="1",
+        skills=(skill,),
+        generals=(
+            GeneralDef("test.after.owner", "after-owner", "test", 4, (skill.id,)),
+            GeneralDef("test.after.other", "after-other", "test", 4, ()),
+        ),
+    )
+    registry = ContentRegistry()
+    registry.install(package, digest="b" * 64)
+    runtime, _rules, _recorder = build_runtime(
+        generals=("after-owner", "after-other"), bundle=registry.resolve()
+    )
+    outcome = drive(runtime, RuleContext.wrap(runtime).damage(P1, P2, 2))
+    assert outcome.requested == 2 and outcome.dealt == 2 and not outcome.prevented
+    assert outcome.hp_before == 4
+    assert outcome.hp_after_application == 2
+    assert outcome.hp_after_resolution == 4
+    assert outcome.alive_after_resolution is True
+    assert runtime.state.players[P2].health == 4
 
 
 def test_context_counter_and_skill_fact_helpers_use_runtime_records() -> None:

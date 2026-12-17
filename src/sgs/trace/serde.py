@@ -5,7 +5,7 @@ from dataclasses import replace
 from typing import Any
 
 from sgs.contracts.choice import ChoiceView, OptionView, Selection
-from sgs.contracts.ids import CardId, DecisionId, EventId, PlayerId, SkillId
+from sgs.contracts.ids import CardId, DecisionId, EventId, InvocationId, PlayerId, SkillId
 from sgs.contracts.trace import (
     SCHEMA_VERSION,
     ChanceRecord,
@@ -13,6 +13,7 @@ from sgs.contracts.trace import (
     DeleteValue,
     EventRecord,
     InsertValue,
+    InvocationRecord,
     SetValue,
     StateOperation,
     StatePath,
@@ -105,6 +106,7 @@ def record_to_dict(record: TraceRecord) -> dict[str, Any]:
         return base | {
             "reason": record.reason,
             "operations": [_operation_to_dict(operation) for operation in record.operations],
+            "invocation_id": record.invocation_id,
         }
     if isinstance(record, EventRecord):
         return base | {
@@ -117,6 +119,8 @@ def record_to_dict(record: TraceRecord) -> dict[str, Any]:
             "source_skill": record.source_skill,
             "summary": record.summary,
             "payload": record.payload,
+            "invocation_id": record.invocation_id,
+            "status": record.status,
         }
     if isinstance(record, DecisionRecord):
         return base | {
@@ -129,6 +133,17 @@ def record_to_dict(record: TraceRecord) -> dict[str, Any]:
             "accepted": record.accepted,
             "rejection_reason": record.rejection_reason,
             "event_id": None if record.event_id is None else int(record.event_id),
+            "invocation_id": record.invocation_id,
+        }
+    if isinstance(record, InvocationRecord):
+        return base | {
+            "invocation_id": int(record.invocation_id),
+            "skill": record.skill,
+            "owner": record.owner,
+            "instance": record.instance,
+            "status": record.status,
+            "parent": None if record.parent is None else int(record.parent),
+            "event_id": None if record.event_id is None else int(record.event_id),
         }
     return base | {
         "stream": record.stream,
@@ -136,7 +151,13 @@ def record_to_dict(record: TraceRecord) -> dict[str, Any]:
         "lower": record.lower,
         "upper": record.upper,
         "result": record.result,
+        "invocation_id": record.invocation_id,
     }
+
+
+def _invocation_from_dict(data: dict[str, Any]) -> InvocationId | None:
+    raw = data.get("invocation_id")
+    return None if raw is None else InvocationId(int(raw))
 
 
 def record_from_dict(data: dict[str, Any]) -> TraceRecord:
@@ -151,8 +172,13 @@ def record_from_dict(data: dict[str, Any]) -> TraceRecord:
             seq,
             str(data["reason"]),
             tuple(_operation_from_dict(item) for item in raw_ops),
+            invocation_id=_invocation_from_dict(data),
         )
     if kind == "event":
+        event_status = str(data.get("status", "completed"))
+        if event_status not in {"completed", "failed"}:
+            msg = f"unknown event status {event_status!r}"
+            raise ValueError(msg)
         return EventRecord(
             seq=seq,
             id=EventId(int(data["id"])),
@@ -166,6 +192,8 @@ def record_from_dict(data: dict[str, Any]) -> TraceRecord:
             else SkillId(str(data["source_skill"])),
             summary=str(data["summary"]),
             payload=dict(data["payload"]),
+            invocation_id=_invocation_from_dict(data),
+            status=event_status,
         )
     if kind == "decision":
         raw_selection = data["selected"]
@@ -184,6 +212,7 @@ def record_from_dict(data: dict[str, Any]) -> TraceRecord:
             if data["rejection_reason"] is None
             else str(data["rejection_reason"]),
             event_id=None if data.get("event_id") is None else EventId(int(data["event_id"])),
+            invocation_id=_invocation_from_dict(data),
         )
     if kind == "chance":
         return ChanceRecord(
@@ -193,6 +222,23 @@ def record_from_dict(data: dict[str, Any]) -> TraceRecord:
             lower=int(data["lower"]),
             upper=int(data["upper"]),
             result=int(data["result"]),
+            invocation_id=_invocation_from_dict(data),
+        )
+    if kind == "invocation":
+        raw_instance = data["instance"]
+        status = str(data["status"])
+        if status not in {"opportunity", "started", "completed", "failed"}:
+            msg = f"unknown invocation status {status!r}"
+            raise ValueError(msg)
+        return InvocationRecord(
+            seq=seq,
+            invocation_id=InvocationId(int(data["invocation_id"])),
+            skill=SkillId(str(data["skill"])),
+            owner=PlayerId(int(data["owner"])),
+            instance=None if raw_instance is None else int(raw_instance),
+            status=status,
+            parent=None if data["parent"] is None else InvocationId(int(data["parent"])),
+            event_id=None if data["event_id"] is None else EventId(int(data["event_id"])),
         )
     msg = f"unknown trace record kind {kind!r}"
     raise ValueError(msg)

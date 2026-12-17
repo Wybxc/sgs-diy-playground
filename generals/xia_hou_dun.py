@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from sgs.contracts.choice import ChoiceOption, Optional, Options
-from sgs.contracts.ids import PlayerId, SkillId
-from sgs.rules.domain import Damage, DamageTiming, RuleContext, RuleViolation, Suit
+from sgs.contracts.ids import SkillId
+from sgs.rules.domain import Damage, DamageTiming, RuleViolation, SkillContext, Suit
 from sgs.rules.sdk import General, trigger
 
 GANGLIE = SkillId("standard.ganglie")
@@ -17,14 +17,8 @@ class XiahouDun(General):
     max_health = 4
 
     @trigger(GANGLIE, "刚烈", DamageTiming.AFTER)
-    async def ganglie(
-        self,
-        ctx: RuleContext,
-        event: Damage,
-        player: PlayerId,
-        instance: int | None,
-    ) -> None:
-        del instance
+    async def ganglie(self, ctx: SkillContext, event: Damage) -> None:
+        player = ctx.owner
         if not ctx.is_alive(player) or event.target != player:
             return
         if event.source is None or event.amount <= 0:
@@ -38,7 +32,6 @@ class XiahouDun(General):
                 Options("进行判定", (ChoiceOption("发动【刚烈】", True),)),
             ),
             reason="ganglie_activate",
-            source_skill=GANGLIE,
         )
         if activate is None:
             return
@@ -65,7 +58,6 @@ class XiahouDun(General):
                 source,
                 Options("刚烈：伤害来源选择一项", tuple(options)),
                 reason="ganglie_choice",
-                source_skill=GANGLIE,
             )
         if choice == "discard":
             await ctx.discard_hand_cards(
@@ -76,10 +68,9 @@ class XiahouDun(General):
                 decision_reason="ganglie_discard",
                 reason="刚烈：伤害来源弃置两张手牌",
                 actor=source,
-                source_skill=GANGLIE,
             )
         elif choice == "damage":
-            await ctx.damage(player, source, 1, source_skill=GANGLIE)
+            await ctx.damage(player, source, 1)
         else:
             msg = f"unknown 刚烈 option {choice!r}"
             raise RuleViolation(msg)

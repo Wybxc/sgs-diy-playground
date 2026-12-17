@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncGenerator, Awaitable, Callable
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from typing import Any
 
 from sgs.contracts.choice import Choice, HandleTable, Selection
@@ -8,6 +10,7 @@ from sgs.contracts.ids import (
     CardId,
     DecisionId,
     EventId,
+    InvocationId,
     PlayerId,
     SkillId,
 )
@@ -16,6 +19,8 @@ from sgs.contracts.trace import (
     ChanceRecord,
     DecisionRecord,
     EventRecord,
+    InvocationRecord,
+    InvocationStatus,
     StateRecord,
     diff_snapshots,
 )
@@ -41,6 +46,16 @@ ObservationBuilder = Callable[["GameRuntime", PlayerId], Observation]
 
 MOVE_EVENT = "cards_moved"
 DRAW_EVENT = "cards_drawn"
+
+
+@dataclass(frozen=True, slots=True)
+class InvocationScope:
+    """Engine-owned identity of one currently executing skill handler."""
+
+    id: InvocationId
+    skill: SkillId
+    owner: PlayerId
+    instance: int | None
 
 
 class GameRuntime:
@@ -78,6 +93,8 @@ class GameRuntime:
             default=0,
         )
         self._event_stack: list[GameEvent] = []
+        self._next_invocation = 0
+        self._invocation_stack: list[InvocationScope] = []
 
     # -- identifiers and recording --------------------------------------
 
@@ -89,6 +106,104 @@ class GameRuntime:
     def current_event(self) -> GameEvent | None:
         return self._event_stack[-1] if self._event_stack else None
 
+    @property
+    def current_invocation(self) -> InvocationScope | None:
+        return self._invocation_stack[-1] if self._invocation_stack else None
+
+    @property
+    def current_invocation_id(self) -> InvocationId | None:
+        scope = self.current_invocation
+        return None if scope is None else scope.id
+
+    def invocation_is_active(self, invocation_id: InvocationId) -> bool:
+        return any(scope.id == invocation_id for scope in self._invocation_stack)
+
+    def _record_invocation(
+        self,
+        invocation_id: InvocationId,
+        *,
+        skill: SkillId,
+        owner: PlayerId,
+        instance: int | None,
+        status: InvocationStatus,
+        parent: InvocationId | None,
+        event_id: EventId | None,
+    ) -> None:
+        self._record(
+            InvocationRecord(
+                seq=self._take_seq(),
+                invocation_id=invocation_id,
+                skill=skill,
+                owner=owner,
+                instance=instance,
+                status=status,
+                parent=parent,
+                event_id=event_id,
+            )
+        )
+
+    @asynccontextmanager
+    async def invocation(
+        self,
+        *,
+        skill: SkillId,
+        owner: PlayerId,
+        instance: int | None,
+        event_id: EventId | None = None,
+        invocation_id: InvocationId | None = None,
+    ) -> AsyncGenerator[InvocationScope]:
+        """Open a nested attribution scope; failed handlers leave a closed scope.
+
+        A trigger passes the id already assigned to its opportunity record;
+        direct active execution leaves it unset and gets a fresh id.
+        """
+
+        if invocation_id is None:
+            self._next_invocation += 1
+            invocation_id = InvocationId(self._next_invocation)
+        parent = self.current_invocation_id
+        cause = (
+            event_id
+            if event_id is not None
+            else (None if self.current_event is None else self.current_event.id)
+        )
+        self._record_invocation(
+            invocation_id,
+            skill=skill,
+            owner=owner,
+            instance=instance,
+            status="started",
+            parent=parent,
+            event_id=cause,
+        )
+        scope = InvocationScope(invocation_id, skill, owner, instance)
+        self._invocation_stack.append(scope)
+        try:
+            yield scope
+        except BaseException:
+            self._invocation_stack.pop()
+            self._record_invocation(
+                invocation_id,
+                skill=skill,
+                owner=owner,
+                instance=instance,
+                status="failed",
+                parent=parent,
+                event_id=cause,
+            )
+            raise
+        else:
+            self._invocation_stack.pop()
+            self._record_invocation(
+                invocation_id,
+                skill=skill,
+                owner=owner,
+                instance=instance,
+                status="completed",
+                parent=parent,
+                event_id=cause,
+            )
+
     def _record(self, record: Any) -> None:
         self._recorder.add(record)
 
@@ -98,7 +213,11 @@ class GameRuntime:
         after = self.state.snapshot()
         changes = diff_snapshots(before, after)
         if changes:
-            self._record(StateRecord(self._take_seq(), reason, changes))
+            self._record(
+                StateRecord(
+                    self._take_seq(), reason, changes, invocation_id=self.current_invocation_id
+                )
+            )
         return result
 
     # -- choices and randomness -----------------------------------------
@@ -111,7 +230,9 @@ class GameRuntime:
         reason: str,
         source_skill: SkillId | None = None,
     ) -> Any:
-        return await Choose(player, choice, reason, source_skill)
+        return await Choose(
+            player, choice, reason, source_skill, invocation_id=self.current_invocation_id
+        )
 
     def resolve_choose(self, effect: Choose[Any]) -> Any:
         if effect.player not in self.state.players:
@@ -130,6 +251,7 @@ class GameRuntime:
             phase=self.state.current_phase or "",
             source_skill=str(effect.source_skill) if effect.source_skill is not None else None,
             event_id=event_id,
+            invocation_id=int(effect.invocation_id) if effect.invocation_id is not None else None,
         )
         request = DecisionRequest(context=context, choice_kind=view.kind)
         if self.observer is None:
@@ -152,6 +274,7 @@ class GameRuntime:
                     False,
                     reason,
                     EventId(event_id) if event_id is not None else None,
+                    invocation_id=effect.invocation_id,
                 )
             )
             raise DecisionRejectedError(int(decision_id), reason)
@@ -170,6 +293,7 @@ class GameRuntime:
                     False,
                     str(error),
                     EventId(event_id) if event_id is not None else None,
+                    invocation_id=effect.invocation_id,
                 )
             )
             raise DecisionRejectedError(int(decision_id), str(error)) from error
@@ -185,12 +309,15 @@ class GameRuntime:
                 True,
                 None,
                 EventId(event_id) if event_id is not None else None,
+                invocation_id=effect.invocation_id,
             )
         )
         return selected
 
     async def random_int(self, stream: str, lower: int, upper: int, *, purpose: str) -> int:
-        return await RandomInt(stream, lower, upper, purpose)
+        return await RandomInt(
+            stream, lower, upper, purpose, invocation_id=self.current_invocation_id
+        )
 
     def resolve_random(self, effect: RandomInt) -> int:
         if effect.lower > effect.upper:
@@ -213,6 +340,7 @@ class GameRuntime:
                 effect.lower,
                 effect.upper,
                 result,
+                invocation_id=effect.invocation_id,
             )
         )
         return result
@@ -233,7 +361,11 @@ class GameRuntime:
         after = self.state.snapshot()
         changes = diff_snapshots(before, after)
         if changes:
-            self._record(StateRecord(self._take_seq(), reason, changes))
+            self._record(
+                StateRecord(
+                    self._take_seq(), reason, changes, invocation_id=self.current_invocation_id
+                )
+            )
 
     async def move_cards(
         self,
@@ -414,20 +546,13 @@ class GameRuntime:
             summary=summary,
             payload=dict(payload) if payload is not None else {},
         )
+        # Reserve the logical opening position. Even a failed dispatch is recorded
+        # below, so sequence numbers stay contiguous when a handler raises.
         event_seq = self._take_seq()
         self._event_stack.append(event)
-        try:
-            invocations = self.triggers.collect(timing, event, self.state)
-            for invocation in invocations:
-                if invocation.instance is not None and (
-                    self.state.grant_of(invocation.player, invocation.instance) is None
-                ):
-                    continue
-                await invocation.handler(self, event, invocation.player, invocation.instance)
-            if during is not None:
-                # The event stays on the stack so nested responses, damage,
-                # and dying windows keep it as their parent.
-                await during(event)
+
+        def write_record(status: str) -> None:
+            assert status in {"completed", "failed"}
             self._record(
                 EventRecord(
                     seq=event_seq,
@@ -440,10 +565,57 @@ class GameRuntime:
                     source_skill=source_skill,
                     summary=summary,
                     payload=event.payload,
+                    invocation_id=self.current_invocation_id,
+                    status="completed" if status == "completed" else "failed",
                 )
             )
+
+        try:
+            invocations = self.triggers.collect(timing, event, self.state)
+            for invocation in invocations:
+                if invocation.instance is not None and (
+                    self.state.grant_of(invocation.player, invocation.instance) is None
+                ):
+                    continue
+                if invocation.instance is None:
+                    await invocation.handler(self, event, invocation.player, invocation.instance)
+                    continue
+                invocation_parent = self.current_invocation_id
+                self._next_invocation += 1
+                invocation_id = InvocationId(self._next_invocation)
+                self._record_invocation(
+                    invocation_id,
+                    skill=invocation.skill,
+                    owner=invocation.player,
+                    instance=invocation.instance,
+                    status="opportunity",
+                    parent=invocation_parent,
+                    event_id=event.id,
+                )
+                async with self.invocation(
+                    skill=invocation.skill,
+                    owner=invocation.player,
+                    instance=invocation.instance,
+                    event_id=event.id,
+                    invocation_id=invocation_id,
+                ):
+                    await invocation.handler(self, event, invocation.player, invocation.instance)
+            if during is not None:
+                # The event stays on the stack so nested responses, damage,
+                # and dying windows keep it as their parent.
+                await during(event)
+            write_record("completed")
             return event
+        except BaseException:
+            # Preserve the opened event and its partial factual payload; it is not
+            # a completed settlement, and the original exception is re-raised.
+            write_record("failed")
+            raise
         finally:
+            # Generic scope finalization: a domain context may expose close().
+            close = getattr(event.context, "close", None)
+            if callable(close):
+                close()
             self._event_stack.pop()
 
 

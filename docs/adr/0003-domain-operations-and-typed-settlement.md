@@ -1,8 +1,9 @@
 # ADR-0003：以领域操作和类型化结算隔离武将作者与引擎内部
 
-- 状态：接受，首段已实现（领域上下文、伤害类型、四名夹具武将迁移）；其余为后续工作
+- 状态：接受；首段部分由 [ADR-0004](0004-skill-context-invocation-and-authoring-direction.md) 修订（`DamageDraft` → 不可变 `DamageProposal` + `DamageEditor`，`RuleContext` 衍生绑定 `SkillContext`，Trace 升为 v3，并新增发动归因）；其余为后续工作
 - 日期：2026-12-17
-- 关联：[ADR-0001](0001-complete-mvp-goal.md)、[ADR-0002](0002-general-as-a-class.md)、[架构说明](../architecture.md)
+
+> 下文保留最初决定的历史表述。当前实现以 ADR-0004、架构说明和测试为准。- 关联：[ADR-0001](0001-complete-mvp-goal.md)、[ADR-0002](0002-general-as-a-class.md)、[架构说明](../architecture.md)
 
 ## 背景
 

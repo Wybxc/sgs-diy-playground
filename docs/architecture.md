@@ -44,11 +44,15 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 [ADR-0003](adr/0003-domain-operations-and-typed-settlement.md) 决定把三国杀领域语义从具体技能和引擎内部抽出来。`RuleContext` 只包装当前 `GameRuntime`，不产生第二份状态：`discard_hand_cards` 构造并复核选择后原子弃牌；`draw_with_recycle`、`judge`、`damage` 通过领域函数执行；`ViewContext` 只提供只读查询。编译后的武将方法由 SDK 自动注入这些上下文。
 
-伤害领域过程区分 before 窗口的 `DamageDraft`（仅可改数值/防止）、返回给调用者的 `DamageOutcome`、after 窗口不可变 `Damage` 与已经落盘的 `EventRecord`。作者不再从 payload 猜字段。当前模型仍以夹具事件载荷为内部传输，只实现首段所需权限；完整窗口合同取决于 S0.5 正式规则，不能把现有类型当成官方时序已经冻结。
+伤害领域过程区分不可变 `DamageProposal`、before 窗口唯一写入口 `DamageEditor`（只能改数值/防止，进入核心结算即关闭）、返回调用者的 `DamageOutcome`、after 窗口不可变 `Damage` 与已落盘的 `EventRecord`。`DamageOutcome` 分开 `hp_after_application` 与 `hp_after_resolution`，后续回复不会冒充原伤害的直接结果。窗口结束或异常退出后持有编辑器再写会失败。当前模型仍以夹具事件载荷为内部传输，只实现首段所需权限；完整窗口合同取决于 S0.5 正式规则，不能把现有类型当成官方时序已经冻结。
+
+[ADR-0004](adr/0004-skill-context-invocation-and-authoring-direction.md) 增加 `SkillContext`：编译后的触发与主动执行方法从绑定的上下文读取拥有者/技能/实例/发动 ID，不再手填 `source_skill`；领域操作自动归因，主动技使用通过 `record_use` 发布。保留上下文在发动结束后只能查看元数据，不能继续决策或变更。返回 `RuleViolation` 子类 `InvocationClosedError`。
+
+运行时将技能生命周期记录为 `InvocationRecord`：触发有 `opportunity`，处理器进入为 `started`，返回为 `completed`，异常为 `failed`；主动执行直接 started。父子发动 ID 保留嵌套关系，状态变更、决策、随机与事件记录可携带当前 `invocation_id`。失败的事件仍以 `EventRecord.status="failed"` 保留并重新抛出原异常。**这些阶段只描述执行事实，不表示玩家已提交发动或技能有利；尚无显式提交点/EventPattern。** 统一浅嵌入 DSL 草案见 [设计记录](proposals/authoring-dsl-draft.md)，其中角色代理、Action、Selector、EventPattern、RuleQuery 等尚未实现。
 
 ## 仍需补全的架构工作
 
-1. 规则 SDK 与领域层：`RuleContext`/`ViewContext` 首段已迁移，四名武将不再导入引擎运行时或 fixture。仍需正式规则语义、更细窗口权限、完整弃牌/用牌/拼点/技能生命周期、动态技能组合、SkillDef Capability 化、查询专用类型及行动语义；当前领域实现不等于完整官方 SDK。
+1. 规则 SDK 与领域层：`RuleContext`/`SkillContext`/`ViewContext` 与发动作用域首段已迁移，四名武将不再导入引擎运行时或 fixture。仍需正式规则语义、更细窗口权限、泛型事件、完整弃牌/用牌/拼点/发动提交与次数生命周期、动态技能组合、SkillDef Capability 化、查询专用类型及行动语义；当前领域实现不等于完整官方 SDK。
 2. 卡牌定义与牌堆构建器：当前扩展包的 `cards` 只是已实现牌名声明；牌面文本、效果绑定、目标参数、完整牌堆 manifest 还没建模。
 3. 实验门禁：`sgs.experiment.admission` 已有静态义务清单、摘要绑定、缺口报告和 `require()` 拒绝入口，真实候选清单为 0/130 覆盖，候选义务虽已覆盖各类别，但规则集尚未冻结且没有正式实现证据；仍需冻结 S0 清单、绑定实际测试运行与实现摘要，并由正式运行入口强制调用后才算完成。详见 [覆盖门禁](coverage-gate.md)。
 4. 检查点与 Worker：当前只支持从开局重放。任意 coroutine 不序列化；搜索和不可信策略以后使用安全边界上的检查点及独立受控 Worker。
@@ -62,4 +66,5 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 - 随机流由种子和名称经 SHA-256 派生，使用纯整数 SplitMix64 与拒绝采样。
 - 修正器只作用于其拥有者，按层、优先级、座次、技能实例排序；不依赖注册顺序。
 - 事件参与者窗口在打开时收集；结算中失去的技能在轮到时跳过，新授予的技能不自动加入已开窗口。
-- 轨迹序号按逻辑开始顺序分配，输出按序号排序；嵌套事件必然晚于父事件，状态差分可重建终局。
+- 状态轨迹使用 schema v3 的结构化操作 `SetValue`/`InsertValue`/`DeleteValue`，元组路径保真，`None` 是普通值，列表增长与缩短有独立操作；畸形操作整体拒绝。
+- 轨迹序号按逻辑开始顺序分配，输出按序号排序；嵌套事件必然晚于父事件，成功或失败的事件都保留其预留序号。状态差分可重建终局。失败处理器留下 `failed` 事件与发动记录后仍抛出原异常，不将模拟错误伪装为普通结果。
