@@ -1,0 +1,254 @@
+{
+  "schema": "sgs.s0.general-roster.candidate/1",
+  "status": "candidate-not-locked",
+  "scope": "标准版非主公技原始技能名单候选；不是参考池，也不含完整技能原文、主公技适用条件或 DIY 武将。",
+  "sources": [
+    {
+      "url": "https://www.bilibili.com/opus/1205284225493762048",
+      "title": "三国杀标准版武将25名（整理资料，待权威原文核对）",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "generals": [
+    {
+      "id": "std-general-01",
+      "name": "曹操",
+      "faction": "wei",
+      "max_health": 4,
+      "skills": [
+        "奸雄",
+        "护驾"
+      ]
+    },
+    {
+      "id": "std-general-02",
+      "name": "司马懿",
+      "faction": "wei",
+      "max_health": 3,
+      "skills": [
+        "反馈",
+        "鬼才"
+      ]
+    },
+    {
+      "id": "std-general-03",
+      "name": "夏侯惇",
+      "faction": "wei",
+      "max_health": 4,
+      "skills": [
+        "刚烈"
+      ]
+    },
+    {
+      "id": "std-general-04",
+      "name": "张辽",
+      "faction": "wei",
+      "max_health": 4,
+      "skills": [
+        "突袭"
+      ]
+    },
+    {
+      "id": "std-general-05",
+      "name": "许褚",
+      "faction": "wei",
+      "max_health": 4,
+      "skills": [
+        "裸衣"
+      ]
+    },
+    {
+      "id": "std-general-06",
+      "name": "郭嘉",
+      "faction": "wei",
+      "max_health": 3,
+      "skills": [
+        "天妒",
+        "遗计"
+      ]
+    },
+    {
+      "id": "std-general-07",
+      "name": "甄姬",
+      "faction": "wei",
+      "max_health": 3,
+      "skills": [
+        "倾国",
+        "洛神"
+      ]
+    },
+    {
+      "id": "std-general-08",
+      "name": "刘备",
+      "faction": "shu",
+      "max_health": 4,
+      "skills": [
+        "仁德",
+        "激将"
+      ]
+    },
+    {
+      "id": "std-general-09",
+      "name": "关羽",
+      "faction": "shu",
+      "max_health": 4,
+      "skills": [
+        "武圣"
+      ]
+    },
+    {
+      "id": "std-general-10",
+      "name": "张飞",
+      "faction": "shu",
+      "max_health": 4,
+      "skills": [
+        "咆哮"
+      ]
+    },
+    {
+      "id": "std-general-11",
+      "name": "诸葛亮",
+      "faction": "shu",
+      "max_health": 3,
+      "skills": [
+        "观星",
+        "空城"
+      ]
+    },
+    {
+      "id": "std-general-12",
+      "name": "赵云",
+      "faction": "shu",
+      "max_health": 4,
+      "skills": [
+        "龙胆"
+      ]
+    },
+    {
+      "id": "std-general-13",
+      "name": "马超",
+      "faction": "shu",
+      "max_health": 4,
+      "skills": [
+        "马术",
+        "铁骑"
+      ]
+    },
+    {
+      "id": "std-general-14",
+      "name": "黄月英",
+      "faction": "shu",
+      "max_health": 3,
+      "skills": [
+        "集智",
+        "奇才"
+      ]
+    },
+    {
+      "id": "std-general-15",
+      "name": "孙权",
+      "faction": "wu",
+      "max_health": 4,
+      "skills": [
+        "制衡",
+        "救援"
+      ]
+    },
+    {
+      "id": "std-general-16",
+      "name": "甘宁",
+      "faction": "wu",
+      "max_health": 4,
+      "skills": [
+        "奇袭"
+      ]
+    },
+    {
+      "id": "std-general-17",
+      "name": "吕蒙",
+      "faction": "wu",
+      "max_health": 4,
+      "skills": [
+        "克己"
+      ]
+    },
+    {
+      "id": "std-general-18",
+      "name": "黄盖",
+      "faction": "wu",
+      "max_health": 4,
+      "skills": [
+        "苦肉"
+      ]
+    },
+    {
+      "id": "std-general-19",
+      "name": "周瑜",
+      "faction": "wu",
+      "max_health": 3,
+      "skills": [
+        "英姿",
+        "反间"
+      ]
+    },
+    {
+      "id": "std-general-20",
+      "name": "大乔",
+      "faction": "wu",
+      "max_health": 3,
+      "skills": [
+        "国色",
+        "流离"
+      ]
+    },
+    {
+      "id": "std-general-21",
+      "name": "陆逊",
+      "faction": "wu",
+      "max_health": 3,
+      "skills": [
+        "谦逊",
+        "连营"
+      ]
+    },
+    {
+      "id": "std-general-22",
+      "name": "孙尚香",
+      "faction": "wu",
+      "max_health": 3,
+      "skills": [
+        "结姻",
+        "枭姬"
+      ]
+    },
+    {
+      "id": "std-general-23",
+      "name": "华佗",
+      "faction": "qun",
+      "max_health": 3,
+      "skills": [
+        "急救",
+        "青囊"
+      ]
+    },
+    {
+      "id": "std-general-24",
+      "name": "吕布",
+      "faction": "qun",
+      "max_health": 4,
+      "skills": [
+        "无双"
+      ]
+    },
+    {
+      "id": "std-general-25",
+      "name": "貂蝉",
+      "faction": "qun",
+      "max_health": 3,
+      "skills": [
+        "离间",
+        "闭月"
+      ]
+    }
+  ]
+}

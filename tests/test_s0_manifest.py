@@ -135,3 +135,34 @@ def test_manifest_does_not_mix_military_cards_into_standard_108() -> None:
         "骅骝",
     }
     assert standard_names.isdisjoint(military_only)
+
+
+def test_candidate_general_roster_has_25_real_standard_generals_but_is_not_reference_pool() -> None:
+    path = MANIFEST.with_name("generals.candidate.json")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data["schema"] == "sgs.s0.general-roster.candidate/1"
+    assert data["status"] == "candidate-not-locked"
+    generals = data["generals"]
+    assert len(generals) == 25
+    assert len({general["id"] for general in generals}) == 25
+    assert len({general["name"] for general in generals}) == 25
+    assert Counter(general["faction"] for general in generals) == {
+        "wei": 7,
+        "shu": 7,
+        "wu": 8,
+        "qun": 3,
+    }
+    assert sum(len(general["skills"]) for general in generals) == 40
+    assert all(
+        type(general["max_health"]) is int and general["max_health"] in (3, 4)
+        for general in generals
+    )
+    by_name = {general["name"]: general for general in generals}
+    assert by_name["关羽"] == {
+        "id": "std-general-09",
+        "name": "关羽",
+        "faction": "shu",
+        "max_health": 4,
+        "skills": ["武圣"],
+    }
+    assert by_name["孙权"]["skills"] == ["制衡", "救援"]
