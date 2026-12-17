@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from sgs.contracts.choice import ChoiceOption, Optional, Options
 from sgs.contracts.ids import SkillId
-from sgs.rules.domain import Damage, DamageTiming, RuleViolation, SkillContext, Suit
+from sgs.rules.domain import Damage, DamageTiming, SkillContext, Suit, option
 from sgs.rules.sdk import General, trigger
 
 GANGLIE = SkillId("standard.ganglie")
@@ -41,36 +41,25 @@ class XiahouDun(General):
         if not ctx.is_alive(player) or not ctx.is_alive(source):
             return
 
-        source_hand = ctx.hand(source)
-        options: list[ChoiceOption[str]] = []
-        if len(source_hand) >= 2:
-            options.append(ChoiceOption("弃置两张手牌", "discard"))
-        options.append(
-            ChoiceOption(
+        await ctx.choose_one(
+            source,
+            "刚烈：伤害来源选择一项",
+            option(
+                "弃置两张手牌",
+                ctx.discard_hand_cards(
+                    source,
+                    count=2,
+                    prompt="刚烈：伤害来源选择两张手牌弃置",
+                    options_prompt="选择要弃置的两张手牌",
+                    decision_reason="ganglie_discard",
+                    reason="刚烈：伤害来源弃置两张手牌",
+                    actor=source,
+                ),
+            ),
+            option(
                 f"受到{ctx.player_name(player)}造成的1点伤害",
-                "damage",
-            )
+                ctx.damage(player, source, 1),
+            ),
+            reason="ganglie_choice",
+            auto_single=True,
         )
-        if len(options) == 1:
-            choice = "damage"
-        else:
-            choice = await ctx.choose(
-                source,
-                Options("刚烈：伤害来源选择一项", tuple(options)),
-                reason="ganglie_choice",
-            )
-        if choice == "discard":
-            await ctx.discard_hand_cards(
-                source,
-                count=2,
-                prompt="刚烈：伤害来源选择两张手牌弃置",
-                options_prompt="选择要弃置的两张手牌",
-                decision_reason="ganglie_discard",
-                reason="刚烈：伤害来源弃置两张手牌",
-                actor=source,
-            )
-        elif choice == "damage":
-            await ctx.damage(player, source, 1)
-        else:
-            msg = f"unknown 刚烈 option {choice!r}"
-            raise RuleViolation(msg)

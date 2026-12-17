@@ -372,12 +372,22 @@ def test_ganglie_damage_option_deals_nested_damage_from_xiahou_dun() -> None:
     )
     assert inner_before.parent == outer.id
     assert inner.parent == inner_before.id
-    assert [
-        record.context for record in recorder.records if isinstance(record, DecisionRecord)
-    ] == [
+    decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
+    assert [record.context for record in decisions] == [
         "ganglie_activate",
         "ganglie_choice",
     ]
+    choice_record = decisions[1]
+    assert choice_record.source_skill == GANGLIE
+    offered = [(item.label, item.action) for item in choice_record.view.options]
+    assert [label for label, _view in offered] == ["弃置两张手牌", "受到夏侯惇造成的1点伤害"]
+    views = [view for _label, view in offered if view is not None]
+    assert [(view.kind, view.get("source_skill")) for view in views] == [
+        ("discard_cards", str(GANGLIE)),
+        ("deal_damage", str(GANGLIE)),
+    ]
+    assert views[0].get("min_count") == 2 and views[0].get("max_count") == 2
+    assert views[1].get("amount") == 1 and views[1].get("target") == 1
 
 
 def test_ganglie_heart_judgment_ends_effect_without_asking_damage_source() -> None:

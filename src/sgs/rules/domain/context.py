@@ -259,6 +259,7 @@ class RuleContext:
         *options: ActionOption[Any],
         reason: str = "choose_one",
         source_skill: SkillId | None = None,
+        auto_single: bool = False,
     ) -> Any:
         """Offer only currently available domain actions, then execute the chosen one.
 
@@ -281,6 +282,12 @@ class RuleContext:
         if not available:
             msg = f"no legal action is available for {prompt!r}"
             raise RuleViolation(msg)
+        if auto_single and len(available) == 1:
+            only = available[0].action
+            if not only.available(self):
+                msg = f"the only action for {prompt!r} is no longer available"
+                raise RuleViolation(msg)
+            return await only.execute(self)
         items = tuple(
             ChoiceOption(
                 item.label,

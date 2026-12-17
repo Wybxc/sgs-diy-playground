@@ -30,7 +30,7 @@
 | 规则无关内核 | `sgs.engine` | 只依赖 `effects`、`contracts`，不导入规则、策略或轨迹 |
 | 三国杀领域操作 | `sgs.rules.domain` | `RuleContext`、只读 `ViewContext`、类型化伤害窗口与弃牌/判定/回复等领域操作；当前语义仍为夹具配置 |
 | 武将作者 API、规则 SDK 与内容快照 | `sgs.rules.sdk`、`sgs.rules.domain` | `General` 子类编译为不可变定义；`SkillContext` 绑定发动并自动归因；扩展包、依赖校验与 `RuleBook` |
-| 作者体验与行动语义 | `sgs.rules.authoring`；[设计草案](docs/proposals/authoring-dsl-draft.md) | 已实现 Action / ActionView / `choose_one` 首段；角色代理、Selector、EventPattern、提交点等仍是设计，不冒充已实现 API |
+| 作者体验与行动语义 | `sgs.rules.authoring`；[设计草案](docs/proposals/authoring-dsl-draft.md) | 已实现伤害/弃牌/摸牌/判定 Action、ActionView、`choose_one` 与普通 `confirm` 首段；刚烈已迁移第二段动作选择。角色代理、Selector、EventPattern、提交点等仍是设计，不冒充已实现 API |
 | 可信扩展装载 | `sgs.rules.sdk.loader`（`sgs.extensions` 兼容导出） | 按源码 SHA-256 隔离模块名；不提供安全沙箱 |
 | 武将内容 | 顶层 `generals/`，在 `src/sgs` 之外 | 一名武将＝一个类，技能是该类的装饰方法；模拟器不导入具体武将 |
 | 策略 | `sgs.strategy` | 只能用 `contracts` 与自身 SDK，禁止导入 `engine`、`rules` |

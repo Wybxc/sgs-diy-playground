@@ -218,6 +218,7 @@ class SkillContext(RuleContext):
         *options: ActionOption[Any],
         reason: str = "choose_one",
         source_skill: SkillId | None = None,
+        auto_single: bool = False,
     ) -> Any:
         self._ensure_open()
         return await super().choose_one(
@@ -226,6 +227,7 @@ class SkillContext(RuleContext):
             *options,
             reason=reason,
             source_skill=self._attribute(source_skill),
+            auto_single=auto_single,
         )
 
 

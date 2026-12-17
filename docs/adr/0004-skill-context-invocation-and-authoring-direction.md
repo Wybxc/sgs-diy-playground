@@ -42,7 +42,7 @@
 
 新增 `sgs.rules.authoring` 公开入口，仅导出当前真实可用项。`DealDamage`、`DiscardHandCards`、`DrawCards`（由 `draw_with_recycle` 返回）与 `Judge` 是不可变 Action：构造/`available` 无副作用，`describe` 输出策略安全的结构化参数，`execute/await` 重新校验并委托领域结算。绑定到同一局上下文后才可无参 await；禁止跨局，保留到作用域结束后的 SkillContext 绑定 Action 会抛 `InvocationClosedError`。`OptionView.action: ActionView | None` 使策略看到行动种类与公开参数（例如伤害数值/属性、弃牌数量与区域），不暴露内部值或隐藏牌，随决策进入 v4 Trace。
 
-`option` + `choose_one` 自动排除当前不可用的行动，再使用现有不透明 Choice 询问，取得内部 Action 后在执行前重新检查。可用不代表效果发生：测试覆盖合法伤害在 before 窗口被防止。当前有伤害、单手牌弃置、摸牌回收与判定四类 Action；其他摸牌路径仍可直接使用引擎或夹具兼容入口。随后补充普通是非原语 `confirm`：显式可读标签编译为 Options，SkillContext 自动归因，不附带发动提交。尚未实现任意 coroutine factory、`choose_dependent`、通用 `when`、`invoke/commit_skill`、atomically committing active choice、PlayerRef 绑定 DSL 或把现有四名武将全部迁到新决策原语。
+`option` + `choose_one` 自动排除当前不可用的行动，再使用现有不透明 Choice 询问，取得内部 Action 后在执行前重新检查。显式 `auto_single=True` 允许调用方在仅一个行动可用时直接重新校验并执行，不产生多余决策；默认仍询问。刚烈第二段选项已通过 SkillContext 迁移：ActionView 自动带来源技能，弃牌/伤害可用性由 Action 判断，仅伤害可用时不询问，两选项时标签和决策结构保持兼容。可用不代表效果发生：测试覆盖合法伤害在 before 窗口被防止。当前有伤害、单手牌弃置、摸牌回收与判定四类 Action；其他摸牌路径仍可直接使用引擎或夹具兼容入口。随后补充普通是非原语 `confirm`：显式可读标签编译为 Options，SkillContext 自动归因，不附带发动提交。尚未实现任意 coroutine factory、`choose_dependent`、通用 `when`、`invoke/commit_skill`、atomically committing active choice、PlayerRef 绑定 DSL 或把现有四名武将全部迁到新决策原语。
 
 ## 仍然未完成/后续顺序
 
