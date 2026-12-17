@@ -1,9 +1,11 @@
 """Public authoring facade for the currently implemented subset.
 
-Only implemented interfaces are exported. PlayerRef/BoundPlayer, confirm and
-pre-commit active parameters are present; names such as Selector, EventPattern,
-RuleQuery and invoke/commit_skill remain absent until real, tested
-implementations exist. See docs/proposals for the wider design.
+Only the new bound-self authoring surface is exported: BoundPlayer/PlayerRef,
+lazy Actions, and the trigger, view_as, zero-argument modifier and active
+declarations. Explicit SkillContext/RuleContext remain low-level domain tools,
+not general method parameters or authoring-facade exports. Names such as
+Selector, EventPattern, RuleQuery and invoke/commit_skill remain absent until
+real, tested implementations exist. See docs/proposals for the wider design.
 """
 
 from sgs.rules.domain import (
@@ -26,13 +28,10 @@ from sgs.rules.domain import (
     PlayerRef,
     RecoverHealth,
     RecoveryOutcome,
-    RuleContext,
     RuleViolation,
-    SkillContext,
     option,
 )
 from sgs.rules.sdk import (
-    ActiveOffer,
     CardZone,
     General,
     ModifierOp,
@@ -40,8 +39,7 @@ from sgs.rules.sdk import (
     OncePerTurn,
     SelectedCards,
     SelectOwnCards,
-    active_execute,
-    active_offers,
+    active,
     modifier,
     trigger,
     view_as,
@@ -50,7 +48,6 @@ from sgs.rules.sdk import (
 __all__ = [
     "Action",
     "ActionOption",
-    "ActiveOffer",
     "BoundAction",
     "BoundPlayer",
     "CardZone",
@@ -73,13 +70,10 @@ __all__ = [
     "PlayerRef",
     "RecoverHealth",
     "RecoveryOutcome",
-    "RuleContext",
     "RuleViolation",
     "SelectOwnCards",
     "SelectedCards",
-    "SkillContext",
-    "active_execute",
-    "active_offers",
+    "active",
     "modifier",
     "option",
     "trigger",

@@ -5,11 +5,10 @@ from dataclasses import dataclass
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.engine.events import GameEvent, TriggerInvocation
 from sgs.engine.state import GameState
-from sgs.rules.domain.view import ViewContext
 
 from .content import ContentBundle
 from .types import (
-    ActiveOffer,
+    ActiveRequest,
     ModifierOp,
     ModifierSpec,
     SkillDef,
@@ -153,11 +152,10 @@ class RuleBook:
     ) -> tuple[VirtualCard, ...]:
         cards: list[VirtualCard] = []
         hand = set(state.hand(player))
-        view = ViewContext(state)
         for instance, definition in self.grants(state, player):
             if definition.view_as is None:
                 continue
-            for card in definition.view_as(view, player, instance, use):
+            for card in definition.view_as(state, player, instance, use):
                 if card.use != use or card.source_skill != definition.id:
                     msg = f"view-as provider for {definition.id} returned an invalid card"
                     raise RuleDefinitionError(msg)
@@ -173,10 +171,10 @@ class RuleBook:
                 cards.append(card)
         return tuple(cards)
 
-    def active_offers(
+    def active_requests(
         self, runtime: object, state: GameState, player: PlayerId
-    ) -> tuple[tuple[int, SkillDef, ActiveOffer], ...]:
-        offers: list[tuple[int, SkillDef, ActiveOffer]] = []
+    ) -> tuple[tuple[int, SkillDef, ActiveRequest], ...]:
+        offers: list[tuple[int, SkillDef, ActiveRequest]] = []
         for instance, definition in self.grants(state, player):
             if definition.active is None:
                 continue

@@ -14,18 +14,18 @@ from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.authoring import (
     Action,
     BoundAction,
+    BoundPlayer,
     DamageEditor,
     DamageNature,
     DamageTiming,
     DealDamage,
     DiscardHandCards,
     General,
-    RuleContext,
     RuleViolation,
-    SkillContext,
     option,
     trigger,
 )
+from sgs.rules.domain import RuleContext
 from sgs.rules.fixture.cards import fixture_deck
 from sgs.rules.sdk import ContentBundle, ContentRegistry, ExtensionPackage
 from sgs.trace.serde import option_from_dict, option_to_dict, record_from_dict, record_to_dict
@@ -256,8 +256,8 @@ def _preventor_bundle() -> ContentBundle:
         max_health = 4
 
         @trigger(skill, "prevent", DamageTiming.BEFORE)
-        async def prevent(self, ctx: SkillContext, event: DamageEditor) -> None:
-            if event.proposal.target == ctx.owner:
+        async def prevent(self: BoundPlayer, event: DamageEditor) -> None:
+            if event.proposal.target == self.id:
                 event.prevent("probe prevented")
 
     class Other(General):

@@ -15,7 +15,7 @@ class ZhouYu(General):
     max_health = 3
 
     @modifier(YINGZI, "英姿")
-    def yingzi(self) -> ModifierSpec:
+    def yingzi() -> ModifierSpec:
         return ModifierSpec(
             key="draw_count",
             layer=0,

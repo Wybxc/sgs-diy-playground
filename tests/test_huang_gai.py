@@ -48,7 +48,7 @@ def test_kurou_is_repeatable_loses_health_not_damage_and_draws_two() -> None:
     runtime.set_phase_context(1, P1, "discard")
     assert not any(
         definition.id == KUROU
-        for _instance, definition, _offer in rules.active_offers(runtime, runtime.state, P1)
+        for _instance, definition, _offer in rules.active_requests(runtime, runtime.state, P1)
     )
 
 

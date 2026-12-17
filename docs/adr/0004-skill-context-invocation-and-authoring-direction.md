@@ -1,6 +1,6 @@
 # ADR-0004：技能绑定上下文、发动归因与浅嵌入作者 DSL 方向
 
-- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复与 BoundPlayer 作者纵切片已实现；刚烈整段方法已使用完整绑定 self；制衡已采用提交前参数、显式提交/拒绝记录与声明次数，仍保留过渡 offer；Selector、EventPattern、通用提交原语、RuleQuery 等仍是设计
+- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复、全部六名内置武将的新绑定作者接口已实现；2026-12-17 完成迁移并移除旧双主动装饰器、旧显式上下文签名与 `ViewContext`，见 §10。Selector、EventPattern、通用提交原语、RuleQuery 等仍是设计
 - 日期：2026-12-17
 - 关联：[ADR-0003](0003-domain-operations-and-typed-settlement.md)、[统一设计草案](../proposals/authoring-dsl-draft.md)、[架构说明](../architecture.md)
 
@@ -67,6 +67,17 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 为后续正式回复效果补可组合的运行时原语，新增 `sgs.rules.domain.recovery.RecoveryOutcome` 与 `recover_health(ctx, target, amount, reason=..., actor=..., source_skill=...)`。它只处理存活目标、正整数请求与未满体力，实际回复量为 `min(amount, max_health - health)`，通过引擎原子 `change_health` 写入，并派发 `healed` 事件；事件载荷记录 target/before/after/requested/recovered。非法目标、死亡或满体力、非正/布尔/非整数量以 `RuleViolation` 拒绝且不写状态。这是通用运行时能力，不自行决定濒死窗口、卡牌合法性、属性/技能加成或正式历史版本时序。
 
 `RecoverHealth` 是不可变惰性 `Action[RecoveryOutcome]`，可显式 `available/describe/execute(ctx)`，公开 `ActionView(kind="recover_health", target, amount, source_skill)` 不含隐藏信息。`RuleContext.recover_health` / `SkillContext.recover_health` 及 `BoundPlayer.recover(target, amount, message=...)` 返回绑定 Action；归属由绑定 SkillContext 自动解析，动作纯值本身不固化来源。关闭 Invocation 后工厂与已绑定执行均拒绝。夹具 `use_mend` 的正常回复分支已改走 `recover_health`，仅在 `before < max_health` 时调用；满体力直接 use_mend 的退化 no-op 保留旧事件，不冒充通用 Action 合法。普通 `confirm`、濒死救援顺序、桃的完整目标与使用流程仍未因此冻结；这也不是正式卡牌覆盖。
+
+### 10. 六将统一到新作者接口并移除旧接口（2026-12-17）
+
+本届以用户“把旧的武将技能都迁移到新的写法，移除旧接口”为验收范围，是一次破坏性迁移。§2/§3/§6–§8 中“仍传 `PlayerId`”“旧方法兼容”“黄盖仍用旧入口、没有 `committed`”“旧主动 offers 仍用过渡 `RuleContext`”“关羽、张飞尚未迁移”等句子只描述各自历史切片，均由本节现状取代。
+
+- **公开边界：**`sgs.rules.authoring` 与 `sgs.rules.sdk` 不再导出 `active_offers`、`active_execute`、`ActiveOffer`、`ViewContext`；`authoring` 也不再导出 `RuleContext`/`SkillContext`。低层上下文与本轮重命名的内部主动请求记录 `ActiveRequest`（`RuleBook.active_requests`）仅留给运行时/夹具/低层测试，不是作者 API。`sgs/rules/domain/view.py` 及 `ViewContext` 删除，新增 `domain.ReadOnlySkillContext`：它只包装现有 `GameState` 的 grant 读查询，不继承 `RuleContext`，grant 失效后读取拒绝，也没有决策或行动方法。
+- **`BoundPlayer` 权限分层：**真实触发 handler 与已提交主动 handler 的 `self` 仍绑定 `SkillContext`，可读实际拥有者并组合行动，关闭 Invocation 后全部失效。`BoundPlayer` 也接受只读 `ReadOnlySkillContext`：可读实际拥有者的 `name/instance/skill/hp/max_hp/alive/hand/equipment/counter/card/player`，但行动方法经 `_action_context()` 明确拒绝，抛 `InvocationClosedError("a read-only skill binding cannot decide or change game state")`。只读代理不会借 `confirm/draw/...` 或 `RuleContext.skill()` 获得真实权限。
+- **四类声明：**`@trigger` 只接受 async `(self: BoundPlayer, event)` 两个参数；运行时创建本次 Invocation 的 `SkillContext` 与 `BoundPlayer`，不接收显式 ctx handler。`@view_as` 只接受同步 `(self: BoundPlayer, use)` 两个参数，返回 `VirtualCard(name=..., materials=..., use=...)`，运行时用只读绑定读取实体牌并统一覆写 `source_skill/source_instance`，不信任作者填写的归因。`@modifier` 只接受同步零参数声明，编译时调用一次并冻结结果，无 `owner=cls()` 或绑定方法外壳。`@active` 定义一个 async handler：未声明 `parameters` 时只接受 `(self: BoundPlayer)`，声明后只接受 `(self: BoundPlayer, selected: SelectedCards)`；注解、同步/异步、参数个数与重复主动能力在编译时拒绝。
+- **统一主动声明：**`@active(skill, name, *, offer, when, parameters=None, limit=None)` 是唯一主动作者入口。`offer` 为非空可读标签，`when` 是接收只读 `BoundPlayer` 的同步可调用谓词；框架可用性还检查存活拥有者、有效 grant、`OncePerTurn` 未耗尽以及可选手牌/装备区牌数量。进入 handler 前始终显式提交；声明参数时先在无 Invocation 权限下以 `SelectOwnCards` 询问并验证，接受后写计次状态→`committed`→`started`；可选参数显式选空只写 `declined`，不执行 handler 也不计次。无参数主动技被选中即声明发动，写 `committed`→`started`。提交后失败保留提交和次数；`started/completed` 仍不证明收益。
+- **内置六将：**关羽「武圣」改用只读 `BoundPlayer` 遍历手牌并通过 `self.card` 读实体牌，返回带 materials/use 的 `VirtualCard` 提案，职责仍是出牌阶段红色非杀手牌视为杀使用、响应时打出，不含装备区。张飞「咆哮」、周瑜「英姿」为无参静态修正。孙权「制衡」为带 `SelectOwnCards`、`OncePerTurn`、只读 `when` 的 `@active`，保留提交前手牌/装备区选择、`discard_selected`、摸等量、记录使用。夏侯惇「刚烈」已是绑定触发，保留显式普通 confirm/判定/择优的夹具语义。黄盖「苦肉」改为无参 `@active`，先提交再失去1点体力、若存活摸两张；其获得显式 `committed`/框架可用性检查是实际行为变化，仍是非官方夹具。低层 `RuleContext` 工厂的恢复归因修正为保留纯 Action 的 `source_skill=None`，直至绑定或执行时解析有效来源。
+- **回归与边界：**`tests/test_general_classes.py` 增加公开门面与已删模块的移除守卫；`tests/test_active_commit.py` 覆盖统一主动声明、只读谓词、提交与失败、黄盖显式提交；`tests/test_domain.py` 覆盖只读绑定能读但行动与决策被拒。恢复操作现状见 §9。迁移不增加正式规则覆盖，不实现通用 `invoke/commit_skill`、通用 Selector/EventPattern/RuleQuery、动态技能或正式濒死时序，亦不表示 MVP 完成。
 
 ## 仍然未完成/后续顺序
 

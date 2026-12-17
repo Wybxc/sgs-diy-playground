@@ -22,7 +22,7 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/装
 ```
 
 - `sgs.engine` 仍不知道牌名、伤害、判定、身份或具体技能。
-- `sgs.rules.domain` 承载三国杀共有领域操作与只读查询，当前包含 `RuleContext`、`ViewContext`、`Damage` 模型以及抽牌回收、判定、回复、濒死/死亡、伤害、弃手牌操作。
+- `sgs.rules.domain` 承载三国杀共有领域操作与只读查询，当前包含低层 `RuleContext`、`SkillContext`、只读 `ReadOnlySkillContext`、`Damage` 模型以及抽牌回收、判定、回复、濒死/死亡、伤害、弃手牌操作。早期的 `ViewContext` 已删除。
 - `generals/` 只依赖 `sgs.rules.sdk`、`sgs.rules.domain` 与公共 `contracts`。`tests/test_domain.py` 用 AST 强制此边界，禁止武将导入 `sgs.engine`、`GameRuntime` 或 `sgs.rules.fixture`。
 - 夹具不再拥有第二份伤害、判定、回复、濒死和弃手牌实现；旧函数仅保留兼容委托。夹具牌与模式规则仍在 fixture 中，直到正式 S2/S3 实现替换它们。
 
@@ -38,7 +38,9 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/装
 
 `_engine` 仅为领域包实现内部使用，不属于作者 API；它不是安全边界。可信 Python 扩展仍可绕过约定，真正不可信代码日后必须在受控 Worker 中执行。
 
-`@trigger`、主动技编译包装器在调用类方法前把引擎运行时包装为 `RuleContext`；`@view_as` 只拿到 `ViewContext` 的只读查询。于是一名武将声明意图，领域层负责完整规则过程。
+这是早期迁移阶段的分层方式，当前作者签名的现状见下方修订。新的 `@trigger` 与 `@active` handler 只接收 `BoundPlayer`，内部由 SDK 建立真实 Invocation `SkillContext` 并包装，不向作者暴露 `RuleContext`；`@view_as` 与 `when` 接收由 `ReadOnlySkillContext` 包装的只读 `BoundPlayer`，不能行动或决策。领域层仍负责完整领域过程。
+
+**当前实现修订（2026-12-17）：**`RuleContext`/`SkillContext` 仍是底层领域工具，但已从 `sgs.rules.authoring` 公开导出中移除，也不再是 General 处理器参数。`domain/view.py` 与原 `ViewContext` 已删除，只读查询改用 `ReadOnlySkillContext`（仅能读取现有 grant 对应角色，由 `BoundPlayer` 包装）。六名内置武将均已迁移到新接口，见 ADR-0004 §10。上述具名字符串调用作为早期历史记录保留，不应当作当前作者语法。
 
 ### 3. 将伤害的提案、结果与记录分开
 

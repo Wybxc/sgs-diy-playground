@@ -1,17 +1,18 @@
 # 武将类目录
 
-这个目录在 `src/sgs` 模拟器包之外。一名武将在自己的模块里就是一个继承 `sgs.rules.sdk.General` 的类：元数据、技能触发、主动技、视为牌和修正都写在同一个类里。不要把技能拆回平行函数表。
+这个目录在 `src/sgs` 模拟器包之外。一名武将在自己的模块里就是一个继承 `sgs.rules.sdk.General` 的类：元数据、技能触发、视为牌、修正和主动技都写在同一个类里。不要把技能拆回平行函数表。
 
-下面是执行方法局部示意，省略了同一技能必需的 offer 声明与真实效果：
+作者入口在 `sgs.rules.authoring`：处理器首参注解为 `BoundPlayer`，不再接收显式 `SkillContext`、`RuleContext`、`ViewContext`、`PlayerId` 或 `instance`：
 
 ```python
 from sgs.rules.authoring import (
     BoundPlayer,
     CardZone,
     General,
+    OncePerTurn,
     SelectedCards,
     SelectOwnCards,
-    active_execute,
+    active,
 )
 
 
@@ -21,29 +22,47 @@ class Example(General):
     faction = "群"
     max_health = 4
 
-    @active_execute(
+    @active(
         "example.skill",
         "示例技能",
-        parameters=SelectOwnCards(prompt="请选择一张手牌", zones=frozenset({CardZone.HAND})),
+        offer="示例技能：弃置一张手牌，然后摸一张牌",
+        when=lambda self: self.is_play_phase(),
+        parameters=SelectOwnCards(
+            prompt="请选择一张手牌",
+            zones=frozenset({CardZone.HAND}),
+            key="discard",
+        ),
+        limit=OncePerTurn(),
     )
     async def use(self: BoundPlayer, selected: SelectedCards) -> None: ...
 ```
 
-新增一名武将：新建一个模块写一个类，在 `generals/__init__.py` 导入并将类加入 `ExtensionPackage.from_generals(...)` 的清单。装载器只通过包的 `SGS_EXTENSION` 取得编译结果，摘要覆盖本目录全部 `.py`；改类源码就会产生新内容锁。类方法不应把对局数据存进 `self`：次数用 grant 作用域计数器，持续规则用编译时冻结的修正，临时信息用事件与标记。技能应读取实际技能拥有者，而不是假定仍是原始武将。
+这是接口示意，`example.*` 不是内置内容。四类写法各有固定契约：
+
+| 写法 | 作者方法 | 运行时授予 |
+| --- | --- | --- |
+| `@trigger(skill, name, timing, priority=0)` | `async def handler(self: BoundPlayer, event: ...)` | 真实 Invocation 权限；`self` 可读取实际角色、组合行动并在关闭后失效 |
+| `@view_as(skill, name)` | 同步 `def provider(self: BoundPlayer, use: str) -> Iterable[VirtualCard]` | 只读 grant 绑定；返回 `VirtualCard(name=..., materials=..., use=...)`，运行时统一附加有效技能来源与实例 |
+| `@modifier(skill, name)` | 同步零参数 `def modifier() -> ModifierSpec \| Iterable[ModifierSpec]` | 编译时求值一次并冻结，无对局或角色 `self` |
+| `@active(skill, name, *, offer, when, parameters=None, limit=None)` | 单个 async handler：无参数为 `(self: BoundPlayer)`，有 `parameters` 为 `(self: BoundPlayer, selected: SelectedCards)` | 框架以只读绑定检查拥有者/grant/次数/`when`/可选项；参数在提交前选择 |
+
+旧的 `@active_offers`/`@active_execute` 双方法和接收显式上下文或 `(self, offer)` 的签名已从公开作者接口移除，编译器要求上述注解与参数个数。只读 `BoundPlayer` 尝试 `draw`/`confirm` 等行动或决策会抛 `InvocationClosedError`；只有真实触发或已提交的主动 handler 能修改状态。低层 `RuleContext`/`SkillContext` 仅保留在 `sgs.rules.domain`，不再是作者入口。
+
+新增一名武将：新建一个模块写一个类，在 `generals/__init__.py` 导入并将类加入 `ExtensionPackage.from_generals(...)` 的清单。装载器只通过包的 `SGS_EXTENSION` 取得编译结果，摘要覆盖本目录全部 `.py`；改类源码就会产生新内容锁。类方法不应把对局数据存进方法 `self`：次数用绑定角色的 grant 作用域计数器/`OncePerTurn`，持续规则用静态修正，临时信息用事件与局部标记。技能应读取实际技能拥有者，而不是假定仍是原始武将。
 
 当前六个武将是**非官方双人夹具**的类，只实现下列范围；不是正式规则包或标准版完整参考池：
 
 | 类／模块 | 真实武将技能 | 夹具内已实现 | 明确未实现或边界 |
 | --- | --- | --- | --- |
-| `GuanYu`／`guan_yu.py` | 关羽「武圣」 | 红色非杀手牌在允许时机当【杀】使用或打出；仍用只读 `ViewContext/PlayerId` 提供虚拟牌 | 装备区材料、绑定 self 迁移及完整时机 |
-| `ZhangFei`／`zhang_fei.py` | 张飞「咆哮」 | 静态 `ModifierSpec` 修正拥有者的【杀】次数上限 | 正式规则完整次数与卡牌交互 |
-| `SunQuan`／`sun_quan.py` | 孙权「制衡」「救援」 | 「制衡」：出牌阶段限一次；提交前从手牌/装备区选至少一张，提交并计次后用 `discard_selected` 弃置、摸等量 | 「救援」；offer 枚举仍用只读 `RuleContext`，不是完整官方交互冻结 |
-| `XiahouDun`／`xia_hou_dun.py` | 夏侯惇「刚烈」 | `(self: BoundPlayer, event)`：显式确认、惰性判定、非红桃来源在弃两张手牌或受1点伤害中择优；仅手牌≥2时可弃牌 | 装备区弃牌、正式时机与收益 |
-| `HuangGai`／`huang_gai.py` | 黄盖「苦肉」 | `(self: BoundPlayer, offer)`：可重复失去1点体力，非伤害；濒死获救后继续摸两张，死亡则停止 | 仍走旧主动入口，无提交前参数或 `committed` 记录；结果只作夹具语义 |
-| `ZhouYu`／`zhou_yu.py` | 周瑜「英姿」 | 静态 `ModifierSpec` 为摸牌阶段贡献通用 `draw_count` 修正 +1，夹具摸牌阶段查询后摸三张；桃园等另计 | 正式摸牌阶段/完整技能交互；自身不是 `BoundPlayer` 主动方法 |
+| `GuanYu`／`guan_yu.py` | 关羽「武圣」 | `@view_as` 同步 `(self: BoundPlayer, use)`：出牌阶段把手牌中红色非【杀】实体牌视为【杀】使用，响应阶段视为【杀】打出；运行时附加来源技能与授予实例 | 装备区材料、官方完整可用时机/牌名范围；仅只读 provider，不自行行动 |
+| `ZhangFei`／`zhang_fei.py` | 张飞「咆哮」 | 零参数静态 `@modifier` 返回冻结 `ModifierSpec`，修正拥有者的【杀】次数上限 | 正式规则完整次数与卡牌交互 |
+| `SunQuan`／`sun_quan.py` | 孙权「制衡」「救援」 | 单一 `@active`：出牌阶段限一次；提交前从手牌/装备区选至少一张，接受后扣次数并记 `committed`，handler 以 `discard_selected` 弃置、摸等量并记录使用 | 「救援」；非官方交互，不是完整官方文本或历史时序冻结 |
+| `XiahouDun`／`xia_hou_dun.py` | 夏侯惇「刚烈」 | `@trigger` 的 `(self: BoundPlayer, event: Damage)`：显式确认、惰性判定、非红桃来源在弃两张手牌或受1点伤害中择优；仅手牌≥2时可弃牌 | 装备区弃牌、正式时机与收益 |
+| `HuangGai`／`huang_gai.py` | 黄盖「苦肉」 | 单一无参数 `@active`：出牌阶段可重复选择，框架检查后写 `committed`→`started`；handler 失去1点体力（非伤害），濒死获救后继续摸两张，死亡则停止 | 夹具语义；无提交前参数、无正式重复限制规则或完整濒死时序 |
+| `ZhouYu`／`zhou_yu.py` | 周瑜「英姿」 | 零参数静态 `@modifier` 为摸牌阶段贡献通用 `draw_count` 修正 +1，夹具摸牌阶段查询后摸三张；桃园等另计 | 正式摸牌阶段/完整技能交互；自身是静态修正，不是 `BoundPlayer` 方法 |
 
-已实现的行为只依赖 `sgs.rules.sdk`、`sgs.rules.domain` 与公共 contracts，不直接访问 `GameRuntime`、牌区或事件 payload。编译后的新签名方法在运行时收到 `BoundPlayer`（实际角色身份 + 当前 `SkillContext` 权限），作者不接收或转发 `SkillContext`。可读 `id/name/hp/max_hp/alive/hand/equipment`，行动包括 `damage/draw/discard_hand/discard_selected/judge/confirm/choose_one`；`PlayerRef` 是稳定引用，绑定代理在 Invocation 关闭后读与行动均抛 `InvocationClosedError`，不能重绑到别的作用域。
+已实现的行为只依赖 `sgs.rules.sdk`、`sgs.rules.domain` 与公共 contracts，不直接访问 `GameRuntime`、牌区或事件 payload。编译后的触发与主动 handler 在运行时收到 `BoundPlayer`（实际角色身份 + 当前 `SkillContext` 权限），作者不接收或转发 `SkillContext`。触发路径可读 `id/name/hp/max_hp/alive/hand/equipment/counter/card/skill`，行动包括 `damage/recover/draw/discard_hand/discard_selected/judge/confirm/choose_one/record_use` 等；`PlayerRef` 是稳定引用，代理不能重绑，Invocation 关闭后读与行动均抛 `InvocationClosedError`。`@view_as` 与 `when` 收到的绑定没有行动权限，只用于同步读查询。
 
-`active_execute(parameters=SelectOwnCards(...), limit=OncePerTurn())` 时，运行时先在无 Invocation 权限的阶段询问并验证参数，接受后扣声明次数、记 `committed`，再进入 handler；`discard_selected` 只执行已选牌，不重新询问。可选参数的显式空选择记 `declined`，不计次。`started/completed` 仍仅表示处理器进入/返回；提交后失败不回滚次数。`confirm` 仍是普通是非询问，不提交发动。黄盖的旧路径、触发等并未获得这些记录。
+主动技统一由 `@active` 声明入口、只读可用条件和参数。有 `parameters=SelectOwnCards(...)` 时，运行时先在无 Invocation 权限的阶段询问并验证参数，接受后扣声明次数、写 `committed`，再进入 handler；`discard_selected` 只执行已选牌，不重新询问。可选参数的显式空选择写 `declined`，不计次。无参数主动技被选中即声明发动，直接写 `committed` 后进入 handler。`started/completed` 仍仅表示处理器进入/返回；提交后失败不回滚次数。`confirm` 仍是普通是非询问，不提交发动。触发处理器没有通用提交点，不会伪造 `committed`。当前 `OncePerTurn` 的计数由夹具回合循环重置，并不是完整次数规则引擎。
 
-旧签名仍可在迁移期接收显式 `SkillContext` 或 `RuleContext`，这属于兼容入口，不表示所有能力统一声明化。完整设计、未实现项与边界见 [作者 DSL 方向草案](../docs/proposals/authoring-dsl-draft.md)、[ADR-0002](../docs/adr/0002-general-as-a-class.md)、[ADR-0004](../docs/adr/0004-skill-context-invocation-and-authoring-direction.md) 和 [无名杀参考记录](../docs/references/noname.md)。进程内导入只适用于可信代码，不是沙箱；这些夹具不计正式覆盖。
+完整设计、未实现项与边界见 [作者 DSL 方向草案](../docs/proposals/authoring-dsl-draft.md)、[ADR-0002](../docs/adr/0002-general-as-a-class.md)、[ADR-0004](../docs/adr/0004-skill-context-invocation-and-authoring-direction.md) 和 [无名杀参考记录](../docs/references/noname.md)。进程内导入只适用于可信代码，不是沙箱；这些夹具不计正式覆盖。

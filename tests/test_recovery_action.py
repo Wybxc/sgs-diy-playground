@@ -15,10 +15,9 @@ from sgs.rules.authoring import (
     PlayerRef,
     RecoverHealth,
     RecoveryOutcome,
-    RuleContext,
     RuleViolation,
-    SkillContext,
 )
+from sgs.rules.domain import RuleContext, SkillContext
 from sgs.rules.fixture.constants import WUSHENG
 from tests.helpers import build_runtime, drive
 

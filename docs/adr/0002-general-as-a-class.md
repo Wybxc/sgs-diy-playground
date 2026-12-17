@@ -32,11 +32,10 @@ class ZhangFei(General):
 | --- | --- | --- |
 | `@trigger(id, name, timing, priority=...)` | `async`：响应一个规则时机 | `TriggerSpec` |
 | `@view_as(id, name)` | 返回可把哪些实体牌视为哪张逻辑牌 | `ViewAsProvider` |
-| `@modifier(id, name)` | 编译时返回一个或多个修正说明 | `ModifierSpec` |
-| `@active_offers(id, name)` | 枚举当前可用的主动行动 | `ActiveSpec.enumerate` |
-| `@active_execute(id, name)` | `async`：执行被选中的主动行动 | `ActiveSpec.execute` |
+| `@modifier(id, name)` | 同步零参数，编译时求值一次并返回一个或多个修正说明 | `ModifierSpec`（冻结） |
+| `@active(id, name, *, offer, when, parameters=None, limit=None)` | 唯一 `async` handler；声明可用条件/提示与可选参数、次数 | `ActiveSpec` |
 
-同一个 skill ID 的方法归为一个技能；显示名冲突、只有半套主动技、错误的同步/异步形式、无行为的技能、重复的视为或主动能力会在编译时失败。编译由 `General.compile()` 一次完成，输出不可变 `CompiledGeneral`（`GeneralDef` 与 `SkillDef`）。运行时的规则簿仍只消费这些值，不导入或实例化武将类。
+同一技能 ID 的声明归为一个技能；显示名冲突、错误的首参注解、错误的同步/异步形式、参数与第二参注解不符、非 callable `when`、无行为的技能、重复的视为或主动能力会在编译时失败。原先的 `@active_offers`/`@active_execute` 双方法及显式上下文参数已移除（2026-12-17，详见 ADR-0004 §10）；运行时 handler 的 `self` 是 `BoundPlayer`，不是编译期类实例。编译由 `General.compile()` 一次完成，输出不可变 `CompiledGeneral`（`GeneralDef` 与 `SkillDef`）。运行时的规则簿仍只消费这些值，不导入或实例化武将类。
 
 `ExtensionPackage.from_generals(...)` 是内容包的简洁入口：作者只交类，编译器派生技能表、武将表及其引用关系，不再维护平行的 `SKILLS`、`GENERALS` 登记表。
 
@@ -66,8 +65,8 @@ generals/
 
 ## 本次没有宣称完成的事
 
-- 当前四个类是**非官方双人夹具**的消费者，只覆盖已测试的简化情形。例如孙权的君主技救援不在该夹具范围内；不能把四个类当作标准版完整技能实现或正式参考池。
-- 本条决定落地时，技能方法仍直接使用运行时对象与夹具规则操作。后续 [ADR-0003](0003-domain-operations-and-typed-settlement.md) 已把现有四名武将迁移到 `RuleContext` / `ViewContext` 与领域操作，去除了对引擎运行时及 fixture 模块的直接依赖；领域语义仍是非官方夹具配置，不等于正式 SDK 已冻结。
+- 当前六个类是**非官方双人夹具**的消费者，只覆盖已测试的简化情形。例如孙权的君主技救援不在该夹具范围内；不能把这些类当作标准版完整技能实现或正式参考池。
+- 本条决定落地时，技能方法仍直接使用运行时对象与夹具规则操作。后续 [ADR-0003](0003-domain-operations-and-typed-settlement.md) 先迁移到领域操作，去除了对引擎运行时及 fixture 模块的直接依赖。随后 ADR-0004 的新作者接口与本次六将完整迁移取代了早期 `RuleContext`/`ViewContext` 注入签名；领域语义仍是非官方夹具配置，不等于正式 SDK 已冻结。
 - 顶层目录当前服务于仓库内可信内容及测试装载；wheel 的正式内容打包、外部插件发现和签名分发尚未定案。
 - 选择本结构不等于对无名杀数据结构的逐行移植。无名杀是重要机制参考，见 [参考记录](../references/noname.md)。
 

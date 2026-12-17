@@ -267,4 +267,95 @@ class SkillContext(RuleContext):
         )
 
 
-__all__ = ["SkillContext"]
+class ReadOnlySkillContext:
+    """Grant-bound read access for view-as and availability predicates.
+
+    It deliberately is not a ``RuleContext`` subclass and owns no invocation.
+    ``BoundPlayer`` reads work with this binding; every action requires a live
+    :class:`SkillContext` opened for an actual invocation.
+    """
+
+    __slots__ = ("_instance", "_owner", "_skill", "_state")
+
+    def __init__(self, state: Any, *, owner: PlayerId, skill: SkillId, instance: int) -> None:
+        self._state = state
+        self._owner = owner
+        self._skill = skill
+        self._instance = instance
+
+    @property
+    def owner(self) -> PlayerId:
+        return self._owner
+
+    @property
+    def skill(self) -> SkillId:
+        return self._skill
+
+    @property
+    def instance(self) -> int:
+        return self._instance
+
+    @property
+    def open(self) -> bool:
+        grant = self._state.grant_of(self._owner, self._instance)
+        return grant is not None and grant.skill == self._skill
+
+    def _ensure_open(self) -> None:
+        if not self.open:
+            msg = f"{self._skill} grant instance {self._instance} is no longer active"
+            raise InvocationClosedError(msg)
+
+    def player_name(self, player: PlayerId) -> str:
+        self._ensure_open()
+        return str(self._state.players[player].name)
+
+    def is_play_phase(self, player: PlayerId) -> bool:
+        self._ensure_open()
+        state = self._state
+        return (
+            state.players[player].alive
+            and state.current_player == player
+            and state.current_phase == "play"
+        )
+
+    def is_alive(self, player: PlayerId) -> bool:
+        self._ensure_open()
+        return bool(self._state.players[player].alive)
+
+    def health(self, player: PlayerId) -> int:
+        self._ensure_open()
+        return int(self._state.players[player].health)
+
+    def max_health(self, player: PlayerId) -> int:
+        self._ensure_open()
+        return int(self._state.players[player].max_health)
+
+    def hand(self, player: PlayerId) -> tuple[CardId, ...]:
+        self._ensure_open()
+        return self._state.hand(player)
+
+    def equipment(self, player: PlayerId) -> tuple[CardId, ...]:
+        from sgs.engine.state import ZoneKind, ZoneRef
+
+        self._ensure_open()
+        return self._state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player))
+
+    def card(self, card: CardId) -> Card:
+        self._ensure_open()
+        return self._state.cards[card]
+
+    def counter(self, player: PlayerId, instance: int, name: str) -> int:
+        self._ensure_open()
+        return int(self._state.counters.get((player, instance, name), 0))
+
+    def player(self, player: PlayerId) -> BoundPlayer:
+        self._ensure_open()
+        if player not in self._state.players:
+            msg = f"unknown player {player!r}"
+            raise RuleViolation(msg)
+        from .player import BoundPlayer, PlayerRef
+
+        return BoundPlayer(PlayerRef(player), self)
+
+
+__all__ = ["ReadOnlySkillContext", "SkillContext"]

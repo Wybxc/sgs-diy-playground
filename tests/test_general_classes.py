@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import ast
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 import sgs
 from generals import GuanYu, HuangGai, SunQuan, XiahouDun, ZhangFei, ZhouYu
+from sgs.rules.authoring import BoundPlayer
 from sgs.rules.fixture.package import GENERALS_DIRECTORY, fixture_bundle, fixture_digest
 from sgs.rules.sdk import (
     ContentError,
@@ -15,7 +17,7 @@ from sgs.rules.sdk import (
     General,
     ModifierOp,
     ModifierSpec,
-    active_offers,
+    active,
     modifier,
     trigger,
 )
@@ -117,6 +119,28 @@ def test_package_is_assembled_from_classes_without_a_skill_registry() -> None:
     assert registry.resolve().general("张飞").skills == ("standard.paoxiao",)
 
 
+def test_legacy_general_author_interfaces_are_removed_from_public_facades() -> None:
+    import sgs.rules.authoring as authoring
+    import sgs.rules.sdk as sdk
+
+    for removed in ("active_offers", "active_execute", "ActiveOffer", "ViewContext"):
+        assert not hasattr(authoring, removed), removed
+        assert not hasattr(sdk, removed), removed
+    # Low-level contexts stay inside domain for engine/invocation tests, not as
+    # General method parameters or authoring-facade exports.
+    for low_level in ("RuleContext", "SkillContext"):
+        assert not hasattr(authoring, low_level), low_level
+    assert hasattr(sdk, "active") and hasattr(authoring, "active")
+    # Runtime tables use an internal request record; no legacy enumeration
+    # method or offer symbol remains reachable even on internal modules.
+    from sgs.rules.sdk import types as sdk_types
+
+    assert not hasattr(sdk.RuleBook, "active_offers")
+    assert hasattr(sdk.RuleBook, "active_requests")
+    assert not hasattr(sdk_types, "ActiveOffer")
+    assert not Path(__file__).resolve().parents[1].joinpath("src/sgs/rules/domain/view.py").exists()
+
+
 def test_from_generals_rejects_plain_values_that_are_not_general_classes() -> None:
     with pytest.raises(TypeError, match="not a General subclass"):
         ExtensionPackage.from_generals(name="bad", version="1", generals=("关羽",))
@@ -138,24 +162,29 @@ def test_compiler_reports_missing_metadata_invalid_modifiers_and_mismatched_halv
         max_health = 4
 
         @modifier("test.bad_modifier.skill", "compile-only")
-        def broken(self) -> object:
+        def broken() -> object:
             return 42
 
     with pytest.raises(ContentError, match="ModifierSpec"):
         BadModifier.compile()
 
-    class HalfActive(General):
-        id = "test.half_active"
+    class SyncActive(General):
+        id = "test.sync_active"
         name = "compile-only"
         faction = "test"
         max_health = 4
 
-        @active_offers("test.half_active.skill", "compile-only")
-        def offers(self) -> tuple[object, ...]:
-            return ()
+        @active(
+            "test.sync_active.skill",
+            "compile-only",
+            offer="not async",
+            when=lambda self: True,
+        )
+        def bare(self: BoundPlayer) -> None:
+            del self
 
-    with pytest.raises(ContentError, match="both an offers method and an execute method"):
-        HalfActive.compile()
+    with pytest.raises(ContentError, match="active skill handler must be async"):
+        SyncActive.compile()
 
     class WrongHalfKind(General):
         id = "test.wrong_half"
@@ -179,12 +208,12 @@ def test_compiler_binds_all_declared_skills_of_one_class_and_rejects_double_tagg
         max_health = 4
 
         @modifier("test.alpha", "alpha")
-        def alpha(self) -> ModifierSpec:
+        def alpha() -> ModifierSpec:
             return ModifierSpec("test.key", 0, 0, ModifierOp.ADD, 2, "alpha")
 
         @trigger("test.beta", "beta", "test.timing", priority=3)
-        async def beta(self, runtime: object, event: object, player: object, instance: int) -> None:
-            del runtime, event, player, instance
+        async def beta(self: BoundPlayer, event: Any) -> None:
+            del self, event
 
     compiled = TwoCapabilities.compile()
     assert [skill.display_name for skill in compiled.skills] == ["alpha", "beta"]

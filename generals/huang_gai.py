@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from sgs.contracts.ids import PlayerId, SkillId
-from sgs.rules.domain import BoundPlayer, RuleContext, RuleViolation
-from sgs.rules.sdk import ActiveOffer, General, active_execute, active_offers
+from sgs.contracts.ids import SkillId
+from sgs.rules.domain import BoundPlayer
+from sgs.rules.sdk import General, active
 
 KUROU = SkillId("standard.kurou")
 
@@ -15,21 +15,13 @@ class HuangGai(General):
     faction = "吴"
     max_health = 4
 
-    @active_offers(KUROU, "苦肉")
-    def kurou_offers(
-        self, ctx: RuleContext, player: PlayerId, instance: int
-    ) -> tuple[ActiveOffer, ...]:
-        del instance
-        if not ctx.is_play_phase(player) or not ctx.is_alive(player):
-            return ()
-        return (ActiveOffer("kurou", "苦肉：失去1点体力，然后摸两张牌"),)
-
-    @active_execute(KUROU, "苦肉")
-    async def kurou_execute(self: BoundPlayer, offer: ActiveOffer) -> None:
-        del offer
-        if not self.is_play_phase():
-            msg = "苦肉 can only be activated in the owner's play phase"
-            raise RuleViolation(msg)
+    @active(
+        KUROU,
+        "苦肉",
+        offer="苦肉：失去1点体力，然后摸两张牌",
+        when=lambda self: self.is_play_phase(),
+    )
+    async def kurou(self: BoundPlayer) -> None:
         await self.lose_health(1, message="苦肉：失去1点体力")
         await self.record_use(
             summary="苦肉：失去1点体力",

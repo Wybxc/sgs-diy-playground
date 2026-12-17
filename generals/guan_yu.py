@@ -1,11 +1,11 @@
-"""关羽：武圣（表达式仅覆盖当前切片提供的牌区与时机）。"""
+"""关羽：武圣（绑定角色只读视图；表达式仅覆盖当前切片的牌区与时机）。"""
 
 from __future__ import annotations
 
 from collections.abc import Iterable
 
-from sgs.contracts.ids import PlayerId, SkillId
-from sgs.rules.domain import ViewContext, is_red
+from sgs.contracts.ids import SkillId
+from sgs.rules.domain import BoundPlayer, is_red
 from sgs.rules.sdk import General, VirtualCard, view_as
 
 WUSHENG = SkillId("standard.wusheng")
@@ -18,25 +18,15 @@ class GuanYu(General):
     max_health = 4
 
     @view_as(WUSHENG, "武圣")
-    def wusheng(
-        self, view: ViewContext, player: PlayerId, instance: int, use: str
-    ) -> Iterable[VirtualCard]:
+    def wusheng(self: BoundPlayer, use: str) -> Iterable[VirtualCard]:
         if use == "play":
-            if not view.is_play_phase(player):
+            if not self.is_play_phase():
                 return ()
         elif use != "respond":
             return ()
         proposed: list[VirtualCard] = []
-        for card in view.hand(player):
-            physical = view.card(card)
+        for card in self.hand:
+            physical = self.card(card)
             if is_red(physical) and physical.name != "杀":
-                proposed.append(
-                    VirtualCard(
-                        name="杀",
-                        materials=(card,),
-                        source_skill=WUSHENG,
-                        source_instance=instance,
-                        use=use,
-                    )
-                )
+                proposed.append(VirtualCard(name="杀", materials=(card,), use=use))
         return tuple(proposed)

@@ -2,22 +2,18 @@
 
 from __future__ import annotations
 
-from sgs.contracts.ids import PlayerId, SkillId
-from sgs.rules.domain import BoundPlayer, RuleContext
+from sgs.contracts.ids import SkillId
+from sgs.rules.domain import BoundPlayer
 from sgs.rules.sdk import (
-    ONCE_PER_TURN_COUNTER,
-    ActiveOffer,
     CardZone,
     General,
     OncePerTurn,
     SelectedCards,
     SelectOwnCards,
-    active_execute,
-    active_offers,
+    active,
 )
 
 ZHIHENG = SkillId("standard.zhiheng")
-TURN_USED = ONCE_PER_TURN_COUNTER
 
 
 class SunQuan(General):
@@ -26,19 +22,11 @@ class SunQuan(General):
     faction = "吴"
     max_health = 4
 
-    @active_offers(ZHIHENG, "制衡")
-    def zhiheng_offers(
-        self, ctx: RuleContext, player: PlayerId, instance: int
-    ) -> tuple[ActiveOffer, ...]:
-        if not ctx.is_play_phase(player):
-            return ()
-        if not ctx.hand(player) and not ctx.equipment(player):
-            return ()
-        return (ActiveOffer("zhiheng", "制衡：弃置任意张手牌或装备区牌，然后摸等量的牌"),)
-
-    @active_execute(
+    @active(
         ZHIHENG,
         "制衡",
+        offer="制衡：弃置任意张手牌或装备区牌，然后摸等量的牌",
+        when=lambda self: self.is_play_phase(),
         parameters=SelectOwnCards(
             prompt="制衡：选择任意张手牌或装备区牌弃置，然后摸等量的牌",
             zones=frozenset({CardZone.HAND, CardZone.EQUIPMENT}),
@@ -47,9 +35,9 @@ class SunQuan(General):
         ),
         limit=OncePerTurn(),
     )
-    async def zhiheng_execute(self: BoundPlayer, selected: SelectedCards) -> None:
-        # Selection is already accepted, the limit is charged, and this handler
-        # was entered by an explicit committed record. Only now pay the cost.
+    async def zhiheng(self: BoundPlayer, selected: SelectedCards) -> None:
+        # Selection is accepted, the limit is charged, and this handler was
+        # entered by an explicit committed record. Only now pay the cost.
         await self.discard_selected(selected, message="制衡：弃置牌")
         count = len(selected.cards)
         await self.draw(count, message="制衡：摸牌")

@@ -26,8 +26,7 @@ from .damage import (
 from .errors import InvocationClosedError, RuleViolation
 from .player import BoundPlayer, PlayerRef
 from .recovery import RecoveryOutcome
-from .skill import SkillContext
-from .view import ViewContext
+from .skill import ReadOnlySkillContext, SkillContext
 
 __all__ = [
     "RED_SUITS",
@@ -50,13 +49,13 @@ __all__ = [
     "InvocationClosedError",
     "Judge",
     "PlayerRef",
+    "ReadOnlySkillContext",
     "RecoverHealth",
     "RecoveryOutcome",
     "RuleContext",
     "RuleViolation",
     "SkillContext",
     "Suit",
-    "ViewContext",
     "describe",
     "is_red",
     "option",

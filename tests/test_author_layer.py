@@ -20,10 +20,10 @@ from sgs.rules.authoring import (
     General,
     InvocationClosedError,
     PlayerRef,
-    RuleContext,
     RuleViolation,
     trigger,
 )
+from sgs.rules.domain import RuleContext, SkillContext
 from sgs.rules.sdk import ContentRegistry, ExtensionPackage
 from tests.helpers import ScriptedPolicy, build_runtime, drive
 
@@ -208,6 +208,7 @@ def test_player_ref_is_stable_while_bound_player_uses_current_invocation_and_sco
         drive(runtime, actor.confirm("探针：作用域结束后确认"))
     # Even explicitly binding the pure description against the retained closed
     # context cannot revive permission.
+    assert isinstance(actor._context, SkillContext)
     revived = actions[0].action.bind(actor._context)
     with pytest.raises(InvocationClosedError, match="has ended"):
         drive(runtime, revived)

@@ -38,7 +38,7 @@ from sgs.rules.domain.dying import resolve_dying as _domain_resolve_dying
 from sgs.rules.domain.judgment import perform_judgment as _domain_perform_judgment
 from sgs.rules.domain.recovery import use_mend as _domain_use_mend
 from sgs.rules.sdk.registry import RuleBook, RuleDefinitionError
-from sgs.rules.sdk.types import ActiveOffer
+from sgs.rules.sdk.types import ActiveRequest
 
 from .cards import describe, fixture_deck
 from .constants import (
@@ -90,7 +90,7 @@ class PlayCard:
 class UseActive:
     instance: int
     skill: SkillId
-    offer: ActiveOffer
+    offer: ActiveRequest
 
 
 FixtureAction = EndAction | PlayCard | UseActive
@@ -495,6 +495,7 @@ def generate_actions(
                     virtual.source_instance,
                 )
                 material_text = "、".join(describe(state.cards[card]) for card in virtual.materials)
+                assert virtual.source_skill is not None
                 provider = rules.definition(virtual.source_skill).display_name
                 label = (
                     f"{provider}：将{material_text}当【{virtual.name}】使用 → "
@@ -513,7 +514,7 @@ def generate_actions(
                 (f"使用{describe(physical)}，摸两张牌", PlayCard(INSIGHT, (card,), (player,)))
             )
 
-    for instance, _definition, offer in rules.active_offers(runtime, state, player):
+    for instance, _definition, offer in rules.active_requests(runtime, state, player):
         actions.append((offer.label, UseActive(instance, _definition.id, offer)))
 
     return tuple(ChoiceOption(label, action) for label, action in actions)
@@ -544,7 +545,7 @@ async def execute_action(
             raise FixtureRuleError(msg)
         current = [
             offer
-            for instance, defn, offer in rules.active_offers(runtime, state, player)
+            for instance, defn, offer in rules.active_requests(runtime, state, player)
             if instance == action.instance and defn.id == action.skill
         ]
         if not any(offer == action.offer for offer in current):

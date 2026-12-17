@@ -7,7 +7,7 @@ from typing import Any
 
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
-from sgs.rules.domain.view import ViewContext
+from sgs.engine.state import GameState
 
 ONCE_PER_TURN_COUNTER = "used_this_turn"
 
@@ -115,20 +115,20 @@ class ModifierSpec:
 
 @dataclass(frozen=True)
 class VirtualCard:
-    """A logical card assembled from physical materials in the owner's hand."""
+    """A proposed logical card; the runtime attaches skill/instance attribution."""
 
     name: str
     materials: tuple[CardId, ...]
-    source_skill: SkillId
-    source_instance: int
     use: str = "play"
+    source_skill: SkillId | None = None
+    source_instance: int | None = None
 
 
-ViewAsProvider = Callable[[ViewContext, PlayerId, int, str], Iterable[VirtualCard]]
+ViewAsProvider = Callable[[GameState, PlayerId, int, str], Iterable[VirtualCard]]
 
 
 @dataclass(frozen=True)
-class ActiveOffer:
+class ActiveRequest:
     key: str
     label: str
     data: tuple[Any, ...] = ()
@@ -136,8 +136,8 @@ class ActiveOffer:
 
 @dataclass(frozen=True)
 class ActiveSpec:
-    enumerate: Callable[[Any, PlayerId, int], Iterable[ActiveOffer]]
-    execute: Callable[[Any, PlayerId, int, ActiveOffer], Awaitable[None]]
+    enumerate: Callable[[Any, PlayerId, int], Iterable[ActiveRequest]]
+    execute: Callable[[Any, PlayerId, int, ActiveRequest], Awaitable[None]]
 
 
 @dataclass(frozen=True)

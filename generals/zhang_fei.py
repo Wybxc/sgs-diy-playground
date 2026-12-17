@@ -17,7 +17,7 @@ class ZhangFei(General):
     max_health = 4
 
     @modifier(PAOXIAO, "咆哮")
-    def paoxiao(self) -> ModifierSpec:
+    def paoxiao() -> ModifierSpec:
         return ModifierSpec(
             key=STRIKE_LIMIT_KEY,
             layer=0,

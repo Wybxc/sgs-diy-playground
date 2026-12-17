@@ -12,9 +12,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.ids import CardId, PlayerId, SkillId
 
-from .errors import RuleViolation
+from .errors import InvocationClosedError, RuleViolation
 
 if TYPE_CHECKING:
     from sgs.engine.state import Card
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from .actions import ActionOption, BoundAction
     from .damage import DamageNature, DamageOutcome
     from .recovery import RecoveryOutcome
-    from .skill import SkillContext
+    from .skill import ReadOnlySkillContext, SkillContext
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,7 +43,18 @@ class BoundPlayer:
     """A role reference combined with the active skill scope acting through it."""
 
     ref: PlayerRef
-    _context: SkillContext
+    _context: SkillContext | ReadOnlySkillContext
+
+    def _action_context(self) -> SkillContext:
+        """Return full invocation permission or reject offer/view-only bindings."""
+
+        from .skill import SkillContext
+
+        self._context._ensure_open()
+        if not isinstance(self._context, SkillContext):
+            msg = "a read-only skill binding cannot decide or change game state"
+            raise InvocationClosedError(msg)
+        return self._context
 
     @property
     def id(self) -> PlayerId:
@@ -61,6 +72,17 @@ class BoundPlayer:
         self._context._ensure_open()
         return self._context.instance
 
+    @property
+    def skill(self) -> SkillId:
+        self._context._ensure_open()
+        return self._context.skill
+
+    def card(self, card: CardId) -> Card:
+        """Read one physical card face through this trusted author view."""
+
+        self._context._ensure_open()
+        return self._context.card(card)
+
     def is_play_phase(self) -> bool:
         self._context._ensure_open()
         return self._context.is_play_phase(self.id)
@@ -72,16 +94,14 @@ class BoundPlayer:
         return self._context.counter(self.id, self.instance, name)
 
     def set_counter(self, name: str, value: int) -> int:
-        self._context._ensure_open()
-        return self._context.set_counter(self.id, self.instance, name, value)
+        return self._action_context().set_counter(self.id, self.instance, name, value)
 
     async def record_use(
         self, *, summary: str, details: Mapping[str, object] | None = None
     ) -> None:
         """Record a public skill-use fact for the current grant."""
 
-        self._context._ensure_open()
-        await self._context.record_use(summary=summary, details=details)
+        await self._action_context().record_use(summary=summary, details=details)
 
     @property
     def hp(self) -> int:
@@ -131,8 +151,7 @@ class BoundPlayer:
         *,
         nature: DamageNature | None = None,
     ) -> BoundAction[DamageOutcome]:
-        self._context._ensure_open()
-        return self._context.damage(
+        return self._action_context().damage(
             self.id,
             _target_id(target),
             amount,
@@ -148,9 +167,8 @@ class BoundPlayer:
     ) -> BoundAction[RecoveryOutcome]:
         """Recover a bound target's health lazily, capped at its maximum."""
 
-        self._context._ensure_open()
         reason = f"令目标回复{amount}点体力" if message is None else message
-        return self._context.recover_health(
+        return self._action_context().recover_health(
             _target_id(target),
             amount,
             reason=reason,
@@ -168,13 +186,13 @@ class BoundPlayer:
     ) -> BoundAction[tuple[CardId, ...]]:
         """Discard from this player's hand with author-facing text and local key."""
 
-        self._context._ensure_open()
+        context = self._action_context()
         if not isinstance(prompt, str) or not prompt.strip():
             msg = "discard_hand needs a non-empty player prompt"
             raise RuleViolation(msg)
         visible_message = prompt if message is None else message
         nested_prompt = prompt if options_prompt is None else options_prompt
-        return self._context.discard_hand_cards(
+        return context.discard_hand_cards(
             self.id,
             count=count,
             prompt=prompt,
@@ -193,7 +211,7 @@ class BoundPlayer:
 
         from .actions import DiscardSelectedCards
 
-        self._context._ensure_open()
+        context = self._action_context()
         if not isinstance(selected, SelectedCards):
             msg = "discard_selected needs the SelectedCards accepted before commit"
             raise RuleViolation(msg)
@@ -201,36 +219,34 @@ class BoundPlayer:
             actor=self.id,
             cards=selected.cards,
             reason=message,
-        ).bind(self._context)
+        ).bind(context)
 
     def draw(self, count: int, *, message: str | None = None) -> BoundAction[tuple[CardId, ...]]:
-        self._context._ensure_open()
         reason = f"{self.name}摸{count}张牌" if message is None else message
-        return self._context.draw_with_recycle(self.id, count, reason=reason)
+        return self._action_context().draw_with_recycle(self.id, count, reason=reason)
 
     async def lose_health(self, amount: int, *, message: str = "失去体力") -> None:
         """Lose health directly (not damage); enter dying when health reaches zero."""
 
-        self._context._ensure_open()
+        context = self._action_context()
         if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
             msg = f"lose_health needs a positive integer, got {amount!r}"
             raise RuleViolation(msg)
         if not self.alive:
             msg = f"dead player {self.id} cannot lose health"
             raise RuleViolation(msg)
-        engine = self._context._engine
+        engine = context._engine
         engine.change_health(self.id, -amount, reason=message)
-        if self._context.health(self.id) <= 0:
+        if context.health(self.id) <= 0:
             from .dying import resolve_dying
 
-            await resolve_dying(self._context, self.id, None)
-        self._context._ensure_open()
+            await resolve_dying(context, self.id, None)
+        context._ensure_open()
 
     def judge(self, *, reason: str = "判定") -> BoundAction[Card]:
         """Return a lazy judgment action attributed to this invocation."""
 
-        self._context._ensure_open()
-        return self._context.judge(self.id, reason=reason)
+        return self._action_context().judge(self.id, reason=reason)
 
     async def confirm(
         self,
@@ -242,8 +258,7 @@ class BoundPlayer:
     ) -> bool:
         """Ask one explicit yes/no question without committing a skill use."""
 
-        self._context._ensure_open()
-        return await self._context.confirm(
+        return await self._action_context().confirm(
             self.id,
             prompt,
             reason=self._scoped_key("confirm", key),
@@ -254,8 +269,7 @@ class BoundPlayer:
     async def choose_one(
         self, prompt: str, *options: ActionOption[Any], auto_single: bool = False
     ) -> Any:
-        self._context._ensure_open()
-        return await self._context.choose_one(
+        return await self._action_context().choose_one(
             self.id,
             prompt,
             *options,

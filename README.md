@@ -5,11 +5,11 @@
 ## 现在能做什么
 
 - 面向作者的领域层：武将只依赖 SDK、领域操作与公共契约，不直接接引擎运行时、牌区或事件 payload；`RuleContext` 提供受控领域操作，`SkillContext` 绑定当前技能拥有者、授予实例与发动作用域，自动传播技能归因并拒绝作用域结束后的操作。伤害提案不可变，写入由窗口内 `DamageEditor` 独占，结果区分即时扣血与最终体力。
-- 行动语义首段：`sgs.rules.authoring` 公开当前已实现的作者接口；`DealDamage`/`DiscardHandCards`/`DrawCards`/`Judge`/`RecoverHealth` 是不可变惰性 Action，可检查可用性、给出不含隐藏牌的 `ActionView`，执行时重新校验。`choose_one` 只向策略提供当前可用行动，自动过滤不可用选项，并记录其结构化语义；`ActionView` 由 Trace v5 保留。纯 Action 与不可重绑的 `BoundAction` 已分离；`PlayerRef`/`BoundPlayer` 将稳定角色身份与短生命周期技能权限组合，刚烈的第二段弃牌或受伤已用绑定 `self`/`source` 写成 `source.choose_one(... source.discard_hand(...) self.damage(...))`，刚烈整段方法已不再接收 `ctx`：显式 `self.confirm` 询问、惰性 `self.judge`、`source.choose_one` 择优与 `self.damage` 均经绑定角色完成。关闭 Invocation 后代理读与行动均拒绝。制衡已改为在提交前用 `SelectOwnCards` 声明可选牌区/数量，经 `active_execute(..., parameters=..., limit=OncePerTurn())` 接受手牌或装备区牌后才写入 `committed`；`discard_selected` 原子弃置已选牌，随后摸等量牌。`RecoverHealth` / `BoundPlayer.recover` 以领域恢复操作回复体力，最多补到体力上限，返回请求量、前后体力与实际回复量，并对死亡、满体力、非正整数拒绝；夹具正常回复路径的【桃】也已复用同一恢复操作，普通 `confirm`、濒死结算等正式规则仍未冻结。
+- 绑定角色作者接口：`sgs.rules.authoring` 公开 `@trigger`、`@view_as`、零参数 `@modifier` 与单一 `@active`；旧 `active_offers`/`active_execute`、旧显式上下文签名与 `ViewContext` 已移除，低层 `RuleContext`/`SkillContext` 仅留在 `sgs.rules.domain` 供运行时与测试使用。六名内置武将都已迁移：触发为 `(self: BoundPlayer, event)`，视为牌为同步 `(self: BoundPlayer, use) -> Iterable[VirtualCard]`，修正为编译时求值一次的零参数静态声明，主动技为 `@active(offer=..., when=..., parameters=..., limit=...)` 下的单一 async handler。触发 handler 持有真实 Invocation 的 `BoundPlayer` 权限；视为牌 provider 与主动 `when` 只拿绑定现有 grant 的只读 `ReadOnlySkillContext`，包装为只读 `BoundPlayer`，尝试决策或变更会抛 `InvocationClosedError`。`DealDamage`/`DiscardHandCards`/`DrawCards`/`Judge`/`RecoverHealth` 是不可变惰性 Action，可检查可用性、给出不含隐藏牌的 `ActionView`，执行时重新校验；纯 Action 与不可重绑的 `BoundAction` 已分离。`PlayerRef`/`BoundPlayer` 组合稳定角色身份与短生命周期技能权限，刚烈以 `source.choose_one(... source.discard_hand(...) self.damage(...))` 完成显式确认、惰性判定和第二段择优；`choose_one` 自动过滤不可用选项并保留结构语义。制衡在提交前以 `SelectOwnCards` 声明手牌/装备区选择，接受后扣 `OncePerTurn`、写 `committed`，再以 `discard_selected` 原子弃牌并摸等量；黄盖无参数 `@active` 同样先写 `committed` 再进入 handler。`RecoverHealth`/`BoundPlayer.recover` 经领域恢复操作回复体力，最多补到上限，返回请求量、前后体力与实际回复量并拒绝死亡、满体力及非正整数；夹具正常【桃】已复用。普通 `confirm`、濒死结算等正式规则仍未冻结。
 - 无事件循环的 one-shot Effect 驱动：`src/sgs/effects`。规则与策略使用不同的处理器，未知效果显式报错。
 - 规则侧 `Choice`／公开 `ChoiceView` 分离：选项句柄按决策签发，不含内部值或谓词；策略返回纯数据 `Selection`，规则再次校验。
 - 私有状态、原子批量移牌、嵌套事件与父事件链、调度器、修正器确定性组合、技能授予实例。
-- 观察投影、集中记录、JSON 轨迹（schema v5）、从开局逐条校验的确定性重放；轨迹用保真结构化操作记录状态变更，并记录技能触发机会、参数化主动技的提交/拒绝、处理器进入/完成或失败、嵌套发动及决策/事件/状态/随机归因；随机数使用跨解释器一致的整数流，不依赖 `random` 实现或哈希顺序。
+- 观察投影、集中记录、JSON 轨迹（schema v5）、从开局逐条校验的确定性重放；轨迹用保真结构化操作记录状态变更，并记录技能触发机会、主动技的提交/拒绝、处理器进入/完成或失败、嵌套发动及决策/事件/状态/随机归因；随机数使用跨解释器一致的整数流，不依赖 `random` 实现或哈希顺序。
 - 一份自然对局轨迹可以离线统计结果、判定、主动技、决策漏斗和移牌记录；同一进程不重新模拟即可反复分析。
 - 动态扩展装载：`ExtensionLoader` 用 `importlib` 加载可信 Python 扩展，生成内容摘要和不可变 `ContentBundle`；`RuleBook` 只能从快照构建。
 - 正式实验准入检查（S0.6 机制）：从候选清单派生 130 条规则义务（含身份模式 6 条、结算／修正／计数 16 条），校验台账版本、实现与测试引用是否齐全；当前真实结果为 `blocked`，夹具不计入覆盖。详见 [覆盖门禁说明](docs/coverage-gate.md)。
@@ -28,9 +28,9 @@
 | --- | --- | --- |
 | 效果与公共契约 | `sgs.effects`、`sgs.contracts` | 不依赖游戏内部状态 |
 | 规则无关内核 | `sgs.engine` | 只依赖 `effects`、`contracts`，不导入规则、策略或轨迹 |
-| 三国杀领域操作 | `sgs.rules.domain` | `RuleContext`、只读 `ViewContext`、类型化伤害窗口与弃牌/判定/回复等领域操作；当前语义仍为夹具配置 |
+| 三国杀领域操作 | `sgs.rules.domain` | 底层 `RuleContext`/`SkillContext`、只读 `ReadOnlySkillContext`、类型化伤害窗口与弃牌/判定/回复等领域操作；当前语义仍为夹具配置 |
 | 武将作者 API、规则 SDK 与内容快照 | `sgs.rules.sdk`、`sgs.rules.domain` | `General` 子类编译为不可变定义；`SkillContext` 绑定发动并自动归因；扩展包、依赖校验与 `RuleBook` |
-| 作者体验与行动语义 | `sgs.rules.authoring`；[设计草案](docs/proposals/authoring-dsl-draft.md) | 已实现伤害/弃牌/摸牌/判定/受限回复 Action、ActionView、`choose_one`、普通 `confirm` 与 `PlayerRef`/`BoundPlayer`/`BoundAction`；刚烈以绑定角色完成显式确认、判定与择优。制衡使用提交前 `SelectOwnCards`（手牌/装备区）、`OncePerTurn` 和 Trace v5 `committed`/`declined`，以 `discard_selected` 执行已选牌弃置；黄盖仍走旧入口。恢复操作现为 `RecoverHealth`/`BoundPlayer.recover`，具有请求/实际回复结果与满体力/死亡校验，并接入夹具正常【桃】回复路径。既有六个真实技能的最低行为仍是夹具语义，Selector、EventPattern、通用提交原语与正式覆盖未完成 |
+| 作者体验与行动语义 | `sgs.rules.authoring`；[设计草案](docs/proposals/authoring-dsl-draft.md) | 六种技能写法统一到绑定角色或静态声明：`@trigger`、`@view_as`、零参数 `@modifier`、单一 `@active`（`offer`、只读 `when`、可选 `SelectOwnCards` 参数、`OncePerTurn`、提交记录）。旧 `active_offers`/`active_execute` 双方法、旧显式上下文签名与 `ViewContext` 已移除；只读视图/条件由 `BoundPlayer` 执行，任何决策或变更要求真实 Invocation。制衡提交前手牌/装备区选择、`discard_selected` 与黄盖统一 `@active` 都走显式 `committed`；恢复操作 `RecoverHealth`/`BoundPlayer.recover` 有上限截断与事件归因并接入正常【桃】回复。既有六个真实技能的最低行为仍是夹具语义，Selector、EventPattern、通用 `invoke/commit_skill` 与正式覆盖未完成 |
 | 可信扩展装载 | `sgs.rules.sdk.loader`（`sgs.extensions` 兼容导出） | 按源码 SHA-256 隔离模块名；不提供安全沙箱 |
 | 武将内容 | 顶层 `generals/`，在 `src/sgs` 之外 | 一名武将＝一个类，技能是该类的装饰方法；模拟器不导入具体武将 |
 | 策略 | `sgs.strategy` | 只能用 `contracts` 与自身 SDK，禁止导入 `engine`、`rules` |
@@ -42,7 +42,7 @@
 
 ### 一个武将就是一个类
 
-作者只写一个 `General` 子类：类属性给出 `id`、`name`、`faction`、`max_health`，方法用 `@trigger`、`@view_as`、`@modifier`、`@active_offers`、`@active_execute` 声明同一武将所有已实现技能。`General.compile()` 把它们编译为既有不可变定义；运行时只消费定义，不导入或持有武将类。
+作者只写一个 `General` 子类：类属性给出 `id`、`name`、`faction`、`max_health`，方法用 `@trigger`、`@view_as`、零参数 `@modifier` 与单一 `@active` 声明同一武将所有已实现技能；方法不再接收显式 `SkillContext`、`RuleContext`、`ViewContext`、`PlayerId` 或 `instance` 参数。`General.compile()` 把它们编译为既有不可变定义；运行时只消费定义，不导入或持有武将类。
 
 ```python
 # generals/zhang_fei.py（节选）
@@ -53,13 +53,13 @@ class ZhangFei(General):
     max_health = 4
 
     @modifier(PAOXIAO, "咆哮")
-    def paoxiao(self) -> ModifierSpec:
+    def paoxiao() -> ModifierSpec:
         return ModifierSpec(...)
 ```
 
 内容包在 `__init__.py` 导出 `SGS_EXTENSION: ExtensionPackage`，用 `ExtensionPackage.from_generals(name=..., version=..., generals=(GuanYu, ZhangFei, ...))` 显式选择类；也可精确依赖其他包摘要。装载器计算目录全部 `.py` 的 SHA-256，在唯一模块名下导入，再由 `ContentRegistry.resolve()` 检查缺失依赖、摘要不符、重复技能 ID、重复武将及引用未实现技能。完整示例见 [generals/](generals/README.md) 与 `tests/extension_examples/two_generals`。设计决定见 [ADR-0002](docs/adr/0002-general-as-a-class.md)，对无名杀的参考与边界见 [参考记录](docs/references/noname.md)。
 
-现在武将类只依赖领域 API，夹具内置操作已委托给领域层；但这些操作的语义仍是**非官方夹具配置**，不是完整官方规则。已实现结构化 Trace 与技能归因首段，但 `started/completed` 仅表示处理器进入/返回，不等于发动提交或收益；只有参数化主动技显式写入 `committed`，旧触发/旧主动入口与可选的 `confirm` 均不补造提交记录。统一浅嵌入作者 DSL 的方向见[设计草案](docs/proposals/authoring-dsl-draft.md)：惰性 Action 与首个绑定角色代理纵切片已实现，其余仍是设计。正式卡牌定义、泛型类型化事件、完整结算权限、行动语义、查询类型、策略知识库与覆盖门禁的后续阶段仍未完成，进程内加载也不是不可信代码隔离。完整开发边界见 [docs/architecture.md](docs/architecture.md)；领域层决定及其修订见 [ADR-0003](docs/adr/0003-domain-operations-and-typed-settlement.md)、[ADR-0004](docs/adr/0004-skill-context-invocation-and-authoring-direction.md)；持续目标、当前基线和逐项状态见 [docs/adr/0001-complete-mvp-goal.md](docs/adr/0001-complete-mvp-goal.md) 与 [MVP 推进表](rulesets/standard-military/ROADMAP.md)。
+现在武将类只依赖领域 API，夹具内置操作已委托给领域层；但这些操作的语义仍是**非官方夹具配置**，不是完整官方规则。已实现结构化 Trace 与技能归因首段，但 `started/completed` 仅表示处理器进入/返回，不等于发动提交或收益；`@active` 在 handler 前显式写入 `committed`（可选参数选空为 `declined`），触发处理器与普通 `confirm` 不补造提交记录。统一浅嵌入作者 DSL 的方向见[设计草案](docs/proposals/authoring-dsl-draft.md)：惰性 Action 与首个绑定角色代理纵切片已实现，其余仍是设计。正式卡牌定义、泛型类型化事件、完整结算权限、行动语义、查询类型、策略知识库与覆盖门禁的后续阶段仍未完成，进程内加载也不是不可信代码隔离。完整开发边界见 [docs/architecture.md](docs/architecture.md)；领域层决定及其修订见 [ADR-0003](docs/adr/0003-domain-operations-and-typed-settlement.md)、[ADR-0004](docs/adr/0004-skill-context-invocation-and-authoring-direction.md)；持续目标、当前基线和逐项状态见 [docs/adr/0001-complete-mvp-goal.md](docs/adr/0001-complete-mvp-goal.md) 与 [MVP 推进表](rulesets/standard-military/ROADMAP.md)。
 
 ## 运行
 

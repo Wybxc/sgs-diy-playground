@@ -1,33 +1,39 @@
-"""Class-based authoring API for one general and all of its skills.
+"""Class-based bound-self authoring API for one general and all its skills.
 
-A general is one ``General`` subclass. Its metadata are class attributes and
-each capability of each skill is a decorated method on that same class::
+A general is one ``General`` subclass. Metadata are class attributes and each
+capability is a decorated method on that same class::
 
     class XiahouDun(General):
         id = "standard.xia_hou_dun"
         name = "夏侯惇"
-        faction = "wei"
+        faction = "魏"
         max_health = 4
 
-        @trigger(GANGLIE, "刚烈", "damage.after")
-        async def ganglie(self, ctx: SkillContext, event: Damage):
-            # ctx.owner, ctx.skill, ctx.instance and ctx.invocation are bound.
-            # ctx.damage(...) and ctx.choose(...) attribute to this skill.
+        @trigger(GANGLIE, "刚烈", DamageTiming.AFTER)
+        async def ganglie(self: BoundPlayer, event: Damage) -> None:
+            source = self.player(event.source)
             ...
 
-The class is a declarative content unit, not a live game object. Compiling it
-produces immutable ``GeneralDef``/``SkillDef`` values. Game state belongs to the
-runtime; captured skill instances are only method-binding shells.
+    @view_as(...) providers are synchronous ``(self: BoundPlayer, use)`` methods
+    over a read-only grant binding. ``@active`` combines availability, optional
+    pre-commit parameters, limit and handler in one declaration::
 
-Plain strings are used for faction/labels to avoid coupling the SDK to a
-particular ruleset's presentation conventions. This API defines structure,
-not official skill semantics or a security boundary.
+        @active(SKILL, "技能", offer="...", when=lambda self: self.is_play_phase())
+        async def use(self: BoundPlayer) -> None: ...
+
+    @modifier(...) is a zero-argument synchronous declaration returning static
+    ModifierSpec value(s), frozen at compile time.
+
+The class is declarative content, not a live game object. The runtime passes a
+BoundPlayer whose permission comes from the current invocation (or read-only
+grant for view/availability). General handlers no longer accept SkillContext,
+RuleContext, ViewContext, PlayerId or instance parameters.
 """
 
 from __future__ import annotations
 
 import inspect
-from collections.abc import Awaitable, Callable, Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
@@ -40,13 +46,12 @@ from sgs.rules.domain.context import RuleContext
 from sgs.rules.domain.damage import typed_window
 from sgs.rules.domain.errors import RuleViolation
 from sgs.rules.domain.player import BoundPlayer, PlayerRef
-from sgs.rules.domain.skill import SkillContext
-from sgs.rules.domain.view import ViewContext
+from sgs.rules.domain.skill import ReadOnlySkillContext, SkillContext
 
 from .content import ContentError
 from .types import (
     ONCE_PER_TURN_COUNTER,
-    ActiveOffer,
+    ActiveRequest,
     ActiveSpec,
     CardZone,
     GeneralDef,
@@ -70,6 +75,8 @@ class _Capability:
     display_name: str
     timing: str = ""
     priority: int = 0
+    offer: str = ""
+    when: Callable[[BoundPlayer], bool] | None = None
     parameters: SelectOwnCards | None = None
     limit: OncePerTurn | None = None
 
@@ -77,9 +84,7 @@ class _Capability:
 @dataclass(slots=True)
 class _SkillBuilder:
     display_name: str
-    parts: list[tuple[_Capability, Callable[..., Any], Callable[..., Any]]] = field(
-        default_factory=list
-    )
+    parts: list[tuple[_Capability, Callable[..., Any]]] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -152,10 +157,10 @@ def view_as(
 def modifier(
     skill_id: str | SkillId, display_name: str
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Mark a method returning one ``ModifierSpec`` or an iterable of them.
+    """Declare static ``ModifierSpec`` value(s) through a zero-argument method.
 
-    The method is evaluated once when the general is compiled. Its result is
-    frozen into the content snapshot and is not a per-turn state hook.
+    The declaration runs once when the general is compiled; it receives no
+    player proxy and is not a per-turn hook. Its result is frozen into content.
     """
 
     stable_id, name = _skill_identity(skill_id, display_name)
@@ -167,46 +172,39 @@ def modifier(
     return decorate
 
 
-def active_offers(
-    skill_id: str | SkillId, display_name: str
-) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Mark the synchronous offer enumeration half of an active skill."""
-
-    stable_id, name = _skill_identity(skill_id, display_name)
-    capability = _Capability("active_offers", stable_id, name)
-
-    def decorate(method: Callable[..., Any]) -> Callable[..., Any]:
-        return _tag(method, capability)
-
-    return decorate
-
-
-def active_execute(
+def active(
     skill_id: str | SkillId,
     display_name: str,
     *,
+    offer: str,
+    when: Callable[[BoundPlayer], bool],
     parameters: SelectOwnCards | None = None,
     limit: OncePerTurn | None = None,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Mark the async execution half of an active skill.
+    """Declare one bound-self active capability with an explicit commit point.
 
-    Supplying ``parameters`` opts into pre-commit selection: the bound-owner
-    method receives the accepted :class:`SelectedCards` after any declared
-    limit and the ``committed`` record, never before. Without parameters the
-    transitional offer/execute path is unchanged and does not claim commit.
+    ``offer`` is the player-visible label and ``when`` is a synchronous
+    availability predicate over a read-only :class:`BoundPlayer`. With
+    ``parameters`` the runtime asks one pre-commit question; without them the
+    chosen offered action is already the activation. Accepted activation
+    records ``committed`` and charges any declared limit before entering the
+    async bound-self handler. There is no separate legacy offers/execute pair.
     """
 
     stable_id, name = _skill_identity(skill_id, display_name)
+    label = _text(offer, "active offer label")
+    if not callable(when):
+        msg = f"active {name}: when must be a callable predicate"
+        raise ContentError(msg)
     if parameters is not None and not isinstance(parameters, SelectOwnCards):
         msg = f"active {name}: parameters must be a SelectOwnCards declaration"
         raise ContentError(msg)
     if limit is not None and not isinstance(limit, OncePerTurn):
         msg = f"active {name}: limit must be an OncePerTurn declaration"
         raise ContentError(msg)
-    if limit is not None and parameters is None:
-        msg = f"active {name}: a limit needs pre-commit parameters"
-        raise ContentError(msg)
-    capability = _Capability("active_execute", stable_id, name, parameters=parameters, limit=limit)
+    capability = _Capability(
+        "active", stable_id, name, offer=label, when=when, parameters=parameters, limit=limit
+    )
 
     def decorate(method: Callable[..., Any]) -> Callable[..., Any]:
         return _tag(method, capability)
@@ -245,7 +243,6 @@ class General:
             msg = f"general {name}: max_health must be a positive integer"
             raise ContentError(msg)
 
-        owner = cls()
         builders: dict[SkillId, _SkillBuilder] = {}
         for method_name, raw in cls.__dict__.items():
             if not inspect.isfunction(raw):
@@ -256,7 +253,6 @@ class General:
             if not isinstance(capability, _Capability):
                 msg = f"general {name}: malformed capability declaration on {method_name}"
                 raise ContentError(msg)
-            bound = getattr(owner, method_name)
             builder = builders.get(capability.skill_id)
             if builder is None:
                 builder = _SkillBuilder(capability.display_name)
@@ -264,7 +260,7 @@ class General:
             elif builder.display_name != capability.display_name:
                 msg = f"general {name}: skill {capability.skill_id} has conflicting display names"
                 raise ContentError(msg)
-            builder.parts.append((capability, bound, raw))
+            builder.parts.append((capability, raw))
 
         skills = tuple(
             _compile_skill(name, skill_id, builder) for skill_id, builder in builders.items()
@@ -279,16 +275,13 @@ class General:
         return CompiledGeneral(definition=definition, skills=skills)
 
 
-def _trigger_handler(
-    bound: Callable[..., Any], raw: Callable[..., Any], skill: SkillId
-) -> TriggerHandler:
-    # New author methods annotate their first parameter as BoundPlayer and
-    # receive the live role proxy. Existing methods keep their explicit
-    # SkillContext parameter and compiled shell self during migration.
-    parameters = list(inspect.signature(raw).parameters.values())
-    bound_self = parameters[0].annotation in {"BoundPlayer", BoundPlayer}
-    takes_context = len(parameters) == 3
+def _bound_self(raw: Callable[..., Any], fail: Callable[[str], ContentError]) -> None:
+    first = next(iter(inspect.signature(raw).parameters.values()))
+    if first.annotation not in {"BoundPlayer", BoundPlayer}:
+        raise fail("a general capability method needs a BoundPlayer self annotation")
 
+
+def _trigger_handler(raw: Callable[..., Any], skill: SkillId) -> TriggerHandler:
     async def handle(runtime: Any, event: Any, player: PlayerId, instance: int | None) -> None:
         scope = runtime.current_invocation
         if (
@@ -310,43 +303,43 @@ def _trigger_handler(
         )
         typed = typed_window(event)
         payload = event if typed is None else typed
-        if bound_self:
-            actor = BoundPlayer(PlayerRef(player), ctx)
-            if takes_context:
-                await raw(actor, ctx, payload)
-            else:
-                await raw(actor, payload)
-        else:
-            await bound(ctx, payload)
+        await raw(BoundPlayer(PlayerRef(player), ctx), payload)
 
     return handle
 
 
-def _view_provider(bound: Callable[..., Any]) -> ViewAsProvider:
-    def provider(
-        view: ViewContext, player: PlayerId, instance: int, use: str
-    ) -> Iterable[VirtualCard]:
-        return bound(view, player, instance, use)
+def _view_provider(raw: Callable[..., Any], skill: SkillId) -> ViewAsProvider:
+    def provider(state: Any, player: PlayerId, instance: int, use: str) -> Iterable[VirtualCard]:
+        binding = ReadOnlySkillContext(state, owner=player, skill=skill, instance=instance)
+        actor = BoundPlayer(PlayerRef(player), binding)
+        for proposed in raw(actor, use):
+            if not isinstance(proposed, VirtualCard):
+                msg = f"view-as provider for {skill} returned a non-VirtualCard value"
+                raise ContentError(msg)
+            yield VirtualCard(
+                name=proposed.name,
+                materials=proposed.materials,
+                use=proposed.use,
+                source_skill=skill,
+                source_instance=instance,
+            )
 
     return provider
 
 
-def _active_offers(
-    bound: Callable[..., Any], limit: OncePerTurn | None = None
-) -> Callable[[Any, PlayerId, int], Iterable[ActiveOffer]]:
-    def offers(runtime: Any, player: PlayerId, instance: int) -> Iterable[ActiveOffer]:
-        if limit is not None and runtime.counter(player, instance, ONCE_PER_TURN_COUNTER) != 0:
-            return ()
-        return bound(RuleContext.wrap(runtime), player, instance)
-
-    return offers
+def _owned_cards(
+    state: Any, player: PlayerId, spec: SelectOwnCards
+) -> list[tuple[CardId, CardZone]]:
+    available: list[tuple[CardId, CardZone]] = []
+    for zone in (CardZone.HAND, CardZone.EQUIPMENT):
+        if zone in spec.zones:
+            owned = state.cards_in(ZoneRef(ZoneKind(zone.value), player))
+            available.extend((card, zone) for card in owned)
+    return available
 
 
 async def _select_active_parameters(
-    runtime: Any,
-    player: PlayerId,
-    skill: SkillId,
-    spec: SelectOwnCards,
+    runtime: Any, player: PlayerId, skill: SkillId, spec: SelectOwnCards
 ) -> SelectedCards | None:
     """Ask one pre-commit decision using only currently owned card options."""
 
@@ -354,11 +347,7 @@ async def _select_active_parameters(
     if player not in state.players or not state.players[player].alive:
         msg = f"active {skill} needs a living owner to select parameters"
         raise RuleViolation(msg)
-    available: list[tuple[CardId, CardZone]] = []
-    for zone in (CardZone.HAND, CardZone.EQUIPMENT):
-        if zone in spec.zones:
-            owned = state.cards_in(ZoneRef(ZoneKind(zone.value), player))
-            available.extend((card, zone) for card in owned)
+    available = _owned_cards(state, player, spec)
     if len(available) < spec.minimum:
         msg = f"active {skill} needs at least {spec.minimum} selectable owned cards"
         raise RuleViolation(msg)
@@ -367,10 +356,7 @@ async def _select_active_parameters(
         ChoiceOption(describe(state.cards[card]), (card, zone)) for card, zone in available
     )
     choice: Choice[Any] = Subset(
-        spec.prompt,
-        Options(spec.options_prompt, options),
-        minimum=spec.minimum,
-        maximum=maximum,
+        spec.prompt, Options(spec.options_prompt, options), minimum=spec.minimum, maximum=maximum
     )
     if spec.optional:
         choice = Optional(
@@ -383,10 +369,7 @@ async def _select_active_parameters(
             ),
         )
     chosen: Any = await RuleContext.wrap(runtime).choose(
-        player,
-        choice,
-        reason=f"{skill}/{spec.key}",
-        source_skill=skill,
+        player, choice, reason=f"{skill}/{spec.key}", source_skill=skill
     )
     if chosen is None:
         if not spec.optional:
@@ -404,7 +387,7 @@ async def _select_active_parameters(
             not isinstance(item, tuple)
             or len(item) != 2
             or item[0] not in origins
-            or origins[item[0]] is not item[1]
+            or origins[item[0]] != item[1]
         ):
             msg = "active parameters contain a card or origin that was not offered"
             raise RuleViolation(msg)
@@ -417,39 +400,49 @@ async def _select_active_parameters(
     return SelectedCards(tuple(cards), tuple(zones))
 
 
-def _active_execute(
-    bound: Callable[..., Any],
+def _active_spec(
     raw: Callable[..., Any],
     skill: SkillId,
-    parameters: SelectOwnCards | None = None,
-    limit: OncePerTurn | None = None,
-) -> Callable[[Any, PlayerId, int, ActiveOffer], Awaitable[None]]:
-    first = next(iter(inspect.signature(raw).parameters.values()))
-    bound_self = first.annotation in {"BoundPlayer", BoundPlayer}
+    *,
+    offer: str,
+    when: Callable[[BoundPlayer], bool],
+    parameters: SelectOwnCards | None,
+    limit: OncePerTurn | None,
+) -> ActiveSpec:
+    key = str(getattr(raw, "__name__", "activate"))
 
-    async def execute(runtime: Any, player: PlayerId, instance: int, offer: ActiveOffer) -> None:
-        if parameters is None:
-            async with runtime.invocation(skill=skill, owner=player, instance=instance) as scope:
-                ctx = SkillContext(
-                    RuleContext.wrap(runtime),
-                    owner=player,
-                    skill=skill,
-                    instance=instance,
-                    invocation=scope.id,
-                )
-                if bound_self:
-                    await raw(BoundPlayer(PlayerRef(player), ctx), offer)
-                else:
-                    await bound(ctx, offer)
-            return
+    def available(runtime: Any, player: PlayerId, instance: int) -> bool:
+        binding = ReadOnlySkillContext(runtime.state, owner=player, skill=skill, instance=instance)
+        if not binding.open or not runtime.state.players[player].alive:
+            return False
+        if limit is not None and runtime.counter(player, instance, ONCE_PER_TURN_COUNTER) != 0:
+            return False
+        if not when(BoundPlayer(PlayerRef(player), binding)):
+            return False
+        return (
+            parameters is None
+            or len(_owned_cards(runtime.state, player, parameters)) >= parameters.minimum
+        )
 
+    def enumerate_offers(runtime: Any, player: PlayerId, instance: int) -> Iterable[ActiveRequest]:
+        if not available(runtime, player, instance):
+            return ()
+        return (ActiveRequest(key, offer),)
+
+    async def execute(runtime: Any, player: PlayerId, instance: int, chosen: ActiveRequest) -> None:
+        del chosen
+        if not available(runtime, player, instance):
+            msg = f"active {skill} is no longer available"
+            raise RuleViolation(msg)
+        selected: SelectedCards | None = None
+        if parameters is not None:
+            selected = await _select_active_parameters(runtime, player, skill, parameters)
+            if selected is None:
+                runtime.record_declined_invocation(skill=skill, owner=player, instance=instance)
+                return
         if limit is not None and runtime.counter(player, instance, ONCE_PER_TURN_COUNTER) != 0:
             msg = f"active {skill} has already been committed this turn"
             raise RuleViolation(msg)
-        selected = await _select_active_parameters(runtime, player, skill, parameters)
-        if selected is None:
-            runtime.record_declined_invocation(skill=skill, owner=player, instance=instance)
-            return
         counter = None if limit is None else ONCE_PER_TURN_COUNTER
         async with runtime.committed_invocation(
             skill=skill, owner=player, instance=instance, counter=counter
@@ -461,43 +454,52 @@ def _active_execute(
                 instance=instance,
                 invocation=scope.id,
             )
-            await raw(BoundPlayer(PlayerRef(player), ctx), selected)
+            actor = BoundPlayer(PlayerRef(player), ctx)
+            if parameters is None:
+                await raw(actor)
+            else:
+                await raw(actor, selected)
 
-    return execute
+    return ActiveSpec(enumerate_offers, execute)
 
 
 def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder) -> SkillDef:
     triggers: list[TriggerSpec] = []
     modifiers: list[ModifierSpec] = []
     view: ViewAsProvider | None = None
-    offer_provider: Callable[[Any, PlayerId, int], Iterable[ActiveOffer]] | None = None
-    offers: Callable[[Any, PlayerId, int], Iterable[ActiveOffer]] | None = None
-    execute: Callable[[Any, PlayerId, int, ActiveOffer], Awaitable[None]] | None = None
-    execute_limit: OncePerTurn | None = None
+    active_spec: ActiveSpec | None = None
     label = f"general {general_name}, skill {skill_id}"
 
     def fail(detail: str) -> ContentError:
         return ContentError(f"{label}: {detail}")
 
-    for capability, bound, raw in builder.parts:
+    for capability, raw in builder.parts:
         part = capability.part
         if part == "trigger":
-            if not inspect.iscoroutinefunction(bound):
+            if not inspect.iscoroutinefunction(raw):
                 raise fail("a trigger handler must be async")
+            _bound_self(raw, fail)
+            if len(inspect.signature(raw).parameters) != 2:
+                raise fail("a trigger handler must accept (self: BoundPlayer, event)")
             triggers.append(
-                TriggerSpec(
-                    capability.timing, capability.priority, _trigger_handler(bound, raw, skill_id)
-                )
+                TriggerSpec(capability.timing, capability.priority, _trigger_handler(raw, skill_id))
             )
         elif part == "view_as":
-            if inspect.iscoroutinefunction(bound):
+            if inspect.iscoroutinefunction(raw):
                 raise fail("a view-as provider must be synchronous")
+            _bound_self(raw, fail)
+            if len(inspect.signature(raw).parameters) != 2:
+                raise fail("a view-as provider must accept (self: BoundPlayer, use)")
             if view is not None:
                 raise fail("only one view-as method is allowed per skill")
-            view = _view_provider(bound)
+            view = _view_provider(raw, skill_id)
         elif part == "modifier":
+            if inspect.iscoroutinefunction(raw):
+                raise fail("a modifier declaration must be synchronous")
+            if inspect.signature(raw).parameters:
+                raise fail("a modifier declaration must be a zero-argument method")
             try:
-                produced = bound()
+                produced = raw()
             except Exception as error:
                 raise fail(f"modifier declaration raised {error!r}") from error
             items: tuple[object, ...]
@@ -514,33 +516,37 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
                 if not isinstance(item, ModifierSpec):
                     raise fail("modifier method returned a non-ModifierSpec value")
                 modifiers.append(item)
-        elif part == "active_offers":
-            if inspect.iscoroutinefunction(bound):
-                raise fail("active offer enumeration must be synchronous")
-            if offer_provider is not None:
-                raise fail("only one active offer method is allowed per skill")
-            offer_provider = bound
-        elif part == "active_execute":
-            if not inspect.iscoroutinefunction(bound):
-                raise fail("active execution must be async")
-            if execute is not None:
-                raise fail("only one active execution method is allowed per skill")
-            if capability.parameters is not None and raw.__annotations__.get("self") not in {
-                "BoundPlayer",
-                BoundPlayer,
+        elif part == "active":
+            if not inspect.iscoroutinefunction(raw):
+                raise fail("an active skill handler must be async")
+            _bound_self(raw, fail)
+            expected = 2 if capability.parameters is not None else 1
+            parameters = list(inspect.signature(raw).parameters.values())
+            if len(parameters) != expected:
+                raise fail(
+                    "an active handler must accept (self) or (self, selected: SelectedCards)"
+                )
+            if capability.parameters is not None and parameters[1].annotation not in {
+                "SelectedCards",
+                SelectedCards,
             }:
-                raise fail("pre-commit parameters need a BoundPlayer self annotation")
-            execute = _active_execute(bound, raw, skill_id, capability.parameters, capability.limit)
-            execute_limit = capability.limit
+                raise fail("a parameterized active handler must annotate selected: SelectedCards")
+            if active_spec is not None:
+                raise fail("only one active method is allowed per skill")
+            if capability.when is None:
+                raise fail("an active declaration needs an availability predicate")
+            active_spec = _active_spec(
+                raw,
+                skill_id,
+                offer=capability.offer,
+                when=capability.when,
+                parameters=capability.parameters,
+                limit=capability.limit,
+            )
         else:
             raise fail(f"unknown capability {part!r}")
 
-    if offer_provider is not None:
-        offers = _active_offers(offer_provider, execute_limit)
-    if (offers is None) != (execute is None):
-        raise fail("an active skill needs both an offers method and an execute method")
-    active = ActiveSpec(offers, execute) if offers is not None and execute is not None else None
-    if not triggers and not modifiers and view is None and active is None:
+    if not triggers and not modifiers and view is None and active_spec is None:
         raise fail("skill declares no behaviour")
     return SkillDef(
         id=skill_id,
@@ -548,5 +554,5 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
         triggers=tuple(triggers),
         modifiers=tuple(modifiers),
         view_as=view,
-        active=active,
+        active=active_spec,
     )

@@ -10,8 +10,7 @@ from .content import (
 from .general import (
     CompiledGeneral,
     General,
-    active_execute,
-    active_offers,
+    active,
     modifier,
     trigger,
     view_as,
@@ -19,7 +18,6 @@ from .general import (
 from .registry import ModifierContribution, ModifierResult, RuleBook, RuleDefinitionError
 from .types import (
     ONCE_PER_TURN_COUNTER,
-    ActiveOffer,
     ActiveSpec,
     CardZone,
     ExtensionPackage,
@@ -35,7 +33,6 @@ from .types import (
 
 __all__ = [
     "ONCE_PER_TURN_COUNTER",
-    "ActiveOffer",
     "ActiveSpec",
     "CardZone",
     "CompiledGeneral",
@@ -59,8 +56,7 @@ __all__ = [
     "SkillDef",
     "TriggerSpec",
     "VirtualCard",
-    "active_execute",
-    "active_offers",
+    "active",
     "modifier",
     "source_digest",
     "trigger",

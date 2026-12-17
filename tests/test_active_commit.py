@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -11,16 +11,13 @@ from sgs.contracts.trace import DecisionRecord, InvocationRecord, StateRecord
 from sgs.engine.errors import DecisionRejectedError
 from sgs.engine.state import Card, ZoneKind, ZoneRef
 from sgs.rules.authoring import (
-    ActiveOffer,
     BoundPlayer,
     CardZone,
     General,
     OncePerTurn,
-    RuleContext,
     SelectedCards,
     SelectOwnCards,
-    active_execute,
-    active_offers,
+    active,
 )
 from sgs.rules.fixture.constants import EVADE, INSIGHT, MEND, STRIKE, ZHIHENG
 from sgs.rules.fixture.rules import UseActive, execute_action, generate_actions
@@ -167,18 +164,11 @@ def test_optional_parameter_decline_is_recorded_without_handler_or_counter() -> 
         faction = "test"
         max_health = 4
 
-        @active_offers(skill, "optional probe")
-        def offers(
-            self, ctx: RuleContext, player: PlayerId, instance: int
-        ) -> tuple[ActiveOffer, ...]:
-            del instance
-            if ctx.is_play_phase(player) and ctx.hand(player):
-                return (ActiveOffer("optional", "探针：可选择取消"),)
-            return ()
-
-        @active_execute(
+        @active(
             skill,
             "optional probe",
+            offer="探针：可选择取消",
+            when=lambda self: self.is_play_phase(),
             parameters=SelectOwnCards(
                 prompt="探针：选择一张牌，或不发动",
                 zones=frozenset({CardZone.HAND}),
@@ -187,7 +177,7 @@ def test_optional_parameter_decline_is_recorded_without_handler_or_counter() -> 
             ),
             limit=OncePerTurn(),
         )
-        async def execute(self: BoundPlayer, selected: SelectedCards) -> None:
+        async def optional_probe(self: BoundPlayer, selected: SelectedCards) -> None:
             calls.append(selected.cards)
             await self.record_use(summary="不应到达")
 
@@ -279,24 +269,17 @@ def test_committed_handler_failure_keeps_commit_and_consumes_limit() -> None:
         faction = "test"
         max_health = 4
 
-        @active_offers(skill, "failing probe")
-        def offers(
-            self, ctx: RuleContext, player: PlayerId, instance: int
-        ) -> tuple[ActiveOffer, ...]:
-            del instance
-            if ctx.is_play_phase(player) and ctx.hand(player):
-                return (ActiveOffer("fail", "探针：提交后失败"),)
-            return ()
-
-        @active_execute(
+        @active(
             skill,
             "failing probe",
+            offer="探针：提交后失败",
+            when=lambda self: self.is_play_phase(),
             parameters=SelectOwnCards(
                 prompt="探针：选择一张牌", zones=frozenset({CardZone.HAND}), key="cards"
             ),
             limit=OncePerTurn(),
         )
-        async def execute(self: BoundPlayer, selected: SelectedCards) -> None:
+        async def failing_probe(self: BoundPlayer, selected: SelectedCards) -> None:
             calls.append(selected.cards)
             raise LookupError("committed probe failed")
 
@@ -364,17 +347,22 @@ def test_active_declarations_validate_before_a_skill_can_be_compiled() -> None:
     with pytest.raises(ValueError, match="origin zone"):
         SelectedCards((CardId(1), CardId(1)), (CardZone.HAND, CardZone.HAND))
 
-    with pytest.raises(ContentError, match="limit needs pre-commit parameters"):
+    with pytest.raises(ContentError, match="when must be a callable predicate"):
 
-        class MissingParameters(General):
-            id = "test.active.invalid_limit"
-            name = "invalid-limit"
+        class BadPredicate(General):
+            id = "test.active.bad_predicate"
+            name = "bad-predicate"
             faction = "test"
             max_health = 4
 
-            @active_execute(SkillId("test.active.bare"), "bare", limit=OncePerTurn())
-            async def execute(self: BoundPlayer, offer: Any) -> None:
-                del self, offer
+            @active(
+                SkillId("test.active.bare"),
+                "bare",
+                offer="探针",
+                when=cast(Any, "not callable"),
+            )
+            async def bare(self: BoundPlayer) -> None:
+                del self
 
     with pytest.raises(ContentError, match="BoundPlayer self annotation"):
 
@@ -384,19 +372,34 @@ def test_active_declarations_validate_before_a_skill_can_be_compiled() -> None:
             faction = "test"
             max_health = 4
 
-            @active_offers(SkillId("test.active.bare"), "bare")
-            def offers(
-                self, ctx: RuleContext, player: PlayerId, instance: int
-            ) -> tuple[ActiveOffer, ...]:
-                del ctx, player, instance
-                return ()
-
-            @active_execute(
+            @active(
                 SkillId("test.active.bare"),
                 "bare",
+                offer="探针",
+                when=lambda self: True,
                 parameters=SelectOwnCards(prompt="x", zones=zones),
             )
-            async def execute(self, offer: Any) -> None:
-                del self, offer
+            async def bare(self, selected: SelectedCards) -> None:
+                del self, selected
 
         WrongAnnotation.compile()
+
+    with pytest.raises(ContentError, match="annotate selected: SelectedCards"):
+
+        class WrongSelected(General):
+            id = "test.active.wrong_selected"
+            name = "wrong-selected"
+            faction = "test"
+            max_health = 4
+
+            @active(
+                SkillId("test.active.selection"),
+                "selection",
+                offer="探针",
+                when=lambda self: True,
+                parameters=SelectOwnCards(prompt="x", zones=zones),
+            )
+            async def choose(self: BoundPlayer, selected: object) -> None:
+                del self, selected
+
+        WrongSelected.compile()

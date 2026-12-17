@@ -12,6 +12,7 @@ from sgs.contracts.trace import (
     StateRecord,
 )
 from sgs.rules.domain import (
+    BoundPlayer,
     Damage,
     DamageEditor,
     DamageTiming,
@@ -154,7 +155,8 @@ def test_skill_context_identity_nested_attribution_and_closing() -> None:
         max_health = 4
 
         @trigger(skill, "nested probe", DamageTiming.AFTER)
-        async def probe(self, ctx: SkillContext, event: Damage) -> None:
+        async def probe(self: BoundPlayer, event: Damage) -> None:
+            ctx = self._context
             assert isinstance(ctx, SkillContext)
             assert ctx.owner == P2 and ctx.skill == skill and ctx.instance == 1
             assert ctx.invocation == ctx._engine.current_invocation_id
@@ -271,7 +273,9 @@ def test_failed_handler_records_failure_and_keeps_scope_closed() -> None:
         max_health = 4
 
         @trigger(skill, "failing probe", DamageTiming.BEFORE)
-        async def fail(self, ctx: SkillContext, event: Any) -> None:
+        async def fail(self: BoundPlayer, event: Any) -> None:
+            ctx = self._context
+            assert isinstance(ctx, SkillContext)
             assert isinstance(event, DamageEditor) and event.open
             captured.append(ctx)
             raise LookupError("probe handler failed")

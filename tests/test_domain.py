@@ -13,14 +13,17 @@ from sgs.contracts.trace import DecisionRecord, EventRecord
 from sgs.engine.events import GameEvent, TriggerHandler
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import (
+    BoundPlayer,
     Damage,
     DamageEditor,
     DamageNature,
     DamageProposal,
+    InvocationClosedError,
+    PlayerRef,
+    ReadOnlySkillContext,
     RuleContext,
     RuleViolation,
     Suit,
-    ViewContext,
     describe,
     is_red,
 )
@@ -64,21 +67,31 @@ def test_general_classes_depend_only_on_domain_sdk_and_public_contracts() -> Non
         assert "GameRuntime" not in source
 
 
-def test_view_context_exposes_only_reads_and_domain_card_helpers() -> None:
+def test_read_only_skill_binding_exposes_reads_but_no_actions_or_decisions() -> None:
     runtime, _rules, _recorder = build_runtime(
         generals=("关羽", "张飞"), cards=fixture_deck()[:8], hands={1: (1, 2)}
     )
-    view = ViewContext(runtime.state)
-    assert not view.is_play_phase(P1)
+    grant = runtime.state.players[P1].skills[0]
+    binding = ReadOnlySkillContext(
+        runtime.state, owner=P1, skill=grant.skill, instance=grant.instance
+    )
+    actor = BoundPlayer(PlayerRef(P1), binding)
+    assert actor.skill == grant.skill and actor.instance == grant.instance
+    assert not actor.is_play_phase()
     enter_play(runtime, 1)
-    assert view.is_play_phase(P1)
-    assert view.current_player == P1 and view.current_phase == "play"
-    assert view.hand(P1) == (CardId(1), CardId(2))
-    physical = view.card(CardId(1))
+    assert actor.is_play_phase() and actor.alive and actor.counter("probe") == 0
+    assert actor.hand == (CardId(1), CardId(2)) and actor.equipment == ()
+    physical = actor.card(CardId(1))
     assert describe(physical).startswith(f"「{physical.name}」")
     assert is_red(physical) is (physical.suit in ("heart", "diamond"))
     assert Suit.HEART.value == "heart"
-    assert view.is_play_phase(P2) is False
+    assert not actor.player(P2).is_play_phase()
+    with pytest.raises(InvocationClosedError, match="read-only skill binding"):
+        actor.draw(1)
+    with pytest.raises(InvocationClosedError, match="read-only skill binding"):
+        drive(runtime, actor.confirm("read-only?"))
+    with pytest.raises(InvocationClosedError, match="read-only skill binding"):
+        actor.set_counter("probe", 1)
 
 
 def two_card_choice(
