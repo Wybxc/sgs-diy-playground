@@ -1,6 +1,15 @@
 """Three-Kingdoms-Kill domain operations for trusted rule and general authors."""
 
-from .actions import Action, ActionOption, DealDamage, DiscardHandCards, DrawCards, Judge, option
+from .actions import (
+    Action,
+    ActionOption,
+    BoundAction,
+    DealDamage,
+    DiscardHandCards,
+    DrawCards,
+    Judge,
+    option,
+)
 from .cards import RED_SUITS, SUIT_SYMBOLS, Suit, describe, is_red
 from .context import RuleContext
 from .damage import (
@@ -13,6 +22,7 @@ from .damage import (
     DamageWindow,
 )
 from .errors import InvocationClosedError, RuleViolation
+from .player import BoundPlayer, PlayerRef
 from .skill import SkillContext
 from .view import ViewContext
 
@@ -21,6 +31,8 @@ __all__ = [
     "SUIT_SYMBOLS",
     "Action",
     "ActionOption",
+    "BoundAction",
+    "BoundPlayer",
     "Damage",
     "DamageEditor",
     "DamageNature",
@@ -33,6 +45,7 @@ __all__ = [
     "DrawCards",
     "InvocationClosedError",
     "Judge",
+    "PlayerRef",
     "RuleContext",
     "RuleViolation",
     "SkillContext",

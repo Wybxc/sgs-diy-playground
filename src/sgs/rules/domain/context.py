@@ -15,7 +15,7 @@ and richer action semantics will extend it behind the same boundary.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from sgs.contracts.choice import Choice, ChoiceOption, Options
 from sgs.contracts.ids import CardId, PlayerId, SkillId
@@ -27,7 +27,7 @@ from .errors import RuleViolation
 if TYPE_CHECKING:
     from sgs.engine.runtime import GameRuntime
 
-    from .actions import Action, ActionOption
+    from .actions import ActionOption, BoundAction
     from .damage import DamageNature, DamageOutcome
 
 
@@ -70,6 +70,12 @@ class RuleContext:
 
     def is_alive(self, player: PlayerId) -> bool:
         return self._engine.state.players[player].alive
+
+    def health(self, player: PlayerId) -> int:
+        return self._engine.state.players[player].health
+
+    def max_health(self, player: PlayerId) -> int:
+        return self._engine.state.players[player].max_health
 
     def player_name(self, player: PlayerId) -> str:
         return self._engine.state.players[player].name
@@ -156,7 +162,7 @@ class RuleContext:
         source_skill: SkillId | None = None,
         actor: PlayerId | None = None,
         options_prompt: str = "选择要弃置的手牌",
-    ) -> Action[tuple[CardId, ...]]:
+    ) -> BoundAction[tuple[CardId, ...]]:
         """Return a lazy atomic discard action; legality is checked when queried/executed."""
 
         from .actions import DiscardHandCards
@@ -181,7 +187,7 @@ class RuleContext:
         *,
         reason: str,
         source_skill: SkillId | None = None,
-    ) -> Action[tuple[CardId, ...]]:
+    ) -> BoundAction[tuple[CardId, ...]]:
         """Return a lazy draw action with the fixture recycle policy."""
 
         from .actions import DrawCards
@@ -192,7 +198,7 @@ class RuleContext:
 
     def judge(
         self, player: PlayerId, *, reason: str, source_skill: SkillId | None = None
-    ) -> Action[Card]:
+    ) -> BoundAction[Card]:
         from .actions import Judge
 
         return Judge(player=player, reason=reason, source_skill=source_skill).bind(self)
@@ -208,7 +214,7 @@ class RuleContext:
         nature: DamageNature | None = None,
         card: CardId | None = None,
         source_skill: SkillId | None = None,
-    ) -> Action[DamageOutcome]:
+    ) -> BoundAction[DamageOutcome]:
         from .actions import DealDamage
         from .damage import DamageNature
 
@@ -268,42 +274,53 @@ class RuleContext:
         options supplied by the caller, not inferred by the engine.
         """
 
-        from .actions import Action, ActionOption
+        from .actions import Action, ActionOption, BoundAction
 
         available: list[ActionOption[Any]] = []
         for item in options:
-            if not isinstance(item, ActionOption) or not isinstance(item.action, Action):
+            if not isinstance(item, ActionOption) or not isinstance(
+                item.action, (Action, BoundAction)
+            ):
                 msg = "choose_one accepts only ActionOption values built with option()"
                 raise RuleViolation(msg)
-            action = item.action if item.action.bound else item.action.bind(self)
+            if isinstance(item.action, BoundAction):
+                if item.action.context is not self:
+                    msg = "an action bound to another execution scope cannot be offered here"
+                    raise RuleViolation(msg)
+                action = item.action
+            else:
+                action = item.action.bind(self)
             checked = ActionOption(item.label, action, item.detail)
-            if action.available(self):
+            if action.available():
                 available.append(checked)
         if not available:
             msg = f"no legal action is available for {prompt!r}"
             raise RuleViolation(msg)
         if auto_single and len(available) == 1:
-            only = available[0].action
-            if not only.available(self):
+            only = cast(BoundAction[Any], available[0].action)
+            if not only.available():
                 msg = f"the only action for {prompt!r} is no longer available"
                 raise RuleViolation(msg)
-            return await only.execute(self)
+            return await only.execute()
         items = tuple(
             ChoiceOption(
                 item.label,
                 item.action,
                 item.detail,
-                action=item.action.describe(self),
+                action=item.action.describe(),
             )
             for item in available
         )
-        chosen: Action[Any] = await self.choose(
-            player,
-            Options(prompt, items),
-            reason=reason,
-            source_skill=source_skill,
+        chosen = cast(
+            BoundAction[Any],
+            await self.choose(
+                player,
+                Options(prompt, items),
+                reason=reason,
+                source_skill=source_skill,
+            ),
         )
-        if not chosen.available(self):
+        if not chosen.available():
             msg = f"chosen action for {prompt!r} is no longer available"
             raise RuleViolation(msg)
-        return await chosen.execute(self)
+        return await chosen.execute()

@@ -1,6 +1,6 @@
 # ADR-0004：技能绑定上下文、发动归因与浅嵌入作者 DSL 方向
 
-- 状态：方向接受；底层技能上下文、归因 Trace 与惰性 Action / 公共行动语义首段已实现，其余作者 DSL（角色代理、Selector、EventPattern、提交点、RuleQuery 等）仍是设计
+- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义与首个 BoundPlayer 作者纵切片已实现；其余作者 DSL（Selector、EventPattern、完整绑定 self、提交点、RuleQuery 等）仍是设计
 - 日期：2026-12-17
 - 关联：[ADR-0003](0003-domain-operations-and-typed-settlement.md)、[统一设计草案](../proposals/authoring-dsl-draft.md)、[架构说明](../architecture.md)
 
@@ -40,14 +40,22 @@
 
 ### 6. 惰性 Action 与显式 choose_one 首段已实现
 
-新增 `sgs.rules.authoring` 公开入口，仅导出当前真实可用项。`DealDamage`、`DiscardHandCards`、`DrawCards`（由 `draw_with_recycle` 返回）与 `Judge` 是不可变 Action：构造/`available` 无副作用，`describe` 输出策略安全的结构化参数，`execute/await` 重新校验并委托领域结算。绑定到同一局上下文后才可无参 await；禁止跨局，保留到作用域结束后的 SkillContext 绑定 Action 会抛 `InvocationClosedError`。`OptionView.action: ActionView | None` 使策略看到行动种类与公开参数（例如伤害数值/属性、弃牌数量与区域），不暴露内部值或隐藏牌，随决策进入 v4 Trace。
+新增 `sgs.rules.authoring` 公开入口，仅导出当前真实可用项。`DealDamage`、`DiscardHandCards`、`DrawCards`（由 `draw_with_recycle` 返回）与 `Judge` 是冻结 dataclass Action：构造、值比较/哈希、显式 `available(ctx)` 不写状态；`describe` 输出策略安全的结构化参数，纯 `execute(ctx)` 重新校验并委托领域结算。`bind(ctx)` 返回独立 `BoundAction(action, context)`，不再是同一个 dataclass 的可选字段。纯 Action 可独立绑定多局；BoundAction 没有 `bind`，绑定的上下文与 Invocation 结束即拒绝可用性查询、描述归因操作或执行。自动来源技能由绑定上下文解析，不会在纯 Action 中固化后借换绑另用。`OptionView.action: ActionView | None` 使策略看到行动种类与公开参数，不暴露内部值或隐藏牌，随决策进入 v4 Trace。
 
-`option` + `choose_one` 自动排除当前不可用的行动，再使用现有不透明 Choice 询问，取得内部 Action 后在执行前重新检查。显式 `auto_single=True` 允许调用方在仅一个行动可用时直接重新校验并执行，不产生多余决策；默认仍询问。刚烈第二段选项已通过 SkillContext 迁移：ActionView 自动带来源技能，弃牌/伤害可用性由 Action 判断，仅伤害可用时不询问，两选项时标签和决策结构保持兼容。可用不代表效果发生：测试覆盖合法伤害在 before 窗口被防止。当前有伤害、单手牌弃置、摸牌回收与判定四类 Action；其他摸牌路径仍可直接使用引擎或夹具兼容入口。随后补充普通是非原语 `confirm`：显式可读标签编译为 Options，SkillContext 自动归因，不附带发动提交。尚未实现任意 coroutine factory、`choose_dependent`、通用 `when`、`invoke/commit_skill`、atomically committing active choice、PlayerRef 绑定 DSL 或把现有四名武将全部迁到新决策原语。
+`option` + `choose_one` 自动排除当前不可用的行动，再使用现有不透明 Choice 询问，取得内部 Action 后在执行前重新检查。显式 `auto_single=True` 允许调用方在仅一个行动可用时直接重新校验并执行，不产生多余决策；默认仍询问。刚烈第二段选项已通过 SkillContext 迁移：ActionView 自动带来源技能，弃牌/伤害可用性由 Action 判断，仅伤害可用时不询问，两选项时标签和决策结构保持兼容。可用不代表效果发生：测试覆盖合法伤害在 before 窗口被防止。当前有伤害、单手牌弃置、摸牌回收与判定四类 Action；其他摸牌路径仍可直接使用引擎或夹具兼容入口。随后补充普通是非原语 `confirm`：显式可读标签编译为 Options，SkillContext 自动归因，不附带发动提交。普通 `confirm` 仍不附带提交。尚未实现任意 coroutine factory、`choose_dependent`、通用 `when`、`invoke/commit_skill`、atomically committing active choice、完整 Selector/EventPattern 或把现有四名武将全部迁到新决策原语。
+
+### 7. 作者纵切片首段：BoundAction、PlayerRef 与 BoundPlayer
+
+按 2026-12-17 审阅调整优先级：不再先扩底层 Action 种类，而是先让真实武将作者少写内部机制。纯 `Action` 与 `BoundAction` 已分离，后者的上下文参与生命周期但不提供重绑入口；仅同一执行上下文可提交其已绑定选项，换绑或使用另一上下文的选项均被拒绝。关闭 Invocation 后，即使从保留的纯描述重新绑定到旧上下文，也无法绕过 `_ensure_open`。
+
+新增冻结的 `PlayerRef`（稳定座位/角色身份）和 `BoundPlayer`（角色身份 + 当前 `SkillContext` 权限）。`SkillContext.player(id)` 或已有 `BoundPlayer.player(id)` 只在该次发动内取得代理；可读 `id/name/hp/max_hp/alive/hand`（规则作者的可信读视图，不是策略投影），可组合 `damage/draw/discard_hand/choose_one`。关闭后读与行动都抛 `InvocationClosedError`。General 的类元数据仍然只是内容定义，不因角色身份而使用继承代理；真正执行时新签名作者方法的 self 是运行时 `BoundPlayer`，即使技能被非原武将角色获得也读取实际角色。旧方法仍可接收显式 `SkillContext`，迁移期兼容，不声称所有入口都已收口。
+
+刚烈的第二段已改为作者代理写法，`discard_hand` 分开玩家 `prompt`、可选记录 `message`、局部 `key` 与可选嵌套提示；默认局部 key 组成 `standard.ganglie/discard`，`choose_one` 默认 `standard.ganglie/choose_one`，内部来源技能仍自动归因。第一段是否发动仍是显式 Optional 询问并经 ctx，未实现 `invoke/commit_skill`、统一次数扣除、任意观察者 ActionView 投影、Selector 或 EventPattern；制衡、关羽、张飞尚未迁到绑定 self。该测试只改善作者 API 与权限，不增加任何正式规则覆盖。
 
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；更细窗口权限、统一操作结果；无 `DamageDraft` 旧名兼容负担。
-2. 在现已落地的 Action / `choose_one` 上继续实现 PlayerRef/受限 self 绑定拥有者、加载更丰富行动结果的结构化语义、领域 Selector、显式 confirm/依赖 Decision；逐步迁移真实武将验证而非只做示例。`RuleContext` 后续按能力分命名空间，避免继续堆成 God Object。
+2. 扩展 BoundPlayer 的首个作者纵切片：进一步用受限 self 隐藏刚烈第一段仍需显式传递的 `SkillContext`，将文字/局部 key 接口推广到制衡与其他技能，并按观察者投影 ActionView；随后再增加领域 Selector、依赖 Decision 与提交点。`RuleContext` 后续按能力分命名空间，避免继续堆成 God Object。
 3. 提交点与次数规则、EventPattern、Skill 多能力/共享技能、类型化 RuleQuery。
 4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。
 

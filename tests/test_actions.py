@@ -13,6 +13,7 @@ from sgs.contracts.trace import DecisionRecord, EventRecord
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.authoring import (
     Action,
+    BoundAction,
     DamageEditor,
     DamageNature,
     DamageTiming,
@@ -46,7 +47,7 @@ def test_damage_action_is_lazy_reusable_immutable_and_describes_safe_intent() ->
         card=CardId(1),
         source_skill=SkillId("test.fire"),
     )
-    assert not action.bound
+    assert isinstance(action, DealDamage) and not isinstance(action, BoundAction)
     assert runtime.state.snapshot() == before and recorder.records == []
     view = action.describe()
     assert view == ActionView(
@@ -64,13 +65,13 @@ def test_damage_action_is_lazy_reusable_immutable_and_describes_safe_intent() ->
     assert "1" not in {name for name, _value in view.parameters if name == "card"}
 
     bound = action.bind(ctx)
-    assert bound is not action and bound.bound and not action.bound
+    assert isinstance(bound, BoundAction) and bound.action is action and bound.bound
     assert runtime.state.snapshot() == before and recorder.records == []
     assert bound.available()
     assert runtime.state.snapshot() == before and recorder.records == []
     with pytest.raises(AttributeError):
         field = "amount"
-        setattr(bound, field, 3)
+        setattr(bound.action, field, 3)
     outcome = drive(runtime, bound)
     assert outcome.dealt == 2 and outcome.nature is DamageNature.FIRE
     assert runtime.state.players[P2].health == 2
@@ -105,10 +106,10 @@ def test_action_availability_is_pure_and_execution_revalidates_state() -> None:
         drive(runtime, action)
     assert runtime.state.snapshot() == snapshot and len(recorder.records) == after_external
     assert after_external > recorded
-    other_runtime, _rules2, _recorder2 = build_runtime(generals=("关羽", "张飞"))
-    with pytest.raises(RuleViolation, match="one game"):
-        action.bind(RuleContext.wrap(other_runtime))
-    with pytest.raises(RuleViolation, match="not bound"):
+    assert isinstance(action, BoundAction)
+    with pytest.raises(AttributeError):
+        cast(Any, action).bind(RuleContext.wrap(runtime))  # a bound scope is never rebound
+    with pytest.raises(RuleViolation, match="needs a RuleContext"):
         drive(runtime, DealDamage(source=P1, target=P2, amount=1).execute())
 
 
@@ -125,8 +126,8 @@ def test_discard_action_lazy_availability_and_description() -> None:
         reason="probe move",
         decision_reason="probe_choice",
     )
-    assert isinstance(action, DiscardHandCards) and isinstance(action, Action)
-    assert action.bound and action.available()
+    assert isinstance(action, BoundAction) and isinstance(action.action, DiscardHandCards)
+    assert isinstance(action.action, Action) and action.bound and action.available()
     assert recorder.records == []
     assert action.describe() == ActionView(
         "discard_cards",
@@ -178,7 +179,7 @@ def test_choose_one_filters_actions_intersects_private_values_and_traces_public_
     discard = ctx.discard_hand_cards(
         P2, count=1, prompt="select discard", reason="probe discard", decision_reason="probe_inner"
     )
-    assert isinstance(discard, DiscardHandCards)
+    assert isinstance(discard, BoundAction) and isinstance(discard.action, DiscardHandCards)
     chosen = drive(
         runtime,
         ctx.choose_one(
@@ -402,7 +403,7 @@ def test_judge_action_is_lazy_checks_available_pile_and_publishes_typed_fact() -
     action = ctx.judge(P2, reason="probe judge", source_skill=SkillId("test.judge"))
     assert action.available() and recorder.records == []
     assert action.describe() == ActionView("judge", (("player", 2), ("source_skill", "test.judge")))
-    drawn = action.execute(ctx)
+    drawn = action.execute()
     card = drive(runtime, drawn)
     assert runtime.state.hand(P2) == () and card.id not in runtime.state.hand(P2)
     facts = [

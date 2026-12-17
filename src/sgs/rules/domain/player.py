@@ -1,0 +1,155 @@
+"""Author-facing player references bound to one skill invocation.
+
+``PlayerRef`` is a stable, serializable identity. ``BoundPlayer`` combines that
+identity with a live ``SkillContext`` permission: it is a short-lived author
+proxy, not a General instance and not a second source of runtime state. Once
+the invocation closes, its operations raise ``InvocationClosedError``.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
+
+from sgs.contracts.ids import CardId, PlayerId
+
+from .errors import RuleViolation
+
+if TYPE_CHECKING:
+    from .actions import ActionOption, BoundAction
+    from .damage import DamageNature, DamageOutcome
+    from .skill import SkillContext
+
+
+@dataclass(frozen=True, slots=True)
+class PlayerRef:
+    """Stable reference to one seat/role, independent of execution permission."""
+
+    id: PlayerId
+
+    def __post_init__(self) -> None:
+        if isinstance(self.id, bool) or not isinstance(self.id, int):
+            msg = f"invalid player reference {self.id!r}"
+            raise ValueError(msg)
+
+
+@dataclass(frozen=True, slots=True)
+class BoundPlayer:
+    """A role reference combined with the active skill scope acting through it."""
+
+    ref: PlayerRef
+    _context: SkillContext
+
+    @property
+    def id(self) -> PlayerId:
+        return self.ref.id
+
+    @property
+    def name(self) -> str:
+        self._context._ensure_open()
+        return self._context.player_name(self.id)
+
+    @property
+    def hp(self) -> int:
+        self._context._ensure_open()
+        return self._context.health(self.id)
+
+    @property
+    def max_hp(self) -> int:
+        self._context._ensure_open()
+        return self._context.max_health(self.id)
+
+    @property
+    def alive(self) -> bool:
+        self._context._ensure_open()
+        return self._context.is_alive(self.id)
+
+    @property
+    def hand(self) -> tuple[CardId, ...]:
+        """Trusted rule-author view; do not forward private IDs to policies."""
+
+        self._context._ensure_open()
+        return self._context.hand(self.id)
+
+    def player(self, player: PlayerId) -> BoundPlayer:
+        """Bind another role to the same active invocation for passing as a target."""
+
+        return self._context.player(player)
+
+    def _scoped_key(self, kind: str, key: str | None) -> str:
+        local = kind if key is None else key
+        if not isinstance(local, str) or not local.strip():
+            msg = "author key must be a non-empty string when provided"
+            raise RuleViolation(msg)
+        return f"{self._context.skill}/{local}"
+
+    def damage(
+        self,
+        target: BoundPlayer | PlayerRef,
+        amount: int,
+        *,
+        nature: DamageNature | None = None,
+    ) -> BoundAction[DamageOutcome]:
+        self._context._ensure_open()
+        return self._context.damage(
+            self.id,
+            _target_id(target),
+            amount,
+            nature=nature,
+        )
+
+    def discard_hand(
+        self,
+        count: int | tuple[int, int],
+        *,
+        prompt: str,
+        message: str | None = None,
+        key: str | None = None,
+        options_prompt: str | None = None,
+    ) -> BoundAction[tuple[CardId, ...]]:
+        """Discard from this player's hand with author-facing text and local key."""
+
+        self._context._ensure_open()
+        if not isinstance(prompt, str) or not prompt.strip():
+            msg = "discard_hand needs a non-empty player prompt"
+            raise RuleViolation(msg)
+        visible_message = prompt if message is None else message
+        nested_prompt = prompt if options_prompt is None else options_prompt
+        return self._context.discard_hand_cards(
+            self.id,
+            count=count,
+            prompt=prompt,
+            options_prompt=nested_prompt,
+            decision_reason=self._scoped_key("discard", key),
+            reason=visible_message,
+            actor=self.id,
+        )
+
+    def draw(self, count: int, *, message: str | None = None) -> BoundAction[tuple[CardId, ...]]:
+        self._context._ensure_open()
+        reason = f"{self.name}摸{count}张牌" if message is None else message
+        return self._context.draw_with_recycle(self.id, count, reason=reason)
+
+    async def choose_one(
+        self, prompt: str, *options: ActionOption[Any], auto_single: bool = False
+    ) -> Any:
+        self._context._ensure_open()
+        return await self._context.choose_one(
+            self.id,
+            prompt,
+            *options,
+            reason=self._scoped_key("choose_one", None),
+            auto_single=auto_single,
+        )
+
+
+def _target_id(target: BoundPlayer | PlayerRef) -> PlayerId:
+    if isinstance(target, BoundPlayer):
+        return target.id
+    if isinstance(target, PlayerRef):
+        return target.id
+    msg = f"expected a BoundPlayer or PlayerRef, got {type(target).__name__}"
+    raise RuleViolation(msg)
+
+
+__all__ = ["BoundPlayer", "PlayerRef"]

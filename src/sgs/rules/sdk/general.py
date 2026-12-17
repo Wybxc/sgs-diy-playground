@@ -35,6 +35,7 @@ from sgs.contracts.ids import PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
 from sgs.rules.domain.context import RuleContext
 from sgs.rules.domain.damage import typed_window
+from sgs.rules.domain.player import BoundPlayer, PlayerRef
 from sgs.rules.domain.skill import SkillContext
 from sgs.rules.domain.view import ViewContext
 
@@ -65,7 +66,9 @@ class _Capability:
 @dataclass(slots=True)
 class _SkillBuilder:
     display_name: str
-    parts: list[tuple[_Capability, Callable[..., Any]]] = field(default_factory=list)
+    parts: list[tuple[_Capability, Callable[..., Any], Callable[..., Any]]] = field(
+        default_factory=list
+    )
 
 
 @dataclass(frozen=True)
@@ -231,7 +234,7 @@ class General:
             elif builder.display_name != capability.display_name:
                 msg = f"general {name}: skill {capability.skill_id} has conflicting display names"
                 raise ContentError(msg)
-            builder.parts.append((capability, bound))
+            builder.parts.append((capability, bound, raw))
 
         skills = tuple(
             _compile_skill(name, skill_id, builder) for skill_id, builder in builders.items()
@@ -246,7 +249,16 @@ class General:
         return CompiledGeneral(definition=definition, skills=skills)
 
 
-def _trigger_handler(bound: Callable[..., Any], skill: SkillId) -> TriggerHandler:
+def _trigger_handler(
+    bound: Callable[..., Any], raw: Callable[..., Any], skill: SkillId
+) -> TriggerHandler:
+    # New author methods annotate their first parameter as BoundPlayer and
+    # receive the live role proxy. Existing methods keep their explicit
+    # SkillContext parameter and compiled shell self during migration.
+    parameters = list(inspect.signature(raw).parameters.values())
+    bound_self = parameters[0].annotation in {"BoundPlayer", BoundPlayer}
+    takes_context = len(parameters) == 3
+
     async def handle(runtime: Any, event: Any, player: PlayerId, instance: int | None) -> None:
         scope = runtime.current_invocation
         if (
@@ -267,7 +279,15 @@ def _trigger_handler(bound: Callable[..., Any], skill: SkillId) -> TriggerHandle
             invocation=scope.id,
         )
         typed = typed_window(event)
-        await bound(ctx, event if typed is None else typed)
+        payload = event if typed is None else typed
+        if bound_self:
+            actor = BoundPlayer(PlayerRef(player), ctx)
+            if takes_context:
+                await raw(actor, ctx, payload)
+            else:
+                await raw(actor, payload)
+        else:
+            await bound(ctx, payload)
 
     return handle
 
@@ -318,14 +338,14 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
     def fail(detail: str) -> ContentError:
         return ContentError(f"{label}: {detail}")
 
-    for capability, bound in builder.parts:
+    for capability, bound, raw in builder.parts:
         part = capability.part
         if part == "trigger":
             if not inspect.iscoroutinefunction(bound):
                 raise fail("a trigger handler must be async")
             triggers.append(
                 TriggerSpec(
-                    capability.timing, capability.priority, _trigger_handler(bound, skill_id)
+                    capability.timing, capability.priority, _trigger_handler(bound, raw, skill_id)
                 )
             )
         elif part == "view_as":

@@ -52,9 +52,9 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 ## Action 与显式选择首段
 
-`sgs.rules.authoring` 是已实现接口的稳定公开入口（只导出真实可用项）。领域层的 `DealDamage` 与 `DiscardHandCards` 是冻结 dataclass Action：构造与 `available()` 只检查、不写状态；`describe()` 返回不含闭包、隐藏牌 ID 或引擎结构的 `ActionView`；`await`/`execute(ctx)` 必须重新校验并走原领域结算。对象可绑定到同一局的 `RuleContext` 或 `SkillContext`，禁止跨局执行；发动结束后保留的已绑定 Action 也被拒绝。Action 是可复用描述，每次执行都是一次新结算；它不替代 one-shot Effect，决策与随机仍由引擎 Effect Handler 处理。
+`sgs.rules.authoring` 是已实现接口的稳定公开入口（只导出真实可用项）。`DealDamage`、`DiscardHandCards` 等是冻结且按完整行动参数比较的 dataclass Action：构造与显式 `available(ctx)` 只检查、不写状态；`describe()` 返回不含闭包、隐藏牌 ID 或引擎结构的 `ActionView`；执行必须重新校验。`bind(ctx)` 返回独立且不可重绑的 `BoundAction(action, context)`；`RuleContext`/`SkillContext` 工厂返回该类绑定句柄，作用域关闭后它的可用性、执行和由上下文派生的归因均不可绕过。纯 Action 可以独立绑定不同对局，每次执行都是新结算；不替代 one-shot Effect。
 
-`RuleContext/SkillContext` 的 `damage`、`discard_hand_cards`、`draw_with_recycle` 与 `judge` 返回四类惰性 Action，仍支持原 `await` 写法；其他夹具摸牌路径仍可直接使用引擎或夹具兼容入口。`DealDamage` 的公开描述明确省略物理牌 ID（可能关联隐藏手牌）。`option(label, action)` 与 `choose_one` 先检查每个 Action 的纯可用性，排除不可用项再询问策略，私有不透明句柄仍解析为 Action；选中后重新检查可用性再执行。可用不代表成功：例如合法伤害仍可被 before 窗口防止。策略/轨迹看到 `OptionView.action`，而任意 coroutine factory、`confirm`、依赖选择、通用 `when`、`When` 提交及更多行动类型尚未实现。制衡的弃牌和摸牌现返回绑定的 Action，仍以原 await 写法组合；刚烈的“弃牌或受伤”选择已迁移到 `choose_one`，公开决策视图含两种 ActionView，且 `auto_single=True` 在仅伤害合法时保持不额外询问。没有宣称完整 DSL 迁移已经完成。
+`RuleContext/SkillContext` 的 `damage`、`discard_hand_cards`、`draw_with_recycle` 与 `judge` 返回四类惰性 Action，仍支持原 `await` 写法；其他夹具摸牌路径仍可直接使用引擎或夹具兼容入口。`DealDamage` 的公开描述明确省略物理牌 ID（可能关联隐藏手牌）。`option(label, action)` 与 `choose_one` 先检查每个 Action 的纯可用性，排除不可用项再询问策略，私有不透明句柄仍解析为 Action；选中后重新检查可用性再执行。可用不代表成功：例如合法伤害仍可被 before 窗口防止。策略/轨迹看到 `OptionView.action`；其他上下文的绑定选项不会被接受。`PlayerRef` 是稳定角色引用，`BoundPlayer` 把该引用与活跃 `SkillContext` 组合为作者代理；新签名技能的运行时 `self` 是该代理，可读取 `id/name/hp/max_hp/alive/hand` 或创建惰性 `damage/draw/discard_hand/choose_one`，归因来自当前执行上下文，关闭后不再可用。刚烈第二段采用该写法并把玩家提示、记录消息和局部 key 分开；第一段 Optional 与 `SkillContext` 参数仍在迁移期保留。任意 coroutine factory、完整受限 self、Selector/`EventPattern`、依赖选择与 `invoke/commit_skill` 尚未实现。
 
 ## 仍需补全的架构工作
 

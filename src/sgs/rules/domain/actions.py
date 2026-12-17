@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Generator
-from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Any, Self
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
 
 from sgs.contracts.action import ActionView
 from sgs.contracts.choice import ChoiceOption, Options, Subset
@@ -26,49 +26,37 @@ if TYPE_CHECKING:
     from .damage import DamageOutcome
 
 
-@dataclass(frozen=True, slots=True)
+def _require_context(ctx: RuleContext | None) -> RuleContext:
+    from .context import RuleContext
+
+    if not isinstance(ctx, RuleContext):
+        msg = "an action needs a RuleContext; call action.bind(ctx)"
+        raise RuleViolation(msg)
+    return ctx
+
+
 class Action[T](ABC):
-    """A reusable, immutable domain intent; each await performs a fresh execution."""
+    """An immutable, reusable domain description containing no game state.
 
-    _context: RuleContext | None = field(
-        default=None, repr=False, compare=False, hash=False, kw_only=True
-    )
+    Binding produces a separate :class:`BoundAction` tied to one execution
+    scope. A pure action may be bound more than once to different games; a
+    bound one has no rebind API and becomes unusable when its scope closes.
+    """
 
-    @property
-    def bound(self) -> bool:
-        return self._context is not None
-
-    def bind(self: Self, ctx: RuleContext) -> Self:
-        """Return an equivalent action bound to this context, without side effects."""
+    def bind(self, ctx: RuleContext) -> BoundAction[T]:
+        """Bind this description to an execution scope, without side effects."""
 
         from .context import RuleContext
 
         if not isinstance(ctx, RuleContext):
             msg = f"an action can only bind a RuleContext, got {type(ctx).__name__}"
             raise TypeError(msg)
-        if self._context is not None and self._context._engine is not ctx._engine:
-            msg = "an action bound to one game cannot be rebound to another"
-            raise RuleViolation(msg)
-        return replace(self, _context=ctx)
+        return BoundAction(self, ctx)
 
-    def _resolve_context(self, ctx: RuleContext | None) -> RuleContext:
-        if self._context is not None:
-            if ctx is not None and ctx._engine is not self._context._engine:
-                msg = "an action cannot execute against a different game"
-                raise RuleViolation(msg)
-            selected = self._context
-        elif ctx is not None:
-            selected = ctx
-        else:
-            msg = f"{type(self).__name__} is not bound; call bind(ctx) or execute(ctx)"
-            raise RuleViolation(msg)
-        selected._ensure_open()
-        return selected
+    def available(self, ctx: RuleContext | None) -> bool:
+        """Pure legality pre-check against an explicit context."""
 
-    def available(self, ctx: RuleContext | None = None) -> bool:
-        """Pure legality pre-check; true does not promise the action will succeed."""
-
-        selected = self._resolve_context(ctx)
+        selected = _require_context(ctx)
         try:
             self._is_available(selected)
         except RuleViolation:
@@ -81,23 +69,53 @@ class Action[T](ABC):
 
     @abstractmethod
     def describe(self, ctx: RuleContext | None = None) -> ActionView:
-        """Return the policy-safe semantic description of this intent."""
+        """Return the semantic description; attribution resolves from ``ctx``."""
 
     async def execute(self, ctx: RuleContext | None = None) -> T:
-        """Revalidate in the selected game and perform the domain operation."""
+        """Execute against an explicit context without retaining a binding."""
 
-        selected = self._resolve_context(ctx)
+        selected = _require_context(ctx)
+        selected._ensure_open()
         return await self._execute(selected)
 
     @abstractmethod
     async def _execute(self, ctx: RuleContext) -> T:
         """Perform the operation; implementations must revalidate legality."""
 
+
+@dataclass(frozen=True, slots=True)
+class BoundAction[T]:
+    """An action tied to one context and invocation; deliberately not rebindable."""
+
+    action: Action[T]
+    context: RuleContext = field(repr=False, compare=False, hash=False)
+
+    @property
+    def bound(self) -> bool:
+        return True
+
+    def available(self) -> bool:
+        """Check this bound action; a closed invocation is an error, not a false option."""
+
+        self.context._ensure_open()
+        return self.action.available(self.context)
+
+    def describe(self) -> ActionView:
+        """Describe this bound intent, including its scope-derived attribution."""
+
+        return self.action.describe(self.context)
+
+    async def execute(self) -> T:
+        """Revalidate the still-open scope and perform a fresh settlement."""
+
+        self.context._ensure_open()
+        return await self.action.execute(self.context)
+
     def __await__(self) -> Generator[Any, Any, T]:
         return self.execute().__await__()
 
 
-@dataclass(frozen=True, slots=True, eq=False)
+@dataclass(frozen=True, slots=True)
 class DealDamage(Action["DamageOutcome"]):
     source: PlayerId | None
     target: PlayerId
@@ -192,7 +210,7 @@ def validate_discard_request(
     return minimum, maximum, hand
 
 
-@dataclass(frozen=True, slots=True, eq=False)
+@dataclass(frozen=True, slots=True)
 class DiscardHandCards(Action[tuple[CardId, ...]]):
     """Choose cards from exactly one living player's hand, then discard atomically."""
 
@@ -258,7 +276,7 @@ class DiscardHandCards(Action[tuple[CardId, ...]]):
         return chosen
 
 
-@dataclass(frozen=True, slots=True, eq=False)
+@dataclass(frozen=True, slots=True)
 class DrawCards(Action[tuple[CardId, ...]]):
     """Draw cards from the deck, recycling the discard pile when required."""
 
@@ -310,7 +328,7 @@ class DrawCards(Action[tuple[CardId, ...]]):
         )
 
 
-@dataclass(frozen=True, slots=True, eq=False)
+@dataclass(frozen=True, slots=True)
 class Judge(Action["Card"]):
     """Reveal a judgment card, publish its public fact, then discard it."""
 
@@ -359,18 +377,20 @@ class Judge(Action["Card"]):
 
 @dataclass(frozen=True, slots=True)
 class ActionOption[T]:
-    """One labelled choice of action; its public view is derived from describe()."""
+    """One labelled offer; an Action is bound to the offering scope when chosen."""
 
     label: str
-    action: Action[T]
+    action: Action[T] | BoundAction[T]
     detail: str = ""
 
 
-def option[T](label: str, action: Action[T], *, detail: str = "") -> ActionOption[T]:
+def option[T](
+    label: str, action: Action[T] | BoundAction[T], *, detail: str = ""
+) -> ActionOption[T]:
     if not label.strip():
         msg = "an action option needs a non-empty player-visible label"
         raise ValueError(msg)
-    if not isinstance(action, Action):
+    if not isinstance(action, (Action, BoundAction)):
         msg = "option() requires a domain Action"
         raise TypeError(msg)
     return ActionOption(label, action, detail)
@@ -379,6 +399,7 @@ def option[T](label: str, action: Action[T], *, detail: str = "") -> ActionOptio
 __all__ = [
     "Action",
     "ActionOption",
+    "BoundAction",
     "DealDamage",
     "DiscardHandCards",
     "DrawCards",

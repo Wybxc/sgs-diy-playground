@@ -15,13 +15,14 @@ from sgs.contracts.choice import Choice
 from sgs.contracts.ids import CardId, InvocationId, PlayerId, SkillId
 
 from .context import RuleContext
-from .errors import InvocationClosedError
+from .errors import InvocationClosedError, RuleViolation
 
 if TYPE_CHECKING:
     from sgs.engine.state import Card
 
-    from .actions import Action, ActionOption
+    from .actions import ActionOption, BoundAction
     from .damage import DamageNature, DamageOutcome
+    from .player import BoundPlayer
 
 
 class SkillContext(RuleContext):
@@ -75,6 +76,22 @@ class SkillContext(RuleContext):
     def _attribute(self, source_skill: SkillId | None) -> SkillId:
         return self._skill if source_skill is None else source_skill
 
+    def player(self, player: PlayerId) -> BoundPlayer:
+        """Return an author proxy for a known player, bound to this invocation."""
+
+        self._ensure_open()
+        if player not in self._engine.state.players:
+            msg = f"unknown player {player!r}"
+            raise RuleViolation(msg)
+        from .player import BoundPlayer, PlayerRef
+
+        return BoundPlayer(PlayerRef(player), self)
+
+    def _bound_source_skill(self) -> SkillId:
+        # Bound actions resolve attribution from their current execution scope.
+        # The pure Action never stores this invocation-derived value.
+        return self._skill
+
     def set_counter(self, player: PlayerId, instance: int, name: str, value: int) -> int:
         self._ensure_open()
         return super().set_counter(player, instance, name, value)
@@ -125,7 +142,7 @@ class SkillContext(RuleContext):
         source_skill: SkillId | None = None,
         actor: PlayerId | None = None,
         options_prompt: str = "选择要弃置的手牌",
-    ) -> Action[tuple[CardId, ...]]:
+    ) -> BoundAction[tuple[CardId, ...]]:
         self._ensure_open()
         from .actions import DiscardHandCards
 
@@ -135,7 +152,7 @@ class SkillContext(RuleContext):
             prompt=prompt,
             reason=reason,
             decision_reason=decision_reason,
-            source_skill=self._attribute(source_skill),
+            source_skill=source_skill,
             actor=actor,
             options_prompt=options_prompt,
         ).bind(self)
@@ -147,7 +164,7 @@ class SkillContext(RuleContext):
         *,
         reason: str,
         source_skill: SkillId | None = None,
-    ) -> Action[tuple[CardId, ...]]:
+    ) -> BoundAction[tuple[CardId, ...]]:
         self._ensure_open()
         from .actions import DrawCards
 
@@ -155,18 +172,16 @@ class SkillContext(RuleContext):
             player=player,
             count=count,
             reason=reason,
-            source_skill=self._attribute(source_skill),
+            source_skill=source_skill,
         ).bind(self)
 
     def judge(
         self, player: PlayerId, *, reason: str, source_skill: SkillId | None = None
-    ) -> Action[Card]:
+    ) -> BoundAction[Card]:
         self._ensure_open()
         from .actions import Judge
 
-        return Judge(player=player, reason=reason, source_skill=self._attribute(source_skill)).bind(
-            self
-        )
+        return Judge(player=player, reason=reason, source_skill=source_skill).bind(self)
 
     def damage(
         self,
@@ -177,7 +192,7 @@ class SkillContext(RuleContext):
         nature: DamageNature | None = None,
         card: CardId | None = None,
         source_skill: SkillId | None = None,
-    ) -> Action[DamageOutcome]:
+    ) -> BoundAction[DamageOutcome]:
         self._ensure_open()
         from .actions import DealDamage
         from .damage import DamageNature
@@ -188,7 +203,7 @@ class SkillContext(RuleContext):
             amount=amount,
             nature=DamageNature.NORMAL if nature is None else nature,
             card=card,
-            source_skill=self._attribute(source_skill),
+            source_skill=source_skill,
         ).bind(self)
 
     async def confirm(

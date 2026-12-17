@@ -282,9 +282,9 @@ def test_ganglie_non_heart_lets_damage_source_choose_to_discard_two_cards() -> N
         observation: Observation, request: DecisionRequest, view: ChoiceView
     ) -> Selection:
         del observation
-        if request.context.reason == "ganglie_choice":
+        if request.context.reason == "standard.ganglie/choose_one":
             return pick(option_named(view, "弃置两张手牌"))
-        if request.context.reason == "ganglie_discard":
+        if request.context.reason == "standard.ganglie/discard":
             assert view.kind == "subset" and (view.minimum, view.maximum) == (2, 2)
             return Selection("list", items=tuple(pick(option.handle) for option in view.options))
         raise AssertionError(f"unexpected decision {request.context.reason}")
@@ -314,8 +314,8 @@ def test_ganglie_non_heart_lets_damage_source_choose_to_discard_two_cards() -> N
     decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
     assert [(int(record.player), record.context) for record in decisions] == [
         (2, "ganglie_activate"),
-        (1, "ganglie_choice"),
-        (1, "ganglie_discard"),
+        (1, "standard.ganglie/choose_one"),
+        (1, "standard.ganglie/discard"),
     ]
     assert all(record.source_skill == GANGLIE for record in decisions)
     events = [record for record in recorder.records if isinstance(record, EventRecord)]
@@ -333,7 +333,7 @@ def test_ganglie_damage_option_deals_nested_damage_from_xiahou_dun() -> None:
         observation: Observation, request: DecisionRequest, view: ChoiceView
     ) -> Selection:
         del observation
-        if request.context.reason == "ganglie_choice":
+        if request.context.reason == "standard.ganglie/choose_one":
             return pick(option_named(view, "受到"))
         raise AssertionError(f"unexpected decision {request.context.reason}")
 
@@ -375,7 +375,7 @@ def test_ganglie_damage_option_deals_nested_damage_from_xiahou_dun() -> None:
     decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
     assert [record.context for record in decisions] == [
         "ganglie_activate",
-        "ganglie_choice",
+        "standard.ganglie/choose_one",
     ]
     choice_record = decisions[1]
     assert choice_record.source_skill == GANGLIE

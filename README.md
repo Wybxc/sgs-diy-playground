@@ -5,7 +5,7 @@
 ## 现在能做什么
 
 - 面向作者的领域层：武将只依赖 SDK、领域操作与公共契约，不直接接引擎运行时、牌区或事件 payload；`RuleContext` 提供受控领域操作，`SkillContext` 绑定当前技能拥有者、授予实例与发动作用域，自动传播技能归因并拒绝作用域结束后的操作。伤害提案不可变，写入由窗口内 `DamageEditor` 独占，结果区分即时扣血与最终体力。
-- 行动语义首段：`sgs.rules.authoring` 公开当前已实现的作者接口；`DealDamage`/`DiscardHandCards`/`DrawCards`/`Judge` 是不可变惰性 Action，可检查可用性、给出不含隐藏牌的 `ActionView`，执行时重新校验。`choose_one` 只向策略提供当前可用行动，自动过滤不可用选项，并记录其结构化语义；`ActionView` 是 Trace v4 的公共契约。
+- 行动语义首段：`sgs.rules.authoring` 公开当前已实现的作者接口；`DealDamage`/`DiscardHandCards`/`DrawCards`/`Judge` 是不可变惰性 Action，可检查可用性、给出不含隐藏牌的 `ActionView`，执行时重新校验。`choose_one` 只向策略提供当前可用行动，自动过滤不可用选项，并记录其结构化语义；`ActionView` 是 Trace v4 的公共契约。纯 Action 与不可重绑的 `BoundAction` 已分离；`PlayerRef`/`BoundPlayer` 将稳定角色身份与短生命周期技能权限组合，刚烈的第二段弃牌或受伤已用绑定 `self`/`source` 写成 `source.choose_one(... source.discard_hand(...) self.damage(...))`，关闭 Invocation 后代理读与行动均拒绝。
 - 无事件循环的 one-shot Effect 驱动：`src/sgs/effects`。规则与策略使用不同的处理器，未知效果显式报错。
 - 规则侧 `Choice`／公开 `ChoiceView` 分离：选项句柄按决策签发，不含内部值或谓词；策略返回纯数据 `Selection`，规则再次校验。
 - 私有状态、原子批量移牌、嵌套事件与父事件链、调度器、修正器确定性组合、技能授予实例。
@@ -30,7 +30,7 @@
 | 规则无关内核 | `sgs.engine` | 只依赖 `effects`、`contracts`，不导入规则、策略或轨迹 |
 | 三国杀领域操作 | `sgs.rules.domain` | `RuleContext`、只读 `ViewContext`、类型化伤害窗口与弃牌/判定/回复等领域操作；当前语义仍为夹具配置 |
 | 武将作者 API、规则 SDK 与内容快照 | `sgs.rules.sdk`、`sgs.rules.domain` | `General` 子类编译为不可变定义；`SkillContext` 绑定发动并自动归因；扩展包、依赖校验与 `RuleBook` |
-| 作者体验与行动语义 | `sgs.rules.authoring`；[设计草案](docs/proposals/authoring-dsl-draft.md) | 已实现伤害/弃牌/摸牌/判定 Action、ActionView、`choose_one` 与普通 `confirm` 首段；刚烈已迁移第二段动作选择。角色代理、Selector、EventPattern、提交点等仍是设计，不冒充已实现 API |
+| 作者体验与行动语义 | `sgs.rules.authoring`；[设计草案](docs/proposals/authoring-dsl-draft.md) | 已实现伤害/弃牌/摸牌/判定 Action、ActionView、`choose_one`、普通 `confirm` 与首个 `PlayerRef`/`BoundPlayer`/`BoundAction` 作者纵切片；刚烈第二段用绑定玩家代理择优并分开玩家提示、结算消息和局部 key，第一段仍过渡使用显式 ctx。Selector、EventPattern、完整绑定 self、提交点等仍是设计，不冒充已实现 API |
 | 可信扩展装载 | `sgs.rules.sdk.loader`（`sgs.extensions` 兼容导出） | 按源码 SHA-256 隔离模块名；不提供安全沙箱 |
 | 武将内容 | 顶层 `generals/`，在 `src/sgs` 之外 | 一名武将＝一个类，技能是该类的装饰方法；模拟器不导入具体武将 |
 | 策略 | `sgs.strategy` | 只能用 `contracts` 与自身 SDK，禁止导入 `engine`、`rules` |
@@ -59,7 +59,7 @@ class ZhangFei(General):
 
 内容包在 `__init__.py` 导出 `SGS_EXTENSION: ExtensionPackage`，用 `ExtensionPackage.from_generals(name=..., version=..., generals=(GuanYu, ZhangFei, ...))` 显式选择类；也可精确依赖其他包摘要。装载器计算目录全部 `.py` 的 SHA-256，在唯一模块名下导入，再由 `ContentRegistry.resolve()` 检查缺失依赖、摘要不符、重复技能 ID、重复武将及引用未实现技能。完整示例见 [generals/](generals/README.md) 与 `tests/extension_examples/two_generals`。设计决定见 [ADR-0002](docs/adr/0002-general-as-a-class.md)，对无名杀的参考与边界见 [参考记录](docs/references/noname.md)。
 
-现在武将类只依赖领域 API，夹具内置操作已委托给领域层；但这些操作的语义仍是**非官方夹具配置**，不是完整官方规则。已实现结构化 Trace 与技能归因首段，但 `started/completed` 仅表示处理器进入/返回，不等于发动提交或收益。统一浅嵌入作者 DSL（角色代理、惰性 Action、领域选择器、事件模式、提交点等）只是[已记录的方向草案](docs/proposals/authoring-dsl-draft.md)。正式卡牌定义、泛型类型化事件、完整结算权限、行动语义、查询类型、策略知识库与覆盖门禁的后续阶段仍未完成，进程内加载也不是不可信代码隔离。完整开发边界见 [docs/architecture.md](docs/architecture.md)；领域层决定及其修订见 [ADR-0003](docs/adr/0003-domain-operations-and-typed-settlement.md)、[ADR-0004](docs/adr/0004-skill-context-invocation-and-authoring-direction.md)；持续目标、当前基线和逐项状态见 [docs/adr/0001-complete-mvp-goal.md](docs/adr/0001-complete-mvp-goal.md) 与 [MVP 推进表](rulesets/standard-military/ROADMAP.md)。
+现在武将类只依赖领域 API，夹具内置操作已委托给领域层；但这些操作的语义仍是**非官方夹具配置**，不是完整官方规则。已实现结构化 Trace 与技能归因首段，但 `started/completed` 仅表示处理器进入/返回，不等于发动提交或收益。统一浅嵌入作者 DSL 的方向见[设计草案](docs/proposals/authoring-dsl-draft.md)：惰性 Action 与首个绑定角色代理纵切片已实现，其余仍是设计。正式卡牌定义、泛型类型化事件、完整结算权限、行动语义、查询类型、策略知识库与覆盖门禁的后续阶段仍未完成，进程内加载也不是不可信代码隔离。完整开发边界见 [docs/architecture.md](docs/architecture.md)；领域层决定及其修订见 [ADR-0003](docs/adr/0003-domain-operations-and-typed-settlement.md)、[ADR-0004](docs/adr/0004-skill-context-invocation-and-authoring-direction.md)；持续目标、当前基线和逐项状态见 [docs/adr/0001-complete-mvp-goal.md](docs/adr/0001-complete-mvp-goal.md) 与 [MVP 推进表](rulesets/standard-military/ROADMAP.md)。
 
 ## 运行
 
