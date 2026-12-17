@@ -1,0 +1,1358 @@
+{
+  "schema": "sgs.s0.target-card-manifest/1",
+  "status": "structure-locked-effects-pending",
+  "ruleset": "standard-military",
+  "baseline": "bahamut-2018.3-16",
+  "scope": "历史基线八人身份局牌堆结构；不是执行清单或规则覆盖证明。",
+  "structural_sources": [
+    {
+      "url": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=129",
+      "title": "【心得】各模式牌堆資料（第一篇，身分牌堆）",
+      "author_display": "虛空",
+      "account": "shecon",
+      "published": "2018-07-09",
+      "accessed": "2026-12-17",
+      "usage": "补充帖仅用于逐张结构与数量；未复制原文。"
+    }
+  ],
+  "cross_checks": [
+    {
+      "artifact": "manifest/cards.candidate.json",
+      "result": "现代候选160张与历史身份列表规范化后完全一致，仅少方块5木牛流马。"
+    },
+    {
+      "artifact": "docs/references/noname.md",
+      "result": "无名杀 standard.js 108 项一致；extra.js 53项仅额外木牛流马。"
+    }
+  ],
+  "normalization": [
+    "繁体牌名转项目统一简体牌名，仅作名称归一。",
+    "A/J/Q/K 转 numeric rank；坐骑 +1/-1 是距离修正标记，不是点数或额外牌。",
+    "历史列表的总数161、基本85/锦囊50/装备26与逐张清单一致。"
+  ],
+  "conventions": {
+    "suits": [
+      "spade",
+      "heart",
+      "club",
+      "diamond"
+    ],
+    "rank_ace": 1,
+    "rank_jack": 11,
+    "rank_queen": 12,
+    "rank_king": 13,
+    "ex_cards_included_in_108": true
+  },
+  "counts": {
+    "total": 161,
+    "standard": 108,
+    "military": 52,
+    "historical_identity_extra": 1,
+    "by_kind": {
+      "basic": 85,
+      "trick": 50,
+      "equipment": 26
+    },
+    "by_suit": {
+      "spade": 40,
+      "heart": 40,
+      "club": 40,
+      "diamond": 41
+    }
+  },
+  "pending": [
+    "各牌的完整效果、目标、结算和多版本适用文本尚未逐条对历史主稿转录审校。",
+    "木牛流马在目标身份局的具体技能文本、适用标签与与其他规则交互未冻结。",
+    "EX牌开关和身份局选将范围仍待主稿确认；结构包含标准包4张EX。"
+  ],
+  "cards": [
+    {
+      "id": "std-001",
+      "pack": "standard",
+      "name": "桃园结义",
+      "suit": "heart",
+      "rank": 1,
+      "ex": false
+    },
+    {
+      "id": "std-002",
+      "pack": "standard",
+      "name": "万箭齐发",
+      "suit": "heart",
+      "rank": 1,
+      "ex": false
+    },
+    {
+      "id": "std-003",
+      "pack": "standard",
+      "name": "闪",
+      "suit": "heart",
+      "rank": 2,
+      "ex": false
+    },
+    {
+      "id": "std-004",
+      "pack": "standard",
+      "name": "闪",
+      "suit": "heart",
+      "rank": 2,
+      "ex": false
+    },
+    {
+      "id": "std-005",
+      "pack": "standard",
+      "name": "桃",
+      "suit": "heart",
+      "rank": 3,
+      "ex": false
+    },
+    {
+      "id": "std-006",
+      "pack": "standard",
+      "name": "五谷丰登",
+      "suit": "heart",
+      "rank": 3,
+      "ex": false
+    },
+    {
+      "id": "std-007",
+      "pack": "standard",
+      "name": "桃",
+      "suit": "heart",
+      "rank": 4,
+      "ex": false
+    },
+    {
+      "id": "std-008",
+      "pack": "standard",
+      "name": "五谷丰登",
+      "suit": "heart",
+      "rank": 4,
+      "ex": false
+    },
+    {
+      "id": "std-009",
+      "pack": "standard",
+      "name": "麒麟弓",
+      "suit": "heart",
+      "rank": 5,
+      "ex": false
+    },
+    {
+      "id": "std-010",
+      "pack": "standard",
+      "name": "赤兔",
+      "suit": "heart",
+      "rank": 5,
+      "ex": false
+    },
+    {
+      "id": "std-011",
+      "pack": "standard",
+      "name": "桃",
+      "suit": "heart",
+      "rank": 6,
+      "ex": false
+    },
+    {
+      "id": "std-012",
+      "pack": "standard",
+      "name": "乐不思蜀",
+      "suit": "heart",
+      "rank": 6,
+      "ex": false
+    },
+    {
+      "id": "std-013",
+      "pack": "standard",
+      "name": "桃",
+      "suit": "heart",
+      "rank": 7,
+      "ex": false
+    },
+    {
+      "id": "std-014",
+      "pack": "standard",
+      "name": "无中生有",
+      "suit": "heart",
+      "rank": 7,
+      "ex": false
+    },
+    {
+      "id": "std-015",
+      "pack": "standard",
+      "name": "桃",
+      "suit": "heart",
+      "rank": 8,
+      "ex": false
+    },
+    {
+      "id": "std-016",
+      "pack": "standard",
+      "name": "无中生有",
+      "suit": "heart",
+      "rank": 8,
+      "ex": false
+    },
+    {
+      "id": "std-017",
+      "pack": "standard",
+      "name": "桃",
+      "suit": "heart",
+      "rank": 9,
+      "ex": false
+    },
+    {
+      "id": "std-018",
+      "pack": "standard",
+      "name": "无中生有",
+      "suit": "heart",
+      "rank": 9,
+      "ex": false
+    },
+    {
+      "id": "std-019",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "heart",
+      "rank": 10,
+      "ex": false
+    },
+    {
+      "id": "std-020",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "heart",
+      "rank": 10,
+      "ex": false
+    },
+    {
+      "id": "std-021",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "heart",
+      "rank": 11,
+      "ex": false
+    },
+    {
+      "id": "std-022",
+      "pack": "standard",
+      "name": "无中生有",
+      "suit": "heart",
+      "rank": 11,
+      "ex": false
+    },
+    {
+      "id": "std-023",
+      "pack": "standard",
+      "name": "桃",
+      "suit": "heart",
+      "rank": 12,
+      "ex": false
+    },
+    {
+      "id": "std-024",
+      "pack": "standard",
+      "name": "过河拆桥",
+      "suit": "heart",
+      "rank": 12,
+      "ex": false
+    },
+    {
+      "id": "std-025",
+      "pack": "standard",
+      "name": "闪电",
+      "suit": "heart",
+      "rank": 12,
+      "ex": true
+    },
+    {
+      "id": "std-026",
+      "pack": "standard",
+      "name": "闪",
+      "suit": "heart",
+      "rank": 13,
+      "ex": false
+    },
+    {
+      "id": "std-027",
+      "pack": "standard",
+      "name": "爪黄飞电",
+      "suit": "heart",
+      "rank": 13,
+      "ex": false
+    },
+    {
+      "id": "std-028",
+      "pack": "standard",
+      "name": "决斗",
+      "suit": "spade",
+      "rank": 1,
+      "ex": false
+    },
+    {
+      "id": "std-029",
+      "pack": "standard",
+      "name": "闪电",
+      "suit": "spade",
+      "rank": 1,
+      "ex": false
+    },
+    {
+      "id": "std-030",
+      "pack": "standard",
+      "name": "雌雄双股剑",
+      "suit": "spade",
+      "rank": 2,
+      "ex": false
+    },
+    {
+      "id": "std-031",
+      "pack": "standard",
+      "name": "八卦阵",
+      "suit": "spade",
+      "rank": 2,
+      "ex": false
+    },
+    {
+      "id": "std-032",
+      "pack": "standard",
+      "name": "寒冰剑",
+      "suit": "spade",
+      "rank": 2,
+      "ex": true
+    },
+    {
+      "id": "std-033",
+      "pack": "standard",
+      "name": "过河拆桥",
+      "suit": "spade",
+      "rank": 3,
+      "ex": false
+    },
+    {
+      "id": "std-034",
+      "pack": "standard",
+      "name": "顺手牵羊",
+      "suit": "spade",
+      "rank": 3,
+      "ex": false
+    },
+    {
+      "id": "std-035",
+      "pack": "standard",
+      "name": "过河拆桥",
+      "suit": "spade",
+      "rank": 4,
+      "ex": false
+    },
+    {
+      "id": "std-036",
+      "pack": "standard",
+      "name": "顺手牵羊",
+      "suit": "spade",
+      "rank": 4,
+      "ex": false
+    },
+    {
+      "id": "std-037",
+      "pack": "standard",
+      "name": "青龙偃月刀",
+      "suit": "spade",
+      "rank": 5,
+      "ex": false
+    },
+    {
+      "id": "std-038",
+      "pack": "standard",
+      "name": "绝影",
+      "suit": "spade",
+      "rank": 5,
+      "ex": false
+    },
+    {
+      "id": "std-039",
+      "pack": "standard",
+      "name": "乐不思蜀",
+      "suit": "spade",
+      "rank": 6,
+      "ex": false
+    },
+    {
+      "id": "std-040",
+      "pack": "standard",
+      "name": "青釭剑",
+      "suit": "spade",
+      "rank": 6,
+      "ex": false
+    },
+    {
+      "id": "std-041",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "spade",
+      "rank": 7,
+      "ex": false
+    },
+    {
+      "id": "std-042",
+      "pack": "standard",
+      "name": "南蛮入侵",
+      "suit": "spade",
+      "rank": 7,
+      "ex": false
+    },
+    {
+      "id": "std-043",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "spade",
+      "rank": 8,
+      "ex": false
+    },
+    {
+      "id": "std-044",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "spade",
+      "rank": 8,
+      "ex": false
+    },
+    {
+      "id": "std-045",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "spade",
+      "rank": 9,
+      "ex": false
+    },
+    {
+      "id": "std-046",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "spade",
+      "rank": 9,
+      "ex": false
+    },
+    {
+      "id": "std-047",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "spade",
+      "rank": 10,
+      "ex": false
+    },
+    {
+      "id": "std-048",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "spade",
+      "rank": 10,
+      "ex": false
+    },
+    {
+      "id": "std-049",
+      "pack": "standard",
+      "name": "顺手牵羊",
+      "suit": "spade",
+      "rank": 11,
+      "ex": false
+    },
+    {
+      "id": "std-050",
+      "pack": "standard",
+      "name": "无懈可击",
+      "suit": "spade",
+      "rank": 11,
+      "ex": false
+    },
+    {
+      "id": "std-051",
+      "pack": "standard",
+      "name": "过河拆桥",
+      "suit": "spade",
+      "rank": 12,
+      "ex": false
+    },
+    {
+      "id": "std-052",
+      "pack": "standard",
+      "name": "丈八蛇矛",
+      "suit": "spade",
+      "rank": 12,
+      "ex": false
+    },
+    {
+      "id": "std-053",
+      "pack": "standard",
+      "name": "南蛮入侵",
+      "suit": "spade",
+      "rank": 13,
+      "ex": false
+    },
+    {
+      "id": "std-054",
+      "pack": "standard",
+      "name": "大宛",
+      "suit": "spade",
+      "rank": 13,
+      "ex": false
+    },
+    {
+      "id": "std-055",
+      "pack": "standard",
+      "name": "诸葛连弩",
+      "suit": "diamond",
+      "rank": 1,
+      "ex": false
+    },
+    {
+      "id": "std-056",
+      "pack": "standard",
+      "name": "决斗",
+      "suit": "diamond",
+      "rank": 1,
+      "ex": false
+    },
+    {
+      "id": "std-057",
+      "pack": "standard",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 2,
+      "ex": false
+    },
+    {
+      "id": "std-058",
+      "pack": "standard",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 2,
+      "ex": false
+    },
+    {
+      "id": "std-059",
+      "pack": "standard",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 3,
+      "ex": false
+    },
+    {
+      "id": "std-060",
+      "pack": "standard",
+      "name": "顺手牵羊",
+      "suit": "diamond",
+      "rank": 3,
+      "ex": false
+    },
+    {
+      "id": "std-061",
+      "pack": "standard",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 4,
+      "ex": false
+    },
+    {
+      "id": "std-062",
+      "pack": "standard",
+      "name": "顺手牵羊",
+      "suit": "diamond",
+      "rank": 4,
+      "ex": false
+    },
+    {
+      "id": "std-063",
+      "pack": "standard",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 5,
+      "ex": false
+    },
+    {
+      "id": "std-064",
+      "pack": "standard",
+      "name": "贯石斧",
+      "suit": "diamond",
+      "rank": 5,
+      "ex": false
+    },
+    {
+      "id": "std-065",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "diamond",
+      "rank": 6,
+      "ex": false
+    },
+    {
+      "id": "std-066",
+      "pack": "standard",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 6,
+      "ex": false
+    },
+    {
+      "id": "std-067",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "diamond",
+      "rank": 7,
+      "ex": false
+    },
+    {
+      "id": "std-068",
+      "pack": "standard",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 7,
+      "ex": false
+    },
+    {
+      "id": "std-069",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "diamond",
+      "rank": 8,
+      "ex": false
+    },
+    {
+      "id": "std-070",
+      "pack": "standard",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 8,
+      "ex": false
+    },
+    {
+      "id": "std-071",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "diamond",
+      "rank": 9,
+      "ex": false
+    },
+    {
+      "id": "std-072",
+      "pack": "standard",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 9,
+      "ex": false
+    },
+    {
+      "id": "std-073",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "diamond",
+      "rank": 10,
+      "ex": false
+    },
+    {
+      "id": "std-074",
+      "pack": "standard",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 10,
+      "ex": false
+    },
+    {
+      "id": "std-075",
+      "pack": "standard",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 11,
+      "ex": false
+    },
+    {
+      "id": "std-076",
+      "pack": "standard",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 11,
+      "ex": false
+    },
+    {
+      "id": "std-077",
+      "pack": "standard",
+      "name": "桃",
+      "suit": "diamond",
+      "rank": 12,
+      "ex": false
+    },
+    {
+      "id": "std-078",
+      "pack": "standard",
+      "name": "方天画戟",
+      "suit": "diamond",
+      "rank": 12,
+      "ex": false
+    },
+    {
+      "id": "std-079",
+      "pack": "standard",
+      "name": "无懈可击",
+      "suit": "diamond",
+      "rank": 12,
+      "ex": true
+    },
+    {
+      "id": "std-080",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "diamond",
+      "rank": 13,
+      "ex": false
+    },
+    {
+      "id": "std-081",
+      "pack": "standard",
+      "name": "紫骍",
+      "suit": "diamond",
+      "rank": 13,
+      "ex": false
+    },
+    {
+      "id": "std-082",
+      "pack": "standard",
+      "name": "决斗",
+      "suit": "club",
+      "rank": 1,
+      "ex": false
+    },
+    {
+      "id": "std-083",
+      "pack": "standard",
+      "name": "诸葛连弩",
+      "suit": "club",
+      "rank": 1,
+      "ex": false
+    },
+    {
+      "id": "std-084",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "club",
+      "rank": 2,
+      "ex": false
+    },
+    {
+      "id": "std-085",
+      "pack": "standard",
+      "name": "八卦阵",
+      "suit": "club",
+      "rank": 2,
+      "ex": false
+    },
+    {
+      "id": "std-086",
+      "pack": "standard",
+      "name": "仁王盾",
+      "suit": "club",
+      "rank": 2,
+      "ex": true
+    },
+    {
+      "id": "std-087",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "club",
+      "rank": 3,
+      "ex": false
+    },
+    {
+      "id": "std-088",
+      "pack": "standard",
+      "name": "过河拆桥",
+      "suit": "club",
+      "rank": 3,
+      "ex": false
+    },
+    {
+      "id": "std-089",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "club",
+      "rank": 4,
+      "ex": false
+    },
+    {
+      "id": "std-090",
+      "pack": "standard",
+      "name": "过河拆桥",
+      "suit": "club",
+      "rank": 4,
+      "ex": false
+    },
+    {
+      "id": "std-091",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "club",
+      "rank": 5,
+      "ex": false
+    },
+    {
+      "id": "std-092",
+      "pack": "standard",
+      "name": "的卢",
+      "suit": "club",
+      "rank": 5,
+      "ex": false
+    },
+    {
+      "id": "std-093",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "club",
+      "rank": 6,
+      "ex": false
+    },
+    {
+      "id": "std-094",
+      "pack": "standard",
+      "name": "乐不思蜀",
+      "suit": "club",
+      "rank": 6,
+      "ex": false
+    },
+    {
+      "id": "std-095",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "club",
+      "rank": 7,
+      "ex": false
+    },
+    {
+      "id": "std-096",
+      "pack": "standard",
+      "name": "南蛮入侵",
+      "suit": "club",
+      "rank": 7,
+      "ex": false
+    },
+    {
+      "id": "std-097",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "club",
+      "rank": 8,
+      "ex": false
+    },
+    {
+      "id": "std-098",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "club",
+      "rank": 8,
+      "ex": false
+    },
+    {
+      "id": "std-099",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "club",
+      "rank": 9,
+      "ex": false
+    },
+    {
+      "id": "std-100",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "club",
+      "rank": 9,
+      "ex": false
+    },
+    {
+      "id": "std-101",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "club",
+      "rank": 10,
+      "ex": false
+    },
+    {
+      "id": "std-102",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "club",
+      "rank": 10,
+      "ex": false
+    },
+    {
+      "id": "std-103",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "club",
+      "rank": 11,
+      "ex": false
+    },
+    {
+      "id": "std-104",
+      "pack": "standard",
+      "name": "杀",
+      "suit": "club",
+      "rank": 11,
+      "ex": false
+    },
+    {
+      "id": "std-105",
+      "pack": "standard",
+      "name": "借刀杀人",
+      "suit": "club",
+      "rank": 12,
+      "ex": false
+    },
+    {
+      "id": "std-106",
+      "pack": "standard",
+      "name": "无懈可击",
+      "suit": "club",
+      "rank": 12,
+      "ex": false
+    },
+    {
+      "id": "std-107",
+      "pack": "standard",
+      "name": "借刀杀人",
+      "suit": "club",
+      "rank": 13,
+      "ex": false
+    },
+    {
+      "id": "std-108",
+      "pack": "standard",
+      "name": "无懈可击",
+      "suit": "club",
+      "rank": 13,
+      "ex": false
+    },
+    {
+      "id": "mil-001",
+      "pack": "military",
+      "name": "无懈可击",
+      "suit": "heart",
+      "rank": 1,
+      "ex": false
+    },
+    {
+      "id": "mil-002",
+      "pack": "military",
+      "name": "火攻",
+      "suit": "heart",
+      "rank": 2,
+      "ex": false
+    },
+    {
+      "id": "mil-003",
+      "pack": "military",
+      "name": "火攻",
+      "suit": "heart",
+      "rank": 3,
+      "ex": false
+    },
+    {
+      "id": "mil-004",
+      "pack": "military",
+      "name": "火杀",
+      "suit": "heart",
+      "rank": 4,
+      "ex": false
+    },
+    {
+      "id": "mil-005",
+      "pack": "military",
+      "name": "桃",
+      "suit": "heart",
+      "rank": 5,
+      "ex": false
+    },
+    {
+      "id": "mil-006",
+      "pack": "military",
+      "name": "桃",
+      "suit": "heart",
+      "rank": 6,
+      "ex": false
+    },
+    {
+      "id": "mil-007",
+      "pack": "military",
+      "name": "火杀",
+      "suit": "heart",
+      "rank": 7,
+      "ex": false
+    },
+    {
+      "id": "mil-008",
+      "pack": "military",
+      "name": "闪",
+      "suit": "heart",
+      "rank": 8,
+      "ex": false
+    },
+    {
+      "id": "mil-009",
+      "pack": "military",
+      "name": "闪",
+      "suit": "heart",
+      "rank": 9,
+      "ex": false
+    },
+    {
+      "id": "mil-010",
+      "pack": "military",
+      "name": "火杀",
+      "suit": "heart",
+      "rank": 10,
+      "ex": false
+    },
+    {
+      "id": "mil-011",
+      "pack": "military",
+      "name": "闪",
+      "suit": "heart",
+      "rank": 11,
+      "ex": false
+    },
+    {
+      "id": "mil-012",
+      "pack": "military",
+      "name": "闪",
+      "suit": "heart",
+      "rank": 12,
+      "ex": false
+    },
+    {
+      "id": "mil-013",
+      "pack": "military",
+      "name": "无懈可击",
+      "suit": "heart",
+      "rank": 13,
+      "ex": false
+    },
+    {
+      "id": "mil-014",
+      "pack": "military",
+      "name": "白银狮子",
+      "suit": "club",
+      "rank": 1,
+      "ex": false
+    },
+    {
+      "id": "mil-015",
+      "pack": "military",
+      "name": "藤甲",
+      "suit": "club",
+      "rank": 2,
+      "ex": false
+    },
+    {
+      "id": "mil-016",
+      "pack": "military",
+      "name": "酒",
+      "suit": "club",
+      "rank": 3,
+      "ex": false
+    },
+    {
+      "id": "mil-017",
+      "pack": "military",
+      "name": "兵粮寸断",
+      "suit": "club",
+      "rank": 4,
+      "ex": false
+    },
+    {
+      "id": "mil-018",
+      "pack": "military",
+      "name": "雷杀",
+      "suit": "club",
+      "rank": 5,
+      "ex": false
+    },
+    {
+      "id": "mil-019",
+      "pack": "military",
+      "name": "雷杀",
+      "suit": "club",
+      "rank": 6,
+      "ex": false
+    },
+    {
+      "id": "mil-020",
+      "pack": "military",
+      "name": "雷杀",
+      "suit": "club",
+      "rank": 7,
+      "ex": false
+    },
+    {
+      "id": "mil-021",
+      "pack": "military",
+      "name": "雷杀",
+      "suit": "club",
+      "rank": 8,
+      "ex": false
+    },
+    {
+      "id": "mil-022",
+      "pack": "military",
+      "name": "酒",
+      "suit": "club",
+      "rank": 9,
+      "ex": false
+    },
+    {
+      "id": "mil-023",
+      "pack": "military",
+      "name": "铁索连环",
+      "suit": "club",
+      "rank": 10,
+      "ex": false
+    },
+    {
+      "id": "mil-024",
+      "pack": "military",
+      "name": "铁索连环",
+      "suit": "club",
+      "rank": 11,
+      "ex": false
+    },
+    {
+      "id": "mil-025",
+      "pack": "military",
+      "name": "铁索连环",
+      "suit": "club",
+      "rank": 12,
+      "ex": false
+    },
+    {
+      "id": "mil-026",
+      "pack": "military",
+      "name": "铁索连环",
+      "suit": "club",
+      "rank": 13,
+      "ex": false
+    },
+    {
+      "id": "mil-027",
+      "pack": "military",
+      "name": "古锭刀",
+      "suit": "spade",
+      "rank": 1,
+      "ex": false
+    },
+    {
+      "id": "mil-028",
+      "pack": "military",
+      "name": "藤甲",
+      "suit": "spade",
+      "rank": 2,
+      "ex": false
+    },
+    {
+      "id": "mil-029",
+      "pack": "military",
+      "name": "酒",
+      "suit": "spade",
+      "rank": 3,
+      "ex": false
+    },
+    {
+      "id": "mil-030",
+      "pack": "military",
+      "name": "雷杀",
+      "suit": "spade",
+      "rank": 4,
+      "ex": false
+    },
+    {
+      "id": "mil-031",
+      "pack": "military",
+      "name": "雷杀",
+      "suit": "spade",
+      "rank": 5,
+      "ex": false
+    },
+    {
+      "id": "mil-032",
+      "pack": "military",
+      "name": "雷杀",
+      "suit": "spade",
+      "rank": 6,
+      "ex": false
+    },
+    {
+      "id": "mil-033",
+      "pack": "military",
+      "name": "雷杀",
+      "suit": "spade",
+      "rank": 7,
+      "ex": false
+    },
+    {
+      "id": "mil-034",
+      "pack": "military",
+      "name": "雷杀",
+      "suit": "spade",
+      "rank": 8,
+      "ex": false
+    },
+    {
+      "id": "mil-035",
+      "pack": "military",
+      "name": "酒",
+      "suit": "spade",
+      "rank": 9,
+      "ex": false
+    },
+    {
+      "id": "mil-036",
+      "pack": "military",
+      "name": "兵粮寸断",
+      "suit": "spade",
+      "rank": 10,
+      "ex": false
+    },
+    {
+      "id": "mil-037",
+      "pack": "military",
+      "name": "铁索连环",
+      "suit": "spade",
+      "rank": 11,
+      "ex": false
+    },
+    {
+      "id": "mil-038",
+      "pack": "military",
+      "name": "铁索连环",
+      "suit": "spade",
+      "rank": 12,
+      "ex": false
+    },
+    {
+      "id": "mil-039",
+      "pack": "military",
+      "name": "无懈可击",
+      "suit": "spade",
+      "rank": 13,
+      "ex": false
+    },
+    {
+      "id": "mil-040",
+      "pack": "military",
+      "name": "朱雀羽扇",
+      "suit": "diamond",
+      "rank": 1,
+      "ex": false
+    },
+    {
+      "id": "mil-041",
+      "pack": "military",
+      "name": "桃",
+      "suit": "diamond",
+      "rank": 2,
+      "ex": false
+    },
+    {
+      "id": "mil-042",
+      "pack": "military",
+      "name": "桃",
+      "suit": "diamond",
+      "rank": 3,
+      "ex": false
+    },
+    {
+      "id": "mil-043",
+      "pack": "military",
+      "name": "火杀",
+      "suit": "diamond",
+      "rank": 4,
+      "ex": false
+    },
+    {
+      "id": "mil-044",
+      "pack": "military",
+      "name": "火杀",
+      "suit": "diamond",
+      "rank": 5,
+      "ex": false
+    },
+    {
+      "id": "mil-045",
+      "pack": "military",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 6,
+      "ex": false
+    },
+    {
+      "id": "mil-046",
+      "pack": "military",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 7,
+      "ex": false
+    },
+    {
+      "id": "mil-047",
+      "pack": "military",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 8,
+      "ex": false
+    },
+    {
+      "id": "mil-048",
+      "pack": "military",
+      "name": "酒",
+      "suit": "diamond",
+      "rank": 9,
+      "ex": false
+    },
+    {
+      "id": "mil-049",
+      "pack": "military",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 10,
+      "ex": false
+    },
+    {
+      "id": "mil-050",
+      "pack": "military",
+      "name": "闪",
+      "suit": "diamond",
+      "rank": 11,
+      "ex": false
+    },
+    {
+      "id": "mil-051",
+      "pack": "military",
+      "name": "火攻",
+      "suit": "diamond",
+      "rank": 12,
+      "ex": false
+    },
+    {
+      "id": "mil-052",
+      "pack": "military",
+      "name": "骅骝",
+      "suit": "diamond",
+      "rank": 13,
+      "ex": false
+    },
+    {
+      "id": "hist-i001",
+      "pack": "historical-identity-extra",
+      "name": "木牛流马",
+      "suit": "diamond",
+      "rank": 5,
+      "ex": false
+    }
+  ]
+}

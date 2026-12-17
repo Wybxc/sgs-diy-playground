@@ -166,3 +166,28 @@ def test_candidate_general_roster_has_25_real_standard_generals_but_is_not_refer
         "skills": ["武圣"],
     }
     assert by_name["孙权"]["skills"] == ["制衡", "救援"]
+
+
+def test_historical_target_structure_is_modern_candidate_plus_diamond_five_muniu() -> None:
+    candidate = load()["cards"]
+    target = json.loads((MANIFEST.with_name("cards.target.json")).read_text(encoding="utf-8"))
+    assert target["schema"] == "sgs.s0.target-card-manifest/1"
+    assert target["status"] == "structure-locked-effects-pending"
+    assert target["baseline"] == "bahamut-2018.3-16"
+    cards = target["cards"]
+    assert len(cards) == 161 and len({card["id"] for card in cards}) == 161
+    assert Counter((card["suit"], card["rank"], card["name"]) for card in cards) == Counter(
+        (card["suit"], card["rank"], card["name"]) for card in candidate
+    ) + Counter({("diamond", 5, "木牛流马"): 1})
+    assert Counter(card["suit"] for card in cards) == {
+        "spade": 40,
+        "heart": 40,
+        "club": 40,
+        "diamond": 41,
+    }
+    assert target["counts"]["by_kind"] == {"basic": 85, "trick": 50, "equipment": 26}
+    names = Counter(card["name"] for card in cards)
+    assert names["杀"] + names["火杀"] + names["雷杀"] == 44
+    assert names["闪"] == 24 and names["桃"] == 12 and names["酒"] == 5
+    assert names["木牛流马"] == 1 and cards[-1]["id"] == "hist-i001"
+    assert cards[-1]["suit"] == "diamond" and cards[-1]["rank"] == 5
