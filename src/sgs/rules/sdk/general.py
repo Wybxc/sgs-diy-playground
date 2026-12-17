@@ -126,6 +126,7 @@ def trigger(
     timing: str | EventPattern[Any],
     *,
     priority: int = 0,
+    limit: OncePerTurn | None = None,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Mark an async method as a trigger handler for a timing or typed pattern.
 
@@ -135,6 +136,11 @@ def trigger(
     predicate sees the actual skill owner's read-only ``BoundPlayer`` and the
     immutable typed event; the handler still receives a full invocation binding
     only after eligibility succeeds.
+
+    With ``limit=OncePerTurn()`` a consumed commit counter suppresses later
+    opportunities for that grant until the turn loop resets it. The handler
+    must declare an accepted invocation through ``invoke`` or ``commit_skill``
+    for the counter to be charged; declines and plain confirm do not charge.
     """
 
     stable_id, name = _skill_identity(skill_id, display_name)
@@ -147,8 +153,17 @@ def trigger(
     if isinstance(priority, bool) or not isinstance(priority, int):
         msg = f"trigger {name}: priority must be an integer"
         raise ContentError(msg)
+    if limit is not None and not isinstance(limit, OncePerTurn):
+        msg = f"trigger {name}: limit must be an OncePerTurn declaration"
+        raise ContentError(msg)
     capability = _Capability(
-        "trigger", stable_id, name, timing=event_timing, priority=priority, pattern=pattern
+        "trigger",
+        stable_id,
+        name,
+        timing=event_timing,
+        priority=priority,
+        pattern=pattern,
+        limit=limit,
     )
 
     def decorate(method: Callable[..., Any]) -> Callable[..., Any]:
@@ -298,7 +313,11 @@ def _bound_self(raw: Callable[..., Any], fail: Callable[[str], ContentError]) ->
         raise fail("a general capability method needs a BoundPlayer self annotation")
 
 
-def _trigger_handler(raw: Callable[..., Any], skill: SkillId) -> TriggerHandler:
+def _trigger_handler(
+    raw: Callable[..., Any], skill: SkillId, limit: OncePerTurn | None = None
+) -> TriggerHandler:
+    usage_counter = None if limit is None else ONCE_PER_TURN_COUNTER
+
     async def handle(runtime: Any, event: Any, player: PlayerId, instance: int | None) -> None:
         scope = runtime.current_invocation
         if (
@@ -317,6 +336,7 @@ def _trigger_handler(raw: Callable[..., Any], skill: SkillId) -> TriggerHandler:
             skill=skill,
             instance=instance,
             invocation=scope.id,
+            usage_counter=usage_counter,
         )
         typed = typed_window(event)
         payload = event if typed is None else typed
@@ -502,8 +522,9 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
                 TriggerSpec(
                     capability.timing,
                     capability.priority,
-                    _trigger_handler(raw, skill_id),
+                    _trigger_handler(raw, skill_id, capability.limit),
                     capability.pattern,
+                    None if capability.limit is None else ONCE_PER_TURN_COUNTER,
                 )
             )
         elif part == "view_as":

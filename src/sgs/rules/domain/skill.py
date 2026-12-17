@@ -29,7 +29,7 @@ if TYPE_CHECKING:
 class SkillContext(RuleContext):
     """Domain operations bound to ``owner``'s ``skill`` grant and invocation."""
 
-    __slots__ = ("_instance", "_invocation", "_owner", "_skill")
+    __slots__ = ("_instance", "_invocation", "_owner", "_skill", "_usage_counter")
 
     def __init__(
         self,
@@ -39,12 +39,14 @@ class SkillContext(RuleContext):
         skill: SkillId,
         instance: int,
         invocation: InvocationId,
+        usage_counter: str | None = None,
     ) -> None:
         super().__init__(runtime._engine)
         self._owner = owner
         self._skill = skill
         self._instance = instance
         self._invocation = invocation
+        self._usage_counter = usage_counter
 
     @property
     def owner(self) -> PlayerId:
@@ -130,12 +132,14 @@ class SkillContext(RuleContext):
                 skill=self._skill,
                 owner=self._owner,
                 instance=self._instance,
+                counter=self._usage_counter,
             )
         except ValueError as error:
             raise RuleViolation(str(error)) from error
 
     def _record_decision(self, status: Literal["committed", "declined"]) -> None:
         self._ensure_open()
+        counter = self._usage_counter if status == "committed" else None
         try:
             self._engine.record_invocation_decision(
                 self._invocation,
@@ -143,6 +147,7 @@ class SkillContext(RuleContext):
                 owner=self._owner,
                 instance=self._instance,
                 status=status,
+                counter=counter,
             )
         except ValueError as error:
             raise RuleViolation(str(error)) from error
@@ -151,8 +156,10 @@ class SkillContext(RuleContext):
         """Explicitly commit this already-entered invocation once.
 
         This is distinct from ordinary ``confirm`` and from returning normally.
-        It records ``committed`` after the handler's ``started`` record. The
-        framework does not infer effects, success, or a per-turn charge here.
+        It charges a declared ``OncePerTurn`` trigger counter (if any) and then
+        records ``committed`` after the handler's ``started`` record. The
+        framework does not infer effects, success, or a charge without a
+        declaration.
         """
 
         self._record_decision("committed")

@@ -283,6 +283,7 @@ class GameRuntime:
         skill: SkillId,
         owner: PlayerId,
         instance: int,
+        counter: str | None = None,
     ) -> InvocationScope:
         scope = next(
             (item for item in reversed(self._invocation_stack) if item.id == invocation_id), None
@@ -301,7 +302,34 @@ class GameRuntime:
         if grant is None or grant.skill != skill:
             msg = f"{skill} grant instance {instance} is no longer active"
             raise ValueError(msg)
+        if counter is not None and self.counter(owner, instance, counter) != 0:
+            msg = f"{skill} usage limit {counter!r} was already consumed"
+            raise ValueError(msg)
         return scope
+
+    def _consume_invocation_counter(
+        self,
+        invocation_id: InvocationId,
+        *,
+        owner: PlayerId,
+        instance: int,
+        counter: str,
+    ) -> None:
+        """Charge a declared usage counter before commit, attributed to its id."""
+
+        key = (owner, instance, counter)
+        before = self.state.snapshot()
+        self.state.counters[key] = 1
+        changes = diff_snapshots(before, self.state.snapshot())
+        if changes:
+            self._record(
+                StateRecord(
+                    self._take_seq(),
+                    f"set counter {counter}",
+                    changes,
+                    invocation_id=invocation_id,
+                )
+            )
 
     def record_invocation_decision(
         self,
@@ -311,21 +339,32 @@ class GameRuntime:
         owner: PlayerId,
         instance: int,
         status: Literal["committed", "declined"],
+        counter: str | None = None,
     ) -> None:
         """Record an author's explicit in-handler decision on its own invocation.
 
         This is for a handler already entered after its ``started`` record.
         Active pre-handler commitment continues to use ``committed_invocation``.
         The decision is final: a second commit/decline is rejected, as is a
-        decision for a closed invocation or a revoked grant. This primitive
-        records the fact only; it neither charges a counter nor labels effects
-        as successful or beneficial.
+        decision for a closed invocation or a revoked grant. A declared
+        ``counter`` is charged once before writing ``committed``; declines and
+        counter-less invocations do not charge. Recording a commit never labels
+        later effects as successful or beneficial.
         """
 
         if status not in {"committed", "declined"}:
             msg = f"unknown in-handler invocation decision {status!r}"
             raise ValueError(msg)
-        self._decidable_invocation(invocation_id, skill=skill, owner=owner, instance=instance)
+        if counter is not None and status != "committed":
+            msg = "only a committed in-handler decision may consume a usage counter"
+            raise ValueError(msg)
+        self._decidable_invocation(
+            invocation_id, skill=skill, owner=owner, instance=instance, counter=counter
+        )
+        if counter is not None:
+            self._consume_invocation_counter(
+                invocation_id, owner=owner, instance=instance, counter=counter
+            )
         parent, event_id = self._invocation_meta[invocation_id]
         self._record_invocation(
             invocation_id,

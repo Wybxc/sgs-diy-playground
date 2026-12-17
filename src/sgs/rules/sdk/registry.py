@@ -78,6 +78,11 @@ class RuleBook:
                 for spec in definition.triggers:
                     if spec.timing != event.timing:
                         continue
+                    if (
+                        spec.counter is not None
+                        and state.counters.get((player.id, grant.instance, spec.counter), 0) != 0
+                    ):
+                        continue
                     if spec.pattern is not None and not spec.pattern.matches(
                         state,
                         owner=player.id,

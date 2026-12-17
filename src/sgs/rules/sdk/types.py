@@ -76,11 +76,13 @@ class SelectedCards:
 
 @dataclass(frozen=True, slots=True)
 class OncePerTurn:
-    """Declare one commit per turn for this granted active skill.
+    """Declare at most one committed use per turn for a skill capability.
 
-    The slice resets this framework counter in the fixture turn loop. A decline
-    or rejected parameter selection does not consume it; a committed handler
-    keeps it even if its later effect fails.
+    Active skills check it before offering and charge it before ``committed``;
+    triggers check it before allocating an opportunity and charge it only on an
+    explicit commit. The fixture turn loop resets this counter. A decline,
+    rejected parameters, or ordinary confirm does not consume it; a committed
+    handler keeps it even if its later effect fails.
     """
 
 
@@ -91,6 +93,8 @@ class TriggerSpec:
     handler: TriggerHandler
     # Optional typed owner-relative qualification checked before opportunity.
     pattern: EventPattern[Any] | None = None
+    # Optional per-grant turn counter checked before opportunity/charged on commit.
+    counter: str | None = None
 
 
 class ModifierOp(StrEnum):

@@ -1,6 +1,6 @@
 # ADR-0004：技能绑定上下文、发动归因与浅嵌入作者 DSL 方向
 
-- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复、全部六名内置武将的新绑定作者接口已实现；2026-12-17 完成迁移并移除旧双主动装饰器、旧显式上下文签名与 `ViewContext`，见 §10；首个类型化伤害触发模式已在机会收集前生效（§11），已进入的触发 handler 可用显式 `invoke`/`commit_skill` 记录最终决定（§12，刚烈已迁移）。Selector、伤害以外事件目录、声明式触发次数、RuleQuery 等仍是设计
+- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复、全部六名内置武将的新绑定作者接口已实现；2026-12-17 完成迁移并移除旧双主动装饰器、旧显式上下文签名与 `ViewContext`，见 §10；首个类型化伤害触发模式已在机会收集前生效（§11），已进入的触发 handler 可用显式 `invoke`/`commit_skill` 记录最终决定（§12，刚烈已迁移）。`@trigger(..., limit=OncePerTurn())` 已可声明并在显式提交时扣除单回合计数（§13）。Selector、伤害以外事件目录、通用次数类型、RuleQuery 等仍是设计
 - 日期：2026-12-17
 - 关联：[ADR-0003](0003-domain-operations-and-typed-settlement.md)、[统一设计草案](../proposals/authoring-dsl-draft.md)、[架构说明](../architecture.md)
 
@@ -98,11 +98,20 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **真实武将：**夏侯惇刚烈将 `await self.confirm(...)` 改为 `await self.invoke(...)`，保留原提示、标签、key、目标资格、可选返回与后续惰性判定/择优。接受后现在有显式 `committed`，拒绝后有 `declined` 和激活决策归因，均不再仅是 `started/completed`。这是夹具生命周期修正，不声称正式历史发动时点、次数或收益已冻结。
 - **验证与剩余：**`tests/test_trigger_commit.py` 覆盖同步 `commit_skill()` 无 confirm 的显式提交、普通 confirm 不提交、重复提交/invoke 预检拒绝且提交后失败保留、主动 handler 不可二次提交、handler 内被撤销 grant 不可提交及关闭上下文拒绝；`tests/test_domain.py` 覆盖只读绑定不可 commit/invoke；`tests/test_skills.py`、`tests/test_skill_context.py` 校验刚烈接受/拒绝真实 Trace 次序和归因。尚无声明式触发次数消耗/每回合重置策略、确认前参数（仍先进入 handler）、收益标签、任意 coroutine factory 或完整正式技能时序。
 
+### 13. 触发的声明式 `OncePerTurn` 计数（2026-12-17）
+
+§12 的交待是显式提交不自动扣次数。为让已经存在的机会过滤、提交记录与 Counters 形成一条框架约束，新增 `@trigger(..., limit=OncePerTurn())` 首个触发次数声明；§12 与路线图中“声明式触发次数尚无”的描述由本节取代。它仍不是完整三国杀次数规则引擎。
+
+- **编译与资格：**`trigger` 只接受 `OncePerTurn` 实例或 `None` 作为 `limit`，其他值在装饰时抛 `ContentError`。编译把声明写入 `TriggerSpec.counter = ONCE_PER_TURN_COUNTER`（`used_this_turn`），触发闭包把同一计数传给 `SkillContext.usage_counter`。`RuleBook.collect` 在写 `opportunity` 前检查该实际 grant 的计数，非零直接跳过，不进入资格谓词/处理器/决策。使用同一 counter 名使同一技能上的受限触发与受限主动技共享每回合额度；主动 `OncePerTurn` 已在进入前检查/扣次，触发现在复用该键及夹具 `reset_turn_state`，无需新状态字段或 Trace schema。
+- **只在明确接受时扣：**`GameRuntime._decidable_invocation` 验证 active 栈、绑定、grant、未 decided 及声明计数未耗尽；`invoke` 在询问前也做此预检，所以已耗尽时不会多一次决策。`record_invocation_decision(..., status="committed", counter=...)` 由 `_consume_invocation_counter` 先写 `used_this_turn=1` 的 StateRecord（明确归因于该 Invocation，即使嵌套栈顶变化），然后写 `committed`；正常次序为 `opportunity → started → 归因决策 → 计数状态 → committed → 效果 → completed`。拒绝传 `counter=None`，只写 `declined`，不扣次也不抑制下一次机会；普通 `confirm`、只观察后返回、或受限触发未显式 accepted 的 handler 都不会扣，因而不阻止下一次机会。这个“无决定不扣”是刻意语义：声明计数不能替作者猜是否发动，作者必须用 `invoke`/`commit_skill` 表达接受。
+- **失败与重置：**提交后 handler/效果失败保留计数并写 `failed`，后续本回合机会被抑制；下层异常解开后对局仍可继续结算其他事件。重置仍只由夹具回合循环在首位玩家回合开始调用 `reset_turn_state`，把每个 grant 的 `used_this_turn` 清 0；正式模式的自有重置时点、每阶段/每轮/每局次数、按牌/目标计次、额外回合与重复获得技能策略均未冻结。没有新增真实武将迁移：现有黄盖仍以无限次夹具主动、刚烈仍无次数声明，二者为明确夹具语义，不能把示例声明当成官方技能文本。
+- **验证与剩余：**`tests/test_trigger_limits.py` 覆盖受限直接 `commit_skill` 扣次后抑制机会及夹具重置重新可用、`invoke` 拒绝不扣且第二次可再询问、接受后决策→归因计数→committed 次序、提交后失败保留且不重入、未显式决定不扣、非法声明拒绝与编译冻结；既有主动/刚烈全量回归保持不变。仍未实现任意次数类型、每阶段/轮/局作用域、通用计数查询/重置协议、提交前触发参数、正式技能时序或收益判断。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。
 2. 作者子集的下一条可组合能力：领域 Selector、依赖 Decision/dependent choice、更完整的观察者 ActionView 投影与文字/key 一致性；类型化查询采用窄接口，避免 `RuleContext` 继续堆成 God Object。
-3. 声明式触发次数与重置、提交前触发参数、伤害以外及其他角色的 EventPattern 目录、Skill 多能力/共享技能、类型化 RuleQuery。
+3. 泛化次数类型与正式重置/作用域（当前仅 `OncePerTurn` 夹具重置）、提交前触发参数、伤害以外及其他角色的 EventPattern 目录、Skill 多能力/共享技能、类型化 RuleQuery。
 4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。
 
 ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。
