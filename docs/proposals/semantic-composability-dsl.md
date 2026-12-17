@@ -2,7 +2,7 @@
 
 - 记录日期：2026-12-17
 - 来源：用户基于四个 DIY 技能提出的下一阶段作者接口评审；这是设计建议，不是已经支持的 API。
-- 状态：**方向提案，分阶段结合正式规则验证。** 已实现 `Skill` 声明对象、技能元数据、有序 `SkillCapability` 与 `SkillDef` 统一快照（[ADR-0004 §15](../adr/0004-skill-context-invocation-and-authoring-direction.md)），以及 `SelectionSpec` 的首个只读通用值/己方手牌选择切片（ADR-0004 §16、`tests/test_selection_spec.py`）。下文的元组关系与依赖选择、`Cost`、`Conversion`/`UseRequest`、类型化 `RuleQuery`/约束、`UsageAccount` 与 `History`、Action 组合、Editor 扩展、Outcome 富语义等仍**未实现**。当前可用接口以 `generals/README.md`、ADR-0004 和源码测试为准；较新真实武将的探针与候选另见[扩展性夹具清单](newer-general-fixtures.md)。
+- 状态：**方向提案，分阶段结合正式规则验证。** 已实现 `Skill` 声明对象、技能元数据、有序 `SkillCapability` 与 `SkillDef` 统一快照（[ADR-0004 §15](../adr/0004-skill-context-invocation-and-authoring-direction.md)），以及 `SelectionSpec` 的只读通用值/己方手牌选择切片（ADR-0004 §16）和规则侧元组关系 `where_group`/`SameBy`（§17、`tests/test_selection_spec.py`）。下文的公开关系解释与剪枝、依赖选择、`Cost`、`Conversion`/`UseRequest`、类型化 `RuleQuery`/约束、`UsageAccount` 与 `History`、Action 组合、Editor 扩展、Outcome 富语义等仍**未实现**。当前可用接口以 `generals/README.md`、ADR-0004 和源码测试为准；较新真实武将的探针与候选另见[扩展性夹具清单](newer-general-fixtures.md)。
 - 与已有设计的关系：保留 [第一版浅嵌入草案](authoring-dsl-draft.md) 的 Python 原生控制流、类武将、不可变惰性 Action、显式决策与受控低层出口；本文进一步要求正交能力共享领域原语，使技能之间的交互由规则系统产生，而非某个技能识别并调用另一个技能。本文不改变完整正式规则 MVP 的验收范围。
 
 ## 1. 目的：从书写方便到语义可组合
@@ -95,7 +95,7 @@ ADR-0004 §16 记录了实际实现，当前可导入 `sgs.rules.authoring` 的 
 - `.where(predicate)` 返回新空间，以 AND 顺序在策略看到选项前作元素过滤；谓词异常是规则失败而非静默忽略。`optional=True` 用显式 none/some 把取消与空元组分开；否则 `minimum=0` 是合法空元组而不是取消。
 - **两处同一引擎入口：**`await self.select(spec)` 供已进入的触发/主动 handler 使用，决定归因当前 Invocation；`@active(parameters=spec)` 在提交前用只读 grant 求值懒来源、过滤/资格检查、询问并在接受后继续原扣次→`committed`→handler 路径，明确取消只写 `declined` 不扣次，handler 注解为 `tuple[T, ...]`。旧 `SelectOwnCards` 仍走领域门面的兼容路径，不被迫迁移；没有第二套策略接口或 handles。
 - **资格与真实边界：**过滤后候选不足 `minimum` 时，提交前资格为假不产生 offer；进入后请求不足则不写决定而是规则错误。额度耗尽仍按原主动路径。谓词只在可信规则侧运行，不能假装已实现不可信沙箱或可序列化闭包。
-- **本段尚未包含：**`SameBy`/任意元组关系、同花/点数和关系、依赖选择及非笛卡尔求值、`PlayerView`/`CardRef` 完整领域集合、跨角色的统一选择便利接口、与动作确认一起结算的 Cost，以及零候选时 AtMost/零操作的最终规则。这些仍是目标；本段只说明统一选择入口已跑通真实策略、提交与归因链。
+- **关系约束首段（§17）：**`.where` 之外新增 `.where_group(predicate)` 与 `SameBy(key)`，对解码后的完整已选元组做规则侧校验，多个关系 AND；合法组合返回，非法答案由既有 `Filtered`/引擎记为拒绝，不静默修复。尚未实现关系剪枝、结构化策略可见分组/解释、同花点数和等专门谓词、依赖选择及非笛卡尔求值、`PlayerView`/`CardRef` 完整领域集合、跨角色的统一选择便利接口、与动作确认一起结算的 Cost，以及零候选时 AtMost/零操作的最终规则。这些仍是目标；本段只说明统一选择入口已跑通真实策略、提交与归因链。
 
 ## 4. 领域对象与集合
 
@@ -269,7 +269,7 @@ PindianPointQuery(pindian: PindianRef, player: PlayerRef, card: CardRef)
 | 阶段 | 内容 | 验证样例 | 当前状态 |
 | --- | --- | --- | --- |
 | P0-1 | Skill 作为主要命名作者接口，能力有序元组、元数据、简写兼容 | 多触发/规则/主动组合、既有六将迁移 | **已实现最小首段**（ADR-0004 §15）；无新约束/费用语法 |
-| P0-2 | 只读领域对象/集合、`SelectionSpec`、关系与依赖选择；验证制衡/武圣/胜论材料 | 隐藏信息、过期/非法选择、非笛卡尔依赖、同花色两张 | **首段已实现**：通用值/己方牌不可变 SelectionSpec、数量、元素过滤、可选取消、handler 与提交前参数统一入口（ADR-0004 §16）；关系/依赖、完整领域集合未实现 |
+| P0-2 | 只读领域对象/集合、`SelectionSpec`、关系与依赖选择；验证制衡/武圣/胜论材料 | 隐藏信息、过期/非法选择、非笛卡尔依赖、同花色两张 | **部分实现**：通用值/己方牌不可变 SelectionSpec、数量、元素过滤、可选取消、handler 与提交前参数统一入口（ADR-0004 §16）；规则侧 `where_group`/`SameBy` 元组校验（§17，尚无公开关系解释/剪枝）；依赖选择、完整领域集合未实现 |
 | P1-1 | 统一激活/提交/放弃/失败协议、框架归因；`Cost` 可组合支付；`UsageAccount` 作用域/重置/退还与 `History` 分离 | 暴袭弃牌触发嵌套、讨逆重置多次、支付失败与部分成功 | 未实现；现有 OncePerTurn/turn usage_scopes、显式 invoke/commit 是原型 |
 | P1-2 | 正式用牌模型前置的 `LogicalCard`、`Conversion`、`UseRequest/UseContext`、目标/合法性管线与 Outcome | 武圣/讨逆/胜论来源共用规则，闪避不算伤害，实际使用事实 | 未实现；现有 `VirtualCard`、夹具出牌不是 v2 |
 | P1-3 | 具名类型化 `RuleQuery`、Modifier/Constraint/Permission/Exemption 组合与解释 | 胜论+咆哮独立；胜论+武圣共限；荫嗣跨角色拼点修正 | 未实现；仅静态数值 `ModifierSpec` |

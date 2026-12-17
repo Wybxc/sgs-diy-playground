@@ -1,6 +1,6 @@
 # ADR-0004：技能绑定上下文、发动归因与浅嵌入作者 DSL 方向
 
-- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复、全部六名内置武将的新绑定作者接口已实现。2026-12-17 的纵切片依次完成旧接口迁移（§10）、类型化伤害触发资格（§11）、已进入触发的显式提交/拒绝（§12）、触发 `OncePerTurn`（§13）、回合标记自动过期（§14）、`Skill` 对象统一能力快照（§15）与 `SelectionSpec` 通用值/己方牌选择首段（§16）。后续可组合 DSL 的建议边界与分阶段验收单列于[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)；除本文明确记录的首段外，其元组关系/依赖选择、Cost、Conversion v2、类型化 RuleQuery/Constraint、History/Account、Actions 组合与完整 Editor/Outcome 等仍是提案。较新真实武将的非官方探针及候选见[扩展性夹具清单](../proposals/newer-general-fixtures.md)。
+- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复、全部六名内置武将的新绑定作者接口已实现。2026-12-17 的纵切片依次完成旧接口迁移（§10）、类型化伤害触发资格（§11）、已进入触发的显式提交/拒绝（§12）、触发 `OncePerTurn`（§13）、回合标记自动过期（§14）、`Skill` 对象统一能力快照（§15）、`SelectionSpec` 通用值/己方牌选择首段（§16）及规则侧元组关系约束（§17）。后续可组合 DSL 的建议边界与分阶段验收单列于[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)；除本文明确记录的首段外，其依赖选择、公开结构化关系解释、Cost、Conversion v2、类型化 RuleQuery/Constraint、History/Account、Actions 组合与完整 Editor/Outcome 等仍是提案。较新真实武将的非官方探针及候选见[扩展性夹具清单](../proposals/newer-general-fixtures.md)。
 - 日期：2026-12-17
 - 关联：[ADR-0003](0003-domain-operations-and-typed-settlement.md)、[统一设计草案](../proposals/authoring-dsl-draft.md)、[架构说明](../architecture.md)
 
@@ -141,10 +141,20 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **验证：**新增 `tests/test_selection_spec.py` 六项：数值/冻结/工厂校验；进入 handler 后己方红牌过滤与通用奇数过滤的顺序决定、不透明句柄、无状态改动和归因；主动提交前懒只读来源、真实牌面标签、取消不扣次与接受后扣次/进入；不足候选不产生 offer 或决定及进入后失败；非法策略答案拒绝；注释与参数声明错误。`tests/test_newer_generals.py` 新增五项真实较新武将探针：一将成名2012 荀攸原版「智愚」单技能非官方子集，验证命名 Skill 元数据、typed trigger、显式提交、摸牌后动态颜色判断，以及来源自己作嵌套弃牌决定与无来源分支；未实现奇策、统一展示事件或界荀攸修订，见[扩展性夹具清单](../proposals/newer-general-fixtures.md)。CPython 3.13.14 / PyPy 3.12.15 全量 233 项均通过；Ruff 与 ty 通过。
 - **剩余：**`SameBy` 等元组关系尚不能表达（现有 `where` 只过滤单元素）；没有 `self.hand.red`、`self.others.alive` 等只读领域集合/跨角色 helpers；依赖参数、非笛卡尔策略视图、真实动作与选择一体确认的 Cost、Attribute 型隐藏资格解释、零候选/AtMost(0) 最终规则均未实现。较新武将的后续真实样例需要这些语义或更多规则服务，不能将本段当作完整 DSL。
 
+### 17. `where_group` / `SameBy` 规则侧元组关系约束（2026-12-17）
+
+§16 的 `.where` 只过滤单个候选，不能表达“所选两张同花色”等组合关系。本节在其后增加最小可组合关系切片：约束完整已选元组，由现有引擎解码时拒绝非法组合；不宣称已实现公开结构化关系视图或依赖选择。
+
+- **作者 API：**`SelectionSpec.where_group(predicate)` 接受 `Callable[[tuple[T, ...]], bool]`，返回追加关系谓词的不可变副本，多个关系按声明顺序 AND；`SameBy(key)` 返回这样的元组谓词，要求所有已选值的 `key(value)` 两两相等，空元组和单元素元组真；key 是可信规则函数，异常传播不伪装不匹配。`SameBy`、`where_group` 经 `sgs.rules.domain`/`authoring` 可见；非可调用关系/键在构造时 `ValueError`。例如唯一候选值可为 `(实体ID, 花色)`，`SameBy(lambda candidate: candidate[1])` 选择相同花色而保留不同实体身份；重复候选值仍拒绝，不能用两个相同标量替代两张牌。
+- **引擎执行位置：**`_choice_for` 先把原 `Subset` 包进既有 `Filtered`，其 predicate 对解码后的完整 tuple 检查全部关系；`Choice.resolve_choose` 捕获 `InvalidSelectionError`，记录 accepted=False 的 `DecisionRecord` 及固定拒绝理由 “the selected combination does not satisfy a declared relation”，抛 `DecisionRejectedError`。因此 Trace 不会把非法组合记成已接受或产生伪造选中值；进入 handler 失败保留既有 committed/limit 事实，提交前非法答案不扣次/不进入 handler。关系并未引入第二选择/策略协议。
+- **与元素过滤的差别：**`.where` 在视图生成前移除不可能单选的候选；关系可能允许每个个体但禁止某组合，本段不进行组合剪枝、枚举或在公开视图附加结构化约束字段。`Filtered.build_view` 仍展示全部候选、数量界限与原不透明句柄；知道关系的策略（如手工脚本或未来关系求解）应只提交合法组合，忽视关系采样可能得到可记录拒绝。这属于 P1 富可用性/公开解释仍待补全的限制，不将静默修复或重复询问当答案。
+- **验证：**`tests/test_selection_spec.py` 增加四项——纯函数 `SameBy` 与不可变 AND；进入 handler 后同余两项合法接受、Trace 接受且无状态改动；异类组合由引擎拒绝、无选中结果且 active 失败；提交前懒只读候选 `(ID,花色)` 先以异花色拒绝不扣次、同花色接受后只剩 tuple 值、正常 committed/started/completed 并扣一次回合额度。全量 CPython/PyPy 237 项通过，Trace schema 仍 v5（没有新增记录形状）。
+- **剩余：**没有元组关系剪枝/满足性可用性、策略可见关系 key 分组或解释、任意关系公开元数据、非笛卡尔依赖选择、跨牌张真实花色 key 的 `CardRef` 集合，也没有 Cost/Conversion v2。关系函数是可信代码，不是安全沙箱。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。
-2. 作者子集的下一条可组合能力：只读领域集合与 `SelectionSpec` 的通用值/己方牌数量、元素过滤、可选取消已实现首段（§16）；元组关系与依赖选择、跨角色 helpers、Cost、UsageAccount/History、Conversion/UseRequest、类型化 RuleQuery/Constraint/Permission/Exemption 与扩展 Editor/Outcome 仍待实现，详见[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)。仍保留更完整观察者 ActionView 投影与文字/key 一致性；查询采用窄接口，避免 `RuleContext` 堆成 God Object。
+2. 作者子集的下一条可组合能力：只读领域集合与 `SelectionSpec` 通用值/己方牌数量、元素过滤、可选取消（§16）以及规则侧 `where_group`/`SameBy` 元组关系校验（§17）已实现首段；公开关系解释/剪枝、依赖选择、跨角色 helpers、Cost、UsageAccount/History、Conversion/UseRequest、类型化 RuleQuery/Constraint/Permission/Exemption 与扩展 Editor/Outcome 仍待实现，详见[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)。仍保留更完整观察者 ActionView 投影与文字/key 一致性；查询采用窄接口，避免 `RuleContext` 堆成 God Object。
 3. 泛化次数类型与正式作用域/重置合同（当前仅引擎按 turn id 维护的 `OncePerTurn`，更细定义未冻结）、提交前触发参数、伤害以外及其他角色的 EventPattern 目录。`Skill` 多能力容器与统一 `SkillDef` 元组已实现（§15），但跨武将动态共享/获得、所有权查询与按能力权限仍未实现；类型化 RuleQuery、统一 Selection/Cost/Conversion/Constraint 与 History/Account 按新提案分阶段结合正式规则验证。
 4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。
 

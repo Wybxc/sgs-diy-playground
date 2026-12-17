@@ -21,6 +21,7 @@ from sgs.rules.authoring import (
     General,
     OncePerTurn,
     RuleViolation,
+    SameBy,
     SelectionSpec,
     Skill,
     select,
@@ -480,3 +481,221 @@ def test_selection_active_requires_matching_handler_annotation_and_declaration()
             when=lambda self: self.is_play_phase(),
             parameters=cast(Any, 7),
         )
+
+
+def test_group_constraints_narrow_combinations_immutably_not_individual_options() -> None:
+    same_remainder = SameBy(lambda value: value % 3)
+    assert callable(same_remainder)
+    assert same_remainder(()) and same_remainder((4,))
+    assert same_remainder((1, 4, 7)) is True
+    assert same_remainder((1, 3, 4)) is False
+    with pytest.raises(ValueError, match="SameBy key must be callable"):
+        SameBy(cast(Any, 3))
+
+    broad = select((1, 4, 7, 2, 5), count=Between(2, 3), prompt="选择同余项", label=str)
+    grouped = broad.where_group(same_remainder)
+    combined = grouped.where_group(lambda values: sum(values) <= 11)
+    assert broad.group_predicates == () and broad.predicates == ()
+    assert grouped.group_predicates == (same_remainder,)
+    assert len(combined.group_predicates) == 2
+    assert combined.count == broad.count and combined.source == broad.source
+    assert combined.where(lambda value: value != 2).group_predicates == combined.group_predicates
+    with pytest.raises(FrozenInstanceError):
+        cast(Any, broad).group_predicates = (same_remainder,)
+    with pytest.raises(ValueError, match="group filter must be callable"):
+        broad.where_group(cast(Any, "same suit"))
+
+
+def test_runtime_relation_accepts_only_tuple_satisfying_same_by() -> None:
+    skill = SkillId("test.selection.relation_valid")
+    chosen_values: list[tuple[int, ...] | None] = []
+
+    def choose(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        del observation
+        assert request.context.reason == f"{skill}/same"
+        assert view.kind == "subset" and (view.minimum, view.maximum) == (2, 3)
+        # Tuple constraints deliberately do not prune individual options in this
+        # slice: every candidate is shown, while invalid combinations are rejected.
+        assert [option.label for option in view.options] == ["1", "4", "7", "2", "5"]
+        return Selection("list", items=(pick(view.options[0].handle), pick(view.options[1].handle)))
+
+    dec = Skill("同余关系探针", id=skill)
+
+    class RelationProbe(General):
+        id = "test.selection.relation_valid_owner"
+        name = "selection-relation-valid"
+        faction = "test"
+        max_health = 4
+
+        declaration = dec
+
+        @dec.active(offer="选择同余的两项", when=lambda self: self.is_play_phase())
+        async def pick_same(self: BoundPlayer) -> None:
+            chosen_values.append(
+                await self.select(
+                    select(
+                        (1, 4, 7, 2, 5),
+                        count=Between(2, 3),
+                        prompt="选择同余项",
+                        label=str,
+                        key="same",
+                    ).where_group(SameBy(lambda value: value % 3))
+                )
+            )
+
+    runtime, rules, recorder = build_runtime(
+        generals=("selection-relation-valid", "selection-bystander"),
+        cards=_cards(),
+        bundle=_bundle(RelationProbe, _Bystander),
+        policies={P1: ScriptedPolicy(choose), P2: ScriptedPolicy(choose)},
+    )
+    enter_play(runtime, 1)
+    offer = _active_offers(runtime, rules, skill)[0]
+    before = runtime.state.snapshot()
+    drive(runtime, execute_action(runtime, rules, P1, offer))
+
+    assert chosen_values == [(1, 4)] and runtime.state.snapshot() == before
+    stages = [record for record in recorder.records if isinstance(record, InvocationRecord)]
+    assert [record.status for record in stages] == ["committed", "started", "completed"]
+    decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
+    assert len(decisions) == 1 and decisions[0].accepted
+    assert decisions[0].context == f"{skill}/same" and decisions[0].source_skill == skill
+    assert decisions[0].invocation_id == stages[0].invocation_id
+
+
+def test_runtime_relation_rejects_invalid_combination_through_existing_decision_engine() -> None:
+    skill = SkillId("test.selection.relation_invalid")
+    chosen_values: list[tuple[int, ...] | None] = []
+
+    def choose(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        del observation, request
+        assert [option.label for option in view.options] == ["1", "4", "7", "2", "5"]
+        return Selection("list", items=(pick(view.options[0].handle), pick(view.options[3].handle)))
+
+    dec = Skill("非法关系组合探针", id=skill)
+
+    class RelationProbe(General):
+        id = "test.selection.relation_invalid_owner"
+        name = "selection-relation-invalid"
+        faction = "test"
+        max_health = 4
+
+        declaration = dec
+
+        @dec.active(offer="选择同余的两项", when=lambda self: self.is_play_phase())
+        async def pick_same(self: BoundPlayer) -> None:
+            chosen_values.append(
+                await self.select(
+                    select(
+                        (1, 4, 7, 2, 5),
+                        count=Between(2, 3),
+                        prompt="选择同余项",
+                        label=str,
+                        key="same",
+                    ).where_group(SameBy(lambda value: value % 3))
+                )
+            )
+
+    runtime, rules, recorder = build_runtime(
+        generals=("selection-relation-invalid", "selection-bystander"),
+        cards=_cards(),
+        hands={1: (1, 2, 3)},
+        bundle=_bundle(RelationProbe, _Bystander),
+        policies={P1: ScriptedPolicy(choose), P2: ScriptedPolicy(choose)},
+    )
+    enter_play(runtime, 1)
+    offer = _active_offers(runtime, rules, skill)[0]
+    before = runtime.state.snapshot()
+    with pytest.raises(DecisionRejectedError, match="does not satisfy a declared relation"):
+        drive(runtime, execute_action(runtime, rules, P1, offer))
+
+    assert chosen_values == [] and runtime.state.snapshot() == before
+    decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
+    assert len(decisions) == 1 and not decisions[0].accepted
+    assert decisions[0].rejection_reason is not None
+    assert "does not satisfy a declared relation" in decisions[0].rejection_reason
+    assert decisions[0].source_skill == skill
+    stages = [record for record in recorder.records if isinstance(record, InvocationRecord)]
+    assert [record.status for record in stages] == ["committed", "started", "failed"]
+    assert decisions[0].invocation_id == stages[0].invocation_id
+    assert all(record.invocation_id == stages[0].invocation_id for record in stages)
+
+
+def test_precommit_relation_uses_lazy_readonly_values_and_invalid_answer_never_consumes_limit() -> (
+    None
+):
+    skill = SkillId("test.selection.relation_precommit")
+    received: list[tuple[tuple[int, str], ...]] = []
+    answers = iter(((0, 1), (1, 2)))
+
+    def choose(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        del observation
+        assert request.context.reason == f"{skill}/suits"
+        assert request.context.invocation_id is None
+        assert view.kind == "subset" and (view.prompt, view.minimum, view.maximum) == (
+            "选择两张同花色值",
+            2,
+            2,
+        )
+        assert [option.label for option in view.options] == ["spade", "heart", "heart"]
+        indices = next(answers)
+        return Selection("list", items=tuple(pick(view.options[index].handle) for index in indices))
+
+    dec = Skill("预选关系探针", id=skill)
+
+    class RelationPrecommit(General):
+        id = "test.selection.relation_precommit_owner"
+        name = "selection-relation-precommit"
+        faction = "test"
+        max_health = 4
+
+        declaration = dec
+
+        @dec.active(
+            offer="预选两张同花色值",
+            when=lambda self: self.is_play_phase(),
+            parameters=select(
+                lambda owner: tuple((int(card), str(owner.card(card).suit)) for card in owner.hand),
+                count=Exactly(2),
+                prompt="选择两张同花色值",
+                label=lambda candidate: candidate[1],
+                key="suits",
+            ).where_group(SameBy(lambda candidate: candidate[1])),
+            limit=OncePerTurn(),
+        )
+        async def pick_pair(self: BoundPlayer, selected: tuple[tuple[int, str], ...]) -> None:
+            received.append(selected)
+
+    runtime, rules, recorder = build_runtime(
+        generals=("selection-relation-precommit", "selection-bystander"),
+        cards=_cards(),
+        hands={1: (1, 2, 3), 2: (4, 5, 6)},
+        bundle=_bundle(RelationPrecommit, _Bystander),
+        policies={P1: ScriptedPolicy(choose), P2: ScriptedPolicy(choose)},
+    )
+    enter_play(runtime, 1)
+    offer = _active_offers(runtime, rules, skill)[0]
+    before = runtime.state.snapshot()
+
+    # Different suits are rejected by the decoder before commit or charging.
+    with pytest.raises(DecisionRejectedError, match="does not satisfy a declared relation"):
+        drive(runtime, execute_action(runtime, rules, P1, offer))
+    assert received == [] and runtime.state.snapshot() == before
+    assert runtime.counter(P1, offer.instance, ONCE_PER_TURN_COUNTER) == 0
+    assert not [record for record in recorder.records if isinstance(record, InvocationRecord)]
+    first_decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
+    assert len(first_decisions) == 1 and not first_decisions[0].accepted
+    assert first_decisions[0].source_skill == skill and first_decisions[0].invocation_id is None
+    assert len(_active_offers(runtime, rules, skill)) == 1
+
+    # Same-suit values now pass the same relation, then commit and charge once.
+    drive(runtime, execute_action(runtime, rules, P1, offer))
+    assert received == [((2, "heart"), (3, "heart"))]
+    assert runtime.state.snapshot()["players"] == before["players"]
+    assert runtime.counter(P1, offer.instance, ONCE_PER_TURN_COUNTER) == 1
+    stages = [record for record in recorder.records if isinstance(record, InvocationRecord)]
+    assert [record.status for record in stages] == ["committed", "started", "completed"]
+    decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
+    assert len(decisions) == 2 and decisions[1].accepted and decisions[1].invocation_id is None
+    assert decisions[1].source_skill == skill
+    assert _active_offers(runtime, rules, skill) == []

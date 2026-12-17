@@ -7,9 +7,11 @@ building the public view, and delegates handles/answer validation to the
 existing ``Choice`` engine. Policies still see only opaque handles and labels;
 candidate values and predicates remain on the rule side.
 
-This is the first card/generic-value slice. Relational and dependent spaces,
-full domain card collections, usage/cost policy and richer availability remain
-separate design work.
+This module supports generic values and owned cards with element narrowing and
+rule-side tuple constraints such as ``SameBy``. Tuple constraints are enforced
+when the engine decodes the opaque answer; they are deliberately not yet part
+of a structured public constraint explanation. Dependent spaces, full domain
+collections, usage/cost policy and richer availability remain separate work.
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, cast
 
-from sgs.contracts.choice import Choice, ChoiceOption, Optional, Options, Subset
+from sgs.contracts.choice import Choice, ChoiceOption, Filtered, Optional, Options, Subset
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 
 from .cards import describe
@@ -79,8 +81,31 @@ def AtMost(maximum: int) -> Cardinality:
     return Cardinality(minimum=0, maximum=maximum)
 
 
+def SameBy[T](key: Callable[[T], object]) -> Callable[[tuple[T, ...]], bool]:
+    """Build a tuple constraint: all selected values share the same key.
+
+    Empty and single-value tuples satisfy the relation vacuously. Keys are
+    trusted rule-side values compared by equality, not sent to policy. This is
+    a plain predicate over the complete selected tuple; it never mutates the
+    candidates or evaluates one element at a time. For example, generic values
+    carrying a public suit label can use ``SameBy(lambda value: value.suit)``.
+    """
+
+    if not callable(key):
+        raise ValueError("SameBy key must be callable")
+
+    def same(values: tuple[T, ...]) -> bool:
+        if len(values) <= 1:
+            return True
+        first = key(values[0])
+        return all(key(value) == first for value in values[1:])
+
+    return same
+
+
 type SelectionSource[T] = Iterable[T] | Callable[[BoundPlayer], Iterable[T]]
 type SelectionLabel[T] = Callable[[T], str]
+type GroupPredicate[T] = Callable[[tuple[T, ...]], bool]
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,9 +132,12 @@ class SelectionSpec[T]:
     ``select`` at construction) or a resolver receiving a read-only
     ``BoundPlayer`` for the actual grant. Element predicates added by
     ``where`` are evaluated in order on the rule side before options are
-    published. This slice always answers with an ordered tuple; ``Exactly(1)``
-    therefore yields a one-element tuple unless ``optional=True`` permits the
-    explicit cancellation answer ``None``. Cancellation is not an empty tuple.
+    published. ``where_group`` / ``SameBy`` add relations over the complete
+    decoded tuple; they narrow combinations, not individual public options, and
+    are checked by the existing choice decoder. This slice always answers with
+    an ordered tuple; ``Exactly(1)`` therefore yields a one-element tuple unless
+    ``optional=True`` permits the explicit cancellation answer ``None``.
+    Cancellation is not an empty tuple.
     """
 
     prompt: str
@@ -121,6 +149,7 @@ class SelectionSpec[T]:
     key: str = "select"
     optional: bool = False
     predicates: tuple[Callable[[T], bool], ...] = field(default=(), repr=False, compare=False)
+    group_predicates: tuple[GroupPredicate[T], ...] = field(default=(), repr=False, compare=False)
     _bound_label: Callable[[BoundPlayer, T], tuple[str, str]] | None = field(
         default=None, repr=False, compare=False
     )
@@ -134,6 +163,21 @@ class SelectionSpec[T]:
         if not callable(predicate):
             raise ValueError("selection element filter must be callable")
         return replace(self, predicates=(*self.predicates, predicate))
+
+    def where_group(self, predicate: GroupPredicate[T]) -> SelectionSpec[T]:
+        """Return a new space requiring predicate(selected_tuple) to hold.
+
+        Multiple group constraints compose with AND in declaration order and
+        apply only to the tuple actually selected. The predicate is trusted
+        rule code evaluated by the choice decoder; an invalid answer is
+        rejected by the engine rather than silently repaired. This slice does
+        not prune unsupported options or expose a structured public constraint
+        explanation, so a policy that ignores the relation may be rejected.
+        """
+
+        if not callable(predicate):
+            raise ValueError("selection group filter must be callable")
+        return replace(self, group_predicates=(*self.group_predicates, predicate))
 
 
 def _validate_spec[T](spec: SelectionSpec[T]) -> None:
@@ -151,6 +195,8 @@ def _validate_spec[T](spec: SelectionSpec[T]) -> None:
         raise ValueError("selection label must be callable or None")
     if spec.detail is not None and not callable(spec.detail):
         raise ValueError("selection detail must be callable or None")
+    if any(not callable(predicate) for predicate in spec.group_predicates):
+        raise ValueError("selection group filters must be callable")
     if not callable(spec.source) and isinstance(spec.source, (str, bytes)):
         raise ValueError("selection source must be a collection of values, not a string")
 
@@ -314,12 +360,24 @@ def _choice_for[T](spec: SelectionSpec[T], prepared: PreparedSelection[T]) -> Ch
         tuple(ChoiceOption(item.label, item.value, item.detail) for item in prepared.candidates),
     )
     subset_prompt = spec.options_prompt if spec.optional else spec.prompt
-    subset: Subset[Any] = Subset(
+    subset: Choice[Any] = Subset(
         subset_prompt,
         options,
         minimum=prepared.minimum,
         maximum=prepared.maximum,
     )
+    if spec.group_predicates:
+        constraints = spec.group_predicates
+
+        def allowed(values: tuple[Any, ...]) -> bool:
+            return all(bool(predicate(values)) for predicate in constraints)
+
+        subset = Filtered(
+            subset_prompt,
+            subset,
+            allowed,
+            reason="the selected combination does not satisfy a declared relation",
+        )
     if spec.optional:
         return Optional(spec.prompt, subset)
     return subset
@@ -388,6 +446,7 @@ __all__ = [
     "Between",
     "Cardinality",
     "Exactly",
+    "SameBy",
     "SelectionSpec",
     "select",
     "select_cards",
