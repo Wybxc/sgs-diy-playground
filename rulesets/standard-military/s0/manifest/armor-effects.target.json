@@ -1,0 +1,125 @@
+{
+  "schema": "sgs.s0.target-card-effects/1",
+  "status": "normalized-pending-cross-review",
+  "baseline": "bahamut-2018.3-16",
+  "scope": "目标四件防具的历史主稿规范化规格；不表示任何触发窗或效果已实现。",
+  "sources": [
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=123",
+      "section": "第五章 遊戲卡牌：三、裝備牌（防具）",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "entries": [
+    {
+      "name": "八卦阵",
+      "kind": "armor",
+      "labels": [
+        "界限突破",
+        "1V1",
+        "3V3",
+        "国-标"
+      ],
+      "skill_kind": "optional_trigger",
+      "trigger": "when_owner_needs_to_use_or_play_dodge",
+      "effect": [
+        {
+          "optional": "judge"
+        },
+        {
+          "condition": "judgment_result_red",
+          "result": "owner uses_or_plays_virtual_dodge_without_corresponding_physical_card"
+        }
+      ],
+      "details": [
+        "During the judgment performed for this effect, the owner cannot operate this Bagua array in equipment zone; during the subsequent virtual dodge use process it can be operated."
+      ],
+      "examples_excluded": true
+    },
+    {
+      "name": "仁王盾",
+      "kind": "armor",
+      "labels": [
+        "EX",
+        "1V1",
+        "3V3",
+        "国-标"
+      ],
+      "skill_kind": "locked",
+      "trigger": "when_black_slash_use_settlement_begins_for_owner_as_target",
+      "effect": {
+        "kind": "invalidate_card_for_owner_target",
+        "card": "杀",
+        "color": "black"
+      }
+    },
+    {
+      "name": "藤甲",
+      "kind": "armor",
+      "labels": [
+        "军争",
+        "3V3",
+        "国-标"
+      ],
+      "skill_kind": "locked",
+      "effects": [
+        {
+          "trigger": "when_nanman_or_wanjian_or_normal_slash_use_settlement_begins_for_owner_as_target",
+          "effect": {
+            "kind": "invalidate_card_for_owner_target",
+            "cards": [
+              "南蛮入侵",
+              "万箭齐发",
+              "normal杀"
+            ]
+          }
+        },
+        {
+          "trigger": "when_owner_receives_fire_damage",
+          "effect": {
+            "kind": "modify_damage",
+            "amount_delta": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "白银狮子",
+      "kind": "armor",
+      "labels": [
+        "军争",
+        "3V3",
+        "国-标"
+      ],
+      "skill_kind": "locked",
+      "effects": [
+        {
+          "trigger": "when_owner_receives_damage",
+          "condition": "damage_amount_gt_1",
+          "effect": {
+            "kind": "set_damage",
+            "amount": 1
+          }
+        },
+        {
+          "trigger": "before_owner_loses_this_equipment_from_equipment_zone",
+          "operation": "gain_one_qi_marker"
+        },
+        {
+          "trigger": "after_owner_loses_this_equipment",
+          "effect": {
+            "kind": "recover_health",
+            "amount": 1,
+            "target": "owner"
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    "各技能时机符号/编号对应的完整事件顺序见sn117–118；白银狮子失去前/后的处理与回复实际应用需完整装备移动与回复流程。",
+    "藤甲属性伤害减伤与其他修正器的分层组合须结合流程与修正器契约。",
+    "例证中的其他武将仅作原文解释，不纳入目标技能义务。",
+    "规范字段为项目释义，未第二人复核或计入实现覆盖。"
+  ]
+}

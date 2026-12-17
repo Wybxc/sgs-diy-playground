@@ -326,3 +326,36 @@ def test_target_equipment_static_profiles_cover_twenty_two_distinct_equip_names_
         )["cards"]
     }
     assert set(rows) < target_names
+
+
+def test_armor_effect_normalization_covers_four_target_armors_and_keeps_timing_unfrozen() -> None:
+    doc = json.loads((MANIFEST.with_name("armor-effects.target.json")).read_text(encoding="utf-8"))
+    assert (
+        doc["status"] == "normalized-pending-cross-review"
+        and doc["baseline"] == "bahamut-2018.3-16"
+    )
+    rows = {row["name"]: row for row in doc["entries"]}
+    assert list(rows) == ["八卦阵", "仁王盾", "藤甲", "白银狮子"]
+    bagua = rows["八卦阵"]
+    assert (
+        bagua["skill_kind"] == "optional_trigger"
+        and bagua["effect"][1]["condition"] == "judgment_result_red"
+    )
+    assert "dodge" in bagua["effect"][1]["result"]
+    renwang = rows["仁王盾"]
+    assert (
+        renwang["skill_kind"] == "locked"
+        and renwang["effect"]["card"] == "杀"
+        and renwang["effect"]["color"] == "black"
+    )
+    vine = rows["藤甲"]
+    assert vine["skill_kind"] == "locked" and len(vine["effects"]) == 2
+    assert set(vine["effects"][0]["effect"]["cards"]) == {"南蛮入侵", "万箭齐发", "normal杀"}
+    assert vine["effects"][1]["effect"] == {"kind": "modify_damage", "amount_delta": 1}
+    lion = rows["白银狮子"]
+    assert [
+        item["effect"]["kind"] if "effect" in item else item["operation"]
+        for item in lion["effects"]
+    ] == ["set_damage", "gain_one_qi_marker", "recover_health"]
+    assert any("时机" in note or "时序" in note for note in doc["unresolved"])
+    assert doc["sources"][0]["article"].endswith("sn=123")
