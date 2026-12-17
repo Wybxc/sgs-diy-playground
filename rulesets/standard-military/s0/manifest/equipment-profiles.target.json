@@ -1,0 +1,136 @@
+{
+  "schema": "sgs.s0.target-equipment-profiles/1",
+  "status": "static-profiles-only-effects-pending",
+  "baseline": "bahamut-2018.3-16",
+  "sources": [
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=123",
+      "section": "第五章 遊戲卡牌：三、裝備牌",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "entries": [
+    {
+      "name": "诸葛连弩",
+      "kind": "weapon",
+      "attack_range": 1,
+      "labels_note": "多模式版本条目需在效果审校时逐项限定。"
+    },
+    {
+      "name": "雌雄双股剑",
+      "kind": "weapon",
+      "attack_range": 2,
+      "labels_note": "多模式版本条目需在效果审校时逐项限定。"
+    },
+    {
+      "name": "寒冰剑",
+      "kind": "weapon",
+      "attack_range": 2,
+      "labels_note": "多模式版本条目需在效果审校时逐项限定。"
+    },
+    {
+      "name": "青釭剑",
+      "kind": "weapon",
+      "attack_range": 2,
+      "labels_note": "多模式版本条目需在效果审校时逐项限定。"
+    },
+    {
+      "name": "青龙偃月刀",
+      "kind": "weapon",
+      "attack_range": 3,
+      "labels_note": "多模式版本条目需在效果审校时逐项限定。"
+    },
+    {
+      "name": "丈八蛇矛",
+      "kind": "weapon",
+      "attack_range": 3,
+      "labels_note": "多模式版本条目需在效果审校时逐项限定。"
+    },
+    {
+      "name": "贯石斧",
+      "kind": "weapon",
+      "attack_range": 3,
+      "labels_note": "多模式版本条目需在效果审校时逐项限定。"
+    },
+    {
+      "name": "方天画戟",
+      "kind": "weapon",
+      "attack_range": 4,
+      "labels_note": "多模式版本条目需在效果审校时逐项限定。"
+    },
+    {
+      "name": "麒麟弓",
+      "kind": "weapon",
+      "attack_range": 5,
+      "labels_note": "多模式版本条目需在效果审校时逐项限定。"
+    },
+    {
+      "name": "古锭刀",
+      "kind": "weapon",
+      "attack_range": 2,
+      "labels_note": "多模式版本条目需在效果审校时逐项限定。"
+    },
+    {
+      "name": "朱雀羽扇",
+      "kind": "weapon",
+      "attack_range": 4,
+      "labels_note": "多模式版本条目需在效果审校时逐项限定。"
+    },
+    {
+      "name": "八卦阵",
+      "kind": "armor"
+    },
+    {
+      "name": "仁王盾",
+      "kind": "armor"
+    },
+    {
+      "name": "藤甲",
+      "kind": "armor"
+    },
+    {
+      "name": "白银狮子",
+      "kind": "armor"
+    },
+    {
+      "name": "赤兔",
+      "kind": "offensive_mount",
+      "distance_from_owner_to_others": "-1"
+    },
+    {
+      "name": "大宛",
+      "kind": "offensive_mount",
+      "distance_from_owner_to_others": "-1"
+    },
+    {
+      "name": "紫骍",
+      "kind": "offensive_mount",
+      "distance_from_owner_to_others": "-1"
+    },
+    {
+      "name": "的卢",
+      "kind": "defensive_mount",
+      "distance_from_others_to_owner": "+1"
+    },
+    {
+      "name": "绝影",
+      "kind": "defensive_mount",
+      "distance_from_others_to_owner": "+1"
+    },
+    {
+      "name": "爪黄飞电",
+      "kind": "defensive_mount",
+      "distance_from_others_to_owner": "+1"
+    },
+    {
+      "name": "骅骝",
+      "kind": "defensive_mount",
+      "distance_from_others_to_owner": "+1"
+    }
+  ],
+  "pending": [
+    "效果文本、触发时机、版本标签及与其他规则交互均未在本文件冻结。",
+    "坐骑距离方向须结合sn110距离定义复核；此处仅保存静态分类。",
+    "木牛流马装备效果不在本文件。"
+  ]
+}

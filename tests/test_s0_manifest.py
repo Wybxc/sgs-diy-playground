@@ -274,3 +274,55 @@ def test_trick_normalization_covers_target_ordinary_and_delayed_names_without_ot
     }
     card_names = {card["name"] for card in load()["cards"]}
     assert set(entries) <= card_names
+
+
+def test_target_equipment_static_profiles_cover_twenty_two_distinct_equip_names_only() -> None:
+    doc = json.loads(
+        (MANIFEST.with_name("equipment-profiles.target.json")).read_text(encoding="utf-8")
+    )
+    assert (
+        doc["status"] == "static-profiles-only-effects-pending"
+        and doc["baseline"] == "bahamut-2018.3-16"
+    )
+    rows = {row["name"]: row for row in doc["entries"]}
+    assert len(rows) == 22 and len(rows) == len(doc["entries"])
+    weapons = {name: row["attack_range"] for name, row in rows.items() if row["kind"] == "weapon"}
+    assert weapons == {
+        "诸葛连弩": 1,
+        "雌雄双股剑": 2,
+        "寒冰剑": 2,
+        "青釭剑": 2,
+        "青龙偃月刀": 3,
+        "丈八蛇矛": 3,
+        "贯石斧": 3,
+        "方天画戟": 4,
+        "麒麟弓": 5,
+        "古锭刀": 2,
+        "朱雀羽扇": 4,
+    }
+    assert {name for name, row in rows.items() if row["kind"] == "armor"} == {
+        "八卦阵",
+        "仁王盾",
+        "藤甲",
+        "白银狮子",
+    }
+    assert {name for name, row in rows.items() if row["kind"] == "offensive_mount"} == {
+        "赤兔",
+        "大宛",
+        "紫骍",
+    }
+    assert {name for name, row in rows.items() if row["kind"] == "defensive_mount"} == {
+        "的卢",
+        "绝影",
+        "爪黄飞电",
+        "骅骝",
+    }
+    assert all(row.get("effect") is None for row in rows.values())
+    # Static profiles do not claim any effects or formal coverage.
+    target_names = {
+        card["name"]
+        for card in json.loads(
+            (MANIFEST.with_name("cards.target.json")).read_text(encoding="utf-8")
+        )["cards"]
+    }
+    assert set(rows) < target_names
