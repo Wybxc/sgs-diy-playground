@@ -191,3 +191,40 @@ def test_historical_target_structure_is_modern_candidate_plus_diamond_five_muniu
     assert names["闪"] == 24 and names["桃"] == 12 and names["酒"] == 5
     assert names["木牛流马"] == 1 and cards[-1]["id"] == "hist-i001"
     assert cards[-1]["suit"] == "diamond" and cards[-1]["rank"] == 5
+
+
+def test_basic_effect_normalization_records_three_slash_natures_and_explicit_methods() -> None:
+    target = json.loads(
+        (MANIFEST.with_name("basic-effects.target.json")).read_text(encoding="utf-8")
+    )
+    assert target["schema"] == "sgs.s0.target-card-effects/1"
+    assert target["status"] == "normalized-pending-cross-review"
+    assert target["baseline"] == "bahamut-2018.3-16" and len(target["sources"]) == 1
+    entries = {entry["name"]: entry for entry in target["entries"]}
+    assert list(entries) == ["杀", "火杀", "雷杀", "闪", "桃", "酒"]
+    for name, nature in (("杀", "normal"), ("火杀", "fire"), ("雷杀", "thunder")):
+        entry = entries[name]
+        assert entry["face_name"] == "杀" and len(entry["use"]) == 1
+        use = entry["use"][0]
+        assert use["frequency"] == "once_per_play_phase"
+        assert use["effect"] == {"kind": "damage", "amount": 1, "nature": nature, "source": "user"}
+        assert "target_with_physical" in use and "target_without_physical" in use
+    assert entries["闪"]["use"][0]["effect"] == {"kind": "cancel", "object": "that_slash"}
+    assert [method["timing"] for method in entries["桃"]["methods"]] == [
+        "play_phase",
+        "while_any_character_is_dying",
+    ]
+    assert all(
+        method["effect"] == {"kind": "recover_health", "amount": 1}
+        for method in entries["桃"]["methods"]
+    )
+    wine = entries["酒"]
+    assert [method["id"] for method in wine["methods"]] == [1, 2]
+    assert wine["methods"][0]["effect"] == {
+        "kind": "augment_next_slash",
+        "amount": 1,
+        "part": "base_damage",
+        "duration": "this_turn",
+    }
+    assert wine["methods"][1]["effect"] == {"kind": "recover_health", "amount": 1}
+    assert "face_name" not in wine

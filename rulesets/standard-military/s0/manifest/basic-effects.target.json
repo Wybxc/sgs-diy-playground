@@ -1,0 +1,193 @@
+{
+  "schema": "sgs.s0.target-card-effects/1",
+  "status": "normalized-pending-cross-review",
+  "baseline": "bahamut-2018.3-16",
+  "scope": "标准＋军争身份局的基本牌条款规格；不是可执行规则或覆盖证明。",
+  "sources": [
+    {
+      "article": "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=121",
+      "section": "第五章 遊戲卡牌：一、基本牌",
+      "accessed": "2026-12-17"
+    }
+  ],
+  "entries": [
+    {
+      "name": "杀",
+      "variant": "normal",
+      "face_name": "杀",
+      "historical_labels": [
+        "界限突破",
+        "1V1",
+        "3V3",
+        "国-标",
+        "国-势备"
+      ],
+      "use": [
+        {
+          "timing": "play_phase",
+          "frequency": "once_per_play_phase",
+          "target_with_physical": {
+            "zone": "attack_range",
+            "relation": "other"
+          },
+          "target_without_physical": {
+            "relation": "other"
+          },
+          "effect": {
+            "kind": "damage",
+            "amount": 1,
+            "nature": "normal",
+            "source": "user"
+          }
+        }
+      ]
+    },
+    {
+      "name": "火杀",
+      "variant": "fire",
+      "face_name": "杀",
+      "historical_labels": [
+        "军争",
+        "国-标",
+        "国-势备"
+      ],
+      "use": [
+        {
+          "timing": "play_phase",
+          "frequency": "once_per_play_phase",
+          "target_with_physical": {
+            "zone": "attack_range",
+            "relation": "other"
+          },
+          "target_without_physical": {
+            "relation": "other"
+          },
+          "effect": {
+            "kind": "damage",
+            "amount": 1,
+            "nature": "fire",
+            "source": "user"
+          }
+        }
+      ]
+    },
+    {
+      "name": "雷杀",
+      "variant": "thunder",
+      "face_name": "杀",
+      "historical_labels": [
+        "军争",
+        "国-标",
+        "国-势备"
+      ],
+      "use": [
+        {
+          "timing": "play_phase",
+          "frequency": "once_per_play_phase",
+          "target_with_physical": {
+            "zone": "attack_range",
+            "relation": "other"
+          },
+          "target_without_physical": {
+            "relation": "other"
+          },
+          "effect": {
+            "kind": "damage",
+            "amount": 1,
+            "nature": "thunder",
+            "source": "user"
+          }
+        }
+      ]
+    },
+    {
+      "name": "闪",
+      "historical_labels": [
+        "界限突破",
+        "军争",
+        "1V1",
+        "3V3",
+        "国-标",
+        "国-势备"
+      ],
+      "use": [
+        {
+          "timing": "before_slash_effect_on_self_as_target",
+          "target": "that_slash",
+          "effect": {
+            "kind": "cancel",
+            "object": "that_slash"
+          }
+        }
+      ]
+    },
+    {
+      "name": "桃",
+      "historical_labels": [
+        "界限突破",
+        "军争",
+        "1V1",
+        "3V3",
+        "国-标",
+        "国-势备"
+      ],
+      "methods": [
+        {
+          "id": 1,
+          "timing": "play_phase",
+          "target": "wounded_self",
+          "effect": {
+            "kind": "recover_health",
+            "amount": 1
+          }
+        },
+        {
+          "id": 2,
+          "timing": "while_any_character_is_dying",
+          "target": "that_dying_character",
+          "effect": {
+            "kind": "recover_health",
+            "amount": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "酒",
+      "historical_labels": [
+        "军争",
+        "3V3",
+        "国-标",
+        "国-势备"
+      ],
+      "methods": [
+        {
+          "id": 1,
+          "timing": "play_phase",
+          "target": "self_if_no_method_1_wine_used_this_turn",
+          "effect": {
+            "kind": "augment_next_slash",
+            "amount": 1,
+            "part": "base_damage",
+            "duration": "this_turn"
+          },
+          "note": "Whether a Slash is affected depends on whether its declared card name is Slash during the turn in which method 1 was used. Cross-skill example in source is not a target skill requirement."
+        },
+        {
+          "id": 2,
+          "timing": "while_self_is_dying",
+          "target": "self",
+          "effect": {
+            "kind": "recover_health",
+            "amount": 1
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    "历史标签为准入模式线索，身份局中角色技能对使用次数的修改由后续技能条款处理。",
+    "雌雄双股剑等装备、铁索连环属性传导、伤害修正及酒的多名目标裁定须结合对应装备/锦囊/流程条款，不由本表推导。",
+    "规范字段为项目释义，不是历史原文；尚未第二人复核或接入manifest obligation覆盖。"
+  ]
+}
