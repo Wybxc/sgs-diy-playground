@@ -10,8 +10,11 @@ rules below and rejects any table state or request outside them:
   weapon, skill or converted card can alter that limit. The face selects the
   typed damage nature and requests one base damage, or two after method-1
   ``酒``. Only an actual physical ``闪`` played from the target's hand avoids
-  it; target policy may decline. Otherwise nonlethal typed damage is settled
-  through the domain operation and the Slash is discarded;
+  it; target policy may decline. Otherwise typed damage is settled through the
+  domain operation and the Slash is discarded. Lethal damage enters the
+  production dying slice in ``dying.py``: successive physical 桃 or dying-self
+  酒 method-2 rescues may restore health, otherwise confirmed death runs the
+  shared low-level cleanup;
 * method-1 ``酒`` and play-phase ``桃`` as described by the normalized
   ``sn=121`` specification follow the same commit-first path. Wine may be used
   once per turn and arms this turn's next committed Slash, even if that Slash
@@ -21,10 +24,11 @@ Every effective card enters ``processing`` through the shared ``CommitCard``
 operation and leaves for ``discard`` only when its own flow settles. No card
 is moved or usage recorded when a pre-use legality check rejects. The slice
 is intentionally closed over unimplemented rules: equipment or judgment-zone
-cards, any granted skills, pending processing cards, dying rescue, lethal
-damage, converted uses, other cards and multi-target responses are rejected.
-Those restrictions make the narrow behavior executable and testable; they do
-not freeze S0 or count as coverage of any complete card obligation.
+cards, any granted skills, pending processing cards, converted uses, other
+cards and multi-target responses are rejected. Dying skills, identity rewards
+and victory windows are not part of the rescue slice. Those restrictions make
+the narrow behavior executable and testable; they do not freeze S0 or count as
+coverage of any complete card obligation.
 """
 
 from __future__ import annotations
@@ -46,6 +50,8 @@ from sgs.rules.domain import (
     RuleViolation,
 )
 from sgs.rules.domain.cards import describe
+
+from .dying import resolve_basic_dying
 
 SLASH = "杀"
 FIRE_SLASH = "火杀"
@@ -138,7 +144,7 @@ class BasicCardRules:
             msg = "BasicCardRules needs a GameRuntime"
             raise TypeError(msg)
         self.runtime = runtime
-        self.context = RuleContext(runtime)
+        self.context = RuleContext(runtime, dying=resolve_basic_dying)
 
     @property
     def _state(self) -> GameState:
@@ -206,8 +212,8 @@ class BasicCardRules:
 
         Base damage is one, plus one if this user armed method-1 Wine earlier in
         this turn. The limit is one Slash use per user per turn for all faces.
-        A lethal request is rejected before commitment because formal dying
-        rules are not implemented here.
+        Lethal damage invokes the injected production dying slice through the
+        typed damage domain operation.
         """
 
         self._require_supported_table()
@@ -230,10 +236,6 @@ class BasicCardRules:
         wine_bonus = 1 if self._mark(user, "wine_pending") == self._state.turn_number + 1 else 0
         amount = 1 + wine_bonus
         nature = _SLASH_NATURE[face]
-        if target_state.health <= amount:
-            msg = "lethal Slash is outside this nonlethal basic slice"
-            raise BasicRuleViolation(msg)
-
         committed = await self.context.commit_card(
             user,
             face,

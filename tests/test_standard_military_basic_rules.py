@@ -20,7 +20,12 @@ from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
 from sgs.engine.state import GameState, PlayerState, SkillGrant, ZoneKind, ZoneRef
-from sgs.rules.domain import CardOperation, DamageNature, RuleViolation
+from sgs.rules.domain import (
+    CARD_COMMITTED_EVENT,
+    CardOperation,
+    DamageNature,
+    RuleViolation,
+)
 from sgs.rules.sdk import ContentRegistry, RuleBook
 from sgs.rules.standard_military import build_target_deck
 from sgs.rules.standard_military.basic import (
@@ -380,7 +385,7 @@ def test_peach_recovers_one_for_wounded_user_only_and_full_health_rejects_withou
         ("wrong-player", "own entered play phase"),
         ("wrong-hand", "not in the user's hand"),
         ("wrong-face", "does not accept the physical card face"),
-        ("lethal", "nonlethal basic slice"),
+        ("dead-target", "positive health"),
         ("self-target", "another living player"),
     ],
 )
@@ -401,8 +406,8 @@ def test_illegal_basic_uses_are_rejected_before_movement_and_leave_no_records(
         program = rules.use_slash(P1, ids[2][0], P2)
     elif method == "wrong-face":
         program = rules.use_slash(P1, peach, P2)
-    elif method == "lethal":
-        state.players[P2].health = 1
+    elif method == "dead-target":
+        state.players[P2].alive = False
         program = rules.use_slash(P1, slash, P2)
     else:
         program = rules.use_slash(P1, slash, P1)
@@ -442,3 +447,139 @@ def test_unsupported_table_features_fail_closed_before_any_use() -> None:
     assert state.snapshot() == before_pending and len(recorder.records) == initial_pending_records
 
     assert isinstance(BasicRuleViolation("x"), RuleViolation)
+
+
+def test_lethal_slash_self_wine_rescue_restores_health_and_consumes_real_card() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (SLASH,), 2: (WINE,)})
+    state = runtime.state
+    state.players[P2].health = 1
+    enter_play(runtime, 1, 1)
+    slash = ids[1][0]
+    wine = ids[2][0]
+
+    outcome = drive(runtime, rules.use_slash(P1, slash, P2))
+
+    assert outcome.status is BasicUseStatus.DAMAGED and outcome.damage is not None
+    damage = outcome.damage
+    assert (damage.requested, damage.dealt, damage.health_after, damage.target_alive) == (
+        1,
+        1,
+        1,
+        True,
+    )
+    dying = damage.dying
+    assert dying is not None and dying.rescued and not dying.died
+    assert (dying.target, dying.source, dying.entered_at_health) == (P2, P1, 0)
+    assert [(rescue.rescuer, rescue.card) for rescue in dying.rescues] == [(P2, wine)]
+    rescue = dying.rescues[0].recovery
+    assert (rescue.health_before, rescue.health_after, rescue.recovered) == (0, 1, 1)
+    assert state.players[P2].alive and state.players[P2].health == 1
+    assert state.hand(P2) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (wine, slash)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    commits = [event for event in _events(recorder) if event.timing == "card_committed"]
+    assert [
+        (event.actor, event.payload["name"], event.payload["operation"]) for event in commits
+    ] == [
+        (P1, SLASH, "use"),
+        (P2, WINE, "use"),
+    ]
+    assert all(event.source_skill is None for event in commits)
+    assert state.invariant_violations() == []
+
+
+def test_other_rescuer_commits_successive_peaches_when_one_does_not_leave_dying() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (WINE, SLASH, PEACH, PEACH), 2: ()})
+    state = runtime.state
+    state.players[P2].health = 1
+    enter_play(runtime, 1, 1)
+    wine, slash, first_peach, second_peach = ids[1]
+
+    assert drive(runtime, rules.use_wine(P1, wine)).status is BasicUseStatus.WINE_ARMED
+    outcome = drive(runtime, rules.use_slash(P1, slash, P2))
+
+    assert outcome.status is BasicUseStatus.DAMAGED and outcome.damage is not None
+    damage = outcome.damage
+    assert (damage.requested, damage.dealt, damage.hp_after_application) == (2, 2, -1)
+    assert (damage.hp_after_resolution, damage.health_after, damage.target_alive) == (1, 1, True)
+    dying = damage.dying
+    assert dying is not None and dying.rescued and not dying.died
+    assert (dying.entered_at_health, dying.health_after) == (-1, 1)
+    assert [(item.rescuer, item.card) for item in dying.rescues] == [
+        (P1, first_peach),
+        (P1, second_peach),
+    ]
+    assert [
+        (item.recovery.health_before, item.recovery.health_after, item.recovery.recovered)
+        for item in dying.rescues
+    ] == [(-1, 0, 1), (0, 1, 1)]
+    assert state.players[P2].alive and state.players[P2].health == 1
+    assert state.hand(P1) == ()
+    assert state.hand(P2) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (
+        wine,
+        first_peach,
+        second_peach,
+        slash,
+    )
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    rescue_events = [
+        event
+        for event in _events(recorder)
+        if event.timing == CARD_COMMITTED_EVENT and event.payload["name"] == PEACH
+    ]
+    assert len(rescue_events) == 2
+    assert all(event.actor == P1 and event.source_skill is None for event in rescue_events)
+    assert state.invariant_violations() == []
+
+
+def test_source_can_use_peach_to_save_its_target_before_damage_flow_finishes() -> None:
+    runtime, rules, _recorder, ids = _runtime({1: (SLASH, PEACH), 2: ()})
+    state = runtime.state
+    state.players[P2].health = 1
+    enter_play(runtime, 1, 1)
+    slash, peach = ids[1]
+
+    outcome = drive(runtime, rules.use_slash(P1, slash, P2))
+
+    assert outcome.status is BasicUseStatus.DAMAGED and outcome.damage is not None
+    dying = outcome.damage.dying
+    assert dying is not None and dying.rescued
+    assert dying.rescues == (dying.rescues[0],)
+    assert (dying.rescues[0].rescuer, dying.rescues[0].card) == (P1, peach)
+    assert dying.source == P1 and state.players[P2].alive
+    assert state.players[P2].health == 1 and state.hand(P1) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (peach, slash)
+
+
+def test_declined_rescues_death_discards_target_cards_but_retains_attacker_peach() -> None:
+    runtime, rules, recorder, ids = _runtime(
+        {1: (SLASH, PEACH), 2: (PEACH, WINE)},
+        policies={P1: ScriptedPolicy(_decline), P2: ScriptedPolicy(_decline)},
+    )
+    state = runtime.state
+    state.players[P2].health = 1
+    enter_play(runtime, 1, 1)
+    slash, attacker_peach = ids[1]
+    target_peach, target_wine = ids[2]
+
+    outcome = drive(runtime, rules.use_slash(P1, slash, P2))
+
+    assert outcome.status is BasicUseStatus.DAMAGED and outcome.damage is not None
+    damage = outcome.damage
+    assert (damage.hp_after_application, damage.hp_after_resolution) == (0, 0)
+    assert not damage.target_alive
+    dying = damage.dying
+    assert dying is not None and dying.died and not dying.rescued
+    assert (dying.target, dying.entered_at_health, dying.health_after) == (P2, 0, 0)
+    assert dying.rescues == ()
+    assert not state.players[P2].alive and state.hand(P2) == ()
+    assert state.hand(P1) == (attacker_peach,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (target_peach, target_wine, slash)
+    events = _events(recorder)
+    assert any(event.timing == "death" and event.targets == (P2,) for event in events)
+    commits = [
+        event for event in events if event.timing == CARD_COMMITTED_EVENT and event.actor == P2
+    ]
+    assert commits == []
+    assert state.invariant_violations() == []
