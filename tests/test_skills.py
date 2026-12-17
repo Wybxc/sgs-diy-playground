@@ -330,9 +330,16 @@ def test_ganglie_non_heart_lets_damage_source_choose_to_discard_two_cards() -> N
     assert [(r.status, r.owner, r.skill) for r in invocations] == [
         ("opportunity", P2, GANGLIE),
         ("started", P2, GANGLIE),
+        ("committed", P2, GANGLIE),
         ("completed", P2, GANGLIE),
     ]
-    assert invocations[0].event_id == outer_damage.id
+    opportunity, started, committed, completed = invocations
+    activation = decisions[0]
+    assert activation.context == "standard.ganglie/activate"
+    assert opportunity.event_id == started.event_id == committed.event_id == outer_damage.id
+    assert len({r.invocation_id for r in invocations}) == 1
+    assert activation.invocation_id == opportunity.invocation_id
+    assert opportunity.seq < started.seq < activation.seq < committed.seq < completed.seq
 
 
 def test_ganglie_damage_option_deals_nested_damage_from_xiahou_dun() -> None:
@@ -403,9 +410,11 @@ def test_ganglie_damage_option_deals_nested_damage_from_xiahou_dun() -> None:
     assert [(r.status, r.owner, r.skill) for r in invocations] == [
         ("opportunity", P2, GANGLIE),
         ("started", P2, GANGLIE),
+        ("committed", P2, GANGLIE),
         ("completed", P2, GANGLIE),
     ]
     assert invocations[0].event_id == outer.id
+    assert all(r.parent is None for r in invocations)
 
 
 def test_ganglie_heart_judgment_ends_effect_without_asking_damage_source() -> None:
@@ -455,10 +464,26 @@ def test_ganglie_can_be_declined_and_without_two_cards_only_damage_is_automatic(
     drive(runtime, execute_action(runtime, rules, P1, first_slash(runtime, rules)))
     assert state.players[P2].health == 3 and state.hand(P1) == (2, 3)
     assert not any(isinstance(r, EventRecord) and r.timing == "judgment" for r in recorder.records)
-    assert [r.context for r in recorder.records if isinstance(r, DecisionRecord)] == [
-        "standard.ganglie/activate"
-    ]
+    declined_decisions = [r for r in recorder.records if isinstance(r, DecisionRecord)]
+    assert [r.context for r in declined_decisions] == ["standard.ganglie/activate"]
     assert state.cards_in(DISCARD) == (1,)
+    declined_stages = [r for r in recorder.ordered() if isinstance(r, InvocationRecord)]
+    assert [(r.status, r.owner, r.skill) for r in declined_stages] == [
+        ("opportunity", P2, GANGLIE),
+        ("started", P2, GANGLIE),
+        ("declined", P2, GANGLIE),
+        ("completed", P2, GANGLIE),
+    ]
+    declined_opportunity, declined_started, declined, declined_completed = declined_stages
+    assert len({r.invocation_id for r in declined_stages}) == 1
+    assert declined_decisions[0].invocation_id == declined.invocation_id
+    assert (
+        declined_opportunity.seq
+        < declined_started.seq
+        < declined_decisions[0].seq
+        < declined.seq
+        < declined_completed.seq
+    )
 
     cards2 = attack_cards("club", rich_attacker=False)
 
@@ -476,9 +501,25 @@ def test_ganglie_can_be_declined_and_without_two_cards_only_damage_is_automatic(
     drive(runtime2, execute_action(runtime2, rules2, P1, first_slash(runtime2, rules2)))
     assert runtime2.state.players[P2].health == 3
     assert runtime2.state.players[P1].health == 3
-    assert [r.context for r in recorder2.records if isinstance(r, DecisionRecord)] == [
-        "standard.ganglie/activate"
+    accepted_decisions = [r for r in recorder2.records if isinstance(r, DecisionRecord)]
+    assert [r.context for r in accepted_decisions] == ["standard.ganglie/activate"]
+    accepted_stages = [r for r in recorder2.ordered() if isinstance(r, InvocationRecord)]
+    assert [(r.status, r.owner, r.skill) for r in accepted_stages] == [
+        ("opportunity", P2, GANGLIE),
+        ("started", P2, GANGLIE),
+        ("committed", P2, GANGLIE),
+        ("completed", P2, GANGLIE),
     ]
+    accepted_opportunity, accepted_started, accepted, accepted_completed = accepted_stages
+    assert len({r.invocation_id for r in accepted_stages}) == 1
+    assert accepted_decisions[0].invocation_id == accepted.invocation_id
+    assert (
+        accepted_opportunity.seq
+        < accepted_started.seq
+        < accepted_decisions[0].seq
+        < accepted.seq
+        < accepted_completed.seq
+    )
 
 
 def test_dead_xiahou_dun_cannot_activate_ganglie_after_lethal_damage() -> None:

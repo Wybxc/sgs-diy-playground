@@ -102,13 +102,15 @@ InvocationStatus = Literal["opportunity", "committed", "declined", "started", "c
 class InvocationRecord:
     """One stage of a skill opportunity, activation, or entered handler.
 
-    ``opportunity`` marks a trigger collected for resolution. A parameterized
-    active skill has an explicit pre-commit decision: accepted parameters emit
-    ``committed`` before handler ``started``; an optional none answer emits
-    ``declined`` without entering the handler or charging its limit. Legacy
-    trigger and active paths still begin at ``started`` and do not claim a
-    commit occurred. ``completed`` means only that the handler returned, not
-    that its effect succeeded or was beneficial; ``failed`` means it raised.
+    ``opportunity`` marks a trigger collected for resolution. Active skills
+    emit ``committed`` before handler ``started``; optional parameter decline
+    emits only ``declined`` without entering the handler. An entered trigger
+    may explicitly record ``committed`` or ``declined`` on the same id after
+    its ``started`` record through invoke/commit_skill. A trigger that never
+    makes such a declaration has no commit record; plain ``confirm`` is not a
+    commitment. ``completed`` means only that the handler returned, not that
+    its effect succeeded or was beneficial; ``failed`` means it raised, even
+    after an explicit commit, which is not rolled back.
     """
 
     seq: int

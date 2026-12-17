@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 from sgs.contracts.choice import Choice, HandleTable, Selection
 from sgs.contracts.ids import (
@@ -95,6 +95,11 @@ class GameRuntime:
         self._event_stack: list[GameEvent] = []
         self._next_invocation = 0
         self._invocation_stack: list[InvocationScope] = []
+        # Explicit in-handler decisions are final per invocation. Metadata keeps
+        # the original parent/event even if nested calls temporarily change the
+        # top of the invocation stack.
+        self._invocation_decisions: dict[InvocationId, Literal["committed", "declined"]] = {}
+        self._invocation_meta: dict[InvocationId, tuple[InvocationId | None, EventId | None]] = {}
 
     # -- identifiers and recording --------------------------------------
 
@@ -167,6 +172,7 @@ class GameRuntime:
             if event_id is not None
             else (None if self.current_event is None else self.current_event.id)
         )
+        self._invocation_meta[invocation_id] = (parent, cause)
         self._record_invocation(
             invocation_id,
             skill=skill,
@@ -229,6 +235,8 @@ class GameRuntime:
             self.set_counter(owner, instance, counter, 1)
         parent = self.current_invocation_id
         cause = None if self.current_event is None else self.current_event.id
+        self._invocation_decisions[invocation_id] = "committed"
+        self._invocation_meta[invocation_id] = (parent, cause)
         self._record_invocation(
             invocation_id,
             skill=skill,
@@ -255,6 +263,8 @@ class GameRuntime:
         invocation_id = InvocationId(self._next_invocation + 1)
         self._next_invocation += 1
         cause = None if self.current_event is None else self.current_event.id
+        self._invocation_decisions[invocation_id] = "declined"
+        self._invocation_meta[invocation_id] = (self.current_invocation_id, cause)
         self._record_invocation(
             invocation_id,
             skill=skill,
@@ -265,6 +275,68 @@ class GameRuntime:
             event_id=cause,
         )
         return invocation_id
+
+    def _decidable_invocation(
+        self,
+        invocation_id: InvocationId,
+        *,
+        skill: SkillId,
+        owner: PlayerId,
+        instance: int,
+    ) -> InvocationScope:
+        scope = next(
+            (item for item in reversed(self._invocation_stack) if item.id == invocation_id), None
+        )
+        if scope is None:
+            msg = f"{skill} invocation {invocation_id} is not active"
+            raise ValueError(msg)
+        if (scope.skill, scope.owner, scope.instance) != (skill, owner, instance):
+            msg = f"{skill} binding does not match invocation {invocation_id}"
+            raise ValueError(msg)
+        previous = self._invocation_decisions.get(invocation_id)
+        if previous is not None:
+            msg = f"{skill} invocation {invocation_id} already recorded {previous}"
+            raise ValueError(msg)
+        grant = self.state.grant_of(owner, instance)
+        if grant is None or grant.skill != skill:
+            msg = f"{skill} grant instance {instance} is no longer active"
+            raise ValueError(msg)
+        return scope
+
+    def record_invocation_decision(
+        self,
+        invocation_id: InvocationId,
+        *,
+        skill: SkillId,
+        owner: PlayerId,
+        instance: int,
+        status: Literal["committed", "declined"],
+    ) -> None:
+        """Record an author's explicit in-handler decision on its own invocation.
+
+        This is for a handler already entered after its ``started`` record.
+        Active pre-handler commitment continues to use ``committed_invocation``.
+        The decision is final: a second commit/decline is rejected, as is a
+        decision for a closed invocation or a revoked grant. This primitive
+        records the fact only; it neither charges a counter nor labels effects
+        as successful or beneficial.
+        """
+
+        if status not in {"committed", "declined"}:
+            msg = f"unknown in-handler invocation decision {status!r}"
+            raise ValueError(msg)
+        self._decidable_invocation(invocation_id, skill=skill, owner=owner, instance=instance)
+        parent, event_id = self._invocation_meta[invocation_id]
+        self._record_invocation(
+            invocation_id,
+            skill=skill,
+            owner=owner,
+            instance=instance,
+            status=status,
+            parent=parent,
+            event_id=event_id,
+        )
+        self._invocation_decisions[invocation_id] = status
 
     def _record(self, record: Any) -> None:
         self._recorder.add(record)

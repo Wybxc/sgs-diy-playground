@@ -3,9 +3,10 @@
 「每当你受到伤害后」的资格由 ``DAMAGE_AFTER.where(...)`` 在机会记录前按
 实际拥有者判定：只有仍存活且成为伤害目标的夏侯惇获得机会，无来源或零伤害
 不触发。进入机会后，整段结算使用绑定当前技能发动的角色代理：作者以
-``self`` 和 ``source`` 表达谁行动，显式确认是否发动，再判定并让伤害来源
-择优。普通 confirm 和处理器进入仍不等于发动提交；通用触发 commit 原语
-尚未实现。
+``self`` 和 ``source`` 表达谁行动，以 ``self.invoke`` 明确询问是否发动：
+接受才在本次已进入的 Invocation 上记录 ``committed``，拒绝记录
+``declined``，随后仅已发动时判定并让伤害来源择优。普通 ``confirm`` 与正常
+返回仍不代表提交；每次提交不自动扣次数或证明收益。
 """
 
 from __future__ import annotations
@@ -42,7 +43,7 @@ class XiahouDun(General):
             return
         source = self.player(event.source)
 
-        activate = await self.confirm(
+        activate = await self.invoke(
             "是否发动【刚烈】？",
             accept_label="发动【刚烈】",
             decline_label="不发动",

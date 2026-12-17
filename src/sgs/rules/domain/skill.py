@@ -9,7 +9,7 @@ ends; operations that decide or mutate raise ``InvocationClosedError``.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 from sgs.contracts.choice import Choice
 from sgs.contracts.ids import CardId, InvocationId, PlayerId, SkillId
@@ -121,6 +121,46 @@ class SkillContext(RuleContext):
     ) -> None:
         self._ensure_open()
         await super().skill_used(player, instance, skill, summary=summary, details=details)
+
+    def _ensure_decidable(self) -> None:
+        self._ensure_open()
+        try:
+            self._engine._decidable_invocation(
+                self._invocation,
+                skill=self._skill,
+                owner=self._owner,
+                instance=self._instance,
+            )
+        except ValueError as error:
+            raise RuleViolation(str(error)) from error
+
+    def _record_decision(self, status: Literal["committed", "declined"]) -> None:
+        self._ensure_open()
+        try:
+            self._engine.record_invocation_decision(
+                self._invocation,
+                skill=self._skill,
+                owner=self._owner,
+                instance=self._instance,
+                status=status,
+            )
+        except ValueError as error:
+            raise RuleViolation(str(error)) from error
+
+    def commit_skill(self) -> None:
+        """Explicitly commit this already-entered invocation once.
+
+        This is distinct from ordinary ``confirm`` and from returning normally.
+        It records ``committed`` after the handler's ``started`` record. The
+        framework does not infer effects, success, or a per-turn charge here.
+        """
+
+        self._record_decision("committed")
+
+    def decline_skill(self) -> None:
+        """Explicitly decline this already-entered invocation once."""
+
+        self._record_decision("declined")
 
     async def record_use(
         self, *, summary: str, details: Mapping[str, object] | None = None

@@ -1,6 +1,6 @@
 # ADR-0004：技能绑定上下文、发动归因与浅嵌入作者 DSL 方向
 
-- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复、全部六名内置武将的新绑定作者接口已实现；2026-12-17 完成迁移并移除旧双主动装饰器、旧显式上下文签名与 `ViewContext`，见 §10；首个类型化伤害触发模式已在机会收集前生效（§11）。Selector、伤害以外事件目录、通用提交原语、RuleQuery 等仍是设计
+- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义、受限回复、全部六名内置武将的新绑定作者接口已实现；2026-12-17 完成迁移并移除旧双主动装饰器、旧显式上下文签名与 `ViewContext`，见 §10；首个类型化伤害触发模式已在机会收集前生效（§11），已进入的触发 handler 可用显式 `invoke`/`commit_skill` 记录最终决定（§12，刚烈已迁移）。Selector、伤害以外事件目录、声明式触发次数、RuleQuery 等仍是设计
 - 日期：2026-12-17
 - 关联：[ADR-0003](0003-domain-operations-and-typed-settlement.md)、[统一设计草案](../proposals/authoring-dsl-draft.md)、[架构说明](../architecture.md)
 
@@ -88,11 +88,21 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **真实武将：**刚烈声明 `DAMAGE_AFTER.where(lambda self,event: self.alive and event.target == self.id and event.source is not None and event.amount > 0)`。资格排除别的角色受伤、无来源/零伤害、已死亡拥有者；保留原 handler 的存活复查以应对同窗口先行动者击杀。此前刚烈的嵌套伤害会把拥有者自己产生的伤害也记成一次虚假 opportunity/started/completed 再由 handler 返回，现在只保留实际目标的那一次调用；普通 `confirm` 仍不代表提交，也不新增 `committed`。这只修正夹具资格与 Trace 事实，不冻结正式时机或收益。
 - **验证与剩余：**`tests/test_trigger_patterns.py` 覆盖三个 narrowing 条件均不写机会、成功时 typed after 事实与生命周期、before 只读 proposal 对比 handler editor、谓词异常走失败派发、只读/撤销 grant 与参数校验；`tests/test_skill_context.py` 与 `tests/test_skills.py` 更新真实整局/刚烈机会断言。仅伤害窗口；其他 EventPattern 目录、泛化自定义模式、通用触发 `invoke/commit_skill`、次数规则、Selector、RuleQuery 与正式事件合同仍未实现。
 
+### 12. 已进入触发 handler 的显式提交与拒绝（2026-12-17）
+
+§11 让机会只给合格触发，但刚烈仍在 handler 内以普通 `self.confirm` 询问，接受后直接继续效果，Trace 的 `opportunity→started→completed` 无法说明是否真的发动。§7/§10/§11 中“没有通用 invoke/commit_skill、普通 confirm 不提交”的描述是此前现状，由本节取代；普通 `confirm` 本身仍不提交。
+
+- **引擎原语：**`GameRuntime.record_invocation_decision(invocation_id, *, skill, owner, instance, status)` 只为已经 `started` 且仍在调用栈中的自身 Invocation 追加 `committed` 或 `declined`。运行时为每个 Invocation 保存原 parent/event 元数据及最终决定。验证绑定身份与调用栈项一致、当前 grant 仍安装且该 id 尚未记录决定；重复决定、不匹配、已撤销 grant、未知状态被拒绝。引擎直接抛 `ValueError`，domain `SkillContext` 包装成 `RuleViolation`。主动技预提交路径在 `committed_invocation` 中先登记决定，主动 handler 若再调 `commit_skill()` 被拒绝，不会重复提交。
+- **作者 API：**`SkillContext.commit_skill()`/`decline_skill()` 是低层同步绑定原语；`BoundPlayer.commit_skill()` 仅对真实 Invocation 暴露显式正提交。`await BoundPlayer.invoke(prompt, *, accept_label="是", decline_label="否", key=None) -> bool` 先确认当前决定仍可记录，再走带自动归因的普通是非选择，并据答案在**同一 Invocation**上写 `committed` 或 `declined`。已 decided/已提交主动技在询问前就拒绝，不产生额外决策。普通 `confirm` 仍只有是非选择，不写决定；`invoke` 返回 `False` 不会自动中止 handler，作者仍须像普通确认一样及早返回，运行时不能阻止错误作者在拒绝后继续写效果。`invoke` 不需要新 Trace schema，继续 v5 的既有状态字面量。
+- **次序与失败：**触发接受为 `opportunity → started → (带 invocation_id 的激活决策) → committed → 后续行动 → completed`；拒绝则 `... → declined → completed`，没有后续技能效果。`completed` 仍只表示已进入的 handler 返回，所以拒绝后返回也保留事实上的 `completed`；分析不能把它当发动或收益。普通是非询问和未显式决定的触发不写 `committed`/`declined`。提交后抛错保留决定并写 `failed`，不退款、不回滚已落盘效果；重复提交自身抛 `RuleViolation`，若未捕获则同一失败路径。提交不自动收取 `OncePerTurn` 或任何次数，正式触发次数仍有待实现；`invoke` 默认局部 reason 为 `{skill}/invoke`，显式 `key="activate"` 为 `{skill}/activate`，不引入第二套归因。
+- **真实武将：**夏侯惇刚烈将 `await self.confirm(...)` 改为 `await self.invoke(...)`，保留原提示、标签、key、目标资格、可选返回与后续惰性判定/择优。接受后现在有显式 `committed`，拒绝后有 `declined` 和激活决策归因，均不再仅是 `started/completed`。这是夹具生命周期修正，不声称正式历史发动时点、次数或收益已冻结。
+- **验证与剩余：**`tests/test_trigger_commit.py` 覆盖同步 `commit_skill()` 无 confirm 的显式提交、普通 confirm 不提交、重复提交/invoke 预检拒绝且提交后失败保留、主动 handler 不可二次提交、handler 内被撤销 grant 不可提交及关闭上下文拒绝；`tests/test_domain.py` 覆盖只读绑定不可 commit/invoke；`tests/test_skills.py`、`tests/test_skill_context.py` 校验刚烈接受/拒绝真实 Trace 次序和归因。尚无声明式触发次数消耗/每回合重置策略、确认前参数（仍先进入 handler）、收益标签、任意 coroutine factory 或完整正式技能时序。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。
 2. 作者子集的下一条可组合能力：领域 Selector、依赖 Decision/dependent choice、更完整的观察者 ActionView 投影与文字/key 一致性；类型化查询采用窄接口，避免 `RuleContext` 继续堆成 God Object。
-3. 提交点与次数规则、伤害以外及其他角色的 EventPattern 目录、Skill 多能力/共享技能、类型化 RuleQuery。
+3. 声明式触发次数与重置、提交前触发参数、伤害以外及其他角色的 EventPattern 目录、Skill 多能力/共享技能、类型化 RuleQuery。
 4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。
 
 ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。

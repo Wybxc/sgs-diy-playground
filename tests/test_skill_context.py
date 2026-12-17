@@ -71,9 +71,14 @@ def test_real_skill_trace_separates_opportunities_invocations_and_attribution() 
             assert opportunity.parent == started.parent
             assert opportunity.event_id == started.event_id
             assert str(opportunity.skill) in {"standard.ganglie", "standard.zhiheng"}
+            if "committed" in stages:
+                # Ganglie's accepted self.invoke explicitly commits after it
+                # entered; it is not a forged pre-handler active commitment.
+                assert started.skill == SkillId("standard.ganglie")
+                assert started.seq < stages["committed"].seq < completed.seq
         else:
-            # Parameterized Zhiheng commits before entering its handler. Triggers
-            # still have no explicit commit record and never claim one was forged.
+            # Active Zhiheng commits before entering its handler. Triggers only
+            # commit when they explicitly call invoke/commit_skill.
             assert started.skill == SkillId("standard.zhiheng")
             committed = stages["committed"]
             assert started.skill == committed.skill

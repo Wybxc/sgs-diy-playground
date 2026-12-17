@@ -92,6 +92,10 @@ def test_read_only_skill_binding_exposes_reads_but_no_actions_or_decisions() -> 
         drive(runtime, actor.confirm("read-only?"))
     with pytest.raises(InvocationClosedError, match="read-only skill binding"):
         actor.set_counter("probe", 1)
+    with pytest.raises(InvocationClosedError, match="read-only skill binding"):
+        actor.commit_skill()
+    with pytest.raises(InvocationClosedError, match="read-only skill binding"):
+        drive(runtime, actor.invoke("read-only invocation?"))
 
 
 def two_card_choice(

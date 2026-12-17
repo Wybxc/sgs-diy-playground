@@ -103,6 +103,43 @@ class BoundPlayer:
 
         await self._action_context().record_use(summary=summary, details=details)
 
+    def commit_skill(self) -> None:
+        """Explicitly commit this entered invocation; does not imply effect or charge."""
+
+        self._action_context().commit_skill()
+
+    async def invoke(
+        self,
+        prompt: str,
+        *,
+        accept_label: str = "是",
+        decline_label: str = "否",
+        key: str | None = None,
+    ) -> bool:
+        """Ask whether to activate, then explicitly commit or decline once.
+
+        This is an author-declared optional invocation, not plain ``confirm``:
+        the decision is attributed to this invocation, then ``True`` records
+        ``committed`` or ``False`` records ``declined`` on the same id. The
+        handler is already running and still decides whether to return early;
+        no counter is charged and no effect is inferred from the answer.
+        """
+
+        context = self._action_context()
+        context._ensure_decidable()
+        accepted = await context.confirm(
+            self.id,
+            prompt,
+            reason=self._scoped_key("invoke", key),
+            accept_label=accept_label,
+            decline_label=decline_label,
+        )
+        if accepted:
+            context.commit_skill()
+        else:
+            context.decline_skill()
+        return accepted
+
     @property
     def hp(self) -> int:
         self._context._ensure_open()
