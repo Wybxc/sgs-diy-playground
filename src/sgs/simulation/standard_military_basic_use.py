@@ -40,14 +40,24 @@ implements only a narrow, fail-closed subset:
   has hand cards, the user picks one through handles whose identical labels
   hide its face; it is discarded or gained into the user's hand, respectively.
   If a target spent its last hand card in a failed nullification exchange,
-  the unresolved effect simply finds no card and the trick still settles.
+  the unresolved effect simply finds no card and the trick still settles;
+* an optional eight-seat identity table takes an exact candidate role
+  roster, gives the lord its +1 maximum/starting health and exposes only the
+  lord's public role plus each observer's own private role. Confirmed death
+  records the candidate identity consequence: a killer of a rebel draws
+  three real cards, a lord killing a loyalist discards their hand (equipment
+  is unsupported and empty); then terminal ``Victory`` is stored and all
+  further prototype actions are rejected. No skills, lord selection, role
+  dealing randomization, equipment-area penalty or formal mode runtime.
 
 S0 effect and settlement evidence is still pending cross-review and the
 formal catalog is not frozen. The base-distance/range rule, per-phase usage
 accounting and atomicity on abandoned responses remain prototype hypotheses.
 Dying response-window order and Peach/Wine method 2 eligibility follow the
 historical draft's ``sn=118``/``sn=121`` to the extent implemented below, but
-skills and full death consequences are absent. The 无懈可击 candidate follows
+skills and full death windows remain absent; the optional identity behavior
+uses the separate candidate contract in ``sgs.rules.identity`` and is not a
+claim that official identity mode is implemented. The 无懈可击 candidate follows
 the same draft's general response-order and before-effect rules
 (``sn=112``/``sn=117``/``sn=122``) only for the single-target tricks below
 (insight, duel and the two hand-area tricks), not as a general multi-target
@@ -58,7 +68,7 @@ rejected, never approximated with fixture skills.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
@@ -80,6 +90,18 @@ from sgs.rules.domain import (
 )
 from sgs.rules.domain.cards import describe
 from sgs.rules.domain.dying import die
+from sgs.rules.identity import (
+    STANDARD_EIGHT_PLAYER_IDENTITY,
+    DeathConsequences,
+    IdentityContractError,
+    Role,
+    Victory,
+    death_consequences,
+    lord_max_health,
+    revealed_roles,
+    validate_role_assignment,
+    victory,
+)
 from sgs.rules.sdk import ContentBundle, RuleBook
 from sgs.rules.standard_military import build_target_deck
 from sgs.strategy.sdk.oracle import PolicyDecisionOracle
@@ -104,7 +126,7 @@ _SLASH_DAMAGE_NATURE = {
     THUNDER_SLASH: DamageNature.THUNDER,
 }
 MARK_NAMESPACE = "standard_military.basic_use.prototype"
-PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v4"
+PROTOTYPE_RULES_VERSION = "standard_military.basic-use.prototype.v5"
 """Explicitly non-admitted rules version; never the selected baseline version."""
 
 type BasicUseStatus = Literal[
@@ -146,6 +168,22 @@ class DuelSlash:
 
     player: PlayerId
     card: CardId
+
+
+@dataclass(frozen=True, slots=True)
+class IdentityDeathSettlement:
+    """Candidate identity obligations and the real cards moved for one death.
+
+    ``consequences`` is the pure contract's decision. ``drawn`` contains the
+    actual top cards drawn by a rebel's killer; ``discarded`` contains the
+    actual cards moved from the lord's hand/equipment after killing a
+    loyalist. Either movement is empty when the contract does not require it.
+    This is a prototype observation, not a formal death-event payload.
+    """
+
+    consequences: DeathConsequences
+    drawn: tuple[CardId, ...] = ()
+    discarded: tuple[CardId, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -214,9 +252,24 @@ def _visible(card: Card) -> VisibleCard:
 
 
 def _observe(runtime: GameRuntime, observer: PlayerId) -> Observation:
-    """Minimal role-filtered observation for the prototype's Evade decision."""
+    """Role-filtered observation for prototype decisions and inspections.
+
+    Only the observer's own view carries ``own_role``. ``revealed_role`` is the
+    common public projection: the lord from setup and every dead player's role.
+    Non-identity tables have no role values and therefore reveal nothing.
+    """
 
     state = runtime.state
+    identities = {
+        player.id: Role(player.role)
+        for player in state.players.values()
+        if player.role in {role.value for role in Role}
+    }
+    public_roles = (
+        revealed_roles(identities, alive={player.id for player in state.alive_players()})
+        if len(identities) == STANDARD_EIGHT_PLAYER_IDENTITY.player_count
+        else {}
+    )
     views: list[PlayerView] = []
     for player in state.players.values():
         own = player.id == observer
@@ -235,7 +288,11 @@ def _observe(runtime: GameRuntime, observer: PlayerId) -> Observation:
                 hand_count=len(state.hand(player.id)),
                 hand=hand,
                 equipment=equipment,
+                revealed_role=(
+                    public_roles[player.id].value if player.id in public_roles else None
+                ),
                 faction=player.faction,
+                own_role=player.role if own else None,
             )
         )
     processing = tuple(
@@ -258,8 +315,15 @@ def _observe(runtime: GameRuntime, observer: PlayerId) -> Observation:
     )
 
 
+type DyingDeathHook = Callable[[PlayerId, PlayerId | None], Awaitable[None]]
+
+
 async def resolve_basic_dying(
-    ctx: RuleContext, target: PlayerId, source: PlayerId | None
+    ctx: RuleContext,
+    target: PlayerId,
+    source: PlayerId | None,
+    *,
+    on_death: DyingDeathHook | None = None,
 ) -> DyingOutcome:
     """Resolve this prototype's source-aligned, still nonformal dying subset.
 
@@ -277,10 +341,13 @@ async def resolve_basic_dying(
     * completing a window with no committed card confirms death.
 
     Physical 桃/酒 in hand are the only responses handled. Dying skills are
-    not implemented, so this is not a complete implementation of the clause;
-    it also reuses the simplified low-level death cleanup without identity
-    reveal/rewards or terminal victory. The caller must have entered a turn so
-    ``current_player`` anchors response order.
+    not implemented, so this is not a complete implementation of the clause.
+    Low-level confirmed death uses the shared ``die`` cleanup. An optional
+    trusted ``on_death`` hook runs once immediately after that cleanup and
+    before this function returns; the prototype table uses it to settle its
+    optional candidate identity consequences and terminal result. A hook
+    error propagates after the low-level death has happened. The caller must
+    have entered a turn so ``current_player`` anchors response order.
     """
 
     engine = ctx._engine
@@ -364,6 +431,8 @@ async def resolve_basic_dying(
         break
     if state.players[target].alive and state.players[target].health <= 0:
         await die(ctx, target, source)
+        if on_death is not None:
+            await on_death(target, source)
     return DyingOutcome(
         target=target,
         source=source,
@@ -380,6 +449,15 @@ class BasicUsePrototype:
     The caller supplies public policies for every seat and opens each play
     phase via :meth:`enter_play`. No fixture skills or shortcuts participate.
     Trace v5 records engine operations and choices; replay is not added here.
+
+    Passing ``roles`` opts into the candidate eight-seat identity contract.
+    That layer validates the exact role multiset at seats 1..8, requires the
+    lord at first-player seat 1 and the candidate four-card initial deal. It
+    applies the lord's maximum and starting health bonus, projects
+    public/private role observations, settles confirmed-death obligations and
+    records ``victory`` when terminal. It does not randomly assign roles, run
+    turns automatically or implement any general skill. Without ``roles`` the
+    original role-free table keeps its configurable deal and seat count.
     """
 
     def __init__(
@@ -390,19 +468,58 @@ class BasicUsePrototype:
         deck: tuple[Card, ...] | None = None,
         seed: int = 7,
         deal: int = 4,
+        roles: Mapping[PlayerId, Role] | None = None,
     ) -> None:
         if isinstance(players, bool) or not isinstance(players, int) or players < 2:
             raise ValueError("prototype needs at least two players")
         if isinstance(deal, bool) or not isinstance(deal, int) or not 0 <= deal <= 4:
             raise ValueError("prototype deal count must be an integer from 0 to 4")
+        roster = None if roles is None else dict(roles)
+        if roster is not None:
+            if players != STANDARD_EIGHT_PLAYER_IDENTITY.player_count:
+                raise IdentityContractError("identity prototype requires exactly eight players")
+            if deal != STANDARD_EIGHT_PLAYER_IDENTITY.initial_hand_size:
+                raise IdentityContractError(
+                    "identity prototype requires the candidate initial deal of four cards"
+                )
+            lord = validate_role_assignment(roster)
+            expected = {PlayerId(index + 1) for index in range(players)}
+            unexpected = set(roster) - expected
+            absent = expected - set(roster)
+            if unexpected or absent:
+                raise IdentityContractError(
+                    "identity prototype roster must match seats 1..8 exactly; "
+                    f"unexpected {sorted(unexpected)!r}, absent {sorted(absent)!r}"
+                )
+            if lord != PlayerId(1):
+                raise IdentityContractError(
+                    "identity prototype requires the lord to be first player seat 1"
+                )
         cards = build_target_deck() if deck is None else deck
+        maximums = tuple(
+            lord_max_health(4)
+            if roster is not None and roster[PlayerId(index + 1)] is Role.LORD
+            else 4
+            for index in range(players)
+        )
         states = tuple(
-            PlayerState(PlayerId(index + 1), f"seat-{index + 1}", index, 4, 4)
+            PlayerState(
+                PlayerId(index + 1),
+                f"seat-{index + 1}",
+                index,
+                maximums[index],
+                maximums[index],
+                role=None if roster is None else roster[PlayerId(index + 1)].value,
+            )
             for index in range(players)
         )
         missing = tuple(seat.id for seat in states if seat.id not in policies)
         if missing:
             raise ValueError(f"prototype requires a policy for every seat; missing {missing!r}")
+        self.roles: Mapping[PlayerId, Role] | None = roster
+        self.identity_deaths: list[IdentityDeathSettlement] = []
+        self.victory: Victory | None = None
+        self._identity_interrupted = False
         state = GameState(cards, states)
         self.state = state
         deck_ref = ZoneRef(ZoneKind.DECK)
@@ -433,8 +550,81 @@ class BasicUsePrototype:
             recorder=self.recorder,
             observer=_observe,
         )
-        self.context = RuleContext(self.runtime, dying=resolve_basic_dying)
+        self.context = RuleContext(self.runtime, dying=self._resolve_dying)
         self._play_phase_token = 0
+
+    def observe(self, observer: PlayerId) -> Observation:
+        """Return the prototype's role-filtered observation for one seated player."""
+
+        if observer not in self.state.players:
+            raise ValueError(f"observation requires a known seated player, got {observer!r}")
+        return _observe(self.runtime, observer)
+
+    async def _resolve_dying(
+        self, ctx: RuleContext, target: PlayerId, source: PlayerId | None
+    ) -> DyingOutcome:
+        return await resolve_basic_dying(ctx, target, source, on_death=self._settle_identity_death)
+
+    async def _settle_identity_death(self, target: PlayerId, source: PlayerId | None) -> None:
+        """Execute candidate identity death obligations after shared cleanup.
+
+        The pure contract decides rewards/penalties; this table moves actual
+        cards through the engine. A killer of a rebel draws the top three real
+        cards (no recycling; a short deck fails after death and closes the
+        table). A lord who killed a loyalist discards every card in the
+        contract's hand/equipment zones as one batch, in that zone order, with
+        no player choice. Victory is then evaluated from the post-consequence
+        living set and stored immediately. The already committed use finishes
+        its engine event and physical-card bookkeeping, but no further policy
+        decision or new prototype action is accepted. A failed consequence
+        closes the table rather than leaving it playable in a half-settled
+        state. Role-free tables never enter this hook.
+        """
+
+        roles = self.roles
+        if roles is None:
+            return
+        try:
+            consequences = death_consequences(roles, deceased=target, killer=source)
+            drawn: tuple[CardId, ...] = ()
+            discarded: tuple[CardId, ...] = ()
+            if consequences.draw_reward is not None:
+                reward = consequences.draw_reward
+                drawn = await self.runtime.draw_cards(
+                    reward.player, reward.count, reason="identity prototype: rebel kill reward"
+                )
+            if consequences.forced_discard is not None:
+                penalty = consequences.forced_discard
+                cards: list[CardId] = []
+                for area in penalty.zones:
+                    if area == "hand":
+                        cards.extend(self.state.hand(penalty.player))
+                    elif area == "equipment":
+                        cards.extend(
+                            self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, penalty.player))
+                        )
+                    else:
+                        raise RuleViolation(f"unsupported identity penalty zone {area!r}")
+                discarded = tuple(cards)
+                if discarded:
+                    await self.runtime.move_cards(
+                        discarded,
+                        ZoneRef(ZoneKind.DISCARD),
+                        reason="identity prototype: lord killed a loyalist; discard hand/equipment",
+                        actor=penalty.player,
+                    )
+            self.identity_deaths.append(IdentityDeathSettlement(consequences, drawn, discarded))
+            alive = {player.id for player in self.state.alive_players()}
+            self.victory = victory(roles, alive=alive)
+        except Exception:
+            self._identity_interrupted = True
+            raise
+
+    def _require_active_game(self) -> None:
+        if self.victory is not None:
+            raise UseRejected("identity game has ended; no further prototype actions are accepted")
+        if self._identity_interrupted:
+            raise UseRejected("identity death settlement failed; the prototype table is closed")
 
     def enter_play(self, turn: int, player: PlayerId) -> None:
         """Open a distinct play-phase instance for a living player.
@@ -442,15 +632,18 @@ class BasicUsePrototype:
         Each call allocates a new phase token regardless of turn number. The
         prototype has no skill or scheduler support for reopening a phase;
         callers must open each real phase once. Turn numbers are recorded in
-        the trace and the token owns Slash use accounting.
+        the trace and the token owns Slash use accounting. A terminal identity
+        table rejects every further phase opening.
         """
 
+        self._require_active_game()
         if player not in self.state.players or not self.state.players[player].alive:
             raise UseRejected("a dead or unknown player cannot start a play phase")
         self._play_phase_token += 1
         self.runtime.set_phase_context(turn, player, "play")
 
     def _require_supported_table(self) -> None:
+        self._require_active_game()
         if self.state.cards_in(ZoneRef(ZoneKind.PROCESSING)):
             raise UseRejected("the prototype has no workflow for cards left in processing")
         for player in self.state.players.values():
@@ -1035,6 +1228,7 @@ __all__ = [
     "BasicUsePrototype",
     "BasicUseResult",
     "DuelSlash",
+    "IdentityDeathSettlement",
     "NullificationUse",
     "UseRejected",
     "alive_distance",

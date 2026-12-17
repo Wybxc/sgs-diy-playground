@@ -213,9 +213,19 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **拒答与边界：** 提交前错误零变更。提交后暗置选择返回伪造 handle 由引擎标 accepted=False 并抛 `DecisionRejectedError`，目标牌均保留、不伪弃/伪得，已提交原锦囊留处理区且随后动作封闭。无回复多目标/其它锦囊、装备/判定区、技能或正式时序；不设非杀锦囊次数上限，不影响杀次数/酒。`PROTOTYPE_RULES_VERSION` 升为 `prototype.v4`；夹具/正式 manifest/台账/门禁不变。
 - **验证：** 新增 `tests/test_standard_military_hand_tricks.py` 10 个用例（含参数化）：暗置标签/句柄/观察不泄牌且仅弃或获得所选实体；距离规则及同阶段后续合法顺手牵羊；阶段/归属/实体/自己/未知/死亡/空手等无副作用拒绝；两锦囊分别被无懈取消；两锦囊目标耗尽最后手牌后 `no_card`；被反制恢复的过河拆桥继续使用剩余暗牌并保留链；伪造选择拒绝且不回滚。全套 **301 项** CPython 3.13.14 / PyPy 3.12.15 通过，Ruff/ty 通过；正式覆盖仍 **0/130**、S0/S2–S4 未完成、不是 MVP。详见[原型说明](../proposals/basic-use-settlement-prototype.md)。
 
+### 26. 可选八人候选身份层：私有/公开观察、真实奖惩移动与终局封闭（2026-12-18）
+
+正式评审仍缺完整身份模式，但可以让已有纯候选契约进入真实引擎链路，验证接口是否足够。此增量只在模拟原型 `BasicUsePrototype(..., roles=...)` 内启用，没有改夹具的死亡/胜利语义或正式准入。身份数值与义务的来源仍是 [S0.3 候选](../../rulesets/standard-military/s0/identity.md) 的公开摘要整理，不属于已冻结的 `bahamut-2018.3-16` 正文语义，不增加正式覆盖。
+
+- **构造与隔离：** `roles` 显式映射触发八人身份层，要求 `players==8`、精确候选角色多重集、键恰为座位1..8、主公在首座1且 `deal==4`，全部在构造/发牌前经 `validate_role_assignment` 等校验；非法值抛既有 `IdentityContractError`。主公 `health=max_health=lord_max_health(4)=5`，其他4；`roles` 仍由调用者给出，不新增随机角色分配、选将、自动首动或通用规则簿。无 `roles` 原型保持原人数、`deal` 测试旋钮与全部行为。
+- **观察合同：** 公共 `PlayerView` 追加默认 `None` 的 `own_role`，仅观察者自己视图有值；`revealed_role` 在原型身份桌经纯 `revealed_roles` 投影：主公开局公共，其他存活隐藏，确认死亡公开。新增 `BasicUsePrototype.observe(observer)` 只供检查/策略统一裁剪入口，未知座位 `ValueError`。已有夹具构造、其他 `PlayerView` 调用与新字段默认值向后兼容；测试覆盖八观察者的私有/公开字段及援救决策中实际见到的身份，不把完整 `roles` 塞进观察。
+- **死亡钩子与奖惩：** `resolve_basic_dying` 加可选受信任 `on_death(target, source)`，只在共享 `die` 完成真实死亡清理后调用一次；获救、无身份桌不调用，低层 `die` 本身仍不做身份义务。原型桌钩子调用纯 `death_consequences` 后经引擎执行：有来源杀反贼使该来源 `runtime.draw_cards(...,3)` 真实摸当前顶三张；主公杀忠臣把其手牌、装备区按契约顺序一并移弃牌（原型整桌装备不支持而为空，不声称装备区非空已实测）；其余无身份奖惩。新增冻结值 `IdentityDeathSettlement(consequences, drawn=(), discarded=())`，历史 `identity_deaths` 记录每次真实确认死亡的派生义务与实际牌 ID。死亡的公开由状态+同一投影自然产生，不改夹具 `build_observation`。
+- **终局与失败语义：** 奖惩移动完成后在当前存活集合调用纯 `victory`，结果存于 `table.victory`（或继续为 `None`）。确认时已是死亡钩子，不再有策略询问；已提交的杀/决斗仍完成其引擎事件与自身入弃牌后返回，后续新动作无此豁免。`enter_play` 与全部公开用牌统一先拒绝已终局/已中断桌，抛 `UseRejected` 且不改状态、阶段 token 或记录。无回收，若反贼奖励需3张而牌堆不足，`DeckExhaustedError` 发生在真实死亡之后：桌标为结算中断并封闭，不伪造 `IdentityDeathSettlement`、胜负或补足奖励；这是“不回滚且 fail closed”，不宣称正式牌堆耗尽裁定。原型选择“奖惩移动后发布胜利、当前用牌收尾”为可测试候选，正式死亡技能先于奖惩、终局是否先于部分奖惩及嵌套死亡仍归 S0.5，不由此冻结。
+- **边界与验证：** 新增 `tests/test_standard_military_identity_prototype.py` 13 项：构造边界/无身份兼容；体力与角色观察无泄漏；三种来源杀反贼真实摸三及类型化记录；主公杀忠臣强制弃牌+亡者公开、非主公无奖惩；获救不发奖励/公开/终局且决策内私有身份正确；主公死于他人存活、仅存内奸、主公杀最后威胁、主公死而反贼全灭四种终局真值及封闭；奖励短牌堆后死亡已发生、桌关闭且不再改变状态。多死场景仅直接布置存活标志以隔离终局函数接入，不冒充完整自然对局/重放。`PROTOTYPE_RULES_VERSION` 升为 `standard_military.basic-use.prototype.v5`；Trace schema 仍 v5、无新事件/字段，夹具、正式 manifest/台账/门禁不变。全套 **314 项** CPython 3.13.14 与 PyPy 3.12.15 通过，Ruff/ty 通过；正式覆盖仍 **0/130**、准入 blocked，S0 未冻结、S2–S4 未完，不是 MVP。详见[原型说明](../proposals/basic-use-settlement-prototype.md)。
+
 ## 仍然未完成/后续顺序
 
-1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。
+1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。
 2. 作者子集的下一条可组合能力：只读领域集合与 `SelectionSpec` 通用值/己方牌数量、元素过滤、可选取消（§16）以及规则侧 `where_group`/`SameBy` 元组关系校验（§17）已实现首段；公开关系解释/剪枝、依赖选择、跨角色 helpers、Cost、UsageAccount/History、Conversion/UseRequest、类型化 RuleQuery/Constraint/Permission/Exemption 与扩展 Editor/Outcome 仍待实现，详见[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)。仍保留更完整观察者 ActionView 投影与文字/key 一致性；查询采用窄接口，避免 `RuleContext` 堆成 God Object。
 3. 泛化次数类型与正式作用域/重置合同（当前仅引擎按 turn id 维护的 `OncePerTurn`，更细定义未冻结）、提交前触发参数、伤害以外及其他角色的 EventPattern 目录。`Skill` 多能力容器与统一 `SkillDef` 元组已实现（§15），但跨武将动态共享/获得、所有权查询与按能力权限仍未实现；类型化 RuleQuery、统一 Selection/Cost/Conversion/Constraint 与 History/Account 按新提案分阶段结合正式规则验证。
 4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。§18 仅落地非正式的目标牌堆基本牌用牌/响应原型，下一步须冻结相应证据并把原型语义提升为正式规则模块与覆盖证据。
