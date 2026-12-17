@@ -44,14 +44,16 @@ def card(card_id: int, name: str, suit: Suit, rank: int) -> Card:
     return card_from_spec(card_id, name, suit, rank)
 
 
-def some_first(choice: ChoiceView) -> Selection:
-    child = choice.children[0]
-    return Selection("some", items=(pick(child.options[0].handle),))
+def accept_activation(choice: ChoiceView) -> Selection:
+    assert choice.kind == "options" and [option.label for option in choice.options] == [
+        "发动【刚烈】",
+        "不发动",
+    ]
+    return pick(choice.options[0].handle)
 
 
-def reject_optional(choice: ChoiceView) -> Selection:
-    del choice
-    return Selection("none")
+def reject_activation(choice: ChoiceView) -> Selection:
+    return pick(choice.options[1].handle)
 
 
 def option_named(view: ChoiceView, text: str) -> str:
@@ -293,8 +295,8 @@ def test_ganglie_non_heart_lets_damage_source_choose_to_discard_two_cards() -> N
         observation: Observation, request: DecisionRequest, view: ChoiceView
     ) -> Selection:
         del observation
-        if request.context.reason == "ganglie_activate":
-            return some_first(view)
+        if request.context.reason == "standard.ganglie/activate":
+            return accept_activation(view)
         raise AssertionError(f"unexpected decision {request.context.reason}")
 
     runtime, rules, recorder = build_runtime(
@@ -313,7 +315,7 @@ def test_ganglie_non_heart_lets_damage_source_choose_to_discard_two_cards() -> N
     assert state.cards_in(DISCARD) == (4, 2, 3, 1)
     decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
     assert [(int(record.player), record.context) for record in decisions] == [
-        (2, "ganglie_activate"),
+        (2, "standard.ganglie/activate"),
         (1, "standard.ganglie/choose_one"),
         (1, "standard.ganglie/discard"),
     ]
@@ -341,8 +343,8 @@ def test_ganglie_damage_option_deals_nested_damage_from_xiahou_dun() -> None:
         observation: Observation, request: DecisionRequest, view: ChoiceView
     ) -> Selection:
         del observation
-        if request.context.reason == "ganglie_activate":
-            return some_first(view)
+        if request.context.reason == "standard.ganglie/activate":
+            return accept_activation(view)
         raise AssertionError(f"unexpected decision {request.context.reason}")
 
     runtime, rules, recorder = build_runtime(
@@ -374,7 +376,7 @@ def test_ganglie_damage_option_deals_nested_damage_from_xiahou_dun() -> None:
     assert inner.parent == inner_before.id
     decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
     assert [record.context for record in decisions] == [
-        "ganglie_activate",
+        "standard.ganglie/activate",
         "standard.ganglie/choose_one",
     ]
     choice_record = decisions[1]
@@ -397,8 +399,8 @@ def test_ganglie_heart_judgment_ends_effect_without_asking_damage_source() -> No
         observation: Observation, request: DecisionRequest, view: ChoiceView
     ) -> Selection:
         del observation
-        assert request.context.reason == "ganglie_activate"
-        return some_first(view)
+        assert request.context.reason == "standard.ganglie/activate"
+        return accept_activation(view)
 
     runtime, rules, recorder = build_runtime(
         generals=("张飞", "夏侯惇"),
@@ -412,7 +414,7 @@ def test_ganglie_heart_judgment_ends_effect_without_asking_damage_source() -> No
 
     assert state.players[P2].health == 3 and state.players[P1].health == 4
     decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
-    assert [record.context for record in decisions] == ["ganglie_activate"]
+    assert [record.context for record in decisions] == ["standard.ganglie/activate"]
     events = [record for record in recorder.records if isinstance(record, EventRecord)]
     judgment = next(event for event in events if event.timing == "judgment")
     assert judgment.payload["heart"] is True
@@ -424,7 +426,7 @@ def test_ganglie_can_be_declined_and_without_two_cards_only_damage_is_automatic(
 
     def decline(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
         del observation, request
-        return reject_optional(view)
+        return reject_activation(view)
 
     runtime, rules, recorder = build_runtime(
         generals=("张飞", "夏侯惇"),
@@ -438,7 +440,7 @@ def test_ganglie_can_be_declined_and_without_two_cards_only_damage_is_automatic(
     assert state.players[P2].health == 3 and state.hand(P1) == (2, 3)
     assert not any(isinstance(r, EventRecord) and r.timing == "judgment" for r in recorder.records)
     assert [r.context for r in recorder.records if isinstance(r, DecisionRecord)] == [
-        "ganglie_activate"
+        "standard.ganglie/activate"
     ]
     assert state.cards_in(DISCARD) == (1,)
 
@@ -446,7 +448,7 @@ def test_ganglie_can_be_declined_and_without_two_cards_only_damage_is_automatic(
 
     def accept(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
         del observation, request
-        return some_first(view)
+        return accept_activation(view)
 
     runtime2, rules2, recorder2 = build_runtime(
         generals=("张飞", "夏侯惇"),
@@ -459,7 +461,7 @@ def test_ganglie_can_be_declined_and_without_two_cards_only_damage_is_automatic(
     assert runtime2.state.players[P2].health == 3
     assert runtime2.state.players[P1].health == 3
     assert [r.context for r in recorder2.records if isinstance(r, DecisionRecord)] == [
-        "ganglie_activate"
+        "standard.ganglie/activate"
     ]
 
 

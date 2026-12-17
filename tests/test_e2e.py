@@ -121,7 +121,9 @@ def test_one_trace_supports_several_analyses_without_resimulating() -> None:
     refused = [
         record
         for record in ganglie_decisions
-        if record.context == "ganglie_activate" and record.selected == Selection("none")
+        if record.context == "standard.ganglie/activate"
+        and record.selected is not None
+        and record.selected.handle == record.view.options[-1].handle
     ]
     cards_moved = sum(len(event.payload["moves"]) for event in events(document, "cards_moved"))
     assert skill_uses and judgments and ganglie_decisions
@@ -165,9 +167,9 @@ def test_valid_but_tampered_decision_is_detected_on_replay() -> None:
     activation = next(
         record
         for record in original.records
-        if isinstance(record, DecisionRecord) and record.context == "ganglie_activate"
+        if isinstance(record, DecisionRecord) and record.context == "standard.ganglie/activate"
     )
-    assert activation.selected is not None and activation.selected.kind == "some"
+    assert activation.selected is not None and activation.selected.kind == "option"
     tampered = with_replaced_selection(original, activation, Selection("none"))
     with pytest.raises(ReplayMismatch):
         replay_fixture(tampered)

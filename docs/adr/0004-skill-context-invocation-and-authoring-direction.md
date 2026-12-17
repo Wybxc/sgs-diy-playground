@@ -1,6 +1,6 @@
 # ADR-0004：技能绑定上下文、发动归因与浅嵌入作者 DSL 方向
 
-- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义与首个 BoundPlayer 作者纵切片已实现；其余作者 DSL（Selector、EventPattern、完整绑定 self、提交点、RuleQuery 等）仍是设计
+- 状态：方向接受；底层技能上下文、归因 Trace、惰性 Action / 公共行动语义与首个 BoundPlayer 作者纵切片已实现；刚烈整段方法已使用完整绑定 self；Selector、EventPattern、主动技提交点、RuleQuery 等仍是设计
 - 日期：2026-12-17
 - 关联：[ADR-0003](0003-domain-operations-and-typed-settlement.md)、[统一设计草案](../proposals/authoring-dsl-draft.md)、[架构说明](../architecture.md)
 
@@ -48,9 +48,9 @@
 
 按 2026-12-17 审阅调整优先级：不再先扩底层 Action 种类，而是先让真实武将作者少写内部机制。纯 `Action` 与 `BoundAction` 已分离，后者的上下文参与生命周期但不提供重绑入口；仅同一执行上下文可提交其已绑定选项，换绑或使用另一上下文的选项均被拒绝。关闭 Invocation 后，即使从保留的纯描述重新绑定到旧上下文，也无法绕过 `_ensure_open`。
 
-新增冻结的 `PlayerRef`（稳定座位/角色身份）和 `BoundPlayer`（角色身份 + 当前 `SkillContext` 权限）。`SkillContext.player(id)` 或已有 `BoundPlayer.player(id)` 只在该次发动内取得代理；可读 `id/name/hp/max_hp/alive/hand`（规则作者的可信读视图，不是策略投影），可组合 `damage/draw/discard_hand/choose_one`。关闭后读与行动都抛 `InvocationClosedError`。General 的类元数据仍然只是内容定义，不因角色身份而使用继承代理；真正执行时新签名作者方法的 self 是运行时 `BoundPlayer`，即使技能被非原武将角色获得也读取实际角色。旧方法仍可接收显式 `SkillContext`，迁移期兼容，不声称所有入口都已收口。
+新增冻结的 `PlayerRef`（稳定座位/角色身份）和 `BoundPlayer`（角色身份 + 当前 `SkillContext` 权限）。`SkillContext.player(id)` 或已有 `BoundPlayer.player(id)` 只在该次发动内取得代理；可读 `id/name/hp/max_hp/alive/hand`（规则作者的可信读视图，不是策略投影），可组合 `damage/draw/discard_hand/draw/judge/confirm/choose_one`。关闭后读与行动都抛 `InvocationClosedError`。General 的类元数据仍然只是内容定义，不因角色身份而使用继承代理；真正执行时新签名作者方法的 self 是运行时 `BoundPlayer`，即使技能被非原武将角色获得也读取实际角色。旧方法仍可接收显式 `SkillContext`，迁移期兼容，不声称所有入口都已收口。
 
-刚烈的第二段已改为作者代理写法，`discard_hand` 分开玩家 `prompt`、可选记录 `message`、局部 `key` 与可选嵌套提示；默认局部 key 组成 `standard.ganglie/discard`，`choose_one` 默认 `standard.ganglie/choose_one`，内部来源技能仍自动归因。第一段是否发动仍是显式 Optional 询问并经 ctx，未实现 `invoke/commit_skill`、统一次数扣除、任意观察者 ActionView 投影、Selector 或 EventPattern；制衡、关羽、张飞尚未迁到绑定 self。该测试只改善作者 API 与权限，不增加任何正式规则覆盖。
+刚烈整段方法已改为 `(self: BoundPlayer, event: Damage)`，作者不再接收或转发 `SkillContext`。是否发动使用显式 `self.confirm(..., accept_label="发动【刚烈】", decline_label="不发动", key="activate")`，判定通过惰性的 `self.judge()`，第二段用 `source.choose_one(... source.discard_hand(...) self.damage(...))`。`discard_hand` 分开玩家 `prompt`、可选记录 `message`、局部 `key` 与可选嵌套提示；默认局部 key 组成 `standard.ganglie/discard`，`choose_one` 默认 `standard.ganglie/choose_one`，确认 key 组成 `standard.ganglie/activate`，内部来源技能仍自动归因。普通 confirm 的两个可读选项替代了旧 Optional 单选项，不改变接受/拒绝两种语义，也不构成发动提交。未实现 `invoke/commit_skill`、统一提交后次数扣除、任意观察者 ActionView 投影、Selector 或 EventPattern；制衡、关羽、张飞尚未迁到绑定 self。该切片只改善作者 API 与权限，不增加任何正式规则覆盖。
 
 ## 仍然未完成/后续顺序
 

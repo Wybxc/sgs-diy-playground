@@ -16,6 +16,8 @@ from sgs.contracts.ids import CardId, PlayerId
 from .errors import RuleViolation
 
 if TYPE_CHECKING:
+    from sgs.engine.state import Card
+
     from .actions import ActionOption, BoundAction
     from .damage import DamageNature, DamageOutcome
     from .skill import SkillContext
@@ -129,6 +131,31 @@ class BoundPlayer:
         self._context._ensure_open()
         reason = f"{self.name}摸{count}张牌" if message is None else message
         return self._context.draw_with_recycle(self.id, count, reason=reason)
+
+    def judge(self, *, reason: str = "判定") -> BoundAction[Card]:
+        """Return a lazy judgment action attributed to this invocation."""
+
+        self._context._ensure_open()
+        return self._context.judge(self.id, reason=reason)
+
+    async def confirm(
+        self,
+        prompt: str,
+        *,
+        accept_label: str = "是",
+        decline_label: str = "否",
+        key: str | None = None,
+    ) -> bool:
+        """Ask one explicit yes/no question without committing a skill use."""
+
+        self._context._ensure_open()
+        return await self._context.confirm(
+            self.id,
+            prompt,
+            reason=self._scoped_key("confirm", key),
+            accept_label=accept_label,
+            decline_label=decline_label,
+        )
 
     async def choose_one(
         self, prompt: str, *options: ActionOption[Any], auto_single: bool = False

@@ -37,14 +37,19 @@ class DemoPolicy:
         reason = request.context.reason
         if reason == "play_action" and choice.kind == "options":
             return self._play(choice)
-        if reason in ("evade", "ganglie_activate") and choice.kind == "optional":
+        if reason == "evade" and choice.kind == "optional":
             return self._take_first(choice)
         if reason == "dying_rescue" and choice.kind == "optional":
             me = self._me(observation)
             if me is not None and me.name in choice.prompt:
                 return self._take_first(choice)
             return Selection("none")
-        if reason == "ganglie_choice" and choice.kind == "options":
+        if reason == "standard.ganglie/activate" and choice.kind == "options":
+            for option in choice.options:
+                if option.label.startswith("发动"):
+                    return pick(option.handle)
+            return pick(choice.options[-1].handle)
+        if reason == "standard.ganglie/choose_one" and choice.kind == "options":
             for option in choice.options:
                 if "受到" in option.label:
                     return pick(option.handle)
@@ -52,7 +57,7 @@ class DemoPolicy:
         if reason == "zhiheng_discard" and choice.kind == "subset":
             count = min(2, len(choice.options))
             return self._pick_cheapest(choice, count)
-        if reason in ("discard", "ganglie_discard") and choice.kind == "subset":
+        if reason in ("discard", "standard.ganglie/discard") and choice.kind == "subset":
             return self._pick_cheapest(choice, choice.minimum)
         return sample_view(choice, self._rng)
 

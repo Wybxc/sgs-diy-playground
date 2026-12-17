@@ -198,11 +198,14 @@ def test_player_ref_is_stable_while_bound_player_uses_current_invocation_and_sco
         lambda: actor.hand,
         lambda: actor.player(P1),
         lambda: actor.damage(PlayerRef(P1), 1),
+        lambda: actor.judge(),
     ):
         with pytest.raises(InvocationClosedError, match="has ended"):
             read()
     with pytest.raises(InvocationClosedError, match="has ended"):
         drive(runtime, actions[0].execute())
+    with pytest.raises(InvocationClosedError, match="has ended"):
+        drive(runtime, actor.confirm("探针：作用域结束后确认"))
     # Even explicitly binding the pure description against the retained closed
     # context cannot revive permission.
     revived = actions[0].action.bind(actor._context)
