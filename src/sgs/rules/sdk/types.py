@@ -115,3 +115,41 @@ class ExtensionPackage:
     generals: tuple[GeneralDef, ...] = ()
     cards: tuple[str, ...] = ()
     requires: tuple[PackageRequirement, ...] = ()
+
+    @classmethod
+    def from_generals(
+        cls,
+        *,
+        name: str,
+        version: str,
+        generals: Iterable[object],
+        cards: Iterable[str] = (),
+        requires: Iterable[PackageRequirement] = (),
+    ) -> ExtensionPackage:
+        """Build a package from general classes, the only authoring unit.
+
+        Each class contributes its data definition and every compiled skill.
+        Plain ``SkillDef``/``GeneralDef`` arguments remain accepted by the
+        dataclass for low-level tests and generated content, but extension
+        authors normally provide classes only.
+        """
+
+        from .general import General
+
+        definitions: list[GeneralDef] = []
+        skills: list[SkillDef] = []
+        for general_class in generals:
+            if not isinstance(general_class, type) or not issubclass(general_class, General):
+                msg = f"{general_class!r} is not a General subclass"
+                raise TypeError(msg)
+            compiled = general_class.compile()
+            definitions.append(compiled.definition)
+            skills.extend(compiled.skills)
+        return cls(
+            name=name,
+            version=version,
+            skills=tuple(skills),
+            generals=tuple(definitions),
+            cards=tuple(cards),
+            requires=tuple(requires),
+        )

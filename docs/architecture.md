@@ -5,13 +5,18 @@ Notion 设计的总原则是规则定义可能发生什么，策略决定实际�
 ## 依赖方向
 
 ```text
-effects ← contracts ← engine ← rules（SDK、内容定义、夹具）
+generals/（顶层可信武将内容，一名武将 = 一个 General 子类）
+    │ SGS_EXTENSION：编译为不可变 GeneralDef / SkillDef
+    ▼
+sgs.rules.sdk（内容模型、General 作者 API、importlib 装载、摘要锁、RuleBook）
+    ▲
+sgs.extensions（兼容导出）
+
+effects ← contracts ← engine ← rules.sdk（SDK／夹具）；fixture → 规则 SDK
                  ↑          ↑
            strategy      trace
                  ↑          ↑
               simulation ──┘
-
-rules.sdk.content ← extensions（importlib、摘要锁）
 ```
 
 - `engine` 不知道任何具体武将、牌名、策略或报告。它提供 Effect 请求类型、选择执行、随机流、状态事务、事件分发及记录调用点。
@@ -19,17 +24,21 @@ rules.sdk.content ← extensions（importlib、摘要锁）
 - `trace` 保存事实，不制造「不动白」等设计标签。分析应消费轨迹，而不是让引擎或技能写统计。
 - `simulation` 是组合根：加载/选择内容快照，构造规则簿、状态、策略处理器和记录器。
 
-## 内容装载
+## 武将作者接口与内容装载
 
-`ExtensionPackage` 声明名称、版本、技能实现、数据武将、已实现牌名及精确包依赖。`ExtensionLoader` 只导入可信 Python 源码；每个摘要对应独立模块名，避免同名扩展不同版本在 `sys.modules` 中互相污染。源码摘要覆盖文件相对路径和内容，因此相同源码跨 CPython/PyPy 得到相同锁。
+**一名武将就是一个类。** 顶层 `generals/` 在 `sgs` 模拟器包之外；每名武将的元数据与全部已实现技能都封装在一个 `sgs.rules.sdk.General` 子类中。`@trigger`、`@view_as`、`@modifier`、`@active_offers`、`@active_execute` 标记同一类上的具名方法，同一技能 ID 的方法在 `General.compile()` 时归并为既有 `SkillDef`。类实例只是绑定方法的编译期外壳；对局状态、次数的归属仍是运行时的角色与技能授予实例，不放进 `self`。理由和取舍见 [ADR-0002](adr/0002-general-as-a-class.md)。
 
-`ContentRegistry.resolve()` 冻结不可变 `ContentBundle`。`RuleBook(bundle)` 是该快照的执行视图，不再接受对局中的热注册。状态初始化从 `RuleBook.bundle.general(name)` 读取武将定义。轨迹记录完整锁 `name==version#sha256`，重放先校验它。
+`ExtensionPackage.from_generals(...)` 从武将类派生武将表与技能表，内容包不必维护平行登记表。夹具的 `sgs.rules.fixture.package` 只指向 `generals/` 并调用通用装载器，不含具体武将名称或行为；引擎、规则簿和模拟运行器都不知道这些类。当前四个真实武将类是非官方双人夹具的消费者，不能算正式规则包。
+
+`ExtensionLoader`（实现在 `sgs.rules.sdk.loader`，`sgs.extensions` 保留兼容导出）只导入可信 Python 源码；每个源码摘要对应独立模块名，避免同名扩展不同版本在 `sys.modules` 中互相污染，并对相同摘要复用已装载模块以保持定义比较与重复安装幂等。源码摘要覆盖文件相对路径和内容，因此相同源码跨 CPython/PyPy 得到相同锁。
+
+`ContentRegistry` 验证包名／版本、摘要、内部技能引用及精确依赖，`resolve()` 冻结不可变 `ContentBundle`。`RuleBook(bundle)` 是该快照的执行视图，不再接受对局中的热注册。状态初始化从 `RuleBook.bundle.general(name)` 读取武将定义。轨迹记录完整锁 `name==version#sha256`，重放先校验它。
 
 这解决了内容硬编码、同名冲突、版本漂移和装载顺序不确定的问题；并没有把它们包装成安全沙箱。
 
 ## 仍需补全的架构工作
 
-1. 规则 SDK 的稳定受控上下文：当前真实技能的额外访问具体运行时操作，强类型操作面、权限分级、动态授予技能和生命周期仍未完成。
+1. 规则 SDK 的稳定受控上下文：当前 `generals/` 中的技能方法仍直接访问具体运行时对象和夹具规则操作，强类型操作面、权限分级、动态技能组合与生命周期尚未完成；类外置只是内聚与边界的第一步。
 2. 卡牌定义与牌堆构建器：当前扩展包的 `cards` 只是已实现牌名声明；牌面文本、效果绑定、目标参数、完整牌堆 manifest 还没建模。
 3. 实验门禁：manifest 要汇总模式、牌堆、参考池、技能依赖、交互及测试覆盖，缺项时拒绝正式实验。
 4. 检查点与 Worker：当前只支持从开局重放。任意 coroutine 不序列化；搜索和不可信策略以后使用安全边界上的检查点及独立受控 Worker。

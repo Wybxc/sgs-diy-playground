@@ -1,0 +1,35 @@
+"""武将内容目录：每个模块以类描述一名真实武将及其全部已实现技能。
+
+本目录位于 ``sgs`` 模拟器包之外。核心运行时只认识编译后的 ``SkillDef`` /
+``GeneralDef`` 与摘要锁，不认识这里的任何类名；新增武将不需要修改引擎或装载器。
+文件由可信 Python 扩展机制载入，不是安全沙箱。
+"""
+
+from sgs.rules.sdk import ExtensionPackage
+
+from .guan_yu import GuanYu
+from .sun_quan import SunQuan
+from .xia_hou_dun import XiahouDun
+from .zhang_fei import ZhangFei
+
+PACKAGE_NAME = "sgs.fixture.standard-skills"
+PACKAGE_VERSION = "generals-as-classes-v1"
+DECLARED_CARDS = ("杀", "闪", "桃", "无中生有")
+
+SGS_EXTENSION = ExtensionPackage.from_generals(
+    name=PACKAGE_NAME,
+    version=PACKAGE_VERSION,
+    generals=(GuanYu, ZhangFei, SunQuan, XiahouDun),
+    cards=DECLARED_CARDS,
+)
+
+__all__ = [
+    "DECLARED_CARDS",
+    "PACKAGE_NAME",
+    "PACKAGE_VERSION",
+    "SGS_EXTENSION",
+    "GuanYu",
+    "SunQuan",
+    "XiahouDun",
+    "ZhangFei",
+]

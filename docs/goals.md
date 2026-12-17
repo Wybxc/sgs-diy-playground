@@ -146,4 +146,4 @@ MVP 必须交付：
 
 ## 10. 当前进度与后续入口
 
-仓库目前只有运行时纵切片、真实内容夹具、扩展装载地基和 S0 候选来源记录，**不是 MVP**。实际可运行范围见 [README](../README.md)；逐项状态、交付物和验收证据见 [MVP 推进表](../rulesets/standard-military/ROADMAP.md)；目标为何持续有效见 [ADR-0001](adr/0001-complete-mvp-goal.md)。
+仓库目前只有运行时纵切片、真实内容夹具、类武将作者接口、扩展装载地基和 S0 候选来源记录，**不是 MVP**。实际可运行范围见 [README](../README.md)；逐项状态、交付物和验收证据见 [MVP 推进表](../rulesets/standard-military/ROADMAP.md)；武将组织决定见 [ADR-0002](adr/0002-general-as-a-class.md)；目标为何持续有效见 [ADR-0001](adr/0001-complete-mvp-goal.md)。

@@ -34,7 +34,3 @@ STRIKE_LIMIT_KEY = "strike_limit"
 BASE_STRIKE_LIMIT = 1
 UNLIMITED_STRIKES = 1_000_000_000
 BASE_HAND_LIMIT_KEY = "hand_limit"
-
-# Version tag for trace records. This is a fixture profile, not a claim that the
-# complete standard + military rules environment has been implemented.
-GAME_VERSION = "fixture-duel-standard-skills-v1"

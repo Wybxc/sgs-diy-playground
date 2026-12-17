@@ -1,6 +1,6 @@
 # 三国杀 DIY Playground
 
-面向三国杀 DIY 武将和卡牌的规则、策略与轨迹实验平台。完整目标、MVP 边界和验收口径见 [docs/goals.md](docs/goals.md)。当前仓库实现的是**核心运行时纵切片**和规则扩展内容层，不是完整 MVP，也不能用于正式强度结论。
+面向三国杀 DIY 武将和卡牌的规则、策略与轨迹实验平台。完整目标、MVP 边界和验收口径见 [docs/goals.md](docs/goals.md)。当前仓库实现的是**核心运行时纵切片**和可选的类武将内容层，不是完整 MVP，也不能用于正式强度结论。
 
 ## 现在能做什么
 
@@ -16,7 +16,7 @@
 夹具是**非官方的双人运行时测试环境**，只用于验证引擎机制：
 
 - 牌面来自标准版真实牌：杀、闪、桃、无中生有的 57 张实际花色点数副本；实现了出牌阶段使用杀、闪响应、桃回复与濒死救援、无中生有摸牌、基础弃牌和死亡。
-- 武将和技能是标准版真实内容：关羽「武圣」、张飞「咆哮」、孙权「制衡」、夏侯惇「刚烈」。版本文本记录在 `src/sgs/rules/fixture/skills.py`。
+- 武将和技能是标准版真实内容：关羽「武圣」、张飞「咆哮」、孙权「制衡」、夏侯惇「刚烈」。每名武将是顶层 `generals/` 中独立的一个类，元数据与已实现技能全部写在类内；各模块与 [generals/README.md](generals/README.md) 说明夹具覆盖范围，不代表完整官方技能文本。
 - 没有装备、判定区延时锦囊、无懈可击、身份局、军争篇牌堆或其余武将。夹具不是标准模式／1v1 规则包，不输出正式强度报告。
 
 ## 架构
@@ -25,19 +25,35 @@
 | --- | --- | --- |
 | 效果与公共契约 | `sgs.effects`、`sgs.contracts` | 不依赖游戏内部状态 |
 | 规则无关内核 | `sgs.engine` | 只依赖 `effects`、`contracts`，不导入规则、策略或轨迹 |
-| 规则 SDK 与内容快照 | `sgs.rules.sdk` | 技能定义、武将定义、扩展包、依赖校验与不可变 `RuleBook` |
-| 可信扩展装载 | `sgs.extensions` | 按源码 SHA-256 隔离模块名；不提供安全沙箱 |
+| 武将作者 API、规则 SDK 与内容快照 | `sgs.rules.sdk` | `General` 子类编译为不可变武将／技能定义、扩展包、依赖校验与 `RuleBook` |
+| 可信扩展装载 | `sgs.rules.sdk.loader`（`sgs.extensions` 兼容导出） | 按源码 SHA-256 隔离模块名；不提供安全沙箱 |
+| 武将内容 | 顶层 `generals/`，在 `src/sgs` 之外 | 一名武将＝一个类，技能是该类的装饰方法；模拟器不导入具体武将 |
 | 策略 | `sgs.strategy` | 只能用 `contracts` 与自身 SDK，禁止导入 `engine`、`rules` |
 | 轨迹与重放 | `sgs.trace` | 只依赖公共记录类型，不读取引擎状态 |
 | 组装 | `sgs.simulation` | 唯一同时知道规则、策略、记录和内核的组装层 |
 
 层方向由 `tests/test_imports.py` 检查。
 
-### 一个扩展包
+### 一个武将就是一个类
 
-包目录的 `__init__.py` 导出 `SGS_EXTENSION: ExtensionPackage`。扩展声明技能、武将和已实现的牌名，并可精确依赖其他包的内容摘要。装载器计算该目录全部 `.py` 的 SHA-256，在唯一模块名下导入，再由 `ContentRegistry.resolve()` 检查缺失依赖、摘要不符、重复技能 ID、重复武将及引用未实现技能。完整示例见 `tests/extension_examples/two_generals`。
+作者只写一个 `General` 子类：类属性给出 `id`、`name`、`faction`、`max_health`，方法用 `@trigger`、`@view_as`、`@modifier`、`@active_offers`、`@active_execute` 声明同一武将所有已实现技能。`General.compile()` 把它们编译为既有不可变定义；运行时只消费定义，不导入或持有武将类。
 
-目前扩展回调仍直接使用公开的引擎运行时操作，规则 SDK 的受控上下文与完整覆盖门禁尚未完成；不能把进程内加载当作不可信代码隔离。完整开发边界见 [docs/architecture.md](docs/architecture.md)；持续目标、当前基线和逐项状态见 [docs/adr/0001-complete-mvp-goal.md](docs/adr/0001-complete-mvp-goal.md) 与 [MVP 推进表](rulesets/standard-military/ROADMAP.md)。
+```python
+# generals/zhang_fei.py（节选）
+class ZhangFei(General):
+    id = "standard.zhang_fei"
+    name = "张飞"
+    faction = "蜀"
+    max_health = 4
+
+    @modifier(PAOXIAO, "咆哮")
+    def paoxiao(self) -> ModifierSpec:
+        return ModifierSpec(...)
+```
+
+内容包在 `__init__.py` 导出 `SGS_EXTENSION: ExtensionPackage`，用 `ExtensionPackage.from_generals(name=..., version=..., generals=(GuanYu, ZhangFei, ...))` 显式选择类；也可精确依赖其他包摘要。装载器计算目录全部 `.py` 的 SHA-256，在唯一模块名下导入，再由 `ContentRegistry.resolve()` 检查缺失依赖、摘要不符、重复技能 ID、重复武将及引用未实现技能。完整示例见 [generals/](generals/README.md) 与 `tests/extension_examples/two_generals`。设计决定见 [ADR-0002](docs/adr/0002-general-as-a-class.md)，对无名杀的参考与边界见 [参考记录](docs/references/noname.md)。
+
+目前武将方法仍直接使用公开的运行时对象与夹具规则操作；稳定受控 SDK、正式技能组合和覆盖门禁尚未完成，进程内加载也不是不可信代码隔离。完整开发边界见 [docs/architecture.md](docs/architecture.md)；持续目标、当前基线和逐项状态见 [docs/adr/0001-complete-mvp-goal.md](docs/adr/0001-complete-mvp-goal.md) 与 [MVP 推进表](rulesets/standard-military/ROADMAP.md)。
 
 ## 运行
 

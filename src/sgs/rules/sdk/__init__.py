@@ -7,6 +7,15 @@ from .content import (
     PackageRequirement,
     source_digest,
 )
+from .general import (
+    CompiledGeneral,
+    General,
+    active_execute,
+    active_offers,
+    modifier,
+    trigger,
+    view_as,
+)
 from .registry import ModifierContribution, ModifierResult, RuleBook, RuleDefinitionError
 from .types import (
     ActiveOffer,
@@ -22,10 +31,12 @@ from .types import (
 __all__ = [
     "ActiveOffer",
     "ActiveSpec",
+    "CompiledGeneral",
     "ContentBundle",
     "ContentError",
     "ContentRegistry",
     "ExtensionPackage",
+    "General",
     "GeneralDef",
     "ModifierContribution",
     "ModifierOp",
@@ -38,5 +49,10 @@ __all__ = [
     "SkillDef",
     "TriggerSpec",
     "VirtualCard",
+    "active_execute",
+    "active_offers",
+    "modifier",
     "source_digest",
+    "trigger",
+    "view_as",
 ]

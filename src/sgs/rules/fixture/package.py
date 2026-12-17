@@ -1,33 +1,40 @@
+"""Built-in content assembly for the non-official runtime fixture.
+
+The concrete generals live outside the simulator package in the repository's
+top-level ``generals/`` directory. This module only knows where that trusted
+content directory is; it has no names or behaviour of individual generals.
+"""
+
 from __future__ import annotations
 
+from functools import cache
 from pathlib import Path
 
 from sgs.rules.sdk.content import ContentBundle, ContentRegistry, source_digest
+from sgs.rules.sdk.loader import ExtensionLoader, LoadedExtension
 from sgs.rules.sdk.types import ExtensionPackage
 
-from .constants import FIXTURE_CARDS, GAME_VERSION
-from .generals import FIXTURE_GENERALS
-from .skills import fixture_skill_definitions
+GENERALS_DIRECTORY = Path(__file__).resolve().parents[4] / "generals"
 
-PACKAGE_NAME = "sgs.fixture.standard-skills"
+
+@cache
+def _load_generals() -> LoadedExtension:
+    return ExtensionLoader().load_source(GENERALS_DIRECTORY)
 
 
 def fixture_package() -> ExtensionPackage:
-    return ExtensionPackage(
-        name=PACKAGE_NAME,
-        version=GAME_VERSION,
-        skills=fixture_skill_definitions(),
-        generals=FIXTURE_GENERALS,
-        cards=FIXTURE_CARDS,
-    )
+    return _load_generals().package
 
 
 def fixture_digest() -> str:
-    # The digest covers every Python source of this built-in extension package.
-    return source_digest(Path(__file__).resolve().parent)
+    """Digest of the external general-content directory in this checkout."""
+
+    return source_digest(GENERALS_DIRECTORY)
 
 
+@cache
 def fixture_bundle() -> ContentBundle:
+    loaded = _load_generals()
     registry = ContentRegistry()
-    registry.install(fixture_package(), digest=fixture_digest())
+    registry.install(loaded.package, digest=loaded.digest)
     return registry.resolve()
