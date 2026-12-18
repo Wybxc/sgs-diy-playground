@@ -1,44 +1,53 @@
-"""Unified response request for one physical card commitment from a player.
+"""Unified response request for one physical or converted card commitment.
 
 The production card slices previously searched a player's hand and built the
 optional choice separately for Evade, Nullification, Duel Slashes and dying
 rescues. :class:`CardRequest` and :func:`request_card` centralize that shape:
-only the requested player is asked, only their own held physical cards whose
-printed face name is in ``names`` are offered, and an actual selection is
-revalidated and committed through the shared :class:`CommitCard` kernel.
+only the requested player is asked, their own held physical cards whose
+printed face name is in ``names`` are offered first, followed by any currently
+legal view-as conversions that the selected rule source offers for the
+requested name and operation. An actual selection is revalidated and committed
+through the shared :class:`CommitCard` kernel with the exact grant attribution
+of a converted offer.
 
-This first slice covers physical hand cards only. Converted cards, virtual
-cards and response attempts that may fail or produce further choices (such as
-view-as skills or an armor judgment) will extend the candidate-provider side
-of this operation; they are not modeled here.
+Converted offers come from the rule source's ``virtual_cards`` protocol for
+the player's existing skill grants (the same offers :class:`CommitCard`
+revalidates); no rule source or provider means physical candidates only.
+Response attempts that may fail or produce further choices (such as an armor
+judgment) are not modeled here.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from sgs.contracts.choice import ChoiceOption, Optional, Options
-from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.engine.state import ZoneKind, ZoneRef
 
-from .cardplay import CardOperation, CommittedCard
+from .cardplay import _PROVIDER_ARGUMENT, CardOperation, CommittedCard
 from .cards import describe
 from .errors import RuleViolation
 
 if TYPE_CHECKING:
+    from sgs.engine.state import GameState
+
     from .context import RuleContext
 
 
 @dataclass(frozen=True, slots=True)
 class CardRequest:
-    """Request for one optional held physical card response from one player.
+    """Request for one optional matching card response from one player.
 
-    ``names`` is the set of accepted printed face names. ``operation`` is the
+    ``names`` is the set of accepted effective card names. ``operation`` is the
     formal operation of the resulting commitment (``USE`` for 无懈可击 or
     rescue cards, ``PLAY`` for 闪 or Duel Slashes). The public optional choice
-    offers each matching card as ``{label_prefix}{describe(card)}`` with the
-    given prompts; ``reason`` is the decision reason and ``commit_reason``
-    (defaulting to ``reason``) is attached to the resulting ``CommitCard``.
+    offers each matching physical hand card as
+    ``{label_prefix}{describe(card)}``, then each matching converted offer as
+    ``{label_prefix}{material}+...（视为{name}）``, with the given prompts;
+    ``reason`` is the decision reason and ``commit_reason`` (defaulting to
+    ``reason``) is attached to the resulting ``CommitCard``.
     """
 
     player: PlayerId
@@ -79,42 +88,117 @@ class CardRequest:
             raise ValueError(msg)
 
 
-async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard | None:
-    """Ask the requested player once whether to commit one matching held card.
+@dataclass(frozen=True, slots=True)
+class _Offer:
+    name: str
+    materials: tuple[CardId, ...]
+    source_skill: SkillId | None = None
+    source_instance: int | None = None
 
-    Returns ``None`` without any decision when the player holds no physical
-    card whose printed face name is in ``request.names``, and ``None`` after an
-    accepted decline when the player declines. An accepted selection is
-    revalidated against the player's current hand and committed through
-    ``RuleContext.commit_card`` with the declared operation and attribution.
-    A malformed or stale selection raises without moving a card; an already
-    accepted response is never rolled back by a later failure.
+
+def _converted_offers(state: GameState, request: CardRequest, providers: Any) -> tuple[_Offer, ...]:
+    use = _PROVIDER_ARGUMENT[request.operation]
+    owned = set(state.hand(request.player)) | set(
+        state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, request.player))
+    )
+    offers: list[_Offer] = []
+    seen: set[_Offer] = set()
+    for candidate in providers(state, request.player, use):
+        name = getattr(candidate, "name", None)
+        materials = getattr(candidate, "materials", None)
+        source_skill = getattr(candidate, "source_skill", None)
+        source_instance = getattr(candidate, "source_instance", None)
+        if getattr(candidate, "use", None) != use:
+            msg = "response provider returned a converted offer for another operation"
+            raise RuleViolation(msg)
+        if not isinstance(name, str) or not name.strip():
+            msg = "response provider returned a converted offer without a card name"
+            raise RuleViolation(msg)
+        if (
+            not isinstance(materials, tuple)
+            or not materials
+            or any(
+                isinstance(card, bool) or not isinstance(card, int) or card not in owned
+                for card in materials
+            )
+            or len(set(materials)) != len(materials)
+        ):
+            msg = "response provider returned malformed converted materials"
+            raise RuleViolation(msg)
+        if (
+            not isinstance(source_skill, str)
+            or not source_skill.strip()
+            or isinstance(source_instance, bool)
+            or not isinstance(source_instance, int)
+            or source_instance < 0
+        ):
+            msg = "response provider returned a converted offer without grant attribution"
+            raise RuleViolation(msg)
+        if name not in request.names:
+            continue
+        offer = _Offer(name, materials, SkillId(source_skill), source_instance)
+        if offer not in seen:
+            seen.add(offer)
+            offers.append(offer)
+    return tuple(offers)
+
+
+def _offers(ctx: RuleContext, request: CardRequest) -> tuple[_Offer, ...]:
+    state = ctx._engine.state
+    offers = [
+        _Offer(state.cards[card].name, (card,))
+        for card in state.hand(request.player)
+        if state.cards[card].name in request.names
+    ]
+    providers: Any = getattr(ctx._engine.triggers, "virtual_cards", None)
+    if callable(providers):
+        offers.extend(_converted_offers(state, request, providers))
+    return tuple(offers)
+
+
+def _label(state: GameState, request: CardRequest, offer: _Offer) -> str:
+    if offer.source_skill is None:
+        return f"{request.label_prefix}{describe(state.cards[offer.materials[0]])}"
+    rendered = "+".join(describe(state.cards[card]) for card in offer.materials)
+    return f"{request.label_prefix}{rendered}（视为{offer.name}）"
+
+
+async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard | None:
+    """Ask the requested player once whether to commit one matching response.
+
+    Candidate offers are the player's held physical cards whose printed face
+    name is in ``request.names``, followed by view-as conversions offered by
+    the rule source for the matching operation and grant. Returns ``None``
+    without any decision when no offer exists, and ``None`` after an accepted
+    decline. An accepted selection is revalidated and committed through
+    ``RuleContext.commit_card`` with the declared operation and, for a
+    converted offer, its exact skill attribution. A malformed or stale
+    selection raises without moving a card; an already accepted response is
+    never rolled back by a later failure.
     """
 
     state = ctx._engine.state
-    held = tuple(
-        card for card in state.hand(request.player) if state.cards[card].name in request.names
-    )
-    if not held:
+    offers = _offers(ctx, request)
+    if not offers:
         return None
-    options = tuple(
-        ChoiceOption(f"{request.label_prefix}{describe(state.cards[card])}", card) for card in held
-    )
-    chosen: CardId | None = await ctx.choose(
+    options = tuple(ChoiceOption(_label(state, request, offer), offer) for offer in offers)
+    chosen: _Offer | None = await ctx.choose(
         request.player,
         Optional(request.prompt, Options(request.options_prompt, options)),
         reason=request.reason,
     )
     if chosen is None:
         return None
-    if chosen not in held or chosen not in state.hand(request.player):
-        msg = "card response no longer selects a held matching physical card"
+    if not isinstance(chosen, _Offer) or chosen not in offers:
+        msg = "card response no longer selects an offered physical or converted card"
         raise RuleViolation(msg)
     return await ctx.commit_card(
         request.player,
-        state.cards[chosen].name,
-        (chosen,),
+        chosen.name,
+        chosen.materials,
         operation=request.operation,
+        source_skill=chosen.source_skill,
+        source_instance=chosen.source_instance,
         reason=request.reason if request.commit_reason is None else request.commit_reason,
     )
 
