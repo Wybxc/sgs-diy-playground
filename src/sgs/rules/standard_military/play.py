@@ -17,7 +17,7 @@ from dataclasses import dataclass, replace
 from typing import ClassVar
 
 from sgs.contracts.choice import ChoiceOption, Options
-from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import (
@@ -123,6 +123,93 @@ def armor_loss_recovery(state: GameState, card: CardId) -> int:
     return armor_profile(name).recovers_on_loss
 
 
+async def resolve_standard_military_damage(
+    ctx: RuleContext,
+    source: PlayerId | None,
+    target: PlayerId,
+    amount: int,
+    *,
+    nature: DamageNature = DamageNature.NORMAL,
+    card: CardId | None = None,
+    source_skill: SkillId | None = None,
+    ignore_armor: bool = False,
+) -> DamageOutcome:
+    """Resolve damage with production armor rules and chained follow-ups.
+
+    Installed as the runtime's full damage resolver so card slices and skill
+    actions share one damage entry. The base ``deal_damage`` operation still
+    handles the typed before/after windows, HP application and dying.
+
+    When ``ignore_armor`` is true, the target's armor does not add its incoming
+    fire bonus to the primary damage and does not apply its damage cap (used
+    by 青釭剑); follow-up targets' own armor bonuses and caps are unaffected.
+    Otherwise a target equipped 白银狮子 caps the primary and every follow-up
+    instance to one damage before the base operation runs. When ``target`` is
+    chained before the primary damage and the settled outcome is positive
+    fire/thunder damage, every other living chained player receives the same
+    dealt amount and nature in living-seat order starting after ``target``.
+    Those follow-up calls use the base operation directly so they never
+    propagate again; after propagation all chained marks are cleared.
+    """
+
+    state = ctx._engine.state
+    was_chained = is_chained(state, target)
+    primary_amount = amount
+    if nature is DamageNature.FIRE and not ignore_armor:
+        primary_amount += armor_fire_bonus(state, target, nature)
+    if not ignore_armor:
+        primary_cap = armor_damage_cap(state, target)
+        if primary_cap is not None:
+            primary_amount = min(primary_amount, primary_cap)
+    primary = await ctx.apply_damage(
+        source,
+        target,
+        primary_amount,
+        nature=nature,
+        card=card,
+        source_skill=source_skill,
+    )
+    if (
+        not was_chained
+        or primary.prevented
+        or primary.dealt <= 0
+        or primary.nature not in (DamageNature.FIRE, DamageNature.THUNDER)
+    ):
+        return primary
+    seats = tuple(
+        player_id
+        for player_id, _player in sorted(state.players.items(), key=lambda item: item[1].seat)
+    )
+    index = seats.index(target)
+    others = tuple(
+        seats[(index + offset) % len(seats)]
+        for offset in range(1, len(seats))
+        if is_chained(state, seats[(index + offset) % len(seats)])
+    )
+    follow_ups: list[DamageOutcome] = []
+    for other in others:
+        if not state.players[other].alive:
+            continue
+        follow_amount = primary.dealt + armor_fire_bonus(state, other, primary.nature)
+        follow_cap = armor_damage_cap(state, other)
+        if follow_cap is not None:
+            follow_amount = min(follow_amount, follow_cap)
+        follow_ups.append(
+            await ctx.apply_damage(
+                source,
+                other,
+                follow_amount,
+                nature=primary.nature,
+                card=card,
+                source_skill=source_skill,
+            )
+        )
+    for player in state.players:
+        if ctx._engine.mark(player, CHAIN_NAMESPACE, CHAIN_KEY):
+            ctx._engine.set_mark(player, CHAIN_NAMESPACE, CHAIN_KEY, 0)
+    return replace(primary, follow_up=tuple(follow_ups))
+
+
 @dataclass(frozen=True, slots=True)
 class EvadeResponse:
     """Outcome of one production Evade request with optional 八卦阵 attempt.
@@ -149,7 +236,11 @@ class ClosedPlayRules:
             msg = "card rules need a GameRuntime"
             raise TypeError(msg)
         self.runtime = runtime
-        self.context = RuleContext(runtime, dying=resolve_basic_dying)
+        self.context = RuleContext(
+            runtime,
+            dying=resolve_basic_dying,
+            damage_resolver=resolve_standard_military_damage,
+        )
 
     @property
     def _state(self) -> GameState:
@@ -271,11 +362,6 @@ class ClosedPlayRules:
         if current != target:
             self.runtime.set_mark(player, CHAIN_NAMESPACE, CHAIN_KEY, target)
 
-    def _clear_chains(self) -> None:
-        for player in self._state.players:
-            if self.runtime.mark(player, CHAIN_NAMESPACE, CHAIN_KEY):
-                self._set_chained(player, False)
-
     async def _deal_production_damage(
         self,
         source: PlayerId | None,
@@ -286,71 +372,16 @@ class ClosedPlayRules:
         card: CardId | None = None,
         ignore_target_armor: bool = False,
     ) -> DamageOutcome:
-        """Deal typed damage and propagate chained elemental damage once.
+        """Resolve damage through the shared production damage profile."""
 
-        When ``ignore_target_armor`` is true, the target's armor does not add
-        its incoming fire bonus to the primary damage and does not apply its
-        damage cap (used by 青釭剑); the follow-up targets' own armor bonuses
-        and caps are unaffected. Otherwise a target equipped 白银狮子 caps the
-        primary and every follow-up instance to one damage before the domain
-        operation is called. When ``target``
-        is chained before the primary damage and the settled
-        outcome is positive fire/thunder damage, every other living chained
-        player receives the same dealt amount and nature in living-seat order
-        starting after ``target``. Those follow-up damage calls use the domain
-        operation directly so they never propagate again; after propagation
-        all chained marks are cleared, and the primary outcome carries the
-        follow-up outcomes in ``follow_up``.
-        """
-
-        state = self._state
-        was_chained = is_chained(state, target)
-        primary_amount = amount
-        if nature is DamageNature.FIRE and not ignore_target_armor:
-            primary_amount += armor_fire_bonus(state, target, nature)
-        if not ignore_target_armor:
-            primary_cap = armor_damage_cap(state, target)
-            if primary_cap is not None:
-                primary_amount = min(primary_amount, primary_cap)
-        primary = await self.context.damage(
-            source, target, primary_amount, nature=nature, card=card
+        return await self.context.resolve_damage(
+            source,
+            target,
+            amount,
+            nature=nature,
+            card=card,
+            ignore_armor=ignore_target_armor,
         )
-        if (
-            not was_chained
-            or primary.prevented
-            or primary.dealt <= 0
-            or primary.nature not in (DamageNature.FIRE, DamageNature.THUNDER)
-        ):
-            return primary
-        seats = tuple(
-            player_id
-            for player_id, _player in sorted(state.players.items(), key=lambda item: item[1].seat)
-        )
-        index = seats.index(target)
-        others = tuple(
-            seats[(index + offset) % len(seats)]
-            for offset in range(1, len(seats))
-            if is_chained(state, seats[(index + offset) % len(seats)])
-        )
-        follow_ups: list[DamageOutcome] = []
-        for other in others:
-            if not state.players[other].alive:
-                continue
-            follow_amount = primary.dealt + armor_fire_bonus(state, other, primary.nature)
-            follow_cap = armor_damage_cap(state, other)
-            if follow_cap is not None:
-                follow_amount = min(follow_amount, follow_cap)
-            follow_ups.append(
-                await self.context.damage(
-                    source,
-                    other,
-                    follow_amount,
-                    nature=primary.nature,
-                    card=card,
-                )
-            )
-        self._clear_chains()
-        return replace(primary, follow_up=tuple(follow_ups))
 
     async def _resolve_hanbing_sword_prevention(
         self,
@@ -585,4 +616,5 @@ __all__ = [
     "armor_invalidates_slash_card",
     "armor_loss_recovery",
     "is_chained",
+    "resolve_standard_military_damage",
 ]

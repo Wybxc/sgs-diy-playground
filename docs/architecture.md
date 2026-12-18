@@ -64,6 +64,8 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 ## 规则层基本牌生产切片（未准入）
 
+`RuleContext.resolve_damage`／`apply_damage` 区分完整伤害解析与低层基础伤害结算：`RuleContext.damage`／`DealDamage` 统一调用 `resolve_damage`，运行时可通过构造 `RuleContext(..., damage_resolver=...)` 安装 `DamageResolver` profile（按运行时共享，后续 `RuleContext.wrap(runtime)` 与技能上下文也能取得）；无 profile 时保持原 `deal_damage` 行为。`ClosedPlayRules` 安装 `resolve_standard_military_damage`，把【藤甲】火焰 +1、【白银狮子】伤害上限、青釭剑 `ignore_armor` 与连环属性后续伤害集中到该 profile，并以 `apply_damage` 调用底层领域伤害与后续伤害（避免递归传播）；生产牌切片仍可经 `_deal_production_damage` 薄包装调用它，而同一运行时中武将技能通过通用领域 `damage()` 发起的伤害也自动获得完整生产伤害语义。
+
 `sgs.rules.standard_military.basic` 是直接运行在目标牌面、空规则簿运行时上的规则层生产代码，不是模拟层 `BasicUsePrototype` 的入口。`BasicCardRules` 只通过 `GameRuntime` 与 `RuleContext` 操作状态：实体三杀面按存活座次基础距离 1 选择一名其他角色，提交后由目标的实体【闪】`PLAY` 抵消或走领域非致命类型化伤害；【酒】法①每回合一次为下一张已提交的【杀】+1 基础伤害（被闪也消耗、跨回合失效）；【桃】仅为出牌阶段受伤本人回复 1。成功使用都经 `CommitCard` 进入公共处理区并留下提交事实，再在对应结算后移入弃牌堆；次数记入按玩家/回合/规则键隔离的引擎标记。
 
 该切片对未实现语义封闭：有技能授予、任何装备/判定/移除区牌、未清空的处理区或超出切片范围的牌均拒绝。致死伤害经注入的真实 `RuleContext(dying=...)` 进入 `sgs.rules.standard_military.dying.resolve_basic_dying`：按当前回合角色起存活座位序询问实体【桃】（濒死者本人还可用【酒】法②），响应牌经 `CommitCard` 提交、领域回复1后结算弃牌；仍非正则从实际用牌者重开窗口，耗尽后走共享低层死亡清理。这里没有导入模拟原型或夹具档案，也不含身份奖惩/胜负。它证明了规则层可以直接使用共享内核和真实物理牌面执行受测试的行为链；仍未建模完整牌生命周期、其他牌面、通用结算窗口或正式身份模式，不构成任何正式义务覆盖，S0 仍未冻结。

@@ -164,11 +164,9 @@ class DealDamage(Action["DamageOutcome"]):
         )
 
     async def _execute(self, ctx: RuleContext) -> DamageOutcome:
-        from .damage import deal_damage
-
-        # Domain execution performs the authoritative validation again.
-        return await deal_damage(
-            ctx,
+        # Domain execution performs the authoritative validation again through
+        # the runtime's installed full damage resolver, or the base settlement.
+        return await ctx.resolve_damage(
             self.source,
             self.target,
             self.amount,

@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from enum import StrEnum
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Protocol
 
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import GameEvent
@@ -32,6 +32,30 @@ class DamageTiming(StrEnum):
     BEFORE = "damage.before"
     PREVENTED = "damage.prevented"
     AFTER = "damage.after"
+
+
+class DamageResolver(Protocol):
+    """Full damage-resolution profile installed on a runtime.
+
+    A resolver owns the complete candidate damage settlement for one rule set:
+    primary modifiers, caps, prevention and follow-up propagation. The base
+    :func:`deal_damage` operation remains the lower-level damage settlement
+    (before-window, HP application, dying, after-window) used by the resolver
+    itself and by low-level infrastructure.
+    """
+
+    async def __call__(
+        self,
+        ctx: RuleContext,
+        source: PlayerId | None,
+        target: PlayerId,
+        amount: int,
+        *,
+        nature: DamageNature,
+        card: CardId | None = None,
+        source_skill: SkillId | None = None,
+        ignore_armor: bool = False,
+    ) -> DamageOutcome: ...
 
 
 class DamageNature(StrEnum):

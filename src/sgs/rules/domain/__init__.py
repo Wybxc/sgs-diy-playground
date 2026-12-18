@@ -29,6 +29,7 @@ from .damage import (
     DamageNature,
     DamageOutcome,
     DamageProposal,
+    DamageResolver,
     DamageTiming,
     DamageWindow,
 )
@@ -80,6 +81,7 @@ __all__ = [
     "DamageNature",
     "DamageOutcome",
     "DamageProposal",
+    "DamageResolver",
     "DamageTiming",
     "DamageWindow",
     "DealDamage",

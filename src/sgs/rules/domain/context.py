@@ -31,7 +31,7 @@ if TYPE_CHECKING:
     from .cardplay import CardOperation, CommittedCard
     from .cardrequest import CardRequest
     from .carduse import CardUseLedger
-    from .damage import DamageNature, DamageOutcome
+    from .damage import DamageNature, DamageOutcome, DamageResolver
     from .dying import DyingOutcome, DyingResolver
     from .recovery import RecoveryOutcome
     from .resolution import ResolutionLedger
@@ -44,11 +44,20 @@ _T = TypeVar("_T")
 class RuleContext:
     """Domain operations bound to one running game, not a second game state."""
 
-    __slots__ = ("_dying", "_engine")
+    __slots__ = ("_damage", "_dying", "_engine")
 
-    def __init__(self, runtime: GameRuntime, *, dying: DyingResolver | None = None) -> None:
+    def __init__(
+        self,
+        runtime: GameRuntime,
+        *,
+        dying: DyingResolver | None = None,
+        damage_resolver: DamageResolver | None = None,
+    ) -> None:
         self._engine = runtime
         self._dying = dying
+        self._damage = damage_resolver
+        if damage_resolver is not None:
+            cast(Any, runtime)._domain_damage_resolver = damage_resolver
 
     @classmethod
     def wrap(cls, runtime: GameRuntime | RuleContext) -> RuleContext:
@@ -180,6 +189,86 @@ class RuleContext:
                 msg = "surviving dying outcome must end at positive health"
                 raise RuleViolation(msg)
             return outcome
+
+    def _effective_damage_resolver(self) -> DamageResolver | None:
+        if self._damage is not None:
+            return self._damage
+        value = getattr(self._engine, "_domain_damage_resolver", None)
+        if value is None:
+            return None
+        return cast("DamageResolver", value)
+
+    async def resolve_damage(
+        self,
+        source: PlayerId | None,
+        target: PlayerId,
+        amount: int,
+        *,
+        nature: DamageNature | None = None,
+        card: CardId | None = None,
+        source_skill: SkillId | None = None,
+        ignore_armor: bool = False,
+    ) -> DamageOutcome:
+        """Resolve one complete damage instance through the installed profile.
+
+        Without an installed profile this uses the base domain damage
+        settlement. Rule sets install a :class:`DamageResolver` so every caller
+        — card slices and skill actions alike — gets the same primary
+        modifiers, caps, prevention and follow-up semantics.
+        """
+
+        from .damage import DamageNature, deal_damage
+
+        actual_nature = DamageNature.NORMAL if nature is None else nature
+        resolver = self._effective_damage_resolver()
+        if resolver is None:
+            return await deal_damage(
+                self,
+                source,
+                target,
+                amount,
+                nature=actual_nature,
+                card=card,
+                source_skill=source_skill,
+            )
+        return await resolver(
+            self,
+            source,
+            target,
+            amount,
+            nature=actual_nature,
+            card=card,
+            source_skill=source_skill,
+            ignore_armor=ignore_armor,
+        )
+
+    async def apply_damage(
+        self,
+        source: PlayerId | None,
+        target: PlayerId,
+        amount: int,
+        *,
+        nature: DamageNature | None = None,
+        card: CardId | None = None,
+        source_skill: SkillId | None = None,
+    ) -> DamageOutcome:
+        """Low-level base damage settlement bypassing any installed profile.
+
+        Intended for rule infrastructure such as resolver follow-ups; ordinary
+        card and skill code uses :meth:`resolve_damage` or ``damage()``.
+        """
+
+        from .damage import DamageNature, deal_damage
+
+        return await deal_damage(
+            self,
+            source,
+            target,
+            amount,
+            nature=DamageNature.NORMAL if nature is None else nature,
+            card=card,
+            source_skill=source_skill,
+        )
 
     # -- decisions and public skill facts -------------------------------
 

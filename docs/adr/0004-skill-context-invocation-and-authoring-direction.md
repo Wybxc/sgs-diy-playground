@@ -655,6 +655,15 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **边界。** 只实现【贯石斧】在被实体【闪】或红【八卦阵】虚拟【闪】抵消后的可选两张己方牌代价与强制伤害；对虚拟【闪】是否属于“被【闪】抵消”按候选解释纳入并明示；不含技能防止、其他武器触发/主动效果、正式触发栈或转化【杀】。原型不支持【白银狮子】，因此原型代价弃牌不触发失去装备回复。S0 未冻结与覆盖门禁不变。
 - **验证与门禁。** 新增 `tests/test_standard_military_guan_shi_axe_rules.py` 6 项：实体【闪】后接受并弃两张己方手牌强伤、拒绝保留抵消与手牌、己方不足两张牌不询问、代价含【白银狮子】触发受伤攻击者回复、红【八卦阵】虚拟【闪】后仍可强伤、【借刀杀人】强制【杀】由攻击者发动；`tests/test_standard_military_weapons.py` 新增 1 项原型【贯石斧】强伤并更新候选查询。全套 **775 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
 
+### 70. 统一伤害解析 profile 与低层伤害入口（2026-12-18，生产领域能力，尚未准入）
+
+针对审查指出的“领域 `ctx.damage` 与生产 `_deal_production_damage` 两套入口”问题，本次先建立运行时级完整伤害解析 profile 与低层伤害入口的区分，使通用领域动作和技能上下文自动获得生产伤害语义；装备效果的通用能力注册仍留待后续。
+
+- **领域入口。** `sgs.rules.domain.damage` 新增 `DamageResolver` 协议；`RuleContext` 新增异步 `resolve_damage(...)`（完整解析，带可选 `ignore_armor`）与 `apply_damage(...)`（绕过 profile 的底层 `deal_damage`），并在构造时可通过 `damage_resolver` 把 profile 安装到运行时，后续 `RuleContext.wrap(runtime)` 及 `SkillContext` 都可读取。`DealDamage._execute` 改为调用 `ctx.resolve_damage`，因此 `RuleContext.damage`、`BoundPlayer.damage` 与 `skill.damage` 在安装 profile 的运行时中自动走统一入口；未安装 profile 的既有夹具/领域上下文仍回退到原 `deal_damage` 行为。
+- **生产 profile。** `sgs.rules.standard_military.play` 新增 `resolve_standard_military_damage`，把原 `_deal_production_damage` 中的【藤甲】火焰 +1、【白银狮子】主伤害与每次后续伤害上限、`ignore_armor`（青釭剑主要伤害跳过目标防具）以及连环火焰/雷电后续伤害迁移到模块级函数；profile 使用 `ctx.apply_damage` 调底层领域伤害（含后续伤害直接调用以避免二次传播），按存活座次顺序传播并清除连环 marks。`ClosedPlayRules` 构造时安装该 profile；`_deal_production_damage` 保留为薄包装转调 `context.resolve_damage`，现有基本牌/锦囊/装备切片调用点不变。
+- **边界。** 本次不把武器/防具效果迁出基本牌或迁移到统一 Capability 注册表，不清除 `EquippedWeapon` 当前字段，也不改变 `ClosedPlayRules` 拒绝技能授予/非空处理区的封闭策略；技能作者若在未安装生产 profile 的运行时中调用伤害仍得到默认夹具语义。`Resolution` 尚未进入正式 Trace，`RuleQuery` 仍为基础查询，`CardUse` 执行器与尝试型响应仍未统一。S0 未冻结与 0/130 门禁不变。
+- **验证与门禁。** 新增 `tests/test_standard_military_damage_resolver.py` 3 项：通用 `RuleContext.wrap(runtime).damage` 在安装 profile 后获得【藤甲】火焰 +1 与连环后续伤害并清除连环；通用上下文伤害获得【白银狮子】上限；`apply_damage` 绕过 profile 且 `resolve_damage(ignore_armor=True)` 跳过主要伤害的防具加成。既有 775 项全部通过，全套 **778 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。
