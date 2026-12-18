@@ -2285,7 +2285,7 @@ def test_snatch_requires_base_distance_one_around_living_circle() -> None:
     snatch, retained = ids[1]
     before = state.snapshot()
     initial_records = len(recorder.records)
-    with pytest.raises(TrickRuleViolation, match="base distance one"):
+    with pytest.raises(TrickRuleViolation, match="distance one"):
         drive(runtime, rules.use_snatch(P1, snatch, P3))
     assert state.snapshot() == before and len(recorder.records) == initial_records
 
@@ -2446,7 +2446,7 @@ _ILLEGAL_HAND_TRICK_CASES = [
         ("unknown-target", "target must be another living player with positive health"),
         ("no-hand-target", "target must have a hand card in this slice"),
     ]
-] + [(SNATCH, "far-target", "base distance one")]
+] + [(SNATCH, "far-target", "distance one")]
 
 
 @pytest.mark.parametrize(("trick", "method", "message"), _ILLEGAL_HAND_TRICK_CASES)

@@ -82,9 +82,10 @@ claim. It implements only the following closed behavior:
   cards not obtained are discarded and the trick itself settles to discard;
 * a physical ``过河拆桥`` targets one other living player with positive
   health who holds at least one hand card at commitment (no distance limit);
-  ``顺手牵羊`` has the same target requirement at base living-seat distance
-  one. Both open one pending effect and the same nested 无懈可击 window; an
-  effective outermost nullification cancels the trick without any hand
+  ``顺手牵羊`` has the same target requirement at directed distance one
+  (living-seat base distance with supported equipped mounts applied). Both
+  open one pending effect and the same nested 无懈可击 window; an effective
+  outermost nullification cancels the trick without any hand
   choice. Otherwise the user chooses one of the target's held cards through
   opaque options with one identical hidden label; ``过河拆桥`` discards it and
   ``顺手牵羊`` gains it into the user's hand. If a nullification exchange
@@ -123,6 +124,7 @@ from sgs.rules.domain import (
 
 from .armor import BaguaJudgment
 from .basic import EVADE, SLASH_FACES
+from .geometry import candidate_distance
 from .play import ClosedPlayRules
 
 ARCHERY = "万箭齐发"
@@ -1393,18 +1395,18 @@ class TrickCardRules(ClosedPlayRules):
     async def use_snatch(
         self, user: PlayerId, card: CardId, target: PlayerId
     ) -> HandTrickUseOutcome:
-        """Use 顺手牵羊 to gain one hidden hand card at base distance one.
+        """Use 顺手牵羊 to gain one hidden hand card at directed distance one.
 
         Only the hand area is selectable. The target must be another living
         player with positive health holding at least one hand card at
-        commitment at base living-seat distance one.
+        commitment at directed distance one after supported equipped mounts.
         """
 
         self._require_supported_table()
         self._require_play_card(user, card, frozenset((SNATCH,)))
         self._require_hand_trick_target(user, target, "Snatch")
-        if self.context.queries.distance(user, target) != 1:
-            msg = "Snatch target must be at base distance one in this slice"
+        if candidate_distance(self._state, user, target).distance != 1:
+            msg = "Snatch target must be at distance one in this slice"
             raise TrickRuleViolation(msg)
         return await self._use_hand_trick(user, card, target, name=SNATCH, gain=True)
 

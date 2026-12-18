@@ -23,12 +23,14 @@ from sgs.rules.domain.cards import is_red
 
 from .armor import BaguaJudgment, equipped_bagua_card
 from .dying import resolve_basic_dying
+from .geometry import candidate_mount_names, printed_mount_kind
 
 BAGUA_REASON = "standard_military.armor/bagua"
-PRODUCTION_EQUIPMENT_KINDS = {
+PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
     "八卦阵": "armor",
     "古锭刀": "weapon",
     "诸葛连弩": "weapon",
+    **{name: (printed_mount_kind(name) or "mount") for name in candidate_mount_names()},
 }
 
 
@@ -87,8 +89,9 @@ class ClosedPlayRules:
             if (not slots and equipment) or len(slots) != len(set(slots)):
                 msg = (
                     "this production slice does not implement equipment other than one "
-                    "supported armor (八卦阵) and one supported weapon "
-                    "(古锭刀/诸葛连弩), judgment-area or removed-zone card behavior"
+                    "supported armor (八卦阵), one supported weapon (古锭刀/诸葛连弩), "
+                    "one offensive and one defensive mount, judgment-area or removed-zone "
+                    "card behavior"
                 )
                 raise self.violation(msg)
             for kind in (ZoneKind.JUDGE, ZoneKind.REMOVED):

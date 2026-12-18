@@ -14,7 +14,10 @@ rules below and rejects any table state or request outside them:
   domain operation and the Slash is discarded. Lethal damage enters the
   production dying slice in ``dying.py``: successive physical 桃 or dying-self
   酒 method-2 rescues may restore health, otherwise confirmed death runs the
-  shared low-level cleanup. An equipped 古锭刀 extends attack range to 2 and
+  shared low-level cleanup. Supported equipped mounts modify directed living
+  distances (offensive mount shortens the owner's outgoing distance by one,
+  defensive mount lengthens incoming distance to the owner by one, floored at
+  one). An equipped 古锭刀 extends attack range to 2 and
   adds one damage to a Slash that actually deals damage to a target with no
   hand card; an equipped 诸葛连弩 removes the per-turn Slash use limit. 八卦阵
   equipped on the target is offered first as
@@ -57,7 +60,7 @@ from sgs.rules.domain import (
 from sgs.rules.domain.rulequery import RuleQuery
 
 from .armor import BaguaJudgment
-from .geometry import equipped_weapon
+from .geometry import candidate_distance, equipped_weapon
 from .play import ClosedPlayRules
 
 SLASH = "杀"
@@ -182,7 +185,7 @@ class BasicCardRules(ClosedPlayRules):
             raise BasicRuleViolation(msg)
         weapon = equipped_weapon(state, user)
         attack_range = 1 if weapon is None else weapon.attack_range
-        if self.context.queries.distance(user, target) > attack_range:
+        if candidate_distance(state, user, target).distance > attack_range:
             if attack_range == 1:
                 msg = "target is outside the base attack range one of this slice"
             else:

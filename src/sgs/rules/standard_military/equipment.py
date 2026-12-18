@@ -1,10 +1,11 @@
-"""Production play-phase equipment use slice for a physical 八卦阵.
+"""Production play-phase equipment use slice for supported equipment faces.
 
 This module is rule-layer production code on the target deck, not the
-simulation prototype and not an admission claim. It implements only three
-supported equipment faces: in their own entered ``play`` phase a living player
-may use a physical ``八卦阵`` into an empty armor slot, or a physical
-``古锭刀``/``诸葛连弩`` into an empty weapon slot. The card is committed
+simulation prototype and not an admission claim. It implements only the
+supported equipment faces listed by ``PRODUCTION_EQUIPMENT_KINDS`` (the
+candidate armor 八卦阵, candidate weapons 古锭刀/诸葛连弩, and the seven
+candidate offensive/defensive mounts): in their own entered ``play`` phase a
+living player may use a physical supported card into its empty slot. The card is committed
 through the shared ``CommitCard`` kernel into processing, recorded with a
 ``CardUse`` and nested ``card_use``/``card_effect`` resolution frames, then
 moved from processing into the user's equipment zone. Replacement, other
@@ -72,7 +73,11 @@ class EquipmentCardRules(ClosedPlayRules):
         ):
             msg = "this slice does not implement equipment replacement"
             raise EquipmentRuleViolation(msg)
-        reason_name = {"八卦阵": "Bagua", "古锭刀": "GuDingDao", "诸葛连弩": "ZhugeCrossbow"}[name]
+        reason_name = {
+            "八卦阵": "Bagua",
+            "古锭刀": "GuDingDao",
+            "诸葛连弩": "ZhugeCrossbow",
+        }.get(name, slot)
         committed = await self.context.commit_card(
             user,
             name,
