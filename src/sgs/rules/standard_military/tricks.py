@@ -1,4 +1,4 @@
-"""Production trick-use slice: nine implemented tricks and nested 无懈可击.
+"""Production trick-use slice: ten implemented tricks and nested 无懈可击.
 
 This module is rule-layer production code on the real target deck and an
 empty ``RuleBook``; it is not the simulation prototype and not an admission
@@ -80,6 +80,19 @@ claim. It implements only the following closed behavior:
   chooses one of the remaining revealed cards (public labels, mandatory when
   any remain) and gains it into hand. After all targets finish, any revealed
   cards not obtained are discarded and the trick itself settles to discard;
+* a physical ``借刀杀人`` targets one other living player with positive
+  health who has one supported weapon equipped, plus a victim who is another
+  living player with positive health within that target's current weapon
+  attack range (using candidate mount-modified directed distance). After the
+  nested 无懈可击 window, an effective outermost nullification cancels the
+  trick with no Slash request and no weapon movement. Otherwise the target is
+  offered their own physical Slash faces as a separate ``USE``; if the target
+  actually uses one, it opens its own ``CardUse``/effect frames and resolves
+  against the victim (whose Evade request includes an equipped 八卦阵; damage
+  uses the printed Slash nature and the attacker's 古锭刀 handless target
+  bonus, never the attacker's Wine or per-turn Slash limit), then settles to
+  discard. If the target declines or has no Slash, the equipped weapon card is
+  moved into the user's hand instead. The trick settles to discard last;
 * a physical ``过河拆桥`` targets one other living player with positive
   health who holds at least one hand card at commitment (no distance limit);
   ``顺手牵羊`` has the same target requirement at directed distance one
@@ -123,11 +136,17 @@ from sgs.rules.domain import (
 )
 
 from .armor import BaguaJudgment
-from .basic import EVADE, SLASH_FACES
-from .geometry import candidate_distance
+from .basic import EVADE, SLASH_FACES, slash_nature
+from .geometry import (
+    EquippedWeapon,
+    candidate_distance,
+    equipped_weapon,
+    equipped_weapon_card,
+)
 from .play import ClosedPlayRules
 
 ARCHERY = "万箭齐发"
+BORROW_SWORD = "借刀杀人"
 DISMANTLE = "过河拆桥"
 DUEL = "决斗"
 FIRE_ATTACK = "火攻"
@@ -328,6 +347,54 @@ class ArcheryUseOutcome:
     effects: tuple[CardEffect, ...]
     results: tuple[ArcheryTargetOutcome, ...]
     nullifications: tuple[NullificationUse, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class ForcedSlash:
+    """One physical Slash actually used by the target of a 借刀杀人.
+
+    ``attacker`` is the Borrow Sword target and ``victim`` its chosen victim.
+    ``committed`` is the separate ``USE`` commitment of the Slash; ``use`` and
+    ``effect`` are its own domain identities. ``evaded`` is true when a
+    physical Evade or a red 八卦阵 judgment avoided it; ``response_use`` is
+    present only for a physical Evade. ``damage`` records the damage dealt to
+    the victim when not evaded.
+    """
+
+    attacker: PlayerId
+    victim: PlayerId
+    committed: CommittedCard
+    use: CardUse
+    effect: CardEffect
+    evaded: bool
+    evade: CommittedCard | None = None
+    response_use: CardUse | None = None
+    bagua: BaguaJudgment | None = None
+    damage: DamageOutcome | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class BorrowSwordUseOutcome:
+    """Typed observation of one completed production 借刀杀人 use.
+
+    ``status`` is ``NULLIFIED`` when an effective outermost 无懈可击 canceled
+    the trick (neither ``slash`` nor ``weapon`` is set), otherwise
+    ``RESOLVED``. ``slash`` is the target's actually used Slash when one was
+    played; ``weapon`` is the physical weapon card moved from the target's
+    equipment zone into the user's hand when the target declined or could not
+    use a Slash. ``victim`` is the chosen victim parameter.
+    """
+
+    status: TrickUseStatus
+    user: PlayerId
+    targets: tuple[PlayerId, ...]
+    victim: PlayerId
+    committed: CommittedCard
+    use: CardUse
+    effects: tuple[CardEffect, ...]
+    nullifications: tuple[NullificationUse, ...] = ()
+    slash: ForcedSlash | None = None
+    weapon: CardId | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1138,6 +1205,200 @@ class TrickCardRules(ClosedPlayRules):
             )
             return outcome
 
+    async def _resolve_forced_slash(
+        self,
+        attacker: PlayerId,
+        victim: PlayerId,
+        committed_slash: CommittedCard,
+        weapon: EquippedWeapon,
+    ) -> ForcedSlash:
+        """Resolve one Slash used by a Borrow Sword target against its victim."""
+
+        state = self._state
+        ledger = self.context.card_uses
+        resolutions = self.context.resolutions
+        physical = committed_slash.logical.materials[0]
+        nature = slash_nature(committed_slash.logical.name)
+        with resolutions.frame("card_use") as use_frame:
+            use = ledger.open_use(
+                committed_slash.logical,
+                attacker,
+                targets=(victim,),
+                resolution=use_frame.id,
+            )
+            with resolutions.frame("card_effect") as effect_frame:
+                effect = ledger.open_effect(use, target=victim, resolution=effect_frame.id)
+                answered = await self._request_evade(
+                    victim,
+                    prompt="是否打出一张【闪】抵消此【杀】？",
+                    options_prompt="请选择要打出的【闪】",
+                    reason="standard_military.tricks/borrow_sword_evade",
+                    commit_reason="standard_military.tricks/borrow_sword-play-Evade",
+                )
+                response = answered.committed
+                response_use: CardUse | None = None
+                damage: DamageOutcome | None = None
+                evaded = answered.evaded
+                if evaded:
+                    if response is not None:
+                        evade_card = response.logical.materials[0]
+                        ledger.close_effect(effect)
+                        with resolutions.frame("card_use") as play_frame:
+                            response_use = ledger.open_use(
+                                response.logical, victim, resolution=play_frame.id
+                            )
+                            await self._discard(
+                                evade_card,
+                                victim,
+                                summary="Borrow Sword Evade settled to discard",
+                            )
+                    else:
+                        ledger.close_effect(effect)
+                else:
+                    bonus = 0
+                    if weapon.empty_hand_slash_bonus and not state.hand(victim):
+                        bonus = weapon.empty_hand_slash_bonus
+                    damage = await self.context.damage(
+                        attacker,
+                        victim,
+                        1 + bonus,
+                        nature=nature,
+                        card=physical,
+                    )
+                    ledger.close_effect(effect)
+            await self._discard(
+                physical, attacker, summary="Borrow Sword Slash resolved; settled to discard"
+            )
+            return ForcedSlash(
+                attacker,
+                victim,
+                committed_slash,
+                use,
+                effect,
+                evaded=evaded,
+                evade=response,
+                response_use=response_use,
+                bagua=answered.bagua,
+                damage=damage,
+            )
+
+    async def use_borrow_sword(
+        self, user: PlayerId, card: CardId, target: PlayerId, victim: PlayerId
+    ) -> BorrowSwordUseOutcome:
+        """Commit 借刀杀人, forcing the armed target to Slash the victim or yield.
+
+        The target must be another living player with positive health holding
+        one supported equipped weapon; the victim must be another living
+        player with positive health (possibly the user) within the target's
+        weapon attack range using directed mount-modified distance. After the
+        nested 无懈可击 window, the target is offered their own physical Slash
+        faces as a separate ``USE`` on the victim. If they actually use one,
+        the victim gets the shared Evade request (including equipped 八卦阵)
+        and any un-evaded damage uses the printed Slash nature plus the
+        attacker's 古锭刀 handless-target bonus, ignoring the attacker's Wine
+        and per-turn Slash limit. If the target declines or holds no Slash, the
+        weapon card is moved into the user's hand. The trick settles to
+        discard after the effect.
+        """
+
+        self._require_supported_table()
+        self._require_play_card(user, card, frozenset((BORROW_SWORD,)))
+        state = self._state
+        target_state = state.players.get(target)
+        if (
+            target_state is None
+            or target == user
+            or not target_state.alive
+            or target_state.health <= 0
+        ):
+            msg = "Borrow Sword target must be another living player with positive health"
+            raise TrickRuleViolation(msg)
+        weapon = equipped_weapon(state, target)
+        if weapon is None:
+            msg = "Borrow Sword target must have an equipped supported weapon in this slice"
+            raise TrickRuleViolation(msg)
+        weapon_card = equipped_weapon_card(state, target)
+        assert weapon_card is not None
+        victim_state = state.players.get(victim)
+        if (
+            victim_state is None
+            or victim == target
+            or not victim_state.alive
+            or victim_state.health <= 0
+        ):
+            msg = "Borrow Sword victim must be another living player with positive health"
+            raise TrickRuleViolation(msg)
+        if candidate_distance(state, target, victim).distance > weapon.attack_range:
+            msg = "Borrow Sword victim must be within the target's attack range"
+            raise TrickRuleViolation(msg)
+        committed = await self.context.commit_card(
+            user,
+            BORROW_SWORD,
+            (card,),
+            reason="standard_military.tricks/use-Borrow-Sword",
+        )
+        ledger = self.context.card_uses
+        resolutions = self.context.resolutions
+        with resolutions.frame("card_use") as use_frame:
+            use = ledger.open_use(
+                committed.logical, user, targets=(target,), resolution=use_frame.id
+            )
+            with resolutions.frame("card_effect") as effect_frame:
+                effect = ledger.open_effect(use, target=target, resolution=effect_frame.id)
+                canceled, nullifications = await self._resolve_nullification(effect)
+                forced: ForcedSlash | None = None
+                gained_weapon: CardId | None = None
+                if canceled:
+                    ledger.close_effect(effect)
+                    outcome = BorrowSwordUseOutcome(
+                        TrickUseStatus.NULLIFIED,
+                        user,
+                        (target,),
+                        victim,
+                        committed,
+                        use,
+                        (effect,),
+                        nullifications=nullifications,
+                    )
+                else:
+                    response = await self.context.request_card(
+                        CardRequest(
+                            player=target,
+                            names=SLASH_FACES,
+                            operation=CardOperation.USE,
+                            prompt=(f"是否对{self.context.player_name(victim)}使用一张【杀】？"),
+                            options_prompt="请选择要使用的【杀】",
+                            label_prefix="使用",
+                            reason="standard_military.tricks/borrow_sword_slash",
+                            commit_reason="standard_military.tricks/borrow_sword-use-Slash",
+                        )
+                    )
+                    if response is None:
+                        await self.runtime.move_cards(
+                            (weapon_card,),
+                            ZoneRef(ZoneKind.HAND, user),
+                            reason="standard_military.tricks/Borrow-Sword weapon transferred",
+                            actor=user,
+                        )
+                        gained_weapon = weapon_card
+                    else:
+                        forced = await self._resolve_forced_slash(target, victim, response, weapon)
+                    ledger.close_effect(effect)
+                    outcome = BorrowSwordUseOutcome(
+                        TrickUseStatus.RESOLVED,
+                        user,
+                        (target,),
+                        victim,
+                        committed,
+                        use,
+                        (effect,),
+                        nullifications=nullifications,
+                        slash=forced,
+                        weapon=gained_weapon,
+                    )
+            await self._discard(card, user, summary="Borrow Sword resolved; settled to discard")
+            return outcome
+
     async def use_fire_attack(
         self, user: PlayerId, card: CardId, target: PlayerId
     ) -> FireAttackUseOutcome:
@@ -1413,6 +1674,7 @@ class TrickCardRules(ClosedPlayRules):
 
 __all__ = [
     "ARCHERY",
+    "BORROW_SWORD",
     "DISMANTLE",
     "DUEL",
     "FIRE_ATTACK",
@@ -1425,8 +1687,10 @@ __all__ = [
     "SNATCH",
     "ArcheryTargetOutcome",
     "ArcheryUseOutcome",
+    "BorrowSwordUseOutcome",
     "DuelSlash",
     "FireAttackUseOutcome",
+    "ForcedSlash",
     "HandTrickUseOutcome",
     "HarvestTargetOutcome",
     "HarvestUseOutcome",

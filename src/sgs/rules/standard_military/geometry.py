@@ -20,7 +20,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Literal
 
-from sgs.contracts.ids import PlayerId
+from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
 
 from . import BASELINE
@@ -365,6 +365,24 @@ def candidate_weapon_names() -> frozenset[str]:
     return frozenset(_catalog().weapon_effects)
 
 
+def equipped_weapon_card(state: GameState, player: PlayerId) -> CardId | None:
+    """Return the physical supported weapon card equipped by a living player."""
+
+    weapon = equipped_weapon(state, player)
+    if weapon is None:
+        return None
+    matches = tuple(
+        card
+        for card in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player))
+        if state.cards[card].name == weapon.name
+    )
+    if len(matches) != 1:
+        raise EquipmentGeometryError(
+            f"expected one equipped {weapon.name} for player {player}, got {matches!r}"
+        )
+    return matches[0]
+
+
 def equipped_weapon(state: GameState, player: PlayerId) -> EquippedWeapon | None:
     """Read one living player's supported candidate weapon, failing closed otherwise.
 
@@ -405,6 +423,7 @@ __all__ = [
     "candidate_weapon_names",
     "equipped_mounts",
     "equipped_weapon",
+    "equipped_weapon_card",
     "is_candidate_mount",
     "is_supported_candidate_weapon",
     "printed_equipment_kind",

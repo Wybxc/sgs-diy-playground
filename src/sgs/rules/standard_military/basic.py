@@ -81,6 +81,16 @@ _SLASH_NATURE = {
 }
 
 
+def slash_nature(face: str) -> DamageNature:
+    """Return the typed damage nature for one physical Slash face name."""
+
+    try:
+        return _SLASH_NATURE[face]
+    except KeyError:
+        msg = f"unknown Slash face {face!r}"
+        raise ValueError(msg) from None
+
+
 class BasicRuleViolation(RuleViolation):
     """The requested basic-card use is illegal or outside this implemented slice."""
 
@@ -386,4 +396,5 @@ __all__ = [
     "BasicUseOutcome",
     "BasicUseStatus",
     "seat_distance",
+    "slash_nature",
 ]
