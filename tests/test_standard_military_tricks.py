@@ -39,6 +39,7 @@ from sgs.rules.standard_military.tricks import (
     DUEL,
     INSIGHT,
     NULLIFY,
+    SAVAGE,
     DuelSlash,
     TrickCardRules,
     TrickRuleViolation,
@@ -50,10 +51,12 @@ from sgs.strategy.sdk.oracle import PolicyDecisionOracle
 from sgs.trace.recorder import MemoryRecorder
 from tests.helpers import ScriptedPolicy, drive, enter_play, first_option
 
-P1, P2, P3 = PlayerId(1), PlayerId(2), PlayerId(3)
+P1, P2, P3, P4 = PlayerId(1), PlayerId(2), PlayerId(3), PlayerId(4)
 NULLIFY_REASON = "standard_military.tricks/nullify"
 NULLIFY_PROMPT = "请选择要使用的【无懈可击】"
 DUEL_REASON = "standard_military.tricks/duel_slash"
+SAVAGE_REASON = "standard_military.tricks/savage_slash"
+SAVAGE_PROMPT = "请选择要打出的【杀】"
 FORGED = "forged"
 
 
@@ -72,25 +75,32 @@ class TrickResponder:
     Each nullify step in ``script`` is ``(expected observer, physical card to
     use)``, ``(expected observer, None)`` to decline, or
     ``(expected observer, FORGED)`` to answer with a handle the engine must
-    reject. ``duel_script`` holds the same shapes for ``duel_slash`` prompts.
+    reject. ``duel_script`` and ``savage_script`` hold the same shapes for
+    ``duel_slash`` and ``savage_slash`` prompts.
     """
 
     def __init__(self, state: GameState) -> None:
         self._state = state
         self.script: list[tuple[PlayerId, CardId | str | None]] = []
         self.duel_script: list[tuple[PlayerId, CardId | str | None]] = []
+        self.savage_script: list[tuple[PlayerId, CardId | str | None]] = []
         self.asked: list[tuple[PlayerId, str]] = []
         self.observations: list[Observation] = []
         self.views: list[ChoiceView] = []
         self.duel_asked: list[tuple[PlayerId, str]] = []
         self.duel_observations: list[Observation] = []
         self.duel_views: list[ChoiceView] = []
+        self.savage_asked: list[tuple[PlayerId, str]] = []
+        self.savage_observations: list[Observation] = []
+        self.savage_views: list[ChoiceView] = []
 
     def __call__(
         self, observation: Observation, request: DecisionRequest, choice: ChoiceView
     ) -> Selection:
         if request.context.reason == DUEL_REASON:
             return self._answer_duel(observation, choice)
+        if request.context.reason == SAVAGE_REASON:
+            return self._answer_savage(observation, choice)
         assert request.context.reason == NULLIFY_REASON
         assert self.script, "policy was asked more times than scripted"
         expected_player, action = self.script.pop(0)
@@ -109,6 +119,16 @@ class TrickResponder:
         self.duel_asked.append((observation.observer, choice.prompt))
         self.duel_observations.append(observation)
         self.duel_views.append(choice)
+        return self._select(observation, choice, action, prefix="打出", names=SLASH_FACES)
+
+    def _answer_savage(self, observation: Observation, choice: ChoiceView) -> Selection:
+        assert self.savage_script, "policy was asked more times than scripted"
+        expected_player, action = self.savage_script.pop(0)
+        assert observation.observer == expected_player
+        assert choice.kind == "optional"
+        self.savage_asked.append((observation.observer, choice.prompt))
+        self.savage_observations.append(observation)
+        self.savage_views.append(choice)
         return self._select(observation, choice, action, prefix="打出", names=SLASH_FACES)
 
     def _select(
@@ -1170,6 +1190,404 @@ def test_duel_has_no_base_distance_limit() -> None:
     assert outcome.status is TrickUseStatus.DAMAGED and outcome.damage is not None
     assert outcome.damage.dealt == 1
     assert state.players[P3].health == 3
+
+
+def test_savage_hits_every_other_living_player_and_discards_trick() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (SAVAGE, PEACH), 2: (PEACH,), 3: (PEACH,)})
+    state = runtime.state
+    enter_play(runtime, 1, 1)
+    savage, retained = ids[1]
+    p2_card = ids[2][0]
+    p3_card = ids[3][0]
+
+    outcome = drive(runtime, rules.use_savage(P1, savage))
+
+    assert outcome.status is TrickUseStatus.RESOLVED
+    assert (outcome.user, outcome.targets) == (P1, (P2, P3))
+    assert outcome.committed.logical.name == SAVAGE
+    assert outcome.committed.logical.operation is CardOperation.USE
+    assert outcome.committed.logical.materials == (savage,)
+    assert not outcome.committed.logical.virtual
+    assert outcome.nullifications == ()
+    assert outcome.use.targets == (P2, P3) and outcome.use.user == P1
+    assert [effect.target for effect in outcome.effects] == [P2, P3]
+    assert [effect.order for effect in outcome.effects] == [0, 1]
+    assert all(effect.use == outcome.use.id for effect in outcome.effects)
+    assert [(result.target, result.canceled, result.slash) for result in outcome.results] == [
+        (P2, False, None),
+        (P3, False, None),
+    ]
+    for result in outcome.results:
+        damage = result.damage
+        assert damage is not None
+        assert (damage.requested, damage.dealt, damage.nature) == (1, 1, DamageNature.NORMAL)
+        assert (damage.hp_before, damage.hp_after_application, damage.health_after) == (4, 3, 3)
+        assert damage.dying is None and damage.target_alive
+    assert state.players[P1].health == 4
+    assert state.players[P2].health == 3 and state.players[P3].health == 3
+    assert state.hand(P1) == (retained,) and state.hand(P2) == (p2_card,)
+    assert state.hand(P3) == (p3_card,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (savage,)
+    assert state.invariant_violations() == []
+    assert _decisions(recorder) == []
+    ledger = rules.context.card_uses
+    assert all(
+        ledger.effect(effect.id) == effect and not ledger.is_pending(effect)
+        for effect in outcome.effects
+    )
+    damage_events = [event for event in _events(recorder) if event.timing == "damage.before"]
+    assert [(event.actor, event.targets, event.source_card) for event in damage_events] == [
+        (P1, (P2,), savage),
+        (P1, (P3,), savage),
+    ]
+    assert all(
+        event.payload["source"] == int(P1)
+        and event.payload["nature"] == "normal"
+        and event.payload["card"] == int(savage)
+        for event in damage_events
+    )
+
+
+def test_savage_targets_skip_dead_and_wrap_from_next_living_seat() -> None:
+    runtime, rules, _recorder, ids = _runtime(
+        {1: (PEACH,), 2: (), 3: (SAVAGE,), 4: (PEACH,)}, seats=(1, 2, 3, 4)
+    )
+    state = runtime.state
+    state.players[P2].alive = False
+    enter_play(runtime, 3, 1)
+
+    outcome = drive(runtime, rules.use_savage(P3, ids[3][0]))
+
+    assert outcome.user == P3 and outcome.targets == (P4, P1)
+    assert [effect.target for effect in outcome.effects] == [P4, P1]
+    assert [effect.order for effect in outcome.effects] == [0, 1]
+    assert [result.target for result in outcome.results] == [P4, P1]
+    assert state.players[P4].health == 3 and state.players[P1].health == 3
+    assert state.players[P2].health == 4
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (ids[3][0],)
+
+
+@pytest.mark.parametrize("face", [SLASH, FIRE_SLASH, THUNDER_SLASH])
+def test_savage_accepts_every_slash_face_as_a_play_and_other_target_takes_damage(
+    face: str,
+) -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (SAVAGE,), 2: (face, PEACH), 3: (PEACH,)}
+    )
+    state = runtime.state
+    savage = ids[1][0]
+    played, p2_retained = ids[2]
+    p3_card = ids[3][0]
+    responder.savage_script.extend([(P2, played)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_savage(P1, savage))
+
+    assert outcome.status is TrickUseStatus.RESOLVED
+    played_result, hit_result = outcome.results
+    assert (
+        played_result.target,
+        played_result.canceled,
+        played_result.slash,
+        played_result.damage,
+    ) == (P2, False, played, None)
+    assert hit_result.target == P3 and hit_result.canceled is False
+    assert hit_result.slash is None and hit_result.damage is not None
+    assert hit_result.damage.dealt == 1 and state.players[P3].health == 3
+    assert state.players[P2].health == 4
+    assert state.hand(P1) == ()
+    assert state.hand(P2) == (p2_retained,) and state.hand(P3) == (p3_card,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (played, savage)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert responder.savage_asked == [(P2, "是否打出一张【杀】响应【南蛮入侵】？")]
+    decisions = _decisions(recorder)
+    assert [record.player for record in decisions] == [P2]
+    assert decisions[0].context == SAVAGE_REASON
+    commits = [event for event in _events(recorder) if event.timing == "card_committed"]
+    assert [
+        (event.actor, event.payload["name"], event.payload["operation"]) for event in commits
+    ] == [(P1, SAVAGE, "use"), (P2, face, "play")]
+    observation = responder.savage_observations[0]
+    assert observation.observer == P2 and observation.active_player == P1
+    inner = responder.savage_views[0].children[0]
+    assert inner.prompt == SAVAGE_PROMPT
+    assert [option.label for option in inner.options] == [f"打出{describe(state.cards[played])}"]
+
+
+def test_savage_decliner_keeps_slash_and_takes_damage_while_other_target_plays() -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime(
+        {1: (SAVAGE,), 2: (SLASH, PEACH), 3: (SLASH,)}
+    )
+    state = runtime.state
+    savage = ids[1][0]
+    p2_slash, p2_keep = ids[2]
+    p3_slash = ids[3][0]
+    responder.savage_script.extend([(P2, None), (P3, p3_slash)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_savage(P1, savage))
+
+    first, second = outcome.results
+    assert first.target == P2 and first.canceled is False and first.slash is None
+    assert first.damage is not None and first.damage.dealt == 1
+    assert second.target == P3 and second.slash == p3_slash and second.damage is None
+    assert state.players[P2].health == 3 and state.players[P3].health == 4
+    assert state.hand(P2) == (p2_slash, p2_keep) and state.hand(P3) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (p3_slash, savage)
+    assert [record.player for record in _decisions(_recorder)] == [P2, P3]
+    assert [record.context for record in _decisions(_recorder)] == [
+        SAVAGE_REASON,
+        SAVAGE_REASON,
+    ]
+
+
+def test_savage_per_target_nullification_cancels_only_that_target() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (SAVAGE,), 2: (PEACH,), 3: (NULLIFY, SLASH), 4: (PEACH,)},
+        seats=(1, 2, 3, 4),
+    )
+    state = runtime.state
+    savage = ids[1][0]
+    p3_nullify, p3_slash = ids[3]
+    responder.script.extend([(P3, p3_nullify)])
+    responder.savage_script.extend([(P3, p3_slash)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_savage(P1, savage))
+
+    assert outcome.targets == (P2, P3, P4)
+    canceled, played, hit = outcome.results
+    assert canceled.target == P2 and canceled.canceled is True
+    assert canceled.slash is None and canceled.damage is None
+    assert played.target == P3 and played.canceled is False and played.slash == p3_slash
+    assert played.damage is None
+    assert hit.target == P4 and hit.damage is not None and hit.damage.dealt == 1
+    assert state.players[P2].health == 4 and state.players[P3].health == 4
+    assert state.players[P4].health == 3
+    [nullification] = outcome.nullifications
+    assert (nullification.user, nullification.card, nullification.effective) == (
+        P3,
+        p3_nullify,
+        True,
+    )
+    assert nullification.effect.target_effect == outcome.effects[0].id
+    ledger = rules.context.card_uses
+    assert not ledger.is_pending(nullification.effect)
+    assert all(not ledger.is_pending(effect) for effect in outcome.effects)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (p3_nullify, p3_slash, savage)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.hand(P3) == ()
+    assert responder.asked == [(P3, "是否使用一张【无懈可击】抵消【南蛮入侵】？")]
+    # Canceled P2 was never asked for a Slash; only P3 played one.
+    assert responder.savage_asked == [(P3, "是否打出一张【杀】响应【南蛮入侵】？")]
+    assert [record.player for record in _decisions(recorder)] == [P3, P3]
+    assert [record.context for record in _decisions(recorder)] == [
+        NULLIFY_REASON,
+        SAVAGE_REASON,
+    ]
+
+
+def test_savage_separate_target_effects_open_independent_nullification_windows() -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime(
+        {1: (SAVAGE, NULLIFY), 2: (), 3: (NULLIFY, SLASH)}
+    )
+    state = runtime.state
+    savage, p1_nullify = ids[1]
+    p3_nullify, p3_slash = ids[3]
+    responder.script.extend([(P1, p1_nullify), (P3, None), (P3, p3_nullify)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_savage(P1, savage))
+
+    assert outcome.targets == (P2, P3)
+    assert [(result.target, result.canceled) for result in outcome.results] == [
+        (P2, True),
+        (P3, True),
+    ]
+    assert [result.slash for result in outcome.results] == [None, None]
+    assert [result.damage for result in outcome.results] == [None, None]
+    assert [
+        (item.user, item.card, item.effective, item.effect.target_effect)
+        for item in outcome.nullifications
+    ] == [
+        (P1, p1_nullify, True, outcome.effects[0].id),
+        (P3, p3_nullify, True, outcome.effects[1].id),
+    ]
+    assert state.players[P2].health == 4 and state.players[P3].health == 4
+    assert state.hand(P3) == (p3_slash,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (p1_nullify, p3_nullify, savage)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert responder.savage_asked == []
+
+
+def test_savage_nested_nullification_restores_one_target_while_later_target_resolves() -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime(
+        {1: (SAVAGE,), 2: (), 3: (NULLIFY,), 4: (NULLIFY, SLASH)},
+        seats=(1, 2, 3, 4),
+    )
+    state = runtime.state
+    savage = ids[1][0]
+    p3_nullify = ids[3][0]
+    p4_nullify, p4_slash = ids[4]
+    responder.script.extend([(P3, p3_nullify), (P4, p4_nullify)])
+    responder.savage_script.extend([(P4, p4_slash)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_savage(P1, savage))
+
+    first, second, third = outcome.results
+    assert (first.target, first.canceled) == (P2, False)
+    assert first.damage is not None and first.damage.dealt == 1
+    assert (second.target, second.canceled) == (P3, False)
+    assert second.damage is not None and second.damage.dealt == 1
+    assert (third.target, third.canceled) == (P4, False)
+    assert third.slash == p4_slash and third.damage is None
+    outer, inner = outcome.nullifications
+    assert (outer.user, outer.card, outer.effective) == (P3, p3_nullify, False)
+    assert outer.effect.target_effect == outcome.effects[0].id
+    assert (inner.user, inner.card, inner.effective) == (P4, p4_nullify, True)
+    assert inner.effect.target_effect == outer.effect.id
+    assert state.players[P2].health == 3 and state.players[P3].health == 3
+    assert state.players[P4].health == 4
+    # Innermost nullification discards first, then the outer one; P4's played
+    # Slash settles to discard before the trick itself.
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (
+        p4_nullify,
+        p3_nullify,
+        p4_slash,
+        savage,
+    )
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+
+
+def test_savage_damage_and_played_slashes_do_not_use_slash_limit_or_wine() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (WINE, SAVAGE, SLASH), 2: (SLASH,), 3: (PEACH,)}
+    )
+    basic = BasicCardRules(runtime)
+    state = runtime.state
+    wine, savage, slash = ids[1]
+    p2_slash = ids[2][0]
+    responder.savage_script.extend([(P2, p2_slash)])
+    enter_play(runtime, 1, 1)
+
+    assert drive(runtime, basic.use_wine(P1, wine)).status is BasicUseStatus.WINE_ARMED
+    savage_outcome = drive(runtime, rules.use_savage(P1, savage))
+
+    assert savage_outcome.status is TrickUseStatus.RESOLVED
+    p2_result, p3_result = savage_outcome.results
+    assert p2_result.slash == p2_slash and p2_result.damage is None
+    assert p3_result.damage is not None
+    assert (p3_result.damage.requested, p3_result.damage.dealt) == (1, 1)
+    assert p3_result.damage.nature is DamageNature.NORMAL
+    assert state.players[P2].health == 4 and state.players[P3].health == 3
+
+    hit = drive(runtime, basic.use_slash(P1, slash, P2))
+
+    assert hit.status is BasicUseStatus.DAMAGED and hit.damage is not None
+    assert (hit.wine_bonus, hit.damage.requested, hit.damage.dealt) == (1, 2, 2)
+    assert state.players[P2].health == 2
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (wine, p2_slash, savage, slash)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert [record.context for record in _decisions(recorder)] == [SAVAGE_REASON]
+
+
+def test_savage_lethal_damage_dies_and_remaining_target_still_resolves() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (SAVAGE,), 2: (), 3: (SLASH,)})
+    state = runtime.state
+    state.players[P2].health = 1
+    enter_play(runtime, 1, 1)
+    savage = ids[1][0]
+    p3_slash = ids[3][0]
+
+    outcome = drive(runtime, rules.use_savage(P1, savage))
+
+    died, played = outcome.results
+    assert died.target == P2 and died.slash is None and died.damage is not None
+    damage = died.damage
+    assert (damage.hp_after_application, damage.hp_after_resolution) == (0, 0)
+    assert not damage.target_alive
+    dying = damage.dying
+    assert dying is not None and dying.died and not dying.rescued
+    assert (dying.target, dying.source, dying.entered_at_health) == (P2, P1, 0)
+    assert not state.players[P2].alive
+    assert played.target == P3 and played.slash == p3_slash and played.damage is None
+    assert state.players[P3].health == 4
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (p3_slash, savage)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    events = _events(recorder)
+    assert any(event.timing == "death" and event.targets == (P2,) for event in events)
+    assert [record.player for record in _decisions(recorder)] == [P3]
+    assert [record.context for record in _decisions(recorder)] == [SAVAGE_REASON]
+
+
+def test_savage_forged_slash_answer_is_rejected_after_commit_without_damage() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime({1: (SAVAGE,), 2: (SLASH,)})
+    state = runtime.state
+    savage = ids[1][0]
+    held = ids[2][0]
+    responder.savage_script.extend([(P2, FORGED)])
+    enter_play(runtime, 1, 1)
+
+    with pytest.raises(DecisionRejectedError):
+        drive(runtime, rules.use_savage(P1, savage))
+
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (savage,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    assert state.hand(P2) == (held,)
+    assert state.players[P2].health == 4 and state.players[P1].health == 4
+    assert [event.timing for event in _events(recorder)] == ["cards_moved", "card_committed"]
+    [decision] = _decisions(recorder)
+    assert decision.player == P2 and not decision.accepted and decision.rejection_reason
+    assert decision.context == SAVAGE_REASON
+    count = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match="processing is not empty"):
+        drive(runtime, rules.use_savage(P1, savage))
+    assert len(recorder.records) == count
+
+
+@pytest.mark.parametrize(
+    ("method", "message"),
+    [
+        ("wrong-phase", "own entered play phase"),
+        ("wrong-player", "own entered play phase"),
+        ("wrong-hand", "not in the user's hand"),
+        ("wrong-face", "does not accept the physical card face"),
+        ("unknown-card", "unknown physical card"),
+        ("no-targets", "needs at least one other living player"),
+    ],
+)
+def test_illegal_savage_requests_are_rejected_before_movement_and_leave_no_records(
+    method: str, message: str
+) -> None:
+    runtime, rules, recorder, ids = _runtime({1: (SAVAGE, PEACH), 2: (SAVAGE,)})
+    state = runtime.state
+    savage, peach = ids[1]
+    other_savage = ids[2][0]
+    enter_play(runtime, 1, 1)
+    if method == "wrong-phase":
+        state.current_phase = "discard"
+        program = rules.use_savage(P1, savage)
+    elif method == "wrong-player":
+        program = rules.use_savage(P2, other_savage)
+    elif method == "wrong-hand":
+        program = rules.use_savage(P1, other_savage)
+    elif method == "wrong-face":
+        program = rules.use_savage(P1, peach)
+    elif method == "unknown-card":
+        program = rules.use_savage(P1, CardId(999))
+    else:
+        state.players[P2].alive = False
+        state.players[P3].alive = False
+        program = rules.use_savage(P1, savage)
+    before = state.snapshot()
+    initial_records = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match=message):
+        drive(runtime, program)
+    assert state.snapshot() == before and len(recorder.records) == initial_records
+    assert state.hand(P1) == (savage, peach)
+    assert state.hand(P2) == (other_savage,)
 
 
 def test_successive_uses_allocate_distinct_use_and_effect_identities() -> None:

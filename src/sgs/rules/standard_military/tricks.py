@@ -1,4 +1,5 @@
-"""Production trick-use slice: 无中生有, 决斗 and nested 无懈可击 nullification.
+"""Production trick-use slice: 无中生有, 决斗, 南蛮入侵 and nested 无懈可击.
+
 
 This module is rule-layer production code on the real target deck and an
 empty ``RuleBook``; it is not the simulation prototype and not an admission
@@ -31,13 +32,25 @@ claim. It implements only the following closed behavior:
   one point of normal damage from the other participant, then the Duel
   settles to discard even when that damage was lethal. These plays are not
   Slash uses: they never touch the phase Slash limit or armed Wine, and Wine
-  does not add to Duel damage.
+  does not add to Duel damage;
+* a physical ``南蛮入侵`` targets every other living player in seat order
+  starting from the next living seat after the user (wrapping around). Each
+  target gets its own pending ``CardEffect`` in that order; its own
+  nullification window resolves before it, and an effective nullification
+  cancels the effect for that target only. An uncanceled target is offered
+  only their own held physical Slash faces and may actually play one
+  (``CardOperation.PLAY``, committed into processing and discarded
+  immediately, not a Slash use and not affected by Wine); otherwise the
+  target keeps their hand and suffers one point of normal damage from the
+  user. Later targets resolve even when an earlier target's damage is lethal
+  and enters dying, and the physical trick settles to discard only after all
+  targets finish.
 
 The slice is closed over unimplemented rules: granted skills, equipment,
 judgment-area and removed-zone cards and a non-empty processing zone are
-rejected before commitment. Other tricks, multi-target timing, skills,
-different nullification variants and recycling the discard pile when the draw
-pile is short are not implemented.
+rejected before commitment. Other tricks, skills, different nullification
+variants and recycling the discard pile when the draw pile is short are not
+implemented.
 """
 
 from __future__ import annotations
@@ -64,6 +77,7 @@ from .play import ClosedPlayRules
 DUEL = "决斗"
 INSIGHT = "无中生有"
 NULLIFY = "无懈可击"
+SAVAGE = "南蛮入侵"
 INSIGHT_DRAW = 2
 
 
@@ -75,6 +89,7 @@ class TrickUseStatus(StrEnum):
     DAMAGED = "damaged"
     DRAWN = "drawn"
     NULLIFIED = "nullified"
+    RESOLVED = "resolved"
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,6 +147,45 @@ class TrickUseOutcome:
     nullifications: tuple[NullificationUse, ...] = ()
     damage: DamageOutcome | None = None
     duel_slashes: tuple[DuelSlash, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class SavageTargetOutcome:
+    """One target's settlement inside a 南蛮入侵 use.
+
+    ``effect`` is that target's own pending effect. ``canceled`` is true when
+    an effective 无懈可击 canceled this target's effect, in which case no
+    Slash request or damage occurred. Otherwise either ``slash`` holds the
+    physical Slash face the target actually played, or ``damage`` holds the
+    one point of normal damage dealt by the user.
+    """
+
+    target: PlayerId
+    effect: CardEffect
+    canceled: bool
+    slash: CardId | None = None
+    damage: DamageOutcome | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class SavageUseOutcome:
+    """Typed observation of one completed production 南蛮入侵 use.
+
+    ``targets`` are all other living players at commitment time in settlement
+    order; ``effects`` and ``results`` follow the same order. ``nullifications``
+    lists every actually committed 无懈可击 across all target windows in
+    commitment order; each entry's negation effect names the target effect it
+    opposed via ``target_effect``.
+    """
+
+    status: TrickUseStatus
+    user: PlayerId
+    targets: tuple[PlayerId, ...]
+    committed: CommittedCard
+    use: CardUse
+    effects: tuple[CardEffect, ...]
+    results: tuple[SavageTargetOutcome, ...]
+    nullifications: tuple[NullificationUse, ...] = ()
 
 
 class TrickCardRules(ClosedPlayRules):
@@ -368,14 +422,103 @@ class TrickCardRules(ClosedPlayRules):
             duel_slashes=played,
         )
 
+    async def use_savage(self, user: PlayerId, card: CardId) -> SavageUseOutcome:
+        """Commit 南蛮入侵 and resolve every other living player in seat order.
+
+        Targets are all other living players ordered by the living seats
+        following the user around the table. Each target gets its own pending
+        effect and before-effect 无懈可击 window; an effective nullification
+        cancels that target's effect only. An uncanceled target may actually
+        play a held physical Slash face (committed as ``PLAY`` and discarded
+        immediately, never touching Slash use limits or Wine) or else suffers
+        one point of normal damage from the user through the damage domain
+        and any lethal dying settlement. The trick settles to discard after
+        every target finishes.
+        """
+
+        self._require_supported_table()
+        self._require_play_card(user, card, frozenset((SAVAGE,)))
+        state = self._state
+        living = tuple(
+            player.id
+            for player in sorted(state.players.values(), key=lambda item: item.seat)
+            if player.alive
+        )
+        index = living.index(user)
+        targets = living[index + 1 :] + living[:index]
+        if not targets:
+            msg = "南蛮入侵 needs at least one other living player as a target"
+            raise TrickRuleViolation(msg)
+        committed = await self.context.commit_card(
+            user,
+            SAVAGE,
+            (card,),
+            reason="standard_military.tricks/use-Savage",
+        )
+        ledger = self.context.card_uses
+        use = ledger.open_use(committed.logical, user, targets=targets)
+        effects: list[CardEffect] = []
+        results: list[SavageTargetOutcome] = []
+        nullifications: list[NullificationUse] = []
+        for order, target in enumerate(targets):
+            effect = ledger.open_effect(use, target=target, order=order)
+            effects.append(effect)
+            canceled, chain = await self._resolve_nullification(effect)
+            nullifications.extend(chain)
+            if canceled:
+                ledger.close_effect(effect)
+                results.append(SavageTargetOutcome(target, effect, canceled=True))
+                continue
+            response = await self.context.request_card(
+                CardRequest(
+                    player=target,
+                    names=SLASH_FACES,
+                    operation=CardOperation.PLAY,
+                    prompt="是否打出一张【杀】响应【南蛮入侵】？",
+                    options_prompt="请选择要打出的【杀】",
+                    label_prefix="打出",
+                    reason="standard_military.tricks/savage_slash",
+                    commit_reason="standard_military.tricks/savage-play-Slash",
+                )
+            )
+            if response is not None:
+                chosen = response.logical.materials[0]
+                await self._discard(
+                    chosen,
+                    target,
+                    summary="Savage Assault Slash played; settled to discard",
+                )
+                ledger.close_effect(effect)
+                results.append(SavageTargetOutcome(target, effect, canceled=False, slash=chosen))
+                continue
+            damage = await self.context.damage(
+                user, target, 1, nature=DamageNature.NORMAL, card=card
+            )
+            ledger.close_effect(effect)
+            results.append(SavageTargetOutcome(target, effect, canceled=False, damage=damage))
+        await self._discard(card, user, summary="Savage Assault resolved; settled to discard")
+        return SavageUseOutcome(
+            TrickUseStatus.RESOLVED,
+            user,
+            targets,
+            committed,
+            use,
+            tuple(effects),
+            tuple(results),
+            tuple(nullifications),
+        )
+
 
 __all__ = [
     "DUEL",
     "INSIGHT",
     "INSIGHT_DRAW",
     "NULLIFY",
+    "SAVAGE",
     "DuelSlash",
     "NullificationUse",
+    "SavageTargetOutcome",
+    "SavageUseOutcome",
     "TrickCardRules",
     "TrickRuleViolation",
     "TrickUseOutcome",

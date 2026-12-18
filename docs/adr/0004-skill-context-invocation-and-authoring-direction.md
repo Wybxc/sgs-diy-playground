@@ -360,11 +360,22 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **边界。** 本次落地的是一次提交的写入与派发分离，不是完整三阶段 `Prepare/Commit/Resolve` 对象、结算栈或失败回滚；`Resolution` 作用域、`CardRequest` provider 扩展、`RuleQuery`、作用域化规则状态仍未实现，`card_committed` 载荷与 S0 门禁不变。
 - **验证与门禁。** `tests/test_card_commit.py` 新增 1 项验证钩子看到材料已移动且尚无任何事件记录、失败提交跳过钩子、相等与描述忽略钩子，并在构造校验表加入非可调用钩子；`tests/test_standard_military_basic_rules.py` 新增 `MarkProbe` 触发源与 2 项验证：使用【酒】的 `cards_moved`/`card_committed` 窗口已见 `wine_used=1` 与 `wine_pending=次回合`，使用【杀】的所有触发窗口都已见 `slash_used=1` 且 `wine_pending=0`。全套 **519 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
 
+### 40. 生产规则层【南蛮入侵】多目标逐目标无懈与响应（2026-12-18，尚未准入）
+
+此前生产锦囊切片只有单目标或无玩家目标效果，尚不能验证“一次使用、多个目标各有效果与各自无懈窗口”的结算路径。本次在同一封闭生产桌面加入实体【南蛮入侵】，复用 `CardRequest`、`CardUse`／`CardEffect` 与提交点，不新增领域 API 或牌面外能力。
+
+- **目标与提交。** `TrickCardRules.use_savage(user, card)` 先走共享封闭守卫与出牌阶段实体牌检查；目标为所有其他存活角色，按存活座次从使用者之后的下一个存活座位起环绕排列（跳过死者），没有其他存活角色时在提交前拒绝。实体【南蛮入侵】经共享内核 `CommitCard` 进入处理区，打开一个 `CardUse`（`targets` 按结算顺序）并为每名目标按 `order=0..n-1` 依次打开独立待结算 `CardEffect`；不使用任何“整张锦囊全局取消”的语义。
+- **逐目标无懈。** 每名目标的待结算效果在自身结算前打开一次与既有实现相同的嵌套【无懈可击】窗口（从当前回合角色起按存活座次升序询问）；有效无懈只取消该目标的效果，记入 `outcome.nullifications` 且其抵消效果 `target_effect` 指向该目标的 `CardEffect.id`。被取消的目标不询问【杀】、不受伤，其余目标继续各自窗口与结算；链式无懈的内层先行弃置与有效/失效规则不变。
+- **未取消目标的响应与伤害。** 目标经统一 `CardRequest` 只查看自己手牌中牌名属于【杀】／【火杀】／【雷杀】的实体牌（无候选不询问，拒绝保留手牌）；实际打出时以 `CardOperation.PLAY` 提交入处理区并立即弃置，不写每回合【杀】次数、不消耗或触发【酒】。未打出或拒绝的目标保留手牌，由使用者经 `RuleContext.damage` 造成 1 点普通伤害（`card` 为【南蛮入侵】实体牌，致命时进入注入的生产濒死档案）。某个目标死亡不阻止后续目标结算；全部目标完成后【南蛮入侵】自身才弃置。
+- **结果类型。** 新增不可变 `SavageTargetOutcome(target, effect, canceled, slash=None, damage=None)` 与 `SavageUseOutcome(status, user, targets, committed, use, effects, results, nullifications)`；`TrickUseStatus` 增加 `RESOLVED`。伪造【杀】回答仍由引擎记拒绝并抛错，已提交牌不回滚并留在处理区使切片封闭。
+- **边界。** 仍只支持空规则簿、无技能、无装备/判定/移除区牌的封闭桌面与物理手牌响应；未实现【万箭齐发】等其余多目标锦囊、按目标逐次的正式时序合同、技能无懈/转化响应、`RuleQuery`、`Resolution` 作用域或作用域化规则状态，不改变 S0 未冻结与覆盖门禁。
+- **验证与门禁。** `tests/test_standard_military_tricks.py` 新增 18 项：三名目标依次受伤与弃置、跳过死者并环绕目标顺序、三种实体【杀】面作为 `PLAY` 打出与私有候选标签、拒绝保留【杀】而另一目标打出、单目标无懈只取消该目标、两名目标各自独立无懈窗口、嵌套无懈恢复目标而后续目标继续、Savage 伤害与打出【杀】不占【杀】次数且不消耗/受益【酒】、致命伤害进入生产濒死并继续剩余目标、伪造回答拒绝后保持封闭、六类非法请求提交前零写入。全套 **537 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。
 2. 作者子集的下一条可组合能力：只读领域集合与 `SelectionSpec` 通用值/己方牌数量、元素过滤、可选取消（§16）以及规则侧 `where_group`/`SameBy` 元组关系校验（§17）已实现首段；公开关系解释/剪枝、依赖选择、跨角色 helpers、Cost、UsageAccount/History、完整 Conversion/UseRequest、类型化 RuleQuery/Constraint/Permission/Exemption 与扩展 Editor/Outcome 仍待实现，详见[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)。§32 的 `CommitCard` 只打通把已声明逻辑牌连同材料原子交付给公共处理区的底层动作，不能替代这些选择、费用、次数与结算合同。仍保留更完整观察者 ActionView 投影与文字/key 一致性；查询采用窄接口，避免 `RuleContext` 堆成 God Object。
 3. 泛化次数类型与正式作用域/重置合同（当前仅引擎按 turn id 维护的 `OncePerTurn`，更细定义未冻结）、提交前触发参数、伤害以外及其他角色的 EventPattern 目录。`Skill` 多能力容器与统一 `SkillDef` 元组已实现（§15），但跨武将动态共享/获得、所有权查询与按能力权限仍未实现；类型化 RuleQuery、统一 Selection/Cost/Conversion/Constraint 与 History/Account 按新提案分阶段结合正式规则验证。
-4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。§18–31 仅落地非正式的目标牌堆用牌/身份原型、候选装备几何、被动坐骑、两种自包含候选武器与三种候选防具（含八卦阵窄判定）子集及脚本运行/重放适配；§32 已新增生产领域层的共享逻辑牌提交内核；§33–34 已让规则层生产模块用它执行只含实体基本牌的封闭出牌阶段与有限濒死链，§35 再把实体【无中生有】与嵌套【无懈可击】抵消链放进同一规则层封闭桌面，§36 加入实体【决斗】的轮替打出【杀】与失败伤害，§37 引入 `CardUse`／`CardEffect` 身份并把无懈可击的抵消目标从实体牌改为 pending 效果，§38 把四个物理手牌响应窗口统一为 `CardRequest`，§39 把次数/【酒】记账前移到提交点、先于 `cards_moved`/`card_committed` 触发窗口；但尚未形成完整牌面包、完成证据冻结或接入准入。下一步按统一结算模型分阶段补齐：完整 Prepare/Commit/Resolve 阶段对象与回滚、`CardRequest` 的转化/尝试型候选 provider、`RuleQuery`、`Resolution` 与作用域化规则状态；同时补齐正式用牌请求、响应/取消/濒死等完整合同、其余牌面与技能，并冻结相应证据、建立可核验的正式覆盖，不能继续用候选原型或狭窄生产切片代替门禁进度。
+4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。§18–31 仅落地非正式的目标牌堆用牌/身份原型、候选装备几何、被动坐骑、两种自包含候选武器与三种候选防具（含八卦阵窄判定）子集及脚本运行/重放适配；§32 已新增生产领域层的共享逻辑牌提交内核；§33–34 已让规则层生产模块用它执行只含实体基本牌的封闭出牌阶段与有限濒死链，§35 再把实体【无中生有】与嵌套【无懈可击】抵消链放进同一规则层封闭桌面，§36 加入实体【决斗】的轮替打出【杀】与失败伤害，§37 引入 `CardUse`／`CardEffect` 身份并把无懈可击的抵消目标从实体牌改为 pending 效果，§38 把四个物理手牌响应窗口统一为 `CardRequest`，§39 把次数/【酒】记账前移到提交点、先于 `cards_moved`/`card_committed` 触发窗口，§40 让【南蛮入侵】按存活座次为每名其他存活目标建立独立效果、逐目标无懈窗口与实体【杀】打出/受伤结算；但尚未形成完整牌面包、完成证据冻结或接入准入。下一步按统一结算模型分阶段补齐：完整 Prepare/Commit/Resolve 阶段对象与回滚、`CardRequest` 的转化/尝试型候选 provider、`RuleQuery`、`Resolution` 与作用域化规则状态；同时补齐正式用牌请求、响应/取消/濒死等完整合同、其余牌面与技能，并冻结相应证据、建立可核验的正式覆盖，不能继续用候选原型或狭窄生产切片代替门禁进度。
 
 ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。
