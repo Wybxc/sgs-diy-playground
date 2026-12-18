@@ -455,9 +455,12 @@ class ForcedSlash:
     ``nature_changed_by`` is ``"朱雀羽扇"`` when that weapon changed this
     normal Slash's effective nature to fire (otherwise ``None``).
     ``prevented_by`` is ``"寒冰剑"`` when the attacker's weapon prevented the
-    Slash damage; ``discarded_cards`` lists the target cards sequentially
-    discarded for that prevention and ``recovery`` records any 白银狮子 loss
-    recovery they triggered.
+    Slash damage; ``forced_by`` is ``"贯石斧"`` when that weapon discarded two
+    attacker cards after the victim's Evade and restored damage (``evaded``
+    still records that the Evade or red 八卦阵 judgment occurred).
+    ``discarded_cards`` lists cards discarded by the active weapon effect
+    (target cards for 寒冰剑; attacker cost cards for 贯石斧) and ``recovery``
+    records any 白银狮子 loss recovery they triggered.
     """
 
     attacker: PlayerId
@@ -474,6 +477,7 @@ class ForcedSlash:
     discarded_mount: CardId | None = None
     nature_changed_by: str | None = None
     prevented_by: str | None = None
+    forced_by: str | None = None
     discarded_cards: tuple[CardId, ...] = ()
     recovery: RecoveryOutcome | None = None
 
@@ -1502,6 +1506,7 @@ class TrickCardRules(ClosedPlayRules):
                 damage: DamageOutcome | None = None
                 discarded_mount: CardId | None = None
                 prevented_by: str | None = None
+                forced_by: str | None = None
                 discarded_cards: tuple[CardId, ...] = ()
                 loss_recovery: RecoveryOutcome | None = None
                 evaded = False
@@ -1523,7 +1528,6 @@ class TrickCardRules(ClosedPlayRules):
                     if evaded:
                         if response is not None:
                             evade_card = response.logical.materials[0]
-                            ledger.close_effect(effect)
                             with resolutions.frame("card_use") as play_frame:
                                 response_use = ledger.open_use(
                                     response.logical, victim, resolution=play_frame.id
@@ -1533,6 +1537,25 @@ class TrickCardRules(ClosedPlayRules):
                                     victim,
                                     summary="Borrow Sword Evade settled to discard",
                                 )
+                        forced = await self._resolve_guan_shi_axe(attacker, victim, weapon)
+                        if forced is not None:
+                            discarded_cards, loss_recovery = forced
+                            forced_by = "贯石斧"
+                            bonus = 0
+                            if weapon.empty_hand_slash_bonus and not state.hand(victim):
+                                bonus = weapon.empty_hand_slash_bonus
+                            damage = await self._deal_production_damage(
+                                attacker,
+                                victim,
+                                1 + bonus,
+                                nature=nature,
+                                card=physical,
+                                ignore_target_armor=ignores_target_armor,
+                            )
+                            discarded_mount = await self._resolve_qilin_bow_mount_discard(
+                                attacker, victim, weapon, damage
+                            )
+                            ledger.close_effect(effect)
                         else:
                             ledger.close_effect(effect)
                     else:
@@ -1577,6 +1600,7 @@ class TrickCardRules(ClosedPlayRules):
                 discarded_mount=discarded_mount,
                 nature_changed_by=nature_changed_by,
                 prevented_by=prevented_by,
+                forced_by=forced_by,
                 discarded_cards=discarded_cards,
                 recovery=loss_recovery,
             )

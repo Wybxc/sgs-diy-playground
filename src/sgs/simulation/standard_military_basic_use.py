@@ -20,9 +20,11 @@ implements only a narrow, fail-closed subset:
   or requiring a hand card, while black does not itself evade. Candidate
   青釭剑 makes its wearer's Slash ignore target armor, 寒冰剑 offers its
   wearer an optional prevention of incoming Slash damage to sequentially
-  discard up to two target hand/equipment cards, 麒麟弓 offers an optional
-  discard of one target mount after positive damage, and 朱雀羽扇 offers to
-  change a normal Slash's nature to fire before armor checks. Other
+  discard up to two target hand/equipment cards, 贯石斧 offers its wearer an
+  optional discard of two own cards to force damage after the Slash is
+  evaded, 麒麟弓 offers an optional discard of one target mount after positive
+  damage, and 朱雀羽扇 offers to change a normal Slash's nature to fire before
+  armor checks. Other
   armor effects, skills, chained elemental transmission, other weapon effects
   or extra targets are absent;
 * for a Slash not invalidated by candidate armor, an equipped candidate 八卦阵
@@ -73,7 +75,7 @@ implements only a narrow, fail-closed subset:
   prototype actions are rejected. No skills, lord selection, role dealing
   randomization or formal mode runtime;
 * ``use_equip`` may place a real printed mount or an executable candidate
-  weapon (诸葛连弩, 古锭刀, 寒冰剑, 青釭剑, 麒麟弓 or 朱雀羽扇) or armor
+  weapon (诸葛连弩, 古锭刀, 寒冰剑, 贯石斧, 青釭剑, 麒麟弓 or 朱雀羽扇) or armor
   (八卦阵, 仁王盾 or 藤甲) from the user's hand into an empty printed slot in
   their equipment zone. Other weapons, armor (白银狮子), treasures, replacement and every
   unimplemented equipment effect are rejected. Candidate directional distance
@@ -155,6 +157,7 @@ from sgs.rules.standard_military.armor import (
 )
 from sgs.rules.standard_military.geometry import (
     EquipmentGeometryError,
+    EquippedWeapon,
     candidate_distance,
     candidate_mount_names,
     candidate_weapon_names,
@@ -303,7 +306,12 @@ class BasicUseResult:
     顺手牵羊, ``target_hand_card`` is the actual card discarded or gained and
     the status is ``"discarded"`` or ``"gained"``; if a failed nullification
     exchange already emptied the target's hand, status is ``"no_card"`` and
-    this field is ``None``. This is not a formal event or Outcome schema.
+    this field is ``None``. A weapon prevention returns ``status="prevented"``
+    with ``prevented_by="寒冰剑"`` and the target ``discarded_cards``; a
+    贯石斧 forced-damage continuation returns ``status="damaged"`` with
+    ``forced_by="贯石斧"``, the attacker's cost ``discarded_cards``, and the
+    preceding ``response_card``/``bagua_judgment`` retained. This is not a
+    formal event or Outcome schema.
     """
 
     status: BasicUseStatus
@@ -321,6 +329,7 @@ class BasicUseResult:
     discarded_mount: CardId | None = None
     nature_changed_by: str | None = None
     prevented_by: str | None = None
+    forced_by: str | None = None
     discarded_cards: tuple[CardId, ...] = ()
 
 
@@ -786,7 +795,8 @@ class BasicUsePrototype:
                         raise UseRejected(
                             "equipment effects are outside this prototype slice; only passive "
                             "candidate mounts, self-contained candidate weapons "
-                            "诸葛连弩/古锭刀/寒冰剑/青釭剑/麒麟弓/朱雀羽扇 and candidate armors "
+                            "诸葛连弩/古锭刀/寒冰剑/贯石斧/青釭剑/麒麟弓/朱雀羽扇 and "
+                            "candidate armors "
                             "八卦阵/仁王盾/藤甲 are supported"
                         )
                 try:
@@ -927,7 +937,11 @@ class BasicUsePrototype:
         red (heart/diamond) yields a virtual Evade, returning ``evaded`` with
         no physical ``response_card`` and leaving the hand untouched; black
         continues to the ordinary physical-闪 question or damage. Declining
-        performs no judgment and continues the same way. No skill, chained
+        performs no judgment and continues the same way. Candidate 贯石斧,
+        after either a physical 闪 or red 八卦阵 virtual 闪 and while the
+        target is alive, asks its wearer to optionally discard two own cards
+        from hand/equipment to restore this Slash's damage; the forced damage
+        retains the preceding response/judgment observation. No skill, chained
         elemental transmission or other armor/weapon effect is applied; Duel
         damage never receives either weapon or armor modifiers. The use is
         committed by recording this phase's Slash count and moving
@@ -1026,6 +1040,8 @@ class BasicUsePrototype:
             )
 
         bagua_judgment: BaguaJudgment | None = None
+        response_card: CardId | None = None
+        evaded = False
         if not ignores_target_armor and armor is not None and armor.optional_judgment_evade:
             # The shared Judge action needs at least one card in deck or
             # discard; do not offer an activation that cannot execute. The
@@ -1063,63 +1079,62 @@ class BasicUsePrototype:
                         red=is_red(judged),
                         produced_evade=produced,
                     )
-                    if produced:
-                        await self.runtime.move_cards(
-                            (card,),
-                            ZoneRef(ZoneKind.DISCARD),
-                            reason="basic-use prototype: candidate 八卦阵 virtual Evade responds",
-                            actor=user,
-                        )
-                        return BasicUseResult(
-                            "evaded",
-                            user,
-                            card,
-                            (target,),
-                            bagua_judgment=bagua_judgment,
-                            nature_changed_by=nature_changed_by,
-                        )
+                    evaded = produced
 
-        evades = tuple(
-            option for option in self.state.hand(target) if self.state.cards[option].name == EVADE
-        )
-        chosen: CardId | None = None
-        if evades:
-            options: tuple[ChoiceOption[CardId], ...] = tuple(
-                ChoiceOption(f"打出{describe(self.state.cards[current])}", current)
-                for current in evades
+        if not evaded:
+            evades = tuple(
+                option
+                for option in self.state.hand(target)
+                if self.state.cards[option].name == EVADE
             )
-            chosen = await self.context.choose(
-                target,
-                Optional(
-                    "是否打出一张「闪」抵消此【杀】？",
-                    Options("请选择要打出的「闪」", options),
-                ),
-                reason="standard_military.prototype/evade",
-            )
-        if chosen is not None:
-            if chosen not in evades or chosen not in self.state.hand(target):
-                raise UseRejected("response no longer selects an Evade held by the target")
-            await self.runtime.move_cards(
-                (chosen,),
-                ZoneRef(ZoneKind.DISCARD),
-                reason="basic-use prototype: Evade responds to Slash",
-                actor=target,
-            )
-            await self.runtime.move_cards(
-                (card,),
-                ZoneRef(ZoneKind.DISCARD),
-                reason="basic-use prototype: Slash evaded and placed in discard",
-                actor=user,
-            )
-            return BasicUseResult(
-                "evaded",
-                user,
-                card,
-                (target,),
-                response_card=chosen,
-                bagua_judgment=bagua_judgment,
-                nature_changed_by=nature_changed_by,
-            )
+            chosen: CardId | None = None
+            if evades:
+                options: tuple[ChoiceOption[CardId], ...] = tuple(
+                    ChoiceOption(f"打出{describe(self.state.cards[current])}", current)
+                    for current in evades
+                )
+                chosen = await self.context.choose(
+                    target,
+                    Optional(
+                        "是否打出一张「闪」抵消此【杀】？",
+                        Options("请选择要打出的「闪」", options),
+                    ),
+                    reason="standard_military.prototype/evade",
+                )
+            if chosen is not None:
+                if chosen not in evades or chosen not in self.state.hand(target):
+                    raise UseRejected("response no longer selects an Evade held by the target")
+                await self.runtime.move_cards(
+                    (chosen,),
+                    ZoneRef(ZoneKind.DISCARD),
+                    reason="basic-use prototype: Evade responds to Slash",
+                    actor=target,
+                )
+                response_card = chosen
+                evaded = True
+
+        forced_by: str | None = None
+        discarded_cards: tuple[CardId, ...] = ()
+        if evaded:
+            forced = await self._resolve_prototype_axe(user, target, weapon)
+            if forced is None:
+                await self.runtime.move_cards(
+                    (card,),
+                    ZoneRef(ZoneKind.DISCARD),
+                    reason="basic-use prototype: Slash evaded and placed in discard",
+                    actor=user,
+                )
+                return BasicUseResult(
+                    "evaded",
+                    user,
+                    card,
+                    (target,),
+                    response_card=response_card,
+                    bagua_judgment=bagua_judgment,
+                    nature_changed_by=nature_changed_by,
+                )
+            discarded_cards = forced
+            forced_by = "贯石斧"
 
         if (
             weapon is not None
@@ -1240,9 +1255,12 @@ class BasicUsePrototype:
             card,
             (target,),
             damage=damage,
+            response_card=response_card,
             bagua_judgment=bagua_judgment,
             discarded_mount=discarded_mount,
             nature_changed_by=nature_changed_by,
+            forced_by=forced_by,
+            discarded_cards=discarded_cards,
         )
 
     async def use_duel(self, user: PlayerId, card: CardId, target: PlayerId) -> BasicUseResult:
@@ -1365,6 +1383,62 @@ class BasicUsePrototype:
         if chosen not in held or chosen not in self.state.hand(target):
             raise UseRejected("hidden-hand choice no longer selects a card held by the target")
         return chosen
+
+    async def _resolve_prototype_axe(
+        self,
+        user: PlayerId,
+        target: PlayerId,
+        weapon: EquippedWeapon | None,
+    ) -> tuple[CardId, ...] | None:
+        """Offer 贯石斧's optional discard-two forced damage after an Evade."""
+
+        if weapon is None or not weapon.forces_damage_after_evade:
+            return None
+        if not self.state.players[target].alive:
+            return None
+        own_cards = len(self.state.hand(user)) + len(
+            self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, user))
+        )
+        if own_cards < 2:
+            return None
+        if not await self.context.confirm(
+            user,
+            "是否发动【贯石斧】弃置两张牌，使此【杀】仍然造成伤害？",
+            reason="standard_military.prototype/guan_shi_axe",
+            accept_label="发动贯石斧",
+            decline_label="不发动",
+        ):
+            return None
+        discarded: list[CardId] = []
+        for index in range(2):
+            held = tuple(self.state.hand(user))
+            equipped = tuple(self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, user)))
+            options: tuple[ChoiceOption[CardId], ...] = tuple(
+                ChoiceOption(f"手牌：{describe(self.state.cards[card])}", card) for card in held
+            ) + tuple(
+                ChoiceOption(f"装备区：{describe(self.state.cards[card])}", card)
+                for card in equipped
+            )
+            chosen = await self.context.choose(
+                user,
+                Options(f"请选择要弃置的第{index + 1}张牌", options),
+                reason="standard_military.prototype/guan_shi_axe_choice",
+            )
+            if (chosen in held and chosen in self.state.hand(user)) or (
+                chosen in equipped
+                and chosen in self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, user))
+            ):
+                pass
+            else:
+                raise UseRejected("Guan Shi Axe choice no longer selects a card held by the user")
+            await self.runtime.move_cards(
+                (chosen,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason="basic-use prototype: 贯石斧 discards cost card",
+                actor=user,
+            )
+            discarded.append(chosen)
+        return tuple(discarded)
 
     async def _choose_target_area_card(
         self, user: PlayerId, target: PlayerId, *, prompt: str, reason: str
@@ -1544,8 +1618,8 @@ class BasicUsePrototype:
 
         Requires the living user's own entered play phase and a real physical
         candidate mount (赤兔/大宛/紫骍 offensive or 的卢/绝影/爪黄飞电/骅骝
-        defensive), supported candidate weapon (诸葛连弩, 古锭刀, 寒冰剑, 青釭剑, 麒麟弓
-        or 朱雀羽扇) or supported candidate armor (八卦阵, 仁王盾 or 藤甲) in hand. The
+        defensive), supported candidate weapon (诸葛连弩, 古锭刀, 寒冰剑, 贯石斧, 青釭剑,
+        麒麟弓 or 朱雀羽扇) or supported candidate armor (八卦阵, 仁王盾 or 藤甲) in hand. The
         corresponding printed slot must be empty: replacement is not
         implemented. The physical card moves directly from hand to the public
         equipment zone; it is not a trick, so no nullification chain is opened

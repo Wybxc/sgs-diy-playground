@@ -43,6 +43,8 @@ QILIN_REASON = "standard_military.weapon/qilin_bow"
 ZHUQUE_REASON = "standard_military.weapon/zhuque_fan"
 HANBING_REASON = "standard_military.weapon/hanbing_sword"
 HANBING_CHOICE_REASON = "standard_military.weapon/hanbing_sword_choice"
+GUAN_SHI_AXE_REASON = "standard_military.weapon/guan_shi_axe"
+GUAN_SHI_AXE_CHOICE_REASON = "standard_military.weapon/guan_shi_axe_choice"
 FORGED = "forged"
 
 
@@ -59,6 +61,8 @@ class BorrowResponder:
         self.zhuque_answers: list[bool] = []
         self.hanbing_answers: list[bool] = []
         self.hanbing_choice_indexes: list[int] = []
+        self.guan_shi_axe_answers: list[bool] = []
+        self.guan_shi_axe_choice_indexes: list[int] = []
         self.asked: list[tuple[PlayerId, str]] = []
         self.views: list[ChoiceView] = []
 
@@ -92,6 +96,15 @@ class BorrowResponder:
         if reason == HANBING_CHOICE_REASON:
             assert choice.kind == "options"
             index = self.hanbing_choice_indexes.pop(0)
+            return pick(choice.options[index].handle)
+        if reason == GUAN_SHI_AXE_REASON:
+            assert choice.kind == "options"
+            assert [option.label for option in choice.options] == ["发动贯石斧", "不发动"]
+            accepted = self.guan_shi_axe_answers.pop(0)
+            return pick(choice.options[0 if accepted else 1].handle)
+        if reason == GUAN_SHI_AXE_CHOICE_REASON:
+            assert choice.kind == "options"
+            index = self.guan_shi_axe_choice_indexes.pop(0)
             return pick(choice.options[index].handle)
         if reason == NULLIFY_REASON:
             script = self.nullify_script

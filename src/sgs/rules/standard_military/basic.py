@@ -143,9 +143,14 @@ class BasicUseOutcome:
     ``nature_changed_by`` is ``"朱雀羽扇"`` when that weapon changed this
     normal Slash's effective nature to fire (otherwise ``None``).
     ``prevented_by`` is ``"寒冰剑"`` when the weapon prevented this Slash's
-    damage; ``discarded_cards`` lists the target cards sequentially discarded
-    for that prevention, and ``recovery`` records any 白银狮子 loss recovery
-    they triggered. These are observations of this slice, not extra events.
+    damage; ``forced_by`` is ``"贯石斧"`` when that weapon discarded two own
+    cards after an Evade and restored this Slash's damage, in which case
+    ``response``/``response_use``/``bagua`` still describe the actual Evade or
+    red 八卦阵 judgment that preceded it. ``discarded_cards`` lists the cards
+    discarded by the active weapon effect (target cards for 寒冰剑 prevention;
+    attacker cost cards for 贯石斧 forced damage), and ``recovery`` records
+    any 白银狮子 loss recovery those discards triggered. These are
+    observations of this slice, not extra events.
     """
 
     status: BasicUseStatus
@@ -165,6 +170,7 @@ class BasicUseOutcome:
     discarded_mount: CardId | None = None
     nature_changed_by: str | None = None
     prevented_by: str | None = None
+    forced_by: str | None = None
     discarded_cards: tuple[CardId, ...] = ()
 
 
@@ -307,26 +313,54 @@ class BasicCardRules(ClosedPlayRules):
                     )
                     response = answered.committed
                 if invalidated_by is None and answered is not None and answered.evaded:
+                    response_use = None
                     if response is not None:
                         evade = response.logical.materials[0]
-                        ledger.close_effect(effect)
                         with resolutions.frame("card_use") as play_frame:
                             response_use = ledger.open_use(
                                 response.logical, target, resolution=play_frame.id
                             )
                             await self._discard(evade, target, summary="Evade settled to discard")
+                    forced = await self._resolve_guan_shi_axe(user, target, weapon)
+                    if forced is not None:
+                        discarded_cards, recovery = forced
+                        weapon_bonus = 0
+                        if (
+                            weapon is not None
+                            and weapon.empty_hand_slash_bonus
+                            and not state.hand(target)
+                        ):
+                            weapon_bonus = weapon.empty_hand_slash_bonus
+                        damage = await self._deal_production_damage(
+                            user,
+                            target,
+                            amount + weapon_bonus,
+                            nature=nature,
+                            card=card,
+                            ignore_target_armor=ignores_target_armor,
+                        )
+                        discarded_mount = await self._resolve_qilin_bow_mount_discard(
+                            user, target, weapon, damage
+                        )
+                        ledger.close_effect(effect)
                         outcome = BasicUseOutcome(
-                            BasicUseStatus.EVADED,
+                            BasicUseStatus.DAMAGED,
                             user,
                             (target,),
                             committed,
                             use,
                             (effect,),
+                            damage=damage,
                             response=response,
                             wine_bonus=wine_bonus,
                             response_use=response_use,
                             bagua=answered.bagua,
+                            weapon_bonus=weapon_bonus,
+                            discarded_mount=discarded_mount,
                             nature_changed_by=nature_changed_by,
+                            forced_by="贯石斧",
+                            discarded_cards=discarded_cards,
+                            recovery=recovery,
                         )
                     else:
                         ledger.close_effect(effect)
@@ -337,7 +371,9 @@ class BasicCardRules(ClosedPlayRules):
                             committed,
                             use,
                             (effect,),
+                            response=response,
                             wine_bonus=wine_bonus,
+                            response_use=response_use,
                             bagua=answered.bagua,
                             nature_changed_by=nature_changed_by,
                         )

@@ -29,6 +29,7 @@ from sgs.simulation import (
     run_prototype_game,
 )
 from sgs.simulation.standard_military_basic_use import (
+    EVADE,
     FIRE_SLASH,
     MARK_NAMESPACE,
     PEACH,
@@ -63,7 +64,7 @@ def _equipment(table: Any, player: PlayerId) -> tuple[int, ...]:
 
 def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles() -> None:
     assert candidate_weapon_names() == frozenset(
-        {"诸葛连弩", "古锭刀", "寒冰剑", "青釭剑", "麒麟弓", "朱雀羽扇"}
+        {"诸葛连弩", "古锭刀", "寒冰剑", "贯石斧", "青釭剑", "麒麟弓", "朱雀羽扇"}
     )
     assert is_supported_candidate_weapon("诸葛连弩")
     assert is_supported_candidate_weapon("古锭刀")
@@ -71,6 +72,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
     assert is_supported_candidate_weapon("麒麟弓")
     assert is_supported_candidate_weapon("朱雀羽扇")
     assert is_supported_candidate_weapon("寒冰剑")
+    assert is_supported_candidate_weapon("贯石斧")
     assert not is_supported_candidate_weapon("青龙偃月刀")
     assert not is_supported_candidate_weapon("八卦阵")
 
@@ -85,6 +87,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             discards_mount_on_slash_damage=False,
             changes_normal_slash_to_fire=False,
             prevent_slash_damage_discard_count=0,
+            forces_damage_after_evade=False,
         ),
         "古锭刀": EquippedWeapon(
             "古锭刀",
@@ -95,6 +98,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             discards_mount_on_slash_damage=False,
             changes_normal_slash_to_fire=False,
             prevent_slash_damage_discard_count=0,
+            forces_damage_after_evade=False,
         ),
         "寒冰剑": EquippedWeapon(
             "寒冰剑",
@@ -105,6 +109,18 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             discards_mount_on_slash_damage=False,
             changes_normal_slash_to_fire=False,
             prevent_slash_damage_discard_count=2,
+            forces_damage_after_evade=False,
+        ),
+        "贯石斧": EquippedWeapon(
+            "贯石斧",
+            3,
+            ignores_slash_limit=False,
+            empty_hand_slash_bonus=0,
+            ignores_target_armor=False,
+            discards_mount_on_slash_damage=False,
+            changes_normal_slash_to_fire=False,
+            prevent_slash_damage_discard_count=0,
+            forces_damage_after_evade=True,
         ),
         "青釭剑": EquippedWeapon(
             "青釭剑",
@@ -115,6 +131,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             discards_mount_on_slash_damage=False,
             changes_normal_slash_to_fire=False,
             prevent_slash_damage_discard_count=0,
+            forces_damage_after_evade=False,
         ),
         "麒麟弓": EquippedWeapon(
             "麒麟弓",
@@ -125,6 +142,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             discards_mount_on_slash_damage=True,
             changes_normal_slash_to_fire=False,
             prevent_slash_damage_discard_count=0,
+            forces_damage_after_evade=False,
         ),
         "朱雀羽扇": EquippedWeapon(
             "朱雀羽扇",
@@ -135,6 +153,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             discards_mount_on_slash_damage=False,
             changes_normal_slash_to_fire=True,
             prevent_slash_damage_discard_count=0,
+            forces_damage_after_evade=False,
         ),
     }
     for name, profile in expected.items():
@@ -145,7 +164,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
         assert equipped_weapon(table.state, P1) == profile
         assert candidate_attack_range(table.state, P1).attack_range == profile.attack_range
 
-    # Printed range remains queryable for every weapon, but only the six
+    # Printed range remains queryable for every weapon, but only the seven
     # completely modeled effects are executable candidates.
     unsupported = _table(players=4)
     bow = _one(deck, "青龙偃月刀")
@@ -622,4 +641,52 @@ def test_prototype_hanbing_sword_prevents_damage_and_discards_two_target_cards()
         "standard_military.prototype/hanbing_sword",
         "standard_military.prototype/hanbing_sword_choice",
         "standard_military.prototype/hanbing_sword_choice",
+    ]
+
+
+def test_prototype_guan_shi_axe_forces_damage_after_physical_evade() -> None:
+    deck = build_target_deck()
+    axe = _one(deck, "贯石斧")
+    slash = _one(deck, SLASH)
+    peach = _one(deck, PEACH)
+    wine = _one(deck, WINE)
+    evade = _one(deck, EVADE)
+    seen: list[str] = []
+
+    def answer(observation: Observation, request: DecisionRequest, choice: ChoiceView) -> Selection:
+        del observation
+        reason = request.context.reason
+        seen.append(reason)
+        if reason == "standard_military.prototype/evade":
+            assert choice.kind == "optional"
+            inner = choice.children[0]
+            assert inner.kind == "options"
+            return Selection("some", items=(pick(inner.options[0].handle),))
+        assert choice.kind == "options"
+        if reason == "standard_military.prototype/guan_shi_axe":
+            assert [option.label for option in choice.options] == ["发动贯石斧", "不发动"]
+            return pick(choice.options[0].handle)
+        assert reason == "standard_military.prototype/guan_shi_axe_choice"
+        return pick(choice.options[0].handle)
+
+    table = _table(answer)
+    _give(table, P1, axe, slash, peach, wine)
+    _give(table, P2, evade)
+    table.enter_play(1, P1)
+    assert drive(table.runtime, table.use_equip(P1, axe.id)).status == "equipped"
+
+    outcome = drive(table.runtime, table.use_slash(P1, slash.id, P2))
+
+    assert outcome.status == "damaged" and outcome.damage is not None
+    assert (outcome.damage.requested, outcome.damage.dealt) == (1, 1)
+    assert outcome.response_card == evade.id
+    assert outcome.forced_by == "贯石斧"
+    assert outcome.discarded_cards == (peach.id, wine.id)
+    assert table.state.players[P2].health == 3
+    assert _discard(table) == (evade.id, peach.id, wine.id, slash.id)
+    assert seen == [
+        "standard_military.prototype/evade",
+        "standard_military.prototype/guan_shi_axe",
+        "standard_military.prototype/guan_shi_axe_choice",
+        "standard_military.prototype/guan_shi_axe_choice",
     ]

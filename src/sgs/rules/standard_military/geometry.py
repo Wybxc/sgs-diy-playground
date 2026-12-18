@@ -2,14 +2,15 @@
 
 Only the normalized static values in the target equipment, mount and weapon
 manifests are interpreted: living-seat base distance, directional mount ±1
-deltas with a floor of one, printed attack ranges, and six narrow
+deltas with a floor of one, printed attack ranges, and seven narrow
 self-contained weapon effects (诸葛连弩 removing its owner's Slash use limit,
 古锭刀 adding one damage to its owner's Slash against a handless target,
 寒冰剑 offering its owner an optional damage prevention to discard up to two
-target cards sequentially, 青釭剑 ignoring the target's armor for its owner's
-Slash, 麒麟弓 offering its owner an optional discard of one target mount after
-Slash damage, and 朱雀羽扇 offering to change its owner's normal Slash nature
-to fire). The remaining
+target cards sequentially, 贯石斧 offering its owner an optional discard of
+two cards to force damage after the Slash is evaded, 青釭剑 ignoring the
+target's armor for its owner's Slash, 麒麟弓 offering its owner an optional
+discard of one target mount after Slash damage, and 朱雀羽扇 offering to
+change its owner's normal Slash nature to fire). The remaining
 weapon effects, armor and treasure effects, skills, replacement timing and
 formal precedence are not implemented here. These values remain candidate
 rules, not frozen official semantics or admission evidence.
@@ -57,6 +58,7 @@ class _WeaponEffects:
     discards_mount_on_slash_damage: bool
     changes_normal_slash_to_fire: bool
     prevent_slash_damage_discard_count: int
+    forces_damage_after_evade: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -163,6 +165,7 @@ def _catalog() -> _Catalog:
                 discards_mount_on_slash_damage=False,
                 changes_normal_slash_to_fire=False,
                 prevent_slash_damage_discard_count=0,
+                forces_damage_after_evade=False,
             )
         elif name == "古锭刀":
             if (
@@ -182,6 +185,7 @@ def _catalog() -> _Catalog:
                 discards_mount_on_slash_damage=False,
                 changes_normal_slash_to_fire=False,
                 prevent_slash_damage_discard_count=0,
+                forces_damage_after_evade=False,
             )
         elif name == "寒冰剑":
             if (
@@ -200,6 +204,25 @@ def _catalog() -> _Catalog:
                 discards_mount_on_slash_damage=False,
                 changes_normal_slash_to_fire=False,
                 prevent_slash_damage_discard_count=2,
+                forces_damage_after_evade=False,
+            )
+        elif name == "贯石斧":
+            if (
+                entry.get("locked") is not False
+                or entry.get("optional") is not True
+                or entry.get("trigger")
+                != "after_owner_slash_negated_by_target_dodge_and_target_alive"
+                or entry.get("cost") != "discard_two_cards"
+            ):
+                raise EquipmentGeometryError("unexpected candidate effect for 贯石斧")
+            weapon_effects[name] = _WeaponEffects(
+                ignores_slash_limit=False,
+                empty_hand_slash_bonus=0,
+                ignores_target_armor=False,
+                discards_mount_on_slash_damage=False,
+                changes_normal_slash_to_fire=False,
+                prevent_slash_damage_discard_count=0,
+                forces_damage_after_evade=True,
             )
         elif name == "青釭剑":
             if (
@@ -224,6 +247,7 @@ def _catalog() -> _Catalog:
                 discards_mount_on_slash_damage=False,
                 changes_normal_slash_to_fire=False,
                 prevent_slash_damage_discard_count=0,
+                forces_damage_after_evade=False,
             )
         elif name == "麒麟弓":
             if (
@@ -241,6 +265,7 @@ def _catalog() -> _Catalog:
                 discards_mount_on_slash_damage=True,
                 changes_normal_slash_to_fire=False,
                 prevent_slash_damage_discard_count=0,
+                forces_damage_after_evade=False,
             )
         elif name == "朱雀羽扇":
             if (
@@ -259,6 +284,7 @@ def _catalog() -> _Catalog:
                 discards_mount_on_slash_damage=False,
                 changes_normal_slash_to_fire=True,
                 prevent_slash_damage_discard_count=0,
+                forces_damage_after_evade=False,
             )
 
     if set(mount_deltas) | set(weapon_ranges) != set(kinds) - {
@@ -451,6 +477,7 @@ class EquippedWeapon:
     discards_mount_on_slash_damage: bool
     changes_normal_slash_to_fire: bool
     prevent_slash_damage_discard_count: int
+    forces_damage_after_evade: bool
 
 
 def is_supported_candidate_weapon(name: str) -> bool:
@@ -508,6 +535,7 @@ def equipped_weapon(state: GameState, player: PlayerId) -> EquippedWeapon | None
         discards_mount_on_slash_damage=effects.discards_mount_on_slash_damage,
         changes_normal_slash_to_fire=effects.changes_normal_slash_to_fire,
         prevent_slash_damage_discard_count=effects.prevent_slash_damage_discard_count,
+        forces_damage_after_evade=effects.forces_damage_after_evade,
     )
 
 

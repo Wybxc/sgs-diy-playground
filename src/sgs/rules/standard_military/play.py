@@ -66,6 +66,7 @@ PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
     "古锭刀": "weapon",
     "诸葛连弩": "weapon",
     "寒冰剑": "weapon",
+    "贯石斧": "weapon",
     "青釭剑": "weapon",
     "麒麟弓": "weapon",
     "朱雀羽扇": "weapon",
@@ -178,7 +179,7 @@ class ClosedPlayRules:
                 msg = (
                     "this production slice does not implement equipment other than one "
                     "supported armor (八卦阵/仁王盾/藤甲/白银狮子), one supported weapon "
-                    "(古锭刀/诸葛连弩/寒冰剑/青釭剑/麒麟弓/朱雀羽扇), one offensive and one "
+                    "(古锭刀/诸葛连弩/寒冰剑/贯石斧/青釭剑/麒麟弓/朱雀羽扇), one offensive and one "
                     "defensive mount, "
                     "judgment-area or removed-zone card behavior"
                 )
@@ -422,6 +423,84 @@ class ClosedPlayRules:
                         recovery_amount,
                         reason="standard_military.weapon/Ice Sword Silver Lion loss recovery",
                         actor=target,
+                    )
+        return tuple(discarded), recovery
+
+    async def _resolve_guan_shi_axe(
+        self,
+        attacker: PlayerId,
+        target: PlayerId,
+        weapon: EquippedWeapon | None,
+    ) -> tuple[tuple[CardId, ...], RecoveryOutcome | None] | None:
+        """Offer 贯石斧's optional forced damage after this Slash was evaded.
+
+        Returns ``None`` unless the weapon has this effect, the target is still
+        alive, the attacker has at least two cards across hand and equipment,
+        and the attacker accepts. Accepting lets the attacker choose two own
+        cards sequentially (hand labels are public to their owner) and moves
+        each to discard; discarding an equipped 白银狮子 still triggers loss
+        recovery for a wounded attacker.
+        """
+
+        if weapon is None or not weapon.forces_damage_after_evade:
+            return None
+        state = self._state
+        if not state.players[target].alive:
+            return None
+        own_cards = len(state.hand(attacker)) + len(
+            state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, attacker))
+        )
+        if own_cards < 2:
+            return None
+        accepted = await self.context.confirm(
+            attacker,
+            "是否发动【贯石斧】弃置两张牌，使此【杀】仍然造成伤害？",
+            reason="standard_military.weapon/guan_shi_axe",
+            accept_label="发动贯石斧",
+            decline_label="不发动",
+        )
+        if not accepted:
+            return None
+        discarded: list[CardId] = []
+        recovery: RecoveryOutcome | None = None
+        for index in range(2):
+            held = tuple(state.hand(attacker))
+            equipped = tuple(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, attacker)))
+            options = tuple(
+                ChoiceOption(f"手牌：{describe(state.cards[card])}", card) for card in held
+            ) + tuple(
+                ChoiceOption(f"装备区：{describe(state.cards[card])}", card) for card in equipped
+            )
+            chosen: CardId = await self.context.choose(
+                attacker,
+                Options(f"请选择要弃置的第{index + 1}张牌", options),
+                reason="standard_military.weapon/guan_shi_axe_choice",
+            )
+            if chosen in held and chosen in state.hand(attacker):
+                was_equipment = False
+            elif chosen in equipped and chosen in state.cards_in(
+                ZoneRef(ZoneKind.EQUIPMENT, attacker)
+            ):
+                was_equipment = True
+            else:
+                msg = "Guan Shi Axe choice no longer selects a card held by the attacker"
+                raise self.violation(msg)
+            await self.runtime.move_cards(
+                (chosen,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason="standard_military.weapon/Guan Shi Axe discards cost card",
+                actor=attacker,
+            )
+            discarded.append(chosen)
+            if was_equipment:
+                recovery_amount = armor_loss_recovery(state, chosen)
+                owner = state.players[attacker]
+                if recovery_amount and owner.health < owner.max_health:
+                    recovery = await self.context.recover_health(
+                        attacker,
+                        recovery_amount,
+                        reason="standard_military.weapon/Guan Shi Axe Silver Lion loss recovery",
+                        actor=attacker,
                     )
         return tuple(discarded), recovery
 
