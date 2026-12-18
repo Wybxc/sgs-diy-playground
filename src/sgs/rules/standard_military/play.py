@@ -62,6 +62,7 @@ from .geometry import (
 
 CHAIN_NAMESPACE = "standard_military.chain"
 CHAIN_KEY = "chained"
+STRIKE_LIMIT_KEY = "strike_limit"
 
 
 def is_chained(state: GameState, player: PlayerId) -> bool:
@@ -122,7 +123,14 @@ def armor_damage_cap(state: GameState, target: PlayerId) -> int | None:
 
 @dataclass(frozen=True, slots=True)
 class StandardMilitaryQueryProvider:
-    """Final production distance/range queries using supported equipment geometry."""
+    """Final production distance/range/use-limit query profile.
+
+    ``rule_source`` is the runtime's rule book (when one is installed) so
+    static skill modifiers such as Zhang Fei's ``strike_limit`` combine with
+    equipment effects instead of being bypassed by the production slice.
+    """
+
+    rule_source: object | None = None
 
     def distance(self, state: GameState, source: PlayerId, target: PlayerId) -> int:
         try:
@@ -145,9 +153,16 @@ class StandardMilitaryQueryProvider:
             weapon = equipped_weapon(state, player)
         except EquipmentGeometryError as error:
             raise RuleViolation(str(error)) from error
+        limit = 1
+        query_modifier = getattr(self.rule_source, "query_modifier", None)
+        if callable(query_modifier):
+            result = query_modifier(STRIKE_LIMIT_KEY, limit, state, subject=player)
+            if result.forbidden:
+                return 0
+            limit = max(0, int(result.value))
         if weapon is not None and weapon.ignores_slash_limit:
             return None
-        return 1
+        return limit
 
 
 STANDARD_MILITARY_QUERY_PROVIDER = StandardMilitaryQueryProvider()
@@ -266,7 +281,7 @@ class ClosedPlayRules:
             runtime,
             dying=resolve_basic_dying,
             damage_resolver=resolve_standard_military_damage,
-            query_provider=STANDARD_MILITARY_QUERY_PROVIDER,
+            query_provider=StandardMilitaryQueryProvider(runtime.triggers),
         )
 
     @property
@@ -278,9 +293,24 @@ class ClosedPlayRules:
         if state.current_player is None:
             msg = "card use requires an entered play phase"
             raise self.violation(msg)
-        if any(player.skills for player in state.players.values()):
-            msg = "this production slice does not execute granted skills"
-            raise self.violation(msg)
+        for player in state.players.values():
+            for grant in player.skills:
+                lookup = getattr(self.runtime.triggers, "definition", None)
+                definition = None
+                if callable(lookup):
+                    try:
+                        definition = lookup(grant.skill)
+                    except Exception:
+                        definition = None
+                if (
+                    definition is None
+                    or definition.triggers
+                    or definition.view_as is not None
+                    or definition.active is not None
+                    or not definition.modifiers
+                ):
+                    msg = "this production slice does not execute granted skills"
+                    raise self.violation(msg)
         if state.cards_in(ZoneRef(ZoneKind.PROCESSING)):
             msg = "processing is not empty; an earlier paid commitment has not settled"
             raise self.violation(msg)
@@ -667,6 +697,7 @@ __all__ = [
     "CHAIN_NAMESPACE",
     "PRODUCTION_EQUIPMENT_KINDS",
     "STANDARD_MILITARY_QUERY_PROVIDER",
+    "STRIKE_LIMIT_KEY",
     "BaguaResponseOffer",
     "ClosedPlayRules",
     "EvadeResponse",

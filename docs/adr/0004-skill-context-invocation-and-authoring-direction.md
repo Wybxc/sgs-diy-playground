@@ -752,6 +752,16 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **验证与门禁。** `tests/test_standard_military_rule_query.py` 新增 1 项（共 3 项）：基础/provider 上限、【诸葛连弩】取消【杀】上限、无 provider 保持基础上限、空牌名与死亡玩家拒绝。既有全部回归通过；全套 **797 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
 
 
+### 80. 生产规则层接入静态技能修正与张飞/诸葛连弩组合（2026-12-18，生产领域能力，尚未准入）
+
+针对审查指出“正式规则层整体拒绝带技能授予的桌面，无法验证【张飞·咆哮】与【诸葛连弩】等将装组合”以及“RuleQuery provider 未接触规则源修正器”的问题，本次把纯静态 `ModifierSpec` 技能授予接入生产查询口径并验证组合。
+
+- **provider 合成修正。** `StandardMilitaryQueryProvider` 新增可选 `rule_source` 字段，`ClosedPlayRules` 为每个运行时用 `runtime.triggers` 构造 provider；`STANDARD_MILITARY_QUERY_PROVIDER` 保留为无规则源的默认实例。`use_limit` 对【杀】先以基础值 1 调用规则源的 `query_modifier("strike_limit", 1, state, subject=player)`（新增导出键 `STRIKE_LIMIT_KEY = "strike_limit"`，与既有 SDK 张飞修正键一致），`forbidden` 时返回 0，否则取非负修正值；装备【诸葛连弩】且未被禁止时返回 `None` 表示无上限。因此【咆哮】单独将上限提升到 `UNLIMITED_STRIKES`，与【诸葛连弩】组合后无上限，禁止修正仍优先归零。
+- **封闭守卫收窄。** `ClosedPlayRules._require_supported_table` 改为逐授予检查：仅当 `runtime.triggers.definition(grant.skill)` 可解析且定义仅含静态 `ModifierSpec`（`triggers` 为空、`view_as is None`、`active is None`、`modifiers` 非空）时放行；未知技能或含触发/主动/转化能力的技能仍抛出原 `does not execute granted skills` 错误。
+- **边界。** 生产切片只消费 `strike_limit` 查询；其他修正键暂不参与生产规则，触发/主动/转化技能仍整体拒绝，规则源缺失/不提供 `query_modifier` 时保持基础上限。S0 未冻结与 0/130 门禁不变。
+- **验证与门禁。** 新增 `tests/test_standard_military_modifier_composition.py` 3 项：仅带【咆哮】授予时生产【杀】上限为 `UNLIMITED_STRIKES` 且可连续使用三次【杀】；【咆哮】与装备【诸葛连弩】组合时上限为 `None` 且多次【杀】均结算；带【关羽·武圣】这类非修正技能授予仍被拒绝。既有全部回归通过；全套 **800 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
+
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。
