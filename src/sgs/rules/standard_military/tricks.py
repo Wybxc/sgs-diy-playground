@@ -1,4 +1,4 @@
-"""Production trick-use slice: 无中生有, 决斗, 南蛮入侵, 桃园结义 and 无懈可击.
+"""Production trick-use slice: 无中生有, 决斗, 南蛮入侵, 万箭齐发, 桃园结义 and 无懈可击.
 
 This module is rule-layer production code on the real target deck and an
 empty ``RuleBook``; it is not the simulation prototype and not an admission
@@ -44,6 +44,13 @@ claim. It implements only the following closed behavior:
   user. Later targets resolve even when an earlier target's damage is lethal
   and enters dying, and the physical trick settles to discard only after all
   targets finish;
+* a physical ``万箭齐发`` targets every other living player in the same seat
+  order as 南蛮入侵. Each target gets its own pending effect and nullification
+  window; an uncanceled target is offered only their own held physical
+  ``闪`` and may actually play one (``CardOperation.PLAY``, committed and
+  discarded immediately), or else suffers one point of normal damage from
+  the user. The same shared per-target resolution handles both response
+  tricks;
 * a physical ``桃园结义`` targets every living player including the user, in
   living-seat order starting from the user. Each target gets its own pending
   ``CardEffect`` in that order and its own nullification window; an effective
@@ -78,9 +85,10 @@ from sgs.rules.domain import (
     RuleViolation,
 )
 
-from .basic import SLASH_FACES
+from .basic import EVADE, SLASH_FACES
 from .play import ClosedPlayRules
 
+ARCHERY = "万箭齐发"
 DUEL = "决斗"
 INSIGHT = "无中生有"
 NULLIFY = "无懈可击"
@@ -231,6 +239,46 @@ class PeachGardenUseOutcome:
     effects: tuple[CardEffect, ...]
     results: tuple[PeachGardenTargetOutcome, ...]
     nullifications: tuple[NullificationUse, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class ArcheryTargetOutcome:
+    """One target's settlement inside a 万箭齐发 use.
+
+    ``effect`` is that target's own pending effect. ``canceled`` is true when
+    an effective 无懈可击 canceled this target's effect. Otherwise either
+    ``evade`` holds the physical Evade the target actually played, or
+    ``damage`` holds the one point of normal damage dealt by the user.
+    """
+
+    target: PlayerId
+    effect: CardEffect
+    canceled: bool
+    evade: CardId | None = None
+    damage: DamageOutcome | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ArcheryUseOutcome:
+    """Typed observation of one completed production 万箭齐发 use."""
+
+    status: TrickUseStatus
+    user: PlayerId
+    targets: tuple[PlayerId, ...]
+    committed: CommittedCard
+    use: CardUse
+    effects: tuple[CardEffect, ...]
+    results: tuple[ArcheryTargetOutcome, ...]
+    nullifications: tuple[NullificationUse, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class _AreaTargetResult:
+    target: PlayerId
+    effect: CardEffect
+    canceled: bool
+    played: CardId | None = None
+    damage: DamageOutcome | None = None
 
 
 class TrickCardRules(ClosedPlayRules):
@@ -502,6 +550,92 @@ class TrickCardRules(ClosedPlayRules):
         index = living.index(start)
         return living[index:] + living[:index]
 
+    async def _resolve_area_response_trick(
+        self,
+        *,
+        user: PlayerId,
+        card: CardId,
+        name: str,
+        targets: tuple[PlayerId, ...],
+        response_names: frozenset[str],
+        response_prompt: str,
+        response_options_prompt: str,
+        response_reason: str,
+        response_commit_reason: str,
+        response_discard_summary: str,
+        use_reason: str,
+        final_discard_summary: str,
+    ) -> tuple[
+        CommittedCard,
+        CardUse,
+        tuple[CardEffect, ...],
+        tuple[_AreaTargetResult, ...],
+        tuple[NullificationUse, ...],
+    ]:
+        """Commit one area response trick and settle every target in order.
+
+        Each target opens its own pending effect inside a resolution frame and
+        gets its own nested 无懈可击 window. An uncanceled target is offered
+        only physical cards in ``response_names`` as a ``PLAY`` commitment,
+        which settles to discard immediately; otherwise the user deals one
+        point of normal damage. The trick settles to discard after all
+        targets finish.
+        """
+
+        committed = await self.context.commit_card(user, name, (card,), reason=use_reason)
+        ledger = self.context.card_uses
+        resolutions = self.context.resolutions
+        with resolutions.frame("card_use") as use_frame:
+            use = ledger.open_use(committed.logical, user, targets=targets, resolution=use_frame.id)
+            effects: list[CardEffect] = []
+            results: list[_AreaTargetResult] = []
+            nullifications: list[NullificationUse] = []
+            for order, target in enumerate(targets):
+                with resolutions.frame("card_effect") as effect_frame:
+                    effect = ledger.open_effect(
+                        use, target=target, order=order, resolution=effect_frame.id
+                    )
+                    effects.append(effect)
+                    canceled, chain = await self._resolve_nullification(effect)
+                    nullifications.extend(chain)
+                    if canceled:
+                        ledger.close_effect(effect)
+                        results.append(_AreaTargetResult(target, effect, canceled=True))
+                        continue
+                    response = await self.context.request_card(
+                        CardRequest(
+                            player=target,
+                            names=response_names,
+                            operation=CardOperation.PLAY,
+                            prompt=response_prompt,
+                            options_prompt=response_options_prompt,
+                            label_prefix="打出",
+                            reason=response_reason,
+                            commit_reason=response_commit_reason,
+                        )
+                    )
+                    if response is not None:
+                        chosen = response.logical.materials[0]
+                        await self._discard(chosen, target, summary=response_discard_summary)
+                        ledger.close_effect(effect)
+                        results.append(
+                            _AreaTargetResult(target, effect, canceled=False, played=chosen)
+                        )
+                        continue
+                    damage = await self.context.damage(
+                        user, target, 1, nature=DamageNature.NORMAL, card=card
+                    )
+                    ledger.close_effect(effect)
+                    results.append(_AreaTargetResult(target, effect, canceled=False, damage=damage))
+            await self._discard(card, user, summary=final_discard_summary)
+            return (
+                committed,
+                use,
+                tuple(effects),
+                tuple(results),
+                tuple(nullifications),
+            )
+
     async def use_savage(self, user: PlayerId, card: CardId) -> SavageUseOutcome:
         """Commit 南蛮入侵 and resolve every other living player in seat order.
 
@@ -523,73 +657,107 @@ class TrickCardRules(ClosedPlayRules):
         if not targets:
             msg = "南蛮入侵 needs at least one other living player as a target"
             raise TrickRuleViolation(msg)
-        committed = await self.context.commit_card(
-            user,
-            SAVAGE,
-            (card,),
-            reason="standard_military.tricks/use-Savage",
+        (
+            committed,
+            use,
+            effects,
+            raw_results,
+            nullifications,
+        ) = await self._resolve_area_response_trick(
+            user=user,
+            card=card,
+            name=SAVAGE,
+            targets=targets,
+            response_names=SLASH_FACES,
+            response_prompt="是否打出一张【杀】响应【南蛮入侵】？",
+            response_options_prompt="请选择要打出的【杀】",
+            response_reason="standard_military.tricks/savage_slash",
+            response_commit_reason="standard_military.tricks/savage-play-Slash",
+            response_discard_summary="Savage Assault Slash played; settled to discard",
+            use_reason="standard_military.tricks/use-Savage",
+            final_discard_summary="Savage Assault resolved; settled to discard",
         )
-        ledger = self.context.card_uses
-        resolutions = self.context.resolutions
-        with resolutions.frame("card_use") as use_frame:
-            use = ledger.open_use(committed.logical, user, targets=targets, resolution=use_frame.id)
-            effects: list[CardEffect] = []
-            results: list[SavageTargetOutcome] = []
-            nullifications: list[NullificationUse] = []
-            for order, target in enumerate(targets):
-                with resolutions.frame("card_effect") as effect_frame:
-                    effect = ledger.open_effect(
-                        use, target=target, order=order, resolution=effect_frame.id
-                    )
-                    effects.append(effect)
-                    canceled, chain = await self._resolve_nullification(effect)
-                    nullifications.extend(chain)
-                    if canceled:
-                        ledger.close_effect(effect)
-                        results.append(SavageTargetOutcome(target, effect, canceled=True))
-                        continue
-                    response = await self.context.request_card(
-                        CardRequest(
-                            player=target,
-                            names=SLASH_FACES,
-                            operation=CardOperation.PLAY,
-                            prompt="是否打出一张【杀】响应【南蛮入侵】？",
-                            options_prompt="请选择要打出的【杀】",
-                            label_prefix="打出",
-                            reason="standard_military.tricks/savage_slash",
-                            commit_reason="standard_military.tricks/savage-play-Slash",
-                        )
-                    )
-                    if response is not None:
-                        chosen = response.logical.materials[0]
-                        await self._discard(
-                            chosen,
-                            target,
-                            summary="Savage Assault Slash played; settled to discard",
-                        )
-                        ledger.close_effect(effect)
-                        results.append(
-                            SavageTargetOutcome(target, effect, canceled=False, slash=chosen)
-                        )
-                        continue
-                    damage = await self.context.damage(
-                        user, target, 1, nature=DamageNature.NORMAL, card=card
-                    )
-                    ledger.close_effect(effect)
-                    results.append(
-                        SavageTargetOutcome(target, effect, canceled=False, damage=damage)
-                    )
-            await self._discard(card, user, summary="Savage Assault resolved; settled to discard")
-            return SavageUseOutcome(
-                TrickUseStatus.RESOLVED,
-                user,
-                targets,
-                committed,
-                use,
-                tuple(effects),
-                tuple(results),
-                tuple(nullifications),
+        results = tuple(
+            SavageTargetOutcome(
+                result.target,
+                result.effect,
+                result.canceled,
+                slash=result.played,
+                damage=result.damage,
             )
+            for result in raw_results
+        )
+        return SavageUseOutcome(
+            TrickUseStatus.RESOLVED,
+            user,
+            targets,
+            committed,
+            use,
+            effects,
+            results,
+            nullifications,
+        )
+
+    async def use_archery(self, user: PlayerId, card: CardId) -> ArcheryUseOutcome:
+        """Commit 万箭齐发 and resolve every other living player in seat order.
+
+        Targets are all other living players ordered by the living seats
+        following the user around the table. Each target gets its own pending
+        effect and before-effect 无懈可击 window; an effective nullification
+        cancels that target's effect only. An uncanceled target may actually
+        play a held physical Evade (committed as ``PLAY`` and discarded
+        immediately) or else suffers one point of normal damage from the user
+        through the damage domain and any lethal dying settlement. The trick
+        settles to discard after every target finishes.
+        """
+
+        self._require_supported_table()
+        self._require_play_card(user, card, frozenset((ARCHERY,)))
+        living = self._living_from(user)
+        targets = living[1:]
+        if not targets:
+            msg = "万箭齐发 needs at least one other living player as a target"
+            raise TrickRuleViolation(msg)
+        (
+            committed,
+            use,
+            effects,
+            raw_results,
+            nullifications,
+        ) = await self._resolve_area_response_trick(
+            user=user,
+            card=card,
+            name=ARCHERY,
+            targets=targets,
+            response_names=frozenset((EVADE,)),
+            response_prompt="是否打出一张【闪】响应【万箭齐发】？",
+            response_options_prompt="请选择要打出的【闪】",
+            response_reason="standard_military.tricks/archery_evade",
+            response_commit_reason="standard_military.tricks/archery-play-Evade",
+            response_discard_summary="Archery Attack Evade played; settled to discard",
+            use_reason="standard_military.tricks/use-Archery",
+            final_discard_summary="Archery Attack resolved; settled to discard",
+        )
+        results = tuple(
+            ArcheryTargetOutcome(
+                result.target,
+                result.effect,
+                result.canceled,
+                evade=result.played,
+                damage=result.damage,
+            )
+            for result in raw_results
+        )
+        return ArcheryUseOutcome(
+            TrickUseStatus.RESOLVED,
+            user,
+            targets,
+            committed,
+            use,
+            effects,
+            results,
+            nullifications,
+        )
 
     async def use_peach_garden(self, user: PlayerId, card: CardId) -> PeachGardenUseOutcome:
         """Commit 桃园结义 and settle every living player starting with the user.
@@ -659,12 +827,15 @@ class TrickCardRules(ClosedPlayRules):
 
 
 __all__ = [
+    "ARCHERY",
     "DUEL",
     "INSIGHT",
     "INSIGHT_DRAW",
     "NULLIFY",
     "PEACH_GARDEN",
     "SAVAGE",
+    "ArcheryTargetOutcome",
+    "ArcheryUseOutcome",
     "DuelSlash",
     "NullificationUse",
     "PeachGardenTargetOutcome",

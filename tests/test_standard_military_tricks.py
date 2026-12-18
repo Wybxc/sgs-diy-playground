@@ -36,6 +36,7 @@ from sgs.rules.standard_military.basic import (
     BasicUseStatus,
 )
 from sgs.rules.standard_military.tricks import (
+    ARCHERY,
     DUEL,
     INSIGHT,
     NULLIFY,
@@ -57,6 +58,7 @@ NULLIFY_REASON = "standard_military.tricks/nullify"
 NULLIFY_PROMPT = "请选择要使用的【无懈可击】"
 DUEL_REASON = "standard_military.tricks/duel_slash"
 SAVAGE_REASON = "standard_military.tricks/savage_slash"
+ARCHERY_REASON = "standard_military.tricks/archery_evade"
 SAVAGE_PROMPT = "请选择要打出的【杀】"
 FORGED = "forged"
 
@@ -76,8 +78,9 @@ class TrickResponder:
     Each nullify step in ``script`` is ``(expected observer, physical card to
     use)``, ``(expected observer, None)`` to decline, or
     ``(expected observer, FORGED)`` to answer with a handle the engine must
-    reject. ``duel_script`` and ``savage_script`` hold the same shapes for
-    ``duel_slash`` and ``savage_slash`` prompts.
+    reject. ``duel_script``, ``savage_script`` and ``archery_script`` hold the
+    same shapes for ``duel_slash``, ``savage_slash`` and ``archery_evade``
+    prompts.
     """
 
     def __init__(self, state: GameState) -> None:
@@ -85,6 +88,7 @@ class TrickResponder:
         self.script: list[tuple[PlayerId, CardId | str | None]] = []
         self.duel_script: list[tuple[PlayerId, CardId | str | None]] = []
         self.savage_script: list[tuple[PlayerId, CardId | str | None]] = []
+        self.archery_script: list[tuple[PlayerId, CardId | str | None]] = []
         self.asked: list[tuple[PlayerId, str]] = []
         self.observations: list[Observation] = []
         self.views: list[ChoiceView] = []
@@ -94,6 +98,9 @@ class TrickResponder:
         self.savage_asked: list[tuple[PlayerId, str]] = []
         self.savage_observations: list[Observation] = []
         self.savage_views: list[ChoiceView] = []
+        self.archery_asked: list[tuple[PlayerId, str]] = []
+        self.archery_observations: list[Observation] = []
+        self.archery_views: list[ChoiceView] = []
 
     def __call__(
         self, observation: Observation, request: DecisionRequest, choice: ChoiceView
@@ -102,6 +109,8 @@ class TrickResponder:
             return self._answer_duel(observation, choice)
         if request.context.reason == SAVAGE_REASON:
             return self._answer_savage(observation, choice)
+        if request.context.reason == ARCHERY_REASON:
+            return self._answer_archery(observation, choice)
         assert request.context.reason == NULLIFY_REASON
         assert self.script, "policy was asked more times than scripted"
         expected_player, action = self.script.pop(0)
@@ -131,6 +140,16 @@ class TrickResponder:
         self.savage_observations.append(observation)
         self.savage_views.append(choice)
         return self._select(observation, choice, action, prefix="打出", names=SLASH_FACES)
+
+    def _answer_archery(self, observation: Observation, choice: ChoiceView) -> Selection:
+        assert self.archery_script, "policy was asked more times than scripted"
+        expected_player, action = self.archery_script.pop(0)
+        assert observation.observer == expected_player
+        assert choice.kind == "optional"
+        self.archery_asked.append((observation.observer, choice.prompt))
+        self.archery_observations.append(observation)
+        self.archery_views.append(choice)
+        return self._select(observation, choice, action, prefix="打出", names=frozenset({EVADE}))
 
     def _select(
         self,
@@ -1781,6 +1800,281 @@ def test_illegal_peach_garden_requests_are_rejected_before_movement_and_leave_no
         drive(runtime, program)
     assert state.snapshot() == before and len(recorder.records) == initial_records
     assert state.hand(P1) == (garden, peach)
+    assert state.hand(P2) == (other_peach,)
+
+
+def test_archery_hits_every_other_living_player_and_discards_trick() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (ARCHERY, PEACH), 2: (PEACH,), 3: (PEACH,)})
+    state = runtime.state
+    enter_play(runtime, 1, 1)
+    archery, retained = ids[1]
+    p2_card = ids[2][0]
+    p3_card = ids[3][0]
+
+    outcome = drive(runtime, rules.use_archery(P1, archery))
+
+    assert outcome.status is TrickUseStatus.RESOLVED
+    assert (outcome.user, outcome.targets) == (P1, (P2, P3))
+    assert outcome.committed.logical.name == ARCHERY
+    assert outcome.committed.logical.operation is CardOperation.USE
+    assert outcome.committed.logical.materials == (archery,)
+    assert outcome.nullifications == ()
+    assert outcome.use.targets == (P2, P3) and outcome.use.user == P1
+    assert [effect.target for effect in outcome.effects] == [P2, P3]
+    assert [effect.order for effect in outcome.effects] == [0, 1]
+    assert all(effect.use == outcome.use.id for effect in outcome.effects)
+    assert [(result.target, result.canceled, result.evade) for result in outcome.results] == [
+        (P2, False, None),
+        (P3, False, None),
+    ]
+    for result in outcome.results:
+        damage = result.damage
+        assert damage is not None
+        assert (damage.requested, damage.dealt, damage.nature) == (1, 1, DamageNature.NORMAL)
+        assert (damage.hp_before, damage.hp_after_application, damage.health_after) == (4, 3, 3)
+        assert damage.dying is None and damage.target_alive
+    assert state.players[P1].health == 4
+    assert state.players[P2].health == 3 and state.players[P3].health == 3
+    assert state.hand(P1) == (retained,) and state.hand(P2) == (p2_card,)
+    assert state.hand(P3) == (p3_card,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (archery,)
+    assert state.invariant_violations() == []
+    assert _decisions(recorder) == []
+    assert outcome.use.resolution is not None and outcome.effects[0].resolution is not None
+    damage_events = [event for event in _events(recorder) if event.timing == "damage.before"]
+    assert [(event.actor, event.targets, event.source_card) for event in damage_events] == [
+        (P1, (P2,), archery),
+        (P1, (P3,), archery),
+    ]
+    ledger = rules.context.card_uses
+    assert all(
+        ledger.effect(effect.id) == effect and not ledger.is_pending(effect)
+        for effect in outcome.effects
+    )
+
+
+def test_archery_target_plays_evade_and_other_decliner_takes_damage() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (ARCHERY,), 2: (EVADE, PEACH), 3: (EVADE, PEACH)}
+    )
+    state = runtime.state
+    archery = ids[1][0]
+    p2_evade, p2_keep = ids[2]
+    p3_evade, p3_keep = ids[3]
+    responder.archery_script.extend([(P2, p2_evade), (P3, None)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_archery(P1, archery))
+
+    played, hit = outcome.results
+    assert played.target == P2 and played.canceled is False
+    assert played.evade == p2_evade and played.damage is None
+    assert hit.target == P3 and hit.canceled is False and hit.evade is None
+    assert hit.damage is not None and hit.damage.dealt == 1
+    assert state.players[P2].health == 4 and state.players[P3].health == 3
+    assert state.hand(P1) == ()
+    assert state.hand(P2) == (p2_keep,) and state.hand(P3) == (p3_evade, p3_keep)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (p2_evade, archery)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert responder.archery_asked == [
+        (P2, "是否打出一张【闪】响应【万箭齐发】？"),
+        (P3, "是否打出一张【闪】响应【万箭齐发】？"),
+    ]
+    assert [record.player for record in _decisions(recorder)] == [P2, P3]
+    assert [record.context for record in _decisions(recorder)] == [
+        ARCHERY_REASON,
+        ARCHERY_REASON,
+    ]
+    commits = [event for event in _events(recorder) if event.timing == "card_committed"]
+    assert [
+        (event.actor, event.payload["name"], event.payload["operation"]) for event in commits
+    ] == [(P1, ARCHERY, "use"), (P2, EVADE, "play")]
+    observation = responder.archery_observations[0]
+    assert observation.observer == P2
+    inner = responder.archery_views[0].children[0]
+    assert inner.prompt == "请选择要打出的【闪】"
+    assert [option.label for option in inner.options] == [f"打出{describe(state.cards[p2_evade])}"]
+
+
+def test_archery_targets_skip_dead_and_wrap_from_next_living_seat() -> None:
+    runtime, rules, _recorder, ids = _runtime(
+        {1: (PEACH,), 2: (), 3: (ARCHERY,), 4: (PEACH,)}, seats=(1, 2, 3, 4)
+    )
+    state = runtime.state
+    state.players[P2].alive = False
+    enter_play(runtime, 3, 1)
+
+    outcome = drive(runtime, rules.use_archery(P3, ids[3][0]))
+
+    assert outcome.user == P3 and outcome.targets == (P4, P1)
+    assert [effect.target for effect in outcome.effects] == [P4, P1]
+    assert [result.target for result in outcome.results] == [P4, P1]
+    assert state.players[P4].health == 3 and state.players[P1].health == 3
+    assert state.players[P2].health == 4
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (ids[3][0],)
+
+
+def test_archery_per_target_nullification_cancels_only_that_targets_effect() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (ARCHERY,), 2: (EVADE,), 3: (NULLIFY,)}
+    )
+    state = runtime.state
+    archery = ids[1][0]
+    p2_evade = ids[2][0]
+    p3_nullify = ids[3][0]
+    responder.script.extend([(P3, p3_nullify)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_archery(P1, archery))
+
+    assert outcome.targets == (P2, P3)
+    canceled, hit = outcome.results
+    assert canceled.target == P2 and canceled.canceled is True
+    assert canceled.evade is None and canceled.damage is None
+    assert hit.target == P3 and hit.canceled is False and hit.evade is None
+    assert hit.damage is not None and hit.damage.dealt == 1
+    assert state.players[P2].health == 4 and state.players[P3].health == 3
+    assert state.hand(P2) == (p2_evade,) and state.hand(P3) == ()
+    [nullification] = outcome.nullifications
+    assert (nullification.user, nullification.card, nullification.effective) == (
+        P3,
+        p3_nullify,
+        True,
+    )
+    assert nullification.effect.target_effect == outcome.effects[0].id
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (p3_nullify, archery)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert responder.asked == [(P3, "是否使用一张【无懈可击】抵消【万箭齐发】？")]
+    assert responder.archery_asked == []
+    assert [record.player for record in _decisions(recorder)] == [P3]
+    assert [record.context for record in _decisions(recorder)] == [NULLIFY_REASON]
+
+
+def test_archery_lethal_damage_dies_and_remaining_target_still_resolves() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (ARCHERY,), 2: (), 3: (EVADE,)})
+    state = runtime.state
+    state.players[P2].health = 1
+    enter_play(runtime, 1, 1)
+    archery = ids[1][0]
+    p3_evade = ids[3][0]
+
+    outcome = drive(runtime, rules.use_archery(P1, archery))
+
+    died, escaped = outcome.results
+    assert died.target == P2 and died.evade is None and died.damage is not None
+    assert (died.damage.hp_after_application, died.damage.hp_after_resolution) == (0, 0)
+    assert not died.damage.target_alive
+    dying = died.damage.dying
+    assert dying is not None and dying.died and not dying.rescued
+    assert not state.players[P2].alive
+    assert escaped.target == P3 and escaped.evade == p3_evade and escaped.damage is None
+    assert state.players[P3].health == 4
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (p3_evade, archery)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert any(event.timing == "death" and event.targets == (P2,) for event in _events(recorder))
+    assert [record.player for record in _decisions(recorder)] == [P3]
+    assert [record.context for record in _decisions(recorder)] == [ARCHERY_REASON]
+
+
+def test_archery_forged_evade_answer_is_rejected_after_commit_without_damage() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime({1: (ARCHERY,), 2: (EVADE,)})
+    state = runtime.state
+    archery = ids[1][0]
+    held = ids[2][0]
+    responder.archery_script.extend([(P2, FORGED)])
+    enter_play(runtime, 1, 1)
+
+    with pytest.raises(DecisionRejectedError):
+        drive(runtime, rules.use_archery(P1, archery))
+
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (archery,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    assert state.hand(P2) == (held,)
+    assert state.players[P2].health == 4 and state.players[P1].health == 4
+    assert [event.timing for event in _events(recorder)] == ["cards_moved", "card_committed"]
+    assert rules.context.resolutions.stack == ()
+    [decision] = _decisions(recorder)
+    assert decision.player == P2 and not decision.accepted and decision.rejection_reason
+    assert decision.context == ARCHERY_REASON
+    count = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match="processing is not empty"):
+        drive(runtime, rules.use_archery(P1, archery))
+    assert len(recorder.records) == count
+
+
+def test_archery_damage_and_evades_do_not_consume_slash_limit_or_wine() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (WINE, ARCHERY, SLASH), 2: (EVADE,), 3: (PEACH,)}
+    )
+    basic = BasicCardRules(runtime)
+    state = runtime.state
+    wine, archery, slash = ids[1]
+    p2_evade = ids[2][0]
+    responder.archery_script.extend([(P2, p2_evade)])
+    enter_play(runtime, 1, 1)
+
+    assert drive(runtime, basic.use_wine(P1, wine)).status is BasicUseStatus.WINE_ARMED
+    archery_outcome = drive(runtime, rules.use_archery(P1, archery))
+
+    assert archery_outcome.status is TrickUseStatus.RESOLVED
+    p2_result, p3_result = archery_outcome.results
+    assert p2_result.evade == p2_evade and p2_result.damage is None
+    assert p3_result.damage is not None
+    assert (p3_result.damage.requested, p3_result.damage.dealt) == (1, 1)
+    assert p3_result.damage.nature is DamageNature.NORMAL
+    assert state.players[P2].health == 4 and state.players[P3].health == 3
+
+    hit = drive(runtime, basic.use_slash(P1, slash, P2))
+
+    assert hit.status is BasicUseStatus.DAMAGED and hit.damage is not None
+    assert (hit.wine_bonus, hit.damage.requested, hit.damage.dealt) == (1, 2, 2)
+    assert state.players[P2].health == 2
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (wine, p2_evade, archery, slash)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert [record.context for record in _decisions(recorder)] == [ARCHERY_REASON]
+
+
+@pytest.mark.parametrize(
+    ("method", "message"),
+    [
+        ("wrong-phase", "own entered play phase"),
+        ("wrong-player", "own entered play phase"),
+        ("wrong-hand", "not in the user's hand"),
+        ("wrong-face", "does not accept the physical card face"),
+        ("unknown-card", "unknown physical card"),
+        ("no-targets", "needs at least one other living player"),
+    ],
+)
+def test_illegal_archery_requests_are_rejected_before_movement_and_leave_no_records(
+    method: str, message: str
+) -> None:
+    runtime, rules, recorder, ids = _runtime({1: (ARCHERY, PEACH), 2: (PEACH,)})
+    state = runtime.state
+    archery, peach = ids[1]
+    other_peach = ids[2][0]
+    enter_play(runtime, 1, 1)
+    if method == "wrong-phase":
+        state.current_phase = "discard"
+        program = rules.use_archery(P1, archery)
+    elif method == "wrong-player":
+        program = rules.use_archery(P2, other_peach)
+    elif method == "wrong-hand":
+        program = rules.use_archery(P1, other_peach)
+    elif method == "wrong-face":
+        program = rules.use_archery(P1, peach)
+    elif method == "unknown-card":
+        program = rules.use_archery(P1, CardId(999))
+    else:
+        state.players[P2].alive = False
+        state.players[P3].alive = False
+        program = rules.use_archery(P1, archery)
+    before = state.snapshot()
+    initial_records = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match=message):
+        drive(runtime, program)
+    assert state.snapshot() == before and len(recorder.records) == initial_records
+    assert state.hand(P1) == (archery, peach)
     assert state.hand(P2) == (other_peach,)
 
 
