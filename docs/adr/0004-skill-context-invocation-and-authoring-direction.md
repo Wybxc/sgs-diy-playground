@@ -870,3 +870,11 @@ ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。
 - **公共助手与规则规划。** `resolve_area_response_trick(rules, settlement, ...)` 不再自行开启 `settle_card_use`，而是在 `use_card` 已建立的提交/身份中按目标顺序打开 `CardEffect`、运行 `resolve_nullification`，未取消目标经 `request_card`/`_request_evade` 响应（【南蛮入侵】打【杀】、【万箭齐发】打【闪】且保留八卦阵确认/判定）否则由使用者造成 1 点普通伤害，最后弃置锦囊。新增 `AreaResponseCardRule`／`AreaResponseUsePlan`：`propose` 对每张手牌群体锦囊按存活座次从使用者后一名起环绕生成全体其他存活目标；`plan` 要求全新 `USE`、一张手牌、目标列表与当前存活顺序完全一致，缺目标或目标顺序不符在提交前零写入拒绝；`resolve` 将公共助手结果转换为既有 `SavageUseOutcome`／`ArcheryUseOutcome` 并核对共享身份。
 - **统一入口与循环。** `use_savage`／`use_archery` 保留预检与错误类型后委托 `use_card`；`AREA_RESPONSE_CARD_RULE` 加入 `registered_card_use_rules()`，动作空间为两张牌提供带全体目标的动作，`run_game` 可自动选择并执行。
 - **范围与验证。** 新增 3 项测试覆盖两牌动作提案、共享结算下多目标伤害/响应与弃置、错误目标/操作提交前拒绝、`run_game` 选择并完成群体动作；原群体锦囊与无懈/动作空间测试通过（未注册牌用例改用【借刀杀人】）。全套 **843 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；其余锦囊、延时锦囊、正式阶段时序与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
+
+### 93. 【过河拆桥】与【顺手牵羊】接入统一出牌规则与动作空间（2026-12-18，生产规则层能力，尚未准入）
+
+本次将两张共用目标区域选牌流程的单目标锦囊接入统一卡牌规则与动作空间，继续提取共享助手使规则不依赖 `TrickCardRules` 专用实例。
+
+- **公共助手与规则规划。** 将原目标卡选择与结算提取为模块级 `require_area_trick_target`、`choose_target_area_card` 与接收共享 `CardUseSettlement` 的 `resolve_area_trick`；后者在已提交身份内打开目标效果、运行 `resolve_nullification`，未取消时用暗置手牌/公开装备区选项选牌并按牌名弃置或收入手牌，保留区域记录与【白银狮子】失去回复，最后弃置锦囊。新增 `AreaTargetCardRule`／`AreaTargetCardUsePlan`：`propose` 为每张手牌与每名持有手牌或装备区牌的其他存活角色生成目标动作；`plan` 要求全新 `USE`、一张材料、恰一名合法且持有牌的目标，【顺手牵羊】追加距离 1 检查；不合法请求在提交前零写入拒绝。
+- **统一入口与循环。** `use_dismantle`／`use_snatch` 保留预检与错误类型后委托 `use_card`；`AREA_TARGET_CARD_RULE` 加入 `registered_card_use_rules()`，动作空间按牌名与目标生成多项，`run_game` 可自动选择并完成弃置/获取及后续选牌决策。
+- **范围与验证。** 新增 3 项测试覆盖 4 人桌的目标/距离动作提案与共享结算弃置/获取、非法目标/空目标/超距/操作提交前拒绝、`run_game` 选择【过河拆桥】并完成选牌；原区域锦囊/无懈/动作空间测试通过（未注册牌用例改用【火攻】）。全套 **846 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；其余锦囊、延时锦囊、正式阶段时序与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。

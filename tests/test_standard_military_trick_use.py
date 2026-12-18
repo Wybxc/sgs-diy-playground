@@ -16,7 +16,7 @@ from sgs.rules.standard_military.actions import (
     describe_play_action,
     generate_play_actions,
 )
-from sgs.rules.standard_military.basic import EVADE, BasicRuleViolation
+from sgs.rules.standard_military.basic import EVADE, PEACH, BasicRuleViolation
 from sgs.rules.standard_military.loop import (
     PLAY_ACTION_REASON,
     PRODUCTION_PHASES,
@@ -24,13 +24,17 @@ from sgs.rules.standard_military.loop import (
 )
 from sgs.rules.standard_military.tricks import (
     ARCHERY,
+    DISMANTLE,
     DUEL,
     INSIGHT,
     PEACH_GARDEN,
     SAVAGE,
+    SNATCH,
     ArcheryUseOutcome,
+    AreaTrickUseOutcome,
     PeachGardenUseOutcome,
     SavageUseOutcome,
+    TrickCardArea,
     TrickUseOutcome,
     TrickUseStatus,
 )
@@ -38,7 +42,7 @@ from sgs.rules.standard_military.usage import UseCardRequest, use_card
 from tests.helpers import ScriptedPolicy, drive, enter_play
 from tests.test_standard_military_basic_rules import _runtime
 
-P1, P2, P3 = PlayerId(1), PlayerId(2), PlayerId(3)
+P1, P2, P3, P4 = PlayerId(1), PlayerId(2), PlayerId(3), PlayerId(4)
 
 
 def test_insight_is_offered_as_action_and_settles_through_use_card() -> None:
@@ -582,4 +586,192 @@ def test_run_game_can_select_savage_action_and_finish_play_phase() -> None:
     assert result.phases_played == 3 and result.actions_taken == 1
     assert selected and play_labels[1][0] == "结束出牌"
     assert state.players[P2].health == 3
+    assert state.invariant_violations() == []
+
+
+def test_dismantle_and_snatch_actions_offer_legal_targets_and_settle_through_use_card() -> None:
+    runtime, rules, _recorder, ids = _runtime(
+        {
+            1: (DISMANTLE, SNATCH),
+            2: (PEACH,),
+            3: (PEACH,),
+            4: (PEACH,),
+        },
+        seats=(1, 2, 3, 4),
+    )
+    state = runtime.state
+    dismantle, snatch = ids[1]
+    p2_peach, p3_peach, p4_peach = ids[2][0], ids[3][0], ids[4][0]
+    enter_play(runtime, 1, 1)
+
+    actions = tuple(generate_play_actions(rules, P1).iter_actions())
+    assert actions == (
+        EndPlay(P1),
+        UseCardRequest(
+            user=P1,
+            name=DISMANTLE,
+            materials=(dismantle,),
+            targets=(P2,),
+            reason="standard_military.tricks/Dismantle-use",
+        ),
+        UseCardRequest(
+            user=P1,
+            name=DISMANTLE,
+            materials=(dismantle,),
+            targets=(P3,),
+            reason="standard_military.tricks/Dismantle-use",
+        ),
+        UseCardRequest(
+            user=P1,
+            name=DISMANTLE,
+            materials=(dismantle,),
+            targets=(P4,),
+            reason="standard_military.tricks/Dismantle-use",
+        ),
+        UseCardRequest(
+            user=P1,
+            name=SNATCH,
+            materials=(snatch,),
+            targets=(P2,),
+            reason="standard_military.tricks/Snatch-use",
+        ),
+        UseCardRequest(
+            user=P1,
+            name=SNATCH,
+            materials=(snatch,),
+            targets=(P4,),
+            reason="standard_military.tricks/Snatch-use",
+        ),
+    )
+
+    dismantle_request = actions[1]
+    assert isinstance(dismantle_request, UseCardRequest)
+    dismantle_execution = drive(runtime, use_card(rules, dismantle_request))
+    dismantle_outcome = dismantle_execution.outcome
+    assert isinstance(dismantle_outcome, AreaTrickUseOutcome)
+    assert dismantle_outcome.status is TrickUseStatus.DISCARDED
+    assert dismantle_outcome.chosen == p2_peach
+    assert dismantle_outcome.chosen_area is TrickCardArea.HAND
+    assert dismantle_outcome.committed == dismantle_execution.committed
+    assert dismantle_outcome.use == dismantle_execution.use
+    assert state.players[P2].health == 4  # red Peach still discarded, not used
+
+    snatch_request = actions[5]
+    assert isinstance(snatch_request, UseCardRequest)
+    snatch_execution = drive(runtime, use_card(rules, snatch_request))
+    snatch_outcome = snatch_execution.outcome
+    assert isinstance(snatch_outcome, AreaTrickUseOutcome)
+    assert snatch_outcome.status is TrickUseStatus.GAINED
+    assert snatch_outcome.chosen == p4_peach
+    assert snatch_outcome.chosen_area is TrickCardArea.HAND
+    assert state.hand(P4) == ()
+    assert state.hand(P1) == (p4_peach,)
+    assert state.hand(P3) == (p3_peach,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (p2_peach, dismantle, snatch)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+
+
+def test_area_target_plan_rejects_invalid_targets_and_operations_before_commit() -> None:
+    runtime, rules, recorder, ids = _runtime(
+        {1: (DISMANTLE, SNATCH), 2: (PEACH,), 3: (PEACH,), 4: ()},
+        seats=(1, 2, 3, 4),
+    )
+    state = runtime.state
+    dismantle, snatch = ids[1]
+    enter_play(runtime, 1, 1)
+    before = state.snapshot()
+    records_before = len(recorder.records)
+
+    cases = (
+        (
+            UseCardRequest(
+                user=P1,
+                name=DISMANTLE,
+                materials=(dismantle,),
+                targets=(P1,),
+                reason="standard_military.tricks/Dismantle-use",
+            ),
+            "another living player",
+        ),
+        (
+            UseCardRequest(
+                user=P1,
+                name=DISMANTLE,
+                materials=(dismantle,),
+                targets=(P4,),
+                reason="standard_military.tricks/Dismantle-use",
+            ),
+            "must have a card",
+        ),
+        (
+            UseCardRequest(
+                user=P1,
+                name=SNATCH,
+                materials=(snatch,),
+                targets=(P3,),
+                reason="standard_military.tricks/Snatch-use",
+            ),
+            "distance one",
+        ),
+        (
+            UseCardRequest(
+                user=P1,
+                name=DISMANTLE,
+                materials=(dismantle,),
+                targets=(P2,),
+                operation=CardOperation.PLAY,
+                reason="standard_military.tricks/Dismantle-use",
+            ),
+            "requires the USE operation",
+        ),
+    )
+    for request, message in cases:
+        with pytest.raises(BasicRuleViolation, match=message):
+            drive(runtime, use_card(rules, request))
+    assert state.snapshot() == before and len(recorder.records) == records_before
+    assert state.hand(P1) == (dismantle, snatch)
+
+
+def test_run_game_can_select_dismantle_action_and_finish_play_phase() -> None:
+    selected = False
+    play_labels: list[tuple[str, ...]] = []
+
+    def chooser(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        nonlocal selected
+        assert observation.observer == request.context.player
+        if request.context.reason == "standard_military.tricks/dismantle_choice":
+            return pick(view.options[0].handle)
+        assert request.context.reason == PLAY_ACTION_REASON
+        labels = tuple(option.label for option in view.options)
+        play_labels.append(labels)
+        if not selected:
+            for option in view.options:
+                if option.label.startswith("使用「过河拆桥」") and "seat-2" in option.label:
+                    selected = True
+                    return pick(option.handle)
+            raise AssertionError(f"Dismantle action missing from {labels}")
+        for option in view.options:
+            if option.label == "结束出牌":
+                return pick(option.handle)
+        raise AssertionError(f"EndPlay missing from {labels}")
+
+    runtime, _basic, _recorder, ids = _runtime(
+        {1: (DISMANTLE,), 2: (PEACH,)},
+        seats=(1, 2),
+        policies={P1: ScriptedPolicy(chooser), P2: ScriptedPolicy(chooser)},
+    )
+    state = runtime.state
+    target_card = ids[2][0]
+    runtime.scheduler = TurnScheduler(
+        PRODUCTION_PHASES, (P1, P2), lambda player: state.players[player].alive
+    )
+
+    result = drive(runtime, run_game(runtime, max_phases=3))
+
+    assert result.stop_reason == "max_phases"
+    assert result.phases_played == 3 and result.actions_taken == 1
+    assert selected and play_labels[1][0] == "结束出牌"
+    assert state.hand(P2) == ()
+    assert target_card in state.cards_in(ZoneRef(ZoneKind.DISCARD))
     assert state.invariant_violations() == []

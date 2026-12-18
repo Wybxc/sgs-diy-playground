@@ -136,10 +136,10 @@ The slice is closed over unimplemented rules: skill grants without a
 rule-content definition, equipment outside ``PRODUCTION_EQUIPMENT_KINDS``,
 judgment-area and removed-zone cards and a non-empty processing zone are
 rejected before commitment. Defined skills may coexist and execute through the
-runtime. 【无中生有】, 【决斗】, 【桃园结义】, 【南蛮入侵】 and 【万箭齐发】
-are also exposed through ``InsightCardRule`` / ``DuelCardRule`` /
-``PeachGardenCardRule`` / ``AreaResponseCardRule`` and the shared ``use_card``
-/ play-action space; their
+runtime. 【无中生有】, 【决斗】, 【桃园结义】, 【南蛮入侵】, 【万箭齐发】,
+【过河拆桥】 and 【顺手牵羊】 are also exposed through ``InsightCardRule`` /
+``DuelCardRule`` / ``PeachGardenCardRule`` / ``AreaResponseCardRule`` /
+``AreaTargetCardRule`` and the shared ``use_card`` / play-action space; their
 before-effect nullification window is the module-level
 ``resolve_nullification`` helper and the Duel Slash exchange is the shared
 ``resolve_duel_slashes`` helper. Other tricks, different nullification
@@ -872,6 +872,134 @@ async def resolve_area_response_trick(
     )
 
 
+def require_area_trick_target(
+    rules: ClosedPlayRules, user: PlayerId, target: PlayerId, label: str
+) -> None:
+    state = rules._state
+    target_state = state.players.get(target)
+    if target_state is None or target == user or not target_state.alive or target_state.health <= 0:
+        msg = f"{label} target must be another living player with positive health"
+        raise rules.violation(msg)
+    if not state.hand(target) and not state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)):
+        msg = f"{label} target must have a card in their hand or equipment zone in this slice"
+        raise rules.violation(msg)
+
+
+async def choose_target_area_card(
+    rules: ClosedPlayRules, user: PlayerId, target: PlayerId, *, prompt: str, reason: str
+) -> tuple[CardId, TrickCardArea] | None:
+    """Let ``user`` pick a target hand or equipment card via opaque options."""
+
+    state = rules._state
+    held = tuple(state.hand(target))
+    equipped = tuple(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)))
+    if not held and not equipped:
+        return None
+    options = tuple(ChoiceOption("目标的一张暗置手牌", card) for card in held) + tuple(
+        ChoiceOption(f"装备区：{describe(state.cards[card])}", card) for card in equipped
+    )
+    chosen: CardId = await rules.context.choose(user, Options(prompt, options), reason=reason)
+    if chosen in held and chosen in state.hand(target):
+        area = TrickCardArea.HAND
+    elif chosen in equipped and chosen in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)):
+        area = TrickCardArea.EQUIPMENT
+    else:
+        msg = "area choice no longer selects a card held by the target"
+        raise rules.violation(msg)
+    return chosen, area
+
+
+async def resolve_area_trick(
+    rules: ClosedPlayRules,
+    settlement: CardUseSettlement,
+    *,
+    user: PlayerId,
+    card: CardId,
+    target: PlayerId,
+    name: str,
+    gain: bool,
+) -> AreaTrickUseOutcome:
+    """Settle one single-target hand/equipment trick inside a shared use."""
+
+    prefix = f"standard_military.tricks/{'Snatch' if gain else 'Dismantle'}"
+    with settlement.effect(target=target) as effect:
+        canceled, nullifications = await resolve_nullification(rules, effect)
+        if canceled:
+            outcome = AreaTrickUseOutcome(
+                TrickUseStatus.NULLIFIED,
+                user,
+                (target,),
+                settlement.committed,
+                settlement.use,
+                (effect,),
+                nullifications=nullifications,
+            )
+        else:
+            picked = await choose_target_area_card(
+                rules,
+                user,
+                target,
+                prompt=(
+                    "请选择要获得的目标区域内一张牌" if gain else "请选择要弃置的目标区域内一张牌"
+                ),
+                reason=(
+                    "standard_military.tricks/snatch_choice"
+                    if gain
+                    else "standard_military.tricks/dismantle_choice"
+                ),
+            )
+            if picked is None:
+                outcome = AreaTrickUseOutcome(
+                    TrickUseStatus.NO_CARD,
+                    user,
+                    (target,),
+                    settlement.committed,
+                    settlement.use,
+                    (effect,),
+                    nullifications=nullifications,
+                )
+            else:
+                chosen, area = picked
+                loss_recovery: RecoveryOutcome | None = None
+                if gain:
+                    recoveries = await rules._move_cards(
+                        (chosen,),
+                        ZoneRef(ZoneKind.HAND, user),
+                        reason=f"{prefix} gains chosen target {area.value} card",
+                        actor=user,
+                    )
+                else:
+                    recoveries = await rules._discard(
+                        chosen,
+                        user,
+                        summary=f"Dismantle discards chosen target {area.value} card",
+                    )
+                if recoveries:
+                    loss_recovery = recoveries[-1]
+                outcome = AreaTrickUseOutcome(
+                    TrickUseStatus.GAINED if gain else TrickUseStatus.DISCARDED,
+                    user,
+                    (target,),
+                    settlement.committed,
+                    settlement.use,
+                    (effect,),
+                    nullifications=nullifications,
+                    chosen=chosen,
+                    chosen_area=area,
+                    recovery=loss_recovery,
+                )
+    await rules._discard(
+        card,
+        user,
+        summary=(
+            "Snatch resolved; settled to discard"
+            if gain
+            else "Dismantle resolved; settled to discard"
+        ),
+    )
+    return outcome
+
+
 @dataclass(frozen=True, slots=True)
 class _AreaResponseRuleSpec:
     name: str
@@ -1072,6 +1200,106 @@ class AreaResponseCardRule:
 
 
 AREA_RESPONSE_CARD_RULE = AreaResponseCardRule()
+
+
+@dataclass(frozen=True, slots=True)
+class AreaTargetCardUsePlan:
+    """Prepared 过河拆桥 or 顺手牵羊 use through the shared card-use entry."""
+
+    rules: ClosedPlayRules
+    request: UseCardRequest
+    card: CardId
+    target: PlayerId
+    name: str
+    gain: bool
+
+    @property
+    def on_commit(self) -> None:
+        return None
+
+    async def resolve(self, settlement: CardUseSettlement) -> AreaTrickUseOutcome:
+        return await resolve_area_trick(
+            self.rules,
+            settlement,
+            user=self.request.user,
+            card=self.card,
+            target=self.target,
+            name=self.name,
+            gain=self.gain,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class AreaTargetCardRule:
+    """Shared 过河拆桥/顺手牵羊 card-use rule for play and action space."""
+
+    def accepts(self, name: str) -> bool:
+        return name in (DISMANTLE, SNATCH)
+
+    def propose(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[UseCardRequest, ...]:
+        state = rules._state
+        actor = state.players.get(player)
+        if actor is None or not actor.alive or actor.health <= 0:
+            return ()
+        targets = tuple(
+            other
+            for other, target_state in state.players.items()
+            if other != player
+            and target_state.alive
+            and target_state.health > 0
+            and (state.hand(other) or state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, other)))
+        )
+        if not targets:
+            return ()
+        requests: list[UseCardRequest] = []
+        for card in state.hand(player):
+            name = state.cards[card].name
+            if name not in (DISMANTLE, SNATCH):
+                continue
+            prefix = "Snatch" if name == SNATCH else "Dismantle"
+            for target in targets:
+                requests.append(
+                    UseCardRequest(
+                        user=player,
+                        name=name,
+                        materials=(card,),
+                        targets=(target,),
+                        reason=f"standard_military.tricks/{prefix}-use",
+                    )
+                )
+        return tuple(requests)
+
+    def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> AreaTargetCardUsePlan:
+        name = request.name
+        gain = name == SNATCH
+        if name not in (DISMANTLE, SNATCH):
+            msg = f"no area-target rule accepts {name!r}"
+            raise rules.violation(msg)
+        if request.committed is not None:
+            msg = f"{name} use must be a fresh commitment"
+            raise rules.violation(msg)
+        if request.operation is not CardOperation.USE:
+            msg = f"{name} card use requires the USE operation"
+            raise rules.violation(msg)
+        rules._require_supported_table()
+        if len(request.materials) != 1:
+            msg = f"{name} use needs exactly one physical material"
+            raise rules.violation(msg)
+        if len(request.targets) != 1:
+            msg = f"{name} must target exactly one other living player"
+            raise rules.violation(msg)
+        user = request.user
+        card = request.materials[0]
+        target = request.targets[0]
+        rules._require_play_card(user, card, frozenset((name,)))
+        require_area_trick_target(rules, user, target, "Snatch" if gain else "Dismantle")
+        if gain and rules.context.queries.distance(user, target) != 1:
+            msg = "Snatch target must be at distance one in this slice"
+            raise rules.violation(msg)
+        return AreaTargetCardUsePlan(rules, request, card, target, name, gain)
+
+
+AREA_TARGET_CARD_RULE = AreaTargetCardRule()
 
 
 @dataclass(frozen=True, slots=True)
@@ -1639,127 +1867,6 @@ class TrickCardRules(ClosedPlayRules):
             msg = f"{label} target must have a card in their hand or equipment zone in this slice"
             raise TrickRuleViolation(msg)
 
-    async def _choose_target_area_card(
-        self, user: PlayerId, target: PlayerId, *, prompt: str, reason: str
-    ) -> tuple[CardId, TrickCardArea] | None:
-        """Let ``user`` pick a target hand or equipment card via opaque options."""
-
-        state = self._state
-        held = tuple(state.hand(target))
-        equipped = tuple(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)))
-        if not held and not equipped:
-            return None
-        options = tuple(ChoiceOption("目标的一张暗置手牌", card) for card in held) + tuple(
-            ChoiceOption(f"装备区：{describe(state.cards[card])}", card) for card in equipped
-        )
-        chosen: CardId = await self.context.choose(user, Options(prompt, options), reason=reason)
-        if chosen in held and chosen in state.hand(target):
-            area = TrickCardArea.HAND
-        elif chosen in equipped and chosen in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)):
-            area = TrickCardArea.EQUIPMENT
-        else:
-            msg = "area choice no longer selects a card held by the target"
-            raise TrickRuleViolation(msg)
-        return chosen, area
-
-    async def _use_area_trick(
-        self,
-        user: PlayerId,
-        card: CardId,
-        target: PlayerId,
-        *,
-        name: str,
-        gain: bool,
-    ) -> AreaTrickUseOutcome:
-        """Resolve one single-target hand/equipment trick after target validation."""
-
-        prefix = f"standard_military.tricks/{'Snatch' if gain else 'Dismantle'}"
-        async with settle_card_use(
-            self.context,
-            player=user,
-            name=name,
-            materials=(card,),
-            targets=(target,),
-            reason=f"{prefix}-use",
-        ) as settlement:
-            with settlement.effect(target=target) as effect:
-                canceled, nullifications = await self._resolve_nullification(effect)
-                if canceled:
-                    outcome = AreaTrickUseOutcome(
-                        TrickUseStatus.NULLIFIED,
-                        user,
-                        (target,),
-                        settlement.committed,
-                        settlement.use,
-                        (effect,),
-                        nullifications=nullifications,
-                    )
-                else:
-                    picked = await self._choose_target_area_card(
-                        user,
-                        target,
-                        prompt=(
-                            "请选择要获得的目标区域内一张牌"
-                            if gain
-                            else "请选择要弃置的目标区域内一张牌"
-                        ),
-                        reason=(
-                            "standard_military.tricks/snatch_choice"
-                            if gain
-                            else "standard_military.tricks/dismantle_choice"
-                        ),
-                    )
-                    if picked is None:
-                        outcome = AreaTrickUseOutcome(
-                            TrickUseStatus.NO_CARD,
-                            user,
-                            (target,),
-                            settlement.committed,
-                            settlement.use,
-                            (effect,),
-                            nullifications=nullifications,
-                        )
-                    else:
-                        chosen, area = picked
-                        loss_recovery: RecoveryOutcome | None = None
-                        if gain:
-                            recoveries = await self._move_cards(
-                                (chosen,),
-                                ZoneRef(ZoneKind.HAND, user),
-                                reason=f"{prefix} gains chosen target {area.value} card",
-                                actor=user,
-                            )
-                        else:
-                            recoveries = await self._discard(
-                                chosen,
-                                user,
-                                summary=f"Dismantle discards chosen target {area.value} card",
-                            )
-                        if recoveries:
-                            loss_recovery = recoveries[-1]
-                        outcome = AreaTrickUseOutcome(
-                            TrickUseStatus.GAINED if gain else TrickUseStatus.DISCARDED,
-                            user,
-                            (target,),
-                            settlement.committed,
-                            settlement.use,
-                            (effect,),
-                            nullifications=nullifications,
-                            chosen=chosen,
-                            chosen_area=area,
-                            recovery=loss_recovery,
-                        )
-            await self._discard(
-                card,
-                user,
-                summary=(
-                    "Snatch resolved; settled to discard"
-                    if gain
-                    else "Dismantle resolved; settled to discard"
-                ),
-            )
-            return outcome
-
     async def use_iron_chain(
         self, user: PlayerId, card: CardId, targets: tuple[PlayerId, ...]
     ) -> IronChainUseOutcome:
@@ -2250,7 +2357,21 @@ class TrickCardRules(ClosedPlayRules):
         self._require_supported_table()
         self._require_play_card(user, card, frozenset((DISMANTLE,)))
         self._require_area_trick_target(user, target, "Dismantle")
-        return await self._use_area_trick(user, card, target, name=DISMANTLE, gain=False)
+        execution = await use_card(
+            self,
+            UseCardRequest(
+                user=user,
+                name=DISMANTLE,
+                materials=(card,),
+                targets=(target,),
+                reason="standard_military.tricks/Dismantle-use",
+            ),
+        )
+        outcome = execution.outcome
+        if not isinstance(outcome, AreaTrickUseOutcome):
+            msg = "Dismantle card rule returned an unexpected outcome"
+            raise TrickRuleViolation(msg)
+        return outcome
 
     async def use_snatch(
         self, user: PlayerId, card: CardId, target: PlayerId
@@ -2268,12 +2389,27 @@ class TrickCardRules(ClosedPlayRules):
         if self.context.queries.distance(user, target) != 1:
             msg = "Snatch target must be at distance one in this slice"
             raise TrickRuleViolation(msg)
-        return await self._use_area_trick(user, card, target, name=SNATCH, gain=True)
+        execution = await use_card(
+            self,
+            UseCardRequest(
+                user=user,
+                name=SNATCH,
+                materials=(card,),
+                targets=(target,),
+                reason="standard_military.tricks/Snatch-use",
+            ),
+        )
+        outcome = execution.outcome
+        if not isinstance(outcome, AreaTrickUseOutcome):
+            msg = "Snatch card rule returned an unexpected outcome"
+            raise TrickRuleViolation(msg)
+        return outcome
 
 
 __all__ = [
     "ARCHERY",
     "AREA_RESPONSE_CARD_RULE",
+    "AREA_TARGET_CARD_RULE",
     "BORROW_SWORD",
     "DISMANTLE",
     "DUEL",
@@ -2293,6 +2429,8 @@ __all__ = [
     "ArcheryUseOutcome",
     "AreaResponseCardRule",
     "AreaResponseUsePlan",
+    "AreaTargetCardRule",
+    "AreaTargetCardUsePlan",
     "AreaTrickUseOutcome",
     "BorrowSwordUseOutcome",
     "DuelCardRule",
@@ -2319,5 +2457,7 @@ __all__ = [
     "TrickRuleViolation",
     "TrickUseOutcome",
     "TrickUseStatus",
+    "choose_target_area_card",
+    "require_area_trick_target",
     "resolve_nullification",
 ]
