@@ -16,6 +16,7 @@ from generals import (
     SunQuan,
     XiahouDun,
     ZhangFei,
+    ZhaoYun,
     ZhenJi,
     ZhouYu,
 )
@@ -53,6 +54,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
         ZhenJi,
         DiaoChan,
         LvBu,
+        ZhaoYun,
     )
     assert all(issubclass(general, General) for general in classes)
     assert [(general.name, general.id, general.max_health) for general in classes] == [
@@ -66,6 +68,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
         ("甄姬", "standard.zhen_ji", 3),
         ("貂蝉", "standard.diao_chan", 3),
         ("吕布", "standard.lv_bu", 4),
+        ("赵云", "standard.zhao_yun", 4),
     ]
 
     bundle = fixture_bundle()
@@ -100,6 +103,7 @@ def test_each_general_module_declares_exactly_one_top_level_general_class() -> N
         "sun_quan.py",
         "xia_hou_dun.py",
         "zhang_fei.py",
+        "zhao_yun.py",
         "zhen_ji.py",
         "zhou_yu.py",
     ]

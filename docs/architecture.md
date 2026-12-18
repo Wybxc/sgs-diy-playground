@@ -113,7 +113,7 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 ## 仍需补全的架构工作
 
-1. 规则 SDK 与领域层：低层 `RuleContext`/`SkillContext`、只读 `ReadOnlySkillContext`、发动作用域及行动已落地；十名已实现标准武将（含【甄姬·倾国】、【华佗·急救】两个响应转化技能，【华佗·青囊】主动回复技能，【貂蝉·闭月】阶段事件触发技能与【吕布·无双】响应次数修正技能）均已迁移到绑定 self 的 `@trigger/@view_as/@modifier/@active`，旧签名、旧双主动接口与 `ViewContext` 已移除，也不再导入引擎运行时或 fixture。仍需正式规则语义、更细窗口权限、泛型事件、完整弃牌/用牌/拼点/发动提交与次数生命周期、动态技能组合、查询专用类型及更多行动语义；当前领域实现不等于完整官方 SDK。`Skill` 元数据与统一 `SkillDef.capabilities` 已实现，但只是可组合 DSL 的结构首段。共享领域 `CommitCard` 已落地物理/转换逻辑牌的统一提交与归因事实，却不包含正式用牌请求、目标/费用校验、结算栈或最终弃置；这些仍是正式规则包必须补齐的工作。
+1. 规则 SDK 与领域层：低层 `RuleContext`/`SkillContext`、只读 `ReadOnlySkillContext`、发动作用域及行动已落地；十一名已实现标准武将（含【甄姬·倾国】、【华佗·急救】两个响应转化技能，【华佗·青囊】主动回复技能，【貂蝉·闭月】阶段事件触发技能，【吕布·无双】响应次数修正技能与【赵云·龙胆】出牌/响应双向转化技能）均已迁移到绑定 self 的 `@trigger/@view_as/@modifier/@active`，旧签名、旧双主动接口与 `ViewContext` 已移除，也不再导入引擎运行时或 fixture。仍需正式规则语义、更细窗口权限、泛型事件、完整弃牌/用牌/拼点/发动提交与次数生命周期、动态技能组合、查询专用类型及更多行动语义；当前领域实现不等于完整官方 SDK。`Skill` 元数据与统一 `SkillDef.capabilities` 已实现，但只是可组合 DSL 的结构首段。共享领域 `CommitCard` 已落地物理/转换逻辑牌的统一提交与归因事实，却不包含正式用牌请求、目标/费用校验、结算栈或最终弃置；这些仍是正式规则包必须补齐的工作。
 2. 作者体验：`Skill` 与统一 `SelectionSpec` 的通用值/己方牌元素过滤、数量、可选取消、handler 和提交前参数入口已落地首段；[可语义组合 DSL 提案](proposals/semantic-composability-dsl.md)中的其他部分仍是目标：公开关系解释与剪枝、依赖选择、只读领域集合、Cost/UsageAccount/History、Conversion/UseRequest、类型化 RuleQuery/Constraint/Permission/Exemption 与 Outcome/Editor。须先窄接口并结合正式规则验证，不能把 `RuleContext` 堆成第二运行时。较新真实武将按[扩展性夹具清单](proposals/newer-general-fixtures.md)逐项实施，已有原版荀攸「智愚」探针，不代表界一将成名或正式覆盖已落地。
 3. 卡牌定义与牌堆构建器：当前扩展包的 `cards` 只是已实现牌名声明；牌面文本、效果绑定、目标参数、完整牌堆 manifest 还没建模。
 4. 实验门禁：`sgs.experiment.admission` 已有静态义务清单、摘要绑定、缺口报告和 `require()` 拒绝入口，真实候选清单为 0/130 覆盖，候选义务虽已覆盖各类别，但规则集尚未冻结且没有正式实现证据；仍需冻结 S0 清单、绑定实际测试运行与实现摘要，并由正式运行入口强制调用后才算完成。详见 [覆盖门禁](coverage-gate.md)。
