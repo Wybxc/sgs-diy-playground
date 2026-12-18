@@ -90,6 +90,12 @@ claim. It implements only the following closed behavior:
   positive fire or thunder damage propagate that same dealt amount and nature
   once to every other living chained player in living-seat order after the
   damaged player, then all chained marks are cleared;
+* a physical ``铁索连环`` may instead be recast in the user's entered play
+  phase: if the draw pile already has at least one card, the physical card is
+  moved from hand to discard and the top card is drawn. Recast is not a card
+  use or play, so it opens no ``CardUse``/``CardEffect`` identity or resolution
+  frame, no nullification window and no decision, and leaves Slash/Wine usage
+  marks unchanged;
 * a physical ``借刀杀人`` targets one other living player with positive
   health who has one supported weapon equipped, plus a victim who is another
   living player with positive health within that target's current weapon
@@ -118,9 +124,9 @@ claim. It implements only the following closed behavior:
   resolved trick settles with no card moved. The trick always settles to
   discard when its flow finishes.
 
-The slice is closed over unimplemented rules: granted skills, equipment other
-than a single equipped 八卦阵, judgment-area and removed-zone cards and a
-non-empty processing zone are rejected before commitment. Other tricks,
+The slice is closed over unimplemented rules: granted skills, equipment
+outside ``PRODUCTION_EQUIPMENT_KINDS``, judgment-area and removed-zone cards
+and a non-empty processing zone are rejected before commitment. Other tricks,
 skills, different nullification
 variants and recycling the discard pile when the draw pile is short are not
 implemented.
@@ -402,6 +408,21 @@ class IronChainUseOutcome:
     effects: tuple[CardEffect, ...]
     results: tuple[IronChainTargetOutcome, ...]
     nullifications: tuple[NullificationUse, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class RecastOutcome:
+    """Typed observation of one completed 铁索连环 recast.
+
+     Recast is not a card use or play: it opens no ``CardUse``/``CardEffect``,
+     no resolution frame and no nullification window. ``card`` is the physical
+    Iron Chain moved from hand to discard and ``drawn`` is the one real card
+     then drawn from the top of the draw pile.
+    """
+
+    user: PlayerId
+    card: CardId
+    drawn: tuple[CardId, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -1358,6 +1379,32 @@ class TrickCardRules(ClosedPlayRules):
                 tuple(nullifications),
             )
 
+    async def recast_iron_chain(self, user: PlayerId, card: CardId) -> RecastOutcome:
+        """Recast a physical 铁索连环: move it to discard, then draw one card.
+
+        Recast is available only for a living user in their own entered play
+        phase holding the physical Iron Chain, with an empty processing zone
+        and at least one card already in the draw pile (no recycle). It is not
+        a card use: no ``CardUse``/``CardEffect``, resolution frame,
+        nullification window or decision is opened.
+        """
+
+        self._require_supported_table()
+        self._require_play_card(user, card, frozenset((IRON_CHAIN,)))
+        if not self._state.cards_in(ZoneRef(ZoneKind.DECK)):
+            msg = "Iron Chain recast needs a non-empty draw pile in this slice"
+            raise TrickRuleViolation(msg)
+        await self.runtime.move_cards(
+            (card,),
+            ZoneRef(ZoneKind.DISCARD),
+            reason="standard_military.tricks/recast-Iron-Chain",
+            actor=user,
+        )
+        drawn = await self.context.draw_with_recycle(
+            user, 1, reason="standard_military.tricks/recast-Iron-Chain draw"
+        )
+        return RecastOutcome(user, card, drawn)
+
     async def _resolve_forced_slash(
         self,
         attacker: PlayerId,
@@ -1869,6 +1916,7 @@ __all__ = [
     "NullificationUse",
     "PeachGardenTargetOutcome",
     "PeachGardenUseOutcome",
+    "RecastOutcome",
     "SavageTargetOutcome",
     "SavageUseOutcome",
     "TrickCardRules",

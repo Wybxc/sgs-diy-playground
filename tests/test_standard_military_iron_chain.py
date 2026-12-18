@@ -7,7 +7,7 @@ import pytest
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import CardId, PlayerId, ResolutionId
 from sgs.contracts.observation import DecisionRequest, Observation
-from sgs.contracts.trace import DecisionRecord
+from sgs.contracts.trace import DecisionRecord, EventRecord
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import DamageNature, describe
@@ -109,6 +109,10 @@ def _runtime(
 
 def _decisions(recorder: MemoryRecorder) -> list[DecisionRecord]:
     return [record for record in recorder.records if isinstance(record, DecisionRecord)]
+
+
+def _events(recorder: MemoryRecorder) -> list[EventRecord]:
+    return [record for record in recorder.records if isinstance(record, EventRecord)]
 
 
 def test_iron_chain_targets_choose_chain_and_unchain_with_identity_and_frames() -> None:
@@ -309,3 +313,107 @@ def test_illegal_iron_chain_requests_are_rejected_before_movement_and_leave_no_r
     assert state.snapshot() == before and len(recorder.records) == initial_records
     assert state.hand(P1) == (card, peach)
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+
+
+def test_recast_iron_chain_discards_it_then_draws_top_without_card_use() -> None:
+    runtime, rules, _basic, recorder, ids, responder = _runtime(
+        {1: (IRON_CHAIN, PEACH)}, seats=(1, 2)
+    )
+    state = runtime.state
+    iron_chain, peach = ids[1]
+    enter_play(runtime, 1, 1)
+    deck_before = state.cards_in(ZoneRef(ZoneKind.DECK))
+
+    outcome = drive(runtime, rules.recast_iron_chain(P1, iron_chain))
+
+    assert (outcome.user, outcome.card, outcome.drawn) == (P1, iron_chain, (deck_before[0],))
+    assert state.hand(P1) == (peach, deck_before[0])
+    assert state.cards_in(ZoneRef(ZoneKind.DECK)) == deck_before[1:]
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (iron_chain,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+    assert responder.asked == [] and _decisions(recorder) == []
+    assert [event.timing for event in _events(recorder)] == [
+        "cards_moved",
+        "cards_moved",
+        "cards_drawn",
+    ]
+    assert rules.context.resolutions.stack == ()
+
+
+def test_recast_iron_chain_can_repeat_and_never_asks_nullify_holders() -> None:
+    runtime, rules, _basic, recorder, ids, responder = _runtime(
+        {1: (IRON_CHAIN, IRON_CHAIN, PEACH), 2: (NULLIFY,)}, seats=(1, 2)
+    )
+    state = runtime.state
+    first, second, peach = ids[1]
+    enter_play(runtime, 1, 1)
+    deck_before = state.cards_in(ZoneRef(ZoneKind.DECK))
+
+    first_outcome = drive(runtime, rules.recast_iron_chain(P1, first))
+    second_outcome = drive(runtime, rules.recast_iron_chain(P1, second))
+
+    assert first_outcome.drawn == (deck_before[0],)
+    assert second_outcome.drawn == (deck_before[1],)
+    assert state.hand(P1) == (peach, deck_before[0], deck_before[1])
+    assert state.hand(P2) == (ids[2][0],)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (first, second)
+    assert state.cards_in(ZoneRef(ZoneKind.DECK)) == deck_before[2:]
+    assert responder.asked == [] and _decisions(recorder) == []
+    assert not any(event.timing == "card_committed" for event in _events(recorder))
+
+
+_RECAST_ILLEGAL_CASES = [
+    ("wrong-phase", "own entered play phase"),
+    ("wrong-player", "own entered play phase"),
+    ("wrong-hand", "not in the user's hand"),
+    ("wrong-face", "does not accept the physical card face"),
+    ("unknown-card", "unknown physical card"),
+]
+
+
+@pytest.mark.parametrize(("method", "message"), _RECAST_ILLEGAL_CASES)
+def test_illegal_recast_requests_are_rejected_before_movement_and_leave_no_records(
+    method: str, message: str
+) -> None:
+    runtime, rules, _basic, recorder, ids, _responder = _runtime(
+        {1: (IRON_CHAIN, PEACH), 2: (PEACH,)}, seats=(1, 2)
+    )
+    state = runtime.state
+    iron_chain, peach = ids[1]
+    enter_play(runtime, 1, 1)
+    if method == "wrong-phase":
+        state.current_phase = "discard"
+        program = rules.recast_iron_chain(P1, iron_chain)
+    elif method == "wrong-player":
+        program = rules.recast_iron_chain(P2, ids[2][0])
+    elif method == "wrong-hand":
+        program = rules.recast_iron_chain(P1, ids[2][0])
+    elif method == "wrong-face":
+        program = rules.recast_iron_chain(P1, peach)
+    else:
+        program = rules.recast_iron_chain(P1, CardId(999))
+    before = state.snapshot()
+    initial_records = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match=message):
+        drive(runtime, program)
+    assert state.snapshot() == before and len(recorder.records) == initial_records
+    assert state.hand(P1) == (iron_chain, peach)
+
+
+def test_recast_iron_chain_rejects_empty_draw_pile_even_with_nonempty_discard() -> None:
+    runtime, rules, _basic, recorder, ids, _responder = _runtime(
+        {1: (IRON_CHAIN, PEACH)}, seats=(1, 2)
+    )
+    state = runtime.state
+    iron_chain, peach = ids[1]
+    state.move_cards(state.cards_in(ZoneRef(ZoneKind.DECK)), ZoneRef(ZoneKind.DISCARD))
+    enter_play(runtime, 1, 1)
+    before = state.snapshot()
+    initial_records = len(recorder.records)
+
+    with pytest.raises(TrickRuleViolation, match="non-empty draw pile"):
+        drive(runtime, rules.recast_iron_chain(P1, iron_chain))
+
+    assert state.snapshot() == before and len(recorder.records) == initial_records
+    assert state.hand(P1) == (iron_chain, peach)
