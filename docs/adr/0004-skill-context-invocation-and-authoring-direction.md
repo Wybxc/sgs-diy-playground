@@ -945,3 +945,11 @@ ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。
 - **判定结果。** `resolve_delayed_trick_judgment` 对【闪电】判定为黑桃 2–9 时经 `ClosedPlayRules._deal_production_damage(None, player, 3, nature=DamageNature.THUNDER, card=card)` 走共享生产伤害解析，因此真实产生伤害事件、连环传导、防具修正与濒死/死亡流程；伤害结算后若实体牌仍在判定区（即未因致命死亡被共享清理弃置）则移入弃牌堆。判定失败时将实体牌移往下一名合法存活目标判定区，跳过死者与已有【闪电】者，无合法目标则弃置。`DelayedTrickResolution` 新增 `damage` 与 `moved_to`；`delayed_trick.resolved` 载荷新增 `damage_dealt` 与 `moved_to`。致命【闪电】使共享死亡清理弃置剩余判定区牌，`resolve_judge_phase` 在拥有者死亡后停止处理剩余牌。
 - **范围与验证。** 判定阶段无懈窗口、改判、同时机触发排序、正式死亡窗口与技能无懈仍不在切片。新增 7 项测试覆盖【闪电】动作目标自身与非法拒绝、取消后的下一合法目标转移及无目标弃置、成功 3 点雷电伤害与事件、失败转移跳过死者/已有闪电及无目标弃置、致命死亡清理与判定阶段停止、雷电连环传导。全套 **885 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
 
+### 102. 武器【青龙偃月刀】后续【杀】效果（2026-12-18，生产规则层能力，尚未准入）
+
+本次为生产规则层接入第八种候选武器【青龙偃月刀】；为避免未实现该效果的原型误接纳，几何层将原型候选武器表与生产武器表分离。
+
+- **候选档案与查询分离。** `geometry.py` 保留 `weapon_effects`／`candidate_weapon_names`／`equipped_weapon` 的七个原型候选；新增解析校验【青龙偃月刀】manifest 条目（范围 3、可选、触发 `after_owner_slash_negated_by_dodge`、`use_another_slash_on_that_character`、忽略距离与待决目标限制）到 `production_weapon_effects`，并新增 `equipped_production_weapon`／`equipped_production_weapon_card` 供生产规则读取；`EquippedWeapon` 新增 `follow_up_slash_on_evade`（默认 `False`）。`PRODUCTION_EQUIPMENT_KINDS` 与 `EquipmentCardRules` 接纳【青龙偃月刀】入武器槽，生产【杀】、武器次数查询、区域锦囊/武器转移和【借刀杀人】改用生产查询，原型查询仍拒绝该武器。
+- **后续【杀】结算。** 在 `SlashUsePlan` 的实质抵消分支（含实体【闪】与红【八卦阵】虚拟【闪】，排除防具无效与【贯石斧】强制伤害分支），经 `CardRequest` 向拥有者请求另一张实体【杀】面；拥有者拒绝或手中无【杀】则不询问/不追加。选择后请求的牌先经共享提交，再以已提交 `UseCardRequest` 走共享 `use_card`，权限继承外层豁免并追加 `PLAY_PHASE`／`TARGET_RANGE`／`USE_LIMIT`，目标固定为原目标。嵌套【杀】结算记录于 `BasicUseOutcome.follow_up_slash`；外层保持 `EVADED` 并记录原抵消；若嵌套【杀】再被抵消且仍有【杀】则可递归继续。`ForcedSlash.follow_up_slash` 同步映射【借刀杀人】强制【杀】的后续结果。
+- **范围与验证。** 目标限制的后续时点语义、其他技能/武器交互与正式触发窗仍未冻结。新增 7 项测试覆盖生产档案与装备使用、接受后续【杀】伤害与弃置顺序、拒绝保留手牌、无第二张【杀】不询问、未被抵消不触发、二次抵消递归与【借刀杀人】强制【杀】集成；全套 **892 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
+

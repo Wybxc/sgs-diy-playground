@@ -4,7 +4,7 @@ This module is rule-layer production code on the target deck, not the
 simulation prototype and not an admission claim. It implements only the
 supported equipment faces listed by ``PRODUCTION_EQUIPMENT_KINDS`` (the
 candidate armors 八卦阵/仁王盾/藤甲/白银狮子, candidate weapons
-古锭刀/诸葛连弩/寒冰剑/贯石斧/青釭剑/麒麟弓/朱雀羽扇, and the seven candidate
+古锭刀/诸葛连弩/寒冰剑/贯石斧/青釭剑/麒麟弓/朱雀羽扇/青龙偃月刀, and the seven candidate
 offensive/defensive mounts): in
 their own entered ``play`` phase a living player may use a physical supported
 card into its slot. The card is committed through the shared ``CommitCard``
@@ -45,6 +45,7 @@ GUAN_SHI_AXE = "贯石斧"
 HANBING_SWORD = "寒冰剑"
 QILIN = "麒麟弓"
 QINGGANG = "青釭剑"
+QINGLONG = "青龙偃月刀"
 SILVER_LION = "白银狮子"
 ZHUQUE_FAN = "朱雀羽扇"
 ZHUGE_CROSSBOW = "诸葛连弩"
@@ -58,6 +59,7 @@ _EQUIP_REASON_NAMES: dict[str, str] = {
     "古锭刀": "GuDingDao",
     "诸葛连弩": "ZhugeCrossbow",
     "寒冰剑": "IceSword",
+    "青龙偃月刀": "QinglongBlade",
     "贯石斧": "GuanShiAxe",
     "青釭剑": "QinggangSword",
     "麒麟弓": "QilinBow",
@@ -255,6 +257,7 @@ __all__ = [
     "HANBING_SWORD",
     "QILIN",
     "QINGGANG",
+    "QINGLONG",
     "SILVER_LION",
     "ZHUGE_CROSSBOW",
     "ZHUQUE_FAN",

@@ -2,18 +2,21 @@
 
 Only the normalized static values in the target equipment, mount and weapon
 manifests are interpreted: living-seat base distance, directional mount ±1
-deltas with a floor of one, printed attack ranges, and seven narrow
-self-contained weapon effects (诸葛连弩 removing its owner's Slash use limit,
-古锭刀 adding one damage to its owner's Slash against a handless target,
-寒冰剑 offering its owner an optional damage prevention to discard up to two
-target cards sequentially, 贯石斧 offering its owner an optional discard of
-two cards to force damage after the Slash is evaded, 青釭剑 ignoring the
-target's armor for its owner's Slash, 麒麟弓 offering its owner an optional
-discard of one target mount after Slash damage, and 朱雀羽扇 offering to
-change its owner's normal Slash nature to fire). The remaining
-weapon effects, armor and treasure effects, skills, replacement timing and
-formal precedence are not implemented here. These values remain candidate
-rules, not frozen official semantics or admission evidence.
+deltas with a floor of one, printed attack ranges, seven narrow prototype
+weapon effects (诸葛连弩 removing its owner's Slash use limit, 古锭刀 adding
+one damage to its owner's Slash against a handless target, 寒冰剑 offering its
+owner an optional damage prevention to discard up to two target cards
+sequentially, 贯石斧 offering its owner an optional discard of two cards to
+force damage after the Slash is evaded, 青釭剑 ignoring the target's armor for
+its owner's Slash, 麒麟弓 offering its owner an optional discard of one target
+mount after Slash damage, and 朱雀羽扇 offering to change its owner's normal
+Slash nature to fire), plus one production-only weapon effect: 青龙偃月刀
+offering its owner an optional follow-up Slash on the same target after the
+Slash is evaded (``equipped_production_weapon`` admits it while the prototype
+``equipped_weapon`` query still rejects it). The remaining weapon effects,
+armor and treasure effects, skills, replacement timing and formal precedence
+are not implemented here. These values remain candidate rules, not frozen
+official semantics or admission evidence.
 """
 
 from __future__ import annotations
@@ -44,6 +47,10 @@ MOUNT_MANIFEST = (
 WEAPON_MANIFEST = MOUNT_MANIFEST.with_name("weapon-effects.target.json")
 EQUIPMENT_MANIFEST = MOUNT_MANIFEST.with_name("equipment-profiles.target.json")
 _CANDIDATE_STATUS = "normalized-pending-cross-review"
+_PROTOTYPE_WEAPON_NAMES = frozenset(
+    {"诸葛连弩", "古锭刀", "寒冰剑", "贯石斧", "青釭剑", "麒麟弓", "朱雀羽扇"}
+)
+_PRODUCTION_WEAPON_NAMES = _PROTOTYPE_WEAPON_NAMES | {"青龙偃月刀"}
 
 
 class EquipmentGeometryError(ValueError):
@@ -59,6 +66,7 @@ class _WeaponEffects:
     changes_normal_slash_to_fire: bool
     prevent_slash_damage_discard_count: int
     forces_damage_after_evade: bool
+    follow_up_slash_on_evade: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +74,7 @@ class _Catalog:
     kinds: Mapping[str, str]
     weapon_ranges: Mapping[str, int]
     weapon_effects: Mapping[str, _WeaponEffects]
+    production_weapon_effects: Mapping[str, _WeaponEffects]
     mount_deltas: Mapping[str, int]
 
 
@@ -132,6 +141,7 @@ def _catalog() -> _Catalog:
         raise EquipmentGeometryError("unsupported weapon candidate manifest")
     weapon_ranges: dict[str, int] = {}
     weapon_effects: dict[str, _WeaponEffects] = {}
+    production_weapon_effects: dict[str, _WeaponEffects] = {}
     raw_weapons = weapons.get("entries")
     if not isinstance(raw_weapons, list):
         raise EquipmentGeometryError("weapon candidate manifest has no entries list")
@@ -286,7 +296,43 @@ def _catalog() -> _Catalog:
                 prevent_slash_damage_discard_count=0,
                 forces_damage_after_evade=False,
             )
+        elif name == "青龙偃月刀":
+            if (
+                entry.get("locked") is not False
+                or entry.get("trigger") != "after_owner_slash_negated_by_dodge"
+                or not isinstance(effect, dict)
+                or set(effect)
+                != {
+                    "optional",
+                    "ignore_distance",
+                    "target_restriction",
+                    "pending",
+                }
+                or effect.get("optional") != "use_another_slash_on_that_character"
+                or effect.get("ignore_distance") is not True
+                or effect.get("target_restriction") != "only_that_character_until_target_timing"
+                or not isinstance(effect.get("pending"), str)
+            ):
+                raise EquipmentGeometryError("unexpected candidate effect for 青龙偃月刀")
+            production_weapon_effects[name] = _WeaponEffects(
+                ignores_slash_limit=False,
+                empty_hand_slash_bonus=0,
+                ignores_target_armor=False,
+                discards_mount_on_slash_damage=False,
+                changes_normal_slash_to_fire=False,
+                prevent_slash_damage_discard_count=0,
+                forces_damage_after_evade=False,
+                follow_up_slash_on_evade=True,
+            )
+        if name in weapon_effects:
+            production_weapon_effects[name] = weapon_effects[name]
 
+    if set(production_weapon_effects) != _PRODUCTION_WEAPON_NAMES:
+        raise EquipmentGeometryError(
+            "supported production weapon entries are missing from manifest"
+        )
+    if set(weapon_effects) != _PROTOTYPE_WEAPON_NAMES:
+        raise EquipmentGeometryError("supported prototype weapon entries are missing from manifest")
     if set(mount_deltas) | set(weapon_ranges) != set(kinds) - {
         name for name, kind in kinds.items() if kind in {"armor", "treasure"}
     }:
@@ -295,6 +341,7 @@ def _catalog() -> _Catalog:
         MappingProxyType(kinds),
         MappingProxyType(weapon_ranges),
         MappingProxyType(weapon_effects),
+        MappingProxyType(production_weapon_effects),
         MappingProxyType(mount_deltas),
     )
 
@@ -478,6 +525,7 @@ class EquippedWeapon:
     changes_normal_slash_to_fire: bool
     prevent_slash_damage_discard_count: int
     forces_damage_after_evade: bool
+    follow_up_slash_on_evade: bool = False
 
 
 def is_supported_candidate_weapon(name: str) -> bool:
@@ -492,10 +540,9 @@ def candidate_weapon_names() -> frozenset[str]:
     return frozenset(_catalog().weapon_effects)
 
 
-def equipped_weapon_card(state: GameState, player: PlayerId) -> CardId | None:
-    """Return the physical supported weapon card equipped by a living player."""
-
-    weapon = equipped_weapon(state, player)
+def _equipped_weapon_card_for(
+    state: GameState, player: PlayerId, weapon: EquippedWeapon | None
+) -> CardId | None:
     if weapon is None:
         return None
     matches = tuple(
@@ -510,18 +557,27 @@ def equipped_weapon_card(state: GameState, player: PlayerId) -> CardId | None:
     return matches[0]
 
 
-def equipped_weapon(state: GameState, player: PlayerId) -> EquippedWeapon | None:
-    """Read one living player's supported candidate weapon, failing closed otherwise.
+def equipped_weapon_card(state: GameState, player: PlayerId) -> CardId | None:
+    """Return the physical prototype-supported weapon card equipped by a player."""
 
-    Unknown, duplicate or unsupported-effect weapons are rejected rather than
-    treated as plain stat sticks. With no weapon equipped this returns ``None``.
-    """
+    return _equipped_weapon_card_for(state, player, equipped_weapon(state, player))
 
+
+def equipped_production_weapon_card(state: GameState, player: PlayerId) -> CardId | None:
+    """Return the physical production-supported weapon card equipped by a player."""
+
+    return _equipped_weapon_card_for(state, player, equipped_production_weapon(state, player))
+
+
+def _equipped_weapon_for(
+    state: GameState, player: PlayerId, *, production: bool
+) -> EquippedWeapon | None:
     catalog = _catalog()
     breakdown = candidate_attack_range(state, player)
     if breakdown.weapon is None:
         return None
-    effects = catalog.weapon_effects.get(breakdown.weapon)
+    effects_map = catalog.production_weapon_effects if production else catalog.weapon_effects
+    effects = effects_map.get(breakdown.weapon)
     if effects is None:
         raise EquipmentGeometryError(
             f"weapon effect {breakdown.weapon!r} is outside the implemented candidate subset"
@@ -536,7 +592,28 @@ def equipped_weapon(state: GameState, player: PlayerId) -> EquippedWeapon | None
         changes_normal_slash_to_fire=effects.changes_normal_slash_to_fire,
         prevent_slash_damage_discard_count=effects.prevent_slash_damage_discard_count,
         forces_damage_after_evade=effects.forces_damage_after_evade,
+        follow_up_slash_on_evade=effects.follow_up_slash_on_evade,
     )
+
+
+def equipped_weapon(state: GameState, player: PlayerId) -> EquippedWeapon | None:
+    """Read one living player's prototype-supported weapon, failing closed otherwise.
+
+    Unknown, duplicate or unsupported-effect weapons are rejected rather than
+    treated as plain stat sticks. With no weapon equipped this returns ``None``.
+    """
+
+    return _equipped_weapon_for(state, player, production=False)
+
+
+def equipped_production_weapon(state: GameState, player: PlayerId) -> EquippedWeapon | None:
+    """Read one living player's production-supported weapon, failing closed otherwise.
+
+    This accepts the prototype candidate weapons plus the production-only
+    青龙偃月刀 follow-up Slash effect; the prototype query above still rejects it.
+    """
+
+    return _equipped_weapon_for(state, player, production=True)
 
 
 __all__ = [
@@ -554,6 +631,8 @@ __all__ = [
     "candidate_mount_names",
     "candidate_weapon_names",
     "equipped_mounts",
+    "equipped_production_weapon",
+    "equipped_production_weapon_card",
     "equipped_weapon",
     "equipped_weapon_card",
     "is_candidate_mount",

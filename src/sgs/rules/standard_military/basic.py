@@ -39,7 +39,13 @@ rules below and rejects any table state or request outside them:
   one mount card from the target's equipment zone (choosing among two mounts
   when both are present). An equipped 朱雀羽扇 offers the owner an optional
   confirm on a normal physical Slash to change its effective nature to fire
-  (skipping 藤甲's normal-Slash invalidation and gaining its fire bonus);
+  (skipping 藤甲's normal-Slash invalidation and gaining its fire bonus). An
+  equipped 青龙偃月刀 extends attack range to 3 and, after its owner's Slash is
+  evaded, offers the owner an optional nested use of another physical Slash
+  face from hand on the same target through the shared ``use_card`` path,
+  ignoring target distance and the per-turn Slash limit while preserving
+  inherited waivers (for example from 借刀杀人); the follow-up can itself
+  trigger again when evaded and is recorded as ``follow_up_slash``;
 * method-1 ``酒`` and play-phase ``桃`` as described by the normalized
   ``sn=121`` specification follow the same commit-first path. Wine may be used
   once per turn and arms this turn's next committed Slash, even if that Slash
@@ -66,11 +72,12 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 
-from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId
 from sgs.engine.state import Card, GameState
 from sgs.rules.domain import (
     CardEffect,
     CardOperation,
+    CardRequest,
     CardUse,
     CardUseSettlement,
     CommitCard,
@@ -78,6 +85,7 @@ from sgs.rules.domain import (
     DamageNature,
     DamageOutcome,
     RecoveryOutcome,
+    ResponsePurpose,
     RuleViolation,
     open_committed_use,
 )
@@ -90,9 +98,9 @@ from .capabilities import (
     SLASH_TARGET_EFFECT_SETTLED,
     resolve_slash_invalidation,
 )
-from .geometry import EquippedWeapon, equipped_weapon
+from .geometry import EquippedWeapon, equipped_production_weapon
 from .play import ClosedPlayRules
-from .usage import UseCardRequest, UseWaiver, use_card
+from .usage import UseCardRequest, UsePermission, UseWaiver, use_card
 
 SLASH = "杀"
 FIRE_SLASH = "火杀"
@@ -190,6 +198,7 @@ class BasicUseOutcome:
     forced_by: str | None = None
     discarded_cards: tuple[CardId, ...] = ()
     evaded: bool = False
+    follow_up_slash: BasicUseOutcome | None = None
 
 
 def seat_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -213,6 +222,67 @@ def _usage_mark(rules: ClosedPlayRules, user: PlayerId, key: str) -> int:
 
 def _set_usage_mark(rules: ClosedPlayRules, user: PlayerId, key: str, value: int) -> None:
     rules.runtime.set_mark(user, USAGE_NAMESPACE, f"{key}:{rules._state.turn_number}:{user}", value)
+
+
+async def _resolve_qinglong_blade_follow_up(
+    rules: ClosedPlayRules,
+    *,
+    permission: UsePermission,
+    user: PlayerId,
+    target: PlayerId,
+    weapon: EquippedWeapon | None,
+    source_card: CardId,
+    source_use: CardUseId,
+    source_effect: CardEffectId,
+) -> BasicUseOutcome | None:
+    """Offer 青龙偃月刀's optional follow-up Slash on the same target."""
+
+    if weapon is None or not weapon.follow_up_slash_on_evade:
+        return None
+    state = rules._state
+    target_state = state.players.get(target)
+    if target_state is None or not target_state.alive or target_state.health <= 0:
+        return None
+    response = await rules.context.request_card(
+        CardRequest(
+            player=user,
+            names=SLASH_FACES,
+            operation=CardOperation.USE,
+            prompt=(
+                f"是否发动【青龙偃月刀】，对{rules.context.player_name(target)}再使用一张【杀】？"
+            ),
+            options_prompt="请选择要使用的【杀】",
+            label_prefix="使用",
+            reason="standard_military.weapon/qinglong_blade",
+            commit_reason="standard_military.weapon/qinglong_blade-use-Slash",
+            purpose=ResponsePurpose.SLASH_USE,
+            source_card=source_card,
+            source_use=source_use,
+            source_effect=source_effect,
+            beneficiary=user,
+        )
+    )
+    if response is None:
+        return None
+    follow_permission = UsePermission(
+        permission.waivers
+        | frozenset((UseWaiver.PLAY_PHASE, UseWaiver.TARGET_RANGE, UseWaiver.USE_LIMIT))
+    )
+    execution = await use_card(
+        rules,
+        UseCardRequest.for_committed(
+            response,
+            user=user,
+            targets=(target,),
+            reason="standard_military.weapon/qinglong_blade-Slash",
+            permission=follow_permission,
+        ),
+    )
+    follow_up = execution.outcome
+    if not isinstance(follow_up, BasicUseOutcome):
+        msg = "Slash card rule returned an unexpected outcome"
+        raise rules.violation(msg)
+    return follow_up
 
 
 @dataclass(frozen=True, slots=True)
@@ -356,6 +426,16 @@ class SlashUsePlan:
                             evaded=evaded,
                         )
                     else:
+                        follow_up = await _resolve_qinglong_blade_follow_up(
+                            rules,
+                            permission=request.permission,
+                            user=user,
+                            target=target,
+                            weapon=weapon,
+                            source_card=primary_material,
+                            source_use=settlement.use.id,
+                            source_effect=effect.id,
+                        )
                         outcome = BasicUseOutcome(
                             BasicUseStatus.EVADED,
                             user,
@@ -369,6 +449,7 @@ class SlashUsePlan:
                             bagua=answered.bagua,
                             nature_changed_by=nature_changed_by,
                             evaded=evaded,
+                            follow_up_slash=follow_up,
                         )
                 elif invalidated_by is None and answered is not None:
                     prevention = await rules._resolve_hanbing_sword_prevention(
@@ -612,7 +693,7 @@ class SlashCardRule:
         if target == user:
             msg = "Slash target must be another living player with positive health"
             raise rules.violation(msg)
-        weapon = equipped_weapon(state, user)
+        weapon = equipped_production_weapon(state, user)
         if not request.permission.waives(UseWaiver.TARGET_RANGE):
             attack_range = rules.context.queries.attack_range(user)
             if rules.context.queries.distance(user, target) > attack_range:

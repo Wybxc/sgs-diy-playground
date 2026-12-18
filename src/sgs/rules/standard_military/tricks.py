@@ -181,7 +181,11 @@ from sgs.rules.domain import (
 
 from .armor import BaguaJudgment
 from .basic import EVADE, SLASH_FACES, BasicUseOutcome
-from .geometry import EquipmentGeometryError, equipped_weapon, equipped_weapon_card
+from .geometry import (
+    EquipmentGeometryError,
+    equipped_production_weapon,
+    equipped_production_weapon_card,
+)
 from .play import (
     ClosedPlayRules,
     armor_invalidates_area_trick_card,
@@ -493,7 +497,9 @@ class ForcedSlash:
     still records that the Evade or red 八卦阵 judgment occurred).
     ``discarded_cards`` lists cards discarded by the active weapon effect
     (target cards for 寒冰剑; attacker cost cards for 贯石斧) and ``recovery``
-    records any 白银狮子 loss recovery they triggered.
+    records any 白银狮子 loss recovery they triggered. ``follow_up_slash``
+    mirrors the nested Slash outcome used by an equipped 青龙偃月刀 after this
+    Slash was evaded (otherwise ``None``).
     """
 
     attacker: PlayerId
@@ -513,6 +519,7 @@ class ForcedSlash:
     forced_by: str | None = None
     discarded_cards: tuple[CardId, ...] = ()
     recovery: RecoveryOutcome | None = None
+    follow_up_slash: BasicUseOutcome | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1825,6 +1832,7 @@ async def resolve_forced_slash(
         forced_by=outcome.forced_by,
         discarded_cards=outcome.discarded_cards,
         recovery=outcome.recovery,
+        follow_up_slash=outcome.follow_up_slash,
     )
 
 
@@ -1928,10 +1936,10 @@ class BorrowSwordCardRule:
         ):
             return None
         try:
-            weapon = equipped_weapon(state, target)
+            weapon = equipped_production_weapon(state, target)
             if weapon is None:
                 return None
-            return equipped_weapon_card(state, target)
+            return equipped_production_weapon_card(state, target)
         except EquipmentGeometryError:
             return None
 
@@ -2009,13 +2017,13 @@ class BorrowSwordCardRule:
             msg = "Borrow Sword target must be another living player with positive health"
             raise rules.violation(msg)
         try:
-            weapon = equipped_weapon(state, target)
+            weapon = equipped_production_weapon(state, target)
         except EquipmentGeometryError as error:
             raise rules.violation(str(error)) from None
         if weapon is None:
             msg = "Borrow Sword target must have an equipped supported weapon in this slice"
             raise rules.violation(msg)
-        weapon_card = equipped_weapon_card(state, target)
+        weapon_card = equipped_production_weapon_card(state, target)
         if weapon_card is None:
             msg = "Borrow Sword target must have an equipped supported weapon in this slice"
             raise rules.violation(msg)
@@ -2772,7 +2780,7 @@ class TrickCardRules(ClosedPlayRules):
         ):
             msg = "Borrow Sword target must be another living player with positive health"
             raise TrickRuleViolation(msg)
-        weapon = equipped_weapon(state, target)
+        weapon = equipped_production_weapon(state, target)
         if weapon is None:
             msg = "Borrow Sword target must have an equipped supported weapon in this slice"
             raise TrickRuleViolation(msg)

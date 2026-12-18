@@ -63,8 +63,8 @@ from .geometry import (
     candidate_attack_range,
     candidate_distance,
     candidate_mount_names,
-    equipped_weapon,
-    equipped_weapon_card,
+    equipped_production_weapon,
+    equipped_production_weapon_card,
     printed_mount_kind,
 )
 
@@ -93,6 +93,7 @@ PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
     "古锭刀": "weapon",
     "诸葛连弩": "weapon",
     "寒冰剑": "weapon",
+    "青龙偃月刀": "weapon",
     "贯石斧": "weapon",
     "青釭剑": "weapon",
     "麒麟弓": "weapon",
@@ -175,7 +176,7 @@ class StandardMilitaryQueryProvider:
         if name != "杀":
             return None
         try:
-            weapon = equipped_weapon(state, player)
+            weapon = equipped_production_weapon(state, player)
         except EquipmentGeometryError as error:
             raise RuleViolation(str(error)) from error
         limit = 1
@@ -354,7 +355,8 @@ class TableValidator:
                 msg = (
                     "this production slice does not implement equipment other than one "
                     "supported armor (八卦阵/仁王盾/藤甲/白银狮子), one supported weapon "
-                    "(古锭刀/诸葛连弩/寒冰剑/贯石斧/青釭剑/麒麟弓/朱雀羽扇), one offensive and one "
+                    "(古锭刀/诸葛连弩/寒冰剑/贯石斧/青釭剑/麒麟弓/朱雀羽扇/青龙偃月刀), one "
+                    "offensive and one "
                     "defensive mount; judgment-area cards are limited to documented "
                     "delayed tricks and removed zones must be empty"
                 )
@@ -544,8 +546,8 @@ class ClosedPlayRules:
 
         if weapon is None or not weapon.ignores_target_armor:
             return None
-        weapon_card = equipped_weapon_card(self._state, attacker)
-        if weapon_card is None:  # pragma: no cover - validated by equipped_weapon
+        weapon_card = equipped_production_weapon_card(self._state, attacker)
+        if weapon_card is None:  # pragma: no cover - validated by equipment query
             msg = "a target-armor-disabling weapon must be physically equipped"
             raise self.violation(msg)
         return apply_qinggang_armor_disable(
