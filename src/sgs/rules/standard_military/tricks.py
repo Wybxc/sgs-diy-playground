@@ -1,5 +1,4 @@
-"""Production trick-use slice: 无中生有, 决斗, 南蛮入侵 and nested 无懈可击.
-
+"""Production trick-use slice: 无中生有, 决斗, 南蛮入侵, 桃园结义 and 无懈可击.
 
 This module is rule-layer production code on the real target deck and an
 empty ``RuleBook``; it is not the simulation prototype and not an admission
@@ -44,7 +43,14 @@ claim. It implements only the following closed behavior:
   target keeps their hand and suffers one point of normal damage from the
   user. Later targets resolve even when an earlier target's damage is lethal
   and enters dying, and the physical trick settles to discard only after all
-  targets finish.
+  targets finish;
+* a physical ``桃园结义`` targets every living player including the user, in
+  living-seat order starting from the user. Each target gets its own pending
+  ``CardEffect`` in that order and its own nullification window; an effective
+  nullification cancels the healing for that target only. An uncanceled
+  wounded target recovers one health through the recovery domain operation;
+  an uncanceled target already at full health is not an error and simply
+  recovers nothing. The trick settles to discard after every target finishes.
 
 The slice is closed over unimplemented rules: granted skills, equipment,
 judgment-area and removed-zone cards and a non-empty processing zone are
@@ -68,6 +74,7 @@ from sgs.rules.domain import (
     CommittedCard,
     DamageNature,
     DamageOutcome,
+    RecoveryOutcome,
     RuleViolation,
 )
 
@@ -77,6 +84,7 @@ from .play import ClosedPlayRules
 DUEL = "决斗"
 INSIGHT = "无中生有"
 NULLIFY = "无懈可击"
+PEACH_GARDEN = "桃园结义"
 SAVAGE = "南蛮入侵"
 INSIGHT_DRAW = 2
 
@@ -185,6 +193,43 @@ class SavageUseOutcome:
     use: CardUse
     effects: tuple[CardEffect, ...]
     results: tuple[SavageTargetOutcome, ...]
+    nullifications: tuple[NullificationUse, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class PeachGardenTargetOutcome:
+    """One target's settlement inside a 桃园结义 use.
+
+    ``effect`` is that target's own pending effect. ``canceled`` is true when
+    an effective 无懈可击 canceled this target's effect. Otherwise
+    ``recovery`` holds the recovery outcome for a wounded target or is
+    ``None`` when the target was already at full health.
+    """
+
+    target: PlayerId
+    effect: CardEffect
+    canceled: bool
+    recovery: RecoveryOutcome | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PeachGardenUseOutcome:
+    """Typed observation of one completed production 桃园结义 use.
+
+    ``targets`` are all living players at commitment time starting from the
+    user; ``effects`` and ``results`` follow the same order. ``nullifications``
+    lists every actually committed 无懈可击 across all target windows in
+    commitment order; each entry's negation effect names the target effect it
+    opposed via ``target_effect``.
+    """
+
+    status: TrickUseStatus
+    user: PlayerId
+    targets: tuple[PlayerId, ...]
+    committed: CommittedCard
+    use: CardUse
+    effects: tuple[CardEffect, ...]
+    results: tuple[PeachGardenTargetOutcome, ...]
     nullifications: tuple[NullificationUse, ...] = ()
 
 
@@ -422,6 +467,18 @@ class TrickCardRules(ClosedPlayRules):
             duel_slashes=played,
         )
 
+    def _living_from(self, start: PlayerId) -> tuple[PlayerId, ...]:
+        """Return living players in seat order starting at ``start``, wrapping."""
+
+        state = self._state
+        living = tuple(
+            player.id
+            for player in sorted(state.players.values(), key=lambda item: item.seat)
+            if player.alive
+        )
+        index = living.index(start)
+        return living[index:] + living[:index]
+
     async def use_savage(self, user: PlayerId, card: CardId) -> SavageUseOutcome:
         """Commit 南蛮入侵 and resolve every other living player in seat order.
 
@@ -438,14 +495,8 @@ class TrickCardRules(ClosedPlayRules):
 
         self._require_supported_table()
         self._require_play_card(user, card, frozenset((SAVAGE,)))
-        state = self._state
-        living = tuple(
-            player.id
-            for player in sorted(state.players.values(), key=lambda item: item.seat)
-            if player.alive
-        )
-        index = living.index(user)
-        targets = living[index + 1 :] + living[:index]
+        living = self._living_from(user)
+        targets = living[1:]
         if not targets:
             msg = "南蛮入侵 needs at least one other living player as a target"
             raise TrickRuleViolation(msg)
@@ -508,15 +559,79 @@ class TrickCardRules(ClosedPlayRules):
             tuple(nullifications),
         )
 
+    async def use_peach_garden(self, user: PlayerId, card: CardId) -> PeachGardenUseOutcome:
+        """Commit 桃园结义 and settle every living player starting with the user.
+
+        Targets are all living players in living-seat order starting from the
+        user (who is included). Each target gets its own pending effect and
+        before-effect 无懈可击 window; an effective nullification cancels only
+        that target's healing. An uncanceled wounded target recovers one
+        health through the recovery domain operation; an uncanceled target
+        already at full health simply recovers nothing. The trick settles to
+        discard after every target finishes.
+        """
+
+        self._require_supported_table()
+        self._require_play_card(user, card, frozenset((PEACH_GARDEN,)))
+        targets = self._living_from(user)
+        committed = await self.context.commit_card(
+            user,
+            PEACH_GARDEN,
+            (card,),
+            reason="standard_military.tricks/use-Peach-Garden",
+        )
+        ledger = self.context.card_uses
+        use = ledger.open_use(committed.logical, user, targets=targets)
+        effects: list[CardEffect] = []
+        results: list[PeachGardenTargetOutcome] = []
+        nullifications: list[NullificationUse] = []
+        state = self._state
+        for order, target in enumerate(targets):
+            effect = ledger.open_effect(use, target=target, order=order)
+            effects.append(effect)
+            canceled, chain = await self._resolve_nullification(effect)
+            nullifications.extend(chain)
+            if canceled:
+                ledger.close_effect(effect)
+                results.append(PeachGardenTargetOutcome(target, effect, canceled=True))
+                continue
+            player = state.players[target]
+            recovery: RecoveryOutcome | None = None
+            if player.alive and player.health < player.max_health:
+                recovery = await self.context.recover_health(
+                    target,
+                    1,
+                    reason="standard_military.tricks/Peach-Garden recovery",
+                    actor=user,
+                )
+            ledger.close_effect(effect)
+            results.append(
+                PeachGardenTargetOutcome(target, effect, canceled=False, recovery=recovery)
+            )
+        await self._discard(card, user, summary="Peach Garden resolved; settled to discard")
+        return PeachGardenUseOutcome(
+            TrickUseStatus.RESOLVED,
+            user,
+            targets,
+            committed,
+            use,
+            tuple(effects),
+            tuple(results),
+            tuple(nullifications),
+        )
+
 
 __all__ = [
     "DUEL",
     "INSIGHT",
     "INSIGHT_DRAW",
     "NULLIFY",
+    "PEACH_GARDEN",
     "SAVAGE",
     "DuelSlash",
     "NullificationUse",
+    "PeachGardenTargetOutcome",
+    "PeachGardenUseOutcome",
     "SavageTargetOutcome",
     "SavageUseOutcome",
     "TrickCardRules",

@@ -39,6 +39,7 @@ from sgs.rules.standard_military.tricks import (
     DUEL,
     INSIGHT,
     NULLIFY,
+    PEACH_GARDEN,
     SAVAGE,
     DuelSlash,
     TrickCardRules,
@@ -1588,6 +1589,199 @@ def test_illegal_savage_requests_are_rejected_before_movement_and_leave_no_recor
     assert state.snapshot() == before and len(recorder.records) == initial_records
     assert state.hand(P1) == (savage, peach)
     assert state.hand(P2) == (other_savage,)
+
+
+def test_peach_garden_heals_living_players_from_user_and_skips_full_health() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (PEACH_GARDEN, PEACH), 2: (PEACH,), 3: (PEACH,)})
+    state = runtime.state
+    state.players[P1].health = 3
+    state.players[P2].health = 4
+    state.players[P3].health = 2
+    enter_play(runtime, 1, 1)
+    garden, retained = ids[1]
+    p2_card = ids[2][0]
+    p3_card = ids[3][0]
+
+    outcome = drive(runtime, rules.use_peach_garden(P1, garden))
+
+    assert outcome.status is TrickUseStatus.RESOLVED
+    assert (outcome.user, outcome.targets) == (P1, (P1, P2, P3))
+    assert outcome.committed.logical.name == PEACH_GARDEN
+    assert outcome.committed.logical.operation is CardOperation.USE
+    assert outcome.committed.logical.materials == (garden,)
+    assert not outcome.committed.logical.virtual
+    assert outcome.nullifications == ()
+    assert outcome.use.targets == (P1, P2, P3) and outcome.use.user == P1
+    assert [effect.target for effect in outcome.effects] == [P1, P2, P3]
+    assert [effect.order for effect in outcome.effects] == [0, 1, 2]
+    assert all(effect.use == outcome.use.id for effect in outcome.effects)
+    assert [(result.target, result.canceled) for result in outcome.results] == [
+        (P1, False),
+        (P2, False),
+        (P3, False),
+    ]
+    first, full, third = outcome.results
+    assert first.recovery is not None
+    assert (
+        first.recovery.target,
+        first.recovery.requested,
+        first.recovery.health_before,
+        first.recovery.health_after,
+        first.recovery.recovered,
+    ) == (P1, 1, 3, 4, 1)
+    assert full.recovery is None
+    assert third.recovery is not None
+    assert (third.recovery.health_before, third.recovery.health_after) == (2, 3)
+    assert (state.players[P1].health, state.players[P2].health, state.players[P3].health) == (
+        4,
+        4,
+        3,
+    )
+    assert state.hand(P1) == (retained,) and state.hand(P2) == (p2_card,)
+    assert state.hand(P3) == (p3_card,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (garden,)
+    assert state.invariant_violations() == []
+    assert _decisions(recorder) == []
+    healed = [event for event in _events(recorder) if event.timing == "healed"]
+    assert [
+        (
+            event.actor,
+            event.targets,
+            event.payload["before"],
+            event.payload["after"],
+            event.payload["recovered"],
+        )
+        for event in healed
+    ] == [(P1, (P1,), 3, 4, 1), (P1, (P3,), 2, 3, 1)]
+    ledger = rules.context.card_uses
+    assert all(
+        ledger.effect(effect.id) == effect and not ledger.is_pending(effect)
+        for effect in outcome.effects
+    )
+
+
+def test_peach_garden_targets_start_at_user_and_wrap_skipping_dead() -> None:
+    runtime, rules, _recorder, ids = _runtime(
+        {1: (PEACH,), 2: (), 3: (PEACH_GARDEN,), 4: (PEACH,)}, seats=(1, 2, 3, 4)
+    )
+    state = runtime.state
+    state.players[P1].health = 2
+    state.players[P2].alive = False
+    state.players[P3].health = 3
+    state.players[P4].health = 1
+    enter_play(runtime, 3, 1)
+
+    outcome = drive(runtime, rules.use_peach_garden(P3, ids[3][0]))
+
+    assert outcome.targets == (P3, P4, P1)
+    assert [effect.target for effect in outcome.effects] == [P3, P4, P1]
+    assert [result.target for result in outcome.results] == [P3, P4, P1]
+    assert (state.players[P3].health, state.players[P4].health, state.players[P1].health) == (
+        4,
+        2,
+        3,
+    )
+    assert state.players[P2].health == 4 and not state.players[P2].alive
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (ids[3][0],)
+
+
+def test_peach_garden_at_full_health_is_legal_and_heals_nothing() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (PEACH_GARDEN,), 2: ()}, seats=(1, 2))
+    state = runtime.state
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_peach_garden(P1, ids[1][0]))
+
+    assert outcome.status is TrickUseStatus.RESOLVED
+    assert outcome.targets == (P1, P2)
+    assert [result.recovery for result in outcome.results] == [None, None]
+    assert [result.canceled for result in outcome.results] == [False, False]
+    assert (state.players[P1].health, state.players[P2].health) == (4, 4)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (ids[1][0],)
+    assert [event for event in _events(recorder) if event.timing == "healed"] == []
+
+
+def test_peach_garden_per_target_nullification_cancels_only_that_targets_healing() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (PEACH_GARDEN,), 2: (NULLIFY,), 3: ()}
+    )
+    state = runtime.state
+    state.players[P1].health = 2
+    state.players[P2].health = 3
+    state.players[P3].health = 1
+    garden = ids[1][0]
+    p2_nullify = ids[2][0]
+    responder.script.extend([(P2, p2_nullify)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_peach_garden(P1, garden))
+
+    assert outcome.targets == (P1, P2, P3)
+    canceled, healed_p2, healed_p3 = outcome.results
+    assert canceled.target == P1 and canceled.canceled is True and canceled.recovery is None
+    assert healed_p2.target == P2 and healed_p2.canceled is False
+    assert healed_p2.recovery is not None and healed_p2.recovery.recovered == 1
+    assert healed_p3.target == P3 and healed_p3.canceled is False
+    assert healed_p3.recovery is not None and healed_p3.recovery.recovered == 1
+    assert (state.players[P1].health, state.players[P2].health, state.players[P3].health) == (
+        2,
+        4,
+        2,
+    )
+    [nullification] = outcome.nullifications
+    assert (nullification.user, nullification.card, nullification.effective) == (
+        P2,
+        p2_nullify,
+        True,
+    )
+    assert nullification.effect.target_effect == outcome.effects[0].id
+    assert state.hand(P2) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (p2_nullify, garden)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert responder.asked == [(P2, "是否使用一张【无懈可击】抵消【桃园结义】？")]
+    [decision] = _decisions(recorder)
+    assert decision.player == P2 and decision.accepted and decision.context == NULLIFY_REASON
+    healed = [event for event in _events(recorder) if event.timing == "healed"]
+    assert [event.targets for event in healed] == [(P2,), (P3,)]
+
+
+@pytest.mark.parametrize(
+    ("method", "message"),
+    [
+        ("wrong-phase", "own entered play phase"),
+        ("wrong-player", "own entered play phase"),
+        ("wrong-hand", "not in the user's hand"),
+        ("wrong-face", "does not accept the physical card face"),
+        ("unknown-card", "unknown physical card"),
+    ],
+)
+def test_illegal_peach_garden_requests_are_rejected_before_movement_and_leave_no_records(
+    method: str, message: str
+) -> None:
+    runtime, rules, recorder, ids = _runtime({1: (PEACH_GARDEN, PEACH), 2: (PEACH,)})
+    state = runtime.state
+    garden, peach = ids[1]
+    other_peach = ids[2][0]
+    enter_play(runtime, 1, 1)
+    if method == "wrong-phase":
+        state.current_phase = "discard"
+        program = rules.use_peach_garden(P1, garden)
+    elif method == "wrong-player":
+        program = rules.use_peach_garden(P2, other_peach)
+    elif method == "wrong-hand":
+        program = rules.use_peach_garden(P1, other_peach)
+    elif method == "wrong-face":
+        program = rules.use_peach_garden(P1, peach)
+    else:
+        program = rules.use_peach_garden(P1, CardId(999))
+    before = state.snapshot()
+    initial_records = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match=message):
+        drive(runtime, program)
+    assert state.snapshot() == before and len(recorder.records) == initial_records
+    assert state.hand(P1) == (garden, peach)
+    assert state.hand(P2) == (other_peach,)
 
 
 def test_successive_uses_allocate_distinct_use_and_effect_identities() -> None:
