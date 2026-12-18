@@ -239,9 +239,8 @@ class BasicCardRules(ClosedPlayRules):
             else:
                 msg = f"target is outside the attack range {attack_range} of this slice"
             raise BasicRuleViolation(msg)
-        if (weapon is None or not weapon.ignores_slash_limit) and self._mark(
-            user, "slash_used"
-        ) >= SLASH_LIMIT:
+        slash_limit = self.context.queries.use_limit(user, SLASH)
+        if slash_limit is not None and self._mark(user, "slash_used") >= slash_limit:
             msg = "this player has already used a Slash this turn"
             raise BasicRuleViolation(msg)
 
@@ -443,7 +442,8 @@ class BasicCardRules(ClosedPlayRules):
 
         self._require_supported_table()
         self._require_play_card(user, card, frozenset((WINE,)))
-        if self._mark(user, "wine_used") >= WINE_LIMIT:
+        wine_limit = self.context.queries.use_limit(user, WINE)
+        if wine_limit is not None and self._mark(user, "wine_used") >= wine_limit:
             msg = "this player has already used Wine method 1 this turn"
             raise BasicRuleViolation(msg)
 

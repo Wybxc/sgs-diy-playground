@@ -742,6 +742,16 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **验证与门禁。** 扩展 `tests/test_card_request.py` 构造校验（默认语境、合法语境字段、非法 purpose 与布尔/非正字段拒绝）及 `tests/test_standard_military_equipment_capabilities.py` 的非 EVADE purpose 不贡献八卦阵 offer 断言；全部既有回归通过，全套 **796 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
 
 
+### 79. RuleQuery 使用次数查询与生产 Slash/酒上限委托（2026-12-18，生产领域能力，尚未准入）
+
+针对审查指出“使用次数仍由基础规则直接读取装备布尔字段、RuleQuery 只覆盖距离/射程”的问题，本次把每回合使用次数纳入可安装查询 provider，并迁移生产【杀】/【酒】限制检查。
+
+- **查询扩展。** `sgs.rules.domain.rulequery` 新增基础表 `BASE_USE_LIMITS = {"杀": 1, "酒": 1}` 与 `RuleQueryProvider.use_limit(state, player, name)`；`RuleQuery.use_limit(player, name)` 校验存活玩家与非空牌名后委托 provider，无 provider 时返回基础表上限（未列牌名为 `None`，表示无该限制）。
+- **生产实现与规则迁移。** `StandardMilitaryQueryProvider.use_limit` 对其他牌名返回 `None`，对【酒】返回 1，对【杀】在装备支持武器且 `ignores_slash_limit` 为真（【诸葛连弩】）时返回 `None`、否则返回 1；查询抛出的装备几何错误转换为 `RuleViolation`。`BasicCardRules.use_slash` 与 `use_wine` 的次数上限检查改经 `context.queries.use_limit`，保留原报错文案与提交点记账，`SLASH_LIMIT`/`WINE_LIMIT` 常量保留为导出兼容。
+- **边界。** 查询只覆盖每回合使用次数（【杀】/【酒】）；手牌上限、技能/装备修正的完整使用合法性、阶段作用域化计数器与正式重置合同仍未实现，计数器本身仍存于现有引擎标记。S0 未冻结与 0/130 门禁不变。
+- **验证与门禁。** `tests/test_standard_military_rule_query.py` 新增 1 项（共 3 项）：基础/provider 上限、【诸葛连弩】取消【杀】上限、无 provider 保持基础上限、空牌名与死亡玩家拒绝。既有全部回归通过；全套 **797 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
+
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。

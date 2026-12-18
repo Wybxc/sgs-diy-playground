@@ -56,6 +56,7 @@ from .geometry import (
     candidate_attack_range,
     candidate_distance,
     candidate_mount_names,
+    equipped_weapon,
     printed_mount_kind,
 )
 
@@ -134,6 +135,19 @@ class StandardMilitaryQueryProvider:
             return candidate_attack_range(state, player).attack_range
         except EquipmentGeometryError as error:
             raise RuleViolation(str(error)) from error
+
+    def use_limit(self, state: GameState, player: PlayerId, name: str) -> int | None:
+        if name == "酒":
+            return 1
+        if name != "杀":
+            return None
+        try:
+            weapon = equipped_weapon(state, player)
+        except EquipmentGeometryError as error:
+            raise RuleViolation(str(error)) from error
+        if weapon is not None and weapon.ignores_slash_limit:
+            return None
+        return 1
 
 
 STANDARD_MILITARY_QUERY_PROVIDER = StandardMilitaryQueryProvider()

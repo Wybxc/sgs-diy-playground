@@ -57,7 +57,7 @@ from .player import BoundPlayer, PlayerRef
 from .recovery import RecoveryOutcome
 from .resolution import Resolution, ResolutionLedger, resolution_ledger
 from .reveal import reveal_hand_card
-from .rulequery import BASE_ATTACK_RANGE, RuleQuery, RuleQueryProvider
+from .rulequery import BASE_ATTACK_RANGE, BASE_USE_LIMITS, RuleQuery, RuleQueryProvider
 from .selection import (
     AtLeast,
     AtMost,
@@ -73,6 +73,7 @@ from .skill import ReadOnlySkillContext, SkillContext
 
 __all__ = [
     "BASE_ATTACK_RANGE",
+    "BASE_USE_LIMITS",
     "CARD_COMMITTED_EVENT",
     "DAMAGE_AFTER",
     "DAMAGE_BEFORE",

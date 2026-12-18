@@ -12,7 +12,9 @@ weapons), while still leaving formal target legality to later queries.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
+from types import MappingProxyType
 from typing import Protocol
 
 from sgs.contracts.ids import PlayerId
@@ -21,14 +23,17 @@ from sgs.engine.state import GameState
 from .errors import RuleViolation
 
 BASE_ATTACK_RANGE = 1
+BASE_USE_LIMITS: Mapping[str, int] = MappingProxyType({"杀": 1, "酒": 1})
 
 
 class RuleQueryProvider(Protocol):
-    """Rule-set-specific final distance and attack-range query profile."""
+    """Rule-set-specific final distance, range and use-limit query profile."""
 
     def distance(self, state: GameState, source: PlayerId, target: PlayerId) -> int: ...
 
     def attack_range(self, state: GameState, player: PlayerId) -> int: ...
+
+    def use_limit(self, state: GameState, player: PlayerId, name: str) -> int | None: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +88,26 @@ class RuleQuery:
             return self._provider.attack_range(self._state, player)
         return BASE_ATTACK_RANGE
 
+    def use_limit(self, player: PlayerId, name: str) -> int | None:
+        """Return one player's per-turn use limit for a card name, or ``None``.
+
+        Without an installed provider the base slice limits 【杀】 and 【酒】 to
+        once per turn and reports no limit for other names. A rule set may
+        override this through its provider (for example removing the Slash
+        limit while an appropriate weapon is equipped).
+        """
+
+        member = self._state.players.get(player)
+        if member is None or not member.alive:
+            msg = f"use limit needs a living player, got {player!r}"
+            raise RuleViolation(msg)
+        if not isinstance(name, str) or not name.strip():
+            msg = f"use limit needs a non-empty card name, got {name!r}"
+            raise RuleViolation(msg)
+        if self._provider is not None:
+            return self._provider.use_limit(self._state, player, name)
+        return BASE_USE_LIMITS.get(name)
+
     def in_attack_range(self, source: PlayerId, target: PlayerId) -> bool:
         """Return whether ``target`` is within the base attack range of ``source``."""
 
@@ -91,6 +116,7 @@ class RuleQuery:
 
 __all__ = [
     "BASE_ATTACK_RANGE",
+    "BASE_USE_LIMITS",
     "RuleQuery",
     "RuleQueryProvider",
 ]
