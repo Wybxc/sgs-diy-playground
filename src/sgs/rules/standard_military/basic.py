@@ -176,18 +176,22 @@ class BasicCardRules(ClosedPlayRules):
         wine_bonus = 1 if self._mark(user, "wine_pending") == self._state.turn_number + 1 else 0
         amount = 1 + wine_bonus
         nature = _SLASH_NATURE[face]
+
+        def charge_commit() -> None:
+            # Commit-point bookkeeping: runs after the materials move and
+            # before cards_moved/card_committed are dispatched, so no trigger
+            # window observes an uncharged Slash use or an unconsumed Wine.
+            self._set_mark(user, "slash_used", self._mark(user, "slash_used") + 1)
+            if wine_bonus:
+                self._set_mark(user, "wine_pending", 0)
+
         committed = await self.context.commit_card(
             user,
             face,
             (card,),
             reason=f"standard_military.basic/use-Slash:{face}",
+            on_commit=charge_commit,
         )
-        # The use is committed once the shared kernel moved it. No decision or
-        # user-code callback occurs between that result and charging this slice's
-        # accounting; a rejected command above has charged nothing.
-        self._set_mark(user, "slash_used", self._mark(user, "slash_used") + 1)
-        if wine_bonus:
-            self._set_mark(user, "wine_pending", 0)
 
         response = await self.context.request_card(
             CardRequest(
@@ -233,14 +237,18 @@ class BasicCardRules(ClosedPlayRules):
         if self._mark(user, "wine_used") >= WINE_LIMIT:
             msg = "this player has already used Wine method 1 this turn"
             raise BasicRuleViolation(msg)
+
+        def charge_commit() -> None:
+            self._set_mark(user, "wine_used", self._mark(user, "wine_used") + 1)
+            self._set_mark(user, "wine_pending", self._state.turn_number + 1)
+
         committed = await self.context.commit_card(
             user,
             WINE,
             (card,),
             reason="standard_military.basic/use-Wine",
+            on_commit=charge_commit,
         )
-        self._set_mark(user, "wine_used", self._mark(user, "wine_used") + 1)
-        self._set_mark(user, "wine_pending", self._state.turn_number + 1)
         await self._discard(card, user, summary="Wine used; next Slash base damage +1")
         return BasicUseOutcome(
             BasicUseStatus.WINE_ARMED,

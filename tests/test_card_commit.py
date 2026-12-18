@@ -252,6 +252,10 @@ def test_physical_commit_is_lazy_atomic_moves_only_declared_material_and_records
             "source_skill": "",
             "source_instance": 0,
         },
+        {
+            "materials": (CardId(1),),
+            "on_commit": 5,
+        },
     ],
 )
 def test_commit_card_rejects_malformed_intent_at_construction(overrides: dict[str, Any]) -> None:
@@ -264,6 +268,62 @@ def test_commit_card_rejects_malformed_intent_at_construction(overrides: dict[st
     arguments.update(overrides)
     with pytest.raises(ValueError):
         CommitCard(**arguments)
+
+
+def test_commit_point_hook_runs_after_move_and_before_events_and_failed_commit_skips_it() -> None:
+    runtime, _rules, recorder = _physical_runtime()
+    state = runtime.state
+    ctx = RuleContext.wrap(runtime)
+    seen: list[tuple[tuple[CardId, ...], tuple[CardId, ...], int]] = []
+
+    def hook() -> None:
+        events_so_far = sum(isinstance(record, EventRecord) for record in recorder.records)
+        seen.append(
+            (
+                state.hand(P1),
+                state.cards_in(ZoneRef(ZoneKind.PROCESSING)),
+                events_so_far,
+            )
+        )
+
+    action = ctx.commit_card(
+        P1,
+        "杀",
+        (CardId(1),),
+        reason="提交点钩子",
+        on_commit=hook,
+    )
+    committed = drive(runtime, action)
+    assert committed.logical == LogicalCard("杀", CardOperation.USE, (CardId(1),))
+    # The hook sees the material already moved, while no trigger window has
+    # been dispatched yet.
+    assert seen == [((CardId(2),), (CardId(1),), 0)]
+    assert [event.timing for event in _events(recorder)] == ["cards_moved", CARD_COMMITTED_EVENT]
+
+    plain = CommitCard(player=P1, name="杀", materials=(CardId(2),), reason="提交点钩子")
+    hooked = CommitCard(
+        player=P1,
+        name="杀",
+        materials=(CardId(2),),
+        reason="提交点钩子",
+        on_commit=hook,
+    )
+    assert plain == hooked and "on_commit" not in repr(hooked)
+
+    failed_calls: list[int] = []
+    before = state.snapshot()
+    event_count = len(_events(recorder))
+    failed = ctx.commit_card(
+        P1,
+        "杀",
+        (CardId(2),),
+        reason="失败提交",
+        on_commit=lambda: failed_calls.append(1),
+    )
+    with pytest.raises(RuleViolation, match="not declared logical card"):
+        drive(runtime, failed)
+    assert failed_calls == []
+    assert state.snapshot() == before and len(_events(recorder)) == event_count
 
 
 def _invalid_runtime_case(case: str) -> tuple[Any, Any, Any]:

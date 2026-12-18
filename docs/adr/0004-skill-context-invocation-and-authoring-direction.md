@@ -350,11 +350,21 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **范围与下一步。** 本切片只处理请求者自己手牌里的物理牌；转化牌（武圣、龙胆）、虚拟牌、八卦阵式需要先判定的尝试型候选与技能提供的响应生成器仍是 `CardRequest` 之外待扩展的 provider 语义。未实现提交边界（Prepare/Commit/Resolve）、`RuleQuery`、`Resolution` 或作用域化规则状态。
 - **验证与门禁。** 新增 `tests/test_card_request.py` 8 项：构造校验、无候选不询问、拒绝保留牌、接受提交与原因、默认提交原因、只提供本人匹配物理牌与公开标签/隐私、伪造拒绝、生产响应迁移后的决策/提交原因。全套 **515 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/ty 通过；正式覆盖仍 **0/130**、S0 未冻结、`sgs-gate` blocked、MVP 未完成。
 
+### 39. 提交点钩子：规则记账先于触发窗口（2026-12-18，尚未准入）
+
+架构复审指出：`basic.py` 在 `await commit_card(...)` 返回之后才写 `slash_used`／`wine_pending`／`wine_used`，而共享提交内核在返回前已经派发 `cards_moved` 与 `card_committed` 并运行触发链，因此触发窗口能观察到尚未扣除次数、尚未消耗【酒】的中间状态。本次只修正这一提交边界，不新增牌面。
+
+- **引擎拆分。** `GameRuntime.move_cards` 拆为 `apply_card_move(cards, to, reason=..., placement=...)`（仅执行原子移牌并记录状态差，不派发事件）与 `dispatch_card_move(moves, to, reason=..., actor=..., source_skill=...)`（按原载荷与目标派发 `cards_moved`）；`move_cards` 组合两者，外部行为与既有轨迹不变。
+- **领域提交点。** `CommitCard` 新增可选字段 `on_commit: Callable[[], None] | None`（`compare=False`、`repr=False`，构造时校验可调用或 `None`，不进入 `ActionView` 与序列化）；`RuleContext.commit_card` 透传该参数。执行顺序固定为：校验材料归属与提案 → `apply_card_move` 将材料移入处理区 → 同步调用 `on_commit` → `dispatch_card_move` 派发 `cards_moved` → 派发 `card_committed`。构造/可用性/执行前校验失败时不移动、不调用钩子、不产生记录。钩子只用于规则内部同步记账，不得挂起或抛出。
+- **基本牌切片迁移。** `BasicCardRules.use_slash` 的 `slash_used` 加一与已用【酒】的 `wine_pending` 清零、`use_wine` 的 `wine_used` 加一与 `wine_pending` 置为下一回合标记都移入 `on_commit` 闭包；成功提交后不再于 `await` 之后补写。`use_peach` 无提交点记账。
+- **边界。** 本次落地的是一次提交的写入与派发分离，不是完整三阶段 `Prepare/Commit/Resolve` 对象、结算栈或失败回滚；`Resolution` 作用域、`CardRequest` provider 扩展、`RuleQuery`、作用域化规则状态仍未实现，`card_committed` 载荷与 S0 门禁不变。
+- **验证与门禁。** `tests/test_card_commit.py` 新增 1 项验证钩子看到材料已移动且尚无任何事件记录、失败提交跳过钩子、相等与描述忽略钩子，并在构造校验表加入非可调用钩子；`tests/test_standard_military_basic_rules.py` 新增 `MarkProbe` 触发源与 2 项验证：使用【酒】的 `cards_moved`/`card_committed` 窗口已见 `wine_used=1` 与 `wine_pending=次回合`，使用【杀】的所有触发窗口都已见 `slash_used=1` 且 `wine_pending=0`。全套 **519 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。
 2. 作者子集的下一条可组合能力：只读领域集合与 `SelectionSpec` 通用值/己方牌数量、元素过滤、可选取消（§16）以及规则侧 `where_group`/`SameBy` 元组关系校验（§17）已实现首段；公开关系解释/剪枝、依赖选择、跨角色 helpers、Cost、UsageAccount/History、完整 Conversion/UseRequest、类型化 RuleQuery/Constraint/Permission/Exemption 与扩展 Editor/Outcome 仍待实现，详见[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)。§32 的 `CommitCard` 只打通把已声明逻辑牌连同材料原子交付给公共处理区的底层动作，不能替代这些选择、费用、次数与结算合同。仍保留更完整观察者 ActionView 投影与文字/key 一致性；查询采用窄接口，避免 `RuleContext` 堆成 God Object。
 3. 泛化次数类型与正式作用域/重置合同（当前仅引擎按 turn id 维护的 `OncePerTurn`，更细定义未冻结）、提交前触发参数、伤害以外及其他角色的 EventPattern 目录。`Skill` 多能力容器与统一 `SkillDef` 元组已实现（§15），但跨武将动态共享/获得、所有权查询与按能力权限仍未实现；类型化 RuleQuery、统一 Selection/Cost/Conversion/Constraint 与 History/Account 按新提案分阶段结合正式规则验证。
-4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。§18–31 仅落地非正式的目标牌堆用牌/身份原型、候选装备几何、被动坐骑、两种自包含候选武器与三种候选防具（含八卦阵窄判定）子集及脚本运行/重放适配；§32 已新增生产领域层的共享逻辑牌提交内核；§33–34 已让规则层生产模块用它执行只含实体基本牌的封闭出牌阶段与有限濒死链，§35 再把实体【无中生有】与嵌套【无懈可击】抵消链放进同一规则层封闭桌面，§36 加入实体【决斗】的轮替打出【杀】与失败伤害，§37 引入 `CardUse`／`CardEffect` 身份并把无懈可击的抵消目标从实体牌改为 pending 效果，§38 把四个物理手牌响应窗口统一为 `CardRequest`；但尚未形成完整牌面包、完成证据冻结或接入准入。下一步按统一结算模型分阶段补齐：提交边界（Prepare/Commit/Resolve，避免派发事件先于次数/费用记账）、`CardRequest` 的转化/尝试型候选 provider、`RuleQuery`、`Resolution` 与作用域化规则状态；同时补齐正式用牌请求、响应/取消/濒死等完整合同、其余牌面与技能，并冻结相应证据、建立可核验的正式覆盖，不能继续用候选原型或狭窄生产切片代替门禁进度。
+4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。§18–31 仅落地非正式的目标牌堆用牌/身份原型、候选装备几何、被动坐骑、两种自包含候选武器与三种候选防具（含八卦阵窄判定）子集及脚本运行/重放适配；§32 已新增生产领域层的共享逻辑牌提交内核；§33–34 已让规则层生产模块用它执行只含实体基本牌的封闭出牌阶段与有限濒死链，§35 再把实体【无中生有】与嵌套【无懈可击】抵消链放进同一规则层封闭桌面，§36 加入实体【决斗】的轮替打出【杀】与失败伤害，§37 引入 `CardUse`／`CardEffect` 身份并把无懈可击的抵消目标从实体牌改为 pending 效果，§38 把四个物理手牌响应窗口统一为 `CardRequest`，§39 把次数/【酒】记账前移到提交点、先于 `cards_moved`/`card_committed` 触发窗口；但尚未形成完整牌面包、完成证据冻结或接入准入。下一步按统一结算模型分阶段补齐：完整 Prepare/Commit/Resolve 阶段对象与回滚、`CardRequest` 的转化/尝试型候选 provider、`RuleQuery`、`Resolution` 与作用域化规则状态；同时补齐正式用牌请求、响应/取消/濒死等完整合同、其余牌面与技能，并冻结相应证据、建立可核验的正式覆盖，不能继续用候选原型或狭窄生产切片代替门禁进度。
 
 ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。

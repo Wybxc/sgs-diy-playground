@@ -14,7 +14,7 @@ and richer action semantics will extend it behind the same boundary.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from sgs.contracts.choice import Choice, ChoiceOption, Options
@@ -270,6 +270,7 @@ class RuleContext:
         source_skill: SkillId | None = None,
         source_instance: int | None = None,
         reason: str = "commit logical card",
+        on_commit: Callable[[], None] | None = None,
     ) -> BoundAction[CommittedCard]:
         """Return a lazy atomic commitment of physical or converted cards.
 
@@ -291,6 +292,7 @@ class RuleContext:
             source_skill=source_skill,
             source_instance=source_instance,
             reason=reason,
+            on_commit=on_commit,
         ).bind(self)
 
     def judge(

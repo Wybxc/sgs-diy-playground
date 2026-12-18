@@ -14,7 +14,8 @@ never trusted without revalidating the material zones and declared attribution.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
@@ -173,6 +174,12 @@ class CommitCard(Action["CommittedCard"]):
     commitment needs a matching grant and materials owned in hand/equipment;
     the same offer must be produced by the provider for this operation. A
     failed check does not move any material, write state or emit an event.
+
+    ``on_commit`` is an optional synchronous commit-point hook. Execution
+    moves the materials, runs the hook, and only then dispatches
+    ``cards_moved`` and ``card_committed``, so rule bookkeeping (usage counts,
+    armed-card consumption) is already visible when any trigger window opens.
+    The hook is not part of equality or description and is not serialized.
     """
 
     player: PlayerId
@@ -182,6 +189,7 @@ class CommitCard(Action["CommittedCard"]):
     source_skill: SkillId | None = None
     source_instance: int | None = None
     reason: str = "commit logical card"
+    on_commit: Callable[[], None] | None = field(default=None, compare=False, repr=False)
 
     def __post_init__(self) -> None:
         if isinstance(self.player, bool) or not isinstance(self.player, int):
@@ -220,6 +228,9 @@ class CommitCard(Action["CommittedCard"]):
         if not isinstance(self.reason, str) or not self.reason.strip():
             msg = "CommitCard needs a non-empty reason"
             raise ValueError(msg)
+        if self.on_commit is not None and not callable(self.on_commit):
+            msg = "CommitCard on_commit must be callable or None"
+            raise ValueError(msg)
 
     def _is_available(self, ctx: RuleContext) -> None:
         _validate_material_owner(ctx, self)
@@ -254,13 +265,18 @@ class CommitCard(Action["CommittedCard"]):
             source_instance=self.source_instance,
         )
         engine = ctx._engine
-        moves = await engine.move_cards(
-            self.materials,
-            ZoneRef(ZoneKind.PROCESSING),
+        destination = ZoneRef(ZoneKind.PROCESSING)
+        moves = engine.apply_card_move(
+            self.materials, destination, reason=self.reason, placement="append"
+        )
+        if self.on_commit is not None:
+            self.on_commit()
+        await engine.dispatch_card_move(
+            moves,
+            destination,
             reason=self.reason,
             actor=self.player,
             source_skill=self.source_skill,
-            placement="append",
         )
         event = await engine.dispatch(
             CARD_COMMITTED_EVENT,

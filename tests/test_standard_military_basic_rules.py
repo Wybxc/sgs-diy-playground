@@ -16,6 +16,7 @@ from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import EventRecord
+from sgs.engine.events import GameEvent, TriggerInvocation, TriggerSource
 from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
@@ -63,11 +64,34 @@ def _accept_first(
     return first_option(choice)
 
 
+class MarkProbe:
+    """Trigger source that snapshots rule marks whenever a window opens."""
+
+    def __init__(self) -> None:
+        self.windows: list[tuple[str, dict[tuple[PlayerId, str, str], int]]] = []
+
+    def collect(
+        self, timing: str, event: GameEvent, state: GameState
+    ) -> tuple[TriggerInvocation, ...]:
+        del timing
+        self.windows.append((event.timing, dict(state.marks)))
+        return ()
+
+
+def _mark_value(marks: dict[tuple[PlayerId, str, str], int], player: PlayerId, key: str) -> int:
+    prefix = f"{key}:"
+    for (owner, _namespace, name), value in marks.items():
+        if owner == player and name.startswith(prefix):
+            return value
+    return 0
+
+
 def _runtime(
     hands: dict[int, tuple[str, ...]],
     *,
     policies: dict[PlayerId, ScriptedPolicy] | None = None,
     seats: tuple[int, ...] = (1, 2),
+    triggers: TriggerSource | None = None,
 ) -> tuple[GameRuntime, BasicCardRules, MemoryRecorder, dict[int, list[CardId]]]:
     cards = build_target_deck()
     available: dict[str, deque[CardId]] = defaultdict(deque)
@@ -107,7 +131,7 @@ def _runtime(
         scheduler=TurnScheduler(
             ("play",), tuple(player.id for player in players), lambda who: state.players[who].alive
         ),
-        triggers=empty_rules,
+        triggers=empty_rules if triggers is None else triggers,
         decision_oracle=PolicyDecisionOracle(selected_policies),
         chance_oracle=SeededChanceOracle(13),
         recorder=recorder,
@@ -266,6 +290,38 @@ def test_all_slash_faces_share_turn_limit_which_expires_on_next_turn() -> None:
     with pytest.raises(BasicRuleViolation, match="already used a Slash this turn"):
         drive(runtime, rules.use_slash(P1, third, P2))
     assert state.hand(P1) == (third,)
+
+
+def test_wine_commit_records_use_and_pending_bonus_before_any_trigger_window() -> None:
+    probe = MarkProbe()
+    runtime, rules, _recorder, ids = _runtime({1: (WINE, PEACH), 2: ()}, triggers=probe)
+    enter_play(runtime, 1, 1)
+    wine, _peach = ids[1]
+
+    assert drive(runtime, rules.use_wine(P1, wine)).status is BasicUseStatus.WINE_ARMED
+    timings = [timing for timing, _marks in probe.windows]
+    assert timings[:2] == ["cards_moved", CARD_COMMITTED_EVENT]
+    for _timing, marks in probe.windows[:2]:
+        assert _mark_value(marks, P1, "wine_used") == 1
+        assert _mark_value(marks, P1, "wine_pending") == 2
+
+
+def test_slash_commit_charges_limit_and_consumes_wine_before_any_trigger_window() -> None:
+    probe = MarkProbe()
+    runtime, rules, _recorder, ids = _runtime({1: (WINE, SLASH), 2: ()}, triggers=probe)
+    enter_play(runtime, 1, 1)
+    wine, slash = ids[1]
+
+    assert drive(runtime, rules.use_wine(P1, wine)).status is BasicUseStatus.WINE_ARMED
+    assert _mark_value(probe.windows[0][1], P1, "wine_pending") == 2
+    probe.windows.clear()
+
+    assert drive(runtime, rules.use_slash(P1, slash, P2)).status is BasicUseStatus.DAMAGED
+    assert probe.windows, "the Slash settlement must open trigger windows"
+    assert probe.windows[0][0] == "cards_moved"
+    for timing, marks in probe.windows:
+        assert _mark_value(marks, P1, "slash_used") == 1, timing
+        assert _mark_value(marks, P1, "wine_pending") == 0, timing
 
 
 def test_wine_once_per_turn_adds_one_base_damage_to_next_slash() -> None:

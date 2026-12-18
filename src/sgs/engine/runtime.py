@@ -555,6 +555,48 @@ class GameRuntime:
                 )
             )
 
+    def apply_card_move(
+        self,
+        cards: tuple[CardId, ...],
+        to: ZoneRef,
+        *,
+        reason: str,
+        placement: Placement = "append",
+    ) -> tuple[CardMove, ...]:
+        """Apply one atomic card move and record its state diff without events.
+
+        This is the mutation half of :meth:`move_cards`. A domain commit point
+        can apply the move, finish its own state changes, and then call
+        :meth:`dispatch_card_move` so no event window observes a half-finished
+        commit.
+        """
+
+        return self._mutate(reason, lambda: self.state.move_cards(cards, to, placement=placement))
+
+    async def dispatch_card_move(
+        self,
+        moves: tuple[CardMove, ...],
+        to: ZoneRef,
+        *,
+        reason: str,
+        actor: PlayerId | None = None,
+        source_skill: SkillId | None = None,
+    ) -> GameEvent:
+        """Dispatch the ``cards_moved`` fact for an already applied move."""
+
+        recipient = to.owner
+        return await self.dispatch(
+            MOVE_EVENT,
+            actor=actor,
+            targets=(recipient,) if recipient is not None else (),
+            source_skill=source_skill,
+            summary=reason,
+            payload={
+                "reason": reason,
+                "moves": [move_payload(move) for move in moves],
+            },
+        )
+
     async def move_cards(
         self,
         cards: tuple[CardId, ...],
@@ -565,18 +607,9 @@ class GameRuntime:
         source_skill: SkillId | None = None,
         placement: Placement = "append",
     ) -> tuple[CardMove, ...]:
-        moves = self._mutate(reason, lambda: self.state.move_cards(cards, to, placement=placement))
-        recipient = to.owner
-        await self.dispatch(
-            MOVE_EVENT,
-            actor=actor,
-            targets=(recipient,) if recipient is not None else (),
-            source_skill=source_skill,
-            summary=reason,
-            payload={
-                "reason": reason,
-                "moves": [move_payload(move) for move in moves],
-            },
+        moves = self.apply_card_move(cards, to, reason=reason, placement=placement)
+        await self.dispatch_card_move(
+            moves, to, reason=reason, actor=actor, source_skill=source_skill
         )
         return moves
 
