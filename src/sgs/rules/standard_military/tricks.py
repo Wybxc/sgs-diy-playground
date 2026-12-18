@@ -414,10 +414,10 @@ class IronChainUseOutcome:
 class RecastOutcome:
     """Typed observation of one completed 铁索连环 recast.
 
-     Recast is not a card use or play: it opens no ``CardUse``/``CardEffect``,
-     no resolution frame and no nullification window. ``card`` is the physical
+    Recast is not a card use or play: it opens no ``CardUse``/``CardEffect``,
+    no resolution frame and no nullification window. ``card`` is the physical
     Iron Chain moved from hand to discard and ``drawn`` is the one real card
-     then drawn from the top of the draw pile.
+    then drawn from the top of the draw pile.
     """
 
     user: PlayerId
