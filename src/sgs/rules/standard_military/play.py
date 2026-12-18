@@ -3,10 +3,11 @@
 ``sgs.rules.standard_military.basic`` and ``sgs.rules.standard_military.tricks``
 execute closed slices of the target deck on production runtimes. ``TableValidator``
 separates structural table completeness from per-action legality: unsupported
-equipment shapes, judgment/removed-zone cards, pending processing and granted
-skills without a rule-content definition are rejected before any card is
-committed, while defined skills may coexist and execute through the installed
-rule source and runtime triggers. This module also centralizes the production
+equipment shapes, unsupported judgment-area or removed-zone cards, pending
+processing and granted skills without a rule-content definition are rejected
+before any card is committed, while defined skills and the supported delayed
+tricks 【乐不思蜀】／【兵粮寸断】 in judge zones may coexist and execute through
+the installed rule source and runtime triggers. This module also centralizes the production
 dying profile binding, the shared Evade request with optional 八卦阵 judgment,
 the chained status/pure-production damage follow-up helper, and the common
 discard helper. It defines no card face, no effect and changes neither S0 nor
@@ -81,6 +82,8 @@ def is_chained(state: GameState, player: PlayerId) -> bool:
         return False
     return state.marks.get((player, CHAIN_NAMESPACE, CHAIN_KEY), 0) == 1
 
+
+PRODUCTION_DELAYED_TRICKS: frozenset[str] = frozenset({"乐不思蜀", "兵粮寸断"})
 
 PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
     "八卦阵": "armor",
@@ -297,7 +300,8 @@ class TableValidator:
     This component validates the *table*: a rule-content definition must exist
     for every granted skill, no earlier paid commitment may still be pending in
     processing, equipment zones may contain only one supported card per slot,
-    and judgment/removed zones must be empty. It deliberately does not decide
+    of supported delayed tricks (at most one of each name per player), while
+    removed zones must be empty. It deliberately does not decide
     whether a particular action is legal (phase, actor, hand, range, limits);
     those checks remain with each card/skill rule. Defined skills may coexist
     on the table and execute through the installed rule content and runtime
@@ -351,17 +355,30 @@ class TableValidator:
                     "this production slice does not implement equipment other than one "
                     "supported armor (八卦阵/仁王盾/藤甲/白银狮子), one supported weapon "
                     "(古锭刀/诸葛连弩/寒冰剑/贯石斧/青釭剑/麒麟弓/朱雀羽扇), one offensive and one "
-                    "defensive mount, "
-                    "judgment-area or removed-zone card behavior"
+                    "defensive mount; judgment-area cards are limited to documented "
+                    "delayed tricks and removed zones must be empty"
                 )
                 raise self.violation(msg)
-            for kind in (ZoneKind.JUDGE, ZoneKind.REMOVED):
-                if state.cards_in(ZoneRef(kind, player)):
+            judge_cards = state.cards_in(ZoneRef(ZoneKind.JUDGE, player))
+            judge_names: list[str] = []
+            for card in judge_cards:
+                face = state.cards.get(card)
+                if face is None or face.name not in PRODUCTION_DELAYED_TRICKS:
                     msg = (
-                        "this production slice does not implement equipment, judgment-area "
-                        "or removed-zone card behavior"
+                        "this production slice does not implement unsupported judgment-area "
+                        "cards or removed-zone card behavior"
                     )
                     raise self.violation(msg)
+                judge_names.append(face.name)
+            if len(judge_names) != len(set(judge_names)):
+                msg = "a judgment area cannot contain two copies of the same delayed trick"
+                raise self.violation(msg)
+            if state.cards_in(ZoneRef(ZoneKind.REMOVED, player)):
+                msg = (
+                    "this production slice does not implement unsupported judgment-area "
+                    "cards or removed-zone card behavior"
+                )
+                raise self.violation(msg)
 
 
 class ClosedPlayRules:

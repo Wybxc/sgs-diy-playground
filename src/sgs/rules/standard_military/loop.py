@@ -1,13 +1,15 @@
 """Automatic production turn/phase loop driven by scheduler and action space.
 
-``run_game`` consumes the runtime scheduler's queued phases, enters each phase
-through ``set_phase_context``, dispatches public ``phase.start`` / ``phase.end``
-events, resolves the production phases with ``TurnPhaseRules`` (prepare, judge,
-draw, play, discard, end), and repeatedly offers the current player's legal
-play-action space until ``EndPlay`` or terminal state. It is an executable
-integration driver for the production slice (not an admission claim and not a
-complete official turn/timing contract): delayed tricks, identity victory
-rules and full card action coverage are not implied.
+``run_game`` consumes the runtime scheduler's queued phases, dispatches public
+``phase.skipped`` events for skipped jobs consumed by the scheduler, enters
+each returned phase through ``set_phase_context``, dispatches public
+``phase.start`` / ``phase.end`` events, resolves the production phases with
+``TurnPhaseRules`` (including delayed-trick judgments and scheduled phase
+skips), and repeatedly offers the current player's legal play-action space
+until ``EndPlay`` or terminal state. It is an executable integration driver
+for the production slice (not an admission claim and not a complete official
+turn/timing contract): identity victory rules and full card action coverage
+are not implied.
 """
 
 from __future__ import annotations
@@ -43,6 +45,7 @@ from .usage import RecastRequest, UseCardRequest
 PRODUCTION_PHASES = (DRAW_PHASE, PLAY_PHASE, DISCARD_PHASE)
 PHASE_START_EVENT = "phase.start"
 PHASE_END_EVENT = "phase.end"
+PHASE_SKIPPED_EVENT = "phase.skipped"
 PLAY_ACTION_REASON = "standard_military.play_action"
 
 
@@ -98,7 +101,26 @@ async def run_game(
             return GameLoopResult("last_alive", phases_played, turns_started, actions_taken, alive)
         if phases_played >= max_phases:
             return GameLoopResult("max_phases", phases_played, turns_started, actions_taken, alive)
+        skipped_before = len(scheduler.skipped)
         job = scheduler.next_phase()
+        for skipped in scheduler.skipped[skipped_before:]:
+            player_name = (
+                state.players[skipped.player].name
+                if skipped.player in state.players
+                else str(skipped.player)
+            )
+            await runtime.dispatch(
+                PHASE_SKIPPED_EVENT,
+                actor=skipped.player,
+                targets=(skipped.player,),
+                summary=f"{player_name} skips {skipped.phase} phase",
+                payload={
+                    "player": int(skipped.player),
+                    "phase": skipped.phase,
+                    "phase_id": skipped.phase_id,
+                    "reason": skipped.reason,
+                },
+            )
         if job is None:
             return GameLoopResult(
                 "scheduler_exhausted",
@@ -186,6 +208,7 @@ async def run_game(
 
 __all__ = [
     "PHASE_END_EVENT",
+    "PHASE_SKIPPED_EVENT",
     "PHASE_START_EVENT",
     "PLAY_ACTION_REASON",
     "PRODUCTION_PHASES",

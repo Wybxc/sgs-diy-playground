@@ -49,7 +49,7 @@ Every effective card enters ``processing`` through the shared ``CommitCard``
 operation and leaves for ``discard`` only when its own flow settles. No card
 is moved or usage recorded when a pre-use legality check rejects. The slice
 is intentionally closed over unimplemented rules: equipment outside
-``PRODUCTION_EQUIPMENT_KINDS``, judgment-zone or removed-zone cards, skill
+``PRODUCTION_EQUIPMENT_KINDS``, unsupported judgment-zone or removed-zone cards, skill
 grants without a rule-content definition, pending processing cards, converted
 uses, other cards and multi-target responses are rejected. Defined skill
 grants may coexist and installed triggers/modifiers execute through the same

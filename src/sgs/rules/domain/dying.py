@@ -156,22 +156,27 @@ async def resolve_dying(
 
 
 async def die(ctx: RuleContext, target: PlayerId, source: PlayerId | None) -> None:
-    """Shared low-level cleanup: mark dead, discard hand/equipment, publish ``death``.
+    """Shared low-level cleanup: mark dead, discard held zones, publish ``death``.
 
-    Hand and equipment cards leave in one batch. Judgment-area cards, marks
-    and any formal death windows are not handled here; this does not decide
-    when death is confirmed or apply identity rewards or victory.
+    Hand, equipment and judgment-area cards leave in one batch (the production
+    delayed-trick slice keeps its judge-zone cards here). Marks and any formal
+    death windows are not handled here; this does not decide when death is
+    confirmed or apply identity rewards or victory.
     """
 
     engine = ctx._engine
     state = engine.state
     engine.set_alive(target, False, reason="角色死亡")
-    held = (*state.hand(target), *state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)))
+    held = (
+        *state.hand(target),
+        *state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)),
+        *state.cards_in(ZoneRef(ZoneKind.JUDGE, target)),
+    )
     if held:
         await engine.move_cards(
             held,
             DISCARD,
-            reason="死亡角色弃置手牌与装备区牌",
+            reason="死亡角色弃置手牌、装备区与判定区牌",
             actor=None,
             placement="append",
         )

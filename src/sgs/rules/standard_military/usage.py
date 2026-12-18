@@ -322,6 +322,7 @@ def registered_card_use_rules() -> tuple[CardUseRule, ...]:
     """Return the production card-use rules currently registered in this slice."""
 
     from .basic import PEACH_CARD_RULE, SLASH_CARD_RULE, WINE_CARD_RULE
+    from .delayed import DELAYED_TRICK_CARD_RULE
     from .equipment import EQUIP_CARD_RULE
     from .tricks import (
         AREA_RESPONSE_CARD_RULE,
@@ -349,6 +350,7 @@ def registered_card_use_rules() -> tuple[CardUseRule, ...]:
         HARVEST_CARD_RULE,
         IRON_CHAIN_CARD_RULE,
         BORROW_SWORD_CARD_RULE,
+        DELAYED_TRICK_CARD_RULE,
     )
 
 

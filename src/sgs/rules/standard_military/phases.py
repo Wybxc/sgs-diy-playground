@@ -1,17 +1,21 @@
 """Production turn-phase resolution for the closed card slice.
 
 ``TurnPhaseRules`` defines the ordered candidate turn phases
-``prepare -> judge -> draw -> play -> discard -> end``. It resolves draw and
-discard phases described by the normalized target deck once a scheduler has
-entered that phase for its current player; prepare, judge and end currently
-validate phase entry and the closed table without performing official timing
-work (delayed tricks and phase-skipping effects remain outside this slice).
-Draw count and hand limit come from :class:`RuleQuery` so static skill
-modifiers (for example Zhou Yu's ``draw_count``) compose with the base values
-without changing this module. The discard phase asks the player for an exact
-subset of hand cards over the limit and moves them to discard through the
-shared production move hook. Phase lifecycle events are dispatched by the
-automatic game loop. Nothing here freezes S0 or counts as admission coverage.
+``prepare -> judge -> draw -> play -> discard -> end``. It resolves the judge,
+draw and discard phases once a scheduler has entered that phase for its current
+player. The judge phase processes supported delayed tricks in the player's
+judge zone in reverse placement order (most recently placed first, a candidate
+slice order rather than a frozen timing answer), performs their real top-deck
+judgments through the shared domain operation, discards each trick, and asks
+the scheduler to skip the owner's upcoming play/draw phase when the judgment
+result requires it; prepare and end still validate phase entry and the closed
+table without performing official timing work. Draw count and hand limit come
+from :class:`RuleQuery` so static skill modifiers (for example Zhou Yu's
+``draw_count``) compose with the base values without changing this module.
+The discard phase asks the player for an exact subset of hand cards over the
+limit and moves them to discard through the shared production move hook. Phase
+lifecycle events are dispatched by the automatic game loop. Nothing here
+freezes S0 or counts as admission coverage.
 """
 
 from __future__ import annotations
@@ -23,6 +27,7 @@ from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import RuleViolation, describe
 
+from .delayed import DelayedTrickResolution, resolve_delayed_trick_judgment
 from .play import ClosedPlayRules
 
 PREPARE_PHASE = "prepare"
@@ -65,12 +70,14 @@ class PreparePhaseOutcome:
 class JudgePhaseOutcome:
     """Typed observation of one completed judge phase.
 
-    ``judged`` lists delayed-trick cards actually processed; it is empty until
-    delayed tricks enter the production slice.
+    ``judged`` lists delayed-trick cards processed in resolution order and
+    ``resolutions`` records each card's real judgment card, suit, rank and
+    optional scheduled phase skip.
     """
 
     player: PlayerId
     judged: tuple[CardId, ...] = ()
+    resolutions: tuple[DelayedTrickResolution, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,7 +99,7 @@ class DiscardPhaseOutcome:
 
 
 class TurnPhaseRules(ClosedPlayRules):
-    """Resolve the documented production draw and discard phases."""
+    """Resolve the documented production judge, draw and discard phases."""
 
     violation = PhaseRuleViolation
     namespace = "standard_military.phases"
@@ -115,11 +122,20 @@ class TurnPhaseRules(ClosedPlayRules):
         return PreparePhaseOutcome(player)
 
     async def resolve_judge_phase(self, player: PlayerId) -> JudgePhaseOutcome:
-        """Validate entry into a judge phase (delayed tricks not implemented yet)."""
+        """Judge this player's delayed tricks in reverse placement order."""
 
         self._require_supported_table()
         self._require_current_phase(player, JUDGE_PHASE)
-        return JudgePhaseOutcome(player, ())
+        delayed = tuple(reversed(self._state.cards_in(ZoneRef(ZoneKind.JUDGE, player))))
+        if not delayed:
+            return JudgePhaseOutcome(player, (), ())
+        judged: list[CardId] = []
+        resolutions: list[DelayedTrickResolution] = []
+        for card in delayed:
+            resolution = await resolve_delayed_trick_judgment(self, player, card)
+            judged.append(card)
+            resolutions.append(resolution)
+        return JudgePhaseOutcome(player, tuple(judged), tuple(resolutions))
 
     async def resolve_end_phase(self, player: PlayerId) -> EndPhaseOutcome:
         """Validate entry into an end phase (no official end work yet)."""

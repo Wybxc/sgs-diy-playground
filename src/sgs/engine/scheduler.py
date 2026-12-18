@@ -122,6 +122,24 @@ class TurnScheduler:
             raise RuntimeError(msg)
         self.schedule_skip(self.current.phase_id, reason)
 
+    def schedule_turn_phase_skip(self, player: PlayerId, phase: str, reason: str) -> int:
+        """Mark the first queued phase for ``player`` matching ``phase`` to skip.
+
+        The returned phase id is the queued job's id. This lets a rule running
+        during an earlier phase of the turn (for example a judge-phase delayed
+        trick) schedule a later phase skip without reaching into the queue.
+        """
+
+        if not isinstance(reason, str) or not reason.strip():
+            msg = "a scheduled phase skip needs a non-empty reason"
+            raise ValueError(msg)
+        for job in self._queue:
+            if job.player == player and job.phase == phase:
+                self.schedule_skip(job.phase_id, reason)
+                return job.phase_id
+        msg = f"no queued {phase!r} phase exists to skip for player {player!r}"
+        raise ValueError(msg)
+
     def insert_extra_phases(
         self, player: PlayerId, phases: Sequence[str], *, round_number: int
     ) -> tuple[int, ...]:

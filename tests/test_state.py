@@ -154,6 +154,24 @@ def test_skip_current_phase_and_invalid_skip_states() -> None:
         scheduler.schedule_skip(job.phase_id, "again")
 
 
+def test_schedule_turn_phase_skip_targets_the_first_queued_matching_phase() -> None:
+    scheduler, _alive = make_scheduler()
+    first = scheduler.next_phase()
+    assert first is not None and first.phase == "prepare"
+    skipped_id = scheduler.schedule_turn_phase_skip(PlayerId(1), "play", "delayed trick")
+    follow_up = scheduler.next_phase()
+    assert follow_up is not None and follow_up.phase == "end"
+    assert scheduler.skipped[-1].phase_id == skipped_id
+    assert scheduler.skipped[-1].phase == "play"
+    assert scheduler.skipped[-1].reason == "delayed trick"
+    with pytest.raises(ValueError, match="non-empty reason"):
+        scheduler.schedule_turn_phase_skip(PlayerId(1), "draw", "  ")
+    with pytest.raises(ValueError, match="no queued 'judge' phase"):
+        scheduler.schedule_turn_phase_skip(PlayerId(1), "judge", "absent")
+    with pytest.raises(ValueError, match="no queued"):
+        scheduler.schedule_turn_phase_skip(PlayerId(9), "draw", "absent")
+
+
 def test_extra_phases_insert_before_the_remaining_current_turn() -> None:
     scheduler, _alive = make_scheduler()
     first = scheduler.next_phase()

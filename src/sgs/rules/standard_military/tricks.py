@@ -134,9 +134,9 @@ claim. It implements only the following closed behavior:
 
 The slice is closed over unimplemented rules: skill grants without a
 rule-content definition, equipment outside ``PRODUCTION_EQUIPMENT_KINDS``,
-judgment-area and removed-zone cards and a non-empty processing zone are
-rejected before commitment. Defined skills may coexist and execute through the
-runtime. All eleven implemented ordinary tricks — 【无中生有】, 【决斗】,
+unsupported judgment-area cards, removed-zone cards and a non-empty processing
+zone are rejected before commitment. Defined skills may coexist and execute
+through the runtime. All eleven implemented ordinary tricks — 【无中生有】, 【决斗】,
 【桃园结义】, 【南蛮入侵】, 【万箭齐发】, 【过河拆桥】, 【顺手牵羊】, 【火攻】,
 【五谷丰登】, 【铁索连环】 use and 【借刀杀人】 — are also exposed through
 ``InsightCardRule`` / ``DuelCardRule`` / ``PeachGardenCardRule`` /
@@ -147,15 +147,18 @@ shared ``use_card`` / play-action space; 【铁索连环】 recast is exposed th
 play-action entry; their
 before-effect nullification window is the module-level
 ``resolve_nullification`` helper and the Duel Slash exchange is the shared
-``resolve_duel_slashes`` helper. Other tricks, different nullification
-variants, delayed tricks and recycling the discard pile when the draw pile is
-short are not implemented as registered card-use rules.
+``resolve_duel_slashes`` helper. The two skip-phase delayed tricks
+【乐不思蜀】/【兵粮寸断】 are implemented in the adjacent ``delayed`` module; the
+third delayed trick 【闪电】, other tricks, different nullification variants
+and recycling the discard pile when the draw pile is short are not implemented
+as registered card-use rules.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import TYPE_CHECKING
 
 from sgs.contracts.choice import ChoiceOption, Optional, Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId
@@ -192,6 +195,9 @@ from .usage import (
     recast_card,
     use_card,
 )
+
+if TYPE_CHECKING:
+    from .delayed import DelayedTrickUseOutcome
 
 ARCHERY = "万箭齐发"
 BORROW_SWORD = "借刀杀人"
@@ -2938,6 +2944,52 @@ class TrickCardRules(ClosedPlayRules):
         outcome = execution.outcome
         if not isinstance(outcome, AreaTrickUseOutcome):
             msg = "Snatch card rule returned an unexpected outcome"
+            raise TrickRuleViolation(msg)
+        return outcome
+
+    async def use_indulgence(
+        self, user: PlayerId, card: CardId, target: PlayerId
+    ) -> DelayedTrickUseOutcome:
+        """Use 乐不思蜀 on another living player through the shared use entry."""
+
+        from .delayed import INDULGENCE, DelayedTrickUseOutcome
+
+        execution = await use_card(
+            self,
+            UseCardRequest(
+                user=user,
+                name=INDULGENCE,
+                materials=(card,),
+                targets=(target,),
+                reason="standard_military.delayed/use-Indulgence",
+            ),
+        )
+        outcome = execution.outcome
+        if not isinstance(outcome, DelayedTrickUseOutcome):
+            msg = "Indulgence card rule returned an unexpected outcome"
+            raise TrickRuleViolation(msg)
+        return outcome
+
+    async def use_supply_shortage(
+        self, user: PlayerId, card: CardId, target: PlayerId
+    ) -> DelayedTrickUseOutcome:
+        """Use 兵粮寸断 on another living player at distance one through ``use_card``."""
+
+        from .delayed import SUPPLY_SHORTAGE, DelayedTrickUseOutcome
+
+        execution = await use_card(
+            self,
+            UseCardRequest(
+                user=user,
+                name=SUPPLY_SHORTAGE,
+                materials=(card,),
+                targets=(target,),
+                reason="standard_military.delayed/use-Supply-Shortage",
+            ),
+        )
+        outcome = execution.outcome
+        if not isinstance(outcome, DelayedTrickUseOutcome):
+            msg = "Supply Shortage card rule returned an unexpected outcome"
             raise TrickRuleViolation(msg)
         return outcome
 
