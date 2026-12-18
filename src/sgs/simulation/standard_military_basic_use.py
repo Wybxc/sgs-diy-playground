@@ -68,8 +68,8 @@ implements only a narrow, fail-closed subset:
   prototype actions are rejected. No skills, lord selection, role dealing
   randomization or formal mode runtime;
 * ``use_equip`` may place a real printed mount or an executable candidate
-  weapon (诸葛连弩 or 古锭刀) or armor (八卦阵, 仁王盾 or 藤甲) from the user's
-  hand into an empty printed slot in their equipment zone. Other weapons
+  weapon (诸葛连弩, 古锭刀 or 青釭剑) or armor (八卦阵, 仁王盾 or 藤甲) from the
+  user's hand into an empty printed slot in their equipment zone. Other weapons
   (including 麒麟弓), armor (白银狮子), treasures, replacement and every
   unimplemented equipment effect are rejected. Candidate directional distance
   and supported printed attack range affect Slash targeting; 顺手牵羊 still
@@ -775,8 +775,9 @@ class BasicUsePrototype:
                     ):
                         raise UseRejected(
                             "equipment effects are outside this prototype slice; only passive "
-                            "candidate mounts, self-contained candidate weapons 诸葛连弩/古锭刀 "
-                            "and candidate armors 八卦阵/仁王盾/藤甲 are supported"
+                            "candidate mounts, self-contained candidate weapons "
+                            "诸葛连弩/古锭刀/青釭剑 and candidate armors 八卦阵/仁王盾/藤甲 "
+                            "are supported"
                         )
                 try:
                     equipped_mounts(self.state, player.id)
@@ -904,7 +905,9 @@ class BasicUsePrototype:
         at application, its printed +1. Candidate 仁王盾 invalidates a black
         physical Slash against its owner as target; candidate 藤甲 invalidates
         a normal Slash and adds +1 to incoming fire damage (not thunder or
-        outgoing damage). Candidate 八卦阵, worn by the target, first asks that
+        outgoing damage). Candidate 青釭剑 makes its owner's Slash ignore the
+        target's armor: no armor invalidation, no 八卦阵 offer and no 藤甲 fire
+        bonus. Candidate 八卦阵, worn by the target, first asks that
         owner whether to perform a judgment whenever a 闪 is needed and the
         shared judgment operation has a card to supply. Accepting reveals and
         discards the actual top judgment card through ``RuleContext.judge``:
@@ -949,6 +952,7 @@ class BasicUsePrototype:
             raise UseRejected(f"unsupported equipment geometry: {error}") from error
         except ArmorEffectError as error:  # pragma: no cover - table check rejects first
             raise UseRejected(f"unsupported armor state: {error}") from error
+        ignores_target_armor = weapon is not None and weapon.ignores_target_armor
         attack_range = 1 if weapon is None else weapon.attack_range
         if distance > attack_range:
             raise UseRejected(
@@ -973,7 +977,11 @@ class BasicUsePrototype:
             reason="basic-use prototype: commit Slash use",
             actor=user,
         )
-        if armor is not None and armor_invalidates_slash(armor, self.state.cards[card]):
+        if (
+            not ignores_target_armor
+            and armor is not None
+            and armor_invalidates_slash(armor, self.state.cards[card])
+        ):
             await self.runtime.move_cards(
                 (card,),
                 ZoneRef(ZoneKind.DISCARD),
@@ -983,7 +991,7 @@ class BasicUsePrototype:
             return BasicUseResult("invalidated", user, card, (target,))
 
         bagua_judgment: BaguaJudgment | None = None
-        if armor is not None and armor.optional_judgment_evade:
+        if not ignores_target_armor and armor is not None and armor.optional_judgment_evade:
             # The shared Judge action needs at least one card in deck or
             # discard; do not offer an activation that cannot execute. The
             # Slash itself is already in processing, not a judgment card source.
@@ -1083,7 +1091,7 @@ class BasicUsePrototype:
             # Evade have already returned above.
             amount += weapon.empty_hand_slash_bonus
         nature = _SLASH_DAMAGE_NATURE[self.state.cards[card].name]
-        if armor is not None and nature is DamageNature.FIRE:
+        if not ignores_target_armor and armor is not None and nature is DamageNature.FIRE:
             # Only the armor worn by the receiving target can add fire damage.
             amount += armor.fire_damage_bonus
         damage = await self.context.damage(
@@ -1380,7 +1388,7 @@ class BasicUsePrototype:
 
         Requires the living user's own entered play phase and a real physical
         candidate mount (赤兔/大宛/紫骍 offensive or 的卢/绝影/爪黄飞电/骅骝
-        defensive), supported candidate weapon (诸葛连弩 or 古锭刀) or
+        defensive), supported candidate weapon (诸葛连弩, 古锭刀 or 青釭剑) or
         supported candidate armor (八卦阵, 仁王盾 or 藤甲) in hand. The
         corresponding printed slot must be empty: replacement is not
         implemented. The physical card moves directly from hand to the public

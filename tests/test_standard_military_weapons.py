@@ -1,4 +1,4 @@
-"""Candidate crossbow and Guding Blade effects on the real target deck, not formal rules."""
+"""Candidate crossbow, Guding Blade and Qinggang Sword effects on the target deck."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import DamageNature, DamageOutcome
+from sgs.rules.domain.cards import is_red
 from sgs.rules.standard_military import build_target_deck
 from sgs.rules.standard_military.geometry import (
     EquipmentGeometryError,
@@ -424,3 +425,46 @@ def test_runner_records_and_replays_supported_crossbow_and_repeated_slashes() ->
     assert replayed.table.state.snapshot() == original.document.final_state
     assert _equipment(replayed.table, P1) == (int(crossbow.id),)
     assert _discard(replayed.table) == (first.id, second.id)
+
+
+def test_prototype_qinggang_sword_ignores_target_armor_bagua_and_vine_fire_bonus() -> None:
+    deck = build_target_deck()
+    qinggang = _one(deck, "青釭剑")
+    black_slash = next(card for card in _named(deck, SLASH) if not is_red(card))
+    fire_slash = _one(deck, FIRE_SLASH)
+    renwang = _one(deck, "仁王盾")
+    bagua = _one(deck, "八卦阵")
+    vine = _one(deck, "藤甲")
+
+    black_table = _table()
+    _give(black_table, P1, qinggang, black_slash)
+    black_table.state.move_cards((renwang.id,), ZoneRef(ZoneKind.EQUIPMENT, P2))
+    black_table.enter_play(1, P1)
+    assert drive(black_table.runtime, black_table.use_equip(P1, qinggang.id)).status == "equipped"
+    black_hit = drive(black_table.runtime, black_table.use_slash(P1, black_slash.id, P2))
+    assert black_hit.status == "damaged"
+    assert black_hit.damage is not None
+    assert (black_hit.damage.requested, black_hit.damage.dealt) == (1, 1)
+    assert black_table.state.players[P2].health == 3
+    assert _decisions(black_table) == []
+
+    bagua_table = _table()
+    _give(bagua_table, P1, qinggang, black_slash)
+    bagua_table.state.move_cards((bagua.id,), ZoneRef(ZoneKind.EQUIPMENT, P2))
+    bagua_table.enter_play(1, P1)
+    assert drive(bagua_table.runtime, bagua_table.use_equip(P1, qinggang.id)).status == "equipped"
+    bagua_hit = drive(bagua_table.runtime, bagua_table.use_slash(P1, black_slash.id, P2))
+    assert bagua_hit.status == "damaged" and bagua_hit.bagua_judgment is None
+    assert bagua_table.state.players[P2].health == 3
+    assert _decisions(bagua_table) == []
+
+    vine_table = _table()
+    _give(vine_table, P1, qinggang, fire_slash)
+    vine_table.state.move_cards((vine.id,), ZoneRef(ZoneKind.EQUIPMENT, P2))
+    vine_table.enter_play(1, P1)
+    assert drive(vine_table.runtime, vine_table.use_equip(P1, qinggang.id)).status == "equipped"
+    vine_hit = drive(vine_table.runtime, vine_table.use_slash(P1, fire_slash.id, P2))
+    assert vine_hit.status == "damaged" and vine_hit.damage is not None
+    assert (vine_hit.damage.requested, vine_hit.damage.dealt) == (1, 1)
+    assert vine_hit.damage.nature is DamageNature.FIRE
+    assert vine_table.state.players[P2].health == 3
