@@ -90,9 +90,9 @@ def test_bagua_renwang_and_vine_profiles_are_supported_with_narrow_candidate_pur
 
     deck = build_target_deck()
     expected = {
-        "八卦阵": EquippedArmor("八卦阵", False, False, 0, True, False),
-        "仁王盾": EquippedArmor("仁王盾", True, False, 0, False, False),
-        "藤甲": EquippedArmor("藤甲", False, True, 1, False, True),
+        "八卦阵": EquippedArmor("八卦阵", False, False, 0, True, False, None, 0),
+        "仁王盾": EquippedArmor("仁王盾", True, False, 0, False, False, None, 0),
+        "藤甲": EquippedArmor("藤甲", False, True, 1, False, True, None, 0),
     }
     profiles: dict[str, EquippedArmor] = {}
     for name, profile in expected.items():

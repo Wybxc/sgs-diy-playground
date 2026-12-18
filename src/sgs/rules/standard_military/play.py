@@ -34,8 +34,10 @@ from .armor import (
     BaguaJudgment,
     armor_invalidates_area_trick,
     armor_invalidates_slash,
-    equipped_armor,
+    armor_profile,
     equipped_bagua_card,
+    equipped_production_armor,
+    is_production_armor,
 )
 from .dying import resolve_basic_dying
 from .geometry import candidate_mount_names, printed_mount_kind
@@ -57,6 +59,7 @@ PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
     "八卦阵": "armor",
     "仁王盾": "armor",
     "藤甲": "armor",
+    "白银狮子": "armor",
     "古锭刀": "weapon",
     "诸葛连弩": "weapon",
     "青釭剑": "weapon",
@@ -67,7 +70,7 @@ PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
 def armor_invalidates_slash_card(state: GameState, target: PlayerId, card: CardId) -> str | None:
     """Return the equipped armor name that invalidates this physical Slash."""
 
-    armor = equipped_armor(state, target)
+    armor = equipped_production_armor(state, target)
     if armor is None:
         return None
     return armor.name if armor_invalidates_slash(armor, state.cards[card]) else None
@@ -76,7 +79,7 @@ def armor_invalidates_slash_card(state: GameState, target: PlayerId, card: CardI
 def armor_invalidates_area_trick_card(state: GameState, target: PlayerId, name: str) -> str | None:
     """Return the equipped armor name that invalidates this area trick."""
 
-    armor = equipped_armor(state, target)
+    armor = equipped_production_armor(state, target)
     if armor is None:
         return None
     return armor.name if armor_invalidates_area_trick(armor, name) else None
@@ -87,8 +90,24 @@ def armor_fire_bonus(state: GameState, target: PlayerId, nature: DamageNature) -
 
     if nature is not DamageNature.FIRE:
         return 0
-    armor = equipped_armor(state, target)
+    armor = equipped_production_armor(state, target)
     return 0 if armor is None else armor.fire_damage_bonus
+
+
+def armor_damage_cap(state: GameState, target: PlayerId) -> int | None:
+    """Return this target's equipped armor per-instance incoming damage cap."""
+
+    armor = equipped_production_armor(state, target)
+    return None if armor is None else armor.max_damage_per_instance
+
+
+def armor_loss_recovery(state: GameState, card: CardId) -> int:
+    """Return the recovery amount when this physical armor card leaves equipment."""
+
+    name = state.cards[card].name
+    if not is_production_armor(name):
+        return 0
+    return armor_profile(name).recovers_on_loss
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,7 +165,7 @@ class ClosedPlayRules:
             if (not slots and equipment) or len(slots) != len(set(slots)):
                 msg = (
                     "this production slice does not implement equipment other than one "
-                    "supported armor (八卦阵/仁王盾/藤甲), one supported weapon "
+                    "supported armor (八卦阵/仁王盾/藤甲/白银狮子), one supported weapon "
                     "(古锭刀/诸葛连弩/青釭剑), one offensive and one defensive mount, "
                     "judgment-area or removed-zone card behavior"
                 )
@@ -256,8 +275,11 @@ class ClosedPlayRules:
         """Deal typed damage and propagate chained elemental damage once.
 
         When ``ignore_target_armor`` is true, the target's armor does not add
-        its incoming fire bonus to the primary damage (used by 青釭剑); the
-        follow-up targets' own armor bonuses are unaffected. When ``target``
+        its incoming fire bonus to the primary damage and does not apply its
+        damage cap (used by 青釭剑); the follow-up targets' own armor bonuses
+        and caps are unaffected. Otherwise a target equipped 白银狮子 caps the
+        primary and every follow-up instance to one damage before the domain
+        operation is called. When ``target``
         is chained before the primary damage and the settled
         outcome is positive fire/thunder damage, every other living chained
         player receives the same dealt amount and nature in living-seat order
@@ -272,6 +294,10 @@ class ClosedPlayRules:
         primary_amount = amount
         if nature is DamageNature.FIRE and not ignore_target_armor:
             primary_amount += armor_fire_bonus(state, target, nature)
+        if not ignore_target_armor:
+            primary_cap = armor_damage_cap(state, target)
+            if primary_cap is not None:
+                primary_amount = min(primary_amount, primary_cap)
         primary = await self.context.damage(
             source, target, primary_amount, nature=nature, card=card
         )
@@ -297,6 +323,9 @@ class ClosedPlayRules:
             if not state.players[other].alive:
                 continue
             follow_amount = primary.dealt + armor_fire_bonus(state, other, primary.nature)
+            follow_cap = armor_damage_cap(state, other)
+            if follow_cap is not None:
+                follow_amount = min(follow_amount, follow_cap)
             follow_ups.append(
                 await self.context.damage(
                     source,
@@ -325,8 +354,10 @@ __all__ = [
     "PRODUCTION_EQUIPMENT_KINDS",
     "ClosedPlayRules",
     "EvadeResponse",
+    "armor_damage_cap",
     "armor_fire_bonus",
     "armor_invalidates_area_trick_card",
     "armor_invalidates_slash_card",
+    "armor_loss_recovery",
     "is_chained",
 ]

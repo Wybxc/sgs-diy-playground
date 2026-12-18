@@ -122,7 +122,10 @@ claim. It implements only the following closed behavior:
   hidden label ``目标的一张暗置手牌``, while each public equipment card has a
   ``装备区：<describe>`` label; ``过河拆桥`` discards the chosen card and
   ``顺手牵羊`` gains it into the user's hand. ``AreaTrickUseOutcome.chosen_area``
-  records whether the card came from ``hand`` or ``equipment``. If a
+  records whether the card came from ``hand`` or ``equipment``; when a
+  ``白银狮子`` leaves the target's equipment zone this way and the target is
+  wounded, the target recovers one health and ``AreaTrickUseOutcome.recovery``
+  records it. If a
   nullification exchange emptied both the target's hand and equipment zone
   after commitment, no choice is opened and the resolved trick settles with
   no card moved. The trick always settles to discard when its flow finishes.
@@ -168,6 +171,7 @@ from .play import (
     ClosedPlayRules,
     armor_invalidates_area_trick_card,
     armor_invalidates_slash_card,
+    armor_loss_recovery,
     is_chained,
 )
 
@@ -567,7 +571,9 @@ class AreaTrickUseOutcome:
     nested 无懈可击 chain, if any. ``chosen`` is the actual target card moved
     when the effect resolved and ``chosen_area`` is the target area it came
     from; both are ``None`` when canceled or when the target had no card left
-    in hand or equipment after a nullification exchange.
+    in hand or equipment after a nullification exchange. ``recovery`` records
+    the bounded owner recovery when a 白银狮子 was lost from the equipment
+    zone and its owner was wounded (otherwise ``None``).
     """
 
     status: TrickUseStatus
@@ -579,6 +585,7 @@ class AreaTrickUseOutcome:
     nullifications: tuple[NullificationUse, ...] = ()
     chosen: CardId | None = None
     chosen_area: TrickCardArea | None = None
+    recovery: RecoveryOutcome | None = None
 
 
 class TrickCardRules(ClosedPlayRules):
@@ -1279,6 +1286,7 @@ class TrickCardRules(ClosedPlayRules):
                         )
                     else:
                         chosen, area = picked
+                        loss_recovery: RecoveryOutcome | None = None
                         if gain:
                             await self.runtime.move_cards(
                                 (chosen,),
@@ -1286,36 +1294,35 @@ class TrickCardRules(ClosedPlayRules):
                                 reason=f"{prefix} gains chosen target {area.value} card",
                                 actor=user,
                             )
-                            ledger.close_effect(effect)
-                            outcome = AreaTrickUseOutcome(
-                                TrickUseStatus.GAINED,
-                                user,
-                                (target,),
-                                committed,
-                                use,
-                                (effect,),
-                                nullifications=nullifications,
-                                chosen=chosen,
-                                chosen_area=area,
-                            )
                         else:
                             await self._discard(
                                 chosen,
                                 user,
                                 summary=f"Dismantle discards chosen target {area.value} card",
                             )
-                            ledger.close_effect(effect)
-                            outcome = AreaTrickUseOutcome(
-                                TrickUseStatus.DISCARDED,
-                                user,
-                                (target,),
-                                committed,
-                                use,
-                                (effect,),
-                                nullifications=nullifications,
-                                chosen=chosen,
-                                chosen_area=area,
-                            )
+                        if area is TrickCardArea.EQUIPMENT:
+                            recovery_amount = armor_loss_recovery(self._state, chosen)
+                            owner = self._state.players[target]
+                            if recovery_amount and owner.health < owner.max_health:
+                                loss_recovery = await self.context.recover_health(
+                                    target,
+                                    recovery_amount,
+                                    reason="standard_military.tricks/Silver Lion loss recovery",
+                                    actor=target,
+                                )
+                        ledger.close_effect(effect)
+                        outcome = AreaTrickUseOutcome(
+                            TrickUseStatus.GAINED if gain else TrickUseStatus.DISCARDED,
+                            user,
+                            (target,),
+                            committed,
+                            use,
+                            (effect,),
+                            nullifications=nullifications,
+                            chosen=chosen,
+                            chosen_area=area,
+                            recovery=loss_recovery,
+                        )
             await self._discard(
                 card,
                 user,

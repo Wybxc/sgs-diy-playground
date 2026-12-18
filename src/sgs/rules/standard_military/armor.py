@@ -1,21 +1,24 @@
 """Candidate armor effects for the narrow target-deck prototype.
 
-The normalized historical entries for 八卦阵, 仁王盾 and 藤甲 are interpreted
-only for events the prototype can produce: a physical Slash that requires its
-target to respond with 闪, and typed Slash damage that target receives. 八卦阵
-offers its owner an optional judgment when 闪 is needed; a red judgment result
-produces a virtual 闪 without moving a hand card. 仁王盾 invalidates a black
-Slash for its owner as target. 藤甲 invalidates a normal Slash for its owner
-as target and adds one to fire damage that owner receives. AOE invalidation is
-exposed by the pure ``armor_invalidates_area_trick`` predicate and used by the
-production area-trick slice, but is not executed by this prototype. Other
-judgment triggers, armor replacement or loss, 白银狮子, other damage sources,
-and formal trigger windows are not executed here. The source manifest
-stays normalized-pending-cross-review; these are candidate rules, not frozen
-official semantics or admission evidence. ``BaguaJudgment``,
-``equipped_bagua_card`` and the armor invalidation/fire-bonus queries also
-support the narrow production armor slice (八卦阵/仁王盾/藤甲) without changing
-that candidate status.
+The normalized historical entries for 八卦阵, 仁王盾, 藤甲 and 白银狮子 are
+parsed from the candidate manifest. The first three drive the narrow prototype
+effects: 八卦阵 offers its owner an optional judgment when 闪 is needed and a
+red judgment produces a virtual 闪 without moving a hand card; 仁王盾
+invalidates a black Slash for its owner as target; 藤甲 invalidates a normal
+Slash for its owner as target and adds one to fire damage that owner receives.
+AOE invalidation is exposed by the pure ``armor_invalidates_area_trick``
+predicate and used by the production area-trick slice, but is not executed by
+the prototype. The production armor slice additionally recognizes 白银狮子
+through ``equipped_production_armor``/``armor_profile``: it exposes a per-
+instance damage cap of one (``max_damage_per_instance``) and a one-health
+recovery when the equipment is lost (``recovers_on_loss``), while the prototype
+query ``equipped_armor`` still rejects it. The source manifest stays
+normalized-pending-cross-review; these are candidate rules, not frozen
+official semantics or admission evidence. Other judgment triggers, armor
+replacement or loss in the prototype, other damage sources, and formal trigger
+windows are not executed here; ``BaguaJudgment``, ``equipped_bagua_card`` and
+the armor invalidation/fire-bonus queries support the production armor slice
+without changing that candidate status.
 """
 
 from __future__ import annotations
@@ -55,6 +58,7 @@ _BAGUA_EFFECT = [
         "result": "owner uses_or_plays_virtual_dodge_without_corresponding_physical_card",
     },
 ]
+_PROTOTYPE_ARMOR_NAMES = frozenset({"八卦阵", "仁王盾", "藤甲"})
 
 
 class ArmorEffectError(ValueError):
@@ -93,6 +97,8 @@ class EquippedArmor:
     fire_damage_bonus: int
     optional_judgment_evade: bool
     invalidates_area_tricks: bool
+    max_damage_per_instance: int | None
+    recovers_on_loss: int
 
 
 @lru_cache(maxsize=1)
@@ -129,6 +135,8 @@ def _catalog() -> Mapping[str, EquippedArmor]:
                 fire_damage_bonus=0,
                 optional_judgment_evade=True,
                 invalidates_area_tricks=False,
+                max_damage_per_instance=None,
+                recovers_on_loss=0,
             )
         elif name == "仁王盾":
             if (
@@ -150,6 +158,8 @@ def _catalog() -> Mapping[str, EquippedArmor]:
                 fire_damage_bonus=0,
                 optional_judgment_evade=False,
                 invalidates_area_tricks=False,
+                max_damage_per_instance=None,
+                recovers_on_loss=0,
             )
         elif name == "藤甲":
             effects = entry.get("effects")
@@ -187,9 +197,52 @@ def _catalog() -> Mapping[str, EquippedArmor]:
                 fire_damage_bonus=1,
                 optional_judgment_evade=False,
                 invalidates_area_tricks=True,
+                max_damage_per_instance=None,
+                recovers_on_loss=0,
             )
 
-    if set(profiles) != {"八卦阵", "仁王盾", "藤甲"}:
+        elif name == "白银狮子":
+            effects = entry.get("effects")
+            if (
+                entry.get("kind") != "armor"
+                or entry.get("skill_kind") != "locked"
+                or not isinstance(effects, list)
+                or len(effects) != 3
+                or not all(isinstance(effect, dict) for effect in effects)
+            ):
+                raise ArmorEffectError("unexpected candidate effect for 白银狮子")
+            cap_effect, marker_effect, recovery_effect = effects
+            if (
+                cap_effect
+                != {
+                    "trigger": "when_owner_receives_damage",
+                    "condition": "damage_amount_gt_1",
+                    "effect": {"kind": "set_damage", "amount": 1},
+                }
+                or marker_effect
+                != {
+                    "trigger": "before_owner_loses_this_equipment_from_equipment_zone",
+                    "operation": "gain_one_qi_marker",
+                }
+                or recovery_effect
+                != {
+                    "trigger": "after_owner_loses_this_equipment",
+                    "effect": {"kind": "recover_health", "amount": 1, "target": "owner"},
+                }
+            ):
+                raise ArmorEffectError("unexpected candidate effect for 白银狮子")
+            profiles[name] = EquippedArmor(
+                name=name,
+                invalidates_black_slash=False,
+                invalidates_normal_slash=False,
+                fire_damage_bonus=0,
+                optional_judgment_evade=False,
+                invalidates_area_tricks=False,
+                max_damage_per_instance=1,
+                recovers_on_loss=1,
+            )
+
+    if set(profiles) != {"八卦阵", "仁王盾", "藤甲", "白银狮子"}:
         raise ArmorEffectError("supported candidate armor entries are missing from manifest")
     return MappingProxyType(profiles)
 
@@ -197,24 +250,37 @@ def _catalog() -> Mapping[str, EquippedArmor]:
 def candidate_armor_names() -> frozenset[str]:
     """Armor names whose in-prototype effects are implemented as candidates."""
 
+    return _PROTOTYPE_ARMOR_NAMES
+
+
+def production_armor_names() -> frozenset[str]:
+    """Armor names parsed for the production armor slice (includes 白银狮子)."""
+
     return frozenset(_catalog())
 
 
 def is_supported_candidate_armor(name: str) -> bool:
-    """Whether ``name`` is one of the three executable candidate armors."""
+    """Whether ``name`` is one of the three executable prototype candidate armors."""
+
+    return name in _PROTOTYPE_ARMOR_NAMES
+
+
+def is_production_armor(name: str) -> bool:
+    """Whether ``name`` is parsed by the production armor slice."""
 
     return name in _catalog()
 
 
-def equipped_armor(state: GameState, player: PlayerId) -> EquippedArmor | None:
-    """Read a living player's one supported candidate armor, failing closed otherwise.
+def armor_profile(name: str) -> EquippedArmor:
+    """Return the parsed candidate profile for any manifest armor name."""
 
-    Unknown names, more than one armor and recognized but unsupported armors
-    raise :class:`ArmorEffectError`; with no armor equipped this returns ``None``.
-    Other equipment kinds are validated by their own candidate queries and are
-    ignored here.
-    """
+    profile = _catalog().get(name)
+    if profile is None:
+        raise ArmorEffectError(f"armor {name!r} is not in the candidate armor manifest")
+    return profile
 
+
+def _read_equipped_armor(state: GameState, player: PlayerId) -> EquippedArmor | None:
     if player not in state.players or not state.players[player].alive:
         raise ArmorEffectError("armor effects require a known living player")
     armor_name: str | None = None
@@ -238,13 +304,36 @@ def equipped_armor(state: GameState, player: PlayerId) -> EquippedArmor | None:
     return profile
 
 
+def equipped_production_armor(state: GameState, player: PlayerId) -> EquippedArmor | None:
+    """Read one living player's armor for the production slice, including 白银狮子."""
+
+    return _read_equipped_armor(state, player)
+
+
+def equipped_armor(state: GameState, player: PlayerId) -> EquippedArmor | None:
+    """Read a living player's one supported prototype candidate armor.
+
+    Unknown names, more than one armor and recognized but unsupported armors
+    raise :class:`ArmorEffectError`; with no armor equipped this returns ``None``.
+    Other equipment kinds are validated by their own candidate queries and are
+    ignored here.
+    """
+
+    profile = _read_equipped_armor(state, player)
+    if profile is not None and profile.name not in _PROTOTYPE_ARMOR_NAMES:
+        raise ArmorEffectError(
+            f"armor effect {profile.name!r} is outside the implemented candidate subset"
+        )
+    return profile
+
+
 def equipped_bagua_card(state: GameState, player: PlayerId) -> CardId | None:
     """Return the physical equipped 八卦阵 of a living player, or ``None``.
 
     Fails closed with :class:`ArmorEffectError` on invalid armor states.
     """
 
-    armor = equipped_armor(state, player)
+    armor = equipped_production_armor(state, player)
     if armor is None or not armor.optional_judgment_evade:
         return None
     matches = tuple(
@@ -303,8 +392,12 @@ __all__ = [
     "armor_invalidates_area_trick",
     "armor_invalidates_slash",
     "armor_judgment_evades",
+    "armor_profile",
     "candidate_armor_names",
     "equipped_armor",
     "equipped_bagua_card",
+    "equipped_production_armor",
+    "is_production_armor",
     "is_supported_candidate_armor",
+    "production_armor_names",
 ]

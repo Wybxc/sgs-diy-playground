@@ -3,16 +3,19 @@
 This module is rule-layer production code on the target deck, not the
 simulation prototype and not an admission claim. It implements only the
 supported equipment faces listed by ``PRODUCTION_EQUIPMENT_KINDS`` (the
-candidate armors 八卦阵/仁王盾/藤甲, candidate weapons 古锭刀/诸葛连弩/青釭剑, and the seven
-candidate offensive/defensive mounts): in their own entered ``play`` phase a
-living player may use a physical supported card into its slot. The card is
-committed through the shared ``CommitCard`` kernel into processing, recorded
-with a ``CardUse`` and nested ``card_use``/``card_effect`` resolution frames,
-then moved from processing into the user's equipment zone. If the user already
-has equipment in that slot, the previous physical card is discarded first and
-reported as ``EquipUseOutcome.replaced``. Other equipment faces, equipment
-loss triggers, trigger windows and all formal equipment contracts are outside
-this slice and rejected before commitment.
+candidate armors 八卦阵/仁王盾/藤甲/白银狮子, candidate weapons
+古锭刀/诸葛连弩/青釭剑, and the seven candidate offensive/defensive mounts): in
+their own entered ``play`` phase a living player may use a physical supported
+card into its slot. The card is committed through the shared ``CommitCard``
+kernel into processing, recorded with a ``CardUse`` and nested
+``card_use``/``card_effect`` resolution frames, then moved from processing
+into the user's equipment zone. If the user already has equipment in that
+slot, the previous physical card is discarded first and reported as
+``EquipUseOutcome.replaced``; losing 白银狮子 this way lets a wounded owner
+recover one health through the domain recovery operation (``recovery``).
+Other equipment faces, other equipment loss triggers, trigger windows and all
+formal equipment contracts are outside this slice and rejected before
+commitment.
 """
 
 from __future__ import annotations
@@ -22,13 +25,20 @@ from enum import StrEnum
 
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import ZoneKind, ZoneRef
-from sgs.rules.domain import CardEffect, CardUse, CommittedCard, RuleViolation
+from sgs.rules.domain import (
+    CardEffect,
+    CardUse,
+    CommittedCard,
+    RecoveryOutcome,
+    RuleViolation,
+)
 
-from .play import PRODUCTION_EQUIPMENT_KINDS, ClosedPlayRules
+from .play import PRODUCTION_EQUIPMENT_KINDS, ClosedPlayRules, armor_loss_recovery
 
 BAGUA = "八卦阵"
 GUDINGDAO = "古锭刀"
 QINGGANG = "青釭剑"
+SILVER_LION = "白银狮子"
 ZHUGE_CROSSBOW = "诸葛连弩"
 
 
@@ -48,6 +58,8 @@ class EquipUseOutcome:
     ``effects`` its domain identities, ``equipped`` the physical card now in
     the user's equipment zone, and ``replaced`` the physical card moved from
     that slot to discard when replacing an occupied slot (otherwise ``None``).
+    ``recovery`` is the bounded domain recovery triggered when that replaced
+    card was 白银狮子 and the owner was wounded (otherwise ``None``).
     """
 
     status: EquipUseStatus
@@ -57,6 +69,7 @@ class EquipUseOutcome:
     effects: tuple[CardEffect, ...]
     equipped: CardId
     replaced: CardId | None = None
+    recovery: RecoveryOutcome | None = None
 
 
 class EquipmentCardRules(ClosedPlayRules):
@@ -84,6 +97,7 @@ class EquipmentCardRules(ClosedPlayRules):
             "八卦阵": "Bagua",
             "仁王盾": "RenwangShield",
             "藤甲": "VineArmor",
+            "白银狮子": "SilverLion",
             "古锭刀": "GuDingDao",
             "诸葛连弩": "ZhugeCrossbow",
             "青釭剑": "QinggangSword",
@@ -100,13 +114,23 @@ class EquipmentCardRules(ClosedPlayRules):
             use = ledger.open_use(committed.logical, user, targets=(user,), resolution=use_frame.id)
             with resolutions.frame("card_effect") as effect_frame:
                 effect = ledger.open_effect(use, target=user, resolution=effect_frame.id)
+                recovery: RecoveryOutcome | None = None
                 if replaced is not None:
+                    recovery_amount = armor_loss_recovery(state, replaced)
                     await self.runtime.move_cards(
                         (replaced,),
                         ZoneRef(ZoneKind.DISCARD),
                         reason=f"standard_military.equipment/replaced-{slot}",
                         actor=user,
                     )
+                    owner = state.players[user]
+                    if recovery_amount and owner.health < owner.max_health:
+                        recovery = await self.context.recover_health(
+                            user,
+                            recovery_amount,
+                            reason="standard_military.equipment/Silver Lion loss recovery",
+                            actor=user,
+                        )
                 await self.runtime.move_cards(
                     (card,),
                     ZoneRef(ZoneKind.EQUIPMENT, user),
@@ -115,7 +139,14 @@ class EquipmentCardRules(ClosedPlayRules):
                 )
                 ledger.close_effect(effect)
             return EquipUseOutcome(
-                EquipUseStatus.EQUIPPED, user, committed, use, (effect,), card, replaced
+                EquipUseStatus.EQUIPPED,
+                user,
+                committed,
+                use,
+                (effect,),
+                card,
+                replaced,
+                recovery,
             )
 
 
@@ -123,6 +154,7 @@ __all__ = [
     "BAGUA",
     "GUDINGDAO",
     "QINGGANG",
+    "SILVER_LION",
     "ZHUGE_CROSSBOW",
     "EquipUseOutcome",
     "EquipUseStatus",
