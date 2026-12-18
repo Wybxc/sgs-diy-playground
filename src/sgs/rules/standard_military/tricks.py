@@ -142,7 +142,9 @@ runtime. All eleven implemented ordinary tricks — 【无中生有】, 【决�
 ``InsightCardRule`` / ``DuelCardRule`` / ``PeachGardenCardRule`` /
 ``AreaResponseCardRule`` / ``AreaTargetCardRule`` / ``FireAttackCardRule`` /
 ``HarvestCardRule`` / ``IronChainCardRule`` / ``BorrowSwordCardRule`` and the
-shared ``use_card`` / play-action space; their
+shared ``use_card`` / play-action space; 【铁索连环】 recast is exposed through
+``IronChainRecastRule`` and the shared ``RecastRequest`` / ``recast_card``
+play-action entry; their
 before-effect nullification window is the module-level
 ``resolve_nullification`` helper and the Duel Slash exchange is the shared
 ``resolve_duel_slashes`` helper. Other tricks, different nullification
@@ -182,7 +184,14 @@ from .play import (
     armor_invalidates_area_trick_card,
     is_chained,
 )
-from .usage import UseCardRequest, UsePermission, UseWaiver, use_card
+from .usage import (
+    RecastRequest,
+    UseCardRequest,
+    UsePermission,
+    UseWaiver,
+    recast_card,
+    use_card,
+)
 
 ARCHERY = "万箭齐发"
 BORROW_SWORD = "借刀杀人"
@@ -2024,6 +2033,65 @@ BORROW_SWORD_CARD_RULE = BorrowSwordCardRule()
 
 
 @dataclass(frozen=True, slots=True)
+class IronChainRecastPlan:
+    """Prepared 铁索连环 recast through the shared recast entry."""
+
+    rules: ClosedPlayRules
+    request: RecastRequest
+
+    async def resolve(self) -> RecastOutcome:
+        rules = self.rules
+        request = self.request
+        await rules._move_cards(
+            (request.card,),
+            ZoneRef(ZoneKind.DISCARD),
+            reason="standard_military.tricks/recast-Iron-Chain",
+            actor=request.user,
+        )
+        drawn = await rules.context.draw_with_recycle(
+            request.user, 1, reason="standard_military.tricks/recast-Iron-Chain draw"
+        )
+        return RecastOutcome(request.user, request.card, drawn)
+
+
+@dataclass(frozen=True, slots=True)
+class IronChainRecastRule:
+    """Shared 铁索连环 recast rule for play-phase action space."""
+
+    def accepts_recast(self, name: str) -> bool:
+        return name == IRON_CHAIN
+
+    def propose_recasts(
+        self, rules: ClosedPlayRules, player: PlayerId
+    ) -> tuple[RecastRequest, ...]:
+        state = rules._state
+        actor = state.players.get(player)
+        if actor is None or not actor.alive or actor.health <= 0:
+            return ()
+        return tuple(
+            RecastRequest(
+                user=player,
+                name=IRON_CHAIN,
+                card=card,
+                reason="standard_military.tricks/recast-Iron-Chain",
+            )
+            for card in state.hand(player)
+            if state.cards[card].name == IRON_CHAIN
+        )
+
+    def plan_recast(self, rules: ClosedPlayRules, request: RecastRequest) -> IronChainRecastPlan:
+        rules._require_supported_table()
+        rules._require_play_card(request.user, request.card, frozenset((request.name,)))
+        if not rules._state.cards_in(ZoneRef(ZoneKind.DECK)):
+            msg = "Iron Chain recast needs a non-empty draw pile in this slice"
+            raise rules.violation(msg)
+        return IronChainRecastPlan(rules, request)
+
+
+IRON_CHAIN_RECAST_RULE = IronChainRecastRule()
+
+
+@dataclass(frozen=True, slots=True)
 class PeachGardenUsePlan:
     """Prepared physical 桃园结义 use through the shared card-use entry."""
 
@@ -2642,16 +2710,20 @@ class TrickCardRules(ClosedPlayRules):
         if not self._state.cards_in(ZoneRef(ZoneKind.DECK)):
             msg = "Iron Chain recast needs a non-empty draw pile in this slice"
             raise TrickRuleViolation(msg)
-        await self._move_cards(
-            (card,),
-            ZoneRef(ZoneKind.DISCARD),
-            reason="standard_military.tricks/recast-Iron-Chain",
-            actor=user,
+        execution = await recast_card(
+            self,
+            RecastRequest(
+                user=user,
+                name=IRON_CHAIN,
+                card=card,
+                reason="standard_military.tricks/recast-Iron-Chain",
+            ),
         )
-        drawn = await self.context.draw_with_recycle(
-            user, 1, reason="standard_military.tricks/recast-Iron-Chain draw"
-        )
-        return RecastOutcome(user, card, drawn)
+        outcome = execution.outcome
+        if not isinstance(outcome, RecastOutcome):
+            msg = "Iron Chain recast rule returned an unexpected outcome"
+            raise TrickRuleViolation(msg)
+        return outcome
 
     async def _resolve_forced_slash(
         self,
@@ -2888,6 +2960,7 @@ __all__ = [
     "INSIGHT_DRAW",
     "IRON_CHAIN",
     "IRON_CHAIN_CARD_RULE",
+    "IRON_CHAIN_RECAST_RULE",
     "NULLIFY",
     "PEACH_GARDEN",
     "PEACH_GARDEN_CARD_RULE",
@@ -2917,6 +2990,8 @@ __all__ = [
     "InsightCardRule",
     "InsightUsePlan",
     "IronChainCardRule",
+    "IronChainRecastPlan",
+    "IronChainRecastRule",
     "IronChainTargetOutcome",
     "IronChainUseOutcome",
     "IronChainUsePlan",

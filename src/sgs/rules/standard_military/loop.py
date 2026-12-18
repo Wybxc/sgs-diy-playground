@@ -27,7 +27,7 @@ from .actions import (
     generate_play_actions,
 )
 from .phases import DISCARD_PHASE, DRAW_PHASE, PhaseRuleViolation, TurnPhaseRules
-from .usage import UseCardRequest
+from .usage import RecastRequest, UseCardRequest
 
 PRODUCTION_PHASES = (DRAW_PHASE, "play", DISCARD_PHASE)
 PLAY_ACTION_REASON = "standard_military.play_action"
@@ -132,9 +132,9 @@ async def run_game(
                     )
                     if isinstance(action, EndPlay):
                         break
-                    if not isinstance(action, (UseCardRequest, UseActive)) or not space.contains(
-                        action
-                    ):
+                    if not isinstance(
+                        action, (UseCardRequest, RecastRequest, UseActive)
+                    ) or not space.contains(action):
                         msg = "selected play action is not in the offered action space"
                         raise RuleViolation(msg)
                     await execute_play_action(rules, job.player, action)

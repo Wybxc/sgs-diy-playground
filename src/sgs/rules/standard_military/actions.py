@@ -4,8 +4,9 @@
 with ordered iteration, membership checks and caller-supplied random sampling.
 ``generate_play_actions`` builds the current player's play-phase space from
 ``EndPlay``, candidate requests proposed by every registered card-use rule and
-accepted by that rule's side-effect-free ``plan_card_use`` validation, and
-active-skill offers enumerated by the runtime's rule content.
+accepted by that rule's side-effect-free ``plan_card_use`` validation,
+registered recast requests accepted by ``plan_recast``, and active-skill offers
+enumerated by the runtime's rule content.
 """
 
 from __future__ import annotations
@@ -22,9 +23,13 @@ from sgs.rules.sdk.types import ActiveRequest
 
 from .play import ClosedPlayRules
 from .usage import (
+    RecastRequest,
     UseCardRequest,
     plan_card_use,
+    plan_recast,
+    recast_card,
     registered_card_use_rules,
+    registered_recast_rules,
     use_card,
 )
 
@@ -73,7 +78,7 @@ class UseActive:
             raise TypeError(msg)
 
 
-type PlayAction = EndPlay | UseCardRequest | UseActive
+type PlayAction = EndPlay | UseCardRequest | RecastRequest | UseActive
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,6 +125,9 @@ def describe_play_action(rules: ClosedPlayRules, action: PlayAction) -> str:
     if isinstance(action, UseActive):
         return action.offer.label
     state = rules._state
+    if isinstance(action, RecastRequest):
+        card = state.cards.get(action.card)
+        return f"重铸{describe(card)}" if card is not None else f"重铸【{action.name}】"
     if action.source_skill is not None:
         provider = str(action.source_skill)
         lookup = getattr(rules.runtime.triggers, "definition", None)
@@ -181,6 +189,12 @@ async def execute_play_action(rules: ClosedPlayRules, player: PlayerId, action: 
             raise rules.violation(msg)
         await use_card(rules, action)
         return
+    if isinstance(action, RecastRequest):
+        if action.user != player:
+            msg = "a recast action must belong to the acting player"
+            raise rules.violation(msg)
+        await recast_card(rules, action)
+        return
     if isinstance(action, UseActive):
         if action.player != player:
             msg = "an active skill action must belong to the acting player"
@@ -231,6 +245,13 @@ def generate_play_actions(rules: ClosedPlayRules, player: PlayerId) -> ActionSpa
             except RuleViolation:
                 continue
             actions.append(request)
+    for recast_rule in registered_recast_rules():
+        for recast in recast_rule.propose_recasts(rules, player):
+            try:
+                plan_recast(rules, recast)
+            except RuleViolation:
+                continue
+            actions.append(recast)
     actions.extend(_active_actions(rules, player))
     return ActionSpace(tuple(actions))
 

@@ -203,6 +203,42 @@ class UseCardRequest:
 
 
 @dataclass(frozen=True, slots=True)
+class RecastRequest:
+    """One logical card recast request (not a card use or play).
+
+    Recast moves one physical hand card to discard and performs the card's
+    recast action without opening ``CardUse``/``CardEffect`` identities.
+    """
+
+    user: PlayerId
+    name: str
+    card: CardId
+    reason: str
+
+    def __post_init__(self) -> None:
+        if isinstance(self.user, bool) or not isinstance(self.user, int) or self.user <= 0:
+            msg = f"invalid recast user {self.user!r}"
+            raise ValueError(msg)
+        if not isinstance(self.name, str) or not self.name.strip():
+            msg = "a recast request needs a non-empty card name"
+            raise ValueError(msg)
+        if isinstance(self.card, bool) or not isinstance(self.card, int) or self.card <= 0:
+            msg = f"invalid recast card {self.card!r}"
+            raise ValueError(msg)
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            msg = "a recast request needs a non-empty reason"
+            raise ValueError(msg)
+
+
+@dataclass(frozen=True, slots=True)
+class CardRecastExecution[T]:
+    """A completed recast card paired with its rule-specific outcome."""
+
+    card: CardId
+    outcome: T
+
+
+@dataclass(frozen=True, slots=True)
 class CardUseExecution[T]:
     """Shared settlement identities paired with one handler-specific outcome."""
 
@@ -229,6 +265,57 @@ class CardUseRule(Protocol):
     def propose(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[UseCardRequest, ...]: ...
 
     def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> CardUsePlan: ...
+
+
+class CardRecastPlan(Protocol):
+    """Rule-specific plan resolved through the recast action entry."""
+
+    async def resolve(self) -> Any: ...
+
+
+class CardRecastRule(Protocol):
+    """Card-specific recast proposal, legality and resolution rule."""
+
+    def accepts_recast(self, name: str) -> bool: ...
+
+    def propose_recasts(
+        self, rules: ClosedPlayRules, player: PlayerId
+    ) -> tuple[RecastRequest, ...]: ...
+
+    def plan_recast(self, rules: ClosedPlayRules, request: RecastRequest) -> CardRecastPlan: ...
+
+
+def registered_recast_rules() -> tuple[CardRecastRule, ...]:
+    """Return the production card-recast rules currently registered."""
+
+    from .tricks import IRON_CHAIN_RECAST_RULE
+
+    return (IRON_CHAIN_RECAST_RULE,)
+
+
+def _recast_rule_for(name: str, rules: ClosedPlayRules) -> CardRecastRule:
+    for rule in registered_recast_rules():
+        if rule.accepts_recast(name):
+            return rule
+    msg = f"no production recast rule is registered for {name!r}"
+    raise rules.violation(msg)
+
+
+def plan_recast(rules: ClosedPlayRules, request: RecastRequest) -> CardRecastPlan:
+    """Validate a recast request and return its side-effect-free plan."""
+
+    if not isinstance(request, RecastRequest):
+        msg = "plan_recast needs a RecastRequest"
+        raise ValueError(msg)
+    return _recast_rule_for(request.name, rules).plan_recast(rules, request)
+
+
+async def recast_card(rules: ClosedPlayRules, request: RecastRequest) -> CardRecastExecution[Any]:
+    """Execute one logical card recast through the shared production entry."""
+
+    plan = plan_recast(rules, request)
+    outcome = await plan.resolve()
+    return CardRecastExecution(request.card, outcome)
 
 
 def registered_card_use_rules() -> tuple[CardUseRule, ...]:

@@ -42,12 +42,13 @@ from sgs.rules.standard_military.tricks import (
     HarvestUseOutcome,
     IronChainUseOutcome,
     PeachGardenUseOutcome,
+    RecastOutcome,
     SavageUseOutcome,
     TrickCardArea,
     TrickUseOutcome,
     TrickUseStatus,
 )
-from sgs.rules.standard_military.usage import UseCardRequest, use_card
+from sgs.rules.standard_military.usage import RecastRequest, UseCardRequest, recast_card, use_card
 from tests.helpers import ScriptedPolicy, drive, enter_play
 from tests.test_standard_military_basic_rules import _runtime
 
@@ -1087,12 +1088,18 @@ def test_iron_chain_action_proposes_single_and_ordered_pairs_and_settles_through
     actions = tuple(generate_play_actions(rules, P1).iter_actions())
     expected_targets = [(P1,), (P2,), (P1, P2), (P2, P1)]
     assert actions[0] == EndPlay(P1)
-    assert len(actions) == 1 + len(expected_targets)
-    chain_requests = actions[1:]
+    assert len(actions) == 1 + len(expected_targets) + 1
+    chain_requests = actions[1:5]
     assert all(isinstance(action, UseCardRequest) for action in chain_requests)
     requests = [action for action in chain_requests if isinstance(action, UseCardRequest)]
     assert [request.targets for request in requests] == expected_targets
     assert all(request.name == IRON_CHAIN and request.materials == (chain,) for request in requests)
+    assert actions[5] == RecastRequest(
+        user=P1,
+        name=IRON_CHAIN,
+        card=chain,
+        reason="standard_military.tricks/recast-Iron-Chain",
+    )
     pair_request = requests[2]
     assert "seat-1" in describe_play_action(rules, pair_request)
     assert "seat-2" in describe_play_action(rules, pair_request)
@@ -1394,5 +1401,105 @@ def test_run_game_can_select_borrow_sword_action_and_finish_play_phase() -> None
     assert selected and play_labels[1][0] == "结束出牌"
     assert weapon in state.hand(P1)
     assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P2)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+
+
+def test_iron_chain_recast_action_is_offered_and_executes_without_card_use() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (IRON_CHAIN,), 2: (PEACH,)}, seats=(1, 2))
+    state = runtime.state
+    chain = ids[1][0]
+    initial_deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    enter_play(runtime, 1, 1)
+
+    actions = tuple(generate_play_actions(rules, P1).iter_actions())
+    assert isinstance(actions[-1], RecastRequest)
+    recast = actions[-1]
+    assert recast == RecastRequest(
+        user=P1,
+        name=IRON_CHAIN,
+        card=chain,
+        reason="standard_military.tricks/recast-Iron-Chain",
+    )
+    assert describe_play_action(rules, recast).startswith("重铸「铁索连环」")
+
+    execution = drive(runtime, recast_card(rules, recast))
+    outcome = execution.outcome
+    assert execution.card == chain
+    assert isinstance(outcome, RecastOutcome)
+    assert outcome.user == P1 and outcome.card == chain
+    assert outcome.drawn == initial_deck[:1]
+    assert state.hand(P1) == (initial_deck[0],)
+    assert state.cards_in(ZoneRef(ZoneKind.DECK)) == initial_deck[1:]
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (chain,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    events = [record for record in recorder.records if isinstance(record, EventRecord)]
+    assert "card_committed" not in [event.timing for event in events]
+    assert state.invariant_violations() == []
+
+
+def test_iron_chain_recast_requires_nonempty_deck_before_any_change() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (IRON_CHAIN,), 2: ()}, seats=(1, 2))
+    state = runtime.state
+    chain = ids[1][0]
+    deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    state.move_cards(deck, ZoneRef(ZoneKind.DISCARD))
+    enter_play(runtime, 1, 1)
+    before = state.snapshot()
+    records_before = len(recorder.records)
+
+    actions = tuple(generate_play_actions(rules, P1).iter_actions())
+    assert not any(isinstance(action, RecastRequest) for action in actions)
+    request = RecastRequest(
+        user=P1,
+        name=IRON_CHAIN,
+        card=chain,
+        reason="standard_military.tricks/recast-Iron-Chain",
+    )
+    with pytest.raises(BasicRuleViolation, match="non-empty draw pile"):
+        drive(runtime, recast_card(rules, request))
+    assert state.snapshot() == before and len(recorder.records) == records_before
+    assert state.hand(P1) == (chain,)
+
+
+def test_run_game_can_select_iron_chain_recast_action_and_finish_play_phase() -> None:
+    selected = False
+    play_labels: list[tuple[str, ...]] = []
+
+    def chooser(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        nonlocal selected
+        assert observation.observer == request.context.player
+        assert request.context.reason == PLAY_ACTION_REASON
+        labels = tuple(option.label for option in view.options)
+        play_labels.append(labels)
+        if not selected:
+            for option in view.options:
+                if option.label.startswith("重铸「铁索连环」"):
+                    selected = True
+                    return pick(option.handle)
+            raise AssertionError(f"Iron Chain recast action missing from {labels}")
+        for option in view.options:
+            if option.label == "结束出牌":
+                return pick(option.handle)
+        raise AssertionError(f"EndPlay missing from {labels}")
+
+    runtime, _basic, _recorder, ids = _runtime(
+        {1: (IRON_CHAIN,), 2: ()},
+        seats=(1, 2),
+        policies={P1: ScriptedPolicy(chooser), P2: ScriptedPolicy(chooser)},
+    )
+    state = runtime.state
+    chain = ids[1][0]
+    runtime.scheduler = TurnScheduler(
+        PRODUCTION_PHASES, (P1, P2), lambda player: state.players[player].alive
+    )
+
+    result = drive(runtime, run_game(runtime, max_phases=3))
+
+    assert result.stop_reason == "max_phases"
+    assert result.phases_played == 3 and result.actions_taken == 1
+    assert selected and play_labels[1][0] == "结束出牌"
+    assert chain in state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    assert len(state.hand(P1)) == 3
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
     assert state.invariant_violations() == []

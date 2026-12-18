@@ -911,3 +911,11 @@ ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。
 - **规则与规划。** 提取模块级 `resolve_forced_slash(rules, attacker, victim, committed_slash)` 共享助手（仍经带四类豁免的已提交 `UseCardRequest` 调用统一 `use_card` 解析【杀】）；新增 `BorrowSwordCardRule`／`BorrowSwordUsePlan`：`propose` 为每张手牌【借刀杀人】枚举每名装备受支持武器的其他存活目标与每名存活正体力且在目标攻击范围内的被杀者（被杀者可包括使用者，不能是目标本人）；`plan` 在提交前按原顺序校验目标、受支持武器、被杀者与目标攻击范围，非法请求零写入拒绝。`resolve` 在共享 `CardUseSettlement` 内运行无懈链；未取消时经 `CardRequest` 请目标使用实体【杀】，接受则经 `resolve_forced_slash` 结算该强制【杀】，拒绝或无可打【杀】则把目标武器牌移给使用者，最后弃置锦囊并返回既有 `BorrowSwordUseOutcome`。
 - **统一入口与循环。** `use_borrow_sword` 保留原有预检与错误类型后构造带 `targets=(target,)`／`selections=(victim,)` 的请求并委托 `use_card`；`BORROW_SWORD_CARD_RULE` 加入 `registered_card_use_rules()`，至此全部十一种已实现普通锦囊均进入统一注册表；动作空间为每组合法目标与被杀者生成独立动作，`run_game` 可自动选择并完成强制【杀】或武器转移。
 - **范围与验证。** 新增 3 项测试覆盖动作提案/描述/共享结算（【杀】被【闪】抵消与 `CardUse.targets` 保持 `(target,)`）、非法目标/缺少被杀者/同目标/无武器/超距/操作提交前拒绝、`run_game` 选择并完成武器转移；原【借刀杀人】/锦囊/动作空间测试通过（未注册牌用例改用【闪】）。全套 **858 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；【铁索连环】重铸动作空间、延时锦囊、正式阶段时序与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
+
+### 98. 【铁索连环】重铸进入统一重铸入口与出牌动作空间（2026-12-18，生产规则层能力，尚未准入）
+
+普通锦囊已全部接入 `use_card`，但【铁索连环】的重铸仍只能直接调用专用规则方法，动作空间与自动循环无法选择这一“非使用/非打出”的牌操作。本次为重铸建立独立于 `UseCardRequest` 的统一请求与执行入口，并接入动作空间。
+
+- **请求与共享入口。** `usage` 新增不可变 `RecastRequest(user, name, card, reason)`、`CardRecastExecution(card, outcome)`、`CardRecastPlan`／`CardRecastRule` 协议以及 `registered_recast_rules`／`plan_recast`／`recast_card`。重铸不创建 `CardUse`／`CardEffect` 身份、不打开 `card_use` 帧、不派发 `card_committed` 或调用 `use_card`；`recast_card` 只做零副作用规划再执行规则计划。
+- **规则与动作空间。** `IronChainRecastRule`／`IronChainRecastPlan` 为手牌中的【铁索连环】提案重铸请求；`plan_recast` 校验受支持桌面、使用者本人已进入的出牌阶段与手牌归属，以及牌堆非空（不重洗），非法请求提交前零写入拒绝；`resolve` 将牌移入弃牌堆并真实摸一张（经 `draw_with_recycle` 路径保持原行为）。`TrickCardRules.recast_iron_chain` 保留原有预检与错误类型后委托 `recast_card`。`PlayAction` 扩展为 `EndPlay | UseCardRequest | RecastRequest | UseActive`，`describe_play_action` 输出“重铸<牌>”，`execute_play_action` 与 `run_game` 可自动选择和执行重铸，并按动作空间重新计算后续动作。
+- **范围与验证。** 新增 3 项测试覆盖重铸动作提案/描述/直执行、空牌堆动作空间排除与零写入拒绝、`run_game` 选择重铸并结束出牌；同步既有【铁索连环】动作空间断言包含重铸动作，原重铸/连环/动作空间测试通过。全套 **861 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；延时锦囊、正式准备/判定/结束阶段与时序、视为牌响应/多材料转换、身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
