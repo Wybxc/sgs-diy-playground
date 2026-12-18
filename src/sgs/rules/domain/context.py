@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     from .damage import DamageNature, DamageOutcome
     from .dying import DyingOutcome, DyingResolver
     from .recovery import RecoveryOutcome
+    from .resolution import ResolutionLedger
 
 
 _T = TypeVar("_T")
@@ -101,6 +102,14 @@ class RuleContext:
         from .carduse import card_use_ledger
 
         return card_use_ledger(self._engine)
+
+    @property
+    def resolutions(self) -> ResolutionLedger:
+        """Return this runtime's active settlement-frame stack and history."""
+
+        from .resolution import resolution_ledger
+
+        return resolution_ledger(self._engine)
 
     def hand(self, player: PlayerId) -> tuple[CardId, ...]:
         return self._engine.state.hand(player)

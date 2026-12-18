@@ -199,50 +199,59 @@ class BasicCardRules(ClosedPlayRules):
             on_commit=charge_commit,
         )
         ledger = self.context.card_uses
-        use = ledger.open_use(committed.logical, user, targets=(target,))
-        effect = ledger.open_effect(use, target=target)
-
-        response = await self.context.request_card(
-            CardRequest(
-                player=target,
-                names=frozenset((EVADE,)),
-                operation=CardOperation.PLAY,
-                prompt="是否打出一张【闪】抵消此【杀】？",
-                options_prompt="请选择要打出的【闪】",
-                label_prefix="打出",
-                reason="standard_military.basic/evade",
-                commit_reason="standard_military.basic/play-Evade",
+        resolutions = self.context.resolutions
+        with resolutions.frame("card_use") as use_frame:
+            use = ledger.open_use(
+                committed.logical, user, targets=(target,), resolution=use_frame.id
             )
-        )
-        if response is not None:
-            evade = response.logical.materials[0]
-            ledger.close_effect(effect)
-            await self._discard(evade, target, summary="Evade settled to discard")
-            await self._discard(card, user, summary="Slash evaded and settled to discard")
-            return BasicUseOutcome(
-                BasicUseStatus.EVADED,
-                user,
-                (target,),
-                committed,
-                use,
-                (effect,),
-                response=response,
-                wine_bonus=wine_bonus,
-            )
-
-        damage = await self.context.damage(user, target, amount, nature=nature, card=card)
-        ledger.close_effect(effect)
-        await self._discard(card, user, summary="Slash damage settled; card to discard")
-        return BasicUseOutcome(
-            BasicUseStatus.DAMAGED,
-            user,
-            (target,),
-            committed,
-            use,
-            (effect,),
-            damage=damage,
-            wine_bonus=wine_bonus,
-        )
+            with resolutions.frame("card_effect") as effect_frame:
+                effect = ledger.open_effect(use, target=target, resolution=effect_frame.id)
+                response = await self.context.request_card(
+                    CardRequest(
+                        player=target,
+                        names=frozenset((EVADE,)),
+                        operation=CardOperation.PLAY,
+                        prompt="是否打出一张【闪】抵消此【杀】？",
+                        options_prompt="请选择要打出的【闪】",
+                        label_prefix="打出",
+                        reason="standard_military.basic/evade",
+                        commit_reason="standard_military.basic/play-Evade",
+                    )
+                )
+                if response is not None:
+                    evade = response.logical.materials[0]
+                    ledger.close_effect(effect)
+                    await self._discard(evade, target, summary="Evade settled to discard")
+                    outcome = BasicUseOutcome(
+                        BasicUseStatus.EVADED,
+                        user,
+                        (target,),
+                        committed,
+                        use,
+                        (effect,),
+                        response=response,
+                        wine_bonus=wine_bonus,
+                    )
+                else:
+                    damage = await self.context.damage(
+                        user, target, amount, nature=nature, card=card
+                    )
+                    ledger.close_effect(effect)
+                    outcome = BasicUseOutcome(
+                        BasicUseStatus.DAMAGED,
+                        user,
+                        (target,),
+                        committed,
+                        use,
+                        (effect,),
+                        damage=damage,
+                        wine_bonus=wine_bonus,
+                    )
+            if response is not None:
+                await self._discard(card, user, summary="Slash evaded and settled to discard")
+            else:
+                await self._discard(card, user, summary="Slash damage settled; card to discard")
+            return outcome
 
     async def use_wine(self, user: PlayerId, card: CardId) -> BasicUseOutcome:
         """Use physical Wine method 1 once per turn and arm the next Slash."""
@@ -265,19 +274,22 @@ class BasicCardRules(ClosedPlayRules):
             on_commit=charge_commit,
         )
         ledger = self.context.card_uses
-        use = ledger.open_use(committed.logical, user, targets=(user,))
-        effect = ledger.open_effect(use, target=user)
-        ledger.close_effect(effect)
-        await self._discard(card, user, summary="Wine used; next Slash base damage +1")
-        return BasicUseOutcome(
-            BasicUseStatus.WINE_ARMED,
-            user,
-            (user,),
-            committed,
-            use,
-            (effect,),
-            wine_bonus=1,
-        )
+        resolutions = self.context.resolutions
+        with resolutions.frame("card_use") as use_frame:
+            use = ledger.open_use(committed.logical, user, targets=(user,), resolution=use_frame.id)
+            with resolutions.frame("card_effect") as effect_frame:
+                effect = ledger.open_effect(use, target=user, resolution=effect_frame.id)
+                ledger.close_effect(effect)
+            await self._discard(card, user, summary="Wine used; next Slash base damage +1")
+            return BasicUseOutcome(
+                BasicUseStatus.WINE_ARMED,
+                user,
+                (user,),
+                committed,
+                use,
+                (effect,),
+                wine_bonus=1,
+            )
 
     async def use_peach(self, user: PlayerId, card: CardId) -> BasicUseOutcome:
         """Use physical Peach on the wounded living user in their own play phase."""
@@ -295,22 +307,25 @@ class BasicCardRules(ClosedPlayRules):
             reason="standard_military.basic/use-Peach",
         )
         ledger = self.context.card_uses
-        use = ledger.open_use(committed.logical, user, targets=(user,))
-        effect = ledger.open_effect(use, target=user)
-        recovery = await self.context.recover_health(
-            user, 1, reason="standard_military.basic/Peach recovery", actor=user
-        )
-        ledger.close_effect(effect)
-        await self._discard(card, user, summary="Peach recovery settled; card to discard")
-        return BasicUseOutcome(
-            BasicUseStatus.RECOVERED,
-            user,
-            (user,),
-            committed,
-            use,
-            (effect,),
-            recovery=recovery,
-        )
+        resolutions = self.context.resolutions
+        with resolutions.frame("card_use") as use_frame:
+            use = ledger.open_use(committed.logical, user, targets=(user,), resolution=use_frame.id)
+            with resolutions.frame("card_effect") as effect_frame:
+                effect = ledger.open_effect(use, target=user, resolution=effect_frame.id)
+                recovery = await self.context.recover_health(
+                    user, 1, reason="standard_military.basic/Peach recovery", actor=user
+                )
+                ledger.close_effect(effect)
+            await self._discard(card, user, summary="Peach recovery settled; card to discard")
+            return BasicUseOutcome(
+                BasicUseStatus.RECOVERED,
+                user,
+                (user,),
+                committed,
+                use,
+                (effect,),
+                recovery=recovery,
+            )
 
 
 __all__ = [

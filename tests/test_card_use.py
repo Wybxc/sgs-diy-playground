@@ -6,7 +6,7 @@ from typing import Any, cast
 
 import pytest
 
-from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId
+from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, ResolutionId
 from sgs.rules.domain import CardOperation, CardUse, CardUseLedger, LogicalCard
 
 P1, P2 = PlayerId(1), PlayerId(2)
@@ -105,3 +105,19 @@ def test_invalid_use_inputs_and_unknown_lookups_are_rejected() -> None:
         ledger.use(CardUseId(42))
     with pytest.raises(ValueError, match="unknown card effect"):
         ledger.effect(CardEffectId(42))
+
+
+def test_use_and_effect_resolution_links_validate_and_round_trip() -> None:
+    ledger = CardUseLedger()
+    use = ledger.open_use(_logical(), P1, targets=(P1,), resolution=ResolutionId(3))
+    effect = ledger.open_effect(use, target=P1, resolution=ResolutionId(4))
+    assert (use.resolution, effect.resolution) == (ResolutionId(3), ResolutionId(4))
+
+    default_use = ledger.open_use(_logical(), P1)
+    default_effect = ledger.open_effect(default_use, target=P1)
+    assert default_use.resolution is None and default_effect.resolution is None
+    for bad in (cast(Any, True), cast(Any, 0), cast(Any, -1), cast(Any, "1")):
+        with pytest.raises(ValueError, match="invalid card-use resolution"):
+            ledger.open_use(_logical(), P1, resolution=bad)
+        with pytest.raises(ValueError, match="invalid card-effect resolution"):
+            ledger.open_effect(default_use, target=P1, resolution=bad)

@@ -298,19 +298,30 @@ class TrickCardRules(ClosedPlayRules):
             )
             if response is not None:
                 chosen = response.logical.materials[0]
-                nullify_use = ledger.open_use(response.logical, responder)
-                nullify_effect = ledger.open_effect(nullify_use, target_effect=target_effect.id)
-                nested_canceled, nested_uses = await self._resolve_nullification(nullify_effect)
-                ledger.close_effect(nullify_effect)
-                effective = not nested_canceled
-                disposition = "takes effect" if effective else "is canceled"
-                await self._discard(
-                    chosen,
-                    responder,
-                    summary=f"Nullify {disposition}; settled to discard",
-                )
-                record = NullificationUse(responder, chosen, nullify_effect, effective)
-                return effective, (record, *nested_uses)
+                resolutions = self.context.resolutions
+                with resolutions.frame("card_use") as use_frame:
+                    nullify_use = ledger.open_use(
+                        response.logical, responder, resolution=use_frame.id
+                    )
+                    with resolutions.frame("card_effect") as effect_frame:
+                        nullify_effect = ledger.open_effect(
+                            nullify_use,
+                            target_effect=target_effect.id,
+                            resolution=effect_frame.id,
+                        )
+                        nested_canceled, nested_uses = await self._resolve_nullification(
+                            nullify_effect
+                        )
+                        ledger.close_effect(nullify_effect)
+                    effective = not nested_canceled
+                    disposition = "takes effect" if effective else "is canceled"
+                    await self._discard(
+                        chosen,
+                        responder,
+                        summary=f"Nullify {disposition}; settled to discard",
+                    )
+                    record = NullificationUse(responder, chosen, nullify_effect, effective)
+                    return effective, (record, *nested_uses)
             cursor = seats[(positions[responder] + 1) % len(seats)]
         return False, ()
 
@@ -335,37 +346,40 @@ class TrickCardRules(ClosedPlayRules):
             reason="standard_military.tricks/use-Insight",
         )
         ledger = self.context.card_uses
-        use = ledger.open_use(committed.logical, user, targets=(user,))
-        effect = ledger.open_effect(use, target=user)
-        canceled, nullifications = await self._resolve_nullification(effect)
-        ledger.close_effect(effect)
-        if canceled:
-            await self._discard(card, user, summary="Insight canceled; settled to discard")
+        resolutions = self.context.resolutions
+        with resolutions.frame("card_use") as use_frame:
+            use = ledger.open_use(committed.logical, user, targets=(user,), resolution=use_frame.id)
+            with resolutions.frame("card_effect") as effect_frame:
+                effect = ledger.open_effect(use, target=user, resolution=effect_frame.id)
+                canceled, nullifications = await self._resolve_nullification(effect)
+                ledger.close_effect(effect)
+            if canceled:
+                await self._discard(card, user, summary="Insight canceled; settled to discard")
+                return TrickUseOutcome(
+                    TrickUseStatus.NULLIFIED,
+                    user,
+                    (user,),
+                    committed,
+                    use,
+                    effects=(effect,),
+                    nullifications=nullifications,
+                )
+            drawn = await self.context.draw_with_recycle(
+                user,
+                INSIGHT_DRAW,
+                reason="standard_military.tricks/Insight draws two",
+            )
+            await self._discard(card, user, summary="Insight resolved; settled to discard")
             return TrickUseOutcome(
-                TrickUseStatus.NULLIFIED,
+                TrickUseStatus.DRAWN,
                 user,
                 (user,),
                 committed,
                 use,
                 effects=(effect,),
+                drawn=drawn,
                 nullifications=nullifications,
             )
-        drawn = await self.context.draw_with_recycle(
-            user,
-            INSIGHT_DRAW,
-            reason="standard_military.tricks/Insight draws two",
-        )
-        await self._discard(card, user, summary="Insight resolved; settled to discard")
-        return TrickUseOutcome(
-            TrickUseStatus.DRAWN,
-            user,
-            (user,),
-            committed,
-            use,
-            effects=(effect,),
-            drawn=drawn,
-            nullifications=nullifications,
-        )
 
     async def _resolve_duel_slashes(
         self, card: CardId, user: PlayerId, target: PlayerId
@@ -437,35 +451,44 @@ class TrickCardRules(ClosedPlayRules):
             reason="standard_military.tricks/use-Duel",
         )
         ledger = self.context.card_uses
-        use = ledger.open_use(committed.logical, user, targets=(target,))
-        effect = ledger.open_effect(use, target=target)
-        canceled, nullifications = await self._resolve_nullification(effect)
-        if canceled:
-            ledger.close_effect(effect)
-            await self._discard(card, user, summary="Duel canceled; settled to discard")
+        resolutions = self.context.resolutions
+        with resolutions.frame("card_use") as use_frame:
+            use = ledger.open_use(
+                committed.logical, user, targets=(target,), resolution=use_frame.id
+            )
+            with resolutions.frame("card_effect") as effect_frame:
+                effect = ledger.open_effect(use, target=target, resolution=effect_frame.id)
+                canceled, nullifications = await self._resolve_nullification(effect)
+                if canceled:
+                    ledger.close_effect(effect)
+                    played: tuple[DuelSlash, ...] = ()
+                    damage: DamageOutcome | None = None
+                else:
+                    played, damage = await self._resolve_duel_slashes(card, user, target)
+                    ledger.close_effect(effect)
+            if canceled:
+                await self._discard(card, user, summary="Duel canceled; settled to discard")
+                return TrickUseOutcome(
+                    TrickUseStatus.NULLIFIED,
+                    user,
+                    (target,),
+                    committed,
+                    use,
+                    effects=(effect,),
+                    nullifications=nullifications,
+                )
+            await self._discard(card, user, summary="Duel resolved; settled to discard")
             return TrickUseOutcome(
-                TrickUseStatus.NULLIFIED,
+                TrickUseStatus.DAMAGED,
                 user,
                 (target,),
                 committed,
                 use,
                 effects=(effect,),
                 nullifications=nullifications,
+                damage=damage,
+                duel_slashes=played,
             )
-        played, damage = await self._resolve_duel_slashes(card, user, target)
-        ledger.close_effect(effect)
-        await self._discard(card, user, summary="Duel resolved; settled to discard")
-        return TrickUseOutcome(
-            TrickUseStatus.DAMAGED,
-            user,
-            (target,),
-            committed,
-            use,
-            effects=(effect,),
-            nullifications=nullifications,
-            damage=damage,
-            duel_slashes=played,
-        )
 
     def _living_from(self, start: PlayerId) -> tuple[PlayerId, ...]:
         """Return living players in seat order starting at ``start``, wrapping."""
@@ -507,57 +530,66 @@ class TrickCardRules(ClosedPlayRules):
             reason="standard_military.tricks/use-Savage",
         )
         ledger = self.context.card_uses
-        use = ledger.open_use(committed.logical, user, targets=targets)
-        effects: list[CardEffect] = []
-        results: list[SavageTargetOutcome] = []
-        nullifications: list[NullificationUse] = []
-        for order, target in enumerate(targets):
-            effect = ledger.open_effect(use, target=target, order=order)
-            effects.append(effect)
-            canceled, chain = await self._resolve_nullification(effect)
-            nullifications.extend(chain)
-            if canceled:
-                ledger.close_effect(effect)
-                results.append(SavageTargetOutcome(target, effect, canceled=True))
-                continue
-            response = await self.context.request_card(
-                CardRequest(
-                    player=target,
-                    names=SLASH_FACES,
-                    operation=CardOperation.PLAY,
-                    prompt="是否打出一张【杀】响应【南蛮入侵】？",
-                    options_prompt="请选择要打出的【杀】",
-                    label_prefix="打出",
-                    reason="standard_military.tricks/savage_slash",
-                    commit_reason="standard_military.tricks/savage-play-Slash",
-                )
+        resolutions = self.context.resolutions
+        with resolutions.frame("card_use") as use_frame:
+            use = ledger.open_use(committed.logical, user, targets=targets, resolution=use_frame.id)
+            effects: list[CardEffect] = []
+            results: list[SavageTargetOutcome] = []
+            nullifications: list[NullificationUse] = []
+            for order, target in enumerate(targets):
+                with resolutions.frame("card_effect") as effect_frame:
+                    effect = ledger.open_effect(
+                        use, target=target, order=order, resolution=effect_frame.id
+                    )
+                    effects.append(effect)
+                    canceled, chain = await self._resolve_nullification(effect)
+                    nullifications.extend(chain)
+                    if canceled:
+                        ledger.close_effect(effect)
+                        results.append(SavageTargetOutcome(target, effect, canceled=True))
+                        continue
+                    response = await self.context.request_card(
+                        CardRequest(
+                            player=target,
+                            names=SLASH_FACES,
+                            operation=CardOperation.PLAY,
+                            prompt="是否打出一张【杀】响应【南蛮入侵】？",
+                            options_prompt="请选择要打出的【杀】",
+                            label_prefix="打出",
+                            reason="standard_military.tricks/savage_slash",
+                            commit_reason="standard_military.tricks/savage-play-Slash",
+                        )
+                    )
+                    if response is not None:
+                        chosen = response.logical.materials[0]
+                        await self._discard(
+                            chosen,
+                            target,
+                            summary="Savage Assault Slash played; settled to discard",
+                        )
+                        ledger.close_effect(effect)
+                        results.append(
+                            SavageTargetOutcome(target, effect, canceled=False, slash=chosen)
+                        )
+                        continue
+                    damage = await self.context.damage(
+                        user, target, 1, nature=DamageNature.NORMAL, card=card
+                    )
+                    ledger.close_effect(effect)
+                    results.append(
+                        SavageTargetOutcome(target, effect, canceled=False, damage=damage)
+                    )
+            await self._discard(card, user, summary="Savage Assault resolved; settled to discard")
+            return SavageUseOutcome(
+                TrickUseStatus.RESOLVED,
+                user,
+                targets,
+                committed,
+                use,
+                tuple(effects),
+                tuple(results),
+                tuple(nullifications),
             )
-            if response is not None:
-                chosen = response.logical.materials[0]
-                await self._discard(
-                    chosen,
-                    target,
-                    summary="Savage Assault Slash played; settled to discard",
-                )
-                ledger.close_effect(effect)
-                results.append(SavageTargetOutcome(target, effect, canceled=False, slash=chosen))
-                continue
-            damage = await self.context.damage(
-                user, target, 1, nature=DamageNature.NORMAL, card=card
-            )
-            ledger.close_effect(effect)
-            results.append(SavageTargetOutcome(target, effect, canceled=False, damage=damage))
-        await self._discard(card, user, summary="Savage Assault resolved; settled to discard")
-        return SavageUseOutcome(
-            TrickUseStatus.RESOLVED,
-            user,
-            targets,
-            committed,
-            use,
-            tuple(effects),
-            tuple(results),
-            tuple(nullifications),
-        )
 
     async def use_peach_garden(self, user: PlayerId, card: CardId) -> PeachGardenUseOutcome:
         """Commit 桃园结义 and settle every living player starting with the user.
@@ -581,44 +613,49 @@ class TrickCardRules(ClosedPlayRules):
             reason="standard_military.tricks/use-Peach-Garden",
         )
         ledger = self.context.card_uses
-        use = ledger.open_use(committed.logical, user, targets=targets)
-        effects: list[CardEffect] = []
-        results: list[PeachGardenTargetOutcome] = []
-        nullifications: list[NullificationUse] = []
-        state = self._state
-        for order, target in enumerate(targets):
-            effect = ledger.open_effect(use, target=target, order=order)
-            effects.append(effect)
-            canceled, chain = await self._resolve_nullification(effect)
-            nullifications.extend(chain)
-            if canceled:
-                ledger.close_effect(effect)
-                results.append(PeachGardenTargetOutcome(target, effect, canceled=True))
-                continue
-            player = state.players[target]
-            recovery: RecoveryOutcome | None = None
-            if player.alive and player.health < player.max_health:
-                recovery = await self.context.recover_health(
-                    target,
-                    1,
-                    reason="standard_military.tricks/Peach-Garden recovery",
-                    actor=user,
-                )
-            ledger.close_effect(effect)
-            results.append(
-                PeachGardenTargetOutcome(target, effect, canceled=False, recovery=recovery)
+        resolutions = self.context.resolutions
+        with resolutions.frame("card_use") as use_frame:
+            use = ledger.open_use(committed.logical, user, targets=targets, resolution=use_frame.id)
+            effects: list[CardEffect] = []
+            results: list[PeachGardenTargetOutcome] = []
+            nullifications: list[NullificationUse] = []
+            state = self._state
+            for order, target in enumerate(targets):
+                with resolutions.frame("card_effect") as effect_frame:
+                    effect = ledger.open_effect(
+                        use, target=target, order=order, resolution=effect_frame.id
+                    )
+                    effects.append(effect)
+                    canceled, chain = await self._resolve_nullification(effect)
+                    nullifications.extend(chain)
+                    if canceled:
+                        ledger.close_effect(effect)
+                        results.append(PeachGardenTargetOutcome(target, effect, canceled=True))
+                        continue
+                    player = state.players[target]
+                    recovery: RecoveryOutcome | None = None
+                    if player.alive and player.health < player.max_health:
+                        recovery = await self.context.recover_health(
+                            target,
+                            1,
+                            reason="standard_military.tricks/Peach-Garden recovery",
+                            actor=user,
+                        )
+                    ledger.close_effect(effect)
+                    results.append(
+                        PeachGardenTargetOutcome(target, effect, canceled=False, recovery=recovery)
+                    )
+            await self._discard(card, user, summary="Peach Garden resolved; settled to discard")
+            return PeachGardenUseOutcome(
+                TrickUseStatus.RESOLVED,
+                user,
+                targets,
+                committed,
+                use,
+                tuple(effects),
+                tuple(results),
+                tuple(nullifications),
             )
-        await self._discard(card, user, summary="Peach Garden resolved; settled to discard")
-        return PeachGardenUseOutcome(
-            TrickUseStatus.RESOLVED,
-            user,
-            targets,
-            committed,
-            use,
-            tuple(effects),
-            tuple(results),
-            tuple(nullifications),
-        )
 
 
 __all__ = [

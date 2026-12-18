@@ -19,7 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from sgs.contracts.ids import CardEffectId, CardUseId, PlayerId
+from sgs.contracts.ids import CardEffectId, CardUseId, PlayerId, ResolutionId
 
 from .cardplay import LogicalCard
 
@@ -34,14 +34,16 @@ class CardUse:
     ``logical`` is the effective card and the exact materials it consumed;
     ``user`` is the committing player; ``targets`` are the chosen player
     targets in settlement order (empty when the use has no player target, as
-    for a response 无懈可击). Parent links to a containing resolution arrive
-    with the resolution scope facility; this value currently carries none.
+    for a response 无懈可击). ``resolution`` identifies the containing
+    :class:`~sgs.rules.domain.resolution.Resolution` frame when rule code
+    opened one; causal parent links live on those frames.
     """
 
     id: CardUseId
     logical: LogicalCard
     user: PlayerId
     targets: tuple[PlayerId, ...] = ()
+    resolution: ResolutionId | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,6 +61,7 @@ class CardEffect:
     target: PlayerId | None = None
     order: int = 0
     target_effect: CardEffectId | None = None
+    resolution: ResolutionId | None = None
 
 
 class CardUseLedger:
@@ -77,6 +80,7 @@ class CardUseLedger:
         user: PlayerId,
         *,
         targets: tuple[PlayerId, ...] = (),
+        resolution: ResolutionId | None = None,
     ) -> CardUse:
         """Record one use of a committed logical card and return its identity."""
 
@@ -91,8 +95,13 @@ class CardUseLedger:
         ):
             msg = "card-use targets must be a tuple of player ids"
             raise ValueError(msg)
+        if resolution is not None and (
+            not isinstance(resolution, int) or isinstance(resolution, bool) or resolution < 1
+        ):
+            msg = f"invalid card-use resolution {resolution!r}"
+            raise ValueError(msg)
         self._next_use += 1
-        use = CardUse(CardUseId(self._next_use), logical, user, targets)
+        use = CardUse(CardUseId(self._next_use), logical, user, targets, resolution)
         self._uses[use.id] = use
         return use
 
@@ -103,6 +112,7 @@ class CardUseLedger:
         target: PlayerId | None = None,
         order: int = 0,
         target_effect: CardEffectId | None = None,
+        resolution: ResolutionId | None = None,
     ) -> CardEffect:
         """Open one pending effect of ``use``.
 
@@ -126,8 +136,15 @@ class CardUseLedger:
         if target_effect is not None and target_effect not in self._pending:
             msg = f"target effect {target_effect!r} is not pending in this ledger"
             raise ValueError(msg)
+        if resolution is not None and (
+            not isinstance(resolution, int) or isinstance(resolution, bool) or resolution < 1
+        ):
+            msg = f"invalid card-effect resolution {resolution!r}"
+            raise ValueError(msg)
         self._next_effect += 1
-        effect = CardEffect(CardEffectId(self._next_effect), use.id, target, order, target_effect)
+        effect = CardEffect(
+            CardEffectId(self._next_effect), use.id, target, order, target_effect, resolution
+        )
         self._effects[effect.id] = effect
         self._pending.add(effect.id)
         return effect

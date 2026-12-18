@@ -37,6 +37,7 @@ from .errors import InvocationClosedError, RuleViolation
 from .patterns import DAMAGE_AFTER, DAMAGE_BEFORE, EventPattern
 from .player import BoundPlayer, PlayerRef
 from .recovery import RecoveryOutcome
+from .resolution import Resolution, ResolutionLedger, resolution_ledger
 from .selection import (
     AtLeast,
     AtMost,
@@ -94,6 +95,8 @@ __all__ = [
     "ReadOnlySkillContext",
     "RecoverHealth",
     "RecoveryOutcome",
+    "Resolution",
+    "ResolutionLedger",
     "RuleContext",
     "RuleViolation",
     "SameBy",
@@ -104,6 +107,7 @@ __all__ = [
     "is_red",
     "option",
     "request_card",
+    "resolution_ledger",
     "select",
     "select_cards",
 ]
