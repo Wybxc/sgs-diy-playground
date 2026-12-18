@@ -15,6 +15,7 @@ class GuanYu(General):
     id = "standard.guan_yu"
     name = "关羽"
     faction = "蜀"
+    gender = "male"
     max_health = 4
 
     wusheng_skill = Skill("武圣", id=WUSHENG)

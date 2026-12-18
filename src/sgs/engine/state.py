@@ -65,6 +65,7 @@ class PlayerState:
     skills: list[SkillGrant] = field(default_factory=list)
     role: str | None = None
     faction: str | None = None
+    gender: str | None = None
 
 
 @dataclass(frozen=True)
@@ -267,6 +268,7 @@ class GameState:
                     "alive": player.alive,
                     "role": player.role,
                     "faction": player.faction,
+                    "gender": player.gender,
                     "skills": [[grant.instance, str(grant.skill)] for grant in player.skills],
                 }
                 for player in self.players.values()

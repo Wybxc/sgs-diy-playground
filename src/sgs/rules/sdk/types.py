@@ -230,6 +230,7 @@ class GeneralDef:
     faction: str
     max_health: int
     skills: tuple[SkillId, ...]
+    gender: str | None = None
 
 
 @dataclass(frozen=True)

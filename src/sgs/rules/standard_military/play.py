@@ -95,6 +95,7 @@ PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
     "诸葛连弩": "weapon",
     "寒冰剑": "weapon",
     "青龙偃月刀": "weapon",
+    "雌雄双股剑": "weapon",
     "贯石斧": "weapon",
     "青釭剑": "weapon",
     "麒麟弓": "weapon",

@@ -31,6 +31,7 @@ class XiahouDun(General):
     id = "standard.xia_hou_dun"
     name = "夏侯惇"
     faction = "魏"
+    gender = "male"
     max_health = 4
 
     ganglie_skill = Skill("刚烈", id=GANGLIE)

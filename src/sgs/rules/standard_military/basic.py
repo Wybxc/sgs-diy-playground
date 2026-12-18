@@ -45,7 +45,12 @@ rules below and rejects any table state or request outside them:
   face from hand on the same target through the shared ``use_card`` path,
   ignoring target distance and the per-turn Slash limit while preserving
   inherited waivers (for example from 借刀杀人); the follow-up can itself
-  trigger again when evaded and is recorded as ``follow_up_slash``;
+  trigger again when evaded and is recorded as ``follow_up_slash``; an
+  equipped 雌雄双股剑 extends attack range to 2 and, after its owner uses a
+  Slash whose target is a living opposite-sex player (both genders known as
+  male/female), offers the owner an optional trigger; on acceptance the target
+  chooses to discard one hand card (only offered when the target has one) or
+  let the owner draw one card, recorded as ``cixiong_swords``;
 * method-1 ``酒`` and play-phase ``桃`` as described by the normalized
   ``sn=121`` specification follow the same commit-first path. Wine may be used
   once per turn and arms this turn's next committed Slash, even if that Slash
@@ -72,8 +77,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 
+from sgs.contracts.choice import ChoiceOption, Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId
-from sgs.engine.state import Card, GameState
+from sgs.engine.state import Card, GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     CardEffect,
     CardOperation,
@@ -87,6 +93,7 @@ from sgs.rules.domain import (
     RecoveryOutcome,
     ResponsePurpose,
     RuleViolation,
+    describe,
     open_committed_use,
 )
 from sgs.rules.domain.rulequery import RuleQuery
@@ -143,6 +150,30 @@ class BasicUseStatus(StrEnum):
     WINE_ARMED = "wine_armed"
 
 
+class CixiongChoice(StrEnum):
+    """The target's choice for an accepted 雌雄双股剑 trigger."""
+
+    DISCARD_HAND_CARD = "discard_hand_card"
+    OWNER_DRAWS = "owner_draws"
+
+
+@dataclass(frozen=True, slots=True)
+class CixiongSwordsEffect:
+    """Typed observation of one accepted 雌雄双股剑 trigger.
+
+    ``target`` is the opposite-sex Slash target. ``choice`` is what that
+    target selected. ``discarded`` is the actual hand card moved to discard
+    for ``DISCARD_HAND_CARD``; ``drawn`` lists the actual card drawn by the
+    Slash user for ``OWNER_DRAWS`` (or empty if drawing was canceled/failed
+    before return). Exactly one movement matches the chosen branch.
+    """
+
+    target: PlayerId
+    choice: CixiongChoice
+    discarded: CardId | None = None
+    drawn: tuple[CardId, ...] = ()
+
+
 @dataclass(frozen=True, slots=True)
 class BasicUseOutcome:
     """Typed observation of one completed play-phase basic use.
@@ -174,8 +205,10 @@ class BasicUseOutcome:
     red 八卦阵 judgment that preceded it. ``discarded_cards`` lists the cards
     discarded by the active weapon effect (target cards for 寒冰剑 prevention;
     attacker cost cards for 贯石斧 forced damage), and ``recovery`` records
-    any 白银狮子 loss recovery those discards triggered. These are
-    observations of this slice, not extra events.
+    any 白银狮子 loss recovery those discards triggered. ``cixiong_swords``
+    records an accepted 雌雄双股剑 trigger (the target's choice and the real
+    discarded hand card or owner draw) or is ``None`` when it did not trigger
+    or was declined. These are observations of this slice, not extra events.
     """
 
     status: BasicUseStatus
@@ -199,6 +232,7 @@ class BasicUseOutcome:
     discarded_cards: tuple[CardId, ...] = ()
     evaded: bool = False
     follow_up_slash: BasicUseOutcome | None = None
+    cixiong_swords: CixiongSwordsEffect | None = None
 
 
 def seat_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -285,6 +319,79 @@ async def _resolve_qinglong_blade_follow_up(
     return follow_up
 
 
+async def _resolve_cixiong_swords(
+    rules: ClosedPlayRules,
+    *,
+    user: PlayerId,
+    target: PlayerId,
+    weapon: EquippedWeapon | None,
+) -> CixiongSwordsEffect | None:
+    """Offer 雌雄双股剑's optional opposite-sex target choice for this Slash."""
+
+    if weapon is None or not weapon.sex_difference_choice:
+        return None
+    state = rules._state
+    actor = state.players.get(user)
+    victim = state.players.get(target)
+    if actor is None or victim is None or not actor.alive or not victim.alive:
+        return None
+    if {actor.gender, victim.gender} != {"male", "female"}:
+        return None
+    accepted = await rules.context.confirm(
+        user,
+        (
+            "是否发动【雌雄双股剑】，令"
+            f"{rules.context.player_name(target)}选择弃置一张手牌或令你摸一张牌？"
+        ),
+        reason="standard_military.weapon/cixiong_swords",
+        accept_label="发动雌雄双股剑",
+        decline_label="不发动",
+    )
+    if not accepted:
+        return None
+    held = tuple(state.hand(target))
+    options: list[ChoiceOption[CixiongChoice]] = []
+    if held:
+        options.append(ChoiceOption("弃置一张手牌", CixiongChoice.DISCARD_HAND_CARD))
+    options.append(ChoiceOption("令其摸一张牌", CixiongChoice.OWNER_DRAWS))
+    choice: CixiongChoice = await rules.context.choose(
+        target,
+        Options("请选择【雌雄双股剑】的效果", tuple(options)),
+        reason="standard_military.weapon/cixiong_swords_choice",
+    )
+    if not isinstance(choice, CixiongChoice):
+        msg = "Cixiong Swords choice must be a CixiongChoice"
+        raise rules.violation(msg)
+    if choice is CixiongChoice.DISCARD_HAND_CARD:
+        if not held:
+            msg = "Cixiong Swords cannot discard from an empty hand"
+            raise rules.violation(msg)
+        card_options = tuple(ChoiceOption(describe(state.cards[card]), card) for card in held)
+        chosen: CardId = await rules.context.choose(
+            target,
+            Options("请选择要弃置的一张手牌", card_options),
+            reason="standard_military.weapon/cixiong_swords_discard",
+        )
+        if chosen not in held or chosen not in state.hand(target):
+            msg = "Cixiong Swords discard no longer selects a hand card"
+            raise rules.violation(msg)
+        await rules._move_cards(
+            (chosen,),
+            ZoneRef(ZoneKind.DISCARD),
+            reason="standard_military.weapon/cixiong_swords discard",
+            actor=target,
+        )
+        return CixiongSwordsEffect(target, choice, discarded=chosen)
+    drawn = tuple(
+        await rules.context.draw_with_recycle(
+            user,
+            1,
+            reason="standard_military.weapon/cixiong_swords draw",
+        )
+    )
+    return CixiongSwordsEffect(target, choice, drawn=drawn)
+
+
 @dataclass(frozen=True, slots=True)
 class SlashUsePlan:
     """Prepared one-target Slash use sharing normal and forced resolution."""
@@ -325,8 +432,12 @@ class SlashUsePlan:
             if converted
             else material_card
         )
+        cixiong: CixiongSwordsEffect | None = None
         with settlement.effect(target=target) as effect:
             try:
+                cixiong = await _resolve_cixiong_swords(
+                    rules, user=user, target=target, weapon=weapon
+                )
                 rules._apply_slash_armor_disable(user, target, weapon, source_effect=effect.id)
                 nature_changed_by: str | None = None
                 if weapon is not None and weapon.changes_normal_slash_to_fire and face == SLASH:
@@ -357,6 +468,7 @@ class SlashUsePlan:
                         wine_bonus=wine_bonus,
                         invalidated_by=invalidated_by,
                         nature_changed_by=nature_changed_by,
+                        cixiong_swords=cixiong,
                     )
                 else:
                     answered = await rules._request_evade(
@@ -424,6 +536,7 @@ class SlashUsePlan:
                             discarded_cards=discarded_cards,
                             recovery=recovery,
                             evaded=evaded,
+                            cixiong_swords=cixiong,
                         )
                     else:
                         follow_up = await _resolve_qinglong_blade_follow_up(
@@ -450,6 +563,7 @@ class SlashUsePlan:
                             nature_changed_by=nature_changed_by,
                             evaded=evaded,
                             follow_up_slash=follow_up,
+                            cixiong_swords=cixiong,
                         )
                 elif invalidated_by is None and answered is not None:
                     prevention = await rules._resolve_hanbing_sword_prevention(
@@ -479,6 +593,7 @@ class SlashUsePlan:
                             discarded_cards=discarded_cards,
                             nature_changed_by=nature_changed_by,
                             evaded=evaded,
+                            cixiong_swords=cixiong,
                         )
                     else:
                         weapon_bonus = 0
@@ -513,6 +628,7 @@ class SlashUsePlan:
                             discarded_mount=discarded_mount,
                             nature_changed_by=nature_changed_by,
                             evaded=evaded,
+                            cixiong_swords=cixiong,
                         )
             finally:
                 rules._signal_rule_event(
@@ -1020,6 +1136,8 @@ __all__ = [
     "BasicRuleViolation",
     "BasicUseOutcome",
     "BasicUseStatus",
+    "CixiongChoice",
+    "CixiongSwordsEffect",
     "PeachCardRule",
     "SlashCardRule",
     "WineCardRule",

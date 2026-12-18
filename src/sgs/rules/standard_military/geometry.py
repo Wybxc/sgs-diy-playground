@@ -10,13 +10,15 @@ sequentially, 贯石斧 offering its owner an optional discard of two cards to
 force damage after the Slash is evaded, 青釭剑 ignoring the target's armor for
 its owner's Slash, 麒麟弓 offering its owner an optional discard of one target
 mount after Slash damage, and 朱雀羽扇 offering to change its owner's normal
-Slash nature to fire), plus one production-only weapon effect: 青龙偃月刀
+Slash nature to fire), plus production-only weapon effects: 青龙偃月刀
 offering its owner an optional follow-up Slash on the same target after the
-Slash is evaded (``equipped_production_weapon`` admits it while the prototype
-``equipped_weapon`` query still rejects it). The remaining weapon effects,
-armor and treasure effects, skills, replacement timing and formal precedence
-are not implemented here. These values remain candidate rules, not frozen
-official semantics or admission evidence.
+Slash is evaded, and 雌雄双股剑 offering its owner an optional trigger after
+their Slash targets an opposite-sex character, letting that target choose to
+discard one hand card or let the owner draw one (``equipped_production_weapon``
+admits both while the prototype ``equipped_weapon`` query still rejects them).
+The remaining weapon effects, armor and treasure effects, skills, replacement
+timing and formal precedence are not implemented here. These values remain
+candidate rules, not frozen official semantics or admission evidence.
 """
 
 from __future__ import annotations
@@ -50,7 +52,7 @@ _CANDIDATE_STATUS = "normalized-pending-cross-review"
 _PROTOTYPE_WEAPON_NAMES = frozenset(
     {"诸葛连弩", "古锭刀", "寒冰剑", "贯石斧", "青釭剑", "麒麟弓", "朱雀羽扇"}
 )
-_PRODUCTION_WEAPON_NAMES = _PROTOTYPE_WEAPON_NAMES | {"青龙偃月刀"}
+_PRODUCTION_WEAPON_NAMES = _PROTOTYPE_WEAPON_NAMES | {"青龙偃月刀", "雌雄双股剑"}
 
 
 class EquipmentGeometryError(ValueError):
@@ -67,6 +69,7 @@ class _WeaponEffects:
     prevent_slash_damage_discard_count: int
     forces_damage_after_evade: bool
     follow_up_slash_on_evade: bool = False
+    sex_difference_choice: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -295,6 +298,31 @@ def _catalog() -> _Catalog:
                 changes_normal_slash_to_fire=True,
                 prevent_slash_damage_discard_count=0,
                 forces_damage_after_evade=False,
+            )
+        elif name == "雌雄双股剑":
+            if (
+                entry.get("locked") is not False
+                or entry.get("optional") is not True
+                or entry.get("trigger") != "after_slash_targets_owner_uses_and_target_different_sex"
+                or not isinstance(effect, dict)
+                or effect
+                != {
+                    "target_chooses": [
+                        {"discard": "one_hand_card"},
+                        {"owner_draws": 1},
+                    ]
+                }
+            ):
+                raise EquipmentGeometryError("unexpected candidate effect for 雌雄双股剑")
+            production_weapon_effects[name] = _WeaponEffects(
+                ignores_slash_limit=False,
+                empty_hand_slash_bonus=0,
+                ignores_target_armor=False,
+                discards_mount_on_slash_damage=False,
+                changes_normal_slash_to_fire=False,
+                prevent_slash_damage_discard_count=0,
+                forces_damage_after_evade=False,
+                sex_difference_choice=True,
             )
         elif name == "青龙偃月刀":
             if (
@@ -526,6 +554,7 @@ class EquippedWeapon:
     prevent_slash_damage_discard_count: int
     forces_damage_after_evade: bool
     follow_up_slash_on_evade: bool = False
+    sex_difference_choice: bool = False
 
 
 def is_supported_candidate_weapon(name: str) -> bool:
@@ -593,6 +622,7 @@ def _equipped_weapon_for(
         prevent_slash_damage_discard_count=effects.prevent_slash_damage_discard_count,
         forces_damage_after_evade=effects.forces_damage_after_evade,
         follow_up_slash_on_evade=effects.follow_up_slash_on_evade,
+        sex_difference_choice=effects.sex_difference_choice,
     )
 
 
@@ -610,7 +640,8 @@ def equipped_production_weapon(state: GameState, player: PlayerId) -> EquippedWe
     """Read one living player's production-supported weapon, failing closed otherwise.
 
     This accepts the prototype candidate weapons plus the production-only
-    青龙偃月刀 follow-up Slash effect; the prototype query above still rejects it.
+    青龙偃月刀 follow-up Slash effect and 雌雄双股剑 opposite-sex choice; the
+    prototype query above still rejects both.
     """
 
     return _equipped_weapon_for(state, player, production=True)

@@ -20,6 +20,7 @@ class SunQuan(General):
     id = "standard.sun_quan"
     name = "孙权"
     faction = "吴"
+    gender = "male"
     max_health = 4
 
     zhiheng_skill = Skill("制衡", id=ZHIHENG)

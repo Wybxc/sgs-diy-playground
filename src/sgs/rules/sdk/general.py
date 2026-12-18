@@ -467,6 +467,7 @@ class General:
     name: ClassVar[str] = ""
     faction: ClassVar[str] = ""
     max_health: ClassVar[int] = 0
+    gender: ClassVar[str | None] = None
 
     @classmethod
     def compile(cls) -> CompiledGeneral:
@@ -484,6 +485,10 @@ class General:
             or cls.max_health <= 0
         ):
             msg = f"general {name}: max_health must be a positive integer"
+            raise ContentError(msg)
+        gender = cls.gender
+        if gender is not None and gender not in {"male", "female"}:
+            msg = f"general {name}: gender must be 'male', 'female' or None"
             raise ContentError(msg)
 
         builders: dict[SkillId, _SkillBuilder] = {}
@@ -539,6 +544,7 @@ class General:
             faction=faction,
             max_health=cls.max_health,
             skills=tuple(skill.id for skill in skills),
+            gender=gender,
         )
         return CompiledGeneral(definition=definition, skills=skills)
 

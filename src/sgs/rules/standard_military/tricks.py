@@ -180,7 +180,7 @@ from sgs.rules.domain import (
 )
 
 from .armor import BaguaJudgment
-from .basic import EVADE, SLASH_FACES, BasicUseOutcome
+from .basic import EVADE, SLASH_FACES, BasicUseOutcome, CixiongSwordsEffect
 from .geometry import (
     EquipmentGeometryError,
     equipped_production_weapon,
@@ -500,7 +500,9 @@ class ForcedSlash:
     (target cards for 寒冰剑; attacker cost cards for 贯石斧) and ``recovery``
     records any 白银狮子 loss recovery they triggered. ``follow_up_slash``
     mirrors the nested Slash outcome used by an equipped 青龙偃月刀 after this
-    Slash was evaded (otherwise ``None``).
+    Slash was evaded (otherwise ``None``). ``cixiong_swords`` mirrors an
+    accepted 雌雄双股剑 opposite-sex target choice on this forced Slash
+    (otherwise ``None``).
     """
 
     attacker: PlayerId
@@ -521,6 +523,7 @@ class ForcedSlash:
     discarded_cards: tuple[CardId, ...] = ()
     recovery: RecoveryOutcome | None = None
     follow_up_slash: BasicUseOutcome | None = None
+    cixiong_swords: CixiongSwordsEffect | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1836,6 +1839,7 @@ async def resolve_forced_slash(
         discarded_cards=outcome.discarded_cards,
         recovery=outcome.recovery,
         follow_up_slash=outcome.follow_up_slash,
+        cixiong_swords=outcome.cixiong_swords,
     )
 
 

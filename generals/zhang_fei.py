@@ -14,6 +14,7 @@ class ZhangFei(General):
     id = "standard.zhang_fei"
     name = "张飞"
     faction = "蜀"
+    gender = "male"
     max_health = 4
 
     paoxiao_skill = Skill("咆哮", id=PAOXIAO)

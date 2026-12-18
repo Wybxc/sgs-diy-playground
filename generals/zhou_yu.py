@@ -12,6 +12,7 @@ class ZhouYu(General):
     id = "standard.zhou_yu"
     name = "周瑜"
     faction = "吴"
+    gender = "male"
     max_health = 3
 
     yingzi_skill = Skill("英姿", id=YINGZI)

@@ -129,6 +129,7 @@ def make_state(
             health=definition.max_health,
             max_health=definition.max_health,
             faction=definition.faction,
+            gender=definition.gender,
         )
         for index, definition in enumerate(definitions)
     )

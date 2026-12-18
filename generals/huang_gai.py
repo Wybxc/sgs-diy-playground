@@ -13,6 +13,7 @@ class HuangGai(General):
     id = "standard.huang_gai"
     name = "黄盖"
     faction = "吴"
+    gender = "male"
     max_health = 4
 
     kurou_skill = Skill("苦肉", id=KUROU)
