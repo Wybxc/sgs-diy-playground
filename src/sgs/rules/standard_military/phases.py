@@ -1,14 +1,17 @@
-"""Production draw- and discard-phase resolution for the closed card slice.
+"""Production turn-phase resolution for the closed card slice.
 
-``TurnPhaseRules`` resolves the draw and discard phases described by the
-normalized target deck once a scheduler has entered that phase for its current
-player. Draw count and hand limit come from :class:`RuleQuery` so static skill
+``TurnPhaseRules`` defines the ordered candidate turn phases
+``prepare -> judge -> draw -> play -> discard -> end``. It resolves draw and
+discard phases described by the normalized target deck once a scheduler has
+entered that phase for its current player; prepare, judge and end currently
+validate phase entry and the closed table without performing official timing
+work (delayed tricks and phase-skipping effects remain outside this slice).
+Draw count and hand limit come from :class:`RuleQuery` so static skill
 modifiers (for example Zhou Yu's ``draw_count``) compose with the base values
 without changing this module. The discard phase asks the player for an exact
 subset of hand cards over the limit and moves them to discard through the
-shared production move hook. Turn scheduling, prepare/end phases, delayed
-tricks, phase skipping and formal turn contracts remain outside this slice,
-and nothing here freezes S0 or counts as admission coverage.
+shared production move hook. Phase lifecycle events are dispatched by the
+automatic game loop. Nothing here freezes S0 or counts as admission coverage.
 """
 
 from __future__ import annotations
@@ -22,8 +25,20 @@ from sgs.rules.domain import RuleViolation, describe
 
 from .play import ClosedPlayRules
 
+PREPARE_PHASE = "prepare"
+JUDGE_PHASE = "judge"
 DRAW_PHASE = "draw"
+PLAY_PHASE = "play"
 DISCARD_PHASE = "discard"
+END_PHASE = "end"
+TURN_PHASES = (
+    PREPARE_PHASE,
+    JUDGE_PHASE,
+    DRAW_PHASE,
+    PLAY_PHASE,
+    DISCARD_PHASE,
+    END_PHASE,
+)
 
 
 class PhaseRuleViolation(RuleViolation):
@@ -37,6 +52,32 @@ class DrawPhaseOutcome:
     player: PlayerId
     count: int
     drawn: tuple[CardId, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class PreparePhaseOutcome:
+    """Typed observation of one completed prepare phase."""
+
+    player: PlayerId
+
+
+@dataclass(frozen=True, slots=True)
+class JudgePhaseOutcome:
+    """Typed observation of one completed judge phase.
+
+    ``judged`` lists delayed-trick cards actually processed; it is empty until
+    delayed tricks enter the production slice.
+    """
+
+    player: PlayerId
+    judged: tuple[CardId, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class EndPhaseOutcome:
+    """Typed observation of one completed end phase."""
+
+    player: PlayerId
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,6 +106,27 @@ class TurnPhaseRules(ClosedPlayRules):
         if state.current_player != player or state.current_phase != phase:
             msg = f"phase resolution requires the player's own entered {phase} phase"
             raise PhaseRuleViolation(msg)
+
+    async def resolve_prepare_phase(self, player: PlayerId) -> PreparePhaseOutcome:
+        """Validate entry into a prepare phase (no official prepare work yet)."""
+
+        self._require_supported_table()
+        self._require_current_phase(player, PREPARE_PHASE)
+        return PreparePhaseOutcome(player)
+
+    async def resolve_judge_phase(self, player: PlayerId) -> JudgePhaseOutcome:
+        """Validate entry into a judge phase (delayed tricks not implemented yet)."""
+
+        self._require_supported_table()
+        self._require_current_phase(player, JUDGE_PHASE)
+        return JudgePhaseOutcome(player, ())
+
+    async def resolve_end_phase(self, player: PlayerId) -> EndPhaseOutcome:
+        """Validate entry into an end phase (no official end work yet)."""
+
+        self._require_supported_table()
+        self._require_current_phase(player, END_PHASE)
+        return EndPhaseOutcome(player)
 
     async def resolve_draw_phase(self, player: PlayerId) -> DrawPhaseOutcome:
         """Draw the player's modifier-adjusted draw-phase count."""
@@ -125,8 +187,16 @@ class TurnPhaseRules(ClosedPlayRules):
 __all__ = [
     "DISCARD_PHASE",
     "DRAW_PHASE",
+    "END_PHASE",
+    "JUDGE_PHASE",
+    "PLAY_PHASE",
+    "PREPARE_PHASE",
+    "TURN_PHASES",
     "DiscardPhaseOutcome",
     "DrawPhaseOutcome",
+    "EndPhaseOutcome",
+    "JudgePhaseOutcome",
     "PhaseRuleViolation",
+    "PreparePhaseOutcome",
     "TurnPhaseRules",
 ]

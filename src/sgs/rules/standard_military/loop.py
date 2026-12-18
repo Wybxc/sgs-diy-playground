@@ -1,12 +1,13 @@
 """Automatic production turn/phase loop driven by scheduler and action space.
 
 ``run_game`` consumes the runtime scheduler's queued phases, enters each phase
-through ``set_phase_context``, resolves production draw/discard phases with
-``TurnPhaseRules``, and repeatedly offers the current player's legal
+through ``set_phase_context``, dispatches public ``phase.start`` / ``phase.end``
+events, resolves the production phases with ``TurnPhaseRules`` (prepare, judge,
+draw, play, discard, end), and repeatedly offers the current player's legal
 play-action space until ``EndPlay`` or terminal state. It is an executable
-integration driver for the narrow production slice (not an admission claim and
-not a complete official turn/timing contract): no prepare/end phases, phase
-events, identity victory rules or full card action coverage are implied.
+integration driver for the production slice (not an admission claim and not a
+complete official turn/timing contract): delayed tricks, identity victory
+rules and full card action coverage are not implied.
 """
 
 from __future__ import annotations
@@ -26,10 +27,22 @@ from .actions import (
     execute_play_action,
     generate_play_actions,
 )
-from .phases import DISCARD_PHASE, DRAW_PHASE, PhaseRuleViolation, TurnPhaseRules
+from .phases import (
+    DISCARD_PHASE,
+    DRAW_PHASE,
+    END_PHASE,
+    JUDGE_PHASE,
+    PLAY_PHASE,
+    PREPARE_PHASE,
+    TURN_PHASES,
+    PhaseRuleViolation,
+    TurnPhaseRules,
+)
 from .usage import RecastRequest, UseCardRequest
 
-PRODUCTION_PHASES = (DRAW_PHASE, "play", DISCARD_PHASE)
+PRODUCTION_PHASES = (DRAW_PHASE, PLAY_PHASE, DISCARD_PHASE)
+PHASE_START_EVENT = "phase.start"
+PHASE_END_EVENT = "phase.end"
 PLAY_ACTION_REASON = "standard_military.play_action"
 
 
@@ -66,8 +79,8 @@ async def run_game(
         msg = "max_actions must be a positive integer"
         raise ValueError(msg)
     scheduler = runtime.scheduler
-    if any(phase not in PRODUCTION_PHASES for phase in scheduler.phases):
-        msg = "run_game supports only draw/play/discard scheduler phases in this production slice"
+    if any(phase not in TURN_PHASES for phase in scheduler.phases):
+        msg = "run_game supports only the configured prepare/judge/draw/play/discard/end phases"
         raise PhaseRuleViolation(msg)
     rules = TurnPhaseRules(runtime)
     state = runtime.state
@@ -100,9 +113,28 @@ async def run_game(
         runtime.set_phase_context(job.turn_id, job.player, job.phase)
         phases_played += 1
         if state.players[job.player].alive and state.players[job.player].health > 0:
-            if job.phase == DRAW_PHASE:
+            payload = {
+                "player": int(job.player),
+                "phase": job.phase,
+                "turn": job.turn_id,
+                "phase_id": job.phase_id,
+                "round": job.round_number,
+            }
+
+            await runtime.dispatch(
+                PHASE_START_EVENT,
+                actor=job.player,
+                targets=(job.player,),
+                summary=f"{state.players[job.player].name} enters {job.phase} phase",
+                payload=dict(payload),
+            )
+            if job.phase == PREPARE_PHASE:
+                await rules.resolve_prepare_phase(job.player)
+            elif job.phase == JUDGE_PHASE:
+                await rules.resolve_judge_phase(job.player)
+            elif job.phase == DRAW_PHASE:
                 await rules.resolve_draw_phase(job.player)
-            elif job.phase == "play":
+            elif job.phase == PLAY_PHASE:
                 while state.players[job.player].alive and state.players[job.player].health > 0:
                     alive = alive_players()
                     if len(alive) <= 1:
@@ -141,9 +173,20 @@ async def run_game(
                     actions_taken += 1
             elif job.phase == DISCARD_PHASE:
                 await rules.resolve_discard_phase(job.player)
+            elif job.phase == END_PHASE:
+                await rules.resolve_end_phase(job.player)
+            await runtime.dispatch(
+                PHASE_END_EVENT,
+                actor=job.player,
+                targets=(job.player,),
+                summary=f"{state.players[job.player].name} finishes {job.phase} phase",
+                payload=dict(payload),
+            )
 
 
 __all__ = [
+    "PHASE_END_EVENT",
+    "PHASE_START_EVENT",
     "PLAY_ACTION_REASON",
     "PRODUCTION_PHASES",
     "GameLoopResult",

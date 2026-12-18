@@ -919,3 +919,11 @@ ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。
 - **请求与共享入口。** `usage` 新增不可变 `RecastRequest(user, name, card, reason)`、`CardRecastExecution(card, outcome)`、`CardRecastPlan`／`CardRecastRule` 协议以及 `registered_recast_rules`／`plan_recast`／`recast_card`。重铸不创建 `CardUse`／`CardEffect` 身份、不打开 `card_use` 帧、不派发 `card_committed` 或调用 `use_card`；`recast_card` 只做零副作用规划再执行规则计划。
 - **规则与动作空间。** `IronChainRecastRule`／`IronChainRecastPlan` 为手牌中的【铁索连环】提案重铸请求；`plan_recast` 校验受支持桌面、使用者本人已进入的出牌阶段与手牌归属，以及牌堆非空（不重洗），非法请求提交前零写入拒绝；`resolve` 将牌移入弃牌堆并真实摸一张（经 `draw_with_recycle` 路径保持原行为）。`TrickCardRules.recast_iron_chain` 保留原有预检与错误类型后委托 `recast_card`。`PlayAction` 扩展为 `EndPlay | UseCardRequest | RecastRequest | UseActive`，`describe_play_action` 输出“重铸<牌>”，`execute_play_action` 与 `run_game` 可自动选择和执行重铸，并按动作空间重新计算后续动作。
 - **范围与验证。** 新增 3 项测试覆盖重铸动作提案/描述/直执行、空牌堆动作空间排除与零写入拒绝、`run_game` 选择重铸并结束出牌；同步既有【铁索连环】动作空间断言包含重铸动作，原重铸/连环/动作空间测试通过。全套 **861 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；延时锦囊、正式准备/判定/结束阶段与时序、视为牌响应/多材料转换、身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
+
+### 99. 完整六阶段回合顺序与阶段生命周期事件（2026-12-18，生产规则层能力，尚未准入）
+
+此前 `TurnPhaseRules` 只认识 draw/discard，`run_game` 只允许 draw/play/discard 且不派发任何阶段事件，规则源技能无法感知进入/结束某个阶段。本次补齐候选六阶段生命周期骨架与实际事件，为后续延时锦囊、阶段跳过与技能时机提供挂载点。
+
+- **六阶段与阶段规则。** `phases` 定义 `PREPARE_PHASE`／`JUDGE_PHASE`／`DRAW_PHASE`／`PLAY_PHASE`／`DISCARD_PHASE`／`END_PHASE` 及顺序元组 `TURN_PHASES`；`TurnPhaseRules` 新增 `resolve_prepare_phase`、`resolve_judge_phase` 与 `resolve_end_phase`，均先验受支持桌面与当前玩家已进入对应阶段，分别返回 `PreparePhaseOutcome`、`JudgePhaseOutcome(judged=())`、`EndPhaseOutcome`。准备/判定/结束阶段暂不执行官方时点工作（判定区仍由 `TableValidator` 拒绝，待延时锦囊机制接入）。
+- **自动循环与阶段事件。** `run_game` 的调度阶段校验收宽为 `TURN_PHASES` 内任意子集（既有 `PRODUCTION_PHASES=draw/play/discard` 保持兼容）；对每个存活当前玩家的阶段，在 `set_phase_context` 后派发 `phase.start`、阶段结算完成后派发 `phase.end`，载荷包含 `player`／`phase`／`turn`／`phase_id`／`round`，actor 与 target 均为当前玩家。出牌阶段若因终局或 `max_actions` 提前返回，不补发当前阶段 `phase.end`；出牌阶段正常结束出牌后派发。规则源技能可通过普通 trigger timing 监听两个事件并进入既有 Invocation/决策/轨迹体系。
+- **范围与验证。** 新增 3 项测试覆盖阶段规则结果/错误校验（含死亡与错误当前玩家）、六阶段 12 个阶段自动循环中的 24 个阶段事件顺序及阶段触发技能调用、非法调度阶段拒绝。全套 **864 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；阶段跳过、判定区延时锦囊、正式准备/结束时点、视为牌响应/多材料转换与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
