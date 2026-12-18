@@ -147,10 +147,15 @@ class NullificationUse:
 
 @dataclass(frozen=True, slots=True)
 class DuelSlash:
-    """One physical Slash face actually played (not used) during a Duel."""
+    """One physical Slash face actually played (not used) during a Duel.
+
+    ``use`` is the target-less ``CardUse`` identity opened for this ``PLAY``
+    in its own ``card_use`` resolution frame under the Duel's effect frame.
+    """
 
     player: PlayerId
     card: CardId
+    use: CardUse
 
 
 @dataclass(frozen=True, slots=True)
@@ -189,8 +194,9 @@ class SavageTargetOutcome:
     ``effect`` is that target's own pending effect. ``canceled`` is true when
     an effective 无懈可击 canceled this target's effect, in which case no
     Slash request or damage occurred. Otherwise either ``slash`` holds the
-    physical Slash face the target actually played, or ``damage`` holds the
-    one point of normal damage dealt by the user.
+    physical Slash face the target actually played together with its
+    target-less ``CardUse`` in ``response_use``, or ``damage`` holds the one
+    point of normal damage dealt by the user.
     """
 
     target: PlayerId
@@ -198,6 +204,7 @@ class SavageTargetOutcome:
     canceled: bool
     slash: CardId | None = None
     damage: DamageOutcome | None = None
+    response_use: CardUse | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -264,8 +271,9 @@ class ArcheryTargetOutcome:
 
     ``effect`` is that target's own pending effect. ``canceled`` is true when
     an effective 无懈可击 canceled this target's effect. Otherwise either
-    ``evade`` holds the physical Evade the target actually played, or
-    ``damage`` holds the one point of normal damage dealt by the user.
+    ``evade`` holds the physical Evade the target actually played together
+    with its target-less ``CardUse`` in ``response_use``, or ``damage`` holds
+    the one point of normal damage dealt by the user.
     """
 
     target: PlayerId
@@ -273,6 +281,7 @@ class ArcheryTargetOutcome:
     canceled: bool
     evade: CardId | None = None
     damage: DamageOutcome | None = None
+    response_use: CardUse | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -296,6 +305,7 @@ class _AreaTargetResult:
     canceled: bool
     played: CardId | None = None
     damage: DamageOutcome | None = None
+    response_use: CardUse | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -480,6 +490,8 @@ class TrickCardRules(ClosedPlayRules):
         """
 
         played: list[DuelSlash] = []
+        ledger = self.context.card_uses
+        resolutions = self.context.resolutions
         responder, other = target, user
         while True:
             response = await self.context.request_card(
@@ -500,8 +512,12 @@ class TrickCardRules(ClosedPlayRules):
                 )
                 return tuple(played), damage
             chosen = response.logical.materials[0]
-            await self._discard(chosen, responder, summary="Duel Slash played; settled to discard")
-            played.append(DuelSlash(responder, chosen))
+            with resolutions.frame("card_use") as play_frame:
+                play_use = ledger.open_use(response.logical, responder, resolution=play_frame.id)
+                await self._discard(
+                    chosen, responder, summary="Duel Slash played; settled to discard"
+                )
+            played.append(DuelSlash(responder, chosen, play_use))
             responder, other = other, responder
 
     async def use_duel(self, user: PlayerId, card: CardId, target: PlayerId) -> TrickUseOutcome:
@@ -649,10 +665,20 @@ class TrickCardRules(ClosedPlayRules):
                     )
                     if response is not None:
                         chosen = response.logical.materials[0]
-                        await self._discard(chosen, target, summary=response_discard_summary)
+                        with resolutions.frame("card_use") as play_frame:
+                            response_use = ledger.open_use(
+                                response.logical, target, resolution=play_frame.id
+                            )
+                            await self._discard(chosen, target, summary=response_discard_summary)
                         ledger.close_effect(effect)
                         results.append(
-                            _AreaTargetResult(target, effect, canceled=False, played=chosen)
+                            _AreaTargetResult(
+                                target,
+                                effect,
+                                canceled=False,
+                                played=chosen,
+                                response_use=response_use,
+                            )
                         )
                         continue
                     damage = await self.context.damage(
@@ -717,6 +743,7 @@ class TrickCardRules(ClosedPlayRules):
                 result.canceled,
                 slash=result.played,
                 damage=result.damage,
+                response_use=result.response_use,
             )
             for result in raw_results
         )
@@ -778,6 +805,7 @@ class TrickCardRules(ClosedPlayRules):
                 result.canceled,
                 evade=result.played,
                 damage=result.damage,
+                response_use=result.response_use,
             )
             for result in raw_results
         )

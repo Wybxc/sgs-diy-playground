@@ -107,19 +107,40 @@ async def resolve_basic_dying(
                 )
                 if response is not None:
                     chosen = response.logical.materials[0]
-                    recovery = await ctx.recover_health(
-                        target,
-                        1,
-                        reason="standard_military.basic/dying rescue recovery",
-                        actor=rescuer,
+                    ledger = ctx.card_uses
+                    with ctx.resolutions.frame("card_use") as use_frame:
+                        rescue_use = ledger.open_use(
+                            response.logical,
+                            rescuer,
+                            targets=(target,),
+                            resolution=use_frame.id,
+                        )
+                        with ctx.resolutions.frame("card_effect") as effect_frame:
+                            rescue_effect = ledger.open_effect(
+                                rescue_use, target=target, resolution=effect_frame.id
+                            )
+                            recovery = await ctx.recover_health(
+                                target,
+                                1,
+                                reason="standard_military.basic/dying rescue recovery",
+                                actor=rescuer,
+                            )
+                            ledger.close_effect(rescue_effect)
+                        await engine.move_cards(
+                            (chosen,),
+                            ZoneRef(ZoneKind.DISCARD),
+                            reason="standard_military.basic/dying rescue settled",
+                            actor=rescuer,
+                        )
+                    rescues.append(
+                        DyingRescue(
+                            rescuer,
+                            chosen,
+                            recovery,
+                            use=rescue_use,
+                            effect=rescue_effect,
+                        )
                     )
-                    await engine.move_cards(
-                        (chosen,),
-                        ZoneRef(ZoneKind.DISCARD),
-                        reason="standard_military.basic/dying rescue settled",
-                        actor=rescuer,
-                    )
-                    rescues.append(DyingRescue(rescuer, chosen, recovery))
                     if state.players[target].health > 0:
                         break
                     cursor = rescuer

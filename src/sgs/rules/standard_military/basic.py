@@ -89,7 +89,9 @@ class BasicUseOutcome:
     ``committed`` is the effective card's shared commitment. ``use`` is the
     domain card-use identity opened for it and ``effects`` its pending effect
     identities in resolution order. ``response`` is the target's separately
-    committed physical Evade when one was played.
+    committed physical Evade when one was played, and ``response_use`` is the
+    target-less ``CardUse`` opened for that ``PLAY`` in its own ``card_use``
+    resolution frame under this Slash's effect frame.
     ``damage`` or ``recovery`` is present for the corresponding outcome.
     ``wine_bonus`` reports the points supplied by method-1 Wine: one on the
     arming use and on the next Slash that consumed it (even when evaded),
@@ -106,6 +108,7 @@ class BasicUseOutcome:
     recovery: RecoveryOutcome | None = None
     response: CommittedCard | None = None
     wine_bonus: int = 0
+    response_use: CardUse | None = None
 
 
 def seat_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -211,7 +214,11 @@ class BasicCardRules(ClosedPlayRules):
                 if response is not None:
                     evade = response.logical.materials[0]
                     ledger.close_effect(effect)
-                    await self._discard(evade, target, summary="Evade settled to discard")
+                    with resolutions.frame("card_use") as play_frame:
+                        response_use = ledger.open_use(
+                            response.logical, target, resolution=play_frame.id
+                        )
+                        await self._discard(evade, target, summary="Evade settled to discard")
                     outcome = BasicUseOutcome(
                         BasicUseStatus.EVADED,
                         user,
@@ -221,6 +228,7 @@ class BasicCardRules(ClosedPlayRules):
                         (effect,),
                         response=response,
                         wine_bonus=wine_bonus,
+                        response_use=response_use,
                     )
                 else:
                     damage = await self.context.damage(

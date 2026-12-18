@@ -44,7 +44,6 @@ from sgs.rules.standard_military.tricks import (
     PEACH_GARDEN,
     SAVAGE,
     SNATCH,
-    DuelSlash,
     TrickCardRules,
     TrickRuleViolation,
     TrickUseOutcome,
@@ -894,7 +893,7 @@ def test_duel_target_plays_a_slash_then_user_without_slash_takes_damage_from_tar
 
     assert outcome.status is TrickUseStatus.DAMAGED
     assert (outcome.user, outcome.targets) == (P1, (P2,))
-    assert outcome.duel_slashes == (DuelSlash(P2, p2_slash),)
+    assert [(item.player, item.card) for item in outcome.duel_slashes] == [(P2, p2_slash)]
     assert outcome.nullifications == ()
     damage = outcome.damage
     assert damage is not None
@@ -935,10 +934,10 @@ def test_duel_user_plays_slash_after_target_and_target_fails_on_second_round() -
     outcome = drive(runtime, rules.use_duel(P1, duel, P2))
 
     assert outcome.status is TrickUseStatus.DAMAGED
-    assert outcome.duel_slashes == (
-        DuelSlash(P2, target_slash),
-        DuelSlash(P1, user_slash),
-    )
+    assert [(item.player, item.card) for item in outcome.duel_slashes] == [
+        (P2, target_slash),
+        (P1, user_slash),
+    ]
     damage = outcome.damage
     assert damage is not None
     assert (damage.requested, damage.dealt, damage.nature) == (1, 1, DamageNature.NORMAL)
@@ -966,7 +965,7 @@ def test_duel_accepts_every_slash_face_as_a_play_but_damage_stays_normal(face: s
     outcome = drive(runtime, rules.use_duel(P1, duel, P2))
 
     assert outcome.status is TrickUseStatus.DAMAGED
-    assert outcome.duel_slashes == (DuelSlash(P2, played_card),)
+    assert [(item.player, item.card) for item in outcome.duel_slashes] == [(P2, played_card)]
     damage = outcome.damage
     assert damage is not None
     assert (damage.requested, damage.dealt, damage.nature) == (1, 1, DamageNature.NORMAL)
@@ -1063,7 +1062,7 @@ def test_two_level_nullification_restores_duel_before_its_slash_prompts() -> Non
     ]
     assert first_use.effect.target_effect == outcome.effects[0].id
     assert second_use.effect.target_effect == first_use.effect.id
-    assert outcome.duel_slashes == (DuelSlash(P2, p2_slash),)
+    assert [(item.player, item.card) for item in outcome.duel_slashes] == [(P2, p2_slash)]
     damage = outcome.damage
     assert damage is not None and damage.nature is DamageNature.NORMAL
     assert state.players[P1].health == 3 and state.players[P2].health == 4

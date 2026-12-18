@@ -9,14 +9,17 @@ import pytest
 from sgs.contracts.ids import CardEffectId, CardUseId, PlayerId, ResolutionId
 from sgs.engine.errors import DecisionRejectedError
 from sgs.rules.domain import Resolution, ResolutionLedger
-from sgs.rules.standard_military.basic import PEACH, SLASH, BasicCardRules, BasicUseStatus
+from sgs.rules.standard_military.basic import EVADE, PEACH, SLASH, BasicCardRules, BasicUseStatus
 from sgs.rules.standard_military.tricks import (
+    ARCHERY,
     DUEL,
     INSIGHT,
     NULLIFY,
+    SAVAGE,
     TrickUseStatus,
 )
 from tests.helpers import drive, enter_play
+from tests.test_standard_military_basic_rules import _runtime as _basic_runtime
 from tests.test_standard_military_tricks import FORGED, _responder_runtime, _runtime
 
 P1, P2, P3 = PlayerId(1), PlayerId(2), PlayerId(3)
@@ -208,15 +211,23 @@ def test_lethal_slash_nests_damage_dying_and_rescue_recovery_resolution_frames()
     assert [(rescue.rescuer, rescue.card) for rescue in outcome.damage.dying.rescues] == [
         (P1, peach)
     ]
+    rescue = outcome.damage.dying.rescues[0]
+    assert rescue.use is not None and rescue.effect is not None
+    assert (rescue.use.user, rescue.use.targets) == (P1, (P2,))
+    assert rescue.use.resolution == ResolutionId(5)
+    assert (rescue.effect.use, rescue.effect.target) == (rescue.use.id, P2)
+    assert rescue.effect.resolution == ResolutionId(6)
     resolutions = basic.context.resolutions
     assert resolutions.stack == ()
-    lineage = resolutions.lineage(ResolutionId(5))
+    lineage = resolutions.lineage(ResolutionId(7))
     assert [(frame.id, frame.kind, frame.parent) for frame in lineage] == [
         (ResolutionId(1), "card_use", None),
         (ResolutionId(2), "card_effect", ResolutionId(1)),
         (ResolutionId(3), "damage", ResolutionId(2)),
         (ResolutionId(4), "dying", ResolutionId(3)),
-        (ResolutionId(5), "recovery", ResolutionId(4)),
+        (ResolutionId(5), "card_use", ResolutionId(4)),
+        (ResolutionId(6), "card_effect", ResolutionId(5)),
+        (ResolutionId(7), "recovery", ResolutionId(6)),
     ]
     assert all(not resolutions.is_active(frame.id) for frame in lineage)
 
@@ -239,3 +250,101 @@ def test_peach_play_nests_recovery_frame_under_card_effect() -> None:
         (ResolutionId(2), "card_effect", ResolutionId(1)),
         (ResolutionId(3), "recovery", ResolutionId(2)),
     ]
+
+
+def test_evade_play_opens_card_use_frame_nested_under_slash_effect() -> None:
+    runtime, _rules, _recorder, ids = _basic_runtime({1: (SLASH,), 2: (EVADE,)})
+    basic = BasicCardRules(runtime)
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, basic.use_slash(P1, ids[1][0], P2))
+
+    assert outcome.status is BasicUseStatus.EVADED
+    assert outcome.response_use is not None
+    use = basic.context.card_uses.use(outcome.response_use.id)
+    assert (use.logical.name, use.user, use.targets) == (EVADE, P2, ())
+    assert use.resolution == ResolutionId(3)
+    resolutions = basic.context.resolutions
+    assert resolutions.stack == ()
+    assert resolutions.lineage(ResolutionId(3)) == (
+        Resolution(ResolutionId(1), "card_use", None),
+        Resolution(ResolutionId(2), "card_effect", ResolutionId(1)),
+        Resolution(ResolutionId(3), "card_use", ResolutionId(2)),
+    )
+
+
+def test_duel_played_slash_opens_card_use_frame_and_carries_identity() -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime({1: (DUEL,), 2: (SLASH,)})
+    (duel,) = ids[1]
+    (slash,) = ids[2]
+    responder.duel_script.extend([(P2, slash), (P1, None)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_duel(P1, duel, P2))
+
+    assert outcome.status is TrickUseStatus.DAMAGED
+    (played,) = outcome.duel_slashes
+    use = rules.context.card_uses.use(played.use.id)
+    assert (played.player, played.card) == (P2, slash)
+    assert (use.logical.name, use.user, use.targets) == (SLASH, P2, ())
+    assert use.resolution == ResolutionId(3)
+    resolutions = rules.context.resolutions
+    assert resolutions.stack == ()
+    assert resolutions.lineage(ResolutionId(3)) == (
+        Resolution(ResolutionId(1), "card_use", None),
+        Resolution(ResolutionId(2), "card_effect", ResolutionId(1)),
+        Resolution(ResolutionId(3), "card_use", ResolutionId(2)),
+    )
+    assert resolutions.get(ResolutionId(4)) == Resolution(
+        ResolutionId(4), "damage", ResolutionId(2)
+    )
+
+
+def test_savage_response_play_opens_card_use_frame_and_identity() -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime(
+        {1: (SAVAGE,), 2: (SLASH,), 3: ()}
+    )
+    (savage,) = ids[1]
+    (slash,) = ids[2]
+    responder.savage_script.extend([(P2, slash), (P3, None)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_savage(P1, savage))
+
+    played, damaged = outcome.results
+    assert played.response_use is not None and damaged.response_use is None
+    use = rules.context.card_uses.use(played.response_use.id)
+    assert (use.logical.name, use.user, use.targets) == (SLASH, P2, ())
+    assert use.resolution == ResolutionId(3)
+    resolutions = rules.context.resolutions
+    assert resolutions.stack == ()
+    assert resolutions.lineage(ResolutionId(3)) == (
+        Resolution(ResolutionId(1), "card_use", None),
+        Resolution(ResolutionId(2), "card_effect", ResolutionId(1)),
+        Resolution(ResolutionId(3), "card_use", ResolutionId(2)),
+    )
+
+
+def test_archery_response_evade_opens_card_use_frame_and_identity() -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime(
+        {1: (ARCHERY,), 2: (EVADE,)}, seats=(1, 2)
+    )
+    (archery,) = ids[1]
+    (evade,) = ids[2]
+    responder.archery_script.append((P2, evade))
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_archery(P1, archery))
+
+    (played,) = outcome.results
+    assert played.response_use is not None
+    use = rules.context.card_uses.use(played.response_use.id)
+    assert (use.logical.name, use.user, use.targets) == (EVADE, P2, ())
+    assert use.resolution == ResolutionId(3)
+    resolutions = rules.context.resolutions
+    assert resolutions.stack == ()
+    assert resolutions.lineage(ResolutionId(3)) == (
+        Resolution(ResolutionId(1), "card_use", None),
+        Resolution(ResolutionId(2), "card_effect", ResolutionId(1)),
+        Resolution(ResolutionId(3), "card_use", ResolutionId(2)),
+    )

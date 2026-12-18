@@ -20,6 +20,7 @@ from .errors import RuleViolation
 from .recovery import use_mend
 
 if TYPE_CHECKING:
+    from .carduse import CardEffect, CardUse
     from .context import RuleContext
     from .recovery import RecoveryOutcome
 
@@ -29,11 +30,18 @@ DYING_PROMPT = "是否对濒死的{name}使用【桃】？"
 
 @dataclass(frozen=True, slots=True)
 class DyingRescue:
-    """One committed rescue card and the bounded recovery it produced."""
+    """One committed rescue card and the bounded recovery it produced.
+
+    Production rule profiles may record the rescue card's ``use`` and
+    ``effect`` identities when they settle the rescue as a full card use;
+    fixture profiles and older callers leave them as ``None``.
+    """
 
     rescuer: PlayerId
     card: CardId
     recovery: RecoveryOutcome
+    use: CardUse | None = None
+    effect: CardEffect | None = None
 
 
 @dataclass(frozen=True, slots=True)
