@@ -445,6 +445,40 @@ class SlashUsePlan:
 class SlashCardRule:
     """Shared Slash card-use rule for normal and forced uses."""
 
+    def accepts(self, name: str) -> bool:
+        return name in SLASH_FACES
+
+    def propose(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[UseCardRequest, ...]:
+        """Propose every physical Slash/target pair from the player's hand."""
+
+        state = rules._state
+        actor = state.players.get(player)
+        if actor is None or not actor.alive or actor.health <= 0:
+            return ()
+        targets = tuple(
+            other
+            for other, target_state in state.players.items()
+            if other != player and target_state.alive and target_state.health > 0
+        )
+        if not targets:
+            return ()
+        requests: list[UseCardRequest] = []
+        for card in state.hand(player):
+            face = state.cards[card].name
+            if face not in SLASH_FACES:
+                continue
+            for target in targets:
+                requests.append(
+                    UseCardRequest(
+                        user=player,
+                        name=face,
+                        materials=(card,),
+                        targets=(target,),
+                        reason=f"standard_military.basic/use-Slash:{face}",
+                    )
+                )
+        return tuple(requests)
+
     def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> SlashUsePlan:
         state = rules._state
         user = request.user

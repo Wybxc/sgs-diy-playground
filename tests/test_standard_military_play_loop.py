@@ -1,0 +1,218 @@
+"""Tests for production ActionSpace generation and the automatic game loop."""
+
+from __future__ import annotations
+
+import random
+
+import pytest
+
+from sgs.contracts.choice import ChoiceView, Selection, pick
+from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.observation import DecisionRequest, Observation
+from sgs.contracts.trace import DecisionRecord, EventRecord
+from sgs.engine.scheduler import TurnScheduler
+from sgs.engine.state import ZoneKind, ZoneRef
+from sgs.rules.standard_military.actions import (
+    ActionSpace,
+    EndPlay,
+    describe_play_action,
+    generate_play_actions,
+)
+from sgs.rules.standard_military.basic import (
+    FIRE_SLASH,
+    PEACH,
+    SLASH,
+    WINE,
+    BasicRuleViolation,
+)
+from sgs.rules.standard_military.loop import (
+    PLAY_ACTION_REASON,
+    PRODUCTION_PHASES,
+    GameLoopResult,
+    run_game,
+)
+from sgs.rules.standard_military.usage import UseCardRequest, use_card
+from tests.helpers import ScriptedPolicy, drive, enter_play
+from tests.test_standard_military_basic_rules import _runtime
+
+P1, P2 = PlayerId(1), PlayerId(2)
+
+
+def _slash_request(
+    user: PlayerId, card: CardId, target: PlayerId, *, face: str = SLASH
+) -> UseCardRequest:
+    return UseCardRequest(
+        user=user,
+        name=face,
+        materials=(card,),
+        targets=(target,),
+        reason=f"standard_military.basic/use-Slash:{face}",
+    )
+
+
+def test_action_space_iteration_contains_and_seeded_sampling() -> None:
+    request = _slash_request(P1, CardId(1), P2)
+    space = ActionSpace((EndPlay(P1), request))
+
+    assert tuple(space.iter_actions()) == (EndPlay(P1), request)
+    assert list(space) == [EndPlay(P1), request]
+    assert len(space) == 2 and bool(space)
+    assert space.contains(EndPlay(P1)) and space.contains(request)
+    assert not space.contains(EndPlay(P2))
+    first = random.Random(7)
+    second = random.Random(7)
+    assert [space.sample(first) for _ in range(6)] == [space.sample(second) for _ in range(6)]
+
+    empty: ActionSpace[EndPlay] = ActionSpace()
+    assert len(empty) == 0 and not empty
+    assert not empty.contains(EndPlay(P1))
+    with pytest.raises(ValueError, match="empty action space"):
+        empty.sample(random.Random(0))
+    with pytest.raises(ValueError, match="invalid EndPlay player"):
+        EndPlay(PlayerId(0))
+
+
+def test_play_action_space_offers_end_play_and_legal_slash_requests_only() -> None:
+    runtime, rules, _recorder, ids = _runtime(
+        {1: (SLASH, FIRE_SLASH, PEACH, WINE), 2: (PEACH,)}, seats=(1, 2)
+    )
+    state = runtime.state
+    slash, fire_slash, peach, wine = ids[1]
+    enter_play(runtime, 1, 1)
+
+    space = generate_play_actions(rules, P1)
+    actions = tuple(space.iter_actions())
+
+    assert actions == (
+        EndPlay(P1),
+        _slash_request(P1, slash, P2),
+        _slash_request(P1, fire_slash, P2, face=FIRE_SLASH),
+    )
+    assert space.contains(_slash_request(P1, slash, P2))
+    assert not space.contains(
+        UseCardRequest(
+            user=P1,
+            name=PEACH,
+            materials=(peach,),
+            targets=(P1,),
+            reason="standard_military.basic/use-Peach",
+        )
+    )
+    assert describe_play_action(rules, EndPlay(P1)) == "结束出牌"
+    slash_label = describe_play_action(rules, actions[1])
+    assert slash_label.startswith("使用") and "杀" in slash_label
+    assert "seat-2" in slash_label
+
+    assert isinstance(actions[1], UseCardRequest)
+    outcome = drive(runtime, use_card(rules, actions[1]))
+    assert outcome.outcome.status.value == "damaged"
+    assert state.players[P2].health == 3
+    refreshed = generate_play_actions(rules, P1)
+    assert tuple(refreshed.iter_actions()) == (EndPlay(P1),)
+    assert state.hand(P1) == (fire_slash, peach, wine)
+
+
+def test_play_action_space_rejects_non_play_phase_and_non_current_player() -> None:
+    runtime, rules, _recorder, ids = _runtime({1: (SLASH,), 2: ()}, seats=(1, 2))
+    (_slash,) = ids[1]
+
+    with pytest.raises(BasicRuleViolation, match="entered play phase"):
+        generate_play_actions(rules, P1)
+    enter_play(runtime, 1, 1)
+    with pytest.raises(BasicRuleViolation, match="entered play phase"):
+        generate_play_actions(rules, P2)
+    runtime.state.current_phase = "discard"
+    with pytest.raises(BasicRuleViolation, match="entered play phase"):
+        generate_play_actions(rules, P1)
+
+
+def test_run_game_draws_plays_slash_kills_and_stops_on_last_alive() -> None:
+    reasons: list[tuple[PlayerId, str]] = []
+
+    def chooser(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        assert observation.observer == request.context.player
+        reason = request.context.reason
+        reasons.append((observation.observer, reason))
+        if reason == PLAY_ACTION_REASON:
+            for option in view.options:
+                if option.label.startswith("使用"):
+                    return pick(option.handle)
+            raise AssertionError("no playable Slash option was offered")
+        if reason in ("standard_military.basic/dying_rescue", "standard_military.basic/evade"):
+            return Selection("none")
+        raise AssertionError(f"unexpected decision {reason}")
+
+    runtime, _basic, recorder, ids = _runtime(
+        {1: (SLASH,), 2: ()},
+        seats=(1, 2),
+        policies={P1: ScriptedPolicy(chooser), P2: ScriptedPolicy(chooser)},
+    )
+    state = runtime.state
+    state.players[P2].health = 1
+    runtime.scheduler = TurnScheduler(
+        PRODUCTION_PHASES, (P1, P2), lambda player: state.players[player].alive
+    )
+
+    result = drive(runtime, run_game(runtime))
+
+    assert result == GameLoopResult("last_alive", 2, 1, 1, (P1,))
+    assert state.players[P1].alive and not state.players[P2].alive
+    assert state.hand(P2) == ()
+    assert reasons[0] == (P1, PLAY_ACTION_REASON)
+    decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
+    assert decisions[0].player == P1 and decisions[0].context == PLAY_ACTION_REASON
+    events = [record for record in recorder.records if isinstance(record, EventRecord)]
+    assert any(event.timing == "cards_drawn" and event.actor == P1 for event in events)
+    assert any(event.timing == "damage.after" and event.actor == P1 for event in events)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (ids[1][0],)
+    assert state.invariant_violations() == []
+
+
+def test_run_game_resolves_full_turn_phases_and_discard_then_stops_at_cap() -> None:
+    def chooser(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        assert observation.observer == request.context.player
+        reason = request.context.reason
+        if reason == PLAY_ACTION_REASON:
+            for option in view.options:
+                if option.label == "结束出牌":
+                    return pick(option.handle)
+            raise AssertionError("EndPlay option missing")
+        if reason == "standard_military.phases/discard_choice":
+            assert view.kind == "subset"
+            return Selection(
+                "list",
+                items=tuple(pick(option.handle) for option in view.options[: view.minimum]),
+            )
+        if reason in ("standard_military.basic/dying_rescue", "standard_military.basic/evade"):
+            return Selection("none")
+        raise AssertionError(f"unexpected decision {reason}")
+
+    runtime, _basic, recorder, ids = _runtime(
+        {1: (SLASH, PEACH), 2: ()},
+        seats=(1, 2),
+        policies={P1: ScriptedPolicy(chooser), P2: ScriptedPolicy(chooser)},
+    )
+    state = runtime.state
+    state.players[P1].health = 1
+    old_hand = tuple(ids[1])
+    runtime.scheduler = TurnScheduler(
+        PRODUCTION_PHASES, (P1, P2), lambda player: state.players[player].alive
+    )
+
+    result = drive(runtime, run_game(runtime, max_phases=6))
+
+    assert result.stop_reason == "max_phases"
+    assert result.phases_played == 6
+    assert result.turns_started == 2
+    assert result.actions_taken == 0
+    assert result.alive == (P1, P2)
+    assert state.turn_number == 2
+    assert state.current_player == P2 and state.current_phase == "discard"
+    assert len(old_hand) == 2 and len(state.hand(P1)) == 1
+    assert len(state.hand(P2)) == 2
+    decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
+    contexts = [record.context for record in decisions]
+    assert contexts.count(PLAY_ACTION_REASON) == 2
+    assert contexts.count("standard_military.phases/discard_choice") == 1
+    assert all(record.source_skill is None for record in decisions)
+    assert state.invariant_violations() == []

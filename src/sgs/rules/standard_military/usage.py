@@ -212,18 +212,38 @@ class CardUsePlan(Protocol):
 
 
 class CardUseRule(Protocol):
-    """Card-specific legality and resolution rule selected by logical name."""
+    """Card-specific legality, proposal and resolution rule selected by name."""
+
+    def accepts(self, name: str) -> bool: ...
+
+    def propose(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[UseCardRequest, ...]: ...
 
     def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> CardUsePlan: ...
 
 
-def _rule_for(name: str, rules: ClosedPlayRules) -> CardUseRule:
-    from .basic import SLASH_CARD_RULE, SLASH_FACES
+def registered_card_use_rules() -> tuple[CardUseRule, ...]:
+    """Return the production card-use rules currently registered in this slice."""
 
-    if name in SLASH_FACES:
-        return SLASH_CARD_RULE
+    from .basic import SLASH_CARD_RULE
+
+    return (SLASH_CARD_RULE,)
+
+
+def _rule_for(name: str, rules: ClosedPlayRules) -> CardUseRule:
+    for rule in registered_card_use_rules():
+        if rule.accepts(name):
+            return rule
     msg = f"no production card-use rule is registered for {name!r}"
     raise rules.violation(msg)
+
+
+def plan_card_use(rules: ClosedPlayRules, request: UseCardRequest) -> CardUsePlan:
+    """Validate a request and return its side-effect-free card-use plan."""
+
+    if not isinstance(request, UseCardRequest):
+        msg = "plan_card_use needs a UseCardRequest"
+        raise ValueError(msg)
+    return _rule_for(request.name, rules).plan(rules, request)
 
 
 async def use_card(rules: ClosedPlayRules, request: UseCardRequest) -> CardUseExecution[Any]:
@@ -236,11 +256,7 @@ async def use_card(rules: ClosedPlayRules, request: UseCardRequest) -> CardUseEx
     ``resolve`` implementation inside the resulting settlement.
     """
 
-    if not isinstance(request, UseCardRequest):
-        msg = "use_card needs a UseCardRequest"
-        raise ValueError(msg)
-    rule = _rule_for(request.name, rules)
-    plan = rule.plan(rules, request)
+    plan = plan_card_use(rules, request)
     if request.committed is None:
         async with settle_card_use(
             rules.context,
@@ -284,5 +300,7 @@ __all__ = [
     "UseCardRequest",
     "UsePermission",
     "UseWaiver",
+    "plan_card_use",
+    "registered_card_use_rules",
     "use_card",
 ]
