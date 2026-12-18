@@ -838,3 +838,11 @@ ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。
 - **提案与提交前复核。** `SlashCardRule.propose` 在实体【杀】请求之外，读取运行规则源的 `virtual_cards(state, player, "play")`，仅接纳牌名属于【杀】牌面且带完整 `source_skill`／`source_instance` 的视图，为每个存活其他目标生成带材料与归因的 `UseCardRequest`。`SlashCardRule.plan` 对转换请求要求 `source_skill` 与 `source_instance` 同时存在、恰有一张材料，并在任何提交前通过 `CommitCard.available` 复核该技能授予与材料当前仍被精确提供；不符合的请求（如黑色材料或无实例）以 `RuleViolation` 拒绝且零状态/轨迹写入。预提交的转换请求在本切片明确拒绝；次数、目标距离、【酒】加成与提交钩子仍复用与实体【杀】相同的规划。
 - **虚拟牌面结算与材料弃置。** `SlashUsePlan` 记录全部材料与转换标记：解析阶段以虚拟牌名与材料的花色/点数构造有效牌面参与防具无效检查，因此【藤甲】仍无效普通【杀】而【仁王盾】按材料实际花色判断；伤害事件不附物理牌 ID，结算完成后经泛化的 `_discard_cards` 将全部材料移入弃牌堆。实体路径保持原物理牌面与事件载荷；`describe_play_action` 为转换请求显示规则内容提供的技能名与“将<材料>当【杀】使用”。
 - **范围与验证。** 新增 `tests/test_standard_military_view_as.py` 3 项测试：出牌动作空间提供武圣转换请求且 `use_card` 产生共享 `card_commit`／`card_use` 身份、虚拟归因与材料弃置；藤甲按虚拟牌名无效转换普通【杀】；黑色材料与缺失实例在提交前拒绝且状态/记录不变。全套 **831 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；仍不支持视为牌响应、多材料视为、预提交转换、锦囊动作或正式阶段时序，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
+
+### 89. 首个锦囊【无中生有】接入统一出牌规则与动作空间（2026-12-18，生产规则层能力，尚未准入）
+
+统一 `use_card` 注册表已覆盖基本牌、装备与单材料视为【杀】，但所有锦囊仍只能通过 `TrickCardRules` 的专用方法直接调用，动作空间与自动循环看不到任何锦囊动作。本次先把【无中生有】接入同一规则协议，并抽出可复用的无懈窗口助手。
+
+- **规则与规划。** 新增 `InsightCardRule`／`InsightUsePlan`：`accepts("无中生有")`；`propose` 为当前存活玩家手牌中的每张【无中生有】生成 `targets=(user,)` 的请求；`plan` 在没有提交前要求全新 `USE` 请求、受支持桌面、恰好一张材料、目标为使用者本人，经 `_require_play_card` 校验本人已进入的出牌阶段与手牌归属，并保留“牌堆至少两张、不重洗”的旧拒绝。`resolve` 在共享 `CardUseSettlement` 中打开目标效果并运行 `resolve_nullification`，外层有效取消时弃置锦囊并返回 `NULLIFIED`，否则从牌堆顶真实摸两张、弃置锦囊并返回 `DRAWN`。公共 `resolve_nullification(rules, target_effect)` 从原专用方法提取，仍使用 `CardRequest`、`open_committed_use` 与递归无懈链；`TrickCardRules._resolve_nullification` 委托它以保留既有调用。
+- **统一入口与循环。** `use_insight` 保留原有预检与错误类型后仅构造 `UseCardRequest` 并调用 `use_card`，返回同一 `TrickUseOutcome`。`registered_card_use_rules()` 加入 `INSIGHT_CARD_RULE`，因此 `generate_play_actions` 经 `plan_card_use` 自动过滤并加入合法的【无中生有】动作，`run_game` 可自动选择、执行并继续到结束出牌；描述沿用物理牌 `使用「无中生有」花色点数`。
+- **范围与验证。** 新增 `tests/test_standard_military_trick_use.py` 3 项测试：动作空间提供【无中生有】并经 `use_card` 产生共享身份、抽牌与弃置；错误目标与短牌堆在提交前零写入拒绝；`run_game` 选择并完成该动作。原锦囊/无懈/动作空间测试通过（未注册牌用例改用【决斗】）；全套 **834 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；其他锦囊、延时锦囊、正式阶段时序与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。

@@ -136,9 +136,12 @@ The slice is closed over unimplemented rules: skill grants without a
 rule-content definition, equipment outside ``PRODUCTION_EQUIPMENT_KINDS``,
 judgment-area and removed-zone cards and a non-empty processing zone are
 rejected before commitment. Defined skills may coexist and execute through the
-runtime; active-skill and view-as conversion entry points remain outside this
-slice. Other tricks, different nullification variants and recycling the
-discard pile when the draw pile is short are not implemented.
+runtime. 【无中生有】 is also exposed through ``InsightCardRule`` /
+``InsightUsePlan`` and the shared ``use_card`` / play-action space; its
+before-effect nullification window is the module-level
+``resolve_nullification`` helper. Other tricks, different nullification
+variants, delayed tricks and recycling the discard pile when the draw pile is
+short are not implemented as registered card-use rules.
 """
 
 from __future__ import annotations
@@ -154,6 +157,7 @@ from sgs.rules.domain import (
     CardOperation,
     CardRequest,
     CardUse,
+    CardUseSettlement,
     CommittedCard,
     DamageNature,
     DamageOutcome,
@@ -615,6 +619,178 @@ class AreaTrickUseOutcome:
     recovery: RecoveryOutcome | None = None
 
 
+async def resolve_nullification(
+    rules: ClosedPlayRules, target_effect: CardEffect
+) -> tuple[bool, tuple[NullificationUse, ...]]:
+    """Resolve one before-effect 无懈可击 window around a pending effect.
+
+    The window targets a pending :class:`CardEffect` rather than a
+    physical card, so it applies equally to ordinary tricks and to a
+    preceding 无懈可击's own negation effect. Each living player is
+    offered only their own held physical ``无懈可击`` cards once, in
+    ascending seat order starting at the current turn player. Declines
+    advance the cursor; the first actual commitment opens a new use with a
+    negation effect targeting ``target_effect``, immediately opens a
+    nested window for that negation effect, and ends this window when the
+    nested flow finishes. Returns ``(canceled, uses)``: ``canceled`` tells
+    whether an effective ``无懈可击`` took effect against
+    ``target_effect``, and ``uses`` lists commitments of this nested chain
+    in commitment order (outer to inner). A rejected policy answer
+    propagates without rolling back an already accepted use; the cards
+    left in processing then keep the table closed.
+    """
+
+    ledger = rules.context.card_uses
+    if not ledger.is_pending(target_effect):
+        msg = "a nullification window requires a pending card effect"
+        raise TrickRuleViolation(msg)
+    state = rules._state
+    current = state.current_player
+    if current is None or current not in state.players or not state.players[current].alive:
+        msg = "a nullification window requires a living current turn player as anchor"
+        raise TrickRuleViolation(msg)
+    seats = tuple(
+        player.id
+        for player in sorted(state.players.values(), key=lambda item: item.seat)
+        if player.alive
+    )
+    positions = {player: index for index, player in enumerate(seats)}
+    target_name = ledger.use(target_effect.use).logical.name
+    cursor = current
+    for _ in range(len(seats)):
+        responder = cursor
+        response = await rules.context.request_card(
+            CardRequest(
+                player=responder,
+                names=frozenset((NULLIFY,)),
+                operation=CardOperation.USE,
+                prompt=f"是否使用一张【无懈可击】抵消【{target_name}】？",
+                options_prompt="请选择要使用的【无懈可击】",
+                label_prefix="使用",
+                reason="standard_military.tricks/nullify",
+                commit_reason="standard_military.tricks/use-Nullify",
+                purpose=ResponsePurpose.NULLIFY,
+                source_use=target_effect.use,
+                source_effect=target_effect.id,
+            )
+        )
+        if response is not None:
+            chosen = response.logical.materials[0]
+            with open_committed_use(rules.context, response, responder) as play_settlement:
+                with play_settlement.effect(target_effect=target_effect.id) as nullify_effect:
+                    nested_canceled, nested_uses = await resolve_nullification(
+                        rules, nullify_effect
+                    )
+                effective = not nested_canceled
+                disposition = "takes effect" if effective else "is canceled"
+                await rules._discard(
+                    chosen,
+                    responder,
+                    summary=f"Nullify {disposition}; settled to discard",
+                )
+                record = NullificationUse(responder, chosen, nullify_effect, effective)
+                return effective, (record, *nested_uses)
+        cursor = seats[(positions[responder] + 1) % len(seats)]
+    return False, ()
+
+
+@dataclass(frozen=True, slots=True)
+class InsightUsePlan:
+    """Prepared physical 无中生有 use through the shared card-use entry."""
+
+    rules: ClosedPlayRules
+    request: UseCardRequest
+    card: CardId
+
+    @property
+    def on_commit(self) -> None:
+        return None
+
+    async def resolve(self, settlement: CardUseSettlement) -> TrickUseOutcome:
+        rules = self.rules
+        request = self.request
+        user = request.user
+        with settlement.effect(target=user) as effect:
+            canceled, nullifications = await resolve_nullification(rules, effect)
+        if canceled:
+            await rules._discard(self.card, user, summary="Insight canceled; settled to discard")
+            return TrickUseOutcome(
+                TrickUseStatus.NULLIFIED,
+                user,
+                (user,),
+                settlement.committed,
+                settlement.use,
+                effects=(effect,),
+                nullifications=nullifications,
+            )
+        drawn = await rules.context.draw_with_recycle(
+            user,
+            INSIGHT_DRAW,
+            reason="standard_military.tricks/Insight draws two",
+        )
+        await rules._discard(self.card, user, summary="Insight resolved; settled to discard")
+        return TrickUseOutcome(
+            TrickUseStatus.DRAWN,
+            user,
+            (user,),
+            settlement.committed,
+            settlement.use,
+            effects=(effect,),
+            drawn=drawn,
+            nullifications=nullifications,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class InsightCardRule:
+    """Shared 无中生有 card-use rule for play-phase usage and action space."""
+
+    def accepts(self, name: str) -> bool:
+        return name == INSIGHT
+
+    def propose(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[UseCardRequest, ...]:
+        state = rules._state
+        actor = state.players.get(player)
+        if actor is None or not actor.alive or actor.health <= 0:
+            return ()
+        return tuple(
+            UseCardRequest(
+                user=player,
+                name=INSIGHT,
+                materials=(card,),
+                targets=(player,),
+                reason="standard_military.tricks/use-Insight",
+            )
+            for card in state.hand(player)
+            if state.cards[card].name == INSIGHT
+        )
+
+    def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> InsightUsePlan:
+        if request.committed is not None:
+            msg = "Insight use must be a fresh commitment"
+            raise rules.violation(msg)
+        if request.operation is not CardOperation.USE:
+            msg = "Insight card use requires the USE operation"
+            raise rules.violation(msg)
+        rules._require_supported_table()
+        if len(request.materials) != 1:
+            msg = "Insight use needs exactly one physical material"
+            raise rules.violation(msg)
+        if request.targets != (request.user,):
+            msg = "Insight use must target its user"
+            raise rules.violation(msg)
+        user = request.user
+        card = request.materials[0]
+        rules._require_play_card(user, card, frozenset((request.name,)))
+        if len(rules._state.cards_in(ZoneRef(ZoneKind.DECK))) < INSIGHT_DRAW:
+            msg = "无中生有 draws two cards and this slice does not recycle a short draw pile"
+            raise rules.violation(msg)
+        return InsightUsePlan(rules, request, card)
+
+
+INSIGHT_CARD_RULE = InsightCardRule()
+
+
 class TrickCardRules(ClosedPlayRules):
     """Execute only the documented play-phase trick slice on one runtime.
 
@@ -629,76 +805,9 @@ class TrickCardRules(ClosedPlayRules):
     async def _resolve_nullification(
         self, target_effect: CardEffect
     ) -> tuple[bool, tuple[NullificationUse, ...]]:
-        """Resolve one before-effect 无懈可击 window around a pending effect.
+        """Resolve one before-effect 无懈可击 window around a pending effect."""
 
-        The window targets a pending :class:`CardEffect` rather than a
-        physical card, so it applies equally to ordinary tricks and to a
-        preceding 无懈可击's own negation effect. Each living player is
-        offered only their own held physical ``无懈可击`` cards once, in
-        ascending seat order starting at the current turn player. Declines
-        advance the cursor; the first actual commitment opens a new use with a
-        negation effect targeting ``target_effect``, immediately opens a
-        nested window for that negation effect, and ends this window when the
-        nested flow finishes. Returns ``(canceled, uses)``: ``canceled`` tells
-        whether an effective ``无懈可击`` took effect against
-        ``target_effect``, and ``uses`` lists commitments of this nested chain
-        in commitment order (outer to inner). A rejected policy answer
-        propagates without rolling back an already accepted use; the cards
-        left in processing then keep the table closed.
-        """
-
-        ledger = self.context.card_uses
-        if not ledger.is_pending(target_effect):
-            msg = "a nullification window requires a pending card effect"
-            raise TrickRuleViolation(msg)
-        state = self._state
-        current = state.current_player
-        if current is None or current not in state.players or not state.players[current].alive:
-            msg = "a nullification window requires a living current turn player as anchor"
-            raise TrickRuleViolation(msg)
-        seats = tuple(
-            player.id
-            for player in sorted(state.players.values(), key=lambda item: item.seat)
-            if player.alive
-        )
-        positions = {player: index for index, player in enumerate(seats)}
-        target_name = ledger.use(target_effect.use).logical.name
-        cursor = current
-        for _ in range(len(seats)):
-            responder = cursor
-            response = await self.context.request_card(
-                CardRequest(
-                    player=responder,
-                    names=frozenset((NULLIFY,)),
-                    operation=CardOperation.USE,
-                    prompt=f"是否使用一张【无懈可击】抵消【{target_name}】？",
-                    options_prompt="请选择要使用的【无懈可击】",
-                    label_prefix="使用",
-                    reason="standard_military.tricks/nullify",
-                    commit_reason="standard_military.tricks/use-Nullify",
-                    purpose=ResponsePurpose.NULLIFY,
-                    source_use=target_effect.use,
-                    source_effect=target_effect.id,
-                )
-            )
-            if response is not None:
-                chosen = response.logical.materials[0]
-                with open_committed_use(self.context, response, responder) as play_settlement:
-                    with play_settlement.effect(target_effect=target_effect.id) as nullify_effect:
-                        nested_canceled, nested_uses = await self._resolve_nullification(
-                            nullify_effect
-                        )
-                    effective = not nested_canceled
-                    disposition = "takes effect" if effective else "is canceled"
-                    await self._discard(
-                        chosen,
-                        responder,
-                        summary=f"Nullify {disposition}; settled to discard",
-                    )
-                    record = NullificationUse(responder, chosen, nullify_effect, effective)
-                    return effective, (record, *nested_uses)
-            cursor = seats[(positions[responder] + 1) % len(seats)]
-        return False, ()
+        return await resolve_nullification(self, target_effect)
 
     async def use_insight(self, user: PlayerId, card: CardId) -> TrickUseOutcome:
         """Commit 无中生有 and resolve its nested 无懈可击 window before drawing.
@@ -714,43 +823,21 @@ class TrickCardRules(ClosedPlayRules):
         if len(self._state.cards_in(ZoneRef(ZoneKind.DECK))) < INSIGHT_DRAW:
             msg = "无中生有 draws two cards and this slice does not recycle a short draw pile"
             raise TrickRuleViolation(msg)
-        async with settle_card_use(
-            self.context,
-            player=user,
-            name=INSIGHT,
-            materials=(card,),
-            targets=(user,),
-            reason="standard_military.tricks/use-Insight",
-        ) as settlement:
-            with settlement.effect(target=user) as effect:
-                canceled, nullifications = await self._resolve_nullification(effect)
-            if canceled:
-                await self._discard(card, user, summary="Insight canceled; settled to discard")
-                return TrickUseOutcome(
-                    TrickUseStatus.NULLIFIED,
-                    user,
-                    (user,),
-                    settlement.committed,
-                    settlement.use,
-                    effects=(effect,),
-                    nullifications=nullifications,
-                )
-            drawn = await self.context.draw_with_recycle(
-                user,
-                INSIGHT_DRAW,
-                reason="standard_military.tricks/Insight draws two",
-            )
-            await self._discard(card, user, summary="Insight resolved; settled to discard")
-            return TrickUseOutcome(
-                TrickUseStatus.DRAWN,
-                user,
-                (user,),
-                settlement.committed,
-                settlement.use,
-                effects=(effect,),
-                drawn=drawn,
-                nullifications=nullifications,
-            )
+        execution = await use_card(
+            self,
+            UseCardRequest(
+                user=user,
+                name=INSIGHT,
+                materials=(card,),
+                targets=(user,),
+                reason="standard_military.tricks/use-Insight",
+            ),
+        )
+        outcome = execution.outcome
+        if not isinstance(outcome, TrickUseOutcome):
+            msg = "Insight card rule returned an unexpected outcome"
+            raise TrickRuleViolation(msg)
+        return outcome
 
     async def _resolve_duel_slashes(
         self,
@@ -1859,6 +1946,7 @@ __all__ = [
     "FIRE_ATTACK",
     "HARVEST",
     "INSIGHT",
+    "INSIGHT_CARD_RULE",
     "INSIGHT_DRAW",
     "IRON_CHAIN",
     "NULLIFY",
@@ -1874,6 +1962,8 @@ __all__ = [
     "ForcedSlash",
     "HarvestTargetOutcome",
     "HarvestUseOutcome",
+    "InsightCardRule",
+    "InsightUsePlan",
     "IronChainTargetOutcome",
     "IronChainUseOutcome",
     "NullificationUse",
@@ -1887,4 +1977,5 @@ __all__ = [
     "TrickRuleViolation",
     "TrickUseOutcome",
     "TrickUseStatus",
+    "resolve_nullification",
 ]
