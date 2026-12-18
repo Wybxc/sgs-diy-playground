@@ -10,6 +10,7 @@ active-skill offers enumerated by the runtime's rule content.
 
 from __future__ import annotations
 
+import contextlib
 import random
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -119,18 +120,30 @@ def describe_play_action(rules: ClosedPlayRules, action: PlayAction) -> str:
     if isinstance(action, UseActive):
         return action.offer.label
     state = rules._state
-    material = action.materials[0] if action.materials else None
-    if material is not None and material in state.cards:
-        card_text = describe(state.cards[material])
+    if action.source_skill is not None:
+        provider = str(action.source_skill)
+        lookup = getattr(rules.runtime.triggers, "definition", None)
+        if callable(lookup):
+            with contextlib.suppress(Exception):
+                provider = lookup(action.source_skill).display_name
+        materials = "、".join(
+            describe(state.cards[card]) for card in action.materials if card in state.cards
+        )
+        label = f"{provider}：将{materials}当【{action.name}】使用"
     else:
-        card_text = f"【{action.name}】"
+        material = action.materials[0] if action.materials else None
+        if material is not None and material in state.cards:
+            card_text = describe(state.cards[material])
+        else:
+            card_text = f"【{action.name}】"
+        label = f"使用{card_text}"
     if action.targets and action.targets != (action.user,):
         names = "、".join(
             state.players[target].name for target in action.targets if target in state.players
         )
         if names:
-            return f"使用{card_text} → {names}"
-    return f"使用{card_text}"
+            return f"{label} → {names}"
+    return label
 
 
 def _active_actions(rules: ClosedPlayRules, player: PlayerId) -> tuple[UseActive, ...]:

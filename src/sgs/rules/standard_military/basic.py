@@ -67,12 +67,13 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from sgs.contracts.ids import CardId, PlayerId
-from sgs.engine.state import GameState
+from sgs.engine.state import Card, GameState
 from sgs.rules.domain import (
     CardEffect,
     CardOperation,
     CardUse,
     CardUseSettlement,
+    CommitCard,
     CommittedCard,
     DamageNature,
     DamageOutcome,
@@ -83,9 +84,14 @@ from sgs.rules.domain import (
 from sgs.rules.domain.rulequery import RuleQuery
 
 from .armor import BaguaJudgment
-from .capabilities import DAMAGE_PREVENTED, SLASH_EVADED, SLASH_TARGET_EFFECT_SETTLED
+from .capabilities import (
+    DAMAGE_PREVENTED,
+    SLASH_EVADED,
+    SLASH_TARGET_EFFECT_SETTLED,
+    resolve_slash_invalidation,
+)
 from .geometry import EquippedWeapon, equipped_weapon
-from .play import ClosedPlayRules, armor_invalidates_slash_card
+from .play import ClosedPlayRules
 from .usage import UseCardRequest, UseWaiver, use_card
 
 SLASH = "杀"
@@ -217,7 +223,8 @@ class SlashUsePlan:
     request: UseCardRequest
     face: str
     target: PlayerId
-    card: CardId
+    materials: tuple[CardId, ...]
+    converted: bool
     weapon: EquippedWeapon | None
     wine_bonus: int
     charge_commit: Callable[[], None] | None
@@ -233,13 +240,21 @@ class SlashUsePlan:
         request = self.request
         user = request.user
         target = self.target
-        card = self.card
+        materials = self.materials
+        primary_material = materials[0]
+        converted = self.converted
         face = self.face
         weapon = self.weapon
         wine_bonus = self.wine_bonus
         state = rules._state
         amount = 1 + wine_bonus
         nature = slash_nature(face)
+        material_card = state.cards[primary_material]
+        effective_card = (
+            Card(primary_material, face, material_card.suit, material_card.rank)
+            if converted
+            else material_card
+        )
         with settlement.effect(target=target) as effect:
             try:
                 rules._apply_slash_armor_disable(user, target, weapon, source_effect=effect.id)
@@ -255,8 +270,8 @@ class SlashUsePlan:
                     if accepted:
                         nature = DamageNature.FIRE
                         nature_changed_by = "朱雀羽扇"
-                invalidated_by = armor_invalidates_slash_card(
-                    rules.context, target, card, nature=nature
+                invalidated_by = resolve_slash_invalidation(
+                    rules.context, target, effective_card, nature=nature
                 )
                 answered = None
                 response: CommittedCard | None = None
@@ -280,7 +295,7 @@ class SlashUsePlan:
                         options_prompt="请选择要打出的【闪】",
                         reason="standard_military.basic/evade",
                         commit_reason="standard_military.basic/play-Evade",
-                        source_card=card,
+                        source_card=primary_material,
                         source_use=settlement.use.id,
                         source_effect=effect.id,
                     )
@@ -314,7 +329,7 @@ class SlashUsePlan:
                             target,
                             amount + weapon_bonus,
                             nature=nature,
-                            card=card,
+                            card=None if converted else primary_material,
                             source_effect=effect.id,
                         )
                         discarded_mount = await rules._resolve_qilin_bow_mount_discard(
@@ -397,7 +412,7 @@ class SlashUsePlan:
                             target,
                             amount + weapon_bonus,
                             nature=nature,
-                            card=card,
+                            card=None if converted else primary_material,
                             source_effect=effect.id,
                         )
                         discarded_mount = await rules._resolve_qilin_bow_mount_discard(
@@ -426,17 +441,21 @@ class SlashUsePlan:
                     card_effect=effect.id,
                 )
         if outcome.status is BasicUseStatus.INVALIDATED:
-            await rules._discard(
-                card, user, summary="Slash invalidated by armor and settled to discard"
+            await rules._discard_cards(
+                materials, user, summary="Slash invalidated by armor and settled to discard"
             )
         elif outcome.status is BasicUseStatus.EVADED:
-            await rules._discard(card, user, summary="Slash evaded and settled to discard")
+            await rules._discard_cards(
+                materials, user, summary="Slash evaded and settled to discard"
+            )
         elif outcome.status is BasicUseStatus.PREVENTED:
-            await rules._discard(
-                card, user, summary="Slash damage prevented and settled to discard"
+            await rules._discard_cards(
+                materials, user, summary="Slash damage prevented and settled to discard"
             )
         else:
-            await rules._discard(card, user, summary="Slash damage settled; card to discard")
+            await rules._discard_cards(
+                materials, user, summary="Slash damage settled; card to discard"
+            )
         return outcome
 
 
@@ -476,6 +495,27 @@ class SlashCardRule:
                         reason=f"standard_military.basic/use-Slash:{face}",
                     )
                 )
+        virtual_cards = getattr(rules.runtime.triggers, "virtual_cards", None)
+        if callable(virtual_cards):
+            for virtual in virtual_cards(state, player, "play"):
+                if (
+                    virtual.name not in SLASH_FACES
+                    or virtual.source_skill is None
+                    or virtual.source_instance is None
+                ):
+                    continue
+                for target in targets:
+                    requests.append(
+                        UseCardRequest(
+                            user=player,
+                            name=virtual.name,
+                            materials=virtual.materials,
+                            targets=(target,),
+                            source_skill=virtual.source_skill,
+                            source_instance=virtual.source_instance,
+                            reason=f"standard_military.basic/use-Slash:{virtual.name}",
+                        )
+                    )
         return tuple(requests)
 
     def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> SlashUsePlan:
@@ -487,31 +527,62 @@ class SlashCardRule:
         if request.operation is not CardOperation.USE:
             msg = "Slash card use requires the USE operation"
             raise rules.violation(msg)
+        converted = request.source_skill is not None
         if request.committed is None:
             rules._require_supported_table()
-            if len(request.materials) != 1:
-                msg = "Slash use needs exactly one physical material"
-                raise rules.violation(msg)
-            card = request.materials[0]
-            if not request.permission.waives(UseWaiver.PLAY_PHASE):
-                rules._require_play_card(user, card, frozenset((request.name,)))
+            if converted:
+                if request.source_instance is None:
+                    msg = "converted card needs both source_skill and source_instance"
+                    raise rules.violation(msg)
+                rules._require_play_actor(user)
+                if len(request.materials) != 1:
+                    msg = "converted Slash use needs exactly one material in this slice"
+                    raise rules.violation(msg)
+                try:
+                    commit = CommitCard(
+                        player=user,
+                        name=request.name,
+                        materials=request.materials,
+                        operation=request.operation,
+                        source_skill=request.source_skill,
+                        source_instance=request.source_instance,
+                        reason=request.reason,
+                    )
+                    available = commit.available(rules.context)
+                except ValueError as error:
+                    raise rules.violation(str(error)) from None
+                if not available:
+                    msg = "converted card is not a currently offered view-as use"
+                    raise rules.violation(msg)
+                materials = request.materials
             else:
-                actor = state.players.get(user)
-                if actor is None or not actor.alive or actor.health <= 0:
-                    msg = "only a living player with positive health may use a card"
+                if len(request.materials) != 1:
+                    msg = "Slash use needs exactly one physical material"
                     raise rules.violation(msg)
-                if card not in state.cards:
-                    msg = f"unknown physical card {card!r}"
-                    raise rules.violation(msg)
-                if card not in state.hand(user):
-                    msg = "the physical card is not in the user's hand"
-                    raise rules.violation(msg)
-                if state.cards[card].name != request.name:
-                    actual = state.cards[card].name
-                    msg = f"this use does not accept the physical card face {actual!r}"
-                    raise rules.violation(msg)
+                card = request.materials[0]
+                if not request.permission.waives(UseWaiver.PLAY_PHASE):
+                    rules._require_play_card(user, card, frozenset((request.name,)))
+                else:
+                    actor = state.players.get(user)
+                    if actor is None or not actor.alive or actor.health <= 0:
+                        msg = "only a living player with positive health may use a card"
+                        raise rules.violation(msg)
+                    if card not in state.cards:
+                        msg = f"unknown physical card {card!r}"
+                        raise rules.violation(msg)
+                    if card not in state.hand(user):
+                        msg = "the physical card is not in the user's hand"
+                        raise rules.violation(msg)
+                    if state.cards[card].name != request.name:
+                        actual = state.cards[card].name
+                        msg = f"this use does not accept the physical card face {actual!r}"
+                        raise rules.violation(msg)
+                materials = request.materials
             face = request.name
         else:
+            if converted:
+                msg = "precommitted converted Slash is not supported in this slice"
+                raise rules.violation(msg)
             actor = state.players.get(user)
             if actor is None or not actor.alive or actor.health <= 0:
                 msg = "only a living player with positive health may use a card"
@@ -528,7 +599,7 @@ class SlashCardRule:
             if len(request.materials) != 1:
                 msg = "Slash use needs exactly one physical material"
                 raise rules.violation(msg)
-            card = request.materials[0]
+            materials = request.materials
             face = request.name
         if len(request.targets) != 1:
             msg = "Slash must target exactly one other living player"
@@ -577,7 +648,8 @@ class SlashCardRule:
             request=request,
             face=face,
             target=target,
-            card=card,
+            materials=materials,
+            converted=converted,
             weapon=weapon,
             wine_bonus=wine_bonus,
             charge_commit=charge,

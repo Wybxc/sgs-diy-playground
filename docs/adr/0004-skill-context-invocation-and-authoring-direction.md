@@ -830,3 +830,11 @@ ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。
 
 - **动作与执行。** `actions` 新增不可变 `UseActive(player, instance, skill, offer)`（校验玩家、授予实例、技能 ID 与 `ActiveRequest`），`PlayAction` 扩展为 `EndPlay | UseCardRequest | UseActive`。`generate_play_actions` 在阶段/桌面校验和卡牌提案过滤后，从 `runtime.triggers.active_requests(runtime, state, player)` 枚举当前可用 offer 并转为 `UseActive`，`describe_play_action` 直接使用 offer 标签；`execute_play_action` 在执行前重新查询当前 offer 列表确认该技能/实例/offer 仍合法，再调用 `SkillDef.active.execute`（进入既有 `committed_invocation`、参数选择与 skill 上下文），对 `UseCardRequest` 则仍委托共享 `use_card`。`run_game` 现在既可选择使用卡牌，也可选择执行主动技能并计入 `actions_taken`。
 - **验证与门禁。** 新增 1 项测试在带【孙权·制衡】授予的生产运行时中运行 `run_game(max_phases=3)`：策略在第一次出牌行动选择动作空间中的“制衡”offer，处理 `standard.zhiheng/discard` 的 `Subset` 选择后观察到真实 `InvocationRecord`（`committed`/`completed`），第二次出牌行动因 `OncePerTurn` 已扣除而不再提供制衡并选择结束出牌，最终以 `max_phases` 停止且 `actions_taken == 1`。既有动作空间、卡牌使用与循环测试全部通过；全套 **828 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；仍不支持视为牌转换/响应转化、锦囊动作、阶段事件或身份胜负，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
+
+### 88. 视为牌转换【杀】接入统一出牌规则与动作空间（2026-12-18，生产规则层能力，尚未准入）
+
+规则源已经能通过武将类的 `@view_as` 提供带来源技能/实例的虚拟牌视图（例如【关羽·武圣】把红色非【杀】手牌视为【杀】），但生产出牌切片此前只提案实体手牌中的【杀】，动作空间也看不到转换使用。本次将单材料出牌阶段转换【杀】接入既有 `SlashCardRule`／`UseCardRequest`／`ActionSpace`，不新增平行结算路径。
+
+- **提案与提交前复核。** `SlashCardRule.propose` 在实体【杀】请求之外，读取运行规则源的 `virtual_cards(state, player, "play")`，仅接纳牌名属于【杀】牌面且带完整 `source_skill`／`source_instance` 的视图，为每个存活其他目标生成带材料与归因的 `UseCardRequest`。`SlashCardRule.plan` 对转换请求要求 `source_skill` 与 `source_instance` 同时存在、恰有一张材料，并在任何提交前通过 `CommitCard.available` 复核该技能授予与材料当前仍被精确提供；不符合的请求（如黑色材料或无实例）以 `RuleViolation` 拒绝且零状态/轨迹写入。预提交的转换请求在本切片明确拒绝；次数、目标距离、【酒】加成与提交钩子仍复用与实体【杀】相同的规划。
+- **虚拟牌面结算与材料弃置。** `SlashUsePlan` 记录全部材料与转换标记：解析阶段以虚拟牌名与材料的花色/点数构造有效牌面参与防具无效检查，因此【藤甲】仍无效普通【杀】而【仁王盾】按材料实际花色判断；伤害事件不附物理牌 ID，结算完成后经泛化的 `_discard_cards` 将全部材料移入弃牌堆。实体路径保持原物理牌面与事件载荷；`describe_play_action` 为转换请求显示规则内容提供的技能名与“将<材料>当【杀】使用”。
+- **范围与验证。** 新增 `tests/test_standard_military_view_as.py` 3 项测试：出牌动作空间提供武圣转换请求且 `use_card` 产生共享 `card_commit`／`card_use` 身份、虚拟归因与材料弃置；藤甲按虚拟牌名无效转换普通【杀】；黑色材料与缺失实例在提交前拒绝且状态/记录不变。全套 **831 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；仍不支持视为牌响应、多材料视为、预提交转换、锦囊动作或正式阶段时序，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。

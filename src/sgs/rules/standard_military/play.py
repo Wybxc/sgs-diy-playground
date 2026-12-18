@@ -393,7 +393,7 @@ class ClosedPlayRules:
             raise self.violation(msg)
         self.table.validate()
 
-    def _require_play_card(self, user: PlayerId, card: CardId, allowed: frozenset[str]) -> str:
+    def _require_play_actor(self, user: PlayerId) -> None:
         state = self._state
         actor = state.players.get(user)
         if actor is None or not actor.alive or actor.health <= 0:
@@ -402,6 +402,10 @@ class ClosedPlayRules:
         if state.current_player != user or state.current_phase != "play":
             msg = "card use requires the user's own entered play phase"
             raise self.violation(msg)
+
+    def _require_play_card(self, user: PlayerId, card: CardId, allowed: frozenset[str]) -> str:
+        state = self._state
+        self._require_play_actor(user)
         if isinstance(card, bool) or not isinstance(card, int) or card not in state.cards:
             msg = f"unknown physical card {card!r}"
             raise self.violation(msg)
@@ -776,15 +780,20 @@ class ClosedPlayRules:
             recoveries.extend(await resolve_equipment_loss(self.context, owner, card))
         return tuple(recoveries)
 
-    async def _discard(
-        self, card: CardId, actor: PlayerId, *, summary: str
+    async def _discard_cards(
+        self, cards: tuple[CardId, ...], actor: PlayerId, *, summary: str
     ) -> tuple[RecoveryOutcome, ...]:
         return await self._move_cards(
-            (card,),
+            cards,
             ZoneRef(ZoneKind.DISCARD),
             reason=f"{self.namespace}/{summary}",
             actor=actor,
         )
+
+    async def _discard(
+        self, card: CardId, actor: PlayerId, *, summary: str
+    ) -> tuple[RecoveryOutcome, ...]:
+        return await self._discard_cards((card,), actor, summary=summary)
 
 
 __all__ = [
