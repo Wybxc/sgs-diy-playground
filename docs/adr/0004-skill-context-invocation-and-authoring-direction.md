@@ -902,3 +902,12 @@ ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。
 - **规则与规划。** 新增 `IronChainCardRule`／`IronChainUsePlan`：`propose` 为每张手牌【铁索连环】枚举每名存活且体力为正角色的一目标请求以及所有有序二目标请求；`plan` 要求全新 `USE`、一张本人手牌、一或二名互异的存活正体力目标，否则提交前零写入拒绝。`resolve` 在共享 `CardUseSettlement` 中逐目标打开独立 `CardEffect` 并运行 `resolve_nullification`；有效无懈只取消该目标选择并保持原连环状态，未取消目标选择横置或重置（非布尔选择被拒绝）并写入生产连环标记，最后弃置锦囊并返回既有 `IronChainUseOutcome`。
 - **统一入口与循环。** `use_iron_chain` 保留原有预检与错误类型后委托 `use_card`；`IRON_CHAIN_CARD_RULE` 加入 `registered_card_use_rules()`，动作空间按目标组合枚举，`run_game` 可自动选择并处理各目标连环选择；`recast_iron_chain` 未改动，重铸仍不进入动作空间。
 - **范围与验证。** 新增 3 项测试覆盖单目标/有序二目标动作与共享结算横置、非法目标数/重复/死亡目标/操作提交前拒绝、`run_game` 选择二目标【铁索连环】并完成双方选择；原【铁索连环】/连环/动作空间测试通过（未注册牌用例改用【借刀杀人】）。全套 **855 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；【借刀杀人】、重铸动作空间、延时锦囊、正式阶段时序与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
+
+### 97. 【借刀杀人】接入统一出牌规则与动作空间（2026-12-18，生产规则层能力，尚未准入）
+
+本次将需要同时选择武器目标与被迫【杀】被杀者的【借刀杀人】接入统一卡牌规则与动作空间，并为请求补充通用的卡牌专属玩家选择字段。
+
+- **请求选择与动作区分。** `UseCardRequest` 新增可选 `selections: tuple[PlayerId, ...] = ()`（校验为正整数元组），用于承载不进入 `CardUse.targets` 的卡牌专属玩家选择，例如【借刀杀人】的被杀者；`CardUse.targets` 仍只记录原牌目标，保持既有结算身份与轨迹兼容。`describe_play_action` 在目标箭头后追加“（选择：…）”以便策略区分同一目标下的不同被杀者动作。
+- **规则与规划。** 提取模块级 `resolve_forced_slash(rules, attacker, victim, committed_slash)` 共享助手（仍经带四类豁免的已提交 `UseCardRequest` 调用统一 `use_card` 解析【杀】）；新增 `BorrowSwordCardRule`／`BorrowSwordUsePlan`：`propose` 为每张手牌【借刀杀人】枚举每名装备受支持武器的其他存活目标与每名存活正体力且在目标攻击范围内的被杀者（被杀者可包括使用者，不能是目标本人）；`plan` 在提交前按原顺序校验目标、受支持武器、被杀者与目标攻击范围，非法请求零写入拒绝。`resolve` 在共享 `CardUseSettlement` 内运行无懈链；未取消时经 `CardRequest` 请目标使用实体【杀】，接受则经 `resolve_forced_slash` 结算该强制【杀】，拒绝或无可打【杀】则把目标武器牌移给使用者，最后弃置锦囊并返回既有 `BorrowSwordUseOutcome`。
+- **统一入口与循环。** `use_borrow_sword` 保留原有预检与错误类型后构造带 `targets=(target,)`／`selections=(victim,)` 的请求并委托 `use_card`；`BORROW_SWORD_CARD_RULE` 加入 `registered_card_use_rules()`，至此全部十一种已实现普通锦囊均进入统一注册表；动作空间为每组合法目标与被杀者生成独立动作，`run_game` 可自动选择并完成强制【杀】或武器转移。
+- **范围与验证。** 新增 3 项测试覆盖动作提案/描述/共享结算（【杀】被【闪】抵消与 `CardUse.targets` 保持 `(target,)`）、非法目标/缺少被杀者/同目标/无武器/超距/操作提交前拒绝、`run_game` 选择并完成武器转移；原【借刀杀人】/锦囊/动作空间测试通过（未注册牌用例改用【闪】）。全套 **858 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；【铁索连环】重铸动作空间、延时锦囊、正式阶段时序与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。

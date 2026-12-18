@@ -142,7 +142,15 @@ def describe_play_action(rules: ClosedPlayRules, action: PlayAction) -> str:
             state.players[target].name for target in action.targets if target in state.players
         )
         if names:
-            return f"{label} → {names}"
+            label = f"{label} → {names}"
+    if action.selections:
+        names = "、".join(
+            state.players[selection].name
+            for selection in action.selections
+            if selection in state.players
+        )
+        if names:
+            label = f"{label}（选择：{names}）"
     return label
 
 

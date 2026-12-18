@@ -136,11 +136,12 @@ The slice is closed over unimplemented rules: skill grants without a
 rule-content definition, equipment outside ``PRODUCTION_EQUIPMENT_KINDS``,
 judgment-area and removed-zone cards and a non-empty processing zone are
 rejected before commitment. Defined skills may coexist and execute through the
-runtime. 【无中生有】, 【决斗】, 【桃园结义】, 【南蛮入侵】, 【万箭齐发】,
-【过河拆桥】, 【顺手牵羊】, 【火攻】, 【五谷丰登】 and 【铁索连环】 use are
-also exposed through ``InsightCardRule`` / ``DuelCardRule`` /
-``PeachGardenCardRule`` / ``AreaResponseCardRule`` / ``AreaTargetCardRule`` /
-``FireAttackCardRule`` / ``HarvestCardRule`` / ``IronChainCardRule`` and the
+runtime. All eleven implemented ordinary tricks — 【无中生有】, 【决斗】,
+【桃园结义】, 【南蛮入侵】, 【万箭齐发】, 【过河拆桥】, 【顺手牵羊】, 【火攻】,
+【五谷丰登】, 【铁索连环】 use and 【借刀杀人】 — are also exposed through
+``InsightCardRule`` / ``DuelCardRule`` / ``PeachGardenCardRule`` /
+``AreaResponseCardRule`` / ``AreaTargetCardRule`` / ``FireAttackCardRule`` /
+``HarvestCardRule`` / ``IronChainCardRule`` / ``BorrowSwordCardRule`` and the
 shared ``use_card`` / play-action space; their
 before-effect nullification window is the module-level
 ``resolve_nullification`` helper and the Duel Slash exchange is the shared
@@ -171,12 +172,11 @@ from sgs.rules.domain import (
     RuleViolation,
     describe,
     open_committed_use,
-    settle_card_use,
 )
 
 from .armor import BaguaJudgment
 from .basic import EVADE, SLASH_FACES, BasicUseOutcome
-from .geometry import equipped_weapon, equipped_weapon_card
+from .geometry import EquipmentGeometryError, equipped_weapon, equipped_weapon_card
 from .play import (
     ClosedPlayRules,
     armor_invalidates_area_trick_card,
@@ -1772,6 +1772,257 @@ class IronChainCardRule:
 IRON_CHAIN_CARD_RULE = IronChainCardRule()
 
 
+async def resolve_forced_slash(
+    rules: ClosedPlayRules,
+    attacker: PlayerId,
+    victim: PlayerId,
+    committed_slash: CommittedCard,
+) -> ForcedSlash:
+    """Settle a Borrow Sword Slash through the shared ``use_card`` path."""
+
+    request = UseCardRequest.for_committed(
+        committed_slash,
+        user=attacker,
+        targets=(victim,),
+        reason="standard_military.tricks/borrow_sword-Slash",
+        permission=BORROW_SWORD_SLASH_PERMISSION,
+    )
+    execution = await use_card(rules, request)
+    outcome = execution.outcome
+    if not isinstance(outcome, BasicUseOutcome):
+        msg = "Slash card rule returned an unexpected outcome"
+        raise rules.violation(msg)
+    return ForcedSlash(
+        attacker,
+        victim,
+        execution.committed,
+        execution.use,
+        outcome.effects[0],
+        evaded=outcome.evaded,
+        evade=outcome.response,
+        response_use=outcome.response_use,
+        bagua=outcome.bagua,
+        damage=outcome.damage,
+        invalidated_by=outcome.invalidated_by,
+        discarded_mount=outcome.discarded_mount,
+        nature_changed_by=outcome.nature_changed_by,
+        prevented_by=outcome.prevented_by,
+        forced_by=outcome.forced_by,
+        discarded_cards=outcome.discarded_cards,
+        recovery=outcome.recovery,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class BorrowSwordUsePlan:
+    """Prepared physical 借刀杀人 use through the shared card-use entry."""
+
+    rules: ClosedPlayRules
+    request: UseCardRequest
+    card: CardId
+    target: PlayerId
+    victim: PlayerId
+    weapon_card: CardId
+
+    @property
+    def on_commit(self) -> None:
+        return None
+
+    async def resolve(self, settlement: CardUseSettlement) -> BorrowSwordUseOutcome:
+        rules = self.rules
+        user = self.request.user
+        target = self.target
+        victim = self.victim
+        outcome: BorrowSwordUseOutcome
+        with settlement.effect(target=target) as effect:
+            canceled, nullifications = await resolve_nullification(rules, effect)
+            forced: ForcedSlash | None = None
+            gained_weapon: CardId | None = None
+            if canceled:
+                outcome = BorrowSwordUseOutcome(
+                    TrickUseStatus.NULLIFIED,
+                    user,
+                    (target,),
+                    victim,
+                    settlement.committed,
+                    settlement.use,
+                    (effect,),
+                    nullifications=nullifications,
+                )
+            else:
+                response = await rules.context.request_card(
+                    CardRequest(
+                        player=target,
+                        names=SLASH_FACES,
+                        operation=CardOperation.USE,
+                        prompt=(f"是否对{rules.context.player_name(victim)}使用一张【杀】？"),
+                        options_prompt="请选择要使用的【杀】",
+                        label_prefix="使用",
+                        reason="standard_military.tricks/borrow_sword_slash",
+                        commit_reason="standard_military.tricks/borrow_sword-use-Slash",
+                        purpose=ResponsePurpose.SLASH_USE,
+                        source_card=self.card,
+                        source_use=settlement.use.id,
+                        source_effect=effect.id,
+                        beneficiary=target,
+                    )
+                )
+                if response is None:
+                    await rules._move_cards(
+                        (self.weapon_card,),
+                        ZoneRef(ZoneKind.HAND, user),
+                        reason="standard_military.tricks/Borrow-Sword weapon transferred",
+                        actor=user,
+                    )
+                    gained_weapon = self.weapon_card
+                else:
+                    forced = await resolve_forced_slash(rules, target, victim, response)
+                outcome = BorrowSwordUseOutcome(
+                    TrickUseStatus.RESOLVED,
+                    user,
+                    (target,),
+                    victim,
+                    settlement.committed,
+                    settlement.use,
+                    (effect,),
+                    nullifications=nullifications,
+                    slash=forced,
+                    weapon=gained_weapon,
+                )
+        await rules._discard(self.card, user, summary="Borrow Sword resolved; settled to discard")
+        return outcome
+
+
+@dataclass(frozen=True, slots=True)
+class BorrowSwordCardRule:
+    """Shared 借刀杀人 card-use rule for play-phase usage and action space."""
+
+    def accepts(self, name: str) -> bool:
+        return name == BORROW_SWORD
+
+    def _target_weapon(
+        self, rules: ClosedPlayRules, user: PlayerId, target: PlayerId
+    ) -> CardId | None:
+        state = rules._state
+        target_state = state.players.get(target)
+        if (
+            target_state is None
+            or target == user
+            or not target_state.alive
+            or target_state.health <= 0
+        ):
+            return None
+        try:
+            weapon = equipped_weapon(state, target)
+            if weapon is None:
+                return None
+            return equipped_weapon_card(state, target)
+        except EquipmentGeometryError:
+            return None
+
+    def propose(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[UseCardRequest, ...]:
+        state = rules._state
+        actor = state.players.get(player)
+        if actor is None or not actor.alive or actor.health <= 0:
+            return ()
+        living = tuple(
+            candidate
+            for candidate, candidate_state in state.players.items()
+            if candidate_state.alive and candidate_state.health > 0
+        )
+        requests: list[UseCardRequest] = []
+        for card in state.hand(player):
+            if state.cards[card].name != BORROW_SWORD:
+                continue
+            for target in living:
+                if self._target_weapon(rules, player, target) is None:
+                    continue
+                try:
+                    attack_range = rules.context.queries.attack_range(target)
+                except RuleViolation:
+                    continue
+                for victim in living:
+                    if victim == target:
+                        continue
+                    try:
+                        if rules.context.queries.distance(target, victim) > attack_range:
+                            continue
+                    except RuleViolation:
+                        continue
+                    requests.append(
+                        UseCardRequest(
+                            user=player,
+                            name=BORROW_SWORD,
+                            materials=(card,),
+                            targets=(target,),
+                            selections=(victim,),
+                            reason="standard_military.tricks/use-Borrow-Sword",
+                        )
+                    )
+        return tuple(requests)
+
+    def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> BorrowSwordUsePlan:
+        if request.committed is not None:
+            msg = "Borrow Sword use must be a fresh commitment"
+            raise rules.violation(msg)
+        if request.operation is not CardOperation.USE:
+            msg = "Borrow Sword card use requires the USE operation"
+            raise rules.violation(msg)
+        rules._require_supported_table()
+        if len(request.materials) != 1:
+            msg = "Borrow Sword use needs exactly one physical material"
+            raise rules.violation(msg)
+        if len(request.targets) != 1:
+            msg = "Borrow Sword must target exactly one living player"
+            raise rules.violation(msg)
+        if len(request.selections) != 1:
+            msg = "Borrow Sword must select exactly one victim"
+            raise rules.violation(msg)
+        user = request.user
+        card = request.materials[0]
+        target = request.targets[0]
+        victim = request.selections[0]
+        rules._require_play_card(user, card, frozenset((request.name,)))
+        state = rules._state
+        target_state = state.players.get(target)
+        if (
+            target_state is None
+            or target == user
+            or not target_state.alive
+            or target_state.health <= 0
+        ):
+            msg = "Borrow Sword target must be another living player with positive health"
+            raise rules.violation(msg)
+        try:
+            weapon = equipped_weapon(state, target)
+        except EquipmentGeometryError as error:
+            raise rules.violation(str(error)) from None
+        if weapon is None:
+            msg = "Borrow Sword target must have an equipped supported weapon in this slice"
+            raise rules.violation(msg)
+        weapon_card = equipped_weapon_card(state, target)
+        if weapon_card is None:
+            msg = "Borrow Sword target must have an equipped supported weapon in this slice"
+            raise rules.violation(msg)
+        victim_state = state.players.get(victim)
+        if (
+            victim_state is None
+            or victim == target
+            or not victim_state.alive
+            or victim_state.health <= 0
+        ):
+            msg = "Borrow Sword victim must be another living player with positive health"
+            raise rules.violation(msg)
+        attack_range = rules.context.queries.attack_range(target)
+        if rules.context.queries.distance(target, victim) > attack_range:
+            msg = "Borrow Sword victim must be within the target's attack range"
+            raise rules.violation(msg)
+        return BorrowSwordUsePlan(rules, request, card, target, victim, weapon_card)
+
+
+BORROW_SWORD_CARD_RULE = BorrowSwordCardRule()
+
+
 @dataclass(frozen=True, slots=True)
 class PeachGardenUsePlan:
     """Prepared physical 桃园结义 use through the shared card-use entry."""
@@ -2410,37 +2661,7 @@ class TrickCardRules(ClosedPlayRules):
     ) -> ForcedSlash:
         """Settle a Borrow Sword Slash through the shared ``use_card`` path."""
 
-        request = UseCardRequest.for_committed(
-            committed_slash,
-            user=attacker,
-            targets=(victim,),
-            reason="standard_military.tricks/borrow_sword-Slash",
-            permission=BORROW_SWORD_SLASH_PERMISSION,
-        )
-        execution = await use_card(self, request)
-        outcome = execution.outcome
-        if not isinstance(outcome, BasicUseOutcome):
-            msg = "Slash card rule returned an unexpected outcome"
-            raise TrickRuleViolation(msg)
-        return ForcedSlash(
-            attacker,
-            victim,
-            execution.committed,
-            execution.use,
-            outcome.effects[0],
-            evaded=outcome.evaded,
-            evade=outcome.response,
-            response_use=outcome.response_use,
-            bagua=outcome.bagua,
-            damage=outcome.damage,
-            invalidated_by=outcome.invalidated_by,
-            discarded_mount=outcome.discarded_mount,
-            nature_changed_by=outcome.nature_changed_by,
-            prevented_by=outcome.prevented_by,
-            forced_by=outcome.forced_by,
-            discarded_cards=outcome.discarded_cards,
-            recovery=outcome.recovery,
-        )
+        return await resolve_forced_slash(self, attacker, victim, committed_slash)
 
     async def use_borrow_sword(
         self, user: PlayerId, card: CardId, target: PlayerId, victim: PlayerId
@@ -2477,8 +2698,6 @@ class TrickCardRules(ClosedPlayRules):
         if weapon is None:
             msg = "Borrow Sword target must have an equipped supported weapon in this slice"
             raise TrickRuleViolation(msg)
-        weapon_card = equipped_weapon_card(state, target)
-        assert weapon_card is not None
         victim_state = state.players.get(victim)
         if (
             victim_state is None
@@ -2492,71 +2711,22 @@ class TrickCardRules(ClosedPlayRules):
         if self.context.queries.distance(target, victim) > attack_range:
             msg = "Borrow Sword victim must be within the target's attack range"
             raise TrickRuleViolation(msg)
-        async with settle_card_use(
-            self.context,
-            player=user,
-            name=BORROW_SWORD,
-            materials=(card,),
-            targets=(target,),
-            reason="standard_military.tricks/use-Borrow-Sword",
-        ) as settlement:
-            with settlement.effect(target=target) as effect:
-                canceled, nullifications = await self._resolve_nullification(effect)
-                forced: ForcedSlash | None = None
-                gained_weapon: CardId | None = None
-                if canceled:
-                    outcome = BorrowSwordUseOutcome(
-                        TrickUseStatus.NULLIFIED,
-                        user,
-                        (target,),
-                        victim,
-                        settlement.committed,
-                        settlement.use,
-                        (effect,),
-                        nullifications=nullifications,
-                    )
-                else:
-                    response = await self.context.request_card(
-                        CardRequest(
-                            player=target,
-                            names=SLASH_FACES,
-                            operation=CardOperation.USE,
-                            prompt=(f"是否对{self.context.player_name(victim)}使用一张【杀】？"),
-                            options_prompt="请选择要使用的【杀】",
-                            label_prefix="使用",
-                            reason="standard_military.tricks/borrow_sword_slash",
-                            commit_reason="standard_military.tricks/borrow_sword-use-Slash",
-                            purpose=ResponsePurpose.SLASH_USE,
-                            source_card=card,
-                            source_use=settlement.use.id,
-                            source_effect=effect.id,
-                            beneficiary=target,
-                        )
-                    )
-                    if response is None:
-                        await self._move_cards(
-                            (weapon_card,),
-                            ZoneRef(ZoneKind.HAND, user),
-                            reason="standard_military.tricks/Borrow-Sword weapon transferred",
-                            actor=user,
-                        )
-                        gained_weapon = weapon_card
-                    else:
-                        forced = await self._resolve_forced_slash(target, victim, response)
-                    outcome = BorrowSwordUseOutcome(
-                        TrickUseStatus.RESOLVED,
-                        user,
-                        (target,),
-                        victim,
-                        settlement.committed,
-                        settlement.use,
-                        (effect,),
-                        nullifications=nullifications,
-                        slash=forced,
-                        weapon=gained_weapon,
-                    )
-            await self._discard(card, user, summary="Borrow Sword resolved; settled to discard")
-            return outcome
+        execution = await use_card(
+            self,
+            UseCardRequest(
+                user=user,
+                name=BORROW_SWORD,
+                materials=(card,),
+                targets=(target,),
+                selections=(victim,),
+                reason="standard_military.tricks/use-Borrow-Sword",
+            ),
+        )
+        outcome = execution.outcome
+        if not isinstance(outcome, BorrowSwordUseOutcome):
+            msg = "Borrow Sword card rule returned an unexpected outcome"
+            raise TrickRuleViolation(msg)
+        return outcome
 
     async def use_fire_attack(
         self, user: PlayerId, card: CardId, target: PlayerId
@@ -2705,6 +2875,7 @@ __all__ = [
     "AREA_RESPONSE_CARD_RULE",
     "AREA_TARGET_CARD_RULE",
     "BORROW_SWORD",
+    "BORROW_SWORD_CARD_RULE",
     "DISMANTLE",
     "DUEL",
     "DUEL_CARD_RULE",
@@ -2729,7 +2900,9 @@ __all__ = [
     "AreaTargetCardRule",
     "AreaTargetCardUsePlan",
     "AreaTrickUseOutcome",
+    "BorrowSwordCardRule",
     "BorrowSwordUseOutcome",
+    "BorrowSwordUsePlan",
     "DuelCardRule",
     "DuelSlash",
     "DuelUsePlan",

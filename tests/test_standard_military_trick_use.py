@@ -16,7 +16,7 @@ from sgs.rules.standard_military.actions import (
     describe_play_action,
     generate_play_actions,
 )
-from sgs.rules.standard_military.basic import EVADE, PEACH, BasicRuleViolation
+from sgs.rules.standard_military.basic import EVADE, PEACH, SLASH, BasicRuleViolation
 from sgs.rules.standard_military.loop import (
     PLAY_ACTION_REASON,
     PRODUCTION_PHASES,
@@ -25,6 +25,7 @@ from sgs.rules.standard_military.loop import (
 from sgs.rules.standard_military.play import is_chained
 from sgs.rules.standard_military.tricks import (
     ARCHERY,
+    BORROW_SWORD,
     DISMANTLE,
     DUEL,
     FIRE_ATTACK,
@@ -36,6 +37,7 @@ from sgs.rules.standard_military.tricks import (
     SNATCH,
     ArcheryUseOutcome,
     AreaTrickUseOutcome,
+    BorrowSwordUseOutcome,
     FireAttackUseOutcome,
     HarvestUseOutcome,
     IronChainUseOutcome,
@@ -50,6 +52,17 @@ from tests.helpers import ScriptedPolicy, drive, enter_play
 from tests.test_standard_military_basic_rules import _runtime
 
 P1, P2, P3, P4 = PlayerId(1), PlayerId(2), PlayerId(3), PlayerId(4)
+
+
+def _equip(state: object, player: PlayerId, name: str) -> int:
+    from sgs.engine.state import GameState
+
+    assert isinstance(state, GameState)
+    card = next(
+        item for item in state.cards_in(ZoneRef(ZoneKind.DECK)) if state.cards[item].name == name
+    )
+    state.move_cards((card,), ZoneRef(ZoneKind.EQUIPMENT, player))
+    return card
 
 
 def test_insight_is_offered_as_action_and_settles_through_use_card() -> None:
@@ -1192,4 +1205,194 @@ def test_run_game_can_select_iron_chain_action_and_finish_play_phase() -> None:
     assert selected and play_labels[1][0] == "结束出牌"
     assert chain_choices == [P1, P2]
     assert is_chained(state, P1) and is_chained(state, P2)
+    assert state.invariant_violations() == []
+
+
+def test_borrow_sword_actions_select_target_and_victim_and_settle_through_use_card() -> None:
+    runtime, rules, _recorder, ids = _runtime(
+        {1: (BORROW_SWORD,), 2: (SLASH,), 3: (EVADE,)}, seats=(1, 2, 3)
+    )
+    state = runtime.state
+    borrow = ids[1][0]
+    slash = ids[2][0]
+    evade = ids[3][0]
+    weapon = _equip(state, P2, "诸葛连弩")
+    enter_play(runtime, 1, 1)
+
+    actions = tuple(generate_play_actions(rules, P1).iter_actions())
+    expected = (
+        EndPlay(P1),
+        UseCardRequest(
+            user=P1,
+            name=BORROW_SWORD,
+            materials=(borrow,),
+            targets=(P2,),
+            selections=(P1,),
+            reason="standard_military.tricks/use-Borrow-Sword",
+        ),
+        UseCardRequest(
+            user=P1,
+            name=BORROW_SWORD,
+            materials=(borrow,),
+            targets=(P2,),
+            selections=(P3,),
+            reason="standard_military.tricks/use-Borrow-Sword",
+        ),
+    )
+    assert actions == expected
+    victim_request = actions[2]
+    assert isinstance(victim_request, UseCardRequest)
+    label = describe_play_action(rules, victim_request)
+    assert "seat-2" in label and "选择：seat-3" in label
+    assert describe_play_action(rules, actions[1]) != label
+
+    execution = drive(runtime, use_card(rules, victim_request))
+    outcome = execution.outcome
+    assert isinstance(outcome, BorrowSwordUseOutcome)
+    assert outcome.status is TrickUseStatus.RESOLVED
+    assert outcome.user == P1 and outcome.targets == (P2,) and outcome.victim == P3
+    assert outcome.use.targets == (P2,)
+    assert outcome.committed == execution.committed and outcome.use == execution.use
+    assert outcome.weapon is None and outcome.slash is not None
+    assert outcome.slash.attacker == P2 and outcome.slash.victim == P3
+    assert outcome.slash.evaded and outcome.slash.damage is None
+    assert state.players[P3].health == 4
+    assert state.hand(P1) == () and state.hand(P2) == () and state.hand(P3) == ()
+    discard = state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    assert set(discard) == {borrow, slash, evade}
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P2)) == (weapon,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+
+
+def test_borrow_sword_plan_rejects_invalid_target_victim_range_and_operation() -> None:
+    runtime, rules, recorder, ids = _runtime(
+        {1: (BORROW_SWORD,), 2: (), 3: (), 4: ()}, seats=(1, 2, 3, 4)
+    )
+    state = runtime.state
+    borrow = ids[1][0]
+    _equip(state, P2, "诸葛连弩")
+    enter_play(runtime, 1, 1)
+    before = state.snapshot()
+    records_before = len(recorder.records)
+
+    cases = (
+        (
+            UseCardRequest(
+                user=P1,
+                name=BORROW_SWORD,
+                materials=(borrow,),
+                targets=(P2,),
+                reason="standard_military.tricks/use-Borrow-Sword",
+            ),
+            "select exactly one victim",
+        ),
+        (
+            UseCardRequest(
+                user=P1,
+                name=BORROW_SWORD,
+                materials=(borrow,),
+                targets=(P1,),
+                selections=(P2,),
+                reason="standard_military.tricks/use-Borrow-Sword",
+            ),
+            "another living player",
+        ),
+        (
+            UseCardRequest(
+                user=P1,
+                name=BORROW_SWORD,
+                materials=(borrow,),
+                targets=(P3,),
+                selections=(P2,),
+                reason="standard_military.tricks/use-Borrow-Sword",
+            ),
+            "equipped supported weapon",
+        ),
+        (
+            UseCardRequest(
+                user=P1,
+                name=BORROW_SWORD,
+                materials=(borrow,),
+                targets=(P2,),
+                selections=(P2,),
+                reason="standard_military.tricks/use-Borrow-Sword",
+            ),
+            "victim must be another living player",
+        ),
+        (
+            UseCardRequest(
+                user=P1,
+                name=BORROW_SWORD,
+                materials=(borrow,),
+                targets=(P2,),
+                selections=(P4,),
+                reason="standard_military.tricks/use-Borrow-Sword",
+            ),
+            "within the target's attack range",
+        ),
+        (
+            UseCardRequest(
+                user=P1,
+                name=BORROW_SWORD,
+                materials=(borrow,),
+                targets=(P2,),
+                selections=(P3,),
+                operation=CardOperation.PLAY,
+                reason="standard_military.tricks/use-Borrow-Sword",
+            ),
+            "requires the USE operation",
+        ),
+    )
+    for request, message in cases:
+        with pytest.raises(BasicRuleViolation, match=message):
+            drive(runtime, use_card(rules, request))
+    assert state.snapshot() == before and len(recorder.records) == records_before
+    assert state.hand(P1) == (borrow,)
+
+
+def test_run_game_can_select_borrow_sword_action_and_finish_play_phase() -> None:
+    selected = False
+    play_labels: list[tuple[str, ...]] = []
+
+    def chooser(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        nonlocal selected
+        assert observation.observer == request.context.player
+        assert request.context.reason == PLAY_ACTION_REASON
+        labels = tuple(option.label for option in view.options)
+        play_labels.append(labels)
+        if not selected:
+            for option in view.options:
+                if (
+                    option.label.startswith("使用「借刀杀人」")
+                    and "seat-2" in option.label
+                    and "选择：seat-3" in option.label
+                ):
+                    selected = True
+                    return pick(option.handle)
+            raise AssertionError(f"Borrow Sword action missing from {labels}")
+        for option in view.options:
+            if option.label == "结束出牌":
+                return pick(option.handle)
+        raise AssertionError(f"EndPlay missing from {labels}")
+
+    runtime, _basic, _recorder, _ids = _runtime(
+        {1: (BORROW_SWORD,), 2: (), 3: ()},
+        seats=(1, 2, 3),
+        policies={P1: ScriptedPolicy(chooser), P2: ScriptedPolicy(chooser)},
+    )
+    state = runtime.state
+    weapon = _equip(state, P2, "诸葛连弩")
+    runtime.scheduler = TurnScheduler(
+        PRODUCTION_PHASES, (P1, P2, P3), lambda player: state.players[player].alive
+    )
+
+    result = drive(runtime, run_game(runtime, max_phases=3))
+
+    assert result.stop_reason == "max_phases"
+    assert result.phases_played == 3 and result.actions_taken == 1
+    assert selected and play_labels[1][0] == "结束出牌"
+    assert weapon in state.hand(P1)
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P2)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
     assert state.invariant_violations() == []

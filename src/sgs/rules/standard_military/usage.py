@@ -87,7 +87,10 @@ class UseCardRequest:
     physical materials. It is set for a card committed earlier by response
     collection (for example the Slash chosen for 借刀杀人); in that case the
     request's name, materials, operation, and attribution must equal the
-    committed logical card.
+    committed logical card. ``selections`` carries card-specific extra player
+    choices beyond ``targets`` (for example the victim selected by 借刀杀人);
+    they distinguish actions and feed rule planning without changing the
+    ``CardUse`` target list.
     """
 
     user: PlayerId
@@ -101,6 +104,7 @@ class UseCardRequest:
     commit_reason: str | None = None
     permission: UsePermission = UsePermission()
     committed: CommittedCard | None = None
+    selections: tuple[PlayerId, ...] = ()
 
     def __post_init__(self) -> None:
         if isinstance(self.user, bool) or not isinstance(self.user, int) or self.user <= 0:
@@ -109,7 +113,11 @@ class UseCardRequest:
         if not isinstance(self.name, str) or not self.name.strip():
             msg = "a card-use request needs a non-empty card name"
             raise ValueError(msg)
-        for field_name, values in (("targets", self.targets), ("materials", self.materials)):
+        for field_name, values in (
+            ("targets", self.targets),
+            ("materials", self.materials),
+            ("selections", self.selections),
+        ):
             if not isinstance(values, tuple) or any(
                 isinstance(value, bool) or not isinstance(value, int) or value <= 0
                 for value in values
@@ -170,6 +178,7 @@ class UseCardRequest:
         *,
         user: PlayerId,
         targets: tuple[PlayerId, ...] = (),
+        selections: tuple[PlayerId, ...] = (),
         reason: str = "use card",
         commit_reason: str | None = None,
         permission: UsePermission = UsePermission(),
@@ -189,6 +198,7 @@ class UseCardRequest:
             commit_reason=commit_reason,
             permission=permission,
             committed=committed,
+            selections=selections,
         )
 
 
@@ -229,6 +239,7 @@ def registered_card_use_rules() -> tuple[CardUseRule, ...]:
     from .tricks import (
         AREA_RESPONSE_CARD_RULE,
         AREA_TARGET_CARD_RULE,
+        BORROW_SWORD_CARD_RULE,
         DUEL_CARD_RULE,
         FIRE_ATTACK_CARD_RULE,
         HARVEST_CARD_RULE,
@@ -250,6 +261,7 @@ def registered_card_use_rules() -> tuple[CardUseRule, ...]:
         FIRE_ATTACK_CARD_RULE,
         HARVEST_CARD_RULE,
         IRON_CHAIN_CARD_RULE,
+        BORROW_SWORD_CARD_RULE,
     )
 
 
