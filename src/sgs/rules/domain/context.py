@@ -158,27 +158,28 @@ class RuleContext:
         state = self._engine.state
         entered_at = state.players[target].health
         profile = fixture_profile if self._dying is None else self._dying
-        outcome = await profile(self, target, source)
-        if not isinstance(outcome, DyingOutcome):
-            msg = "dying profile must return a DyingOutcome"
-            raise RuleViolation(msg)
-        current = state.players[target]
-        if (outcome.target, outcome.source) != (target, source):
-            msg = "dying outcome changed the target or source identity"
-            raise RuleViolation(msg)
-        if outcome.entered_at_health != entered_at:
-            msg = "dying outcome entered_at_health disagrees with the starting health"
-            raise RuleViolation(msg)
-        if outcome.health_after != current.health:
-            msg = "dying outcome health_after disagrees with final state"
-            raise RuleViolation(msg)
-        if outcome.died == current.alive:
-            msg = "dying outcome died flag disagrees with final alive state"
-            raise RuleViolation(msg)
-        if not outcome.died and outcome.health_after <= 0:
-            msg = "surviving dying outcome must end at positive health"
-            raise RuleViolation(msg)
-        return outcome
+        with self.resolutions.frame("dying"):
+            outcome = await profile(self, target, source)
+            if not isinstance(outcome, DyingOutcome):
+                msg = "dying profile must return a DyingOutcome"
+                raise RuleViolation(msg)
+            current = state.players[target]
+            if (outcome.target, outcome.source) != (target, source):
+                msg = "dying outcome changed the target or source identity"
+                raise RuleViolation(msg)
+            if outcome.entered_at_health != entered_at:
+                msg = "dying outcome entered_at_health disagrees with the starting health"
+                raise RuleViolation(msg)
+            if outcome.health_after != current.health:
+                msg = "dying outcome health_after disagrees with final state"
+                raise RuleViolation(msg)
+            if outcome.died == current.alive:
+                msg = "dying outcome died flag disagrees with final alive state"
+                raise RuleViolation(msg)
+            if not outcome.died and outcome.health_after <= 0:
+                msg = "surviving dying outcome must end at positive health"
+                raise RuleViolation(msg)
+            return outcome
 
     # -- decisions and public skill facts -------------------------------
 

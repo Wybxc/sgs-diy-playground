@@ -321,27 +321,28 @@ async def deal_damage(
             },
         )
 
-    await engine.dispatch(
-        DamageTiming.BEFORE,
-        actor=source,
-        targets=(target,),
-        source_card=card,
-        source_skill=source_skill,
-        summary=f"{ctx.player_name(target)} 即将受到伤害",
-        payload=request_payload,
-        during=resolve,
-    )
-    return DamageOutcome(
-        requested=amount,
-        dealt=int(applied["dealt"]),
-        prevented=bool(applied["prevented"]),
-        nature=nature,
-        hp_before=hp_before,
-        hp_after_application=int(applied["hp_after_application"]),
-        hp_after_resolution=engine.player(target).health,
-        alive_after_resolution=ctx.is_alive(target),
-        dying=dying_outcome,
-    )
+    with ctx.resolutions.frame("damage"):
+        await engine.dispatch(
+            DamageTiming.BEFORE,
+            actor=source,
+            targets=(target,),
+            source_card=card,
+            source_skill=source_skill,
+            summary=f"{ctx.player_name(target)} 即将受到伤害",
+            payload=request_payload,
+            during=resolve,
+        )
+        return DamageOutcome(
+            requested=amount,
+            dealt=int(applied["dealt"]),
+            prevented=bool(applied["prevented"]),
+            nature=nature,
+            hp_before=hp_before,
+            hp_after_application=int(applied["hp_after_application"]),
+            hp_after_resolution=engine.player(target).health,
+            alive_after_resolution=ctx.is_alive(target),
+            dying=dying_outcome,
+        )
 
 
 def typed_window(event: GameEvent) -> WindowContext:

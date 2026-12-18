@@ -9,7 +9,7 @@ import pytest
 from sgs.contracts.ids import CardEffectId, CardUseId, PlayerId, ResolutionId
 from sgs.engine.errors import DecisionRejectedError
 from sgs.rules.domain import Resolution, ResolutionLedger
-from sgs.rules.standard_military.basic import SLASH, BasicCardRules
+from sgs.rules.standard_military.basic import PEACH, SLASH, BasicCardRules, BasicUseStatus
 from sgs.rules.standard_military.tricks import (
     DUEL,
     INSIGHT,
@@ -166,8 +166,11 @@ def test_basic_slash_carries_resolution_frames_and_leaves_stack_empty() -> None:
     assert outcome.effects[0].resolution == ResolutionId(2)
     use_frame = resolutions.get(ResolutionId(1))
     effect_frame = resolutions.get(ResolutionId(2))
+    damage_frame = resolutions.get(ResolutionId(3))
     assert use_frame == Resolution(ResolutionId(1), "card_use", None)
     assert effect_frame == Resolution(ResolutionId(2), "card_effect", use_frame.id)
+    assert damage_frame == Resolution(ResolutionId(3), "damage", effect_frame.id)
+    assert resolutions.lineage(ResolutionId(3)) == (use_frame, effect_frame, damage_frame)
     assert resolutions.stack == ()
     assert basic.context.resolutions is resolutions
 
@@ -188,3 +191,51 @@ def test_duel_forged_response_unwinds_frames_while_effect_stays_pending() -> Non
     assert ledger.effect(CardEffectId(1)).resolution == ResolutionId(2)
     assert resolutions.get(ResolutionId(1)).kind == "card_use"
     assert resolutions.get(ResolutionId(2)).parent == ResolutionId(1)
+
+
+def test_lethal_slash_nests_damage_dying_and_rescue_recovery_resolution_frames() -> None:
+    runtime, _rules, _recorder, ids = _runtime({1: (SLASH, PEACH), 2: ()})
+    basic = BasicCardRules(runtime)
+    state = runtime.state
+    state.players[P2].health = 1
+    enter_play(runtime, 1, 1)
+    slash, peach = ids[1]
+
+    outcome = drive(runtime, basic.use_slash(P1, slash, P2))
+
+    assert outcome.status is BasicUseStatus.DAMAGED and outcome.damage is not None
+    assert outcome.damage.dying is not None and outcome.damage.dying.rescued
+    assert [(rescue.rescuer, rescue.card) for rescue in outcome.damage.dying.rescues] == [
+        (P1, peach)
+    ]
+    resolutions = basic.context.resolutions
+    assert resolutions.stack == ()
+    lineage = resolutions.lineage(ResolutionId(5))
+    assert [(frame.id, frame.kind, frame.parent) for frame in lineage] == [
+        (ResolutionId(1), "card_use", None),
+        (ResolutionId(2), "card_effect", ResolutionId(1)),
+        (ResolutionId(3), "damage", ResolutionId(2)),
+        (ResolutionId(4), "dying", ResolutionId(3)),
+        (ResolutionId(5), "recovery", ResolutionId(4)),
+    ]
+    assert all(not resolutions.is_active(frame.id) for frame in lineage)
+
+
+def test_peach_play_nests_recovery_frame_under_card_effect() -> None:
+    runtime, _rules, _recorder, ids = _runtime({1: (PEACH,), 2: ()})
+    basic = BasicCardRules(runtime)
+    state = runtime.state
+    state.players[P1].health = 3
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, basic.use_peach(P1, ids[1][0]))
+
+    assert outcome.status is BasicUseStatus.RECOVERED
+    resolutions = basic.context.resolutions
+    assert resolutions.stack == ()
+    lineage = resolutions.lineage(ResolutionId(3))
+    assert [(frame.id, frame.kind, frame.parent) for frame in lineage] == [
+        (ResolutionId(1), "card_use", None),
+        (ResolutionId(2), "card_effect", ResolutionId(1)),
+        (ResolutionId(3), "recovery", ResolutionId(2)),
+    ]

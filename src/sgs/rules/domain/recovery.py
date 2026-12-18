@@ -64,30 +64,31 @@ async def recover_health(
         msg = "recovery needs a non-empty visible reason"
         raise RuleViolation(msg)
     engine = ctx._engine
-    before = engine.state.players[target].health
-    maximum = engine.state.players[target].max_health
-    recovered = min(amount, maximum - before)
-    if recovered <= 0:
-        msg = "recovery validation produced no recoverable health"
-        raise RuleViolation(msg)
-    engine.change_health(target, recovered, reason=reason)
-    after = engine.state.players[target].health
-    outcome = RecoveryOutcome(target, amount, before, after, recovered)
-    await engine.dispatch(
-        "healed",
-        actor=target if actor is None else actor,
-        targets=(target,),
-        source_skill=source_skill,
-        summary=f"{engine.state.players[target].name} 回复体力",
-        payload={
-            "target": int(target),
-            "before": before,
-            "after": after,
-            "requested": amount,
-            "recovered": recovered,
-        },
-    )
-    return outcome
+    with ctx.resolutions.frame("recovery"):
+        before = engine.state.players[target].health
+        maximum = engine.state.players[target].max_health
+        recovered = min(amount, maximum - before)
+        if recovered <= 0:
+            msg = "recovery validation produced no recoverable health"
+            raise RuleViolation(msg)
+        engine.change_health(target, recovered, reason=reason)
+        after = engine.state.players[target].health
+        outcome = RecoveryOutcome(target, amount, before, after, recovered)
+        await engine.dispatch(
+            "healed",
+            actor=target if actor is None else actor,
+            targets=(target,),
+            source_skill=source_skill,
+            summary=f"{engine.state.players[target].name} 回复体力",
+            payload={
+                "target": int(target),
+                "before": before,
+                "after": after,
+                "requested": amount,
+                "recovered": recovered,
+            },
+        )
+        return outcome
 
 
 async def use_mend(
