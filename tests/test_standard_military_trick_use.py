@@ -27,6 +27,7 @@ from sgs.rules.standard_military.tricks import (
     DISMANTLE,
     DUEL,
     FIRE_ATTACK,
+    HARVEST,
     INSIGHT,
     PEACH_GARDEN,
     SAVAGE,
@@ -34,6 +35,7 @@ from sgs.rules.standard_military.tricks import (
     ArcheryUseOutcome,
     AreaTrickUseOutcome,
     FireAttackUseOutcome,
+    HarvestUseOutcome,
     PeachGardenUseOutcome,
     SavageUseOutcome,
     TrickCardArea,
@@ -919,4 +921,142 @@ def test_run_game_can_select_fire_attack_action_and_finish_play_phase() -> None:
     assert result.phases_played == 3 and result.actions_taken == 1
     assert selected and play_labels[1][0] == "结束出牌"
     assert state.players[P2].health == 3
+    assert state.invariant_violations() == []
+
+
+def test_harvest_action_proposes_all_living_targets_and_settles_through_use_card() -> None:
+    runtime, rules, _recorder, ids = _runtime({1: (HARVEST,), 2: (PEACH,)}, seats=(1, 2))
+    state = runtime.state
+    harvest = ids[1][0]
+    peach = ids[2][0]
+    initial_deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    enter_play(runtime, 1, 1)
+
+    actions = tuple(generate_play_actions(rules, P1).iter_actions())
+    request = UseCardRequest(
+        user=P1,
+        name=HARVEST,
+        materials=(harvest,),
+        targets=(P1, P2),
+        reason="standard_military.tricks/use-Harvest",
+    )
+    assert actions == (EndPlay(P1), request)
+    label = describe_play_action(rules, request)
+    assert label.startswith("使用「五谷丰登」") and "seat-1" in label and "seat-2" in label
+
+    execution = drive(runtime, use_card(rules, request))
+    outcome = execution.outcome
+    assert isinstance(outcome, HarvestUseOutcome)
+    assert outcome.status is TrickUseStatus.HARVESTED
+    assert outcome.targets == (P1, P2)
+    assert outcome.revealed == initial_deck[:2]
+    assert [result.chosen for result in outcome.results] == list(initial_deck[:2])
+    assert outcome.committed == execution.committed and outcome.use == execution.use
+    assert state.hand(P1) == (initial_deck[0],)
+    assert state.hand(P2) == (peach, initial_deck[1])
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (harvest,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+
+
+def test_harvest_plan_rejects_wrong_targets_short_deck_and_operation_before_commit() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (HARVEST,), 2: (PEACH,)}, seats=(1, 2))
+    state = runtime.state
+    harvest = ids[1][0]
+    enter_play(runtime, 1, 1)
+    valid = UseCardRequest(
+        user=P1,
+        name=HARVEST,
+        materials=(harvest,),
+        targets=(P1, P2),
+        reason="standard_military.tricks/use-Harvest",
+    )
+    before = state.snapshot()
+    records_before = len(recorder.records)
+    with pytest.raises(BasicRuleViolation, match="targets must be every living player"):
+        drive(
+            runtime,
+            use_card(
+                rules,
+                UseCardRequest(
+                    user=P1,
+                    name=HARVEST,
+                    materials=(harvest,),
+                    targets=(P1,),
+                    reason="standard_military.tricks/use-Harvest",
+                ),
+            ),
+        )
+    with pytest.raises(BasicRuleViolation, match="requires the USE operation"):
+        drive(
+            runtime,
+            use_card(
+                rules,
+                UseCardRequest(
+                    user=P1,
+                    name=HARVEST,
+                    materials=(harvest,),
+                    targets=(P1, P2),
+                    operation=CardOperation.PLAY,
+                    reason="standard_military.tricks/use-Harvest",
+                ),
+            ),
+        )
+    assert state.snapshot() == before and len(recorder.records) == records_before
+
+    deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    state.move_cards(deck[1:], ZoneRef(ZoneKind.DISCARD))
+    short_before = state.snapshot()
+    short_records = len(recorder.records)
+    assert tuple(generate_play_actions(rules, P1).iter_actions()) == (EndPlay(P1),)
+    with pytest.raises(BasicRuleViolation, match="does not recycle a short draw pile"):
+        drive(runtime, use_card(rules, valid))
+    assert state.snapshot() == short_before and len(recorder.records) == short_records
+    assert state.hand(P1) == (harvest,)
+
+
+def test_run_game_can_select_harvest_action_and_finish_play_phase() -> None:
+    selected = False
+    play_labels: list[tuple[str, ...]] = []
+    harvest_decisions: list[PlayerId] = []
+
+    def chooser(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        nonlocal selected
+        assert observation.observer == request.context.player
+        reason = request.context.reason
+        if reason == "standard_military.tricks/harvest":
+            harvest_decisions.append(request.context.player)
+            return pick(view.options[0].handle)
+        assert reason == PLAY_ACTION_REASON
+        labels = tuple(option.label for option in view.options)
+        play_labels.append(labels)
+        if not selected:
+            for option in view.options:
+                if option.label.startswith("使用「五谷丰登」") and "seat-2" in option.label:
+                    selected = True
+                    return pick(option.handle)
+            raise AssertionError(f"Harvest action missing from {labels}")
+        for option in view.options:
+            if option.label == "结束出牌":
+                return pick(option.handle)
+        raise AssertionError(f"EndPlay missing from {labels}")
+
+    runtime, _basic, _recorder, _ids = _runtime(
+        {1: (HARVEST,), 2: (PEACH,)},
+        seats=(1, 2),
+        policies={P1: ScriptedPolicy(chooser), P2: ScriptedPolicy(chooser)},
+    )
+    state = runtime.state
+    runtime.scheduler = TurnScheduler(
+        PRODUCTION_PHASES, (P1, P2), lambda player: state.players[player].alive
+    )
+
+    result = drive(runtime, run_game(runtime, max_phases=3))
+
+    assert result.stop_reason == "max_phases"
+    assert result.phases_played == 3 and result.actions_taken == 1
+    assert selected and play_labels[1][0] == "结束出牌"
+    assert harvest_decisions == [P1, P2]
+    assert len(state.hand(P1)) == 3 and len(state.hand(P2)) == 2
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
     assert state.invariant_violations() == []

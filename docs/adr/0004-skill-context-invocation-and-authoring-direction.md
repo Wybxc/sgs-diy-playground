@@ -886,3 +886,11 @@ ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。
 - **规则与规划。** 新增 `FireAttackCardRule`／`FireAttackUsePlan`：`propose` 为每张手牌【火攻】与此前规则一致的“存活、体力为正且持有至少一张手牌”的玩家（包括使用者自己）生成明确目标动作；`plan` 要求全新 `USE`、恰好一张材料与恰好一名上述合法目标，并经 `_require_play_card` 校验出牌阶段手牌；非法目标/多目标/操作均在提交前零写入拒绝。`resolve` 在共享 `CardUseSettlement` 内打开目标效果并运行 `resolve_nullification`；未取消时若目标手牌为空返回 `NO_CARD`，否则由目标从公开标签选项中选牌并经领域 `reveal_hand_card` 公开（牌留手牌），使用者有同花色手牌时可拒绝或用 `Optional` 选一张弃置并造成 1 点火焰伤害（致命走生产濒死），最后弃置锦囊并返回既有 `FireAttackUseOutcome`。
 - **统一入口与循环。** `use_fire_attack` 保留原有预检与错误类型后构造请求并委托 `use_card`；`FIRE_ATTACK_CARD_RULE` 加入 `registered_card_use_rules()`，动作空间按合法目标枚举，`run_game` 可自动选择、处理亮牌与可选弃牌并结束出牌。
 - **范围与验证。** 新增 3 项测试覆盖亮牌/同花色弃牌/火焰伤害动作与共享身份、非法目标/多目标/操作提交前拒绝、`run_game` 选择【火攻】并处理亮牌与弃牌决策；原【火攻】/锦囊/动作空间测试通过（未注册牌用例改用【铁索连环】）。全套 **849 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；其余锦囊、延时锦囊、正式阶段时序与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
+
+### 95. 【五谷丰登】接入统一出牌规则与动作空间（2026-12-18，生产规则层能力，尚未准入）
+
+本次将亮牌共享与逐目标选牌的多目标锦囊【五谷丰登】接入统一卡牌规则与动作空间。
+
+- **规则与规划。** 新增 `HarvestCardRule`／`HarvestUsePlan`：`propose` 为每张手牌【五谷丰登】生成按使用者起存活座次环绕的全体存活目标；`plan` 要求全新 `USE`、一张本人手牌、目标列表与该顺序完全一致，并保留“牌堆已有至少目标数张、不重洗”的提交前拒绝。`resolve` 在共享 `CardUseSettlement` 内先把牌堆顶等同目标数的牌亮入公共处理区，按目标顺序为每人打开独立 `CardEffect` 并运行 `resolve_nullification`；未取消目标从剩余亮牌中按公开标签必选一张收入手牌，全部目标结束后先弃置剩余亮牌、最后弃置锦囊，返回既有 `HarvestUseOutcome` 与共享身份。
+- **统一入口与循环。** `use_harvest` 保留原有预检与错误类型后委托 `use_card`；`HARVEST_CARD_RULE` 加入 `registered_card_use_rules()`，动作空间与 `run_game` 可自动选择、依次处理各目标选牌并结束出牌。
+- **范围与验证。** 新增 3 项测试覆盖全体目标动作、亮牌/选牌/弃置与共享身份、非法目标/短牌堆/操作提交前拒绝、`run_game` 选择【五谷丰登】并完成双方选牌；原【五谷丰登】/锦囊/动作空间测试通过。全套 **852 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；其余锦囊（【铁索连环】使用/重铸、【借刀杀人】）、延时锦囊、正式阶段时序与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。

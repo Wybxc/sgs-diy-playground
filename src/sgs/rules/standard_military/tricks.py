@@ -137,10 +137,10 @@ rule-content definition, equipment outside ``PRODUCTION_EQUIPMENT_KINDS``,
 judgment-area and removed-zone cards and a non-empty processing zone are
 rejected before commitment. Defined skills may coexist and execute through the
 runtime. 【无中生有】, 【决斗】, 【桃园结义】, 【南蛮入侵】, 【万箭齐发】,
-【过河拆桥】, 【顺手牵羊】 and 【火攻】 are also exposed through
+【过河拆桥】, 【顺手牵羊】, 【火攻】 and 【五谷丰登】 are also exposed through
 ``InsightCardRule`` / ``DuelCardRule`` / ``PeachGardenCardRule`` /
-``AreaResponseCardRule`` / ``AreaTargetCardRule`` / ``FireAttackCardRule`` and
-the shared ``use_card`` / play-action space; their
+``AreaResponseCardRule`` / ``AreaTargetCardRule`` / ``FireAttackCardRule`` /
+``HarvestCardRule`` and the shared ``use_card`` / play-action space; their
 before-effect nullification window is the module-level
 ``resolve_nullification`` helper and the Duel Slash exchange is the shared
 ``resolve_duel_slashes`` helper. Other tricks, different nullification
@@ -1484,6 +1484,154 @@ FIRE_ATTACK_CARD_RULE = FireAttackCardRule()
 
 
 @dataclass(frozen=True, slots=True)
+class HarvestUsePlan:
+    """Prepared physical 五谷丰登 use through the shared card-use entry."""
+
+    rules: ClosedPlayRules
+    request: UseCardRequest
+    card: CardId
+    targets: tuple[PlayerId, ...]
+
+    @property
+    def on_commit(self) -> None:
+        return None
+
+    async def resolve(self, settlement: CardUseSettlement) -> HarvestUseOutcome:
+        rules = self.rules
+        user = self.request.user
+        state = rules._state
+        deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+        revealed = tuple(deck[: len(self.targets)])
+        await rules._move_cards(
+            revealed,
+            ZoneRef(ZoneKind.PROCESSING),
+            reason="standard_military.tricks/Harvest reveals top cards",
+            actor=user,
+        )
+        remaining = list(revealed)
+        results: list[HarvestTargetOutcome] = []
+        nullifications: list[NullificationUse] = []
+        for order, target in enumerate(self.targets):
+            with settlement.effect(target=target, order=order) as effect:
+                canceled, chain = await resolve_nullification(rules, effect)
+                nullifications.extend(chain)
+                if canceled:
+                    results.append(HarvestTargetOutcome(target, effect, canceled=True))
+                    continue
+                chosen: CardId | None = None
+                if remaining:
+                    options = tuple(
+                        ChoiceOption(describe(state.cards[card_id]), card_id)
+                        for card_id in remaining
+                    )
+                    chosen = await rules.context.choose(
+                        target,
+                        Options("请选择要获得的一张亮出的牌", options),
+                        reason="standard_military.tricks/harvest",
+                    )
+                    if chosen not in remaining or chosen not in state.cards_in(
+                        ZoneRef(ZoneKind.PROCESSING)
+                    ):
+                        msg = "五谷丰登 choice no longer selects a currently revealed card"
+                        raise rules.violation(msg)
+                    remaining.remove(chosen)
+                    await rules._move_cards(
+                        (chosen,),
+                        ZoneRef(ZoneKind.HAND, target),
+                        reason="standard_military.tricks/Harvest gains chosen revealed card",
+                        actor=target,
+                    )
+                results.append(HarvestTargetOutcome(target, effect, canceled=False, chosen=chosen))
+        if remaining:
+            await rules._move_cards(
+                tuple(remaining),
+                ZoneRef(ZoneKind.DISCARD),
+                reason="standard_military.tricks/Harvest leftovers to discard",
+                actor=user,
+            )
+        await rules._discard(self.card, user, summary="Harvest resolved; settled to discard")
+        return HarvestUseOutcome(
+            TrickUseStatus.HARVESTED,
+            user,
+            self.targets,
+            settlement.committed,
+            settlement.use,
+            tuple(settlement.effects),
+            revealed,
+            tuple(results),
+            tuple(nullifications),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class HarvestCardRule:
+    """Shared 五谷丰登 card-use rule for play-phase usage and action space."""
+
+    def accepts(self, name: str) -> bool:
+        return name == HARVEST
+
+    def _living_order(
+        self, rules: ClosedPlayRules, player: PlayerId, *, require: bool
+    ) -> tuple[PlayerId, ...]:
+        try:
+            return rules.context.queries.living_order(start=player)
+        except RuleViolation as error:
+            if require:
+                raise rules.violation(str(error)) from None
+            return ()
+
+    def propose(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[UseCardRequest, ...]:
+        state = rules._state
+        actor = state.players.get(player)
+        if actor is None or not actor.alive or actor.health <= 0:
+            return ()
+        targets = self._living_order(rules, player, require=False)
+        if not targets:
+            return ()
+        return tuple(
+            UseCardRequest(
+                user=player,
+                name=HARVEST,
+                materials=(card,),
+                targets=targets,
+                reason="standard_military.tricks/use-Harvest",
+            )
+            for card in state.hand(player)
+            if state.cards[card].name == HARVEST
+        )
+
+    def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> HarvestUsePlan:
+        if request.committed is not None:
+            msg = "Harvest use must be a fresh commitment"
+            raise rules.violation(msg)
+        if request.operation is not CardOperation.USE:
+            msg = "Harvest card use requires the USE operation"
+            raise rules.violation(msg)
+        rules._require_supported_table()
+        if len(request.materials) != 1:
+            msg = "Harvest use needs exactly one physical material"
+            raise rules.violation(msg)
+        user = request.user
+        card = request.materials[0]
+        rules._require_play_card(user, card, frozenset((request.name,)))
+        targets = self._living_order(rules, user, require=True)
+        if request.targets != targets:
+            msg = "Harvest targets must be every living player starting with the user"
+            raise rules.violation(msg)
+        deck = rules._state.cards_in(ZoneRef(ZoneKind.DECK))
+        if len(deck) < len(targets):
+            msg = (
+                "五谷丰登 reveals one card per living player and this slice does not "
+                "recycle a short draw pile"
+            )
+            raise rules.violation(msg)
+        return HarvestUsePlan(rules, request, card, targets)
+
+
+HARVEST_CARD_RULE = HarvestCardRule()
+
+
+@dataclass(frozen=True, slots=True)
 class PeachGardenUsePlan:
     """Prepared physical 桃园结义 use through the shared card-use entry."""
 
@@ -2366,76 +2514,21 @@ class TrickCardRules(ClosedPlayRules):
                 "recycle a short draw pile"
             )
             raise TrickRuleViolation(msg)
-        async with settle_card_use(
-            self.context,
-            player=user,
-            name=HARVEST,
-            materials=(card,),
-            targets=targets,
-            reason="standard_military.tricks/use-Harvest",
-        ) as settlement:
-            revealed = tuple(deck[: len(targets)])
-            await self._move_cards(
-                revealed,
-                ZoneRef(ZoneKind.PROCESSING),
-                reason="standard_military.tricks/Harvest reveals top cards",
-                actor=user,
-            )
-            remaining = list(revealed)
-            results: list[HarvestTargetOutcome] = []
-            nullifications: list[NullificationUse] = []
-            for order, target in enumerate(targets):
-                with settlement.effect(target=target, order=order) as effect:
-                    canceled, chain = await self._resolve_nullification(effect)
-                    nullifications.extend(chain)
-                    if canceled:
-                        results.append(HarvestTargetOutcome(target, effect, canceled=True))
-                        continue
-                    chosen: CardId | None = None
-                    if remaining:
-                        options = tuple(
-                            ChoiceOption(describe(self._state.cards[card_id]), card_id)
-                            for card_id in remaining
-                        )
-                        chosen = await self.context.choose(
-                            target,
-                            Options("请选择要获得的一张亮出的牌", options),
-                            reason="standard_military.tricks/harvest",
-                        )
-                        if chosen not in remaining or chosen not in self._state.cards_in(
-                            ZoneRef(ZoneKind.PROCESSING)
-                        ):
-                            msg = "五谷丰登 choice no longer selects a currently revealed card"
-                            raise TrickRuleViolation(msg)
-                        remaining.remove(chosen)
-                        await self._move_cards(
-                            (chosen,),
-                            ZoneRef(ZoneKind.HAND, target),
-                            reason="standard_military.tricks/Harvest gains chosen revealed card",
-                            actor=target,
-                        )
-                    results.append(
-                        HarvestTargetOutcome(target, effect, canceled=False, chosen=chosen)
-                    )
-            if remaining:
-                await self._move_cards(
-                    tuple(remaining),
-                    ZoneRef(ZoneKind.DISCARD),
-                    reason="standard_military.tricks/Harvest leftovers to discard",
-                    actor=user,
-                )
-            await self._discard(card, user, summary="Harvest resolved; settled to discard")
-            return HarvestUseOutcome(
-                TrickUseStatus.HARVESTED,
-                user,
-                targets,
-                settlement.committed,
-                settlement.use,
-                tuple(settlement.effects),
-                revealed,
-                tuple(results),
-                tuple(nullifications),
-            )
+        execution = await use_card(
+            self,
+            UseCardRequest(
+                user=user,
+                name=HARVEST,
+                materials=(card,),
+                targets=targets,
+                reason="standard_military.tricks/use-Harvest",
+            ),
+        )
+        outcome = execution.outcome
+        if not isinstance(outcome, HarvestUseOutcome):
+            msg = "Harvest card rule returned an unexpected outcome"
+            raise TrickRuleViolation(msg)
+        return outcome
 
     async def use_dismantle(
         self, user: PlayerId, card: CardId, target: PlayerId
@@ -2511,6 +2604,7 @@ __all__ = [
     "FIRE_ATTACK",
     "FIRE_ATTACK_CARD_RULE",
     "HARVEST",
+    "HARVEST_CARD_RULE",
     "INSIGHT",
     "INSIGHT_CARD_RULE",
     "INSIGHT_DRAW",
@@ -2535,8 +2629,10 @@ __all__ = [
     "FireAttackUseOutcome",
     "FireAttackUsePlan",
     "ForcedSlash",
+    "HarvestCardRule",
     "HarvestTargetOutcome",
     "HarvestUseOutcome",
+    "HarvestUsePlan",
     "InsightCardRule",
     "InsightUsePlan",
     "IronChainTargetOutcome",

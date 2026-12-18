@@ -231,6 +231,7 @@ def registered_card_use_rules() -> tuple[CardUseRule, ...]:
         AREA_TARGET_CARD_RULE,
         DUEL_CARD_RULE,
         FIRE_ATTACK_CARD_RULE,
+        HARVEST_CARD_RULE,
         INSIGHT_CARD_RULE,
         PEACH_GARDEN_CARD_RULE,
     )
@@ -246,6 +247,7 @@ def registered_card_use_rules() -> tuple[CardUseRule, ...]:
         AREA_RESPONSE_CARD_RULE,
         AREA_TARGET_CARD_RULE,
         FIRE_ATTACK_CARD_RULE,
+        HARVEST_CARD_RULE,
     )
 
 
