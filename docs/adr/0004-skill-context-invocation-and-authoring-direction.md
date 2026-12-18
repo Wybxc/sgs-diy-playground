@@ -862,3 +862,11 @@ ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。
 - **规则与规划。** 新增 `PeachGardenCardRule`／`PeachGardenUsePlan`：`propose` 按规则查询的存活座次从使用者起环绕生成全体存活目标 `targets`（含使用者本人）；`plan` 要求全新 `USE`、一张材料、经 `_require_play_card` 校验的出牌阶段手牌，并要求请求目标列表与当前存活顺序完全一致（缺目标、换序或额外目标均在提交前零写入拒绝）。`resolve` 在共享 `CardUseSettlement` 内按目标顺序打开独立 `CardEffect` 并运行 `resolve_nullification`，有效无懈只取消该目标的回复；未取消且受伤的存活目标经领域回复 1 点，满血目标合法且不产生回复，最后弃置锦囊并返回既有 `PeachGardenUseOutcome`。
 - **统一入口与循环。** `use_peach_garden` 保留原有预检与错误类型后仅构造带计算目标的请求并委托 `use_card`；`PEACH_GARDEN_CARD_RULE` 注册进 `registered_card_use_rules()`，动作空间与 `run_game` 因此提供全体目标动作（描述带箭头目标列表）。
 - **范围与验证。** 新增 3 项测试覆盖全体目标动作与统一治疗后结算、错误目标列表/顺序/操作在提交前拒绝、`run_game` 选择并完成【桃园结义】；同步既有循环测试对动作列表的新合法选项断言。全套 **840 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；其余锦囊、延时锦囊、正式阶段时序与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
+
+### 92. 【南蛮入侵】与【万箭齐发】接入统一出牌规则与动作空间（2026-12-18，生产规则层能力，尚未准入）
+
+本次将两张共用逐目标响应流程的群体锦囊接入统一卡牌规则，并把原 `TrickCardRules` 专用结算方法提取为接收共享 `CardUseSettlement` 的公共助手。
+
+- **公共助手与规则规划。** `resolve_area_response_trick(rules, settlement, ...)` 不再自行开启 `settle_card_use`，而是在 `use_card` 已建立的提交/身份中按目标顺序打开 `CardEffect`、运行 `resolve_nullification`，未取消目标经 `request_card`/`_request_evade` 响应（【南蛮入侵】打【杀】、【万箭齐发】打【闪】且保留八卦阵确认/判定）否则由使用者造成 1 点普通伤害，最后弃置锦囊。新增 `AreaResponseCardRule`／`AreaResponseUsePlan`：`propose` 对每张手牌群体锦囊按存活座次从使用者后一名起环绕生成全体其他存活目标；`plan` 要求全新 `USE`、一张手牌、目标列表与当前存活顺序完全一致，缺目标或目标顺序不符在提交前零写入拒绝；`resolve` 将公共助手结果转换为既有 `SavageUseOutcome`／`ArcheryUseOutcome` 并核对共享身份。
+- **统一入口与循环。** `use_savage`／`use_archery` 保留预检与错误类型后委托 `use_card`；`AREA_RESPONSE_CARD_RULE` 加入 `registered_card_use_rules()`，动作空间为两张牌提供带全体目标的动作，`run_game` 可自动选择并执行。
+- **范围与验证。** 新增 3 项测试覆盖两牌动作提案、共享结算下多目标伤害/响应与弃置、错误目标/操作提交前拒绝、`run_game` 选择并完成群体动作；原群体锦囊与无懈/动作空间测试通过（未注册牌用例改用【借刀杀人】）。全套 **843 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；其余锦囊、延时锦囊、正式阶段时序与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。

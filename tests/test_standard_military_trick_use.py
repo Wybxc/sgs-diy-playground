@@ -16,17 +16,21 @@ from sgs.rules.standard_military.actions import (
     describe_play_action,
     generate_play_actions,
 )
-from sgs.rules.standard_military.basic import BasicRuleViolation
+from sgs.rules.standard_military.basic import EVADE, BasicRuleViolation
 from sgs.rules.standard_military.loop import (
     PLAY_ACTION_REASON,
     PRODUCTION_PHASES,
     run_game,
 )
 from sgs.rules.standard_military.tricks import (
+    ARCHERY,
     DUEL,
     INSIGHT,
     PEACH_GARDEN,
+    SAVAGE,
+    ArcheryUseOutcome,
     PeachGardenUseOutcome,
+    SavageUseOutcome,
     TrickUseOutcome,
     TrickUseStatus,
 )
@@ -421,6 +425,153 @@ def test_run_game_can_select_peach_garden_action_and_finish_play_phase() -> None
     )
     state = runtime.state
     state.players[P2].health = 2
+    runtime.scheduler = TurnScheduler(
+        PRODUCTION_PHASES, (P1, P2), lambda player: state.players[player].alive
+    )
+
+    result = drive(runtime, run_game(runtime, max_phases=3))
+
+    assert result.stop_reason == "max_phases"
+    assert result.phases_played == 3 and result.actions_taken == 1
+    assert selected and play_labels[1][0] == "结束出牌"
+    assert state.players[P2].health == 3
+    assert state.invariant_violations() == []
+
+
+def test_savage_and_archery_actions_offer_all_other_living_targets_in_order() -> None:
+    runtime, rules, _recorder, ids = _runtime(
+        {1: (SAVAGE, ARCHERY), 2: (EVADE,), 3: ()}, seats=(1, 2, 3)
+    )
+    state = runtime.state
+    savage, archery = ids[1]
+    enter_play(runtime, 1, 1)
+
+    space = generate_play_actions(rules, P1)
+    actions = tuple(space.iter_actions())
+    assert actions == (
+        EndPlay(P1),
+        UseCardRequest(
+            user=P1,
+            name=SAVAGE,
+            materials=(savage,),
+            targets=(P2, P3),
+            reason="standard_military.tricks/use-Savage",
+        ),
+        UseCardRequest(
+            user=P1,
+            name=ARCHERY,
+            materials=(archery,),
+            targets=(P2, P3),
+            reason="standard_military.tricks/use-Archery",
+        ),
+    )
+    savage_request = actions[1]
+    assert isinstance(savage_request, UseCardRequest)
+    assert "seat-2" in describe_play_action(rules, savage_request)
+
+    savage_execution = drive(runtime, use_card(rules, savage_request))
+    savage_outcome = savage_execution.outcome
+    assert isinstance(savage_outcome, SavageUseOutcome)
+    assert savage_outcome.status is TrickUseStatus.RESOLVED
+    assert savage_outcome.committed == savage_execution.committed
+    assert savage_outcome.use == savage_execution.use
+    assert [result.target for result in savage_outcome.results] == [P2, P3]
+    assert state.players[P2].health == 3 and state.players[P3].health == 3
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (savage,)
+
+    archery_request = actions[2]
+    assert isinstance(archery_request, UseCardRequest)
+    archery_execution = drive(runtime, use_card(rules, archery_request))
+    archery_outcome = archery_execution.outcome
+    assert isinstance(archery_outcome, ArcheryUseOutcome)
+    assert archery_outcome.status is TrickUseStatus.RESOLVED
+    assert [result.target for result in archery_outcome.results] == [P2, P3]
+    assert archery_outcome.results[0].evade == ids[2][0]
+    assert archery_outcome.results[0].damage is None
+    assert archery_outcome.results[1].evade is None
+    assert archery_outcome.results[1].damage is not None
+    assert state.players[P2].health == 3 and state.players[P3].health == 2
+    assert state.hand(P2) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (savage, ids[2][0], archery)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+
+
+def test_area_response_plan_rejects_wrong_targets_and_operation_before_commit() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (SAVAGE, ARCHERY), 2: ()}, seats=(1, 2))
+    state = runtime.state
+    savage, archery = ids[1]
+    enter_play(runtime, 1, 1)
+    before = state.snapshot()
+    records_before = len(recorder.records)
+
+    cases = (
+        (
+            UseCardRequest(
+                user=P1,
+                name=SAVAGE,
+                materials=(savage,),
+                targets=(P1,),
+                reason="standard_military.tricks/use-Savage",
+            ),
+            "targets must be every other living player",
+        ),
+        (
+            UseCardRequest(
+                user=P1,
+                name=ARCHERY,
+                materials=(archery,),
+                targets=(P2, P1),
+                reason="standard_military.tricks/use-Archery",
+            ),
+            "targets must be every other living player",
+        ),
+        (
+            UseCardRequest(
+                user=P1,
+                name=SAVAGE,
+                materials=(savage,),
+                targets=(P2,),
+                operation=CardOperation.PLAY,
+                reason="standard_military.tricks/use-Savage",
+            ),
+            "requires the USE operation",
+        ),
+    )
+    for request, message in cases:
+        with pytest.raises(BasicRuleViolation, match=message):
+            drive(runtime, use_card(rules, request))
+    assert state.snapshot() == before and len(recorder.records) == records_before
+    assert state.hand(P1) == (savage, archery)
+
+
+def test_run_game_can_select_savage_action_and_finish_play_phase() -> None:
+    selected = False
+    play_labels: list[tuple[str, ...]] = []
+
+    def chooser(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        nonlocal selected
+        assert observation.observer == request.context.player
+        assert request.context.reason == PLAY_ACTION_REASON
+        labels = tuple(option.label for option in view.options)
+        play_labels.append(labels)
+        if not selected:
+            for option in view.options:
+                if option.label.startswith("使用「南蛮入侵」") and "seat-2" in option.label:
+                    selected = True
+                    return pick(option.handle)
+            raise AssertionError(f"Savage action missing from {labels}")
+        for option in view.options:
+            if option.label == "结束出牌":
+                return pick(option.handle)
+        raise AssertionError(f"EndPlay missing from {labels}")
+
+    runtime, _basic, _recorder, _ids = _runtime(
+        {1: (SAVAGE,), 2: ()},
+        seats=(1, 2),
+        policies={P1: ScriptedPolicy(chooser), P2: ScriptedPolicy(chooser)},
+    )
+    state = runtime.state
     runtime.scheduler = TurnScheduler(
         PRODUCTION_PHASES, (P1, P2), lambda player: state.players[player].alive
     )

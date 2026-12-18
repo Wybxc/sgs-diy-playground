@@ -136,9 +136,10 @@ The slice is closed over unimplemented rules: skill grants without a
 rule-content definition, equipment outside ``PRODUCTION_EQUIPMENT_KINDS``,
 judgment-area and removed-zone cards and a non-empty processing zone are
 rejected before commitment. Defined skills may coexist and execute through the
-runtime. 【无中生有】, 【决斗】 and 【桃园结义】 are also exposed through
-``InsightCardRule`` / ``DuelCardRule`` / ``PeachGardenCardRule`` and the shared
-``use_card`` / play-action space; their
+runtime. 【无中生有】, 【决斗】, 【桃园结义】, 【南蛮入侵】 and 【万箭齐发】
+are also exposed through ``InsightCardRule`` / ``DuelCardRule`` /
+``PeachGardenCardRule`` / ``AreaResponseCardRule`` and the shared ``use_card``
+/ play-action space; their
 before-effect nullification window is the module-level
 ``resolve_nullification`` helper and the Duel Slash exchange is the shared
 ``resolve_duel_slashes`` helper. Other tricks, different nullification
@@ -748,6 +749,331 @@ async def resolve_duel_slashes(
         responder, other = other, responder
 
 
+async def resolve_area_response_trick(
+    rules: ClosedPlayRules,
+    settlement: CardUseSettlement,
+    *,
+    user: PlayerId,
+    card: CardId,
+    name: str,
+    targets: tuple[PlayerId, ...],
+    response_names: frozenset[str],
+    response_prompt: str,
+    response_options_prompt: str,
+    response_reason: str,
+    response_commit_reason: str,
+    response_discard_summary: str,
+    final_discard_summary: str,
+    armor_evade: bool = False,
+) -> tuple[
+    CommittedCard,
+    CardUse,
+    tuple[CardEffect, ...],
+    tuple[_AreaTargetResult, ...],
+    tuple[NullificationUse, ...],
+]:
+    """Settle every target of one area response trick inside a shared use.
+
+    Each target opens its own pending effect inside a resolution frame and
+    gets its own nested 无懈可击 window. An uncanceled target is offered
+    only physical cards in ``response_names`` as a ``PLAY`` commitment,
+    which settles to discard immediately; otherwise the user deals one
+    point of normal damage. The trick settles to discard after all
+    targets finish.
+    """
+
+    results: list[_AreaTargetResult] = []
+    nullifications: list[NullificationUse] = []
+    for order, target in enumerate(targets):
+        with settlement.effect(target=target, order=order) as effect:
+            canceled, chain = await resolve_nullification(rules, effect)
+            nullifications.extend(chain)
+            if canceled:
+                results.append(_AreaTargetResult(target, effect, canceled=True))
+                continue
+            invalidated_by = armor_invalidates_area_trick_card(rules.context, target, name)
+            if invalidated_by is not None:
+                results.append(
+                    _AreaTargetResult(
+                        target,
+                        effect,
+                        canceled=False,
+                        invalidated_by=invalidated_by,
+                    )
+                )
+                continue
+            bagua: BaguaJudgment | None = None
+            response_use: CardUse | None = None
+            if armor_evade:
+                answered = await rules._request_evade(
+                    target,
+                    prompt=response_prompt,
+                    options_prompt=response_options_prompt,
+                    reason=response_reason,
+                    commit_reason=response_commit_reason,
+                    source_card=card,
+                    source_use=settlement.use.id,
+                    source_effect=effect.id,
+                )
+                response = answered.committed
+                evaded = answered.evaded
+                bagua = answered.bagua
+                response_use = answered.virtual_use
+            else:
+                response = await rules.context.request_card(
+                    CardRequest(
+                        player=target,
+                        names=response_names,
+                        operation=CardOperation.PLAY,
+                        prompt=response_prompt,
+                        options_prompt=response_options_prompt,
+                        label_prefix="打出",
+                        reason=response_reason,
+                        commit_reason=response_commit_reason,
+                        purpose=ResponsePurpose.SLASH_PLAY,
+                        source_card=card,
+                        source_use=settlement.use.id,
+                        source_effect=effect.id,
+                        beneficiary=target,
+                    )
+                )
+                evaded = response is not None
+            if evaded:
+                chosen: CardId | None = None
+                if response is not None:
+                    chosen = response.logical.materials[0]
+                    with open_committed_use(rules.context, response, target) as play_settlement:
+                        response_use = play_settlement.use
+                        await rules._discard(chosen, target, summary=response_discard_summary)
+                results.append(
+                    _AreaTargetResult(
+                        target,
+                        effect,
+                        canceled=False,
+                        played=chosen,
+                        response_use=response_use,
+                        bagua=bagua,
+                    )
+                )
+                continue
+            damage = await rules._deal_production_damage(
+                user, target, 1, nature=DamageNature.NORMAL, card=card
+            )
+            results.append(
+                _AreaTargetResult(target, effect, canceled=False, damage=damage, bagua=bagua)
+            )
+    await rules._discard(card, user, summary=final_discard_summary)
+    return (
+        settlement.committed,
+        settlement.use,
+        tuple(settlement.effects),
+        tuple(results),
+        tuple(nullifications),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class _AreaResponseRuleSpec:
+    name: str
+    response_names: frozenset[str]
+    response_prompt: str
+    response_options_prompt: str
+    response_reason: str
+    response_commit_reason: str
+    response_discard_summary: str
+    use_reason: str
+    final_discard_summary: str
+    armor_evade: bool = False
+
+
+_AREA_RESPONSE_SPECS: dict[str, _AreaResponseRuleSpec] = {
+    SAVAGE: _AreaResponseRuleSpec(
+        SAVAGE,
+        SLASH_FACES,
+        "是否打出一张【杀】响应【南蛮入侵】？",
+        "请选择要打出的【杀】",
+        "standard_military.tricks/savage_slash",
+        "standard_military.tricks/savage-play-Slash",
+        "Savage Assault Slash played; settled to discard",
+        "standard_military.tricks/use-Savage",
+        "Savage Assault resolved; settled to discard",
+    ),
+    ARCHERY: _AreaResponseRuleSpec(
+        ARCHERY,
+        frozenset((EVADE,)),
+        "是否打出一张【闪】响应【万箭齐发】？",
+        "请选择要打出的【闪】",
+        "standard_military.tricks/archery_evade",
+        "standard_military.tricks/archery-play-Evade",
+        "Archery Attack Evade played; settled to discard",
+        "standard_military.tricks/use-Archery",
+        "Archery Attack resolved; settled to discard",
+        True,
+    ),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class AreaResponseUsePlan:
+    """Prepared 南蛮入侵 or 万箭齐发 use through the shared card-use entry."""
+
+    rules: ClosedPlayRules
+    request: UseCardRequest
+    card: CardId
+    name: str
+    targets: tuple[PlayerId, ...]
+
+    @property
+    def on_commit(self) -> None:
+        return None
+
+    async def resolve(self, settlement: CardUseSettlement) -> SavageUseOutcome | ArcheryUseOutcome:
+        rules = self.rules
+        user = self.request.user
+        spec = _AREA_RESPONSE_SPECS[self.name]
+        committed, use, effects, raw_results, nullifications = await resolve_area_response_trick(
+            rules,
+            settlement,
+            user=user,
+            card=self.card,
+            name=self.name,
+            targets=self.targets,
+            response_names=spec.response_names,
+            response_prompt=spec.response_prompt,
+            response_options_prompt=spec.response_options_prompt,
+            response_reason=spec.response_reason,
+            response_commit_reason=spec.response_commit_reason,
+            response_discard_summary=spec.response_discard_summary,
+            final_discard_summary=spec.final_discard_summary,
+            armor_evade=spec.armor_evade,
+        )
+        if committed != settlement.committed or use != settlement.use:
+            msg = f"{self.name} settlement identities diverged from the shared use"
+            raise TrickRuleViolation(msg)
+        if self.name == SAVAGE:
+            results = tuple(
+                SavageTargetOutcome(
+                    result.target,
+                    result.effect,
+                    result.canceled,
+                    slash=result.played,
+                    damage=result.damage,
+                    response_use=result.response_use,
+                    invalidated_by=result.invalidated_by,
+                )
+                for result in raw_results
+            )
+            return SavageUseOutcome(
+                TrickUseStatus.RESOLVED,
+                user,
+                self.targets,
+                committed,
+                use,
+                effects,
+                results,
+                nullifications,
+            )
+        archery_results = tuple(
+            ArcheryTargetOutcome(
+                result.target,
+                result.effect,
+                result.canceled,
+                evade=result.played,
+                damage=result.damage,
+                response_use=result.response_use,
+                bagua=result.bagua,
+                invalidated_by=result.invalidated_by,
+            )
+            for result in raw_results
+        )
+        return ArcheryUseOutcome(
+            TrickUseStatus.RESOLVED,
+            user,
+            self.targets,
+            committed,
+            use,
+            effects,
+            archery_results,
+            nullifications,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class AreaResponseCardRule:
+    """Shared 南蛮入侵/万箭齐发 card-use rule for play and action space."""
+
+    def accepts(self, name: str) -> bool:
+        return name in _AREA_RESPONSE_SPECS
+
+    def _targets(
+        self, rules: ClosedPlayRules, player: PlayerId, name: str, *, require: bool
+    ) -> tuple[PlayerId, ...]:
+        try:
+            living = rules.context.queries.living_order(start=player)
+        except RuleViolation as error:
+            if require:
+                raise rules.violation(str(error)) from None
+            return ()
+        targets = living[1:]
+        if not targets and require:
+            msg = f"{name} needs at least one other living player as a target"
+            raise rules.violation(msg)
+        return targets
+
+    def propose(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[UseCardRequest, ...]:
+        state = rules._state
+        actor = state.players.get(player)
+        if actor is None or not actor.alive or actor.health <= 0:
+            return ()
+        requests: list[UseCardRequest] = []
+        for card in state.hand(player):
+            name = state.cards[card].name
+            if name not in _AREA_RESPONSE_SPECS:
+                continue
+            targets = self._targets(rules, player, name, require=False)
+            if not targets:
+                continue
+            requests.append(
+                UseCardRequest(
+                    user=player,
+                    name=name,
+                    materials=(card,),
+                    targets=targets,
+                    reason=_AREA_RESPONSE_SPECS[name].use_reason,
+                )
+            )
+        return tuple(requests)
+
+    def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> AreaResponseUsePlan:
+        if request.name not in _AREA_RESPONSE_SPECS:
+            msg = f"no area-response rule accepts {request.name!r}"
+            raise rules.violation(msg)
+        if request.committed is not None:
+            msg = f"{request.name} use must be a fresh commitment"
+            raise rules.violation(msg)
+        if request.operation is not CardOperation.USE:
+            msg = f"{request.name} card use requires the USE operation"
+            raise rules.violation(msg)
+        rules._require_supported_table()
+        if len(request.materials) != 1:
+            msg = f"{request.name} use needs exactly one physical material"
+            raise rules.violation(msg)
+        user = request.user
+        card = request.materials[0]
+        rules._require_play_card(user, card, frozenset((request.name,)))
+        targets = self._targets(rules, user, request.name, require=True)
+        if request.targets != targets:
+            msg = (
+                f"{request.name} targets must be every other living player "
+                "in seat order after the user"
+            )
+            raise rules.violation(msg)
+        return AreaResponseUsePlan(rules, request, card, request.name, targets)
+
+
+AREA_RESPONSE_CARD_RULE = AreaResponseCardRule()
+
+
 @dataclass(frozen=True, slots=True)
 class PeachGardenUsePlan:
     """Prepared physical 桃园结义 use through the shared card-use entry."""
@@ -1194,142 +1520,6 @@ class TrickCardRules(ClosedPlayRules):
         except RuleViolation as error:
             raise TrickRuleViolation(str(error)) from None
 
-    async def _resolve_area_response_trick(
-        self,
-        *,
-        user: PlayerId,
-        card: CardId,
-        name: str,
-        targets: tuple[PlayerId, ...],
-        response_names: frozenset[str],
-        response_prompt: str,
-        response_options_prompt: str,
-        response_reason: str,
-        response_commit_reason: str,
-        response_discard_summary: str,
-        use_reason: str,
-        final_discard_summary: str,
-        armor_evade: bool = False,
-    ) -> tuple[
-        CommittedCard,
-        CardUse,
-        tuple[CardEffect, ...],
-        tuple[_AreaTargetResult, ...],
-        tuple[NullificationUse, ...],
-    ]:
-        """Commit one area response trick and settle every target in order.
-
-        Each target opens its own pending effect inside a resolution frame and
-        gets its own nested 无懈可击 window. An uncanceled target is offered
-        only physical cards in ``response_names`` as a ``PLAY`` commitment,
-        which settles to discard immediately; otherwise the user deals one
-        point of normal damage. The trick settles to discard after all
-        targets finish.
-        """
-
-        async with settle_card_use(
-            self.context,
-            player=user,
-            name=name,
-            materials=(card,),
-            targets=targets,
-            reason=use_reason,
-        ) as settlement:
-            results: list[_AreaTargetResult] = []
-            nullifications: list[NullificationUse] = []
-            for order, target in enumerate(targets):
-                with settlement.effect(target=target, order=order) as effect:
-                    canceled, chain = await self._resolve_nullification(effect)
-                    nullifications.extend(chain)
-                    if canceled:
-                        results.append(_AreaTargetResult(target, effect, canceled=True))
-                        continue
-                    invalidated_by = armor_invalidates_area_trick_card(self.context, target, name)
-                    if invalidated_by is not None:
-                        results.append(
-                            _AreaTargetResult(
-                                target,
-                                effect,
-                                canceled=False,
-                                invalidated_by=invalidated_by,
-                            )
-                        )
-                        continue
-                    bagua: BaguaJudgment | None = None
-                    response_use: CardUse | None = None
-                    if armor_evade:
-                        answered = await self._request_evade(
-                            target,
-                            prompt=response_prompt,
-                            options_prompt=response_options_prompt,
-                            reason=response_reason,
-                            commit_reason=response_commit_reason,
-                            source_card=card,
-                            source_use=settlement.use.id,
-                            source_effect=effect.id,
-                        )
-                        response = answered.committed
-                        evaded = answered.evaded
-                        bagua = answered.bagua
-                        response_use = answered.virtual_use
-                    else:
-                        response = await self.context.request_card(
-                            CardRequest(
-                                player=target,
-                                names=response_names,
-                                operation=CardOperation.PLAY,
-                                prompt=response_prompt,
-                                options_prompt=response_options_prompt,
-                                label_prefix="打出",
-                                reason=response_reason,
-                                commit_reason=response_commit_reason,
-                                purpose=ResponsePurpose.SLASH_PLAY,
-                                source_card=card,
-                                source_use=settlement.use.id,
-                                source_effect=effect.id,
-                                beneficiary=target,
-                            )
-                        )
-                        evaded = response is not None
-                    if evaded:
-                        chosen: CardId | None = None
-                        if response is not None:
-                            chosen = response.logical.materials[0]
-                            with open_committed_use(
-                                self.context, response, target
-                            ) as play_settlement:
-                                response_use = play_settlement.use
-                                await self._discard(
-                                    chosen, target, summary=response_discard_summary
-                                )
-                        results.append(
-                            _AreaTargetResult(
-                                target,
-                                effect,
-                                canceled=False,
-                                played=chosen,
-                                response_use=response_use,
-                                bagua=bagua,
-                            )
-                        )
-                        continue
-                    damage = await self._deal_production_damage(
-                        user, target, 1, nature=DamageNature.NORMAL, card=card
-                    )
-                    results.append(
-                        _AreaTargetResult(
-                            target, effect, canceled=False, damage=damage, bagua=bagua
-                        )
-                    )
-            await self._discard(card, user, summary=final_discard_summary)
-            return (
-                settlement.committed,
-                settlement.use,
-                tuple(settlement.effects),
-                tuple(results),
-                tuple(nullifications),
-            )
-
     async def use_savage(self, user: PlayerId, card: CardId) -> SavageUseOutcome:
         """Commit 南蛮入侵 and resolve every other living player in seat order.
 
@@ -1351,48 +1541,21 @@ class TrickCardRules(ClosedPlayRules):
         if not targets:
             msg = "南蛮入侵 needs at least one other living player as a target"
             raise TrickRuleViolation(msg)
-        (
-            committed,
-            use,
-            effects,
-            raw_results,
-            nullifications,
-        ) = await self._resolve_area_response_trick(
-            user=user,
-            card=card,
-            name=SAVAGE,
-            targets=targets,
-            response_names=SLASH_FACES,
-            response_prompt="是否打出一张【杀】响应【南蛮入侵】？",
-            response_options_prompt="请选择要打出的【杀】",
-            response_reason="standard_military.tricks/savage_slash",
-            response_commit_reason="standard_military.tricks/savage-play-Slash",
-            response_discard_summary="Savage Assault Slash played; settled to discard",
-            use_reason="standard_military.tricks/use-Savage",
-            final_discard_summary="Savage Assault resolved; settled to discard",
+        execution = await use_card(
+            self,
+            UseCardRequest(
+                user=user,
+                name=SAVAGE,
+                materials=(card,),
+                targets=targets,
+                reason="standard_military.tricks/use-Savage",
+            ),
         )
-        results = tuple(
-            SavageTargetOutcome(
-                result.target,
-                result.effect,
-                result.canceled,
-                slash=result.played,
-                damage=result.damage,
-                response_use=result.response_use,
-                invalidated_by=result.invalidated_by,
-            )
-            for result in raw_results
-        )
-        return SavageUseOutcome(
-            TrickUseStatus.RESOLVED,
-            user,
-            targets,
-            committed,
-            use,
-            effects,
-            results,
-            nullifications,
-        )
+        outcome = execution.outcome
+        if not isinstance(outcome, SavageUseOutcome):
+            msg = "Savage Assault card rule returned an unexpected outcome"
+            raise TrickRuleViolation(msg)
+        return outcome
 
     async def use_archery(self, user: PlayerId, card: CardId) -> ArcheryUseOutcome:
         """Commit 万箭齐发 and resolve every other living player in seat order.
@@ -1414,50 +1577,21 @@ class TrickCardRules(ClosedPlayRules):
         if not targets:
             msg = "万箭齐发 needs at least one other living player as a target"
             raise TrickRuleViolation(msg)
-        (
-            committed,
-            use,
-            effects,
-            raw_results,
-            nullifications,
-        ) = await self._resolve_area_response_trick(
-            user=user,
-            card=card,
-            name=ARCHERY,
-            targets=targets,
-            response_names=frozenset((EVADE,)),
-            response_prompt="是否打出一张【闪】响应【万箭齐发】？",
-            response_options_prompt="请选择要打出的【闪】",
-            response_reason="standard_military.tricks/archery_evade",
-            response_commit_reason="standard_military.tricks/archery-play-Evade",
-            response_discard_summary="Archery Attack Evade played; settled to discard",
-            use_reason="standard_military.tricks/use-Archery",
-            final_discard_summary="Archery Attack resolved; settled to discard",
-            armor_evade=True,
+        execution = await use_card(
+            self,
+            UseCardRequest(
+                user=user,
+                name=ARCHERY,
+                materials=(card,),
+                targets=targets,
+                reason="standard_military.tricks/use-Archery",
+            ),
         )
-        results = tuple(
-            ArcheryTargetOutcome(
-                result.target,
-                result.effect,
-                result.canceled,
-                evade=result.played,
-                damage=result.damage,
-                response_use=result.response_use,
-                bagua=result.bagua,
-                invalidated_by=result.invalidated_by,
-            )
-            for result in raw_results
-        )
-        return ArcheryUseOutcome(
-            TrickUseStatus.RESOLVED,
-            user,
-            targets,
-            committed,
-            use,
-            effects,
-            results,
-            nullifications,
-        )
+        outcome = execution.outcome
+        if not isinstance(outcome, ArcheryUseOutcome):
+            msg = "Archery Attack card rule returned an unexpected outcome"
+            raise TrickRuleViolation(msg)
+        return outcome
 
     async def use_peach_garden(self, user: PlayerId, card: CardId) -> PeachGardenUseOutcome:
         """Commit 桃园结义 and settle every living player starting with the user.
@@ -2139,6 +2273,7 @@ class TrickCardRules(ClosedPlayRules):
 
 __all__ = [
     "ARCHERY",
+    "AREA_RESPONSE_CARD_RULE",
     "BORROW_SWORD",
     "DISMANTLE",
     "DUEL",
@@ -2156,6 +2291,8 @@ __all__ = [
     "SNATCH",
     "ArcheryTargetOutcome",
     "ArcheryUseOutcome",
+    "AreaResponseCardRule",
+    "AreaResponseUsePlan",
     "AreaTrickUseOutcome",
     "BorrowSwordUseOutcome",
     "DuelCardRule",
