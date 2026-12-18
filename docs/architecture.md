@@ -64,6 +64,8 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 ## 规则层基本牌生产切片（未准入）
 
+`sgs.rules.domain.cardrequest.CardRequest` 除候选牌名、操作、提示与原因外，还携带类型化响应语境：`ResponsePurpose`（`OTHER`／`EVADE`／`NULLIFY`／`SLASH_PLAY`／`SLASH_USE`／`DYING_RESCUE`）与可选因果字段 `source_card`、`source_use`、`source_effect`、`beneficiary`；生产【杀】/【万箭齐发】的【闪】请求、无懈可击链、决斗/南蛮/万箭/借刀响应及濒死救援均填入相应语境。`BaguaResponseOffer.available` 依据 `purpose=EVADE`、【闪】`PLAY` 名称与装备【八卦阵】/非空牌堆判断是否贡献 offer，而非仅凭牌名。默认 `OTHER`/`None` 保持低层调用兼容。
+
 `sgs.rules.domain.carduse` 同时提供通用牌使用执行器 `settle_card_use(ctx, ...)`：提交前用 `CommitCard` 检查合法性，非法时不打开 `card_use` 帧也不登记 `CardUse`；合法时先打开 `card_use` 结算帧并登记 `CardUse` 身份，再执行 `CommitCard` 把材料移入 `processing` 并派发 `cards_moved`／`card_committed`，因此提交事件发生在身份与因果帧之后。异步块产出的 `CardUseSettlement` 提供 `effect(target=..., order=..., target_effect=...)` 上下文管理器：打开嵌套 `card_effect` 帧、登记 `CardEffect` 并收集到 `effects`，正常退出时关闭效果，异常退帧时效果保持 pending。生产基本牌、装备与全部生产锦囊的顶层使用已迁移到该执行器；响应性已提交牌由 `open_committed_use`、八卦阵生成虚拟【闪】由 `open_virtual_use` 打开同一 `card_use` 帧与身份，并复用 `CardUseSettlement.effect`，生产规则模块不再直接调用台账的 `open_use`／`open_effect`／`close_effect`。`open_virtual_use` 仅接受带 `generated_by` 且无材料的虚拟逻辑牌。
 
 运行时台账 `resolution_ledger(runtime)` 在创建时安装观察者：每个 `ResolutionLedger.open`／`close` 都调用 `GameRuntime.record_resolution_frame`，以共享记录序号追加 `ResolutionRecord(seq, resolution_id, frame_kind, parent, action)`。帧打开与关闭严格按嵌套顺序进入轨迹（异常退栈仍写 `closed`），`TraceDocument.resolutions` 提供筛选，JSON 序列化/反序列化往返保留该记录；schema 由 v5 升至 v6。独立 `ResolutionLedger()` 没有观察者，不写轨迹。

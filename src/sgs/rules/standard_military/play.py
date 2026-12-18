@@ -17,7 +17,7 @@ from dataclasses import dataclass, replace
 from typing import ClassVar
 
 from sgs.contracts.choice import ChoiceOption, Options
-from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import GameState, Placement, ZoneKind, ZoneRef
 from sgs.rules.domain import (
@@ -29,6 +29,7 @@ from sgs.rules.domain import (
     DamageNature,
     DamageOutcome,
     RecoveryOutcome,
+    ResponsePurpose,
     ResponseStatus,
     RuleContext,
     RuleViolation,
@@ -325,6 +326,9 @@ class ClosedPlayRules:
         reason: str,
         commit_reason: str,
         allow_bagua: bool = True,
+        source_card: CardId | None = None,
+        source_use: CardUseId | None = None,
+        source_effect: CardEffectId | None = None,
     ) -> EvadeResponse:
         """Ask one player for an Evade, offering equipped 八卦阵 judgment first.
 
@@ -346,6 +350,11 @@ class ClosedPlayRules:
             label_prefix="打出",
             reason=reason,
             commit_reason=commit_reason,
+            purpose=ResponsePurpose.EVADE,
+            source_card=source_card,
+            source_use=source_use,
+            source_effect=source_effect,
+            beneficiary=player,
         )
         equipment_offers = equipment_response_offers(
             self.context, request, ignore_armor=not allow_bagua

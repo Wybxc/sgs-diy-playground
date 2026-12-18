@@ -146,7 +146,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from sgs.contracts.choice import ChoiceOption, Optional, Options
-from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import (
     CardEffect,
@@ -157,6 +157,7 @@ from sgs.rules.domain import (
     DamageNature,
     DamageOutcome,
     RecoveryOutcome,
+    ResponsePurpose,
     RuleViolation,
     describe,
     open_committed_use,
@@ -667,6 +668,9 @@ class TrickCardRules(ClosedPlayRules):
                     label_prefix="使用",
                     reason="standard_military.tricks/nullify",
                     commit_reason="standard_military.tricks/use-Nullify",
+                    purpose=ResponsePurpose.NULLIFY,
+                    source_use=target_effect.use,
+                    source_effect=target_effect.id,
                 )
             )
             if response is not None:
@@ -741,7 +745,13 @@ class TrickCardRules(ClosedPlayRules):
             )
 
     async def _resolve_duel_slashes(
-        self, card: CardId, user: PlayerId, target: PlayerId
+        self,
+        card: CardId,
+        user: PlayerId,
+        target: PlayerId,
+        *,
+        source_use: CardUseId,
+        source_effect: CardEffectId,
     ) -> tuple[tuple[DuelSlash, ...], DamageOutcome]:
         """Ask the two Duel participants in turn to actually play a Slash face.
 
@@ -766,6 +776,11 @@ class TrickCardRules(ClosedPlayRules):
                     label_prefix="打出",
                     reason="standard_military.tricks/duel_slash",
                     commit_reason="standard_military.tricks/duel-play-Slash",
+                    purpose=ResponsePurpose.SLASH_PLAY,
+                    source_card=card,
+                    source_use=source_use,
+                    source_effect=source_effect,
+                    beneficiary=responder,
                 )
             )
             if response is None:
@@ -820,7 +835,13 @@ class TrickCardRules(ClosedPlayRules):
             with settlement.effect(target=target) as effect:
                 canceled, nullifications = await self._resolve_nullification(effect)
                 if not canceled:
-                    played, damage = await self._resolve_duel_slashes(card, user, target)
+                    played, damage = await self._resolve_duel_slashes(
+                        card,
+                        user,
+                        target,
+                        source_use=settlement.use.id,
+                        source_effect=effect.id,
+                    )
             if canceled:
                 await self._discard(card, user, summary="Duel canceled; settled to discard")
                 return TrickUseOutcome(
@@ -923,6 +944,9 @@ class TrickCardRules(ClosedPlayRules):
                             options_prompt=response_options_prompt,
                             reason=response_reason,
                             commit_reason=response_commit_reason,
+                            source_card=card,
+                            source_use=settlement.use.id,
+                            source_effect=effect.id,
                         )
                         response = answered.committed
                         evaded = answered.evaded
@@ -939,6 +963,11 @@ class TrickCardRules(ClosedPlayRules):
                                 label_prefix="打出",
                                 reason=response_reason,
                                 commit_reason=response_commit_reason,
+                                purpose=ResponsePurpose.SLASH_PLAY,
+                                source_card=card,
+                                source_use=settlement.use.id,
+                                source_effect=effect.id,
+                                beneficiary=target,
                             )
                         )
                         evaded = response is not None
@@ -1455,6 +1484,9 @@ class TrickCardRules(ClosedPlayRules):
                         reason="standard_military.tricks/borrow_sword_evade",
                         commit_reason="standard_military.tricks/borrow_sword-play-Evade",
                         allow_bagua=not ignores_target_armor,
+                        source_card=physical,
+                        source_use=use.id,
+                        source_effect=effect.id,
                     )
                     response = answered.committed
                     evaded = answered.evaded
@@ -1619,6 +1651,11 @@ class TrickCardRules(ClosedPlayRules):
                             label_prefix="使用",
                             reason="standard_military.tricks/borrow_sword_slash",
                             commit_reason="standard_military.tricks/borrow_sword-use-Slash",
+                            purpose=ResponsePurpose.SLASH_USE,
+                            source_card=card,
+                            source_use=settlement.use.id,
+                            source_effect=effect.id,
+                            beneficiary=target,
                         )
                     )
                     if response is None:

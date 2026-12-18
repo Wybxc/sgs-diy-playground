@@ -29,7 +29,7 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol
 
 from sgs.contracts.choice import ChoiceOption, Optional, Options
-from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.engine.state import ZoneKind, ZoneRef
 
 from .cardplay import _PROVIDER_ARGUMENT, CardOperation, CommittedCard
@@ -41,6 +41,17 @@ if TYPE_CHECKING:
 
     from .carduse import CardUse
     from .context import RuleContext
+
+
+class ResponsePurpose(StrEnum):
+    """Why a response card is being requested, used by context-aware offers."""
+
+    OTHER = "other"
+    EVADE = "evade"
+    NULLIFY = "nullify"
+    SLASH_PLAY = "slash_play"
+    SLASH_USE = "slash_use"
+    DYING_RESCUE = "dying_rescue"
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,6 +66,14 @@ class CardRequest:
     ``{label_prefix}{material}+...（视为{name}）``, with the given prompts;
     ``reason`` is the decision reason and ``commit_reason`` (defaulting to
     ``reason``) is attached to the resulting ``CommitCard``.
+
+    ``purpose`` names why the response is requested and lets offers decide
+    applicability from context instead of card names alone. Production callers
+    also fill the optional causal fields when known: ``source_card`` is the
+    physical card causing the request, ``source_use``/``source_effect`` name
+    the pending domain identities being responded to, and ``beneficiary`` is
+    the player protected by the response. All context fields default to
+    ``None``/``OTHER`` so low-level callers remain compatible.
     """
 
     player: PlayerId
@@ -65,6 +84,11 @@ class CardRequest:
     label_prefix: str
     reason: str
     commit_reason: str | None = None
+    purpose: ResponsePurpose = ResponsePurpose.OTHER
+    source_card: CardId | None = None
+    source_use: CardUseId | None = None
+    source_effect: CardEffectId | None = None
+    beneficiary: PlayerId | None = None
 
     def __post_init__(self) -> None:
         if isinstance(self.player, bool) or not isinstance(self.player, int):
@@ -93,6 +117,20 @@ class CardRequest:
         ):
             msg = "a card request commit reason must be a non-empty string or None"
             raise ValueError(msg)
+        if not isinstance(self.purpose, ResponsePurpose):
+            msg = f"unknown card-request purpose {self.purpose!r}"
+            raise ValueError(msg)
+        for field_name, value in (
+            ("source card", self.source_card),
+            ("source use", self.source_use),
+            ("source effect", self.source_effect),
+            ("beneficiary", self.beneficiary),
+        ):
+            if value is None:
+                continue
+            if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                msg = f"a card request {field_name} must be a positive integer or None"
+                raise ValueError(msg)
 
 
 @dataclass(frozen=True, slots=True)
@@ -291,6 +329,7 @@ __all__ = [
     "CardResponseOffer",
     "ResponseOffer",
     "ResponseOutcome",
+    "ResponsePurpose",
     "ResponseStatus",
     "request_card",
     "request_response",

@@ -732,6 +732,16 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **验证与门禁。** 新增 `tests/test_standard_military_equipment_capabilities.py` 4 项：四张防具均有唯一名称能力且无装备武器返回空；【杀】/区域锦囊无效钩子分发；藤甲火焰加成、白银狮子上限与 `ignore_armor` 绕过；八卦阵 offer 仅在可用时由钩子贡献且忽略防具时为空。既有全部回归通过；全套 **796 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
 
 
+### 78. CardRequest 类型化响应语境与八卦阵 purpose 判定（2026-12-18，生产领域能力，尚未准入）
+
+针对审查指出“`CardRequest` 仍静态、八卦阵等响应提供者只能根据牌名与操作猜测请求语境、生产各处不传递请求来源”的问题，本次为 `CardRequest` 增加类型化目的与因果字段，并让生产请求与八卦阵可用性使用该语境。
+
+- **语境字段。** `sgs.rules.domain.cardrequest` 新增 `ResponsePurpose` 枚举（`OTHER`、`EVADE`、`NULLIFY`、`SLASH_PLAY`、`SLASH_USE`、`DYING_RESCUE`）与 `CardRequest` 可选字段 `purpose`、`source_card`、`source_use`、`source_effect`、`beneficiary`；构造时校验 purpose 枚举与正整数字段（拒绝布尔、非正与错误类型），字段均有兼容默认值。
+- **生产填充与判定。** `ClosedPlayRules._request_evade` 接受来源牌／使用／效果并填充 `EVADE` 语境（基本【杀】、区域【万箭齐发】与借刀强制【杀】均传入）；【无懈可击】请求填 `NULLIFY` 与被抵消效果身份；【决斗】/【南蛮入侵】响应填 `SLASH_PLAY`；借刀目标响应填 `SLASH_USE`；濒死救援填 `DYING_RESCUE` 与濒死受益者。`BaguaResponseOffer.available` 额外要求 `purpose=EVADE`，能力注册表测试验证其他 purpose 不贡献八卦阵 offer。
+- **边界。** 语境目前为请求与 offer 提供静态字段，不含任意类型化载荷扩展、条件剪枝 API、动态 offer 注册、技能提供者上下文或完整正式响应合法性合同；各消费方仍按自身规则读取字段。S0 未冻结与 0/130 门禁不变。
+- **验证与门禁。** 扩展 `tests/test_card_request.py` 构造校验（默认语境、合法语境字段、非法 purpose 与布尔/非正字段拒绝）及 `tests/test_standard_military_equipment_capabilities.py` 的非 EVADE purpose 不贡献八卦阵 offer 断言；全部既有回归通过，全套 **796 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
+
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。

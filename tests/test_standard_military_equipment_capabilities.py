@@ -2,10 +2,19 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import ZoneKind, ZoneRef
-from sgs.rules.domain import CardOperation, CardRequest, DamageNature, RuleContext, is_red
+from sgs.rules.domain import (
+    CardOperation,
+    CardRequest,
+    DamageNature,
+    ResponsePurpose,
+    RuleContext,
+    is_red,
+)
 from sgs.rules.standard_military.capabilities import (
     EQUIPMENT_CAPABILITIES,
     BaguaResponseOffer,
@@ -78,12 +87,15 @@ def test_bagua_response_offer_is_contributed_by_hook_only_when_available() -> No
         options_prompt="请选择要打出的【闪】",
         label_prefix="打出",
         reason="test.response",
+        purpose=ResponsePurpose.EVADE,
     )
 
     offers = equipment_response_offers(context, request)
 
     assert len(offers) == 1 and isinstance(offers[0], BaguaResponseOffer)
     assert equipment_response_offers(context, request, ignore_armor=True) == ()
+    other_purpose = replace(request, purpose=ResponsePurpose.OTHER)
+    assert equipment_response_offers(context, other_purpose) == ()
 
     runtime2, _slash2 = _armor_runtime("仁王盾")
     assert equipment_response_offers(RuleContext.wrap(runtime2), request) == ()

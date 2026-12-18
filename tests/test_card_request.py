@@ -9,7 +9,7 @@ import pytest
 
 from generals.guan_yu import WUSHENG
 from sgs.contracts.choice import ChoiceView, Selection, pick
-from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.engine.errors import DecisionRejectedError
 from sgs.engine.state import Card, ZoneKind, ZoneRef
@@ -18,6 +18,7 @@ from sgs.rules.domain import (
     CardOperation,
     CardRequest,
     LogicalCard,
+    ResponsePurpose,
     RuleContext,
     RuleViolation,
     describe,
@@ -117,6 +118,28 @@ def _request(**overrides: Any) -> CardRequest:
 def test_card_request_validates_constructor_fields() -> None:
     good = _request()
     assert good.commit_reason is None
+    assert good.purpose is ResponsePurpose.OTHER
+    assert (good.source_card, good.source_use, good.source_effect, good.beneficiary) == (
+        None,
+        None,
+        None,
+        None,
+    )
+
+    contextual = _request(
+        purpose=ResponsePurpose.EVADE,
+        source_card=CardId(7),
+        source_use=CardUseId(2),
+        source_effect=CardEffectId(3),
+        beneficiary=P2,
+    )
+    assert contextual.purpose is ResponsePurpose.EVADE
+    assert (contextual.source_card, contextual.source_use, contextual.source_effect) == (
+        CardId(7),
+        CardUseId(2),
+        CardEffectId(3),
+    )
+    assert contextual.beneficiary == P2
 
     for overrides in (
         {"player": True},
@@ -130,6 +153,12 @@ def test_card_request_validates_constructor_fields() -> None:
         {"label_prefix": ""},
         {"reason": ""},
         {"commit_reason": " "},
+        {"purpose": "evade"},
+        {"source_card": True},
+        {"source_card": 0},
+        {"source_use": -1},
+        {"source_effect": "3"},
+        {"beneficiary": False},
     ):
         with pytest.raises(ValueError):
             _request(**overrides)

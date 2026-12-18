@@ -29,6 +29,7 @@ from sgs.rules.domain import (
     CardRequest,
     DyingOutcome,
     DyingRescue,
+    ResponsePurpose,
     RuleContext,
     RuleViolation,
     open_committed_use,
@@ -104,6 +105,8 @@ async def resolve_basic_dying(
                         label_prefix="使用",
                         reason="standard_military.basic/dying_rescue",
                         commit_reason="standard_military.basic/dying-rescue",
+                        purpose=ResponsePurpose.DYING_RESCUE,
+                        beneficiary=target,
                     )
                 )
                 if response is not None:

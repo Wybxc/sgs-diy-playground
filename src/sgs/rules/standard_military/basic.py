@@ -307,6 +307,9 @@ class BasicCardRules(ClosedPlayRules):
                         reason="standard_military.basic/evade",
                         commit_reason="standard_military.basic/play-Evade",
                         allow_bagua=not ignores_target_armor,
+                        source_card=card,
+                        source_use=settlement.use.id,
+                        source_effect=effect.id,
                     )
                     response = answered.committed
                 if invalidated_by is None and answered is not None and answered.evaded:

@@ -31,6 +31,7 @@ from sgs.rules.domain import (
     RecoveryOutcome,
     ResponseOffer,
     ResponseOutcome,
+    ResponsePurpose,
     ResponseStatus,
     RuleContext,
     open_virtual_use,
@@ -141,7 +142,11 @@ class BaguaResponseOffer:
 
     def available(self, ctx: RuleContext, request: CardRequest) -> bool:
         state = ctx._engine.state
-        if "闪" not in request.names or request.operation is not CardOperation.PLAY:
+        if (
+            request.purpose is not ResponsePurpose.EVADE
+            or "闪" not in request.names
+            or request.operation is not CardOperation.PLAY
+        ):
             return False
         return equipped_bagua_card(state, request.player) is not None and bool(
             state.cards_in(ZoneRef(ZoneKind.DECK))
