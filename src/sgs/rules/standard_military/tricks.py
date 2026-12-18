@@ -132,12 +132,13 @@ claim. It implements only the following closed behavior:
   after commitment, no choice is opened and the resolved trick settles with
   no card moved. The trick always settles to discard when its flow finishes.
 
-The slice is closed over unimplemented rules: granted skills, equipment
-outside ``PRODUCTION_EQUIPMENT_KINDS``, judgment-area and removed-zone cards
-and a non-empty processing zone are rejected before commitment. Other tricks,
-skills, different nullification
-variants and recycling the discard pile when the draw pile is short are not
-implemented.
+The slice is closed over unimplemented rules: skill grants without a
+rule-content definition, equipment outside ``PRODUCTION_EQUIPMENT_KINDS``,
+judgment-area and removed-zone cards and a non-empty processing zone are
+rejected before commitment. Defined skills may coexist and execute through the
+runtime; active-skill and view-as conversion entry points remain outside this
+slice. Other tricks, different nullification variants and recycling the
+discard pile when the draw pile is short are not implemented.
 """
 
 from __future__ import annotations

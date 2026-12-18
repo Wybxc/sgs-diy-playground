@@ -7,11 +7,12 @@ rules below and rejects any table state or request outside them:
 * a living player in their own entered ``play`` phase may use a physical
   ``杀``/``火杀``/``雷杀`` from hand against one other living player within
   base attack range one or an equipped supported weapon's range. All three
-  faces share one use per turn in this slice unless an equipped 诸葛连弩
-  removes the limit; no skill or converted card can alter it. The face selects the
-  typed damage nature and requests one base damage, or two after method-1
-  ``酒``. Only an actual physical ``闪`` played from the target's hand avoids
-  it; target policy may decline. Otherwise typed damage is settled through the
+  faces share one use per turn in this slice unless an equipped 诸葛连弩 or an
+  installed static ``strike_limit`` modifier removes it; converted cards are
+  not yet offered by this slice. The face selects the typed damage nature and
+  requests one base damage, or two after method-1 ``酒``. Only an actual
+  physical ``闪`` played from the target's hand avoids it; target policy may
+  decline. Otherwise typed damage is settled through the
   domain operation and the Slash is discarded. Lethal damage enters the
   production dying slice in ``dying.py``: successive physical 桃 or dying-self
   酒 method-2 rescues may restore health, otherwise confirmed death runs the
@@ -48,10 +49,13 @@ Every effective card enters ``processing`` through the shared ``CommitCard``
 operation and leaves for ``discard`` only when its own flow settles. No card
 is moved or usage recorded when a pre-use legality check rejects. The slice
 is intentionally closed over unimplemented rules: equipment outside
-``PRODUCTION_EQUIPMENT_KINDS``, judgment-zone or removed-zone cards, any
-granted skills, pending processing cards, converted uses, other cards and
-multi-target responses are rejected. Dying skills, identity rewards and
-victory windows are not part of the rescue slice. Those restrictions make
+``PRODUCTION_EQUIPMENT_KINDS``, judgment-zone or removed-zone cards, skill
+grants without a rule-content definition, pending processing cards, converted
+uses, other cards and multi-target responses are rejected. Defined skill
+grants may coexist and installed triggers/modifiers execute through the same
+runtime during card resolution; active-skill and view-as conversion entry
+points remain outside this slice. Dying skills, identity rewards and victory
+windows are not part of the rescue slice. Those restrictions make
 the narrow behavior executable and testable; they do not freeze S0 or count as
 coverage of any complete card obligation.
 """

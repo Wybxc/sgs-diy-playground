@@ -1,14 +1,16 @@
 """Shared fail-closed guards for the production play-phase card slices.
 
 ``sgs.rules.standard_military.basic`` and ``sgs.rules.standard_military.tricks``
-execute closed slices of the target deck on an empty-``RuleBook`` production
-runtime. Until granted skills, equipment other than the supported armor,
-weapons and mounts, judgment areas, removed cards and pending settlements are
-implemented, both slices reject such table states before any card is
-committed. This module centralizes those guards, the production dying profile
-binding, the shared Evade request with optional 八卦阵 judgment, the chained
-status/pure-production damage follow-up helper, and the common discard helper.
-It defines no card face, no effect and changes neither S0 nor admission.
+execute closed slices of the target deck on production runtimes. ``TableValidator``
+separates structural table completeness from per-action legality: unsupported
+equipment shapes, judgment/removed-zone cards, pending processing and granted
+skills without a rule-content definition are rejected before any card is
+committed, while defined skills may coexist and execute through the installed
+rule source and runtime triggers. This module also centralizes the production
+dying profile binding, the shared Evade request with optional 八卦阵 judgment,
+the chained status/pure-production damage follow-up helper, and the common
+discard helper. It defines no card face, no effect and changes neither S0 nor
+admission.
 """
 
 from __future__ import annotations
@@ -289,33 +291,34 @@ class EvadeResponse:
     virtual_use: CardUse | None = None
 
 
-class ClosedPlayRules:
-    """Base guard set shared by the production play-phase card slices."""
+class TableValidator:
+    """Check structural completeness and closed-slice table compatibility.
 
-    violation: ClassVar[type[RuleViolation]] = RuleViolation
-    namespace: ClassVar[str] = "standard_military.play"
+    This component validates the *table*: a rule-content definition must exist
+    for every granted skill, no earlier paid commitment may still be pending in
+    processing, equipment zones may contain only one supported card per slot,
+    and judgment/removed zones must be empty. It deliberately does not decide
+    whether a particular action is legal (phase, actor, hand, range, limits);
+    those checks remain with each card/skill rule. Defined skills may coexist
+    on the table and execute through the installed rule content and runtime
+    triggers instead of making every card use fail.
+    """
 
-    def __init__(self, runtime: GameRuntime) -> None:
+    def __init__(
+        self,
+        runtime: GameRuntime,
+        violation: type[RuleViolation] = RuleViolation,
+    ) -> None:
         if not isinstance(runtime, GameRuntime):
-            msg = "card rules need a GameRuntime"
+            msg = "table validation needs a GameRuntime"
             raise TypeError(msg)
         self.runtime = runtime
-        self.context = RuleContext(
-            runtime,
-            dying=resolve_basic_dying,
-            damage_resolver=resolve_standard_military_damage,
-            query_provider=StandardMilitaryQueryProvider(runtime.triggers),
-        )
+        self.violation = violation
 
-    @property
-    def _state(self) -> GameState:
-        return self.runtime.state
+    def validate(self) -> None:
+        """Reject table states outside the production slice without mutating."""
 
-    def _require_supported_table(self) -> None:
-        state = self._state
-        if state.current_player is None:
-            msg = "card use requires an entered play phase"
-            raise self.violation(msg)
+        state = self.runtime.state
         for player in state.players.values():
             for grant in player.skills:
                 lookup = getattr(self.runtime.triggers, "definition", None)
@@ -325,14 +328,11 @@ class ClosedPlayRules:
                         definition = lookup(grant.skill)
                     except Exception:
                         definition = None
-                if (
-                    definition is None
-                    or definition.triggers
-                    or definition.view_as is not None
-                    or definition.active is not None
-                    or not definition.modifiers
-                ):
-                    msg = "this production slice does not execute granted skills"
+                if definition is None:
+                    msg = (
+                        "this production slice does not execute granted skills "
+                        "without a rule-content definition"
+                    )
                     raise self.violation(msg)
         if state.cards_in(ZoneRef(ZoneKind.PROCESSING)):
             msg = "processing is not empty; an earlier paid commitment has not settled"
@@ -362,6 +362,36 @@ class ClosedPlayRules:
                         "or removed-zone card behavior"
                     )
                     raise self.violation(msg)
+
+
+class ClosedPlayRules:
+    """Base guard set shared by the production play-phase card slices."""
+
+    violation: ClassVar[type[RuleViolation]] = RuleViolation
+    namespace: ClassVar[str] = "standard_military.play"
+
+    def __init__(self, runtime: GameRuntime) -> None:
+        if not isinstance(runtime, GameRuntime):
+            msg = "card rules need a GameRuntime"
+            raise TypeError(msg)
+        self.runtime = runtime
+        self.context = RuleContext(
+            runtime,
+            dying=resolve_basic_dying,
+            damage_resolver=resolve_standard_military_damage,
+            query_provider=StandardMilitaryQueryProvider(runtime.triggers),
+        )
+        self.table = TableValidator(runtime, self.violation)
+
+    @property
+    def _state(self) -> GameState:
+        return self.runtime.state
+
+    def _require_supported_table(self) -> None:
+        if self._state.current_player is None:
+            msg = "card use requires an entered play phase"
+            raise self.violation(msg)
+        self.table.validate()
 
     def _require_play_card(self, user: PlayerId, card: CardId, allowed: frozenset[str]) -> str:
         state = self._state
@@ -770,6 +800,7 @@ __all__ = [
     "ClosedPlayRules",
     "EvadeResponse",
     "StandardMilitaryQueryProvider",
+    "TableValidator",
     "armor_damage_cap",
     "armor_fire_bonus",
     "armor_invalidates_area_trick_card",
