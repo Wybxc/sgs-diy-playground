@@ -13,14 +13,20 @@ of a converted offer.
 Converted offers come from the rule source's ``virtual_cards`` protocol for
 the player's existing skill grants (the same offers :class:`CommitCard`
 revalidates); no rule source or provider means physical candidates only.
-Response attempts that may fail or produce further choices (such as an armor
-judgment) are not modeled here.
+
+``ResponseOffer`` and :func:`request_response` generalize attempt-style
+responses (such as an armor judgment that may succeed, fail or produce a
+virtual card): each offer checks availability, executes its own decisions and
+returns a typed outcome. The calling rule decides offer order and whether an
+unsuccessful attempt continues to later offers; ``CardResponseOffer`` adapts
+the physical/converted request above into that protocol.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from enum import StrEnum
+from typing import TYPE_CHECKING, Any, Protocol
 
 from sgs.contracts.choice import ChoiceOption, Optional, Options
 from sgs.contracts.ids import CardId, PlayerId, SkillId
@@ -33,6 +39,7 @@ from .errors import RuleViolation
 if TYPE_CHECKING:
     from sgs.engine.state import GameState
 
+    from .carduse import CardUse
     from .context import RuleContext
 
 
@@ -203,4 +210,88 @@ async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard 
     )
 
 
-__all__ = ["CardRequest", "request_card"]
+class ResponseStatus(StrEnum):
+    """Outcome kind of one response offer or the full response pipeline."""
+
+    COMMITTED = "committed"
+    GENERATED = "generated"
+    ATTEMPT_FAILED = "attempt_failed"
+    DECLINED = "declined"
+    UNAVAILABLE = "unavailable"
+
+
+@dataclass(frozen=True, slots=True)
+class ResponseOutcome:
+    """Typed result of a response offer attempt.
+
+    ``COMMITTED`` carries a physical/converted ``CommittedCard``;
+    ``GENERATED`` carries a material-less virtual ``CardUse``; ``ATTEMPT_FAILED``
+    means the offer ran but did not produce a response and later offers may be
+    tried; ``DECLINED`` means the player explicitly declined a usable response;
+    ``UNAVAILABLE`` means no offered response was available.
+    """
+
+    status: ResponseStatus
+    committed: CommittedCard | None = None
+    virtual_use: CardUse | None = None
+
+
+class ResponseOffer(Protocol):
+    """One ordered response capability for a :class:`CardRequest`."""
+
+    def available(self, ctx: RuleContext, request: CardRequest) -> bool: ...
+
+    async def offer(self, ctx: RuleContext, request: CardRequest) -> ResponseOutcome: ...
+
+
+@dataclass(frozen=True, slots=True)
+class CardResponseOffer:
+    """Physical/converted hand-card offer backed by :func:`request_card`."""
+
+    def available(self, ctx: RuleContext, request: CardRequest) -> bool:
+        return bool(_offers(ctx, request))
+
+    async def offer(self, ctx: RuleContext, request: CardRequest) -> ResponseOutcome:
+        committed = await request_card(ctx, request)
+        if committed is None:
+            return ResponseOutcome(ResponseStatus.DECLINED)
+        return ResponseOutcome(ResponseStatus.COMMITTED, committed=committed)
+
+
+async def request_response(
+    ctx: RuleContext,
+    request: CardRequest,
+    offers: tuple[ResponseOffer, ...],
+) -> ResponseOutcome:
+    """Try offers in caller-provided order until one responds or declines.
+
+    Unavailable offers are skipped. An ``ATTEMPT_FAILED`` result continues to
+    the next offer; a committed, generated, declined or final exhausted result
+    ends the pipeline. The caller remains responsible for offer ordering and
+    any rule-specific observation attached to an offer object.
+    """
+
+    if not isinstance(offers, tuple):
+        msg = "response offers must be a tuple"
+        raise ValueError(msg)
+    for offer in offers:
+        if not offer.available(ctx, request):
+            continue
+        outcome = await offer.offer(ctx, request)
+        if outcome.status is ResponseStatus.ATTEMPT_FAILED:
+            continue
+        if outcome.status is ResponseStatus.UNAVAILABLE:
+            continue
+        return outcome
+    return ResponseOutcome(ResponseStatus.UNAVAILABLE)
+
+
+__all__ = [
+    "CardRequest",
+    "CardResponseOffer",
+    "ResponseOffer",
+    "ResponseOutcome",
+    "ResponseStatus",
+    "request_card",
+    "request_response",
+]

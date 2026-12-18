@@ -338,7 +338,11 @@ def test_borrow_sword_forced_slash_offers_victim_equipped_bagua_judgment() -> No
 
     forced = outcome.slash
     assert forced is not None and forced.evaded
-    assert forced.evade is None and forced.response_use is None
+    assert forced.evade is None and forced.response_use is not None
+    assert forced.response_use.logical.name == EVADE
+    assert forced.response_use.logical.operation is CardOperation.PLAY
+    assert forced.response_use.logical.materials == ()
+    assert forced.response_use.logical.generated_by == BAGUA
     assert forced.bagua is not None
     assert (forced.bagua.owner, forced.bagua.armor_card) == (P3, bagua)
     assert forced.bagua.judgment_card == judgment

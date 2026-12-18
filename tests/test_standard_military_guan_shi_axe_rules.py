@@ -197,7 +197,10 @@ def test_guan_shi_axe_forces_damage_after_red_bagua_virtual_evade() -> None:
 
     assert outcome.status is BasicUseStatus.DAMAGED
     assert outcome.damage is not None and outcome.damage.dealt == 1
-    assert outcome.response is None and outcome.response_use is None
+    assert outcome.response is None and outcome.response_use is not None
+    assert outcome.response_use.logical.name == "闪"
+    assert outcome.response_use.logical.materials == ()
+    assert outcome.response_use.logical.generated_by == BAGUA
     assert outcome.bagua is not None
     assert outcome.bagua.judgment_card == judgment and outcome.bagua.produced_evade
     assert outcome.forced_by == AXE

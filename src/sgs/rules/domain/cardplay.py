@@ -60,7 +60,10 @@ class LogicalCard:
     and an effective name equal to that physical card's printed name. A
     converted commitment comes from one existing skill grant's view-as offer;
     its materials can be physical cards in the owner's hand or equipment zone.
-    The value contains no mutable game state and grants no further actions.
+    A generated virtual card (for example 八卦阵's red-judgment virtual 闪)
+    carries ``generated_by`` and no materials; it is a ``CardUse`` identity
+    without a ``CommitCard`` commitment. The value contains no mutable game
+    state and grants no further actions.
     """
 
     name: str
@@ -68,10 +71,11 @@ class LogicalCard:
     materials: tuple[CardId, ...]
     source_skill: SkillId | None = None
     source_instance: int | None = None
+    generated_by: str | None = None
 
     @property
     def virtual(self) -> bool:
-        return self.source_skill is not None
+        return self.source_skill is not None or self.generated_by is not None
 
 
 @dataclass(frozen=True, slots=True)

@@ -942,6 +942,7 @@ class TrickCardRules(ClosedPlayRules):
                         )
                         continue
                     bagua: BaguaJudgment | None = None
+                    response_use: CardUse | None = None
                     if armor_evade:
                         answered = await self._request_evade(
                             target,
@@ -953,6 +954,7 @@ class TrickCardRules(ClosedPlayRules):
                         response = answered.committed
                         evaded = answered.evaded
                         bagua = answered.bagua
+                        response_use = answered.virtual_use
                     else:
                         response = await self.context.request_card(
                             CardRequest(
@@ -968,7 +970,6 @@ class TrickCardRules(ClosedPlayRules):
                         )
                         evaded = response is not None
                     if evaded:
-                        response_use: CardUse | None = None
                         chosen: CardId | None = None
                         if response is not None:
                             chosen = response.logical.materials[0]
@@ -1524,6 +1525,7 @@ class TrickCardRules(ClosedPlayRules):
                     response = answered.committed
                     evaded = answered.evaded
                     bagua = answered.bagua
+                    response_use = answered.virtual_use
                     if evaded:
                         if response is not None:
                             evade_card = response.logical.materials[0]

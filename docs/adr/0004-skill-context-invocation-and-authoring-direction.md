@@ -673,6 +673,15 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **边界。** 本次只统一最终 `distance`／`attack_range`／`in_attack_range` 查询；`CanUseCard`、`CanTarget`、`ResponseRequirement` 等完整合法性/请求语境查询尚未实现，生产规则仍保留部分目标合法性内联检查；未安装 provider 的夹具/领域查询语义不变，装备效果注册表仍待后续。S0 未冻结与 0/130 门禁不变。
 - **验证与门禁。** 新增 `tests/test_standard_military_rule_query.py` 2 项：生产 provider 对通用上下文返回武器射程、进攻/防御坐骑定向距离，而显式无 provider 的 `RuleQuery(state)` 保持基础值；`in_attack_range` 组合坐骑与武器范围且不同玩家互不影响。既有 778 项全部通过，全套 **780 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
 
+### 72. 统一 ResponseOffer 尝试型响应管线与八卦阵虚拟【闪】身份（2026-12-18，生产领域能力，尚未准入）
+
+针对审查指出“`_request_evade` 特判八卦阵、尝试型响应未进入统一协议、红判虚拟【闪】没有与实体【闪】一致的 `CardUse` 身份”的问题，本次建立通用响应 offer 协议并把八卦阵接入为第一个尝试型 offer。
+
+- **响应协议。** `sgs.rules.domain.cardrequest` 新增 `ResponseStatus`（`COMMITTED`／`GENERATED`／`ATTEMPT_FAILED`／`DECLINED`／`UNAVAILABLE`）、`ResponseOutcome(status, committed, virtual_use)`、`ResponseOffer` 协议（`available(ctx, request)` 与异步 `offer(ctx, request)`）以及 `request_response(ctx, request, offers)`：按调用方给出的顺序尝试，跳过不可用 offer，`ATTEMPT_FAILED` 继续后续 offer，提交/生成/拒绝或耗尽结束。`CardResponseOffer` 把既有物理/转化 `request_card` 适配为 offer；原 `request_card` API 保持不变。
+- **八卦阵迁移。** `ClosedPlayRules._request_evade` 改为按顺序组装 `(BaguaResponseOffer(可选), CardResponseOffer())` 并调用 `request_response`；保持原确认文案、按钮、原因、红色判定成功／黑色失败后继续物理【闪】及拒绝后继续的原行为。红判生成虚拟【闪】时通过 `LogicalCard(generated_by="八卦阵", materials=())` 创建无材料虚拟牌身份，并在八卦阵效果下打开嵌套 `card_use` 帧与 `CardUse`；`EvadeResponse.virtual_use` 记录它，基本牌【杀】、借刀杀人强制【杀】与【万箭齐发】结果中的 `response_use` 在虚拟【闪】路径也记录该身份（物理【闪】路径仍记录实体 `CardUse`）。`BaguaResponseOffer.judgment` 保存本次实际判定的 `BaguaJudgment`。`LogicalCard.virtual` 现在同时覆盖技能转化牌与 `generated_by` 虚拟牌。
+- **边界。** 本次只迁移八卦阵这一种尝试型响应；其他技能/装备响应 provider 的发现与注册、完整请求语境（主动使用/借刀要求/濒死等）、可用性剪枝、响应后的统一结算仍待后续；`CardRequest` 本身仍不携带完整语境，声明式技能 offer 尚未接入。`CardResponseOffer` 对物理与转化牌的候选发现仍委托既有 `request_card`。S0 未冻结与 0/130 门禁不变。
+- **验证与门禁。** 更新既有八卦阵/借刀杀人/贯石斧红判断言以记录虚拟 `CardUse`；新增 `tests/test_response_offers.py` 3 项：八卦阵红判虚拟【闪】的 `CardUse` 身份、无材料/来源与嵌套 `card_use` 父链；`request_response` 顺序执行并在 `ATTEMPT_FAILED` 后继续提交实体闪；不可用跳过及 `DECLINED` 停止。全套 **783 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。

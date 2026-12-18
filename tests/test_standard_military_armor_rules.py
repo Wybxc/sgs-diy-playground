@@ -18,7 +18,7 @@ from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import DecisionRecord, EventRecord
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import ZoneKind, ZoneRef
-from sgs.rules.domain import Resolution, describe, is_red
+from sgs.rules.domain import CardOperation, Resolution, describe, is_red
 from sgs.rules.standard_military.basic import (
     SLASH,
     BasicCardRules,
@@ -142,7 +142,12 @@ def test_bagua_red_judgment_evades_slash_without_consuming_hand_or_armor() -> No
     outcome = drive(runtime, basic.use_slash(P1, slash, P2))
 
     assert outcome.status is BasicUseStatus.EVADED
-    assert outcome.response is None and outcome.response_use is None
+    assert outcome.response is None and outcome.response_use is not None
+    virtual_use = outcome.response_use
+    assert virtual_use.logical.name == EVADE
+    assert virtual_use.logical.operation is CardOperation.PLAY
+    assert virtual_use.logical.materials == () and virtual_use.logical.generated_by == "八卦阵"
+    assert virtual_use.logical.virtual and virtual_use.user == P2
     assert outcome.damage is None
     assert outcome.bagua is not None
     assert outcome.bagua.owner == P2 and outcome.bagua.armor_card == bagua
@@ -287,7 +292,11 @@ def test_archery_evade_request_offers_bagua_red_judgment_virtual_evade() -> None
     assert outcome.status is TrickUseStatus.RESOLVED
     (result,) = outcome.results
     assert not result.canceled
-    assert result.evade is None and result.response_use is None and result.damage is None
+    assert result.evade is None and result.damage is None
+    assert result.response_use is not None
+    assert result.response_use.logical.name == EVADE
+    assert result.response_use.logical.materials == ()
+    assert result.response_use.logical.generated_by == "八卦阵"
     assert result.bagua is not None and result.bagua.armor_card == bagua
     assert result.bagua.judgment_card == judgment
     assert result.bagua.red and result.bagua.produced_evade

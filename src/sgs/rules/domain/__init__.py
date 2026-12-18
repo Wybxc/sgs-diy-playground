@@ -19,7 +19,15 @@ from .cardplay import (
     CommittedCard,
     LogicalCard,
 )
-from .cardrequest import CardRequest, request_card
+from .cardrequest import (
+    CardRequest,
+    CardResponseOffer,
+    ResponseOffer,
+    ResponseOutcome,
+    ResponseStatus,
+    request_card,
+    request_response,
+)
 from .cards import RED_SUITS, SUIT_SYMBOLS, Suit, describe, is_red
 from .carduse import CardEffect, CardUse, CardUseLedger
 from .context import RuleContext
@@ -71,6 +79,7 @@ __all__ = [
     "CardEffect",
     "CardOperation",
     "CardRequest",
+    "CardResponseOffer",
     "CardUse",
     "CardUseLedger",
     "Cardinality",
@@ -102,6 +111,9 @@ __all__ = [
     "RecoveryOutcome",
     "Resolution",
     "ResolutionLedger",
+    "ResponseOffer",
+    "ResponseOutcome",
+    "ResponseStatus",
     "RuleContext",
     "RuleQuery",
     "RuleQueryProvider",
@@ -114,6 +126,7 @@ __all__ = [
     "is_red",
     "option",
     "request_card",
+    "request_response",
     "resolution_ledger",
     "reveal_hand_card",
     "select",

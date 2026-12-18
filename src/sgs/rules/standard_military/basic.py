@@ -128,11 +128,12 @@ class BasicUseOutcome:
     identities in resolution order. ``response`` is the target's separately
     committed physical Evade when one was played, and ``response_use`` is the
     target-less ``CardUse`` opened for that ``PLAY`` in its own ``card_use``
-    resolution frame under this Slash's effect frame. ``bagua`` records an
-    accepted optional 八卦阵 judgment when the target had one equipped and
-    chose to judge; a red judgment evades without ``response`` or
-    ``response_use``, while a black one continues to the ordinary Evade
-    request and may still be followed by damage.
+    resolution frame under this Slash's effect frame; for a red 八卦阵 virtual
+    Evade it is the generated material-less ``闪`` ``CardUse`` while
+    ``response`` remains ``None``. ``bagua`` records an accepted optional
+    八卦阵 judgment when the target had one equipped and chose to judge; a
+    black judgment continues to the ordinary Evade request and may still be
+    followed by damage.
     ``damage`` or ``recovery`` is present for the corresponding outcome.
     ``wine_bonus`` reports the points supplied by method-1 Wine: one on the
     arming use and on the next Slash that consumed it (even when evaded),
@@ -313,7 +314,7 @@ class BasicCardRules(ClosedPlayRules):
                     )
                     response = answered.committed
                 if invalidated_by is None and answered is not None and answered.evaded:
-                    response_use = None
+                    response_use = answered.virtual_use
                     if response is not None:
                         evade = response.logical.materials[0]
                         with resolutions.frame("card_use") as play_frame:

@@ -23,13 +23,19 @@ from sgs.engine.state import GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     CardOperation,
     CardRequest,
+    CardResponseOffer,
+    CardUse,
     CommittedCard,
     DamageNature,
     DamageOutcome,
+    LogicalCard,
     RecoveryOutcome,
+    ResponseOutcome,
+    ResponseStatus,
     RuleContext,
     RuleViolation,
     describe,
+    request_response,
 )
 from sgs.rules.domain.cards import is_red
 
@@ -242,14 +248,72 @@ class EvadeResponse:
     """Outcome of one production Evade request with optional 八卦阵 attempt.
 
     ``committed`` is the physical Evade committed as ``PLAY`` when one was
-    actually played; ``bagua`` records an accepted optional 八卦阵 judgment
-    (``produced_evade`` true only for a red result); ``evaded`` is true when
-    either the red judgment or a physical Evade answered the request.
+    actually played; ``virtual_use`` is the material-less ``CardUse`` opened
+    for a red 八卦阵 judgment's virtual Evade; ``bagua`` records an accepted
+    optional 八卦阵 judgment (``produced_evade`` true only for a red result);
+    ``evaded`` is true when either the red judgment or a physical Evade
+    answered the request.
     """
 
     committed: CommittedCard | None = None
     bagua: BaguaJudgment | None = None
     evaded: bool = False
+    virtual_use: CardUse | None = None
+
+
+@dataclass(slots=True)
+class BaguaResponseOffer:
+    """Attempt-response offer for one equipped 八卦阵.
+
+    It implements the generic ``ResponseOffer`` protocol while keeping its
+    rule-specific confirmation, judgment and virtual Evade ``CardUse``
+    identity. A declined activation or black judgment returns
+    ``ATTEMPT_FAILED`` so the caller's ordered pipeline can continue; each
+    attempt stores any performed judgment on ``judgment``.
+    """
+
+    judgment: BaguaJudgment | None = None
+
+    def available(self, ctx: RuleContext, request: CardRequest) -> bool:
+        state = ctx._engine.state
+        if "闪" not in request.names or request.operation is not CardOperation.PLAY:
+            return False
+        return equipped_bagua_card(state, request.player) is not None and bool(
+            state.cards_in(ZoneRef(ZoneKind.DECK))
+        )
+
+    async def offer(self, ctx: RuleContext, request: CardRequest) -> ResponseOutcome:
+        state = ctx._engine.state
+        player = request.player
+        armor_card = equipped_bagua_card(state, player)
+        if armor_card is None:  # pragma: no cover - checked by available
+            return ResponseOutcome(ResponseStatus.UNAVAILABLE)
+        accepted = await ctx.confirm(
+            player,
+            "是否发动【八卦阵】进行判定？若判定结果为红色，视为打出一张【闪】。",
+            reason=BAGUA_REASON,
+            accept_label="发动八卦阵",
+            decline_label="不发动",
+        )
+        if not accepted:
+            return ResponseOutcome(ResponseStatus.ATTEMPT_FAILED)
+        judged = await ctx.judge(player, reason="八卦阵")
+        red = is_red(judged)
+        self.judgment = BaguaJudgment(player, armor_card, judged.id, red, red)
+        if not red:
+            return ResponseOutcome(ResponseStatus.ATTEMPT_FAILED)
+        with ctx.resolutions.frame("card_use") as use_frame:
+            virtual_use = ctx.card_uses.open_use(
+                LogicalCard(
+                    "闪",
+                    CardOperation.PLAY,
+                    (),
+                    generated_by="八卦阵",
+                ),
+                player,
+                resolution=use_frame.id,
+            )
+        return ResponseOutcome(ResponseStatus.GENERATED, virtual_use=virtual_use)
 
 
 class ClosedPlayRules:
@@ -353,36 +417,25 @@ class ClosedPlayRules:
         no judgment is offered.
         """
 
-        state = self._state
-        armor_card = equipped_bagua_card(state, player)
-        bagua: BaguaJudgment | None = None
-        if allow_bagua and armor_card is not None and state.cards_in(ZoneRef(ZoneKind.DECK)):
-            accepted = await self.context.confirm(
-                player,
-                "是否发动【八卦阵】进行判定？若判定结果为红色，视为打出一张【闪】。",
-                reason=BAGUA_REASON,
-                accept_label="发动八卦阵",
-                decline_label="不发动",
-            )
-            if accepted:
-                judged = await self.context.judge(player, reason="八卦阵")
-                red = is_red(judged)
-                bagua = BaguaJudgment(player, armor_card, judged.id, red, red)
-                if red:
-                    return EvadeResponse(bagua=bagua, evaded=True)
-        response = await self.context.request_card(
-            CardRequest(
-                player=player,
-                names=frozenset(("闪",)),
-                operation=CardOperation.PLAY,
-                prompt=prompt,
-                options_prompt=options_prompt,
-                label_prefix="打出",
-                reason=reason,
-                commit_reason=commit_reason,
-            )
+        request = CardRequest(
+            player=player,
+            names=frozenset(("闪",)),
+            operation=CardOperation.PLAY,
+            prompt=prompt,
+            options_prompt=options_prompt,
+            label_prefix="打出",
+            reason=reason,
+            commit_reason=commit_reason,
         )
-        return EvadeResponse(response, bagua, response is not None)
+        bagua_offer = BaguaResponseOffer() if allow_bagua else None
+        offers = ((bagua_offer,) if bagua_offer is not None else ()) + (CardResponseOffer(),)
+        result = await request_response(self.context, request, offers)
+        bagua = None if bagua_offer is None else bagua_offer.judgment
+        if result.status is ResponseStatus.GENERATED:
+            return EvadeResponse(bagua=bagua, evaded=True, virtual_use=result.virtual_use)
+        if result.status is ResponseStatus.COMMITTED:
+            return EvadeResponse(result.committed, bagua, True)
+        return EvadeResponse(bagua=bagua, evaded=False)
 
     def _set_chained(self, player: PlayerId, chained: bool) -> None:
         current = self.runtime.mark(player, CHAIN_NAMESPACE, CHAIN_KEY)
@@ -637,6 +690,7 @@ __all__ = [
     "CHAIN_NAMESPACE",
     "PRODUCTION_EQUIPMENT_KINDS",
     "STANDARD_MILITARY_QUERY_PROVIDER",
+    "BaguaResponseOffer",
     "ClosedPlayRules",
     "EvadeResponse",
     "StandardMilitaryQueryProvider",
