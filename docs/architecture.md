@@ -68,6 +68,8 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 `RuleContext` 的运行时级 provider 也承载 `RuleQuery`：`query_provider` 安装后 `RuleQuery.distance`／`attack_range` 委托给规则集（标准军争使用 `StandardMilitaryQueryProvider` 计算坐骑定向距离与武器打印范围），生产牌切片与同一运行时的技能上下文共享最终查询口径，无 provider 的领域上下文保持基础语义。
 
+生产装备的失去时机由 `sgs.rules.standard_military.capabilities` 的能力注册表集中处理：`EQUIPMENT_LOSS_CAPABILITIES` 以装备牌名为键保存 `EquipmentLossCapability`（首个注册项为【白银狮子】`RecoverOnLossCapability(1)`），`resolve_equipment_loss` 依次运行匹配能力。`ClosedPlayRules._move_cards` 包裹全部生产移牌，在移牌与 `cards_moved` 等公共事件完成后识别原装备区中离开的实体牌并触发对应能力，向上返回回复结果；各牌面路径不再自行判断【白银狮子】或重复调用回复。
+
 `sgs.rules.standard_military.basic` 是直接运行在目标牌面、空规则簿运行时上的规则层生产代码，不是模拟层 `BasicUsePrototype` 的入口。`BasicCardRules` 只通过 `GameRuntime` 与 `RuleContext` 操作状态：实体三杀面按存活座次基础距离 1 选择一名其他角色，提交后由目标的实体【闪】`PLAY` 抵消或走领域非致命类型化伤害；【酒】法①每回合一次为下一张已提交的【杀】+1 基础伤害（被闪也消耗、跨回合失效）；【桃】仅为出牌阶段受伤本人回复 1。成功使用都经 `CommitCard` 进入公共处理区并留下提交事实，再在对应结算后移入弃牌堆；次数记入按玩家/回合/规则键隔离的引擎标记。
 
 该切片对未实现语义封闭：有技能授予、任何装备/判定/移除区牌、未清空的处理区或超出切片范围的牌均拒绝。致死伤害经注入的真实 `RuleContext(dying=...)` 进入 `sgs.rules.standard_military.dying.resolve_basic_dying`：按当前回合角色起存活座位序询问实体【桃】（濒死者本人还可用【酒】法②），响应牌经 `CommitCard` 提交、领域回复1后结算弃牌；仍非正则从实际用牌者重开窗口，耗尽后走共享低层死亡清理。这里没有导入模拟原型或夹具档案，也不含身份奖惩/胜负。它证明了规则层可以直接使用共享内核和真实物理牌面执行受测试的行为链；仍未建模完整牌生命周期、其他牌面、通用结算窗口或正式身份模式，不构成任何正式义务覆盖，S0 仍未冻结。

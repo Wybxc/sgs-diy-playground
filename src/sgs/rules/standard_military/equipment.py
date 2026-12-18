@@ -34,7 +34,7 @@ from sgs.rules.domain import (
     RuleViolation,
 )
 
-from .play import PRODUCTION_EQUIPMENT_KINDS, ClosedPlayRules, armor_loss_recovery
+from .play import PRODUCTION_EQUIPMENT_KINDS, ClosedPlayRules
 
 BAGUA = "八卦阵"
 GUDINGDAO = "古锭刀"
@@ -125,22 +125,15 @@ class EquipmentCardRules(ClosedPlayRules):
                 effect = ledger.open_effect(use, target=user, resolution=effect_frame.id)
                 recovery: RecoveryOutcome | None = None
                 if replaced is not None:
-                    recovery_amount = armor_loss_recovery(state, replaced)
-                    await self.runtime.move_cards(
+                    recoveries = await self._move_cards(
                         (replaced,),
                         ZoneRef(ZoneKind.DISCARD),
                         reason=f"standard_military.equipment/replaced-{slot}",
                         actor=user,
                     )
-                    owner = state.players[user]
-                    if recovery_amount and owner.health < owner.max_health:
-                        recovery = await self.context.recover_health(
-                            user,
-                            recovery_amount,
-                            reason="standard_military.equipment/Silver Lion loss recovery",
-                            actor=user,
-                        )
-                await self.runtime.move_cards(
+                    if recoveries:
+                        recovery = recoveries[-1]
+                await self._move_cards(
                     (card,),
                     ZoneRef(ZoneKind.EQUIPMENT, user),
                     reason=f"standard_military.equipment/{reason_name} equipped",

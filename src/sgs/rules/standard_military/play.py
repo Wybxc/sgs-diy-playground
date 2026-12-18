@@ -19,7 +19,7 @@ from typing import ClassVar
 from sgs.contracts.choice import ChoiceOption, Options
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.runtime import GameRuntime
-from sgs.engine.state import GameState, ZoneKind, ZoneRef
+from sgs.engine.state import GameState, Placement, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     CardOperation,
     CardRequest,
@@ -43,11 +43,10 @@ from .armor import (
     BaguaJudgment,
     armor_invalidates_area_trick,
     armor_invalidates_slash,
-    armor_profile,
     equipped_bagua_card,
     equipped_production_armor,
-    is_production_armor,
 )
+from .capabilities import resolve_equipment_loss
 from .dying import resolve_basic_dying
 from .geometry import (
     EquipmentGeometryError,
@@ -125,15 +124,6 @@ def armor_damage_cap(state: GameState, target: PlayerId) -> int | None:
 
     armor = equipped_production_armor(state, target)
     return None if armor is None else armor.max_damage_per_instance
-
-
-def armor_loss_recovery(state: GameState, card: CardId) -> int:
-    """Return the recovery amount when this physical armor card leaves equipment."""
-
-    name = state.cards[card].name
-    if not is_production_armor(name):
-        return 0
-    return armor_profile(name).recovers_on_loss
 
 
 @dataclass(frozen=True, slots=True)
@@ -510,32 +500,24 @@ class ClosedPlayRules:
                 Options(f"请选择要弃置的目标第{index + 1}张牌", options),
                 reason="standard_military.weapon/hanbing_sword_choice",
             )
-            if chosen in held and chosen in state.hand(target):
-                was_equipment = False
-            elif chosen in equipped and chosen in state.cards_in(
-                ZoneRef(ZoneKind.EQUIPMENT, target)
+            if not (
+                (chosen in held and chosen in state.hand(target))
+                or (
+                    chosen in equipped
+                    and chosen in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target))
+                )
             ):
-                was_equipment = True
-            else:
                 msg = "Ice Sword choice no longer selects a card held by the target"
                 raise self.violation(msg)
-            await self.runtime.move_cards(
+            recoveries = await self._move_cards(
                 (chosen,),
                 ZoneRef(ZoneKind.DISCARD),
                 reason="standard_military.weapon/Ice Sword discards target card",
                 actor=attacker,
             )
             discarded.append(chosen)
-            if was_equipment:
-                recovery_amount = armor_loss_recovery(state, chosen)
-                owner = state.players[target]
-                if recovery_amount and owner.health < owner.max_health:
-                    recovery = await self.context.recover_health(
-                        target,
-                        recovery_amount,
-                        reason="standard_military.weapon/Ice Sword Silver Lion loss recovery",
-                        actor=target,
-                    )
+            if recoveries:
+                recovery = recoveries[-1]
         return tuple(discarded), recovery
 
     async def _resolve_guan_shi_axe(
@@ -588,32 +570,24 @@ class ClosedPlayRules:
                 Options(f"请选择要弃置的第{index + 1}张牌", options),
                 reason="standard_military.weapon/guan_shi_axe_choice",
             )
-            if chosen in held and chosen in state.hand(attacker):
-                was_equipment = False
-            elif chosen in equipped and chosen in state.cards_in(
-                ZoneRef(ZoneKind.EQUIPMENT, attacker)
+            if not (
+                (chosen in held and chosen in state.hand(attacker))
+                or (
+                    chosen in equipped
+                    and chosen in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, attacker))
+                )
             ):
-                was_equipment = True
-            else:
                 msg = "Guan Shi Axe choice no longer selects a card held by the attacker"
                 raise self.violation(msg)
-            await self.runtime.move_cards(
+            recoveries = await self._move_cards(
                 (chosen,),
                 ZoneRef(ZoneKind.DISCARD),
                 reason="standard_military.weapon/Guan Shi Axe discards cost card",
                 actor=attacker,
             )
             discarded.append(chosen)
-            if was_equipment:
-                recovery_amount = armor_loss_recovery(state, chosen)
-                owner = state.players[attacker]
-                if recovery_amount and owner.health < owner.max_health:
-                    recovery = await self.context.recover_health(
-                        attacker,
-                        recovery_amount,
-                        reason="standard_military.weapon/Guan Shi Axe Silver Lion loss recovery",
-                        actor=attacker,
-                    )
+            if recoveries:
+                recovery = recoveries[-1]
         return tuple(discarded), recovery
 
     async def _resolve_qilin_bow_mount_discard(
@@ -667,7 +641,7 @@ class ClosedPlayRules:
             ):
                 msg = "Qilin Bow choice no longer selects an equipped mount"
                 raise self.violation(msg)
-        await self.runtime.move_cards(
+        await self._move_cards(
             (chosen,),
             ZoneRef(ZoneKind.DISCARD),
             reason="standard_military.weapon/Qilin Bow discards mount",
@@ -675,8 +649,52 @@ class ClosedPlayRules:
         )
         return chosen
 
-    async def _discard(self, card: CardId, actor: PlayerId, *, summary: str) -> None:
+    async def _move_cards(
+        self,
+        cards: tuple[CardId, ...],
+        to: ZoneRef,
+        *,
+        reason: str,
+        actor: PlayerId | None = None,
+        source_skill: SkillId | None = None,
+        placement: Placement = "append",
+    ) -> tuple[RecoveryOutcome, ...]:
+        """Move cards and run registered equipment-loss capabilities centrally.
+
+        Cards that were in a player's equipment zone before the move trigger
+        every capability registered for their printed name after the move and
+        its public events complete. Returns any recovery outcomes produced so
+        callers can report them in their own typed result.
+        """
+
+        state = self._state
+        leaving: list[tuple[PlayerId, CardId]] = []
+        for card in cards:
+            location = state.locations.get(card)
+            if (
+                location is not None
+                and location.kind is ZoneKind.EQUIPMENT
+                and location.owner is not None
+                and location != to
+            ):
+                leaving.append((location.owner, card))
         await self.runtime.move_cards(
+            cards,
+            to,
+            reason=reason,
+            actor=actor,
+            source_skill=source_skill,
+            placement=placement,
+        )
+        recoveries: list[RecoveryOutcome] = []
+        for owner, card in leaving:
+            recoveries.extend(await resolve_equipment_loss(self.context, owner, card))
+        return tuple(recoveries)
+
+    async def _discard(
+        self, card: CardId, actor: PlayerId, *, summary: str
+    ) -> tuple[RecoveryOutcome, ...]:
+        return await self._move_cards(
             (card,),
             ZoneRef(ZoneKind.DISCARD),
             reason=f"{self.namespace}/{summary}",
@@ -698,7 +716,6 @@ __all__ = [
     "armor_fire_bonus",
     "armor_invalidates_area_trick_card",
     "armor_invalidates_slash_card",
-    "armor_loss_recovery",
     "is_chained",
     "resolve_standard_military_damage",
 ]

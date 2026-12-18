@@ -172,7 +172,6 @@ from .play import (
     ClosedPlayRules,
     armor_invalidates_area_trick_card,
     armor_invalidates_slash_card,
-    armor_loss_recovery,
     is_chained,
 )
 
@@ -1306,28 +1305,20 @@ class TrickCardRules(ClosedPlayRules):
                         chosen, area = picked
                         loss_recovery: RecoveryOutcome | None = None
                         if gain:
-                            await self.runtime.move_cards(
+                            recoveries = await self._move_cards(
                                 (chosen,),
                                 ZoneRef(ZoneKind.HAND, user),
                                 reason=f"{prefix} gains chosen target {area.value} card",
                                 actor=user,
                             )
                         else:
-                            await self._discard(
+                            recoveries = await self._discard(
                                 chosen,
                                 user,
                                 summary=f"Dismantle discards chosen target {area.value} card",
                             )
-                        if area is TrickCardArea.EQUIPMENT:
-                            recovery_amount = armor_loss_recovery(self._state, chosen)
-                            owner = self._state.players[target]
-                            if recovery_amount and owner.health < owner.max_health:
-                                loss_recovery = await self.context.recover_health(
-                                    target,
-                                    recovery_amount,
-                                    reason="standard_military.tricks/Silver Lion loss recovery",
-                                    actor=target,
-                                )
+                        if recoveries:
+                            loss_recovery = recoveries[-1]
                         ledger.close_effect(effect)
                         outcome = AreaTrickUseOutcome(
                             TrickUseStatus.GAINED if gain else TrickUseStatus.DISCARDED,
@@ -1449,7 +1440,7 @@ class TrickCardRules(ClosedPlayRules):
         if not self._state.cards_in(ZoneRef(ZoneKind.DECK)):
             msg = "Iron Chain recast needs a non-empty draw pile in this slice"
             raise TrickRuleViolation(msg)
-        await self.runtime.move_cards(
+        await self._move_cards(
             (card,),
             ZoneRef(ZoneKind.DISCARD),
             reason="standard_military.tricks/recast-Iron-Chain",
@@ -1699,7 +1690,7 @@ class TrickCardRules(ClosedPlayRules):
                         )
                     )
                     if response is None:
-                        await self.runtime.move_cards(
+                        await self._move_cards(
                             (weapon_card,),
                             ZoneRef(ZoneKind.HAND, user),
                             reason="standard_military.tricks/Borrow-Sword weapon transferred",
@@ -1893,7 +1884,7 @@ class TrickCardRules(ClosedPlayRules):
         with resolutions.frame("card_use") as use_frame:
             use = ledger.open_use(committed.logical, user, targets=targets, resolution=use_frame.id)
             revealed = tuple(deck[: len(targets)])
-            await self.runtime.move_cards(
+            await self._move_cards(
                 revealed,
                 ZoneRef(ZoneKind.PROCESSING),
                 reason="standard_military.tricks/Harvest reveals top cards",
@@ -1932,7 +1923,7 @@ class TrickCardRules(ClosedPlayRules):
                             msg = "五谷丰登 choice no longer selects a currently revealed card"
                             raise TrickRuleViolation(msg)
                         remaining.remove(chosen)
-                        await self.runtime.move_cards(
+                        await self._move_cards(
                             (chosen,),
                             ZoneRef(ZoneKind.HAND, target),
                             reason="standard_military.tricks/Harvest gains chosen revealed card",
@@ -1943,7 +1934,7 @@ class TrickCardRules(ClosedPlayRules):
                         HarvestTargetOutcome(target, effect, canceled=False, chosen=chosen)
                     )
             if remaining:
-                await self.runtime.move_cards(
+                await self._move_cards(
                     tuple(remaining),
                     ZoneRef(ZoneKind.DISCARD),
                     reason="standard_military.tricks/Harvest leftovers to discard",

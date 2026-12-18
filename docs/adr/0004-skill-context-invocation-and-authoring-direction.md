@@ -682,6 +682,16 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **边界。** 本次只迁移八卦阵这一种尝试型响应；其他技能/装备响应 provider 的发现与注册、完整请求语境（主动使用/借刀要求/濒死等）、可用性剪枝、响应后的统一结算仍待后续；`CardRequest` 本身仍不携带完整语境，声明式技能 offer 尚未接入。`CardResponseOffer` 对物理与转化牌的候选发现仍委托既有 `request_card`。S0 未冻结与 0/130 门禁不变。
 - **验证与门禁。** 更新既有八卦阵/借刀杀人/贯石斧红判断言以记录虚拟 `CardUse`；新增 `tests/test_response_offers.py` 3 项：八卦阵红判虚拟【闪】的 `CardUse` 身份、无材料/来源与嵌套 `card_use` 父链；`request_response` 顺序执行并在 `ATTEMPT_FAILED` 后继续提交实体闪；不可用跳过及 `DECLINED` 停止。全套 **783 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
 
+### 73. 统一失去装备能力注册表与集中移牌时机（2026-12-18，生产领域能力，尚未准入）
+
+针对审查指出“【白银狮子】失去装备后的回复被装备替换、过河拆桥、顺手牵羊、寒冰剑与贯石斧等路径分别重复处理，失去装备时机应由统一机制承载”的问题，本次建立按装备名注册的窄能力表，并把生产规则层全部移牌收口到单一入口。
+
+- **能力注册表。** `sgs.rules.standard_military.capabilities` 新增 `EquipmentLossCapability` 协议（只读名称与异步 `on_lost(ctx, owner, card)`）、`RecoverOnLossCapability(name, amount)`、只读映射 `EQUIPMENT_LOSS_CAPABILITIES`、查询 `equipment_loss_capabilities(name)` 与执行 `resolve_equipment_loss(ctx, owner, card)`；首个注册项为【白银狮子】失去后对受伤存活拥有者回复 1，满血/死亡/非正数量返回 `None`。
+- **集中移牌时机。** `ClosedPlayRules._move_cards` 记录移牌前位于装备区的牌及拥有者，调用 `runtime.move_cards` 完成移动与公共事件后，为每张离开装备区的实体牌运行已注册能力并返回回复结果元组。装备替换、`_discard`、过河拆桥/顺手牵羊、寒冰剑与贯石斧代价弃置、麒麟弓卸坐骑、借刀杀人武器转移、铁索连环重铸与五谷丰登均改经 `_move_cards`；删除各路径中的重复【白银狮子】判断与 `armor_loss_recovery` 辅助函数，装备替换与区域锦囊从返回值取得 `recovery`／`loss_recovery`。
+- **边界。** 本次只覆盖“实体装备牌离开装备区”这一窄时机与按牌名注册的能力，不包含技能授予、其他装备触发（使用/判定/伤害修正等）、死亡/回复/判定的通用窗口、条件式或强制/可选能力排序，也未统一装备与武将技能的能力模型。S0 未冻结与 0/130 门禁不变。
+- **验证与门禁。** 新增 `tests/test_standard_military_equipment_loss_capabilities.py` 2 项：注册表查询【白银狮子】回复能力且未注册装备为空；受伤角色以【八卦阵】替换已装备【白银狮子】时经集中入口触发一次回复并记入装备结果。既有白银狮子、寒冰剑、贯石斧、区域锦囊与装备替换测试保持通过；全套 **785 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
+
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。
