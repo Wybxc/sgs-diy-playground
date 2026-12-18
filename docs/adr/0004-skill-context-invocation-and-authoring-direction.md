@@ -702,6 +702,16 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **验证与门禁。** `tests/test_resolution.py` 新增 2 项：致命【杀】的 7 层嵌套帧在 Trace 中按打开/逆序关闭留痕并完成 schema v6 JSON 往返；被拒绝【决斗】异常退栈仍关闭已打开帧。更新 `test_trace_patches.py` 的 schema 断言及 `test_dying_outcomes.py` 的失败画像轨迹断言（无事件/状态变更，仅留帧开关记录）。全套 **787 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
 
 
+### 75. 通用 CardUse 结算执行器与提交前身份建立（2026-12-18，生产领域能力，尚未准入）
+
+针对审查指出“`CardUse` 只是记录而非执行者、提交事件发生在 `CardUse`/`Resolution` 创建之前、各牌面重复手写提交与帧嵌套”的问题，本次新增通用 `CardUse` 结算执行器，并迁移全部生产顶层用牌路径。
+
+- **执行器 API。** `sgs.rules.domain.carduse` 新增 `CardUseSettlement(context, committed, use, effects)` 与异步上下文管理器 `settle_card_use(...)`：先以 `CommitCard` 做提交前可用性检查（失败不建帧、不登记 `CardUse`、不留记录），再打开 `card_use` 结算帧并登记 `CardUse`，随后经共享 `CommitCard` 移牌、触发提交点记账并派发 `cards_moved`/`card_committed`，保证身份与因果帧先于提交事件。`settlement.effect(target=..., order=..., target_effect=...)` 打开嵌套 `card_effect` 帧、登记并收集 `CardEffect`，正常退出时关闭效果，异常退帧时保持 pending；执行器不移动最终去向，弃牌等收尾仍由调用方在 `card_use` 帧内完成。
+- **生产迁移。** 基本牌【杀】【酒】【桃】、装备 `use_equip`、以及【无中生有】【决斗】【南蛮入侵】【万箭齐发】共享助手【桃园结义】【铁索连环】【借刀杀人】【火攻】【五谷丰登】【过河拆桥】【顺手牵羊】共享助手全部改用 `settle_card_use`/`settlement.effect`，删除各路径手写的 `commit_card` + 帧/台账嵌套。由 `request_card` 已提交的响应性 `PLAY`、虚拟【闪】与濒死救援的已提交/生成牌身份尚未纳入执行器，仍由既有代码打开帧。
+- **边界。** 执行器统一提交前身份/帧建立、效果生命周期与提交顺序，但不含完整 Prepare/Commit/Resolve 阶段对象、回滚、跨牌共享的通用牌面效果分发或技能转化承诺的额外入口；失败提交前检查不产生记录，提交后异常按现状保留已移动牌并关闭帧。S0 未冻结与 0/130 门禁不变。
+- **验证与门禁。** 新增 `tests/test_card_use_executor.py` 3 项：`card_use` 帧打开先于 `cards_moved`/`card_committed` 且身份关联该帧；非法提交前检查不建帧、不登记 `CardUse`、不改状态；效果上下文正常关闭而异常退栈留下 pending 效果并关闭帧。既有基本牌/装备/锦囊/裁决回归全部通过；全套 **790 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
+
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。

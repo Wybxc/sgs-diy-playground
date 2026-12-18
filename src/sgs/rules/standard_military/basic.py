@@ -71,6 +71,7 @@ from sgs.rules.domain import (
     DamageOutcome,
     RecoveryOutcome,
     RuleViolation,
+    settle_card_use,
 )
 from sgs.rules.domain.rulequery import RuleQuery
 
@@ -255,21 +256,18 @@ class BasicCardRules(ClosedPlayRules):
             if wine_bonus:
                 self._set_mark(user, "wine_pending", 0)
 
-        committed = await self.context.commit_card(
-            user,
-            face,
-            (card,),
-            reason=f"standard_military.basic/use-Slash:{face}",
-            on_commit=charge_commit,
-        )
         ledger = self.context.card_uses
         resolutions = self.context.resolutions
-        with resolutions.frame("card_use") as use_frame:
-            use = ledger.open_use(
-                committed.logical, user, targets=(target,), resolution=use_frame.id
-            )
-            with resolutions.frame("card_effect") as effect_frame:
-                effect = ledger.open_effect(use, target=target, resolution=effect_frame.id)
+        async with settle_card_use(
+            self.context,
+            player=user,
+            name=face,
+            materials=(card,),
+            targets=(target,),
+            reason=f"standard_military.basic/use-Slash:{face}",
+            on_commit=charge_commit,
+        ) as settlement:
+            with settlement.effect(target=target) as effect:
                 nature_changed_by: str | None = None
                 if weapon is not None and weapon.changes_normal_slash_to_fire and face == SLASH:
                     accepted = await self.context.confirm(
@@ -291,13 +289,12 @@ class BasicCardRules(ClosedPlayRules):
                 answered = None
                 response: CommittedCard | None = None
                 if invalidated_by is not None:
-                    ledger.close_effect(effect)
                     outcome = BasicUseOutcome(
                         BasicUseStatus.INVALIDATED,
                         user,
                         (target,),
-                        committed,
-                        use,
+                        settlement.committed,
+                        settlement.use,
                         (effect,),
                         wine_bonus=wine_bonus,
                         invalidated_by=invalidated_by,
@@ -343,13 +340,12 @@ class BasicCardRules(ClosedPlayRules):
                         discarded_mount = await self._resolve_qilin_bow_mount_discard(
                             user, target, weapon, damage
                         )
-                        ledger.close_effect(effect)
                         outcome = BasicUseOutcome(
                             BasicUseStatus.DAMAGED,
                             user,
                             (target,),
-                            committed,
-                            use,
+                            settlement.committed,
+                            settlement.use,
                             (effect,),
                             damage=damage,
                             response=response,
@@ -364,13 +360,12 @@ class BasicCardRules(ClosedPlayRules):
                             recovery=recovery,
                         )
                     else:
-                        ledger.close_effect(effect)
                         outcome = BasicUseOutcome(
                             BasicUseStatus.EVADED,
                             user,
                             (target,),
-                            committed,
-                            use,
+                            settlement.committed,
+                            settlement.use,
                             (effect,),
                             response=response,
                             wine_bonus=wine_bonus,
@@ -382,13 +377,12 @@ class BasicCardRules(ClosedPlayRules):
                     prevention = await self._resolve_hanbing_sword_prevention(user, target, weapon)
                     if prevention is not None:
                         discarded_cards, recovery = prevention
-                        ledger.close_effect(effect)
                         outcome = BasicUseOutcome(
                             BasicUseStatus.PREVENTED,
                             user,
                             (target,),
-                            committed,
-                            use,
+                            settlement.committed,
+                            settlement.use,
                             (effect,),
                             recovery=recovery,
                             wine_bonus=wine_bonus,
@@ -416,13 +410,12 @@ class BasicCardRules(ClosedPlayRules):
                         discarded_mount = await self._resolve_qilin_bow_mount_discard(
                             user, target, weapon, damage
                         )
-                        ledger.close_effect(effect)
                         outcome = BasicUseOutcome(
                             BasicUseStatus.DAMAGED,
                             user,
                             (target,),
-                            committed,
-                            use,
+                            settlement.committed,
+                            settlement.use,
                             (effect,),
                             damage=damage,
                             wine_bonus=wine_bonus,
@@ -458,27 +451,24 @@ class BasicCardRules(ClosedPlayRules):
             self._set_mark(user, "wine_used", self._mark(user, "wine_used") + 1)
             self._set_mark(user, "wine_pending", self._state.turn_number + 1)
 
-        committed = await self.context.commit_card(
-            user,
-            WINE,
-            (card,),
+        async with settle_card_use(
+            self.context,
+            player=user,
+            name=WINE,
+            materials=(card,),
+            targets=(user,),
             reason="standard_military.basic/use-Wine",
             on_commit=charge_commit,
-        )
-        ledger = self.context.card_uses
-        resolutions = self.context.resolutions
-        with resolutions.frame("card_use") as use_frame:
-            use = ledger.open_use(committed.logical, user, targets=(user,), resolution=use_frame.id)
-            with resolutions.frame("card_effect") as effect_frame:
-                effect = ledger.open_effect(use, target=user, resolution=effect_frame.id)
-                ledger.close_effect(effect)
+        ) as settlement:
+            with settlement.effect(target=user) as effect:
+                pass
             await self._discard(card, user, summary="Wine used; next Slash base damage +1")
             return BasicUseOutcome(
                 BasicUseStatus.WINE_ARMED,
                 user,
                 (user,),
-                committed,
-                use,
+                settlement.committed,
+                settlement.use,
                 (effect,),
                 wine_bonus=1,
             )
@@ -492,29 +482,25 @@ class BasicCardRules(ClosedPlayRules):
         if player.health >= player.max_health:
             msg = "play-phase Peach requires a wounded user"
             raise BasicRuleViolation(msg)
-        committed = await self.context.commit_card(
-            user,
-            PEACH,
-            (card,),
+        async with settle_card_use(
+            self.context,
+            player=user,
+            name=PEACH,
+            materials=(card,),
+            targets=(user,),
             reason="standard_military.basic/use-Peach",
-        )
-        ledger = self.context.card_uses
-        resolutions = self.context.resolutions
-        with resolutions.frame("card_use") as use_frame:
-            use = ledger.open_use(committed.logical, user, targets=(user,), resolution=use_frame.id)
-            with resolutions.frame("card_effect") as effect_frame:
-                effect = ledger.open_effect(use, target=user, resolution=effect_frame.id)
+        ) as settlement:
+            with settlement.effect(target=user) as effect:
                 recovery = await self.context.recover_health(
                     user, 1, reason="standard_military.basic/Peach recovery", actor=user
                 )
-                ledger.close_effect(effect)
             await self._discard(card, user, summary="Peach recovery settled; card to discard")
             return BasicUseOutcome(
                 BasicUseStatus.RECOVERED,
                 user,
                 (user,),
-                committed,
-                use,
+                settlement.committed,
+                settlement.use,
                 (effect,),
                 recovery=recovery,
             )

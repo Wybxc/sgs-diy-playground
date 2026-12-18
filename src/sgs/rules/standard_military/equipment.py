@@ -32,6 +32,7 @@ from sgs.rules.domain import (
     CommittedCard,
     RecoveryOutcome,
     RuleViolation,
+    settle_card_use,
 )
 
 from .play import PRODUCTION_EQUIPMENT_KINDS, ClosedPlayRules
@@ -111,18 +112,15 @@ class EquipmentCardRules(ClosedPlayRules):
             "麒麟弓": "QilinBow",
             "朱雀羽扇": "ZhuqueFan",
         }.get(name, slot)
-        committed = await self.context.commit_card(
-            user,
-            name,
-            (card,),
+        async with settle_card_use(
+            self.context,
+            player=user,
+            name=name,
+            materials=(card,),
+            targets=(user,),
             reason=f"standard_military.equipment/use-{reason_name}",
-        )
-        ledger = self.context.card_uses
-        resolutions = self.context.resolutions
-        with resolutions.frame("card_use") as use_frame:
-            use = ledger.open_use(committed.logical, user, targets=(user,), resolution=use_frame.id)
-            with resolutions.frame("card_effect") as effect_frame:
-                effect = ledger.open_effect(use, target=user, resolution=effect_frame.id)
+        ) as settlement:
+            with settlement.effect(target=user) as effect:
                 recovery: RecoveryOutcome | None = None
                 if replaced is not None:
                     recoveries = await self._move_cards(
@@ -139,12 +137,11 @@ class EquipmentCardRules(ClosedPlayRules):
                     reason=f"standard_military.equipment/{reason_name} equipped",
                     actor=user,
                 )
-                ledger.close_effect(effect)
             return EquipUseOutcome(
                 EquipUseStatus.EQUIPPED,
                 user,
-                committed,
-                use,
+                settlement.committed,
+                settlement.use,
                 (effect,),
                 card,
                 replaced,

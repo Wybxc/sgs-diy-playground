@@ -64,6 +64,8 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 ## 规则层基本牌生产切片（未准入）
 
+`sgs.rules.domain.carduse` 同时提供通用牌使用执行器 `settle_card_use(ctx, ...)`：提交前用 `CommitCard` 检查合法性，非法时不打开 `card_use` 帧也不登记 `CardUse`；合法时先打开 `card_use` 结算帧并登记 `CardUse` 身份，再执行 `CommitCard` 把材料移入 `processing` 并派发 `cards_moved`／`card_committed`，因此提交事件发生在身份与因果帧之后。异步块产出的 `CardUseSettlement` 提供 `effect(target=..., order=..., target_effect=...)` 上下文管理器：打开嵌套 `card_effect` 帧、登记 `CardEffect` 并收集到 `effects`，正常退出时关闭效果，异常退帧时效果保持 pending。生产基本牌、装备与全部生产锦囊的顶层使用已迁移到该执行器；已由 `request_card` 提交或生成的响应性 `PLAY`／虚拟【闪】及濒死救援仍由既有代码打开帧。
+
 运行时台账 `resolution_ledger(runtime)` 在创建时安装观察者：每个 `ResolutionLedger.open`／`close` 都调用 `GameRuntime.record_resolution_frame`，以共享记录序号追加 `ResolutionRecord(seq, resolution_id, frame_kind, parent, action)`。帧打开与关闭严格按嵌套顺序进入轨迹（异常退栈仍写 `closed`），`TraceDocument.resolutions` 提供筛选，JSON 序列化/反序列化往返保留该记录；schema 由 v5 升至 v6。独立 `ResolutionLedger()` 没有观察者，不写轨迹。
 
 `RuleContext.resolve_damage`／`apply_damage` 区分完整伤害解析与低层基础伤害结算：`RuleContext.damage`／`DealDamage` 统一调用 `resolve_damage`，运行时可通过构造 `RuleContext(..., damage_resolver=...)` 安装 `DamageResolver` profile（按运行时共享，后续 `RuleContext.wrap(runtime)` 与技能上下文也能取得）；无 profile 时保持原 `deal_damage` 行为。`ClosedPlayRules` 安装 `resolve_standard_military_damage`，把【藤甲】火焰 +1、【白银狮子】伤害上限、青釭剑 `ignore_armor` 与连环属性后续伤害集中到该 profile，并以 `apply_damage` 调用底层领域伤害与后续伤害（避免递归传播）；生产牌切片仍可经 `_deal_production_damage` 薄包装调用它，而同一运行时中武将技能通过通用领域 `damage()` 发起的伤害也自动获得完整生产伤害语义。

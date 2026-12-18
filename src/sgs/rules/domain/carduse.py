@@ -16,15 +16,19 @@ remain in the engine state, and closing an effect never moves cards.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import AsyncGenerator, Callable, Generator
+from contextlib import asynccontextmanager, contextmanager
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from sgs.contracts.ids import CardEffectId, CardUseId, PlayerId, ResolutionId
+from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, ResolutionId, SkillId
 
-from .cardplay import LogicalCard
+from .cardplay import CardOperation, CommitCard, CommittedCard, LogicalCard
 
 if TYPE_CHECKING:
     from sgs.engine.runtime import GameRuntime
+
+    from .context import RuleContext
 
 
 @dataclass(frozen=True, slots=True)
@@ -191,9 +195,122 @@ def card_use_ledger(runtime: GameRuntime) -> CardUseLedger:
     return ledger
 
 
+@dataclass(slots=True)
+class CardUseSettlement:
+    """One committed use/play opened inside its ``card_use`` resolution frame.
+
+    The executor opens the resolution frame and registers the ``CardUse``
+    identity *before* the shared ``CommitCard`` kernel moves materials and
+    dispatches ``cards_moved``/``card_committed``, so both the identity and the
+    causal frame already exist when commit windows run. ``effects`` collects
+    the per-target ``CardEffect`` identities opened through :meth:`effect`.
+    """
+
+    context: RuleContext
+    committed: CommittedCard
+    use: CardUse
+    effects: list[CardEffect] = field(default_factory=list)
+
+    @contextmanager
+    def effect(
+        self,
+        *,
+        target: PlayerId | None = None,
+        order: int = 0,
+        target_effect: CardEffectId | None = None,
+    ) -> Generator[CardEffect, None, None]:
+        """Open a pending effect under a nested ``card_effect`` frame.
+
+        The effect is appended to :attr:`effects` and closed when the block
+        exits normally, before the frame itself closes. An exception unwinds
+        the frame but leaves the effect pending, matching the existing rule
+        code behavior for failed settlement attempts.
+        """
+
+        ledger = self.context.card_uses
+        with self.context.resolutions.frame("card_effect") as frame:
+            effect = ledger.open_effect(
+                self.use,
+                target=target,
+                order=order,
+                target_effect=target_effect,
+                resolution=frame.id,
+            )
+            self.effects.append(effect)
+            try:
+                yield effect
+            except BaseException:
+                raise
+            else:
+                ledger.close_effect(effect)
+
+
+@asynccontextmanager
+async def settle_card_use(
+    ctx: RuleContext,
+    *,
+    player: PlayerId,
+    name: str,
+    materials: tuple[CardId, ...],
+    targets: tuple[PlayerId, ...] = (),
+    operation: CardOperation = CardOperation.USE,
+    source_skill: SkillId | None = None,
+    source_instance: int | None = None,
+    reason: str,
+    commit_reason: str | None = None,
+    on_commit: Callable[[], None] | None = None,
+) -> AsyncGenerator[CardUseSettlement]:
+    """Commit one logical card inside an already-open ``card_use`` frame.
+
+    Legality is prechecked before any frame or identity exists, so a rejected
+    commit leaves neither trace records nor a ledger entry. Once valid, the
+    ``card_use`` resolution frame and ``CardUse`` identity are opened first,
+    then the shared :class:`CommitCard` kernel performs material validation,
+    moves cards, runs the commit-point hook and dispatches the public commit
+    events. Callers settle effects through :meth:`CardUseSettlement.effect` and
+    move the committed card to its final destination before leaving the block.
+    """
+
+    action = CommitCard(
+        player=player,
+        name=name,
+        materials=materials,
+        operation=operation,
+        source_skill=source_skill,
+        source_instance=source_instance,
+        reason=reason if commit_reason is None else commit_reason,
+    )
+    action._is_available(ctx)
+    logical = LogicalCard(
+        name=name,
+        operation=operation,
+        materials=materials,
+        source_skill=source_skill,
+        source_instance=source_instance,
+    )
+    with ctx.resolutions.frame("card_use") as frame:
+        use = ctx.card_uses.open_use(logical, player, targets=targets, resolution=frame.id)
+        committed = await ctx.commit_card(
+            player,
+            name,
+            materials,
+            operation=operation,
+            source_skill=source_skill,
+            source_instance=source_instance,
+            reason=reason if commit_reason is None else commit_reason,
+            on_commit=on_commit,
+        )
+        if committed.logical != logical:
+            msg = "card commitment produced a different logical card"
+            raise ValueError(msg)
+        yield CardUseSettlement(ctx, committed, use)
+
+
 __all__ = [
     "CardEffect",
     "CardUse",
     "CardUseLedger",
+    "CardUseSettlement",
     "card_use_ledger",
+    "settle_card_use",
 ]
