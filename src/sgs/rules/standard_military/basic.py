@@ -49,6 +49,7 @@ from sgs.rules.domain import (
     RecoveryOutcome,
     RuleViolation,
 )
+from sgs.rules.domain.rulequery import RuleQuery
 
 from .play import ClosedPlayRules
 
@@ -112,25 +113,14 @@ def seat_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
 
     Seats are ordered by their stable seat number. Dead players are absent from
     the circle. This is the base distance used by this slice, with no mounts,
-    skills, range modifiers or other corrections.
+    skills, range modifiers or other corrections; the query itself lives in
+    :class:`sgs.rules.domain.rulequery.RuleQuery`.
     """
 
-    for player in (source, target):
-        member = state.players.get(player)
-        if member is None or not member.alive:
-            msg = f"distance needs two living players, got {player!r}"
-            raise BasicRuleViolation(msg)
-    if source == target:
-        msg = "distance from a player to themself is undefined"
-        raise BasicRuleViolation(msg)
-    circle = tuple(
-        player.id
-        for player in sorted(state.players.values(), key=lambda item: item.seat)
-        if player.alive
-    )
-    positions = {player: index for index, player in enumerate(circle)}
-    difference = abs(positions[source] - positions[target])
-    return min(difference, len(circle) - difference)
+    try:
+        return RuleQuery(state).distance(source, target)
+    except RuleViolation as error:
+        raise BasicRuleViolation(str(error)) from None
 
 
 class BasicCardRules(ClosedPlayRules):
@@ -172,7 +162,7 @@ class BasicCardRules(ClosedPlayRules):
         if target == user:
             msg = "Slash target must be another living player with positive health"
             raise BasicRuleViolation(msg)
-        if seat_distance(state, user, target) > 1:
+        if not self.context.queries.in_attack_range(user, target):
             msg = "target is outside the base attack range one of this slice"
             raise BasicRuleViolation(msg)
         if self._mark(user, "slash_used") >= SLASH_LIMIT:

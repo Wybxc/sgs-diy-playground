@@ -38,6 +38,7 @@ from .patterns import DAMAGE_AFTER, DAMAGE_BEFORE, EventPattern
 from .player import BoundPlayer, PlayerRef
 from .recovery import RecoveryOutcome
 from .resolution import Resolution, ResolutionLedger, resolution_ledger
+from .rulequery import BASE_ATTACK_RANGE, RuleQuery
 from .selection import (
     AtLeast,
     AtMost,
@@ -52,6 +53,7 @@ from .selection import (
 from .skill import ReadOnlySkillContext, SkillContext
 
 __all__ = [
+    "BASE_ATTACK_RANGE",
     "CARD_COMMITTED_EVENT",
     "DAMAGE_AFTER",
     "DAMAGE_BEFORE",
@@ -98,6 +100,7 @@ __all__ = [
     "Resolution",
     "ResolutionLedger",
     "RuleContext",
+    "RuleQuery",
     "RuleViolation",
     "SameBy",
     "SelectionSpec",

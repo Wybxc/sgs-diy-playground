@@ -35,6 +35,7 @@ if TYPE_CHECKING:
     from .dying import DyingOutcome, DyingResolver
     from .recovery import RecoveryOutcome
     from .resolution import ResolutionLedger
+    from .rulequery import RuleQuery
 
 
 _T = TypeVar("_T")
@@ -110,6 +111,14 @@ class RuleContext:
         from .resolution import resolution_ledger
 
         return resolution_ledger(self._engine)
+
+    @property
+    def queries(self) -> RuleQuery:
+        """Return the read-only shared rule-query view over the live state."""
+
+        from .rulequery import RuleQuery
+
+        return RuleQuery(self._engine.state)
 
     def hand(self, player: PlayerId) -> tuple[CardId, ...]:
         return self._engine.state.hand(player)

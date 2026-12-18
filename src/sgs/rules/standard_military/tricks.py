@@ -541,14 +541,10 @@ class TrickCardRules(ClosedPlayRules):
     def _living_from(self, start: PlayerId) -> tuple[PlayerId, ...]:
         """Return living players in seat order starting at ``start``, wrapping."""
 
-        state = self._state
-        living = tuple(
-            player.id
-            for player in sorted(state.players.values(), key=lambda item: item.seat)
-            if player.alive
-        )
-        index = living.index(start)
-        return living[index:] + living[:index]
+        try:
+            return self.context.queries.living_order(start=start)
+        except RuleViolation as error:
+            raise TrickRuleViolation(str(error)) from None
 
     async def _resolve_area_response_trick(
         self,
