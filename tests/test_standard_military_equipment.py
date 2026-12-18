@@ -13,6 +13,7 @@ from sgs.rules.standard_military.armor import equipped_bagua_card
 from sgs.rules.standard_military.equipment import (
     BAGUA,
     GUDINGDAO,
+    QINGGANG,
     ZHUGE_CROSSBOW,
     EquipmentCardRules,
     EquipmentRuleViolation,
@@ -123,7 +124,7 @@ def test_illegal_use_equip_requests_are_rejected_before_movement_and_leave_no_re
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
 
 
-@pytest.mark.parametrize("weapon", [GUDINGDAO, ZHUGE_CROSSBOW])
+@pytest.mark.parametrize("weapon", [GUDINGDAO, QINGGANG, ZHUGE_CROSSBOW])
 def test_use_equip_accepts_supported_weapon_into_empty_weapon_slot(weapon: str) -> None:
     runtime, rules, recorder, ids = _runtime({1: (weapon, PEACH)})
     state = runtime.state

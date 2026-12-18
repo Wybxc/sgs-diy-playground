@@ -5,9 +5,10 @@ prototype and not an admission claim. It deliberately implements only the
 rules below and rejects any table state or request outside them:
 
 * a living player in their own entered ``play`` phase may use a physical
-  ``杀``/``火杀``/``雷杀`` from hand against one other living player at base
-  seat distance one. All three faces share one use per turn in this slice; no
-  weapon, skill or converted card can alter that limit. The face selects the
+  ``杀``/``火杀``/``雷杀`` from hand against one other living player within
+  base attack range one or an equipped supported weapon's range. All three
+  faces share one use per turn in this slice unless an equipped 诸葛连弩
+  removes the limit; no skill or converted card can alter it. The face selects the
   typed damage nature and requests one base damage, or two after method-1
   ``酒``. Only an actual physical ``闪`` played from the target's hand avoids
   it; target policy may decline. Otherwise typed damage is settled through the
@@ -25,7 +26,10 @@ rules below and rejects any table state or request outside them:
   yields a virtual Evade without consuming a hand card, while a black one
   continues to the ordinary physical Evade request. An equipped 仁王盾
   invalidates a black physical Slash and an equipped 藤甲 invalidates a normal
-  Slash before any Evade request; 藤甲 also adds one to incoming fire damage;
+  Slash before any Evade request; 藤甲 also adds one to incoming fire damage.
+  An equipped 青釭剑 ignores the target's armor for that Slash: no armor
+  invalidation, no 八卦阵 judgment offer and no 藤甲 fire bonus on the primary
+  damage;
 * method-1 ``酒`` and play-phase ``桃`` as described by the normalized
   ``sn=121`` specification follow the same commit-first path. Wine may be used
   once per turn and arms this turn's next committed Slash, even if that Slash
@@ -34,9 +38,9 @@ rules below and rejects any table state or request outside them:
 Every effective card enters ``processing`` through the shared ``CommitCard``
 operation and leaves for ``discard`` only when its own flow settles. No card
 is moved or usage recorded when a pre-use legality check rejects. The slice
-is intentionally closed over unimplemented rules: equipment other than a
-single equipped 八卦阵, judgment-zone or removed-zone cards, any granted
-skills, pending processing cards, converted uses, other cards and
+is intentionally closed over unimplemented rules: equipment outside
+``PRODUCTION_EQUIPMENT_KINDS``, judgment-zone or removed-zone cards, any
+granted skills, pending processing cards, converted uses, other cards and
 multi-target responses are rejected. Dying skills, identity rewards and
 victory windows are not part of the rescue slice. Those restrictions make
 the narrow behavior executable and testable; they do not freeze S0 or count as
@@ -238,7 +242,12 @@ class BasicCardRules(ClosedPlayRules):
             )
             with resolutions.frame("card_effect") as effect_frame:
                 effect = ledger.open_effect(use, target=target, resolution=effect_frame.id)
-                invalidated_by = armor_invalidates_slash_card(state, target, card)
+                ignores_target_armor = weapon is not None and weapon.ignores_target_armor
+                invalidated_by = (
+                    None
+                    if ignores_target_armor
+                    else armor_invalidates_slash_card(state, target, card)
+                )
                 answered = None
                 response: CommittedCard | None = None
                 if invalidated_by is not None:
@@ -260,6 +269,7 @@ class BasicCardRules(ClosedPlayRules):
                         options_prompt="请选择要打出的【闪】",
                         reason="standard_military.basic/evade",
                         commit_reason="standard_military.basic/play-Evade",
+                        allow_bagua=not ignores_target_armor,
                     )
                     response = answered.committed
                 if invalidated_by is None and answered is not None and answered.evaded:
@@ -304,7 +314,12 @@ class BasicCardRules(ClosedPlayRules):
                     ):
                         weapon_bonus = weapon.empty_hand_slash_bonus
                     damage = await self._deal_production_damage(
-                        user, target, amount + weapon_bonus, nature=nature, card=card
+                        user,
+                        target,
+                        amount + weapon_bonus,
+                        nature=nature,
+                        card=card,
+                        ignore_target_armor=ignores_target_armor,
                     )
                     ledger.close_effect(effect)
                     outcome = BasicUseOutcome(

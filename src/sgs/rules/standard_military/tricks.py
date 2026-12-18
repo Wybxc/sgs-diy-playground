@@ -98,10 +98,11 @@ claim. It implements only the following closed behavior:
   trick with no Slash request and no weapon movement. Otherwise the target is
   offered their own physical Slash faces as a separate ``USE``; if the target
   actually uses one, it opens its own ``CardUse``/effect frames and resolves
-  against the victim (whose equipped 仁王盾/藤甲 may invalidate the Slash;
-  otherwise its Evade request includes an equipped 八卦阵; damage uses the
-  printed Slash nature and the attacker's 古锭刀 handless target bonus, never
-  the attacker's Wine or per-turn Slash limit), then settles to discard. If
+  against the victim (whose equipped 仁王盾/藤甲 may invalidate the Slash
+  unless the attacker's 青釭剑 ignores the victim's armor; otherwise its Evade
+  request includes an equipped 八卦阵 unless ignored; damage uses the printed
+  Slash nature and the attacker's 古锭刀 handless target bonus, never the
+  attacker's Wine or per-turn Slash limit), then settles to discard. If
   the target declines or has no Slash, the equipped weapon card is moved
   into the user's hand instead. The trick settles to discard last;
 * a physical ``过河拆桥`` targets one other living player with positive
@@ -1380,7 +1381,12 @@ class TrickCardRules(ClosedPlayRules):
             )
             with resolutions.frame("card_effect") as effect_frame:
                 effect = ledger.open_effect(use, target=victim, resolution=effect_frame.id)
-                invalidated_by = armor_invalidates_slash_card(state, victim, physical)
+                ignores_target_armor = weapon.ignores_target_armor
+                invalidated_by = (
+                    None
+                    if ignores_target_armor
+                    else armor_invalidates_slash_card(state, victim, physical)
+                )
                 response: CommittedCard | None = None
                 response_use: CardUse | None = None
                 damage: DamageOutcome | None = None
@@ -1395,6 +1401,7 @@ class TrickCardRules(ClosedPlayRules):
                         options_prompt="请选择要打出的【闪】",
                         reason="standard_military.tricks/borrow_sword_evade",
                         commit_reason="standard_military.tricks/borrow_sword-play-Evade",
+                        allow_bagua=not ignores_target_armor,
                     )
                     response = answered.committed
                     evaded = answered.evaded
@@ -1424,6 +1431,7 @@ class TrickCardRules(ClosedPlayRules):
                             1 + bonus,
                             nature=nature,
                             card=physical,
+                            ignore_target_armor=ignores_target_armor,
                         )
                         ledger.close_effect(effect)
             await self._discard(

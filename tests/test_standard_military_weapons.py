@@ -61,18 +61,36 @@ def _equipment(table: Any, player: PlayerId) -> tuple[int, ...]:
 
 
 def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles() -> None:
-    assert candidate_weapon_names() == frozenset({"诸葛连弩", "古锭刀"})
+    assert candidate_weapon_names() == frozenset({"诸葛连弩", "古锭刀", "青釭剑"})
     assert is_supported_candidate_weapon("诸葛连弩")
     assert is_supported_candidate_weapon("古锭刀")
+    assert is_supported_candidate_weapon("青釭剑")
     assert not is_supported_candidate_weapon("麒麟弓")
     assert not is_supported_candidate_weapon("八卦阵")
 
     deck = build_target_deck()
     expected = {
         "诸葛连弩": EquippedWeapon(
-            "诸葛连弩", 1, ignores_slash_limit=True, empty_hand_slash_bonus=0
+            "诸葛连弩",
+            1,
+            ignores_slash_limit=True,
+            empty_hand_slash_bonus=0,
+            ignores_target_armor=False,
         ),
-        "古锭刀": EquippedWeapon("古锭刀", 2, ignores_slash_limit=False, empty_hand_slash_bonus=1),
+        "古锭刀": EquippedWeapon(
+            "古锭刀",
+            2,
+            ignores_slash_limit=False,
+            empty_hand_slash_bonus=1,
+            ignores_target_armor=False,
+        ),
+        "青釭剑": EquippedWeapon(
+            "青釭剑",
+            2,
+            ignores_slash_limit=False,
+            empty_hand_slash_bonus=0,
+            ignores_target_armor=True,
+        ),
     }
     for name, profile in expected.items():
         table = _table(players=4)
@@ -82,7 +100,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
         assert equipped_weapon(table.state, P1) == profile
         assert candidate_attack_range(table.state, P1).attack_range == profile.attack_range
 
-    # Printed range remains queryable for every weapon, but only the two
+    # Printed range remains queryable for every weapon, but only the three
     # completely modeled effects are executable candidates.
     unsupported = _table(players=4)
     bow = _one(deck, "麒麟弓")

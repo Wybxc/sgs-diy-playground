@@ -59,6 +59,7 @@ PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
     "藤甲": "armor",
     "古锭刀": "weapon",
     "诸葛连弩": "weapon",
+    "青釭剑": "weapon",
     **{name: (printed_mount_kind(name) or "mount") for name in candidate_mount_names()},
 }
 
@@ -146,7 +147,7 @@ class ClosedPlayRules:
                 msg = (
                     "this production slice does not implement equipment other than one "
                     "supported armor (八卦阵/仁王盾/藤甲), one supported weapon "
-                    "(古锭刀/诸葛连弩), one offensive and one defensive mount, "
+                    "(古锭刀/诸葛连弩/青釭剑), one offensive and one defensive mount, "
                     "judgment-area or removed-zone card behavior"
                 )
                 raise self.violation(msg)
@@ -187,11 +188,12 @@ class ClosedPlayRules:
         options_prompt: str,
         reason: str,
         commit_reason: str,
+        allow_bagua: bool = True,
     ) -> EvadeResponse:
         """Ask one player for an Evade, offering equipped 八卦阵 judgment first.
 
-        When the player has an equipped 八卦阵 and the draw pile is non-empty,
-        an explicit confirmation is asked first. Accepting performs one real
+        When ``allow_bagua`` is true, the player has an equipped 八卦阵 and the
+        draw pile is non-empty, an explicit confirmation is asked first. Accepting performs one real
         domain judgment; a red result yields a virtual Evade without asking
         for or consuming a hand card, while a black result continues to the
         ordinary physical/converted Evade request. Declining or not equipping
@@ -202,7 +204,7 @@ class ClosedPlayRules:
         state = self._state
         armor_card = equipped_bagua_card(state, player)
         bagua: BaguaJudgment | None = None
-        if armor_card is not None and state.cards_in(ZoneRef(ZoneKind.DECK)):
+        if allow_bagua and armor_card is not None and state.cards_in(ZoneRef(ZoneKind.DECK)):
             accepted = await self.context.confirm(
                 player,
                 "是否发动【八卦阵】进行判定？若判定结果为红色，视为打出一张【闪】。",
@@ -249,10 +251,14 @@ class ClosedPlayRules:
         *,
         nature: DamageNature | None = None,
         card: CardId | None = None,
+        ignore_target_armor: bool = False,
     ) -> DamageOutcome:
         """Deal typed damage and propagate chained elemental damage once.
 
-        When ``target`` is chained before the primary damage and the settled
+        When ``ignore_target_armor`` is true, the target's armor does not add
+        its incoming fire bonus to the primary damage (used by 青釭剑); the
+        follow-up targets' own armor bonuses are unaffected. When ``target``
+        is chained before the primary damage and the settled
         outcome is positive fire/thunder damage, every other living chained
         player receives the same dealt amount and nature in living-seat order
         starting after ``target``. Those follow-up damage calls use the domain
@@ -264,7 +270,7 @@ class ClosedPlayRules:
         state = self._state
         was_chained = is_chained(state, target)
         primary_amount = amount
-        if nature is DamageNature.FIRE:
+        if nature is DamageNature.FIRE and not ignore_target_armor:
             primary_amount += armor_fire_bonus(state, target, nature)
         primary = await self.context.damage(
             source, target, primary_amount, nature=nature, card=card

@@ -2,11 +2,12 @@
 
 Only the normalized static values in the target equipment, mount and weapon
 manifests are interpreted: living-seat base distance, directional mount ±1
-deltas with a floor of one, printed attack ranges, and two narrow self-contained
-weapon effects (诸葛连弩 removing its owner's Slash use limit, 古锭刀 adding
-one damage to its owner's Slash against a handless target). The remaining
-weapon effects, armor and treasure effects, skills, replacement timing and
-formal precedence are not implemented here. These values remain candidate
+deltas with a floor of one, printed attack ranges, and three narrow
+self-contained weapon effects (诸葛连弩 removing its owner's Slash use limit,
+古锭刀 adding one damage to its owner's Slash against a handless target, and
+青釭剑 ignoring the target's armor for its owner's Slash). The remaining weapon
+effects, armor and treasure effects, skills, replacement timing and formal
+precedence are not implemented here. These values remain candidate
 rules, not frozen official semantics or admission evidence.
 """
 
@@ -48,6 +49,7 @@ class EquipmentGeometryError(ValueError):
 class _WeaponEffects:
     ignores_slash_limit: bool
     empty_hand_slash_bonus: int
+    ignores_target_armor: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -148,7 +150,9 @@ def _catalog() -> _Catalog:
             ):
                 raise EquipmentGeometryError("unexpected candidate effect for 诸葛连弩")
             weapon_effects[name] = _WeaponEffects(
-                ignores_slash_limit=True, empty_hand_slash_bonus=0
+                ignores_slash_limit=True,
+                empty_hand_slash_bonus=0,
+                ignores_target_armor=False,
             )
         elif name == "古锭刀":
             if (
@@ -162,7 +166,30 @@ def _catalog() -> _Catalog:
             ):
                 raise EquipmentGeometryError("unexpected candidate effect for 古锭刀")
             weapon_effects[name] = _WeaponEffects(
-                ignores_slash_limit=False, empty_hand_slash_bonus=1
+                ignores_slash_limit=False,
+                empty_hand_slash_bonus=1,
+                ignores_target_armor=False,
+            )
+        elif name == "青釭剑":
+            if (
+                entry.get("locked") is not True
+                or entry.get("trigger") != "after_slash_targets_owner_uses"
+                or not isinstance(effect, dict)
+                or set(effect) != {"gain_marker", "target_armor_skills_invalid_until"}
+                or effect.get("gain_marker") != "铮"
+                or effect.get("target_armor_skills_invalid_until")
+                != [
+                    "invalid_slash_use_process_ends",
+                    "slash_cancelled_by_dodge",
+                    "before_preventing_damage_caused_by_this_slash",
+                    "when_determining_final_damage_value_caused_by_this_slash",
+                ]
+            ):
+                raise EquipmentGeometryError("unexpected candidate effect for 青釭剑")
+            weapon_effects[name] = _WeaponEffects(
+                ignores_slash_limit=False,
+                empty_hand_slash_bonus=0,
+                ignores_target_armor=True,
             )
 
     if set(mount_deltas) | set(weapon_ranges) != set(kinds) - {
@@ -351,6 +378,7 @@ class EquippedWeapon:
     attack_range: int
     ignores_slash_limit: bool
     empty_hand_slash_bonus: int
+    ignores_target_armor: bool
 
 
 def is_supported_candidate_weapon(name: str) -> bool:
@@ -404,6 +432,7 @@ def equipped_weapon(state: GameState, player: PlayerId) -> EquippedWeapon | None
         attack_range=breakdown.attack_range,
         ignores_slash_limit=effects.ignores_slash_limit,
         empty_hand_slash_bonus=effects.empty_hand_slash_bonus,
+        ignores_target_armor=effects.ignores_target_armor,
     )
 
 
