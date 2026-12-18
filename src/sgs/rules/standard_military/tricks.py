@@ -50,7 +50,8 @@ claim. It implements only the following closed behavior:
   ``闪`` and may actually play one (``CardOperation.PLAY``, committed and
   discarded immediately), or else suffers one point of normal damage from
   the user. The same shared per-target resolution handles both response
-  tricks;
+  tricks; an equipped 八卦阵 first offers its optional judgment on the 万箭齐发
+  Evade request exactly as on a Slash Evade request;
 * a physical ``桃园结义`` targets every living player including the user, in
   living-seat order starting from the user. Each target gets its own pending
   ``CardEffect`` in that order and its own nullification window; an effective
@@ -91,9 +92,10 @@ claim. It implements only the following closed behavior:
   resolved trick settles with no card moved. The trick always settles to
   discard when its flow finishes.
 
-The slice is closed over unimplemented rules: granted skills, equipment,
-judgment-area and removed-zone cards and a non-empty processing zone are
-rejected before commitment. Other tricks, skills, different nullification
+The slice is closed over unimplemented rules: granted skills, equipment other
+than a single equipped 八卦阵, judgment-area and removed-zone cards and a
+non-empty processing zone are rejected before commitment. Other tricks,
+skills, different nullification
 variants and recycling the discard pile when the draw pile is short are not
 implemented.
 """
@@ -119,6 +121,7 @@ from sgs.rules.domain import (
     describe,
 )
 
+from .armor import BaguaJudgment
 from .basic import EVADE, SLASH_FACES
 from .play import ClosedPlayRules
 
@@ -308,6 +311,7 @@ class ArcheryTargetOutcome:
     evade: CardId | None = None
     damage: DamageOutcome | None = None
     response_use: CardUse | None = None
+    bagua: BaguaJudgment | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -395,6 +399,7 @@ class _AreaTargetResult:
     played: CardId | None = None
     damage: DamageOutcome | None = None
     response_use: CardUse | None = None
+    bagua: BaguaJudgment | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -703,6 +708,7 @@ class TrickCardRules(ClosedPlayRules):
         response_discard_summary: str,
         use_reason: str,
         final_discard_summary: str,
+        armor_evade: bool = False,
     ) -> tuple[
         CommittedCard,
         CardUse,
@@ -740,25 +746,44 @@ class TrickCardRules(ClosedPlayRules):
                         ledger.close_effect(effect)
                         results.append(_AreaTargetResult(target, effect, canceled=True))
                         continue
-                    response = await self.context.request_card(
-                        CardRequest(
-                            player=target,
-                            names=response_names,
-                            operation=CardOperation.PLAY,
+                    bagua: BaguaJudgment | None = None
+                    if armor_evade:
+                        answered = await self._request_evade(
+                            target,
                             prompt=response_prompt,
                             options_prompt=response_options_prompt,
-                            label_prefix="打出",
                             reason=response_reason,
                             commit_reason=response_commit_reason,
                         )
-                    )
-                    if response is not None:
-                        chosen = response.logical.materials[0]
-                        with resolutions.frame("card_use") as play_frame:
-                            response_use = ledger.open_use(
-                                response.logical, target, resolution=play_frame.id
+                        response = answered.committed
+                        evaded = answered.evaded
+                        bagua = answered.bagua
+                    else:
+                        response = await self.context.request_card(
+                            CardRequest(
+                                player=target,
+                                names=response_names,
+                                operation=CardOperation.PLAY,
+                                prompt=response_prompt,
+                                options_prompt=response_options_prompt,
+                                label_prefix="打出",
+                                reason=response_reason,
+                                commit_reason=response_commit_reason,
                             )
-                            await self._discard(chosen, target, summary=response_discard_summary)
+                        )
+                        evaded = response is not None
+                    if evaded:
+                        response_use: CardUse | None = None
+                        chosen: CardId | None = None
+                        if response is not None:
+                            chosen = response.logical.materials[0]
+                            with resolutions.frame("card_use") as play_frame:
+                                response_use = ledger.open_use(
+                                    response.logical, target, resolution=play_frame.id
+                                )
+                                await self._discard(
+                                    chosen, target, summary=response_discard_summary
+                                )
                         ledger.close_effect(effect)
                         results.append(
                             _AreaTargetResult(
@@ -767,6 +792,7 @@ class TrickCardRules(ClosedPlayRules):
                                 canceled=False,
                                 played=chosen,
                                 response_use=response_use,
+                                bagua=bagua,
                             )
                         )
                         continue
@@ -774,7 +800,11 @@ class TrickCardRules(ClosedPlayRules):
                         user, target, 1, nature=DamageNature.NORMAL, card=card
                     )
                     ledger.close_effect(effect)
-                    results.append(_AreaTargetResult(target, effect, canceled=False, damage=damage))
+                    results.append(
+                        _AreaTargetResult(
+                            target, effect, canceled=False, damage=damage, bagua=bagua
+                        )
+                    )
             await self._discard(card, user, summary=final_discard_summary)
             return (
                 committed,
@@ -886,6 +916,7 @@ class TrickCardRules(ClosedPlayRules):
             response_discard_summary="Archery Attack Evade played; settled to discard",
             use_reason="standard_military.tricks/use-Archery",
             final_discard_summary="Archery Attack resolved; settled to discard",
+            armor_evade=True,
         )
         results = tuple(
             ArcheryTargetOutcome(
@@ -895,6 +926,7 @@ class TrickCardRules(ClosedPlayRules):
                 evade=result.played,
                 damage=result.damage,
                 response_use=result.response_use,
+                bagua=result.bagua,
             )
             for result in raw_results
         )

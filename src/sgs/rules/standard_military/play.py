@@ -2,23 +2,44 @@
 
 ``sgs.rules.standard_military.basic`` and ``sgs.rules.standard_military.tricks``
 execute closed slices of the target deck on an empty-``RuleBook`` production
-runtime. Until granted skills, equipment, judgment areas, removed cards and
-pending settlements are implemented, both slices reject such table states
-before any card is committed. This module centralizes those guards, the
-production dying profile binding and the common discard helper. It defines no
-card face, no effect and changes neither S0 nor admission.
+runtime. Until granted skills, equipment other than a single equipped 八卦阵,
+judgment areas, removed cards and pending settlements are implemented, both
+slices reject such table states before any card is committed. This module
+centralizes those guards, the production dying profile binding, the shared
+Evade request with optional 八卦阵 judgment, and the common discard helper. It
+defines no card face, no effect and changes neither S0 nor admission.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import ClassVar
 
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
-from sgs.rules.domain import RuleContext, RuleViolation
+from sgs.rules.domain import CardOperation, CardRequest, CommittedCard, RuleContext, RuleViolation
+from sgs.rules.domain.cards import is_red
 
+from .armor import BaguaJudgment, equipped_bagua_card
 from .dying import resolve_basic_dying
+
+BAGUA_REASON = "standard_military.armor/bagua"
+
+
+@dataclass(frozen=True, slots=True)
+class EvadeResponse:
+    """Outcome of one production Evade request with optional 八卦阵 attempt.
+
+    ``committed`` is the physical Evade committed as ``PLAY`` when one was
+    actually played; ``bagua`` records an accepted optional 八卦阵 judgment
+    (``produced_evade`` true only for a red result); ``evaded`` is true when
+    either the red judgment or a physical Evade answered the request.
+    """
+
+    committed: CommittedCard | None = None
+    bagua: BaguaJudgment | None = None
+    evaded: bool = False
 
 
 class ClosedPlayRules:
@@ -50,7 +71,14 @@ class ClosedPlayRules:
             msg = "processing is not empty; an earlier paid commitment has not settled"
             raise self.violation(msg)
         for player in state.players:
-            for kind in (ZoneKind.EQUIPMENT, ZoneKind.JUDGE, ZoneKind.REMOVED):
+            equipment = state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player))
+            if any(state.cards[card].name != "八卦阵" for card in equipment) or len(equipment) > 1:
+                msg = (
+                    "this production slice does not implement equipment other than a "
+                    "single equipped 八卦阵, judgment-area or removed-zone card behavior"
+                )
+                raise self.violation(msg)
+            for kind in (ZoneKind.JUDGE, ZoneKind.REMOVED):
                 if state.cards_in(ZoneRef(kind, player)):
                     msg = (
                         "this production slice does not implement equipment, judgment-area "
@@ -79,6 +107,57 @@ class ClosedPlayRules:
             raise self.violation(msg)
         return name
 
+    async def _request_evade(
+        self,
+        player: PlayerId,
+        *,
+        prompt: str,
+        options_prompt: str,
+        reason: str,
+        commit_reason: str,
+    ) -> EvadeResponse:
+        """Ask one player for an Evade, offering equipped 八卦阵 judgment first.
+
+        When the player has an equipped 八卦阵 and the draw pile is non-empty,
+        an explicit confirmation is asked first. Accepting performs one real
+        domain judgment; a red result yields a virtual Evade without asking
+        for or consuming a hand card, while a black result continues to the
+        ordinary physical/converted Evade request. Declining or not equipping
+        八卦阵 also continues to that request. Without a non-empty draw pile
+        no judgment is offered.
+        """
+
+        state = self._state
+        armor_card = equipped_bagua_card(state, player)
+        bagua: BaguaJudgment | None = None
+        if armor_card is not None and state.cards_in(ZoneRef(ZoneKind.DECK)):
+            accepted = await self.context.confirm(
+                player,
+                "是否发动【八卦阵】进行判定？若判定结果为红色，视为打出一张【闪】。",
+                reason=BAGUA_REASON,
+                accept_label="发动八卦阵",
+                decline_label="不发动",
+            )
+            if accepted:
+                judged = await self.context.judge(player, reason="八卦阵")
+                red = is_red(judged)
+                bagua = BaguaJudgment(player, armor_card, judged.id, red, red)
+                if red:
+                    return EvadeResponse(bagua=bagua, evaded=True)
+        response = await self.context.request_card(
+            CardRequest(
+                player=player,
+                names=frozenset(("闪",)),
+                operation=CardOperation.PLAY,
+                prompt=prompt,
+                options_prompt=options_prompt,
+                label_prefix="打出",
+                reason=reason,
+                commit_reason=commit_reason,
+            )
+        )
+        return EvadeResponse(response, bagua, response is not None)
+
     async def _discard(self, card: CardId, actor: PlayerId, *, summary: str) -> None:
         await self.runtime.move_cards(
             (card,),
@@ -88,4 +167,4 @@ class ClosedPlayRules:
         )
 
 
-__all__ = ["ClosedPlayRules"]
+__all__ = ["BAGUA_REASON", "ClosedPlayRules", "EvadeResponse"]

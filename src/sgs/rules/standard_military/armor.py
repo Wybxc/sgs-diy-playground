@@ -10,7 +10,9 @@ as target and adds one to fire damage that owner receives. AOE invalidation,
 other judgment triggers, armor replacement or loss, 白银狮子, other damage
 sources, and formal trigger windows are not executed here. The source manifest
 stays normalized-pending-cross-review; these are candidate rules, not frozen
-official semantics or admission evidence.
+official semantics or admission evidence. ``BaguaJudgment`` and
+``equipped_bagua_card`` also support the narrow production 八卦阵 response
+slice without changing that candidate status.
 """
 
 from __future__ import annotations
@@ -23,7 +25,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
-from sgs.contracts.ids import PlayerId
+from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import Card, GameState, ZoneKind, ZoneRef
 from sgs.rules.domain.cards import is_red
 
@@ -54,6 +56,23 @@ _BAGUA_EFFECT = [
 
 class ArmorEffectError(ValueError):
     """Armor state is unknown, ambiguous or outside this candidate subset."""
+
+
+@dataclass(frozen=True, slots=True)
+class BaguaJudgment:
+    """One production 八卦阵 judgment and whether it produced a virtual Evade.
+
+    ``armor_card`` is the physical 八卦阵 in the owner's equipment zone at the
+    time of the judgment; ``judgment_card`` is the real revealed card. A red
+    judgment produces a virtual Evade without consuming a hand card;
+    ``produced_evade`` states that result explicitly.
+    """
+
+    owner: PlayerId
+    armor_card: CardId
+    judgment_card: CardId
+    red: bool
+    produced_evade: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -212,6 +231,25 @@ def equipped_armor(state: GameState, player: PlayerId) -> EquippedArmor | None:
     return profile
 
 
+def equipped_bagua_card(state: GameState, player: PlayerId) -> CardId | None:
+    """Return the physical equipped 八卦阵 of a living player, or ``None``.
+
+    Fails closed with :class:`ArmorEffectError` on invalid armor states.
+    """
+
+    armor = equipped_armor(state, player)
+    if armor is None or not armor.optional_judgment_evade:
+        return None
+    matches = tuple(
+        card
+        for card in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player))
+        if state.cards[card].name == "八卦阵"
+    )
+    if len(matches) != 1:
+        raise ArmorEffectError(f"expected one equipped 八卦阵 for player {player}, got {matches!r}")
+    return matches[0]
+
+
 def armor_invalidates_slash(armor: EquippedArmor, card: Card) -> bool:
     """Whether this candidate armor makes the physical Slash card ineffective.
 
@@ -241,10 +279,12 @@ def armor_judgment_evades(armor: EquippedArmor, card: Card) -> bool:
 __all__ = [
     "ARMOR_MANIFEST",
     "ArmorEffectError",
+    "BaguaJudgment",
     "EquippedArmor",
     "armor_invalidates_slash",
     "armor_judgment_evades",
     "candidate_armor_names",
     "equipped_armor",
+    "equipped_bagua_card",
     "is_supported_candidate_armor",
 ]

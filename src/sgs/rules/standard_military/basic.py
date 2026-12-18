@@ -14,7 +14,10 @@ rules below and rejects any table state or request outside them:
   domain operation and the Slash is discarded. Lethal damage enters the
   production dying slice in ``dying.py``: successive physical 桃 or dying-self
   酒 method-2 rescues may restore health, otherwise confirmed death runs the
-  shared low-level cleanup;
+  shared low-level cleanup. 八卦阵 equipped on the target is offered first as
+  an optional real judgment when the target needs to play 闪; a red judgment
+  yields a virtual Evade without consuming a hand card, while a black one
+  continues to the ordinary physical Evade request;
 * method-1 ``酒`` and play-phase ``桃`` as described by the normalized
   ``sn=121`` specification follow the same commit-first path. Wine may be used
   once per turn and arms this turn's next committed Slash, even if that Slash
@@ -23,10 +26,11 @@ rules below and rejects any table state or request outside them:
 Every effective card enters ``processing`` through the shared ``CommitCard``
 operation and leaves for ``discard`` only when its own flow settles. No card
 is moved or usage recorded when a pre-use legality check rejects. The slice
-is intentionally closed over unimplemented rules: equipment or judgment-zone
-cards, any granted skills, pending processing cards, converted uses, other
-cards and multi-target responses are rejected. Dying skills, identity rewards
-and victory windows are not part of the rescue slice. Those restrictions make
+is intentionally closed over unimplemented rules: equipment other than a
+single equipped 八卦阵, judgment-zone or removed-zone cards, any granted
+skills, pending processing cards, converted uses, other cards and
+multi-target responses are rejected. Dying skills, identity rewards and
+victory windows are not part of the rescue slice. Those restrictions make
 the narrow behavior executable and testable; they do not freeze S0 or count as
 coverage of any complete card obligation.
 """
@@ -40,8 +44,6 @@ from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import GameState
 from sgs.rules.domain import (
     CardEffect,
-    CardOperation,
-    CardRequest,
     CardUse,
     CommittedCard,
     DamageNature,
@@ -51,6 +53,7 @@ from sgs.rules.domain import (
 )
 from sgs.rules.domain.rulequery import RuleQuery
 
+from .armor import BaguaJudgment
 from .play import ClosedPlayRules
 
 SLASH = "杀"
@@ -91,7 +94,11 @@ class BasicUseOutcome:
     identities in resolution order. ``response`` is the target's separately
     committed physical Evade when one was played, and ``response_use`` is the
     target-less ``CardUse`` opened for that ``PLAY`` in its own ``card_use``
-    resolution frame under this Slash's effect frame.
+    resolution frame under this Slash's effect frame. ``bagua`` records an
+    accepted optional 八卦阵 judgment when the target had one equipped and
+    chose to judge; a red judgment evades without ``response`` or
+    ``response_use``, while a black one continues to the ordinary Evade
+    request and may still be followed by damage.
     ``damage`` or ``recovery`` is present for the corresponding outcome.
     ``wine_bonus`` reports the points supplied by method-1 Wine: one on the
     arming use and on the next Slash that consumed it (even when evaded),
@@ -109,6 +116,7 @@ class BasicUseOutcome:
     response: CommittedCard | None = None
     wine_bonus: int = 0
     response_use: CardUse | None = None
+    bagua: BaguaJudgment | None = None
 
 
 def seat_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -199,37 +207,47 @@ class BasicCardRules(ClosedPlayRules):
             )
             with resolutions.frame("card_effect") as effect_frame:
                 effect = ledger.open_effect(use, target=target, resolution=effect_frame.id)
-                response = await self.context.request_card(
-                    CardRequest(
-                        player=target,
-                        names=frozenset((EVADE,)),
-                        operation=CardOperation.PLAY,
-                        prompt="是否打出一张【闪】抵消此【杀】？",
-                        options_prompt="请选择要打出的【闪】",
-                        label_prefix="打出",
-                        reason="standard_military.basic/evade",
-                        commit_reason="standard_military.basic/play-Evade",
-                    )
+                answered = await self._request_evade(
+                    target,
+                    prompt="是否打出一张【闪】抵消此【杀】？",
+                    options_prompt="请选择要打出的【闪】",
+                    reason="standard_military.basic/evade",
+                    commit_reason="standard_military.basic/play-Evade",
                 )
-                if response is not None:
-                    evade = response.logical.materials[0]
-                    ledger.close_effect(effect)
-                    with resolutions.frame("card_use") as play_frame:
-                        response_use = ledger.open_use(
-                            response.logical, target, resolution=play_frame.id
+                response = answered.committed
+                if answered.evaded:
+                    if response is not None:
+                        evade = response.logical.materials[0]
+                        ledger.close_effect(effect)
+                        with resolutions.frame("card_use") as play_frame:
+                            response_use = ledger.open_use(
+                                response.logical, target, resolution=play_frame.id
+                            )
+                            await self._discard(evade, target, summary="Evade settled to discard")
+                        outcome = BasicUseOutcome(
+                            BasicUseStatus.EVADED,
+                            user,
+                            (target,),
+                            committed,
+                            use,
+                            (effect,),
+                            response=response,
+                            wine_bonus=wine_bonus,
+                            response_use=response_use,
+                            bagua=answered.bagua,
                         )
-                        await self._discard(evade, target, summary="Evade settled to discard")
-                    outcome = BasicUseOutcome(
-                        BasicUseStatus.EVADED,
-                        user,
-                        (target,),
-                        committed,
-                        use,
-                        (effect,),
-                        response=response,
-                        wine_bonus=wine_bonus,
-                        response_use=response_use,
-                    )
+                    else:
+                        ledger.close_effect(effect)
+                        outcome = BasicUseOutcome(
+                            BasicUseStatus.EVADED,
+                            user,
+                            (target,),
+                            committed,
+                            use,
+                            (effect,),
+                            wine_bonus=wine_bonus,
+                            bagua=answered.bagua,
+                        )
                 else:
                     damage = await self.context.damage(
                         user, target, amount, nature=nature, card=card
@@ -244,8 +262,9 @@ class BasicCardRules(ClosedPlayRules):
                         (effect,),
                         damage=damage,
                         wine_bonus=wine_bonus,
+                        bagua=answered.bagua,
                     )
-            if response is not None:
+            if answered.evaded:
                 await self._discard(card, user, summary="Slash evaded and settled to discard")
             else:
                 await self._discard(card, user, summary="Slash damage settled; card to discard")

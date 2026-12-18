@@ -27,40 +27,41 @@ async def perform_judgment(
 
     engine = ctx._engine
     state = engine.state
-    await ensure_deck_has_card(ctx, source_skill=source_skill)
-    card_id = state.cards_in(DECK)[0]
-    card = state.cards[card_id]
-    await engine.move_cards(
-        (card_id,),
-        PROCESSING,
-        reason=f"判定：{reason}",
-        actor=player,
-        source_skill=source_skill,
-        placement="append",
-    )
-    await engine.dispatch(
-        "judgment",
-        actor=player,
-        targets=(player,),
-        source_card=card_id,
-        source_skill=source_skill,
-        summary=f"{reason} 判定，结果为{describe(card)}",
-        payload={
-            "player": int(player),
-            "reason": reason,
-            "card": int(card_id),
-            "name": card.name,
-            "suit": card.suit,
-            "rank": card.rank,
-            "heart": card.suit == "heart",
-        },
-    )
-    await engine.move_cards(
-        (card_id,),
-        DISCARD,
-        reason="判定牌进入弃牌堆",
-        actor=None,
-        source_skill=source_skill,
-        placement="append",
-    )
-    return card
+    with ctx.resolutions.frame("judgment"):
+        await ensure_deck_has_card(ctx, source_skill=source_skill)
+        card_id = state.cards_in(DECK)[0]
+        card = state.cards[card_id]
+        await engine.move_cards(
+            (card_id,),
+            PROCESSING,
+            reason=f"判定：{reason}",
+            actor=player,
+            source_skill=source_skill,
+            placement="append",
+        )
+        await engine.dispatch(
+            "judgment",
+            actor=player,
+            targets=(player,),
+            source_card=card_id,
+            source_skill=source_skill,
+            summary=f"{reason} 判定，结果为{describe(card)}",
+            payload={
+                "player": int(player),
+                "reason": reason,
+                "card": int(card_id),
+                "name": card.name,
+                "suit": card.suit,
+                "rank": card.rank,
+                "heart": card.suit == "heart",
+            },
+        )
+        await engine.move_cards(
+            (card_id,),
+            DISCARD,
+            reason="判定牌进入弃牌堆",
+            actor=None,
+            source_skill=source_skill,
+            placement="append",
+        )
+        return card
