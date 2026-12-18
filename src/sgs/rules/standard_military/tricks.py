@@ -98,11 +98,12 @@ claim. It implements only the following closed behavior:
   trick with no Slash request and no weapon movement. Otherwise the target is
   offered their own physical Slash faces as a separate ``USE``; if the target
   actually uses one, it opens its own ``CardUse``/effect frames and resolves
-  against the victim (whose Evade request includes an equipped 八卦阵; damage
-  uses the printed Slash nature and the attacker's 古锭刀 handless target
-  bonus, never the attacker's Wine or per-turn Slash limit), then settles to
-  discard. If the target declines or has no Slash, the equipped weapon card is
-  moved into the user's hand instead. The trick settles to discard last;
+  against the victim (whose equipped 仁王盾/藤甲 may invalidate the Slash;
+  otherwise its Evade request includes an equipped 八卦阵; damage uses the
+  printed Slash nature and the attacker's 古锭刀 handless target bonus, never
+  the attacker's Wine or per-turn Slash limit), then settles to discard. If
+  the target declines or has no Slash, the equipped weapon card is moved
+  into the user's hand instead. The trick settles to discard last;
 * a physical ``过河拆桥`` targets one other living player with positive
   health who holds at least one hand card at commitment (no distance limit);
   ``顺手牵羊`` has the same target requirement at directed distance one
@@ -153,7 +154,7 @@ from .geometry import (
     equipped_weapon,
     equipped_weapon_card,
 )
-from .play import ClosedPlayRules, is_chained
+from .play import ClosedPlayRules, armor_invalidates_slash_card, is_chained
 
 ARCHERY = "万箭齐发"
 BORROW_SWORD = "借刀杀人"
@@ -413,6 +414,7 @@ class ForcedSlash:
     response_use: CardUse | None = None
     bagua: BaguaJudgment | None = None
     damage: DamageOutcome | None = None
+    invalidated_by: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1352,44 +1354,52 @@ class TrickCardRules(ClosedPlayRules):
             )
             with resolutions.frame("card_effect") as effect_frame:
                 effect = ledger.open_effect(use, target=victim, resolution=effect_frame.id)
-                answered = await self._request_evade(
-                    victim,
-                    prompt="是否打出一张【闪】抵消此【杀】？",
-                    options_prompt="请选择要打出的【闪】",
-                    reason="standard_military.tricks/borrow_sword_evade",
-                    commit_reason="standard_military.tricks/borrow_sword-play-Evade",
-                )
-                response = answered.committed
+                invalidated_by = armor_invalidates_slash_card(state, victim, physical)
+                response: CommittedCard | None = None
                 response_use: CardUse | None = None
                 damage: DamageOutcome | None = None
-                evaded = answered.evaded
-                if evaded:
-                    if response is not None:
-                        evade_card = response.logical.materials[0]
-                        ledger.close_effect(effect)
-                        with resolutions.frame("card_use") as play_frame:
-                            response_use = ledger.open_use(
-                                response.logical, victim, resolution=play_frame.id
-                            )
-                            await self._discard(
-                                evade_card,
-                                victim,
-                                summary="Borrow Sword Evade settled to discard",
-                            )
-                    else:
-                        ledger.close_effect(effect)
-                else:
-                    bonus = 0
-                    if weapon.empty_hand_slash_bonus and not state.hand(victim):
-                        bonus = weapon.empty_hand_slash_bonus
-                    damage = await self._deal_production_damage(
-                        attacker,
-                        victim,
-                        1 + bonus,
-                        nature=nature,
-                        card=physical,
-                    )
+                evaded = False
+                bagua: BaguaJudgment | None = None
+                if invalidated_by is not None:
                     ledger.close_effect(effect)
+                else:
+                    answered = await self._request_evade(
+                        victim,
+                        prompt="是否打出一张【闪】抵消此【杀】？",
+                        options_prompt="请选择要打出的【闪】",
+                        reason="standard_military.tricks/borrow_sword_evade",
+                        commit_reason="standard_military.tricks/borrow_sword-play-Evade",
+                    )
+                    response = answered.committed
+                    evaded = answered.evaded
+                    bagua = answered.bagua
+                    if evaded:
+                        if response is not None:
+                            evade_card = response.logical.materials[0]
+                            ledger.close_effect(effect)
+                            with resolutions.frame("card_use") as play_frame:
+                                response_use = ledger.open_use(
+                                    response.logical, victim, resolution=play_frame.id
+                                )
+                                await self._discard(
+                                    evade_card,
+                                    victim,
+                                    summary="Borrow Sword Evade settled to discard",
+                                )
+                        else:
+                            ledger.close_effect(effect)
+                    else:
+                        bonus = 0
+                        if weapon.empty_hand_slash_bonus and not state.hand(victim):
+                            bonus = weapon.empty_hand_slash_bonus
+                        damage = await self._deal_production_damage(
+                            attacker,
+                            victim,
+                            1 + bonus,
+                            nature=nature,
+                            card=physical,
+                        )
+                        ledger.close_effect(effect)
             await self._discard(
                 physical, attacker, summary="Borrow Sword Slash resolved; settled to discard"
             )
@@ -1402,8 +1412,9 @@ class TrickCardRules(ClosedPlayRules):
                 evaded=evaded,
                 evade=response,
                 response_use=response_use,
-                bagua=answered.bagua,
+                bagua=bagua,
                 damage=damage,
+                invalidated_by=invalidated_by,
             )
 
     async def use_borrow_sword(

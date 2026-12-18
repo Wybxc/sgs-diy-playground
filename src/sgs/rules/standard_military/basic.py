@@ -23,7 +23,9 @@ rules below and rejects any table state or request outside them:
   equipped on the target is offered first as
   an optional real judgment when the target needs to play 闪; a red judgment
   yields a virtual Evade without consuming a hand card, while a black one
-  continues to the ordinary physical Evade request;
+  continues to the ordinary physical Evade request. An equipped 仁王盾
+  invalidates a black physical Slash and an equipped 藤甲 invalidates a normal
+  Slash before any Evade request; 藤甲 also adds one to incoming fire damage;
 * method-1 ``酒`` and play-phase ``桃`` as described by the normalized
   ``sn=121`` specification follow the same commit-first path. Wine may be used
   once per turn and arms this turn's next committed Slash, even if that Slash
@@ -61,7 +63,7 @@ from sgs.rules.domain.rulequery import RuleQuery
 
 from .armor import BaguaJudgment
 from .geometry import candidate_distance, equipped_weapon
-from .play import ClosedPlayRules
+from .play import ClosedPlayRules, armor_invalidates_slash_card
 
 SLASH = "杀"
 FIRE_SLASH = "火杀"
@@ -98,6 +100,7 @@ class BasicRuleViolation(RuleViolation):
 class BasicUseStatus(StrEnum):
     DAMAGED = "damaged"
     EVADED = "evaded"
+    INVALIDATED = "invalidated"
     RECOVERED = "recovered"
     WINE_ARMED = "wine_armed"
 
@@ -137,6 +140,7 @@ class BasicUseOutcome:
     response_use: CardUse | None = None
     bagua: BaguaJudgment | None = None
     weapon_bonus: int = 0
+    invalidated_by: str | None = None
 
 
 def seat_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -234,15 +238,31 @@ class BasicCardRules(ClosedPlayRules):
             )
             with resolutions.frame("card_effect") as effect_frame:
                 effect = ledger.open_effect(use, target=target, resolution=effect_frame.id)
-                answered = await self._request_evade(
-                    target,
-                    prompt="是否打出一张【闪】抵消此【杀】？",
-                    options_prompt="请选择要打出的【闪】",
-                    reason="standard_military.basic/evade",
-                    commit_reason="standard_military.basic/play-Evade",
-                )
-                response = answered.committed
-                if answered.evaded:
+                invalidated_by = armor_invalidates_slash_card(state, target, card)
+                answered = None
+                response: CommittedCard | None = None
+                if invalidated_by is not None:
+                    ledger.close_effect(effect)
+                    outcome = BasicUseOutcome(
+                        BasicUseStatus.INVALIDATED,
+                        user,
+                        (target,),
+                        committed,
+                        use,
+                        (effect,),
+                        wine_bonus=wine_bonus,
+                        invalidated_by=invalidated_by,
+                    )
+                else:
+                    answered = await self._request_evade(
+                        target,
+                        prompt="是否打出一张【闪】抵消此【杀】？",
+                        options_prompt="请选择要打出的【闪】",
+                        reason="standard_military.basic/evade",
+                        commit_reason="standard_military.basic/play-Evade",
+                    )
+                    response = answered.committed
+                if invalidated_by is None and answered is not None and answered.evaded:
                     if response is not None:
                         evade = response.logical.materials[0]
                         ledger.close_effect(effect)
@@ -275,7 +295,7 @@ class BasicCardRules(ClosedPlayRules):
                             wine_bonus=wine_bonus,
                             bagua=answered.bagua,
                         )
-                else:
+                elif invalidated_by is None and answered is not None:
                     weapon_bonus = 0
                     if (
                         weapon is not None
@@ -299,7 +319,11 @@ class BasicCardRules(ClosedPlayRules):
                         bagua=answered.bagua,
                         weapon_bonus=weapon_bonus,
                     )
-            if answered.evaded:
+            if outcome.status is BasicUseStatus.INVALIDATED:
+                await self._discard(
+                    card, user, summary="Slash invalidated by armor and settled to discard"
+                )
+            elif outcome.status is BasicUseStatus.EVADED:
                 await self._discard(card, user, summary="Slash evaded and settled to discard")
             else:
                 await self._discard(card, user, summary="Slash damage settled; card to discard")

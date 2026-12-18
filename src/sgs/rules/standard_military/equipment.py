@@ -3,7 +3,7 @@
 This module is rule-layer production code on the target deck, not the
 simulation prototype and not an admission claim. It implements only the
 supported equipment faces listed by ``PRODUCTION_EQUIPMENT_KINDS`` (the
-candidate armor 八卦阵, candidate weapons 古锭刀/诸葛连弩, and the seven
+candidate armors 八卦阵/仁王盾/藤甲, candidate weapons 古锭刀/诸葛连弩, and the seven
 candidate offensive/defensive mounts): in their own entered ``play`` phase a
 living player may use a physical supported card into its empty slot. The card is committed
 through the shared ``CommitCard`` kernel into processing, recorded with a
@@ -75,6 +75,8 @@ class EquipmentCardRules(ClosedPlayRules):
             raise EquipmentRuleViolation(msg)
         reason_name = {
             "八卦阵": "Bagua",
+            "仁王盾": "RenwangShield",
+            "藤甲": "VineArmor",
             "古锭刀": "GuDingDao",
             "诸葛连弩": "ZhugeCrossbow",
         }.get(name, slot)

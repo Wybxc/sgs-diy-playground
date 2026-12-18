@@ -10,9 +10,10 @@ as target and adds one to fire damage that owner receives. AOE invalidation,
 other judgment triggers, armor replacement or loss, 白银狮子, other damage
 sources, and formal trigger windows are not executed here. The source manifest
 stays normalized-pending-cross-review; these are candidate rules, not frozen
-official semantics or admission evidence. ``BaguaJudgment`` and
-``equipped_bagua_card`` also support the narrow production 八卦阵 response
-slice without changing that candidate status.
+official semantics or admission evidence. ``BaguaJudgment``,
+``equipped_bagua_card`` and the armor invalidation/fire-bonus queries also
+support the narrow production armor slice (八卦阵/仁王盾/藤甲) without changing
+that candidate status.
 """
 
 from __future__ import annotations

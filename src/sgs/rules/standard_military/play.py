@@ -30,7 +30,12 @@ from sgs.rules.domain import (
 )
 from sgs.rules.domain.cards import is_red
 
-from .armor import BaguaJudgment, equipped_bagua_card
+from .armor import (
+    BaguaJudgment,
+    armor_invalidates_slash,
+    equipped_armor,
+    equipped_bagua_card,
+)
 from .dying import resolve_basic_dying
 from .geometry import candidate_mount_names, printed_mount_kind
 
@@ -49,10 +54,30 @@ def is_chained(state: GameState, player: PlayerId) -> bool:
 
 PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
     "八卦阵": "armor",
+    "仁王盾": "armor",
+    "藤甲": "armor",
     "古锭刀": "weapon",
     "诸葛连弩": "weapon",
     **{name: (printed_mount_kind(name) or "mount") for name in candidate_mount_names()},
 }
+
+
+def armor_invalidates_slash_card(state: GameState, target: PlayerId, card: CardId) -> str | None:
+    """Return the equipped armor name that invalidates this physical Slash."""
+
+    armor = equipped_armor(state, target)
+    if armor is None:
+        return None
+    return armor.name if armor_invalidates_slash(armor, state.cards[card]) else None
+
+
+def armor_fire_bonus(state: GameState, target: PlayerId, nature: DamageNature) -> int:
+    """Return this target's equipped armor incoming fire damage bonus."""
+
+    if nature is not DamageNature.FIRE:
+        return 0
+    armor = equipped_armor(state, target)
+    return 0 if armor is None else armor.fire_damage_bonus
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,9 +135,9 @@ class ClosedPlayRules:
             if (not slots and equipment) or len(slots) != len(set(slots)):
                 msg = (
                     "this production slice does not implement equipment other than one "
-                    "supported armor (八卦阵), one supported weapon (古锭刀/诸葛连弩), "
-                    "one offensive and one defensive mount, judgment-area or removed-zone "
-                    "card behavior"
+                    "supported armor (八卦阵/仁王盾/藤甲), one supported weapon "
+                    "(古锭刀/诸葛连弩), one offensive and one defensive mount, "
+                    "judgment-area or removed-zone card behavior"
                 )
                 raise self.violation(msg)
             for kind in (ZoneKind.JUDGE, ZoneKind.REMOVED):
@@ -228,7 +253,12 @@ class ClosedPlayRules:
 
         state = self._state
         was_chained = is_chained(state, target)
-        primary = await self.context.damage(source, target, amount, nature=nature, card=card)
+        primary_amount = amount
+        if nature is DamageNature.FIRE:
+            primary_amount += armor_fire_bonus(state, target, nature)
+        primary = await self.context.damage(
+            source, target, primary_amount, nature=nature, card=card
+        )
         if (
             not was_chained
             or primary.prevented
@@ -250,11 +280,12 @@ class ClosedPlayRules:
         for other in others:
             if not state.players[other].alive:
                 continue
+            follow_amount = primary.dealt + armor_fire_bonus(state, other, primary.nature)
             follow_ups.append(
                 await self.context.damage(
                     source,
                     other,
-                    primary.dealt,
+                    follow_amount,
                     nature=primary.nature,
                     card=card,
                 )
@@ -278,5 +309,7 @@ __all__ = [
     "PRODUCTION_EQUIPMENT_KINDS",
     "ClosedPlayRules",
     "EvadeResponse",
+    "armor_fire_bonus",
+    "armor_invalidates_slash_card",
     "is_chained",
 ]
