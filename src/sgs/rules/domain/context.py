@@ -18,7 +18,7 @@ from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from sgs.contracts.choice import Choice, ChoiceOption, Options
-from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.engine.state import Card
 
 from .cards import describe
@@ -35,6 +35,14 @@ if TYPE_CHECKING:
     from .dying import DyingOutcome, DyingResolver
     from .recovery import RecoveryOutcome
     from .resolution import ResolutionLedger
+    from .ruleeffects import (
+        CapabilityCategory,
+        RuleEffect,
+        RuleEffectEvent,
+        RuleEffectLedger,
+        RuleEffectUntil,
+        RuleModifier,
+    )
     from .rulequery import RuleQuery, RuleQueryProvider
 
 
@@ -136,6 +144,97 @@ class RuleContext:
             provider = getattr(self._engine, "_domain_rule_query_provider", None)
         return RuleQuery(self._engine.state, provider)
 
+    @property
+    def rule_effects(self) -> RuleEffectLedger:
+        """Return this runtime's persistent rule-effect ledger."""
+
+        from .ruleeffects import rule_effect_ledger
+
+        return rule_effect_ledger(self._engine)
+
+    def apply_rule_effect(
+        self,
+        *,
+        source: str,
+        subject: PlayerId,
+        modifier: RuleModifier,
+        correlation_use: CardUseId | None = None,
+        correlation_effect: CardEffectId | None = None,
+        until: RuleEffectUntil | tuple[RuleEffectUntil, ...] | None = None,
+    ) -> RuleEffect:
+        """Apply one persistent rule effect and return its independent handle."""
+
+        from sgs.contracts.ids import CapabilityGrantId
+
+        from .errors import RuleViolation
+        from .ruleeffects import RuleEffectUntil
+
+        self._ensure_open()
+        if subject not in self._engine.state.players:
+            msg = f"unknown rule-effect subject {subject!r}"
+            raise RuleViolation(msg)
+        if until is None:
+            conditions: tuple[RuleEffectUntil, ...] = ()
+        elif isinstance(until, RuleEffectUntil):
+            conditions = (until,)
+        elif isinstance(until, tuple) and all(isinstance(item, RuleEffectUntil) for item in until):
+            conditions = until
+        else:
+            msg = "rule-effect until must be a RuleEffectUntil, tuple of them, or None"
+            raise RuleViolation(msg)
+        try:
+            return self.rule_effects.apply(
+                source=CapabilityGrantId(source),
+                subject=subject,
+                modifier=modifier,
+                correlation_use=correlation_use,
+                correlation_effect=correlation_effect,
+                until=conditions,
+            )
+        except ValueError as error:
+            raise RuleViolation(str(error)) from error
+
+    def revoke_rule_effect(self, effect: RuleEffect) -> None:
+        """Explicitly revoke an active persistent rule effect by its handle."""
+
+        from .errors import RuleViolation
+        from .ruleeffects import RuleEffect
+
+        self._ensure_open()
+        if not isinstance(effect, RuleEffect):
+            msg = "revoke_rule_effect needs a RuleEffect handle"
+            raise RuleViolation(msg)
+        try:
+            self.rule_effects.revoke(effect)
+        except ValueError as error:
+            raise RuleViolation(str(error)) from error
+
+    def signal_rule_event(self, event: RuleEffectEvent) -> tuple[RuleEffect, ...]:
+        """Offer one semantic milestone to active rule-effect terminations."""
+
+        from .errors import RuleViolation
+        from .ruleeffects import RuleEffectEvent
+
+        self._ensure_open()
+        if not isinstance(event, RuleEffectEvent):
+            msg = "signal_rule_event needs a RuleEffectEvent"
+            raise RuleViolation(msg)
+        try:
+            return self.rule_effects.signal(event)
+        except ValueError as error:
+            raise RuleViolation(str(error)) from error
+
+    def capability_disabled(self, player: PlayerId, category: CapabilityCategory) -> bool:
+        """Unified validity query for capability categories on one player."""
+
+        from .errors import RuleViolation
+        from .ruleeffects import CapabilityCategory
+
+        if not isinstance(category, CapabilityCategory):
+            msg = f"unknown capability category {category!r}"
+            raise RuleViolation(msg)
+        return self.rule_effects.disables_capabilities(player, category)
+
     def hand(self, player: PlayerId) -> tuple[CardId, ...]:
         return self._engine.state.hand(player)
 
@@ -214,14 +313,16 @@ class RuleContext:
         nature: DamageNature | None = None,
         card: CardId | None = None,
         source_skill: SkillId | None = None,
-        ignore_armor: bool = False,
+        source_effect: CardEffectId | None = None,
     ) -> DamageOutcome:
         """Resolve one complete damage instance through the installed profile.
 
         Without an installed profile this uses the base domain damage
         settlement. Rule sets install a :class:`DamageResolver` so every caller
         — card slices and skill actions alike — gets the same primary
-        modifiers, caps, prevention and follow-up semantics.
+        modifiers, caps, prevention and follow-up semantics. ``source_effect``
+        optionally identifies the card effect whose execution caused this
+        damage so damage-prevented/finalized rule milestones can be correlated.
         """
 
         from .damage import DamageNature, deal_damage
@@ -237,6 +338,7 @@ class RuleContext:
                 nature=actual_nature,
                 card=card,
                 source_skill=source_skill,
+                source_effect=source_effect,
             )
         return await resolver(
             self,
@@ -246,7 +348,7 @@ class RuleContext:
             nature=actual_nature,
             card=card,
             source_skill=source_skill,
-            ignore_armor=ignore_armor,
+            source_effect=source_effect,
         )
 
     async def apply_damage(
@@ -258,6 +360,7 @@ class RuleContext:
         nature: DamageNature | None = None,
         card: CardId | None = None,
         source_skill: SkillId | None = None,
+        source_effect: CardEffectId | None = None,
     ) -> DamageOutcome:
         """Low-level base damage settlement bypassing any installed profile.
 
@@ -275,6 +378,7 @@ class RuleContext:
             nature=DamageNature.NORMAL if nature is None else nature,
             card=card,
             source_skill=source_skill,
+            source_effect=source_effect,
         )
 
     # -- decisions and public skill facts -------------------------------

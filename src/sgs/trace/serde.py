@@ -7,12 +7,15 @@ from typing import Any
 from sgs.contracts.action import ActionView
 from sgs.contracts.choice import ChoiceView, OptionView, Selection
 from sgs.contracts.ids import (
+    CardEffectId,
     CardId,
+    CardUseId,
     DecisionId,
     EventId,
     InvocationId,
     PlayerId,
     ResolutionId,
+    RuleEffectId,
     SkillId,
 )
 from sgs.contracts.trace import (
@@ -24,6 +27,7 @@ from sgs.contracts.trace import (
     InsertValue,
     InvocationRecord,
     ResolutionRecord,
+    RuleEffectRecord,
     SetValue,
     StateOperation,
     StatePath,
@@ -174,6 +178,17 @@ def record_to_dict(record: TraceRecord) -> dict[str, Any]:
             "parent": None if record.parent is None else int(record.parent),
             "action": record.action,
         }
+    if isinstance(record, RuleEffectRecord):
+        return base | {
+            "rule_effect_id": int(record.rule_effect_id),
+            "source": record.source,
+            "subject": record.subject,
+            "modifier_kind": record.modifier_kind,
+            "category": record.category,
+            "correlation_use": record.correlation_use,
+            "correlation_effect": record.correlation_effect,
+            "action": record.action,
+        }
     return base | {
         "stream": record.stream,
         "purpose": record.purpose,
@@ -279,6 +294,25 @@ def record_from_dict(data: dict[str, Any]) -> TraceRecord:
             resolution_id=ResolutionId(int(data["resolution_id"])),
             frame_kind=str(data["frame_kind"]),
             parent=None if data["parent"] is None else ResolutionId(int(data["parent"])),
+            action=action,
+        )
+    if kind == "rule_effect":
+        action = str(data["action"])
+        if action not in {"applied", "revoked"}:
+            msg = f"unknown rule effect action {action!r}"
+            raise ValueError(msg)
+        raw_use = data.get("correlation_use")
+        raw_effect = data.get("correlation_effect")
+        raw_category = data.get("category")
+        return RuleEffectRecord(
+            seq=seq,
+            rule_effect_id=RuleEffectId(int(data["rule_effect_id"])),
+            source=str(data["source"]),
+            subject=PlayerId(int(data["subject"])),
+            modifier_kind=str(data["modifier_kind"]),
+            category=None if raw_category is None else str(raw_category),
+            correlation_use=None if raw_use is None else CardUseId(int(raw_use)),
+            correlation_effect=None if raw_effect is None else CardEffectId(int(raw_effect)),
             action=action,
         )
     msg = f"unknown trace record kind {kind!r}"

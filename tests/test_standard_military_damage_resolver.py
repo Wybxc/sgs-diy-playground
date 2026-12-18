@@ -5,7 +5,12 @@ from __future__ import annotations
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
-from sgs.rules.domain import DamageNature, RuleContext
+from sgs.rules.domain import (
+    CapabilityCategory,
+    DamageNature,
+    DisableCapabilities,
+    RuleContext,
+)
 from sgs.rules.standard_military.basic import BasicCardRules
 from sgs.rules.standard_military.play import CHAIN_KEY, CHAIN_NAMESPACE, is_chained
 from sgs.trace.recorder import MemoryRecorder
@@ -59,7 +64,7 @@ def test_skill_style_damage_context_uses_silver_lion_cap() -> None:
     assert state.players[P2].health == 3
 
 
-def test_apply_damage_bypasses_profile_and_resolve_damage_can_ignore_armor() -> None:
+def test_apply_damage_bypasses_profile_and_disabled_armor_skips_profile_modifiers() -> None:
     runtime, _rules, _recorder, state = _runtime_with_armor({P2: "藤甲"})
     context = RuleContext.wrap(runtime)
 
@@ -68,16 +73,16 @@ def test_apply_damage_bypasses_profile_and_resolve_damage_can_ignore_armor() -> 
     assert (raw.requested, raw.dealt) == (1, 1)
     assert state.players[P2].health == 3
 
-    ignored = drive(
-        runtime,
-        context.resolve_damage(
-            P1,
-            P2,
-            1,
-            nature=DamageNature.FIRE,
-            ignore_armor=True,
-        ),
+    disabled = context.apply_rule_effect(
+        source="test.damage-resolver/probe",
+        subject=P2,
+        modifier=DisableCapabilities(CapabilityCategory.ARMOR),
     )
+    ignored = drive(runtime, context.resolve_damage(P1, P2, 1, nature=DamageNature.FIRE))
 
     assert (ignored.requested, ignored.dealt) == (1, 1)
     assert state.players[P2].health == 2
+    context.revoke_rule_effect(disabled)
+    restored = drive(runtime, context.resolve_damage(P1, P2, 1, nature=DamageNature.FIRE))
+    assert (restored.requested, restored.dealt) == (2, 2)
+    assert state.players[P2].health == 0

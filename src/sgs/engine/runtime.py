@@ -7,12 +7,15 @@ from typing import Any, Literal
 
 from sgs.contracts.choice import Choice, HandleTable, Selection
 from sgs.contracts.ids import (
+    CardEffectId,
     CardId,
+    CardUseId,
     DecisionId,
     EventId,
     InvocationId,
     PlayerId,
     ResolutionId,
+    RuleEffectId,
     SkillId,
 )
 from sgs.contracts.observation import DecisionContext, DecisionRequest, Observation
@@ -24,6 +27,8 @@ from sgs.contracts.trace import (
     InvocationStatus,
     ResolutionAction,
     ResolutionRecord,
+    RuleEffectAction,
+    RuleEffectRecord,
     StateRecord,
     diff_snapshots,
 )
@@ -408,6 +413,33 @@ class GameRuntime:
         """Record one settlement-frame open or close in the shared trace."""
 
         self._record(ResolutionRecord(self._take_seq(), resolution_id, frame_kind, parent, action))
+
+    def record_rule_effect(
+        self,
+        rule_effect_id: RuleEffectId,
+        source: str,
+        subject: PlayerId,
+        modifier_kind: str,
+        category: str | None,
+        correlation_use: CardUseId | None,
+        correlation_effect: CardEffectId | None,
+        action: RuleEffectAction,
+    ) -> None:
+        """Record one persistent rule-effect application or revocation."""
+
+        self._record(
+            RuleEffectRecord(
+                seq=self._take_seq(),
+                rule_effect_id=rule_effect_id,
+                source=source,
+                subject=subject,
+                modifier_kind=modifier_kind,
+                category=category,
+                correlation_use=correlation_use,
+                correlation_effect=correlation_effect,
+                action=action,
+            )
+        )
 
     def _mutate(self, reason: str, operation: Callable[[], Any]) -> Any:
         before = self.state.snapshot()

@@ -5,9 +5,20 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from .choice import ChoiceView, Selection
-from .ids import CardId, DecisionId, EventId, InvocationId, PlayerId, ResolutionId, SkillId
+from .ids import (
+    CardEffectId,
+    CardId,
+    CardUseId,
+    DecisionId,
+    EventId,
+    InvocationId,
+    PlayerId,
+    ResolutionId,
+    RuleEffectId,
+    SkillId,
+)
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 Json = Any
 StatePathSegment = str | int
 StatePath = tuple[StatePathSegment, ...]
@@ -146,8 +157,40 @@ class ResolutionRecord:
     kind: Literal["resolution"] = "resolution"
 
 
+RuleEffectAction = Literal["applied", "revoked"]
+
+
+@dataclass(frozen=True)
+class RuleEffectRecord:
+    """One application or revocation of a persistent rule effect in trace order.
+
+    The record carries the effect's independent identity, originating capability
+    grant label, subject, modifier kind, optional capability category and
+    optional causal card-use/card-effect correlation. Revocation refers to the
+    same ``rule_effect_id`` and never depends on the source capability still
+    being valid.
+    """
+
+    seq: int
+    rule_effect_id: RuleEffectId
+    source: str
+    subject: PlayerId
+    modifier_kind: str
+    category: str | None
+    correlation_use: CardUseId | None
+    correlation_effect: CardEffectId | None
+    action: RuleEffectAction
+    kind: Literal["rule_effect"] = "rule_effect"
+
+
 TraceRecord = (
-    StateRecord | EventRecord | DecisionRecord | ChanceRecord | InvocationRecord | ResolutionRecord
+    StateRecord
+    | EventRecord
+    | DecisionRecord
+    | ChanceRecord
+    | InvocationRecord
+    | ResolutionRecord
+    | RuleEffectRecord
 )
 
 
@@ -179,6 +222,10 @@ class TraceDocument:
     @property
     def resolutions(self) -> tuple[ResolutionRecord, ...]:
         return tuple(r for r in self.records if isinstance(r, ResolutionRecord))
+
+    @property
+    def rule_effects(self) -> tuple[RuleEffectRecord, ...]:
+        return tuple(r for r in self.records if isinstance(r, RuleEffectRecord))
 
 
 class TracePatchError(ValueError):

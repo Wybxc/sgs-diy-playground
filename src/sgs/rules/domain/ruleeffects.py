@@ -1,0 +1,294 @@
+"""Persistent rule effects and unified capability-validity queries.
+
+A :class:`RuleEffect` models a rule-state change that is applied at one
+explicit game timing and remains active until a rule-provided revocation
+condition matches a semantic rule event (or until rule code revokes its
+handle). It is intentionally independent of host-language scope stacks such
+as :class:`~sgs.rules.domain.resolution.Resolution`: Qinggang Sword's armor
+disable, for example, can begin after a Slash targets a character and end at
+one of several distinct settlement milestones, including a Dodge before the
+Slash effect frame closes.
+
+Effects have their own deterministic :class:`RuleEffectId`. Revocation is by
+effect identity, never by looking up whether the originating capability is
+still active; removing the weapon or skill that produced an effect therefore
+does not implicitly remove already-applied effects, and revoking one effect
+does not restore a capability while another active effect still disables it.
+The per-runtime :class:`RuleEffectLedger` records both applications and
+revocations through an optional observer so traces can reconstruct effect
+lifetimes.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import TYPE_CHECKING, ClassVar, Literal
+
+from sgs.contracts.ids import (
+    CapabilityGrantId,
+    CardEffectId,
+    CardUseId,
+    PlayerId,
+    RuleEffectId,
+)
+
+if TYPE_CHECKING:
+    from sgs.engine.runtime import GameRuntime
+
+
+class CapabilityCategory(StrEnum):
+    """Broad capability family targeted by a rule modifier."""
+
+    ARMOR = "armor"
+    WEAPON = "weapon"
+    MOUNT = "mount"
+    SKILL = "skill"
+
+
+@dataclass(frozen=True, slots=True)
+class DisableCapabilities:
+    """Disable every capability in ``category`` for the effect's subject."""
+
+    category: CapabilityCategory
+    kind: ClassVar[str] = "disable_capabilities"
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.category, CapabilityCategory):
+            msg = f"unknown capability category {self.category!r}"
+            raise ValueError(msg)
+
+
+type RuleModifier = DisableCapabilities
+
+
+def _validate_optional_id(label: str, value: object) -> None:
+    if value is None:
+        return
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        msg = f"{label} must be a positive integer or None"
+        raise ValueError(msg)
+
+
+@dataclass(frozen=True, slots=True)
+class RuleEffectUntil:
+    """Declarative revocation condition matched against semantic rule events.
+
+    Every supplied field must match; omitted fields are wildcards. The timing
+    is a game-semantic milestone, not a call-stack scope name.
+    """
+
+    timing: str
+    subject: PlayerId | None = None
+    card_use: CardUseId | None = None
+    card_effect: CardEffectId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.timing, str) or not self.timing.strip():
+            msg = "rule-effect termination timing must be a non-empty string"
+            raise ValueError(msg)
+        _validate_optional_id("rule-effect termination subject", self.subject)
+        _validate_optional_id("rule-effect termination card use", self.card_use)
+        _validate_optional_id("rule-effect termination card effect", self.card_effect)
+
+    def matches(self, event: RuleEffectEvent) -> bool:
+        if event.timing != self.timing:
+            return False
+        if self.subject is not None and event.subject != self.subject:
+            return False
+        if self.card_use is not None and event.card_use != self.card_use:
+            return False
+        return not (self.card_effect is not None and event.card_effect != self.card_effect)
+
+
+@dataclass(frozen=True, slots=True)
+class RuleEffectEvent:
+    """One semantic rule milestone offered to active effect terminations."""
+
+    timing: str
+    subject: PlayerId | None = None
+    card_use: CardUseId | None = None
+    card_effect: CardEffectId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.timing, str) or not self.timing.strip():
+            msg = "rule-effect event timing must be a non-empty string"
+            raise ValueError(msg)
+        _validate_optional_id("rule-effect event subject", self.subject)
+        _validate_optional_id("rule-effect event card use", self.card_use)
+        _validate_optional_id("rule-effect event card effect", self.card_effect)
+
+
+@dataclass(frozen=True, slots=True)
+class RuleEffect:
+    """One applied persistent rule-state change with independent identity."""
+
+    id: RuleEffectId
+    source: CapabilityGrantId
+    subject: PlayerId
+    modifier: RuleModifier
+    correlation_use: CardUseId | None = None
+    correlation_effect: CardEffectId | None = None
+    until: tuple[RuleEffectUntil, ...] = ()
+
+
+RuleEffectAction = Literal["applied", "revoked"]
+RuleEffectObserver = Callable[[RuleEffect, RuleEffectAction], None]
+
+
+class RuleEffectLedger:
+    """Per-runtime active persistent effects and deterministic history."""
+
+    def __init__(self, observer: RuleEffectObserver | None = None) -> None:
+        self._next = 0
+        self._active: dict[RuleEffectId, RuleEffect] = {}
+        self._records: dict[RuleEffectId, RuleEffect] = {}
+        self._observer = observer
+
+    def apply(
+        self,
+        *,
+        source: CapabilityGrantId,
+        subject: PlayerId,
+        modifier: RuleModifier,
+        correlation_use: CardUseId | None = None,
+        correlation_effect: CardEffectId | None = None,
+        until: RuleEffectUntil | tuple[RuleEffectUntil, ...] | None = None,
+    ) -> RuleEffect:
+        if not isinstance(source, str) or not source.strip():
+            msg = "a rule effect needs a non-empty source capability grant id"
+            raise ValueError(msg)
+        if isinstance(subject, bool) or not isinstance(subject, int) or subject <= 0:
+            msg = f"invalid rule-effect subject {subject!r}"
+            raise ValueError(msg)
+        if not isinstance(modifier, DisableCapabilities):
+            msg = f"unsupported rule modifier {modifier!r}"
+            raise ValueError(msg)
+        _validate_optional_id("rule-effect correlation use", correlation_use)
+        _validate_optional_id("rule-effect correlation effect", correlation_effect)
+        if correlation_use is not None and correlation_effect is not None:
+            msg = "a rule effect may correlate to a card use or card effect, not both"
+            raise ValueError(msg)
+        if until is None:
+            conditions: tuple[RuleEffectUntil, ...] = ()
+        elif isinstance(until, RuleEffectUntil):
+            conditions = (until,)
+        elif isinstance(until, tuple) and all(
+            isinstance(condition, RuleEffectUntil) for condition in until
+        ):
+            conditions = until
+        else:
+            msg = "rule-effect termination conditions must be RuleEffectUntil values"
+            raise ValueError(msg)
+        self._next += 1
+        effect = RuleEffect(
+            RuleEffectId(self._next),
+            CapabilityGrantId(source),
+            subject,
+            modifier,
+            correlation_use,
+            correlation_effect,
+            conditions,
+        )
+        self._records[effect.id] = effect
+        self._active[effect.id] = effect
+        if self._observer is not None:
+            self._observer(effect, "applied")
+        return effect
+
+    def revoke(self, effect: RuleEffect) -> None:
+        if not isinstance(effect, RuleEffect):
+            msg = "revoke needs a RuleEffect"
+            raise ValueError(msg)
+        if self._active.get(effect.id) != effect:
+            msg = f"rule effect {effect.id!r} is not active"
+            raise ValueError(msg)
+        del self._active[effect.id]
+        if self._observer is not None:
+            self._observer(effect, "revoked")
+
+    def signal(self, event: RuleEffectEvent) -> tuple[RuleEffect, ...]:
+        """Revoke every active effect with a matching rule-provided condition."""
+
+        if not isinstance(event, RuleEffectEvent):
+            msg = "signal needs a RuleEffectEvent"
+            raise ValueError(msg)
+        revoked: list[RuleEffect] = []
+        for effect in tuple(self._active.values()):
+            if any(condition.matches(event) for condition in effect.until):
+                self.revoke(effect)
+                revoked.append(effect)
+        return tuple(revoked)
+
+    @property
+    def active(self) -> tuple[RuleEffect, ...]:
+        return tuple(self._active.values())
+
+    def is_active(self, effect: RuleEffect) -> bool:
+        return self._active.get(effect.id) == effect
+
+    def get(self, effect_id: RuleEffectId) -> RuleEffect:
+        try:
+            return self._records[effect_id]
+        except KeyError:
+            msg = f"unknown rule effect {effect_id!r}"
+            raise ValueError(msg) from None
+
+    def disables_capabilities(self, subject: PlayerId, category: CapabilityCategory) -> bool:
+        """Unified validity query: whether any active effect disables the category."""
+
+        if not isinstance(category, CapabilityCategory):
+            msg = f"unknown capability category {category!r}"
+            raise ValueError(msg)
+        return any(
+            effect.subject == subject
+            and isinstance(effect.modifier, DisableCapabilities)
+            and effect.modifier.category is category
+            for effect in self._active.values()
+        )
+
+
+_RULE_EFFECT_LEDGER_ATTRIBUTE = "_domain_rule_effect_ledger"
+
+
+def rule_effect_ledger(runtime: GameRuntime) -> RuleEffectLedger:
+    """Return the lazily created persistent rule-effect ledger for one runtime."""
+
+    ledger = getattr(runtime, _RULE_EFFECT_LEDGER_ATTRIBUTE, None)
+    if ledger is None:
+
+        def observe(effect: RuleEffect, action: RuleEffectAction) -> None:
+            category = getattr(effect.modifier, "category", None)
+            category_value = category.value if isinstance(category, CapabilityCategory) else None
+            runtime.record_rule_effect(
+                effect.id,
+                str(effect.source),
+                effect.subject,
+                effect.modifier.kind,
+                category_value,
+                effect.correlation_use,
+                effect.correlation_effect,
+                action,
+            )
+
+        ledger = RuleEffectLedger(observe)
+        setattr(runtime, _RULE_EFFECT_LEDGER_ATTRIBUTE, ledger)
+    if not isinstance(ledger, RuleEffectLedger):
+        msg = "runtime carries an invalid rule-effect ledger"
+        raise TypeError(msg)
+    return ledger
+
+
+__all__ = [
+    "CapabilityCategory",
+    "DisableCapabilities",
+    "RuleEffect",
+    "RuleEffectAction",
+    "RuleEffectEvent",
+    "RuleEffectLedger",
+    "RuleEffectObserver",
+    "RuleEffectUntil",
+    "RuleModifier",
+    "rule_effect_ledger",
+]

@@ -13,6 +13,7 @@ It defines no card face, no effect and changes neither S0 nor admission.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import ClassVar
 
@@ -32,6 +33,8 @@ from sgs.rules.domain import (
     ResponsePurpose,
     ResponseStatus,
     RuleContext,
+    RuleEffect,
+    RuleEffectEvent,
     RuleViolation,
     describe,
     request_response,
@@ -41,6 +44,7 @@ from .armor import BaguaJudgment
 from .capabilities import (
     BAGUA_REASON,
     BaguaResponseOffer,
+    apply_qinggang_armor_disable,
     equipment_response_offers,
     resolve_area_trick_invalidation,
     resolve_equipment_loss,
@@ -57,6 +61,7 @@ from .geometry import (
     candidate_distance,
     candidate_mount_names,
     equipped_weapon,
+    equipped_weapon_card,
     printed_mount_kind,
 )
 
@@ -92,35 +97,39 @@ PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
 
 
 def armor_invalidates_slash_card(
-    state: GameState,
+    context: RuleContext,
     target: PlayerId,
     card: CardId,
     *,
     nature: DamageNature | None = None,
 ) -> str | None:
-    """Return the equipped capability name invalidating this physical Slash."""
+    """Return the enabled equipped capability invalidating this physical Slash."""
 
-    return resolve_slash_invalidation(state, target, state.cards[card], nature=nature)
-
-
-def armor_invalidates_area_trick_card(state: GameState, target: PlayerId, name: str) -> str | None:
-    """Return the equipped capability name invalidating this area trick."""
-
-    return resolve_area_trick_invalidation(state, target, name)
+    return resolve_slash_invalidation(
+        context, target, context._engine.state.cards[card], nature=nature
+    )
 
 
-def armor_fire_bonus(state: GameState, target: PlayerId, nature: DamageNature) -> int:
-    """Return this target's equipped armor incoming fire damage bonus."""
+def armor_invalidates_area_trick_card(
+    context: RuleContext, target: PlayerId, name: str
+) -> str | None:
+    """Return the enabled equipped capability invalidating this area trick."""
+
+    return resolve_area_trick_invalidation(context, target, name)
+
+
+def armor_fire_bonus(context: RuleContext, target: PlayerId, nature: DamageNature) -> int:
+    """Return this target's enabled armor incoming fire damage bonus."""
 
     if nature is not DamageNature.FIRE:
         return 0
-    return resolve_incoming_damage_bonus(state, target, nature=nature)
+    return resolve_incoming_damage_bonus(context, target, nature=nature)
 
 
-def armor_damage_cap(state: GameState, target: PlayerId) -> int | None:
-    """Return this target's equipped armor per-instance incoming damage cap."""
+def armor_damage_cap(context: RuleContext, target: PlayerId) -> int | None:
+    """Return this target's enabled armor per-instance incoming damage cap."""
 
-    return resolve_incoming_damage_cap(state, target)
+    return resolve_incoming_damage_cap(context, target)
 
 
 @dataclass(frozen=True, slots=True)
@@ -194,7 +203,7 @@ async def resolve_standard_military_damage(
     nature: DamageNature = DamageNature.NORMAL,
     card: CardId | None = None,
     source_skill: SkillId | None = None,
-    ignore_armor: bool = False,
+    source_effect: CardEffectId | None = None,
 ) -> DamageOutcome:
     """Resolve damage with production armor rules and chained follow-ups.
 
@@ -202,23 +211,19 @@ async def resolve_standard_military_damage(
     actions share one damage entry. The base ``deal_damage`` operation still
     handles the typed before/after windows, HP application and dying.
 
-    When ``ignore_armor`` is true, the target's armor does not add its incoming
-    fire bonus to the primary damage and does not apply its damage cap (used
-    by 青釭剑); follow-up targets' own armor bonuses and caps are unaffected.
-    Otherwise a target equipped 白银狮子 caps the primary and every follow-up
-    instance to one damage before the base operation runs. When ``target`` is
-    chained before the primary damage and the settled outcome is positive
-    fire/thunder damage, every other living chained player receives the same
-    dealt amount and nature in living-seat order starting after ``target``.
-    Those follow-up calls use the base operation directly so they never
-    propagate again; after propagation all chained marks are cleared.
+    Enabled armor capabilities contribute their incoming fire bonus and damage
+    cap; disabling armor is persistent rule state queried through the context
+    rather than a resolver flag. When ``target`` is chained before the primary
+    damage and the settled outcome is positive fire/thunder damage, every other
+    living chained player receives the same dealt amount and nature in
+    living-seat order starting after ``target``. Those follow-up calls use the
+    base operation directly so they never propagate again and use each target's
+    own armor validity; after propagation all chained marks are cleared.
     """
 
     state = ctx._engine.state
     was_chained = is_chained(state, target)
-    primary_amount = resolve_incoming_damage(
-        state, target, amount, nature=nature, ignore_armor=ignore_armor
-    )
+    primary_amount = resolve_incoming_damage(ctx, target, amount, nature=nature)
     primary = await ctx.apply_damage(
         source,
         target,
@@ -226,6 +231,7 @@ async def resolve_standard_military_damage(
         nature=nature,
         card=card,
         source_skill=source_skill,
+        source_effect=source_effect,
     )
     if (
         not was_chained
@@ -248,7 +254,7 @@ async def resolve_standard_military_damage(
     for other in others:
         if not state.players[other].alive:
             continue
-        follow_amount = resolve_incoming_damage(state, other, primary.dealt, nature=primary.nature)
+        follow_amount = resolve_incoming_damage(ctx, other, primary.dealt, nature=primary.nature)
         follow_ups.append(
             await ctx.apply_damage(
                 source,
@@ -386,20 +392,18 @@ class ClosedPlayRules:
         options_prompt: str,
         reason: str,
         commit_reason: str,
-        allow_bagua: bool = True,
         source_card: CardId | None = None,
         source_use: CardUseId | None = None,
         source_effect: CardEffectId | None = None,
     ) -> EvadeResponse:
-        """Ask one player for an Evade, offering equipped 八卦阵 judgment first.
+        """Ask one player for an Evade, offering enabled 八卦阵 first.
 
-        When ``allow_bagua`` is true, the player has an equipped 八卦阵 and the
-        draw pile is non-empty, an explicit confirmation is asked first. Accepting performs one real
-        domain judgment; a red result yields a virtual Evade without asking
-        for or consuming a hand card, while a black result continues to the
-        ordinary physical/converted Evade request. Declining or not equipping
-        八卦阵 also continues to that request. Without a non-empty draw pile
-        no judgment is offered.
+        The player's equipped armor capabilities are queried through the shared
+        capability-validity ledger. When an enabled 八卦阵 exists and the draw
+        pile is non-empty, an explicit confirmation is asked first; red yields
+        a virtual Evade, black continues to the ordinary request. Declining,
+        not equipping 八卦阵, an empty draw pile, or another active rule effect
+        disabling armor also continues directly to the ordinary request.
         """
 
         request = CardRequest(
@@ -417,9 +421,7 @@ class ClosedPlayRules:
             source_effect=source_effect,
             beneficiary=player,
         )
-        equipment_offers = equipment_response_offers(
-            self.context, request, ignore_armor=not allow_bagua
-        )
+        equipment_offers = equipment_response_offers(self.context, request)
         offers = (*equipment_offers, CardResponseOffer())
         result = await request_response(self.context, request, offers)
         bagua: BaguaJudgment | None = None
@@ -447,7 +449,7 @@ class ClosedPlayRules:
         *,
         nature: DamageNature | None = None,
         card: CardId | None = None,
-        ignore_target_armor: bool = False,
+        source_effect: CardEffectId | None = None,
     ) -> DamageOutcome:
         """Resolve damage through the shared production damage profile."""
 
@@ -457,7 +459,50 @@ class ClosedPlayRules:
             amount,
             nature=nature,
             card=card,
-            ignore_armor=ignore_target_armor,
+            source_effect=source_effect,
+        )
+
+    def _signal_rule_event(
+        self,
+        timing: str,
+        *,
+        subject: PlayerId | None = None,
+        card_use: CardUseId | None = None,
+        card_effect: CardEffectId | None = None,
+    ) -> None:
+        """Signal one semantic rule milestone to active persistent effects."""
+
+        self.context.signal_rule_event(
+            RuleEffectEvent(
+                timing,
+                subject=subject,
+                card_use=card_use,
+                card_effect=card_effect,
+            )
+        )
+
+    def _apply_slash_armor_disable(
+        self,
+        attacker: PlayerId,
+        target: PlayerId,
+        weapon: EquippedWeapon | None,
+        *,
+        source_effect: CardEffectId,
+    ) -> RuleEffect | None:
+        """Apply the equipped weapon's target-armor disable for one Slash target."""
+
+        if weapon is None or not weapon.ignores_target_armor:
+            return None
+        weapon_card = equipped_weapon_card(self._state, attacker)
+        if weapon_card is None:  # pragma: no cover - validated by equipped_weapon
+            msg = "a target-armor-disabling weapon must be physically equipped"
+            raise self.violation(msg)
+        return apply_qinggang_armor_disable(
+            self.context,
+            attacker=attacker,
+            target=target,
+            weapon_card=weapon_card,
+            source_effect=source_effect,
         )
 
     async def _resolve_hanbing_sword_prevention(
@@ -465,6 +510,8 @@ class ClosedPlayRules:
         attacker: PlayerId,
         target: PlayerId,
         weapon: EquippedWeapon | None,
+        *,
+        on_prevent: Callable[[], None] | None = None,
     ) -> tuple[tuple[CardId, ...], RecoveryOutcome | None] | None:
         """Offer 寒冰剑's optional damage prevention and sequential discards.
 
@@ -490,6 +537,8 @@ class ClosedPlayRules:
         )
         if not accepted:
             return None
+        if on_prevent is not None:
+            on_prevent()
         discarded: list[CardId] = []
         recovery: RecoveryOutcome | None = None
         count = weapon.prevent_slash_damage_discard_count

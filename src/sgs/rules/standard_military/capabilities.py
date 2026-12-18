@@ -20,13 +20,15 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Protocol
+from typing import ClassVar, Protocol
 
-from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.ids import CardEffectId, CardId, PlayerId
 from sgs.engine.state import Card, GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import (
+    CapabilityCategory,
     CardOperation,
     CardRequest,
+    DisableCapabilities,
     LogicalCard,
     RecoveryOutcome,
     ResponseOffer,
@@ -34,6 +36,8 @@ from sgs.rules.domain import (
     ResponsePurpose,
     ResponseStatus,
     RuleContext,
+    RuleEffect,
+    RuleEffectUntil,
     open_virtual_use,
 )
 from sgs.rules.domain.cards import is_red
@@ -42,6 +46,16 @@ from sgs.rules.domain.damage import DamageNature
 from .armor import BaguaJudgment, equipped_bagua_card, equipped_production_armor
 
 BAGUA_REASON = "standard_military.armor/bagua"
+SLASH_TARGET_EFFECT_SETTLED = "slash.target_effect_settled"
+SLASH_EVADED = "slash.evaded"
+DAMAGE_PREVENTED = "damage.prevented"
+DAMAGE_FINALIZED = "damage.finalized"
+QINGGANG_END_TIMINGS = (
+    SLASH_TARGET_EFFECT_SETTLED,
+    SLASH_EVADED,
+    DAMAGE_PREVENTED,
+    DAMAGE_FINALIZED,
+)
 
 
 class EquipmentLossCapability(Protocol):
@@ -49,6 +63,9 @@ class EquipmentLossCapability(Protocol):
 
     @property
     def name(self) -> str: ...
+
+    @property
+    def category(self) -> CapabilityCategory: ...
 
     async def on_lost(
         self, ctx: RuleContext, owner: PlayerId, card: CardId
@@ -60,6 +77,7 @@ class EquipmentCapability:
     """Base equipment capability with neutral versions of every narrow hook."""
 
     name: str
+    category: ClassVar[CapabilityCategory] = CapabilityCategory.ARMOR
 
     def invalidates_slash(
         self, state: GameState, owner: PlayerId, card: Card, *, nature: DamageNature | None
@@ -266,12 +284,14 @@ def equipment_loss_capabilities(name: str) -> tuple[EquipmentLossCapability, ...
 async def resolve_equipment_loss(
     ctx: RuleContext, owner: PlayerId, card: CardId
 ) -> tuple[RecoveryOutcome, ...]:
-    """Run all registered equipment-loss capabilities for one lost card."""
+    """Run enabled equipment-loss capabilities for one lost card."""
 
     state = ctx._engine.state
     name = state.cards[card].name
     outcomes: list[RecoveryOutcome] = []
     for capability in equipment_loss_capabilities(name):
+        if ctx.capability_disabled(owner, capability.category):
+            continue
         outcome = await capability.on_lost(ctx, owner, card)
         if outcome is not None:
             outcomes.append(outcome)
@@ -283,105 +303,139 @@ def _equipped_armor_name(state: GameState, owner: PlayerId) -> str | None:
     return None if armor is None else armor.name
 
 
+def _enabled_equipment_capabilities(
+    ctx: RuleContext, owner: PlayerId
+) -> tuple[EquipmentCapability, ...]:
+    state = ctx._engine.state
+    armor_name = _equipped_armor_name(state, owner)
+    if armor_name is None:
+        return ()
+    return tuple(
+        capability
+        for capability in equipment_capabilities(armor_name)
+        if not ctx.capability_disabled(owner, capability.category)
+    )
+
+
 def resolve_slash_invalidation(
-    state: GameState,
+    ctx: RuleContext,
     owner: PlayerId,
     card: Card,
     *,
     nature: DamageNature | None = None,
 ) -> str | None:
-    """Return the equipped capability name invalidating this Slash, if any."""
+    """Return the enabled equipped capability invalidating this Slash, if any."""
 
-    armor_name = _equipped_armor_name(state, owner)
-    if armor_name is None:
-        return None
-    for capability in equipment_capabilities(armor_name):
+    state = ctx._engine.state
+    for capability in _enabled_equipment_capabilities(ctx, owner):
         if capability.invalidates_slash(state, owner, card, nature=nature):
             return capability.name
     return None
 
 
-def resolve_area_trick_invalidation(state: GameState, owner: PlayerId, name: str) -> str | None:
-    """Return the equipped capability name invalidating this area trick."""
+def resolve_area_trick_invalidation(ctx: RuleContext, owner: PlayerId, name: str) -> str | None:
+    """Return the enabled equipped capability invalidating this area trick."""
 
-    armor_name = _equipped_armor_name(state, owner)
-    if armor_name is None:
-        return None
-    for capability in equipment_capabilities(armor_name):
+    state = ctx._engine.state
+    for capability in _enabled_equipment_capabilities(ctx, owner):
         if capability.invalidates_area_trick(state, owner, name):
             return capability.name
     return None
 
 
 def resolve_incoming_damage_bonus(
-    state: GameState, owner: PlayerId, *, nature: DamageNature
+    ctx: RuleContext, owner: PlayerId, *, nature: DamageNature
 ) -> int:
-    """Return the summed equipped incoming-damage bonus for this target."""
+    """Return the summed enabled incoming-damage bonus for this target."""
 
-    armor_name = _equipped_armor_name(state, owner)
-    if armor_name is None:
-        return 0
+    state = ctx._engine.state
     return sum(
         capability.incoming_damage_bonus(state, owner, nature=nature)
-        for capability in equipment_capabilities(armor_name)
+        for capability in _enabled_equipment_capabilities(ctx, owner)
     )
 
 
-def resolve_incoming_damage_cap(state: GameState, owner: PlayerId) -> int | None:
-    """Return the tightest equipped incoming-damage cap for this target."""
+def resolve_incoming_damage_cap(ctx: RuleContext, owner: PlayerId) -> int | None:
+    """Return the tightest enabled incoming-damage cap for this target."""
 
-    armor_name = _equipped_armor_name(state, owner)
-    if armor_name is None:
-        return None
+    state = ctx._engine.state
     caps = tuple(
         cap
-        for capability in equipment_capabilities(armor_name)
+        for capability in _enabled_equipment_capabilities(ctx, owner)
         if (cap := capability.incoming_damage_cap(state, owner)) is not None
     )
     return min(caps) if caps else None
 
 
 def resolve_incoming_damage(
-    state: GameState,
+    ctx: RuleContext,
     owner: PlayerId,
     amount: int,
     *,
     nature: DamageNature,
-    ignore_armor: bool = False,
 ) -> int:
-    """Apply equipped bonus and cap capabilities to one incoming damage amount."""
+    """Apply enabled equipped bonus and cap capabilities to incoming damage."""
 
-    if ignore_armor:
-        return amount
-    adjusted = amount + resolve_incoming_damage_bonus(state, owner, nature=nature)
-    cap = resolve_incoming_damage_cap(state, owner)
+    adjusted = amount + resolve_incoming_damage_bonus(ctx, owner, nature=nature)
+    cap = resolve_incoming_damage_cap(ctx, owner)
     return adjusted if cap is None else min(adjusted, cap)
 
 
 def equipment_response_offers(
     ctx: RuleContext,
     request: CardRequest,
-    *,
-    ignore_armor: bool = False,
 ) -> tuple[ResponseOffer, ...]:
-    """Collect response offers contributed by the player's equipped armor."""
+    """Collect enabled response offers contributed by the player's armor."""
 
-    if ignore_armor:
-        return ()
-    state = ctx._engine.state
-    armor_name = _equipped_armor_name(state, request.player)
-    if armor_name is None:
-        return ()
     offers: list[ResponseOffer] = []
-    for capability in equipment_capabilities(armor_name):
+    for capability in _enabled_equipment_capabilities(ctx, request.player):
         offers.extend(capability.response_offers(ctx, request))
     return tuple(offers)
 
 
+def apply_qinggang_armor_disable(
+    ctx: RuleContext,
+    *,
+    attacker: PlayerId,
+    target: PlayerId,
+    weapon_card: CardId,
+    source_effect: CardEffectId,
+) -> RuleEffect:
+    """Apply Qinggang Sword's persistent armor disable for one Slash target.
+
+    The effect is correlated with the target's pending Slash effect and lists
+    the four historical-baseline termination milestones. The rule engine
+    revokes it by effect identity when a matching semantic milestone is
+    signalled, independent of whether Qinggang Sword is still equipped.
+    """
+
+    source = f"standard_military.weapon/qinggang:{attacker}:{weapon_card}"
+    until = tuple(
+        RuleEffectUntil(
+            timing,
+            subject=target,
+            card_effect=source_effect,
+        )
+        for timing in QINGGANG_END_TIMINGS
+    )
+    return ctx.apply_rule_effect(
+        source=source,
+        subject=target,
+        modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+        correlation_effect=source_effect,
+        until=until,
+    )
+
+
 __all__ = [
     "BAGUA_REASON",
+    "DAMAGE_FINALIZED",
+    "DAMAGE_PREVENTED",
     "EQUIPMENT_CAPABILITIES",
     "EQUIPMENT_LOSS_CAPABILITIES",
+    "QINGGANG_END_TIMINGS",
+    "SLASH_EVADED",
+    "SLASH_TARGET_EFFECT_SETTLED",
     "BaguaCapability",
     "BaguaResponseOffer",
     "CappedRecoverOnLossCapability",
@@ -390,6 +444,7 @@ __all__ = [
     "RecoverOnLossCapability",
     "RenwangShieldCapability",
     "VineArmorCapability",
+    "apply_qinggang_armor_disable",
     "equipment_capabilities",
     "equipment_loss_capabilities",
     "equipment_response_offers",

@@ -18,10 +18,11 @@ from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol
 
-from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.contracts.ids import CardEffectId, CardId, PlayerId, SkillId
 from sgs.engine.events import GameEvent
 
 from .errors import RuleViolation
+from .ruleeffects import RuleEffectEvent
 
 if TYPE_CHECKING:
     from .context import RuleContext
@@ -54,7 +55,7 @@ class DamageResolver(Protocol):
         nature: DamageNature,
         card: CardId | None = None,
         source_skill: SkillId | None = None,
-        ignore_armor: bool = False,
+        source_effect: CardEffectId | None = None,
     ) -> DamageOutcome: ...
 
 
@@ -281,6 +282,7 @@ async def deal_damage(
     nature: DamageNature = DamageNature.NORMAL,
     card: CardId | None = None,
     source_skill: SkillId | None = None,
+    source_effect: CardEffectId | None = None,
 ) -> DamageOutcome:
     """Resolve one damage instance through before, prevention, HP, dying, after."""
 
@@ -295,6 +297,8 @@ async def deal_damage(
         "card": None if card is None else int(card),
         "source_skill": None if source_skill is None else str(source_skill),
     }
+    if source_effect is not None:
+        request_payload["source_effect"] = int(source_effect)
     applied = {"dealt": 0, "prevented": False, "hp_after_application": hp_before}
     dying_outcome: DyingOutcome | None = None
 
@@ -308,6 +312,10 @@ async def deal_damage(
         window.close()  # all before-window listeners ran; core settlement is now read-only
         current = window.proposal
         if current.prevented:
+            if source_effect is not None:
+                ctx.signal_rule_event(
+                    RuleEffectEvent("damage.prevented", subject=target, card_effect=source_effect)
+                )
             applied["prevented"] = True
             await engine.dispatch(
                 DamageTiming.PREVENTED,
@@ -323,6 +331,10 @@ async def deal_damage(
                 },
             )
             return
+        if source_effect is not None:
+            ctx.signal_rule_event(
+                RuleEffectEvent("damage.finalized", subject=target, card_effect=source_effect)
+            )
         actual = current.amount
         if actual == 0:
             return

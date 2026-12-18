@@ -77,6 +77,7 @@ from sgs.rules.domain import (
 from sgs.rules.domain.rulequery import RuleQuery
 
 from .armor import BaguaJudgment
+from .capabilities import DAMAGE_PREVENTED, SLASH_EVADED, SLASH_TARGET_EFFECT_SETTLED
 from .geometry import equipped_weapon
 from .play import ClosedPlayRules, armor_invalidates_slash_card
 
@@ -266,163 +267,188 @@ class BasicCardRules(ClosedPlayRules):
             on_commit=charge_commit,
         ) as settlement:
             with settlement.effect(target=target) as effect:
-                nature_changed_by: str | None = None
-                if weapon is not None and weapon.changes_normal_slash_to_fire and face == SLASH:
-                    accepted = await self.context.confirm(
-                        user,
-                        "是否发动【朱雀羽扇】将普通【杀】改为火【杀】？",
-                        reason="standard_military.weapon/zhuque_fan",
-                        accept_label="发动朱雀羽扇",
-                        decline_label="不发动",
-                    )
-                    if accepted:
-                        nature = DamageNature.FIRE
-                        nature_changed_by = "朱雀羽扇"
-                ignores_target_armor = weapon is not None and weapon.ignores_target_armor
-                invalidated_by = (
-                    None
-                    if ignores_target_armor
-                    else armor_invalidates_slash_card(state, target, card, nature=nature)
-                )
-                answered = None
-                response: CommittedCard | None = None
-                if invalidated_by is not None:
-                    outcome = BasicUseOutcome(
-                        BasicUseStatus.INVALIDATED,
-                        user,
-                        (target,),
-                        settlement.committed,
-                        settlement.use,
-                        (effect,),
-                        wine_bonus=wine_bonus,
-                        invalidated_by=invalidated_by,
-                        nature_changed_by=nature_changed_by,
-                    )
-                else:
-                    answered = await self._request_evade(
-                        target,
-                        prompt="是否打出一张【闪】抵消此【杀】？",
-                        options_prompt="请选择要打出的【闪】",
-                        reason="standard_military.basic/evade",
-                        commit_reason="standard_military.basic/play-Evade",
-                        allow_bagua=not ignores_target_armor,
-                        source_card=card,
-                        source_use=settlement.use.id,
-                        source_effect=effect.id,
-                    )
-                    response = answered.committed
-                if invalidated_by is None and answered is not None and answered.evaded:
-                    response_use = answered.virtual_use
-                    if response is not None:
-                        evade = response.logical.materials[0]
-                        with open_committed_use(self.context, response, target) as play_settlement:
-                            response_use = play_settlement.use
-                            await self._discard(evade, target, summary="Evade settled to discard")
-                    forced = await self._resolve_guan_shi_axe(user, target, weapon)
-                    if forced is not None:
-                        discarded_cards, recovery = forced
-                        weapon_bonus = 0
-                        if (
-                            weapon is not None
-                            and weapon.empty_hand_slash_bonus
-                            and not state.hand(target)
-                        ):
-                            weapon_bonus = weapon.empty_hand_slash_bonus
-                        damage = await self._deal_production_damage(
+                try:
+                    self._apply_slash_armor_disable(user, target, weapon, source_effect=effect.id)
+                    nature_changed_by: str | None = None
+                    if weapon is not None and weapon.changes_normal_slash_to_fire and face == SLASH:
+                        accepted = await self.context.confirm(
                             user,
-                            target,
-                            amount + weapon_bonus,
-                            nature=nature,
-                            card=card,
-                            ignore_target_armor=ignores_target_armor,
+                            "是否发动【朱雀羽扇】将普通【杀】改为火【杀】？",
+                            reason="standard_military.weapon/zhuque_fan",
+                            accept_label="发动朱雀羽扇",
+                            decline_label="不发动",
                         )
-                        discarded_mount = await self._resolve_qilin_bow_mount_discard(
-                            user, target, weapon, damage
-                        )
+                        if accepted:
+                            nature = DamageNature.FIRE
+                            nature_changed_by = "朱雀羽扇"
+                    invalidated_by = armor_invalidates_slash_card(
+                        self.context, target, card, nature=nature
+                    )
+                    answered = None
+                    response: CommittedCard | None = None
+                    if invalidated_by is not None:
                         outcome = BasicUseOutcome(
-                            BasicUseStatus.DAMAGED,
+                            BasicUseStatus.INVALIDATED,
                             user,
                             (target,),
                             settlement.committed,
                             settlement.use,
                             (effect,),
-                            damage=damage,
-                            response=response,
                             wine_bonus=wine_bonus,
-                            response_use=response_use,
-                            bagua=answered.bagua,
-                            weapon_bonus=weapon_bonus,
-                            discarded_mount=discarded_mount,
-                            nature_changed_by=nature_changed_by,
-                            forced_by="贯石斧",
-                            discarded_cards=discarded_cards,
-                            recovery=recovery,
-                        )
-                    else:
-                        outcome = BasicUseOutcome(
-                            BasicUseStatus.EVADED,
-                            user,
-                            (target,),
-                            settlement.committed,
-                            settlement.use,
-                            (effect,),
-                            response=response,
-                            wine_bonus=wine_bonus,
-                            response_use=response_use,
-                            bagua=answered.bagua,
-                            nature_changed_by=nature_changed_by,
-                        )
-                elif invalidated_by is None and answered is not None:
-                    prevention = await self._resolve_hanbing_sword_prevention(user, target, weapon)
-                    if prevention is not None:
-                        discarded_cards, recovery = prevention
-                        outcome = BasicUseOutcome(
-                            BasicUseStatus.PREVENTED,
-                            user,
-                            (target,),
-                            settlement.committed,
-                            settlement.use,
-                            (effect,),
-                            recovery=recovery,
-                            wine_bonus=wine_bonus,
-                            bagua=answered.bagua,
-                            prevented_by="寒冰剑",
-                            discarded_cards=discarded_cards,
+                            invalidated_by=invalidated_by,
                             nature_changed_by=nature_changed_by,
                         )
                     else:
-                        weapon_bonus = 0
-                        if (
-                            weapon is not None
-                            and weapon.empty_hand_slash_bonus
-                            and not state.hand(target)
-                        ):
-                            weapon_bonus = weapon.empty_hand_slash_bonus
-                        damage = await self._deal_production_damage(
+                        answered = await self._request_evade(
+                            target,
+                            prompt="是否打出一张【闪】抵消此【杀】？",
+                            options_prompt="请选择要打出的【闪】",
+                            reason="standard_military.basic/evade",
+                            commit_reason="standard_military.basic/play-Evade",
+                            source_card=card,
+                            source_use=settlement.use.id,
+                            source_effect=effect.id,
+                        )
+                        response = answered.committed
+                    if invalidated_by is None and answered is not None and answered.evaded:
+                        response_use = answered.virtual_use
+                        if response is not None:
+                            evade = response.logical.materials[0]
+                            with open_committed_use(
+                                self.context, response, target
+                            ) as play_settlement:
+                                response_use = play_settlement.use
+                                await self._discard(
+                                    evade, target, summary="Evade settled to discard"
+                                )
+                        self._signal_rule_event(
+                            SLASH_EVADED,
+                            subject=target,
+                            card_use=settlement.use.id,
+                            card_effect=effect.id,
+                        )
+                        forced = await self._resolve_guan_shi_axe(user, target, weapon)
+                        if forced is not None:
+                            discarded_cards, recovery = forced
+                            weapon_bonus = 0
+                            if (
+                                weapon is not None
+                                and weapon.empty_hand_slash_bonus
+                                and not state.hand(target)
+                            ):
+                                weapon_bonus = weapon.empty_hand_slash_bonus
+                            damage = await self._deal_production_damage(
+                                user,
+                                target,
+                                amount + weapon_bonus,
+                                nature=nature,
+                                card=card,
+                                source_effect=effect.id,
+                            )
+                            discarded_mount = await self._resolve_qilin_bow_mount_discard(
+                                user, target, weapon, damage
+                            )
+                            outcome = BasicUseOutcome(
+                                BasicUseStatus.DAMAGED,
+                                user,
+                                (target,),
+                                settlement.committed,
+                                settlement.use,
+                                (effect,),
+                                damage=damage,
+                                response=response,
+                                wine_bonus=wine_bonus,
+                                response_use=response_use,
+                                bagua=answered.bagua,
+                                weapon_bonus=weapon_bonus,
+                                discarded_mount=discarded_mount,
+                                nature_changed_by=nature_changed_by,
+                                forced_by="贯石斧",
+                                discarded_cards=discarded_cards,
+                                recovery=recovery,
+                            )
+                        else:
+                            outcome = BasicUseOutcome(
+                                BasicUseStatus.EVADED,
+                                user,
+                                (target,),
+                                settlement.committed,
+                                settlement.use,
+                                (effect,),
+                                response=response,
+                                wine_bonus=wine_bonus,
+                                response_use=response_use,
+                                bagua=answered.bagua,
+                                nature_changed_by=nature_changed_by,
+                            )
+                    elif invalidated_by is None and answered is not None:
+                        prevention = await self._resolve_hanbing_sword_prevention(
                             user,
                             target,
-                            amount + weapon_bonus,
-                            nature=nature,
-                            card=card,
-                            ignore_target_armor=ignores_target_armor,
+                            weapon,
+                            on_prevent=lambda: self._signal_rule_event(
+                                DAMAGE_PREVENTED,
+                                subject=target,
+                                card_use=settlement.use.id,
+                                card_effect=effect.id,
+                            ),
                         )
-                        discarded_mount = await self._resolve_qilin_bow_mount_discard(
-                            user, target, weapon, damage
-                        )
-                        outcome = BasicUseOutcome(
-                            BasicUseStatus.DAMAGED,
-                            user,
-                            (target,),
-                            settlement.committed,
-                            settlement.use,
-                            (effect,),
-                            damage=damage,
-                            wine_bonus=wine_bonus,
-                            bagua=answered.bagua,
-                            weapon_bonus=weapon_bonus,
-                            discarded_mount=discarded_mount,
-                            nature_changed_by=nature_changed_by,
-                        )
+                        if prevention is not None:
+                            discarded_cards, recovery = prevention
+                            outcome = BasicUseOutcome(
+                                BasicUseStatus.PREVENTED,
+                                user,
+                                (target,),
+                                settlement.committed,
+                                settlement.use,
+                                (effect,),
+                                recovery=recovery,
+                                wine_bonus=wine_bonus,
+                                bagua=answered.bagua,
+                                prevented_by="寒冰剑",
+                                discarded_cards=discarded_cards,
+                                nature_changed_by=nature_changed_by,
+                            )
+                        else:
+                            weapon_bonus = 0
+                            if (
+                                weapon is not None
+                                and weapon.empty_hand_slash_bonus
+                                and not state.hand(target)
+                            ):
+                                weapon_bonus = weapon.empty_hand_slash_bonus
+                            damage = await self._deal_production_damage(
+                                user,
+                                target,
+                                amount + weapon_bonus,
+                                nature=nature,
+                                card=card,
+                                source_effect=effect.id,
+                            )
+                            discarded_mount = await self._resolve_qilin_bow_mount_discard(
+                                user, target, weapon, damage
+                            )
+                            outcome = BasicUseOutcome(
+                                BasicUseStatus.DAMAGED,
+                                user,
+                                (target,),
+                                settlement.committed,
+                                settlement.use,
+                                (effect,),
+                                damage=damage,
+                                wine_bonus=wine_bonus,
+                                bagua=answered.bagua,
+                                weapon_bonus=weapon_bonus,
+                                discarded_mount=discarded_mount,
+                                nature_changed_by=nature_changed_by,
+                            )
+                finally:
+                    self._signal_rule_event(
+                        SLASH_TARGET_EFFECT_SETTLED,
+                        subject=target,
+                        card_use=settlement.use.id,
+                        card_effect=effect.id,
+                    )
             if outcome.status is BasicUseStatus.INVALIDATED:
                 await self._discard(
                     card, user, summary="Slash invalidated by armor and settled to discard"
