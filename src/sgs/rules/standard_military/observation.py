@@ -1,0 +1,98 @@
+"""Role-aware production observation projection.
+
+``build_production_observation`` projects the live production state into one
+observer's public and private knowledge without exposing the engine state to a
+policy. It follows the existing public/private shape: only the observer sees
+their own hand; every player's equipment is public; other hands are hidden.
+
+On a valid eight-seat identity table, ``revealed_role`` is the common public
+projection from :func:`sgs.rules.identity.revealed_roles`: the lord is public
+from setup and every dead player's role is public, while living non-lords
+stay hidden. Only the observer's own view carries ``own_role``. Ordinary
+tables keep their existing dead-role reveal behavior and reveal no living
+role. This is an observation projection, not a complete official hidden-info
+or public-event contract.
+"""
+
+from __future__ import annotations
+
+from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.observation import Observation, PlayerView, VisibleCard
+from sgs.engine.runtime import GameRuntime
+from sgs.engine.state import GameState, ZoneKind, ZoneRef
+from sgs.rules.identity import revealed_roles
+
+from .identity import identity_roster
+
+
+def _visible_card(state: GameState, card: CardId) -> VisibleCard:
+    physical = state.cards[card]
+    return VisibleCard(physical.id, physical.name, physical.suit, physical.rank)
+
+
+def build_production_observation(runtime: GameRuntime, observer: PlayerId) -> Observation:
+    """Project one observer's legal view of a production game state."""
+
+    if not isinstance(runtime, GameRuntime):
+        msg = "observation needs a GameRuntime"
+        raise TypeError(msg)
+    state = runtime.state
+    if observer not in state.players:
+        msg = f"observation requires a known seated player, got {observer!r}"
+        raise ValueError(msg)
+    roster = identity_roster(state)
+    public_roles: dict[PlayerId, str] = {}
+    if roster is not None:
+        public_roles = {
+            player: role.value
+            for player, role in revealed_roles(
+                roster, alive={member.id for member in state.alive_players()}
+            ).items()
+        }
+    else:
+        public_roles = {
+            player.id: player.role
+            for player in state.players.values()
+            if player.role is not None and not player.alive
+        }
+    views: list[PlayerView] = []
+    for player in state.players.values():
+        own = player.id == observer
+        hand = tuple(_visible_card(state, card) for card in state.hand(player.id))
+        equipment = tuple(
+            _visible_card(state, card)
+            for card in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player.id))
+        )
+        views.append(
+            PlayerView(
+                id=player.id,
+                name=player.name,
+                health=player.health,
+                max_health=player.max_health,
+                alive=player.alive,
+                hand_count=len(hand),
+                hand=hand if own else None,
+                equipment=equipment,
+                revealed_role=public_roles.get(player.id),
+                faction=player.faction,
+                own_role=player.role if own else None,
+            )
+        )
+    return Observation(
+        observer=observer,
+        turn=state.turn_number,
+        phase=state.current_phase or "",
+        active_player=state.current_player,
+        alive=tuple(player.id for player in state.alive_players()),
+        players=tuple(views),
+        discard=tuple(
+            _visible_card(state, card) for card in state.cards_in(ZoneRef(ZoneKind.DISCARD))
+        ),
+        processing=tuple(
+            _visible_card(state, card) for card in state.cards_in(ZoneRef(ZoneKind.PROCESSING))
+        ),
+        deck_count=len(state.cards_in(ZoneRef(ZoneKind.DECK))),
+    )
+
+
+__all__ = ["build_production_observation"]

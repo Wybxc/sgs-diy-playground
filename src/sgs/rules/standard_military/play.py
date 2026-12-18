@@ -67,6 +67,7 @@ from .geometry import (
     equipped_production_weapon_card,
     printed_mount_kind,
 )
+from .identity import identity_interrupted, identity_victory
 
 CHAIN_NAMESPACE = "standard_military.chain"
 CHAIN_KEY = "chained"
@@ -239,6 +240,8 @@ async def resolve_standard_military_damage(
         source_skill=source_skill,
         source_effect=source_effect,
     )
+    if identity_victory(ctx._engine) is not None:
+        return primary
     if (
         not was_chained
         or primary.prevented
@@ -258,6 +261,8 @@ async def resolve_standard_military_damage(
     )
     follow_ups: list[DamageOutcome] = []
     for other in others:
+        if identity_victory(ctx._engine) is not None:
+            break
         if not state.players[other].alive:
             continue
         follow_amount = resolve_incoming_damage(ctx, other, primary.dealt, nature=primary.nature)
@@ -406,13 +411,25 @@ class ClosedPlayRules:
     def _state(self) -> GameState:
         return self.runtime.state
 
+    def _require_active_identity_game(self) -> None:
+        """Reject new actions once an identity victory or failed settlement closed play."""
+
+        if identity_interrupted(self.runtime):
+            msg = "identity table is closed after a failed death settlement"
+            raise self.violation(msg)
+        if identity_victory(self.runtime) is not None:
+            msg = "identity game has ended; no further action is accepted"
+            raise self.violation(msg)
+
     def _require_supported_table(self) -> None:
+        self._require_active_identity_game()
         if self._state.current_player is None:
             msg = "card use requires an entered play phase"
             raise self.violation(msg)
         self.table.validate()
 
     def _require_play_actor(self, user: PlayerId) -> None:
+        self._require_active_identity_game()
         state = self._state
         actor = state.players.get(user)
         if actor is None or not actor.alive or actor.health <= 0:

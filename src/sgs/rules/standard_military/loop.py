@@ -8,8 +8,10 @@ each returned phase through ``set_phase_context``, dispatches public
 skips), and repeatedly offers the current player's legal play-action space
 until ``EndPlay`` or terminal state. It is an executable integration driver
 for the production slice (not an admission claim and not a complete official
-turn/timing contract): identity victory rules and full card action coverage
-are not implied.
+turn/timing contract). When the table carries a validated complete identity
+roster, a recorded terminal identity victory stops the loop immediately with
+``identity_victory`` (including during a play action or phase resolution);
+full card action coverage is not implied.
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ from sgs.contracts.choice import Options
 from sgs.contracts.ids import PlayerId
 from sgs.engine.runtime import GameRuntime
 from sgs.rules.domain import RuleViolation
+from sgs.rules.identity import Victory
 
 from .actions import (
     EndPlay,
@@ -29,6 +32,7 @@ from .actions import (
     execute_play_action,
     generate_play_actions,
 )
+from .identity import identity_victory
 from .phases import (
     DISCARD_PHASE,
     DRAW_PHASE,
@@ -57,11 +61,18 @@ def _is_positive_int(value: object) -> bool:
 class GameLoopResult:
     """Typed observation of one stopped automatic production loop."""
 
-    stop_reason: Literal["last_alive", "scheduler_exhausted", "max_phases", "max_actions"]
+    stop_reason: Literal[
+        "last_alive",
+        "scheduler_exhausted",
+        "max_phases",
+        "max_actions",
+        "identity_victory",
+    ]
     phases_played: int
     turns_started: int
     actions_taken: int
     alive: tuple[PlayerId, ...]
+    victory: Victory | None = None
 
 
 async def run_game(
@@ -97,6 +108,16 @@ async def run_game(
 
     while True:
         alive = alive_players()
+        victory = identity_victory(runtime)
+        if victory is not None:
+            return GameLoopResult(
+                "identity_victory",
+                phases_played,
+                turns_started,
+                actions_taken,
+                alive,
+                victory,
+            )
         if len(alive) <= 1:
             return GameLoopResult("last_alive", phases_played, turns_started, actions_taken, alive)
         if phases_played >= max_phases:
@@ -193,10 +214,30 @@ async def run_game(
                         raise RuleViolation(msg)
                     await execute_play_action(rules, job.player, action)
                     actions_taken += 1
+                    victory = identity_victory(runtime)
+                    if victory is not None:
+                        return GameLoopResult(
+                            "identity_victory",
+                            phases_played,
+                            turns_started,
+                            actions_taken,
+                            alive_players(),
+                            victory,
+                        )
             elif job.phase == DISCARD_PHASE:
                 await rules.resolve_discard_phase(job.player)
             elif job.phase == END_PHASE:
                 await rules.resolve_end_phase(job.player)
+            victory = identity_victory(runtime)
+            if victory is not None:
+                return GameLoopResult(
+                    "identity_victory",
+                    phases_played,
+                    turns_started,
+                    actions_taken,
+                    alive_players(),
+                    victory,
+                )
             await runtime.dispatch(
                 PHASE_END_EVENT,
                 actor=job.player,

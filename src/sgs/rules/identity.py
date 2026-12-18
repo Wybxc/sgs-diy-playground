@@ -1,10 +1,11 @@
 """Pure candidate contract for the standard eight-player identity mode (S0.3).
 
 This module states the mode's role arithmetic, public reveal projection and
-pure death/terminal obligations. It does not itself run an identity game: the
-optional non-admitted target-deck prototype in
-``sgs.simulation.standard_military_basic_use`` composes these functions with
-real card movement, but a formal complete mode, full zones and a mode
+pure death/terminal obligations. It does not itself run an identity game:
+the optional non-admitted target-deck prototype in
+``sgs.simulation.standard_military_basic_use`` and the production rule slice
+in ``sgs.rules.standard_military.identity`` compose these functions with real
+state and card movement, but a formal complete mode, full zones and a mode
 scheduler remain future work. It is deliberately separate from the
 non-official duel fixture.
 

@@ -186,6 +186,7 @@ from .geometry import (
     equipped_production_weapon,
     equipped_production_weapon_card,
 )
+from .identity import identity_victory
 from .play import (
     ClosedPlayRules,
     armor_invalidates_area_trick_card,
@@ -809,6 +810,8 @@ async def resolve_area_response_trick(
     results: list[_AreaTargetResult] = []
     nullifications: list[NullificationUse] = []
     for order, target in enumerate(targets):
+        if identity_victory(rules.runtime) is not None:
+            break
         with settlement.effect(target=target, order=order) as effect:
             canceled, chain = await resolve_nullification(rules, effect)
             nullifications.extend(chain)

@@ -31,6 +31,7 @@ from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import RuleViolation, describe
 
 from .delayed import DelayedTrickResolution, resolve_delayed_trick_judgment
+from .identity import identity_victory
 from .play import ClosedPlayRules
 
 PREPARE_PHASE = "prepare"
@@ -139,7 +140,12 @@ class TurnPhaseRules(ClosedPlayRules):
             judged.append(card)
             resolutions.append(resolution)
             member = self._state.players.get(player)
-            if member is None or not member.alive or member.health <= 0:
+            if (
+                member is None
+                or not member.alive
+                or member.health <= 0
+                or identity_victory(self.runtime) is not None
+            ):
                 break
         return JudgePhaseOutcome(player, tuple(judged), tuple(resolutions))
 

@@ -183,6 +183,7 @@ def _active_actions(rules: ClosedPlayRules, player: PlayerId) -> tuple[UseActive
 async def execute_play_action(rules: ClosedPlayRules, player: PlayerId, action: PlayAction) -> None:
     """Execute one non-EndPlay action from a generated play action space."""
 
+    rules._require_active_identity_game()
     if isinstance(action, UseCardRequest):
         if action.user != player:
             msg = "a play card action must target its owning actor"
@@ -236,6 +237,7 @@ def generate_play_actions(rules: ClosedPlayRules, player: PlayerId) -> ActionSpa
     ):
         msg = "play actions require the current player's entered play phase"
         raise rules.violation(msg)
+    rules._require_active_identity_game()
     rules.table.validate()
     actions: list[PlayAction] = [EndPlay(player)]
     for rule in registered_card_use_rules():

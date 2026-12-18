@@ -13,11 +13,14 @@ This implements the source-aligned rescue order distilled from Bahamut
   health, then settles to discard;
 * if health remains nonpositive a fresh window starts with the rescuer who
   just acted; completing a window without a rescue confirms death;
-* confirmation invokes the shared low-level ``die`` cleanup.
+* confirmation invokes the shared low-level ``die`` cleanup, then settles
+  candidate eight-seat identity death obligations and terminal victory when
+  the table has a validated complete identity roster (ordinary role-free
+  tables skip that settlement).
 
-No rescuer skills, other cards, injury-source rewards, identity roles or
-victory rules participate. This is a production rules slice, not a complete
-dying contract and not formal coverage evidence.
+No rescuer skills, other cards or general injury-source skills participate.
+This is a production rules slice, not a complete dying contract and not
+formal coverage evidence.
 """
 
 from __future__ import annotations
@@ -35,6 +38,8 @@ from sgs.rules.domain import (
     open_committed_use,
 )
 from sgs.rules.domain.dying import die
+
+from .identity import settle_identity_death
 
 PEACH = "桃"
 WINE = "酒"
@@ -150,6 +155,7 @@ async def resolve_basic_dying(
         break
     if state.players[target].alive and state.players[target].health <= 0:
         await die(ctx, target, source)
+        await settle_identity_death(ctx, target, source)
     return DyingOutcome(
         target=target,
         source=source,

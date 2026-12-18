@@ -608,6 +608,7 @@ class SlashCardRule:
         if request.operation is not CardOperation.USE:
             msg = "Slash card use requires the USE operation"
             raise rules.violation(msg)
+        rules._require_active_identity_game()
         converted = request.source_skill is not None
         if request.committed is None:
             rules._require_supported_table()

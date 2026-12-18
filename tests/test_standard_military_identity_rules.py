@@ -1,0 +1,598 @@
+"""Production eight-seat identity mode: setup, observation, death and victory."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+from sgs.contracts.choice import ChoiceView, Selection, pick
+from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.observation import DecisionRequest, Observation
+from sgs.contracts.trace import EventRecord
+from sgs.engine.errors import DeckExhaustedError
+from sgs.engine.scheduler import TurnScheduler
+from sgs.engine.state import ZoneKind, ZoneRef
+from sgs.rules.domain import DamageNature, RecoveryOutcome
+from sgs.rules.identity import (
+    DeathConsequences,
+    DrawReward,
+    ForcedDiscard,
+    IdentityContractError,
+    Role,
+    Victory,
+    VictoryReason,
+    WinningSide,
+)
+from sgs.rules.standard_military.actions import generate_play_actions
+from sgs.rules.standard_military.basic import (
+    PEACH,
+    SLASH,
+    BasicCardRules,
+    BasicRuleViolation,
+)
+from sgs.rules.standard_military.delayed import LIGHTNING
+from sgs.rules.standard_military.identity import (
+    IDENTITY_DEATH_EVENT,
+    IDENTITY_VICTORY_EVENT,
+    IdentityDeathSettlement,
+    assign_identity_roles,
+    identity_deaths,
+    identity_interrupted,
+    identity_roster,
+    identity_victory,
+)
+from sgs.rules.standard_military.loop import (
+    PHASE_END_EVENT,
+    PHASE_START_EVENT,
+    PLAY_ACTION_REASON,
+    run_game,
+)
+from sgs.rules.standard_military.observation import build_production_observation
+from sgs.rules.standard_military.phases import TURN_PHASES
+from sgs.rules.standard_military.play import CHAIN_KEY, CHAIN_NAMESPACE
+from sgs.rules.standard_military.tricks import (
+    ARCHERY,
+    DUEL,
+    INSIGHT,
+    TrickCardRules,
+    TrickRuleViolation,
+)
+from tests.helpers import ScriptedPolicy, drive, enter_play
+from tests.test_standard_military_basic_rules import _runtime
+
+P1, P2, P3, P4, P5, P6, P7, P8 = (PlayerId(index) for index in range(1, 9))
+PIDS = (P1, P2, P3, P4, P5, P6, P7, P8)
+SEATS = tuple(range(1, 9))
+ROSTER: dict[PlayerId, Role] = {
+    P1: Role.LORD,
+    P2: Role.LOYALIST,
+    P3: Role.LOYALIST,
+    P4: Role.REBEL,
+    P5: Role.REBEL,
+    P6: Role.REBEL,
+    P7: Role.REBEL,
+    P8: Role.RENEGADE,
+}
+REBELS = frozenset({P4, P5, P6, P7})
+LORD_SIDE = frozenset({P1, P2, P3})
+SILVER_LION = "白银狮子"
+
+
+def _identity_runtime(
+    hands: dict[int, tuple[str, ...]] | None = None,
+    *,
+    policies: dict[PlayerId, ScriptedPolicy] | None = None,
+) -> tuple[Any, BasicCardRules, Any, dict[int, list[CardId]]]:
+    runtime, rules, recorder, ids = _runtime(hands or {}, policies=policies, seats=SEATS)
+    lord = assign_identity_roles(runtime.state, ROSTER)
+    assert lord == P1
+    runtime.observer = build_production_observation
+    return runtime, rules, recorder, ids
+
+
+def _events(recorder: Any) -> list[EventRecord]:
+    return [record for record in recorder.records if isinstance(record, EventRecord)]
+
+
+def test_assign_identity_roles_applies_lord_bonus_and_validates_setup() -> None:
+    runtime, _rules, _recorder, _ids = _runtime({}, seats=SEATS)
+    state = runtime.state
+    assert identity_roster(state) is None
+
+    lord = assign_identity_roles(state, ROSTER)
+
+    assert lord == P1
+    assert all(state.players[player].role == ROSTER[player].value for player in PIDS)
+    assert (state.players[P1].health, state.players[P1].max_health) == (5, 5)
+    assert all(
+        (state.players[player].health, state.players[player].max_health) == (4, 4)
+        for player in PIDS
+        if player != P1
+    )
+    assert identity_roster(state) == ROSTER
+    assert identity_deaths(runtime) == () and identity_victory(runtime) is None
+    assert identity_interrupted(runtime) is False
+    assert state.hand(P1) == () and len(state.cards_in(ZoneRef(ZoneKind.DECK))) == 161
+
+    def rejected(roles: dict[PlayerId, Any], pattern: str, *, prepare: Any = None) -> None:
+        fresh, _fresh_rules, _fresh_recorder, _fresh_ids = _runtime({}, seats=SEATS)
+        if prepare is not None:
+            prepare(fresh)
+        before = fresh.state.snapshot()
+        with pytest.raises(IdentityContractError, match=pattern):
+            assign_identity_roles(fresh.state, roles)
+        assert fresh.state.snapshot() == before
+        assert all(player.role is None for player in fresh.state.players.values())
+
+    bad_counts = dict(ROSTER)
+    bad_counts[P4] = Role.LOYALIST
+    rejected(bad_counts, "identity role counts")
+    wrong_lord = dict(ROSTER)
+    wrong_lord[P1], wrong_lord[P2] = wrong_lord[P2], wrong_lord[P1]
+    rejected(wrong_lord, "lord to occupy the first seat")
+    bad_keys = {**ROSTER}
+    del bad_keys[P8]
+    bad_keys[PlayerId(9)] = Role.RENEGADE
+    rejected(bad_keys, "match the seated players exactly")
+    malformed: dict[PlayerId, Any] = {**ROSTER, P4: "rebel"}
+    rejected(malformed, "unknown role")
+    rejected(
+        ROSTER,
+        "full health",
+        prepare=lambda fresh: fresh.change_health(P1, -1, reason="test setup"),
+    )
+    rejected(
+        ROSTER,
+        "before the game starts",
+        prepare=lambda fresh: enter_play(fresh, 1, 1),
+    )
+
+    assigned_runtime, _, _, _ = _runtime({}, seats=SEATS)
+    assign_identity_roles(assigned_runtime.state, ROSTER)
+    before = assigned_runtime.state.snapshot()
+    with pytest.raises(IdentityContractError, match="already assigned"):
+        assign_identity_roles(assigned_runtime.state, ROSTER)
+    assert assigned_runtime.state.snapshot() == before
+
+    short_runtime, _, _, _ = _runtime({1: (PEACH,), 2: ()}, seats=(1, 2))
+    with pytest.raises(IdentityContractError, match="exactly 8 seated"):
+        assign_identity_roles(short_runtime.state, ROSTER)
+
+
+def test_production_observation_hides_living_roles_and_reveals_lord_and_dead() -> None:
+    runtime, _rules, _recorder, ids = _identity_runtime({2: (PEACH,), 4: (SLASH,), 5: ("闪",)})
+    state = runtime.state
+    runtime.set_alive(P4, False, reason="test setup")
+    peach = ids[2][0]
+    slash = ids[4][0]
+
+    observation = build_production_observation(runtime, P2)
+    assert observation.observer == P2
+    assert observation.alive == tuple(player for player in PIDS if player != P4)
+    views = {view.id: view for view in observation.players}
+    own = views[P2]
+    assert own.own_role == "loyalist" and own.revealed_role is None
+    assert own.hand is not None
+    assert [card.id for card in own.hand] == [peach]
+    assert own.hand_count == 1
+    lord = views[P1]
+    assert lord.revealed_role == "lord" and lord.own_role is None and lord.hand is None
+    dead = views[P4]
+    assert dead.revealed_role == "rebel" and dead.own_role is None and dead.hand is None
+    assert dead.hand_count == 1 and state.hand(P4) == (slash,)
+    for player in (P3, P5, P6, P7, P8):
+        assert views[player].revealed_role is None
+        assert views[player].own_role is None
+        assert views[player].hand is None
+
+    lord_observation = build_production_observation(runtime, P1)
+    lord_own = next(view for view in lord_observation.players if view.id == P1)
+    assert lord_own.own_role == "lord" and lord_own.revealed_role == "lord"
+    assert all(view.own_role is None for view in lord_observation.players if view.id != P1)
+    with pytest.raises(ValueError, match="known seated player"):
+        build_production_observation(runtime, PlayerId(99))
+
+    role_free, _rf_rules, _rf_recorder, _rf_ids = _runtime({1: (PEACH,)}, seats=(1, 2))
+    plain = build_production_observation(role_free, P2)
+    assert all(view.own_role is None and view.revealed_role is None for view in plain.players)
+    assert plain.players[0].hand is None and plain.players[1].hand == ()
+
+
+@pytest.mark.parametrize("killer", [P1, P2, P8])
+def test_killing_a_rebel_draws_top_three_after_death_and_records_settlement(
+    killer: PlayerId,
+) -> None:
+    runtime, _rules, recorder, ids = _identity_runtime({int(killer): (DUEL,)})
+    state = runtime.state
+    duel = ids[int(killer)][0]
+    runtime.change_health(P4, -3, reason="test setup")
+    expected_reward = state.cards_in(ZoneRef(ZoneKind.DECK))[:3]
+    assert len(expected_reward) == 3
+    enter_play(runtime, killer, 1)
+
+    outcome = drive(runtime, TrickCardRules(runtime).use_duel(killer, duel, P4))
+
+    assert outcome.damage is not None and outcome.damage.dying is not None
+    assert outcome.damage.dying.died and outcome.damage.dying.source == killer
+    assert not state.players[P4].alive and state.hand(P4) == ()
+    assert state.hand(killer) == expected_reward
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (duel,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    settlement = IdentityDeathSettlement(
+        DeathConsequences(
+            deceased=P4,
+            revealed_role=Role.REBEL,
+            draw_reward=DrawReward(killer, 3),
+        ),
+        drawn=expected_reward,
+    )
+    assert identity_deaths(runtime) == (settlement,)
+    assert identity_victory(runtime) is None
+    assert state.invariant_violations() == []
+
+    events = _events(recorder)
+    timings = [event.timing for event in events]
+    assert timings.index("death") < timings.index("cards_drawn")
+    assert timings.index("cards_drawn") < timings.index(IDENTITY_DEATH_EVENT)
+    settled = next(event for event in events if event.timing == IDENTITY_DEATH_EVENT)
+    assert settled.targets == (P4,) and settled.actor == killer
+    assert settled.payload["deceased"] == int(P4)
+    assert settled.payload["revealed_role"] == "rebel"
+    assert settled.payload["draw_reward"] == {"player": int(killer), "count": 3}
+    assert settled.payload["forced_discard"] is None
+    assert settled.payload["drawn"] == [int(card) for card in expected_reward]
+    assert settled.payload["discarded"] == [] and settled.payload["recoveries"] == []
+    assert "victory" not in settled.payload
+    assert IDENTITY_VICTORY_EVENT not in timings
+
+
+def test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_recovery() -> None:
+    runtime, _rules, recorder, ids = _identity_runtime({1: (DUEL, INSIGHT)})
+    state = runtime.state
+    duel, insight = ids[1]
+    silver = next(
+        card
+        for card in state.cards_in(ZoneRef(ZoneKind.DECK))
+        if state.cards[card].name == SILVER_LION
+    )
+    state.move_cards((silver,), ZoneRef(ZoneKind.EQUIPMENT, P1))
+    runtime.change_health(P1, -1, reason="test setup")
+    runtime.change_health(P2, -3, reason="test setup")
+    assert state.players[P1].health == 4
+    enter_play(runtime, P1, 1)
+
+    drive(runtime, TrickCardRules(runtime).use_duel(P1, duel, P2))
+
+    assert not state.players[P2].alive
+    assert state.players[P1].health == 5
+    assert state.hand(P1) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (insight, silver, duel)
+    settlement = IdentityDeathSettlement(
+        DeathConsequences(
+            deceased=P2,
+            revealed_role=Role.LOYALIST,
+            forced_discard=ForcedDiscard(P1, ("hand", "equipment")),
+        ),
+        discarded=(insight, silver),
+        recoveries=(RecoveryOutcome(P1, 1, 4, 5, 1),),
+    )
+    assert identity_deaths(runtime) == (settlement,)
+    assert identity_victory(runtime) is None
+    settled = next(event for event in _events(recorder) if event.timing == IDENTITY_DEATH_EVENT)
+    assert settled.payload["forced_discard"] == {
+        "player": int(P1),
+        "zones": ["hand", "equipment"],
+    }
+    assert settled.payload["discarded"] == [int(insight), int(silver)]
+    assert settled.payload["recoveries"] == [{"target": int(P1), "recovered": 1, "health_after": 5}]
+
+
+def test_nonlord_killing_loyalist_has_no_identity_reward_or_penalty() -> None:
+    runtime, _rules, _recorder, ids = _identity_runtime({3: (DUEL, INSIGHT)})
+    state = runtime.state
+    duel, insight = ids[3]
+    runtime.change_health(P2, -3, reason="test setup")
+    enter_play(runtime, P3, 1)
+
+    drive(runtime, TrickCardRules(runtime).use_duel(P3, duel, P2))
+
+    assert not state.players[P2].alive
+    assert state.hand(P3) == (insight,)
+    assert identity_deaths(runtime) == (
+        IdentityDeathSettlement(DeathConsequences(P2, Role.LOYALIST)),
+    )
+    assert identity_victory(runtime) is None
+
+
+def test_lord_death_gives_rebels_victory_and_closes_further_actions() -> None:
+    runtime, _rules, recorder, ids = _identity_runtime({4: (DUEL,)})
+    state = runtime.state
+    runtime.change_health(P1, -4, reason="test setup")
+    assert state.players[P1].health == 1
+    enter_play(runtime, P4, 1)
+
+    outcome = drive(runtime, TrickCardRules(runtime).use_duel(P4, ids[4][0], P1))
+
+    assert outcome.damage is not None and outcome.damage.dying is not None
+    assert outcome.damage.dying.died and not state.players[P1].alive
+    assert identity_deaths(runtime) == (IdentityDeathSettlement(DeathConsequences(P1, Role.LORD)),)
+    victory = Victory(WinningSide.REBELS, REBELS, VictoryReason.REBELS_ON_LORD_DEATH)
+    assert identity_victory(runtime) == victory
+    events = _events(recorder)
+    won = next(event for event in events if event.timing == IDENTITY_VICTORY_EVENT)
+    assert won.payload == {
+        "side": "rebels",
+        "winners": [int(player) for player in sorted(REBELS)],
+        "reason": "lord_dead_without_lone_renegade",
+    }
+
+    before = state.snapshot()
+    record_count = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match="identity game has ended"):
+        drive(runtime, TrickCardRules(runtime).use_duel(P4, CardId(999_999), P1))
+    with pytest.raises(BasicRuleViolation, match="identity game has ended"):
+        drive(runtime, BasicCardRules(runtime).use_peach(P4, CardId(999_999)))
+    with pytest.raises(BasicRuleViolation, match="identity game has ended"):
+        generate_play_actions(BasicCardRules(runtime), P4)
+    assert state.snapshot() == before and len(recorder.records) == record_count
+
+
+def test_dead_lord_with_sole_surviving_renegade_gives_renegade_victory() -> None:
+    runtime, _rules, _recorder, ids = _identity_runtime({8: (DUEL,)})
+    for player in (P2, P3, P4, P5, P6, P7):
+        runtime.set_alive(player, False, reason="test setup")
+    runtime.change_health(P1, -4, reason="test setup")
+    enter_play(runtime, P8, 1)
+
+    drive(runtime, TrickCardRules(runtime).use_duel(P8, ids[8][0], P1))
+
+    assert identity_deaths(runtime) == (IdentityDeathSettlement(DeathConsequences(P1, Role.LORD)),)
+    assert identity_victory(runtime) == Victory(
+        WinningSide.RENEGADE,
+        frozenset({P8}),
+        VictoryReason.LONE_RENEGADE_SURVIVES,
+    )
+    observation = build_production_observation(runtime, P8)
+    assert observation.alive == (P8,)
+    own = next(view for view in observation.players if view.id == P8)
+    assert own.own_role == "renegade" and own.revealed_role is None
+    assert all(view.own_role is None for view in observation.players if view.id != P8)
+    lord = next(view for view in observation.players if view.id == P1)
+    assert lord.revealed_role == "lord"
+
+
+def test_lord_killing_last_threat_draws_reward_then_wins_including_dead_loyalist() -> None:
+    runtime, _rules, _recorder, ids = _identity_runtime({1: (DUEL,)})
+    state = runtime.state
+    for player in (P2, P5, P6, P7, P8):
+        runtime.set_alive(player, False, reason="test setup")
+    runtime.change_health(P4, -3, reason="test setup")
+    expected_reward = state.cards_in(ZoneRef(ZoneKind.DECK))[:3]
+    enter_play(runtime, P1, 1)
+
+    drive(runtime, TrickCardRules(runtime).use_duel(P1, ids[1][0], P4))
+
+    assert not state.players[P4].alive
+    assert state.hand(P1) == expected_reward
+    settlement = IdentityDeathSettlement(
+        DeathConsequences(
+            P4,
+            Role.REBEL,
+            draw_reward=DrawReward(P1, 3),
+        ),
+        drawn=expected_reward,
+    )
+    assert identity_deaths(runtime) == (settlement,)
+    assert identity_victory(runtime) == Victory(
+        WinningSide.LORD_SIDE,
+        LORD_SIDE,
+        VictoryReason.THREATS_ELIMINATED,
+    )
+
+
+def test_lord_death_without_lone_renegade_still_gives_rebels_victory() -> None:
+    runtime, _rules, _recorder, ids = _identity_runtime({2: (DUEL,)})
+    for player in (P4, P5, P6, P7, P8):
+        runtime.set_alive(player, False, reason="test setup")
+    runtime.change_health(P1, -4, reason="test setup")
+    enter_play(runtime, P2, 1)
+
+    drive(runtime, TrickCardRules(runtime).use_duel(P2, ids[2][0], P1))
+
+    assert identity_victory(runtime) == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
+
+
+def test_rescued_rebel_has_no_death_settlement_and_sees_private_role() -> None:
+    seen: list[PlayerId] = []
+
+    def rescue(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        assert request.context.reason == "standard_military.basic/dying_rescue"
+        assert observation.observer == P4
+        own = next(item for item in observation.players if item.id == P4)
+        assert own.own_role == "rebel" and own.revealed_role is None
+        lord = next(item for item in observation.players if item.id == P1)
+        assert lord.revealed_role == "lord" and lord.own_role is None
+        assert all(item.own_role is None for item in observation.players if item.id != P4)
+        assert all(item.revealed_role is None for item in observation.players if item.id != P1)
+        seen.append(request.context.player)
+        assert view.kind == "optional"
+        inner = view.children[0]
+        return Selection("some", items=(pick(inner.options[0].handle),))
+
+    runtime, _rules, _recorder, ids = _identity_runtime(
+        {1: (DUEL,), 4: (PEACH,)},
+        policies={P4: ScriptedPolicy(rescue)},
+    )
+    state = runtime.state
+    duel, peach = ids[1][0], ids[4][0]
+    runtime.change_health(P4, -3, reason="test setup")
+    enter_play(runtime, P1, 1)
+
+    outcome = drive(runtime, TrickCardRules(runtime).use_duel(P1, duel, P4))
+
+    assert seen == [P4]
+    assert outcome.damage is not None and outcome.damage.dying is not None
+    assert not outcome.damage.dying.died and outcome.damage.dying.health_after == 1
+    assert state.players[P4].alive and state.players[P4].health == 1
+    assert state.hand(P4) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (peach, duel)
+    assert identity_deaths(runtime) == () and identity_victory(runtime) is None
+
+
+def test_short_deck_rebel_reward_fails_after_death_and_closes_table() -> None:
+    runtime, _rules, recorder, ids = _identity_runtime({1: (DUEL,)})
+    state = runtime.state
+    runtime.change_health(P4, -3, reason="test setup")
+    deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    state.move_cards(deck[2:], ZoneRef(ZoneKind.DISCARD), placement="append")
+    assert len(state.cards_in(ZoneRef(ZoneKind.DECK))) == 2
+    enter_play(runtime, P1, 1)
+
+    with pytest.raises(DeckExhaustedError, match="deck has 2 cards but 3 were requested"):
+        drive(runtime, TrickCardRules(runtime).use_duel(P1, ids[1][0], P4))
+
+    assert not state.players[P4].alive
+    assert identity_interrupted(runtime) is True
+    assert identity_deaths(runtime) == () and identity_victory(runtime) is None
+    before = state.snapshot()
+    record_count = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match="identity table is closed"):
+        drive(runtime, TrickCardRules(runtime).use_duel(P1, CardId(999_999), P4))
+    with pytest.raises(BasicRuleViolation, match="identity table is closed"):
+        generate_play_actions(BasicCardRules(runtime), P1)
+    assert state.snapshot() == before and len(recorder.records) == record_count
+
+
+def test_terminal_identity_victory_stops_chained_damage_propagation() -> None:
+    runtime, rules, _recorder, _ids = _identity_runtime({})
+    state = runtime.state
+    runtime.set_mark(P1, CHAIN_NAMESPACE, CHAIN_KEY, 1)
+    runtime.set_mark(P2, CHAIN_NAMESPACE, CHAIN_KEY, 1)
+    runtime.change_health(P1, -4, reason="test setup")
+    enter_play(runtime, P4, 1)
+
+    outcome = drive(
+        runtime,
+        rules.context.resolve_damage(P4, P1, 1, nature=DamageNature.THUNDER),
+    )
+
+    assert not state.players[P1].alive
+    assert state.players[P2].alive and state.players[P2].health == 4
+    assert outcome.follow_up == ()
+    assert identity_victory(runtime) == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
+
+
+def test_terminal_identity_victory_stops_remaining_area_trick_targets() -> None:
+    runtime, _rules, _recorder, ids = _identity_runtime({4: (ARCHERY,), 2: ("闪",)})
+    state = runtime.state
+    archery, evade = ids[4][0], ids[2][0]
+    runtime.change_health(P1, -4, reason="test setup")
+    enter_play(runtime, P4, 1)
+
+    outcome = drive(runtime, TrickCardRules(runtime).use_archery(P4, archery))
+
+    assert not state.players[P1].alive
+    assert state.players[P2].alive and state.players[P2].health == 4
+    assert state.hand(P2) == (evade,)
+    assert len(outcome.targets) == 7 and len(outcome.results) == 5
+    assert identity_victory(runtime) == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
+
+
+def test_run_game_stops_on_lethal_lightning_identity_victory() -> None:
+    runtime, _rules, recorder, _ids = _identity_runtime({})
+    state = runtime.state
+    lightning = next(
+        card
+        for card in state.cards_in(ZoneRef(ZoneKind.DECK))
+        if state.cards[card].name == LIGHTNING
+    )
+    state.move_cards((lightning,), ZoneRef(ZoneKind.JUDGE, P1))
+    judgement = next(
+        card
+        for card in state.cards_in(ZoneRef(ZoneKind.DECK))
+        if state.cards[card].suit == "spade" and 2 <= state.cards[card].rank <= 9
+    )
+    state.move_cards((judgement,), ZoneRef(ZoneKind.DISCARD))
+    state.move_cards((judgement,), ZoneRef(ZoneKind.DECK), placement="top")
+    runtime.change_health(P1, -4, reason="test setup")
+    runtime.scheduler = TurnScheduler(TURN_PHASES, PIDS, lambda player: state.players[player].alive)
+
+    result = drive(runtime, run_game(runtime, max_phases=20))
+
+    assert result.stop_reason == "identity_victory"
+    assert result.phases_played == 2 and result.turns_started == 1
+    assert result.actions_taken == 0
+    assert result.alive == tuple(player for player in PIDS if player != P1)
+    assert result.victory == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
+    assert identity_victory(runtime) == result.victory
+    assert identity_deaths(runtime) == (IdentityDeathSettlement(DeathConsequences(P1, Role.LORD)),)
+    events = _events(recorder)
+    phases_started = [
+        event.payload["phase"] for event in events if event.timing == PHASE_START_EVENT
+    ]
+    phases_ended = [event.payload["phase"] for event in events if event.timing == PHASE_END_EVENT]
+    assert phases_started == ["prepare", "judge"] and phases_ended == ["prepare"]
+    assert any(event.timing == IDENTITY_VICTORY_EVENT for event in events)
+
+
+def test_run_game_stops_immediately_after_terminal_play_action() -> None:
+    def choose_duel(
+        observation: Observation, request: DecisionRequest, view: ChoiceView
+    ) -> Selection:
+        assert observation.observer == P1
+        if request.context.reason != PLAY_ACTION_REASON:
+            raise AssertionError(f"unexpected decision {request.context.reason}")
+        for option in view.options:
+            if "决斗" in option.label and "seat-4" in option.label:
+                return pick(option.handle)
+        raise AssertionError("Duel action missing")
+
+    runtime, _rules, recorder, _ids = _identity_runtime(
+        {1: (DUEL,)},
+        policies={P1: ScriptedPolicy(choose_duel)},
+    )
+    state = runtime.state
+    for player in (P2, P3, P5, P6, P7, P8):
+        runtime.set_alive(player, False, reason="test setup")
+    runtime.change_health(P4, -3, reason="test setup")
+    expected_reward = state.cards_in(ZoneRef(ZoneKind.DECK))[:3]
+    runtime.scheduler = TurnScheduler(("play",), PIDS, lambda player: state.players[player].alive)
+
+    result = drive(runtime, run_game(runtime, max_phases=10))
+
+    assert result.stop_reason == "identity_victory"
+    assert result.phases_played == 1 and result.turns_started == 1
+    assert result.actions_taken == 1 and result.alive == (P1,)
+    assert result.victory == Victory(
+        WinningSide.LORD_SIDE,
+        LORD_SIDE,
+        VictoryReason.THREATS_ELIMINATED,
+    )
+    assert state.hand(P1) == expected_reward
+    settlement = identity_deaths(runtime)[0]
+    assert settlement.consequences == DeathConsequences(
+        P4, Role.REBEL, draw_reward=DrawReward(P1, 3)
+    )
+    assert settlement.drawn == expected_reward
+    events = _events(recorder)
+    assert not any(
+        event.timing == PHASE_END_EVENT and event.payload["phase"] == "play" for event in events
+    )
