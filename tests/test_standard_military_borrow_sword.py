@@ -17,10 +17,13 @@ from sgs.rules.standard_military.basic import (
     PEACH,
     SLASH,
     SLASH_FACES,
+    BasicCardRules,
+    BasicUseStatus,
 )
 from sgs.rules.standard_military.equipment import (
     BAGUA,
     GUDINGDAO,
+    QINGGANG,
     ZHUGE_CROSSBOW,
 )
 from sgs.rules.standard_military.play import BAGUA_REASON
@@ -33,12 +36,13 @@ from sgs.rules.standard_military.tricks import (
 )
 from sgs.trace.recorder import MemoryRecorder
 from tests.helpers import ScriptedPolicy, drive, enter_play
+from tests.test_standard_military_basic_rules import _mark_value
 from tests.test_standard_military_tricks import _runtime as _tricks_runtime
 
 P1, P2, P3, P4 = PlayerId(1), PlayerId(2), PlayerId(3), PlayerId(4)
 NULLIFY_REASON = "standard_military.tricks/nullify"
 BORROW_SLASH_REASON = "standard_military.tricks/borrow_sword_slash"
-BORROW_EVADE_REASON = "standard_military.tricks/borrow_sword_evade"
+BORROW_EVADE_REASON = "standard_military.basic/evade"
 QILIN_REASON = "standard_military.weapon/qilin_bow"
 ZHUQUE_REASON = "standard_military.weapon/zhuque_fan"
 HANBING_REASON = "standard_military.weapon/hanbing_sword"
@@ -427,3 +431,49 @@ def test_illegal_borrow_sword_requests_are_rejected_before_movement_and_leave_no
     assert state.snapshot() == before and len(recorder.records) == initial_records
     assert state.hand(P1) == (card, peach)
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+
+
+def test_borrow_sword_forced_slash_ignores_target_wine_limit_and_off_turn_phase() -> None:
+    runtime, rules, _recorder, ids, responder = _runtime(
+        {1: (BORROW_SWORD,), 2: (SLASH, SLASH, "酒")}
+    )
+    state = runtime.state
+    borrow = ids[1][0]
+    used_slash, forced_slash, wine = ids[2]
+    _equip(state, P2, QINGGANG)
+    enter_play(runtime, 2, 1)
+    basic_rules = BasicCardRules(runtime)
+    first = drive(runtime, basic_rules.use_slash(P2, used_slash, P1))
+    assert first.status is BasicUseStatus.DAMAGED
+    armed = drive(runtime, basic_rules.use_wine(P2, wine))
+    assert armed.status is BasicUseStatus.WINE_ARMED
+    assert _mark_value(state.marks, P2, "slash_used") == 1
+    assert _mark_value(state.marks, P2, "wine_pending") == 2
+    assert state.players[P1].health == 3
+
+    responder.slash_script.append((P2, forced_slash))
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_borrow_sword(P1, borrow, P2, P3))
+
+    assert outcome.status is TrickUseStatus.RESOLVED
+    forced = outcome.slash
+    assert forced is not None
+    assert (forced.attacker, forced.victim) == (P2, P3)
+    assert forced.committed.logical.materials == (forced_slash,)
+    assert forced.committed.logical.name == SLASH
+    assert not forced.evaded and forced.evade is None
+    assert forced.damage is not None
+    assert forced.damage.dealt == 1
+    assert forced.damage.nature is DamageNature.NORMAL
+    assert state.players[P3].health == 3
+    assert _mark_value(state.marks, P2, "slash_used") == 1
+    assert _mark_value(state.marks, P2, "wine_pending") == 2
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (
+        used_slash,
+        wine,
+        forced_slash,
+        borrow,
+    )
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []

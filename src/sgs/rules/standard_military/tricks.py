@@ -165,19 +165,14 @@ from sgs.rules.domain import (
 )
 
 from .armor import BaguaJudgment
-from .basic import EVADE, SLASH_FACES, slash_nature
-from .capabilities import DAMAGE_PREVENTED, SLASH_EVADED, SLASH_TARGET_EFFECT_SETTLED
-from .geometry import (
-    EquippedWeapon,
-    equipped_weapon,
-    equipped_weapon_card,
-)
+from .basic import EVADE, SLASH_FACES, BasicUseOutcome
+from .geometry import equipped_weapon, equipped_weapon_card
 from .play import (
     ClosedPlayRules,
     armor_invalidates_area_trick_card,
-    armor_invalidates_slash_card,
     is_chained,
 )
+from .usage import UseCardRequest, UsePermission, UseWaiver, use_card
 
 ARCHERY = "万箭齐发"
 BORROW_SWORD = "借刀杀人"
@@ -188,6 +183,17 @@ IRON_CHAIN = "铁索连环"
 INSIGHT = "无中生有"
 NULLIFY = "无懈可击"
 PEACH_GARDEN = "桃园结义"
+
+BORROW_SWORD_SLASH_PERMISSION = UsePermission(
+    frozenset(
+        {
+            UseWaiver.PLAY_PHASE,
+            UseWaiver.USE_LIMIT,
+            UseWaiver.WINE,
+            UseWaiver.TARGET_RANGE,
+        }
+    )
+)
 HARVEST = "五谷丰登"
 SAVAGE = "南蛮入侵"
 SNATCH = "顺手牵羊"
@@ -1437,157 +1443,40 @@ class TrickCardRules(ClosedPlayRules):
         attacker: PlayerId,
         victim: PlayerId,
         committed_slash: CommittedCard,
-        weapon: EquippedWeapon,
     ) -> ForcedSlash:
-        """Resolve one Slash used by a Borrow Sword target against its victim."""
+        """Settle a Borrow Sword Slash through the shared ``use_card`` path."""
 
-        state = self._state
-        physical = committed_slash.logical.materials[0]
-        nature = slash_nature(committed_slash.logical.name)
-        with open_committed_use(
-            self.context, committed_slash, attacker, targets=(victim,)
-        ) as use_settlement:
-            use = use_settlement.use
-            with use_settlement.effect(target=victim) as effect:
-                try:
-                    self._apply_slash_armor_disable(
-                        attacker, victim, weapon, source_effect=effect.id
-                    )
-                    nature_changed_by: str | None = None
-                    if weapon.changes_normal_slash_to_fire and committed_slash.logical.name == "杀":
-                        accepted = await self.context.confirm(
-                            attacker,
-                            "是否发动【朱雀羽扇】将普通【杀】改为火【杀】？",
-                            reason="standard_military.weapon/zhuque_fan",
-                            accept_label="发动朱雀羽扇",
-                            decline_label="不发动",
-                        )
-                        if accepted:
-                            nature = DamageNature.FIRE
-                            nature_changed_by = "朱雀羽扇"
-                    invalidated_by = armor_invalidates_slash_card(
-                        self.context, victim, physical, nature=nature
-                    )
-                    response: CommittedCard | None = None
-                    response_use: CardUse | None = None
-                    damage: DamageOutcome | None = None
-                    discarded_mount: CardId | None = None
-                    prevented_by: str | None = None
-                    forced_by: str | None = None
-                    discarded_cards: tuple[CardId, ...] = ()
-                    loss_recovery: RecoveryOutcome | None = None
-                    evaded = False
-                    bagua: BaguaJudgment | None = None
-                    if invalidated_by is None:
-                        answered = await self._request_evade(
-                            victim,
-                            prompt="是否打出一张【闪】抵消此【杀】？",
-                            options_prompt="请选择要打出的【闪】",
-                            reason="standard_military.tricks/borrow_sword_evade",
-                            commit_reason="standard_military.tricks/borrow_sword-play-Evade",
-                            source_card=physical,
-                            source_use=use.id,
-                            source_effect=effect.id,
-                        )
-                        response = answered.committed
-                        evaded = answered.evaded
-                        bagua = answered.bagua
-                        response_use = answered.virtual_use
-                        if evaded:
-                            if response is not None:
-                                evade_card = response.logical.materials[0]
-                                with open_committed_use(
-                                    self.context, response, victim
-                                ) as play_settlement:
-                                    response_use = play_settlement.use
-                                    await self._discard(
-                                        evade_card,
-                                        victim,
-                                        summary="Borrow Sword Evade settled to discard",
-                                    )
-                            self._signal_rule_event(
-                                SLASH_EVADED,
-                                subject=victim,
-                                card_use=use.id,
-                                card_effect=effect.id,
-                            )
-                            forced = await self._resolve_guan_shi_axe(attacker, victim, weapon)
-                            if forced is not None:
-                                discarded_cards, loss_recovery = forced
-                                forced_by = "贯石斧"
-                                bonus = 0
-                                if weapon.empty_hand_slash_bonus and not state.hand(victim):
-                                    bonus = weapon.empty_hand_slash_bonus
-                                damage = await self._deal_production_damage(
-                                    attacker,
-                                    victim,
-                                    1 + bonus,
-                                    nature=nature,
-                                    card=physical,
-                                    source_effect=effect.id,
-                                )
-                                discarded_mount = await self._resolve_qilin_bow_mount_discard(
-                                    attacker, victim, weapon, damage
-                                )
-                        else:
-                            prevention = await self._resolve_hanbing_sword_prevention(
-                                attacker,
-                                victim,
-                                weapon,
-                                on_prevent=lambda: self._signal_rule_event(
-                                    DAMAGE_PREVENTED,
-                                    subject=victim,
-                                    card_use=use.id,
-                                    card_effect=effect.id,
-                                ),
-                            )
-                            if prevention is not None:
-                                discarded_cards, loss_recovery = prevention
-                                prevented_by = "寒冰剑"
-                            else:
-                                bonus = 0
-                                if weapon.empty_hand_slash_bonus and not state.hand(victim):
-                                    bonus = weapon.empty_hand_slash_bonus
-                                damage = await self._deal_production_damage(
-                                    attacker,
-                                    victim,
-                                    1 + bonus,
-                                    nature=nature,
-                                    card=physical,
-                                    source_effect=effect.id,
-                                )
-                                discarded_mount = await self._resolve_qilin_bow_mount_discard(
-                                    attacker, victim, weapon, damage
-                                )
-                finally:
-                    self._signal_rule_event(
-                        SLASH_TARGET_EFFECT_SETTLED,
-                        subject=victim,
-                        card_use=use.id,
-                        card_effect=effect.id,
-                    )
-            await self._discard(
-                physical, attacker, summary="Borrow Sword Slash resolved; settled to discard"
-            )
-            return ForcedSlash(
-                attacker,
-                victim,
-                committed_slash,
-                use,
-                effect,
-                evaded=evaded,
-                evade=response,
-                response_use=response_use,
-                bagua=bagua,
-                damage=damage,
-                invalidated_by=invalidated_by,
-                discarded_mount=discarded_mount,
-                nature_changed_by=nature_changed_by,
-                prevented_by=prevented_by,
-                forced_by=forced_by,
-                discarded_cards=discarded_cards,
-                recovery=loss_recovery,
-            )
+        request = UseCardRequest.for_committed(
+            committed_slash,
+            user=attacker,
+            targets=(victim,),
+            reason="standard_military.tricks/borrow_sword-Slash",
+            permission=BORROW_SWORD_SLASH_PERMISSION,
+        )
+        execution = await use_card(self, request)
+        outcome = execution.outcome
+        if not isinstance(outcome, BasicUseOutcome):
+            msg = "Slash card rule returned an unexpected outcome"
+            raise TrickRuleViolation(msg)
+        return ForcedSlash(
+            attacker,
+            victim,
+            execution.committed,
+            execution.use,
+            outcome.effects[0],
+            evaded=outcome.evaded,
+            evade=outcome.response,
+            response_use=outcome.response_use,
+            bagua=outcome.bagua,
+            damage=outcome.damage,
+            invalidated_by=outcome.invalidated_by,
+            discarded_mount=outcome.discarded_mount,
+            nature_changed_by=outcome.nature_changed_by,
+            prevented_by=outcome.prevented_by,
+            forced_by=outcome.forced_by,
+            discarded_cards=outcome.discarded_cards,
+            recovery=outcome.recovery,
+        )
 
     async def use_borrow_sword(
         self, user: PlayerId, card: CardId, target: PlayerId, victim: PlayerId
@@ -1689,7 +1578,7 @@ class TrickCardRules(ClosedPlayRules):
                         )
                         gained_weapon = weapon_card
                     else:
-                        forced = await self._resolve_forced_slash(target, victim, response, weapon)
+                        forced = await self._resolve_forced_slash(target, victim, response)
                     outcome = BorrowSwordUseOutcome(
                         TrickUseStatus.RESOLVED,
                         user,
