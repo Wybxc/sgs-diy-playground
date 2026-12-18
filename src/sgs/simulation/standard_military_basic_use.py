@@ -18,9 +18,11 @@ implements only a narrow, fail-closed subset:
   the target and, when that owner needs a 闪 in response to a Slash, offers an
   optional judgment; a red judged card yields a virtual 闪 without consuming
   or requiring a hand card, while black does not itself evade. Candidate
-  青釭剑 makes its wearer's Slash ignore target armor, 麒麟弓 offers an
-  optional discard of one target mount after positive damage, and 朱雀羽扇
-  offers to change a normal Slash's nature to fire before armor checks. Other
+  青釭剑 makes its wearer's Slash ignore target armor, 寒冰剑 offers its
+  wearer an optional prevention of incoming Slash damage to sequentially
+  discard up to two target hand/equipment cards, 麒麟弓 offers an optional
+  discard of one target mount after positive damage, and 朱雀羽扇 offers to
+  change a normal Slash's nature to fire before armor checks. Other
   armor effects, skills, chained elemental transmission, other weapon effects
   or extra targets are absent;
 * for a Slash not invalidated by candidate armor, an equipped candidate 八卦阵
@@ -71,10 +73,9 @@ implements only a narrow, fail-closed subset:
   prototype actions are rejected. No skills, lord selection, role dealing
   randomization or formal mode runtime;
 * ``use_equip`` may place a real printed mount or an executable candidate
-  weapon (诸葛连弩, 古锭刀, 青釭剑, 麒麟弓 or 朱雀羽扇) or armor (八卦阵, 仁王盾
-  or 藤甲) from the user's hand into an empty printed slot in their equipment
-  zone. Other weapons
-  (including 寒冰剑), armor (白银狮子), treasures, replacement and every
+  weapon (诸葛连弩, 古锭刀, 寒冰剑, 青釭剑, 麒麟弓 or 朱雀羽扇) or armor
+  (八卦阵, 仁王盾 or 藤甲) from the user's hand into an empty printed slot in
+  their equipment zone. Other weapons, armor (白银狮子), treasures, replacement and every
   unimplemented equipment effect are rejected. Candidate directional distance
   and supported printed attack range affect Slash targeting; 顺手牵羊 still
   uses candidate distance only. Target-owned armor only can cause an
@@ -192,6 +193,7 @@ type BasicUseStatus = Literal[
     "damaged",
     "evaded",
     "invalidated",
+    "prevented",
     "healed",
     "wine_armed",
     "drawn",
@@ -318,6 +320,8 @@ class BasicUseResult:
     bagua_judgment: BaguaJudgment | None = None
     discarded_mount: CardId | None = None
     nature_changed_by: str | None = None
+    prevented_by: str | None = None
+    discarded_cards: tuple[CardId, ...] = ()
 
 
 def alive_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -782,7 +786,7 @@ class BasicUsePrototype:
                         raise UseRejected(
                             "equipment effects are outside this prototype slice; only passive "
                             "candidate mounts, self-contained candidate weapons "
-                            "诸葛连弩/古锭刀/青釭剑/麒麟弓/朱雀羽扇 and candidate armors "
+                            "诸葛连弩/古锭刀/寒冰剑/青釭剑/麒麟弓/朱雀羽扇 and candidate armors "
                             "八卦阵/仁王盾/藤甲 are supported"
                         )
                 try:
@@ -1117,6 +1121,53 @@ class BasicUsePrototype:
                 nature_changed_by=nature_changed_by,
             )
 
+        if (
+            weapon is not None
+            and weapon.prevent_slash_damage_discard_count > 0
+            and (
+                self.state.hand(target) or self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target))
+            )
+            and await self.context.confirm(
+                user,
+                "是否发动【寒冰剑】防止此伤害，依次弃置目标两张牌？",
+                reason="standard_military.prototype/hanbing_sword",
+                accept_label="发动寒冰剑",
+                decline_label="不发动",
+            )
+        ):
+            discarded: list[CardId] = []
+            for index in range(weapon.prevent_slash_damage_discard_count):
+                chosen_card = await self._choose_target_area_card(
+                    user,
+                    target,
+                    prompt=f"请选择要弃置的目标第{index + 1}张牌",
+                    reason="standard_military.prototype/hanbing_sword_choice",
+                )
+                if chosen_card is None:
+                    break
+                await self.runtime.move_cards(
+                    (chosen_card,),
+                    ZoneRef(ZoneKind.DISCARD),
+                    reason="basic-use prototype: 寒冰剑 discards target card",
+                    actor=user,
+                )
+                discarded.append(chosen_card)
+            await self.runtime.move_cards(
+                (card,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason="basic-use prototype: Slash damage prevented and placed in discard",
+                actor=user,
+            )
+            return BasicUseResult(
+                "prevented",
+                user,
+                card,
+                (target,),
+                bagua_judgment=bagua_judgment,
+                nature_changed_by=nature_changed_by,
+                prevented_by="寒冰剑",
+                discarded_cards=tuple(discarded),
+            )
         amount = 2 if bonus else 1
         if weapon is not None and weapon.empty_hand_slash_bonus and not self.state.hand(target):
             # Candidate 古锭刀 contribution is applied only to damage actually
@@ -1315,6 +1366,28 @@ class BasicUsePrototype:
             raise UseRejected("hidden-hand choice no longer selects a card held by the target")
         return chosen
 
+    async def _choose_target_area_card(
+        self, user: PlayerId, target: PlayerId, *, prompt: str, reason: str
+    ) -> CardId | None:
+        """Let ``user`` pick one target hand or equipment card via opaque options."""
+
+        held = tuple(self.state.hand(target))
+        equipped = tuple(self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)))
+        if not held and not equipped:
+            return None
+        options: tuple[ChoiceOption[CardId], ...] = tuple(
+            ChoiceOption("目标的一张暗置手牌", card) for card in held
+        ) + tuple(
+            ChoiceOption(f"装备区：{describe(self.state.cards[card])}", card) for card in equipped
+        )
+        chosen = await self.context.choose(user, Options(prompt, options), reason=reason)
+        if (chosen in held and chosen in self.state.hand(target)) or (
+            chosen in equipped
+            and chosen in self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target))
+        ):
+            return chosen
+        raise UseRejected("area choice no longer selects a card held by the target")
+
     async def use_dismantle(self, user: PlayerId, card: CardId, target: PlayerId) -> BasicUseResult:
         """Use 过河拆桥 to discard one hidden hand card of another living target.
 
@@ -1471,9 +1544,8 @@ class BasicUsePrototype:
 
         Requires the living user's own entered play phase and a real physical
         candidate mount (赤兔/大宛/紫骍 offensive or 的卢/绝影/爪黄飞电/骅骝
-        defensive), supported candidate weapon (诸葛连弩, 古锭刀, 青釭剑, 麒麟弓 or 朱雀羽扇)
-        or
-        supported candidate armor (八卦阵, 仁王盾 or 藤甲) in hand. The
+        defensive), supported candidate weapon (诸葛连弩, 古锭刀, 寒冰剑, 青釭剑, 麒麟弓
+        or 朱雀羽扇) or supported candidate armor (八卦阵, 仁王盾 or 藤甲) in hand. The
         corresponding printed slot must be empty: replacement is not
         implemented. The physical card moves directly from hand to the public
         equipment zone; it is not a trick, so no nullification chain is opened

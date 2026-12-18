@@ -41,6 +41,8 @@ BORROW_SLASH_REASON = "standard_military.tricks/borrow_sword_slash"
 BORROW_EVADE_REASON = "standard_military.tricks/borrow_sword_evade"
 QILIN_REASON = "standard_military.weapon/qilin_bow"
 ZHUQUE_REASON = "standard_military.weapon/zhuque_fan"
+HANBING_REASON = "standard_military.weapon/hanbing_sword"
+HANBING_CHOICE_REASON = "standard_military.weapon/hanbing_sword_choice"
 FORGED = "forged"
 
 
@@ -55,6 +57,8 @@ class BorrowResponder:
         self.bagua_answers: list[bool] = []
         self.qilin_answers: list[bool] = []
         self.zhuque_answers: list[bool] = []
+        self.hanbing_answers: list[bool] = []
+        self.hanbing_choice_indexes: list[int] = []
         self.asked: list[tuple[PlayerId, str]] = []
         self.views: list[ChoiceView] = []
 
@@ -80,6 +84,15 @@ class BorrowResponder:
             assert [option.label for option in choice.options] == ["发动朱雀羽扇", "不发动"]
             accepted = self.zhuque_answers.pop(0)
             return pick(choice.options[0 if accepted else 1].handle)
+        if reason == HANBING_REASON:
+            assert choice.kind == "options"
+            assert [option.label for option in choice.options] == ["发动寒冰剑", "不发动"]
+            accepted = self.hanbing_answers.pop(0)
+            return pick(choice.options[0 if accepted else 1].handle)
+        if reason == HANBING_CHOICE_REASON:
+            assert choice.kind == "options"
+            index = self.hanbing_choice_indexes.pop(0)
+            return pick(choice.options[index].handle)
         if reason == NULLIFY_REASON:
             script = self.nullify_script
             prefix, names = "使用", frozenset({NULLIFY})

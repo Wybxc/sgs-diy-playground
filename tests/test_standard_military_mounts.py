@@ -60,7 +60,11 @@ def test_use_equip_moves_real_passive_mounts_to_empty_slots_and_rejects_other_ca
     second_offensive = _one(deck, "大宛")
     # These three remain outside the executable equipment subset; 八卦阵,
     # 仁王盾 and 藤甲 are supported candidate armors and are tested separately.
-    weapon, armor, treasure = _one(deck, "寒冰剑"), _one(deck, "白银狮子"), _one(deck, "木牛流马")
+    weapon, armor, treasure = (
+        _one(deck, "青龙偃月刀"),
+        _one(deck, "白银狮子"),
+        _one(deck, "木牛流马"),
+    )
     table = _table(players=4)
     _give(table, P1, weapon, armor, treasure, offensive, defensive, second_offensive)
     table.enter_play(1, P1)
@@ -315,7 +319,7 @@ def test_runner_records_and_replays_use_equip_into_real_equipment_zone() -> None
 
 def test_unsupported_non_mount_equipment_on_table_still_fails_closed() -> None:
     deck = build_target_deck()
-    weapon, slash = _one(deck, "寒冰剑"), _one(deck, SLASH)
+    weapon, slash = _one(deck, "青龙偃月刀"), _one(deck, SLASH)
     table = _table(players=4)
     _give(table, P1, slash)
     table.enter_play(1, P1)

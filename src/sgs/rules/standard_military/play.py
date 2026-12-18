@@ -26,6 +26,7 @@ from sgs.rules.domain import (
     CommittedCard,
     DamageNature,
     DamageOutcome,
+    RecoveryOutcome,
     RuleContext,
     RuleViolation,
     describe,
@@ -64,6 +65,7 @@ PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
     "白银狮子": "armor",
     "古锭刀": "weapon",
     "诸葛连弩": "weapon",
+    "寒冰剑": "weapon",
     "青釭剑": "weapon",
     "麒麟弓": "weapon",
     "朱雀羽扇": "weapon",
@@ -176,8 +178,8 @@ class ClosedPlayRules:
                 msg = (
                     "this production slice does not implement equipment other than one "
                     "supported armor (八卦阵/仁王盾/藤甲/白银狮子), one supported weapon "
-                    "(古锭刀/诸葛连弩/青釭剑/麒麟弓/朱雀羽扇), one offensive and one defensive "
-                    "mount, "
+                    "(古锭刀/诸葛连弩/寒冰剑/青釭剑/麒麟弓/朱雀羽扇), one offensive and one "
+                    "defensive mount, "
                     "judgment-area or removed-zone card behavior"
                 )
                 raise self.violation(msg)
@@ -348,6 +350,80 @@ class ClosedPlayRules:
             )
         self._clear_chains()
         return replace(primary, follow_up=tuple(follow_ups))
+
+    async def _resolve_hanbing_sword_prevention(
+        self,
+        attacker: PlayerId,
+        target: PlayerId,
+        weapon: EquippedWeapon | None,
+    ) -> tuple[tuple[CardId, ...], RecoveryOutcome | None] | None:
+        """Offer 寒冰剑's optional damage prevention and sequential discards.
+
+        Returns ``None`` when the weapon lacks the effect, the target has no
+        card in hand or equipment, or the attacker declines. Accepting prevents
+        the entire incoming Slash damage and lets the attacker choose up to
+        the weapon's printed count of target hand/equipment cards one by one,
+        discarding each before the next choice. A chosen 白银狮子 still uses
+        its equipment-loss recovery for the wounded target.
+        """
+
+        if weapon is None or weapon.prevent_slash_damage_discard_count <= 0:
+            return None
+        state = self._state
+        if not state.hand(target) and not state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)):
+            return None
+        accepted = await self.context.confirm(
+            attacker,
+            "是否发动【寒冰剑】防止此伤害，依次弃置目标两张牌？",
+            reason="standard_military.weapon/hanbing_sword",
+            accept_label="发动寒冰剑",
+            decline_label="不发动",
+        )
+        if not accepted:
+            return None
+        discarded: list[CardId] = []
+        recovery: RecoveryOutcome | None = None
+        count = weapon.prevent_slash_damage_discard_count
+        for index in range(count):
+            held = tuple(state.hand(target))
+            equipped = tuple(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)))
+            if not held and not equipped:
+                break
+            options = tuple(ChoiceOption("目标的一张暗置手牌", card) for card in held) + tuple(
+                ChoiceOption(f"装备区：{describe(state.cards[card])}", card) for card in equipped
+            )
+            chosen: CardId = await self.context.choose(
+                attacker,
+                Options(f"请选择要弃置的目标第{index + 1}张牌", options),
+                reason="standard_military.weapon/hanbing_sword_choice",
+            )
+            if chosen in held and chosen in state.hand(target):
+                was_equipment = False
+            elif chosen in equipped and chosen in state.cards_in(
+                ZoneRef(ZoneKind.EQUIPMENT, target)
+            ):
+                was_equipment = True
+            else:
+                msg = "Ice Sword choice no longer selects a card held by the target"
+                raise self.violation(msg)
+            await self.runtime.move_cards(
+                (chosen,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason="standard_military.weapon/Ice Sword discards target card",
+                actor=attacker,
+            )
+            discarded.append(chosen)
+            if was_equipment:
+                recovery_amount = armor_loss_recovery(state, chosen)
+                owner = state.players[target]
+                if recovery_amount and owner.health < owner.max_health:
+                    recovery = await self.context.recover_health(
+                        target,
+                        recovery_amount,
+                        reason="standard_military.weapon/Ice Sword Silver Lion loss recovery",
+                        actor=target,
+                    )
+        return tuple(discarded), recovery
 
     async def _resolve_qilin_bow_mount_discard(
         self,

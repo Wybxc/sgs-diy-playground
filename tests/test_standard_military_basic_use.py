@@ -390,9 +390,9 @@ def test_unsupported_table_interactions_fail_closed_without_mutation() -> None:
     slash = _named(deck, SLASH)[0]
     peach = _named(deck, PEACH)[0]
     insight = _named(deck, INSIGHT)[0]
-    # 寒冰剑's optional on-damage effect is outside this prototype, so a
+    # 青龙偃月刀's optional on-damage effect is outside this prototype, so a
     # recognized but unsupported weapon still poisons the table for all actions.
-    weapon = _one(deck, "寒冰剑")
+    weapon = _one(deck, "青龙偃月刀")
     table = _table()
     _give(table, P1, slash, peach, insight)
     table.enter_play(1, P1)

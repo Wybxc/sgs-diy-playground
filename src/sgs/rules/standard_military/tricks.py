@@ -454,6 +454,10 @@ class ForcedSlash:
     actually discarded by the attacker's equipped 麒麟弓 after positive damage;
     ``nature_changed_by`` is ``"朱雀羽扇"`` when that weapon changed this
     normal Slash's effective nature to fire (otherwise ``None``).
+    ``prevented_by`` is ``"寒冰剑"`` when the attacker's weapon prevented the
+    Slash damage; ``discarded_cards`` lists the target cards sequentially
+    discarded for that prevention and ``recovery`` records any 白银狮子 loss
+    recovery they triggered.
     """
 
     attacker: PlayerId
@@ -469,6 +473,9 @@ class ForcedSlash:
     invalidated_by: str | None = None
     discarded_mount: CardId | None = None
     nature_changed_by: str | None = None
+    prevented_by: str | None = None
+    discarded_cards: tuple[CardId, ...] = ()
+    recovery: RecoveryOutcome | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1494,6 +1501,9 @@ class TrickCardRules(ClosedPlayRules):
                 response_use: CardUse | None = None
                 damage: DamageOutcome | None = None
                 discarded_mount: CardId | None = None
+                prevented_by: str | None = None
+                discarded_cards: tuple[CardId, ...] = ()
+                loss_recovery: RecoveryOutcome | None = None
                 evaded = False
                 bagua: BaguaJudgment | None = None
                 if invalidated_by is not None:
@@ -1526,21 +1536,29 @@ class TrickCardRules(ClosedPlayRules):
                         else:
                             ledger.close_effect(effect)
                     else:
-                        bonus = 0
-                        if weapon.empty_hand_slash_bonus and not state.hand(victim):
-                            bonus = weapon.empty_hand_slash_bonus
-                        damage = await self._deal_production_damage(
-                            attacker,
-                            victim,
-                            1 + bonus,
-                            nature=nature,
-                            card=physical,
-                            ignore_target_armor=ignores_target_armor,
+                        prevention = await self._resolve_hanbing_sword_prevention(
+                            attacker, victim, weapon
                         )
-                        discarded_mount = await self._resolve_qilin_bow_mount_discard(
-                            attacker, victim, weapon, damage
-                        )
-                        ledger.close_effect(effect)
+                        if prevention is not None:
+                            discarded_cards, loss_recovery = prevention
+                            prevented_by = "寒冰剑"
+                            ledger.close_effect(effect)
+                        else:
+                            bonus = 0
+                            if weapon.empty_hand_slash_bonus and not state.hand(victim):
+                                bonus = weapon.empty_hand_slash_bonus
+                            damage = await self._deal_production_damage(
+                                attacker,
+                                victim,
+                                1 + bonus,
+                                nature=nature,
+                                card=physical,
+                                ignore_target_armor=ignores_target_armor,
+                            )
+                            discarded_mount = await self._resolve_qilin_bow_mount_discard(
+                                attacker, victim, weapon, damage
+                            )
+                            ledger.close_effect(effect)
             await self._discard(
                 physical, attacker, summary="Borrow Sword Slash resolved; settled to discard"
             )
@@ -1558,6 +1576,9 @@ class TrickCardRules(ClosedPlayRules):
                 invalidated_by=invalidated_by,
                 discarded_mount=discarded_mount,
                 nature_changed_by=nature_changed_by,
+                prevented_by=prevented_by,
+                discarded_cards=discarded_cards,
+                recovery=loss_recovery,
             )
 
     async def use_borrow_sword(

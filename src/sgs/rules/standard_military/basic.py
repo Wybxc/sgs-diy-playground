@@ -29,7 +29,11 @@ rules below and rejects any table state or request outside them:
   Slash before any Evade request; 藤甲 also adds one to incoming fire damage.
   An equipped 青釭剑 ignores the target's armor for that Slash: no armor
   invalidation, no 八卦阵 judgment offer and no 藤甲 fire bonus on the primary
-  damage. An equipped 麒麟弓 extends attack range to 5 and, after its owner's
+  damage. An equipped 寒冰剑 extends attack range to 2 and, when its owner's
+  Slash would deal damage to a target holding a hand or equipment card, offers
+  the owner an optional confirm to prevent that damage and sequentially
+  discard up to two target cards from those areas. An equipped 麒麟弓 extends
+  attack range to 5 and, after its owner's
   Slash deals positive damage, offers the owner an optional confirm to discard
   one mount card from the target's equipment zone (choosing among two mounts
   when both are present). An equipped 朱雀羽扇 offers the owner an optional
@@ -110,6 +114,7 @@ class BasicUseStatus(StrEnum):
     DAMAGED = "damaged"
     EVADED = "evaded"
     INVALIDATED = "invalidated"
+    PREVENTED = "prevented"
     RECOVERED = "recovered"
     WINE_ARMED = "wine_armed"
 
@@ -136,8 +141,11 @@ class BasicUseOutcome:
     ``discarded_mount`` is the target mount card actually discarded by an
     equipped 麒麟弓 after positive Slash damage (otherwise ``None``).
     ``nature_changed_by`` is ``"朱雀羽扇"`` when that weapon changed this
-    normal Slash's effective nature to fire (otherwise ``None``). These are
-    observations of this slice, not extra events.
+    normal Slash's effective nature to fire (otherwise ``None``).
+    ``prevented_by`` is ``"寒冰剑"`` when the weapon prevented this Slash's
+    damage; ``discarded_cards`` lists the target cards sequentially discarded
+    for that prevention, and ``recovery`` records any 白银狮子 loss recovery
+    they triggered. These are observations of this slice, not extra events.
     """
 
     status: BasicUseStatus
@@ -156,6 +164,8 @@ class BasicUseOutcome:
     invalidated_by: str | None = None
     discarded_mount: CardId | None = None
     nature_changed_by: str | None = None
+    prevented_by: str | None = None
+    discarded_cards: tuple[CardId, ...] = ()
 
 
 def seat_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -332,45 +342,68 @@ class BasicCardRules(ClosedPlayRules):
                             nature_changed_by=nature_changed_by,
                         )
                 elif invalidated_by is None and answered is not None:
-                    weapon_bonus = 0
-                    if (
-                        weapon is not None
-                        and weapon.empty_hand_slash_bonus
-                        and not state.hand(target)
-                    ):
-                        weapon_bonus = weapon.empty_hand_slash_bonus
-                    damage = await self._deal_production_damage(
-                        user,
-                        target,
-                        amount + weapon_bonus,
-                        nature=nature,
-                        card=card,
-                        ignore_target_armor=ignores_target_armor,
-                    )
-                    discarded_mount = await self._resolve_qilin_bow_mount_discard(
-                        user, target, weapon, damage
-                    )
-                    ledger.close_effect(effect)
-                    outcome = BasicUseOutcome(
-                        BasicUseStatus.DAMAGED,
-                        user,
-                        (target,),
-                        committed,
-                        use,
-                        (effect,),
-                        damage=damage,
-                        wine_bonus=wine_bonus,
-                        bagua=answered.bagua,
-                        weapon_bonus=weapon_bonus,
-                        discarded_mount=discarded_mount,
-                        nature_changed_by=nature_changed_by,
-                    )
+                    prevention = await self._resolve_hanbing_sword_prevention(user, target, weapon)
+                    if prevention is not None:
+                        discarded_cards, recovery = prevention
+                        ledger.close_effect(effect)
+                        outcome = BasicUseOutcome(
+                            BasicUseStatus.PREVENTED,
+                            user,
+                            (target,),
+                            committed,
+                            use,
+                            (effect,),
+                            recovery=recovery,
+                            wine_bonus=wine_bonus,
+                            bagua=answered.bagua,
+                            prevented_by="寒冰剑",
+                            discarded_cards=discarded_cards,
+                            nature_changed_by=nature_changed_by,
+                        )
+                    else:
+                        weapon_bonus = 0
+                        if (
+                            weapon is not None
+                            and weapon.empty_hand_slash_bonus
+                            and not state.hand(target)
+                        ):
+                            weapon_bonus = weapon.empty_hand_slash_bonus
+                        damage = await self._deal_production_damage(
+                            user,
+                            target,
+                            amount + weapon_bonus,
+                            nature=nature,
+                            card=card,
+                            ignore_target_armor=ignores_target_armor,
+                        )
+                        discarded_mount = await self._resolve_qilin_bow_mount_discard(
+                            user, target, weapon, damage
+                        )
+                        ledger.close_effect(effect)
+                        outcome = BasicUseOutcome(
+                            BasicUseStatus.DAMAGED,
+                            user,
+                            (target,),
+                            committed,
+                            use,
+                            (effect,),
+                            damage=damage,
+                            wine_bonus=wine_bonus,
+                            bagua=answered.bagua,
+                            weapon_bonus=weapon_bonus,
+                            discarded_mount=discarded_mount,
+                            nature_changed_by=nature_changed_by,
+                        )
             if outcome.status is BasicUseStatus.INVALIDATED:
                 await self._discard(
                     card, user, summary="Slash invalidated by armor and settled to discard"
                 )
             elif outcome.status is BasicUseStatus.EVADED:
                 await self._discard(card, user, summary="Slash evaded and settled to discard")
+            elif outcome.status is BasicUseStatus.PREVENTED:
+                await self._discard(
+                    card, user, summary="Slash damage prevented and settled to discard"
+                )
             else:
                 await self._discard(card, user, summary="Slash damage settled; card to discard")
             return outcome

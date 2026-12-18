@@ -63,14 +63,15 @@ def _equipment(table: Any, player: PlayerId) -> tuple[int, ...]:
 
 def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles() -> None:
     assert candidate_weapon_names() == frozenset(
-        {"诸葛连弩", "古锭刀", "青釭剑", "麒麟弓", "朱雀羽扇"}
+        {"诸葛连弩", "古锭刀", "寒冰剑", "青釭剑", "麒麟弓", "朱雀羽扇"}
     )
     assert is_supported_candidate_weapon("诸葛连弩")
     assert is_supported_candidate_weapon("古锭刀")
     assert is_supported_candidate_weapon("青釭剑")
     assert is_supported_candidate_weapon("麒麟弓")
     assert is_supported_candidate_weapon("朱雀羽扇")
-    assert not is_supported_candidate_weapon("寒冰剑")
+    assert is_supported_candidate_weapon("寒冰剑")
+    assert not is_supported_candidate_weapon("青龙偃月刀")
     assert not is_supported_candidate_weapon("八卦阵")
 
     deck = build_target_deck()
@@ -83,6 +84,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             ignores_target_armor=False,
             discards_mount_on_slash_damage=False,
             changes_normal_slash_to_fire=False,
+            prevent_slash_damage_discard_count=0,
         ),
         "古锭刀": EquippedWeapon(
             "古锭刀",
@@ -92,6 +94,17 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             ignores_target_armor=False,
             discards_mount_on_slash_damage=False,
             changes_normal_slash_to_fire=False,
+            prevent_slash_damage_discard_count=0,
+        ),
+        "寒冰剑": EquippedWeapon(
+            "寒冰剑",
+            2,
+            ignores_slash_limit=False,
+            empty_hand_slash_bonus=0,
+            ignores_target_armor=False,
+            discards_mount_on_slash_damage=False,
+            changes_normal_slash_to_fire=False,
+            prevent_slash_damage_discard_count=2,
         ),
         "青釭剑": EquippedWeapon(
             "青釭剑",
@@ -101,6 +114,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             ignores_target_armor=True,
             discards_mount_on_slash_damage=False,
             changes_normal_slash_to_fire=False,
+            prevent_slash_damage_discard_count=0,
         ),
         "麒麟弓": EquippedWeapon(
             "麒麟弓",
@@ -110,6 +124,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             ignores_target_armor=False,
             discards_mount_on_slash_damage=True,
             changes_normal_slash_to_fire=False,
+            prevent_slash_damage_discard_count=0,
         ),
         "朱雀羽扇": EquippedWeapon(
             "朱雀羽扇",
@@ -119,6 +134,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             ignores_target_armor=False,
             discards_mount_on_slash_damage=False,
             changes_normal_slash_to_fire=True,
+            prevent_slash_damage_discard_count=0,
         ),
     }
     for name, profile in expected.items():
@@ -129,12 +145,12 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
         assert equipped_weapon(table.state, P1) == profile
         assert candidate_attack_range(table.state, P1).attack_range == profile.attack_range
 
-    # Printed range remains queryable for every weapon, but only the five
+    # Printed range remains queryable for every weapon, but only the six
     # completely modeled effects are executable candidates.
     unsupported = _table(players=4)
-    bow = _one(deck, "寒冰剑")
+    bow = _one(deck, "青龙偃月刀")
     unsupported.state.move_cards((bow.id,), ZoneRef(ZoneKind.EQUIPMENT, P1))
-    assert candidate_attack_range(unsupported.state, P1).attack_range == 2
+    assert candidate_attack_range(unsupported.state, P1).attack_range == 3
     with pytest.raises(EquipmentGeometryError, match="outside the implemented candidate subset"):
         equipped_weapon(unsupported.state, P1)
 
@@ -564,3 +580,46 @@ def test_prototype_zhuque_fan_changes_normal_slash_to_fire_against_vine_armor() 
     assert table.state.players[P2].health == 2
     assert _discard(table) == (slash.id,)
     assert seen == ["standard_military.prototype/zhuque_fan"]
+
+
+def test_prototype_hanbing_sword_prevents_damage_and_discards_two_target_cards() -> None:
+    deck = build_target_deck()
+    hanbing = _one(deck, "寒冰剑")
+    slash = _one(deck, SLASH)
+    first_target_card = _one(deck, PEACH)
+    second_target_card = _one(deck, WINE)
+    seen: list[str] = []
+
+    def choose_hanbing(
+        observation: Observation, request: DecisionRequest, choice: ChoiceView
+    ) -> Selection:
+        del observation
+        reason = request.context.reason
+        seen.append(reason)
+        assert choice.kind == "options"
+        if reason == "standard_military.prototype/hanbing_sword":
+            assert [option.label for option in choice.options] == ["发动寒冰剑", "不发动"]
+            return pick(choice.options[0].handle)
+        assert reason == "standard_military.prototype/hanbing_sword_choice"
+        assert all(option.label == "目标的一张暗置手牌" for option in choice.options)
+        return pick(choice.options[0].handle)
+
+    table = _table(choose_hanbing)
+    _give(table, P1, hanbing, slash)
+    _give(table, P2, first_target_card, second_target_card)
+    table.enter_play(1, P1)
+    assert drive(table.runtime, table.use_equip(P1, hanbing.id)).status == "equipped"
+
+    outcome = drive(table.runtime, table.use_slash(P1, slash.id, P2))
+
+    assert outcome.status == "prevented"
+    assert outcome.damage is None and outcome.prevented_by == "寒冰剑"
+    assert outcome.discarded_cards == (first_target_card.id, second_target_card.id)
+    assert table.state.players[P2].health == 4
+    assert table.state.hand(P2) == ()
+    assert _discard(table) == (first_target_card.id, second_target_card.id, slash.id)
+    assert seen == [
+        "standard_military.prototype/hanbing_sword",
+        "standard_military.prototype/hanbing_sword_choice",
+        "standard_military.prototype/hanbing_sword_choice",
+    ]
