@@ -330,11 +330,21 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **失败封闭与不计覆盖。** 策略伪造【杀】响应由引擎记 rejected 决策并抛 `DecisionRejectedError`，已提交的【决斗】留在处理区不回滚，使后续请求以“处理区非空”拒绝。仍不含其他锦囊、装备、判定、技能、属性伤害/连环、多目标、不同【决斗】版本、正式时序或正式覆盖。
 - **验证与门禁。** `tests/test_standard_military_tricks.py` 新增与【决斗】相关的 21 项：目标无杀即受1点普通伤害且无空决策、来源事件事实与实体弃置；目标出杀后使用者无杀受伤、来源为目标且打出的杀是独立 `PLAY` 提交；双方轮替至目标再次失败；普通/火/雷三面都可打出且伤害仍普通；目标只看到自己手牌的三面杀与不透明选项、拒绝保留全部牌；无懈取消整场决斗不问杀不造伤；两层无懈链恢复决斗与后进先出弃牌；决斗打出杀不耗每回合次数或【酒】、决斗伤害不被【酒】加成；伪造【杀】响应后的失败封闭；致死伤害进入生产濒死救援后仍弃置【决斗】；8种非法阶段/玩家/目标/牌面/牌 ID 拒绝零写入；无基础距离限制。全套 **500 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff format/check、ty 通过；正式覆盖仍 **0/130**、S0 未冻结、`sgs-gate` blocked、MVP 未完成。
 
+### 37. 领域牌使用与效果身份：CardUse／CardEffect（2026-12-18，尚未准入）
+
+§32–36 让生产规则层可以提交逻辑牌、结算无中生有/决斗并让无懈可击以实体牌 ID 为目标。这留下两个问题：无懈可击抵消的应是待结算的牌效果，而不是某张实体牌（多张材料或虚拟牌没有单一实体 ID，多目标锦囊还按目标分别生效）；每次使用也没有独立于提交事件的稳定身份。本次进入统一结算模型方向的首段，只新增领域身份与生命周期，不新增牌面。
+
+- **值类型。** `sgs.contracts.ids` 新增 `CardUseId`／`CardEffectId`。新模块 `sgs.rules.domain.carduse` 定义不可变 `CardUse(id, logical, user, targets)` 与 `CardEffect(id, use, target, order, target_effect)`：普通效果按 `target` 玩家与使用内序号 `order` 标识；抵消效果（如无懈可击）无玩家目标，以 `target_effect` 指向被抵消的待结算效果；`target` 与 `target_effect` 恰有其一。`CardUse.targets` 按结算顺序记录玩家目标，无玩家目标时为空；到 Resolution 为止暂不带父级因果链。
+- **运行时台账。** `CardUseLedger` 经 `RuleContext.card_uses` 按运行时懒挂载（`card_use_ledger`），确定性分配递增 ID，记录使用与效果并维护 pending 集合；`open_use`、`open_effect`、`close_effect`、`is_pending`、`use`、`effect` 校验未注册使用/目标、重复关闭、非 pending 抵消目标与非法输入。它只是领域簿记，不复制牌区/体力，也不移动牌或伪造事件；关闭效果后不能再被无懈可击指向。
+- **生产锦囊切片迁移。** `TrickCardRules` 在每次成功 `commit_card` 后打开 `CardUse` 与 `CardEffect`：无中生有对使用者本人一个效果；决斗对目标一个效果；无懈可击使用无玩家目标，其抵消效果以 `target_effect` 指向被反对的待结算效果，并立即递归打开针对该抵消效果的新窗口。`_resolve_nullification(target_effect: CardEffect)` 先验证效果仍 pending，再按名称显示提示（从台账中该效果的 `CardUse.logical.name` 读取）。窗口结束后关闭对应效果；策略拒答/伪造异常时不关闭（结算未完成、处理区有牌，切片继续封闭）。
+- **结果可观察。** `TrickUseOutcome` 新增 `use: CardUse` 与 `effects: tuple[CardEffect, ...]`；`NullificationUse` 改为 `(user, card, effect: CardEffect, effective)`，被抵消目标通过 `effect.target_effect` 读取；外层锦囊目标效果 ID 与嵌套无懈效果链可从结果直接核验。既有 45 项锦囊测试更新为效果身份断言，新增 2 项顺序使用/同构确定性测试与 `tests/test_card_use.py` 5 项台账单测。
+- **边界与方向。** 本次只落地身份与 pending 生命周期；尚未实现 `CardRequest` 响应候选统一、`Resolution` 作用域与因果父链、`RuleQuery`、作用域化规则状态、结算栈/回滚或 `card_committed` 载荷变更，也不改变 S0 冻结与覆盖门禁。全套 **507 项** CPython 3.12.9 通过（本环境无 PyPy 未复跑），Ruff/ty 通过；正式覆盖仍 **0/130**、`sgs-gate` blocked、MVP 未完成。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。
 2. 作者子集的下一条可组合能力：只读领域集合与 `SelectionSpec` 通用值/己方牌数量、元素过滤、可选取消（§16）以及规则侧 `where_group`/`SameBy` 元组关系校验（§17）已实现首段；公开关系解释/剪枝、依赖选择、跨角色 helpers、Cost、UsageAccount/History、完整 Conversion/UseRequest、类型化 RuleQuery/Constraint/Permission/Exemption 与扩展 Editor/Outcome 仍待实现，详见[可语义组合 DSL 提案](../proposals/semantic-composability-dsl.md)。§32 的 `CommitCard` 只打通把已声明逻辑牌连同材料原子交付给公共处理区的底层动作，不能替代这些选择、费用、次数与结算合同。仍保留更完整观察者 ActionView 投影与文字/key 一致性；查询采用窄接口，避免 `RuleContext` 堆成 God Object。
 3. 泛化次数类型与正式作用域/重置合同（当前仅引擎按 turn id 维护的 `OncePerTurn`，更细定义未冻结）、提交前触发参数、伤害以外及其他角色的 EventPattern 目录。`Skill` 多能力容器与统一 `SkillDef` 元组已实现（§15），但跨武将动态共享/获得、所有权查询与按能力权限仍未实现；类型化 RuleQuery、统一 Selection/Cost/Conversion/Constraint 与 History/Account 按新提案分阶段结合正式规则验证。
-4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。§18–31 仅落地非正式的目标牌堆用牌/身份原型、候选装备几何、被动坐骑、两种自包含候选武器与三种候选防具（含八卦阵窄判定）子集及脚本运行/重放适配；§32 已新增生产领域层的共享逻辑牌提交内核；§33–34 已让规则层生产模块用它执行只含实体基本牌的封闭出牌阶段与有限濒死链，§35 再把实体【无中生有】与嵌套【无懈可击】抵消链放进同一规则层封闭桌面，§36 加入实体【决斗】的轮替打出【杀】与失败伤害，但尚未形成完整牌面包、完成证据冻结或接入准入。下一步须补齐正式用牌请求、响应/取消/濒死等完整合同、其余牌面与技能，同时冻结相应证据并建立可核验的正式覆盖，不能继续用候选原型或狭窄生产切片代替门禁进度。
+4. 正式卡牌内容与用牌结算、正式试验策略与分析；这些是实现完整 MVP 的必要工作，不因新 DSL 方向缩减。§18–31 仅落地非正式的目标牌堆用牌/身份原型、候选装备几何、被动坐骑、两种自包含候选武器与三种候选防具（含八卦阵窄判定）子集及脚本运行/重放适配；§32 已新增生产领域层的共享逻辑牌提交内核；§33–34 已让规则层生产模块用它执行只含实体基本牌的封闭出牌阶段与有限濒死链，§35 再把实体【无中生有】与嵌套【无懈可击】抵消链放进同一规则层封闭桌面，§36 加入实体【决斗】的轮替打出【杀】与失败伤害，§37 引入 `CardUse`／`CardEffect` 身份并把无懈可击的抵消目标从实体牌改为 pending 效果；但尚未形成完整牌面包、完成证据冻结或接入准入。下一步按统一结算模型分阶段补齐：`CardRequest` 统一响应候选与转化提供、提交边界（Prepare/Commit/Resolve，避免派发事件先于次数/费用记账）、`RuleQuery`、`Resolution` 与作用域化规则状态；同时补齐正式用牌请求、响应/取消/濒死等完整合同、其余牌面与技能，并冻结相应证据、建立可核验的正式覆盖，不能继续用候选原型或狭窄生产切片代替门禁进度。
 
 ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。

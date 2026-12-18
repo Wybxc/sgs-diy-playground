@@ -29,6 +29,7 @@ if TYPE_CHECKING:
 
     from .actions import ActionOption, BoundAction
     from .cardplay import CardOperation, CommittedCard
+    from .carduse import CardUseLedger
     from .damage import DamageNature, DamageOutcome
     from .dying import DyingOutcome, DyingResolver
     from .recovery import RecoveryOutcome
@@ -91,6 +92,14 @@ class RuleContext:
             and state.current_player == player
             and state.current_phase == "play"
         )
+
+    @property
+    def card_uses(self) -> CardUseLedger:
+        """Return this runtime's domain card-use and pending-effect ledger."""
+
+        from .carduse import card_use_ledger
+
+        return card_use_ledger(self._engine)
 
     def hand(self, player: PlayerId) -> tuple[CardId, ...]:
         return self._engine.state.hand(player)

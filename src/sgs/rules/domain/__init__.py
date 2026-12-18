@@ -20,6 +20,7 @@ from .cardplay import (
     LogicalCard,
 )
 from .cards import RED_SUITS, SUIT_SYMBOLS, Suit, describe, is_red
+from .carduse import CardEffect, CardUse, CardUseLedger
 from .context import RuleContext
 from .damage import (
     Damage,
@@ -61,7 +62,10 @@ __all__ = [
     "Between",
     "BoundAction",
     "BoundPlayer",
+    "CardEffect",
     "CardOperation",
+    "CardUse",
+    "CardUseLedger",
     "Cardinality",
     "CommitCard",
     "CommittedCard",

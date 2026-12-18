@@ -49,7 +49,9 @@ from sgs.contracts.choice import ChoiceOption, Optional, Options
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import (
+    CardEffect,
     CardOperation,
+    CardUse,
     CommittedCard,
     DamageNature,
     DamageOutcome,
@@ -78,19 +80,21 @@ class TrickUseStatus(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class NullificationUse:
-    """One physical 无懈可击 committed against a public trick card.
+    """One physical 无懈可击 committed against a pending card effect.
 
-    ``target_card`` is the original trick or the immediately preceding
-    无懈可击. ``effective`` is true only if no nested 无懈可击 canceled this
-    use, so it took effect against its target. Entries in
-    ``TrickUseOutcome.nullifications`` are ordered by commitment, outer to
-    inner; settlement and discard happen innermost first. This is a
-    production slice observation, not a formal event or Outcome schema.
+    ``effect`` is the nullification's own negation effect; its
+    ``target_effect`` names the opposed effect (the original trick's effect
+    or the immediately preceding 无懈可击's negation effect). ``effective`` is
+    true only if no nested 无懈可击 canceled this use, so it took effect
+    against that target effect. Entries in ``TrickUseOutcome.nullifications``
+    are ordered by commitment, outer to inner; settlement and discard happen
+    innermost first. This is a production slice observation, not a formal
+    event or Outcome schema.
     """
 
     user: PlayerId
     card: CardId
-    target_card: CardId
+    effect: CardEffect
     effective: bool
 
 
@@ -106,20 +110,25 @@ class DuelSlash:
 class TrickUseOutcome:
     """Typed observation of one completed production trick use.
 
-    ``committed`` is the trick's shared commitment. ``nullifications`` lists
-    every actually committed 无懈可击 in commitment order, including a chain
-    that ultimately failed to cancel the trick. ``drawn`` holds the real top
-    cards for an uncanceled 无中生有 and is empty when the trick was canceled.
-    ``damage`` is present for an uncanceled 决斗 and may belong to either
-    participant; ``duel_slashes`` lists the physical Slashes actually played
-    during that Duel in play order. These are observations of this slice, not
-    a formal event or Outcome schema.
+    ``committed`` is the trick's shared commitment; ``use`` is the domain
+    card-use identity opened for it and ``effects`` its per-target effects in
+    settlement order. ``nullifications`` lists every actually committed
+    无懈可击 in commitment order, including a chain that ultimately failed to
+    cancel the trick; each entry's negation effect names the effect it opposed
+    via ``target_effect``. ``drawn`` holds the real top cards for an
+    uncanceled 无中生有 and is empty when the trick was canceled. ``damage`` is
+    present for an uncanceled 决斗 and may belong to either participant;
+    ``duel_slashes`` lists the physical Slashes actually played during that
+    Duel in play order. These are observations of this slice, not a formal
+    event or Outcome schema.
     """
 
     status: TrickUseStatus
     user: PlayerId
     targets: tuple[PlayerId, ...]
     committed: CommittedCard
+    use: CardUse
+    effects: tuple[CardEffect, ...] = ()
     drawn: tuple[CardId, ...] = ()
     nullifications: tuple[NullificationUse, ...] = ()
     damage: DamageOutcome | None = None
@@ -138,26 +147,31 @@ class TrickCardRules(ClosedPlayRules):
     namespace = "standard_military.tricks"
 
     async def _resolve_nullification(
-        self, target_card: CardId
+        self, target_effect: CardEffect
     ) -> tuple[bool, tuple[NullificationUse, ...]]:
-        """Resolve one before-effect 无懈可击 window around a processing card.
+        """Resolve one before-effect 无懈可击 window around a pending effect.
 
-        Each living player is offered only their own held physical
-        ``无懈可击`` cards once, in ascending seat order starting at the
-        current turn player. Declines advance the cursor; the first actual
-        commitment immediately opens a nested window for that card and ends
-        this window when the nested use flow finishes. Returns
-        ``(canceled, uses)``: ``canceled`` tells whether an effective
-        ``无懈可击`` took effect against ``target_card``, and ``uses`` lists the
-        commitments of this nested chain in commitment order (outer to inner).
-        A rejected policy answer propagates without rolling back an already
-        accepted use; the cards left in processing then keep the table closed.
+        The window targets a pending :class:`CardEffect` rather than a
+        physical card, so it applies equally to ordinary tricks and to a
+        preceding 无懈可击's own negation effect. Each living player is
+        offered only their own held physical ``无懈可击`` cards once, in
+        ascending seat order starting at the current turn player. Declines
+        advance the cursor; the first actual commitment opens a new use with a
+        negation effect targeting ``target_effect``, immediately opens a
+        nested window for that negation effect, and ends this window when the
+        nested flow finishes. Returns ``(canceled, uses)``: ``canceled`` tells
+        whether an effective ``无懈可击`` took effect against
+        ``target_effect``, and ``uses`` lists commitments of this nested chain
+        in commitment order (outer to inner). A rejected policy answer
+        propagates without rolling back an already accepted use; the cards
+        left in processing then keep the table closed.
         """
 
-        state = self._state
-        if target_card not in state.cards_in(ZoneRef(ZoneKind.PROCESSING)):
-            msg = "a nullification window requires its target card in processing"
+        ledger = self.context.card_uses
+        if not ledger.is_pending(target_effect):
+            msg = "a nullification window requires a pending card effect"
             raise TrickRuleViolation(msg)
+        state = self._state
         current = state.current_player
         if current is None or current not in state.players or not state.players[current].alive:
             msg = "a nullification window requires a living current turn player as anchor"
@@ -168,7 +182,7 @@ class TrickCardRules(ClosedPlayRules):
             if player.alive
         )
         positions = {player: index for index, player in enumerate(seats)}
-        target_name = state.cards[target_card].name
+        target_name = ledger.use(target_effect.use).logical.name
         cursor = current
         for _ in range(len(seats)):
             responder = cursor
@@ -192,13 +206,16 @@ class TrickCardRules(ClosedPlayRules):
                 if chosen not in held or chosen not in state.hand(responder):
                     msg = "nullification response no longer selects a held physical 无懈可击"
                     raise TrickRuleViolation(msg)
-                await self.context.commit_card(
+                committed = await self.context.commit_card(
                     responder,
                     NULLIFY,
                     (chosen,),
                     reason="standard_military.tricks/use-Nullify",
                 )
-                nested_canceled, nested_uses = await self._resolve_nullification(chosen)
+                nullify_use = ledger.open_use(committed.logical, responder)
+                nullify_effect = ledger.open_effect(nullify_use, target_effect=target_effect.id)
+                nested_canceled, nested_uses = await self._resolve_nullification(nullify_effect)
+                ledger.close_effect(nullify_effect)
                 effective = not nested_canceled
                 disposition = "takes effect" if effective else "is canceled"
                 await self._discard(
@@ -206,7 +223,7 @@ class TrickCardRules(ClosedPlayRules):
                     responder,
                     summary=f"Nullify {disposition}; settled to discard",
                 )
-                record = NullificationUse(responder, chosen, target_card, effective)
+                record = NullificationUse(responder, chosen, nullify_effect, effective)
                 return effective, (record, *nested_uses)
             cursor = seats[(positions[responder] + 1) % len(seats)]
         return False, ()
@@ -231,7 +248,11 @@ class TrickCardRules(ClosedPlayRules):
             (card,),
             reason="standard_military.tricks/use-Insight",
         )
-        canceled, nullifications = await self._resolve_nullification(card)
+        ledger = self.context.card_uses
+        use = ledger.open_use(committed.logical, user, targets=(user,))
+        effect = ledger.open_effect(use, target=user)
+        canceled, nullifications = await self._resolve_nullification(effect)
+        ledger.close_effect(effect)
         if canceled:
             await self._discard(card, user, summary="Insight canceled; settled to discard")
             return TrickUseOutcome(
@@ -239,6 +260,8 @@ class TrickCardRules(ClosedPlayRules):
                 user,
                 (user,),
                 committed,
+                use,
+                effects=(effect,),
                 nullifications=nullifications,
             )
         drawn = await self.context.draw_with_recycle(
@@ -252,6 +275,8 @@ class TrickCardRules(ClosedPlayRules):
             user,
             (user,),
             committed,
+            use,
+            effects=(effect,),
             drawn=drawn,
             nullifications=nullifications,
         )
@@ -341,23 +366,32 @@ class TrickCardRules(ClosedPlayRules):
             (card,),
             reason="standard_military.tricks/use-Duel",
         )
-        canceled, nullifications = await self._resolve_nullification(card)
+        ledger = self.context.card_uses
+        use = ledger.open_use(committed.logical, user, targets=(target,))
+        effect = ledger.open_effect(use, target=target)
+        canceled, nullifications = await self._resolve_nullification(effect)
         if canceled:
+            ledger.close_effect(effect)
             await self._discard(card, user, summary="Duel canceled; settled to discard")
             return TrickUseOutcome(
                 TrickUseStatus.NULLIFIED,
                 user,
                 (target,),
                 committed,
+                use,
+                effects=(effect,),
                 nullifications=nullifications,
             )
         played, damage = await self._resolve_duel_slashes(card, user, target)
+        ledger.close_effect(effect)
         await self._discard(card, user, summary="Duel resolved; settled to discard")
         return TrickUseOutcome(
             TrickUseStatus.DAMAGED,
             user,
             (target,),
             committed,
+            use,
+            effects=(effect,),
             nullifications=nullifications,
             damage=damage,
             duel_slashes=played,

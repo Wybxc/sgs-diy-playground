@@ -13,7 +13,7 @@ from typing import Any, cast
 import pytest
 
 from sgs.contracts.choice import ChoiceView, Selection, pick
-from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import DecisionRecord, EventRecord
 from sgs.engine.errors import DecisionRejectedError
@@ -40,7 +40,6 @@ from sgs.rules.standard_military.tricks import (
     INSIGHT,
     NULLIFY,
     DuelSlash,
-    NullificationUse,
     TrickCardRules,
     TrickRuleViolation,
     TrickUseOutcome,
@@ -278,7 +277,19 @@ def test_single_physical_nullify_cancels_insight_and_records_private_choice() ->
 
     assert outcome.status is TrickUseStatus.NULLIFIED
     assert outcome.drawn == ()
-    assert outcome.nullifications == (NullificationUse(P2, used, insight, True),)
+    [nullification] = outcome.nullifications
+    assert (nullification.user, nullification.card, nullification.effective) == (P2, used, True)
+    trick_effect = outcome.effects[0]
+    assert nullification.effect.target_effect == trick_effect.id
+    assert trick_effect.use == outcome.use.id and trick_effect.target == P1
+    assert trick_effect.order == 0
+    assert outcome.use.logical == outcome.committed.logical
+    assert (outcome.use.user, outcome.use.targets) == (P1, (P1,))
+    ledger = rules.context.card_uses
+    assert not ledger.is_pending(trick_effect)
+    assert not ledger.is_pending(nullification.effect)
+    assert ledger.use(outcome.use.id) == outcome.use
+    assert ledger.effect(nullification.effect.id) == nullification.effect
     assert state.hand(P1) == (retained,)
     assert state.hand(P2) == (p2_retained,)
     assert state.hand(P3) == (p3_retained,)
@@ -387,10 +398,15 @@ def test_two_level_chain_restores_draw_and_resolves_innermost_first() -> None:
 
     assert outcome.status is TrickUseStatus.DRAWN
     assert outcome.drawn == deck_before[:2]
-    assert outcome.nullifications == (
-        NullificationUse(P2, first, insight, effective=False),
-        NullificationUse(P3, second, first, effective=True),
-    )
+    first_use, second_use = outcome.nullifications
+    assert [(item.user, item.card, item.effective) for item in outcome.nullifications] == [
+        (P2, first, False),
+        (P3, second, True),
+    ]
+    trick_effect = outcome.effects[0]
+    assert first_use.effect.target_effect == trick_effect.id
+    assert second_use.effect.target_effect == first_use.effect.id
+    assert second_use.effect.target_effect != trick_effect.id
     assert responder.asked == [
         (P2, "是否使用一张【无懈可击】抵消【无中生有】？"),
         (P3, "是否使用一张【无懈可击】抵消【无懈可击】？"),
@@ -419,11 +435,16 @@ def test_three_level_chain_alternates_effectiveness_and_discard_order() -> None:
 
     assert outcome.status is TrickUseStatus.NULLIFIED
     assert outcome.drawn == ()
-    assert outcome.nullifications == (
-        NullificationUse(P2, p2_nullify, insight, effective=True),
-        NullificationUse(P1, p1_nullify, p2_nullify, effective=False),
-        NullificationUse(P3, p3_nullify, p1_nullify, effective=True),
-    )
+    first_use, second_use, third_use = outcome.nullifications
+    assert [(item.user, item.card, item.effective) for item in outcome.nullifications] == [
+        (P2, p2_nullify, True),
+        (P1, p1_nullify, False),
+        (P3, p3_nullify, True),
+    ]
+    trick_effect = outcome.effects[0]
+    assert first_use.effect.target_effect == trick_effect.id
+    assert second_use.effect.target_effect == first_use.effect.id
+    assert third_use.effect.target_effect == second_use.effect.id
     assert responder.asked == [
         (P1, "是否使用一张【无懈可击】抵消【无中生有】？"),
         (P2, "是否使用一张【无懈可击】抵消【无中生有】？"),
@@ -461,7 +482,9 @@ def test_user_may_use_own_physical_nullify_on_own_insight() -> None:
     outcome = drive(runtime, rules.use_insight(P1, insight))
 
     assert outcome.status is TrickUseStatus.NULLIFIED
-    assert outcome.nullifications == (NullificationUse(P1, nullify, insight, effective=True),)
+    [nullification] = outcome.nullifications
+    assert (nullification.user, nullification.card, nullification.effective) == (P1, nullify, True)
+    assert nullification.effect.target_effect == outcome.effects[0].id
     assert [player for player, _prompt in responder.asked] == [P1]
     assert state.hand(P1) == (retained,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (nullify, insight)
@@ -482,7 +505,9 @@ def test_multiple_nullifiers_are_own_opaque_options_and_nested_window_reoffers_r
     outcome = drive(runtime, rules.use_insight(P1, insight))
 
     assert outcome.status is TrickUseStatus.NULLIFIED
-    assert outcome.nullifications == (NullificationUse(P2, second, insight, effective=True),)
+    [nullification] = outcome.nullifications
+    assert (nullification.user, nullification.card, nullification.effective) == (P2, second, True)
+    assert nullification.effect.target_effect == outcome.effects[0].id
     assert state.hand(P2) == (first, retained)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (second, insight)
     assert [player for player, _prompt in responder.asked] == [P2, P2]
@@ -524,10 +549,13 @@ def test_outer_decliner_keeps_card_and_can_answer_nested_window() -> None:
 
     assert outcome.status is TrickUseStatus.DRAWN
     assert outcome.drawn == deck_before[:2]
-    assert outcome.nullifications == (
-        NullificationUse(P3, p3_nullify, insight, effective=False),
-        NullificationUse(P2, p2_nullify, p3_nullify, effective=True),
-    )
+    first_use, second_use = outcome.nullifications
+    assert [(item.user, item.card, item.effective) for item in outcome.nullifications] == [
+        (P3, p3_nullify, False),
+        (P2, p2_nullify, True),
+    ]
+    assert first_use.effect.target_effect == outcome.effects[0].id
+    assert second_use.effect.target_effect == first_use.effect.id
     assert responder.asked == [
         (P2, "是否使用一张【无懈可击】抵消【无中生有】？"),
         (P3, "是否使用一张【无懈可击】抵消【无中生有】？"),
@@ -937,7 +965,12 @@ def test_nullify_cancels_duel_before_any_slash_request_or_damage() -> None:
     assert outcome.status is TrickUseStatus.NULLIFIED
     assert (outcome.user, outcome.targets) == (P1, (P2,))
     assert outcome.damage is None and outcome.duel_slashes == ()
-    assert outcome.nullifications == (NullificationUse(P3, nullify, duel, effective=True),)
+    [nullification] = outcome.nullifications
+    assert (nullification.user, nullification.card, nullification.effective) == (P3, nullify, True)
+    trick_effect = outcome.effects[0]
+    assert nullification.effect.target_effect == trick_effect.id
+    assert trick_effect.target == P2 and trick_effect.use == outcome.use.id
+    assert outcome.use.targets == (P2,)
     assert state.hand(P2) == (p2_slash,)
     assert state.players[P2].health == 4 and state.players[P1].health == 4
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (nullify, duel)
@@ -962,10 +995,13 @@ def test_two_level_nullification_restores_duel_before_its_slash_prompts() -> Non
     outcome = drive(runtime, rules.use_duel(P1, duel, P2))
 
     assert outcome.status is TrickUseStatus.DAMAGED
-    assert outcome.nullifications == (
-        NullificationUse(P2, p2_nullify, duel, effective=False),
-        NullificationUse(P3, p3_nullify, p2_nullify, effective=True),
-    )
+    first_use, second_use = outcome.nullifications
+    assert [(item.user, item.card, item.effective) for item in outcome.nullifications] == [
+        (P2, p2_nullify, False),
+        (P3, p3_nullify, True),
+    ]
+    assert first_use.effect.target_effect == outcome.effects[0].id
+    assert second_use.effect.target_effect == first_use.effect.id
     assert outcome.duel_slashes == (DuelSlash(P2, p2_slash),)
     damage = outcome.damage
     assert damage is not None and damage.nature is DamageNature.NORMAL
@@ -1134,3 +1170,31 @@ def test_duel_has_no_base_distance_limit() -> None:
     assert outcome.status is TrickUseStatus.DAMAGED and outcome.damage is not None
     assert outcome.damage.dealt == 1
     assert state.players[P3].health == 3
+
+
+def test_successive_uses_allocate_distinct_use_and_effect_identities() -> None:
+    runtime, rules, _recorder, ids = _runtime({1: (INSIGHT, INSIGHT), 2: ()})
+    enter_play(runtime, 1, 1)
+    first_insight, second_insight = ids[1]
+
+    first = drive(runtime, rules.use_insight(P1, first_insight))
+    second = drive(runtime, rules.use_insight(P1, second_insight))
+
+    assert (first.use.id, first.effects[0].id) == (CardUseId(1), CardEffectId(1))
+    assert (second.use.id, second.effects[0].id) == (CardUseId(2), CardEffectId(2))
+    ledger = rules.context.card_uses
+    assert not ledger.is_pending(first.effects[0])
+    assert not ledger.is_pending(second.effects[0])
+    assert ledger.use(first.use.id) == first.use
+    assert ledger.effect(second.effects[0].id) == second.effects[0]
+
+
+def test_card_use_identity_allocation_is_deterministic_across_identical_runs() -> None:
+    def run() -> tuple[CardUseId, CardEffectId]:
+        runtime, rules, _recorder, ids = _runtime({1: (INSIGHT,), 2: ()})
+
+        enter_play(runtime, 1, 1)
+        outcome = drive(runtime, rules.use_insight(P1, ids[1][0]))
+        return outcome.use.id, outcome.effects[0].id
+
+    assert run() == run() == (CardUseId(1), CardEffectId(1))

@@ -58,6 +58,10 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 合法性在构造/可用性及执行前重验，失败不移动牌；成功由引擎一次批量移牌将全部材料按序追加到公共 `processing`，返回带真实 `CardMove` 与事件 ID 的 `CommittedCard`，并依次留下 `cards_moved` 与 `card_committed`。`ActionView("commit_card", ...)` 省略可能隐藏的材料 ID，内部轨迹保留完整审计载荷。提交不等于结算：目标、响应、取消、伤害、牌面效果、弃牌去向、次数/费用以及正式阶段时序都不在此操作内。它提供后续正式规则包的统一入口，本身不改变 S0 冻结状态或覆盖门禁。
 
+## 领域牌使用与效果身份
+
+`sgs.rules.domain.carduse` 为正式牌结算提供独立于提交事件的身份：不可变 `CardUse(id, logical, user, targets)` 表示一次使用/打出，`CardEffect(id, use, target, order, target_effect)` 表示其中一个待结算效果——普通效果按目标玩家与序号标识，抵消效果（如无懈可击）以 `target_effect` 指向被反对的待结算效果而无玩家目标。`RuleContext.card_uses` 返回按运行时懒挂载的 `CardUseLedger`，确定性分配递增 ID、记录值并维护 pending 集合；关闭后的效果不能再被无懈可击指向。它只做领域簿记，不复制牌区/体力、不移动牌、不写事件；`CardUse`/`CardEffect` 可从 `sgs.rules.domain` 导入。生产锦囊切片的无中生有、决斗与无懈可击现已各自打开使用与效果身份，`NullificationUse.effect.target_effect` 暴露被抵消的效果链；响应候选统一（`CardRequest`）、提交边界、`Resolution` 因果作用域、`RuleQuery` 与作用域化规则状态仍待后续增量。
+
 ## 规则层基本牌生产切片（未准入）
 
 `sgs.rules.standard_military.basic` 是直接运行在目标牌面、空规则簿运行时上的规则层生产代码，不是模拟层 `BasicUsePrototype` 的入口。`BasicCardRules` 只通过 `GameRuntime` 与 `RuleContext` 操作状态：实体三杀面按存活座次基础距离 1 选择一名其他角色，提交后由目标的实体【闪】`PLAY` 抵消或走领域非致命类型化伤害；【酒】法①每回合一次为下一张已提交的【杀】+1 基础伤害（被闪也消耗、跨回合失效）；【桃】仅为出牌阶段受伤本人回复 1。成功使用都经 `CommitCard` 进入公共处理区并留下提交事实，再在对应结算后移入弃牌堆；次数记入按玩家/回合/规则键隔离的引擎标记。
@@ -66,7 +70,7 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 ## 规则层锦囊生产切片（未准入）
 
-`sgs.rules.standard_military.tricks` 与 `basic` 共用 `sgs.rules.standard_military.play.ClosedPlayRules` 的封闭桌面守卫、出牌阶段实体牌检查和按命名空间写原因的弃牌收尾；`BasicCardRules` 与 `TrickCardRules` 仍各自保留具体拒绝类型 `BasicRuleViolation`／`TrickRuleViolation`，既有基本牌条件与错误信息不变。`TrickCardRules.use_insight` 只允许存活使用者在本人的已进入出牌阶段、牌堆已有至少两张牌时从手牌使用实体【无中生有】：经共享 `CommitCard` 进入处理区后，从当前回合角色起按存活座位升序询问每名存活角色（含本人）是否使用自己手牌中的实体【无懈可击】；持有者得到 `Optional(Options(...))` 不透明候选，无牌者不被询问，拒绝不移动牌。实际承诺的无懈以刚用牌为目标再次 `CommitCard` 并递归开启新窗口，最内层先结算；内层是否有效抵消决定本层 `NullificationUse.effective`，只有最外层有效无懈取消【无中生有】。被取消时不摸牌，否则经领域摸牌真实取顶两张；每张已提交牌在自身流程结束时从处理区进入弃牌堆（最内层先），`TrickUseOutcome` 记录 `DRAWN`/`NULLIFIED`、实际摸牌与按承诺顺序的 `NullificationUse`。伪造策略答案由引擎记拒绝并抛错，已提交牌不回滚并留在处理区使切片封闭。`TrickCardRules.use_duel` 在同一切片中执行实体【决斗】：目标是另一名存活且体力为正的角色（无基础距离限制），提交后复用同一嵌套无懈窗口；未取消时目标先答、双方交替把各自手牌中的实体【杀】/【火杀】/【雷杀】作为 `CardOperation.PLAY` 提交入处理区并立即弃置（无候选不询问、拒绝保留手牌），首个未打出者受另一方 1 点普通伤害，致命时走注入的生产濒死档案，伤害返回后无论生死都弃置【决斗】；打出的【杀】不写每回合次数、不消耗【酒】蓄伤，决斗伤害也不被【酒】加成。其他锦囊、多目标逐目标无懈、技能无懈、不同版本的【无懈可击】、延时/判定与短牌堆回收仍拒绝；不导入模拟原型或夹具规则簿，不改变 S0 或覆盖门禁。
+`sgs.rules.standard_military.tricks` 与 `basic` 共用 `sgs.rules.standard_military.play.ClosedPlayRules` 的封闭桌面守卫、出牌阶段实体牌检查和按命名空间写原因的弃牌收尾；`BasicCardRules` 与 `TrickCardRules` 仍各自保留具体拒绝类型 `BasicRuleViolation`／`TrickRuleViolation`，既有基本牌条件与错误信息不变。`TrickCardRules.use_insight` 只允许存活使用者在本人的已进入出牌阶段、牌堆已有至少两张牌时从手牌使用实体【无中生有】：经共享 `CommitCard` 进入处理区后，从当前回合角色起按存活座位升序询问每名存活角色（含本人）是否使用自己手牌中的实体【无懈可击】；持有者得到 `Optional(Options(...))` 不透明候选，无牌者不被询问，拒绝不移动牌。实际承诺的无懈再次 `CommitCard` 并打开一个无玩家目标的 `CardUse` 与以 `target_effect` 指向当前待结算效果的抵消 `CardEffect`，递归开启新窗口、最内层先结算；内层是否有效抵消决定本层 `NullificationUse.effective`，只有最外层有效无懈取消【无中生有】。被取消时不摸牌，否则经领域摸牌真实取顶两张；每张已提交牌在自身流程结束时从处理区进入弃牌堆（最内层先），`TrickUseOutcome` 记录 `DRAWN`/`NULLIFIED`、实际摸牌与按承诺顺序的 `NullificationUse`。伪造策略答案由引擎记拒绝并抛错，已提交牌不回滚并留在处理区使切片封闭。`TrickCardRules.use_duel` 在同一切片中执行实体【决斗】：目标是另一名存活且体力为正的角色（无基础距离限制），提交后复用同一嵌套无懈窗口；未取消时目标先答、双方交替把各自手牌中的实体【杀】/【火杀】/【雷杀】作为 `CardOperation.PLAY` 提交入处理区并立即弃置（无候选不询问、拒绝保留手牌），首个未打出者受另一方 1 点普通伤害，致命时走注入的生产濒死档案，伤害返回后无论生死都弃置【决斗】；打出的【杀】不写每回合次数、不消耗【酒】蓄伤，决斗伤害也不被【酒】加成。其他锦囊、多目标逐目标无懈、技能无懈、不同版本的【无懈可击】、延时/判定与短牌堆回收仍拒绝；不导入模拟原型或夹具规则簿，不改变 S0 或覆盖门禁。
 
 ## 目标牌堆基本牌结算原型（非正式）
 
