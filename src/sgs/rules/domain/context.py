@@ -29,6 +29,7 @@ if TYPE_CHECKING:
 
     from .actions import ActionOption, BoundAction
     from .cardplay import CardOperation, CommittedCard
+    from .cardrequest import CardRequest
     from .carduse import CardUseLedger
     from .damage import DamageNature, DamageOutcome
     from .dying import DyingOutcome, DyingResolver
@@ -251,6 +252,13 @@ class RuleContext:
         return DrawCards(player=player, count=count, reason=reason, source_skill=source_skill).bind(
             self
         )
+
+    async def request_card(self, request: CardRequest) -> CommittedCard | None:
+        """Ask one player for an optional matching held physical card response."""
+
+        from .cardrequest import request_card
+
+        return await request_card(self, request)
 
     def commit_card(
         self,

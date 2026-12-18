@@ -22,16 +22,16 @@ dying contract and not formal coverage evidence.
 
 from __future__ import annotations
 
-from sgs.contracts.choice import ChoiceOption, Optional, Options
-from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.ids import PlayerId
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import (
+    CardOperation,
+    CardRequest,
     DyingOutcome,
     DyingRescue,
     RuleContext,
     RuleViolation,
 )
-from sgs.rules.domain.cards import describe
 from sgs.rules.domain.dying import die
 
 PEACH = "桃"
@@ -84,39 +84,29 @@ async def resolve_basic_dying(
         while True:
             rescuer = cursor
             if state.players[rescuer].alive:
-                allowed_names = {PEACH, WINE} if rescuer == target else {PEACH}
-                eligible = tuple(
-                    card for card in ctx.hand(rescuer) if ctx.card(card).name in allowed_names
+                allowed = frozenset((PEACH, WINE)) if rescuer == target else frozenset((PEACH,))
+                offers_wine = rescuer == target and any(
+                    ctx.card(card).name == WINE for card in ctx.hand(rescuer)
                 )
-                chosen: CardId | None = None
-                if eligible:
-                    options = tuple(
-                        ChoiceOption(f"使用{describe(ctx.card(card))}", card) for card in eligible
-                    )
-                    offers_wine = rescuer == target and any(
-                        ctx.card(card).name == WINE for card in eligible
-                    )
-                    prompt = (
-                        f"{ctx.player_name(target)}处于濒死状态，是否使用一张【桃】或【酒】？"
-                        if offers_wine
-                        else f"{ctx.player_name(target)}处于濒死状态，是否使用一张【桃】救援？"
-                    )
-                    chosen = await ctx.choose(
-                        rescuer,
-                        Optional(prompt, Options("选择要使用的救援牌", options)),
+                prompt = (
+                    f"{ctx.player_name(target)}处于濒死状态，是否使用一张【桃】或【酒】？"
+                    if offers_wine
+                    else f"{ctx.player_name(target)}处于濒死状态，是否使用一张【桃】救援？"
+                )
+                response = await ctx.request_card(
+                    CardRequest(
+                        player=rescuer,
+                        names=allowed,
+                        operation=CardOperation.USE,
+                        prompt=prompt,
+                        options_prompt="选择要使用的救援牌",
+                        label_prefix="使用",
                         reason="standard_military.basic/dying_rescue",
+                        commit_reason="standard_military.basic/dying-rescue",
                     )
-                if chosen is not None:
-                    if chosen not in eligible or chosen not in ctx.hand(rescuer):
-                        msg = "dying rescue no longer selects an eligible held 桃 or self-酒"
-                        raise RuleViolation(msg)
-                    card_name = ctx.card(chosen).name
-                    await ctx.commit_card(
-                        rescuer,
-                        card_name,
-                        (chosen,),
-                        reason=f"standard_military.basic/dying-{card_name}",
-                    )
+                )
+                if response is not None:
+                    chosen = response.logical.materials[0]
                     recovery = await ctx.recover_health(
                         target,
                         1,

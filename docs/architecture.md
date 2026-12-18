@@ -60,7 +60,7 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 ## 领域牌使用与效果身份
 
-`sgs.rules.domain.carduse` 为正式牌结算提供独立于提交事件的身份：不可变 `CardUse(id, logical, user, targets)` 表示一次使用/打出，`CardEffect(id, use, target, order, target_effect)` 表示其中一个待结算效果——普通效果按目标玩家与序号标识，抵消效果（如无懈可击）以 `target_effect` 指向被反对的待结算效果而无玩家目标。`RuleContext.card_uses` 返回按运行时懒挂载的 `CardUseLedger`，确定性分配递增 ID、记录值并维护 pending 集合；关闭后的效果不能再被无懈可击指向。它只做领域簿记，不复制牌区/体力、不移动牌、不写事件；`CardUse`/`CardEffect` 可从 `sgs.rules.domain` 导入。生产锦囊切片的无中生有、决斗与无懈可击现已各自打开使用与效果身份，`NullificationUse.effect.target_effect` 暴露被抵消的效果链；响应候选统一（`CardRequest`）、提交边界、`Resolution` 因果作用域、`RuleQuery` 与作用域化规则状态仍待后续增量。
+`sgs.rules.domain.carduse` 为正式牌结算提供独立于提交事件的身份：不可变 `CardUse(id, logical, user, targets)` 表示一次使用/打出，`CardEffect(id, use, target, order, target_effect)` 表示其中一个待结算效果——普通效果按目标玩家与序号标识，抵消效果（如无懈可击）以 `target_effect` 指向被反对的待结算效果而无玩家目标。`RuleContext.card_uses` 返回按运行时懒挂载的 `CardUseLedger`，确定性分配递增 ID、记录值并维护 pending 集合；关闭后的效果不能再被无懈可击指向。它只做领域簿记，不复制牌区/体力、不移动牌、不写事件；`CardUse`/`CardEffect` 可从 `sgs.rules.domain` 导入。生产锦囊切片的无中生有、决斗与无懈可击现已各自打开使用与效果身份，`NullificationUse.effect.target_effect` 暴露被抵消的效果链；响应候选已统一为 `sgs.rules.domain.cardrequest`：`CardRequest(player, names, operation, prompt, options_prompt, label_prefix, reason, commit_reason)` 与 `request_card(ctx, request)`／`RuleContext.request_card` 只在请求玩家手牌查找牌名匹配的物理牌，无候选不询问、拒绝返回 `None`、接受后重验并经 `CommitCard` 以声明的 `USE`／`PLAY` 与提交原因提交；生产基本牌【闪】、濒死【桃】／【酒】、无懈可击与决斗【杀】四处响应均已改用它。转化/虚拟/尝试型响应 provider（武圣、龙胆、八卦阵）、提交边界（Prepare/Commit/Resolve）、`Resolution` 因果作用域、`RuleQuery` 与作用域化规则状态仍待后续增量。
 
 ## 规则层基本牌生产切片（未准入）
 

@@ -36,18 +36,17 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
-from sgs.contracts.choice import ChoiceOption, Optional, Options
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import GameState
 from sgs.rules.domain import (
     CardOperation,
+    CardRequest,
     CommittedCard,
     DamageNature,
     DamageOutcome,
     RecoveryOutcome,
     RuleViolation,
 )
-from sgs.rules.domain.cards import describe
 
 from .play import ClosedPlayRules
 
@@ -190,29 +189,21 @@ class BasicCardRules(ClosedPlayRules):
         if wine_bonus:
             self._set_mark(user, "wine_pending", 0)
 
-        evades = tuple(option for option in state.hand(target) if state.cards[option].name == EVADE)
-        chosen: CardId | None = None
-        if evades:
-            options = tuple(
-                ChoiceOption(f"打出{describe(state.cards[option])}", option) for option in evades
-            )
-            chosen = await self.context.choose(
-                target,
-                Optional(
-                    "是否打出一张【闪】抵消此【杀】？",
-                    Options("请选择要打出的【闪】", options),
-                ),
-                reason="standard_military.basic/evade",
-            )
-        if chosen is not None:
-            response = await self.context.commit_card(
-                target,
-                EVADE,
-                (chosen,),
+        response = await self.context.request_card(
+            CardRequest(
+                player=target,
+                names=frozenset((EVADE,)),
                 operation=CardOperation.PLAY,
-                reason="standard_military.basic/play-Evade",
+                prompt="是否打出一张【闪】抵消此【杀】？",
+                options_prompt="请选择要打出的【闪】",
+                label_prefix="打出",
+                reason="standard_military.basic/evade",
+                commit_reason="standard_military.basic/play-Evade",
             )
-            await self._discard(chosen, target, summary="Evade settled to discard")
+        )
+        if response is not None:
+            evade = response.logical.materials[0]
+            await self._discard(evade, target, summary="Evade settled to discard")
             await self._discard(card, user, summary="Slash evaded and settled to discard")
             return BasicUseOutcome(
                 BasicUseStatus.EVADED,

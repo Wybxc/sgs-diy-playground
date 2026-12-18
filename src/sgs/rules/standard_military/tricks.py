@@ -45,19 +45,18 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
-from sgs.contracts.choice import ChoiceOption, Optional, Options
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import (
     CardEffect,
     CardOperation,
+    CardRequest,
     CardUse,
     CommittedCard,
     DamageNature,
     DamageOutcome,
     RuleViolation,
 )
-from sgs.rules.domain.cards import describe
 
 from .basic import SLASH_FACES
 from .play import ClosedPlayRules
@@ -186,33 +185,21 @@ class TrickCardRules(ClosedPlayRules):
         cursor = current
         for _ in range(len(seats)):
             responder = cursor
-            held = tuple(
-                card for card in state.hand(responder) if state.cards[card].name == NULLIFY
-            )
-            chosen: CardId | None = None
-            if held:
-                options = tuple(
-                    ChoiceOption(f"使用{describe(state.cards[card])}", card) for card in held
-                )
-                chosen = await self.context.choose(
-                    responder,
-                    Optional(
-                        f"是否使用一张【无懈可击】抵消【{target_name}】？",
-                        Options("请选择要使用的【无懈可击】", options),
-                    ),
+            response = await self.context.request_card(
+                CardRequest(
+                    player=responder,
+                    names=frozenset((NULLIFY,)),
+                    operation=CardOperation.USE,
+                    prompt=f"是否使用一张【无懈可击】抵消【{target_name}】？",
+                    options_prompt="请选择要使用的【无懈可击】",
+                    label_prefix="使用",
                     reason="standard_military.tricks/nullify",
+                    commit_reason="standard_military.tricks/use-Nullify",
                 )
-            if chosen is not None:
-                if chosen not in held or chosen not in state.hand(responder):
-                    msg = "nullification response no longer selects a held physical 无懈可击"
-                    raise TrickRuleViolation(msg)
-                committed = await self.context.commit_card(
-                    responder,
-                    NULLIFY,
-                    (chosen,),
-                    reason="standard_military.tricks/use-Nullify",
-                )
-                nullify_use = ledger.open_use(committed.logical, responder)
+            )
+            if response is not None:
+                chosen = response.logical.materials[0]
+                nullify_use = ledger.open_use(response.logical, responder)
                 nullify_effect = ledger.open_effect(nullify_use, target_effect=target_effect.id)
                 nested_canceled, nested_uses = await self._resolve_nullification(nullify_effect)
                 ledger.close_effect(nullify_effect)
@@ -294,43 +281,27 @@ class TrickCardRules(ClosedPlayRules):
         face was played and ignores any armed Wine.
         """
 
-        state = self._state
         played: list[DuelSlash] = []
         responder, other = target, user
         while True:
-            held = tuple(
-                option
-                for option in state.hand(responder)
-                if state.cards[option].name in SLASH_FACES
-            )
-            chosen: CardId | None = None
-            if held:
-                options = tuple(
-                    ChoiceOption(f"打出{describe(state.cards[option])}", option) for option in held
-                )
-                chosen = await self.context.choose(
-                    responder,
-                    Optional(
-                        "是否打出一张【杀】响应【决斗】？",
-                        Options("请选择要打出的【杀】", options),
-                    ),
+            response = await self.context.request_card(
+                CardRequest(
+                    player=responder,
+                    names=SLASH_FACES,
+                    operation=CardOperation.PLAY,
+                    prompt="是否打出一张【杀】响应【决斗】？",
+                    options_prompt="请选择要打出的【杀】",
+                    label_prefix="打出",
                     reason="standard_military.tricks/duel_slash",
+                    commit_reason="standard_military.tricks/duel-play-Slash",
                 )
-            if chosen is None:
+            )
+            if response is None:
                 damage = await self.context.damage(
                     other, responder, 1, nature=DamageNature.NORMAL, card=card
                 )
                 return tuple(played), damage
-            if chosen not in held or chosen not in state.hand(responder):
-                msg = "duel response no longer selects a held physical 杀"
-                raise TrickRuleViolation(msg)
-            await self.context.commit_card(
-                responder,
-                state.cards[chosen].name,
-                (chosen,),
-                operation=CardOperation.PLAY,
-                reason="standard_military.tricks/duel-play-Slash",
-            )
+            chosen = response.logical.materials[0]
             await self._discard(chosen, responder, summary="Duel Slash played; settled to discard")
             played.append(DuelSlash(responder, chosen))
             responder, other = other, responder

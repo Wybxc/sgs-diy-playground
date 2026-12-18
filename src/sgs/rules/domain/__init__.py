@@ -19,6 +19,7 @@ from .cardplay import (
     CommittedCard,
     LogicalCard,
 )
+from .cardrequest import CardRequest, request_card
 from .cards import RED_SUITS, SUIT_SYMBOLS, Suit, describe, is_red
 from .carduse import CardEffect, CardUse, CardUseLedger
 from .context import RuleContext
@@ -64,6 +65,7 @@ __all__ = [
     "BoundPlayer",
     "CardEffect",
     "CardOperation",
+    "CardRequest",
     "CardUse",
     "CardUseLedger",
     "Cardinality",
@@ -101,6 +103,7 @@ __all__ = [
     "describe",
     "is_red",
     "option",
+    "request_card",
     "select",
     "select_cards",
 ]
