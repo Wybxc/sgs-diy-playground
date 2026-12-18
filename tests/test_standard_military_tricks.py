@@ -21,19 +21,25 @@ from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
 from sgs.engine.state import GameState, PlayerState, SkillGrant, ZoneKind, ZoneRef
-from sgs.rules.domain import CardOperation, RuleViolation, describe
+from sgs.rules.domain import CardOperation, DamageNature, RuleViolation, describe
 from sgs.rules.sdk import ContentRegistry, RuleBook
 from sgs.rules.standard_military import build_target_deck
 from sgs.rules.standard_military.basic import (
+    EVADE,
+    FIRE_SLASH,
     PEACH,
     SLASH,
+    SLASH_FACES,
+    THUNDER_SLASH,
     WINE,
     BasicCardRules,
     BasicUseStatus,
 )
 from sgs.rules.standard_military.tricks import (
+    DUEL,
     INSIGHT,
     NULLIFY,
+    DuelSlash,
     NullificationUse,
     TrickCardRules,
     TrickRuleViolation,
@@ -48,6 +54,7 @@ from tests.helpers import ScriptedPolicy, drive, enter_play, first_option
 P1, P2, P3 = PlayerId(1), PlayerId(2), PlayerId(3)
 NULLIFY_REASON = "standard_military.tricks/nullify"
 NULLIFY_PROMPT = "请选择要使用的【无懈可击】"
+DUEL_REASON = "standard_military.tricks/duel_slash"
 FORGED = "forged"
 
 
@@ -60,24 +67,31 @@ def _accept_first(
     return first_option(choice)
 
 
-class NullificationResponder:
-    """Answer ``nullify`` prompts from a scripted list of per-responder steps.
+class TrickResponder:
+    """Answer ``nullify`` and ``duel_slash`` prompts from scripted steps.
 
-    Each step is ``(expected observer, physical card to use)`` or
-    ``(expected observer, None)`` to decline, or ``(expected observer, FORGED)``
-    to answer with a handle the engine must reject.
+    Each nullify step in ``script`` is ``(expected observer, physical card to
+    use)``, ``(expected observer, None)`` to decline, or
+    ``(expected observer, FORGED)`` to answer with a handle the engine must
+    reject. ``duel_script`` holds the same shapes for ``duel_slash`` prompts.
     """
 
     def __init__(self, state: GameState) -> None:
         self._state = state
         self.script: list[tuple[PlayerId, CardId | str | None]] = []
+        self.duel_script: list[tuple[PlayerId, CardId | str | None]] = []
         self.asked: list[tuple[PlayerId, str]] = []
         self.observations: list[Observation] = []
         self.views: list[ChoiceView] = []
+        self.duel_asked: list[tuple[PlayerId, str]] = []
+        self.duel_observations: list[Observation] = []
+        self.duel_views: list[ChoiceView] = []
 
     def __call__(
         self, observation: Observation, request: DecisionRequest, choice: ChoiceView
     ) -> Selection:
+        if request.context.reason == DUEL_REASON:
+            return self._answer_duel(observation, choice)
         assert request.context.reason == NULLIFY_REASON
         assert self.script, "policy was asked more times than scripted"
         expected_player, action = self.script.pop(0)
@@ -86,17 +100,44 @@ class NullificationResponder:
         self.asked.append((observation.observer, choice.prompt))
         self.observations.append(observation)
         self.views.append(choice)
+        return self._select(observation, choice, action, prefix="使用", names=frozenset({NULLIFY}))
+
+    def _answer_duel(self, observation: Observation, choice: ChoiceView) -> Selection:
+        assert self.duel_script, "policy was asked more times than scripted"
+        expected_player, action = self.duel_script.pop(0)
+        assert observation.observer == expected_player
+        assert choice.kind == "optional"
+        self.duel_asked.append((observation.observer, choice.prompt))
+        self.duel_observations.append(observation)
+        self.duel_views.append(choice)
+        return self._select(observation, choice, action, prefix="打出", names=SLASH_FACES)
+
+    def _select(
+        self,
+        observation: Observation,
+        choice: ChoiceView,
+        action: CardId | str | None,
+        *,
+        prefix: str,
+        names: frozenset[str],
+    ) -> Selection:
         if action is None:
             return Selection("none")
         if action == FORGED:
             return Selection("some", items=(Selection("option", handle="d1:forged"),))
         assert isinstance(action, int)
+        held = [
+            card
+            for card in self._state.hand(observation.observer)
+            if self._state.cards[card].name in names
+        ]
+        index = held.index(action)
         inner = choice.children[0]
         assert inner.kind == "options"
-        label = f"使用{describe(self._state.cards[action])}"
-        matches = [option for option in inner.options if option.label == label]
-        assert len(matches) == 1, [option.label for option in inner.options]
-        return Selection("some", items=(pick(matches[0].handle),))
+        assert len(inner.options) == len(held)
+        option = inner.options[index]
+        assert option.label == f"{prefix}{describe(self._state.cards[action])}"
+        return Selection("some", items=(pick(option.handle),))
 
 
 def _runtime(
@@ -155,12 +196,12 @@ def _responder_runtime(
     TrickCardRules,
     MemoryRecorder,
     dict[int, list[CardId]],
-    NullificationResponder,
+    TrickResponder,
 ]:
-    holder: list[NullificationResponder] = []
+    holder: list[TrickResponder] = []
     policy = ScriptedPolicy(lambda *args: holder[0](*args))
     runtime, rules, recorder, ids = _runtime(hands, policy=policy, seats=seats)
-    responder = NullificationResponder(runtime.state)
+    responder = TrickResponder(runtime.state)
     holder.append(responder)
     return runtime, rules, recorder, ids, responder
 
@@ -708,3 +749,388 @@ def test_responder_script_exhaustion_means_no_unexpected_question() -> None:
     enter_play(runtime, 1, 1)
     with pytest.raises(AssertionError, match="asked more times than scripted"):
         drive(runtime, rules.use_insight(P1, ids[1][0]))
+
+
+def test_duel_target_without_slash_face_takes_one_normal_damage_and_duel_discards() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (DUEL, PEACH), 2: (PEACH,)})
+    state = runtime.state
+    enter_play(runtime, 1, 1)
+    duel, retained = ids[1]
+
+    outcome = drive(runtime, rules.use_duel(P1, duel, P2))
+
+    assert outcome.status is TrickUseStatus.DAMAGED
+    assert (outcome.user, outcome.targets) == (P1, (P2,))
+    assert outcome.committed.logical.name == DUEL
+    assert outcome.committed.logical.operation is CardOperation.USE
+    assert outcome.committed.logical.materials == (duel,)
+    assert outcome.drawn == () and outcome.nullifications == () and outcome.duel_slashes == ()
+    damage = outcome.damage
+    assert damage is not None
+    assert (damage.requested, damage.dealt, damage.nature) == (1, 1, DamageNature.NORMAL)
+    assert (damage.hp_before, damage.hp_after_application, damage.hp_after_resolution) == (
+        4,
+        3,
+        3,
+    )
+    assert damage.dying is None and damage.target_alive
+    assert state.players[P2].health == 3 and state.players[P1].health == 4
+    assert state.hand(P1) == (retained,)
+    assert state.hand(P2) == (ids[2][0],)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (duel,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+    assert _decisions(recorder) == []
+    damage_event = next(event for event in _events(recorder) if event.timing == "damage.before")
+    assert damage_event.actor == P1 and damage_event.targets == (P2,)
+    assert damage_event.source_card == duel
+    assert damage_event.payload["source"] == int(P1)
+    assert damage_event.payload["target"] == int(P2)
+    assert damage_event.payload["amount"] == 1
+    assert damage_event.payload["nature"] == "normal"
+    assert damage_event.payload["card"] == int(duel)
+
+
+def test_duel_target_plays_a_slash_then_user_without_slash_takes_damage_from_target() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (DUEL, PEACH), 2: (SLASH, PEACH)}
+    )
+    state = runtime.state
+    duel, p1_retained = ids[1]
+    p2_slash, p2_retained = ids[2]
+    responder.duel_script.extend([(P2, p2_slash)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_duel(P1, duel, P2))
+
+    assert outcome.status is TrickUseStatus.DAMAGED
+    assert (outcome.user, outcome.targets) == (P1, (P2,))
+    assert outcome.duel_slashes == (DuelSlash(P2, p2_slash),)
+    assert outcome.nullifications == ()
+    damage = outcome.damage
+    assert damage is not None
+    assert (damage.requested, damage.dealt, damage.nature) == (1, 1, DamageNature.NORMAL)
+    assert (damage.hp_before, damage.health_after) == (4, 3)
+    assert state.players[P1].health == 3 and state.players[P2].health == 4
+    assert state.hand(P1) == (p1_retained,)
+    assert state.hand(P2) == (p2_retained,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (p2_slash, duel)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    # P1 has no Slash face at all, so only P2 was asked and no empty decision exists.
+    assert responder.duel_asked == [(P2, "是否打出一张【杀】响应【决斗】？")]
+    assert [record.player for record in _decisions(recorder)] == [P2]
+    # The played Slash is a PLAY commitment, not a Slash use.
+    commits = [event for event in _events(recorder) if event.timing == "card_committed"]
+    assert [
+        (event.actor, event.payload["name"], event.payload["operation"]) for event in commits
+    ] == [
+        (P1, DUEL, "use"),
+        (P2, SLASH, "play"),
+    ]
+    damage_event = next(event for event in _events(recorder) if event.timing == "damage.before")
+    assert damage_event.actor == P2 and damage_event.targets == (P1,)
+    assert damage_event.source_card == duel
+    assert damage_event.payload["source"] == int(P2)
+    assert damage_event.payload["target"] == int(P1)
+    assert damage_event.payload["nature"] == "normal"
+
+
+def test_duel_user_plays_slash_after_target_and_target_fails_on_second_round() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime({1: (DUEL, SLASH), 2: (SLASH,)})
+    state = runtime.state
+    duel, user_slash = ids[1]
+    target_slash = ids[2][0]
+    responder.duel_script.extend([(P2, target_slash), (P1, user_slash)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_duel(P1, duel, P2))
+
+    assert outcome.status is TrickUseStatus.DAMAGED
+    assert outcome.duel_slashes == (
+        DuelSlash(P2, target_slash),
+        DuelSlash(P1, user_slash),
+    )
+    damage = outcome.damage
+    assert damage is not None
+    assert (damage.requested, damage.dealt, damage.nature) == (1, 1, DamageNature.NORMAL)
+    assert state.players[P2].health == 3 and state.players[P1].health == 4
+    assert state.hand(P1) == () and state.hand(P2) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (target_slash, user_slash, duel)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert [player for player, _prompt in responder.duel_asked] == [P2, P1]
+    damage_event = next(event for event in _events(recorder) if event.timing == "damage.before")
+    assert damage_event.actor == P1 and damage_event.targets == (P2,)
+    assert damage_event.payload["source"] == int(P1)
+    assert damage_event.payload["target"] == int(P2)
+    assert [record.player for record in _decisions(recorder)] == [P2, P1]
+
+
+@pytest.mark.parametrize("face", [SLASH, FIRE_SLASH, THUNDER_SLASH])
+def test_duel_accepts_every_slash_face_as_a_play_but_damage_stays_normal(face: str) -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime({1: (DUEL,), 2: (face,)})
+    state = runtime.state
+    duel = ids[1][0]
+    played_card = ids[2][0]
+    responder.duel_script.extend([(P2, played_card)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_duel(P1, duel, P2))
+
+    assert outcome.status is TrickUseStatus.DAMAGED
+    assert outcome.duel_slashes == (DuelSlash(P2, played_card),)
+    damage = outcome.damage
+    assert damage is not None
+    assert (damage.requested, damage.dealt, damage.nature) == (1, 1, DamageNature.NORMAL)
+    assert state.players[P1].health == 3 and state.players[P2].health == 4
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (played_card, duel)
+    assert responder.duel_views[0].children[0].prompt == "请选择要打出的【杀】"
+
+
+def test_duel_target_options_offer_only_own_held_slash_faces_and_decline_keeps_hand() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (DUEL, PEACH), 2: (EVADE, SLASH, FIRE_SLASH, THUNDER_SLASH)}
+    )
+    state = runtime.state
+    duel, p1_retained = ids[1]
+    evade, normal, fire, thunder = ids[2]
+    responder.duel_script.extend([(P2, None)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_duel(P1, duel, P2))
+
+    assert outcome.status is TrickUseStatus.DAMAGED and outcome.duel_slashes == ()
+    assert outcome.damage is not None and outcome.damage.dealt == 1
+    assert state.hand(P2) == (evade, normal, fire, thunder)
+    assert state.players[P2].health == 3
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (duel,)
+    inner = responder.duel_views[0].children[0]
+    assert inner.prompt == "请选择要打出的【杀】"
+    assert [option.label for option in inner.options] == [
+        f"打出{describe(state.cards[normal])}",
+        f"打出{describe(state.cards[fire])}",
+        f"打出{describe(state.cards[thunder])}",
+    ]
+    observation = responder.duel_observations[0]
+    own = next(player for player in observation.players if player.id == P2)
+    assert own.hand is not None
+    assert [card.id for card in own.hand] == [evade, normal, fire, thunder]
+    other = next(player for player in observation.players if player.id == P1)
+    assert other.hand is None and other.hand_count == 1
+    decisions = _decisions(recorder)
+    assert [(record.player, record.selected) for record in decisions] == [(P2, Selection("none"))]
+    assert state.hand(P1) == (p1_retained,)
+
+
+def test_nullify_cancels_duel_before_any_slash_request_or_damage() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (DUEL,), 2: (SLASH,), 3: (NULLIFY,)}
+    )
+    state = runtime.state
+    duel = ids[1][0]
+    p2_slash = ids[2][0]
+    nullify = ids[3][0]
+    responder.script.extend([(P3, nullify)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_duel(P1, duel, P2))
+
+    assert outcome.status is TrickUseStatus.NULLIFIED
+    assert (outcome.user, outcome.targets) == (P1, (P2,))
+    assert outcome.damage is None and outcome.duel_slashes == ()
+    assert outcome.nullifications == (NullificationUse(P3, nullify, duel, effective=True),)
+    assert state.hand(P2) == (p2_slash,)
+    assert state.players[P2].health == 4 and state.players[P1].health == 4
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (nullify, duel)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert responder.duel_asked == [] and responder.duel_views == []
+    assert [record.player for record in _decisions(recorder)] == [P3]
+    assert "damage.before" not in [event.timing for event in _events(recorder)]
+
+
+def test_two_level_nullification_restores_duel_before_its_slash_prompts() -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime(
+        {1: (DUEL,), 2: (NULLIFY, SLASH), 3: (NULLIFY,)}
+    )
+    state = runtime.state
+    duel = ids[1][0]
+    p2_nullify, p2_slash = ids[2]
+    p3_nullify = ids[3][0]
+    responder.script.extend([(P2, p2_nullify), (P3, p3_nullify)])
+    responder.duel_script.extend([(P2, p2_slash)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_duel(P1, duel, P2))
+
+    assert outcome.status is TrickUseStatus.DAMAGED
+    assert outcome.nullifications == (
+        NullificationUse(P2, p2_nullify, duel, effective=False),
+        NullificationUse(P3, p3_nullify, p2_nullify, effective=True),
+    )
+    assert outcome.duel_slashes == (DuelSlash(P2, p2_slash),)
+    damage = outcome.damage
+    assert damage is not None and damage.nature is DamageNature.NORMAL
+    assert state.players[P1].health == 3 and state.players[P2].health == 4
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (
+        p3_nullify,
+        p2_nullify,
+        p2_slash,
+        duel,
+    )
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert responder.asked == [
+        (P2, "是否使用一张【无懈可击】抵消【决斗】？"),
+        (P3, "是否使用一张【无懈可击】抵消【无懈可击】？"),
+    ]
+    assert [player for player, _prompt in responder.duel_asked] == [P2]
+
+
+def test_duel_plays_and_damage_do_not_consume_slash_limit_or_wine() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (WINE, DUEL, SLASH, SLASH), 2: (SLASH,)}
+    )
+    basic = BasicCardRules(runtime)
+    state = runtime.state
+    wine, duel, played_slash, used_slash = ids[1]
+    target_slash = ids[2][0]
+    responder.duel_script.extend([(P2, target_slash), (P1, played_slash)])
+    enter_play(runtime, 1, 1)
+
+    assert drive(runtime, basic.use_wine(P1, wine)).status is BasicUseStatus.WINE_ARMED
+    duel_outcome = drive(runtime, rules.use_duel(P1, duel, P2))
+
+    assert duel_outcome.status is TrickUseStatus.DAMAGED and duel_outcome.damage is not None
+    assert (duel_outcome.damage.requested, duel_outcome.damage.dealt) == (1, 1)
+    assert duel_outcome.damage.nature is DamageNature.NORMAL
+    assert state.players[P2].health == 3
+
+    hit = drive(runtime, basic.use_slash(P1, used_slash, P2))
+
+    assert hit.status is BasicUseStatus.DAMAGED and hit.damage is not None
+    assert (hit.wine_bonus, hit.damage.requested, hit.damage.dealt) == (1, 2, 2)
+    assert state.players[P2].health == 1
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (
+        wine,
+        target_slash,
+        played_slash,
+        duel,
+        used_slash,
+    )
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    contexts = [record.context for record in _decisions(recorder)]
+    assert contexts == [DUEL_REASON, DUEL_REASON]
+
+
+def test_duel_forged_slash_answer_is_rejected_after_commit_without_damage() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime({1: (DUEL,), 2: (SLASH,)})
+    state = runtime.state
+    duel = ids[1][0]
+    held = ids[2][0]
+    responder.duel_script.extend([(P2, FORGED)])
+    enter_play(runtime, 1, 1)
+
+    with pytest.raises(DecisionRejectedError):
+        drive(runtime, rules.use_duel(P1, duel, P2))
+
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (duel,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    assert state.hand(P2) == (held,)
+    assert state.players[P2].health == 4 and state.players[P1].health == 4
+    assert [event.timing for event in _events(recorder)] == ["cards_moved", "card_committed"]
+    [decision] = _decisions(recorder)
+    assert decision.player == P2 and not decision.accepted and decision.rejection_reason
+    assert decision.selected is not None and decision.context == DUEL_REASON
+    count = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match="processing is not empty"):
+        drive(runtime, rules.use_duel(P1, duel, P2))
+    assert len(recorder.records) == count
+
+
+def test_duel_lethal_damage_enters_production_dying_and_still_discards_duel() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (DUEL, PEACH), 2: (PEACH,)})
+    state = runtime.state
+    state.players[P2].health = 1
+    enter_play(runtime, 1, 1)
+    duel, rescue_peach = ids[1]
+
+    outcome = drive(runtime, rules.use_duel(P1, duel, P2))
+
+    assert outcome.status is TrickUseStatus.DAMAGED and outcome.damage is not None
+    damage = outcome.damage
+    assert (damage.requested, damage.dealt, damage.hp_after_application) == (1, 1, 0)
+    assert (damage.hp_after_resolution, damage.health_after, damage.target_alive) == (1, 1, True)
+    dying = damage.dying
+    assert dying is not None and dying.rescued and not dying.died
+    assert (dying.target, dying.source, dying.entered_at_health) == (P2, P1, 0)
+    assert [(item.rescuer, item.card) for item in dying.rescues] == [(P1, rescue_peach)]
+    assert state.players[P2].alive and state.players[P2].health == 1
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (rescue_peach, duel)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    commits = [event for event in _events(recorder) if event.timing == "card_committed"]
+    assert [
+        (event.actor, event.payload["name"], event.payload["operation"]) for event in commits
+    ] == [
+        (P1, DUEL, "use"),
+        (P1, PEACH, "use"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("method", "message"),
+    [
+        ("wrong-phase", "own entered play phase"),
+        ("wrong-player", "own entered play phase"),
+        ("wrong-hand", "not in the user's hand"),
+        ("wrong-face", "does not accept the physical card face"),
+        ("self-target", "another living player with positive health"),
+        ("dead-target", "another living player with positive health"),
+        ("unknown-target", "another living player with positive health"),
+        ("unknown-card", "unknown physical card"),
+    ],
+)
+def test_illegal_duel_requests_are_rejected_before_movement_and_leave_no_records(
+    method: str, message: str
+) -> None:
+    runtime, rules, recorder, ids = _runtime({1: (DUEL, PEACH), 2: (DUEL,)})
+    state = runtime.state
+    duel, peach = ids[1]
+    other_duel = ids[2][0]
+    enter_play(runtime, 1, 1)
+    target: PlayerId = P2
+    if method == "wrong-phase":
+        state.current_phase = "discard"
+        program = rules.use_duel(P1, duel, P2)
+    elif method == "wrong-player":
+        program = rules.use_duel(P2, other_duel, P1)
+    elif method == "wrong-hand":
+        program = rules.use_duel(P1, other_duel, P2)
+    elif method == "wrong-face":
+        program = rules.use_duel(P1, peach, P2)
+    elif method == "self-target":
+        program = rules.use_duel(P1, duel, P1)
+    elif method == "dead-target":
+        state.players[P2].alive = False
+        program = rules.use_duel(P1, duel, P2)
+    elif method == "unknown-target":
+        target = PlayerId(99)
+        program = rules.use_duel(P1, duel, target)
+    else:
+        program = rules.use_duel(P1, CardId(999), P2)
+    before = state.snapshot()
+    initial_records = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match=message):
+        drive(runtime, program)
+    assert state.snapshot() == before and len(recorder.records) == initial_records
+    assert state.hand(P1) == (duel, peach)
+    assert state.hand(P2) == (other_duel,)
+
+
+def test_duel_has_no_base_distance_limit() -> None:
+    runtime, rules, _recorder, ids = _runtime({1: (DUEL,), 2: (), 3: (PEACH,)}, seats=(1, 2, 3))
+    state = runtime.state
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_duel(P1, ids[1][0], P3))
+
+    assert outcome.status is TrickUseStatus.DAMAGED and outcome.damage is not None
+    assert outcome.damage.dealt == 1
+    assert state.players[P3].health == 3

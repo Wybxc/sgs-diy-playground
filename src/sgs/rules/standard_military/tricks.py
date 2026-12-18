@@ -1,4 +1,4 @@
-"""Production trick-use slice: 无中生有 with nested 无懈可击 nullification.
+"""Production trick-use slice: 无中生有, 决斗 and nested 无懈可击 nullification.
 
 This module is rule-layer production code on the real target deck and an
 empty ``RuleBook``; it is not the simulation prototype and not an admission
@@ -20,7 +20,18 @@ claim. It implements only the following closed behavior:
   flow completes, innermost first;
 * an uncanceled ``无中生有`` draws the real top two cards and a canceled one
   draws nothing. In both cases the physical trick leaves processing for
-  discard only when its use flow finishes.
+  discard only when its use flow finishes;
+* a physical ``决斗`` against one other living player opens the same
+  nullification window. An uncanceled Duel asks the target first and the two
+  participants alternate: each is offered only their own held physical Slash
+  faces (``杀``/``火杀``/``雷杀``) and may actually play one, which is
+  committed as a separate ``CardOperation.PLAY`` and settles to discard
+  before the other participant decides; a participant without one is not
+  asked. The first participant who does not play keeps their hand and suffers
+  one point of normal damage from the other participant, then the Duel
+  settles to discard even when that damage was lethal. These plays are not
+  Slash uses: they never touch the phase Slash limit or armed Wine, and Wine
+  does not add to Duel damage.
 
 The slice is closed over unimplemented rules: granted skills, equipment,
 judgment-area and removed-zone cards and a non-empty processing zone are
@@ -37,11 +48,19 @@ from enum import StrEnum
 from sgs.contracts.choice import ChoiceOption, Optional, Options
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import ZoneKind, ZoneRef
-from sgs.rules.domain import CommittedCard, RuleViolation
+from sgs.rules.domain import (
+    CardOperation,
+    CommittedCard,
+    DamageNature,
+    DamageOutcome,
+    RuleViolation,
+)
 from sgs.rules.domain.cards import describe
 
+from .basic import SLASH_FACES
 from .play import ClosedPlayRules
 
+DUEL = "决斗"
 INSIGHT = "无中生有"
 NULLIFY = "无懈可击"
 INSIGHT_DRAW = 2
@@ -52,6 +71,7 @@ class TrickRuleViolation(RuleViolation):
 
 
 class TrickUseStatus(StrEnum):
+    DAMAGED = "damaged"
     DRAWN = "drawn"
     NULLIFIED = "nullified"
 
@@ -75,6 +95,14 @@ class NullificationUse:
 
 
 @dataclass(frozen=True, slots=True)
+class DuelSlash:
+    """One physical Slash face actually played (not used) during a Duel."""
+
+    player: PlayerId
+    card: CardId
+
+
+@dataclass(frozen=True, slots=True)
 class TrickUseOutcome:
     """Typed observation of one completed production trick use.
 
@@ -82,7 +110,10 @@ class TrickUseOutcome:
     every actually committed 无懈可击 in commitment order, including a chain
     that ultimately failed to cancel the trick. ``drawn`` holds the real top
     cards for an uncanceled 无中生有 and is empty when the trick was canceled.
-    These are observations of this slice, not a formal event or Outcome schema.
+    ``damage`` is present for an uncanceled 决斗 and may belong to either
+    participant; ``duel_slashes`` lists the physical Slashes actually played
+    during that Duel in play order. These are observations of this slice, not
+    a formal event or Outcome schema.
     """
 
     status: TrickUseStatus
@@ -91,6 +122,8 @@ class TrickUseOutcome:
     committed: CommittedCard
     drawn: tuple[CardId, ...] = ()
     nullifications: tuple[NullificationUse, ...] = ()
+    damage: DamageOutcome | None = None
+    duel_slashes: tuple[DuelSlash, ...] = ()
 
 
 class TrickCardRules(ClosedPlayRules):
@@ -223,11 +256,120 @@ class TrickCardRules(ClosedPlayRules):
             nullifications=nullifications,
         )
 
+    async def _resolve_duel_slashes(
+        self, card: CardId, user: PlayerId, target: PlayerId
+    ) -> tuple[tuple[DuelSlash, ...], DamageOutcome]:
+        """Ask the two Duel participants in turn to actually play a Slash face.
+
+        Returns the Slashes actually played in play order and the typed damage
+        outcome dealt to the first participant who did not play. Each played
+        Slash is committed as ``CardOperation.PLAY`` into processing and
+        immediately settles to discard before the other participant decides.
+        The damage is one point of normal nature regardless of which Slash
+        face was played and ignores any armed Wine.
+        """
+
+        state = self._state
+        played: list[DuelSlash] = []
+        responder, other = target, user
+        while True:
+            held = tuple(
+                option
+                for option in state.hand(responder)
+                if state.cards[option].name in SLASH_FACES
+            )
+            chosen: CardId | None = None
+            if held:
+                options = tuple(
+                    ChoiceOption(f"打出{describe(state.cards[option])}", option) for option in held
+                )
+                chosen = await self.context.choose(
+                    responder,
+                    Optional(
+                        "是否打出一张【杀】响应【决斗】？",
+                        Options("请选择要打出的【杀】", options),
+                    ),
+                    reason="standard_military.tricks/duel_slash",
+                )
+            if chosen is None:
+                damage = await self.context.damage(
+                    other, responder, 1, nature=DamageNature.NORMAL, card=card
+                )
+                return tuple(played), damage
+            if chosen not in held or chosen not in state.hand(responder):
+                msg = "duel response no longer selects a held physical 杀"
+                raise TrickRuleViolation(msg)
+            await self.context.commit_card(
+                responder,
+                state.cards[chosen].name,
+                (chosen,),
+                operation=CardOperation.PLAY,
+                reason="standard_military.tricks/duel-play-Slash",
+            )
+            await self._discard(chosen, responder, summary="Duel Slash played; settled to discard")
+            played.append(DuelSlash(responder, chosen))
+            responder, other = other, responder
+
+    async def use_duel(self, user: PlayerId, card: CardId, target: PlayerId) -> TrickUseOutcome:
+        """Commit 决斗 against one other living player and alternate Slash plays.
+
+        The physical Duel is committed to processing and passes through the
+        same nested before-effect 无懈可击 window as 无中生有. An effective
+        outermost nullification cancels it without any Slash request or
+        damage. Otherwise the target is asked first and the two participants
+        alternate optional plays of held physical Slash faces; the first who
+        does not play suffers one point of normal damage from the other, and
+        the Duel settles to discard after that damage (including any lethal
+        dying settlement) returns. No distance limit applies.
+        """
+
+        self._require_supported_table()
+        self._require_play_card(user, card, frozenset((DUEL,)))
+        state = self._state
+        target_state = state.players.get(target)
+        if (
+            target_state is None
+            or target == user
+            or not target_state.alive
+            or target_state.health <= 0
+        ):
+            msg = "Duel target must be another living player with positive health"
+            raise TrickRuleViolation(msg)
+        committed = await self.context.commit_card(
+            user,
+            DUEL,
+            (card,),
+            reason="standard_military.tricks/use-Duel",
+        )
+        canceled, nullifications = await self._resolve_nullification(card)
+        if canceled:
+            await self._discard(card, user, summary="Duel canceled; settled to discard")
+            return TrickUseOutcome(
+                TrickUseStatus.NULLIFIED,
+                user,
+                (target,),
+                committed,
+                nullifications=nullifications,
+            )
+        played, damage = await self._resolve_duel_slashes(card, user, target)
+        await self._discard(card, user, summary="Duel resolved; settled to discard")
+        return TrickUseOutcome(
+            TrickUseStatus.DAMAGED,
+            user,
+            (target,),
+            committed,
+            nullifications=nullifications,
+            damage=damage,
+            duel_slashes=played,
+        )
+
 
 __all__ = [
+    "DUEL",
     "INSIGHT",
     "INSIGHT_DRAW",
     "NULLIFY",
+    "DuelSlash",
     "NullificationUse",
     "TrickCardRules",
     "TrickRuleViolation",
