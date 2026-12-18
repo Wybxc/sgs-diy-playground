@@ -16,6 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import ClassVar
 
+from sgs.contracts.choice import ChoiceOption, Options
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
@@ -27,6 +28,7 @@ from sgs.rules.domain import (
     DamageOutcome,
     RuleContext,
     RuleViolation,
+    describe,
 )
 from sgs.rules.domain.cards import is_red
 
@@ -40,7 +42,7 @@ from .armor import (
     is_production_armor,
 )
 from .dying import resolve_basic_dying
-from .geometry import candidate_mount_names, printed_mount_kind
+from .geometry import EquippedWeapon, candidate_mount_names, printed_mount_kind
 
 BAGUA_REASON = "standard_military.armor/bagua"
 CHAIN_NAMESPACE = "standard_military.chain"
@@ -63,6 +65,7 @@ PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
     "古锭刀": "weapon",
     "诸葛连弩": "weapon",
     "青釭剑": "weapon",
+    "麒麟弓": "weapon",
     **{name: (printed_mount_kind(name) or "mount") for name in candidate_mount_names()},
 }
 
@@ -166,7 +169,7 @@ class ClosedPlayRules:
                 msg = (
                     "this production slice does not implement equipment other than one "
                     "supported armor (八卦阵/仁王盾/藤甲/白银狮子), one supported weapon "
-                    "(古锭刀/诸葛连弩/青釭剑), one offensive and one defensive mount, "
+                    "(古锭刀/诸葛连弩/青釭剑/麒麟弓), one offensive and one defensive mount, "
                     "judgment-area or removed-zone card behavior"
                 )
                 raise self.violation(msg)
@@ -337,6 +340,65 @@ class ClosedPlayRules:
             )
         self._clear_chains()
         return replace(primary, follow_up=tuple(follow_ups))
+
+    async def _resolve_qilin_bow_mount_discard(
+        self,
+        attacker: PlayerId,
+        target: PlayerId,
+        weapon: EquippedWeapon | None,
+        damage: DamageOutcome | None,
+    ) -> CardId | None:
+        """Offer 麒麟弓's optional mount discard after Slash damage is dealt."""
+
+        if (
+            weapon is None
+            or not weapon.discards_mount_on_slash_damage
+            or damage is None
+            or damage.dealt <= 0
+        ):
+            return None
+        state = self._state
+        if not state.players[target].alive:
+            return None
+        mounts = tuple(
+            card
+            for card in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target))
+            if printed_mount_kind(state.cards[card].name) is not None
+        )
+        if not mounts:
+            return None
+        accepted = await self.context.confirm(
+            attacker,
+            "是否发动【麒麟弓】弃置目标装备区里的一张坐骑牌？",
+            reason="standard_military.weapon/qilin_bow",
+            accept_label="发动麒麟弓",
+            decline_label="不发动",
+        )
+        if not accepted:
+            return None
+        if len(mounts) == 1:
+            chosen = mounts[0]
+        else:
+            options = tuple(
+                ChoiceOption(f"坐骑：{describe(state.cards[card])}", card) for card in mounts
+            )
+            chosen: CardId = await self.context.choose(
+                attacker,
+                Options("请选择要弃置的一张坐骑牌", options),
+                reason="standard_military.weapon/qilin_bow_choice",
+            )
+            if chosen not in mounts or chosen not in state.cards_in(
+                ZoneRef(ZoneKind.EQUIPMENT, target)
+            ):
+                msg = "Qilin Bow choice no longer selects an equipped mount"
+                raise self.violation(msg)
+        await self.runtime.move_cards(
+            (chosen,),
+            ZoneRef(ZoneKind.DISCARD),
+            reason="standard_military.weapon/Qilin Bow discards mount",
+            actor=attacker,
+        )
+        return chosen
 
     async def _discard(self, card: CardId, actor: PlayerId, *, summary: str) -> None:
         await self.runtime.move_cards(

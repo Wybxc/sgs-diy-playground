@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from sgs.contracts.choice import ChoiceView, Selection
+from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.engine.state import ZoneKind, ZoneRef
@@ -62,11 +62,12 @@ def _equipment(table: Any, player: PlayerId) -> tuple[int, ...]:
 
 
 def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles() -> None:
-    assert candidate_weapon_names() == frozenset({"诸葛连弩", "古锭刀", "青釭剑"})
+    assert candidate_weapon_names() == frozenset({"诸葛连弩", "古锭刀", "青釭剑", "麒麟弓"})
     assert is_supported_candidate_weapon("诸葛连弩")
     assert is_supported_candidate_weapon("古锭刀")
     assert is_supported_candidate_weapon("青釭剑")
-    assert not is_supported_candidate_weapon("麒麟弓")
+    assert is_supported_candidate_weapon("麒麟弓")
+    assert not is_supported_candidate_weapon("寒冰剑")
     assert not is_supported_candidate_weapon("八卦阵")
 
     deck = build_target_deck()
@@ -77,6 +78,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             ignores_slash_limit=True,
             empty_hand_slash_bonus=0,
             ignores_target_armor=False,
+            discards_mount_on_slash_damage=False,
         ),
         "古锭刀": EquippedWeapon(
             "古锭刀",
@@ -84,6 +86,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             ignores_slash_limit=False,
             empty_hand_slash_bonus=1,
             ignores_target_armor=False,
+            discards_mount_on_slash_damage=False,
         ),
         "青釭剑": EquippedWeapon(
             "青釭剑",
@@ -91,6 +94,15 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             ignores_slash_limit=False,
             empty_hand_slash_bonus=0,
             ignores_target_armor=True,
+            discards_mount_on_slash_damage=False,
+        ),
+        "麒麟弓": EquippedWeapon(
+            "麒麟弓",
+            5,
+            ignores_slash_limit=False,
+            empty_hand_slash_bonus=0,
+            ignores_target_armor=False,
+            discards_mount_on_slash_damage=True,
         ),
     }
     for name, profile in expected.items():
@@ -101,12 +113,12 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
         assert equipped_weapon(table.state, P1) == profile
         assert candidate_attack_range(table.state, P1).attack_range == profile.attack_range
 
-    # Printed range remains queryable for every weapon, but only the three
+    # Printed range remains queryable for every weapon, but only the four
     # completely modeled effects are executable candidates.
     unsupported = _table(players=4)
-    bow = _one(deck, "麒麟弓")
+    bow = _one(deck, "寒冰剑")
     unsupported.state.move_cards((bow.id,), ZoneRef(ZoneKind.EQUIPMENT, P1))
-    assert candidate_attack_range(unsupported.state, P1).attack_range == 5
+    assert candidate_attack_range(unsupported.state, P1).attack_range == 2
     with pytest.raises(EquipmentGeometryError, match="outside the implemented candidate subset"):
         equipped_weapon(unsupported.state, P1)
 
@@ -468,3 +480,37 @@ def test_prototype_qinggang_sword_ignores_target_armor_bagua_and_vine_fire_bonus
     assert (vine_hit.damage.requested, vine_hit.damage.dealt) == (1, 1)
     assert vine_hit.damage.nature is DamageNature.FIRE
     assert vine_table.state.players[P2].health == 3
+
+
+def test_prototype_qilin_bow_offers_optional_target_mount_discard_after_damage() -> None:
+    deck = build_target_deck()
+    qilin = _one(deck, "麒麟弓")
+    slash = _one(deck, SLASH)
+    mount = _one(deck, "赤兔")
+    seen: list[str] = []
+
+    def choose_mount(
+        observation: Observation, request: DecisionRequest, choice: ChoiceView
+    ) -> Selection:
+        del observation
+        assert request.context.reason == "standard_military.prototype/qilin_bow"
+        assert choice.kind == "options"
+        assert [option.label for option in choice.options] == ["发动麒麟弓", "不发动"]
+        seen.append(request.context.reason)
+        return pick(choice.options[0].handle)
+
+    table = _table(choose_mount)
+    _give(table, P1, qilin, slash)
+    table.state.move_cards((mount.id,), ZoneRef(ZoneKind.EQUIPMENT, P2))
+    table.enter_play(1, P1)
+    assert drive(table.runtime, table.use_equip(P1, qilin.id)).status == "equipped"
+
+    outcome = drive(table.runtime, table.use_slash(P1, slash.id, P2))
+
+    assert outcome.status == "damaged" and outcome.damage is not None
+    assert (outcome.damage.requested, outcome.damage.dealt) == (1, 1)
+    assert outcome.discarded_mount == mount.id
+    assert table.state.players[P2].health == 3
+    assert _equipment(table, P2) == ()
+    assert _discard(table) == (mount.id, slash.id)
+    assert seen == ["standard_military.prototype/qilin_bow"]

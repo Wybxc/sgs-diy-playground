@@ -29,7 +29,10 @@ rules below and rejects any table state or request outside them:
   Slash before any Evade request; 藤甲 also adds one to incoming fire damage.
   An equipped 青釭剑 ignores the target's armor for that Slash: no armor
   invalidation, no 八卦阵 judgment offer and no 藤甲 fire bonus on the primary
-  damage;
+  damage. An equipped 麒麟弓 extends attack range to 5 and, after its owner's
+  Slash deals positive damage, offers the owner an optional confirm to discard
+  one mount card from the target's equipment zone (choosing among two mounts
+  when both are present);
 * method-1 ``酒`` and play-phase ``桃`` as described by the normalized
   ``sn=121`` specification follow the same commit-first path. Wine may be used
   once per turn and arms this turn's next committed Slash, even if that Slash
@@ -127,8 +130,10 @@ class BasicUseOutcome:
     ``wine_bonus`` reports the points supplied by method-1 Wine: one on the
     arming use and on the next Slash that consumed it (even when evaded),
     otherwise zero; ``weapon_bonus`` reports the points actually added by an
-    equipped 古锭刀 to a damage-dealing Slash against a handless target. These
-    are observations of this slice, not extra events.
+    equipped 古锭刀 to a damage-dealing Slash against a handless target.
+    ``discarded_mount`` is the target mount card actually discarded by an
+    equipped 麒麟弓 after positive Slash damage (otherwise ``None``). These are
+    observations of this slice, not extra events.
     """
 
     status: BasicUseStatus
@@ -145,6 +150,7 @@ class BasicUseOutcome:
     bagua: BaguaJudgment | None = None
     weapon_bonus: int = 0
     invalidated_by: str | None = None
+    discarded_mount: CardId | None = None
 
 
 def seat_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -321,6 +327,9 @@ class BasicCardRules(ClosedPlayRules):
                         card=card,
                         ignore_target_armor=ignores_target_armor,
                     )
+                    discarded_mount = await self._resolve_qilin_bow_mount_discard(
+                        user, target, weapon, damage
+                    )
                     ledger.close_effect(effect)
                     outcome = BasicUseOutcome(
                         BasicUseStatus.DAMAGED,
@@ -333,6 +342,7 @@ class BasicCardRules(ClosedPlayRules):
                         wine_bonus=wine_bonus,
                         bagua=answered.bagua,
                         weapon_bonus=weapon_bonus,
+                        discarded_mount=discarded_mount,
                     )
             if outcome.status is BasicUseStatus.INVALIDATED:
                 await self._discard(

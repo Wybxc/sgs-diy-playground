@@ -2,12 +2,13 @@
 
 Only the normalized static values in the target equipment, mount and weapon
 manifests are interpreted: living-seat base distance, directional mount ±1
-deltas with a floor of one, printed attack ranges, and three narrow
+deltas with a floor of one, printed attack ranges, and four narrow
 self-contained weapon effects (诸葛连弩 removing its owner's Slash use limit,
-古锭刀 adding one damage to its owner's Slash against a handless target, and
-青釭剑 ignoring the target's armor for its owner's Slash). The remaining weapon
-effects, armor and treasure effects, skills, replacement timing and formal
-precedence are not implemented here. These values remain candidate
+古锭刀 adding one damage to its owner's Slash against a handless target,
+青釭剑 ignoring the target's armor for its owner's Slash, and 麒麟弓 offering
+its owner an optional discard of one target mount after Slash damage). The
+remaining weapon effects, armor and treasure effects, skills, replacement
+timing and formal precedence are not implemented here. These values remain candidate
 rules, not frozen official semantics or admission evidence.
 """
 
@@ -50,6 +51,7 @@ class _WeaponEffects:
     ignores_slash_limit: bool
     empty_hand_slash_bonus: int
     ignores_target_armor: bool
+    discards_mount_on_slash_damage: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -153,6 +155,7 @@ def _catalog() -> _Catalog:
                 ignores_slash_limit=True,
                 empty_hand_slash_bonus=0,
                 ignores_target_armor=False,
+                discards_mount_on_slash_damage=False,
             )
         elif name == "古锭刀":
             if (
@@ -169,6 +172,7 @@ def _catalog() -> _Catalog:
                 ignores_slash_limit=False,
                 empty_hand_slash_bonus=1,
                 ignores_target_armor=False,
+                discards_mount_on_slash_damage=False,
             )
         elif name == "青釭剑":
             if (
@@ -190,6 +194,22 @@ def _catalog() -> _Catalog:
                 ignores_slash_limit=False,
                 empty_hand_slash_bonus=0,
                 ignores_target_armor=True,
+                discards_mount_on_slash_damage=False,
+            )
+        elif name == "麒麟弓":
+            if (
+                entry.get("locked") is not False
+                or entry.get("optional") is not True
+                or entry.get("trigger") != "when_owner_causes_damage_by_executing_slash_effect"
+                or not isinstance(effect, dict)
+                or effect != {"discard": "one_mount_card_from_target_equipment_zone"}
+            ):
+                raise EquipmentGeometryError("unexpected candidate effect for 麒麟弓")
+            weapon_effects[name] = _WeaponEffects(
+                ignores_slash_limit=False,
+                empty_hand_slash_bonus=0,
+                ignores_target_armor=False,
+                discards_mount_on_slash_damage=True,
             )
 
     if set(mount_deltas) | set(weapon_ranges) != set(kinds) - {
@@ -379,6 +399,7 @@ class EquippedWeapon:
     ignores_slash_limit: bool
     empty_hand_slash_bonus: int
     ignores_target_armor: bool
+    discards_mount_on_slash_damage: bool
 
 
 def is_supported_candidate_weapon(name: str) -> bool:
@@ -433,6 +454,7 @@ def equipped_weapon(state: GameState, player: PlayerId) -> EquippedWeapon | None
         ignores_slash_limit=effects.ignores_slash_limit,
         empty_hand_slash_bonus=effects.empty_hand_slash_bonus,
         ignores_target_armor=effects.ignores_target_armor,
+        discards_mount_on_slash_damage=effects.discards_mount_on_slash_damage,
     )
 
 

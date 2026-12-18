@@ -68,8 +68,8 @@ implements only a narrow, fail-closed subset:
   prototype actions are rejected. No skills, lord selection, role dealing
   randomization or formal mode runtime;
 * ``use_equip`` may place a real printed mount or an executable candidate
-  weapon (诸葛连弩, 古锭刀 or 青釭剑) or armor (八卦阵, 仁王盾 or 藤甲) from the
-  user's hand into an empty printed slot in their equipment zone. Other weapons
+  weapon (诸葛连弩, 古锭刀, 青釭剑 or 麒麟弓) or armor (八卦阵, 仁王盾 or 藤甲)
+  from the user's hand into an empty printed slot in their equipment zone. Other weapons
   (including 麒麟弓), armor (白银狮子), treasures, replacement and every
   unimplemented equipment effect are rejected. Candidate directional distance
   and supported printed attack range affect Slash targeting; 顺手牵羊 still
@@ -312,6 +312,7 @@ class BasicUseResult:
     duel_slashes: tuple[DuelSlash, ...] = ()
     target_hand_card: CardId | None = None
     bagua_judgment: BaguaJudgment | None = None
+    discarded_mount: CardId | None = None
 
 
 def alive_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -776,8 +777,8 @@ class BasicUsePrototype:
                         raise UseRejected(
                             "equipment effects are outside this prototype slice; only passive "
                             "candidate mounts, self-contained candidate weapons "
-                            "诸葛连弩/古锭刀/青釭剑 and candidate armors 八卦阵/仁王盾/藤甲 "
-                            "are supported"
+                            "诸葛连弩/古锭刀/青釭剑/麒麟弓 and candidate armors "
+                            "八卦阵/仁王盾/藤甲 are supported"
                         )
                 try:
                     equipped_mounts(self.state, player.id)
@@ -902,12 +903,15 @@ class BasicUsePrototype:
         play phase is allowed unless an equipped candidate 诸葛连弩 removes
         that limit. Base one damage may gain +1 from armed Wine and, when an
         equipped candidate 古锭刀's owner damages a target whose hand is empty
-        at application, its printed +1. Candidate 仁王盾 invalidates a black
-        physical Slash against its owner as target; candidate 藤甲 invalidates
-        a normal Slash and adds +1 to incoming fire damage (not thunder or
-        outgoing damage). Candidate 青釭剑 makes its owner's Slash ignore the
-        target's armor: no armor invalidation, no 八卦阵 offer and no 藤甲 fire
-        bonus. Candidate 八卦阵, worn by the target, first asks that
+        at application, its printed +1. An equipped candidate 麒麟弓 offers
+        its owner an optional confirm after positive damage to discard one
+        target mount card (choosing among two when present). Candidate 仁王盾
+        invalidates a black physical Slash against its owner as target;
+        candidate 藤甲 invalidates a normal Slash and adds +1 to incoming
+        fire damage (not thunder or outgoing damage). Candidate 青釭剑 makes
+        its owner's Slash ignore the target's armor: no armor invalidation,
+        no 八卦阵 offer and no 藤甲 fire bonus. Candidate 八卦阵, worn by the
+        target, first asks that
         owner whether to perform a judgment whenever a 闪 is needed and the
         shared judgment operation has a card to supply. Accepting reveals and
         discards the actual top judgment card through ``RuleContext.judge``:
@@ -1101,6 +1105,50 @@ class BasicUsePrototype:
             nature=nature,
             card=card,
         )
+        discarded_mount: CardId | None = None
+        if (
+            weapon is not None
+            and weapon.discards_mount_on_slash_damage
+            and damage.dealt > 0
+            and self.state.players[target].alive
+        ):
+            mounts = tuple(
+                item
+                for item in self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target))
+                if is_candidate_mount(self.state.cards[item].name)
+            )
+            if mounts and await self.context.confirm(
+                user,
+                "是否发动【麒麟弓】弃置目标装备区里的一张坐骑牌？",
+                reason="standard_military.prototype/qilin_bow",
+                accept_label="发动麒麟弓",
+                decline_label="不发动",
+            ):
+                if len(mounts) == 1:
+                    chosen_mount = mounts[0]
+                else:
+                    mount_options = tuple(
+                        ChoiceOption(f"坐骑：{describe(self.state.cards[item])}", item)
+                        for item in mounts
+                    )
+                    chosen_mount = await self.context.choose(
+                        user,
+                        Options("请选择要弃置的一张坐骑牌", mount_options),
+                        reason="standard_military.prototype/qilin_bow_choice",
+                    )
+                    if chosen_mount not in mounts or chosen_mount not in self.state.cards_in(
+                        ZoneRef(ZoneKind.EQUIPMENT, target)
+                    ):
+                        raise UseRejected(
+                            "Qilin Bow choice no longer selects an equipped target mount"
+                        )
+                await self.runtime.move_cards(
+                    (chosen_mount,),
+                    ZoneRef(ZoneKind.DISCARD),
+                    reason="basic-use prototype: 麒麟弓 discards target mount",
+                    actor=user,
+                )
+                discarded_mount = chosen_mount
         await self.runtime.move_cards(
             (card,),
             ZoneRef(ZoneKind.DISCARD),
@@ -1108,7 +1156,13 @@ class BasicUsePrototype:
             actor=user,
         )
         return BasicUseResult(
-            "damaged", user, card, (target,), damage=damage, bagua_judgment=bagua_judgment
+            "damaged",
+            user,
+            card,
+            (target,),
+            damage=damage,
+            bagua_judgment=bagua_judgment,
+            discarded_mount=discarded_mount,
         )
 
     async def use_duel(self, user: PlayerId, card: CardId, target: PlayerId) -> BasicUseResult:
@@ -1388,7 +1442,7 @@ class BasicUsePrototype:
 
         Requires the living user's own entered play phase and a real physical
         candidate mount (赤兔/大宛/紫骍 offensive or 的卢/绝影/爪黄飞电/骅骝
-        defensive), supported candidate weapon (诸葛连弩, 古锭刀 or 青釭剑) or
+        defensive), supported candidate weapon (诸葛连弩, 古锭刀, 青釭剑 or 麒麟弓) or
         supported candidate armor (八卦阵, 仁王盾 or 藤甲) in hand. The
         corresponding printed slot must be empty: replacement is not
         implemented. The physical card moves directly from hand to the public

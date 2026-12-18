@@ -448,7 +448,8 @@ class ForcedSlash:
     ``effect`` are its own domain identities. ``evaded`` is true when a
     physical Evade or a red 八卦阵 judgment avoided it; ``response_use`` is
     present only for a physical Evade. ``damage`` records the damage dealt to
-    the victim when not evaded.
+    the victim when not evaded; ``discarded_mount`` records a victim mount
+    actually discarded by the attacker's equipped 麒麟弓 after positive damage.
     """
 
     attacker: PlayerId
@@ -462,6 +463,7 @@ class ForcedSlash:
     bagua: BaguaJudgment | None = None
     damage: DamageOutcome | None = None
     invalidated_by: str | None = None
+    discarded_mount: CardId | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1474,6 +1476,7 @@ class TrickCardRules(ClosedPlayRules):
                 response: CommittedCard | None = None
                 response_use: CardUse | None = None
                 damage: DamageOutcome | None = None
+                discarded_mount: CardId | None = None
                 evaded = False
                 bagua: BaguaJudgment | None = None
                 if invalidated_by is not None:
@@ -1517,6 +1520,9 @@ class TrickCardRules(ClosedPlayRules):
                             card=physical,
                             ignore_target_armor=ignores_target_armor,
                         )
+                        discarded_mount = await self._resolve_qilin_bow_mount_discard(
+                            attacker, victim, weapon, damage
+                        )
                         ledger.close_effect(effect)
             await self._discard(
                 physical, attacker, summary="Borrow Sword Slash resolved; settled to discard"
@@ -1533,6 +1539,7 @@ class TrickCardRules(ClosedPlayRules):
                 bagua=bagua,
                 damage=damage,
                 invalidated_by=invalidated_by,
+                discarded_mount=discarded_mount,
             )
 
     async def use_borrow_sword(
