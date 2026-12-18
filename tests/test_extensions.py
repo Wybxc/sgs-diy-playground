@@ -45,6 +45,7 @@ def test_builtin_fixture_is_an_immutable_pinned_bundle() -> None:
         SkillId("standard.yingzi"),
         SkillId("standard.qingguo"),
         SkillId("standard.jijiu"),
+        SkillId("standard.qingnang"),
         GANGLIE,
     }
     assert {general.name for general in first.generals} == {

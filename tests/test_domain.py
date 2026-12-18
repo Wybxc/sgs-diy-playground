@@ -81,6 +81,8 @@ def test_read_only_skill_binding_exposes_reads_but_no_actions_or_decisions() -> 
     enter_play(runtime, 1)
     assert actor.is_play_phase() and actor.is_current_player()
     assert actor.alive and actor.counter("probe") == 0
+    assert [member.id for member in actor.players] == [P1, P2]
+    assert [member.alive for member in actor.players] == [True, True]
     assert actor.hand == (CardId(1), CardId(2)) and actor.equipment == ()
     physical = actor.card(CardId(1))
     assert describe(physical).startswith(f"「{physical.name}」")
@@ -89,6 +91,8 @@ def test_read_only_skill_binding_exposes_reads_but_no_actions_or_decisions() -> 
     assert not actor.player(P2).is_play_phase()
     with pytest.raises(InvocationClosedError, match="read-only skill binding"):
         actor.draw(1)
+    with pytest.raises(InvocationClosedError, match="read-only skill binding"):
+        actor.players[1].draw(1)
     with pytest.raises(InvocationClosedError, match="read-only skill binding"):
         drive(runtime, actor.confirm("read-only?"))
     with pytest.raises(InvocationClosedError, match="read-only skill binding"):

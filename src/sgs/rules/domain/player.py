@@ -95,6 +95,13 @@ class BoundPlayer:
         self._context._ensure_open()
         return self._context.is_current_player(self.id)
 
+    @property
+    def players(self) -> tuple[BoundPlayer, ...]:
+        """Read-only bound proxies for every seated player in ascending seat order."""
+
+        self._context._ensure_open()
+        return tuple(self._context.player(player) for player in self._context.player_ids())
+
     def counter(self, name: str) -> int:
         """Read a counter attached to this actor and the current skill grant."""
 

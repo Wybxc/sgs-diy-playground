@@ -109,6 +109,14 @@ class RuleContext:
     def player_name(self, player: PlayerId) -> str:
         return self._engine.state.players[player].name
 
+    def player_ids(self) -> tuple[PlayerId, ...]:
+        """Return every seated player id in ascending seat order."""
+
+        return tuple(
+            player.id
+            for player in sorted(self._engine.state.players.values(), key=lambda item: item.seat)
+        )
+
     def is_current_player(self, player: PlayerId) -> bool:
         return self._engine.state.current_player == player
 

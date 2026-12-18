@@ -356,6 +356,12 @@ class ReadOnlySkillContext:
         self._ensure_open()
         return str(self._state.players[player].name)
 
+    def player_ids(self) -> tuple[PlayerId, ...]:
+        self._ensure_open()
+        return tuple(
+            player.id for player in sorted(self._state.players.values(), key=lambda item: item.seat)
+        )
+
     def is_current_player(self, player: PlayerId) -> bool:
         self._ensure_open()
         return bool(self._state.current_player == player)
