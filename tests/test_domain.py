@@ -48,7 +48,7 @@ P2 = PlayerId(2)
 def test_general_classes_depend_only_on_domain_sdk_and_public_contracts() -> None:
     allowed = ("sgs.rules.sdk", "sgs.rules.domain", "sgs.contracts")
     paths = sorted((ROOT / "generals").glob("*.py"))
-    assert len(paths) == 7
+    assert len(paths) == 9
     for path in paths:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
@@ -77,9 +77,10 @@ def test_read_only_skill_binding_exposes_reads_but_no_actions_or_decisions() -> 
     )
     actor = BoundPlayer(PlayerRef(P1), binding)
     assert actor.skill == grant.skill and actor.instance == grant.instance
-    assert not actor.is_play_phase()
+    assert not actor.is_play_phase() and not actor.is_current_player()
     enter_play(runtime, 1)
-    assert actor.is_play_phase() and actor.alive and actor.counter("probe") == 0
+    assert actor.is_play_phase() and actor.is_current_player()
+    assert actor.alive and actor.counter("probe") == 0
     assert actor.hand == (CardId(1), CardId(2)) and actor.equipment == ()
     physical = actor.card(CardId(1))
     assert describe(physical).startswith(f"「{physical.name}」")

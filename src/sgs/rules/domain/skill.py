@@ -356,6 +356,10 @@ class ReadOnlySkillContext:
         self._ensure_open()
         return str(self._state.players[player].name)
 
+    def is_current_player(self, player: PlayerId) -> bool:
+        self._ensure_open()
+        return bool(self._state.current_player == player)
+
     def is_play_phase(self, player: PlayerId) -> bool:
         self._ensure_open()
         state = self._state

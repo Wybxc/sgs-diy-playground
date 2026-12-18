@@ -109,6 +109,9 @@ class RuleContext:
     def player_name(self, player: PlayerId) -> str:
         return self._engine.state.players[player].name
 
+    def is_current_player(self, player: PlayerId) -> bool:
+        return self._engine.state.current_player == player
+
     def is_play_phase(self, player: PlayerId) -> bool:
         state = self._engine.state
         return (

@@ -89,6 +89,12 @@ class BoundPlayer:
         self._context._ensure_open()
         return self._context.is_play_phase(self.id)
 
+    def is_current_player(self) -> bool:
+        """Whether this actor is the current turn player, regardless of phase."""
+
+        self._context._ensure_open()
+        return self._context.is_current_player(self.id)
+
     def counter(self, name: str) -> int:
         """Read a counter attached to this actor and the current skill grant."""
 

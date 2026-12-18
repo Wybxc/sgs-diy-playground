@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 import sgs
-from generals import GuanYu, HuangGai, SunQuan, XiahouDun, ZhangFei, ZhouYu
+from generals import GuanYu, HuangGai, HuaTuo, SunQuan, XiahouDun, ZhangFei, ZhenJi, ZhouYu
 from sgs.rules.authoring import BoundPlayer
 from sgs.rules.fixture.package import GENERALS_DIRECTORY, fixture_bundle, fixture_digest
 from sgs.rules.sdk import (
@@ -31,7 +31,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
     assert not GENERALS_DIRECTORY.is_relative_to(simulator)
     assert not (simulator / "generals").exists()
 
-    classes = (GuanYu, ZhangFei, SunQuan, XiahouDun, HuangGai, ZhouYu)
+    classes = (GuanYu, ZhangFei, SunQuan, XiahouDun, HuangGai, ZhouYu, HuaTuo, ZhenJi)
     assert all(issubclass(general, General) for general in classes)
     assert [(general.name, general.id, general.max_health) for general in classes] == [
         ("关羽", "standard.guan_yu", 4),
@@ -40,6 +40,8 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
         ("夏侯惇", "standard.xia_hou_dun", 4),
         ("黄盖", "standard.huang_gai", 4),
         ("周瑜", "standard.zhou_yu", 3),
+        ("华佗", "standard.hua_tuo", 3),
+        ("甄姬", "standard.zhen_ji", 3),
     ]
 
     bundle = fixture_bundle()
@@ -67,10 +69,12 @@ def test_each_general_module_declares_exactly_one_top_level_general_class() -> N
     assert names == [
         "__init__.py",
         "guan_yu.py",
+        "hua_tuo.py",
         "huang_gai.py",
         "sun_quan.py",
         "xia_hou_dun.py",
         "zhang_fei.py",
+        "zhen_ji.py",
         "zhou_yu.py",
     ]
     for path in modules:

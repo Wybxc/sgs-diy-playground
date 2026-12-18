@@ -43,6 +43,8 @@ def test_builtin_fixture_is_an_immutable_pinned_bundle() -> None:
         SkillId("standard.kurou"),
         SkillId("standard.zhiheng"),
         SkillId("standard.yingzi"),
+        SkillId("standard.qingguo"),
+        SkillId("standard.jijiu"),
         GANGLIE,
     }
     assert {general.name for general in first.generals} == {
@@ -52,6 +54,8 @@ def test_builtin_fixture_is_an_immutable_pinned_bundle() -> None:
         "夏侯惇",
         "黄盖",
         "周瑜",
+        "甄姬",
+        "华佗",
     }
     assert first.general("关羽").max_health == 4
     with pytest.raises(ContentError):

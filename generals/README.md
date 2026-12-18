@@ -39,7 +39,7 @@ class Example(General):
 
 这是接口示意，`example.*` 不是内置内容。`Skill(name, *, id=None, description="", tags=())` 的显示名必填，稳定 `id` 可选（缺省编译为 `<武将id>.<属性名>`）；`description` 是作者技能描述，`tags` 只接受 `SkillTag` 值。标签只是冻结的规则分类元数据，`LOCKED` 并不会让框架自动选择、提交或扣次；强制发动、次数与决定能否取消是分开的规则维度。编译输出 `SkillDef(id, display_name, description, tags, capabilities)`（`name` 是 `display_name` 的读写别名属性），其中 `capabilities` 按声明顺序保存触发/修正/视为/主动各项，旧的分类查询属性从同一元组派生。一个 `Skill` 只能绑定一个类属性，不能跨类/别名复用或在类创建后追加方法；同 `id` 的冲突显示名或两个 `Skill` 声明会在编译时拒绝。
 
-单能力文件可使用下表的独立装饰器简写。同 `id` 的简写与一个 `Skill` 对象可在迁移期合并，元数据取 `Skill`。六名内置武将现均以 `Skill` 对象 + 对应 `@*_skill.trigger()/view_as()/modifier()/active()` 声明，稳定 ID 与夹具行为不变。四类能力各有固定契约：
+单能力文件可使用下表的独立装饰器简写。同 `id` 的简写与一个 `Skill` 对象可在迁移期合并，元数据取 `Skill`。八名内置武将现均以 `Skill` 对象 + 对应 `@*_skill.trigger()/view_as()/modifier()/active()` 声明，稳定 ID 与夹具行为不变。四类能力各有固定契约：
 
 | 能力（独立简写） | 作者方法 | 运行时授予 |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ class Example(General):
 
 新增一名武将：新建一个模块写一个类，在 `generals/__init__.py` 导入并将类加入 `ExtensionPackage.from_generals(...)` 的清单。装载器只通过包的 `SGS_EXTENSION` 取得编译结果，摘要覆盖本目录全部 `.py`；改类源码就会产生新内容锁。类方法不应把对局数据存进方法 `self`：次数用绑定角色的 grant 作用域计数器/`OncePerTurn`，持续规则用静态修正，临时信息用事件与局部标记。技能应读取实际技能拥有者，而不是假定仍是原始武将。
 
-当前六个武将是**非官方双人夹具**的类，只实现下列范围；不是正式规则包或标准版完整参考池：
+当前八个武将是**非官方双人夹具**的类，只实现下列范围；不是正式规则包或标准版完整参考池：
 
 | 类／模块 | 真实武将技能 | 夹具内已实现 | 明确未实现或边界 |
 | --- | --- | --- | --- |
@@ -62,8 +62,10 @@ class Example(General):
 | `XiahouDun`／`xia_hou_dun.py` | 夏侯惇「刚烈」 | `@trigger` 接收 `DAMAGE_AFTER.where(...)`：只有仍存活、为本次伤害目标且来源存在、伤害大于0的实际拥有者获得机会；进入后 `(self: BoundPlayer, event: Damage)` 以 `await self.invoke(...)` 显式询问并提交/拒绝，惰性判定、非红桃来源在弃两张手牌或受1点伤害中择优；仅手牌≥2时可弃牌 | 装备区弃牌、普通确认不等于提交、无自动扣次/正式时机与收益 |
 | `HuangGai`／`huang_gai.py` | 黄盖「苦肉」 | 单一无参数 `@active`：出牌阶段可重复选择，框架检查后写 `committed`→`started`；handler 失去1点体力（非伤害），濒死获救后继续摸两张，死亡则停止 | 夹具语义；无提交前参数、无正式重复限制规则或完整濒死时序 |
 | `ZhouYu`／`zhou_yu.py` | 周瑜「英姿」 | 零参数静态 `@modifier` 为摸牌阶段贡献通用 `draw_count` 修正 +1，夹具摸牌阶段查询后摸三张；桃园等另计 | 正式摸牌阶段/完整技能交互；自身是静态修正，不是 `BoundPlayer` 方法 |
+| `ZhenJi`／`zhen_ji.py` | 甄姬「倾国」 | `@view_as` 响应阶段把手牌中黑色且非【闪】的实体牌视为【闪】打出，经共享 `CardRequest` 进入生产【杀】与【万箭齐发】等响应窗口 | 「洛神」、装备区材料与完整官方时机/牌名范围 |
+| `HuaTuo`／`hua_tuo.py` | 华佗「急救」 | `@view_as` 在拥有者非当前回合角色时（`BoundPlayer.is_current_player()` 为假）把手牌中红色且非【桃】的实体牌视为【桃】用于 `USE`，经共享 `CardRequest` 参与生产濒死救援 | 「青囊」、装备区材料、回合外完整时机与正史/界修订 |
 
-已实现的行为只依赖 `sgs.rules.sdk`、`sgs.rules.domain` 与公共 contracts，不直接访问 `GameRuntime`、牌区或事件 payload。编译后的触发与主动 handler 在运行时收到 `BoundPlayer`（实际角色身份 + 当前 `SkillContext` 权限），作者不接收或转发 `SkillContext`。触发路径可读 `id/name/hp/max_hp/alive/hand/equipment/counter/card/skill`，行动包括 `damage/recover/draw/discard_hand/discard_selected/judge/confirm/choose_one/record_use` 等；`PlayerRef` 是稳定引用，代理不能重绑，Invocation 关闭后读与行动均抛 `InvocationClosedError`。`@view_as` 与 `when` 收到的绑定没有行动权限，只用于同步读查询。
+已实现的行为只依赖 `sgs.rules.sdk`、`sgs.rules.domain` 与公共 contracts，不直接访问 `GameRuntime`、牌区或事件 payload。编译后的触发与主动 handler 在运行时收到 `BoundPlayer`（实际角色身份 + 当前 `SkillContext` 权限），作者不接收或转发 `SkillContext`。触发与只读绑定可读 `id/name/hp/max_hp/alive/hand/equipment/counter/card/skill` 以及 `is_play_phase()`／`is_current_player()`，行动包括 `damage/recover/draw/discard_hand/discard_selected/judge/confirm/choose_one/record_use` 等；`PlayerRef` 是稳定引用，代理不能重绑，Invocation 关闭后读与行动均抛 `InvocationClosedError`。`@view_as` 与 `when` 收到的绑定没有行动权限，只用于同步读查询。
 
 主动技统一由 `@active` 声明入口、只读可用条件和参数。有 `parameters=SelectOwnCards(...)` 时，运行时先在无 Invocation 权限的阶段询问并验证参数，接受后扣声明次数、写 `committed`，再进入 handler；`discard_selected` 只执行已选牌，不重新询问。可选参数的显式空选择写 `declined`，不计次。无参数主动技被选中即声明发动，直接写 `committed` 后进入 handler。`started/completed` 仍仅表示处理器进入/返回；提交后失败不回滚次数。`confirm` 仍是普通是非询问，不提交发动。真实触发 handler 可用 `await self.invoke(prompt, accept_label=..., decline_label=..., key=...)` 在已启动的同一 Invocation 上记录决定：声明了次数时 `True` 先扣对应计数再写 `committed`，`False` 只写 `declined`、不扣次；也可确定发动时直接同步 `self.commit_skill()`。决定只能记录一次；grant 失效、Invocation 结束、重复决定或已提交主动 handler 再决定被 `RuleViolation` 拒绝。触发还可声明 `limit=OncePerTurn()`：框架在写机会前跳过已耗尽该 grant 计数的触发；`invoke` 接受或 `commit_skill` 时先写 `used_this_turn` 状态（归因同一 Invocation）再写 `committed`，拒绝、普通 `confirm`、只观察返回或无决定均不扣，提交后失败保留计数。该计数与同名主动 `OncePerTurn` 共用；运行时在 `set_phase_context` 进入新回合 id 时自动清除所有玩家上一回合的计数（不要求新回合角色是技能拥有者），夹具 `reset_turn_state` 仍可显式清零。它不是正式全量次数规则。触发 handler 不经这些原语时不会伪造 `committed`/`declined`，提交后抛错保留提交并写 `failed`。低层 `SkillContext` 另有 `decline_skill()`。「刚烈」的机会前资格由 `@trigger` 第三个参数 `DAMAGE_AFTER.where(...)` 声明，谓词只读且看到不可变 `Damage`；非目标、无来源、零伤害或已死亡不作为机会，其他玩家或刚烈自身造成的伤害不会凭空记录第二次机会。刚烈的已接受分支按 `opportunity→started→committed→completed` 记录，拒绝分支为 `opportunity→started→declined→completed`，决策位于 `started` 与对应决定之间；这是夹具行为，不冻结官方次数或时效。当前 `OncePerTurn` 的计数由引擎按回合标记自动过期，夹具循环也传入唯一 turn id；这仍不是完整次数规则引擎。
 
