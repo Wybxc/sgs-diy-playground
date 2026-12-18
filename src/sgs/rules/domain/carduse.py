@@ -245,6 +245,44 @@ class CardUseSettlement:
                 ledger.close_effect(effect)
 
 
+@contextmanager
+def open_committed_use(
+    ctx: RuleContext,
+    committed: CommittedCard,
+    user: PlayerId,
+    *,
+    targets: tuple[PlayerId, ...] = (),
+) -> Generator[CardUseSettlement, None, None]:
+    """Open a ``card_use`` frame and identity for an already committed card.
+
+    Response ``PLAY``/``USE`` commitments and forced Slash uses are committed
+    by earlier request code; this helper still gives them one standard frame
+    and identity lifecycle with optional nested effects. The caller moves the
+    committed materials to their final destination inside the block.
+    """
+
+    with ctx.resolutions.frame("card_use") as frame:
+        use = ctx.card_uses.open_use(committed.logical, user, targets=targets, resolution=frame.id)
+        yield CardUseSettlement(ctx, committed, use)
+
+
+@contextmanager
+def open_virtual_use(
+    ctx: RuleContext,
+    logical: LogicalCard,
+    user: PlayerId,
+    *,
+    targets: tuple[PlayerId, ...] = (),
+) -> Generator[CardUse, None, None]:
+    """Open a ``card_use`` frame and return the generated virtual ``CardUse``."""
+
+    if logical.generated_by is None or logical.materials:
+        msg = "a virtual generated use needs generated_by and no physical materials"
+        raise ValueError(msg)
+    with ctx.resolutions.frame("card_use") as frame:
+        yield ctx.card_uses.open_use(logical, user, targets=targets, resolution=frame.id)
+
+
 @asynccontextmanager
 async def settle_card_use(
     ctx: RuleContext,
@@ -312,5 +350,7 @@ __all__ = [
     "CardUseLedger",
     "CardUseSettlement",
     "card_use_ledger",
+    "open_committed_use",
+    "open_virtual_use",
     "settle_card_use",
 ]

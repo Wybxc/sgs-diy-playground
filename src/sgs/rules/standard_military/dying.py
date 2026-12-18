@@ -31,6 +31,7 @@ from sgs.rules.domain import (
     DyingRescue,
     RuleContext,
     RuleViolation,
+    open_committed_use,
 )
 from sgs.rules.domain.dying import die
 
@@ -107,25 +108,17 @@ async def resolve_basic_dying(
                 )
                 if response is not None:
                     chosen = response.logical.materials[0]
-                    ledger = ctx.card_uses
-                    with ctx.resolutions.frame("card_use") as use_frame:
-                        rescue_use = ledger.open_use(
-                            response.logical,
-                            rescuer,
-                            targets=(target,),
-                            resolution=use_frame.id,
-                        )
-                        with ctx.resolutions.frame("card_effect") as effect_frame:
-                            rescue_effect = ledger.open_effect(
-                                rescue_use, target=target, resolution=effect_frame.id
-                            )
+                    with open_committed_use(
+                        ctx, response, rescuer, targets=(target,)
+                    ) as rescue_settlement:
+                        rescue_use = rescue_settlement.use
+                        with rescue_settlement.effect(target=target) as rescue_effect:
                             recovery = await ctx.recover_health(
                                 target,
                                 1,
                                 reason="standard_military.basic/dying rescue recovery",
                                 actor=rescuer,
                             )
-                            ledger.close_effect(rescue_effect)
                         await engine.move_cards(
                             (chosen,),
                             ZoneRef(ZoneKind.DISCARD),

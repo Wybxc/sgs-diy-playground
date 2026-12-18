@@ -29,7 +29,15 @@ from .cardrequest import (
     request_response,
 )
 from .cards import RED_SUITS, SUIT_SYMBOLS, Suit, describe, is_red
-from .carduse import CardEffect, CardUse, CardUseLedger, CardUseSettlement, settle_card_use
+from .carduse import (
+    CardEffect,
+    CardUse,
+    CardUseLedger,
+    CardUseSettlement,
+    open_committed_use,
+    open_virtual_use,
+    settle_card_use,
+)
 from .context import RuleContext
 from .damage import (
     Damage,
@@ -125,6 +133,8 @@ __all__ = [
     "Suit",
     "describe",
     "is_red",
+    "open_committed_use",
+    "open_virtual_use",
     "option",
     "request_card",
     "request_response",

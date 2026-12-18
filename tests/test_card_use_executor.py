@@ -6,7 +6,15 @@ import pytest
 
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, ResolutionId
 from sgs.contracts.trace import EventRecord, ResolutionRecord
-from sgs.rules.domain import RuleContext, RuleViolation, settle_card_use
+from sgs.rules.domain import (
+    CardOperation,
+    LogicalCard,
+    RuleContext,
+    RuleViolation,
+    open_committed_use,
+    open_virtual_use,
+    settle_card_use,
+)
 from sgs.rules.standard_military.basic import PEACH, SLASH, BasicCardRules
 from tests.helpers import drive, enter_play
 from tests.test_standard_military_basic_rules import _runtime
@@ -131,3 +139,45 @@ def test_effect_context_closes_normally_but_leaves_pending_after_failure() -> No
     effect_id = observed[-1]
     assert context.card_uses.is_pending(context.card_uses.effect(effect_id))
     assert context.resolutions.stack == ()
+
+
+def test_open_committed_use_wraps_existing_commit_and_manages_effects() -> None:
+    runtime, _basic, _recorder, ids = _runtime({1: (PEACH,), 2: ()})
+    context = RuleContext.wrap(runtime)
+    runtime.state.players[P1].health = 3
+    peach = ids[1][0]
+    committed = drive(
+        runtime,
+        context.commit_card(P1, PEACH, (peach,), reason="test/external-commit"),
+    )
+
+    with open_committed_use(context, committed, P1, targets=(P1,)) as settlement:
+        assert settlement.committed == committed
+        assert settlement.use.logical == committed.logical
+        assert settlement.use.targets == (P1,)
+        assert settlement.use.resolution == ResolutionId(1)
+        with settlement.effect(target=P1) as effect:
+            assert context.card_uses.is_pending(effect)
+        assert not context.card_uses.is_pending(effect)
+        assert settlement.effects == [effect]
+    assert context.resolutions.stack == ()
+    assert context.card_uses.use(CardUseId(1)) == settlement.use
+
+
+def test_open_virtual_use_requires_generated_material_less_logical_card() -> None:
+    runtime, _basic, _recorder, _ids = _runtime({1: ("闪",), 2: ()})
+    context = RuleContext.wrap(runtime)
+    logical = LogicalCard("闪", CardOperation.PLAY, (), generated_by="八卦阵")
+
+    with open_virtual_use(context, logical, P1) as use:
+        assert use.logical == logical
+        assert use.targets == ()
+        assert use.resolution == ResolutionId(1)
+    assert context.resolutions.stack == ()
+
+    physical = LogicalCard("闪", CardOperation.PLAY, (CardId(1),))
+    with (
+        pytest.raises(ValueError, match="virtual generated use"),
+        open_virtual_use(context, physical, P1),
+    ):
+        raise AssertionError("invalid virtual use must not open a frame")

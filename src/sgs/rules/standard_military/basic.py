@@ -71,6 +71,7 @@ from sgs.rules.domain import (
     DamageOutcome,
     RecoveryOutcome,
     RuleViolation,
+    open_committed_use,
     settle_card_use,
 )
 from sgs.rules.domain.rulequery import RuleQuery
@@ -256,8 +257,6 @@ class BasicCardRules(ClosedPlayRules):
             if wine_bonus:
                 self._set_mark(user, "wine_pending", 0)
 
-        ledger = self.context.card_uses
-        resolutions = self.context.resolutions
         async with settle_card_use(
             self.context,
             player=user,
@@ -314,10 +313,8 @@ class BasicCardRules(ClosedPlayRules):
                     response_use = answered.virtual_use
                     if response is not None:
                         evade = response.logical.materials[0]
-                        with resolutions.frame("card_use") as play_frame:
-                            response_use = ledger.open_use(
-                                response.logical, target, resolution=play_frame.id
-                            )
+                        with open_committed_use(self.context, response, target) as play_settlement:
+                            response_use = play_settlement.use
                             await self._discard(evade, target, summary="Evade settled to discard")
                     forced = await self._resolve_guan_shi_axe(user, target, weapon)
                     if forced is not None:

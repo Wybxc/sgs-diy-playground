@@ -712,6 +712,16 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **验证与门禁。** 新增 `tests/test_card_use_executor.py` 3 项：`card_use` 帧打开先于 `cards_moved`/`card_committed` 且身份关联该帧；非法提交前检查不建帧、不登记 `CardUse`、不改状态；效果上下文正常关闭而异常退栈留下 pending 效果并关闭帧。既有基本牌/装备/锦囊/裁决回归全部通过；全套 **790 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
 
 
+### 76. 全部生产 CardUse 身份统一由领域助手打开（2026-12-18，生产领域能力，尚未准入）
+
+§75 的执行器覆盖顶层提交后，响应性 `PLAY`/`USE`（已由 `request_card` 提交）、八卦阵虚拟【闪】、借刀杀人强制【杀】与濒死救援仍手写 `open_use`/`open_effect`/`close_effect`。本次补齐领域助手并迁移剩余路径，使生产规则模块不再直接操作台账的打开/关闭原语。
+
+- **领域助手。** `sgs.rules.domain.carduse` 新增同步上下文管理器 `open_committed_use(ctx, committed, user, targets=())`，为已提交逻辑牌打开 `card_use` 结算帧并登记 `CardUse`，产出可调用 `effect()` 的 `CardUseSettlement`；`open_virtual_use(ctx, logical, user, targets=())` 校验 `generated_by` 非空且材料为空，打开 `card_use` 帧并返回虚拟 `CardUse`。两者与 `settle_card_use` 共用同一帧/身份/效果生命周期。
+- **迁移范围。** 响应性实体【闪】、【决斗】双方打出的【杀】、南蛮/万箭目标打出的【杀】/【闪】、【无懈可击】抵消链（含嵌套效果帧）、借刀杀人强制【杀】（含效果帧与武器流程）、濒死救援【桃】/【酒】与【八卦阵】虚拟【闪】全部改经上述助手；`standard_military` 模块内已无直接 `open_use`/`open_effect`/`close_effect` 调用，也未手写 `resolutions.frame`（伤害/濒死/回复帧由领域操作自身维护）。响应牌仍由 `request_card` 先提交、随后打开 `PLAY`/`USE` 帧，提交与身份的先后顺序保持不变，未在本条改变响应提议协议。
+- **边界。** 本次只统一打开/帧/效果生命周期与调用入口，不改变各响应窗口的候选发现、尝试型 offer 语义、完整 `CardRequest` 语境或完整 Prepare/Commit/Resolve 回滚。S0 未冻结与 0/130 门禁不变。
+- **验证与门禁。** `tests/test_card_use_executor.py` 新增 2 项（共 5 项）：已提交牌助手在帧内关联 `CardUse` 并正常关闭效果；虚拟助手接受无材料生成牌并在帧关闭后保留身份、拒绝非生成带材料逻辑牌且不建帧。既有全部回归通过；全套 **792 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
+
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。

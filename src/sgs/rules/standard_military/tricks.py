@@ -159,6 +159,7 @@ from sgs.rules.domain import (
     RecoveryOutcome,
     RuleViolation,
     describe,
+    open_committed_use,
     settle_card_use,
 )
 
@@ -670,21 +671,11 @@ class TrickCardRules(ClosedPlayRules):
             )
             if response is not None:
                 chosen = response.logical.materials[0]
-                resolutions = self.context.resolutions
-                with resolutions.frame("card_use") as use_frame:
-                    nullify_use = ledger.open_use(
-                        response.logical, responder, resolution=use_frame.id
-                    )
-                    with resolutions.frame("card_effect") as effect_frame:
-                        nullify_effect = ledger.open_effect(
-                            nullify_use,
-                            target_effect=target_effect.id,
-                            resolution=effect_frame.id,
-                        )
+                with open_committed_use(self.context, response, responder) as play_settlement:
+                    with play_settlement.effect(target_effect=target_effect.id) as nullify_effect:
                         nested_canceled, nested_uses = await self._resolve_nullification(
                             nullify_effect
                         )
-                        ledger.close_effect(nullify_effect)
                     effective = not nested_canceled
                     disposition = "takes effect" if effective else "is canceled"
                     await self._discard(
@@ -763,8 +754,6 @@ class TrickCardRules(ClosedPlayRules):
         """
 
         played: list[DuelSlash] = []
-        ledger = self.context.card_uses
-        resolutions = self.context.resolutions
         responder, other = target, user
         while True:
             response = await self.context.request_card(
@@ -785,8 +774,8 @@ class TrickCardRules(ClosedPlayRules):
                 )
                 return tuple(played), damage
             chosen = response.logical.materials[0]
-            with resolutions.frame("card_use") as play_frame:
-                play_use = ledger.open_use(response.logical, responder, resolution=play_frame.id)
+            with open_committed_use(self.context, response, responder) as play_settlement:
+                play_use = play_settlement.use
                 await self._discard(
                     chosen, responder, summary="Duel Slash played; settled to discard"
                 )
@@ -897,8 +886,6 @@ class TrickCardRules(ClosedPlayRules):
         targets finish.
         """
 
-        ledger = self.context.card_uses
-        resolutions = self.context.resolutions
         async with settle_card_use(
             self.context,
             player=user,
@@ -959,10 +946,10 @@ class TrickCardRules(ClosedPlayRules):
                         chosen: CardId | None = None
                         if response is not None:
                             chosen = response.logical.materials[0]
-                            with resolutions.frame("card_use") as play_frame:
-                                response_use = ledger.open_use(
-                                    response.logical, target, resolution=play_frame.id
-                                )
+                            with open_committed_use(
+                                self.context, response, target
+                            ) as play_settlement:
+                                response_use = play_settlement.use
                                 await self._discard(
                                     chosen, target, summary=response_discard_summary
                                 )
@@ -1425,19 +1412,13 @@ class TrickCardRules(ClosedPlayRules):
         """Resolve one Slash used by a Borrow Sword target against its victim."""
 
         state = self._state
-        ledger = self.context.card_uses
-        resolutions = self.context.resolutions
         physical = committed_slash.logical.materials[0]
         nature = slash_nature(committed_slash.logical.name)
-        with resolutions.frame("card_use") as use_frame:
-            use = ledger.open_use(
-                committed_slash.logical,
-                attacker,
-                targets=(victim,),
-                resolution=use_frame.id,
-            )
-            with resolutions.frame("card_effect") as effect_frame:
-                effect = ledger.open_effect(use, target=victim, resolution=effect_frame.id)
+        with open_committed_use(
+            self.context, committed_slash, attacker, targets=(victim,)
+        ) as use_settlement:
+            use = use_settlement.use
+            with use_settlement.effect(target=victim) as effect:
                 nature_changed_by: str | None = None
                 if weapon.changes_normal_slash_to_fire and committed_slash.logical.name == "杀":
                     accepted = await self.context.confirm(
@@ -1466,9 +1447,7 @@ class TrickCardRules(ClosedPlayRules):
                 loss_recovery: RecoveryOutcome | None = None
                 evaded = False
                 bagua: BaguaJudgment | None = None
-                if invalidated_by is not None:
-                    ledger.close_effect(effect)
-                else:
+                if invalidated_by is None:
                     answered = await self._request_evade(
                         victim,
                         prompt="是否打出一张【闪】抵消此【杀】？",
@@ -1484,10 +1463,10 @@ class TrickCardRules(ClosedPlayRules):
                     if evaded:
                         if response is not None:
                             evade_card = response.logical.materials[0]
-                            with resolutions.frame("card_use") as play_frame:
-                                response_use = ledger.open_use(
-                                    response.logical, victim, resolution=play_frame.id
-                                )
+                            with open_committed_use(
+                                self.context, response, victim
+                            ) as play_settlement:
+                                response_use = play_settlement.use
                                 await self._discard(
                                     evade_card,
                                     victim,
@@ -1511,9 +1490,6 @@ class TrickCardRules(ClosedPlayRules):
                             discarded_mount = await self._resolve_qilin_bow_mount_discard(
                                 attacker, victim, weapon, damage
                             )
-                            ledger.close_effect(effect)
-                        else:
-                            ledger.close_effect(effect)
                     else:
                         prevention = await self._resolve_hanbing_sword_prevention(
                             attacker, victim, weapon
@@ -1521,7 +1497,6 @@ class TrickCardRules(ClosedPlayRules):
                         if prevention is not None:
                             discarded_cards, loss_recovery = prevention
                             prevented_by = "寒冰剑"
-                            ledger.close_effect(effect)
                         else:
                             bonus = 0
                             if weapon.empty_hand_slash_bonus and not state.hand(victim):
@@ -1537,7 +1512,6 @@ class TrickCardRules(ClosedPlayRules):
                             discarded_mount = await self._resolve_qilin_bow_mount_discard(
                                 attacker, victim, weapon, damage
                             )
-                            ledger.close_effect(effect)
             await self._discard(
                 physical, attacker, summary="Borrow Sword Slash resolved; settled to discard"
             )

@@ -35,6 +35,7 @@ from sgs.rules.domain import (
     RuleContext,
     RuleViolation,
     describe,
+    open_virtual_use,
     request_response,
 )
 from sgs.rules.domain.cards import is_red
@@ -292,17 +293,17 @@ class BaguaResponseOffer:
         self.judgment = BaguaJudgment(player, armor_card, judged.id, red, red)
         if not red:
             return ResponseOutcome(ResponseStatus.ATTEMPT_FAILED)
-        with ctx.resolutions.frame("card_use") as use_frame:
-            virtual_use = ctx.card_uses.open_use(
-                LogicalCard(
-                    "闪",
-                    CardOperation.PLAY,
-                    (),
-                    generated_by="八卦阵",
-                ),
-                player,
-                resolution=use_frame.id,
-            )
+        with open_virtual_use(
+            ctx,
+            LogicalCard(
+                "闪",
+                CardOperation.PLAY,
+                (),
+                generated_by="八卦阵",
+            ),
+            player,
+        ) as virtual_use:
+            pass
         return ResponseOutcome(ResponseStatus.GENERATED, virtual_use=virtual_use)
 
 
