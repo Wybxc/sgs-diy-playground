@@ -13,7 +13,7 @@ from sgs.rules.standard_military.basic import (
     BasicUseOutcome,
     BasicUseStatus,
 )
-from sgs.rules.standard_military.tricks import FIRE_ATTACK
+from sgs.rules.standard_military.tricks import IRON_CHAIN
 from sgs.rules.standard_military.usage import (
     UseCardRequest,
     UsePermission,
@@ -66,9 +66,9 @@ def test_use_card_executes_fresh_slash_request_with_shared_identities() -> None:
 
 
 def test_use_card_rejects_unregistered_card_name_before_commit() -> None:
-    runtime, rules, _recorder, ids = _runtime({1: (FIRE_ATTACK,), 2: ()})
+    runtime, rules, _recorder, ids = _runtime({1: (IRON_CHAIN,), 2: ()})
     state = runtime.state
-    fire_attack = ids[1][0]
+    iron_chain = ids[1][0]
     enter_play(runtime, 1, 1)
 
     with pytest.raises(BasicRuleViolation, match="no production card-use rule"):
@@ -78,15 +78,15 @@ def test_use_card_rejects_unregistered_card_name_before_commit() -> None:
                 rules,
                 UseCardRequest(
                     user=P1,
-                    name=FIRE_ATTACK,
-                    materials=(fire_attack,),
+                    name=IRON_CHAIN,
+                    materials=(iron_chain,),
                     targets=(P2,),
-                    reason="standard_military.tricks/use-Fire-Attack",
+                    reason="standard_military.tricks/use-Iron-Chain",
                 ),
             ),
         )
 
-    assert state.hand(P1) == (fire_attack,)
+    assert state.hand(P1) == (iron_chain,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
     assert state.invariant_violations() == []

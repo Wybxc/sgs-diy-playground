@@ -10,7 +10,7 @@ from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import DecisionRecord, EventRecord
 from sgs.engine.scheduler import TurnScheduler
 from sgs.engine.state import ZoneKind, ZoneRef
-from sgs.rules.domain import CardOperation
+from sgs.rules.domain import CardOperation, DamageNature
 from sgs.rules.standard_military.actions import (
     EndPlay,
     describe_play_action,
@@ -26,12 +26,14 @@ from sgs.rules.standard_military.tricks import (
     ARCHERY,
     DISMANTLE,
     DUEL,
+    FIRE_ATTACK,
     INSIGHT,
     PEACH_GARDEN,
     SAVAGE,
     SNATCH,
     ArcheryUseOutcome,
     AreaTrickUseOutcome,
+    FireAttackUseOutcome,
     PeachGardenUseOutcome,
     SavageUseOutcome,
     TrickCardArea,
@@ -774,4 +776,147 @@ def test_run_game_can_select_dismantle_action_and_finish_play_phase() -> None:
     assert selected and play_labels[1][0] == "结束出牌"
     assert state.hand(P2) == ()
     assert target_card in state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    assert state.invariant_violations() == []
+
+
+def test_fire_attack_action_proposes_hand_holders_and_settles_through_use_card() -> None:
+    runtime, rules, _recorder, ids = _runtime(
+        {1: (FIRE_ATTACK, PEACH), 2: (PEACH,), 3: ()}, seats=(1, 2, 3)
+    )
+    state = runtime.state
+    fire, _own_peach = ids[1]
+    target_card = ids[2][0]
+    matching = next(
+        card.id
+        for card in (state.cards[item] for item in state.cards_in(ZoneRef(ZoneKind.DECK)))
+        if card.suit == state.cards[target_card].suit
+    )
+    state.move_cards((matching,), ZoneRef(ZoneKind.HAND, P1))
+    enter_play(runtime, 1, 1)
+
+    actions = tuple(generate_play_actions(rules, P1).iter_actions())
+    fire_requests = [
+        action
+        for action in actions
+        if isinstance(action, UseCardRequest) and action.name == FIRE_ATTACK
+    ]
+    assert [request.targets for request in fire_requests] == [(P1,), (P2,)]
+    assert all(request.materials == (fire,) for request in fire_requests)
+    target_request = fire_requests[1]
+    assert "seat-2" in describe_play_action(rules, target_request)
+
+    execution = drive(runtime, use_card(rules, target_request))
+    outcome = execution.outcome
+    assert isinstance(outcome, FireAttackUseOutcome)
+    assert outcome.status is TrickUseStatus.DAMAGED
+    assert outcome.revealed == target_card
+    assert outcome.discarded is not None
+    assert outcome.damage is not None and outcome.damage.nature is DamageNature.FIRE
+    assert outcome.committed == execution.committed and outcome.use == execution.use
+    assert state.players[P2].health == 3
+    assert fire in state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    assert outcome.discarded in state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+
+
+def test_fire_attack_plan_rejects_invalid_targets_and_operations_before_commit() -> None:
+    runtime, rules, recorder, ids = _runtime(
+        {1: (FIRE_ATTACK,), 2: (PEACH,), 3: ()}, seats=(1, 2, 3)
+    )
+    state = runtime.state
+    fire = ids[1][0]
+    enter_play(runtime, 1, 1)
+    before = state.snapshot()
+    records_before = len(recorder.records)
+
+    cases = (
+        (
+            UseCardRequest(
+                user=P1,
+                name=FIRE_ATTACK,
+                materials=(fire,),
+                targets=(P3,),
+                reason="standard_military.tricks/use-Fire-Attack",
+            ),
+            "must have a hand card",
+        ),
+        (
+            UseCardRequest(
+                user=P1,
+                name=FIRE_ATTACK,
+                materials=(fire,),
+                targets=(P2, P3),
+                reason="standard_military.tricks/use-Fire-Attack",
+            ),
+            "must target exactly one",
+        ),
+        (
+            UseCardRequest(
+                user=P1,
+                name=FIRE_ATTACK,
+                materials=(fire,),
+                targets=(P2,),
+                operation=CardOperation.PLAY,
+                reason="standard_military.tricks/use-Fire-Attack",
+            ),
+            "requires the USE operation",
+        ),
+    )
+    for request, message in cases:
+        with pytest.raises(BasicRuleViolation, match=message):
+            drive(runtime, use_card(rules, request))
+    assert state.snapshot() == before and len(recorder.records) == records_before
+    assert state.hand(P1) == (fire,)
+
+
+def test_run_game_can_select_fire_attack_action_and_finish_play_phase() -> None:
+    selected = False
+    play_labels: list[tuple[str, ...]] = []
+
+    def chooser(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        nonlocal selected
+        assert observation.observer == request.context.player
+        reason = request.context.reason
+        if reason == "standard_military.tricks/fire_attack_reveal":
+            return pick(view.options[0].handle)
+        if reason == "standard_military.tricks/fire_attack_discard":
+            return Selection("some", items=(pick(view.children[0].options[0].handle),))
+        assert reason == PLAY_ACTION_REASON
+        labels = tuple(option.label for option in view.options)
+        play_labels.append(labels)
+        if not selected:
+            for option in view.options:
+                if option.label.startswith("使用「火攻」") and "seat-2" in option.label:
+                    selected = True
+                    return pick(option.handle)
+            raise AssertionError(f"Fire Attack action missing from {labels}")
+        for option in view.options:
+            if option.label == "结束出牌":
+                return pick(option.handle)
+        raise AssertionError(f"EndPlay missing from {labels}")
+
+    runtime, _basic, _recorder, ids = _runtime(
+        {1: (FIRE_ATTACK, PEACH), 2: (PEACH,)},
+        seats=(1, 2),
+        policies={P1: ScriptedPolicy(chooser), P2: ScriptedPolicy(chooser)},
+    )
+    state = runtime.state
+    target_card = ids[2][0]
+    matching = next(
+        card.id
+        for card in (state.cards[item] for item in state.cards_in(ZoneRef(ZoneKind.DECK)))
+        if card.suit == state.cards[target_card].suit
+    )
+    state.move_cards((matching,), ZoneRef(ZoneKind.HAND, P1))
+    runtime.scheduler = TurnScheduler(
+        PRODUCTION_PHASES, (P1, P2), lambda player: state.players[player].alive
+    )
+
+    result = drive(runtime, run_game(runtime, max_phases=3))
+
+    assert result.stop_reason == "max_phases"
+    assert result.phases_played == 3 and result.actions_taken == 1
+    assert selected and play_labels[1][0] == "结束出牌"
+    assert state.players[P2].health == 3
     assert state.invariant_violations() == []
