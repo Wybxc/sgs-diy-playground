@@ -104,11 +104,18 @@ def _decode_after(event: GameEvent) -> Damage:
     return Damage.from_event(event)
 
 
+def _decode_event(event: GameEvent) -> GameEvent:
+    return event
+
+
 # Qualify the opening damage.before window from its initial immutable proposal.
 DAMAGE_BEFORE: EventPattern[DamageProposal] = EventPattern(
     DamageTiming.BEFORE.value, _decode_before
 )
 # Qualify the final damage.after window from its immutable damage fact.
 DAMAGE_AFTER: EventPattern[Damage] = EventPattern(DamageTiming.AFTER.value, _decode_after)
+# Phase lifecycle windows carry the public phase event itself for predicates.
+PHASE_START: EventPattern[GameEvent] = EventPattern("phase.start", _decode_event)
+PHASE_END: EventPattern[GameEvent] = EventPattern("phase.end", _decode_event)
 
-__all__ = ["DAMAGE_AFTER", "DAMAGE_BEFORE", "EventPattern"]
+__all__ = ["DAMAGE_AFTER", "DAMAGE_BEFORE", "PHASE_END", "PHASE_START", "EventPattern"]
