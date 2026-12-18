@@ -40,6 +40,7 @@ NULLIFY_REASON = "standard_military.tricks/nullify"
 BORROW_SLASH_REASON = "standard_military.tricks/borrow_sword_slash"
 BORROW_EVADE_REASON = "standard_military.tricks/borrow_sword_evade"
 QILIN_REASON = "standard_military.weapon/qilin_bow"
+ZHUQUE_REASON = "standard_military.weapon/zhuque_fan"
 FORGED = "forged"
 
 
@@ -53,6 +54,7 @@ class BorrowResponder:
         self.evade_script: list[tuple[PlayerId, CardId | str | None]] = []
         self.bagua_answers: list[bool] = []
         self.qilin_answers: list[bool] = []
+        self.zhuque_answers: list[bool] = []
         self.asked: list[tuple[PlayerId, str]] = []
         self.views: list[ChoiceView] = []
 
@@ -72,6 +74,11 @@ class BorrowResponder:
             assert choice.kind == "options"
             assert [option.label for option in choice.options] == ["发动麒麟弓", "不发动"]
             accepted = self.qilin_answers.pop(0)
+            return pick(choice.options[0 if accepted else 1].handle)
+        if reason == ZHUQUE_REASON:
+            assert choice.kind == "options"
+            assert [option.label for option in choice.options] == ["发动朱雀羽扇", "不发动"]
+            accepted = self.zhuque_answers.pop(0)
             return pick(choice.options[0 if accepted else 1].handle)
         if reason == NULLIFY_REASON:
             script = self.nullify_script

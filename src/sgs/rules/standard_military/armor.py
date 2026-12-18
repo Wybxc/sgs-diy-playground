@@ -34,6 +34,7 @@ from typing import Any
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import Card, GameState, ZoneKind, ZoneRef
 from sgs.rules.domain.cards import is_red
+from sgs.rules.domain.damage import DamageNature
 
 from . import BASELINE
 from .geometry import printed_equipment_kind
@@ -346,17 +347,23 @@ def equipped_bagua_card(state: GameState, player: PlayerId) -> CardId | None:
     return matches[0]
 
 
-def armor_invalidates_slash(armor: EquippedArmor, card: Card) -> bool:
+def armor_invalidates_slash(
+    armor: EquippedArmor, card: Card, *, nature: DamageNature | None = None
+) -> bool:
     """Whether this candidate armor makes the physical Slash card ineffective.
 
     仁王盾 checks the physical suit colour for any Slash face whose printed
-    name is 「杀」. 藤甲 checks only the normal face (physical name 「杀」).
+    name is 「杀」. 藤甲 checks only a normal Slash: physical name 「杀」 and,
+    when an effective ``nature`` is supplied (for example after 朱雀羽扇
+    changes the nature to fire), that effective nature must be normal too.
     Virtual cards and AOE are outside this function's prototype scope.
     """
 
     if armor.invalidates_black_slash and not is_red(card):
         return True
-    return armor.invalidates_normal_slash and card.name == "杀"
+    if not armor.invalidates_normal_slash or card.name != "杀":
+        return False
+    return nature is None or nature is DamageNature.NORMAL
 
 
 def armor_invalidates_area_trick(armor: EquippedArmor, name: str) -> bool:

@@ -106,9 +106,11 @@ claim. It implements only the following closed behavior:
   actually uses one, it opens its own ``CardUse``/effect frames and resolves
   against the victim (whose equipped 仁王盾/藤甲 may invalidate the Slash
   unless the attacker's 青釭剑 ignores the victim's armor; otherwise its Evade
-  request includes an equipped 八卦阵 unless ignored; damage uses the printed
-  Slash nature and the attacker's 古锭刀 handless target bonus, never the
-  attacker's Wine or per-turn Slash limit), then settles to discard. If
+  request includes an equipped 八卦阵 unless ignored; an attacker's equipped
+  朱雀羽扇 may change a normal Slash to fire before armor checks; damage uses
+  the resulting Slash nature and the attacker's 古锭刀 handless target bonus,
+  never the attacker's Wine or per-turn Slash limit; the attacker's 麒麟弓 may
+  discard one victim mount after positive damage), then settles to discard. If
   the target declines or has no Slash, the equipped weapon card is moved
   into the user's hand instead. The trick settles to discard last;
 * a physical ``过河拆桥`` targets one other living player with positive
@@ -449,7 +451,9 @@ class ForcedSlash:
     physical Evade or a red 八卦阵 judgment avoided it; ``response_use`` is
     present only for a physical Evade. ``damage`` records the damage dealt to
     the victim when not evaded; ``discarded_mount`` records a victim mount
-    actually discarded by the attacker's equipped 麒麟弓 after positive damage.
+    actually discarded by the attacker's equipped 麒麟弓 after positive damage;
+    ``nature_changed_by`` is ``"朱雀羽扇"`` when that weapon changed this
+    normal Slash's effective nature to fire (otherwise ``None``).
     """
 
     attacker: PlayerId
@@ -464,6 +468,7 @@ class ForcedSlash:
     damage: DamageOutcome | None = None
     invalidated_by: str | None = None
     discarded_mount: CardId | None = None
+    nature_changed_by: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1467,11 +1472,23 @@ class TrickCardRules(ClosedPlayRules):
             )
             with resolutions.frame("card_effect") as effect_frame:
                 effect = ledger.open_effect(use, target=victim, resolution=effect_frame.id)
+                nature_changed_by: str | None = None
+                if weapon.changes_normal_slash_to_fire and committed_slash.logical.name == "杀":
+                    accepted = await self.context.confirm(
+                        attacker,
+                        "是否发动【朱雀羽扇】将普通【杀】改为火【杀】？",
+                        reason="standard_military.weapon/zhuque_fan",
+                        accept_label="发动朱雀羽扇",
+                        decline_label="不发动",
+                    )
+                    if accepted:
+                        nature = DamageNature.FIRE
+                        nature_changed_by = "朱雀羽扇"
                 ignores_target_armor = weapon.ignores_target_armor
                 invalidated_by = (
                     None
                     if ignores_target_armor
-                    else armor_invalidates_slash_card(state, victim, physical)
+                    else armor_invalidates_slash_card(state, victim, physical, nature=nature)
                 )
                 response: CommittedCard | None = None
                 response_use: CardUse | None = None
@@ -1540,6 +1557,7 @@ class TrickCardRules(ClosedPlayRules):
                 damage=damage,
                 invalidated_by=invalidated_by,
                 discarded_mount=discarded_mount,
+                nature_changed_by=nature_changed_by,
             )
 
     async def use_borrow_sword(

@@ -66,17 +66,24 @@ PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
     "诸葛连弩": "weapon",
     "青釭剑": "weapon",
     "麒麟弓": "weapon",
+    "朱雀羽扇": "weapon",
     **{name: (printed_mount_kind(name) or "mount") for name in candidate_mount_names()},
 }
 
 
-def armor_invalidates_slash_card(state: GameState, target: PlayerId, card: CardId) -> str | None:
+def armor_invalidates_slash_card(
+    state: GameState,
+    target: PlayerId,
+    card: CardId,
+    *,
+    nature: DamageNature | None = None,
+) -> str | None:
     """Return the equipped armor name that invalidates this physical Slash."""
 
     armor = equipped_production_armor(state, target)
     if armor is None:
         return None
-    return armor.name if armor_invalidates_slash(armor, state.cards[card]) else None
+    return armor.name if armor_invalidates_slash(armor, state.cards[card], nature=nature) else None
 
 
 def armor_invalidates_area_trick_card(state: GameState, target: PlayerId, name: str) -> str | None:
@@ -169,7 +176,8 @@ class ClosedPlayRules:
                 msg = (
                     "this production slice does not implement equipment other than one "
                     "supported armor (八卦阵/仁王盾/藤甲/白银狮子), one supported weapon "
-                    "(古锭刀/诸葛连弩/青釭剑/麒麟弓), one offensive and one defensive mount, "
+                    "(古锭刀/诸葛连弩/青釭剑/麒麟弓/朱雀羽扇), one offensive and one defensive "
+                    "mount, "
                     "judgment-area or removed-zone card behavior"
                 )
                 raise self.violation(msg)

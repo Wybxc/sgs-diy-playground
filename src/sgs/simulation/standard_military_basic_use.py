@@ -17,9 +17,12 @@ implements only a narrow, fail-closed subset:
   damage that owner receives (typed thunder is unchanged). 八卦阵 belongs to
   the target and, when that owner needs a 闪 in response to a Slash, offers an
   optional judgment; a red judged card yields a virtual 闪 without consuming
-  or requiring a hand card, while black does not itself evade. Other armor
-  effects, skills, chained elemental transmission, other weapon effects or
-  extra targets are absent;
+  or requiring a hand card, while black does not itself evade. Candidate
+  青釭剑 makes its wearer's Slash ignore target armor, 麒麟弓 offers an
+  optional discard of one target mount after positive damage, and 朱雀羽扇
+  offers to change a normal Slash's nature to fire before armor checks. Other
+  armor effects, skills, chained elemental transmission, other weapon effects
+  or extra targets are absent;
 * for a Slash not invalidated by candidate armor, an equipped candidate 八卦阵
   first lets its owner decline or accept a real domain judgment (when the
   shared judgment operation can supply a card). If red it produces the
@@ -68,9 +71,10 @@ implements only a narrow, fail-closed subset:
   prototype actions are rejected. No skills, lord selection, role dealing
   randomization or formal mode runtime;
 * ``use_equip`` may place a real printed mount or an executable candidate
-  weapon (诸葛连弩, 古锭刀, 青釭剑 or 麒麟弓) or armor (八卦阵, 仁王盾 or 藤甲)
-  from the user's hand into an empty printed slot in their equipment zone. Other weapons
-  (including 麒麟弓), armor (白银狮子), treasures, replacement and every
+  weapon (诸葛连弩, 古锭刀, 青釭剑, 麒麟弓 or 朱雀羽扇) or armor (八卦阵, 仁王盾
+  or 藤甲) from the user's hand into an empty printed slot in their equipment
+  zone. Other weapons
+  (including 寒冰剑), armor (白银狮子), treasures, replacement and every
   unimplemented equipment effect are rejected. Candidate directional distance
   and supported printed attack range affect Slash targeting; 顺手牵羊 still
   uses candidate distance only. Target-owned armor only can cause an
@@ -313,6 +317,7 @@ class BasicUseResult:
     target_hand_card: CardId | None = None
     bagua_judgment: BaguaJudgment | None = None
     discarded_mount: CardId | None = None
+    nature_changed_by: str | None = None
 
 
 def alive_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -777,7 +782,7 @@ class BasicUsePrototype:
                         raise UseRejected(
                             "equipment effects are outside this prototype slice; only passive "
                             "candidate mounts, self-contained candidate weapons "
-                            "诸葛连弩/古锭刀/青釭剑/麒麟弓 and candidate armors "
+                            "诸葛连弩/古锭刀/青釭剑/麒麟弓/朱雀羽扇 and candidate armors "
                             "八卦阵/仁王盾/藤甲 are supported"
                         )
                 try:
@@ -981,10 +986,26 @@ class BasicUsePrototype:
             reason="basic-use prototype: commit Slash use",
             actor=user,
         )
+        nature = _SLASH_DAMAGE_NATURE[self.state.cards[card].name]
+        nature_changed_by: str | None = None
+        if (
+            weapon is not None
+            and weapon.changes_normal_slash_to_fire
+            and self.state.cards[card].name == SLASH
+            and await self.context.confirm(
+                user,
+                "是否发动【朱雀羽扇】将普通【杀】改为火【杀】？",
+                reason="standard_military.prototype/zhuque_fan",
+                accept_label="发动朱雀羽扇",
+                decline_label="不发动",
+            )
+        ):
+            nature = DamageNature.FIRE
+            nature_changed_by = "朱雀羽扇"
         if (
             not ignores_target_armor
             and armor is not None
-            and armor_invalidates_slash(armor, self.state.cards[card])
+            and armor_invalidates_slash(armor, self.state.cards[card], nature=nature)
         ):
             await self.runtime.move_cards(
                 (card,),
@@ -992,7 +1013,13 @@ class BasicUsePrototype:
                 reason=f"basic-use prototype: candidate {armor.name} makes Slash ineffective",
                 actor=user,
             )
-            return BasicUseResult("invalidated", user, card, (target,))
+            return BasicUseResult(
+                "invalidated",
+                user,
+                card,
+                (target,),
+                nature_changed_by=nature_changed_by,
+            )
 
         bagua_judgment: BaguaJudgment | None = None
         if not ignores_target_armor and armor is not None and armor.optional_judgment_evade:
@@ -1045,6 +1072,7 @@ class BasicUsePrototype:
                             card,
                             (target,),
                             bagua_judgment=bagua_judgment,
+                            nature_changed_by=nature_changed_by,
                         )
 
         evades = tuple(
@@ -1086,6 +1114,7 @@ class BasicUsePrototype:
                 (target,),
                 response_card=chosen,
                 bagua_judgment=bagua_judgment,
+                nature_changed_by=nature_changed_by,
             )
 
         amount = 2 if bonus else 1
@@ -1094,7 +1123,6 @@ class BasicUsePrototype:
             # about to be dealt by this Slash; armor invalidation and a played
             # Evade have already returned above.
             amount += weapon.empty_hand_slash_bonus
-        nature = _SLASH_DAMAGE_NATURE[self.state.cards[card].name]
         if not ignores_target_armor and armor is not None and nature is DamageNature.FIRE:
             # Only the armor worn by the receiving target can add fire damage.
             amount += armor.fire_damage_bonus
@@ -1163,6 +1191,7 @@ class BasicUsePrototype:
             damage=damage,
             bagua_judgment=bagua_judgment,
             discarded_mount=discarded_mount,
+            nature_changed_by=nature_changed_by,
         )
 
     async def use_duel(self, user: PlayerId, card: CardId, target: PlayerId) -> BasicUseResult:
@@ -1442,7 +1471,8 @@ class BasicUsePrototype:
 
         Requires the living user's own entered play phase and a real physical
         candidate mount (赤兔/大宛/紫骍 offensive or 的卢/绝影/爪黄飞电/骅骝
-        defensive), supported candidate weapon (诸葛连弩, 古锭刀, 青釭剑 or 麒麟弓) or
+        defensive), supported candidate weapon (诸葛连弩, 古锭刀, 青釭剑, 麒麟弓 or 朱雀羽扇)
+        or
         supported candidate armor (八卦阵, 仁王盾 or 藤甲) in hand. The
         corresponding printed slot must be empty: replacement is not
         implemented. The physical card moves directly from hand to the public

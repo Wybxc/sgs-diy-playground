@@ -114,6 +114,8 @@ def test_bagua_renwang_and_vine_profiles_are_supported_with_narrow_candidate_pur
     assert not armor_invalidates_slash(renwang, fire)
 
     assert armor_invalidates_slash(vine, red_normal)
+    assert armor_invalidates_slash(vine, red_normal, nature=DamageNature.NORMAL)
+    assert not armor_invalidates_slash(vine, red_normal, nature=DamageNature.FIRE)
     assert armor_invalidates_slash(vine, black_normal)
     assert not armor_invalidates_slash(vine, fire)
     assert not armor_invalidates_slash(vine, thunder)

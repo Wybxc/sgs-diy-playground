@@ -62,11 +62,14 @@ def _equipment(table: Any, player: PlayerId) -> tuple[int, ...]:
 
 
 def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles() -> None:
-    assert candidate_weapon_names() == frozenset({"诸葛连弩", "古锭刀", "青釭剑", "麒麟弓"})
+    assert candidate_weapon_names() == frozenset(
+        {"诸葛连弩", "古锭刀", "青釭剑", "麒麟弓", "朱雀羽扇"}
+    )
     assert is_supported_candidate_weapon("诸葛连弩")
     assert is_supported_candidate_weapon("古锭刀")
     assert is_supported_candidate_weapon("青釭剑")
     assert is_supported_candidate_weapon("麒麟弓")
+    assert is_supported_candidate_weapon("朱雀羽扇")
     assert not is_supported_candidate_weapon("寒冰剑")
     assert not is_supported_candidate_weapon("八卦阵")
 
@@ -79,6 +82,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             empty_hand_slash_bonus=0,
             ignores_target_armor=False,
             discards_mount_on_slash_damage=False,
+            changes_normal_slash_to_fire=False,
         ),
         "古锭刀": EquippedWeapon(
             "古锭刀",
@@ -87,6 +91,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             empty_hand_slash_bonus=1,
             ignores_target_armor=False,
             discards_mount_on_slash_damage=False,
+            changes_normal_slash_to_fire=False,
         ),
         "青釭剑": EquippedWeapon(
             "青釭剑",
@@ -95,6 +100,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             empty_hand_slash_bonus=0,
             ignores_target_armor=True,
             discards_mount_on_slash_damage=False,
+            changes_normal_slash_to_fire=False,
         ),
         "麒麟弓": EquippedWeapon(
             "麒麟弓",
@@ -103,6 +109,16 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
             empty_hand_slash_bonus=0,
             ignores_target_armor=False,
             discards_mount_on_slash_damage=True,
+            changes_normal_slash_to_fire=False,
+        ),
+        "朱雀羽扇": EquippedWeapon(
+            "朱雀羽扇",
+            4,
+            ignores_slash_limit=False,
+            empty_hand_slash_bonus=0,
+            ignores_target_armor=False,
+            discards_mount_on_slash_damage=False,
+            changes_normal_slash_to_fire=True,
         ),
     }
     for name, profile in expected.items():
@@ -113,7 +129,7 @@ def test_only_crossbow_and_guding_expose_complete_executable_candidate_profiles(
         assert equipped_weapon(table.state, P1) == profile
         assert candidate_attack_range(table.state, P1).attack_range == profile.attack_range
 
-    # Printed range remains queryable for every weapon, but only the four
+    # Printed range remains queryable for every weapon, but only the five
     # completely modeled effects are executable candidates.
     unsupported = _table(players=4)
     bow = _one(deck, "寒冰剑")
@@ -514,3 +530,37 @@ def test_prototype_qilin_bow_offers_optional_target_mount_discard_after_damage()
     assert _equipment(table, P2) == ()
     assert _discard(table) == (mount.id, slash.id)
     assert seen == ["standard_military.prototype/qilin_bow"]
+
+
+def test_prototype_zhuque_fan_changes_normal_slash_to_fire_against_vine_armor() -> None:
+    deck = build_target_deck()
+    fan = _one(deck, "朱雀羽扇")
+    slash = _one(deck, SLASH)
+    vine = _one(deck, "藤甲")
+    seen: list[str] = []
+
+    def choose_fan(
+        observation: Observation, request: DecisionRequest, choice: ChoiceView
+    ) -> Selection:
+        del observation
+        assert request.context.reason == "standard_military.prototype/zhuque_fan"
+        assert choice.kind == "options"
+        assert [option.label for option in choice.options] == ["发动朱雀羽扇", "不发动"]
+        seen.append(request.context.reason)
+        return pick(choice.options[0].handle)
+
+    table = _table(choose_fan)
+    _give(table, P1, fan, slash)
+    table.state.move_cards((vine.id,), ZoneRef(ZoneKind.EQUIPMENT, P2))
+    table.enter_play(1, P1)
+    assert drive(table.runtime, table.use_equip(P1, fan.id)).status == "equipped"
+
+    outcome = drive(table.runtime, table.use_slash(P1, slash.id, P2))
+
+    assert outcome.status == "damaged" and outcome.damage is not None
+    assert outcome.nature_changed_by == "朱雀羽扇"
+    assert (outcome.damage.requested, outcome.damage.dealt) == (2, 2)
+    assert outcome.damage.nature is DamageNature.FIRE
+    assert table.state.players[P2].health == 2
+    assert _discard(table) == (slash.id,)
+    assert seen == ["standard_military.prototype/zhuque_fan"]

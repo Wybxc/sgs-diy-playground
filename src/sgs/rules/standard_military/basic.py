@@ -32,7 +32,9 @@ rules below and rejects any table state or request outside them:
   damage. An equipped 麒麟弓 extends attack range to 5 and, after its owner's
   Slash deals positive damage, offers the owner an optional confirm to discard
   one mount card from the target's equipment zone (choosing among two mounts
-  when both are present);
+  when both are present). An equipped 朱雀羽扇 offers the owner an optional
+  confirm on a normal physical Slash to change its effective nature to fire
+  (skipping 藤甲's normal-Slash invalidation and gaining its fire bonus);
 * method-1 ``酒`` and play-phase ``桃`` as described by the normalized
   ``sn=121`` specification follow the same commit-first path. Wine may be used
   once per turn and arms this turn's next committed Slash, even if that Slash
@@ -132,7 +134,9 @@ class BasicUseOutcome:
     otherwise zero; ``weapon_bonus`` reports the points actually added by an
     equipped 古锭刀 to a damage-dealing Slash against a handless target.
     ``discarded_mount`` is the target mount card actually discarded by an
-    equipped 麒麟弓 after positive Slash damage (otherwise ``None``). These are
+    equipped 麒麟弓 after positive Slash damage (otherwise ``None``).
+    ``nature_changed_by`` is ``"朱雀羽扇"`` when that weapon changed this
+    normal Slash's effective nature to fire (otherwise ``None``). These are
     observations of this slice, not extra events.
     """
 
@@ -151,6 +155,7 @@ class BasicUseOutcome:
     weapon_bonus: int = 0
     invalidated_by: str | None = None
     discarded_mount: CardId | None = None
+    nature_changed_by: str | None = None
 
 
 def seat_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -248,11 +253,23 @@ class BasicCardRules(ClosedPlayRules):
             )
             with resolutions.frame("card_effect") as effect_frame:
                 effect = ledger.open_effect(use, target=target, resolution=effect_frame.id)
+                nature_changed_by: str | None = None
+                if weapon is not None and weapon.changes_normal_slash_to_fire and face == SLASH:
+                    accepted = await self.context.confirm(
+                        user,
+                        "是否发动【朱雀羽扇】将普通【杀】改为火【杀】？",
+                        reason="standard_military.weapon/zhuque_fan",
+                        accept_label="发动朱雀羽扇",
+                        decline_label="不发动",
+                    )
+                    if accepted:
+                        nature = DamageNature.FIRE
+                        nature_changed_by = "朱雀羽扇"
                 ignores_target_armor = weapon is not None and weapon.ignores_target_armor
                 invalidated_by = (
                     None
                     if ignores_target_armor
-                    else armor_invalidates_slash_card(state, target, card)
+                    else armor_invalidates_slash_card(state, target, card, nature=nature)
                 )
                 answered = None
                 response: CommittedCard | None = None
@@ -267,6 +284,7 @@ class BasicCardRules(ClosedPlayRules):
                         (effect,),
                         wine_bonus=wine_bonus,
                         invalidated_by=invalidated_by,
+                        nature_changed_by=nature_changed_by,
                     )
                 else:
                     answered = await self._request_evade(
@@ -298,6 +316,7 @@ class BasicCardRules(ClosedPlayRules):
                             wine_bonus=wine_bonus,
                             response_use=response_use,
                             bagua=answered.bagua,
+                            nature_changed_by=nature_changed_by,
                         )
                     else:
                         ledger.close_effect(effect)
@@ -310,6 +329,7 @@ class BasicCardRules(ClosedPlayRules):
                             (effect,),
                             wine_bonus=wine_bonus,
                             bagua=answered.bagua,
+                            nature_changed_by=nature_changed_by,
                         )
                 elif invalidated_by is None and answered is not None:
                     weapon_bonus = 0
@@ -343,6 +363,7 @@ class BasicCardRules(ClosedPlayRules):
                         bagua=answered.bagua,
                         weapon_bonus=weapon_bonus,
                         discarded_mount=discarded_mount,
+                        nature_changed_by=nature_changed_by,
                     )
             if outcome.status is BasicUseStatus.INVALIDATED:
                 await self._discard(
