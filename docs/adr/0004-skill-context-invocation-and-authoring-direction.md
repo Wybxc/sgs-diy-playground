@@ -762,6 +762,16 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **验证与门禁。** 新增 `tests/test_standard_military_modifier_composition.py` 3 项：仅带【咆哮】授予时生产【杀】上限为 `UNLIMITED_STRIKES` 且可连续使用三次【杀】；【咆哮】与装备【诸葛连弩】组合时上限为 `None` 且多次【杀】均结算；带【关羽·武圣】这类非修正技能授予仍被拒绝。既有全部回归通过；全套 **800 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
 
 
+### 81. 生产摸牌/弃牌阶段规则与 draw_count/hand_limit 修正（2026-12-18，生产领域能力，尚未准入）
+
+针对“生产切片只有出牌阶段，摸牌/弃牌阶段仅存在于夹具原型；RuleQuery 未覆盖摸牌数/手牌上限及其静态技能修正”的问题，本次新增生产阶段的摸牌与弃牌结算，并把两项计数纳入查询 provider 与规则源修正合成。
+
+- **查询扩展。** `sgs.rules.domain.rulequery` 新增 `BASE_DRAW_COUNT = 2`、`RuleQuery.draw_count(player)` 与 `RuleQuery.hand_limit(player)`，`RuleQueryProvider` 增加对应方法；无 provider 时摸牌数为 2、手牌上限为 `max(0, health)`。`StandardMilitaryQueryProvider` 新增 `_modifier(key, base, state, player)` 经 `RuleBook.query_modifier` 合成修正（禁止返回 0，值截断非负），对 `draw_count` 与 `hand_limit` 生效并导出键 `DRAW_COUNT_KEY`／`HAND_LIMIT_KEY`；`use_limit` 也保持同样修正合成与禁止优先语义。
+- **生产阶段规则。** 新增 `sgs.rules.standard_military.phases.TurnPhaseRules` 与 `DrawPhaseOutcome`／`DiscardPhaseOutcome`：`resolve_draw_phase` 要求当前玩家处于自己的 draw 阶段，按 `RuleQuery.draw_count` 调 `draw_with_recycle` 摸牌；`resolve_discard_phase` 要求当前玩家处于自己的 discard 阶段，按 `RuleQuery.hand_limit` 计算超限张数，未超限不询问，超限时以精确 `Subset` 让玩家选择并经理牌钩子弃置到弃牌堆。免费技能授予经既有纯 `ModifierSpec` 守卫放行，【周瑜·英姿】的 `draw_count +1` 与测试用 `hand_limit +1` 均可生效。
+- **边界。** 只实现已进入阶段后的结算，不包含准备/结束阶段、调度器推进、阶段跳过、延时锦囊、完整回合生命周期或正式回合合同；弃牌选择仅手牌且不做技能触发的额外询问。S0 未冻结与 0/130 门禁不变。
+- **验证与门禁。** 新增 `tests/test_standard_military_phases.py` 4 项：基础摸牌 2 与【周瑜】修正摸 3；弃牌阶段精确选择超限手牌并记录决定与弃置；`hand_limit` 修正及未超限不询问；错误阶段/玩家拒绝。全套 **804 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
+
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。

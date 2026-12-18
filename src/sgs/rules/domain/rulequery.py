@@ -23,17 +23,22 @@ from sgs.engine.state import GameState
 from .errors import RuleViolation
 
 BASE_ATTACK_RANGE = 1
+BASE_DRAW_COUNT = 2
 BASE_USE_LIMITS: Mapping[str, int] = MappingProxyType({"杀": 1, "酒": 1})
 
 
 class RuleQueryProvider(Protocol):
-    """Rule-set-specific final distance, range and use-limit query profile."""
+    """Rule-set-specific final distance, range, limit and phase-count profile."""
 
     def distance(self, state: GameState, source: PlayerId, target: PlayerId) -> int: ...
 
     def attack_range(self, state: GameState, player: PlayerId) -> int: ...
 
     def use_limit(self, state: GameState, player: PlayerId, name: str) -> int | None: ...
+
+    def draw_count(self, state: GameState, player: PlayerId) -> int: ...
+
+    def hand_limit(self, state: GameState, player: PlayerId) -> int: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,6 +113,28 @@ class RuleQuery:
             return self._provider.use_limit(self._state, player, name)
         return BASE_USE_LIMITS.get(name)
 
+    def draw_count(self, player: PlayerId) -> int:
+        """Return how many cards this living player draws in their draw phase."""
+
+        member = self._state.players.get(player)
+        if member is None or not member.alive:
+            msg = f"draw count needs a living player, got {player!r}"
+            raise RuleViolation(msg)
+        if self._provider is not None:
+            return self._provider.draw_count(self._state, player)
+        return BASE_DRAW_COUNT
+
+    def hand_limit(self, player: PlayerId) -> int:
+        """Return this living player's discard-phase hand limit floor."""
+
+        member = self._state.players.get(player)
+        if member is None or not member.alive:
+            msg = f"hand limit needs a living player, got {player!r}"
+            raise RuleViolation(msg)
+        if self._provider is not None:
+            return self._provider.hand_limit(self._state, player)
+        return max(0, member.health)
+
     def in_attack_range(self, source: PlayerId, target: PlayerId) -> bool:
         """Return whether ``target`` is within the base attack range of ``source``."""
 
@@ -116,6 +143,7 @@ class RuleQuery:
 
 __all__ = [
     "BASE_ATTACK_RANGE",
+    "BASE_DRAW_COUNT",
     "BASE_USE_LIMITS",
     "RuleQuery",
     "RuleQueryProvider",

@@ -63,6 +63,8 @@ from .geometry import (
 CHAIN_NAMESPACE = "standard_military.chain"
 CHAIN_KEY = "chained"
 STRIKE_LIMIT_KEY = "strike_limit"
+DRAW_COUNT_KEY = "draw_count"
+HAND_LIMIT_KEY = "hand_limit"
 
 
 def is_chained(state: GameState, player: PlayerId) -> bool:
@@ -144,6 +146,15 @@ class StandardMilitaryQueryProvider:
         except EquipmentGeometryError as error:
             raise RuleViolation(str(error)) from error
 
+    def _modifier(self, key: str, base: int, state: GameState, player: PlayerId) -> int:
+        query_modifier = getattr(self.rule_source, "query_modifier", None)
+        if not callable(query_modifier):
+            return base
+        result = query_modifier(key, base, state, subject=player)
+        if result.forbidden:
+            return 0
+        return max(0, int(result.value))
+
     def use_limit(self, state: GameState, player: PlayerId, name: str) -> int | None:
         if name == "酒":
             return 1
@@ -163,6 +174,12 @@ class StandardMilitaryQueryProvider:
         if weapon is not None and weapon.ignores_slash_limit:
             return None
         return limit
+
+    def draw_count(self, state: GameState, player: PlayerId) -> int:
+        return self._modifier(DRAW_COUNT_KEY, 2, state, player)
+
+    def hand_limit(self, state: GameState, player: PlayerId) -> int:
+        return self._modifier(HAND_LIMIT_KEY, max(0, state.players[player].health), state, player)
 
 
 STANDARD_MILITARY_QUERY_PROVIDER = StandardMilitaryQueryProvider()
@@ -695,6 +712,8 @@ __all__ = [
     "BAGUA_REASON",
     "CHAIN_KEY",
     "CHAIN_NAMESPACE",
+    "DRAW_COUNT_KEY",
+    "HAND_LIMIT_KEY",
     "PRODUCTION_EQUIPMENT_KINDS",
     "STANDARD_MILITARY_QUERY_PROVIDER",
     "STRIKE_LIMIT_KEY",
