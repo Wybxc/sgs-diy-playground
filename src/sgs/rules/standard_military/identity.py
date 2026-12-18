@@ -3,30 +3,38 @@
 This module composes the pure candidate contract in :mod:`sgs.rules.identity`
 with the production runtime and state. Role assignment validates the exact
 eight-player roster, requires the lord to occupy the first seat, and applies
-the lord's maximum-health bonus before the game starts. When a living table
-has a complete valid role roster, confirmed death settles the contract's
-identity obligations on real state: a rebel's killer draws the top three
-cards (without recycling), and a lord who killed a loyalist discards their
-hand and equipment as one batch with ordinary equipment-loss recovery (for
-example 白银狮子). Terminal victory is stored on the runtime immediately
-after those obligations and published as a public event.
+the lord's maximum-health bonus before the game starts. ``setup_identity_game``
+starts a fresh table end to end: it validates every precondition before any
+write, either accepts an explicit roster or deals the role deck with recorded
+chance draws and rotates the result so the lord takes the first seat, shuffles
+the deck through the runtime chance stream, applies the roles and lord bonus
+as recorded state transitions, deals four private hand cards to every player in
+lord-first seat order, installs a fresh six-phase lord-first scheduler, selects
+the production observer, and publishes a public setup event that names only
+the lord and hand counts. When a living table has a complete valid role
+roster, confirmed death settles the contract's identity obligations on real
+state: a rebel's killer draws the top three cards (without recycling), and a
+lord who killed a loyalist discards their hand and equipment as one batch
+with ordinary equipment-loss recovery (for example 白银狮子). Terminal victory
+is stored on the runtime immediately after those obligations and published as a
+public event.
 
 Role-aware observations live in :mod:`sgs.rules.standard_military.observation`.
-An ordinary role-free table never enters this slice. No role dealing
-randomness, general selection, lord-skill choice or formal death-window timing
-is implemented here, and nothing in this module freezes S0 or counts as
-admission coverage.
+An ordinary role-free table never enters this slice. General selection,
+lord-skill choice and formal death-window timing are not implemented here, and
+nothing in this module freezes S0 or counts as admission coverage.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.runtime import GameRuntime
-from sgs.engine.state import GameState, ZoneKind, ZoneRef
+from sgs.engine.scheduler import TurnScheduler
+from sgs.engine.state import GameState, PlayerState, ZoneKind, ZoneRef
 from sgs.rules.domain import RecoveryOutcome, RuleContext, RuleViolation
 from sgs.rules.identity import (
     STANDARD_EIGHT_PLAYER_IDENTITY,
@@ -44,11 +52,31 @@ from .capabilities import resolve_equipment_loss
 
 IDENTITY_DEATH_EVENT = "identity.death_settled"
 IDENTITY_VICTORY_EVENT = "identity.victory"
+IDENTITY_SETUP_EVENT = "identity.setup"
+IDENTITY_ROLE_STREAM = "identity:roles"
 
 _DISCARD = ZoneRef(ZoneKind.DISCARD)
 _DEATHS_ATTR = "_domain_identity_deaths"
 _VICTORY_ATTR = "_domain_identity_victory"
 _INTERRUPTED_ATTR = "_domain_identity_interrupted"
+
+
+@dataclass(frozen=True, slots=True)
+class IdentitySetupOutcome:
+    """Typed result of one complete production identity opening setup.
+
+    ``roles`` and ``hands`` follow seat order and lord-first dealing order
+    respectively (both coincide here because the lord takes the first seat).
+    ``turn_order`` is the installed scheduler's living-player turn cycle
+    starting at the lord. ``role_assignment`` distinguishes an explicit roster
+    from a recorded random role deal.
+    """
+
+    lord: PlayerId
+    roles: tuple[tuple[PlayerId, Role], ...]
+    hands: tuple[tuple[PlayerId, tuple[CardId, ...]], ...]
+    turn_order: tuple[PlayerId, ...]
+    role_assignment: Literal["random", "explicit"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,6 +129,54 @@ def identity_roster(state: GameState) -> dict[PlayerId, Role] | None:
     return roles
 
 
+def _setup_players(state: GameState) -> tuple[PlayerState, ...]:
+    if not isinstance(state, GameState):
+        msg = "identity setup needs a GameState"
+        raise TypeError(msg)
+    contract = STANDARD_EIGHT_PLAYER_IDENTITY
+    players = tuple(sorted(state.players.values(), key=lambda item: item.seat))
+    if len(players) != contract.player_count:
+        msg = f"identity setup needs exactly {contract.player_count} seated players"
+        raise IdentityContractError(msg)
+    return players
+
+
+def _require_pre_game_table(state: GameState, players: tuple[PlayerState, ...]) -> None:
+    if state.turn_number != 0 or state.current_player is not None:
+        msg = "identity roles must be assigned before the game starts"
+        raise IdentityContractError(msg)
+    if any(player.role is not None for player in players):
+        msg = "identity roles are already assigned"
+        raise IdentityContractError(msg)
+    if any(not player.alive or player.health <= 0 for player in players):
+        msg = "identity setup requires living players with positive health"
+        raise IdentityContractError(msg)
+    if any(player.health != player.max_health for player in players):
+        msg = "identity setup requires every player at full health"
+        raise IdentityContractError(msg)
+
+
+def _validate_explicit_roles(
+    players: tuple[PlayerState, ...], roles: Mapping[PlayerId, Role]
+) -> tuple[dict[PlayerId, Role], PlayerId]:
+    if not isinstance(roles, Mapping):
+        raise IdentityContractError("identity roles must be a mapping")
+    expected = {player.id for player in players}
+    unexpected = set(roles) - expected
+    absent = expected - set(roles)
+    if unexpected or absent:
+        msg = (
+            "identity roster must match the seated players exactly; "
+            f"unexpected {sorted(unexpected)!r}, absent {sorted(absent)!r}"
+        )
+        raise IdentityContractError(msg)
+    lord = validate_role_assignment(roles)
+    if players[0].id != lord:
+        msg = "identity setup requires the lord to occupy the first seat"
+        raise IdentityContractError(msg)
+    return dict(roles), lord
+
+
 def assign_identity_roles(state: GameState, roles: Mapping[PlayerId, Role]) -> PlayerId:
     """Assign a validated eight-seat roster and return the lord's player id.
 
@@ -117,43 +193,169 @@ def assign_identity_roles(state: GameState, roles: Mapping[PlayerId, Role]) -> P
         raise TypeError(msg)
     if not isinstance(roles, Mapping):
         raise IdentityContractError("identity roles must be a mapping")
-    contract = STANDARD_EIGHT_PLAYER_IDENTITY
-    players = tuple(sorted(state.players.values(), key=lambda item: item.seat))
-    if len(players) != contract.player_count:
-        msg = f"identity setup needs exactly {contract.player_count} seated players"
-        raise IdentityContractError(msg)
-    expected = {player.id for player in players}
-    unexpected = set(roles) - expected
-    absent = expected - set(roles)
-    if unexpected or absent:
-        msg = (
-            "identity roster must match the seated players exactly; "
-            f"unexpected {sorted(unexpected)!r}, absent {sorted(absent)!r}"
-        )
-        raise IdentityContractError(msg)
-    lord = validate_role_assignment(roles)
-    if players[0].id != lord:
-        msg = "identity setup requires the lord to occupy the first seat"
-        raise IdentityContractError(msg)
-    if state.turn_number != 0 or state.current_player is not None:
-        msg = "identity roles must be assigned before the game starts"
-        raise IdentityContractError(msg)
-    if any(player.role is not None for player in players):
-        msg = "identity roles are already assigned"
-        raise IdentityContractError(msg)
-    if any(not player.alive or player.health <= 0 for player in players):
-        msg = "identity setup requires living players with positive health"
-        raise IdentityContractError(msg)
-    if any(player.health != player.max_health for player in players):
-        msg = "identity setup requires every player at full health"
-        raise IdentityContractError(msg)
+    players = _setup_players(state)
+    roster, lord = _validate_explicit_roles(players, roles)
+    _require_pre_game_table(state, players)
     new_lord_max = lord_max_health(state.players[lord].max_health)
     for player in players:
-        player.role = roles[player.id].value
+        player.role = roster[player.id].value
     lord_state = state.players[lord]
     lord_state.max_health = new_lord_max
     lord_state.health = new_lord_max
     return lord
+
+
+def _require_fresh_setup_zones(state: GameState, players: tuple[PlayerState, ...]) -> None:
+    contract = STANDARD_EIGHT_PLAYER_IDENTITY
+    for player in players:
+        if state.hand(player.id):
+            msg = "identity setup requires empty hands"
+            raise IdentityContractError(msg)
+        if (
+            state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player.id))
+            or state.cards_in(ZoneRef(ZoneKind.JUDGE, player.id))
+            or state.cards_in(ZoneRef(ZoneKind.REMOVED, player.id))
+        ):
+            msg = "identity setup requires empty equipment, judge and removed zones"
+            raise IdentityContractError(msg)
+    if state.cards_in(ZoneRef(ZoneKind.DISCARD)) or state.cards_in(ZoneRef(ZoneKind.PROCESSING)):
+        msg = "identity setup requires empty discard and processing zones"
+        raise IdentityContractError(msg)
+    required = contract.initial_hand_size * contract.player_count
+    if len(state.cards_in(ZoneRef(ZoneKind.DECK))) < required:
+        msg = f"identity setup requires at least {required} cards in the deck"
+        raise IdentityContractError(msg)
+
+
+def _require_fresh_setup_scheduler(runtime: GameRuntime) -> None:
+    scheduler = runtime.scheduler
+    if (
+        scheduler.current is not None
+        or scheduler.turns_started
+        or scheduler.skipped
+        or scheduler.round_number != 0
+    ):
+        msg = "identity setup requires a fresh scheduler before any phase"
+        raise IdentityContractError(msg)
+
+
+async def _draw_identity_roles(
+    runtime: GameRuntime, players: tuple[PlayerState, ...]
+) -> dict[PlayerId, Role]:
+    cards = list(STANDARD_EIGHT_PLAYER_IDENTITY.role_deck())
+    for index in range(len(cards) - 1, 0, -1):
+        other = await runtime.random_int(
+            IDENTITY_ROLE_STREAM,
+            0,
+            index,
+            purpose="standard_military.identity/deal-role",
+        )
+        cards[index], cards[other] = cards[other], cards[index]
+    lord_index = cards.index(Role.LORD)
+    cards = cards[lord_index:] + cards[:lord_index]
+    return {player.id: role for player, role in zip(players, cards, strict=True)}
+
+
+async def setup_identity_game(
+    runtime: GameRuntime,
+    *,
+    roles: Mapping[PlayerId, Role] | None = None,
+) -> IdentitySetupOutcome:
+    """Start one complete eight-seat identity game on a fresh runtime.
+
+    Every precondition is validated before any randomness or state mutation:
+    the runtime must hold a pre-game, full-health eight-seat table with empty
+    non-deck zones, at least the thirty-two cards required by the contract's
+    four-card initial hands, and a scheduler that has not started a turn.
+    Without ``roles``, the contract's role deck is shuffled through the
+    runtime chance oracle and rotated so the lord takes the first seat; the
+    other seven roles are uniform across the remaining seats (a rotation of a
+    full random deal is equivalent to fixing the lord at seat one because seat
+    labels are cyclic). Passing ``roles`` uses the same explicit-roster
+    validation as :func:`assign_identity_roles` and draws no role randomness.
+
+    Setup then applies role assignments and the lord health bonus as recorded
+    transitions, shuffles the deck through the runtime chance stream, deals
+    four cards per player one player at a time in lord-first seat order,
+    installs a fresh six-phase ``TURN_PHASES`` scheduler in that order, selects
+    the production observation builder, and publishes ``identity.setup`` with
+    only public information (lord, first player, assignment source, hand
+    counts).
+    """
+
+    if not isinstance(runtime, GameRuntime):
+        msg = "identity setup needs a GameRuntime"
+        raise TypeError(msg)
+    state = runtime.state
+    players = _setup_players(state)
+    roster: dict[PlayerId, Role] | None
+    if roles is None:
+        roster = None
+        lord = players[0].id
+        role_assignment: Literal["random", "explicit"] = "random"
+    else:
+        roster, lord = _validate_explicit_roles(players, roles)
+        role_assignment = "explicit"
+    _require_pre_game_table(state, players)
+    _require_fresh_setup_zones(state, players)
+    _require_fresh_setup_scheduler(runtime)
+    if roster is None:
+        roster = await _draw_identity_roles(runtime, players)
+        lord = players[0].id
+    role_reason = "standard_military.identity/setup assign roles"
+    for player in players:
+        runtime.set_role(player.id, roster[player.id].value, reason=role_reason)
+    bonus = STANDARD_EIGHT_PLAYER_IDENTITY.lord_max_health_bonus
+    if bonus:
+        bonus_reason = "standard_military.identity/setup lord health bonus"
+        runtime.change_max_health(lord, bonus, reason=bonus_reason)
+        runtime.change_health(lord, bonus, reason=bonus_reason)
+    await runtime.shuffle_zone(
+        ZoneRef(ZoneKind.DECK),
+        reason="standard_military.identity/setup shuffle deck",
+    )
+    seat_order = tuple(player.id for player in players)
+    start = seat_order.index(lord)
+    turn_order = seat_order[start:] + seat_order[:start]
+    dealt: list[tuple[PlayerId, tuple[CardId, ...]]] = []
+    for player_id in turn_order:
+        cards = await runtime.draw_cards(
+            player_id,
+            STANDARD_EIGHT_PLAYER_IDENTITY.initial_hand_size,
+            reason="standard_military.identity/setup initial hand",
+        )
+        dealt.append((player_id, cards))
+    from .observation import build_production_observation
+    from .phases import TURN_PHASES
+
+    runtime.scheduler = TurnScheduler(
+        TURN_PHASES,
+        turn_order,
+        lambda player: state.players[player].alive,
+    )
+    runtime.observer = build_production_observation
+    await runtime.dispatch(
+        IDENTITY_SETUP_EVENT,
+        actor=lord,
+        targets=(lord,),
+        summary=f"identity setup complete; {state.players[lord].name} is the lord",
+        payload={
+            "lord": int(lord),
+            "first_player": int(lord),
+            "role_assignment": role_assignment,
+            "initial_hand_size": STANDARD_EIGHT_PLAYER_IDENTITY.initial_hand_size,
+            "dealt": [
+                {"player": int(player_id), "count": len(cards)} for player_id, cards in dealt
+            ],
+        },
+    )
+    return IdentitySetupOutcome(
+        lord=lord,
+        roles=tuple((player.id, roster[player.id]) for player in players),
+        hands=tuple(dealt),
+        turn_order=turn_order,
+        role_assignment=role_assignment,
+    )
 
 
 def identity_deaths(runtime: GameRuntime) -> tuple[IdentityDeathSettlement, ...]:
@@ -320,12 +522,16 @@ async def settle_identity_death(
 
 __all__ = [
     "IDENTITY_DEATH_EVENT",
+    "IDENTITY_ROLE_STREAM",
+    "IDENTITY_SETUP_EVENT",
     "IDENTITY_VICTORY_EVENT",
     "IdentityDeathSettlement",
+    "IdentitySetupOutcome",
     "assign_identity_roles",
     "identity_deaths",
     "identity_interrupted",
     "identity_roster",
     "identity_victory",
     "settle_identity_death",
+    "setup_identity_game",
 ]

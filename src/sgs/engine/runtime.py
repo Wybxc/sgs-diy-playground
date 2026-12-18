@@ -749,6 +749,19 @@ class GameRuntime:
 
         self._mutate(reason, apply)
 
+    def set_role(self, player: PlayerId, role: str | None, *, reason: str) -> None:
+        """Set one player's mode-defined role string and record the transition."""
+
+        target = self.player(player)
+        if role is not None and (not isinstance(role, str) or not role.strip()):
+            msg = "a role must be a non-empty string or None"
+            raise ValueError(msg)
+
+        def apply() -> None:
+            target.role = role
+
+        self._mutate(reason, apply)
+
     def grant_skill(self, player: PlayerId, skill: SkillId) -> int:
         target = self.player(player)
 
