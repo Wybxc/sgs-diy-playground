@@ -186,7 +186,12 @@ WindowContext = DamageEditor | Damage | None
 
 @dataclass(frozen=True, slots=True)
 class DamageOutcome:
-    """Direct damage application separated from final post-resolution state."""
+    """Direct damage application separated from final post-resolution state.
+
+    ``follow_up`` lists separate damage outcomes initiated by a rule profile
+    after this primary damage settled (for example chained elemental
+    propagation); the domain operation itself never populates it.
+    """
 
     requested: int
     dealt: int
@@ -197,6 +202,7 @@ class DamageOutcome:
     hp_after_resolution: int
     alive_after_resolution: bool
     dying: DyingOutcome | None = None
+    follow_up: tuple[DamageOutcome, ...] = ()
 
     @property
     def health_after(self) -> int:

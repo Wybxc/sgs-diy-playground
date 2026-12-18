@@ -2,23 +2,32 @@
 
 ``sgs.rules.standard_military.basic`` and ``sgs.rules.standard_military.tricks``
 execute closed slices of the target deck on an empty-``RuleBook`` production
-runtime. Until granted skills, equipment other than a single equipped 八卦阵,
-judgment areas, removed cards and pending settlements are implemented, both
-slices reject such table states before any card is committed. This module
-centralizes those guards, the production dying profile binding, the shared
-Evade request with optional 八卦阵 judgment, and the common discard helper. It
-defines no card face, no effect and changes neither S0 nor admission.
+runtime. Until granted skills, equipment other than the supported armor,
+weapons and mounts, judgment areas, removed cards and pending settlements are
+implemented, both slices reject such table states before any card is
+committed. This module centralizes those guards, the production dying profile
+binding, the shared Evade request with optional 八卦阵 judgment, the chained
+status/pure-production damage follow-up helper, and the common discard helper.
+It defines no card face, no effect and changes neither S0 nor admission.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import ClassVar
 
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
-from sgs.rules.domain import CardOperation, CardRequest, CommittedCard, RuleContext, RuleViolation
+from sgs.rules.domain import (
+    CardOperation,
+    CardRequest,
+    CommittedCard,
+    DamageNature,
+    DamageOutcome,
+    RuleContext,
+    RuleViolation,
+)
 from sgs.rules.domain.cards import is_red
 
 from .armor import BaguaJudgment, equipped_bagua_card
@@ -26,6 +35,18 @@ from .dying import resolve_basic_dying
 from .geometry import candidate_mount_names, printed_mount_kind
 
 BAGUA_REASON = "standard_military.armor/bagua"
+CHAIN_NAMESPACE = "standard_military.chain"
+CHAIN_KEY = "chained"
+
+
+def is_chained(state: GameState, player: PlayerId) -> bool:
+    """Whether a living player currently holds the production chained status."""
+
+    if player not in state.players or not state.players[player].alive:
+        return False
+    return state.marks.get((player, CHAIN_NAMESPACE, CHAIN_KEY), 0) == 1
+
+
 PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
     "八卦阵": "armor",
     "古锭刀": "weapon",
@@ -174,6 +195,73 @@ class ClosedPlayRules:
         )
         return EvadeResponse(response, bagua, response is not None)
 
+    def _set_chained(self, player: PlayerId, chained: bool) -> None:
+        current = self.runtime.mark(player, CHAIN_NAMESPACE, CHAIN_KEY)
+        target = 1 if chained else 0
+        if current != target:
+            self.runtime.set_mark(player, CHAIN_NAMESPACE, CHAIN_KEY, target)
+
+    def _clear_chains(self) -> None:
+        for player in self._state.players:
+            if self.runtime.mark(player, CHAIN_NAMESPACE, CHAIN_KEY):
+                self._set_chained(player, False)
+
+    async def _deal_production_damage(
+        self,
+        source: PlayerId | None,
+        target: PlayerId,
+        amount: int,
+        *,
+        nature: DamageNature | None = None,
+        card: CardId | None = None,
+    ) -> DamageOutcome:
+        """Deal typed damage and propagate chained elemental damage once.
+
+        When ``target`` is chained before the primary damage and the settled
+        outcome is positive fire/thunder damage, every other living chained
+        player receives the same dealt amount and nature in living-seat order
+        starting after ``target``. Those follow-up damage calls use the domain
+        operation directly so they never propagate again; after propagation
+        all chained marks are cleared, and the primary outcome carries the
+        follow-up outcomes in ``follow_up``.
+        """
+
+        state = self._state
+        was_chained = is_chained(state, target)
+        primary = await self.context.damage(source, target, amount, nature=nature, card=card)
+        if (
+            not was_chained
+            or primary.prevented
+            or primary.dealt <= 0
+            or primary.nature not in (DamageNature.FIRE, DamageNature.THUNDER)
+        ):
+            return primary
+        seats = tuple(
+            player_id
+            for player_id, _player in sorted(state.players.items(), key=lambda item: item[1].seat)
+        )
+        index = seats.index(target)
+        others = tuple(
+            seats[(index + offset) % len(seats)]
+            for offset in range(1, len(seats))
+            if is_chained(state, seats[(index + offset) % len(seats)])
+        )
+        follow_ups: list[DamageOutcome] = []
+        for other in others:
+            if not state.players[other].alive:
+                continue
+            follow_ups.append(
+                await self.context.damage(
+                    source,
+                    other,
+                    primary.dealt,
+                    nature=primary.nature,
+                    card=card,
+                )
+            )
+        self._clear_chains()
+        return replace(primary, follow_up=tuple(follow_ups))
+
     async def _discard(self, card: CardId, actor: PlayerId, *, summary: str) -> None:
         await self.runtime.move_cards(
             (card,),
@@ -183,4 +271,12 @@ class ClosedPlayRules:
         )
 
 
-__all__ = ["BAGUA_REASON", "PRODUCTION_EQUIPMENT_KINDS", "ClosedPlayRules", "EvadeResponse"]
+__all__ = [
+    "BAGUA_REASON",
+    "CHAIN_KEY",
+    "CHAIN_NAMESPACE",
+    "PRODUCTION_EQUIPMENT_KINDS",
+    "ClosedPlayRules",
+    "EvadeResponse",
+    "is_chained",
+]

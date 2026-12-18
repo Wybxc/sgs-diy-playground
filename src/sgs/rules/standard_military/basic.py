@@ -283,7 +283,7 @@ class BasicCardRules(ClosedPlayRules):
                         and not state.hand(target)
                     ):
                         weapon_bonus = weapon.empty_hand_slash_bonus
-                    damage = await self.context.damage(
+                    damage = await self._deal_production_damage(
                         user, target, amount + weapon_bonus, nature=nature, card=card
                     )
                     ledger.close_effect(effect)

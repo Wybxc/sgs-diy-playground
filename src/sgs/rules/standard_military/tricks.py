@@ -1,4 +1,4 @@
-"""Production trick-use slice: ten implemented tricks and nested 无懈可击.
+"""Production trick-use slice: eleven implemented tricks and nested 无懈可击.
 
 This module is rule-layer production code on the real target deck and an
 empty ``RuleBook``; it is not the simulation prototype and not an admission
@@ -80,6 +80,16 @@ claim. It implements only the following closed behavior:
   chooses one of the remaining revealed cards (public labels, mandatory when
   any remain) and gains it into hand. After all targets finish, any revealed
   cards not obtained are discarded and the trick itself settles to discard;
+* a physical ``铁索连环`` chooses one or two distinct living players with
+  positive health (including the user) as targets in the given order. The
+  trick opens one pending effect per target and runs the nested 无懈可击
+  window; an effective nullification cancels only that target's choice and
+  leaves its chained status unchanged. Each uncanceled target chooses either
+  to enter the chained status or to leave it; the choice is stored as the
+  production chained mark in engine marks. Chained players later receiving
+  positive fire or thunder damage propagate that same dealt amount and nature
+  once to every other living chained player in living-seat order after the
+  damaged player, then all chained marks are cleared;
 * a physical ``借刀杀人`` targets one other living player with positive
   health who has one supported weapon equipped, plus a victim who is another
   living player with positive health within that target's current weapon
@@ -143,13 +153,14 @@ from .geometry import (
     equipped_weapon,
     equipped_weapon_card,
 )
-from .play import ClosedPlayRules
+from .play import ClosedPlayRules, is_chained
 
 ARCHERY = "万箭齐发"
 BORROW_SWORD = "借刀杀人"
 DISMANTLE = "过河拆桥"
 DUEL = "决斗"
 FIRE_ATTACK = "火攻"
+IRON_CHAIN = "铁索连环"
 INSIGHT = "无中生有"
 NULLIFY = "无懈可击"
 PEACH_GARDEN = "桃园结义"
@@ -346,6 +357,37 @@ class ArcheryUseOutcome:
     use: CardUse
     effects: tuple[CardEffect, ...]
     results: tuple[ArcheryTargetOutcome, ...]
+    nullifications: tuple[NullificationUse, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class IronChainTargetOutcome:
+    """One target's settlement inside a 铁索连环 use.
+
+    ``effect`` is that target's own pending effect. ``canceled`` is true when
+    an effective 无懈可击 canceled this target's choice, leaving its chained
+    status unchanged. Otherwise the target chose enter/leave and
+    ``chained_after`` reports the resulting production chained status.
+    """
+
+    target: PlayerId
+    effect: CardEffect
+    canceled: bool
+    chained_before: bool
+    chained_after: bool
+
+
+@dataclass(frozen=True, slots=True)
+class IronChainUseOutcome:
+    """Typed observation of one completed production 铁索连环 use."""
+
+    status: TrickUseStatus
+    user: PlayerId
+    targets: tuple[PlayerId, ...]
+    committed: CommittedCard
+    use: CardUse
+    effects: tuple[CardEffect, ...]
+    results: tuple[IronChainTargetOutcome, ...]
     nullifications: tuple[NullificationUse, ...] = ()
 
 
@@ -670,7 +712,7 @@ class TrickCardRules(ClosedPlayRules):
                 )
             )
             if response is None:
-                damage = await self.context.damage(
+                damage = await self._deal_production_damage(
                     other, responder, 1, nature=DamageNature.NORMAL, card=card
                 )
                 return tuple(played), damage
@@ -865,7 +907,7 @@ class TrickCardRules(ClosedPlayRules):
                             )
                         )
                         continue
-                    damage = await self.context.damage(
+                    damage = await self._deal_production_damage(
                         user, target, 1, nature=DamageNature.NORMAL, card=card
                     )
                     ledger.close_effect(effect)
@@ -1205,6 +1247,88 @@ class TrickCardRules(ClosedPlayRules):
             )
             return outcome
 
+    async def use_iron_chain(
+        self, user: PlayerId, card: CardId, targets: tuple[PlayerId, ...]
+    ) -> IronChainUseOutcome:
+        """Commit 铁索连环 and let one or two living targets choose chain status."""
+
+        self._require_supported_table()
+        self._require_play_card(user, card, frozenset((IRON_CHAIN,)))
+        state = self._state
+        if (
+            not isinstance(targets, tuple)
+            or len(targets) not in (1, 2)
+            or any(
+                isinstance(target, bool)
+                or not isinstance(target, int)
+                or target not in state.players
+                or not state.players[target].alive
+                or state.players[target].health <= 0
+                for target in targets
+            )
+            or len(set(targets)) != len(targets)
+        ):
+            msg = "Iron Chain requires one or two distinct living players with positive health"
+            raise TrickRuleViolation(msg)
+        committed = await self.context.commit_card(
+            user,
+            IRON_CHAIN,
+            (card,),
+            reason="standard_military.tricks/use-Iron-Chain",
+        )
+        ledger = self.context.card_uses
+        resolutions = self.context.resolutions
+        with resolutions.frame("card_use") as use_frame:
+            use = ledger.open_use(committed.logical, user, targets=targets, resolution=use_frame.id)
+            effects: list[CardEffect] = []
+            results: list[IronChainTargetOutcome] = []
+            nullifications: list[NullificationUse] = []
+            for order, target in enumerate(targets):
+                with resolutions.frame("card_effect") as effect_frame:
+                    effect = ledger.open_effect(
+                        use, target=target, order=order, resolution=effect_frame.id
+                    )
+                    effects.append(effect)
+                    canceled, chain = await self._resolve_nullification(effect)
+                    nullifications.extend(chain)
+                    before = is_chained(state, target)
+                    if canceled:
+                        ledger.close_effect(effect)
+                        results.append(IronChainTargetOutcome(target, effect, True, before, before))
+                        continue
+                    chosen: bool = await self.context.choose(
+                        target,
+                        Options(
+                            "请选择横置或重置该角色的连环状态",
+                            (
+                                ChoiceOption("横置（进入连环状态）", True),
+                                ChoiceOption("重置（解除连环状态）", False),
+                            ),
+                        ),
+                        reason="standard_military.tricks/iron_chain_choice",
+                    )
+                    if not isinstance(chosen, bool):
+                        msg = "Iron Chain choice must be a chain/unchain boolean"
+                        raise TrickRuleViolation(msg)
+                    self._set_chained(target, chosen)
+                    ledger.close_effect(effect)
+                    results.append(
+                        IronChainTargetOutcome(
+                            target, effect, False, before, is_chained(state, target)
+                        )
+                    )
+            await self._discard(card, user, summary="Iron Chain resolved; settled to discard")
+            return IronChainUseOutcome(
+                TrickUseStatus.RESOLVED,
+                user,
+                targets,
+                committed,
+                use,
+                tuple(effects),
+                tuple(results),
+                tuple(nullifications),
+            )
+
     async def _resolve_forced_slash(
         self,
         attacker: PlayerId,
@@ -1258,7 +1382,7 @@ class TrickCardRules(ClosedPlayRules):
                     bonus = 0
                     if weapon.empty_hand_slash_bonus and not state.hand(victim):
                         bonus = weapon.empty_hand_slash_bonus
-                    damage = await self.context.damage(
+                    damage = await self._deal_production_damage(
                         attacker,
                         victim,
                         1 + bonus,
@@ -1514,7 +1638,7 @@ class TrickCardRules(ClosedPlayRules):
                                     user,
                                     summary="Fire Attack discarded matching-suit card",
                                 )
-                                damage = await self.context.damage(
+                                damage = await self._deal_production_damage(
                                     user, target, 1, nature=DamageNature.FIRE, card=card
                                 )
                                 status = TrickUseStatus.DAMAGED
@@ -1681,6 +1805,7 @@ __all__ = [
     "HARVEST",
     "INSIGHT",
     "INSIGHT_DRAW",
+    "IRON_CHAIN",
     "NULLIFY",
     "PEACH_GARDEN",
     "SAVAGE",
@@ -1694,6 +1819,8 @@ __all__ = [
     "HandTrickUseOutcome",
     "HarvestTargetOutcome",
     "HarvestUseOutcome",
+    "IronChainTargetOutcome",
+    "IronChainUseOutcome",
     "NullificationUse",
     "PeachGardenTargetOutcome",
     "PeachGardenUseOutcome",
