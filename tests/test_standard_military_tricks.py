@@ -46,6 +46,7 @@ from sgs.rules.standard_military.tricks import (
     PEACH_GARDEN,
     SAVAGE,
     SNATCH,
+    TrickCardArea,
     TrickCardRules,
     TrickRuleViolation,
     TrickUseOutcome,
@@ -62,8 +63,8 @@ NULLIFY_PROMPT = "请选择要使用的【无懈可击】"
 DUEL_REASON = "standard_military.tricks/duel_slash"
 SAVAGE_REASON = "standard_military.tricks/savage_slash"
 ARCHERY_REASON = "standard_military.tricks/archery_evade"
-DISMANTLE_REASON = "standard_military.tricks/dismantle_hand"
-SNATCH_REASON = "standard_military.tricks/snatch_hand"
+DISMANTLE_REASON = "standard_military.tricks/dismantle_choice"
+SNATCH_REASON = "standard_military.tricks/snatch_choice"
 HARVEST_REASON = "standard_military.tricks/harvest"
 FIRE_REVEAL_REASON = "standard_military.tricks/fire_attack_reveal"
 FIRE_DISCARD_REASON = "standard_military.tricks/fire_attack_discard"
@@ -89,7 +90,7 @@ class TrickResponder:
     reject. ``duel_script``, ``savage_script`` and ``archery_script`` hold the
     same shapes for ``duel_slash``, ``savage_slash`` and ``archery_evade``
     prompts. ``hidden_script`` holds ``(expected observer, option index)`` for
-    hidden target-hand choices in ``dismantle_hand`` and ``snatch_hand``;
+    target-area choices in ``dismantle_choice`` and ``snatch_choice``;
     ``harvest_script`` holds ``(expected observer, option index or FORGED)``
     for public 五谷丰登 revealed-card choices; ``fire_reveal_script`` holds
     ``(expected observer, option index or FORGED)`` for 火攻 target reveals and
@@ -2201,7 +2202,7 @@ def test_dismantle_discards_one_hidden_target_hand_card_with_identical_labels() 
         assert observation.observer == P1
         assert request.context.reason == DISMANTLE_REASON
         assert view.kind == "options"
-        assert view.prompt == "请选择要弃置的目标手牌"
+        assert view.prompt == "请选择要弃置的目标区域内一张牌"
         assert [option.label for option in view.options] == [
             "目标的一张暗置手牌",
             "目标的一张暗置手牌",
@@ -2359,7 +2360,7 @@ def test_dismantle_nested_nullification_restores_hidden_choice_and_discard() -> 
         dismantle,
     )
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
-    assert responder.hidden_asked == [(P1, "请选择要弃置的目标手牌")]
+    assert responder.hidden_asked == [(P1, "请选择要弃置的目标区域内一张牌")]
     hidden_observation = responder.hidden_observations[0]
     assert hidden_observation.observer == P1
     p2_view = next(player for player in hidden_observation.players if player.id == P2)
@@ -2444,7 +2445,7 @@ _ILLEGAL_HAND_TRICK_CASES = [
         ("self-target", "target must be another living player with positive health"),
         ("dead-target", "target must be another living player with positive health"),
         ("unknown-target", "target must be another living player with positive health"),
-        ("no-hand-target", "target must have a hand card in this slice"),
+        ("no-card-target", "hand or equipment zone"),
     ]
 ] + [(SNATCH, "far-target", "distance one")]
 
@@ -2455,7 +2456,7 @@ def test_illegal_hand_trick_requests_are_rejected_before_movement_and_leave_no_r
 ) -> None:
     hands: dict[int, tuple[str, ...]] = (
         {1: (trick, PEACH), 3: (PEACH,)}
-        if method == "no-hand-target"
+        if method == "no-card-target"
         else {1: (trick, PEACH), 2: (PEACH,), 3: (PEACH,)}
     )
     runtime, rules, recorder, ids = _runtime(hands, seats=(1, 2, 3, 4))
@@ -2482,7 +2483,7 @@ def test_illegal_hand_trick_requests_are_rejected_before_movement_and_leave_no_r
         program = use(P1, card, P2)
     elif method == "unknown-target":
         program = use(P1, card, PlayerId(99))
-    elif method == "no-hand-target":
+    elif method == "no-card-target":
         program = use(P1, card, P2)
     else:
         program = use(P1, card, P3)
@@ -2493,7 +2494,7 @@ def test_illegal_hand_trick_requests_are_rejected_before_movement_and_leave_no_r
     assert state.snapshot() == before and len(recorder.records) == initial_records
     assert state.hand(P1) == (card, peach)
     assert state.hand(P3) == (p3_peach,)
-    if method != "no-hand-target":
+    if method != "no-card-target":
         assert state.hand(P2) == (ids[2][0],)
 
 
@@ -2941,3 +2942,99 @@ def test_illegal_fire_attack_requests_are_rejected_before_movement_and_leave_no_
     assert state.snapshot() == before and len(recorder.records) == initial_records
     assert state.hand(P1) == (card, peach)
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+
+
+def _equip_from_deck(state: GameState, player: PlayerId, name: str) -> CardId:
+    card = next(
+        item for item in state.cards_in(ZoneRef(ZoneKind.DECK)) if state.cards[item].name == name
+    )
+    state.move_cards((card,), ZoneRef(ZoneKind.EQUIPMENT, player))
+    return card
+
+
+def test_dismantle_can_discard_target_equipment_card_with_public_label() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (DISMANTLE, PEACH), 2: (PEACH,)}, seats=(1, 2)
+    )
+    state = runtime.state
+    dismantle, retained = ids[1]
+    p2_peach = ids[2][0]
+    weapon = _equip_from_deck(state, P2, "古锭刀")
+    responder.hidden_script.extend([(P1, 1)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_dismantle(P1, dismantle, P2))
+
+    assert outcome.status is TrickUseStatus.DISCARDED
+    assert outcome.chosen == weapon
+    assert outcome.chosen_area is TrickCardArea.EQUIPMENT
+    assert state.hand(P1) == (retained,)
+    assert state.hand(P2) == (p2_peach,)
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P2)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (weapon, dismantle)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert responder.hidden_asked == [(P1, "请选择要弃置的目标区域内一张牌")]
+    assert [option.label for option in responder.hidden_views[0].options] == [
+        "目标的一张暗置手牌",
+        f"装备区：{describe(state.cards[weapon])}",
+    ]
+    [decision] = _decisions(recorder)
+    assert decision.player == P1 and decision.context == DISMANTLE_REASON
+
+
+def test_snatch_can_gain_target_equipment_card_when_target_has_no_hand() -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime(
+        {1: (SNATCH, PEACH)}, seats=(1, 2)
+    )
+    state = runtime.state
+    snatch, retained = ids[1]
+    bagua = _equip_from_deck(state, P2, "八卦阵")
+    responder.hidden_script.extend([(P1, 0)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_snatch(P1, snatch, P2))
+
+    assert outcome.status is TrickUseStatus.GAINED
+    assert outcome.chosen == bagua
+    assert outcome.chosen_area is TrickCardArea.EQUIPMENT
+    assert state.hand(P1) == (retained, bagua)
+    assert state.hand(P2) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P2)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (snatch,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert [option.label for option in responder.hidden_views[0].options] == [
+        f"装备区：{describe(state.cards[bagua])}"
+    ]
+    [decision] = _decisions(_recorder)
+    assert decision.context == SNATCH_REASON
+
+
+def test_dismantle_after_nullification_exchange_still_selects_remaining_equipment() -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime(
+        {1: (DISMANTLE,), 2: (NULLIFY,), 3: (NULLIFY,)}
+    )
+    state = runtime.state
+    dismantle = ids[1][0]
+    p2_nullify = ids[2][0]
+    p3_nullify = ids[3][0]
+    bagua = _equip_from_deck(state, P2, "八卦阵")
+    responder.script.extend([(P2, p2_nullify), (P3, p3_nullify)])
+    responder.hidden_script.extend([(P1, 0)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_dismantle(P1, dismantle, P2))
+
+    assert outcome.status is TrickUseStatus.DISCARDED
+    assert outcome.chosen == bagua
+    assert outcome.chosen_area is TrickCardArea.EQUIPMENT
+    assert state.hand(P2) == () and state.hand(P3) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P2)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (
+        p3_nullify,
+        p2_nullify,
+        bagua,
+        dismantle,
+    )
+    assert [option.label for option in responder.hidden_views[0].options] == [
+        f"装备区：{describe(state.cards[bagua])}"
+    ]
