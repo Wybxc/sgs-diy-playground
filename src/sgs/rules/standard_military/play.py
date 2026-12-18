@@ -25,6 +25,11 @@ from .armor import BaguaJudgment, equipped_bagua_card
 from .dying import resolve_basic_dying
 
 BAGUA_REASON = "standard_military.armor/bagua"
+PRODUCTION_EQUIPMENT_KINDS = {
+    "八卦阵": "armor",
+    "古锭刀": "weapon",
+    "诸葛连弩": "weapon",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,10 +77,18 @@ class ClosedPlayRules:
             raise self.violation(msg)
         for player in state.players:
             equipment = state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player))
-            if any(state.cards[card].name != "八卦阵" for card in equipment) or len(equipment) > 1:
+            slots: list[str] = []
+            for card in equipment:
+                slot = PRODUCTION_EQUIPMENT_KINDS.get(state.cards[card].name)
+                if slot is None:
+                    slots = []
+                    break
+                slots.append(slot)
+            if (not slots and equipment) or len(slots) != len(set(slots)):
                 msg = (
-                    "this production slice does not implement equipment other than a "
-                    "single equipped 八卦阵, judgment-area or removed-zone card behavior"
+                    "this production slice does not implement equipment other than one "
+                    "supported armor (八卦阵) and one supported weapon "
+                    "(古锭刀/诸葛连弩), judgment-area or removed-zone card behavior"
                 )
                 raise self.violation(msg)
             for kind in (ZoneKind.JUDGE, ZoneKind.REMOVED):
@@ -167,4 +180,4 @@ class ClosedPlayRules:
         )
 
 
-__all__ = ["BAGUA_REASON", "ClosedPlayRules", "EvadeResponse"]
+__all__ = ["BAGUA_REASON", "PRODUCTION_EQUIPMENT_KINDS", "ClosedPlayRules", "EvadeResponse"]

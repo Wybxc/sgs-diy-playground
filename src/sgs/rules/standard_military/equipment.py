@@ -1,9 +1,10 @@
 """Production play-phase equipment use slice for a physical 八卦阵.
 
 This module is rule-layer production code on the target deck, not the
-simulation prototype and not an admission claim. It implements only one
-equipment use: in their own entered ``play`` phase a living player may use a
-physical ``八卦阵`` from hand into an empty armor slot. The card is committed
+simulation prototype and not an admission claim. It implements only three
+supported equipment faces: in their own entered ``play`` phase a living player
+may use a physical ``八卦阵`` into an empty armor slot, or a physical
+``古锭刀``/``诸葛连弩`` into an empty weapon slot. The card is committed
 through the shared ``CommitCard`` kernel into processing, recorded with a
 ``CardUse`` and nested ``card_use``/``card_effect`` resolution frames, then
 moved from processing into the user's equipment zone. Replacement, other
@@ -20,9 +21,11 @@ from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import CardEffect, CardUse, CommittedCard, RuleViolation
 
-from .play import ClosedPlayRules
+from .play import PRODUCTION_EQUIPMENT_KINDS, ClosedPlayRules
 
 BAGUA = "八卦阵"
+GUDINGDAO = "古锭刀"
+ZHUGE_CROSSBOW = "诸葛连弩"
 
 
 class EquipmentRuleViolation(RuleViolation):
@@ -51,25 +54,30 @@ class EquipUseOutcome:
 
 
 class EquipmentCardRules(ClosedPlayRules):
-    """Execute only the documented closed 八卦阵 equip action on one runtime."""
+    """Execute only the documented closed supported-equipment equip action."""
 
     violation = EquipmentRuleViolation
     namespace = "standard_military.equipment"
 
     async def use_equip(self, user: PlayerId, card: CardId) -> EquipUseOutcome:
-        """Commit physical 八卦阵 and move it into the user's empty armor slot."""
+        """Commit a supported equipment face into its empty armor/weapon slot."""
 
         self._require_supported_table()
-        self._require_play_card(user, card, frozenset((BAGUA,)))
+        name = self._require_play_card(user, card, frozenset(PRODUCTION_EQUIPMENT_KINDS))
         state = self._state
-        if state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, user)):
+        slot = PRODUCTION_EQUIPMENT_KINDS[name]
+        if any(
+            PRODUCTION_EQUIPMENT_KINDS.get(state.cards[held].name) == slot
+            for held in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, user))
+        ):
             msg = "this slice does not implement equipment replacement"
             raise EquipmentRuleViolation(msg)
+        reason_name = {"八卦阵": "Bagua", "古锭刀": "GuDingDao", "诸葛连弩": "ZhugeCrossbow"}[name]
         committed = await self.context.commit_card(
             user,
-            BAGUA,
+            name,
             (card,),
-            reason="standard_military.equipment/use-Bagua",
+            reason=f"standard_military.equipment/use-{reason_name}",
         )
         ledger = self.context.card_uses
         resolutions = self.context.resolutions
@@ -80,7 +88,7 @@ class EquipmentCardRules(ClosedPlayRules):
                 await self.runtime.move_cards(
                     (card,),
                     ZoneRef(ZoneKind.EQUIPMENT, user),
-                    reason="standard_military.equipment/Bagua equipped",
+                    reason=f"standard_military.equipment/{reason_name} equipped",
                     actor=user,
                 )
                 ledger.close_effect(effect)
@@ -89,6 +97,8 @@ class EquipmentCardRules(ClosedPlayRules):
 
 __all__ = [
     "BAGUA",
+    "GUDINGDAO",
+    "ZHUGE_CROSSBOW",
     "EquipUseOutcome",
     "EquipUseStatus",
     "EquipmentCardRules",

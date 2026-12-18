@@ -12,6 +12,8 @@ from sgs.rules.domain import CardOperation, Resolution
 from sgs.rules.standard_military.armor import equipped_bagua_card
 from sgs.rules.standard_military.equipment import (
     BAGUA,
+    GUDINGDAO,
+    ZHUGE_CROSSBOW,
     EquipmentCardRules,
     EquipmentRuleViolation,
     EquipUseStatus,
@@ -128,3 +130,55 @@ def test_illegal_use_equip_requests_are_rejected_before_movement_and_leave_no_re
     assert state.hand(P1) == (bagua, peach)
     assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == equipped_before
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+
+
+@pytest.mark.parametrize("weapon", [GUDINGDAO, ZHUGE_CROSSBOW])
+def test_use_equip_accepts_supported_weapon_into_empty_weapon_slot(weapon: str) -> None:
+    runtime, rules, recorder, ids = _runtime({1: (weapon, PEACH)})
+    state = runtime.state
+    card, peach = ids[1]
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_equip(P1, card))
+
+    assert outcome.status is EquipUseStatus.EQUIPPED
+    assert outcome.committed.logical.name == weapon
+    assert outcome.equipped == card
+    assert state.hand(P1) == (peach,)
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == (card,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    assert [record for record in recorder.records if isinstance(record, EventRecord)]
+
+
+def test_use_equip_allows_supported_armor_and_weapon_in_separate_slots() -> None:
+    runtime, rules, _recorder, ids = _runtime({1: (BAGUA, GUDINGDAO)})
+    state = runtime.state
+    bagua, gudingdao = ids[1]
+    enter_play(runtime, 1, 1)
+
+    first = drive(runtime, rules.use_equip(P1, bagua))
+    second = drive(runtime, rules.use_equip(P1, gudingdao))
+
+    assert first.equipped == bagua and second.equipped == gudingdao
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == (bagua, gudingdao)
+    assert state.hand(P1) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+
+
+def test_use_equip_rejects_replacement_in_occupied_weapon_slot() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (GUDINGDAO, ZHUGE_CROSSBOW)})
+    state = runtime.state
+    gudingdao, crossbow = ids[1]
+    state.move_cards((gudingdao,), ZoneRef(ZoneKind.EQUIPMENT, P1))
+    enter_play(runtime, 1, 1)
+    before = state.snapshot()
+    initial_records = len(recorder.records)
+
+    with pytest.raises(EquipmentRuleViolation, match="does not implement equipment replacement"):
+        drive(runtime, rules.use_equip(P1, crossbow))
+
+    assert state.snapshot() == before and len(recorder.records) == initial_records
+    assert state.hand(P1) == (crossbow,)
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == (gudingdao,)

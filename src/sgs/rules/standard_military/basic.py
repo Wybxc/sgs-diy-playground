@@ -14,7 +14,10 @@ rules below and rejects any table state or request outside them:
   domain operation and the Slash is discarded. Lethal damage enters the
   production dying slice in ``dying.py``: successive physical 桃 or dying-self
   酒 method-2 rescues may restore health, otherwise confirmed death runs the
-  shared low-level cleanup. 八卦阵 equipped on the target is offered first as
+  shared low-level cleanup. An equipped 古锭刀 extends attack range to 2 and
+  adds one damage to a Slash that actually deals damage to a target with no
+  hand card; an equipped 诸葛连弩 removes the per-turn Slash use limit. 八卦阵
+  equipped on the target is offered first as
   an optional real judgment when the target needs to play 闪; a red judgment
   yields a virtual Evade without consuming a hand card, while a black one
   continues to the ordinary physical Evade request;
@@ -54,6 +57,7 @@ from sgs.rules.domain import (
 from sgs.rules.domain.rulequery import RuleQuery
 
 from .armor import BaguaJudgment
+from .geometry import equipped_weapon
 from .play import ClosedPlayRules
 
 SLASH = "杀"
@@ -102,7 +106,9 @@ class BasicUseOutcome:
     ``damage`` or ``recovery`` is present for the corresponding outcome.
     ``wine_bonus`` reports the points supplied by method-1 Wine: one on the
     arming use and on the next Slash that consumed it (even when evaded),
-    otherwise zero. These are observations of this slice, not extra events.
+    otherwise zero; ``weapon_bonus`` reports the points actually added by an
+    equipped 古锭刀 to a damage-dealing Slash against a handless target. These
+    are observations of this slice, not extra events.
     """
 
     status: BasicUseStatus
@@ -117,6 +123,7 @@ class BasicUseOutcome:
     wine_bonus: int = 0
     response_use: CardUse | None = None
     bagua: BaguaJudgment | None = None
+    weapon_bonus: int = 0
 
 
 def seat_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -173,10 +180,17 @@ class BasicCardRules(ClosedPlayRules):
         if target == user:
             msg = "Slash target must be another living player with positive health"
             raise BasicRuleViolation(msg)
-        if not self.context.queries.in_attack_range(user, target):
-            msg = "target is outside the base attack range one of this slice"
+        weapon = equipped_weapon(state, user)
+        attack_range = 1 if weapon is None else weapon.attack_range
+        if self.context.queries.distance(user, target) > attack_range:
+            if attack_range == 1:
+                msg = "target is outside the base attack range one of this slice"
+            else:
+                msg = f"target is outside the attack range {attack_range} of this slice"
             raise BasicRuleViolation(msg)
-        if self._mark(user, "slash_used") >= SLASH_LIMIT:
+        if (weapon is None or not weapon.ignores_slash_limit) and self._mark(
+            user, "slash_used"
+        ) >= SLASH_LIMIT:
             msg = "this player has already used a Slash this turn"
             raise BasicRuleViolation(msg)
 
@@ -249,8 +263,15 @@ class BasicCardRules(ClosedPlayRules):
                             bagua=answered.bagua,
                         )
                 else:
+                    weapon_bonus = 0
+                    if (
+                        weapon is not None
+                        and weapon.empty_hand_slash_bonus
+                        and not state.hand(target)
+                    ):
+                        weapon_bonus = weapon.empty_hand_slash_bonus
                     damage = await self.context.damage(
-                        user, target, amount, nature=nature, card=card
+                        user, target, amount + weapon_bonus, nature=nature, card=card
                     )
                     ledger.close_effect(effect)
                     outcome = BasicUseOutcome(
@@ -263,6 +284,7 @@ class BasicCardRules(ClosedPlayRules):
                         damage=damage,
                         wine_bonus=wine_bonus,
                         bagua=answered.bagua,
+                        weapon_bonus=weapon_bonus,
                     )
             if answered.evaded:
                 await self._discard(card, user, summary="Slash evaded and settled to discard")
