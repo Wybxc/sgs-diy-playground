@@ -25,6 +25,8 @@ from sgs.rules.standard_military.loop import (
 from sgs.rules.standard_military.tricks import (
     DUEL,
     INSIGHT,
+    PEACH_GARDEN,
+    PeachGardenUseOutcome,
     TrickUseOutcome,
     TrickUseStatus,
 )
@@ -151,7 +153,7 @@ def test_run_game_can_select_insight_action_and_finish_play_phase() -> None:
     assert result.stop_reason == "max_phases"
     assert result.phases_played == 3 and result.actions_taken == 1
     assert selected and play_labels[0][1].startswith("使用「无中生有」")
-    assert play_labels[1] == ("结束出牌",)
+    assert play_labels[1][0] == "结束出牌"
     assert len(state.hand(P1)) == 4
     assert state.current_player == P1 and state.current_phase == "discard"
     decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
@@ -304,7 +306,129 @@ def test_run_game_can_select_duel_action_target_and_finish_play_phase() -> None:
     assert result.stop_reason == "max_phases"
     assert result.phases_played == 3 and result.actions_taken == 1
     assert selected and any("seat-2" in label for label in play_labels[0])
-    assert play_labels[1] == ("结束出牌",)
+    assert play_labels[1][0] == "结束出牌"
     assert state.players[P2].health == 3
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+
+
+def test_peach_garden_action_heals_all_living_targets_through_use_card() -> None:
+    runtime, rules, _recorder, ids = _runtime({1: (PEACH_GARDEN,), 2: (), 3: ()}, seats=(1, 2, 3))
+    state = runtime.state
+    garden = ids[1][0]
+    state.players[P2].health = 3
+    state.players[P3].health = 2
+    enter_play(runtime, 1, 1)
+
+    request = UseCardRequest(
+        user=P1,
+        name=PEACH_GARDEN,
+        materials=(garden,),
+        targets=(P1, P2, P3),
+        reason="standard_military.tricks/use-Peach-Garden",
+    )
+    space = generate_play_actions(rules, P1)
+    assert tuple(space.iter_actions()) == (EndPlay(P1), request)
+    label = describe_play_action(rules, request)
+    assert label.startswith("使用「桃园结义」") and "seat-1" in label and "seat-2" in label
+
+    execution = drive(runtime, use_card(rules, request))
+    outcome = execution.outcome
+    assert isinstance(outcome, PeachGardenUseOutcome)
+    assert outcome.status is TrickUseStatus.RESOLVED
+    assert outcome.targets == (P1, P2, P3)
+    assert outcome.committed == execution.committed and outcome.use == execution.use
+    assert [result.target for result in outcome.results] == [P1, P2, P3]
+    assert outcome.results[0].recovery is None
+    assert outcome.results[1].recovery is not None
+    assert outcome.results[1].recovery.recovered == 1
+    assert outcome.results[2].recovery is not None
+    assert state.players[P1].health == 4
+    assert state.players[P2].health == 4 and state.players[P3].health == 3
+    assert len(outcome.effects) == 3 and outcome.nullifications == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (garden,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+
+
+def test_peach_garden_plan_rejects_wrong_targets_and_operation_before_commit() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (PEACH_GARDEN,), 2: ()}, seats=(1, 2))
+    state = runtime.state
+    garden = ids[1][0]
+    state.players[P2].health = 3
+    enter_play(runtime, 1, 1)
+    before = state.snapshot()
+    records_before = len(recorder.records)
+
+    wrong_targets = UseCardRequest(
+        user=P1,
+        name=PEACH_GARDEN,
+        materials=(garden,),
+        targets=(P1,),
+        reason="standard_military.tricks/use-Peach-Garden",
+    )
+    with pytest.raises(BasicRuleViolation, match="targets must be every living player"):
+        drive(runtime, use_card(rules, wrong_targets))
+    wrong_order = UseCardRequest(
+        user=P1,
+        name=PEACH_GARDEN,
+        materials=(garden,),
+        targets=(P2, P1),
+        reason="standard_military.tricks/use-Peach-Garden",
+    )
+    with pytest.raises(BasicRuleViolation, match="targets must be every living player"):
+        drive(runtime, use_card(rules, wrong_order))
+    wrong_operation = UseCardRequest(
+        user=P1,
+        name=PEACH_GARDEN,
+        materials=(garden,),
+        targets=(P1, P2),
+        operation=CardOperation.PLAY,
+        reason="standard_military.tricks/use-Peach-Garden",
+    )
+    with pytest.raises(BasicRuleViolation, match="requires the USE operation"):
+        drive(runtime, use_card(rules, wrong_operation))
+    assert state.snapshot() == before and len(recorder.records) == records_before
+    assert state.hand(P1) == (garden,)
+    assert state.players[P2].health == 3
+
+
+def test_run_game_can_select_peach_garden_action_and_finish_play_phase() -> None:
+    selected = False
+    play_labels: list[tuple[str, ...]] = []
+
+    def chooser(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        nonlocal selected
+        assert observation.observer == request.context.player
+        assert request.context.reason == PLAY_ACTION_REASON
+        labels = tuple(option.label for option in view.options)
+        play_labels.append(labels)
+        if not selected:
+            for option in view.options:
+                if option.label.startswith("使用「桃园结义」") and "seat-2" in option.label:
+                    selected = True
+                    return pick(option.handle)
+            raise AssertionError(f"Peach Garden action missing from {labels}")
+        for option in view.options:
+            if option.label == "结束出牌":
+                return pick(option.handle)
+        raise AssertionError(f"EndPlay missing from {labels}")
+
+    runtime, _basic, _recorder, _ids = _runtime(
+        {1: (PEACH_GARDEN,), 2: ()},
+        seats=(1, 2),
+        policies={P1: ScriptedPolicy(chooser), P2: ScriptedPolicy(chooser)},
+    )
+    state = runtime.state
+    state.players[P2].health = 2
+    runtime.scheduler = TurnScheduler(
+        PRODUCTION_PHASES, (P1, P2), lambda player: state.players[player].alive
+    )
+
+    result = drive(runtime, run_game(runtime, max_phases=3))
+
+    assert result.stop_reason == "max_phases"
+    assert result.phases_played == 3 and result.actions_taken == 1
+    assert selected and play_labels[1][0] == "结束出牌"
+    assert state.players[P2].health == 3
     assert state.invariant_violations() == []

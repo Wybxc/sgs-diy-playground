@@ -136,8 +136,9 @@ The slice is closed over unimplemented rules: skill grants without a
 rule-content definition, equipment outside ``PRODUCTION_EQUIPMENT_KINDS``,
 judgment-area and removed-zone cards and a non-empty processing zone are
 rejected before commitment. Defined skills may coexist and execute through the
-runtime. 【无中生有】 and 【决斗】 are also exposed through ``InsightCardRule`` /
-``DuelCardRule`` and the shared ``use_card`` / play-action space; their
+runtime. 【无中生有】, 【决斗】 and 【桃园结义】 are also exposed through
+``InsightCardRule`` / ``DuelCardRule`` / ``PeachGardenCardRule`` and the shared
+``use_card`` / play-action space; their
 before-effect nullification window is the module-level
 ``resolve_nullification`` helper and the Duel Slash exchange is the shared
 ``resolve_duel_slashes`` helper. Other tricks, different nullification
@@ -745,6 +746,114 @@ async def resolve_duel_slashes(
             await rules._discard(chosen, responder, summary="Duel Slash played; settled to discard")
         played.append(DuelSlash(responder, chosen, play_use))
         responder, other = other, responder
+
+
+@dataclass(frozen=True, slots=True)
+class PeachGardenUsePlan:
+    """Prepared physical 桃园结义 use through the shared card-use entry."""
+
+    rules: ClosedPlayRules
+    request: UseCardRequest
+    card: CardId
+    targets: tuple[PlayerId, ...]
+
+    @property
+    def on_commit(self) -> None:
+        return None
+
+    async def resolve(self, settlement: CardUseSettlement) -> PeachGardenUseOutcome:
+        rules = self.rules
+        user = self.request.user
+        results: list[PeachGardenTargetOutcome] = []
+        nullifications: list[NullificationUse] = []
+        state = rules._state
+        for order, target in enumerate(self.targets):
+            with settlement.effect(target=target, order=order) as effect:
+                canceled, chain = await resolve_nullification(rules, effect)
+                nullifications.extend(chain)
+                if canceled:
+                    results.append(PeachGardenTargetOutcome(target, effect, canceled=True))
+                    continue
+                player = state.players[target]
+                recovery: RecoveryOutcome | None = None
+                if player.alive and player.health < player.max_health:
+                    recovery = await rules.context.recover_health(
+                        target,
+                        1,
+                        reason="standard_military.tricks/Peach-Garden recovery",
+                        actor=user,
+                    )
+                results.append(
+                    PeachGardenTargetOutcome(target, effect, canceled=False, recovery=recovery)
+                )
+        await rules._discard(self.card, user, summary="Peach Garden resolved; settled to discard")
+        return PeachGardenUseOutcome(
+            TrickUseStatus.RESOLVED,
+            user,
+            self.targets,
+            settlement.committed,
+            settlement.use,
+            tuple(settlement.effects),
+            tuple(results),
+            tuple(nullifications),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class PeachGardenCardRule:
+    """Shared 桃园结义 card-use rule for play-phase usage and action space."""
+
+    def accepts(self, name: str) -> bool:
+        return name == PEACH_GARDEN
+
+    def _living_order(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[PlayerId, ...]:
+        try:
+            return rules.context.queries.living_order(start=player)
+        except RuleViolation as error:
+            raise rules.violation(str(error)) from None
+
+    def propose(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[UseCardRequest, ...]:
+        state = rules._state
+        actor = state.players.get(player)
+        if actor is None or not actor.alive or actor.health <= 0:
+            return ()
+        targets = self._living_order(rules, player)
+        if not targets:
+            return ()
+        return tuple(
+            UseCardRequest(
+                user=player,
+                name=PEACH_GARDEN,
+                materials=(card,),
+                targets=targets,
+                reason="standard_military.tricks/use-Peach-Garden",
+            )
+            for card in state.hand(player)
+            if state.cards[card].name == PEACH_GARDEN
+        )
+
+    def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> PeachGardenUsePlan:
+        if request.committed is not None:
+            msg = "Peach Garden use must be a fresh commitment"
+            raise rules.violation(msg)
+        if request.operation is not CardOperation.USE:
+            msg = "Peach Garden card use requires the USE operation"
+            raise rules.violation(msg)
+        rules._require_supported_table()
+        if len(request.materials) != 1:
+            msg = "Peach Garden use needs exactly one physical material"
+            raise rules.violation(msg)
+        user = request.user
+        card = request.materials[0]
+        rules._require_play_card(user, card, frozenset((request.name,)))
+        targets = self._living_order(rules, user)
+        if request.targets != targets:
+            msg = "Peach Garden targets must be every living player starting with the user"
+            raise rules.violation(msg)
+        return PeachGardenUsePlan(rules, request, card, targets)
+
+
+PEACH_GARDEN_CARD_RULE = PeachGardenCardRule()
 
 
 @dataclass(frozen=True, slots=True)
@@ -1365,47 +1474,21 @@ class TrickCardRules(ClosedPlayRules):
         self._require_supported_table()
         self._require_play_card(user, card, frozenset((PEACH_GARDEN,)))
         targets = self._living_from(user)
-        async with settle_card_use(
-            self.context,
-            player=user,
-            name=PEACH_GARDEN,
-            materials=(card,),
-            targets=targets,
-            reason="standard_military.tricks/use-Peach-Garden",
-        ) as settlement:
-            results: list[PeachGardenTargetOutcome] = []
-            nullifications: list[NullificationUse] = []
-            state = self._state
-            for order, target in enumerate(targets):
-                with settlement.effect(target=target, order=order) as effect:
-                    canceled, chain = await self._resolve_nullification(effect)
-                    nullifications.extend(chain)
-                    if canceled:
-                        results.append(PeachGardenTargetOutcome(target, effect, canceled=True))
-                        continue
-                    player = state.players[target]
-                    recovery: RecoveryOutcome | None = None
-                    if player.alive and player.health < player.max_health:
-                        recovery = await self.context.recover_health(
-                            target,
-                            1,
-                            reason="standard_military.tricks/Peach-Garden recovery",
-                            actor=user,
-                        )
-                    results.append(
-                        PeachGardenTargetOutcome(target, effect, canceled=False, recovery=recovery)
-                    )
-            await self._discard(card, user, summary="Peach Garden resolved; settled to discard")
-            return PeachGardenUseOutcome(
-                TrickUseStatus.RESOLVED,
-                user,
-                targets,
-                settlement.committed,
-                settlement.use,
-                tuple(settlement.effects),
-                tuple(results),
-                tuple(nullifications),
-            )
+        execution = await use_card(
+            self,
+            UseCardRequest(
+                user=user,
+                name=PEACH_GARDEN,
+                materials=(card,),
+                targets=targets,
+                reason="standard_military.tricks/use-Peach-Garden",
+            ),
+        )
+        outcome = execution.outcome
+        if not isinstance(outcome, PeachGardenUseOutcome):
+            msg = "Peach Garden card rule returned an unexpected outcome"
+            raise TrickRuleViolation(msg)
+        return outcome
 
     def _require_area_trick_target(self, user: PlayerId, target: PlayerId, label: str) -> None:
         state = self._state
@@ -2068,6 +2151,7 @@ __all__ = [
     "IRON_CHAIN",
     "NULLIFY",
     "PEACH_GARDEN",
+    "PEACH_GARDEN_CARD_RULE",
     "SAVAGE",
     "SNATCH",
     "ArcheryTargetOutcome",
@@ -2086,8 +2170,10 @@ __all__ = [
     "IronChainTargetOutcome",
     "IronChainUseOutcome",
     "NullificationUse",
+    "PeachGardenCardRule",
     "PeachGardenTargetOutcome",
     "PeachGardenUseOutcome",
+    "PeachGardenUsePlan",
     "RecastOutcome",
     "SavageTargetOutcome",
     "SavageUseOutcome",

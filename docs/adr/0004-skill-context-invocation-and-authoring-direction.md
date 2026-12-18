@@ -854,3 +854,11 @@ ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。
 - **规则与规划。** 新增 `DuelCardRule`／`DuelUsePlan`：`propose` 为每张手牌【决斗】与每名其他存活且体力为正的玩家生成一项目标明确的 `UseCardRequest`；`plan` 要求全新 `USE`、恰好一张材料、恰好一名非本人的存活正体力目标，并经 `_require_play_card` 校验出牌阶段与手牌归属。`resolve` 在共享 `CardUseSettlement` 中打开目标效果并运行 `resolve_nullification`；未取消时调用从 `TrickCardRules` 提取的公共 `resolve_duel_slashes` 助手（仍经 `CardRequest` 轮替询问实际打出实体【杀】、不占【杀】次数/不享【酒】），首个未打出者受另方 1 点普通伤害，随后弃置【决斗】并保留 `TrickUseOutcome` 的 `damage`／`duel_slashes`／`nullifications`。
 - **统一入口与循环。** `use_duel` 保留原有预检与错误类型后仅构造请求并委托 `use_card`；`DUEL_CARD_RULE` 加入 `registered_card_use_rules()`，动作空间按存活目标生成多个【决斗】动作，`describe_play_action` 显示物理牌与目标，`run_game` 可直接选择并执行。原 `TrickCardRules._resolve_duel_slashes` 保留为公共助手的委托方法。
 - **范围与验证。** 新增 3 项测试覆盖动作空间多目标提案与统一结算、非法目标/多目标/打出操作在提交前零写入拒绝、`run_game` 选择带目标【决斗】动作并结束出牌；原【决斗】/无懈/锦囊/动作空间测试通过（未注册牌用例改用【南蛮入侵】）。全套 **837 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；其余锦囊、延时锦囊、正式阶段时序与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
+
+### 91. 【桃园结义】接入统一出牌规则与动作空间（2026-12-18，生产规则层能力，尚未准入）
+
+本次把全体存活目标的多目标回复锦囊【桃园结义】接入同一规则协议，验证多目标自动目标列表与逐目标无懈结算。
+
+- **规则与规划。** 新增 `PeachGardenCardRule`／`PeachGardenUsePlan`：`propose` 按规则查询的存活座次从使用者起环绕生成全体存活目标 `targets`（含使用者本人）；`plan` 要求全新 `USE`、一张材料、经 `_require_play_card` 校验的出牌阶段手牌，并要求请求目标列表与当前存活顺序完全一致（缺目标、换序或额外目标均在提交前零写入拒绝）。`resolve` 在共享 `CardUseSettlement` 内按目标顺序打开独立 `CardEffect` 并运行 `resolve_nullification`，有效无懈只取消该目标的回复；未取消且受伤的存活目标经领域回复 1 点，满血目标合法且不产生回复，最后弃置锦囊并返回既有 `PeachGardenUseOutcome`。
+- **统一入口与循环。** `use_peach_garden` 保留原有预检与错误类型后仅构造带计算目标的请求并委托 `use_card`；`PEACH_GARDEN_CARD_RULE` 注册进 `registered_card_use_rules()`，动作空间与 `run_game` 因此提供全体目标动作（描述带箭头目标列表）。
+- **范围与验证。** 新增 3 项测试覆盖全体目标动作与统一治疗后结算、错误目标列表/顺序/操作在提交前拒绝、`run_game` 选择并完成【桃园结义】；同步既有循环测试对动作列表的新合法选项断言。全套 **840 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；其余锦囊、延时锦囊、正式阶段时序与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
