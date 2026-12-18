@@ -664,6 +664,15 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **边界。** 本次不把武器/防具效果迁出基本牌或迁移到统一 Capability 注册表，不清除 `EquippedWeapon` 当前字段，也不改变 `ClosedPlayRules` 拒绝技能授予/非空处理区的封闭策略；技能作者若在未安装生产 profile 的运行时中调用伤害仍得到默认夹具语义。`Resolution` 尚未进入正式 Trace，`RuleQuery` 仍为基础查询，`CardUse` 执行器与尝试型响应仍未统一。S0 未冻结与 0/130 门禁不变。
 - **验证与门禁。** 新增 `tests/test_standard_military_damage_resolver.py` 3 项：通用 `RuleContext.wrap(runtime).damage` 在安装 profile 后获得【藤甲】火焰 +1 与连环后续伤害并清除连环；通用上下文伤害获得【白银狮子】上限；`apply_damage` 绕过 profile 且 `resolve_damage(ignore_armor=True)` 跳过主要伤害的防具加成。既有 775 项全部通过，全套 **778 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
 
+### 71. 生产 RuleQuery provider 统一距离与射程口径（2026-12-18，生产领域能力，尚未准入）
+
+针对审查指出“`RuleQuery.attack_range` 仍固定返回 1，而生产规则绕过它使用装备几何”的问题，本次为只读查询增加运行时级 provider，并让生产牌切片和通用上下文共享同一最终查询口径。
+
+- **领域 provider。** `sgs.rules.domain.rulequery` 新增 `RuleQueryProvider` 协议；`RuleQuery` 增加可选 `_provider` 字段（不参与相等比较），未安装时保持原 `living_order`、基础存活座次距离与基础射程 1 的行为，安装后 `distance` 与 `attack_range` 在既有存活参数校验之后委托 provider，`in_attack_range` 自动使用两者。`RuleContext` 新增 `query_provider` 构造参数，将 provider 安装到运行时，并让后续 `RuleContext.wrap(runtime)` 与技能上下文经 `queries` 自动取得同一 provider。
+- **生产口径。** `sgs.rules.standard_military.play` 新增 `StandardMilitaryQueryProvider` 与 `STANDARD_MILITARY_QUERY_PROVIDER`，用 `geometry.candidate_distance` 与 `candidate_attack_range` 回答最终定向距离和打印射程（几何错误转为 `RuleViolation`）；`ClosedPlayRules` 安装该 provider。`BasicCardRules.use_slash` 的目标距离/射程检查、`TrickCardRules.use_borrow_sword` 的受害者射程检查与 `use_snatch` 的距离 1 检查均改经 `self.context.queries`，不再直接调用几何查询；错误文案保持不变。
+- **边界。** 本次只统一最终 `distance`／`attack_range`／`in_attack_range` 查询；`CanUseCard`、`CanTarget`、`ResponseRequirement` 等完整合法性/请求语境查询尚未实现，生产规则仍保留部分目标合法性内联检查；未安装 provider 的夹具/领域查询语义不变，装备效果注册表仍待后续。S0 未冻结与 0/130 门禁不变。
+- **验证与门禁。** 新增 `tests/test_standard_military_rule_query.py` 2 项：生产 provider 对通用上下文返回武器射程、进攻/防御坐骑定向距离，而显式无 provider 的 `RuleQuery(state)` 保持基础值；`in_attack_range` 组合坐骑与武器范围且不同玩家互不影响。既有 778 项全部通过，全套 **780 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。

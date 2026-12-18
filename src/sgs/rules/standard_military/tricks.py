@@ -165,7 +165,6 @@ from .armor import BaguaJudgment
 from .basic import EVADE, SLASH_FACES, slash_nature
 from .geometry import (
     EquippedWeapon,
-    candidate_distance,
     equipped_weapon,
     equipped_weapon_card,
 )
@@ -1651,7 +1650,8 @@ class TrickCardRules(ClosedPlayRules):
         ):
             msg = "Borrow Sword victim must be another living player with positive health"
             raise TrickRuleViolation(msg)
-        if candidate_distance(state, target, victim).distance > weapon.attack_range:
+        attack_range = self.context.queries.attack_range(target)
+        if self.context.queries.distance(target, victim) > attack_range:
             msg = "Borrow Sword victim must be within the target's attack range"
             raise TrickRuleViolation(msg)
         committed = await self.context.commit_card(
@@ -1989,7 +1989,7 @@ class TrickCardRules(ClosedPlayRules):
         self._require_supported_table()
         self._require_play_card(user, card, frozenset((SNATCH,)))
         self._require_area_trick_target(user, target, "Snatch")
-        if candidate_distance(self._state, user, target).distance != 1:
+        if self.context.queries.distance(user, target) != 1:
             msg = "Snatch target must be at distance one in this slice"
             raise TrickRuleViolation(msg)
         return await self._use_area_trick(user, card, target, name=SNATCH, gain=True)

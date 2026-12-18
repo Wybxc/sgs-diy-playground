@@ -1,16 +1,19 @@
 """Read-only shared rule queries for seat geometry and living order.
 
-This first slice centralizes the base questions that production card rules
-previously duplicated: living players in seat order (optionally wrapping from
-a start player), living circular seat distance, and the closed slice's base
-attack range of one. :class:`RuleQuery` reads the live :class:`GameState` on
-every call and copies nothing; equipment, skills, distance/range modifiers and
-formal target legality are not modeled yet.
+This module centralizes the shared read-only questions that card rules and
+skill contexts need: living players in seat order (optionally wrapping from a
+start player), living circular seat distance, and attack range. :class:`RuleQuery`
+reads the live :class:`GameState` on every call and copies nothing. Without an
+installed provider it answers the base seat distance and base range one; a
+rule set may install a :class:`RuleQueryProvider` on the runtime so all
+contexts share final distance/range semantics (for example mounts and printed
+weapons), while still leaving formal target legality to later queries.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Protocol
 
 from sgs.contracts.ids import PlayerId
 from sgs.engine.state import GameState
@@ -20,11 +23,20 @@ from .errors import RuleViolation
 BASE_ATTACK_RANGE = 1
 
 
+class RuleQueryProvider(Protocol):
+    """Rule-set-specific final distance and attack-range query profile."""
+
+    def distance(self, state: GameState, source: PlayerId, target: PlayerId) -> int: ...
+
+    def attack_range(self, state: GameState, player: PlayerId) -> int: ...
+
+
 @dataclass(frozen=True, slots=True)
 class RuleQuery:
     """Read-only rule queries over one live game state."""
 
     _state: GameState
+    _provider: RuleQueryProvider | None = field(default=None, repr=False, compare=False)
 
     def living_order(self, *, start: PlayerId | None = None) -> tuple[PlayerId, ...]:
         """Return living players by seat, wrapping from ``start`` when given."""
@@ -53,6 +65,8 @@ class RuleQuery:
         if source == target:
             msg = "distance from a player to themself is undefined"
             raise RuleViolation(msg)
+        if self._provider is not None:
+            return self._provider.distance(self._state, source, target)
         circle = self.living_order()
         positions = {player: index for index, player in enumerate(circle)}
         difference = abs(positions[source] - positions[target])
@@ -65,6 +79,8 @@ class RuleQuery:
         if member is None or not member.alive:
             msg = f"attack range needs a living player, got {player!r}"
             raise RuleViolation(msg)
+        if self._provider is not None:
+            return self._provider.attack_range(self._state, player)
         return BASE_ATTACK_RANGE
 
     def in_attack_range(self, source: PlayerId, target: PlayerId) -> bool:
@@ -76,4 +92,5 @@ class RuleQuery:
 __all__ = [
     "BASE_ATTACK_RANGE",
     "RuleQuery",
+    "RuleQueryProvider",
 ]

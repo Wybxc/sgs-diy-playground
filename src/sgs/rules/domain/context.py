@@ -35,7 +35,7 @@ if TYPE_CHECKING:
     from .dying import DyingOutcome, DyingResolver
     from .recovery import RecoveryOutcome
     from .resolution import ResolutionLedger
-    from .rulequery import RuleQuery
+    from .rulequery import RuleQuery, RuleQueryProvider
 
 
 _T = TypeVar("_T")
@@ -44,7 +44,7 @@ _T = TypeVar("_T")
 class RuleContext:
     """Domain operations bound to one running game, not a second game state."""
 
-    __slots__ = ("_damage", "_dying", "_engine")
+    __slots__ = ("_damage", "_dying", "_engine", "_query")
 
     def __init__(
         self,
@@ -52,12 +52,16 @@ class RuleContext:
         *,
         dying: DyingResolver | None = None,
         damage_resolver: DamageResolver | None = None,
+        query_provider: RuleQueryProvider | None = None,
     ) -> None:
         self._engine = runtime
         self._dying = dying
         self._damage = damage_resolver
+        self._query = query_provider
         if damage_resolver is not None:
             cast(Any, runtime)._domain_damage_resolver = damage_resolver
+        if query_provider is not None:
+            cast(Any, runtime)._domain_rule_query_provider = query_provider
 
     @classmethod
     def wrap(cls, runtime: GameRuntime | RuleContext) -> RuleContext:
@@ -127,7 +131,10 @@ class RuleContext:
 
         from .rulequery import RuleQuery
 
-        return RuleQuery(self._engine.state)
+        provider = self._query
+        if provider is None:
+            provider = getattr(self._engine, "_domain_rule_query_provider", None)
+        return RuleQuery(self._engine.state, provider)
 
     def hand(self, player: PlayerId) -> tuple[CardId, ...]:
         return self._engine.state.hand(player)

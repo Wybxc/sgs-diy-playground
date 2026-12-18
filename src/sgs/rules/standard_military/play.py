@@ -43,7 +43,14 @@ from .armor import (
     is_production_armor,
 )
 from .dying import resolve_basic_dying
-from .geometry import EquippedWeapon, candidate_mount_names, printed_mount_kind
+from .geometry import (
+    EquipmentGeometryError,
+    EquippedWeapon,
+    candidate_attack_range,
+    candidate_distance,
+    candidate_mount_names,
+    printed_mount_kind,
+)
 
 BAGUA_REASON = "standard_military.armor/bagua"
 CHAIN_NAMESPACE = "standard_military.chain"
@@ -121,6 +128,26 @@ def armor_loss_recovery(state: GameState, card: CardId) -> int:
     if not is_production_armor(name):
         return 0
     return armor_profile(name).recovers_on_loss
+
+
+@dataclass(frozen=True, slots=True)
+class StandardMilitaryQueryProvider:
+    """Final production distance/range queries using supported equipment geometry."""
+
+    def distance(self, state: GameState, source: PlayerId, target: PlayerId) -> int:
+        try:
+            return candidate_distance(state, source, target).distance
+        except EquipmentGeometryError as error:
+            raise RuleViolation(str(error)) from error
+
+    def attack_range(self, state: GameState, player: PlayerId) -> int:
+        try:
+            return candidate_attack_range(state, player).attack_range
+        except EquipmentGeometryError as error:
+            raise RuleViolation(str(error)) from error
+
+
+STANDARD_MILITARY_QUERY_PROVIDER = StandardMilitaryQueryProvider()
 
 
 async def resolve_standard_military_damage(
@@ -240,6 +267,7 @@ class ClosedPlayRules:
             runtime,
             dying=resolve_basic_dying,
             damage_resolver=resolve_standard_military_damage,
+            query_provider=STANDARD_MILITARY_QUERY_PROVIDER,
         )
 
     @property
@@ -608,8 +636,10 @@ __all__ = [
     "CHAIN_KEY",
     "CHAIN_NAMESPACE",
     "PRODUCTION_EQUIPMENT_KINDS",
+    "STANDARD_MILITARY_QUERY_PROVIDER",
     "ClosedPlayRules",
     "EvadeResponse",
+    "StandardMilitaryQueryProvider",
     "armor_damage_cap",
     "armor_fire_bonus",
     "armor_invalidates_area_trick_card",

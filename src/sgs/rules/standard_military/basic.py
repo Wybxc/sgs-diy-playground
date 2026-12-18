@@ -75,7 +75,7 @@ from sgs.rules.domain import (
 from sgs.rules.domain.rulequery import RuleQuery
 
 from .armor import BaguaJudgment
-from .geometry import candidate_distance, equipped_weapon
+from .geometry import equipped_weapon
 from .play import ClosedPlayRules, armor_invalidates_slash_card
 
 SLASH = "杀"
@@ -229,8 +229,8 @@ class BasicCardRules(ClosedPlayRules):
             msg = "Slash target must be another living player with positive health"
             raise BasicRuleViolation(msg)
         weapon = equipped_weapon(state, user)
-        attack_range = 1 if weapon is None else weapon.attack_range
-        if candidate_distance(state, user, target).distance > attack_range:
+        attack_range = self.context.queries.attack_range(user)
+        if self.context.queries.distance(user, target) > attack_range:
             if attack_range == 1:
                 msg = "target is outside the base attack range one of this slice"
             else:

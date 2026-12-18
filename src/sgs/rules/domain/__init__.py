@@ -40,7 +40,7 @@ from .player import BoundPlayer, PlayerRef
 from .recovery import RecoveryOutcome
 from .resolution import Resolution, ResolutionLedger, resolution_ledger
 from .reveal import reveal_hand_card
-from .rulequery import BASE_ATTACK_RANGE, RuleQuery
+from .rulequery import BASE_ATTACK_RANGE, RuleQuery, RuleQueryProvider
 from .selection import (
     AtLeast,
     AtMost,
@@ -104,6 +104,7 @@ __all__ = [
     "ResolutionLedger",
     "RuleContext",
     "RuleQuery",
+    "RuleQueryProvider",
     "RuleViolation",
     "SameBy",
     "SelectionSpec",
