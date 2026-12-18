@@ -28,26 +28,26 @@ from sgs.rules.domain import (
     CommittedCard,
     DamageNature,
     DamageOutcome,
-    LogicalCard,
     RecoveryOutcome,
-    ResponseOutcome,
     ResponseStatus,
     RuleContext,
     RuleViolation,
     describe,
-    open_virtual_use,
     request_response,
 )
-from sgs.rules.domain.cards import is_red
 
-from .armor import (
-    BaguaJudgment,
-    armor_invalidates_area_trick,
-    armor_invalidates_slash,
-    equipped_bagua_card,
-    equipped_production_armor,
+from .armor import BaguaJudgment
+from .capabilities import (
+    BAGUA_REASON,
+    BaguaResponseOffer,
+    equipment_response_offers,
+    resolve_area_trick_invalidation,
+    resolve_equipment_loss,
+    resolve_incoming_damage,
+    resolve_incoming_damage_bonus,
+    resolve_incoming_damage_cap,
+    resolve_slash_invalidation,
 )
-from .capabilities import resolve_equipment_loss
 from .dying import resolve_basic_dying
 from .geometry import (
     EquipmentGeometryError,
@@ -58,7 +58,6 @@ from .geometry import (
     printed_mount_kind,
 )
 
-BAGUA_REASON = "standard_military.armor/bagua"
 CHAIN_NAMESPACE = "standard_military.chain"
 CHAIN_KEY = "chained"
 
@@ -94,21 +93,15 @@ def armor_invalidates_slash_card(
     *,
     nature: DamageNature | None = None,
 ) -> str | None:
-    """Return the equipped armor name that invalidates this physical Slash."""
+    """Return the equipped capability name invalidating this physical Slash."""
 
-    armor = equipped_production_armor(state, target)
-    if armor is None:
-        return None
-    return armor.name if armor_invalidates_slash(armor, state.cards[card], nature=nature) else None
+    return resolve_slash_invalidation(state, target, state.cards[card], nature=nature)
 
 
 def armor_invalidates_area_trick_card(state: GameState, target: PlayerId, name: str) -> str | None:
-    """Return the equipped armor name that invalidates this area trick."""
+    """Return the equipped capability name invalidating this area trick."""
 
-    armor = equipped_production_armor(state, target)
-    if armor is None:
-        return None
-    return armor.name if armor_invalidates_area_trick(armor, name) else None
+    return resolve_area_trick_invalidation(state, target, name)
 
 
 def armor_fire_bonus(state: GameState, target: PlayerId, nature: DamageNature) -> int:
@@ -116,15 +109,13 @@ def armor_fire_bonus(state: GameState, target: PlayerId, nature: DamageNature) -
 
     if nature is not DamageNature.FIRE:
         return 0
-    armor = equipped_production_armor(state, target)
-    return 0 if armor is None else armor.fire_damage_bonus
+    return resolve_incoming_damage_bonus(state, target, nature=nature)
 
 
 def armor_damage_cap(state: GameState, target: PlayerId) -> int | None:
     """Return this target's equipped armor per-instance incoming damage cap."""
 
-    armor = equipped_production_armor(state, target)
-    return None if armor is None else armor.max_damage_per_instance
+    return resolve_incoming_damage_cap(state, target)
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,13 +169,9 @@ async def resolve_standard_military_damage(
 
     state = ctx._engine.state
     was_chained = is_chained(state, target)
-    primary_amount = amount
-    if nature is DamageNature.FIRE and not ignore_armor:
-        primary_amount += armor_fire_bonus(state, target, nature)
-    if not ignore_armor:
-        primary_cap = armor_damage_cap(state, target)
-        if primary_cap is not None:
-            primary_amount = min(primary_amount, primary_cap)
+    primary_amount = resolve_incoming_damage(
+        state, target, amount, nature=nature, ignore_armor=ignore_armor
+    )
     primary = await ctx.apply_damage(
         source,
         target,
@@ -214,10 +201,7 @@ async def resolve_standard_military_damage(
     for other in others:
         if not state.players[other].alive:
             continue
-        follow_amount = primary.dealt + armor_fire_bonus(state, other, primary.nature)
-        follow_cap = armor_damage_cap(state, other)
-        if follow_cap is not None:
-            follow_amount = min(follow_amount, follow_cap)
+        follow_amount = resolve_incoming_damage(state, other, primary.dealt, nature=primary.nature)
         follow_ups.append(
             await ctx.apply_damage(
                 source,
@@ -250,61 +234,6 @@ class EvadeResponse:
     bagua: BaguaJudgment | None = None
     evaded: bool = False
     virtual_use: CardUse | None = None
-
-
-@dataclass(slots=True)
-class BaguaResponseOffer:
-    """Attempt-response offer for one equipped 八卦阵.
-
-    It implements the generic ``ResponseOffer`` protocol while keeping its
-    rule-specific confirmation, judgment and virtual Evade ``CardUse``
-    identity. A declined activation or black judgment returns
-    ``ATTEMPT_FAILED`` so the caller's ordered pipeline can continue; each
-    attempt stores any performed judgment on ``judgment``.
-    """
-
-    judgment: BaguaJudgment | None = None
-
-    def available(self, ctx: RuleContext, request: CardRequest) -> bool:
-        state = ctx._engine.state
-        if "闪" not in request.names or request.operation is not CardOperation.PLAY:
-            return False
-        return equipped_bagua_card(state, request.player) is not None and bool(
-            state.cards_in(ZoneRef(ZoneKind.DECK))
-        )
-
-    async def offer(self, ctx: RuleContext, request: CardRequest) -> ResponseOutcome:
-        state = ctx._engine.state
-        player = request.player
-        armor_card = equipped_bagua_card(state, player)
-        if armor_card is None:  # pragma: no cover - checked by available
-            return ResponseOutcome(ResponseStatus.UNAVAILABLE)
-        accepted = await ctx.confirm(
-            player,
-            "是否发动【八卦阵】进行判定？若判定结果为红色，视为打出一张【闪】。",
-            reason=BAGUA_REASON,
-            accept_label="发动八卦阵",
-            decline_label="不发动",
-        )
-        if not accepted:
-            return ResponseOutcome(ResponseStatus.ATTEMPT_FAILED)
-        judged = await ctx.judge(player, reason="八卦阵")
-        red = is_red(judged)
-        self.judgment = BaguaJudgment(player, armor_card, judged.id, red, red)
-        if not red:
-            return ResponseOutcome(ResponseStatus.ATTEMPT_FAILED)
-        with open_virtual_use(
-            ctx,
-            LogicalCard(
-                "闪",
-                CardOperation.PLAY,
-                (),
-                generated_by="八卦阵",
-            ),
-            player,
-        ) as virtual_use:
-            pass
-        return ResponseOutcome(ResponseStatus.GENERATED, virtual_use=virtual_use)
 
 
 class ClosedPlayRules:
@@ -418,10 +347,16 @@ class ClosedPlayRules:
             reason=reason,
             commit_reason=commit_reason,
         )
-        bagua_offer = BaguaResponseOffer() if allow_bagua else None
-        offers = ((bagua_offer,) if bagua_offer is not None else ()) + (CardResponseOffer(),)
+        equipment_offers = equipment_response_offers(
+            self.context, request, ignore_armor=not allow_bagua
+        )
+        offers = (*equipment_offers, CardResponseOffer())
         result = await request_response(self.context, request, offers)
-        bagua = None if bagua_offer is None else bagua_offer.judgment
+        bagua: BaguaJudgment | None = None
+        for offer in equipment_offers:
+            judgment = getattr(offer, "judgment", None)
+            if isinstance(judgment, BaguaJudgment):
+                bagua = judgment
         if result.status is ResponseStatus.GENERATED:
             return EvadeResponse(bagua=bagua, evaded=True, virtual_use=result.virtual_use)
         if result.status is ResponseStatus.COMMITTED:

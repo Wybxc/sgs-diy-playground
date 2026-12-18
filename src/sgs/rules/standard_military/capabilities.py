@@ -1,12 +1,18 @@
-"""Narrow rule-capability hooks for production equipment effects.
+"""Equipment capability hooks and the production equipment-loss timing.
 
-This is the first capability slice: an equipment-loss timing keyed by printed
-equipment name. ``ClosedPlayRules._move_cards`` detects physical equipment
-cards leaving an owner's equipment zone and invokes every registered loss
-capability, so individual card paths (equipment replacement, Dismantle/Snatch,
-weapon discards, future effects) no longer duplicate loss-trigger logic.
-Future increments can grow this registry toward unified equipment/skill
-capability grants without creating a separate equipment SDK.
+Equipment behaviors are registered per printed equipment name. The runtime
+side dispatches through typed hooks instead of asking card rules to inspect
+equipment-specific booleans: loss recovery runs when a physical equipment card
+leaves its owner's equipment zone via ``ClosedPlayRules._move_cards``, while
+``resolve_slash_invalidation``, ``resolve_area_trick_invalidation``,
+``resolve_incoming_damage`` and ``equipment_response_offers`` apply the
+registered armor capabilities during card settlement. Basic rules and the
+damage resolver therefore do not contain per-armor branches; adding an armor
+with one of these hook behaviors only needs a registry entry.
+
+This remains a narrow production capability slice, not a unified
+skill/equipment grant model. Weapons, mounts and general skills are still
+described by their existing profiles and rule modules.
 """
 
 from __future__ import annotations
@@ -17,7 +23,24 @@ from types import MappingProxyType
 from typing import Protocol
 
 from sgs.contracts.ids import CardId, PlayerId
-from sgs.rules.domain import RecoveryOutcome, RuleContext
+from sgs.engine.state import Card, GameState, ZoneKind, ZoneRef
+from sgs.rules.domain import (
+    CardOperation,
+    CardRequest,
+    LogicalCard,
+    RecoveryOutcome,
+    ResponseOffer,
+    ResponseOutcome,
+    ResponseStatus,
+    RuleContext,
+    open_virtual_use,
+)
+from sgs.rules.domain.cards import is_red
+from sgs.rules.domain.damage import DamageNature
+
+from .armor import BaguaJudgment, equipped_bagua_card, equipped_production_armor
+
+BAGUA_REASON = "standard_military.armor/bagua"
 
 
 class EquipmentLossCapability(Protocol):
@@ -32,11 +55,47 @@ class EquipmentLossCapability(Protocol):
 
 
 @dataclass(frozen=True, slots=True)
-class RecoverOnLossCapability:
-    """Recover health for a wounded living owner after losing this equipment."""
+class EquipmentCapability:
+    """Base equipment capability with neutral versions of every narrow hook."""
 
     name: str
-    amount: int
+
+    def invalidates_slash(
+        self, state: GameState, owner: PlayerId, card: Card, *, nature: DamageNature | None
+    ) -> bool:
+        del state, owner, card, nature
+        return False
+
+    def invalidates_area_trick(self, state: GameState, owner: PlayerId, name: str) -> bool:
+        del state, owner, name
+        return False
+
+    def incoming_damage_bonus(
+        self, state: GameState, owner: PlayerId, *, nature: DamageNature
+    ) -> int:
+        del state, owner, nature
+        return 0
+
+    def incoming_damage_cap(self, state: GameState, owner: PlayerId) -> int | None:
+        del state, owner
+        return None
+
+    def response_offers(self, ctx: RuleContext, request: CardRequest) -> tuple[ResponseOffer, ...]:
+        del ctx, request
+        return ()
+
+    async def on_lost(
+        self, ctx: RuleContext, owner: PlayerId, card: CardId
+    ) -> RecoveryOutcome | None:
+        del ctx, owner, card
+        return None
+
+
+@dataclass(frozen=True, slots=True)
+class RecoverOnLossCapability(EquipmentCapability):
+    """Recover health for a wounded living owner after losing this equipment."""
+
+    amount: int = 1
 
     async def on_lost(
         self, ctx: RuleContext, owner: PlayerId, card: CardId
@@ -56,11 +115,141 @@ class RecoverOnLossCapability:
         )
 
 
-EQUIPMENT_LOSS_CAPABILITIES: Mapping[str, tuple[EquipmentLossCapability, ...]] = MappingProxyType(
+@dataclass(frozen=True, slots=True)
+class CappedRecoverOnLossCapability(RecoverOnLossCapability):
+    """Silver-Lion style capability: damage cap plus recovery when lost."""
+
+    max_damage: int = 1
+
+    def incoming_damage_cap(self, state: GameState, owner: PlayerId) -> int | None:
+        del state, owner
+        return self.max_damage
+
+
+@dataclass(slots=True)
+class BaguaResponseOffer:
+    """Attempt-response offer for one equipped 八卦阵.
+
+    It implements the generic ``ResponseOffer`` protocol while keeping its
+    rule-specific confirmation, judgment and virtual Evade ``CardUse``
+    identity. A declined activation or black judgment returns
+    ``ATTEMPT_FAILED`` so the caller's ordered pipeline can continue; each
+    attempt stores any performed judgment on ``judgment``.
+    """
+
+    judgment: BaguaJudgment | None = None
+
+    def available(self, ctx: RuleContext, request: CardRequest) -> bool:
+        state = ctx._engine.state
+        if "闪" not in request.names or request.operation is not CardOperation.PLAY:
+            return False
+        return equipped_bagua_card(state, request.player) is not None and bool(
+            state.cards_in(ZoneRef(ZoneKind.DECK))
+        )
+
+    async def offer(self, ctx: RuleContext, request: CardRequest) -> ResponseOutcome:
+        state = ctx._engine.state
+        player = request.player
+        armor_card = equipped_bagua_card(state, player)
+        if armor_card is None:  # pragma: no cover - checked by available
+            return ResponseOutcome(ResponseStatus.UNAVAILABLE)
+        accepted = await ctx.confirm(
+            player,
+            "是否发动【八卦阵】进行判定？若判定结果为红色，视为打出一张【闪】。",
+            reason=BAGUA_REASON,
+            accept_label="发动八卦阵",
+            decline_label="不发动",
+        )
+        if not accepted:
+            return ResponseOutcome(ResponseStatus.ATTEMPT_FAILED)
+        judged = await ctx.judge(player, reason="八卦阵")
+        red = is_red(judged)
+        self.judgment = BaguaJudgment(player, armor_card, judged.id, red, red)
+        if not red:
+            return ResponseOutcome(ResponseStatus.ATTEMPT_FAILED)
+        with open_virtual_use(
+            ctx,
+            LogicalCard(
+                "闪",
+                CardOperation.PLAY,
+                (),
+                generated_by="八卦阵",
+            ),
+            player,
+        ) as virtual_use:
+            pass
+        return ResponseOutcome(ResponseStatus.GENERATED, virtual_use=virtual_use)
+
+
+@dataclass(frozen=True, slots=True)
+class BaguaCapability(EquipmentCapability):
+    """八卦阵 contributes its attempt-style Evade response offer."""
+
+    def response_offers(self, ctx: RuleContext, request: CardRequest) -> tuple[ResponseOffer, ...]:
+        offer = BaguaResponseOffer()
+        return (offer,) if offer.available(ctx, request) else ()
+
+
+@dataclass(frozen=True, slots=True)
+class RenwangShieldCapability(EquipmentCapability):
+    """仁王盾 invalidates black physical Slash responses."""
+
+    def invalidates_slash(
+        self, state: GameState, owner: PlayerId, card: Card, *, nature: DamageNature | None
+    ) -> bool:
+        del state, owner, nature
+        return not is_red(card)
+
+
+@dataclass(frozen=True, slots=True)
+class VineArmorCapability(EquipmentCapability):
+    """藤甲 invalidates normal Slash/area tricks and amplifies incoming fire."""
+
+    def invalidates_slash(
+        self, state: GameState, owner: PlayerId, card: Card, *, nature: DamageNature | None
+    ) -> bool:
+        del state, owner
+        if card.name != "杀":
+            return False
+        return nature is None or nature is DamageNature.NORMAL
+
+    def invalidates_area_trick(self, state: GameState, owner: PlayerId, name: str) -> bool:
+        del state, owner
+        return name in ("南蛮入侵", "万箭齐发")
+
+    def incoming_damage_bonus(
+        self, state: GameState, owner: PlayerId, *, nature: DamageNature
+    ) -> int:
+        del state, owner
+        return 1 if nature is DamageNature.FIRE else 0
+
+
+EQUIPMENT_CAPABILITIES: Mapping[str, tuple[EquipmentCapability, ...]] = MappingProxyType(
     {
-        "白银狮子": (RecoverOnLossCapability("白银狮子", 1),),
+        "八卦阵": (BaguaCapability("八卦阵"),),
+        "仁王盾": (RenwangShieldCapability("仁王盾"),),
+        "藤甲": (VineArmorCapability("藤甲"),),
+        "白银狮子": (CappedRecoverOnLossCapability("白银狮子", 1),),
     }
 )
+
+EQUIPMENT_LOSS_CAPABILITIES: Mapping[str, tuple[EquipmentLossCapability, ...]] = MappingProxyType(
+    {
+        name: tuple(
+            capability
+            for capability in capabilities
+            if isinstance(capability, RecoverOnLossCapability)
+        )
+        for name, capabilities in EQUIPMENT_CAPABILITIES.items()
+        if any(isinstance(capability, RecoverOnLossCapability) for capability in capabilities)
+    }
+)
+
+
+def equipment_capabilities(name: str) -> tuple[EquipmentCapability, ...]:
+    """Return every registered capability for one equipment name."""
+
+    return EQUIPMENT_CAPABILITIES.get(name, ())
 
 
 def equipment_loss_capabilities(name: str) -> tuple[EquipmentLossCapability, ...]:
@@ -84,10 +273,125 @@ async def resolve_equipment_loss(
     return tuple(outcomes)
 
 
+def _equipped_armor_name(state: GameState, owner: PlayerId) -> str | None:
+    armor = equipped_production_armor(state, owner)
+    return None if armor is None else armor.name
+
+
+def resolve_slash_invalidation(
+    state: GameState,
+    owner: PlayerId,
+    card: Card,
+    *,
+    nature: DamageNature | None = None,
+) -> str | None:
+    """Return the equipped capability name invalidating this Slash, if any."""
+
+    armor_name = _equipped_armor_name(state, owner)
+    if armor_name is None:
+        return None
+    for capability in equipment_capabilities(armor_name):
+        if capability.invalidates_slash(state, owner, card, nature=nature):
+            return capability.name
+    return None
+
+
+def resolve_area_trick_invalidation(state: GameState, owner: PlayerId, name: str) -> str | None:
+    """Return the equipped capability name invalidating this area trick."""
+
+    armor_name = _equipped_armor_name(state, owner)
+    if armor_name is None:
+        return None
+    for capability in equipment_capabilities(armor_name):
+        if capability.invalidates_area_trick(state, owner, name):
+            return capability.name
+    return None
+
+
+def resolve_incoming_damage_bonus(
+    state: GameState, owner: PlayerId, *, nature: DamageNature
+) -> int:
+    """Return the summed equipped incoming-damage bonus for this target."""
+
+    armor_name = _equipped_armor_name(state, owner)
+    if armor_name is None:
+        return 0
+    return sum(
+        capability.incoming_damage_bonus(state, owner, nature=nature)
+        for capability in equipment_capabilities(armor_name)
+    )
+
+
+def resolve_incoming_damage_cap(state: GameState, owner: PlayerId) -> int | None:
+    """Return the tightest equipped incoming-damage cap for this target."""
+
+    armor_name = _equipped_armor_name(state, owner)
+    if armor_name is None:
+        return None
+    caps = tuple(
+        cap
+        for capability in equipment_capabilities(armor_name)
+        if (cap := capability.incoming_damage_cap(state, owner)) is not None
+    )
+    return min(caps) if caps else None
+
+
+def resolve_incoming_damage(
+    state: GameState,
+    owner: PlayerId,
+    amount: int,
+    *,
+    nature: DamageNature,
+    ignore_armor: bool = False,
+) -> int:
+    """Apply equipped bonus and cap capabilities to one incoming damage amount."""
+
+    if ignore_armor:
+        return amount
+    adjusted = amount + resolve_incoming_damage_bonus(state, owner, nature=nature)
+    cap = resolve_incoming_damage_cap(state, owner)
+    return adjusted if cap is None else min(adjusted, cap)
+
+
+def equipment_response_offers(
+    ctx: RuleContext,
+    request: CardRequest,
+    *,
+    ignore_armor: bool = False,
+) -> tuple[ResponseOffer, ...]:
+    """Collect response offers contributed by the player's equipped armor."""
+
+    if ignore_armor:
+        return ()
+    state = ctx._engine.state
+    armor_name = _equipped_armor_name(state, request.player)
+    if armor_name is None:
+        return ()
+    offers: list[ResponseOffer] = []
+    for capability in equipment_capabilities(armor_name):
+        offers.extend(capability.response_offers(ctx, request))
+    return tuple(offers)
+
+
 __all__ = [
+    "BAGUA_REASON",
+    "EQUIPMENT_CAPABILITIES",
     "EQUIPMENT_LOSS_CAPABILITIES",
+    "BaguaCapability",
+    "BaguaResponseOffer",
+    "CappedRecoverOnLossCapability",
+    "EquipmentCapability",
     "EquipmentLossCapability",
     "RecoverOnLossCapability",
+    "RenwangShieldCapability",
+    "VineArmorCapability",
+    "equipment_capabilities",
     "equipment_loss_capabilities",
+    "equipment_response_offers",
+    "resolve_area_trick_invalidation",
     "resolve_equipment_loss",
+    "resolve_incoming_damage",
+    "resolve_incoming_damage_bonus",
+    "resolve_incoming_damage_cap",
+    "resolve_slash_invalidation",
 ]

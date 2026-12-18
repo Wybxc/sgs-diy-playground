@@ -72,7 +72,7 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 `RuleContext` 的运行时级 provider 也承载 `RuleQuery`：`query_provider` 安装后 `RuleQuery.distance`／`attack_range` 委托给规则集（标准军争使用 `StandardMilitaryQueryProvider` 计算坐骑定向距离与武器打印范围），生产牌切片与同一运行时的技能上下文共享最终查询口径，无 provider 的领域上下文保持基础语义。
 
-生产装备的失去时机由 `sgs.rules.standard_military.capabilities` 的能力注册表集中处理：`EQUIPMENT_LOSS_CAPABILITIES` 以装备牌名为键保存 `EquipmentLossCapability`（首个注册项为【白银狮子】`RecoverOnLossCapability(1)`），`resolve_equipment_loss` 依次运行匹配能力。`ClosedPlayRules._move_cards` 包裹全部生产移牌，在移牌与 `cards_moved` 等公共事件完成后识别原装备区中离开的实体牌并触发对应能力，向上返回回复结果；各牌面路径不再自行判断【白银狮子】或重复调用回复。
+生产防具能力由 `sgs.rules.standard_military.capabilities` 的能力注册表集中分发：`EQUIPMENT_CAPABILITIES` 以装备牌名为键保存 `EquipmentCapability` 对象，基类为每类窄钩子提供中性默认值，当前注册四张受支持防具——【八卦阵】`response_offers` 提供 `BaguaResponseOffer`，【仁王盾】`invalidates_slash` 无效黑色实体【杀】，【藤甲】无效普通【杀】与【南蛮入侵】/【万箭齐发】并增加来向火焰伤害，【白银狮子】设伤害上限 1 且 `on_lost` 回复 1。`resolve_slash_invalidation`、`resolve_area_trick_invalidation`、`resolve_incoming_damage` 与 `equipment_response_offers` 按目标装备的防具能力分发，生产伤害 profile、`armor_*` 兼容包装与 `_request_evade` 不再内联防具分支；`ClosedPlayRules._move_cards` 在移牌与公共事件完成后调用失去装备能力，`EQUIPMENT_LOSS_CAPABILITIES` 作为派生视图保留。该表只覆盖窄防具钩子，武器/坐骑、武将技能与能力授予实例统一模型仍未迁移。
 
 `sgs.rules.standard_military.basic` 是直接运行在目标牌面、空规则簿运行时上的规则层生产代码，不是模拟层 `BasicUsePrototype` 的入口。`BasicCardRules` 只通过 `GameRuntime` 与 `RuleContext` 操作状态：实体三杀面按存活座次基础距离 1 选择一名其他角色，提交后由目标的实体【闪】`PLAY` 抵消或走领域非致命类型化伤害；【酒】法①每回合一次为下一张已提交的【杀】+1 基础伤害（被闪也消耗、跨回合失效）；【桃】仅为出牌阶段受伤本人回复 1。成功使用都经 `CommitCard` 进入公共处理区并留下提交事实，再在对应结算后移入弃牌堆；次数记入按玩家/回合/规则键隔离的引擎标记。
 

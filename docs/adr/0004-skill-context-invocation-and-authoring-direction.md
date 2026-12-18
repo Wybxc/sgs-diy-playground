@@ -722,6 +722,16 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **验证与门禁。** `tests/test_card_use_executor.py` 新增 2 项（共 5 项）：已提交牌助手在帧内关联 `CardUse` 并正常关闭效果；虚拟助手接受无材料生成牌并在帧关闭后保留身份、拒绝非生成带材料逻辑牌且不建帧。既有全部回归通过；全套 **792 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
 
 
+### 77. 统一防具能力注册表与规则钩子分发（2026-12-18，生产领域能力，尚未准入）
+
+针对审查指出“装备效果仍以布尔字段散布在基础规则判断中，新增装备需要修改【杀】/伤害/判定实现”的问题，本次把受支持防具的效果收拢为按装备名注册的能力对象，并让生产规则通过钩子分发而非读取专属布尔分支。
+
+- **能力表。** `sgs.rules.standard_military.capabilities` 新增 `EquipmentCapability` 基类（中性默认的 `invalidates_slash`、`invalidates_area_trick`、`incoming_damage_bonus`、`incoming_damage_cap`、`response_offers`、`on_lost` 钩子）与具体能力 `BaguaCapability`／`RenwangShieldCapability`／`VineArmorCapability`／`CappedRecoverOnLossCapability`，注册于 `EQUIPMENT_CAPABILITIES`（四张受支持防具）；`equipment_capabilities(name)` 查询，`EQUIPMENT_LOSS_CAPABILITIES` 由表中的失去回复能力派生，保留原失去装备 API。`BaguaResponseOffer` 与 `BAGUA_REASON` 迁入该模块（`play` 保留导出）。
+- **规则分发。** 新增 `resolve_slash_invalidation`、`resolve_area_trick_invalidation`、`resolve_incoming_damage_bonus`、`resolve_incoming_damage_cap`、`resolve_incoming_damage`、`equipment_response_offers`。生产 `resolve_standard_military_damage` 改经 `resolve_incoming_damage`，`play` 的 `armor_invalidates_*`／`armor_fire_bonus`／`armor_damage_cap` 兼容包装委托注册表，`_request_evade` 通过 `equipment_response_offers` 收集能力提供的响应 offer（`ignore_armor` 跳过全部防具 offer），不再直接构造 `BaguaResponseOffer`。
+- **边界。** 注册表覆盖当前四张防具的窄钩子；武器/坐骑仍由 `geometry` 与 `EquippedWeapon` 字段描述，武将技能授予与统一 `SkillCapability` 模型尚未迁移，也不支持运行时动态注册、能力排序或来源实例。`armor.py` 的候选档案/原型查询保持不变。S0 未冻结与 0/130 门禁不变。
+- **验证与门禁。** 新增 `tests/test_standard_military_equipment_capabilities.py` 4 项：四张防具均有唯一名称能力且无装备武器返回空；【杀】/区域锦囊无效钩子分发；藤甲火焰加成、白银狮子上限与 `ignore_armor` 绕过；八卦阵 offer 仅在可用时由钩子贡献且忽略防具时为空。既有全部回归通过；全套 **796 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
+
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。
