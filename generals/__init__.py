@@ -11,6 +11,7 @@ from .diao_chan import DiaoChan
 from .guan_yu import GuanYu
 from .hua_tuo import HuaTuo
 from .huang_gai import HuangGai
+from .lv_bu import LvBu
 from .sun_quan import SunQuan
 from .xia_hou_dun import XiahouDun
 from .zhang_fei import ZhangFei
@@ -24,7 +25,18 @@ DECLARED_CARDS = ("杀", "闪", "桃", "无中生有")
 SGS_EXTENSION = ExtensionPackage.from_generals(
     name=PACKAGE_NAME,
     version=PACKAGE_VERSION,
-    generals=(GuanYu, ZhangFei, SunQuan, XiahouDun, HuangGai, ZhouYu, HuaTuo, ZhenJi, DiaoChan),
+    generals=(
+        GuanYu,
+        ZhangFei,
+        SunQuan,
+        XiahouDun,
+        HuangGai,
+        ZhouYu,
+        HuaTuo,
+        ZhenJi,
+        DiaoChan,
+        LvBu,
+    ),
     cards=DECLARED_CARDS,
 )
 
@@ -37,6 +49,7 @@ __all__ = [
     "GuanYu",
     "HuaTuo",
     "HuangGai",
+    "LvBu",
     "SunQuan",
     "XiahouDun",
     "ZhangFei",

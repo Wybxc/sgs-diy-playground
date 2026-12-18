@@ -39,7 +39,7 @@ class Example(General):
 
 这是接口示意，`example.*` 不是内置内容。`Skill(name, *, id=None, description="", tags=())` 的显示名必填，稳定 `id` 可选（缺省编译为 `<武将id>.<属性名>`）；`description` 是作者技能描述，`tags` 只接受 `SkillTag` 值。标签只是冻结的规则分类元数据，`LOCKED` 并不会让框架自动选择、提交或扣次；强制发动、次数与决定能否取消是分开的规则维度。编译输出 `SkillDef(id, display_name, description, tags, capabilities)`（`name` 是 `display_name` 的读写别名属性），其中 `capabilities` 按声明顺序保存触发/修正/视为/主动各项，旧的分类查询属性从同一元组派生。一个 `Skill` 只能绑定一个类属性，不能跨类/别名复用或在类创建后追加方法；同 `id` 的冲突显示名或两个 `Skill` 声明会在编译时拒绝。
 
-单能力文件可使用下表的独立装饰器简写。同 `id` 的简写与一个 `Skill` 对象可在迁移期合并，元数据取 `Skill`。九名内置武将现均以 `Skill` 对象 + 对应 `@*_skill.trigger()/view_as()/modifier()/active()` 声明，稳定 ID 与夹具行为不变。四类能力各有固定契约：
+单能力文件可使用下表的独立装饰器简写。同 `id` 的简写与一个 `Skill` 对象可在迁移期合并，元数据取 `Skill`。十名内置武将现均以 `Skill` 对象 + 对应 `@*_skill.trigger()/view_as()/modifier()/active()` 声明，稳定 ID 与夹具行为不变。四类能力各有固定契约：
 
 | 能力（独立简写） | 作者方法 | 运行时授予 |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ class Example(General):
 
 新增一名武将：新建一个模块写一个类，在 `generals/__init__.py` 导入并将类加入 `ExtensionPackage.from_generals(...)` 的清单。装载器只通过包的 `SGS_EXTENSION` 取得编译结果，摘要覆盖本目录全部 `.py`；改类源码就会产生新内容锁。类方法不应把对局数据存进方法 `self`：次数用绑定角色的 grant 作用域计数器/`OncePerTurn`，持续规则用静态修正，临时信息用事件与局部标记。技能应读取实际技能拥有者，而不是假定仍是原始武将。
 
-当前九个武将是**非官方双人夹具**的类，只实现下列范围；不是正式规则包或标准版完整参考池：
+当前十名武将是**非官方双人夹具**的类，只实现下列范围；不是正式规则包或标准版完整参考池：
 
 | 类／模块 | 真实武将技能 | 夹具内已实现 | 明确未实现或边界 |
 | --- | --- | --- | --- |
@@ -65,6 +65,7 @@ class Example(General):
 | `ZhenJi`／`zhen_ji.py` | 甄姬「倾国」 | `@view_as` 响应阶段把手牌中黑色且非【闪】的实体牌视为【闪】打出，经共享 `CardRequest` 进入生产【杀】与【万箭齐发】等响应窗口 | 「洛神」、装备区材料与完整官方时机/牌名范围 |
 | `HuaTuo`／`hua_tuo.py` | 华佗「急救」「青囊」 | 「急救」以 `@view_as` 在拥有者非当前回合角色时（`BoundPlayer.is_current_player()` 为假）把手牌中红色且非【桃】的实体牌视为【桃】用于 `USE`，经共享 `CardRequest` 参与生产濒死救援；「青囊」以 `@active` 在出牌阶段限一次，经 `SelectOwnCards` 预选一张手牌、`discard_selected` 支付弃牌后从 `BoundPlayer.players` 枚举存活受伤角色，并以绑定恢复行动择一回复 1 点体力（单目标自动执行） | 装备区材料、回合外完整时机、正史/界修订与完整青囊时机 |
 | `DiaoChan`／`diao_chan.py` | 貂蝉「闭月」 | `@trigger(PHASE_START.where(...))` 仅在拥有者自己的结束阶段 `phase.start` 事件获得机会（机会前资格过滤其他角色阶段），以 `self.invoke` 显式询问并提交/拒绝，接受后摸一张牌并 `record_use` | 「离间」、其他结束阶段时机/技能与正式规则文本 |
+| `LvBu`／`lv_bu.py` | 吕布「无双」 | 单一锁定技 `@modifier` 返回两个 `ModifierOp.ADD +1` 的冻结修正：`slash_evade_count` 使拥有者使用的生产【杀】要求目标连续成功使用多张【闪】；`duel_slash_count` 使与拥有者决斗的角色每次需连续打出多张【杀】，两者均按对手修正在共享查询与生产响应循环中消耗 | 其他技能与武器、转化/技能【杀】响应、正式规则文本 |
 
 已实现的行为只依赖 `sgs.rules.sdk`、`sgs.rules.domain` 与公共 contracts，不直接访问 `GameRuntime`、牌区或事件 payload。编译后的触发与主动 handler 在运行时收到 `BoundPlayer`（实际角色身份 + 当前 `SkillContext` 权限），作者不接收或转发 `SkillContext`。触发与只读绑定可读 `id/name/hp/max_hp/alive/hand/equipment/counter/card/skill`、`is_play_phase()`／`is_current_player()` 与按座次排列的全部角色只读代理 `players`，触发谓词可使用类型化 `DAMAGE_BEFORE`／`DAMAGE_AFTER`／`PHASE_START`／`PHASE_END` 事件模式，行动包括 `damage/recover/draw/discard_hand/discard_selected/judge/confirm/choose_one/record_use` 等；`PlayerRef` 是稳定引用，代理不能重绑，Invocation 关闭后读与行动均抛 `InvocationClosedError`。`@view_as` 与 `when` 收到的绑定没有行动权限，只用于同步读查询。
 

@@ -214,7 +214,14 @@ class BasicUseOutcome:
     any 白银狮子 loss recovery those discards triggered. ``cixiong_swords``
     records an accepted 雌雄双股剑 trigger (the target's choice and the real
     discarded hand card or owner draw) or is ``None`` when it did not trigger
-    or was declined. These are observations of this slice, not extra events.
+    or was declined. ``evade_requirement`` is the query-derived number of
+    consecutive successful Evades required by the Slash user's modifiers;
+    ``responses``, ``response_uses`` and ``bagua_judgments`` record every
+    successful Evade commitment, its play ``CardUse`` (physical or generated)
+    and every 八卦阵 judgment attempted while answering, in order. The older
+    singular ``response``/``response_use``/``bagua`` fields mirror the first of
+    each sequence when present. These are observations of this slice, not extra
+    events.
     """
 
     status: BasicUseStatus
@@ -239,6 +246,10 @@ class BasicUseOutcome:
     evaded: bool = False
     follow_up_slash: BasicUseOutcome | None = None
     cixiong_swords: CixiongSwordsEffect | None = None
+    responses: tuple[CommittedCard, ...] = ()
+    response_uses: tuple[CardUse, ...] = ()
+    bagua_judgments: tuple[BaguaJudgment, ...] = ()
+    evade_requirement: int = 1
 
 
 def seat_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
@@ -441,8 +452,11 @@ async def _resolve_slash_effect(
     invalidated_by = resolve_slash_invalidation(
         rules.context, target, effective_card, nature=nature
     )
-    answered = None
-    response: CommittedCard | None = None
+    evade_requirement = rules.context.queries.slash_evade_count(user)
+    responses: list[CommittedCard] = []
+    bagua_judgments: list[BaguaJudgment] = []
+    response_uses: list[CardUse] = []
+    evades_completed = 0
     evaded = False
     if invalidated_by is not None:
         outcome = BasicUseOutcome(
@@ -456,27 +470,39 @@ async def _resolve_slash_effect(
             invalidated_by=invalidated_by,
             nature_changed_by=nature_changed_by,
             cixiong_swords=cixiong,
+            evade_requirement=evade_requirement,
         )
     else:
-        answered = await rules._request_evade(
-            target,
-            prompt="是否打出一张【闪】抵消此【杀】？",
-            options_prompt="请选择要打出的【闪】",
-            reason="standard_military.basic/evade",
-            commit_reason="standard_military.basic/play-Evade",
-            source_card=primary_material,
-            source_use=settlement.use.id,
-            source_effect=effect.id,
-        )
-        response = answered.committed
-        evaded = answered.evaded
-    if invalidated_by is None and answered is not None and answered.evaded:
-        response_use = answered.virtual_use
-        if response is not None:
-            evade = response.logical.materials[0]
-            with open_committed_use(rules.context, response, target) as play_settlement:
-                response_use = play_settlement.use
-                await rules._discard(evade, target, summary="Evade settled to discard")
+        for _ in range(evade_requirement):
+            answered = await rules._request_evade(
+                target,
+                prompt="是否打出一张【闪】抵消此【杀】？",
+                options_prompt="请选择要打出的【闪】",
+                reason="standard_military.basic/evade",
+                commit_reason="standard_military.basic/play-Evade",
+                source_card=primary_material,
+                source_use=settlement.use.id,
+                source_effect=effect.id,
+            )
+            if answered.bagua is not None:
+                bagua_judgments.append(answered.bagua)
+            if not answered.evaded:
+                break
+            evades_completed += 1
+            if answered.committed is not None:
+                response = answered.committed
+                responses.append(response)
+                evade = response.logical.materials[0]
+                with open_committed_use(rules.context, response, target) as play_settlement:
+                    response_uses.append(play_settlement.use)
+                    await rules._discard(evade, target, summary="Evade settled to discard")
+            elif answered.virtual_use is not None:
+                response_uses.append(answered.virtual_use)
+        evaded = evades_completed == evade_requirement
+    response = responses[0] if responses else None
+    response_use = response_uses[0] if response_uses else None
+    bagua = bagua_judgments[0] if bagua_judgments else None
+    if invalidated_by is None and evaded:
         rules._signal_rule_event(
             SLASH_EVADED,
             subject=target,
@@ -509,9 +535,12 @@ async def _resolve_slash_effect(
                 (effect,),
                 damage=damage,
                 response=response,
+                responses=tuple(responses),
                 wine_bonus=wine_bonus,
                 response_use=response_use,
-                bagua=answered.bagua,
+                response_uses=tuple(response_uses),
+                bagua=bagua,
+                bagua_judgments=tuple(bagua_judgments),
                 weapon_bonus=weapon_bonus,
                 discarded_mount=discarded_mount,
                 nature_changed_by=nature_changed_by,
@@ -520,6 +549,7 @@ async def _resolve_slash_effect(
                 recovery=recovery,
                 evaded=evaded,
                 cixiong_swords=cixiong,
+                evade_requirement=evade_requirement,
             )
         else:
             follow_up = await _resolve_qinglong_blade_follow_up(
@@ -540,15 +570,19 @@ async def _resolve_slash_effect(
                 settlement.use,
                 (effect,),
                 response=response,
+                responses=tuple(responses),
                 wine_bonus=wine_bonus,
                 response_use=response_use,
-                bagua=answered.bagua,
+                response_uses=tuple(response_uses),
+                bagua=bagua,
+                bagua_judgments=tuple(bagua_judgments),
                 nature_changed_by=nature_changed_by,
                 evaded=evaded,
                 follow_up_slash=follow_up,
                 cixiong_swords=cixiong,
+                evade_requirement=evade_requirement,
             )
-    elif invalidated_by is None and answered is not None:
+    elif invalidated_by is None:
         prevention = await rules._resolve_hanbing_sword_prevention(
             user,
             target,
@@ -571,12 +605,18 @@ async def _resolve_slash_effect(
                 (effect,),
                 recovery=recovery,
                 wine_bonus=wine_bonus,
-                bagua=answered.bagua,
+                response=response,
+                responses=tuple(responses),
+                response_use=response_use,
+                response_uses=tuple(response_uses),
+                bagua=bagua,
+                bagua_judgments=tuple(bagua_judgments),
                 prevented_by="寒冰剑",
                 discarded_cards=discarded_cards,
                 nature_changed_by=nature_changed_by,
                 evaded=evaded,
                 cixiong_swords=cixiong,
+                evade_requirement=evade_requirement,
             )
         else:
             weapon_bonus = 0
@@ -602,12 +642,18 @@ async def _resolve_slash_effect(
                 (effect,),
                 damage=damage,
                 wine_bonus=wine_bonus,
-                bagua=answered.bagua,
+                response=response,
+                responses=tuple(responses),
+                response_use=response_use,
+                response_uses=tuple(response_uses),
+                bagua=bagua,
+                bagua_judgments=tuple(bagua_judgments),
                 weapon_bonus=weapon_bonus,
                 discarded_mount=discarded_mount,
                 nature_changed_by=nature_changed_by,
                 evaded=evaded,
                 cixiong_swords=cixiong,
+                evade_requirement=evade_requirement,
             )
     return outcome
 

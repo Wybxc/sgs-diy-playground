@@ -74,6 +74,8 @@ CHAIN_KEY = "chained"
 STRIKE_LIMIT_KEY = "strike_limit"
 DRAW_COUNT_KEY = "draw_count"
 HAND_LIMIT_KEY = "hand_limit"
+SLASH_EVADE_COUNT_KEY = "slash_evade_count"
+DUEL_SLASH_COUNT_KEY = "duel_slash_count"
 
 
 def is_chained(state: GameState, player: PlayerId) -> bool:
@@ -198,6 +200,12 @@ class StandardMilitaryQueryProvider:
 
     def hand_limit(self, state: GameState, player: PlayerId) -> int:
         return self._modifier(HAND_LIMIT_KEY, max(0, state.players[player].health), state, player)
+
+    def slash_evade_count(self, state: GameState, source: PlayerId) -> int:
+        return self._modifier(SLASH_EVADE_COUNT_KEY, 1, state, source)
+
+    def duel_slash_count(self, state: GameState, opponent: PlayerId) -> int:
+        return self._modifier(DUEL_SLASH_COUNT_KEY, 1, state, opponent)
 
 
 STANDARD_MILITARY_QUERY_PROVIDER = StandardMilitaryQueryProvider()
@@ -840,8 +848,10 @@ __all__ = [
     "CHAIN_KEY",
     "CHAIN_NAMESPACE",
     "DRAW_COUNT_KEY",
+    "DUEL_SLASH_COUNT_KEY",
     "HAND_LIMIT_KEY",
     "PRODUCTION_EQUIPMENT_KINDS",
+    "SLASH_EVADE_COUNT_KEY",
     "STANDARD_MILITARY_QUERY_PROVIDER",
     "STRIKE_LIMIT_KEY",
     "BaguaResponseOffer",

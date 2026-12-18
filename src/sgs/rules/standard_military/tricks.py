@@ -502,7 +502,10 @@ class ForcedSlash:
     mirrors the nested Slash outcome used by an equipped 青龙偃月刀 after this
     Slash was evaded (otherwise ``None``). ``cixiong_swords`` mirrors an
     accepted 雌雄双股剑 opposite-sex target choice on this forced Slash
-    (otherwise ``None``).
+    (otherwise ``None``). ``evade_requirement``, ``evades``, ``response_uses``
+    and ``bagua_judgments`` mirror every sequential Evade requirement and
+    response from ``BasicUseOutcome``; the older singular ``evade``,
+    ``response_use`` and ``bagua`` fields mirror the first of each sequence.
     """
 
     attacker: PlayerId
@@ -524,6 +527,10 @@ class ForcedSlash:
     recovery: RecoveryOutcome | None = None
     follow_up_slash: BasicUseOutcome | None = None
     cixiong_swords: CixiongSwordsEffect | None = None
+    evades: tuple[CommittedCard, ...] = ()
+    response_uses: tuple[CardUse, ...] = ()
+    bagua_judgments: tuple[BaguaJudgment, ...] = ()
+    evade_requirement: int = 1
 
 
 @dataclass(frozen=True, slots=True)
@@ -747,33 +754,37 @@ async def resolve_duel_slashes(
     played: list[DuelSlash] = []
     responder, other = target, user
     while True:
-        response = await rules.context.request_card(
-            CardRequest(
-                player=responder,
-                names=SLASH_FACES,
-                operation=CardOperation.PLAY,
-                prompt="是否打出一张【杀】响应【决斗】？",
-                options_prompt="请选择要打出的【杀】",
-                label_prefix="打出",
-                reason="standard_military.tricks/duel_slash",
-                commit_reason="standard_military.tricks/duel-play-Slash",
-                purpose=ResponsePurpose.SLASH_PLAY,
-                source_card=card,
-                source_use=source_use,
-                source_effect=source_effect,
-                beneficiary=responder,
+        required = rules.context.queries.duel_slash_count(other)
+        for _ in range(required):
+            response = await rules.context.request_card(
+                CardRequest(
+                    player=responder,
+                    names=SLASH_FACES,
+                    operation=CardOperation.PLAY,
+                    prompt="是否打出一张【杀】响应【决斗】？",
+                    options_prompt="请选择要打出的【杀】",
+                    label_prefix="打出",
+                    reason="standard_military.tricks/duel_slash",
+                    commit_reason="standard_military.tricks/duel-play-Slash",
+                    purpose=ResponsePurpose.SLASH_PLAY,
+                    source_card=card,
+                    source_use=source_use,
+                    source_effect=source_effect,
+                    beneficiary=responder,
+                )
             )
-        )
-        if response is None:
-            damage = await rules._deal_production_damage(
-                other, responder, 1, nature=DamageNature.NORMAL, card=card
-            )
-            return tuple(played), damage
-        chosen = response.logical.materials[0]
-        with open_committed_use(rules.context, response, responder) as play_settlement:
-            play_use = play_settlement.use
-            await rules._discard(chosen, responder, summary="Duel Slash played; settled to discard")
-        played.append(DuelSlash(responder, chosen, play_use))
+            if response is None:
+                damage = await rules._deal_production_damage(
+                    other, responder, 1, nature=DamageNature.NORMAL, card=card
+                )
+                return tuple(played), damage
+            chosen = response.logical.materials[0]
+            with open_committed_use(rules.context, response, responder) as play_settlement:
+                play_use = play_settlement.use
+                await rules._discard(
+                    chosen, responder, summary="Duel Slash played; settled to discard"
+                )
+            played.append(DuelSlash(responder, chosen, play_use))
         responder, other = other, responder
 
 
@@ -1840,6 +1851,10 @@ async def resolve_forced_slash(
         recovery=outcome.recovery,
         follow_up_slash=outcome.follow_up_slash,
         cixiong_swords=outcome.cixiong_swords,
+        evades=outcome.responses,
+        response_uses=outcome.response_uses,
+        bagua_judgments=outcome.bagua_judgments,
+        evade_requirement=outcome.evade_requirement,
     )
 
 

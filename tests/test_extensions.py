@@ -47,6 +47,7 @@ def test_builtin_fixture_is_an_immutable_pinned_bundle() -> None:
         SkillId("standard.jijiu"),
         SkillId("standard.qingnang"),
         SkillId("standard.biyue"),
+        SkillId("standard.wushuang"),
         GANGLIE,
     }
     assert {general.name for general in first.generals} == {
@@ -59,10 +60,11 @@ def test_builtin_fixture_is_an_immutable_pinned_bundle() -> None:
         "甄姬",
         "华佗",
         "貂蝉",
+        "吕布",
     }
     assert first.general("关羽").max_health == 4
     with pytest.raises(ContentError):
-        first.general("吕布")
+        first.general("曹操")
     book = make_rulebook(first)
     assert book.bundle is first
     assert not hasattr(book, "register")

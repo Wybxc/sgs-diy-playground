@@ -40,6 +40,10 @@ class RuleQueryProvider(Protocol):
 
     def hand_limit(self, state: GameState, player: PlayerId) -> int: ...
 
+    def slash_evade_count(self, state: GameState, source: PlayerId) -> int: ...
+
+    def duel_slash_count(self, state: GameState, opponent: PlayerId) -> int: ...
+
 
 @dataclass(frozen=True, slots=True)
 class RuleQuery:
@@ -134,6 +138,48 @@ class RuleQuery:
         if self._provider is not None:
             return self._provider.hand_limit(self._state, player)
         return max(0, member.health)
+
+    def slash_evade_count(self, source: PlayerId) -> int:
+        """Return how many consecutive Evades a Slash from ``source`` requires.
+
+        Without an installed provider the base requirement is one. A rule set
+        may compose owner-scoped modifiers (for example 吕布's 无双) through its
+        provider; the final requirement is always at least one.
+        """
+
+        member = self._state.players.get(source)
+        if member is None or not member.alive:
+            msg = f"Slash Evade count needs a living source, got {source!r}"
+            raise RuleViolation(msg)
+        if self._provider is None:
+            count = 1
+        else:
+            count = self._provider.slash_evade_count(self._state, source)
+            if isinstance(count, bool) or not isinstance(count, int):
+                msg = "slash evade count provider must return an integer"
+                raise RuleViolation(msg)
+        return max(1, count)
+
+    def duel_slash_count(self, opponent: PlayerId) -> int:
+        """Return Slashes a Duel participant must play against ``opponent``.
+
+        The modifier is queried on the opponent's own skills (for example 吕布's
+        无双); without an installed provider or modifier the base requirement is
+        one. The final requirement is always at least one.
+        """
+
+        member = self._state.players.get(opponent)
+        if member is None or not member.alive:
+            msg = f"Duel Slash count needs a living opponent, got {opponent!r}"
+            raise RuleViolation(msg)
+        if self._provider is None:
+            count = 1
+        else:
+            count = self._provider.duel_slash_count(self._state, opponent)
+            if isinstance(count, bool) or not isinstance(count, int):
+                msg = "duel Slash count provider must return an integer"
+                raise RuleViolation(msg)
+        return max(1, count)
 
     def in_attack_range(self, source: PlayerId, target: PlayerId) -> bool:
         """Return whether ``target`` is within the base attack range of ``source``."""
