@@ -96,6 +96,7 @@ PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
     "寒冰剑": "weapon",
     "青龙偃月刀": "weapon",
     "雌雄双股剑": "weapon",
+    "方天画戟": "weapon",
     "贯石斧": "weapon",
     "青釭剑": "weapon",
     "麒麟弓": "weapon",
@@ -361,7 +362,8 @@ class TableValidator:
                 msg = (
                     "this production slice does not implement equipment other than one "
                     "supported armor (八卦阵/仁王盾/藤甲/白银狮子), one supported weapon "
-                    "(古锭刀/诸葛连弩/寒冰剑/贯石斧/青釭剑/麒麟弓/朱雀羽扇/青龙偃月刀), one "
+                    "(古锭刀/诸葛连弩/寒冰剑/贯石斧/青釭剑/麒麟弓/朱雀羽扇/青龙偃月刀/"
+                    "雌雄双股剑/方天画戟), one "
                     "offensive and one "
                     "defensive mount; judgment-area cards are limited to documented "
                     "delayed tricks and removed zones must be empty"

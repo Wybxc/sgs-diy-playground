@@ -50,7 +50,11 @@ rules below and rejects any table state or request outside them:
   Slash whose target is a living opposite-sex player (both genders known as
   male/female), offers the owner an optional trigger; on acceptance the target
   chooses to discard one hand card (only offered when the target has one) or
-  let the owner draw one card, recorded as ``cixiong_swords``;
+  let the owner draw one card, recorded as ``cixiong_swords``; an equipped
+  方天画戟 extends attack range to 4 and, when the used Slash consumes every
+  hand card the user holds, allows that Slash use to name two or three distinct
+  living targets in action order, resolving each target's effect sequentially
+  while sharing one committed card, one use identity and one use count;
 * method-1 ``酒`` and play-phase ``桃`` as described by the normalized
   ``sn=121`` specification follow the same commit-first path. Wine may be used
   once per turn and arms this turn's next committed Slash, even if that Slash
@@ -76,6 +80,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
+from itertools import combinations
 
 from sgs.contracts.choice import ChoiceOption, Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId
@@ -106,6 +111,7 @@ from .capabilities import (
     resolve_slash_invalidation,
 )
 from .geometry import EquippedWeapon, equipped_production_weapon
+from .identity import identity_victory
 from .play import ClosedPlayRules
 from .usage import UseCardRequest, UsePermission, UseWaiver, use_card
 
@@ -392,6 +398,262 @@ async def _resolve_cixiong_swords(
     return CixiongSwordsEffect(target, choice, drawn=drawn)
 
 
+async def _resolve_slash_effect(
+    rules: ClosedPlayRules,
+    request: UseCardRequest,
+    settlement: CardUseSettlement,
+    effect: CardEffect,
+    *,
+    target: PlayerId,
+    primary_material: CardId,
+    converted: bool,
+    face: str,
+    weapon: EquippedWeapon | None,
+    wine_bonus: int,
+    amount: int,
+    nature: DamageNature,
+    state: GameState,
+) -> BasicUseOutcome:
+    """Resolve one already-opened target effect of a Slash use."""
+
+    user = request.user
+    material_card = state.cards[primary_material]
+    effective_card = (
+        Card(primary_material, face, material_card.suit, material_card.rank)
+        if converted
+        else material_card
+    )
+    cixiong: CixiongSwordsEffect | None = None
+    cixiong = await _resolve_cixiong_swords(rules, user=user, target=target, weapon=weapon)
+    rules._apply_slash_armor_disable(user, target, weapon, source_effect=effect.id)
+    nature_changed_by: str | None = None
+    if weapon is not None and weapon.changes_normal_slash_to_fire and face == SLASH:
+        accepted = await rules.context.confirm(
+            user,
+            "是否发动【朱雀羽扇】将普通【杀】改为火【杀】？",
+            reason="standard_military.weapon/zhuque_fan",
+            accept_label="发动朱雀羽扇",
+            decline_label="不发动",
+        )
+        if accepted:
+            nature = DamageNature.FIRE
+            nature_changed_by = "朱雀羽扇"
+    invalidated_by = resolve_slash_invalidation(
+        rules.context, target, effective_card, nature=nature
+    )
+    answered = None
+    response: CommittedCard | None = None
+    evaded = False
+    if invalidated_by is not None:
+        outcome = BasicUseOutcome(
+            BasicUseStatus.INVALIDATED,
+            user,
+            (target,),
+            settlement.committed,
+            settlement.use,
+            (effect,),
+            wine_bonus=wine_bonus,
+            invalidated_by=invalidated_by,
+            nature_changed_by=nature_changed_by,
+            cixiong_swords=cixiong,
+        )
+    else:
+        answered = await rules._request_evade(
+            target,
+            prompt="是否打出一张【闪】抵消此【杀】？",
+            options_prompt="请选择要打出的【闪】",
+            reason="standard_military.basic/evade",
+            commit_reason="standard_military.basic/play-Evade",
+            source_card=primary_material,
+            source_use=settlement.use.id,
+            source_effect=effect.id,
+        )
+        response = answered.committed
+        evaded = answered.evaded
+    if invalidated_by is None and answered is not None and answered.evaded:
+        response_use = answered.virtual_use
+        if response is not None:
+            evade = response.logical.materials[0]
+            with open_committed_use(rules.context, response, target) as play_settlement:
+                response_use = play_settlement.use
+                await rules._discard(evade, target, summary="Evade settled to discard")
+        rules._signal_rule_event(
+            SLASH_EVADED,
+            subject=target,
+            card_use=settlement.use.id,
+            card_effect=effect.id,
+        )
+        forced = await rules._resolve_guan_shi_axe(user, target, weapon)
+        if forced is not None:
+            discarded_cards, recovery = forced
+            weapon_bonus = 0
+            if weapon is not None and weapon.empty_hand_slash_bonus and not state.hand(target):
+                weapon_bonus = weapon.empty_hand_slash_bonus
+            damage = await rules._deal_production_damage(
+                user,
+                target,
+                amount + weapon_bonus,
+                nature=nature,
+                card=None if converted else primary_material,
+                source_effect=effect.id,
+            )
+            discarded_mount = await rules._resolve_qilin_bow_mount_discard(
+                user, target, weapon, damage
+            )
+            outcome = BasicUseOutcome(
+                BasicUseStatus.DAMAGED,
+                user,
+                (target,),
+                settlement.committed,
+                settlement.use,
+                (effect,),
+                damage=damage,
+                response=response,
+                wine_bonus=wine_bonus,
+                response_use=response_use,
+                bagua=answered.bagua,
+                weapon_bonus=weapon_bonus,
+                discarded_mount=discarded_mount,
+                nature_changed_by=nature_changed_by,
+                forced_by="贯石斧",
+                discarded_cards=discarded_cards,
+                recovery=recovery,
+                evaded=evaded,
+                cixiong_swords=cixiong,
+            )
+        else:
+            follow_up = await _resolve_qinglong_blade_follow_up(
+                rules,
+                permission=request.permission,
+                user=user,
+                target=target,
+                weapon=weapon,
+                source_card=primary_material,
+                source_use=settlement.use.id,
+                source_effect=effect.id,
+            )
+            outcome = BasicUseOutcome(
+                BasicUseStatus.EVADED,
+                user,
+                (target,),
+                settlement.committed,
+                settlement.use,
+                (effect,),
+                response=response,
+                wine_bonus=wine_bonus,
+                response_use=response_use,
+                bagua=answered.bagua,
+                nature_changed_by=nature_changed_by,
+                evaded=evaded,
+                follow_up_slash=follow_up,
+                cixiong_swords=cixiong,
+            )
+    elif invalidated_by is None and answered is not None:
+        prevention = await rules._resolve_hanbing_sword_prevention(
+            user,
+            target,
+            weapon,
+            on_prevent=lambda: rules._signal_rule_event(
+                DAMAGE_PREVENTED,
+                subject=target,
+                card_use=settlement.use.id,
+                card_effect=effect.id,
+            ),
+        )
+        if prevention is not None:
+            discarded_cards, recovery = prevention
+            outcome = BasicUseOutcome(
+                BasicUseStatus.PREVENTED,
+                user,
+                (target,),
+                settlement.committed,
+                settlement.use,
+                (effect,),
+                recovery=recovery,
+                wine_bonus=wine_bonus,
+                bagua=answered.bagua,
+                prevented_by="寒冰剑",
+                discarded_cards=discarded_cards,
+                nature_changed_by=nature_changed_by,
+                evaded=evaded,
+                cixiong_swords=cixiong,
+            )
+        else:
+            weapon_bonus = 0
+            if weapon is not None and weapon.empty_hand_slash_bonus and not state.hand(target):
+                weapon_bonus = weapon.empty_hand_slash_bonus
+            damage = await rules._deal_production_damage(
+                user,
+                target,
+                amount + weapon_bonus,
+                nature=nature,
+                card=None if converted else primary_material,
+                source_effect=effect.id,
+            )
+            discarded_mount = await rules._resolve_qilin_bow_mount_discard(
+                user, target, weapon, damage
+            )
+            outcome = BasicUseOutcome(
+                BasicUseStatus.DAMAGED,
+                user,
+                (target,),
+                settlement.committed,
+                settlement.use,
+                (effect,),
+                damage=damage,
+                wine_bonus=wine_bonus,
+                bagua=answered.bagua,
+                weapon_bonus=weapon_bonus,
+                discarded_mount=discarded_mount,
+                nature_changed_by=nature_changed_by,
+                evaded=evaded,
+                cixiong_swords=cixiong,
+            )
+    return outcome
+
+
+async def _settle_slash_target(
+    rules: ClosedPlayRules,
+    request: UseCardRequest,
+    settlement: CardUseSettlement,
+    *,
+    target: PlayerId,
+    order: int = 0,
+    primary_material: CardId,
+    converted: bool,
+    face: str,
+    weapon: EquippedWeapon | None,
+    wine_bonus: int,
+    amount: int,
+    nature: DamageNature,
+    state: GameState,
+) -> BasicUseOutcome:
+    with settlement.effect(target=target, order=order) as effect:
+        try:
+            return await _resolve_slash_effect(
+                rules,
+                request,
+                settlement,
+                effect,
+                target=target,
+                primary_material=primary_material,
+                converted=converted,
+                face=face,
+                weapon=weapon,
+                wine_bonus=wine_bonus,
+                amount=amount,
+                nature=nature,
+                state=state,
+            )
+        finally:
+            rules._signal_rule_event(
+                SLASH_TARGET_EFFECT_SETTLED,
+                subject=target,
+                card_use=settlement.use.id,
+                card_effect=effect.id,
+            )
+
+
 @dataclass(frozen=True, slots=True)
 class SlashUsePlan:
     """Prepared one-target Slash use sharing normal and forced resolution."""
@@ -414,229 +676,22 @@ class SlashUsePlan:
         """Settle the Slash inside the shared ``use_card`` settlement."""
 
         rules = self.rules
-        request = self.request
-        user = request.user
-        target = self.target
+        user = self.request.user
         materials = self.materials
-        primary_material = materials[0]
-        converted = self.converted
-        face = self.face
-        weapon = self.weapon
-        wine_bonus = self.wine_bonus
-        state = rules._state
-        amount = 1 + wine_bonus
-        nature = slash_nature(face)
-        material_card = state.cards[primary_material]
-        effective_card = (
-            Card(primary_material, face, material_card.suit, material_card.rank)
-            if converted
-            else material_card
+        outcome = await _settle_slash_target(
+            rules,
+            self.request,
+            settlement,
+            target=self.target,
+            primary_material=materials[0],
+            converted=self.converted,
+            face=self.face,
+            weapon=self.weapon,
+            wine_bonus=self.wine_bonus,
+            amount=1 + self.wine_bonus,
+            nature=slash_nature(self.face),
+            state=rules._state,
         )
-        cixiong: CixiongSwordsEffect | None = None
-        with settlement.effect(target=target) as effect:
-            try:
-                cixiong = await _resolve_cixiong_swords(
-                    rules, user=user, target=target, weapon=weapon
-                )
-                rules._apply_slash_armor_disable(user, target, weapon, source_effect=effect.id)
-                nature_changed_by: str | None = None
-                if weapon is not None and weapon.changes_normal_slash_to_fire and face == SLASH:
-                    accepted = await rules.context.confirm(
-                        user,
-                        "是否发动【朱雀羽扇】将普通【杀】改为火【杀】？",
-                        reason="standard_military.weapon/zhuque_fan",
-                        accept_label="发动朱雀羽扇",
-                        decline_label="不发动",
-                    )
-                    if accepted:
-                        nature = DamageNature.FIRE
-                        nature_changed_by = "朱雀羽扇"
-                invalidated_by = resolve_slash_invalidation(
-                    rules.context, target, effective_card, nature=nature
-                )
-                answered = None
-                response: CommittedCard | None = None
-                evaded = False
-                if invalidated_by is not None:
-                    outcome = BasicUseOutcome(
-                        BasicUseStatus.INVALIDATED,
-                        user,
-                        (target,),
-                        settlement.committed,
-                        settlement.use,
-                        (effect,),
-                        wine_bonus=wine_bonus,
-                        invalidated_by=invalidated_by,
-                        nature_changed_by=nature_changed_by,
-                        cixiong_swords=cixiong,
-                    )
-                else:
-                    answered = await rules._request_evade(
-                        target,
-                        prompt="是否打出一张【闪】抵消此【杀】？",
-                        options_prompt="请选择要打出的【闪】",
-                        reason="standard_military.basic/evade",
-                        commit_reason="standard_military.basic/play-Evade",
-                        source_card=primary_material,
-                        source_use=settlement.use.id,
-                        source_effect=effect.id,
-                    )
-                    response = answered.committed
-                    evaded = answered.evaded
-                if invalidated_by is None and answered is not None and answered.evaded:
-                    response_use = answered.virtual_use
-                    if response is not None:
-                        evade = response.logical.materials[0]
-                        with open_committed_use(rules.context, response, target) as play_settlement:
-                            response_use = play_settlement.use
-                            await rules._discard(evade, target, summary="Evade settled to discard")
-                    rules._signal_rule_event(
-                        SLASH_EVADED,
-                        subject=target,
-                        card_use=settlement.use.id,
-                        card_effect=effect.id,
-                    )
-                    forced = await rules._resolve_guan_shi_axe(user, target, weapon)
-                    if forced is not None:
-                        discarded_cards, recovery = forced
-                        weapon_bonus = 0
-                        if (
-                            weapon is not None
-                            and weapon.empty_hand_slash_bonus
-                            and not state.hand(target)
-                        ):
-                            weapon_bonus = weapon.empty_hand_slash_bonus
-                        damage = await rules._deal_production_damage(
-                            user,
-                            target,
-                            amount + weapon_bonus,
-                            nature=nature,
-                            card=None if converted else primary_material,
-                            source_effect=effect.id,
-                        )
-                        discarded_mount = await rules._resolve_qilin_bow_mount_discard(
-                            user, target, weapon, damage
-                        )
-                        outcome = BasicUseOutcome(
-                            BasicUseStatus.DAMAGED,
-                            user,
-                            (target,),
-                            settlement.committed,
-                            settlement.use,
-                            (effect,),
-                            damage=damage,
-                            response=response,
-                            wine_bonus=wine_bonus,
-                            response_use=response_use,
-                            bagua=answered.bagua,
-                            weapon_bonus=weapon_bonus,
-                            discarded_mount=discarded_mount,
-                            nature_changed_by=nature_changed_by,
-                            forced_by="贯石斧",
-                            discarded_cards=discarded_cards,
-                            recovery=recovery,
-                            evaded=evaded,
-                            cixiong_swords=cixiong,
-                        )
-                    else:
-                        follow_up = await _resolve_qinglong_blade_follow_up(
-                            rules,
-                            permission=request.permission,
-                            user=user,
-                            target=target,
-                            weapon=weapon,
-                            source_card=primary_material,
-                            source_use=settlement.use.id,
-                            source_effect=effect.id,
-                        )
-                        outcome = BasicUseOutcome(
-                            BasicUseStatus.EVADED,
-                            user,
-                            (target,),
-                            settlement.committed,
-                            settlement.use,
-                            (effect,),
-                            response=response,
-                            wine_bonus=wine_bonus,
-                            response_use=response_use,
-                            bagua=answered.bagua,
-                            nature_changed_by=nature_changed_by,
-                            evaded=evaded,
-                            follow_up_slash=follow_up,
-                            cixiong_swords=cixiong,
-                        )
-                elif invalidated_by is None and answered is not None:
-                    prevention = await rules._resolve_hanbing_sword_prevention(
-                        user,
-                        target,
-                        weapon,
-                        on_prevent=lambda: rules._signal_rule_event(
-                            DAMAGE_PREVENTED,
-                            subject=target,
-                            card_use=settlement.use.id,
-                            card_effect=effect.id,
-                        ),
-                    )
-                    if prevention is not None:
-                        discarded_cards, recovery = prevention
-                        outcome = BasicUseOutcome(
-                            BasicUseStatus.PREVENTED,
-                            user,
-                            (target,),
-                            settlement.committed,
-                            settlement.use,
-                            (effect,),
-                            recovery=recovery,
-                            wine_bonus=wine_bonus,
-                            bagua=answered.bagua,
-                            prevented_by="寒冰剑",
-                            discarded_cards=discarded_cards,
-                            nature_changed_by=nature_changed_by,
-                            evaded=evaded,
-                            cixiong_swords=cixiong,
-                        )
-                    else:
-                        weapon_bonus = 0
-                        if (
-                            weapon is not None
-                            and weapon.empty_hand_slash_bonus
-                            and not state.hand(target)
-                        ):
-                            weapon_bonus = weapon.empty_hand_slash_bonus
-                        damage = await rules._deal_production_damage(
-                            user,
-                            target,
-                            amount + weapon_bonus,
-                            nature=nature,
-                            card=None if converted else primary_material,
-                            source_effect=effect.id,
-                        )
-                        discarded_mount = await rules._resolve_qilin_bow_mount_discard(
-                            user, target, weapon, damage
-                        )
-                        outcome = BasicUseOutcome(
-                            BasicUseStatus.DAMAGED,
-                            user,
-                            (target,),
-                            settlement.committed,
-                            settlement.use,
-                            (effect,),
-                            damage=damage,
-                            wine_bonus=wine_bonus,
-                            bagua=answered.bagua,
-                            weapon_bonus=weapon_bonus,
-                            discarded_mount=discarded_mount,
-                            nature_changed_by=nature_changed_by,
-                            evaded=evaded,
-                            cixiong_swords=cixiong,
-                        )
-            finally:
-                rules._signal_rule_event(
-                    SLASH_TARGET_EFFECT_SETTLED,
-                    subject=target,
-                    card_use=settlement.use.id,
-                    card_effect=effect.id,
-                )
         if outcome.status is BasicUseStatus.INVALIDATED:
             await rules._discard_cards(
                 materials, user, summary="Slash invalidated by armor and settled to discard"
@@ -657,6 +712,105 @@ class SlashUsePlan:
 
 
 @dataclass(frozen=True, slots=True)
+class MultiTargetSlashOutcome:
+    """Typed observation of one Slash use resolved against several targets."""
+
+    targets: tuple[PlayerId, ...]
+    committed: CommittedCard
+    use: CardUse
+    effects: tuple[CardEffect, ...]
+    results: tuple[BasicUseOutcome, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class MultiTargetSlashUsePlan:
+    """Prepared multi-target Slash use resolved target by target."""
+
+    rules: ClosedPlayRules
+    request: UseCardRequest
+    face: str
+    targets: tuple[PlayerId, ...]
+    materials: tuple[CardId, ...]
+    converted: bool
+    weapon: EquippedWeapon | None
+    wine_bonus: int
+    charge_commit: Callable[[], None] | None
+
+    @property
+    def on_commit(self) -> Callable[[], None] | None:
+        return self.charge_commit
+
+    async def resolve(self, settlement: CardUseSettlement) -> MultiTargetSlashOutcome:
+        rules = self.rules
+        request = self.request
+        user = request.user
+        materials = self.materials
+        results: list[BasicUseOutcome] = []
+        resolved: list[PlayerId] = []
+        for order, target in enumerate(self.targets):
+            outcome = await _settle_slash_target(
+                rules,
+                request,
+                settlement,
+                target=target,
+                order=order,
+                primary_material=materials[0],
+                converted=self.converted,
+                face=self.face,
+                weapon=self.weapon,
+                wine_bonus=self.wine_bonus,
+                amount=1 + self.wine_bonus,
+                nature=slash_nature(self.face),
+                state=rules._state,
+            )
+            results.append(outcome)
+            resolved.append(target)
+            if identity_victory(rules.runtime) is not None:
+                break
+        await rules._discard_cards(
+            materials, user, summary="Slash resolved against multiple targets; card to discard"
+        )
+        return MultiTargetSlashOutcome(
+            targets=tuple(resolved),
+            committed=settlement.committed,
+            use=settlement.use,
+            effects=tuple(settlement.effects),
+            results=tuple(results),
+        )
+
+
+def _extra_slash_target_limit(
+    state: GameState,
+    player: PlayerId,
+    materials: tuple[CardId, ...],
+    weapon: EquippedWeapon | None,
+) -> int:
+    if weapon is None or weapon.extra_slash_targets <= 0 or not materials:
+        return 0
+    if set(materials) != set(state.hand(player)):
+        return 0
+    return weapon.extra_slash_targets
+
+
+def _slash_target_sets(
+    state: GameState,
+    player: PlayerId,
+    targets: tuple[PlayerId, ...],
+    *,
+    materials: tuple[CardId, ...],
+) -> tuple[tuple[PlayerId, ...], ...]:
+    """Return legal single-target tuples and eligible multi-target combinations."""
+
+    requests: list[tuple[PlayerId, ...]] = [(target,) for target in targets]
+    weapon = equipped_production_weapon(state, player)
+    extra = _extra_slash_target_limit(state, player, materials, weapon)
+    if extra:
+        for size in range(2, min(len(targets), 1 + extra) + 1):
+            requests.extend(combinations(targets, size))
+    return tuple(requests)
+
+
+@dataclass(frozen=True, slots=True)
 class SlashCardRule:
     """Shared Slash card-use rule for normal and forced uses."""
 
@@ -671,9 +825,9 @@ class SlashCardRule:
         if actor is None or not actor.alive or actor.health <= 0:
             return ()
         targets = tuple(
-            other
-            for other, target_state in state.players.items()
-            if other != player and target_state.alive and target_state.health > 0
+            target
+            for target in rules.context.queries.living_order(start=player)
+            if target != player and state.players[target].health > 0
         )
         if not targets:
             return ()
@@ -682,13 +836,13 @@ class SlashCardRule:
             face = state.cards[card].name
             if face not in SLASH_FACES:
                 continue
-            for target in targets:
+            for legal_targets in _slash_target_sets(state, player, targets, materials=(card,)):
                 requests.append(
                     UseCardRequest(
                         user=player,
                         name=face,
                         materials=(card,),
-                        targets=(target,),
+                        targets=legal_targets,
                         reason=f"standard_military.basic/use-Slash:{face}",
                     )
                 )
@@ -701,13 +855,15 @@ class SlashCardRule:
                     or virtual.source_instance is None
                 ):
                     continue
-                for target in targets:
+                for legal_targets in _slash_target_sets(
+                    state, player, targets, materials=virtual.materials
+                ):
                     requests.append(
                         UseCardRequest(
                             user=player,
                             name=virtual.name,
                             materials=virtual.materials,
-                            targets=(target,),
+                            targets=legal_targets,
                             source_skill=virtual.source_skill,
                             source_instance=virtual.source_instance,
                             reason=f"standard_military.basic/use-Slash:{virtual.name}",
@@ -715,7 +871,9 @@ class SlashCardRule:
                     )
         return tuple(requests)
 
-    def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> SlashUsePlan:
+    def plan(
+        self, rules: ClosedPlayRules, request: UseCardRequest
+    ) -> SlashUsePlan | MultiTargetSlashUsePlan:
         state = rules._state
         user = request.user
         if request.name not in SLASH_FACES:
@@ -799,25 +957,51 @@ class SlashCardRule:
                 raise rules.violation(msg)
             materials = request.materials
             face = request.name
-        if len(request.targets) != 1:
-            msg = "Slash must target exactly one other living player"
+        if not request.targets:
+            msg = "Slash must target at least one other living player"
             raise rules.violation(msg)
-        target = request.targets[0]
-        target_state = state.players.get(target)
-        if target_state is None or not target_state.alive or target_state.health <= 0:
-            msg = "Slash target must be another living player with positive health"
-            raise rules.violation(msg)
-        if target == user:
-            msg = "Slash target must be another living player with positive health"
+        if len(set(request.targets)) != len(request.targets):
+            msg = "Slash targets must be distinct"
             raise rules.violation(msg)
         weapon = equipped_production_weapon(state, user)
-        if not request.permission.waives(UseWaiver.TARGET_RANGE):
-            attack_range = rules.context.queries.attack_range(user)
-            if rules.context.queries.distance(user, target) > attack_range:
-                if attack_range == 1:
-                    msg = "target is outside the base attack range one of this slice"
-                else:
-                    msg = f"target is outside the attack range {attack_range} of this slice"
+        extra_targets = 0
+        if request.committed is None:
+            extra_targets = _extra_slash_target_limit(state, user, materials, weapon)
+        max_targets = 1 + extra_targets
+        if len(request.targets) > max_targets:
+            if extra_targets == 0:
+                msg = (
+                    "Slash may target multiple players only with an eligible "
+                    "方天画戟 last-hand-card use"
+                )
+            else:
+                msg = f"Slash may target at most {max_targets} players in this use"
+            raise rules.violation(msg)
+        for target in request.targets:
+            target_state = state.players.get(target)
+            if target_state is None or not target_state.alive or target_state.health <= 0:
+                msg = "Slash target must be another living player with positive health"
+                raise rules.violation(msg)
+            if target == user:
+                msg = "Slash target must be another living player with positive health"
+                raise rules.violation(msg)
+            if not request.permission.waives(UseWaiver.TARGET_RANGE):
+                attack_range = rules.context.queries.attack_range(user)
+                if rules.context.queries.distance(user, target) > attack_range:
+                    if attack_range == 1:
+                        msg = "target is outside the base attack range one of this slice"
+                    else:
+                        msg = f"target is outside the attack range {attack_range} of this slice"
+                    raise rules.violation(msg)
+        if len(request.targets) > 1:
+            selected = set(request.targets)
+            action_order = tuple(
+                target
+                for target in rules.context.queries.living_order(start=user)
+                if target in selected
+            )
+            if request.targets != action_order:
+                msg = "multi-target Slash targets must follow action order after the user"
                 raise rules.violation(msg)
         wine_bonus = 0
         track_use_limit = not request.permission.waives(UseWaiver.USE_LIMIT)
@@ -841,11 +1025,23 @@ class SlashCardRule:
                 _set_usage_mark(rules, user, "wine_pending", 0)
 
         charge = charge_commit if track_use_limit or (track_wine and wine_bonus) else None
+        if len(request.targets) > 1:
+            return MultiTargetSlashUsePlan(
+                rules=rules,
+                request=request,
+                face=face,
+                targets=request.targets,
+                materials=materials,
+                converted=converted,
+                weapon=weapon,
+                wine_bonus=wine_bonus,
+                charge_commit=charge,
+            )
         return SlashUsePlan(
             rules=rules,
             request=request,
             face=face,
-            target=target,
+            target=request.targets[0],
             materials=materials,
             converted=converted,
             weapon=weapon,
@@ -1083,6 +1279,41 @@ class BasicCardRules(ClosedPlayRules):
             raise BasicRuleViolation(msg)
         return outcome
 
+    async def use_slash_targets(
+        self, user: PlayerId, card: CardId, targets: tuple[PlayerId, ...]
+    ) -> MultiTargetSlashOutcome:
+        """Use one physical Slash against several targets through ``use_card``.
+
+        The shared Slash rule requires at least two action-ordered distinct
+        targets and an eligible 方天画戟 last-hand-card condition; legality and
+        settlement remain in ``SlashCardRule``.
+        """
+
+        state = self._state
+        if isinstance(card, bool) or not isinstance(card, int) or card not in state.cards:
+            msg = f"unknown physical card {card!r}"
+            raise BasicRuleViolation(msg)
+        face = state.cards[card].name
+        if face not in SLASH_FACES:
+            msg = f"this use does not accept the physical card face {face!r}"
+            raise BasicRuleViolation(msg)
+        if len(targets) < 2:
+            msg = "multi-target Slash use needs at least two targets"
+            raise BasicRuleViolation(msg)
+        request = UseCardRequest(
+            user=user,
+            name=face,
+            materials=(card,),
+            targets=targets,
+            reason=f"standard_military.basic/use-Slash:{face}",
+        )
+        execution = await use_card(self, request)
+        outcome = execution.outcome
+        if not isinstance(outcome, MultiTargetSlashOutcome):
+            msg = "Slash card rule did not return a multi-target outcome"
+            raise BasicRuleViolation(msg)
+        return outcome
+
     async def use_wine(self, user: PlayerId, card: CardId) -> BasicUseOutcome:
         """Use physical Wine method 1 through the shared ``use_card`` entry."""
 
@@ -1138,6 +1369,7 @@ __all__ = [
     "BasicUseStatus",
     "CixiongChoice",
     "CixiongSwordsEffect",
+    "MultiTargetSlashOutcome",
     "PeachCardRule",
     "SlashCardRule",
     "WineCardRule",
