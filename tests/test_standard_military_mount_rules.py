@@ -19,7 +19,6 @@ from sgs.rules.standard_military.equipment import (
     GUDINGDAO,
     ZHUGE_CROSSBOW,
     EquipmentCardRules,
-    EquipmentRuleViolation,
     EquipUseStatus,
 )
 from sgs.rules.standard_military.tricks import (
@@ -74,23 +73,21 @@ def test_equipment_slice_accepts_all_four_supported_slots_together() -> None:
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
 
 
-def test_equip_rejects_replacement_in_occupied_offensive_mount_slot() -> None:
-    runtime, _basic_rules, recorder, ids = _basic({1: (OFFENSIVE, "大宛")})
+def test_equip_replaces_offensive_mount_in_occupied_slot() -> None:
+    runtime, _basic_rules, _recorder, ids = _basic({1: (OFFENSIVE, "大宛")})
     state = runtime.state
     chitu, dawen = ids[1]
     rules = EquipmentCardRules(runtime)
     enter_play(runtime, 1, 1)
     first = drive(runtime, rules.use_equip(P1, chitu))
     assert first.equipped == chitu
-    before = state.snapshot()
-    initial_records = len(recorder.records)
 
-    with pytest.raises(EquipmentRuleViolation, match="does not implement equipment replacement"):
-        drive(runtime, rules.use_equip(P1, dawen))
+    second = drive(runtime, rules.use_equip(P1, dawen))
 
-    assert state.snapshot() == before and len(recorder.records) == initial_records
-    assert state.hand(P1) == (dawen,)
-    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == (chitu,)
+    assert second.equipped == dawen and second.replaced == chitu
+    assert state.hand(P1) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == (dawen,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (chitu,)
 
 
 def test_two_offensive_mounts_in_equipment_zone_fail_closed_before_any_use() -> None:

@@ -9,6 +9,7 @@ from sgs.contracts.trace import DecisionRecord
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import DamageNature, is_red
+from sgs.rules.standard_military.armor import equipped_bagua_card
 from sgs.rules.standard_military.basic import (
     EVADE,
     FIRE_SLASH,
@@ -20,7 +21,6 @@ from sgs.rules.standard_military.basic import (
 from sgs.rules.standard_military.equipment import (
     BAGUA,
     EquipmentCardRules,
-    EquipmentRuleViolation,
     EquipUseStatus,
 )
 from sgs.rules.standard_military.tricks import (
@@ -164,22 +164,21 @@ def test_equipment_slice_accepts_extra_armors_in_armor_slot(armor: str) -> None:
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
 
 
-def test_equipment_slice_rejects_replacing_bagua_with_vine_armor() -> None:
-    runtime, _basic, recorder, ids = _basic_runtime({1: (BAGUA, VINE)}, seats=(1, 2))
+def test_equipment_slice_replaces_bagua_with_vine_armor() -> None:
+    runtime, _basic, _recorder, ids = _basic_runtime({1: (BAGUA, VINE)}, seats=(1, 2))
     state = runtime.state
     bagua, vine = ids[1]
     rules = EquipmentCardRules(runtime)
     enter_play(runtime, 1, 1)
     drive(runtime, rules.use_equip(P1, bagua))
-    before = state.snapshot()
-    initial_records = len(recorder.records)
 
-    with pytest.raises(EquipmentRuleViolation, match="does not implement equipment replacement"):
-        drive(runtime, rules.use_equip(P1, vine))
+    outcome = drive(runtime, rules.use_equip(P1, vine))
 
-    assert state.snapshot() == before and len(recorder.records) == initial_records
-    assert state.hand(P1) == (vine,)
-    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == (bagua,)
+    assert outcome.equipped == vine and outcome.replaced == bagua
+    assert state.hand(P1) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == (vine,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (bagua,)
+    assert equipped_bagua_card(state, P1) is None
 
 
 def test_borrow_sword_forced_slash_is_invalidated_by_victim_armor() -> None:
