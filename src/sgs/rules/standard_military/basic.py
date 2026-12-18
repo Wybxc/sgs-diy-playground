@@ -38,20 +38,18 @@ from enum import StrEnum
 
 from sgs.contracts.choice import ChoiceOption, Optional, Options
 from sgs.contracts.ids import CardId, PlayerId
-from sgs.engine.runtime import GameRuntime
-from sgs.engine.state import GameState, ZoneKind, ZoneRef
+from sgs.engine.state import GameState
 from sgs.rules.domain import (
     CardOperation,
     CommittedCard,
     DamageNature,
     DamageOutcome,
     RecoveryOutcome,
-    RuleContext,
     RuleViolation,
 )
 from sgs.rules.domain.cards import describe
 
-from .dying import resolve_basic_dying
+from .play import ClosedPlayRules
 
 SLASH = "杀"
 FIRE_SLASH = "火杀"
@@ -130,7 +128,7 @@ def seat_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
     return min(difference, len(circle) - difference)
 
 
-class BasicCardRules:
+class BasicCardRules(ClosedPlayRules):
     """Execute only the documented play-phase basic slice on one runtime.
 
     The object holds no shadow game state: every query and mutation goes
@@ -139,57 +137,8 @@ class BasicCardRules:
     Callers must not concurrently run two actions for the same runtime.
     """
 
-    def __init__(self, runtime: GameRuntime) -> None:
-        if not isinstance(runtime, GameRuntime):
-            msg = "BasicCardRules needs a GameRuntime"
-            raise TypeError(msg)
-        self.runtime = runtime
-        self.context = RuleContext(runtime, dying=resolve_basic_dying)
-
-    @property
-    def _state(self) -> GameState:
-        return self.runtime.state
-
-    def _require_supported_table(self) -> None:
-        state = self._state
-        if state.current_player is None:
-            msg = "basic-card use requires an entered play phase"
-            raise BasicRuleViolation(msg)
-        if any(player.skills for player in state.players.values()):
-            msg = "this basic-only slice does not execute granted skills"
-            raise BasicRuleViolation(msg)
-        if state.cards_in(ZoneRef(ZoneKind.PROCESSING)):
-            msg = "processing is not empty; an earlier paid commitment has not settled"
-            raise BasicRuleViolation(msg)
-        for player in state.players:
-            for kind in (ZoneKind.EQUIPMENT, ZoneKind.JUDGE, ZoneKind.REMOVED):
-                if state.cards_in(ZoneRef(kind, player)):
-                    msg = (
-                        "this basic-only slice does not implement equipment, judgment-area "
-                        "or removed-zone card behavior"
-                    )
-                    raise BasicRuleViolation(msg)
-
-    def _require_play_card(self, user: PlayerId, card: CardId, allowed: frozenset[str]) -> str:
-        state = self._state
-        actor = state.players.get(user)
-        if actor is None or not actor.alive or actor.health <= 0:
-            msg = "only a living player with positive health may use a card"
-            raise BasicRuleViolation(msg)
-        if state.current_player != user or state.current_phase != "play":
-            msg = "basic-card play use requires the user's own entered play phase"
-            raise BasicRuleViolation(msg)
-        if isinstance(card, bool) or not isinstance(card, int) or card not in state.cards:
-            msg = f"unknown physical card {card!r}"
-            raise BasicRuleViolation(msg)
-        if card not in state.hand(user):
-            msg = "the physical card is not in the user's hand"
-            raise BasicRuleViolation(msg)
-        name = state.cards[card].name
-        if name not in allowed:
-            msg = f"this use does not accept the physical card face {name!r}"
-            raise BasicRuleViolation(msg)
-        return name
+    violation = BasicRuleViolation
+    namespace = "standard_military.basic"
 
     def _mark(self, user: PlayerId, key: str) -> int:
         return self.runtime.mark(user, USAGE_NAMESPACE, f"{key}:{self._state.turn_number}:{user}")
@@ -197,14 +146,6 @@ class BasicCardRules:
     def _set_mark(self, user: PlayerId, key: str, value: int) -> None:
         self.runtime.set_mark(
             user, USAGE_NAMESPACE, f"{key}:{self._state.turn_number}:{user}", value
-        )
-
-    async def _discard(self, card: CardId, user: PlayerId, *, summary: str) -> None:
-        await self.runtime.move_cards(
-            (card,),
-            ZoneRef(ZoneKind.DISCARD),
-            reason=f"standard_military.basic/{summary}",
-            actor=user,
         )
 
     async def use_slash(self, user: PlayerId, card: CardId, target: PlayerId) -> BasicUseOutcome:

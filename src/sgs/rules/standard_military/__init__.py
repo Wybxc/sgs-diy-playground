@@ -1,8 +1,9 @@
 """Target ruleset foundations for the selected Bahamut 2018.3-16 baseline.
 
 This module itself provides the physical target-deck bootstrap. Adjacent
-modules hold candidate rule queries and a narrow production basic-card slice;
-neither freezes S0, runs an admitted game, or counts as formal coverage.
+modules hold candidate rule queries and narrow production basic-card, dying
+and trick slices; none freezes S0, runs an admitted game, or counts as formal
+coverage.
 """
 
 from __future__ import annotations
