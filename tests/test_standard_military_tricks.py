@@ -37,11 +37,13 @@ from sgs.rules.standard_military.basic import (
 )
 from sgs.rules.standard_military.tricks import (
     ARCHERY,
+    DISMANTLE,
     DUEL,
     INSIGHT,
     NULLIFY,
     PEACH_GARDEN,
     SAVAGE,
+    SNATCH,
     DuelSlash,
     TrickCardRules,
     TrickRuleViolation,
@@ -59,6 +61,8 @@ NULLIFY_PROMPT = "请选择要使用的【无懈可击】"
 DUEL_REASON = "standard_military.tricks/duel_slash"
 SAVAGE_REASON = "standard_military.tricks/savage_slash"
 ARCHERY_REASON = "standard_military.tricks/archery_evade"
+DISMANTLE_REASON = "standard_military.tricks/dismantle_hand"
+SNATCH_REASON = "standard_military.tricks/snatch_hand"
 SAVAGE_PROMPT = "请选择要打出的【杀】"
 FORGED = "forged"
 
@@ -80,7 +84,8 @@ class TrickResponder:
     ``(expected observer, FORGED)`` to answer with a handle the engine must
     reject. ``duel_script``, ``savage_script`` and ``archery_script`` hold the
     same shapes for ``duel_slash``, ``savage_slash`` and ``archery_evade``
-    prompts.
+    prompts. ``hidden_script`` holds ``(expected observer, option index)`` for
+    hidden target-hand choices in ``dismantle_hand`` and ``snatch_hand``.
     """
 
     def __init__(self, state: GameState) -> None:
@@ -89,6 +94,7 @@ class TrickResponder:
         self.duel_script: list[tuple[PlayerId, CardId | str | None]] = []
         self.savage_script: list[tuple[PlayerId, CardId | str | None]] = []
         self.archery_script: list[tuple[PlayerId, CardId | str | None]] = []
+        self.hidden_script: list[tuple[PlayerId, int]] = []
         self.asked: list[tuple[PlayerId, str]] = []
         self.observations: list[Observation] = []
         self.views: list[ChoiceView] = []
@@ -101,6 +107,9 @@ class TrickResponder:
         self.archery_asked: list[tuple[PlayerId, str]] = []
         self.archery_observations: list[Observation] = []
         self.archery_views: list[ChoiceView] = []
+        self.hidden_asked: list[tuple[PlayerId, str]] = []
+        self.hidden_observations: list[Observation] = []
+        self.hidden_views: list[ChoiceView] = []
 
     def __call__(
         self, observation: Observation, request: DecisionRequest, choice: ChoiceView
@@ -111,6 +120,8 @@ class TrickResponder:
             return self._answer_savage(observation, choice)
         if request.context.reason == ARCHERY_REASON:
             return self._answer_archery(observation, choice)
+        if request.context.reason in (DISMANTLE_REASON, SNATCH_REASON):
+            return self._answer_hidden(observation, choice)
         assert request.context.reason == NULLIFY_REASON
         assert self.script, "policy was asked more times than scripted"
         expected_player, action = self.script.pop(0)
@@ -150,6 +161,16 @@ class TrickResponder:
         self.archery_observations.append(observation)
         self.archery_views.append(choice)
         return self._select(observation, choice, action, prefix="打出", names=frozenset({EVADE}))
+
+    def _answer_hidden(self, observation: Observation, choice: ChoiceView) -> Selection:
+        assert self.hidden_script, "policy was asked more times than scripted"
+        expected_player, index = self.hidden_script.pop(0)
+        assert observation.observer == expected_player
+        assert choice.kind == "options"
+        self.hidden_asked.append((observation.observer, choice.prompt))
+        self.hidden_observations.append(observation)
+        self.hidden_views.append(choice)
+        return pick(choice.options[index].handle)
 
     def _select(
         self,
@@ -2104,3 +2125,307 @@ def test_card_use_identity_allocation_is_deterministic_across_identical_runs() -
         return outcome.use.id, outcome.effects[0].id
 
     assert run() == run() == (CardUseId(1), CardEffectId(1))
+
+
+def test_dismantle_discards_one_hidden_target_hand_card_with_identical_labels() -> None:
+    seen: list[tuple[Observation, DecisionRequest, ChoiceView]] = []
+
+    def inspect(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        seen.append((observation, request, view))
+        assert observation.observer == P1
+        assert request.context.reason == DISMANTLE_REASON
+        assert view.kind == "options"
+        assert view.prompt == "请选择要弃置的目标手牌"
+        assert [option.label for option in view.options] == [
+            "目标的一张暗置手牌",
+            "目标的一张暗置手牌",
+        ]
+        target_view = next(player for player in observation.players if player.id == P3)
+        assert target_view.hand is None and target_view.hand_count == 2
+        return pick(view.options[1].handle)
+
+    runtime, rules, recorder, ids = _runtime(
+        {1: (DISMANTLE, PEACH), 3: (SLASH, PEACH)},
+        policy=ScriptedPolicy(inspect),
+        seats=(1, 2, 3, 4),
+    )
+    state = runtime.state
+    enter_play(runtime, 1, 1)
+    dismantle, retained = ids[1]
+    p3_slash, p3_peach = ids[3]
+
+    outcome = drive(runtime, rules.use_dismantle(P1, dismantle, P3))
+
+    assert len(seen) == 1
+    assert outcome.status is TrickUseStatus.DISCARDED
+    assert (outcome.user, outcome.targets) == (P1, (P3,))
+    assert outcome.committed.logical.name == DISMANTLE
+    assert outcome.committed.logical.operation is CardOperation.USE
+    assert outcome.committed.logical.materials == (dismantle,)
+    assert outcome.chosen == p3_peach
+    assert outcome.nullifications == ()
+    assert outcome.use.targets == (P3,) and outcome.use.user == P1
+    assert len(outcome.effects) == 1
+    assert outcome.effects[0].target == P3 and outcome.effects[0].order == 0
+    assert outcome.use.resolution is not None and outcome.effects[0].resolution is not None
+    assert state.hand(P1) == (retained,)
+    assert state.hand(P3) == (p3_slash,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (p3_peach, dismantle)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+    ledger = rules.context.card_uses
+    assert not ledger.is_pending(outcome.effects[0])
+    [decision] = _decisions(recorder)
+    assert decision.player == P1 and decision.accepted and decision.context == DISMANTLE_REASON
+    commits = [event for event in _events(recorder) if event.timing == "card_committed"]
+    assert [
+        (event.actor, event.payload["name"], event.payload["operation"]) for event in commits
+    ] == [(P1, DISMANTLE, "use")]
+
+
+def test_snatch_gains_one_hidden_target_hand_card_at_base_distance_one() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (SNATCH, PEACH), 2: (SLASH, EVADE)})
+    state = runtime.state
+    enter_play(runtime, 1, 1)
+    snatch, retained = ids[1]
+    p2_slash, p2_evade = ids[2]
+
+    outcome = drive(runtime, rules.use_snatch(P1, snatch, P2))
+
+    assert outcome.status is TrickUseStatus.GAINED
+    assert (outcome.user, outcome.targets) == (P1, (P2,))
+    assert outcome.committed.logical.name == SNATCH
+    assert outcome.committed.logical.operation is CardOperation.USE
+    assert outcome.committed.logical.materials == (snatch,)
+    assert outcome.chosen == p2_slash
+    assert outcome.nullifications == ()
+    assert state.hand(P1) == (retained, p2_slash)
+    assert state.hand(P2) == (p2_evade,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (snatch,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+    [decision] = _decisions(recorder)
+    assert decision.player == P1 and decision.accepted and decision.context == SNATCH_REASON
+    ledger = rules.context.card_uses
+    assert not ledger.is_pending(outcome.effects[0])
+
+
+def test_snatch_requires_base_distance_one_around_living_circle() -> None:
+    runtime, rules, recorder, ids = _runtime(
+        {1: (SNATCH, PEACH), 2: (PEACH,), 3: (PEACH,)}, seats=(1, 2, 3, 4)
+    )
+    state = runtime.state
+    enter_play(runtime, 1, 1)
+    snatch, retained = ids[1]
+    before = state.snapshot()
+    initial_records = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match="base distance one"):
+        drive(runtime, rules.use_snatch(P1, snatch, P3))
+    assert state.snapshot() == before and len(recorder.records) == initial_records
+
+    state.players[P2].alive = False
+    outcome = drive(runtime, rules.use_snatch(P1, snatch, P3))
+
+    assert outcome.status is TrickUseStatus.GAINED
+    assert outcome.targets == (P3,)
+    assert outcome.chosen == ids[3][0]
+    assert state.hand(P3) == ()
+    assert state.hand(P1) == (retained, ids[3][0])
+
+
+def test_dismantle_nullification_cancels_without_any_hidden_choice() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (DISMANTLE,), 2: (NULLIFY,), 3: (SLASH,)}
+    )
+    state = runtime.state
+    dismantle = ids[1][0]
+    p2_nullify = ids[2][0]
+    p3_slash = ids[3][0]
+    responder.script.extend([(P2, p2_nullify)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_dismantle(P1, dismantle, P3))
+
+    assert outcome.status is TrickUseStatus.NULLIFIED
+    assert outcome.chosen is None and outcome.targets == (P3,)
+    [nullification] = outcome.nullifications
+    assert (nullification.user, nullification.card, nullification.effective) == (
+        P2,
+        p2_nullify,
+        True,
+    )
+    assert nullification.effect.target_effect == outcome.effects[0].id
+    assert state.hand(P3) == (p3_slash,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (p2_nullify, dismantle)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert responder.asked == [(P2, "是否使用一张【无懈可击】抵消【过河拆桥】？")]
+    assert responder.hidden_asked == []
+    assert [record.player for record in _decisions(recorder)] == [P2]
+    assert [record.context for record in _decisions(recorder)] == [NULLIFY_REASON]
+
+
+def test_dismantle_nested_nullification_restores_hidden_choice_and_discard() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (DISMANTLE,), 2: (NULLIFY, SLASH), 3: (NULLIFY,)}
+    )
+    state = runtime.state
+    dismantle = ids[1][0]
+    p2_nullify, p2_slash = ids[2]
+    p3_nullify = ids[3][0]
+    responder.script.extend([(P2, p2_nullify), (P3, p3_nullify)])
+    responder.hidden_script.extend([(P1, 0)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_dismantle(P1, dismantle, P2))
+
+    assert outcome.status is TrickUseStatus.DISCARDED
+    assert outcome.chosen == p2_slash
+    outer, inner = outcome.nullifications
+    assert (outer.user, outer.card, outer.effective) == (P2, p2_nullify, False)
+    assert outer.effect.target_effect == outcome.effects[0].id
+    assert (inner.user, inner.card, inner.effective) == (P3, p3_nullify, True)
+    assert inner.effect.target_effect == outer.effect.id
+    assert state.hand(P2) == () and state.hand(P3) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (
+        p3_nullify,
+        p2_nullify,
+        p2_slash,
+        dismantle,
+    )
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert responder.hidden_asked == [(P1, "请选择要弃置的目标手牌")]
+    hidden_observation = responder.hidden_observations[0]
+    assert hidden_observation.observer == P1
+    p2_view = next(player for player in hidden_observation.players if player.id == P2)
+    assert p2_view.hand is None and p2_view.hand_count == 1
+    hidden_view = responder.hidden_views[0]
+    assert [option.label for option in hidden_view.options] == ["目标的一张暗置手牌"]
+    assert [record.context for record in _decisions(recorder)] == [
+        NULLIFY_REASON,
+        NULLIFY_REASON,
+        DISMANTLE_REASON,
+    ]
+
+
+def test_dismantle_resolves_with_no_card_when_failed_nullification_emptied_target_hand() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (DISMANTLE,), 2: (NULLIFY,), 3: (NULLIFY,)}
+    )
+    state = runtime.state
+    dismantle = ids[1][0]
+    p2_nullify = ids[2][0]
+    p3_nullify = ids[3][0]
+    responder.script.extend([(P2, p2_nullify), (P3, p3_nullify)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_dismantle(P1, dismantle, P2))
+
+    assert outcome.status is TrickUseStatus.NO_CARD
+    assert outcome.chosen is None and outcome.targets == (P2,)
+    outer, inner = outcome.nullifications
+    assert (outer.user, outer.card, outer.effective) == (P2, p2_nullify, False)
+    assert (inner.user, inner.card, inner.effective) == (P3, p3_nullify, True)
+    assert state.hand(P2) == () and state.hand(P3) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (p3_nullify, p2_nullify, dismantle)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert responder.hidden_asked == []
+    assert [record.player for record in _decisions(recorder)] == [P2, P3]
+    assert [record.context for record in _decisions(recorder)] == [
+        NULLIFY_REASON,
+        NULLIFY_REASON,
+    ]
+
+
+def test_snatch_forged_hidden_choice_is_rejected_after_commit() -> None:
+    def forged(*_args: Any) -> Selection:
+        return Selection("option", handle="d1:forged")
+
+    runtime, rules, recorder, ids = _runtime(
+        {1: (SNATCH,), 2: (SLASH,)}, policy=ScriptedPolicy(forged)
+    )
+    state = runtime.state
+    snatch = ids[1][0]
+    held = ids[2][0]
+    enter_play(runtime, 1, 1)
+
+    with pytest.raises(DecisionRejectedError):
+        drive(runtime, rules.use_snatch(P1, snatch, P2))
+
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (snatch,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    assert state.hand(P2) == (held,)
+    assert state.hand(P1) == ()
+    assert [event.timing for event in _events(recorder)] == ["cards_moved", "card_committed"]
+    assert rules.context.resolutions.stack == ()
+    [decision] = _decisions(recorder)
+    assert decision.player == P1 and not decision.accepted and decision.rejection_reason
+    assert decision.context == SNATCH_REASON
+    count = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match="processing is not empty"):
+        drive(runtime, rules.use_snatch(P1, snatch, P2))
+    assert len(recorder.records) == count
+
+
+_ILLEGAL_HAND_TRICK_CASES = [
+    (trick, method, message)
+    for trick in (DISMANTLE, SNATCH)
+    for method, message in [
+        ("wrong-phase", "own entered play phase"),
+        ("wrong-player", "own entered play phase"),
+        ("wrong-hand", "not in the user's hand"),
+        ("wrong-face", "does not accept the physical card face"),
+        ("unknown-card", "unknown physical card"),
+        ("self-target", "target must be another living player with positive health"),
+        ("dead-target", "target must be another living player with positive health"),
+        ("unknown-target", "target must be another living player with positive health"),
+        ("no-hand-target", "target must have a hand card in this slice"),
+    ]
+] + [(SNATCH, "far-target", "base distance one")]
+
+
+@pytest.mark.parametrize(("trick", "method", "message"), _ILLEGAL_HAND_TRICK_CASES)
+def test_illegal_hand_trick_requests_are_rejected_before_movement_and_leave_no_records(
+    trick: str, method: str, message: str
+) -> None:
+    hands: dict[int, tuple[str, ...]] = (
+        {1: (trick, PEACH), 3: (PEACH,)}
+        if method == "no-hand-target"
+        else {1: (trick, PEACH), 2: (PEACH,), 3: (PEACH,)}
+    )
+    runtime, rules, recorder, ids = _runtime(hands, seats=(1, 2, 3, 4))
+    state = runtime.state
+    card, peach = ids[1]
+    p3_peach = ids[3][0]
+    use = rules.use_dismantle if trick == DISMANTLE else rules.use_snatch
+    enter_play(runtime, 1, 1)
+    if method == "wrong-phase":
+        state.current_phase = "discard"
+        program = use(P1, card, P2)
+    elif method == "wrong-player":
+        program = use(P2, ids[2][0], P3)
+    elif method == "wrong-hand":
+        program = use(P1, ids[2][0], P2)
+    elif method == "wrong-face":
+        program = use(P1, peach, P2)
+    elif method == "unknown-card":
+        program = use(P1, CardId(999), P2)
+    elif method == "self-target":
+        program = use(P1, card, P1)
+    elif method == "dead-target":
+        state.players[P2].alive = False
+        program = use(P1, card, P2)
+    elif method == "unknown-target":
+        program = use(P1, card, PlayerId(99))
+    elif method == "no-hand-target":
+        program = use(P1, card, P2)
+    else:
+        program = use(P1, card, P3)
+    before = state.snapshot()
+    initial_records = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match=message):
+        drive(runtime, program)
+    assert state.snapshot() == before and len(recorder.records) == initial_records
+    assert state.hand(P1) == (card, peach)
+    assert state.hand(P3) == (p3_peach,)
+    if method != "no-hand-target":
+        assert state.hand(P2) == (ids[2][0],)
