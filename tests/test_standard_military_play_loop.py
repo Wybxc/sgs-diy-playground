@@ -6,12 +6,14 @@ import random
 
 import pytest
 
+from generals.sun_quan import ZHIHENG, SunQuan
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
-from sgs.contracts.trace import DecisionRecord, EventRecord
+from sgs.contracts.trace import DecisionRecord, EventRecord, InvocationRecord
 from sgs.engine.scheduler import TurnScheduler
-from sgs.engine.state import ZoneKind, ZoneRef
+from sgs.engine.state import SkillGrant, ZoneKind, ZoneRef
+from sgs.rules.sdk import ContentRegistry, ExtensionPackage, RuleBook
 from sgs.rules.standard_military.actions import (
     ActionSpace,
     EndPlay,
@@ -43,6 +45,17 @@ from tests.helpers import ScriptedPolicy, drive, enter_play
 from tests.test_standard_military_basic_rules import _runtime
 
 P1, P2 = PlayerId(1), PlayerId(2)
+
+
+def _book(*generals: type[object]) -> RuleBook:
+    registry = ContentRegistry()
+    package = ExtensionPackage.from_generals(
+        name="test.production-play-loop",
+        version="1",
+        generals=generals,
+    )
+    registry.install(package, digest="e" * 64)
+    return RuleBook(registry.resolve())
 
 
 def _slash_request(
@@ -292,4 +305,72 @@ def test_run_game_resolves_full_turn_phases_and_discard_then_stops_at_cap() -> N
     assert contexts.count(PLAY_ACTION_REASON) == 2
     assert contexts.count("standard_military.phases/discard_choice") == 1
     assert all(record.source_skill is None for record in decisions)
+    assert state.invariant_violations() == []
+
+
+def test_play_action_space_and_run_game_include_active_skill_offers() -> None:
+    selected_active = False
+    play_labels: list[tuple[str, ...]] = []
+
+    def chooser(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        nonlocal selected_active
+        assert observation.observer == request.context.player
+        reason = request.context.reason
+        if reason == PLAY_ACTION_REASON:
+            labels = tuple(option.label for option in view.options)
+            play_labels.append(labels)
+            if not selected_active:
+                for option in view.options:
+                    if option.label.startswith("制衡"):
+                        selected_active = True
+                        return pick(option.handle)
+            for option in view.options:
+                if option.label == "结束出牌":
+                    return pick(option.handle)
+            raise AssertionError(f"EndPlay missing from {labels}")
+        if reason == "standard.zhiheng/discard":
+            assert view.kind == "subset"
+            return Selection("list", items=(pick(view.options[0].handle),))
+        if reason in ("standard_military.basic/dying_rescue", "standard_military.basic/evade"):
+            return Selection("none")
+        raise AssertionError(f"unexpected decision {reason}")
+
+    runtime, _basic, recorder, _ids = _runtime(
+        {1: (SLASH, PEACH), 2: ()},
+        seats=(1, 2),
+        policies={P1: ScriptedPolicy(chooser), P2: ScriptedPolicy(chooser)},
+    )
+    runtime.triggers = _book(SunQuan)
+    state = runtime.state
+    state.players[P1].skills.append(SkillGrant(1, ZHIHENG))
+    runtime.scheduler = TurnScheduler(
+        PRODUCTION_PHASES, (P1, P2), lambda player: state.players[player].alive
+    )
+
+    result = drive(runtime, run_game(runtime, max_phases=3))
+
+    assert result.stop_reason == "max_phases"
+    assert result.phases_played == 3
+    assert result.actions_taken == 1
+    assert result.alive == (P1, P2)
+    assert selected_active and len(play_labels) == 2
+    assert any(label.startswith("制衡") for label in play_labels[0])
+    assert not any(label.startswith("制衡") for label in play_labels[1])
+    assert len(state.hand(P1)) == 4
+    decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
+    assert [(record.player, record.context) for record in decisions] == [
+        (P1, PLAY_ACTION_REASON),
+        (P1, "standard.zhiheng/discard"),
+        (P1, PLAY_ACTION_REASON),
+    ]
+    assert decisions[1].source_skill == ZHIHENG
+    invocations = [record for record in recorder.ordered() if isinstance(record, InvocationRecord)]
+    assert any(
+        record.owner == P1 and record.skill == ZHIHENG and record.status == "committed"
+        for record in invocations
+    )
+    assert any(
+        record.owner == P1 and record.skill == ZHIHENG and record.status == "completed"
+        for record in invocations
+    )
     assert state.invariant_violations() == []

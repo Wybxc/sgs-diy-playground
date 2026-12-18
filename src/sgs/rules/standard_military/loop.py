@@ -21,11 +21,13 @@ from sgs.rules.domain import RuleViolation
 
 from .actions import (
     EndPlay,
+    UseActive,
     action_choice_options,
+    execute_play_action,
     generate_play_actions,
 )
 from .phases import DISCARD_PHASE, DRAW_PHASE, PhaseRuleViolation, TurnPhaseRules
-from .usage import UseCardRequest, use_card
+from .usage import UseCardRequest
 
 PRODUCTION_PHASES = (DRAW_PHASE, "play", DISCARD_PHASE)
 PLAY_ACTION_REASON = "standard_military.play_action"
@@ -130,10 +132,12 @@ async def run_game(
                     )
                     if isinstance(action, EndPlay):
                         break
-                    if not isinstance(action, UseCardRequest) or not space.contains(action):
+                    if not isinstance(action, (UseCardRequest, UseActive)) or not space.contains(
+                        action
+                    ):
                         msg = "selected play action is not in the offered action space"
                         raise RuleViolation(msg)
-                    await use_card(rules, action)
+                    await execute_play_action(rules, job.player, action)
                     actions_taken += 1
             elif job.phase == DISCARD_PHASE:
                 await rules.resolve_discard_phase(job.player)

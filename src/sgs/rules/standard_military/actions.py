@@ -3,10 +3,9 @@
 ``ActionSpace`` is an immutable, deterministic collection of legal actions
 with ordered iteration, membership checks and caller-supplied random sampling.
 ``generate_play_actions`` builds the current player's play-phase space from
-``EndPlay`` plus candidate requests proposed by every registered card-use rule
-and accepted by that rule's side-effect-free ``plan_card_use`` validation.
-The initial production slice only has the shared Slash rule registered; other
-implemented cards are added to this space as they migrate to ``use_card``.
+``EndPlay``, candidate requests proposed by every registered card-use rule and
+accepted by that rule's side-effect-free ``plan_card_use`` validation, and
+active-skill offers enumerated by the runtime's rule content.
 """
 
 from __future__ import annotations
@@ -16,14 +15,16 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 from sgs.contracts.choice import ChoiceOption
-from sgs.contracts.ids import PlayerId
+from sgs.contracts.ids import PlayerId, SkillId
 from sgs.rules.domain import RuleViolation, describe
+from sgs.rules.sdk.types import ActiveRequest
 
 from .play import ClosedPlayRules
 from .usage import (
     UseCardRequest,
     plan_card_use,
     registered_card_use_rules,
+    use_card,
 )
 
 
@@ -43,7 +44,35 @@ class EndPlay:
             raise ValueError(msg)
 
 
-type PlayAction = EndPlay | UseCardRequest
+@dataclass(frozen=True, slots=True)
+class UseActive:
+    """Player decision to execute one currently offered active skill use."""
+
+    player: PlayerId
+    instance: int
+    skill: SkillId
+    offer: ActiveRequest
+
+    def __post_init__(self) -> None:
+        if not _is_positive_int(self.player):
+            msg = f"invalid UseActive player {self.player!r}"
+            raise ValueError(msg)
+        if (
+            not isinstance(self.instance, int)
+            or isinstance(self.instance, bool)
+            or self.instance < 0
+        ):
+            msg = f"invalid UseActive instance {self.instance!r}"
+            raise ValueError(msg)
+        if not isinstance(self.skill, str) or not self.skill:
+            msg = f"invalid UseActive skill {self.skill!r}"
+            raise ValueError(msg)
+        if not isinstance(self.offer, ActiveRequest):
+            msg = "UseActive offer must be an ActiveRequest"
+            raise TypeError(msg)
+
+
+type PlayAction = EndPlay | UseCardRequest | UseActive
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,6 +116,8 @@ def describe_play_action(rules: ClosedPlayRules, action: PlayAction) -> str:
 
     if isinstance(action, EndPlay):
         return "结束出牌"
+    if isinstance(action, UseActive):
+        return action.offer.label
     state = rules._state
     material = action.materials[0] if action.materials else None
     if material is not None and material in state.cards:
@@ -100,6 +131,60 @@ def describe_play_action(rules: ClosedPlayRules, action: PlayAction) -> str:
         if names:
             return f"使用{card_text} → {names}"
     return f"使用{card_text}"
+
+
+def _active_actions(rules: ClosedPlayRules, player: PlayerId) -> tuple[UseActive, ...]:
+    triggers = rules.runtime.triggers
+    requests = getattr(triggers, "active_requests", None)
+    if not callable(requests):
+        return ()
+    actions: list[UseActive] = []
+    for instance, definition, offer in requests(rules.runtime, rules._state, player):
+        actions.append(
+            UseActive(
+                player=player,
+                instance=instance,
+                skill=definition.id,
+                offer=offer,
+            )
+        )
+    return tuple(actions)
+
+
+async def execute_play_action(rules: ClosedPlayRules, player: PlayerId, action: PlayAction) -> None:
+    """Execute one non-EndPlay action from a generated play action space."""
+
+    if isinstance(action, UseCardRequest):
+        if action.user != player:
+            msg = "a play card action must target its owning actor"
+            raise rules.violation(msg)
+        await use_card(rules, action)
+        return
+    if isinstance(action, UseActive):
+        if action.player != player:
+            msg = "an active skill action must belong to the acting player"
+            raise rules.violation(msg)
+        triggers = rules.runtime.triggers
+        requests = getattr(triggers, "active_requests", None)
+        definition_lookup = getattr(triggers, "definition", None)
+        if not callable(requests) or not callable(definition_lookup):
+            msg = "selected rule content cannot execute active skills"
+            raise rules.violation(msg)
+        definition = definition_lookup(action.skill)
+        if definition.active is None:
+            msg = f"skill {action.skill} has no active capability"
+            raise rules.violation(msg)
+        current = requests(rules.runtime, rules._state, player)
+        if not any(
+            instance == action.instance and defn.id == action.skill and offer == action.offer
+            for instance, defn, offer in current
+        ):
+            msg = "active skill offer is no longer legal"
+            raise rules.violation(msg)
+        await definition.active.execute(rules.runtime, player, action.instance, action.offer)
+        return
+    msg = "EndPlay is not executed through execute_play_action"
+    raise rules.violation(msg)
 
 
 def generate_play_actions(rules: ClosedPlayRules, player: PlayerId) -> ActionSpace[PlayAction]:
@@ -125,6 +210,7 @@ def generate_play_actions(rules: ClosedPlayRules, player: PlayerId) -> ActionSpa
             except RuleViolation:
                 continue
             actions.append(request)
+    actions.extend(_active_actions(rules, player))
     return ActionSpace(tuple(actions))
 
 
@@ -142,7 +228,9 @@ __all__ = [
     "ActionSpace",
     "EndPlay",
     "PlayAction",
+    "UseActive",
     "action_choice_options",
     "describe_play_action",
+    "execute_play_action",
     "generate_play_actions",
 ]
