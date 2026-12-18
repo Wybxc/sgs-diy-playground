@@ -224,9 +224,10 @@ class CardUseRule(Protocol):
 def registered_card_use_rules() -> tuple[CardUseRule, ...]:
     """Return the production card-use rules currently registered in this slice."""
 
-    from .basic import SLASH_CARD_RULE
+    from .basic import PEACH_CARD_RULE, SLASH_CARD_RULE, WINE_CARD_RULE
+    from .equipment import EQUIP_CARD_RULE
 
-    return (SLASH_CARD_RULE,)
+    return (SLASH_CARD_RULE, WINE_CARD_RULE, PEACH_CARD_RULE, EQUIP_CARD_RULE)
 
 
 def _rule_for(name: str, rules: ClosedPlayRules) -> CardUseRule:

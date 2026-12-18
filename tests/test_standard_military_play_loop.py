@@ -24,6 +24,13 @@ from sgs.rules.standard_military.basic import (
     SLASH,
     WINE,
     BasicRuleViolation,
+    BasicUseOutcome,
+    BasicUseStatus,
+)
+from sgs.rules.standard_military.equipment import (
+    BAGUA,
+    EquipUseOutcome,
+    EquipUseStatus,
 )
 from sgs.rules.standard_military.loop import (
     PLAY_ACTION_REASON,
@@ -72,7 +79,7 @@ def test_action_space_iteration_contains_and_seeded_sampling() -> None:
         EndPlay(PlayerId(0))
 
 
-def test_play_action_space_offers_end_play_and_legal_slash_requests_only() -> None:
+def test_play_action_space_offers_legal_slash_and_wine_requests() -> None:
     runtime, rules, _recorder, ids = _runtime(
         {1: (SLASH, FIRE_SLASH, PEACH, WINE), 2: (PEACH,)}, seats=(1, 2)
     )
@@ -82,13 +89,22 @@ def test_play_action_space_offers_end_play_and_legal_slash_requests_only() -> No
 
     space = generate_play_actions(rules, P1)
     actions = tuple(space.iter_actions())
+    wine_request = UseCardRequest(
+        user=P1,
+        name=WINE,
+        materials=(wine,),
+        targets=(P1,),
+        reason="standard_military.basic/use-Wine",
+    )
 
     assert actions == (
         EndPlay(P1),
         _slash_request(P1, slash, P2),
         _slash_request(P1, fire_slash, P2, face=FIRE_SLASH),
+        wine_request,
     )
     assert space.contains(_slash_request(P1, slash, P2))
+    # Full-health Peach is not a legal play action.
     assert not space.contains(
         UseCardRequest(
             user=P1,
@@ -108,8 +124,69 @@ def test_play_action_space_offers_end_play_and_legal_slash_requests_only() -> No
     assert outcome.outcome.status.value == "damaged"
     assert state.players[P2].health == 3
     refreshed = generate_play_actions(rules, P1)
-    assert tuple(refreshed.iter_actions()) == (EndPlay(P1),)
+    assert tuple(refreshed.iter_actions()) == (EndPlay(P1), wine_request)
     assert state.hand(P1) == (fire_slash, peach, wine)
+
+
+def test_play_action_space_and_use_card_cover_wine_peach_and_equipment() -> None:
+    runtime, rules, _recorder, ids = _runtime({1: (WINE, PEACH, BAGUA), 2: ()}, seats=(1, 2))
+    state = runtime.state
+    state.players[P1].health = 3
+    wine, peach, equipment = ids[1]
+    enter_play(runtime, 1, 1)
+    wine_request = UseCardRequest(
+        user=P1,
+        name=WINE,
+        materials=(wine,),
+        targets=(P1,),
+        reason="standard_military.basic/use-Wine",
+    )
+    peach_request = UseCardRequest(
+        user=P1,
+        name=PEACH,
+        materials=(peach,),
+        targets=(P1,),
+        reason="standard_military.basic/use-Peach",
+    )
+    equip_request = UseCardRequest(
+        user=P1,
+        name=BAGUA,
+        materials=(equipment,),
+        targets=(P1,),
+        reason="standard_military.equipment/use-Bagua",
+    )
+
+    space = generate_play_actions(rules, P1)
+    assert tuple(space.iter_actions()) == (
+        EndPlay(P1),
+        wine_request,
+        peach_request,
+        equip_request,
+    )
+    assert "八卦阵" in describe_play_action(rules, equip_request)
+
+    wine_execution = drive(runtime, use_card(rules, wine_request))
+    assert isinstance(wine_execution.outcome, BasicUseOutcome)
+    assert wine_execution.outcome.status is BasicUseStatus.WINE_ARMED
+    after_wine = generate_play_actions(rules, P1)
+    assert tuple(after_wine.iter_actions()) == (
+        EndPlay(P1),
+        peach_request,
+        equip_request,
+    )
+
+    peach_execution = drive(runtime, use_card(rules, peach_request))
+    assert peach_execution.outcome.status is BasicUseStatus.RECOVERED
+    assert state.players[P1].health == 4
+    after_peach = generate_play_actions(rules, P1)
+    assert tuple(after_peach.iter_actions()) == (EndPlay(P1), equip_request)
+
+    equip_execution = drive(runtime, use_card(rules, equip_request))
+    assert isinstance(equip_execution.outcome, EquipUseOutcome)
+    assert equip_execution.outcome.status is EquipUseStatus.EQUIPPED
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == (equipment,)
+    after_equip = generate_play_actions(rules, P1)
+    assert tuple(after_equip.iter_actions()) == (EndPlay(P1),)
 
 
 def test_play_action_space_rejects_non_play_phase_and_non_current_player() -> None:

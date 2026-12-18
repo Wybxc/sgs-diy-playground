@@ -7,13 +7,13 @@ import pytest
 from sgs.contracts.ids import PlayerId
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.standard_military.basic import (
-    PEACH,
     SLASH,
     WINE,
     BasicRuleViolation,
     BasicUseOutcome,
     BasicUseStatus,
 )
+from sgs.rules.standard_military.tricks import INSIGHT
 from sgs.rules.standard_military.usage import (
     UseCardRequest,
     UsePermission,
@@ -66,9 +66,9 @@ def test_use_card_executes_fresh_slash_request_with_shared_identities() -> None:
 
 
 def test_use_card_rejects_unregistered_card_name_before_commit() -> None:
-    runtime, rules, _recorder, ids = _runtime({1: (PEACH,), 2: ()})
+    runtime, rules, _recorder, ids = _runtime({1: (INSIGHT,), 2: ()})
     state = runtime.state
-    peach = ids[1][0]
+    insight = ids[1][0]
     enter_play(runtime, 1, 1)
 
     with pytest.raises(BasicRuleViolation, match="no production card-use rule"):
@@ -78,15 +78,15 @@ def test_use_card_rejects_unregistered_card_name_before_commit() -> None:
                 rules,
                 UseCardRequest(
                     user=P1,
-                    name=PEACH,
-                    materials=(peach,),
+                    name=INSIGHT,
+                    materials=(insight,),
                     targets=(P1,),
-                    reason="standard_military.basic/use-Peach",
+                    reason="standard_military.tricks/use-Insight",
                 ),
             ),
         )
 
-    assert state.hand(P1) == (peach,)
+    assert state.hand(P1) == (insight,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
     assert state.invariant_violations() == []

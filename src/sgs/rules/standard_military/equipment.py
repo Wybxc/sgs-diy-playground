@@ -28,14 +28,16 @@ from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import (
     CardEffect,
+    CardOperation,
     CardUse,
+    CardUseSettlement,
     CommittedCard,
     RecoveryOutcome,
     RuleViolation,
-    settle_card_use,
 )
 
 from .play import PRODUCTION_EQUIPMENT_KINDS, ClosedPlayRules
+from .usage import UseCardRequest, use_card
 
 BAGUA = "八卦阵"
 GUDINGDAO = "古锭刀"
@@ -46,6 +48,29 @@ QINGGANG = "青釭剑"
 SILVER_LION = "白银狮子"
 ZHUQUE_FAN = "朱雀羽扇"
 ZHUGE_CROSSBOW = "诸葛连弩"
+
+
+_EQUIP_REASON_NAMES: dict[str, str] = {
+    "八卦阵": "Bagua",
+    "仁王盾": "RenwangShield",
+    "藤甲": "VineArmor",
+    "白银狮子": "SilverLion",
+    "古锭刀": "GuDingDao",
+    "诸葛连弩": "ZhugeCrossbow",
+    "寒冰剑": "IceSword",
+    "贯石斧": "GuanShiAxe",
+    "青釭剑": "QinggangSword",
+    "麒麟弓": "QilinBow",
+    "朱雀羽扇": "ZhuqueFan",
+}
+
+
+def _equip_reason_name(name: str) -> str:
+    return _EQUIP_REASON_NAMES.get(name, PRODUCTION_EQUIPMENT_KINDS.get(name, "equip"))
+
+
+def _equip_use_reason(name: str) -> str:
+    return f"standard_military.equipment/use-{_equip_reason_name(name)}"
 
 
 class EquipmentRuleViolation(RuleViolation):
@@ -78,18 +103,101 @@ class EquipUseOutcome:
     recovery: RecoveryOutcome | None = None
 
 
-class EquipmentCardRules(ClosedPlayRules):
-    """Execute only the documented closed supported-equipment equip action."""
+@dataclass(frozen=True, slots=True)
+class EquipUsePlan:
+    """Prepared supported-equipment use through the shared card-use entry."""
 
-    violation = EquipmentRuleViolation
-    namespace = "standard_military.equipment"
+    rules: ClosedPlayRules
+    request: UseCardRequest
+    card: CardId
+    name: str
+    slot: str
+    replaced: CardId | None
+    reason_name: str
 
-    async def use_equip(self, user: PlayerId, card: CardId) -> EquipUseOutcome:
-        """Commit a supported equipment face into its armor/weapon/mount slot."""
+    @property
+    def on_commit(self) -> None:
+        return None
 
-        self._require_supported_table()
-        name = self._require_play_card(user, card, frozenset(PRODUCTION_EQUIPMENT_KINDS))
-        state = self._state
+    async def resolve(self, settlement: CardUseSettlement) -> EquipUseOutcome:
+        rules = self.rules
+        user = self.request.user
+        card = self.card
+        with settlement.effect(target=user) as effect:
+            recovery: RecoveryOutcome | None = None
+            if self.replaced is not None:
+                recoveries = await rules._move_cards(
+                    (self.replaced,),
+                    ZoneRef(ZoneKind.DISCARD),
+                    reason=f"standard_military.equipment/replaced-{self.slot}",
+                    actor=user,
+                )
+                if recoveries:
+                    recovery = recoveries[-1]
+            await rules._move_cards(
+                (card,),
+                ZoneRef(ZoneKind.EQUIPMENT, user),
+                reason=f"standard_military.equipment/{self.reason_name} equipped",
+                actor=user,
+            )
+        return EquipUseOutcome(
+            EquipUseStatus.EQUIPPED,
+            user,
+            settlement.committed,
+            settlement.use,
+            (effect,),
+            card,
+            self.replaced,
+            recovery,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class EquipCardRule:
+    """Shared card-use rule for supported production equipment faces."""
+
+    def accepts(self, name: str) -> bool:
+        return name in PRODUCTION_EQUIPMENT_KINDS
+
+    def propose(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[UseCardRequest, ...]:
+        state = rules._state
+        actor = state.players.get(player)
+        if actor is None or not actor.alive or actor.health <= 0:
+            return ()
+        requests: list[UseCardRequest] = []
+        for card in state.hand(player):
+            name = state.cards[card].name
+            if name not in PRODUCTION_EQUIPMENT_KINDS:
+                continue
+            requests.append(
+                UseCardRequest(
+                    user=player,
+                    name=name,
+                    materials=(card,),
+                    targets=(player,),
+                    reason=_equip_use_reason(name),
+                )
+            )
+        return tuple(requests)
+
+    def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> EquipUsePlan:
+        if request.committed is not None:
+            msg = "equipment use must be a fresh commitment"
+            raise rules.violation(msg)
+        if request.operation is not CardOperation.USE:
+            msg = "equipment card use requires the USE operation"
+            raise rules.violation(msg)
+        rules._require_supported_table()
+        if len(request.materials) != 1:
+            msg = "equipment use needs exactly one physical material"
+            raise rules.violation(msg)
+        if request.targets != (request.user,):
+            msg = "equipment use must target its user"
+            raise rules.violation(msg)
+        user = request.user
+        card = request.materials[0]
+        name = rules._require_play_card(user, card, frozenset((request.name,)))
+        state = rules._state
         slot = PRODUCTION_EQUIPMENT_KINDS[name]
         replaced = next(
             (
@@ -99,58 +207,49 @@ class EquipmentCardRules(ClosedPlayRules):
             ),
             None,
         )
-        reason_name = {
-            "八卦阵": "Bagua",
-            "仁王盾": "RenwangShield",
-            "藤甲": "VineArmor",
-            "白银狮子": "SilverLion",
-            "古锭刀": "GuDingDao",
-            "诸葛连弩": "ZhugeCrossbow",
-            "寒冰剑": "IceSword",
-            "贯石斧": "GuanShiAxe",
-            "青釭剑": "QinggangSword",
-            "麒麟弓": "QilinBow",
-            "朱雀羽扇": "ZhuqueFan",
-        }.get(name, slot)
-        async with settle_card_use(
-            self.context,
-            player=user,
+        return EquipUsePlan(
+            rules,
+            request,
+            card,
+            name,
+            slot,
+            replaced,
+            _equip_reason_name(name),
+        )
+
+
+EQUIP_CARD_RULE = EquipCardRule()
+
+
+class EquipmentCardRules(ClosedPlayRules):
+    """Execute only the documented closed supported-equipment equip action."""
+
+    violation = EquipmentRuleViolation
+    namespace = "standard_military.equipment"
+
+    async def use_equip(self, user: PlayerId, card: CardId) -> EquipUseOutcome:
+        """Commit a supported equipment face through the shared ``use_card`` entry."""
+
+        self._require_supported_table()
+        name = self._require_play_card(user, card, frozenset(PRODUCTION_EQUIPMENT_KINDS))
+        request = UseCardRequest(
+            user=user,
             name=name,
             materials=(card,),
             targets=(user,),
-            reason=f"standard_military.equipment/use-{reason_name}",
-        ) as settlement:
-            with settlement.effect(target=user) as effect:
-                recovery: RecoveryOutcome | None = None
-                if replaced is not None:
-                    recoveries = await self._move_cards(
-                        (replaced,),
-                        ZoneRef(ZoneKind.DISCARD),
-                        reason=f"standard_military.equipment/replaced-{slot}",
-                        actor=user,
-                    )
-                    if recoveries:
-                        recovery = recoveries[-1]
-                await self._move_cards(
-                    (card,),
-                    ZoneRef(ZoneKind.EQUIPMENT, user),
-                    reason=f"standard_military.equipment/{reason_name} equipped",
-                    actor=user,
-                )
-            return EquipUseOutcome(
-                EquipUseStatus.EQUIPPED,
-                user,
-                settlement.committed,
-                settlement.use,
-                (effect,),
-                card,
-                replaced,
-                recovery,
-            )
+            reason=_equip_use_reason(name),
+        )
+        execution = await use_card(self, request)
+        outcome = execution.outcome
+        if not isinstance(outcome, EquipUseOutcome):
+            msg = "equipment card rule returned an unexpected outcome"
+            raise EquipmentRuleViolation(msg)
+        return outcome
 
 
 __all__ = [
     "BAGUA",
+    "EQUIP_CARD_RULE",
     "GUAN_SHI_AXE",
     "GUDINGDAO",
     "HANBING_SWORD",
@@ -159,7 +258,9 @@ __all__ = [
     "SILVER_LION",
     "ZHUGE_CROSSBOW",
     "ZHUQUE_FAN",
+    "EquipCardRule",
     "EquipUseOutcome",
+    "EquipUsePlan",
     "EquipUseStatus",
     "EquipmentCardRules",
     "EquipmentRuleViolation",

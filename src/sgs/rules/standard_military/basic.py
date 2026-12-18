@@ -79,7 +79,6 @@ from sgs.rules.domain import (
     RecoveryOutcome,
     RuleViolation,
     open_committed_use,
-    settle_card_use,
 )
 from sgs.rules.domain.rulequery import RuleQuery
 
@@ -202,11 +201,11 @@ def seat_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
         raise BasicRuleViolation(str(error)) from None
 
 
-def _slash_mark(rules: ClosedPlayRules, user: PlayerId, key: str) -> int:
+def _usage_mark(rules: ClosedPlayRules, user: PlayerId, key: str) -> int:
     return rules.runtime.mark(user, USAGE_NAMESPACE, f"{key}:{rules._state.turn_number}:{user}")
 
 
-def _set_slash_mark(rules: ClosedPlayRules, user: PlayerId, key: str, value: int) -> None:
+def _set_usage_mark(rules: ClosedPlayRules, user: PlayerId, key: str, value: int) -> None:
     rules.runtime.set_mark(user, USAGE_NAMESPACE, f"{key}:{rules._state.turn_number}:{user}", value)
 
 
@@ -556,21 +555,21 @@ class SlashCardRule:
         track_wine = not request.permission.waives(UseWaiver.WINE)
         if track_use_limit:
             slash_limit = rules.context.queries.use_limit(user, SLASH)
-            if slash_limit is not None and _slash_mark(rules, user, "slash_used") >= slash_limit:
+            if slash_limit is not None and _usage_mark(rules, user, "slash_used") >= slash_limit:
                 msg = "this player has already used a Slash this turn"
                 raise rules.violation(msg)
         if track_wine:
             wine_bonus = (
-                1 if _slash_mark(rules, user, "wine_pending") == state.turn_number + 1 else 0
+                1 if _usage_mark(rules, user, "wine_pending") == state.turn_number + 1 else 0
             )
 
         def charge_commit() -> None:
             if track_use_limit:
-                _set_slash_mark(
-                    rules, user, "slash_used", _slash_mark(rules, user, "slash_used") + 1
+                _set_usage_mark(
+                    rules, user, "slash_used", _usage_mark(rules, user, "slash_used") + 1
                 )
             if track_wine and wine_bonus:
-                _set_slash_mark(rules, user, "wine_pending", 0)
+                _set_usage_mark(rules, user, "wine_pending", 0)
 
         charge = charge_commit if track_use_limit or (track_wine and wine_bonus) else None
         return SlashUsePlan(
@@ -586,6 +585,182 @@ class SlashCardRule:
 
 
 SLASH_CARD_RULE = SlashCardRule()
+
+
+@dataclass(frozen=True, slots=True)
+class WineUsePlan:
+    """Prepared physical method-1 Wine use through the shared entry."""
+
+    rules: ClosedPlayRules
+    request: UseCardRequest
+    card: CardId
+    charge_commit: Callable[[], None] | None
+
+    @property
+    def on_commit(self) -> Callable[[], None] | None:
+        return self.charge_commit
+
+    async def resolve(self, settlement: CardUseSettlement) -> BasicUseOutcome:
+        rules = self.rules
+        user = self.request.user
+        card = self.card
+        with settlement.effect(target=user) as effect:
+            pass
+        await rules._discard(card, user, summary="Wine used; next Slash base damage +1")
+        return BasicUseOutcome(
+            BasicUseStatus.WINE_ARMED,
+            user,
+            (user,),
+            settlement.committed,
+            settlement.use,
+            (effect,),
+            wine_bonus=1,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class WineCardRule:
+    """Shared Wine card-use rule for method-1 play-phase usage."""
+
+    def accepts(self, name: str) -> bool:
+        return name == WINE
+
+    def propose(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[UseCardRequest, ...]:
+        state = rules._state
+        actor = state.players.get(player)
+        if actor is None or not actor.alive or actor.health <= 0:
+            return ()
+        requests: list[UseCardRequest] = []
+        for card in state.hand(player):
+            if state.cards[card].name != WINE:
+                continue
+            requests.append(
+                UseCardRequest(
+                    user=player,
+                    name=WINE,
+                    materials=(card,),
+                    targets=(player,),
+                    reason="standard_military.basic/use-Wine",
+                )
+            )
+        return tuple(requests)
+
+    def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> WineUsePlan:
+        if request.committed is not None:
+            msg = "Wine use must be a fresh commitment"
+            raise rules.violation(msg)
+        if request.operation is not CardOperation.USE:
+            msg = "Wine card use requires the USE operation"
+            raise rules.violation(msg)
+        rules._require_supported_table()
+        if len(request.materials) != 1:
+            msg = "Wine use needs exactly one physical material"
+            raise rules.violation(msg)
+        if request.targets != (request.user,):
+            msg = "Wine use must target its user"
+            raise rules.violation(msg)
+        user = request.user
+        card = request.materials[0]
+        rules._require_play_card(user, card, frozenset((request.name,)))
+        wine_limit = rules.context.queries.use_limit(user, WINE)
+        if wine_limit is not None and _usage_mark(rules, user, "wine_used") >= wine_limit:
+            msg = "this player has already used Wine method 1 this turn"
+            raise rules.violation(msg)
+
+        def charge_commit() -> None:
+            _set_usage_mark(rules, user, "wine_used", _usage_mark(rules, user, "wine_used") + 1)
+            _set_usage_mark(rules, user, "wine_pending", rules._state.turn_number + 1)
+
+        return WineUsePlan(rules, request, card, charge_commit)
+
+
+WINE_CARD_RULE = WineCardRule()
+
+
+@dataclass(frozen=True, slots=True)
+class PeachUsePlan:
+    """Prepared physical play-phase Peach use through the shared entry."""
+
+    rules: ClosedPlayRules
+    request: UseCardRequest
+    card: CardId
+
+    @property
+    def on_commit(self) -> Callable[[], None] | None:
+        return None
+
+    async def resolve(self, settlement: CardUseSettlement) -> BasicUseOutcome:
+        rules = self.rules
+        user = self.request.user
+        card = self.card
+        with settlement.effect(target=user) as effect:
+            recovery = await rules.context.recover_health(
+                user, 1, reason="standard_military.basic/Peach recovery", actor=user
+            )
+        await rules._discard(card, user, summary="Peach recovery settled; card to discard")
+        return BasicUseOutcome(
+            BasicUseStatus.RECOVERED,
+            user,
+            (user,),
+            settlement.committed,
+            settlement.use,
+            (effect,),
+            recovery=recovery,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class PeachCardRule:
+    """Shared Peach card-use rule for play-phase self-recovery."""
+
+    def accepts(self, name: str) -> bool:
+        return name == PEACH
+
+    def propose(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[UseCardRequest, ...]:
+        state = rules._state
+        actor = state.players.get(player)
+        if actor is None or not actor.alive or actor.health <= 0:
+            return ()
+        requests: list[UseCardRequest] = []
+        for card in state.hand(player):
+            if state.cards[card].name != PEACH:
+                continue
+            requests.append(
+                UseCardRequest(
+                    user=player,
+                    name=PEACH,
+                    materials=(card,),
+                    targets=(player,),
+                    reason="standard_military.basic/use-Peach",
+                )
+            )
+        return tuple(requests)
+
+    def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> PeachUsePlan:
+        if request.committed is not None:
+            msg = "Peach play must be a fresh commitment"
+            raise rules.violation(msg)
+        if request.operation is not CardOperation.USE:
+            msg = "Peach card use requires the USE operation"
+            raise rules.violation(msg)
+        rules._require_supported_table()
+        if len(request.materials) != 1:
+            msg = "Peach use needs exactly one physical material"
+            raise rules.violation(msg)
+        if request.targets != (request.user,):
+            msg = "Peach use must target its user"
+            raise rules.violation(msg)
+        user = request.user
+        card = request.materials[0]
+        rules._require_play_card(user, card, frozenset((request.name,)))
+        player = rules._state.players[user]
+        if player.health >= player.max_health:
+            msg = "play-phase Peach requires a wounded user"
+            raise rules.violation(msg)
+        return PeachUsePlan(rules, request, card)
+
+
+PEACH_CARD_RULE = PeachCardRule()
 
 
 class BasicCardRules(ClosedPlayRules):
@@ -639,89 +814,61 @@ class BasicCardRules(ClosedPlayRules):
         return outcome
 
     async def use_wine(self, user: PlayerId, card: CardId) -> BasicUseOutcome:
-        """Use physical Wine method 1 once per turn and arm the next Slash."""
+        """Use physical Wine method 1 through the shared ``use_card`` entry."""
 
-        self._require_supported_table()
-        self._require_play_card(user, card, frozenset((WINE,)))
-        wine_limit = self.context.queries.use_limit(user, WINE)
-        if wine_limit is not None and self._mark(user, "wine_used") >= wine_limit:
-            msg = "this player has already used Wine method 1 this turn"
-            raise BasicRuleViolation(msg)
-
-        def charge_commit() -> None:
-            self._set_mark(user, "wine_used", self._mark(user, "wine_used") + 1)
-            self._set_mark(user, "wine_pending", self._state.turn_number + 1)
-
-        async with settle_card_use(
-            self.context,
-            player=user,
+        request = UseCardRequest(
+            user=user,
             name=WINE,
             materials=(card,),
             targets=(user,),
             reason="standard_military.basic/use-Wine",
-            on_commit=charge_commit,
-        ) as settlement:
-            with settlement.effect(target=user) as effect:
-                pass
-            await self._discard(card, user, summary="Wine used; next Slash base damage +1")
-            return BasicUseOutcome(
-                BasicUseStatus.WINE_ARMED,
-                user,
-                (user,),
-                settlement.committed,
-                settlement.use,
-                (effect,),
-                wine_bonus=1,
-            )
+        )
+        execution = await use_card(self, request)
+        outcome = execution.outcome
+        if not isinstance(outcome, BasicUseOutcome):
+            msg = "Wine card rule returned an unexpected outcome"
+            raise BasicRuleViolation(msg)
+        return outcome
 
     async def use_peach(self, user: PlayerId, card: CardId) -> BasicUseOutcome:
-        """Use physical Peach on the wounded living user in their own play phase."""
+        """Use physical Peach through the shared ``use_card`` entry."""
 
-        self._require_supported_table()
-        self._require_play_card(user, card, frozenset((PEACH,)))
-        player = self._state.players[user]
-        if player.health >= player.max_health:
-            msg = "play-phase Peach requires a wounded user"
-            raise BasicRuleViolation(msg)
-        async with settle_card_use(
-            self.context,
-            player=user,
+        request = UseCardRequest(
+            user=user,
             name=PEACH,
             materials=(card,),
             targets=(user,),
             reason="standard_military.basic/use-Peach",
-        ) as settlement:
-            with settlement.effect(target=user) as effect:
-                recovery = await self.context.recover_health(
-                    user, 1, reason="standard_military.basic/Peach recovery", actor=user
-                )
-            await self._discard(card, user, summary="Peach recovery settled; card to discard")
-            return BasicUseOutcome(
-                BasicUseStatus.RECOVERED,
-                user,
-                (user,),
-                settlement.committed,
-                settlement.use,
-                (effect,),
-                recovery=recovery,
-            )
+        )
+        execution = await use_card(self, request)
+        outcome = execution.outcome
+        if not isinstance(outcome, BasicUseOutcome):
+            msg = "Peach card rule returned an unexpected outcome"
+            raise BasicRuleViolation(msg)
+        return outcome
 
 
 __all__ = [
     "EVADE",
     "FIRE_SLASH",
     "PEACH",
+    "PEACH_CARD_RULE",
     "SLASH",
+    "SLASH_CARD_RULE",
     "SLASH_FACES",
     "SLASH_LIMIT",
     "THUNDER_SLASH",
     "USAGE_NAMESPACE",
     "WINE",
+    "WINE_CARD_RULE",
     "WINE_LIMIT",
     "BasicCardRules",
     "BasicRuleViolation",
     "BasicUseOutcome",
     "BasicUseStatus",
+    "PeachCardRule",
+    "SlashCardRule",
+    "WineCardRule",
     "seat_distance",
     "slash_nature",
 ]
