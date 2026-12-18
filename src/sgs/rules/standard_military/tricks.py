@@ -1,4 +1,4 @@
-"""Production trick-use slice: seven implemented tricks and nested 无懈可击.
+"""Production trick-use slice: eight implemented tricks and nested 无懈可击.
 
 This module is rule-layer production code on the real target deck and an
 empty ``RuleBook``; it is not the simulation prototype and not an admission
@@ -58,6 +58,15 @@ claim. It implements only the following closed behavior:
   wounded target recovers one health through the recovery domain operation;
   an uncanceled target already at full health is not an error and simply
   recovers nothing. The trick settles to discard after every target finishes;
+* a physical ``五谷丰登`` targets every living player including the user, in
+  living-seat order starting from the user. The top cards of the draw pile
+  are revealed into the public processing zone, one per living player
+  (requiring the draw pile to already hold that many cards). Each target gets
+  its own pending ``CardEffect`` and nested 无懈可击 window; an effective
+  nullification cancels that target's obtaining. Each uncanceled target then
+  chooses one of the remaining revealed cards (public labels, mandatory when
+  any remain) and gains it into hand. After all targets finish, any revealed
+  cards not obtained are discarded and the trick itself settles to discard;
 * a physical ``过河拆桥`` targets one other living player with positive
   health who holds at least one hand card at commitment (no distance limit);
   ``顺手牵羊`` has the same target requirement at base living-seat distance
@@ -95,6 +104,7 @@ from sgs.rules.domain import (
     DamageOutcome,
     RecoveryOutcome,
     RuleViolation,
+    describe,
 )
 
 from .basic import EVADE, SLASH_FACES
@@ -106,6 +116,7 @@ DUEL = "决斗"
 INSIGHT = "无中生有"
 NULLIFY = "无懈可击"
 PEACH_GARDEN = "桃园结义"
+HARVEST = "五谷丰登"
 SAVAGE = "南蛮入侵"
 SNATCH = "顺手牵羊"
 INSIGHT_DRAW = 2
@@ -121,6 +132,7 @@ class TrickUseStatus(StrEnum):
     DRAWN = "drawn"
     GAINED = "gained"
     NO_CARD = "no_card"
+    HARVESTED = "harvested"
     NULLIFIED = "nullified"
     RESOLVED = "resolved"
 
@@ -295,6 +307,44 @@ class ArcheryUseOutcome:
     use: CardUse
     effects: tuple[CardEffect, ...]
     results: tuple[ArcheryTargetOutcome, ...]
+    nullifications: tuple[NullificationUse, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class HarvestTargetOutcome:
+    """One target's settlement inside a 五谷丰登 use.
+
+    ``effect`` is that target's own pending effect. ``canceled`` is true when
+    an effective 无懈可击 canceled this target's obtaining, in which case
+    ``chosen`` is ``None``. Otherwise ``chosen`` is the public revealed card
+    the target gained into hand (or ``None`` only if none remained).
+    """
+
+    target: PlayerId
+    effect: CardEffect
+    canceled: bool
+    chosen: CardId | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class HarvestUseOutcome:
+    """Typed observation of one completed production 五谷丰登 use.
+
+    ``targets`` are all living players at commitment time starting from the
+    user; ``effects`` and ``results`` follow the same order. ``revealed`` holds
+    the physical cards revealed from the top of the draw pile in order.
+    ``nullifications`` lists every actually committed 无懈可击 across all
+    target windows in commitment order.
+    """
+
+    status: TrickUseStatus
+    user: PlayerId
+    targets: tuple[PlayerId, ...]
+    committed: CommittedCard
+    use: CardUse
+    effects: tuple[CardEffect, ...]
+    revealed: tuple[CardId, ...]
+    results: tuple[HarvestTargetOutcome, ...]
     nullifications: tuple[NullificationUse, ...] = ()
 
 
@@ -1014,6 +1064,109 @@ class TrickCardRules(ClosedPlayRules):
                 ),
             )
             return outcome
+
+    async def use_harvest(self, user: PlayerId, card: CardId) -> HarvestUseOutcome:
+        """Commit 五谷丰登 and reveal one top-deck card per living player.
+
+        Targets are all living players ordered from the user around the
+        living seats. The draw pile must already hold that many cards before
+        commitment. The physical trick and the revealed top cards enter the
+        public processing zone; each target gets its own pending effect and
+        nested 无懈可击 window. An uncanceled target must choose one of the
+        remaining revealed cards by its public label and gains it into hand.
+        After every target finishes, leftovers and then the trick settle to
+        discard.
+        """
+
+        self._require_supported_table()
+        self._require_play_card(user, card, frozenset((HARVEST,)))
+        targets = self._living_from(user)
+        deck = self._state.cards_in(ZoneRef(ZoneKind.DECK))
+        if len(deck) < len(targets):
+            msg = (
+                "五谷丰登 reveals one card per living player and this slice does not "
+                "recycle a short draw pile"
+            )
+            raise TrickRuleViolation(msg)
+        committed = await self.context.commit_card(
+            user,
+            HARVEST,
+            (card,),
+            reason="standard_military.tricks/use-Harvest",
+        )
+        ledger = self.context.card_uses
+        resolutions = self.context.resolutions
+        with resolutions.frame("card_use") as use_frame:
+            use = ledger.open_use(committed.logical, user, targets=targets, resolution=use_frame.id)
+            revealed = tuple(deck[: len(targets)])
+            await self.runtime.move_cards(
+                revealed,
+                ZoneRef(ZoneKind.PROCESSING),
+                reason="standard_military.tricks/Harvest reveals top cards",
+                actor=user,
+            )
+            remaining = list(revealed)
+            effects: list[CardEffect] = []
+            results: list[HarvestTargetOutcome] = []
+            nullifications: list[NullificationUse] = []
+            for order, target in enumerate(targets):
+                with resolutions.frame("card_effect") as effect_frame:
+                    effect = ledger.open_effect(
+                        use, target=target, order=order, resolution=effect_frame.id
+                    )
+                    effects.append(effect)
+                    canceled, chain = await self._resolve_nullification(effect)
+                    nullifications.extend(chain)
+                    if canceled:
+                        ledger.close_effect(effect)
+                        results.append(HarvestTargetOutcome(target, effect, canceled=True))
+                        continue
+                    chosen: CardId | None = None
+                    if remaining:
+                        options = tuple(
+                            ChoiceOption(describe(self._state.cards[card_id]), card_id)
+                            for card_id in remaining
+                        )
+                        chosen = await self.context.choose(
+                            target,
+                            Options("请选择要获得的一张亮出的牌", options),
+                            reason="standard_military.tricks/harvest",
+                        )
+                        if chosen not in remaining or chosen not in self._state.cards_in(
+                            ZoneRef(ZoneKind.PROCESSING)
+                        ):
+                            msg = "五谷丰登 choice no longer selects a currently revealed card"
+                            raise TrickRuleViolation(msg)
+                        remaining.remove(chosen)
+                        await self.runtime.move_cards(
+                            (chosen,),
+                            ZoneRef(ZoneKind.HAND, target),
+                            reason="standard_military.tricks/Harvest gains chosen revealed card",
+                            actor=target,
+                        )
+                    ledger.close_effect(effect)
+                    results.append(
+                        HarvestTargetOutcome(target, effect, canceled=False, chosen=chosen)
+                    )
+            if remaining:
+                await self.runtime.move_cards(
+                    tuple(remaining),
+                    ZoneRef(ZoneKind.DISCARD),
+                    reason="standard_military.tricks/Harvest leftovers to discard",
+                    actor=user,
+                )
+            await self._discard(card, user, summary="Harvest resolved; settled to discard")
+            return HarvestUseOutcome(
+                TrickUseStatus.HARVESTED,
+                user,
+                targets,
+                committed,
+                use,
+                tuple(effects),
+                revealed,
+                tuple(results),
+                tuple(nullifications),
+            )
 
     async def use_dismantle(
         self, user: PlayerId, card: CardId, target: PlayerId

@@ -13,7 +13,7 @@ from typing import Any, cast
 import pytest
 
 from sgs.contracts.choice import ChoiceView, Selection, pick
-from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
+from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, ResolutionId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import DecisionRecord, EventRecord
 from sgs.engine.errors import DecisionRejectedError
@@ -39,6 +39,7 @@ from sgs.rules.standard_military.tricks import (
     ARCHERY,
     DISMANTLE,
     DUEL,
+    HARVEST,
     INSIGHT,
     NULLIFY,
     PEACH_GARDEN,
@@ -62,6 +63,7 @@ SAVAGE_REASON = "standard_military.tricks/savage_slash"
 ARCHERY_REASON = "standard_military.tricks/archery_evade"
 DISMANTLE_REASON = "standard_military.tricks/dismantle_hand"
 SNATCH_REASON = "standard_military.tricks/snatch_hand"
+HARVEST_REASON = "standard_military.tricks/harvest"
 SAVAGE_PROMPT = "请选择要打出的【杀】"
 FORGED = "forged"
 
@@ -84,7 +86,9 @@ class TrickResponder:
     reject. ``duel_script``, ``savage_script`` and ``archery_script`` hold the
     same shapes for ``duel_slash``, ``savage_slash`` and ``archery_evade``
     prompts. ``hidden_script`` holds ``(expected observer, option index)`` for
-    hidden target-hand choices in ``dismantle_hand`` and ``snatch_hand``.
+    hidden target-hand choices in ``dismantle_hand`` and ``snatch_hand``;
+    ``harvest_script`` holds ``(expected observer, option index or FORGED)``
+    for public 五谷丰登 revealed-card choices.
     """
 
     def __init__(self, state: GameState) -> None:
@@ -94,6 +98,7 @@ class TrickResponder:
         self.savage_script: list[tuple[PlayerId, CardId | str | None]] = []
         self.archery_script: list[tuple[PlayerId, CardId | str | None]] = []
         self.hidden_script: list[tuple[PlayerId, int]] = []
+        self.harvest_script: list[tuple[PlayerId, int | str]] = []
         self.asked: list[tuple[PlayerId, str]] = []
         self.observations: list[Observation] = []
         self.views: list[ChoiceView] = []
@@ -109,6 +114,9 @@ class TrickResponder:
         self.hidden_asked: list[tuple[PlayerId, str]] = []
         self.hidden_observations: list[Observation] = []
         self.hidden_views: list[ChoiceView] = []
+        self.harvest_asked: list[tuple[PlayerId, str]] = []
+        self.harvest_observations: list[Observation] = []
+        self.harvest_views: list[ChoiceView] = []
 
     def __call__(
         self, observation: Observation, request: DecisionRequest, choice: ChoiceView
@@ -121,6 +129,8 @@ class TrickResponder:
             return self._answer_archery(observation, choice)
         if request.context.reason in (DISMANTLE_REASON, SNATCH_REASON):
             return self._answer_hidden(observation, choice)
+        if request.context.reason == HARVEST_REASON:
+            return self._answer_harvest(observation, choice)
         assert request.context.reason == NULLIFY_REASON
         assert self.script, "policy was asked more times than scripted"
         expected_player, action = self.script.pop(0)
@@ -170,6 +180,19 @@ class TrickResponder:
         self.hidden_observations.append(observation)
         self.hidden_views.append(choice)
         return pick(choice.options[index].handle)
+
+    def _answer_harvest(self, observation: Observation, choice: ChoiceView) -> Selection:
+        assert self.harvest_script, "policy was asked more times than scripted"
+        expected_player, action = self.harvest_script.pop(0)
+        assert observation.observer == expected_player
+        assert choice.kind == "options"
+        self.harvest_asked.append((observation.observer, choice.prompt))
+        self.harvest_observations.append(observation)
+        self.harvest_views.append(choice)
+        if action == FORGED:
+            return Selection("option", handle="d1:forged")
+        assert isinstance(action, int)
+        return pick(choice.options[action].handle)
 
     def _select(
         self,
@@ -2428,3 +2451,191 @@ def test_illegal_hand_trick_requests_are_rejected_before_movement_and_leave_no_r
     assert state.hand(P3) == (p3_peach,)
     if method != "no-hand-target":
         assert state.hand(P2) == (ids[2][0],)
+
+
+def test_harvest_reveals_one_card_per_living_player_and_each_gains_one_in_seat_order() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (HARVEST, PEACH), 2: (PEACH,), 3: (PEACH,)}
+    )
+    state = runtime.state
+    harvest, retained = ids[1]
+    p2_peach, p3_peach = ids[2][0], ids[3][0]
+    deck_before = state.cards_in(ZoneRef(ZoneKind.DECK))
+    revealed = deck_before[:3]
+    responder.harvest_script.extend([(P1, 1), (P2, 1), (P3, 0)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_harvest(P1, harvest))
+
+    assert outcome.status is TrickUseStatus.HARVESTED
+    assert (outcome.user, outcome.targets) == (P1, (P1, P2, P3))
+    assert outcome.revealed == revealed
+    assert [(item.target, item.canceled, item.chosen) for item in outcome.results] == [
+        (P1, False, revealed[1]),
+        (P2, False, revealed[2]),
+        (P3, False, revealed[0]),
+    ]
+    assert state.hand(P1) == (retained, revealed[1])
+    assert state.hand(P2) == (p2_peach, revealed[2])
+    assert state.hand(P3) == (p3_peach, revealed[0])
+    assert state.cards_in(ZoneRef(ZoneKind.DECK)) == deck_before[3:]
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (harvest,)
+    assert state.invariant_violations() == []
+    assert outcome.use.targets == (P1, P2, P3)
+    assert outcome.use.resolution == ResolutionId(1)
+    assert [effect.resolution for effect in outcome.effects] == [
+        ResolutionId(2),
+        ResolutionId(3),
+        ResolutionId(4),
+    ]
+    resolutions = rules.context.resolutions
+    assert resolutions.stack == ()
+    for effect in outcome.effects:
+        frame = resolutions.get(cast(ResolutionId, effect.resolution))
+        assert frame.kind == "card_effect" and frame.parent == ResolutionId(1)
+    assert [record.player for record in _decisions(recorder)] == [P1, P2, P3]
+    assert [record.context for record in _decisions(recorder)] == [HARVEST_REASON] * 3
+    assert [view.kind for view in responder.harvest_views] == ["options"] * 3
+    assert [option.label for option in responder.harvest_views[0].options] == [
+        describe(state.cards[card]) for card in revealed
+    ]
+    assert [option.label for option in responder.harvest_views[1].options] == [
+        describe(state.cards[card]) for card in (revealed[0], revealed[2])
+    ]
+    assert [option.label for option in responder.harvest_views[2].options] == [
+        describe(state.cards[revealed[0]])
+    ]
+
+
+def test_harvest_skips_dead_players_when_revealing_and_targeting() -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime(
+        {1: (HARVEST,), 3: (PEACH,)}, seats=(1, 2, 3)
+    )
+    state = runtime.state
+    harvest = ids[1][0]
+    p3_peach = ids[3][0]
+    state.players[P2].alive = False
+    revealed = state.cards_in(ZoneRef(ZoneKind.DECK))[:2]
+    responder.harvest_script.extend([(P1, 1), (P3, 0)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_harvest(P1, harvest))
+
+    assert outcome.targets == (P1, P3)
+    assert outcome.revealed == revealed
+    assert [(item.target, item.chosen) for item in outcome.results] == [
+        (P1, revealed[1]),
+        (P3, revealed[0]),
+    ]
+    assert state.hand(P1) == (revealed[1],)
+    assert state.hand(P3) == (p3_peach, revealed[0])
+    assert state.hand(P2) == ()
+    assert responder.harvest_asked == [
+        (P1, "请选择要获得的一张亮出的牌"),
+        (P3, "请选择要获得的一张亮出的牌"),
+    ]
+
+
+def test_harvest_nullification_cancels_one_target_and_discards_leftover_revealed_card() -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime(
+        {1: (HARVEST, PEACH), 2: (NULLIFY, PEACH)}, seats=(1, 2)
+    )
+    state = runtime.state
+    harvest = ids[1][0]
+    nullify = ids[2][0]
+    p2_peach = ids[2][1]
+    revealed = state.cards_in(ZoneRef(ZoneKind.DECK))[:2]
+    responder.script.append((P2, nullify))
+    responder.harvest_script.append((P2, 0))
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_harvest(P1, harvest))
+
+    assert outcome.status is TrickUseStatus.HARVESTED
+    assert outcome.revealed == revealed
+    assert [(item.target, item.canceled, item.chosen) for item in outcome.results] == [
+        (P1, True, None),
+        (P2, False, revealed[0]),
+    ]
+    [nullification] = outcome.nullifications
+    assert (nullification.user, nullification.card, nullification.effective) == (
+        P2,
+        nullify,
+        True,
+    )
+    assert nullification.effect.target_effect == outcome.effects[0].id
+    assert state.hand(P1) == (ids[1][1],)
+    assert state.hand(P2) == (p2_peach, revealed[0])
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (nullify, revealed[1], harvest)
+    assert responder.harvest_asked == [(P2, "请选择要获得的一张亮出的牌")]
+    assert rules.context.resolutions.stack == ()
+
+
+def test_harvest_forged_choice_is_rejected_after_commit_and_reveal() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (HARVEST,), 2: (PEACH,)}, seats=(1, 2)
+    )
+    state = runtime.state
+    harvest = ids[1][0]
+    revealed = state.cards_in(ZoneRef(ZoneKind.DECK))[:2]
+    responder.harvest_script.append((P1, FORGED))
+    enter_play(runtime, 1, 1)
+
+    with pytest.raises(DecisionRejectedError):
+        drive(runtime, rules.use_harvest(P1, harvest))
+
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (harvest, *revealed)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    assert rules.context.resolutions.stack == ()
+    [decision] = _decisions(recorder)
+    assert decision.player == P1 and not decision.accepted
+    assert decision.context == HARVEST_REASON
+    count = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match="processing is not empty"):
+        drive(runtime, rules.use_harvest(P1, harvest))
+    assert len(recorder.records) == count
+
+
+_HARVEST_ILLEGAL_CASES = [
+    ("wrong-phase", "own entered play phase"),
+    ("wrong-player", "own entered play phase"),
+    ("wrong-hand", "not in the user's hand"),
+    ("wrong-face", "does not accept the physical card face"),
+    ("unknown-card", "unknown physical card"),
+    ("short-deck", "does not recycle a short draw pile"),
+]
+
+
+@pytest.mark.parametrize(("method", "message"), _HARVEST_ILLEGAL_CASES)
+def test_illegal_harvest_requests_are_rejected_before_movement_and_leave_no_records(
+    method: str, message: str
+) -> None:
+    runtime, rules, recorder, ids = _runtime({1: (HARVEST, PEACH), 2: (PEACH,)}, seats=(1, 2, 3, 4))
+    state = runtime.state
+    card, peach = ids[1]
+    if method == "short-deck":
+        deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+        state.move_cards(deck[2:], ZoneRef(ZoneKind.HAND, P2))
+    enter_play(runtime, 1, 1)
+    if method == "wrong-phase":
+        state.current_phase = "discard"
+        program = rules.use_harvest(P1, card)
+    elif method == "wrong-player":
+        program = rules.use_harvest(P2, ids[2][0])
+    elif method == "wrong-hand":
+        program = rules.use_harvest(P1, ids[2][0])
+    elif method == "wrong-face":
+        program = rules.use_harvest(P1, peach)
+    elif method == "unknown-card":
+        program = rules.use_harvest(P1, CardId(999))
+    else:
+        program = rules.use_harvest(P1, card)
+    before = state.snapshot()
+    initial_records = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match=message):
+        drive(runtime, program)
+    assert state.snapshot() == before and len(recorder.records) == initial_records
+    assert state.hand(P1) == (card, peach)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
