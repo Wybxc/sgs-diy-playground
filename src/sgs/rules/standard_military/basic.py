@@ -39,8 +39,10 @@ from enum import StrEnum
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import GameState
 from sgs.rules.domain import (
+    CardEffect,
     CardOperation,
     CardRequest,
+    CardUse,
     CommittedCard,
     DamageNature,
     DamageOutcome,
@@ -83,8 +85,10 @@ class BasicUseStatus(StrEnum):
 class BasicUseOutcome:
     """Typed observation of one completed play-phase basic use.
 
-    ``committed`` is the effective card's shared commitment. ``response`` is
-    the target's separately committed physical Evade when one was played.
+    ``committed`` is the effective card's shared commitment. ``use`` is the
+    domain card-use identity opened for it and ``effects`` its pending effect
+    identities in resolution order. ``response`` is the target's separately
+    committed physical Evade when one was played.
     ``damage`` or ``recovery`` is present for the corresponding outcome.
     ``wine_bonus`` reports the points supplied by method-1 Wine: one on the
     arming use and on the next Slash that consumed it (even when evaded),
@@ -95,6 +99,8 @@ class BasicUseOutcome:
     user: PlayerId
     targets: tuple[PlayerId, ...]
     committed: CommittedCard
+    use: CardUse
+    effects: tuple[CardEffect, ...]
     damage: DamageOutcome | None = None
     recovery: RecoveryOutcome | None = None
     response: CommittedCard | None = None
@@ -192,6 +198,9 @@ class BasicCardRules(ClosedPlayRules):
             reason=f"standard_military.basic/use-Slash:{face}",
             on_commit=charge_commit,
         )
+        ledger = self.context.card_uses
+        use = ledger.open_use(committed.logical, user, targets=(target,))
+        effect = ledger.open_effect(use, target=target)
 
         response = await self.context.request_card(
             CardRequest(
@@ -207,6 +216,7 @@ class BasicCardRules(ClosedPlayRules):
         )
         if response is not None:
             evade = response.logical.materials[0]
+            ledger.close_effect(effect)
             await self._discard(evade, target, summary="Evade settled to discard")
             await self._discard(card, user, summary="Slash evaded and settled to discard")
             return BasicUseOutcome(
@@ -214,17 +224,22 @@ class BasicCardRules(ClosedPlayRules):
                 user,
                 (target,),
                 committed,
+                use,
+                (effect,),
                 response=response,
                 wine_bonus=wine_bonus,
             )
 
         damage = await self.context.damage(user, target, amount, nature=nature, card=card)
+        ledger.close_effect(effect)
         await self._discard(card, user, summary="Slash damage settled; card to discard")
         return BasicUseOutcome(
             BasicUseStatus.DAMAGED,
             user,
             (target,),
             committed,
+            use,
+            (effect,),
             damage=damage,
             wine_bonus=wine_bonus,
         )
@@ -249,12 +264,18 @@ class BasicCardRules(ClosedPlayRules):
             reason="standard_military.basic/use-Wine",
             on_commit=charge_commit,
         )
+        ledger = self.context.card_uses
+        use = ledger.open_use(committed.logical, user, targets=(user,))
+        effect = ledger.open_effect(use, target=user)
+        ledger.close_effect(effect)
         await self._discard(card, user, summary="Wine used; next Slash base damage +1")
         return BasicUseOutcome(
             BasicUseStatus.WINE_ARMED,
             user,
             (user,),
             committed,
+            use,
+            (effect,),
             wine_bonus=1,
         )
 
@@ -273,15 +294,21 @@ class BasicCardRules(ClosedPlayRules):
             (card,),
             reason="standard_military.basic/use-Peach",
         )
+        ledger = self.context.card_uses
+        use = ledger.open_use(committed.logical, user, targets=(user,))
+        effect = ledger.open_effect(use, target=user)
         recovery = await self.context.recover_health(
             user, 1, reason="standard_military.basic/Peach recovery", actor=user
         )
+        ledger.close_effect(effect)
         await self._discard(card, user, summary="Peach recovery settled; card to discard")
         return BasicUseOutcome(
             BasicUseStatus.RECOVERED,
             user,
             (user,),
             committed,
+            use,
+            (effect,),
             recovery=recovery,
         )
 

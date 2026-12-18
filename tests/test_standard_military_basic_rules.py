@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 
 from sgs.contracts.choice import ChoiceView, Selection, pick
-from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import EventRecord
 from sgs.engine.events import GameEvent, TriggerInvocation, TriggerSource
@@ -290,6 +290,82 @@ def test_all_slash_faces_share_turn_limit_which_expires_on_next_turn() -> None:
     with pytest.raises(BasicRuleViolation, match="already used a Slash this turn"):
         drive(runtime, rules.use_slash(P1, third, P2))
     assert state.hand(P1) == (third,)
+
+
+def test_basic_uses_open_card_use_and_effect_identities_for_wine_slash_peach() -> None:
+    runtime, rules, _recorder, ids = _runtime({1: (WINE, SLASH, PEACH), 2: ()})
+    state = runtime.state
+    state.players[P1].health = 3
+    enter_play(runtime, 1, 1)
+    wine, slash, peach = ids[1]
+    ledger = rules.context.card_uses
+
+    armed = drive(runtime, rules.use_wine(P1, wine))
+    assert armed.status is BasicUseStatus.WINE_ARMED
+    assert (armed.use.id, armed.effects[0].id) == (CardUseId(1), CardEffectId(1))
+    assert (armed.use.user, armed.use.targets) == (P1, (P1,))
+    assert armed.use.logical == armed.committed.logical
+    assert (
+        armed.effects[0].use,
+        armed.effects[0].target,
+        armed.effects[0].order,
+    ) == (armed.use.id, P1, 0)
+    assert not ledger.is_pending(armed.effects[0])
+    assert ledger.use(armed.use.id) == armed.use
+    assert ledger.effect(armed.effects[0].id) == armed.effects[0]
+
+    hit = drive(runtime, rules.use_slash(P1, slash, P2))
+    assert hit.status is BasicUseStatus.DAMAGED and hit.damage is not None
+    assert (hit.use.id, hit.effects[0].id) == (CardUseId(2), CardEffectId(2))
+    assert (hit.use.user, hit.use.targets) == (P1, (P2,))
+    assert hit.use.logical == hit.committed.logical
+    assert (
+        hit.effects[0].use,
+        hit.effects[0].target,
+        hit.effects[0].order,
+    ) == (hit.use.id, P2, 0)
+    assert not ledger.is_pending(hit.effects[0])
+    assert state.players[P2].health == 2
+
+    healed = drive(runtime, rules.use_peach(P1, peach))
+    assert healed.status is BasicUseStatus.RECOVERED and healed.recovery is not None
+    assert (healed.use.id, healed.effects[0].id) == (CardUseId(3), CardEffectId(3))
+    assert (healed.use.user, healed.use.targets) == (P1, (P1,))
+    assert healed.use.logical == healed.committed.logical
+    assert (
+        healed.effects[0].use,
+        healed.effects[0].target,
+        healed.effects[0].order,
+    ) == (healed.use.id, P1, 0)
+    assert not ledger.is_pending(healed.effects[0])
+    assert ledger.use(healed.use.id) == healed.use
+    assert ledger.effect(healed.effects[0].id) == healed.effects[0]
+    assert state.players[P1].health == 4
+    assert state.invariant_violations() == []
+
+
+def test_evaded_slash_closes_its_effect_identity_and_returns_play_response() -> None:
+    runtime, rules, _recorder, ids = _runtime({1: (SLASH,), 2: (EVADE,)})
+    state = runtime.state
+    enter_play(runtime, 1, 1)
+    slash = ids[1][0]
+    evade = ids[2][0]
+    ledger = rules.context.card_uses
+
+    outcome = drive(runtime, rules.use_slash(P1, slash, P2))
+
+    assert outcome.status is BasicUseStatus.EVADED
+    assert (outcome.use.id, outcome.effects[0].id) == (CardUseId(1), CardEffectId(1))
+    assert outcome.use.logical == outcome.committed.logical
+    assert outcome.use.targets == (P2,)
+    assert outcome.response is not None
+    assert outcome.response.logical.operation is CardOperation.PLAY
+    assert outcome.response.logical.materials == (evade,)
+    assert not ledger.is_pending(outcome.effects[0])
+    assert ledger.use(outcome.use.id) == outcome.use
+    assert ledger.effect(outcome.effects[0].id) == outcome.effects[0]
+    assert state.players[P2].health == 4
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (evade, slash)
 
 
 def test_wine_commit_records_use_and_pending_bonus_before_any_trigger_window() -> None:
