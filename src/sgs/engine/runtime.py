@@ -12,6 +12,7 @@ from sgs.contracts.ids import (
     EventId,
     InvocationId,
     PlayerId,
+    ResolutionId,
     SkillId,
 )
 from sgs.contracts.observation import DecisionContext, DecisionRequest, Observation
@@ -21,6 +22,8 @@ from sgs.contracts.trace import (
     EventRecord,
     InvocationRecord,
     InvocationStatus,
+    ResolutionAction,
+    ResolutionRecord,
     StateRecord,
     diff_snapshots,
 )
@@ -394,6 +397,17 @@ class GameRuntime:
 
     def _record(self, record: Any) -> None:
         self._recorder.add(record)
+
+    def record_resolution_frame(
+        self,
+        resolution_id: ResolutionId,
+        frame_kind: str,
+        parent: ResolutionId | None,
+        action: ResolutionAction,
+    ) -> None:
+        """Record one settlement-frame open or close in the shared trace."""
+
+        self._record(ResolutionRecord(self._take_seq(), resolution_id, frame_kind, parent, action))
 
     def _mutate(self, reason: str, operation: Callable[[], Any]) -> Any:
         before = self.state.snapshot()

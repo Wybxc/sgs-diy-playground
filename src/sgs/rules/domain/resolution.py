@@ -16,10 +16,10 @@ move cards, copy zones or health, or emit events.
 
 from __future__ import annotations
 
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from sgs.contracts.ids import ResolutionId
 
@@ -36,13 +36,23 @@ class Resolution:
     parent: ResolutionId | None = None
 
 
-class ResolutionLedger:
-    """Per-runtime stack and registry of settlement frames."""
+ResolutionEvent = Literal["opened", "closed"]
+ResolutionObserver = Callable[[Resolution, ResolutionEvent], None]
 
-    def __init__(self) -> None:
+
+class ResolutionLedger:
+    """Per-runtime stack and registry of settlement frames.
+
+    An optional observer receives every open and close in order; the runtime
+    ledger installs one that appends :class:`ResolutionRecord` entries to the
+    shared trace. Standalone ledgers without an observer behave identically.
+    """
+
+    def __init__(self, observer: ResolutionObserver | None = None) -> None:
         self._next = 0
         self._stack: list[Resolution] = []
         self._records: dict[ResolutionId, Resolution] = {}
+        self._observer = observer
 
     def open(self, kind: str) -> Resolution:
         """Open a child frame of the currently active frame (if any)."""
@@ -55,6 +65,8 @@ class ResolutionLedger:
         resolution = Resolution(ResolutionId(self._next), kind, parent)
         self._records[resolution.id] = resolution
         self._stack.append(resolution)
+        if self._observer is not None:
+            self._observer(resolution, "opened")
         return resolution
 
     def close(self, resolution: Resolution) -> None:
@@ -67,6 +79,8 @@ class ResolutionLedger:
             msg = f"resolution {resolution.id!r} is not the active top frame"
             raise ValueError(msg)
         self._stack.pop()
+        if self._observer is not None:
+            self._observer(resolution, "closed")
 
     @contextmanager
     def frame(self, kind: str) -> Generator[Resolution]:
@@ -122,7 +136,11 @@ def resolution_ledger(runtime: GameRuntime) -> ResolutionLedger:
 
     ledger = getattr(runtime, _LEDGER_ATTRIBUTE, None)
     if ledger is None:
-        ledger = ResolutionLedger()
+        ledger = ResolutionLedger(
+            lambda resolution, action: runtime.record_resolution_frame(
+                resolution.id, resolution.kind, resolution.parent, action
+            )
+        )
         setattr(runtime, _LEDGER_ATTRIBUTE, ledger)
     if not isinstance(ledger, ResolutionLedger):
         msg = "runtime carries an invalid resolution ledger"
@@ -132,6 +150,8 @@ def resolution_ledger(runtime: GameRuntime) -> ResolutionLedger:
 
 __all__ = [
     "Resolution",
+    "ResolutionEvent",
     "ResolutionLedger",
+    "ResolutionObserver",
     "resolution_ledger",
 ]

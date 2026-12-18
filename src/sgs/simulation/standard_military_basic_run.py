@@ -3,7 +3,7 @@
 The caller's public actions are explicit scenario commands, not decisions.
 Policies still answer only through the prototype's ordinary observation and
 choice handles. A run records engine state/event/decision records in the
-existing Trace v5 envelope plus a prototype-specific outcome snapshot. Replay
+existing Trace v6 envelope plus a prototype-specific outcome snapshot. Replay
 re-executes the same trusted rules and commands from setup, taking decision
 answers only from the log and checking each request, the full record stream,
 invariants, final state and outcome. This runner is not formal-mode admission.
@@ -318,7 +318,7 @@ def _check_invariants(table: BasicUsePrototype) -> None:
 def run_prototype_game(
     config: PrototypeConfig, policies: Mapping[PlayerId, Policy]
 ) -> PrototypeRun:
-    """Execute the public action script with real policies and record Trace v5."""
+    """Execute the public action script with real policies and record Trace v6."""
 
     table = BasicUsePrototype(
         policies,

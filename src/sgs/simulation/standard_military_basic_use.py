@@ -561,7 +561,7 @@ class BasicUsePrototype:
 
     The caller supplies public policies for every seat and opens each play
     phase via :meth:`enter_play`. No fixture skills or shortcuts participate.
-    Trace v5 records engine operations and choices; replay is not added here.
+    Trace v6 records engine operations and choices; replay is not added here.
 
     Passing ``roles`` opts into the candidate eight-seat identity contract.
     That layer validates the exact role multiset at seats 1..8, requires the

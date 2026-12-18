@@ -5,9 +5,9 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from .choice import ChoiceView, Selection
-from .ids import CardId, DecisionId, EventId, InvocationId, PlayerId, SkillId
+from .ids import CardId, DecisionId, EventId, InvocationId, PlayerId, ResolutionId, SkillId
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 Json = Any
 StatePathSegment = str | int
 StatePath = tuple[StatePathSegment, ...]
@@ -125,7 +125,30 @@ class InvocationRecord:
     kind: Literal["invocation"] = "invocation"
 
 
-TraceRecord = StateRecord | EventRecord | DecisionRecord | ChanceRecord | InvocationRecord
+ResolutionAction = Literal["opened", "closed"]
+
+
+@dataclass(frozen=True)
+class ResolutionRecord:
+    """One open or close of a rule settlement frame in trace order.
+
+    ``frame_kind`` is the caller-supplied resolution kind (for example
+    ``card_use`` or ``damage``); ``parent`` is the active enclosing frame id at
+    open time. Closing records repeat the frame identity so a reader can pair
+    opens and closes without consulting the runtime ledger.
+    """
+
+    seq: int
+    resolution_id: ResolutionId
+    frame_kind: str
+    parent: ResolutionId | None
+    action: ResolutionAction
+    kind: Literal["resolution"] = "resolution"
+
+
+TraceRecord = (
+    StateRecord | EventRecord | DecisionRecord | ChanceRecord | InvocationRecord | ResolutionRecord
+)
 
 
 @dataclass(frozen=True)
@@ -152,6 +175,10 @@ class TraceDocument:
     @property
     def invocations(self) -> tuple[InvocationRecord, ...]:
         return tuple(r for r in self.records if isinstance(r, InvocationRecord))
+
+    @property
+    def resolutions(self) -> tuple[ResolutionRecord, ...]:
+        return tuple(r for r in self.records if isinstance(r, ResolutionRecord))
 
 
 class TracePatchError(ValueError):

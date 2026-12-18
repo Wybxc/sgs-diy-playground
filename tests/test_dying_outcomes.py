@@ -350,11 +350,19 @@ def test_dying_window_after_partial_rescue_wraps_to_next_living_seat() -> None:
 def test_dying_profile_requires_entered_turn_anchor_before_emitting_events() -> None:
     table = _table()
     table.runtime.change_health(P2, -4, reason="test setup: zero health")
-    recorded = len(table.recorder.records)
     before = table.state.snapshot()
+    recorded_events = [record for record in table.recorder.records if record.kind != "resolution"]
     with pytest.raises(RuleViolation, match="requires a current turn player"):
         drive(table.runtime, table.context.resolve_dying(P2, P1))
-    assert table.state.snapshot() == before and len(table.recorder.records) == recorded
+    assert table.state.snapshot() == before
+    assert [record for record in table.recorder.records if record.kind != "resolution"] == (
+        recorded_events
+    )
+    assert [
+        (record.action, record.frame_kind)
+        for record in table.recorder.records
+        if record.kind == "resolution"
+    ] == [("opened", "dying"), ("closed", "dying")]
 
 
 def test_basic_dying_profile_rejects_invalid_entry_without_records_or_mutation() -> None:
@@ -381,10 +389,18 @@ def test_rule_context_rejects_profile_outcome_inconsistent_with_state() -> None:
 
     custom = RuleContext(table.runtime, dying=claims_rescued_without_recovery)
     before = table.state.snapshot()
-    recorded = len(table.recorder.records)
+    recorded_events = [record for record in table.recorder.records if record.kind != "resolution"]
     with pytest.raises(RuleViolation, match="surviving dying outcome must end at positive health"):
         drive(table.runtime, custom.resolve_dying(P2, P1))
-    assert table.state.snapshot() == before and len(table.recorder.records) == recorded
+    assert table.state.snapshot() == before
+    assert [record for record in table.recorder.records if record.kind != "resolution"] == (
+        recorded_events
+    )
+    assert [
+        (record.action, record.frame_kind)
+        for record in table.recorder.records
+        if record.kind == "resolution"
+    ] == [("opened", "dying"), ("closed", "dying")]
 
 
 def test_fixture_default_profile_still_returns_typed_dying_outcome() -> None:

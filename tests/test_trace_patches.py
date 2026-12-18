@@ -132,13 +132,13 @@ def test_invalid_operations_fail_loudly_instead_of_guessing() -> None:
     assert snapshot == {"items": [1], "scalar": 5}
 
 
-def test_real_trace_is_schema_v5_with_structured_record_roundtrip() -> None:
-    assert SCHEMA_VERSION == 5
+def test_real_trace_is_schema_v6_with_structured_record_roundtrip() -> None:
+    assert SCHEMA_VERSION == 6
     document = run_fixture_game(
         FixtureConfig(seed=7, game_id="patch-roundtrip", generals=("孙权", "夏侯惇")),
         {PlayerId(1): DemoPolicy(1), PlayerId(2): DemoPolicy(2)},
     ).document
-    assert document.schema_version == 5
+    assert document.schema_version == 6
     assert document.invocations and document.invocations[0].kind == "invocation"
     raw = document_to_dict(document)
     state_records = [record for record in raw["records"] if record["kind"] == "state"]

@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any, cast
 
 import pytest
 
 from sgs.contracts.ids import CardEffectId, CardUseId, PlayerId, ResolutionId
+from sgs.contracts.trace import SCHEMA_VERSION, ResolutionRecord, TraceDocument
 from sgs.engine.errors import DecisionRejectedError
 from sgs.rules.domain import Resolution, ResolutionLedger
 from sgs.rules.standard_military.basic import EVADE, PEACH, SLASH, BasicCardRules, BasicUseStatus
@@ -18,6 +20,7 @@ from sgs.rules.standard_military.tricks import (
     SAVAGE,
     TrickUseStatus,
 )
+from sgs.trace.serde import document_from_dict, document_to_dict
 from tests.helpers import drive, enter_play
 from tests.test_standard_military_basic_rules import _runtime as _basic_runtime
 from tests.test_standard_military_tricks import FORGED, _responder_runtime, _runtime
@@ -348,3 +351,68 @@ def test_archery_response_evade_opens_card_use_frame_and_identity() -> None:
         Resolution(ResolutionId(2), "card_effect", ResolutionId(1)),
         Resolution(ResolutionId(3), "card_use", ResolutionId(2)),
     )
+
+
+def test_resolution_frames_are_recorded_in_trace_with_open_close_order() -> None:
+    runtime, _rules, recorder, ids = _runtime({1: (SLASH, PEACH), 2: ()})
+    basic = BasicCardRules(runtime)
+    state = runtime.state
+    state.players[P2].health = 1
+    enter_play(runtime, 1, 1)
+    slash, _peach = ids[1]
+
+    drive(runtime, basic.use_slash(P1, slash, P2))
+
+    records = [record for record in recorder.records if isinstance(record, ResolutionRecord)]
+    assert [
+        (record.action, record.resolution_id, record.frame_kind, record.parent)
+        for record in records
+    ] == [
+        ("opened", ResolutionId(1), "card_use", None),
+        ("opened", ResolutionId(2), "card_effect", ResolutionId(1)),
+        ("opened", ResolutionId(3), "damage", ResolutionId(2)),
+        ("opened", ResolutionId(4), "dying", ResolutionId(3)),
+        ("opened", ResolutionId(5), "card_use", ResolutionId(4)),
+        ("opened", ResolutionId(6), "card_effect", ResolutionId(5)),
+        ("opened", ResolutionId(7), "recovery", ResolutionId(6)),
+        ("closed", ResolutionId(7), "recovery", ResolutionId(6)),
+        ("closed", ResolutionId(6), "card_effect", ResolutionId(5)),
+        ("closed", ResolutionId(5), "card_use", ResolutionId(4)),
+        ("closed", ResolutionId(4), "dying", ResolutionId(3)),
+        ("closed", ResolutionId(3), "damage", ResolutionId(2)),
+        ("closed", ResolutionId(2), "card_effect", ResolutionId(1)),
+        ("closed", ResolutionId(1), "card_use", None),
+    ]
+    document = TraceDocument(
+        game_id="resolution-trace",
+        rules_version="not-admitted",
+        seed=13,
+        policies={},
+        initial_state=state.snapshot(),
+        records=tuple(recorder.ordered()),
+        final_state=state.snapshot(),
+        outcome=None,
+    )
+    raw = document_to_dict(document)
+    assert raw["schema_version"] == SCHEMA_VERSION == 6
+    restored = document_from_dict(json.loads(json.dumps(raw)))
+    assert restored == document
+    assert restored.resolutions == tuple(records)
+
+
+def test_failed_settlement_closes_recorded_resolution_frames() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime({1: (DUEL,), 2: (SLASH,)})
+    duel = ids[1][0]
+    responder.duel_script.extend([(P2, FORGED)])
+    enter_play(runtime, 1, 1)
+
+    with pytest.raises(DecisionRejectedError):
+        drive(runtime, rules.use_duel(P1, duel, P2))
+
+    records = [record for record in recorder.records if isinstance(record, ResolutionRecord)]
+    assert [(record.action, record.resolution_id, record.frame_kind) for record in records] == [
+        ("opened", ResolutionId(1), "card_use"),
+        ("opened", ResolutionId(2), "card_effect"),
+        ("closed", ResolutionId(2), "card_effect"),
+        ("closed", ResolutionId(1), "card_use"),
+    ]

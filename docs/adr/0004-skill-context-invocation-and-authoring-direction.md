@@ -692,6 +692,16 @@ Trace 升为 schema v5：`InvocationStatus` 增 `committed`、`declined`，旧�
 - **验证与门禁。** 新增 `tests/test_standard_military_equipment_loss_capabilities.py` 2 项：注册表查询【白银狮子】回复能力且未注册装备为空；受伤角色以【八卦阵】替换已装备【白银狮子】时经集中入口触发一次回复并记入装备结果。既有白银狮子、寒冰剑、贯石斧、区域锦囊与装备替换测试保持通过；全套 **785 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
 
 
+### 74. 结算帧 Resolution 写入 Trace 与 schema v6（2026-12-18，生产领域能力，尚未准入）
+
+针对审查指出“Resolution 帧台账只存在于运行时内存，Trace 无法观察结算因果链”的问题，本次把每个结算帧的打开与关闭记录为标准轨迹记录，并将 Trace schema 升至 v6。
+
+- **轨迹记录。** `sgs.contracts.trace` 新增 `ResolutionRecord(seq, resolution_id, frame_kind, parent, action)`（`action` 为 `opened`/`closed`，`kind="resolution"`），加入 `TraceRecord` 联合与 `TraceDocument.resolutions` 属性；`SCHEMA_VERSION` 升为 6，`serde` 完成 JSON 往返并拒绝未知 action。
+- **运行时台账观察者。** `ResolutionLedger` 接受可选 `ResolutionObserver`，`open`／`close` 在栈更新后按序通知；`resolution_ledger(runtime)` 安装观察者调用 `GameRuntime.record_resolution_frame`，经共享序号分配器写入记录。嵌套帧按打开顺序与逆序关闭进入轨迹，异常退栈仍记录 `closed`；独立构造的 `ResolutionLedger()` 不安装观察者，不写轨迹。
+- **边界。** `ResolutionRecord` 只记录帧身份、类型、父帧与开关动作，不携带牌/玩家载荷、不改变既有事件/决策/状态记录语义，也不回滚已提交牌或异常前的状态变更。真实原型的确定性重放因记录顺序确定而继续一致；历史 ADR/路线条目中的 v5 描述保持当时事实，当前合同为 v6。S0 未冻结与 0/130 门禁不变。
+- **验证与门禁。** `tests/test_resolution.py` 新增 2 项：致命【杀】的 7 层嵌套帧在 Trace 中按打开/逆序关闭留痕并完成 schema v6 JSON 往返；被拒绝【决斗】异常退栈仍关闭已打开帧。更新 `test_trace_patches.py` 的 schema 断言及 `test_dying_outcomes.py` 的失败画像轨迹断言（无事件/状态变更，仅留帧开关记录）。全套 **787 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0）。
+
+
 ## 仍然未完成/后续顺序
 
 1. 泛型类型化事件与去字符串 payload 的传输；扩大只读触发模式并让 before/after 等事实共用稳定事件合同；更细窗口权限与统一操作结果。正式身份模式仍需冻结 S0.3/S0.5 证据并实现随机分牌、选将/主公先动、死亡技能窗口与完整区域惩罚、正式结算切断及牌堆耗尽规则；原型 §26 只验证候选奖惩/终局可接入真实牌移动与观察，不是正式八人运行时。

@@ -6,7 +6,15 @@ from typing import Any
 
 from sgs.contracts.action import ActionView
 from sgs.contracts.choice import ChoiceView, OptionView, Selection
-from sgs.contracts.ids import CardId, DecisionId, EventId, InvocationId, PlayerId, SkillId
+from sgs.contracts.ids import (
+    CardId,
+    DecisionId,
+    EventId,
+    InvocationId,
+    PlayerId,
+    ResolutionId,
+    SkillId,
+)
 from sgs.contracts.trace import (
     SCHEMA_VERSION,
     ChanceRecord,
@@ -15,6 +23,7 @@ from sgs.contracts.trace import (
     EventRecord,
     InsertValue,
     InvocationRecord,
+    ResolutionRecord,
     SetValue,
     StateOperation,
     StatePath,
@@ -158,6 +167,13 @@ def record_to_dict(record: TraceRecord) -> dict[str, Any]:
             "parent": None if record.parent is None else int(record.parent),
             "event_id": None if record.event_id is None else int(record.event_id),
         }
+    if isinstance(record, ResolutionRecord):
+        return base | {
+            "resolution_id": int(record.resolution_id),
+            "frame_kind": record.frame_kind,
+            "parent": None if record.parent is None else int(record.parent),
+            "action": record.action,
+        }
     return base | {
         "stream": record.stream,
         "purpose": record.purpose,
@@ -252,6 +268,18 @@ def record_from_dict(data: dict[str, Any]) -> TraceRecord:
             status=status,
             parent=None if data["parent"] is None else InvocationId(int(data["parent"])),
             event_id=None if data["event_id"] is None else EventId(int(data["event_id"])),
+        )
+    if kind == "resolution":
+        action = str(data["action"])
+        if action not in {"opened", "closed"}:
+            msg = f"unknown resolution action {action!r}"
+            raise ValueError(msg)
+        return ResolutionRecord(
+            seq=seq,
+            resolution_id=ResolutionId(int(data["resolution_id"])),
+            frame_kind=str(data["frame_kind"]),
+            parent=None if data["parent"] is None else ResolutionId(int(data["parent"])),
+            action=action,
         )
     msg = f"unknown trace record kind {kind!r}"
     raise ValueError(msg)

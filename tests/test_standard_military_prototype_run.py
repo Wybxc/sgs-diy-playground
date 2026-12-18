@@ -1,4 +1,4 @@
-"""Trace v5 and from-start replay for the nonformal target-deck prototype."""
+"""Trace v6 and from-start replay for the nonformal target-deck prototype."""
 
 from __future__ import annotations
 
