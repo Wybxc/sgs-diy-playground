@@ -894,3 +894,11 @@ ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。
 - **规则与规划。** 新增 `HarvestCardRule`／`HarvestUsePlan`：`propose` 为每张手牌【五谷丰登】生成按使用者起存活座次环绕的全体存活目标；`plan` 要求全新 `USE`、一张本人手牌、目标列表与该顺序完全一致，并保留“牌堆已有至少目标数张、不重洗”的提交前拒绝。`resolve` 在共享 `CardUseSettlement` 内先把牌堆顶等同目标数的牌亮入公共处理区，按目标顺序为每人打开独立 `CardEffect` 并运行 `resolve_nullification`；未取消目标从剩余亮牌中按公开标签必选一张收入手牌，全部目标结束后先弃置剩余亮牌、最后弃置锦囊，返回既有 `HarvestUseOutcome` 与共享身份。
 - **统一入口与循环。** `use_harvest` 保留原有预检与错误类型后委托 `use_card`；`HARVEST_CARD_RULE` 加入 `registered_card_use_rules()`，动作空间与 `run_game` 可自动选择、依次处理各目标选牌并结束出牌。
 - **范围与验证。** 新增 3 项测试覆盖全体目标动作、亮牌/选牌/弃置与共享身份、非法目标/短牌堆/操作提交前拒绝、`run_game` 选择【五谷丰登】并完成双方选牌；原【五谷丰登】/锦囊/动作空间测试通过。全套 **852 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；其余锦囊（【铁索连环】使用/重铸、【借刀杀人】）、延时锦囊、正式阶段时序与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
+
+### 96. 【铁索连环】使用接入统一出牌规则与动作空间（2026-12-18，生产规则层能力，尚未准入）
+
+本次将选择一至两名目标并让其选择横置/重置的【铁索连环】使用接入统一卡牌规则与动作空间；重铸仍保持原直接规则方法。
+
+- **规则与规划。** 新增 `IronChainCardRule`／`IronChainUsePlan`：`propose` 为每张手牌【铁索连环】枚举每名存活且体力为正角色的一目标请求以及所有有序二目标请求；`plan` 要求全新 `USE`、一张本人手牌、一或二名互异的存活正体力目标，否则提交前零写入拒绝。`resolve` 在共享 `CardUseSettlement` 中逐目标打开独立 `CardEffect` 并运行 `resolve_nullification`；有效无懈只取消该目标选择并保持原连环状态，未取消目标选择横置或重置（非布尔选择被拒绝）并写入生产连环标记，最后弃置锦囊并返回既有 `IronChainUseOutcome`。
+- **统一入口与循环。** `use_iron_chain` 保留原有预检与错误类型后委托 `use_card`；`IRON_CHAIN_CARD_RULE` 加入 `registered_card_use_rules()`，动作空间按目标组合枚举，`run_game` 可自动选择并处理各目标连环选择；`recast_iron_chain` 未改动，重铸仍不进入动作空间。
+- **范围与验证。** 新增 3 项测试覆盖单目标/有序二目标动作与共享结算横置、非法目标数/重复/死亡目标/操作提交前拒绝、`run_game` 选择二目标【铁索连环】并完成双方选择；原【铁索连环】/连环/动作空间测试通过（未注册牌用例改用【借刀杀人】）。全套 **855 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；【借刀杀人】、重铸动作空间、延时锦囊、正式阶段时序与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。

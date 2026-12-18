@@ -22,6 +22,7 @@ from sgs.rules.standard_military.loop import (
     PRODUCTION_PHASES,
     run_game,
 )
+from sgs.rules.standard_military.play import is_chained
 from sgs.rules.standard_military.tricks import (
     ARCHERY,
     DISMANTLE,
@@ -29,6 +30,7 @@ from sgs.rules.standard_military.tricks import (
     FIRE_ATTACK,
     HARVEST,
     INSIGHT,
+    IRON_CHAIN,
     PEACH_GARDEN,
     SAVAGE,
     SNATCH,
@@ -36,6 +38,7 @@ from sgs.rules.standard_military.tricks import (
     AreaTrickUseOutcome,
     FireAttackUseOutcome,
     HarvestUseOutcome,
+    IronChainUseOutcome,
     PeachGardenUseOutcome,
     SavageUseOutcome,
     TrickCardArea,
@@ -1059,4 +1062,134 @@ def test_run_game_can_select_harvest_action_and_finish_play_phase() -> None:
     assert harvest_decisions == [P1, P2]
     assert len(state.hand(P1)) == 3 and len(state.hand(P2)) == 2
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+
+
+def test_iron_chain_action_proposes_single_and_ordered_pairs_and_settles_through_use_card() -> None:
+    runtime, rules, _recorder, ids = _runtime({1: (IRON_CHAIN,), 2: (PEACH,)}, seats=(1, 2))
+    state = runtime.state
+    chain = ids[1][0]
+    enter_play(runtime, 1, 1)
+
+    actions = tuple(generate_play_actions(rules, P1).iter_actions())
+    expected_targets = [(P1,), (P2,), (P1, P2), (P2, P1)]
+    assert actions[0] == EndPlay(P1)
+    assert len(actions) == 1 + len(expected_targets)
+    chain_requests = actions[1:]
+    assert all(isinstance(action, UseCardRequest) for action in chain_requests)
+    requests = [action for action in chain_requests if isinstance(action, UseCardRequest)]
+    assert [request.targets for request in requests] == expected_targets
+    assert all(request.name == IRON_CHAIN and request.materials == (chain,) for request in requests)
+    pair_request = requests[2]
+    assert "seat-1" in describe_play_action(rules, pair_request)
+    assert "seat-2" in describe_play_action(rules, pair_request)
+
+    execution = drive(runtime, use_card(rules, pair_request))
+    outcome = execution.outcome
+    assert isinstance(outcome, IronChainUseOutcome)
+    assert outcome.status is TrickUseStatus.RESOLVED
+    assert outcome.targets == (P1, P2)
+    assert [
+        (result.target, result.canceled, result.chained_before, result.chained_after)
+        for result in outcome.results
+    ] == [(P1, False, False, True), (P2, False, False, True)]
+    assert outcome.committed == execution.committed and outcome.use == execution.use
+    assert is_chained(state, P1) and is_chained(state, P2)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (chain,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+
+
+def test_iron_chain_plan_rejects_invalid_targets_and_operations_before_commit() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (IRON_CHAIN,), 2: (), 3: ()}, seats=(1, 2, 3))
+    state = runtime.state
+    chain = ids[1][0]
+    enter_play(runtime, 1, 1)
+    state.players[P3].alive = False
+    before = state.snapshot()
+    records_before = len(recorder.records)
+
+    cases = (
+        ((), "one or two distinct living players"),
+        ((P1, P2, P3), "one or two distinct living players"),
+        ((P1, P1), "one or two distinct living players"),
+        ((P3,), "one or two distinct living players"),
+    )
+    for targets, message in cases:
+        with pytest.raises(BasicRuleViolation, match=message):
+            drive(
+                runtime,
+                use_card(
+                    rules,
+                    UseCardRequest(
+                        user=P1,
+                        name=IRON_CHAIN,
+                        materials=(chain,),
+                        targets=targets,
+                        reason="standard_military.tricks/use-Iron-Chain",
+                    ),
+                ),
+            )
+    with pytest.raises(BasicRuleViolation, match="requires the USE operation"):
+        drive(
+            runtime,
+            use_card(
+                rules,
+                UseCardRequest(
+                    user=P1,
+                    name=IRON_CHAIN,
+                    materials=(chain,),
+                    targets=(P1,),
+                    operation=CardOperation.PLAY,
+                    reason="standard_military.tricks/use-Iron-Chain",
+                ),
+            ),
+        )
+    assert state.snapshot() == before and len(recorder.records) == records_before
+    assert state.hand(P1) == (chain,)
+
+
+def test_run_game_can_select_iron_chain_action_and_finish_play_phase() -> None:
+    selected = False
+    play_labels: list[tuple[str, ...]] = []
+    chain_choices: list[PlayerId] = []
+
+    def chooser(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        nonlocal selected
+        assert observation.observer == request.context.player
+        reason = request.context.reason
+        if reason == "standard_military.tricks/iron_chain_choice":
+            chain_choices.append(request.context.player)
+            return pick(view.options[0].handle)
+        assert reason == PLAY_ACTION_REASON
+        labels = tuple(option.label for option in view.options)
+        play_labels.append(labels)
+        if not selected:
+            for option in view.options:
+                if option.label.startswith("使用「铁索连环」") and "seat-1、seat-2" in option.label:
+                    selected = True
+                    return pick(option.handle)
+            raise AssertionError(f"Iron Chain action missing from {labels}")
+        for option in view.options:
+            if option.label == "结束出牌":
+                return pick(option.handle)
+        raise AssertionError(f"EndPlay missing from {labels}")
+
+    runtime, _basic, _recorder, _ids = _runtime(
+        {1: (IRON_CHAIN,), 2: ()},
+        seats=(1, 2),
+        policies={P1: ScriptedPolicy(chooser), P2: ScriptedPolicy(chooser)},
+    )
+    state = runtime.state
+    runtime.scheduler = TurnScheduler(
+        PRODUCTION_PHASES, (P1, P2), lambda player: state.players[player].alive
+    )
+
+    result = drive(runtime, run_game(runtime, max_phases=3))
+
+    assert result.stop_reason == "max_phases"
+    assert result.phases_played == 3 and result.actions_taken == 1
+    assert selected and play_labels[1][0] == "结束出牌"
+    assert chain_choices == [P1, P2]
+    assert is_chained(state, P1) and is_chained(state, P2)
     assert state.invariant_violations() == []

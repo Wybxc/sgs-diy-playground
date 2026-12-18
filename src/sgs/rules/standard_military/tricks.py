@@ -137,10 +137,11 @@ rule-content definition, equipment outside ``PRODUCTION_EQUIPMENT_KINDS``,
 judgment-area and removed-zone cards and a non-empty processing zone are
 rejected before commitment. Defined skills may coexist and execute through the
 runtime. 【无中生有】, 【决斗】, 【桃园结义】, 【南蛮入侵】, 【万箭齐发】,
-【过河拆桥】, 【顺手牵羊】, 【火攻】 and 【五谷丰登】 are also exposed through
-``InsightCardRule`` / ``DuelCardRule`` / ``PeachGardenCardRule`` /
-``AreaResponseCardRule`` / ``AreaTargetCardRule`` / ``FireAttackCardRule`` /
-``HarvestCardRule`` and the shared ``use_card`` / play-action space; their
+【过河拆桥】, 【顺手牵羊】, 【火攻】, 【五谷丰登】 and 【铁索连环】 use are
+also exposed through ``InsightCardRule`` / ``DuelCardRule`` /
+``PeachGardenCardRule`` / ``AreaResponseCardRule`` / ``AreaTargetCardRule`` /
+``FireAttackCardRule`` / ``HarvestCardRule`` / ``IronChainCardRule`` and the
+shared ``use_card`` / play-action space; their
 before-effect nullification window is the module-level
 ``resolve_nullification`` helper and the Duel Slash exchange is the shared
 ``resolve_duel_slashes`` helper. Other tricks, different nullification
@@ -1632,6 +1633,146 @@ HARVEST_CARD_RULE = HarvestCardRule()
 
 
 @dataclass(frozen=True, slots=True)
+class IronChainUsePlan:
+    """Prepared physical 铁索连环 use through the shared card-use entry."""
+
+    rules: ClosedPlayRules
+    request: UseCardRequest
+    card: CardId
+    targets: tuple[PlayerId, ...]
+
+    @property
+    def on_commit(self) -> None:
+        return None
+
+    async def resolve(self, settlement: CardUseSettlement) -> IronChainUseOutcome:
+        rules = self.rules
+        user = self.request.user
+        state = rules._state
+        results: list[IronChainTargetOutcome] = []
+        nullifications: list[NullificationUse] = []
+        for order, target in enumerate(self.targets):
+            with settlement.effect(target=target, order=order) as effect:
+                canceled, chain = await resolve_nullification(rules, effect)
+                nullifications.extend(chain)
+                before = is_chained(state, target)
+                if canceled:
+                    results.append(IronChainTargetOutcome(target, effect, True, before, before))
+                    continue
+                chosen: bool = await rules.context.choose(
+                    target,
+                    Options(
+                        "请选择横置或重置该角色的连环状态",
+                        (
+                            ChoiceOption("横置（进入连环状态）", True),
+                            ChoiceOption("重置（解除连环状态）", False),
+                        ),
+                    ),
+                    reason="standard_military.tricks/iron_chain_choice",
+                )
+                if not isinstance(chosen, bool):
+                    msg = "Iron Chain choice must be a chain/unchain boolean"
+                    raise rules.violation(msg)
+                rules._set_chained(target, chosen)
+                results.append(
+                    IronChainTargetOutcome(target, effect, False, before, is_chained(state, target))
+                )
+        await rules._discard(self.card, user, summary="Iron Chain resolved; settled to discard")
+        return IronChainUseOutcome(
+            TrickUseStatus.RESOLVED,
+            user,
+            self.targets,
+            settlement.committed,
+            settlement.use,
+            tuple(settlement.effects),
+            tuple(results),
+            tuple(nullifications),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class IronChainCardRule:
+    """Shared 铁索连环 card-use rule for play-phase usage and action space."""
+
+    def accepts(self, name: str) -> bool:
+        return name == IRON_CHAIN
+
+    def _targets(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[PlayerId, ...]:
+        try:
+            living = rules.context.queries.living_order(start=player)
+        except RuleViolation:
+            return ()
+        return tuple(
+            target
+            for target in living
+            if target in rules._state.players
+            and rules._state.players[target].alive
+            and rules._state.players[target].health > 0
+        )
+
+    def propose(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[UseCardRequest, ...]:
+        state = rules._state
+        actor = state.players.get(player)
+        if actor is None or not actor.alive or actor.health <= 0:
+            return ()
+        candidates = self._targets(rules, player)
+        if not candidates:
+            return ()
+        target_lists: list[tuple[PlayerId, ...]] = [(target,) for target in candidates]
+        target_lists.extend(
+            (first, second) for first in candidates for second in candidates if first != second
+        )
+        requests: list[UseCardRequest] = []
+        for card in state.hand(player):
+            if state.cards[card].name != IRON_CHAIN:
+                continue
+            for targets in target_lists:
+                requests.append(
+                    UseCardRequest(
+                        user=player,
+                        name=IRON_CHAIN,
+                        materials=(card,),
+                        targets=targets,
+                        reason="standard_military.tricks/use-Iron-Chain",
+                    )
+                )
+        return tuple(requests)
+
+    def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> IronChainUsePlan:
+        if request.committed is not None:
+            msg = "Iron Chain use must be a fresh commitment"
+            raise rules.violation(msg)
+        if request.operation is not CardOperation.USE:
+            msg = "Iron Chain card use requires the USE operation"
+            raise rules.violation(msg)
+        rules._require_supported_table()
+        if len(request.materials) != 1:
+            msg = "Iron Chain use needs exactly one physical material"
+            raise rules.violation(msg)
+        user = request.user
+        card = request.materials[0]
+        rules._require_play_card(user, card, frozenset((request.name,)))
+        state = rules._state
+        targets = request.targets
+        if (
+            len(targets) not in (1, 2)
+            or any(
+                target not in state.players
+                or not state.players[target].alive
+                or state.players[target].health <= 0
+                for target in targets
+            )
+            or len(set(targets)) != len(targets)
+        ):
+            msg = "Iron Chain requires one or two distinct living players with positive health"
+            raise rules.violation(msg)
+        return IronChainUsePlan(rules, request, card, targets)
+
+
+IRON_CHAIN_CARD_RULE = IronChainCardRule()
+
+
+@dataclass(frozen=True, slots=True)
 class PeachGardenUsePlan:
     """Prepared physical 桃园结义 use through the shared card-use entry."""
 
@@ -2219,55 +2360,21 @@ class TrickCardRules(ClosedPlayRules):
         ):
             msg = "Iron Chain requires one or two distinct living players with positive health"
             raise TrickRuleViolation(msg)
-        async with settle_card_use(
-            self.context,
-            player=user,
-            name=IRON_CHAIN,
-            materials=(card,),
-            targets=targets,
-            reason="standard_military.tricks/use-Iron-Chain",
-        ) as settlement:
-            results: list[IronChainTargetOutcome] = []
-            nullifications: list[NullificationUse] = []
-            for order, target in enumerate(targets):
-                with settlement.effect(target=target, order=order) as effect:
-                    canceled, chain = await self._resolve_nullification(effect)
-                    nullifications.extend(chain)
-                    before = is_chained(state, target)
-                    if canceled:
-                        results.append(IronChainTargetOutcome(target, effect, True, before, before))
-                        continue
-                    chosen: bool = await self.context.choose(
-                        target,
-                        Options(
-                            "请选择横置或重置该角色的连环状态",
-                            (
-                                ChoiceOption("横置（进入连环状态）", True),
-                                ChoiceOption("重置（解除连环状态）", False),
-                            ),
-                        ),
-                        reason="standard_military.tricks/iron_chain_choice",
-                    )
-                    if not isinstance(chosen, bool):
-                        msg = "Iron Chain choice must be a chain/unchain boolean"
-                        raise TrickRuleViolation(msg)
-                    self._set_chained(target, chosen)
-                    results.append(
-                        IronChainTargetOutcome(
-                            target, effect, False, before, is_chained(state, target)
-                        )
-                    )
-            await self._discard(card, user, summary="Iron Chain resolved; settled to discard")
-            return IronChainUseOutcome(
-                TrickUseStatus.RESOLVED,
-                user,
-                targets,
-                settlement.committed,
-                settlement.use,
-                tuple(settlement.effects),
-                tuple(results),
-                tuple(nullifications),
-            )
+        execution = await use_card(
+            self,
+            UseCardRequest(
+                user=user,
+                name=IRON_CHAIN,
+                materials=(card,),
+                targets=targets,
+                reason="standard_military.tricks/use-Iron-Chain",
+            ),
+        )
+        outcome = execution.outcome
+        if not isinstance(outcome, IronChainUseOutcome):
+            msg = "Iron Chain card rule returned an unexpected outcome"
+            raise TrickRuleViolation(msg)
+        return outcome
 
     async def recast_iron_chain(self, user: PlayerId, card: CardId) -> RecastOutcome:
         """Recast a physical 铁索连环: move it to discard, then draw one card.
@@ -2609,6 +2716,7 @@ __all__ = [
     "INSIGHT_CARD_RULE",
     "INSIGHT_DRAW",
     "IRON_CHAIN",
+    "IRON_CHAIN_CARD_RULE",
     "NULLIFY",
     "PEACH_GARDEN",
     "PEACH_GARDEN_CARD_RULE",
@@ -2635,8 +2743,10 @@ __all__ = [
     "HarvestUsePlan",
     "InsightCardRule",
     "InsightUsePlan",
+    "IronChainCardRule",
     "IronChainTargetOutcome",
     "IronChainUseOutcome",
+    "IronChainUsePlan",
     "NullificationUse",
     "PeachGardenCardRule",
     "PeachGardenTargetOutcome",
