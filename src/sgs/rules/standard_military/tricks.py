@@ -154,7 +154,12 @@ from .geometry import (
     equipped_weapon,
     equipped_weapon_card,
 )
-from .play import ClosedPlayRules, armor_invalidates_slash_card, is_chained
+from .play import (
+    ClosedPlayRules,
+    armor_invalidates_area_trick_card,
+    armor_invalidates_slash_card,
+    is_chained,
+)
 
 ARCHERY = "万箭齐发"
 BORROW_SWORD = "借刀杀人"
@@ -258,7 +263,9 @@ class SavageTargetOutcome:
     Slash request or damage occurred. Otherwise either ``slash`` holds the
     physical Slash face the target actually played together with its
     target-less ``CardUse`` in ``response_use``, or ``damage`` holds the one
-    point of normal damage dealt by the user.
+    point of normal damage dealt by the user. An uncanceled target whose
+    equipped 藤甲 invalidates 南蛮入侵 has neither response nor damage and
+    records the armor name in ``invalidated_by``.
     """
 
     target: PlayerId
@@ -267,6 +274,7 @@ class SavageTargetOutcome:
     slash: CardId | None = None
     damage: DamageOutcome | None = None
     response_use: CardUse | None = None
+    invalidated_by: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -335,7 +343,9 @@ class ArcheryTargetOutcome:
     an effective 无懈可击 canceled this target's effect. Otherwise either
     ``evade`` holds the physical Evade the target actually played together
     with its target-less ``CardUse`` in ``response_use``, or ``damage`` holds
-    the one point of normal damage dealt by the user.
+    the one point of normal damage dealt by the user. An uncanceled target
+    whose equipped 藤甲 invalidates 万箭齐发 has neither response nor damage
+    and records the armor name in ``invalidated_by``.
     """
 
     target: PlayerId
@@ -345,6 +355,7 @@ class ArcheryTargetOutcome:
     damage: DamageOutcome | None = None
     response_use: CardUse | None = None
     bagua: BaguaJudgment | None = None
+    invalidated_by: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -513,6 +524,7 @@ class _AreaTargetResult:
     damage: DamageOutcome | None = None
     response_use: CardUse | None = None
     bagua: BaguaJudgment | None = None
+    invalidated_by: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -859,6 +871,18 @@ class TrickCardRules(ClosedPlayRules):
                         ledger.close_effect(effect)
                         results.append(_AreaTargetResult(target, effect, canceled=True))
                         continue
+                    invalidated_by = armor_invalidates_area_trick_card(self._state, target, name)
+                    if invalidated_by is not None:
+                        ledger.close_effect(effect)
+                        results.append(
+                            _AreaTargetResult(
+                                target,
+                                effect,
+                                canceled=False,
+                                invalidated_by=invalidated_by,
+                            )
+                        )
+                        continue
                     bagua: BaguaJudgment | None = None
                     if armor_evade:
                         answered = await self._request_evade(
@@ -976,6 +1000,7 @@ class TrickCardRules(ClosedPlayRules):
                 slash=result.played,
                 damage=result.damage,
                 response_use=result.response_use,
+                invalidated_by=result.invalidated_by,
             )
             for result in raw_results
         )
@@ -1040,6 +1065,7 @@ class TrickCardRules(ClosedPlayRules):
                 damage=result.damage,
                 response_use=result.response_use,
                 bagua=result.bagua,
+                invalidated_by=result.invalidated_by,
             )
             for result in raw_results
         )

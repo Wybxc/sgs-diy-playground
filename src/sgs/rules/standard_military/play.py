@@ -32,6 +32,7 @@ from sgs.rules.domain.cards import is_red
 
 from .armor import (
     BaguaJudgment,
+    armor_invalidates_area_trick,
     armor_invalidates_slash,
     equipped_armor,
     equipped_bagua_card,
@@ -69,6 +70,15 @@ def armor_invalidates_slash_card(state: GameState, target: PlayerId, card: CardI
     if armor is None:
         return None
     return armor.name if armor_invalidates_slash(armor, state.cards[card]) else None
+
+
+def armor_invalidates_area_trick_card(state: GameState, target: PlayerId, name: str) -> str | None:
+    """Return the equipped armor name that invalidates this area trick."""
+
+    armor = equipped_armor(state, target)
+    if armor is None:
+        return None
+    return armor.name if armor_invalidates_area_trick(armor, name) else None
 
 
 def armor_fire_bonus(state: GameState, target: PlayerId, nature: DamageNature) -> int:
@@ -310,6 +320,7 @@ __all__ = [
     "ClosedPlayRules",
     "EvadeResponse",
     "armor_fire_bonus",
+    "armor_invalidates_area_trick_card",
     "armor_invalidates_slash_card",
     "is_chained",
 ]

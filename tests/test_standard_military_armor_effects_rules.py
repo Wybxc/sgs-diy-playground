@@ -10,6 +10,7 @@ from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import DamageNature, is_red
 from sgs.rules.standard_military.basic import (
+    EVADE,
     FIRE_SLASH,
     PEACH,
     SLASH,
@@ -22,7 +23,12 @@ from sgs.rules.standard_military.equipment import (
     EquipmentRuleViolation,
     EquipUseStatus,
 )
-from sgs.rules.standard_military.tricks import BORROW_SWORD
+from sgs.rules.standard_military.tricks import (
+    ARCHERY,
+    BORROW_SWORD,
+    NULLIFY,
+    SAVAGE,
+)
 from sgs.trace.recorder import MemoryRecorder
 from tests.helpers import drive, enter_play
 from tests.test_standard_military_basic_rules import _runtime as _basic_runtime
@@ -32,6 +38,7 @@ from tests.test_standard_military_borrow_sword import (
 from tests.test_standard_military_borrow_sword import (
     _runtime as _borrow_runtime,
 )
+from tests.test_standard_military_tricks import _responder_runtime
 
 P1, P2, P3 = PlayerId(1), PlayerId(2), PlayerId(3)
 RENWANG = "仁王盾"
@@ -195,3 +202,104 @@ def test_borrow_sword_forced_slash_is_invalidated_by_victim_armor() -> None:
     assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P3)) == (renwang,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (black_slash, borrow)
     assert responder.asked == [(P2, "standard_military.tricks/borrow_sword_slash")]
+
+
+def test_vine_armor_invalidates_savage_assault_without_opening_response() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (SAVAGE,), 2: ()}, seats=(1, 2)
+    )
+    state = runtime.state
+    savage = ids[1][0]
+    _equip_from_deck(state, P2, VINE)
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_savage(P1, savage))
+
+    [result] = outcome.results
+    assert result.target == P2
+    assert result.invalidated_by == VINE
+    assert result.slash is None and result.damage is None and result.response_use is None
+    assert state.players[P2].health == 4
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (savage,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert responder.savage_asked == []
+    assert _decisions(recorder) == []
+
+
+def test_vine_armor_invalidates_archery_attack_without_evade_prompt() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (ARCHERY,), 2: (EVADE,)}, seats=(1, 2)
+    )
+    state = runtime.state
+    archery = ids[1][0]
+    evade = ids[2][0]
+    _equip_from_deck(state, P2, VINE)
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_archery(P1, archery))
+
+    [result] = outcome.results
+    assert result.target == P2
+    assert result.invalidated_by == VINE
+    assert result.evade is None and result.damage is None and result.response_use is None
+    assert result.bagua is None
+    assert state.players[P2].health == 4
+    assert state.hand(P2) == (evade,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (archery,)
+    assert responder.archery_asked == []
+    assert _decisions(recorder) == []
+
+
+@pytest.mark.parametrize(
+    ("trick", "response", "method", "script_attr", "asked_attr"),
+    [
+        (SAVAGE, SLASH, "use_savage", "savage_script", "savage_asked"),
+        (ARCHERY, EVADE, "use_archery", "archery_script", "archery_asked"),
+    ],
+)
+def test_renwang_shield_does_not_invalidate_normal_area_tricks(
+    trick: str,
+    response: str,
+    method: str,
+    script_attr: str,
+    asked_attr: str,
+) -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime(
+        {1: (trick,), 2: (response,)}, seats=(1, 2)
+    )
+    state = runtime.state
+    card = ids[1][0]
+    held = ids[2][0]
+    _equip_from_deck(state, P2, RENWANG)
+    getattr(responder, script_attr).append((P2, None))
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, getattr(rules, method)(P1, card))
+
+    [result] = outcome.results
+    assert result.invalidated_by is None
+    assert result.damage is not None and result.damage.dealt == 1
+    assert state.players[P2].health == 3
+    assert state.hand(P2) == (held,)
+    assert len(getattr(responder, asked_attr)) == 1
+
+
+def test_nullification_cancels_vine_target_before_armor_invalidation() -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime(
+        {1: (SAVAGE,), 2: (NULLIFY,)}, seats=(1, 2)
+    )
+    state = runtime.state
+    savage = ids[1][0]
+    nullify = ids[2][0]
+    _equip_from_deck(state, P2, VINE)
+    responder.script.append((P2, nullify))
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_savage(P1, savage))
+
+    [result] = outcome.results
+    assert result.canceled
+    assert result.invalidated_by is None
+    assert result.damage is None
+    assert state.players[P2].health == 4
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (nullify, savage)

@@ -15,6 +15,7 @@ from sgs.rules.standard_military import build_target_deck
 from sgs.rules.standard_military.armor import (
     ArmorEffectError,
     EquippedArmor,
+    armor_invalidates_area_trick,
     armor_invalidates_slash,
     armor_judgment_evades,
     candidate_armor_names,
@@ -89,9 +90,9 @@ def test_bagua_renwang_and_vine_profiles_are_supported_with_narrow_candidate_pur
 
     deck = build_target_deck()
     expected = {
-        "八卦阵": EquippedArmor("八卦阵", False, False, 0, True),
-        "仁王盾": EquippedArmor("仁王盾", True, False, 0, False),
-        "藤甲": EquippedArmor("藤甲", False, True, 1, False),
+        "八卦阵": EquippedArmor("八卦阵", False, False, 0, True, False),
+        "仁王盾": EquippedArmor("仁王盾", True, False, 0, False, False),
+        "藤甲": EquippedArmor("藤甲", False, True, 1, False, True),
     }
     profiles: dict[str, EquippedArmor] = {}
     for name, profile in expected.items():
@@ -119,6 +120,11 @@ def test_bagua_renwang_and_vine_profiles_are_supported_with_narrow_candidate_pur
 
     for slash_face in (red_normal, black_normal, fire, thunder):
         assert not armor_invalidates_slash(bagua, slash_face)
+    assert armor_invalidates_area_trick(vine, "南蛮入侵")
+    assert armor_invalidates_area_trick(vine, "万箭齐发")
+    assert not armor_invalidates_area_trick(vine, "铁索连环")
+    assert not armor_invalidates_area_trick(bagua, "南蛮入侵")
+    assert not armor_invalidates_area_trick(renwang, "万箭齐发")
     for armor in (bagua, renwang, vine):
         for suit in ("heart", "diamond", "spade", "club"):
             candidate = next(card for card in deck if card.suit == suit)

@@ -6,9 +6,11 @@ target to respond with 闪, and typed Slash damage that target receives. 八卦�
 offers its owner an optional judgment when 闪 is needed; a red judgment result
 produces a virtual 闪 without moving a hand card. 仁王盾 invalidates a black
 Slash for its owner as target. 藤甲 invalidates a normal Slash for its owner
-as target and adds one to fire damage that owner receives. AOE invalidation,
-other judgment triggers, armor replacement or loss, 白银狮子, other damage
-sources, and formal trigger windows are not executed here. The source manifest
+as target and adds one to fire damage that owner receives. AOE invalidation is
+exposed by the pure ``armor_invalidates_area_trick`` predicate and used by the
+production area-trick slice, but is not executed by this prototype. Other
+judgment triggers, armor replacement or loss, 白银狮子, other damage sources,
+and formal trigger windows are not executed here. The source manifest
 stays normalized-pending-cross-review; these are candidate rules, not frozen
 official semantics or admission evidence. ``BaguaJudgment``,
 ``equipped_bagua_card`` and the armor invalidation/fire-bonus queries also
@@ -90,6 +92,7 @@ class EquippedArmor:
     invalidates_normal_slash: bool
     fire_damage_bonus: int
     optional_judgment_evade: bool
+    invalidates_area_tricks: bool
 
 
 @lru_cache(maxsize=1)
@@ -125,6 +128,7 @@ def _catalog() -> Mapping[str, EquippedArmor]:
                 invalidates_normal_slash=False,
                 fire_damage_bonus=0,
                 optional_judgment_evade=True,
+                invalidates_area_tricks=False,
             )
         elif name == "仁王盾":
             if (
@@ -145,6 +149,7 @@ def _catalog() -> Mapping[str, EquippedArmor]:
                 invalidates_normal_slash=False,
                 fire_damage_bonus=0,
                 optional_judgment_evade=False,
+                invalidates_area_tricks=False,
             )
         elif name == "藤甲":
             effects = entry.get("effects")
@@ -181,6 +186,7 @@ def _catalog() -> Mapping[str, EquippedArmor]:
                 invalidates_normal_slash=True,
                 fire_damage_bonus=1,
                 optional_judgment_evade=False,
+                invalidates_area_tricks=True,
             )
 
     if set(profiles) != {"八卦阵", "仁王盾", "藤甲"}:
@@ -264,6 +270,18 @@ def armor_invalidates_slash(armor: EquippedArmor, card: Card) -> bool:
     return armor.invalidates_normal_slash and card.name == "杀"
 
 
+def armor_invalidates_area_trick(armor: EquippedArmor, name: str) -> bool:
+    """Whether this candidate armor makes a normal area trick ineffective.
+
+    藤甲 is the only supported candidate armor with this clause, and only for
+    the normal (non-elemental) physical tricks 南蛮入侵 and 万箭齐发. The
+    caller decides which targets are checked and the timing around
+    无懈可击; this pure query only answers the armor's own clause.
+    """
+
+    return armor.invalidates_area_tricks and name in ("南蛮入侵", "万箭齐发")
+
+
 def armor_judgment_evades(armor: EquippedArmor, card: Card) -> bool:
     """Whether this candidate armor turns the judgment result into a virtual 闪.
 
@@ -282,6 +300,7 @@ __all__ = [
     "ArmorEffectError",
     "BaguaJudgment",
     "EquippedArmor",
+    "armor_invalidates_area_trick",
     "armor_invalidates_slash",
     "armor_judgment_evades",
     "candidate_armor_names",
