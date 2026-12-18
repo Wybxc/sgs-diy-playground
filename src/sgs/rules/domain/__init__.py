@@ -38,6 +38,7 @@ from .patterns import DAMAGE_AFTER, DAMAGE_BEFORE, EventPattern
 from .player import BoundPlayer, PlayerRef
 from .recovery import RecoveryOutcome
 from .resolution import Resolution, ResolutionLedger, resolution_ledger
+from .reveal import reveal_hand_card
 from .rulequery import BASE_ATTACK_RANGE, RuleQuery
 from .selection import (
     AtLeast,
@@ -111,6 +112,7 @@ __all__ = [
     "option",
     "request_card",
     "resolution_ledger",
+    "reveal_hand_card",
     "select",
     "select_cards",
 ]

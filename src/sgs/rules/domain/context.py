@@ -321,6 +321,20 @@ class RuleContext:
 
         return Judge(player=player, reason=reason, source_skill=source_skill).bind(self)
 
+    async def reveal_hand_card(
+        self,
+        player: PlayerId,
+        card: CardId,
+        *,
+        reason: str,
+        source_skill: SkillId | None = None,
+    ) -> Card:
+        """Reveal one held hand card publicly without moving it."""
+
+        from .reveal import reveal_hand_card
+
+        return await reveal_hand_card(self, player, card, reason=reason, source_skill=source_skill)
+
     # -- combat domain operation ----------------------------------------
 
     def damage(

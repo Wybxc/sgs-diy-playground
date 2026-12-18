@@ -475,3 +475,36 @@ def test_context_counter_and_skill_fact_helpers_use_runtime_records() -> None:
     event = next(record for record in recorder.records if isinstance(record, EventRecord))
     assert event.timing == "skill_used" and event.source_skill == skill
     assert event.payload == {"player": 1, "skill": str(skill), "instance": 9, "value": 2}
+
+
+def test_reveal_hand_card_dispatches_public_event_and_rejects_invalid_targets() -> None:
+    runtime, _rules, recorder = build_runtime(cards=fixture_deck()[:8], hands={1: (1, 2)})
+    ctx = RuleContext(runtime)
+    state = runtime.state
+    card_id = CardId(1)
+
+    revealed = drive(runtime, ctx.reveal_hand_card(P1, card_id, reason="test reveal"))
+
+    held = state.cards[card_id]
+    assert revealed == held
+    [event] = [record for record in recorder.records if isinstance(record, EventRecord)]
+    assert event.timing == "card_revealed"
+    assert event.actor == P1 and event.source_card == card_id
+    assert event.payload == {
+        "player": int(P1),
+        "card": int(card_id),
+        "name": held.name,
+        "suit": held.suit,
+        "rank": held.rank,
+        "reason": "test reveal",
+    }
+    count = len(recorder.records)
+    with pytest.raises(RuleViolation, match="only a card held in the revealing player's hand"):
+        drive(runtime, ctx.reveal_hand_card(P1, CardId(3), reason="test reveal"))
+    with pytest.raises(RuleViolation, match="unknown card"):
+        drive(runtime, ctx.reveal_hand_card(P1, CardId(9999), reason="test reveal"))
+    with pytest.raises(RuleViolation, match="unknown player"):
+        drive(runtime, ctx.reveal_hand_card(PlayerId(99), card_id, reason="test reveal"))
+    with pytest.raises(ValueError, match="non-empty reason"):
+        drive(runtime, ctx.reveal_hand_card(P1, card_id, reason="  "))
+    assert len(recorder.records) == count and state.hand(P1) == (CardId(1), CardId(2))

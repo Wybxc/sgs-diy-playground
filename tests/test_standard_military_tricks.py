@@ -21,7 +21,7 @@ from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
 from sgs.engine.state import GameState, PlayerState, SkillGrant, ZoneKind, ZoneRef
-from sgs.rules.domain import CardOperation, DamageNature, RuleViolation, describe
+from sgs.rules.domain import CardOperation, DamageNature, Resolution, RuleViolation, describe
 from sgs.rules.sdk import ContentRegistry, RuleBook
 from sgs.rules.standard_military import build_target_deck
 from sgs.rules.standard_military.basic import (
@@ -39,6 +39,7 @@ from sgs.rules.standard_military.tricks import (
     ARCHERY,
     DISMANTLE,
     DUEL,
+    FIRE_ATTACK,
     HARVEST,
     INSIGHT,
     NULLIFY,
@@ -64,6 +65,8 @@ ARCHERY_REASON = "standard_military.tricks/archery_evade"
 DISMANTLE_REASON = "standard_military.tricks/dismantle_hand"
 SNATCH_REASON = "standard_military.tricks/snatch_hand"
 HARVEST_REASON = "standard_military.tricks/harvest"
+FIRE_REVEAL_REASON = "standard_military.tricks/fire_attack_reveal"
+FIRE_DISCARD_REASON = "standard_military.tricks/fire_attack_discard"
 SAVAGE_PROMPT = "请选择要打出的【杀】"
 FORGED = "forged"
 
@@ -88,7 +91,10 @@ class TrickResponder:
     prompts. ``hidden_script`` holds ``(expected observer, option index)`` for
     hidden target-hand choices in ``dismantle_hand`` and ``snatch_hand``;
     ``harvest_script`` holds ``(expected observer, option index or FORGED)``
-    for public 五谷丰登 revealed-card choices.
+    for public 五谷丰登 revealed-card choices; ``fire_reveal_script`` holds
+    ``(expected observer, option index or FORGED)`` for 火攻 target reveals and
+    ``fire_discard_script`` holds ``(expected observer, option index, NONE
+    decline or FORGED)`` for the user's optional matching-suit discard.
     """
 
     def __init__(self, state: GameState) -> None:
@@ -99,6 +105,8 @@ class TrickResponder:
         self.archery_script: list[tuple[PlayerId, CardId | str | None]] = []
         self.hidden_script: list[tuple[PlayerId, int]] = []
         self.harvest_script: list[tuple[PlayerId, int | str]] = []
+        self.fire_reveal_script: list[tuple[PlayerId, int | str]] = []
+        self.fire_discard_script: list[tuple[PlayerId, int | str | None]] = []
         self.asked: list[tuple[PlayerId, str]] = []
         self.observations: list[Observation] = []
         self.views: list[ChoiceView] = []
@@ -117,6 +125,10 @@ class TrickResponder:
         self.harvest_asked: list[tuple[PlayerId, str]] = []
         self.harvest_observations: list[Observation] = []
         self.harvest_views: list[ChoiceView] = []
+        self.fire_reveal_asked: list[tuple[PlayerId, str]] = []
+        self.fire_reveal_views: list[ChoiceView] = []
+        self.fire_discard_asked: list[tuple[PlayerId, str]] = []
+        self.fire_discard_views: list[ChoiceView] = []
 
     def __call__(
         self, observation: Observation, request: DecisionRequest, choice: ChoiceView
@@ -131,6 +143,10 @@ class TrickResponder:
             return self._answer_hidden(observation, choice)
         if request.context.reason == HARVEST_REASON:
             return self._answer_harvest(observation, choice)
+        if request.context.reason == FIRE_REVEAL_REASON:
+            return self._answer_fire_reveal(observation, choice)
+        if request.context.reason == FIRE_DISCARD_REASON:
+            return self._answer_fire_discard(observation, choice)
         assert request.context.reason == NULLIFY_REASON
         assert self.script, "policy was asked more times than scripted"
         expected_player, action = self.script.pop(0)
@@ -193,6 +209,34 @@ class TrickResponder:
             return Selection("option", handle="d1:forged")
         assert isinstance(action, int)
         return pick(choice.options[action].handle)
+
+    def _answer_fire_reveal(self, observation: Observation, choice: ChoiceView) -> Selection:
+        assert self.fire_reveal_script, "policy was asked more times than scripted"
+        expected_player, action = self.fire_reveal_script.pop(0)
+        assert observation.observer == expected_player
+        assert choice.kind == "options"
+        self.fire_reveal_asked.append((observation.observer, choice.prompt))
+        self.fire_reveal_views.append(choice)
+        if action == FORGED:
+            return Selection("option", handle="d1:forged")
+        assert isinstance(action, int)
+        return pick(choice.options[action].handle)
+
+    def _answer_fire_discard(self, observation: Observation, choice: ChoiceView) -> Selection:
+        assert self.fire_discard_script, "policy was asked more times than scripted"
+        expected_player, action = self.fire_discard_script.pop(0)
+        assert observation.observer == expected_player
+        assert choice.kind == "optional"
+        self.fire_discard_asked.append((observation.observer, choice.prompt))
+        self.fire_discard_views.append(choice)
+        if action is None:
+            return Selection("none")
+        inner = choice.children[0]
+        assert inner.kind == "options"
+        if action == FORGED:
+            return Selection("some", items=(Selection("option", handle="d1:forged"),))
+        assert isinstance(action, int)
+        return Selection("some", items=(pick(inner.options[action].handle),))
 
     def _select(
         self,
@@ -2632,6 +2676,264 @@ def test_illegal_harvest_requests_are_rejected_before_movement_and_leave_no_reco
         program = rules.use_harvest(P1, CardId(999))
     else:
         program = rules.use_harvest(P1, card)
+    before = state.snapshot()
+    initial_records = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match=message):
+        drive(runtime, program)
+    assert state.snapshot() == before and len(recorder.records) == initial_records
+    assert state.hand(P1) == (card, peach)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+
+
+def test_fire_attack_reveals_target_card_and_discards_same_suit_for_fire_damage() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (FIRE_ATTACK, SLASH, PEACH), 2: (SLASH, PEACH)}
+    )
+    state = runtime.state
+    fire, slash1, peach1 = ids[1]
+    slash2, peach2 = ids[2]
+    assert state.cards[slash1].suit == state.cards[slash2].suit
+    responder.fire_reveal_script.append((P2, 0))
+    responder.fire_discard_script.append((P1, 0))
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_fire_attack(P1, fire, P2))
+
+    assert outcome.status is TrickUseStatus.DAMAGED
+    assert (outcome.user, outcome.targets) == (P1, (P2,))
+    assert (outcome.revealed, outcome.discarded) == (slash2, slash1)
+    assert outcome.nullifications == ()
+    damage = outcome.damage
+    assert damage is not None
+    assert (damage.requested, damage.dealt, damage.nature) == (1, 1, DamageNature.FIRE)
+    assert state.players[P2].health == 3
+    assert state.hand(P2) == (slash2, peach2)
+    assert state.hand(P1) == (peach1,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (slash1, fire)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+    reveal_events = [event for event in _events(recorder) if event.timing == "card_revealed"]
+    assert len(reveal_events) == 1
+    reveal_event = reveal_events[0]
+    assert reveal_event.actor == P2 and reveal_event.source_card == slash2
+    revealed_card = state.cards[slash2]
+    assert reveal_event.payload == {
+        "player": int(P2),
+        "card": int(slash2),
+        "name": revealed_card.name,
+        "suit": revealed_card.suit,
+        "rank": revealed_card.rank,
+        "reason": "standard_military.tricks/Fire-Attack reveal",
+    }
+    assert [record.context for record in _decisions(recorder)] == [
+        FIRE_REVEAL_REASON,
+        FIRE_DISCARD_REASON,
+    ]
+    assert responder.fire_reveal_asked == [(P2, "请选择要展示的一张手牌")]
+    assert [view.kind for view in responder.fire_discard_views] == ["optional"]
+    discard_view = responder.fire_discard_views[0]
+    assert describe(state.cards[slash2]) in discard_view.prompt
+    child = discard_view.children[0]
+    assert [option.label for option in child.options] == [
+        describe(state.cards[slash1]),
+        describe(state.cards[peach1]),
+    ]
+    assert outcome.use.resolution == ResolutionId(1)
+    assert outcome.effects[0].resolution == ResolutionId(2)
+    resolutions = rules.context.resolutions
+    assert resolutions.stack == ()
+    assert resolutions.lineage(ResolutionId(3)) == (
+        Resolution(ResolutionId(1), "card_use", None),
+        Resolution(ResolutionId(2), "card_effect", ResolutionId(1)),
+        Resolution(ResolutionId(3), "damage", ResolutionId(2)),
+    )
+
+
+def test_fire_attack_user_may_decline_matching_suit_discard_and_deal_no_damage() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (FIRE_ATTACK, SLASH, PEACH), 2: (SLASH, PEACH)}
+    )
+    state = runtime.state
+    fire, slash1, peach1 = ids[1]
+    slash2, peach2 = ids[2]
+    responder.fire_reveal_script.append((P2, 0))
+    responder.fire_discard_script.append((P1, None))
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_fire_attack(P1, fire, P2))
+
+    assert outcome.status is TrickUseStatus.REVEALED
+    assert outcome.revealed == slash2
+    assert outcome.discarded is None and outcome.damage is None
+    assert state.players[P2].health == 4
+    assert state.hand(P1) == (slash1, peach1)
+    assert state.hand(P2) == (slash2, peach2)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (fire,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert [record.context for record in _decisions(recorder)] == [
+        FIRE_REVEAL_REASON,
+        FIRE_DISCARD_REASON,
+    ]
+    assert len(responder.fire_discard_asked) == 1
+    assert responder.fire_discard_asked[0][0] == P1
+    assert describe(state.cards[slash2]) in responder.fire_discard_asked[0][1]
+
+
+def test_fire_attack_without_matching_suit_skips_discard_decision() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (FIRE_ATTACK, PEACH), 2: (DUEL, PEACH)}
+    )
+    state = runtime.state
+    fire, peach1 = ids[1]
+    duel, _peach2 = ids[2]
+    assert state.cards[duel].suit != state.cards[peach1].suit
+    responder.fire_reveal_script.append((P2, 0))
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_fire_attack(P1, fire, P2))
+
+    assert outcome.status is TrickUseStatus.REVEALED
+    assert outcome.revealed == duel
+    assert outcome.discarded is None and outcome.damage is None
+    assert responder.fire_discard_asked == []
+    assert [record.context for record in _decisions(recorder)] == [FIRE_REVEAL_REASON]
+    assert state.hand(P1) == (peach1,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (fire,)
+
+
+def test_fire_attack_may_target_self_with_hand_and_deal_self_fire_damage() -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime({1: (FIRE_ATTACK, SLASH)})
+    state = runtime.state
+    fire, slash = ids[1]
+    responder.fire_reveal_script.append((P1, 0))
+    responder.fire_discard_script.append((P1, 0))
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_fire_attack(P1, fire, P1))
+
+    assert outcome.status is TrickUseStatus.DAMAGED
+    assert (outcome.revealed, outcome.discarded) == (slash, slash)
+    assert outcome.damage is not None and outcome.damage.nature is DamageNature.FIRE
+    assert state.players[P1].health == 3
+    assert state.hand(P1) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (slash, fire)
+
+
+def test_fire_attack_nullification_cancels_before_any_reveal_or_discard() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime(
+        {1: (FIRE_ATTACK, PEACH), 2: (NULLIFY, PEACH)}
+    )
+    state = runtime.state
+    fire = ids[1][0]
+    nullify, peach2 = ids[2]
+    responder.script.append((P2, nullify))
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_fire_attack(P1, fire, P2))
+
+    assert outcome.status is TrickUseStatus.NULLIFIED
+    assert outcome.revealed is None and outcome.discarded is None and outcome.damage is None
+    assert [(item.user, item.card, item.effective) for item in outcome.nullifications] == [
+        (P2, nullify, True)
+    ]
+    assert responder.fire_reveal_views == [] and responder.fire_discard_asked == []
+    assert state.hand(P2) == (peach2,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (nullify, fire)
+    assert [record.context for record in _decisions(recorder)] == [NULLIFY_REASON]
+
+
+def test_fire_attack_reports_no_card_when_failed_nullification_emptied_target_hand() -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime(
+        {1: (FIRE_ATTACK,), 2: (NULLIFY,), 3: (NULLIFY,)}, seats=(1, 2, 3)
+    )
+    state = runtime.state
+    fire = ids[1][0]
+    p2_nullify = ids[2][0]
+    p3_nullify = ids[3][0]
+    responder.script.extend([(P2, p2_nullify), (P3, p3_nullify)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_fire_attack(P1, fire, P2))
+
+    assert outcome.status is TrickUseStatus.NO_CARD
+    assert outcome.revealed is None and outcome.discarded is None and outcome.damage is None
+    assert [(item.user, item.card, item.effective) for item in outcome.nullifications] == [
+        (P2, p2_nullify, False),
+        (P3, p3_nullify, True),
+    ]
+    assert responder.fire_reveal_views == [] and responder.fire_discard_asked == []
+    assert state.hand(P2) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (p3_nullify, p2_nullify, fire)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+
+
+def test_fire_attack_forged_reveal_choice_is_rejected_after_commit() -> None:
+    runtime, rules, recorder, ids, responder = _responder_runtime({1: (FIRE_ATTACK,), 2: (PEACH,)})
+    state = runtime.state
+    fire = ids[1][0]
+    peach2 = ids[2][0]
+    responder.fire_reveal_script.append((P2, FORGED))
+    enter_play(runtime, 1, 1)
+
+    with pytest.raises(DecisionRejectedError):
+        drive(runtime, rules.use_fire_attack(P1, fire, P2))
+
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (fire,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    assert state.hand(P2) == (peach2,)
+    assert rules.context.resolutions.stack == ()
+    [decision] = _decisions(recorder)
+    assert decision.player == P2 and not decision.accepted
+    assert decision.context == FIRE_REVEAL_REASON
+    count = len(recorder.records)
+    with pytest.raises(TrickRuleViolation, match="processing is not empty"):
+        drive(runtime, rules.use_fire_attack(P1, fire, P2))
+    assert len(recorder.records) == count
+
+
+_FIRE_ATTACK_ILLEGAL_CASES = [
+    ("wrong-phase", "own entered play phase"),
+    ("wrong-player", "own entered play phase"),
+    ("wrong-hand", "not in the user's hand"),
+    ("wrong-face", "does not accept the physical card face"),
+    ("unknown-card", "unknown physical card"),
+    ("dead-target", "Fire Attack target must be a living player with positive health"),
+    ("unknown-target", "Fire Attack target must be a living player with positive health"),
+    ("no-hand-target", "Fire Attack target must have a hand card in this slice"),
+]
+
+
+@pytest.mark.parametrize(("method", "message"), _FIRE_ATTACK_ILLEGAL_CASES)
+def test_illegal_fire_attack_requests_are_rejected_before_movement_and_leave_no_records(
+    method: str, message: str
+) -> None:
+    hands: dict[int, tuple[str, ...]] = (
+        {1: (FIRE_ATTACK, PEACH), 2: (PEACH,)}
+        if method == "no-hand-target"
+        else {1: (FIRE_ATTACK, PEACH), 2: (PEACH,), 3: (PEACH,)}
+    )
+    runtime, rules, recorder, ids = _runtime(hands, seats=(1, 2, 3))
+    state = runtime.state
+    card, peach = ids[1]
+    enter_play(runtime, 1, 1)
+    if method == "wrong-phase":
+        state.current_phase = "discard"
+        program = rules.use_fire_attack(P1, card, P2)
+    elif method == "wrong-player":
+        program = rules.use_fire_attack(P2, ids[2][0], P1)
+    elif method == "wrong-hand":
+        program = rules.use_fire_attack(P1, ids[2][0], P2)
+    elif method == "wrong-face":
+        program = rules.use_fire_attack(P1, peach, P2)
+    elif method == "unknown-card":
+        program = rules.use_fire_attack(P1, CardId(999), P2)
+    elif method == "dead-target":
+        state.players[P2].alive = False
+        program = rules.use_fire_attack(P1, card, P2)
+    elif method == "unknown-target":
+        program = rules.use_fire_attack(P1, card, PlayerId(99))
+    else:
+        program = rules.use_fire_attack(P1, card, P3)
     before = state.snapshot()
     initial_records = len(recorder.records)
     with pytest.raises(TrickRuleViolation, match=message):

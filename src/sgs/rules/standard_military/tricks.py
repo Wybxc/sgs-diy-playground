@@ -1,4 +1,4 @@
-"""Production trick-use slice: eight implemented tricks and nested 无懈可击.
+"""Production trick-use slice: nine implemented tricks and nested 无懈可击.
 
 This module is rule-layer production code on the real target deck and an
 empty ``RuleBook``; it is not the simulation prototype and not an admission
@@ -58,6 +58,18 @@ claim. It implements only the following closed behavior:
   wounded target recovers one health through the recovery domain operation;
   an uncanceled target already at full health is not an error and simply
   recovers nothing. The trick settles to discard after every target finishes;
+* a physical ``火攻`` targets one living player with positive health who holds
+  at least one hand card (the user themself is allowed). Its single pending
+  effect passes the nested 无懈可击 window first; an effective outermost
+  nullification cancels it without any reveal or discard. Otherwise, if the
+  target still holds a hand card, the target chooses one hand card and
+  publicly reveals it through the domain reveal operation (``card_revealed``
+  event, card stays in hand). If the target's hand was emptied by a
+  nullification exchange, no reveal or cost happens and the outcome is
+  ``NO_CARD``. The user may then decline or discard one own hand card of the
+  revealed suit; discarding it deals one point of fire damage from the user to
+  the target (entering production dying when lethal). The trick settles to
+  discard after the effect (including any dying settlement) finishes;
 * a physical ``五谷丰登`` targets every living player including the user, in
   living-seat order starting from the user. The top cards of the draw pile
   are revealed into the public processing zone, one per living player
@@ -91,7 +103,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
-from sgs.contracts.choice import ChoiceOption, Options
+from sgs.contracts.choice import ChoiceOption, Optional, Options
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import (
@@ -113,6 +125,7 @@ from .play import ClosedPlayRules
 ARCHERY = "万箭齐发"
 DISMANTLE = "过河拆桥"
 DUEL = "决斗"
+FIRE_ATTACK = "火攻"
 INSIGHT = "无中生有"
 NULLIFY = "无懈可击"
 PEACH_GARDEN = "桃园结义"
@@ -134,6 +147,7 @@ class TrickUseStatus(StrEnum):
     NO_CARD = "no_card"
     HARVESTED = "harvested"
     NULLIFIED = "nullified"
+    REVEALED = "revealed"
     RESOLVED = "resolved"
 
 
@@ -308,6 +322,31 @@ class ArcheryUseOutcome:
     effects: tuple[CardEffect, ...]
     results: tuple[ArcheryTargetOutcome, ...]
     nullifications: tuple[NullificationUse, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class FireAttackUseOutcome:
+    """Typed observation of one completed production 火攻 use.
+
+    ``status`` is ``NULLIFIED`` when an effective outermost 无懈可击 canceled
+    the effect, ``NO_CARD`` when the target's hand was emptied by a
+    nullification exchange (no reveal or damage), ``REVEALED`` when the target
+    revealed a card but the user did not discard a matching-suit card, and
+    ``DAMAGED`` when the user discarded one and dealt fire damage.
+    ``revealed`` and ``discarded`` are the actual physical cards; revealing
+    leaves ``revealed`` in the target's hand until possibly discarded later.
+    """
+
+    status: TrickUseStatus
+    user: PlayerId
+    targets: tuple[PlayerId, ...]
+    committed: CommittedCard
+    use: CardUse
+    effects: tuple[CardEffect, ...]
+    nullifications: tuple[NullificationUse, ...] = ()
+    revealed: CardId | None = None
+    discarded: CardId | None = None
+    damage: DamageOutcome | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1065,6 +1104,141 @@ class TrickCardRules(ClosedPlayRules):
             )
             return outcome
 
+    async def use_fire_attack(
+        self, user: PlayerId, card: CardId, target: PlayerId
+    ) -> FireAttackUseOutcome:
+        """Commit 火攻, reveal one target hand card, then optionally pay for fire.
+
+        The target must be a living player with positive health holding at
+        least one hand card at commitment (the user themself is allowed).
+        After the nested 无懈可击 window, an uncanceled effect makes the target
+        reveal one hand card through the domain reveal operation. The user may
+        then decline or discard one own hand card of the same suit to deal one
+        point of fire damage from the user to the target. The trick settles to
+        discard after the effect and any lethal dying settlement finish.
+        """
+
+        self._require_supported_table()
+        self._require_play_card(user, card, frozenset((FIRE_ATTACK,)))
+        state = self._state
+        target_state = state.players.get(target)
+        if target_state is None or not target_state.alive or target_state.health <= 0:
+            msg = "Fire Attack target must be a living player with positive health"
+            raise TrickRuleViolation(msg)
+        if not state.hand(target):
+            msg = "Fire Attack target must have a hand card in this slice"
+            raise TrickRuleViolation(msg)
+        committed = await self.context.commit_card(
+            user,
+            FIRE_ATTACK,
+            (card,),
+            reason="standard_military.tricks/use-Fire-Attack",
+        )
+        ledger = self.context.card_uses
+        resolutions = self.context.resolutions
+        with resolutions.frame("card_use") as use_frame:
+            use = ledger.open_use(
+                committed.logical, user, targets=(target,), resolution=use_frame.id
+            )
+            with resolutions.frame("card_effect") as effect_frame:
+                effect = ledger.open_effect(use, target=target, resolution=effect_frame.id)
+                canceled, nullifications = await self._resolve_nullification(effect)
+                if canceled:
+                    ledger.close_effect(effect)
+                    outcome = FireAttackUseOutcome(
+                        TrickUseStatus.NULLIFIED,
+                        user,
+                        (target,),
+                        committed,
+                        use,
+                        (effect,),
+                        nullifications=nullifications,
+                    )
+                else:
+                    hand = state.hand(target)
+                    if not hand:
+                        ledger.close_effect(effect)
+                        outcome = FireAttackUseOutcome(
+                            TrickUseStatus.NO_CARD,
+                            user,
+                            (target,),
+                            committed,
+                            use,
+                            (effect,),
+                            nullifications=nullifications,
+                        )
+                    else:
+                        reveal_options = tuple(
+                            ChoiceOption(describe(state.cards[card_id]), card_id)
+                            for card_id in hand
+                        )
+                        revealed_id: CardId = await self.context.choose(
+                            target,
+                            Options("请选择要展示的一张手牌", reveal_options),
+                            reason="standard_military.tricks/fire_attack_reveal",
+                        )
+                        if revealed_id not in hand or revealed_id not in state.hand(target):
+                            msg = "Fire Attack reveal no longer selects a card held by the target"
+                            raise TrickRuleViolation(msg)
+                        revealed = await self.context.reveal_hand_card(
+                            target,
+                            revealed_id,
+                            reason="standard_military.tricks/Fire-Attack reveal",
+                        )
+                        matching = tuple(
+                            card_id
+                            for card_id in state.hand(user)
+                            if state.cards[card_id].suit == revealed.suit
+                        )
+                        discarded: CardId | None = None
+                        damage: DamageOutcome | None = None
+                        status = TrickUseStatus.REVEALED
+                        if matching:
+                            discard_options = tuple(
+                                ChoiceOption(describe(state.cards[card_id]), card_id)
+                                for card_id in matching
+                            )
+                            chosen: CardId | None = await self.context.choose(
+                                user,
+                                Optional(
+                                    f"目标展示了{describe(revealed)}，是否弃置一张同花色的手牌？",
+                                    Options("请选择要弃置的同花色手牌", discard_options),
+                                ),
+                                reason="standard_military.tricks/fire_attack_discard",
+                            )
+                            if chosen is not None:
+                                if chosen not in matching or chosen not in state.hand(user):
+                                    msg = (
+                                        "Fire Attack discard no longer selects a matching-suit "
+                                        "hand card"
+                                    )
+                                    raise TrickRuleViolation(msg)
+                                discarded = chosen
+                                await self._discard(
+                                    chosen,
+                                    user,
+                                    summary="Fire Attack discarded matching-suit card",
+                                )
+                                damage = await self.context.damage(
+                                    user, target, 1, nature=DamageNature.FIRE, card=card
+                                )
+                                status = TrickUseStatus.DAMAGED
+                        ledger.close_effect(effect)
+                        outcome = FireAttackUseOutcome(
+                            status,
+                            user,
+                            (target,),
+                            committed,
+                            use,
+                            (effect,),
+                            nullifications=nullifications,
+                            revealed=revealed_id,
+                            discarded=discarded,
+                            damage=damage,
+                        )
+            await self._discard(card, user, summary="Fire Attack resolved; settled to discard")
+            return outcome
+
     async def use_harvest(self, user: PlayerId, card: CardId) -> HarvestUseOutcome:
         """Commit 五谷丰登 and reveal one top-deck card per living player.
 
@@ -1207,6 +1381,8 @@ __all__ = [
     "ARCHERY",
     "DISMANTLE",
     "DUEL",
+    "FIRE_ATTACK",
+    "HARVEST",
     "INSIGHT",
     "INSIGHT_DRAW",
     "NULLIFY",
@@ -1216,7 +1392,10 @@ __all__ = [
     "ArcheryTargetOutcome",
     "ArcheryUseOutcome",
     "DuelSlash",
+    "FireAttackUseOutcome",
     "HandTrickUseOutcome",
+    "HarvestTargetOutcome",
+    "HarvestUseOutcome",
     "NullificationUse",
     "PeachGardenTargetOutcome",
     "PeachGardenUseOutcome",
