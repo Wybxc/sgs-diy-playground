@@ -937,3 +937,11 @@ ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。
 - **阶段事件与范围。** `run_game` 在调度器 `next_phase()` 消费掉跳过阶段后为其派发 `phase.skipped` 事件（载荷含玩家、阶段、phase_id 与原因），不对被跳过阶段派发 `phase.start`／`phase.end`；`GameLoopResult.phases_played` 仍只统计实际进入的阶段。判定阶段无懈窗口、改判、【闪电】及其默认转移、准备/结束官方时点、重复阶段跳过与正式身份胜负不在本切片。
 - **验证与门禁。** 新增 14 项测试覆盖两张延时锦囊的动作空间/目标距离过滤/共享结算放置、非法请求与重复判定区零写入拒绝、无懈取消置入、判定阶段红桃/非红桃与梅花/非梅花结果、逆序多牌判定、`run_game` 跳过出牌/摸牌阶段及 `phase.skipped` 事件、调度器新方法、薄包装与死亡判定区清理。全套 **878 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
 
+### 101. 延时锦囊【闪电】判定伤害与默认转移（2026-12-18，生产规则层能力，尚未准入）
+
+本次补齐目标牌表三张延时锦囊中的【闪电】，在既有放置、判定与阶段跳过切片上加入候选的雷电伤害与默认转移语义；判定阶段无懈窗口、改判与正式死亡时点仍未冻结。
+
+- **放置与取消转移。** `delayed` 扩展 `LIGHTNING` 规格与 `DelayedTrickCardRule`：`propose` 仅在持有者判定区尚无【闪电】时为目标为使用者自身的 `UseCardRequest` 提案；`plan` 在提交前校验目标为使用者本人且本人判定区无【闪电】，非法目标/重复均零写入拒绝；`resolve` 提交后经共享无懈窗口，未取消时置入本人判定区，取消时按 manifest 的特殊默认目的地待决说明而非普通弃置：将实体【闪电】移往按座次从使用者之后开始的第一名存活正体力且判定区无【闪电】的角色判定区，若无合法目标则弃置。`DelayedTrickUseOutcome` 新增 `destination` 记录实际落入的判定区拥有者（取消且无目标为 `None`）；`TrickCardRules.use_lightning` 加入薄包装。
+- **判定结果。** `resolve_delayed_trick_judgment` 对【闪电】判定为黑桃 2–9 时经 `ClosedPlayRules._deal_production_damage(None, player, 3, nature=DamageNature.THUNDER, card=card)` 走共享生产伤害解析，因此真实产生伤害事件、连环传导、防具修正与濒死/死亡流程；伤害结算后若实体牌仍在判定区（即未因致命死亡被共享清理弃置）则移入弃牌堆。判定失败时将实体牌移往下一名合法存活目标判定区，跳过死者与已有【闪电】者，无合法目标则弃置。`DelayedTrickResolution` 新增 `damage` 与 `moved_to`；`delayed_trick.resolved` 载荷新增 `damage_dealt` 与 `moved_to`。致命【闪电】使共享死亡清理弃置剩余判定区牌，`resolve_judge_phase` 在拥有者死亡后停止处理剩余牌。
+- **范围与验证。** 判定阶段无懈窗口、改判、同时机触发排序、正式死亡窗口与技能无懈仍不在切片。新增 7 项测试覆盖【闪电】动作目标自身与非法拒绝、取消后的下一合法目标转移及无目标弃置、成功 3 点雷电伤害与事件、失败转移跳过死者/已有闪电及无目标弃置、致命死亡清理与判定阶段停止、雷电连环传导。全套 **885 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
+

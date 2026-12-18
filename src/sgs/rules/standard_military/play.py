@@ -83,7 +83,7 @@ def is_chained(state: GameState, player: PlayerId) -> bool:
     return state.marks.get((player, CHAIN_NAMESPACE, CHAIN_KEY), 0) == 1
 
 
-PRODUCTION_DELAYED_TRICKS: frozenset[str] = frozenset({"乐不思蜀", "兵粮寸断"})
+PRODUCTION_DELAYED_TRICKS: frozenset[str] = frozenset({"乐不思蜀", "兵粮寸断", "闪电"})
 
 PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
     "八卦阵": "armor",

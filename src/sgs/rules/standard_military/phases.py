@@ -6,11 +6,14 @@ draw and discard phases once a scheduler has entered that phase for its current
 player. The judge phase processes supported delayed tricks in the player's
 judge zone in reverse placement order (most recently placed first, a candidate
 slice order rather than a frozen timing answer), performs their real top-deck
-judgments through the shared domain operation, discards each trick, and asks
-the scheduler to skip the owner's upcoming play/draw phase when the judgment
-result requires it; prepare and end still validate phase entry and the closed
-table without performing official timing work. Draw count and hand limit come
-from :class:`RuleQuery` so static skill modifiers (for example Zhou Yu's
+judgments through the shared domain operation, applies their phase-skip,
+thunder-damage or next-legal-target transfer results, and asks the scheduler to
+skip the owner's upcoming play/draw phase when the judgment result requires
+it; prepare and end still validate phase entry and the closed table without
+performing official timing work. A lethal 【闪电】 stops processing remaining
+delayed tricks after the shared death cleanup discards the judge zone. Draw
+count and hand limit come from :class:`RuleQuery` so static skill modifiers
+(for example Zhou Yu's
 ``draw_count``) compose with the base values without changing this module.
 The discard phase asks the player for an exact subset of hand cards over the
 limit and moves them to discard through the shared production move hook. Phase
@@ -135,6 +138,9 @@ class TurnPhaseRules(ClosedPlayRules):
             resolution = await resolve_delayed_trick_judgment(self, player, card)
             judged.append(card)
             resolutions.append(resolution)
+            member = self._state.players.get(player)
+            if member is None or not member.alive or member.health <= 0:
+                break
         return JudgePhaseOutcome(player, tuple(judged), tuple(resolutions))
 
     async def resolve_end_phase(self, player: PlayerId) -> EndPhaseOutcome:

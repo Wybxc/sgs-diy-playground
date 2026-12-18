@@ -147,11 +147,11 @@ shared ``use_card`` / play-action space; 【铁索连环】 recast is exposed th
 play-action entry; their
 before-effect nullification window is the module-level
 ``resolve_nullification`` helper and the Duel Slash exchange is the shared
-``resolve_duel_slashes`` helper. The two skip-phase delayed tricks
-【乐不思蜀】/【兵粮寸断】 are implemented in the adjacent ``delayed`` module; the
-third delayed trick 【闪电】, other tricks, different nullification variants
-and recycling the discard pile when the draw pile is short are not implemented
-as registered card-use rules.
+``resolve_duel_slashes`` helper. The three delayed tricks
+【乐不思蜀】/【兵粮寸断】/【闪电】 are implemented in the adjacent ``delayed``
+module; other tricks, different nullification variants and recycling the
+discard pile when the draw pile is short are not implemented as registered
+card-use rules.
 """
 
 from __future__ import annotations
@@ -2990,6 +2990,27 @@ class TrickCardRules(ClosedPlayRules):
         outcome = execution.outcome
         if not isinstance(outcome, DelayedTrickUseOutcome):
             msg = "Supply Shortage card rule returned an unexpected outcome"
+            raise TrickRuleViolation(msg)
+        return outcome
+
+    async def use_lightning(self, user: PlayerId, card: CardId) -> DelayedTrickUseOutcome:
+        """Use 闪电 targeting the user through the shared card-use entry."""
+
+        from .delayed import LIGHTNING, DelayedTrickUseOutcome
+
+        execution = await use_card(
+            self,
+            UseCardRequest(
+                user=user,
+                name=LIGHTNING,
+                materials=(card,),
+                targets=(user,),
+                reason="standard_military.delayed/use-Lightning",
+            ),
+        )
+        outcome = execution.outcome
+        if not isinstance(outcome, DelayedTrickUseOutcome):
+            msg = "Lightning card rule returned an unexpected outcome"
             raise TrickRuleViolation(msg)
         return outcome
 

@@ -12,7 +12,7 @@ from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import DecisionRecord, EventRecord
 from sgs.engine.scheduler import TurnScheduler
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
-from sgs.rules.domain import CardOperation
+from sgs.rules.domain import CardOperation, DamageNature
 from sgs.rules.standard_military.actions import (
     EndPlay,
     describe_play_action,
@@ -22,6 +22,7 @@ from sgs.rules.standard_military.basic import PEACH, SLASH, BasicRuleViolation
 from sgs.rules.standard_military.delayed import (
     DELAYED_TRICK_CARD_RULE,
     INDULGENCE,
+    LIGHTNING,
     SUPPLY_SHORTAGE,
     DelayedTrickUseOutcome,
     DelayedTrickUseStatus,
@@ -43,6 +44,7 @@ from sgs.rules.standard_military.phases import (
     TURN_PHASES,
     TurnPhaseRules,
 )
+from sgs.rules.standard_military.play import CHAIN_KEY, CHAIN_NAMESPACE
 from sgs.rules.standard_military.tricks import NULLIFY, TrickCardRules, TrickRuleViolation
 from sgs.rules.standard_military.usage import UseCardRequest, use_card
 from tests.helpers import ScriptedPolicy, drive, enter_play
@@ -73,9 +75,28 @@ def _top_with_suit(state: GameState, suit: str) -> CardId:
     )
 
 
-def _enter_judge(runtime: Any, player: PlayerId = P1) -> tuple[TurnScheduler, TurnPhaseRules]:
+def _top_matching(state: GameState, predicate: Any) -> CardId:
+    return next(
+        card for card in state.cards_in(ZoneRef(ZoneKind.DECK)) if predicate(state.cards[card])
+    )
+
+
+def _top_lightning_success(state: GameState) -> CardId:
+    return _top_matching(state, lambda card: card.suit == "spade" and 2 <= card.rank <= 9)
+
+
+def _top_lightning_failure(state: GameState) -> CardId:
+    return _top_matching(state, lambda card: card.suit == "spade" and not 2 <= card.rank <= 9)
+
+
+def _enter_judge(
+    runtime: Any,
+    player: PlayerId = P1,
+    *,
+    order: tuple[PlayerId, ...] = (P1, P2),
+) -> tuple[TurnScheduler, TurnPhaseRules]:
     state = runtime.state
-    scheduler = TurnScheduler(TURN_PHASES, (P1, P2), lambda who: state.players[who].alive)
+    scheduler = TurnScheduler(TURN_PHASES, order, lambda who: state.players[who].alive)
     runtime.scheduler = scheduler
     prepare = scheduler.next_phase()
     assert prepare is not None and prepare.phase == PREPARE_PHASE
@@ -421,6 +442,8 @@ def test_indulgence_judge_phase_non_heart_skips_play_and_heart_does_not() -> Non
         "skipped": True,
         "skipped_phase": PLAY_PHASE,
         "skipped_phase_id": resolution.skipped_phase_id,
+        "damage_dealt": None,
+        "moved_to": None,
     }
     assert state.invariant_violations() == []
 
@@ -650,3 +673,273 @@ def test_death_cleanup_discards_judge_zone_delayed_trick() -> None:
     assert any(event.timing == "death" and event.targets == (P2,) for event in events)
     assert outcome.targets == (P2,)
     assert state.invariant_violations() == []
+
+
+def test_lightning_action_targets_self_places_in_own_judge_zone_and_rejects_invalid() -> None:
+    runtime, rules, _recorder, ids = _runtime({1: (LIGHTNING,), 2: (PEACH,)}, seats=(1, 2))
+    state = runtime.state
+    card = ids[1][0]
+    enter_play(runtime, 1, 1)
+    expected = UseCardRequest(
+        P1,
+        LIGHTNING,
+        (P1,),
+        (card,),
+        reason="standard_military.delayed/use-Lightning",
+    )
+    space = generate_play_actions(rules, P1)
+    assert tuple(space.iter_actions()) == (EndPlay(P1), expected)
+    assert describe_play_action(rules, expected).startswith("使用「闪电」")
+    assert "→" not in describe_play_action(rules, expected)
+
+    execution = drive(runtime, use_card(rules, expected))
+    outcome = execution.outcome
+    assert isinstance(outcome, DelayedTrickUseOutcome) and outcome.placed
+    assert (outcome.user, outcome.target, outcome.destination) == (P1, P1, P1)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (card,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert tuple(generate_play_actions(rules, P1).iter_actions()) == (EndPlay(P1),)
+
+    runtime2, rules2, recorder2, ids2 = _runtime({1: (LIGHTNING,), 2: ()}, seats=(1, 2))
+    state2 = runtime2.state
+    card2 = ids2[1][0]
+    enter_play(runtime2, 1, 1)
+    _reject(
+        runtime2,
+        rules2,
+        recorder2,
+        UseCardRequest(P1, LIGHTNING, (P2,), (card2,), reason="test/other"),
+        "Lightning must target its user",
+    )
+    second = _deck_card(state2, LIGHTNING)
+    _put_judge(state2, P1, second)
+    _reject(
+        runtime2,
+        rules2,
+        recorder2,
+        UseCardRequest(P1, LIGHTNING, (P1,), (card2,), reason="test/duplicate"),
+        "user already has 闪电",
+    )
+    assert state2.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (second,)
+    assert state2.hand(P1) == (card2,)
+    rules2.table.validate()
+
+
+def test_canceled_lightning_moves_to_next_legal_judge_zone_or_discards() -> None:
+    runtime, rules, _recorder, ids = _runtime(
+        {1: (LIGHTNING,), 2: (NULLIFY,), 3: ()}, seats=(1, 2, 3)
+    )
+    state = runtime.state
+    lightning = ids[1][0]
+    nullify = ids[2][0]
+    second_lightning = _deck_card(state, LIGHTNING)
+    _put_judge(state, P2, second_lightning)
+    enter_play(runtime, 1, 1)
+
+    execution = drive(
+        runtime,
+        use_card(
+            rules,
+            UseCardRequest(
+                P1,
+                LIGHTNING,
+                (P1,),
+                (lightning,),
+                reason="standard_military.delayed/use-Lightning",
+            ),
+        ),
+    )
+    outcome = execution.outcome
+    assert isinstance(outcome, DelayedTrickUseOutcome)
+    assert outcome.status is DelayedTrickUseStatus.NULLIFIED and not outcome.placed
+    assert outcome.destination == P3
+    assert len(outcome.nullifications) == 1 and outcome.nullifications[0].effective
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == (second_lightning,)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P3)) == (lightning,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (nullify,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+
+    runtime2, rules2, _recorder2, ids2 = _runtime({1: (LIGHTNING,), 2: (NULLIFY,)}, seats=(1, 2))
+    state2 = runtime2.state
+    first = ids2[1][0]
+    second = _deck_card(state2, LIGHTNING)
+    _put_judge(state2, P2, second)
+    enter_play(runtime2, 1, 1)
+    canceled = drive(
+        runtime2,
+        use_card(
+            rules2,
+            UseCardRequest(
+                P1,
+                LIGHTNING,
+                (P1,),
+                (first,),
+                reason="standard_military.delayed/use-Lightning",
+            ),
+        ),
+    ).outcome
+    assert isinstance(canceled, DelayedTrickUseOutcome)
+    assert canceled.status is DelayedTrickUseStatus.NULLIFIED
+    assert canceled.destination is None
+    assert state2.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
+    assert state2.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == (second,)
+    assert set(state2.cards_in(ZoneRef(ZoneKind.DISCARD))) == {ids2[2][0], first}
+    assert state2.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+
+
+def test_lightning_judgment_success_deals_three_thunder_and_discards() -> None:
+    runtime, _rules, recorder, _ids = _runtime({1: (), 2: ()}, seats=(1, 2))
+    state = runtime.state
+    lightning = _deck_card(state, LIGHTNING)
+    _put_judge(state, P1, lightning)
+    judgment = _top_lightning_success(state)
+    _set_top(state, judgment)
+    scheduler, phase_rules = _enter_judge(runtime)
+
+    outcome = drive(runtime, phase_rules.resolve_judge_phase(P1))
+
+    assert outcome.judged == (lightning,)
+    resolution = outcome.resolutions[0]
+    assert resolution.name == LIGHTNING and resolution.moved_to is None
+    assert not resolution.skipped and resolution.skipped_phase is None
+    damage = resolution.damage
+    assert damage is not None
+    assert (damage.requested, damage.dealt, damage.prevented) == (3, 3, False)
+    assert damage.nature is DamageNature.THUNDER
+    assert (damage.hp_before, damage.hp_after_application, damage.hp_after_resolution) == (
+        4,
+        1,
+        1,
+    )
+    assert damage.alive_after_resolution
+    assert state.players[P1].health == 1 and state.players[P2].health == 4
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (judgment, lightning)
+    assert scheduler.skipped == []
+    events = [record for record in recorder.records if isinstance(record, EventRecord)]
+    resolved = [event for event in events if event.timing == "delayed_trick.resolved"]
+    assert len(resolved) == 1 and resolved[0].payload["damage_dealt"] == 3
+    assert resolved[0].payload["moved_to"] is None
+    before = [event for event in events if event.timing == "damage.before"]
+    assert len(before) == 1
+    assert before[0].targets == (P1,) and before[0].actor is None
+    assert before[0].payload["source"] is None
+    assert before[0].payload["target"] == int(P1)
+    assert before[0].payload["amount"] == 3 and before[0].payload["nature"] == "thunder"
+    assert before[0].payload["card"] == int(lightning)
+    assert state.invariant_violations() == []
+
+
+def test_lightning_judgment_failure_moves_to_next_legal_target_skipping_dead_and_held() -> None:
+    runtime, _rules, recorder, _ids = _runtime({1: (), 2: (), 3: (), 4: ()}, seats=(1, 2, 3, 4))
+    state = runtime.state
+    first = _deck_card(state, LIGHTNING)
+    _put_judge(state, P1, first)
+    second = _deck_card(state, LIGHTNING)
+    _put_judge(state, P2, second)
+    state.players[P3].alive = False
+    judgment = _top_lightning_failure(state)
+    _set_top(state, judgment)
+    scheduler, phase_rules = _enter_judge(runtime, order=(P1, P2, P3, P4))
+
+    outcome = drive(runtime, phase_rules.resolve_judge_phase(P1))
+
+    resolution = outcome.resolutions[0]
+    assert resolution.name == LIGHTNING and resolution.damage is None
+    assert resolution.moved_to == P4
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == (second,)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P4)) == (first,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (judgment,)
+    assert scheduler.skipped == []
+    resolved = [
+        event
+        for event in (record for record in recorder.records if isinstance(record, EventRecord))
+        if event.timing == "delayed_trick.resolved"
+    ]
+    assert resolved[0].payload["moved_to"] == int(P4)
+    assert resolved[0].payload["damage_dealt"] is None
+    assert state.invariant_violations() == []
+
+
+def test_lightning_judgment_failure_without_legal_next_target_discards() -> None:
+    runtime, _rules, _recorder, _ids = _runtime({1: (), 2: ()}, seats=(1, 2))
+    state = runtime.state
+    first = _deck_card(state, LIGHTNING)
+    _put_judge(state, P1, first)
+    second = _deck_card(state, LIGHTNING)
+    _put_judge(state, P2, second)
+    judgment = _top_lightning_failure(state)
+    _set_top(state, judgment)
+    scheduler, phase_rules = _enter_judge(runtime)
+
+    outcome = drive(runtime, phase_rules.resolve_judge_phase(P1))
+
+    resolution = outcome.resolutions[0]
+    assert resolution.name == LIGHTNING and resolution.moved_to is None
+    assert resolution.damage is None
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == (second,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (judgment, first)
+    assert scheduler.skipped == []
+
+
+def test_lethal_lightning_kills_owner_stops_judge_phase_and_clears_judge_zone() -> None:
+    runtime, _rules, recorder, _ids = _runtime(
+        {1: (), 2: ()},
+        seats=(1, 2),
+        policies={P1: ScriptedPolicy(_decline), P2: ScriptedPolicy(_decline)},
+    )
+    state = runtime.state
+    indulgence = _deck_card(state, INDULGENCE)
+    lightning = _deck_card(state, LIGHTNING)
+    _put_judge(state, P1, indulgence)
+    _put_judge(state, P1, lightning)
+    state.players[P1].health = 1
+    judgment = _top_lightning_success(state)
+    _set_top(state, judgment)
+    _scheduler, phase_rules = _enter_judge(runtime)
+
+    outcome = drive(runtime, phase_rules.resolve_judge_phase(P1))
+
+    assert outcome.judged == (lightning,)
+    resolution = outcome.resolutions[0]
+    assert resolution.name == LIGHTNING
+    assert resolution.damage is not None and resolution.damage.dealt == 3
+    assert resolution.damage.dying is not None and resolution.damage.dying.died
+    assert not state.players[P1].alive
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (judgment, indulgence, lightning)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    events = [record for record in recorder.records if isinstance(record, EventRecord)]
+    assert any(event.timing == "death" and event.targets == (P1,) for event in events)
+    resolved = [event for event in events if event.timing == "delayed_trick.resolved"]
+    assert len(resolved) == 1 and resolved[0].source_card == lightning
+    assert state.invariant_violations() == []
+
+
+def test_lightning_thunder_damage_propagates_through_chained_players() -> None:
+    runtime, _rules, _recorder, _ids = _runtime({1: (), 2: (), 3: ()}, seats=(1, 2, 3))
+    state = runtime.state
+    lightning = _deck_card(state, LIGHTNING)
+    _put_judge(state, P1, lightning)
+    judgment = _top_lightning_success(state)
+    _set_top(state, judgment)
+    runtime.set_mark(P1, CHAIN_NAMESPACE, CHAIN_KEY, 1)
+    runtime.set_mark(P2, CHAIN_NAMESPACE, CHAIN_KEY, 1)
+    _scheduler, phase_rules = _enter_judge(runtime, order=(P1, P2, P3))
+
+    outcome = drive(runtime, phase_rules.resolve_judge_phase(P1))
+
+    damage = outcome.resolutions[0].damage
+    assert damage is not None and damage.dealt == 3
+    assert len(damage.follow_up) == 1 and damage.follow_up[0].dealt == 3
+    assert damage.follow_up[0].nature is DamageNature.THUNDER
+    assert state.players[P1].health == 1
+    assert state.players[P2].health == 1
+    assert state.players[P3].health == 4
+    assert state.marks.get((P1, CHAIN_NAMESPACE, CHAIN_KEY), 0) == 0
+    assert state.marks.get((P2, CHAIN_NAMESPACE, CHAIN_KEY), 0) == 0
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (judgment, lightning)
