@@ -846,3 +846,11 @@ ADR 不表示 MVP 完成；实际进度与规则门禁见路线表。
 - **规则与规划。** 新增 `InsightCardRule`／`InsightUsePlan`：`accepts("无中生有")`；`propose` 为当前存活玩家手牌中的每张【无中生有】生成 `targets=(user,)` 的请求；`plan` 在没有提交前要求全新 `USE` 请求、受支持桌面、恰好一张材料、目标为使用者本人，经 `_require_play_card` 校验本人已进入的出牌阶段与手牌归属，并保留“牌堆至少两张、不重洗”的旧拒绝。`resolve` 在共享 `CardUseSettlement` 中打开目标效果并运行 `resolve_nullification`，外层有效取消时弃置锦囊并返回 `NULLIFIED`，否则从牌堆顶真实摸两张、弃置锦囊并返回 `DRAWN`。公共 `resolve_nullification(rules, target_effect)` 从原专用方法提取，仍使用 `CardRequest`、`open_committed_use` 与递归无懈链；`TrickCardRules._resolve_nullification` 委托它以保留既有调用。
 - **统一入口与循环。** `use_insight` 保留原有预检与错误类型后仅构造 `UseCardRequest` 并调用 `use_card`，返回同一 `TrickUseOutcome`。`registered_card_use_rules()` 加入 `INSIGHT_CARD_RULE`，因此 `generate_play_actions` 经 `plan_card_use` 自动过滤并加入合法的【无中生有】动作，`run_game` 可自动选择、执行并继续到结束出牌；描述沿用物理牌 `使用「无中生有」花色点数`。
 - **范围与验证。** 新增 `tests/test_standard_military_trick_use.py` 3 项测试：动作空间提供【无中生有】并经 `use_card` 产生共享身份、抽牌与弃置；错误目标与短牌堆在提交前零写入拒绝；`run_game` 选择并完成该动作。原锦囊/无懈/动作空间测试通过（未注册牌用例改用【决斗】）；全套 **834 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；其他锦囊、延时锦囊、正式阶段时序与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。
+
+### 90. 【决斗】接入统一出牌规则与动作空间（2026-12-18，生产规则层能力，尚未准入）
+
+在【无中生有】验证首个锦囊路径后，本次把单目标响应型锦囊【决斗】接入同一规则协议，重点验证无懈链与轮替响应助手不依赖 `TrickCardRules` 专用实例方法。
+
+- **规则与规划。** 新增 `DuelCardRule`／`DuelUsePlan`：`propose` 为每张手牌【决斗】与每名其他存活且体力为正的玩家生成一项目标明确的 `UseCardRequest`；`plan` 要求全新 `USE`、恰好一张材料、恰好一名非本人的存活正体力目标，并经 `_require_play_card` 校验出牌阶段与手牌归属。`resolve` 在共享 `CardUseSettlement` 中打开目标效果并运行 `resolve_nullification`；未取消时调用从 `TrickCardRules` 提取的公共 `resolve_duel_slashes` 助手（仍经 `CardRequest` 轮替询问实际打出实体【杀】、不占【杀】次数/不享【酒】），首个未打出者受另方 1 点普通伤害，随后弃置【决斗】并保留 `TrickUseOutcome` 的 `damage`／`duel_slashes`／`nullifications`。
+- **统一入口与循环。** `use_duel` 保留原有预检与错误类型后仅构造请求并委托 `use_card`；`DUEL_CARD_RULE` 加入 `registered_card_use_rules()`，动作空间按存活目标生成多个【决斗】动作，`describe_play_action` 显示物理牌与目标，`run_game` 可直接选择并执行。原 `TrickCardRules._resolve_duel_slashes` 保留为公共助手的委托方法。
+- **范围与验证。** 新增 3 项测试覆盖动作空间多目标提案与统一结算、非法目标/多目标/打出操作在提交前零写入拒绝、`run_game` 选择带目标【决斗】动作并结束出牌；原【决斗】/无懈/锦囊/动作空间测试通过（未注册牌用例改用【南蛮入侵】）。全套 **837 项**在 CPython 3.12.9 通过（本环境未安装 PyPy 未复跑），Ruff/格式/ty 通过；其余锦囊、延时锦囊、正式阶段时序与身份胜负仍未接入，Trace schema 保持 v7，`uv run sgs-gate` 仍为 `blocked`（required 130，covered 0），S0 仍未冻结。

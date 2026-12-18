@@ -226,7 +226,7 @@ def registered_card_use_rules() -> tuple[CardUseRule, ...]:
 
     from .basic import PEACH_CARD_RULE, SLASH_CARD_RULE, WINE_CARD_RULE
     from .equipment import EQUIP_CARD_RULE
-    from .tricks import INSIGHT_CARD_RULE
+    from .tricks import DUEL_CARD_RULE, INSIGHT_CARD_RULE
 
     return (
         SLASH_CARD_RULE,
@@ -234,6 +234,7 @@ def registered_card_use_rules() -> tuple[CardUseRule, ...]:
         PEACH_CARD_RULE,
         EQUIP_CARD_RULE,
         INSIGHT_CARD_RULE,
+        DUEL_CARD_RULE,
     )
 
 

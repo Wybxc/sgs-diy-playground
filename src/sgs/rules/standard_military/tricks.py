@@ -136,10 +136,11 @@ The slice is closed over unimplemented rules: skill grants without a
 rule-content definition, equipment outside ``PRODUCTION_EQUIPMENT_KINDS``,
 judgment-area and removed-zone cards and a non-empty processing zone are
 rejected before commitment. Defined skills may coexist and execute through the
-runtime. 【无中生有】 is also exposed through ``InsightCardRule`` /
-``InsightUsePlan`` and the shared ``use_card`` / play-action space; its
+runtime. 【无中生有】 and 【决斗】 are also exposed through ``InsightCardRule`` /
+``DuelCardRule`` and the shared ``use_card`` / play-action space; their
 before-effect nullification window is the module-level
-``resolve_nullification`` helper. Other tricks, different nullification
+``resolve_nullification`` helper and the Duel Slash exchange is the shared
+``resolve_duel_slashes`` helper. Other tricks, different nullification
 variants, delayed tricks and recycling the discard pile when the draw pile is
 short are not implemented as registered card-use rules.
 """
@@ -694,6 +695,182 @@ async def resolve_nullification(
     return False, ()
 
 
+async def resolve_duel_slashes(
+    rules: ClosedPlayRules,
+    card: CardId,
+    user: PlayerId,
+    target: PlayerId,
+    *,
+    source_use: CardUseId,
+    source_effect: CardEffectId,
+) -> tuple[tuple[DuelSlash, ...], DamageOutcome]:
+    """Ask the two Duel participants in turn to actually play a Slash face.
+
+    Returns the Slashes actually played in play order and the typed damage
+    outcome dealt to the first participant who did not play. Each played
+    Slash is committed as ``CardOperation.PLAY`` into processing and
+    immediately settles to discard before the other participant decides.
+    The damage is one point of normal nature regardless of which Slash
+    face was played and ignores any armed Wine.
+    """
+
+    played: list[DuelSlash] = []
+    responder, other = target, user
+    while True:
+        response = await rules.context.request_card(
+            CardRequest(
+                player=responder,
+                names=SLASH_FACES,
+                operation=CardOperation.PLAY,
+                prompt="是否打出一张【杀】响应【决斗】？",
+                options_prompt="请选择要打出的【杀】",
+                label_prefix="打出",
+                reason="standard_military.tricks/duel_slash",
+                commit_reason="standard_military.tricks/duel-play-Slash",
+                purpose=ResponsePurpose.SLASH_PLAY,
+                source_card=card,
+                source_use=source_use,
+                source_effect=source_effect,
+                beneficiary=responder,
+            )
+        )
+        if response is None:
+            damage = await rules._deal_production_damage(
+                other, responder, 1, nature=DamageNature.NORMAL, card=card
+            )
+            return tuple(played), damage
+        chosen = response.logical.materials[0]
+        with open_committed_use(rules.context, response, responder) as play_settlement:
+            play_use = play_settlement.use
+            await rules._discard(chosen, responder, summary="Duel Slash played; settled to discard")
+        played.append(DuelSlash(responder, chosen, play_use))
+        responder, other = other, responder
+
+
+@dataclass(frozen=True, slots=True)
+class DuelUsePlan:
+    """Prepared physical 决斗 use through the shared card-use entry."""
+
+    rules: ClosedPlayRules
+    request: UseCardRequest
+    card: CardId
+    target: PlayerId
+
+    @property
+    def on_commit(self) -> None:
+        return None
+
+    async def resolve(self, settlement: CardUseSettlement) -> TrickUseOutcome:
+        rules = self.rules
+        request = self.request
+        user = request.user
+        target = self.target
+        played: tuple[DuelSlash, ...] = ()
+        damage: DamageOutcome | None = None
+        with settlement.effect(target=target) as effect:
+            canceled, nullifications = await resolve_nullification(rules, effect)
+            if not canceled:
+                played, damage = await resolve_duel_slashes(
+                    rules,
+                    self.card,
+                    user,
+                    target,
+                    source_use=settlement.use.id,
+                    source_effect=effect.id,
+                )
+        if canceled:
+            await rules._discard(self.card, user, summary="Duel canceled; settled to discard")
+            return TrickUseOutcome(
+                TrickUseStatus.NULLIFIED,
+                user,
+                (target,),
+                settlement.committed,
+                settlement.use,
+                effects=(effect,),
+                nullifications=nullifications,
+            )
+        await rules._discard(self.card, user, summary="Duel resolved; settled to discard")
+        return TrickUseOutcome(
+            TrickUseStatus.DAMAGED,
+            user,
+            (target,),
+            settlement.committed,
+            settlement.use,
+            effects=(effect,),
+            nullifications=nullifications,
+            damage=damage,
+            duel_slashes=played,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class DuelCardRule:
+    """Shared 决斗 card-use rule for play-phase usage and action space."""
+
+    def accepts(self, name: str) -> bool:
+        return name == DUEL
+
+    def propose(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[UseCardRequest, ...]:
+        state = rules._state
+        actor = state.players.get(player)
+        if actor is None or not actor.alive or actor.health <= 0:
+            return ()
+        targets = tuple(
+            other
+            for other, target_state in state.players.items()
+            if other != player and target_state.alive and target_state.health > 0
+        )
+        if not targets:
+            return ()
+        requests: list[UseCardRequest] = []
+        for card in state.hand(player):
+            if state.cards[card].name != DUEL:
+                continue
+            for target in targets:
+                requests.append(
+                    UseCardRequest(
+                        user=player,
+                        name=DUEL,
+                        materials=(card,),
+                        targets=(target,),
+                        reason="standard_military.tricks/use-Duel",
+                    )
+                )
+        return tuple(requests)
+
+    def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> DuelUsePlan:
+        if request.committed is not None:
+            msg = "Duel use must be a fresh commitment"
+            raise rules.violation(msg)
+        if request.operation is not CardOperation.USE:
+            msg = "Duel card use requires the USE operation"
+            raise rules.violation(msg)
+        rules._require_supported_table()
+        if len(request.materials) != 1:
+            msg = "Duel use needs exactly one physical material"
+            raise rules.violation(msg)
+        if len(request.targets) != 1:
+            msg = "Duel must target exactly one other living player"
+            raise rules.violation(msg)
+        user = request.user
+        card = request.materials[0]
+        target = request.targets[0]
+        rules._require_play_card(user, card, frozenset((request.name,)))
+        target_state = rules._state.players.get(target)
+        if (
+            target_state is None
+            or target == user
+            or not target_state.alive
+            or target_state.health <= 0
+        ):
+            msg = "Duel target must be another living player with positive health"
+            raise rules.violation(msg)
+        return DuelUsePlan(rules, request, card, target)
+
+
+DUEL_CARD_RULE = DuelCardRule()
+
+
 @dataclass(frozen=True, slots=True)
 class InsightUsePlan:
     """Prepared physical 无中生有 use through the shared card-use entry."""
@@ -848,49 +1025,16 @@ class TrickCardRules(ClosedPlayRules):
         source_use: CardUseId,
         source_effect: CardEffectId,
     ) -> tuple[tuple[DuelSlash, ...], DamageOutcome]:
-        """Ask the two Duel participants in turn to actually play a Slash face.
+        """Ask the two Duel participants in turn to actually play a Slash face."""
 
-        Returns the Slashes actually played in play order and the typed damage
-        outcome dealt to the first participant who did not play. Each played
-        Slash is committed as ``CardOperation.PLAY`` into processing and
-        immediately settles to discard before the other participant decides.
-        The damage is one point of normal nature regardless of which Slash
-        face was played and ignores any armed Wine.
-        """
-
-        played: list[DuelSlash] = []
-        responder, other = target, user
-        while True:
-            response = await self.context.request_card(
-                CardRequest(
-                    player=responder,
-                    names=SLASH_FACES,
-                    operation=CardOperation.PLAY,
-                    prompt="是否打出一张【杀】响应【决斗】？",
-                    options_prompt="请选择要打出的【杀】",
-                    label_prefix="打出",
-                    reason="standard_military.tricks/duel_slash",
-                    commit_reason="standard_military.tricks/duel-play-Slash",
-                    purpose=ResponsePurpose.SLASH_PLAY,
-                    source_card=card,
-                    source_use=source_use,
-                    source_effect=source_effect,
-                    beneficiary=responder,
-                )
-            )
-            if response is None:
-                damage = await self._deal_production_damage(
-                    other, responder, 1, nature=DamageNature.NORMAL, card=card
-                )
-                return tuple(played), damage
-            chosen = response.logical.materials[0]
-            with open_committed_use(self.context, response, responder) as play_settlement:
-                play_use = play_settlement.use
-                await self._discard(
-                    chosen, responder, summary="Duel Slash played; settled to discard"
-                )
-            played.append(DuelSlash(responder, chosen, play_use))
-            responder, other = other, responder
+        return await resolve_duel_slashes(
+            self,
+            card,
+            user,
+            target,
+            source_use=source_use,
+            source_effect=source_effect,
+        )
 
     async def use_duel(self, user: PlayerId, card: CardId, target: PlayerId) -> TrickUseOutcome:
         """Commit 决斗 against one other living player and alternate Slash plays.
@@ -899,10 +1043,10 @@ class TrickCardRules(ClosedPlayRules):
         same nested before-effect 无懈可击 window as 无中生有. An effective
         outermost nullification cancels it without any Slash request or
         damage. Otherwise the target is asked first and the two participants
-        alternate optional plays of held physical Slash faces; the first who
-        does not play suffers one point of normal damage from the other, and
-        the Duel settles to discard after that damage (including any lethal
-        dying settlement) returns. No distance limit applies.
+        alternate optional plays of held Slash faces; the first who does not
+        play suffers one point of normal damage from the other, and the Duel
+        settles to discard after that damage (including any lethal dying
+        settlement) returns. No distance limit applies.
         """
 
         self._require_supported_table()
@@ -917,49 +1061,21 @@ class TrickCardRules(ClosedPlayRules):
         ):
             msg = "Duel target must be another living player with positive health"
             raise TrickRuleViolation(msg)
-        async with settle_card_use(
-            self.context,
-            player=user,
-            name=DUEL,
-            materials=(card,),
-            targets=(target,),
-            reason="standard_military.tricks/use-Duel",
-        ) as settlement:
-            played: tuple[DuelSlash, ...] = ()
-            damage: DamageOutcome | None = None
-            with settlement.effect(target=target) as effect:
-                canceled, nullifications = await self._resolve_nullification(effect)
-                if not canceled:
-                    played, damage = await self._resolve_duel_slashes(
-                        card,
-                        user,
-                        target,
-                        source_use=settlement.use.id,
-                        source_effect=effect.id,
-                    )
-            if canceled:
-                await self._discard(card, user, summary="Duel canceled; settled to discard")
-                return TrickUseOutcome(
-                    TrickUseStatus.NULLIFIED,
-                    user,
-                    (target,),
-                    settlement.committed,
-                    settlement.use,
-                    effects=(effect,),
-                    nullifications=nullifications,
-                )
-            await self._discard(card, user, summary="Duel resolved; settled to discard")
-            return TrickUseOutcome(
-                TrickUseStatus.DAMAGED,
-                user,
-                (target,),
-                settlement.committed,
-                settlement.use,
-                effects=(effect,),
-                nullifications=nullifications,
-                damage=damage,
-                duel_slashes=played,
-            )
+        execution = await use_card(
+            self,
+            UseCardRequest(
+                user=user,
+                name=DUEL,
+                materials=(card,),
+                targets=(target,),
+                reason="standard_military.tricks/use-Duel",
+            ),
+        )
+        outcome = execution.outcome
+        if not isinstance(outcome, TrickUseOutcome):
+            msg = "Duel card rule returned an unexpected outcome"
+            raise TrickRuleViolation(msg)
+        return outcome
 
     def _living_from(self, start: PlayerId) -> tuple[PlayerId, ...]:
         """Return living players in seat order starting at ``start``, wrapping."""
@@ -1943,6 +2059,7 @@ __all__ = [
     "BORROW_SWORD",
     "DISMANTLE",
     "DUEL",
+    "DUEL_CARD_RULE",
     "FIRE_ATTACK",
     "HARVEST",
     "INSIGHT",
@@ -1957,7 +2074,9 @@ __all__ = [
     "ArcheryUseOutcome",
     "AreaTrickUseOutcome",
     "BorrowSwordUseOutcome",
+    "DuelCardRule",
     "DuelSlash",
+    "DuelUsePlan",
     "FireAttackUseOutcome",
     "ForcedSlash",
     "HarvestTargetOutcome",
