@@ -97,25 +97,30 @@
     {
       "id": "review.delayed-tricks",
       "obligation": "timing:delayed-trick-judgment",
-      "constraint": "Delayed tricks in the judgment area are resolved in reverse placement order; judgment reveal/discard, result modification, skip effects and lightning relocation must follow the baseline. A delayed trick whose placement target died during its nested nullification window settles to discard instead of entering that departed character's judge zone.",
-      "source_locator": "bahamut-2018.3-16 sn=118 G 判定事件；sn=122 閃電/樂不思蜀/兵糧寸斷",
+      "constraint": "Delayed tricks in the judgment area are resolved in reverse placement order; judgment reveal/discard, result modification, skip effects and lightning relocation must follow the baseline. A delayed trick whose placement target died during its nested nullification window settles to discard instead of entering that departed character's judge zone. A terminal victory during judge-phase nullification, judgment, or delayed-card movement stops all later judgment/result/skip work and leaves already-moved cards as factual without opening post-terminal events.",
+      "source_locator": "bahamut-2018.3-16 sn=118 G 判定事件、O 即時終局；sn=122 閃電/樂不思蜀/兵糧寸斷",
       "implementation": [
         "sgs.rules.standard_military.delayed:DelayedTrickUsePlan.resolve",
         "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
-        "sgs.rules.standard_military.phases:TurnPhaseRules"
+        "sgs.rules.standard_military.phases:TurnPhaseRules",
+        "sgs.rules.domain.judgment:perform_judgment"
       ],
       "evidence_tests": [
         "tests/test_rule_post_nullification_revalidation.py::test_delayed_trick_does_not_enter_dead_target_judge_zone",
         "tests/test_standard_military_delayed_tricks.py::test_multiple_delayed_tricks_judge_in_reverse_placement_order",
         "tests/test_standard_military_delayed_tricks.py::test_indulgence_judge_phase_non_heart_skips_play_and_heart_does_not",
         "tests/test_standard_military_delayed_tricks.py::test_canceled_lightning_moves_to_next_legal_judge_zone_or_discards",
-        "tests/test_standard_military_delayed_tricks.py::test_judge_phase_failed_nullification_chain_judges_normally_and_records_chain"
+        "tests/test_standard_military_delayed_tricks.py::test_judge_phase_failed_nullification_chain_judges_normally_and_records_chain",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_judgment_stops_card_and_skip_work",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_judge_nullification_stops_before_judgment",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_discard_stops_phase_skip"
       ],
       "status": "evidence_insufficient",
-      "note": "The production slice covers reverse order, result checks, skip and lightning movement, but judgment-result modification windows and multi-version interactions are not fully audited/frozen. Placement now revalidates the target after its nested nullification chain and returns UNAVAILABLE to discard the card if the target left play; judgment-phase target revalidation remains covered separately.",
+      "note": "The production slice covers reverse order, result checks, skip and lightning movement, but judgment-result modification windows and multi-version interactions are not fully audited/frozen. Placement revalidates the target after its nested nullification chain and returns UNAVAILABLE if it left play. Judge-phase resolution now checks terminal closure after nullification, after judgment, and after the delayed card's discard move: it performs no judgment after closure, leaves a revealed terminal judgment card in processing instead of discarding it, does not schedule a phase skip after terminal movement, and emits no delayed_trick.resolved event.",
       "remaining": [
         "Formal judgment modification windows and interaction with retrial skills.",
-        "Complete delayed-trick target/placement legality across expanded skills."
+        "Complete delayed-trick target/placement legality across expanded skills.",
+        "Other cards and skills that trigger on judgment or card movement during a terminal closure need equivalent narrow audit beyond this delayed-trick slice."
       ]
     },
     {
@@ -697,11 +702,12 @@
       "obligation": null,
       "category": "framework-invariant",
       "constraint": "Terminal settlement closure is a generic runtime profile used by domain damage without importing concrete identity rules; new wrappers retain the profile bundle.",
-      "source_locator": "project layering contract and sn=118 O immediate game end",
+      "source_locator": "project layering contract and bahamut-2018.3-16 sn=118 O immediate game end",
       "implementation": [
         "sgs.rules.domain.context_profiles:ContextProfiles",
         "sgs.rules.domain.context_profiles:register_settlement_boundary",
         "sgs.rules.domain.context_profiles:settlement_is_closed",
+        "sgs.rules.domain.judgment:perform_judgment",
         "sgs.rules.standard_military.play:ClosedPlayRules._move_cards",
         "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment"
       ],
@@ -712,10 +718,13 @@
         "tests/test_standard_military_identity_rules.py::test_run_game_stops_on_lethal_lightning_identity_victory",
         "tests/test_standard_military_identity_rules.py::test_run_game_stops_immediately_after_terminal_play_action",
         "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_outer_slash_discard",
-        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_nullification_stops_chain_and_outer_cleanup"
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_nullification_stops_chain_and_outer_cleanup",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_judgment_stops_card_and_skip_work",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_judge_nullification_stops_before_judgment",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_discard_stops_phase_skip"
       ],
       "status": "fixed_deviation",
-      "note": "Production registers the settlement boundary in the typed runtime profile bundle; domain damage checks it before and after dying while remaining independent of identity mode. Shared card movement now refuses post-terminal movement as a whole, and delayed-trick resolution suppresses its public completion event after terminal closure; supported Slash, Duel, area-trick and Lightning paths leave committed cards in processing or judge zones without opening new events after identity.victory.",
+      "note": "Production registers the settlement boundary in the typed runtime profile bundle; domain damage checks it before and after dying while remaining independent of identity mode. Shared card movement refuses post-terminal movement, and domain judgment now rejects post-terminal entry and leaves a terminal judgment card in processing after its event. Delayed-trick resolution checks closure after nullification, judgment and its discard event, suppressing post-terminal result/skip work and delayed_trick.resolved; supported Slash, Duel, area-trick, Lightning and delayed-trick paths leave committed cards in processing or judge zones without opening new events after identity.victory.",
       "remaining": []
     }
   ],

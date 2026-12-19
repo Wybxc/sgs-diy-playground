@@ -8,7 +8,9 @@ from sgs.contracts.ids import PlayerId, SkillId
 from sgs.engine.state import Card, ZoneKind, ZoneRef
 
 from .cards import describe
+from .context_profiles import settlement_is_closed
 from .deck import DECK, DISCARD, ensure_deck_has_card
+from .errors import RuleViolation
 
 if TYPE_CHECKING:
     from .context import RuleContext
@@ -27,6 +29,9 @@ async def perform_judgment(
 
     engine = ctx._engine
     state = engine.state
+    if settlement_is_closed(engine):
+        msg = "judgment settlement is closed after game termination"
+        raise RuleViolation(msg)
     with ctx.resolutions.frame("judgment"):
         await ensure_deck_has_card(ctx, source_skill=source_skill)
         card_id = state.cards_in(DECK)[0]
@@ -56,6 +61,8 @@ async def perform_judgment(
                 "heart": card.suit == "heart",
             },
         )
+        if settlement_is_closed(engine):
+            return card
         await engine.move_cards(
             (card_id,),
             DISCARD,

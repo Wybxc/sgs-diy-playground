@@ -515,6 +515,18 @@ async def resolve_delayed_trick_judgment(
         effect = ledger.open_effect(effect_use, target=player, order=0, resolution=frame.id)
         canceled, nullifications = await resolve_nullification(rules, effect)
         ledger.close_effect(effect)
+    if settlement_is_closed(rules.runtime):
+        return DelayedTrickResolution(
+            card=card,
+            name=spec.name,
+            player=player,
+            judgment=None,
+            judgment_suit=None,
+            judgment_rank=None,
+            skipped_phase=None,
+            skipped_phase_id=None,
+            nullifications=nullifications,
+        )
     if canceled:
         moved_to: PlayerId | None = None
         if spec.is_lightning:
@@ -586,6 +598,18 @@ async def resolve_delayed_trick_judgment(
             nullifications=nullifications,
         )
     judgment = await rules.context.judge(player, reason=f"【{spec.name}】判定")
+    if settlement_is_closed(rules.runtime):
+        return DelayedTrickResolution(
+            card=card,
+            name=spec.name,
+            player=player,
+            judgment=judgment.id,
+            judgment_suit=judgment.suit,
+            judgment_rank=judgment.rank,
+            skipped_phase=None,
+            skipped_phase_id=None,
+            nullifications=nullifications,
+        )
     skipped = False
     skipped_phase_id: int | None = None
     damage: DamageOutcome | None = None
@@ -632,7 +656,7 @@ async def resolve_delayed_trick_judgment(
                 _remember_delayed_use(rules.runtime, card, effect_use.id)
                 summary = f"【{spec.name}】判定为{describe(judgment)}，移动到下一名合法目标"
     else:
-        skipped = judgment.suit != spec.avoids_skip_suit
+        should_skip = judgment.suit != spec.avoids_skip_suit
         await rules._move_cards(
             (card,),
             ZoneRef(ZoneKind.DISCARD),
@@ -640,7 +664,10 @@ async def resolve_delayed_trick_judgment(
             actor=player,
         )
         _forget_delayed_use(rules.runtime, card)
-        if skipped:
+        if settlement_is_closed(rules.runtime):
+            skipped = False
+        elif should_skip:
+            skipped = True
             skip_phase = spec.skip_phase
             if skip_phase is None:
                 msg = f"delayed trick {spec.name!r} has no configured skip phase"
@@ -655,6 +682,7 @@ async def resolve_delayed_trick_judgment(
                 raise rules.violation(str(error)) from None
             summary = f"【{spec.name}】判定为{describe(judgment)}，跳过{skip_phase}阶段"
         else:
+            skipped = False
             summary = f"【{spec.name}】判定为{describe(judgment)}，不跳过{spec.skip_phase}阶段"
     if not settlement_is_closed(rules.runtime):
         await rules.runtime.dispatch(
