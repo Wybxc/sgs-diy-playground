@@ -367,9 +367,10 @@
     {
       "id": "review.dying-order",
       "obligation": "timing:dying-interruption",
-      "constraint": "Dying windows start at the current turn player in historical order; a committed rescue that leaves the target still dying restarts the next window from that responder and stops at the current turn player's predecessor rather than wrapping back to earlier responders; physical 桃 may rescue the target and only the dying player may use method-2 酒 on self. A terminal victory triggered during rescue commitment, recovery, or rescue-card settlement stops remaining rescue/card movement while preserving an already completed recovery as fact.",
+      "constraint": "Dying windows start at the current turn player in historical order; a committed rescue that leaves the target still dying restarts the next window from that responder and stops at the current turn player's predecessor rather than wrapping back to earlier responders; physical 桃 may rescue the target and only the dying player may use method-2 酒 on self. A terminal victory triggered during rescue commitment, recovery, or rescue-card settlement stops remaining rescue/card movement while preserving an already completed recovery as fact; a dying entry invoked after closure opens no dying.enter event and returns aborted_by_terminal.",
       "source_locator": "bahamut-2018.3-16 sn=118 N、O；sn=121 桃/酒",
       "implementation": [
+        "sgs.rules.domain.dying:resolve_dying",
         "sgs.rules.standard_military.dying:resolve_basic_dying"
       ],
       "evidence_tests": [
@@ -381,10 +382,12 @@
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_dying_rescue_heal_stops_rescue_discard",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_rescue_commit_does_not_confirm_target_death",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_dying_enter_skips_rescue_requests",
-        "tests/test_rule_dying_response_window.py::test_rescue_restarts_at_rescuer_and_stops_at_current_players_predecessor"
+        "tests/test_rule_dying_response_window.py::test_rescue_restarts_at_rescuer_and_stops_at_current_players_predecessor",
+        "tests/test_rule_dying_terminal_entry.py::test_production_dying_entry_after_terminal_emits_no_event_and_reports_aborted",
+        "tests/test_rule_dying_terminal_entry.py::test_fixture_dying_stops_after_terminal_during_entry_event"
       ],
       "status": "fixed_deviation",
-      "note": "Production rescue order, physical/self-wine and converted Peach responses are covered by existing and new tests; only narrow physical/Peach/Wine rescue is claimed. Because baseline damage floors health at zero, an overflow lethal hit enters dying at zero and one Peach/self-Wine restores survival instead of requiring multiple rescue cards. After a rescue that still leaves the target at nonpositive health, the next window now runs from the rescuer through the current turn player's predecessor only; previously it wrapped through the earlier seats and could ask the current player again for an extra Peach. A terminal dying.enter event prevents the rescue loop from opening any window; rescue also rechecks terminal closure after commitment, recovery and rescue-card movement: a terminal event during recovery records the factual recovery but leaves the committed card in processing and opens no later event. If terminal closure interrupts dying before either resolution, the target remains alive at nonpositive health and the outcome marks aborted_by_terminal instead of confirming a new death.",
+      "note": "Production rescue order, physical/self-wine and converted Peach responses are covered by existing and new tests; only narrow physical/Peach/Wine rescue is claimed. Because baseline damage floors health at zero, an overflow lethal hit enters dying at zero and one Peach/self-Wine restores survival instead of requiring multiple rescue cards. After a rescue that still leaves the target at nonpositive health, the next window now runs from the rescuer through the current turn player's predecessor only; previously it wrapped through the earlier seats and could ask the current player again for an extra Peach. A terminal dying.enter event prevents the rescue loop from opening any window; a direct dying call after settlement closure now opens no dying.enter event and returns the typed aborted outcome. The default fixture resolver also checks closure before entry and around its rescue loop rather than continuing to offers/death cleanup after terminal closure. Rescue also rechecks terminal closure after commitment, recovery and rescue-card movement: a terminal event during recovery records the factual recovery but leaves the committed card in processing and opens no later event. If terminal closure interrupts dying before either resolution, the target remains alive at nonpositive health and the outcome marks aborted_by_terminal instead of confirming a new death.",
       "remaining": [
         "Rescue skills, dying-skill opportunities and the full separate enter/dying/after timings are not implemented.",
         "Nested lethal damage during rescue windows is not comprehensively tested."

@@ -125,6 +125,16 @@ async def resolve_dying(
 
     engine = ctx._engine
     state = engine.state
+    if settlement_is_closed(engine):
+        return DyingOutcome(
+            target,
+            source,
+            state.players[target].health,
+            (),
+            died=not state.players[target].alive,
+            health_after=state.players[target].health,
+            aborted_by_terminal=state.players[target].alive and state.players[target].health <= 0,
+        )
     entered_at = state.players[target].health
     rescues: list[DyingRescue] = []
     await engine.dispatch(
@@ -134,10 +144,16 @@ async def resolve_dying(
         summary=f"{state.players[target].name} 濒死",
         payload={"target": int(target), "health": state.players[target].health},
     )
-    while state.players[target].alive and state.players[target].health <= 0:
+    while (
+        state.players[target].alive
+        and state.players[target].health <= 0
+        and not settlement_is_closed(engine)
+    ):
         healed_in_pass = False
         order = [target, *(pid for pid in state.players if pid != target)]
         for rescuer in order:
+            if settlement_is_closed(engine):
+                break
             if state.players[target].health > 0:
                 break
             if not state.players[rescuer].alive:
@@ -174,7 +190,7 @@ async def resolve_dying(
         if not healed_in_pass:
             break
 
-    if state.players[target].alive:
+    if state.players[target].alive and not settlement_is_closed(engine):
         await die(ctx, target, source)
     return DyingOutcome(
         target,
@@ -183,6 +199,11 @@ async def resolve_dying(
         tuple(rescues),
         died=not state.players[target].alive,
         health_after=state.players[target].health,
+        aborted_by_terminal=(
+            settlement_is_closed(engine)
+            and state.players[target].alive
+            and state.players[target].health <= 0
+        ),
     )
 
 

@@ -76,6 +76,16 @@ async def resolve_basic_dying(
     if state.players[target].health > 0:
         msg = "dying settlement cannot start above zero health"
         raise RuleViolation(msg)
+    if settlement_is_closed(engine):
+        return DyingOutcome(
+            target=target,
+            source=source,
+            entered_at_health=state.players[target].health,
+            rescues=(),
+            died=False,
+            health_after=state.players[target].health,
+            aborted_by_terminal=True,
+        )
     current = living_turn_anchor(state)
     if current is None:
         msg = "dying settlement requires a living current turn player as response anchor"
