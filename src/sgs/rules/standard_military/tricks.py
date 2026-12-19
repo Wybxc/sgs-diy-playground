@@ -756,7 +756,7 @@ async def resolve_duel_slashes(
     *,
     source_use: CardUseId,
     source_effect: CardEffectId,
-) -> tuple[tuple[DuelSlash, ...], DamageOutcome]:
+) -> tuple[tuple[DuelSlash, ...], DamageOutcome | None]:
     """Ask the two Duel participants in turn to actually play a Slash face.
 
     Returns the Slashes actually played in play order and the typed damage
@@ -769,9 +769,16 @@ async def resolve_duel_slashes(
 
     played: list[DuelSlash] = []
     responder, other = target, user
+    state = rules._state
     while True:
         required = rules.context.queries.duel_slash_count(other)
         for _ in range(required):
+            if (
+                settlement_is_closed(rules.runtime)
+                or not _is_living_positive(state, responder)
+                or not _is_living_positive(state, other)
+            ):
+                return tuple(played), None
             response = await rules.context.request_card(
                 CardRequest(
                     player=responder,
@@ -790,6 +797,12 @@ async def resolve_duel_slashes(
                 )
             )
             if response is None:
+                if (
+                    settlement_is_closed(rules.runtime)
+                    or not _is_living_positive(state, responder)
+                    or not _is_living_positive(state, other)
+                ):
+                    return tuple(played), None
                 damage = await rules._deal_production_damage(
                     other, responder, 1, nature=DamageNature.NORMAL, card=card
                 )
@@ -803,6 +816,12 @@ async def resolve_duel_slashes(
                     summary="Duel Slash played; settled to discard",
                 )
             played.append(DuelSlash(responder, chosen, play_use))
+            if (
+                settlement_is_closed(rules.runtime)
+                or not _is_living_positive(state, responder)
+                or not _is_living_positive(state, other)
+            ):
+                return tuple(played), None
         responder, other = other, responder
 
 
@@ -962,6 +981,11 @@ def _target_has_area_card(state: GameState, target: PlayerId) -> bool:
     )
 
 
+def _is_living_positive(state: GameState, player: PlayerId) -> bool:
+    member = state.players.get(player)
+    return member is not None and member.alive and member.health > 0
+
+
 async def choose_target_area_card(
     rules: ClosedPlayRules, user: PlayerId, target: PlayerId, *, prompt: str, reason: str
 ) -> tuple[CardId, TrickCardArea] | None:
@@ -1041,6 +1065,16 @@ async def resolve_area_trick(
         if canceled:
             outcome = AreaTrickUseOutcome(
                 TrickUseStatus.NULLIFIED,
+                user,
+                (target,),
+                settlement.committed,
+                settlement.use,
+                (effect,),
+                nullifications=nullifications,
+            )
+        elif settlement_is_closed(rules.runtime) or not _is_living_positive(rules._state, target):
+            outcome = AreaTrickUseOutcome(
+                TrickUseStatus.UNAVAILABLE,
                 user,
                 (target,),
                 settlement.committed,
@@ -1440,6 +1474,16 @@ class FireAttackUsePlan:
             if canceled:
                 outcome = FireAttackUseOutcome(
                     TrickUseStatus.NULLIFIED,
+                    user,
+                    (target,),
+                    settlement.committed,
+                    settlement.use,
+                    (effect,),
+                    nullifications=nullifications,
+                )
+            elif settlement_is_closed(rules.runtime) or not _is_living_positive(state, target):
+                outcome = FireAttackUseOutcome(
+                    TrickUseStatus.UNAVAILABLE,
                     user,
                     (target,),
                     settlement.committed,
@@ -2429,7 +2473,12 @@ class DuelUsePlan:
         damage: DamageOutcome | None = None
         with settlement.effect(target=target) as effect:
             canceled, nullifications = await resolve_nullification(rules, effect)
-            if not canceled:
+            if (
+                not canceled
+                and not settlement_is_closed(rules.runtime)
+                and _is_living_positive(rules._state, user)
+                and _is_living_positive(rules._state, target)
+            ):
                 played, damage = await resolve_duel_slashes(
                     rules,
                     self.card,
@@ -2451,7 +2500,7 @@ class DuelUsePlan:
             )
         await rules._discard(self.card, user, summary="Duel resolved; settled to discard")
         return TrickUseOutcome(
-            TrickUseStatus.DAMAGED,
+            TrickUseStatus.DAMAGED if damage is not None else TrickUseStatus.UNAVAILABLE,
             user,
             (target,),
             settlement.committed,
@@ -2684,7 +2733,7 @@ class TrickCardRules(ClosedPlayRules):
         *,
         source_use: CardUseId,
         source_effect: CardEffectId,
-    ) -> tuple[tuple[DuelSlash, ...], DamageOutcome]:
+    ) -> tuple[tuple[DuelSlash, ...], DamageOutcome | None]:
         """Ask the two Duel participants in turn to actually play a Slash face."""
 
         return await resolve_duel_slashes(

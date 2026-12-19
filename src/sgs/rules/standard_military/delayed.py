@@ -118,6 +118,7 @@ class DelayedTrickUseStatus(StrEnum):
 
     PLACED = "placed"
     NULLIFIED = "nullified"
+    UNAVAILABLE = "unavailable"
 
 
 @dataclass(frozen=True, slots=True)
@@ -126,7 +127,10 @@ class DelayedTrickUseOutcome:
 
     ``destination`` is the judge-zone owner receiving the physical card: the
     request target for a placed card, the relocated next legal target for a
-    canceled 闪电, or ``None`` when a canceled card settled to discard.
+    canceled 闪电, or ``None`` when a canceled card settled to discard. An
+    ``UNAVAILABLE`` use means the target left play or settlement closed during
+    the nested nullification window, so the card settled to discard instead of
+    entering a departed character's judge zone.
     """
 
     status: DelayedTrickUseStatus
@@ -329,6 +333,27 @@ class DelayedTrickUsePlan:
                 effects=(effect,),
                 nullifications=nullifications,
                 destination=destination,
+            )
+        target_state = rules._state.players.get(target)
+        if settlement_is_closed(rules.runtime) or (
+            target_state is None or not target_state.alive or target_state.health <= 0
+        ):
+            await rules._discard(
+                card,
+                user,
+                summary=f"{self.spec.reason_prefix} target left play; settled to discard",
+            )
+            _forget_delayed_use(rules.runtime, card)
+            return DelayedTrickUseOutcome(
+                status=DelayedTrickUseStatus.UNAVAILABLE,
+                user=user,
+                target=target,
+                card=card,
+                committed=settlement.committed,
+                use=settlement.use,
+                effects=(effect,),
+                nullifications=nullifications,
+                destination=None,
             )
         await rules._move_cards(
             (card,),

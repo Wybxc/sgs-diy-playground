@@ -96,20 +96,22 @@
     {
       "id": "review.delayed-tricks",
       "obligation": "timing:delayed-trick-judgment",
-      "constraint": "Delayed tricks in the judgment area are resolved in reverse placement order; judgment reveal/discard, result modification, skip effects and lightning relocation must follow the baseline.",
+      "constraint": "Delayed tricks in the judgment area are resolved in reverse placement order; judgment reveal/discard, result modification, skip effects and lightning relocation must follow the baseline. A delayed trick whose placement target died during its nested nullification window settles to discard instead of entering that departed character's judge zone.",
       "source_locator": "bahamut-2018.3-16 sn=118 G 判定事件；sn=122 閃電/樂不思蜀/兵糧寸斷",
       "implementation": [
+        "sgs.rules.standard_military.delayed:DelayedTrickUsePlan.resolve",
         "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
         "sgs.rules.standard_military.phases:TurnPhaseRules"
       ],
       "evidence_tests": [
+        "tests/test_rule_post_nullification_revalidation.py::test_delayed_trick_does_not_enter_dead_target_judge_zone",
         "tests/test_standard_military_delayed_tricks.py::test_multiple_delayed_tricks_judge_in_reverse_placement_order",
         "tests/test_standard_military_delayed_tricks.py::test_indulgence_judge_phase_non_heart_skips_play_and_heart_does_not",
         "tests/test_standard_military_delayed_tricks.py::test_canceled_lightning_moves_to_next_legal_judge_zone_or_discards",
         "tests/test_standard_military_delayed_tricks.py::test_judge_phase_failed_nullification_chain_judges_normally_and_records_chain"
       ],
       "status": "evidence_insufficient",
-      "note": "The production slice covers reverse order, result checks, skip and lightning movement, but judgment-result modification windows and multi-version interactions are not fully audited/frozen.",
+      "note": "The production slice covers reverse order, result checks, skip and lightning movement, but judgment-result modification windows and multi-version interactions are not fully audited/frozen. Placement now revalidates the target after its nested nullification chain and returns UNAVAILABLE to discard the card if the target left play; judgment-phase target revalidation remains covered separately.",
       "remaining": [
         "Formal judgment modification windows and interaction with retrial skills.",
         "Complete delayed-trick target/placement legality across expanded skills."
@@ -321,19 +323,21 @@
     {
       "id": "review.card.area-tricks",
       "obligation": "card-rule:过河拆桥",
-      "constraint": "过河拆桥 and 顺手牵羊 may choose one card from the target's zones, including a public card in the judgment zone; hand cards stay hidden while equipment and judgment cards are public options.",
-      "source_locator": "bahamut-2018.3-16 sn=122 過河拆橋／順手牽羊",
+      "constraint": "过河拆桥 and 顺手牵羊 may choose one card from the target's zones, including a public card in the judgment zone; hand cards stay hidden while equipment and judgment cards are public options. If the target dies during the nested nullification window, revalidation returns UNAVAILABLE without selecting a departed character's card.",
+      "source_locator": "bahamut-2018.3-16 sn=122 過河拆橋／順手牽羊；sn=118 O 死亡後不再參與結算",
       "implementation": [
         "sgs.rules.standard_military.tricks:choose_target_area_card",
         "sgs.rules.standard_military.tricks:AreaTargetCardRule",
-        "sgs.rules.standard_military.tricks:require_area_trick_target"
+        "sgs.rules.standard_military.tricks:require_area_trick_target",
+        "sgs.rules.standard_military.tricks:resolve_area_trick"
       ],
       "evidence_tests": [
         "tests/test_standard_military_tricks.py::test_area_tricks_can_choose_public_judgment_frame_card",
-        "tests/test_standard_military_tricks.py::test_dismantle_can_discard_target_equipment_card_with_public_label"
+        "tests/test_standard_military_tricks.py::test_dismantle_can_discard_target_equipment_card_with_public_label",
+        "tests/test_rule_post_nullification_revalidation.py::test_area_trick_reports_unavailable_when_target_dies_during_nullification"
       ],
       "status": "fixed_deviation",
-      "note": "Both cards previously limited target zones to hand and equipment despite the source/manifest wording. The target qualification, action proposal, and public choice now include judgment-area cards; moving them preserves material conservation and uses the public card face label.",
+      "note": "Both cards previously limited target zones to hand and equipment despite the source/manifest wording. The target qualification, action proposal, and public choice now include judgment-area cards; moving them preserves material conservation and uses the public card face label. Resolution also rechecks that the target is still living after nullification instead of continuing into a dead character's now-empty zones.",
       "remaining": [
         "Other unimplemented card/general content (for example 丈八蛇矛 and 木牛流马) is outside this narrow fix; no formal card coverage is claimed."
       ]
@@ -379,6 +383,47 @@
       "remaining": [
         "Automatic trigger-stack integration for 八卦阵 and other optional equipment skills remains outside this narrow response-offer slice.",
         "Judgment modification windows and formal probability/randomness contracts are still candidate obligations."
+      ]
+    },
+    {
+      "id": "review.card.duel",
+      "obligation": "card-rule:决斗",
+      "constraint": "Duel revalidates both participants after its nested nullification window and before every required Slash or damage step; if either participant dies or terminal settlement closes, no further response or damage is requested and the outcome is UNAVAILABLE, while the committed Duel still settles to discard in a nonterminal game.",
+      "source_locator": "bahamut-2018.3-16 sn=118 O；sn=122 決鬥；sn=112 逐步檢查可執行操作",
+      "implementation": [
+        "sgs.rules.standard_military.tricks:resolve_duel_slashes",
+        "sgs.rules.standard_military.tricks:DuelUsePlan.resolve"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_post_nullification_revalidation.py::test_duel_does_not_damage_target_killed_during_nested_nullification",
+        "tests/test_standard_military_tricks.py::test_duel_lethal_damage_enters_production_dying_and_still_discards_duel",
+        "tests/test_standard_military_tricks.py::test_duel_target_without_slash_face_takes_one_normal_damage_and_duel_discards"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously Duel trusted commit-time participant liveness: a target killed during nested nullification proceeded to the no-Slash damage path and raised while attempting to damage a dead character. Both post-nullification and per-turn checks now stop with UNAVAILABLE or completed played-Slash records and no illegal damage.",
+      "remaining": [
+        "Other simultaneous skills/cards changing Duel participants between a request and its response are covered only by the narrow checks and tests above.",
+        "Official conversion/count interactions and multi-version Duel clauses remain outside this source-grounded fix."
+      ]
+    },
+    {
+      "id": "review.card.fire-attack",
+      "obligation": "card-rule:火攻",
+      "constraint": "火攻 revalidates that its target remains living after the nested nullification window; death or terminal closure returns UNAVAILABLE without revealing, discarding or damaging, distinct from an alive target whose hand was emptied by nullification exchange (NO_CARD).",
+      "source_locator": "bahamut-2018.3-16 sn=118 O；sn=122 火攻；sn=112 逐步檢查可執行操作",
+      "implementation": [
+        "sgs.rules.standard_military.tricks:FireAttackUsePlan.resolve"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_post_nullification_revalidation.py::test_fire_attack_reports_unavailable_when_target_dies_during_nullification",
+        "tests/test_standard_military_tricks.py::test_fire_attack_reports_no_card_when_failed_nullification_emptied_target_hand",
+        "tests/test_standard_military_tricks.py::test_fire_attack_reveals_target_card_and_discards_same_suit_for_fire_damage"
+      ],
+      "status": "fixed_deviation",
+      "note": "火攻 previously fell through to an empty-hand outcome or dead-target choice when the target died during nullification. It now checks live participation and terminal closure first, returning UNAVAILABLE without any reveal, discard or damage decision; the alive-but-emptied NO_CARD path is preserved.",
+      "remaining": [
+        "Target hand changes caused by arbitrary skills between reveal and matching-suit discard are only validated at the existing card-ownership checks.",
+        "Formal fire-damage timing and generalized target-mutation rules remain candidate obligations."
       ]
     },
     {
