@@ -17,7 +17,8 @@ This implements the source-aligned rescue order distilled from Bahamut
   table, reveals the role and checks immediate terminal victory before the
   shared low-level ``die`` cleanup; terminal victory stops all further
   settlement and cleanup, while a continuing game performs leave-field
-  cleanup and then identity rewards/penalties.
+  cleanup and identity rewards/penalties before the shared post-cleanup
+  ``death`` event.
 
 No rescuer skills, other cards or general injury-source skills participate.
 This is a production rules slice, not a complete dying contract and not
@@ -176,9 +177,22 @@ async def resolve_basic_dying(
             confirmed.append(confirmation)
             return confirmation is None or confirmation.victory is None
 
-        await die(ctx, target, source, before_cleanup=confirm_before_cleanup)
-        if confirmed and confirmed[0] is not None and confirmed[0].victory is None:
-            await settle_identity_death(ctx, confirmed[0])
+        async def settle_after_cleanup(
+            death_ctx: RuleContext,
+            deceased: PlayerId,
+            killer: PlayerId | None,
+        ) -> None:
+            del deceased, killer
+            if confirmed and confirmed[0] is not None and confirmed[0].victory is None:
+                await settle_identity_death(death_ctx, confirmed[0])
+
+        await die(
+            ctx,
+            target,
+            source,
+            before_cleanup=confirm_before_cleanup,
+            after_cleanup=settle_after_cleanup,
+        )
     return DyingOutcome(
         target=target,
         source=source,

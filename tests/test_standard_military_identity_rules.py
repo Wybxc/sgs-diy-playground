@@ -243,8 +243,8 @@ def test_killing_a_rebel_draws_top_three_after_death_and_records_settlement(
 
     events = _events(recorder)
     timings = [event.timing for event in events]
-    assert timings.index("death") < timings.index("cards_drawn")
     assert timings.index("cards_drawn") < timings.index(IDENTITY_DEATH_EVENT)
+    assert timings.index(IDENTITY_DEATH_EVENT) < timings.index("death")
     settled = next(event for event in events if event.timing == IDENTITY_DEATH_EVENT)
     assert settled.targets == (P4,) and settled.actor == killer
     assert settled.payload["deceased"] == int(P4)
@@ -255,6 +255,39 @@ def test_killing_a_rebel_draws_top_three_after_death_and_records_settlement(
     assert settled.payload["discarded"] == [] and settled.payload["recoveries"] == []
     assert "victory" not in settled.payload
     assert IDENTITY_VICTORY_EVENT not in timings
+
+
+def test_nonterminal_death_cleans_then_rewards_before_death_after_event() -> None:
+    runtime, _rules, recorder, ids = _identity_runtime({1: (DUEL,), 4: (INSIGHT,)})
+    state = runtime.state
+    duel, held_insight = ids[1][0], ids[4][0]
+    runtime.change_health(P4, -3, reason="test setup")
+    enter_play(runtime, P1, 1)
+
+    drive(runtime, TrickCardRules(runtime).use_duel(P1, duel, P4))
+
+    assert not state.players[P4].alive
+    assert len(state.hand(P1)) == 3
+    events = _events(recorder)
+    cleanup = next(
+        event
+        for event in events
+        if event.timing == "cards_moved"
+        and event.payload.get("reason") == "死亡角色弃置手牌、装备区与判定区牌"
+    )
+    reward = next(event for event in events if event.timing == "cards_drawn")
+    revealed = next(event for event in events if event.timing == IDENTITY_DEATH_EVENT)
+    death_after = next(event for event in events if event.timing == "death")
+    damage_after = next(event for event in events if event.timing == "damage.after")
+    assert cleanup.seq < reward.seq < revealed.seq < death_after.seq < damage_after.seq
+    assert cleanup.parent == reward.parent == revealed.parent == death_after.parent
+    assert damage_after.parent == death_after.parent
+    assert damage_after.actor == P1 and damage_after.targets == (P4,)
+    assert damage_after.payload["alive"] is False
+    assert [int(card) for card in state.cards_in(ZoneRef(ZoneKind.DISCARD))] == [
+        int(held_insight),
+        int(duel),
+    ]
 
 
 def test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_recovery() -> None:

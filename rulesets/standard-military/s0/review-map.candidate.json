@@ -434,7 +434,7 @@
     {
       "id": "review.death-terminal",
       "obligation": "timing:death-and-terminal",
-      "constraint": "On death, identity confirmation and immediate victory check occur before death-time skills, leave-field cleanup and rewards/penalties. Terminal victory stops all further settlement; nonterminal death performs cleanup/rewards then resumes outer damage with damage.after.",
+      "constraint": "On death, identity confirmation and immediate victory check occur before death-time skills, leave-field cleanup and rewards/penalties. Terminal victory stops all further settlement. On nonterminal death, leave-field card and mark cleanup precede non-self identity rewards/penalties, which finish before the shared post-cleanup death event and resumed outer damage.after.",
       "source_locator": "bahamut-2018.3-16 sn=118 O 確認身份前／死亡時／離場前／死亡後；sn=112 插入結算",
       "implementation": [
         "sgs.rules.standard_military.identity:confirm_identity_death",
@@ -448,10 +448,11 @@
         "tests/test_standard_military_identity_rules.py::test_lord_killing_last_threat_ends_before_reward_or_leave_cleanup",
         "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_chained_damage_propagation",
         "tests/test_standard_military_identity_rules.py::test_dead_lord_with_sole_surviving_renegade_gives_renegade_victory",
+        "tests/test_standard_military_identity_rules.py::test_nonterminal_death_cleans_then_rewards_before_death_after_event",
         "tests/test_rule_chain_semantics.py::test_nonterminal_death_clears_dead_players_marks_but_keeps_living_marks"
       ],
       "status": "fixed_deviation",
-      "note": "Previously rewards/penalties ran before victory, dead cards were discarded before terminal detection, and damage.after could follow a terminal identity victory. The new death gate marks the target dead, checks identity/victory first, skips cleanup/rewards/damage.after on terminal victory, and performs own-mark cleanup at nonterminal leave-field cleanup.",
+      "note": "Previously rewards/penalties ran before victory, dead cards were discarded before terminal detection, damage.after could follow a terminal identity victory, and nonterminal identity consequences ran only after the shared death event. The death gate marks the target dead and checks identity/victory before cleanup, skips cleanup/rewards/death/damage.after on terminal victory, and on the continuing path performs card/mark cleanup, identity consequences and identity.death_settled before the shared death event and resumed damage.after.",
       "remaining": [
         "Death-time and death-after skill windows are still represented only by the low-level death event after cleanup; formal skill windows are unimplemented.",
         "Marks granted to other players by a dead player's skills are not yet source-attributed for cleanup.",
@@ -461,7 +462,7 @@
     {
       "id": "review.death-consequences-mode",
       "obligation": "mode:eight-player:death-consequences",
-      "constraint": "After nonterminal identity death, a killer of a rebel draws three cards through the shared refill rule, and a lord killing a loyalist discards hand/equipment with normal equipment-loss recovery; a terminal victory reaches neither consequence.",
+      "constraint": "After nonterminal identity death, leave-field cleanup finishes before a killer of a rebel draws three cards through the shared refill rule or a lord killing a loyalist discards hand/equipment with normal equipment-loss recovery, and those consequences settle before the shared post-cleanup death event; a terminal victory reaches neither cleanup nor consequence.",
       "source_locator": "bahamut-2018.3-16 sn=118 O 離場前Ⅱ；sn=112 牌堆操作規則",
       "implementation": [
         "sgs.rules.standard_military.identity:settle_identity_death",
@@ -472,10 +473,11 @@
         "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_recovery",
         "tests/test_standard_military_identity_rules.py::test_rebel_reward_uses_shared_refill_and_preserves_existing_top_cards",
         "tests/test_standard_military_identity_rules.py::test_nonterminal_rebel_self_kill_gives_no_reward_and_closes_cleanly",
+        "tests/test_standard_military_identity_rules.py::test_nonterminal_death_cleans_then_rewards_before_death_after_event",
         "tests/test_identity.py::test_self_kill_does_not_create_killer_rewards_or_penalties"
       ],
       "status": "fixed_deviation",
-      "note": "The eight-seat production death path applies consequences only for nonterminal deaths and now uses the shared draw refill for the rebel reward; terminal death stops before the reward or penalty. A killer equal to the deceased no longer produces a self-reward or penalty, matching the historical non-self killer clause.",
+      "note": "The eight-seat production death path applies consequences only for nonterminal deaths, after leave-field cleanup and before the shared post-cleanup death event, and uses the shared draw refill for the rebel reward; terminal death stops before cleanup, the reward or penalty. A killer equal to the deceased no longer produces a self-reward or penalty, matching the historical non-self killer clause.",
       "remaining": [
         "The mode contract is still candidate-not-locked; selection, complete death windows and all general-skill interactions are not admitted.",
         "The reward failure path when both draw and discard are insufficient closes the table as an explicit unsupported draw-terminal case."

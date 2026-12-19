@@ -189,6 +189,9 @@ async def die(
     before_cleanup: (
         Callable[[RuleContext, PlayerId, PlayerId | None], Awaitable[bool]] | None
     ) = None,
+    after_cleanup: (
+        Callable[[RuleContext, PlayerId, PlayerId | None], Awaitable[None]] | None
+    ) = None,
 ) -> None:
     """Shared low-level cleanup: mark dead, discard held zones, publish ``death``.
 
@@ -200,7 +203,11 @@ async def die(
     or apply identity rewards or victory. A production mode may pass
     ``before_cleanup`` after the player is marked dead; returning ``False``
     means that flow terminated (for example immediate identity victory), so
-    leave-field cleanup and the ``death`` event do not run.
+    leave-field cleanup and the ``death`` event do not run. ``after_cleanup``
+    runs after the one-batch card discard and mark cleanup but before the
+    ``death`` event, allowing mode consequences to finish before the
+    death-after fact is published. An exception from either hook propagates
+    and leaves the ``death`` event unpublished.
     """
 
     engine = ctx._engine
@@ -224,6 +231,8 @@ async def die(
     for (owner, namespace, name), value in tuple(state.marks.items()):
         if owner == target and value:
             engine.set_mark(owner, namespace, name, 0)
+    if after_cleanup is not None:
+        await after_cleanup(ctx, target, source)
     await engine.dispatch(
         "death",
         actor=source,
