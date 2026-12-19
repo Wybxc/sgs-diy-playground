@@ -15,9 +15,12 @@ import contextlib
 import random
 from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
+from sgs.contracts.action import ActionView
 from sgs.contracts.choice import ChoiceOption
 from sgs.contracts.ids import PlayerId, SkillId
+from sgs.engine.state import GameState
 from sgs.rules.domain import RuleViolation, describe
 from sgs.rules.sdk.types import ActiveRequest
 
@@ -162,6 +165,80 @@ def describe_play_action(rules: ClosedPlayRules, action: PlayAction) -> str:
     return label
 
 
+def _material_view(state: GameState, card: int) -> dict[str, Any]:
+    """Return one policy-visible actor-owned material without relying on labels."""
+
+    physical = state.cards.get(card)
+    if physical is None:
+        return {"id": int(card)}
+    view: dict[str, Any] = {
+        "id": int(physical.id),
+        "name": physical.name,
+        "suit": physical.suit,
+        "rank": physical.rank,
+    }
+    location = state.locations.get(physical.id)
+    if location is not None:
+        view["zone"] = location.kind.value
+    return view
+
+
+def describe_play_action_view(rules: ClosedPlayRules, action: PlayAction) -> ActionView:
+    """Describe one play action with stable, structured, JSON-native semantics.
+
+    Play options are offered to the acting player and contain only that
+    player's own materials. Their visible faces and locations may therefore be
+    included to let policies reason without parsing localized option labels.
+    The view contains no executable closure and no rule-side predicate.
+    """
+
+    state = rules._state
+    if isinstance(action, EndPlay):
+        return ActionView(
+            "end_play",
+            (("player", int(action.player)),),
+        )
+    if isinstance(action, UseActive):
+        return ActionView(
+            "use_active",
+            (
+                ("player", int(action.player)),
+                ("skill", str(action.skill)),
+                ("instance", action.instance),
+                ("offer_key", action.offer.key),
+            ),
+        )
+    if isinstance(action, RecastRequest):
+        return ActionView(
+            "recast_card",
+            (
+                ("user", int(action.user)),
+                ("name", action.name),
+                ("materials", [_material_view(state, action.card)]),
+            ),
+        )
+    return ActionView(
+        "use_card",
+        (
+            ("user", int(action.user)),
+            ("name", action.name),
+            ("operation", action.operation.value),
+            ("materials", [_material_view(state, card) for card in action.materials]),
+            ("targets", [int(target) for target in action.targets]),
+            ("selections", [int(selection) for selection in action.selections]),
+            (
+                "source_skill",
+                None if action.source_skill is None else str(action.source_skill),
+            ),
+            ("source_instance", action.source_instance),
+            (
+                "waivers",
+                sorted(waiver.value for waiver in action.permission.waivers),
+            ),
+        ),
+    )
+
+
 def _active_actions(rules: ClosedPlayRules, player: PlayerId) -> tuple[UseActive, ...]:
     triggers = rules.runtime.triggers
     requests = getattr(triggers, "active_requests", None)
@@ -261,10 +338,15 @@ def generate_play_actions(rules: ClosedPlayRules, player: PlayerId) -> ActionSpa
 def action_choice_options(
     rules: ClosedPlayRules, space: ActionSpace[PlayAction]
 ) -> tuple[ChoiceOption[PlayAction], ...]:
-    """Label every action in a space for one opaque engine choice."""
+    """Label and structurally describe every action in one opaque engine choice."""
 
     return tuple(
-        ChoiceOption(describe_play_action(rules, action), action) for action in space.iter_actions()
+        ChoiceOption(
+            describe_play_action(rules, action),
+            action,
+            action=describe_play_action_view(rules, action),
+        )
+        for action in space.iter_actions()
     )
 
 
@@ -275,6 +357,7 @@ __all__ = [
     "UseActive",
     "action_choice_options",
     "describe_play_action",
+    "describe_play_action_view",
     "execute_play_action",
     "generate_play_actions",
 ]
