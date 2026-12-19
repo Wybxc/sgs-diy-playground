@@ -187,7 +187,10 @@ def test_wrong_operator_and_tampered_commit_records_are_rejected() -> None:
     with pytest.raises(RuleViolation, match="does not match its authorized commit instance"):
         drive(runtime, use_card(rules, forged_request))
 
-    forged_logical = replace(committed, logical=replace(committed.logical, name="闪"))
+    forged_logical = replace(
+        committed,
+        logical=replace(committed.logical, operation=CardOperation.PLAY),
+    )
     forged_logical_request = UseCardRequest.for_committed(
         forged_logical,
         user=P1,
