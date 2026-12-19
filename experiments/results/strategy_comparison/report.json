@@ -69034,7 +69034,7 @@
     "recommended_cao_cao": {
       "description": "author-recommended general policy bound by stable general id",
       "policy_versions_observed": [
-        "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1"
+        "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea"
       ],
       "strategy_manifest": {
         "version": "diy.user-design.cao-cao.strategy==2#847de414cbbdea568a8408ac7a15332d3ca832bfcd3aea3dda8d17acff4cc6e3",
@@ -70693,14 +70693,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "2": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "3": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "4": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "5": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "6": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "7": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "8": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1"
+            "1": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "2": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "3": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "4": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "5": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "6": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "7": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "8": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -71431,14 +71431,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "2": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "3": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "4": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "5": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "6": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "7": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "8": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1"
+            "1": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "2": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "3": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "4": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "5": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "6": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "7": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "8": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -72044,14 +72044,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "2": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "3": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "4": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "5": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "6": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "7": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "8": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1"
+            "1": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "2": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "3": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "4": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "5": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "6": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "7": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "8": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -72807,14 +72807,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "2": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "3": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "4": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "5": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "6": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "7": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "8": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1"
+            "1": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "2": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "3": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "4": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "5": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "6": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "7": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "8": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -73354,14 +73354,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "2": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "3": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "4": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "5": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "6": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "7": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "8": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1"
+            "1": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "2": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "3": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "4": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "5": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "6": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "7": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "8": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -73830,14 +73830,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "2": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "3": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "4": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "5": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "6": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "7": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "8": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1"
+            "1": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "2": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "3": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "4": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "5": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "6": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "7": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "8": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -74455,14 +74455,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "2": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "3": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "4": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "5": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "6": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "7": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "8": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1"
+            "1": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "2": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "3": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "4": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "5": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "6": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "7": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "8": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -75048,14 +75048,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "2": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "3": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "4": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "5": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "6": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "7": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1",
-            "8": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1"
+            "1": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "2": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "3": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "4": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "5": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "6": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "7": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea",
+            "8": "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -75654,7 +75654,7 @@
           },
           "unverified_scenario_modes": [],
           "policy_versions": {
-            "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1": [
+            "diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea": [
               "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
               "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
               "cao-cao-strategy-comparison-development-recommended_cao_cao-1",

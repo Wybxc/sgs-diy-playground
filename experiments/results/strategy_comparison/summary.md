@@ -21,7 +21,7 @@
 | belief_no_behavior | belief-structured@7+6@8828499ebeeae068+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1 | 8 | 0 | 0 | 581/0 | 0.485 | 0.515 | {'baseline_nullify_decline': 43, 'no_cognitive_contribution': 256} |
 | belief_no_threat | belief-structured@7+6@8828499ebeeae068+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none | 8 | 0 | 0 | 577/0 | 0.477 | 0.523 | {'baseline_nullify_decline': 46, 'no_cognitive_contribution': 256} |
 | belief_with_cognition | belief-structured@7+6@8828499ebeeae068+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1 | 8 | 0 | 0 | 595/0 | 0.482 | 0.518 | {'baseline_nullify_decline': 46, 'no_cognitive_contribution': 262} |
-| recommended_cao_cao | diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1 | 8 | 0 | 0 | 1053/0 | 0.364 | 0.636 | {'baseline_nullify_decline': 227, 'no_cognitive_contribution': 443} |
+| recommended_cao_cao | diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea | 8 | 0 | 0 | 1053/0 | 0.364 | 0.636 | {'baseline_nullify_decline': 227, 'no_cognitive_contribution': 443} |
 
 ## 策略决策理由与证据定位
 

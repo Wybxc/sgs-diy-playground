@@ -13,6 +13,10 @@ from sgs.simulation.development_cli import main
 from sgs.simulation.production import DevelopmentConfig, run_development_game
 from sgs.trace.serde import document_from_json
 
+ROOT = Path(__file__).resolve().parents[1]
+CAO_EXTENSION = ROOT / "experiments" / "original_designs" / "cao_cao.py"
+CAO_STRATEGY = ROOT / "experiments" / "original_designs" / "cao_cao_strategy.py"
+
 
 def _content() -> ContentBundle:
     registry = ContentRegistry()
@@ -187,4 +191,60 @@ def test_cli_loads_extension_and_assigns_diy_general_with_content_bound_replay(
     assert main(["replay", str(trace_path), "--extension", str(extension)]) == 0
     assert "重放一致" in capsys.readouterr().out
     assert main(["replay", str(trace_path)]) == 1
+    assert "重放失败" in capsys.readouterr().err
+
+
+def test_cli_uses_recommended_strategy_and_replays_with_same_strategy_bundle(
+    tmp_path: Path, capsys
+) -> None:
+    trace_dir = tmp_path / "strategy-traces"
+    argv = [
+        "run",
+        "--seed",
+        "81",
+        "--max-phases",
+        "1",
+        "--max-actions",
+        "10",
+        "--policy",
+        "structured",
+        "--extension",
+        str(CAO_EXTENSION),
+        "--strategy",
+        str(CAO_STRATEGY),
+        "--trace-dir",
+        str(trace_dir),
+        "--json",
+    ]
+    for _ in range(8):
+        argv.extend(("--general", "曹操"))
+
+    assert main(argv) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["mode"] == "development-not-admitted"
+    assert summary["strategy"]["packages"][0]["name"] == "diy.user-design.cao-cao.strategy"
+    assert summary["strategy"]["recommended_policies"][0]["general_id"] == "diy.user_design.cao_cao"
+    assert summary["runs"][0]["status"] == "capped"
+    trace_path = Path(summary["runs"][0]["trace_path"])
+    trace = document_from_json(trace_path.read_text(encoding="utf-8"))
+    versions = set(trace.policies.values())
+    assert versions
+    assert all(version.startswith("diy.user-design.cao-cao.recommended@") for version in versions)
+    assert all("+bundle:" in version for version in versions)
+
+    assert (
+        main(
+            [
+                "replay",
+                str(trace_path),
+                "--extension",
+                str(CAO_EXTENSION),
+                "--strategy",
+                str(CAO_STRATEGY),
+            ]
+        )
+        == 0
+    )
+    assert "重放一致" in capsys.readouterr().out
+    assert main(["replay", str(trace_path), "--extension", str(CAO_EXTENSION)]) == 1
     assert "重放失败" in capsys.readouterr().err

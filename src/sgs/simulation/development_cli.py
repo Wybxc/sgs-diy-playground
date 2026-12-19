@@ -17,13 +17,28 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, cast
 
+from sgs.contracts.ids import PlayerId
 from sgs.rules.sdk import ContentBundle, ContentError
 from sgs.rules.sdk.loader import ExtensionLoader, ExtensionLoadError
+from sgs.strategy.content import (
+    StrategyBundle,
+    StrategyContentError,
+    StrategyLoader,
+    StrategyLoadError,
+    seat_policy_factory,
+)
 from sgs.trace.replay import ReplayMismatch
 from sgs.trace.serde import document_from_json, document_to_json
 
 from .development_diagnostics import SkillMode
-from .production import DevelopmentConfig, run_development_batch, run_development_game
+from .production import (
+    DevelopmentConfig,
+    PolicyFactory,
+    run_development_batch,
+    run_development_game,
+    structured_policy_factory,
+    uniform_policy_factory,
+)
 from .trace_report import (
     analyze_traces,
     render_trace_report_markdown,
@@ -61,6 +76,43 @@ def _content_summary(content: ContentBundle | None) -> dict[str, Any]:
     }
 
 
+def _strategy_policy_factory(
+    strategies: Sequence[Path],
+    *,
+    content: ContentBundle | None,
+    generals: tuple[str, ...] | None,
+    fallback_policy: str,
+) -> tuple[StrategyBundle | None, PolicyFactory | None]:
+    if not strategies:
+        return None, None
+    bundle = StrategyLoader().load_paths(strategies)
+    general_ids: dict[PlayerId, str] = {}
+    if content is not None and generals is not None:
+        for seat, name in enumerate(generals, start=1):
+            general_ids[PlayerId(seat)] = content.general(name).id
+    fallback = (
+        structured_policy_factory if fallback_policy == "structured" else uniform_policy_factory
+    )
+    factory = seat_policy_factory(
+        bundle,
+        general_ids_by_seat=general_ids,
+        fallback=fallback,
+    )
+    return bundle, factory
+
+
+def _strategy_summary(
+    bundle: StrategyBundle | None,
+    sources: Sequence[Path],
+) -> dict[str, Any] | None:
+    if bundle is None:
+        return None
+    return {
+        **bundle.manifest(),
+        "sources": [str(source) for source in sources],
+    }
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sgs-dev",
@@ -91,6 +143,17 @@ def _parser() -> argparse.ArgumentParser:
         default=[],
         help="trusted Python extension package/file to load before resolving content",
     )
+    run.add_argument(
+        "--strategy",
+        dest="strategies",
+        type=Path,
+        action="append",
+        default=[],
+        help=(
+            "trusted strategy package/file exporting SGS_STRATEGY; uses recommended "
+            "policies by stable general id with --policy as fallback"
+        ),
+    )
     run.add_argument("--trace-dir", type=Path, help="write each complete trace JSON here")
     run.add_argument("--summary", type=Path, help="write the batch status summary JSON here")
     run.add_argument("--json", action="store_true", help="print the batch summary as JSON")
@@ -104,6 +167,14 @@ def _parser() -> argparse.ArgumentParser:
         action="append",
         default=[],
         help="trusted extension used to resolve assigned generals",
+    )
+    replay.add_argument(
+        "--strategy",
+        dest="strategies",
+        type=Path,
+        action="append",
+        default=[],
+        help="trusted strategy package/file required to reproduce recommended policies",
     )
     replay.add_argument("--json", action="store_true", help="print the replay result as JSON")
 
@@ -131,6 +202,12 @@ def _run_command(args: argparse.Namespace) -> int:
     try:
         content = _load_content(args.extensions)
         generals = None if args.generals is None else tuple(args.generals)
+        strategy_bundle, policy_factory = _strategy_policy_factory(
+            args.strategies,
+            content=content,
+            generals=generals,
+            fallback_policy=args.policy,
+        )
         configs = tuple(
             DevelopmentConfig(
                 seed=seed,
@@ -142,7 +219,7 @@ def _run_command(args: argparse.Namespace) -> int:
             )
             for seed in seeds
         )
-        runs = run_development_batch(configs, content=content)
+        runs = run_development_batch(configs, policy_factory, content=content)
         trace_paths: list[str | None] = []
         if args.trace_dir is not None:
             args.trace_dir.mkdir(parents=True, exist_ok=True)
@@ -178,6 +255,7 @@ def _run_command(args: argparse.Namespace) -> int:
                 "seeds": seeds,
             },
             "counts": dict(sorted(counts.items())),
+            "strategy": _strategy_summary(strategy_bundle, args.strategies),
             "runs": run_summaries,
         }
         if args.summary is not None:
@@ -186,7 +264,15 @@ def _run_command(args: argparse.Namespace) -> int:
                 json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
-    except (ContentError, ExtensionLoadError, OSError, TypeError, ValueError) as error:
+    except (
+        ContentError,
+        ExtensionLoadError,
+        OSError,
+        StrategyContentError,
+        StrategyLoadError,
+        TypeError,
+        ValueError,
+    ) as error:
         print(f"development run failed: {error}", file=sys.stderr)
         return 1
 
@@ -216,13 +302,26 @@ def _replay_command(args: argparse.Namespace) -> int:
         document = document_from_json(args.trace.read_text(encoding="utf-8"))
         config = DevelopmentConfig.from_document(document)
         content = _load_content(args.extensions)
-        result = run_development_game(config, content=content, replay=document)
+        _strategy_bundle, policy_factory = _strategy_policy_factory(
+            args.strategies,
+            content=content,
+            generals=config.generals,
+            fallback_policy=config.policy,
+        )
+        result = run_development_game(
+            config,
+            policy_factory,
+            content=content,
+            replay=document,
+        )
     except (
         ContentError,
         ExtensionLoadError,
         KeyError,
         OSError,
         ReplayMismatch,
+        StrategyContentError,
+        StrategyLoadError,
         TypeError,
         ValueError,
     ) as error:
