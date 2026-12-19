@@ -17,6 +17,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, cast
 
+from sgs.contracts.choice import ChoiceView, Selection
 from sgs.contracts.ids import PlayerId
 from sgs.rules.sdk import ContentBundle, ContentError
 from sgs.rules.sdk.loader import ExtensionLoader, ExtensionLoadError
@@ -42,10 +43,12 @@ from .production import (
 )
 from .trace_report import (
     analyze_traces,
+    locate_decision,
     render_trace_report_markdown,
 )
 
 SUMMARY_SCHEMA = "sgs.development-batch/1"
+DECISION_INSPECTION_SCHEMA = "sgs.decision-inspection/1"
 _SUCCESS_STATUSES = frozenset({"development-terminal", "capped"})
 
 
@@ -122,6 +125,32 @@ def _strategy_summary(
         **bundle.manifest(),
         "sources": [str(source) for source in sources],
     }
+
+
+def _selection_payload(selection: Selection | None) -> dict[str, Any] | None:
+    if selection is None:
+        return None
+    return {
+        "kind": selection.kind,
+        "handle": selection.handle,
+        "items": [_selection_payload(item) for item in selection.items],
+    }
+
+
+def _option_payloads(view: ChoiceView) -> list[dict[str, Any]]:
+    payloads: list[dict[str, Any]] = []
+    for option in view.options:
+        payloads.append(
+            {
+                "handle": option.handle,
+                "label": option.label,
+                "detail": option.detail,
+                "action": None if option.action is None else option.action.to_dict(),
+            }
+        )
+    for child in view.children:
+        payloads.extend(_option_payloads(child))
+    return payloads
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -220,6 +249,14 @@ def _parser() -> argparse.ArgumentParser:
     analyze.add_argument("--json-out", type=Path, help="write machine-readable report JSON here")
     analyze.add_argument("--markdown-out", type=Path, help="write human-readable report here")
     analyze.add_argument("--json", action="store_true", help="print the report as JSON")
+
+    decision = commands.add_parser(
+        "decision",
+        help="inspect one saved trace decision by decision_id without re-simulating",
+    )
+    decision.add_argument("trace", type=Path)
+    decision.add_argument("decision_id", type=int)
+    decision.add_argument("--json", action="store_true", help="print the inspection as JSON")
     return parser
 
 
@@ -439,12 +476,88 @@ def _analyze_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _decision_command(args: argparse.Namespace) -> int:
+    try:
+        document = document_from_json(args.trace.read_text(encoding="utf-8"))
+        matches = [
+            record for record in document.decisions if int(record.decision_id) == args.decision_id
+        ]
+        if not matches:
+            msg = f"decision {args.decision_id} was not found in {args.trace}"
+            raise ValueError(msg)
+        if len(matches) > 1:
+            msg = f"decision {args.decision_id} is not unique in {args.trace}"
+            raise ValueError(msg)
+        record = matches[0]
+        options = _option_payloads(record.view)
+        decision_payload = {
+            "decision_id": int(record.decision_id),
+            "seq": int(record.seq),
+            "player": int(record.player),
+            "context": record.context,
+            "source_skill": None if record.source_skill is None else str(record.source_skill),
+            "accepted": record.accepted,
+            "rejection_reason": record.rejection_reason,
+            "selected": _selection_payload(record.selected),
+            "view": {
+                "kind": record.view.kind,
+                "prompt": record.view.prompt,
+                "option_count": len(options),
+                "minimum": record.view.minimum,
+                "maximum": record.view.maximum,
+                "opaque_constraints": record.view.opaque_constraints,
+            },
+            "options": options,
+            "locator": locate_decision(document, record).to_dict(),
+        }
+        result = {
+            "schema": DECISION_INSPECTION_SCHEMA,
+            "mode": "development-not-admitted",
+            "admitted": False,
+            "game_id": document.game_id,
+            "seed": document.seed,
+            "rules_version": document.rules_version,
+            "policy_version": document.policies.get(str(int(record.player))),
+            "decision": decision_payload,
+        }
+    except (KeyError, OSError, TypeError, ValueError) as error:
+        print(f"decision inspection failed: {error}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print("决策检查（只读轨迹；未准入）")
+        print(
+            f"  game={result['game_id']} seed={result['seed']} "
+            f"player={decision_payload['player']} "
+            f"decision={decision_payload['decision_id']} seq={decision_payload['seq']}"
+        )
+        print(
+            f"  上下文：{decision_payload['context']}；"
+            f"来源技能：{decision_payload['source_skill'] or '无'}；"
+            f"接受：{decision_payload['accepted']}；"
+            f"拒绝原因：{decision_payload['rejection_reason'] or '无'}"
+        )
+        print(f"  实际选择：{decision_payload['selected']}")
+        print(f"  可见选项（{len(options)}）：")
+        for option in options:
+            action = option["action"]
+            action_text = "" if action is None else f" action={action['kind']}"
+            print(f"    - {option['handle']}: {option['label']}{action_text}")
+        locator = decision_payload["locator"]
+        print(f"  定位：{locator}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if args.command == "run":
         return _run_command(args)
     if args.command == "analyze":
         return _analyze_command(args)
+    if args.command == "decision":
+        return _decision_command(args)
     return _replay_command(args)
 
 

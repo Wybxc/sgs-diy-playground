@@ -12,7 +12,8 @@ from sgs.rules.identity import Role
 from sgs.rules.sdk import ContentBundle, ContentRegistry, ExtensionPackage
 from sgs.simulation.development_cli import main
 from sgs.simulation.production import DevelopmentConfig, run_development_game
-from sgs.trace.serde import document_from_json
+from sgs.trace.serde import document_from_json, document_to_json
+from tests.test_trace_report import ROSTER
 
 ROOT = Path(__file__).resolve().parents[1]
 CAO_EXTENSION = ROOT / "experiments" / "original_designs" / "cao_cao.py"
@@ -332,3 +333,50 @@ def test_cli_applies_cognition_only_strategy_through_generic_cognitive_policy(
     assert "重放失败" in capsys.readouterr().err
     assert main(["run", "--strategy-policy", "cognitive", "--max-phases", "1"]) == 1
     assert "--strategy-policy requires" in capsys.readouterr().err
+
+
+def test_cli_inspects_one_saved_decision_and_locator_without_resimulating(
+    tmp_path: Path, capsys
+) -> None:
+    run = run_development_game(
+        DevelopmentConfig(
+            seed=9,
+            game_id="cli-decision-inspection",
+            max_phases=4,
+            max_actions=30,
+            roles=ROSTER,
+            policy="structured",
+            generals=("孙权",) * 8,
+        ),
+        content=_content(),
+    )
+    assert run.trace.decisions
+    record = run.trace.decisions[0]
+    trace_path = tmp_path / "inspect.trace.json"
+    trace_path.write_text(document_to_json(run.trace, indent=2), encoding="utf-8")
+
+    assert main(["decision", str(trace_path), str(record.decision_id), "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["schema"] == "sgs.decision-inspection/1"
+    assert payload["mode"] == "development-not-admitted"
+    assert payload["admitted"] is False
+    assert payload["game_id"] == run.trace.game_id
+    assert payload["seed"] == run.trace.seed
+    assert payload["policy_version"] == run.trace.policies[str(int(record.player))]
+    decision = payload["decision"]
+    assert decision["decision_id"] == int(record.decision_id)
+    assert decision["seq"] == int(record.seq)
+    assert decision["player"] == int(record.player)
+    assert decision["context"] == record.context
+    assert decision["accepted"] is record.accepted
+    assert decision["locator"]["decision_id"] == int(record.decision_id)
+    assert decision["locator"]["seq"] == int(record.seq)
+    assert len(decision["options"]) == decision["view"]["option_count"]
+    assert all({"handle", "label", "detail", "action"} <= set(item) for item in decision["options"])
+
+    assert main(["decision", str(trace_path), str(record.decision_id)]) == 0
+    text = capsys.readouterr().out
+    assert "决策检查" in text
+    assert record.context in text
+    assert main(["decision", str(trace_path), "999999"]) == 1
+    assert "was not found" in capsys.readouterr().err

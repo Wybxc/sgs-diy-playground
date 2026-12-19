@@ -36,6 +36,10 @@ uv run python -m sgs.simulation.development_cli replay \
 uv run python -m sgs.simulation.development_cli analyze traces \
   --json-out traces/analysis.json --markdown-out traces/analysis.md
 
+# 查看某一条已保存决策的公开选项、实际选择与轨迹定位（可加 --json）
+uv run python -m sgs.simulation.development_cli decision \
+  traces/standard-military-development-7.trace.json 1
+
 # 运行用户原创曹操草案〖谋刺〗的开发性消融实验
 uv run python experiments/run_cao_cao_experiment.py
 
