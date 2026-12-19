@@ -14,6 +14,7 @@ internally; authors only receive these domain objects.
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol
@@ -284,8 +285,17 @@ async def deal_damage(
     card: CardId | None = None,
     source_skill: SkillId | None = None,
     source_effect: CardEffectId | None = None,
+    before_health_deduction: (
+        Callable[[RuleContext, PlayerId, DamageNature, int], Awaitable[None]] | None
+    ) = None,
 ) -> DamageOutcome:
-    """Resolve one damage instance through before, prevention, HP, dying, after."""
+    """Resolve one damage instance through before, prevention, HP, dying, after.
+
+    ``before_health_deduction`` is an optional rule-profile hook run after the
+    before-window has finalized a positive, unprevented amount and before HP
+    is reduced. It lets a profile change state tied to receiving that damage
+    (for example leaving a chained state) without knowing domain internals.
+    """
 
     validate_damage_request(ctx, source, target, amount, nature=nature, card=card)
     engine = ctx._engine
@@ -342,6 +352,8 @@ async def deal_damage(
         actual = current.amount
         if actual == 0:
             return
+        if before_health_deduction is not None:
+            await before_health_deduction(ctx, target, current.nature, actual)
         applied["dealt"] = actual
         engine.change_health(target, -actual, reason="受到伤害")
         applied["hp_after_application"] = engine.player(target).health

@@ -534,6 +534,8 @@ def test_terminal_identity_victory_stops_chained_damage_propagation() -> None:
     assert not state.players[P1].alive
     assert state.players[P2].alive and state.players[P2].health == 4
     assert outcome.follow_up == ()
+    assert runtime.mark(P1, CHAIN_NAMESPACE, CHAIN_KEY) == 0
+    assert runtime.mark(P2, CHAIN_NAMESPACE, CHAIN_KEY) == 1
     assert identity_victory(runtime) == Victory(
         WinningSide.REBELS,
         REBELS,

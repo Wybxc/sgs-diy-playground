@@ -48,6 +48,7 @@ from sgs.rules.domain.context_profiles import (
     register_settlement_boundary,
     settlement_is_closed,
 )
+from sgs.rules.domain.damage import deal_damage
 
 from .armor import BaguaJudgment
 from .capabilities import (
@@ -237,17 +238,21 @@ async def resolve_standard_military_damage(
     Enabled armor capabilities contribute their incoming fire bonus and damage
     cap; disabling armor is persistent rule state queried through the context
     rather than a resolver flag. When ``target`` is chained before the primary
-    damage and the settled outcome is positive fire/thunder damage, every other
-    living chained player receives the same dealt amount and nature in
-    living-seat order starting after ``target``. Those follow-up calls use the
-    base operation directly so they never propagate again and use each target's
-    own armor validity; after propagation all chained marks are cleared.
+    damage and the settled outcome is positive fire/thunder damage, the target
+    leaves the chained state before its HP is reduced. After the primary
+    damage settlement ends, the other players chained at that point receive
+    the same dealt amount and nature, ordered from the current turn player
+    around living seats (with the target anchor fallback when no turn player
+    is set). Each chain victim leaves the chained state immediately before
+    its own HP deduction and never propagates again; each uses its own armor
+    validity. Marks not participating in this chain event are not cleared.
     """
 
     state = ctx._engine.state
     was_chained = is_chained(state, target)
     primary_amount = resolve_incoming_damage(ctx, target, amount, nature=nature)
-    primary = await ctx.apply_damage(
+    primary = await deal_damage(
+        ctx,
         source,
         target,
         primary_amount,
@@ -255,6 +260,7 @@ async def resolve_standard_military_damage(
         card=card,
         source_skill=source_skill,
         source_effect=source_effect,
+        before_health_deduction=_leave_chain_before_elemental_deduction,
     )
     if settlement_is_closed(ctx._engine):
         return primary
@@ -265,16 +271,7 @@ async def resolve_standard_military_damage(
         or primary.nature not in (DamageNature.FIRE, DamageNature.THUNDER)
     ):
         return primary
-    seats = tuple(
-        player_id
-        for player_id, _player in sorted(state.players.items(), key=lambda item: item[1].seat)
-    )
-    index = seats.index(target)
-    others = tuple(
-        seats[(index + offset) % len(seats)]
-        for offset in range(1, len(seats))
-        if is_chained(state, seats[(index + offset) % len(seats)])
-    )
+    others = _chained_follow_up_order(state, target)
     follow_ups: list[DamageOutcome] = []
     for other in others:
         if settlement_is_closed(ctx._engine):
@@ -283,19 +280,52 @@ async def resolve_standard_military_damage(
             continue
         follow_amount = resolve_incoming_damage(ctx, other, primary.dealt, nature=primary.nature)
         follow_ups.append(
-            await ctx.apply_damage(
+            await deal_damage(
+                ctx,
                 source,
                 other,
                 follow_amount,
                 nature=primary.nature,
                 card=card,
                 source_skill=source_skill,
+                before_health_deduction=_leave_chain_before_elemental_deduction,
             )
         )
-    for player in state.players:
-        if ctx._engine.mark(player, CHAIN_NAMESPACE, CHAIN_KEY):
-            ctx._engine.set_mark(player, CHAIN_NAMESPACE, CHAIN_KEY, 0)
     return replace(primary, follow_up=tuple(follow_ups))
+
+
+async def _leave_chain_before_elemental_deduction(
+    ctx: RuleContext,
+    target: PlayerId,
+    nature: DamageNature,
+    amount: int,
+) -> None:
+    """Historical rule: an elemental-damage victim leaves chained before HP loss."""
+
+    del amount
+    if nature in (DamageNature.FIRE, DamageNature.THUNDER) and is_chained(
+        ctx._engine.state, target
+    ):
+        ctx._engine.set_mark(target, CHAIN_NAMESPACE, CHAIN_KEY, 0)
+
+
+def _chained_follow_up_order(state: GameState, target: PlayerId) -> tuple[PlayerId, ...]:
+    """Capture chain participants at trigger time in historical turn order."""
+
+    ordered = tuple(
+        player.id for player in sorted(state.players.values(), key=lambda item: item.seat)
+    )
+    if not ordered:
+        return ()
+    current = state.current_player
+    anchor = current if current is not None and current in ordered else target
+    start = ordered.index(anchor)
+    return tuple(
+        candidate
+        for offset in range(len(ordered))
+        if (candidate := ordered[(start + offset) % len(ordered)]) != target
+        and is_chained(state, candidate)
+    )
 
 
 @dataclass(frozen=True, slots=True)
