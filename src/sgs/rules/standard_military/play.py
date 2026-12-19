@@ -844,6 +844,12 @@ class ClosedPlayRules:
         discarded: list[CardId] = []
         recovery: RecoveryOutcome | None = None
         for index in range(2):
+            if (
+                settlement_is_closed(self.runtime)
+                or not state.players[attacker].alive
+                or not state.players[target].alive
+            ):
+                return None
             held = tuple(state.hand(attacker))
             equipped = tuple(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, attacker)))
             options = tuple(

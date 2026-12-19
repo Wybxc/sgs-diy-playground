@@ -259,8 +259,28 @@
       "status": "fixed_deviation",
       "note": "The sequential discard loop previously kept requesting the next target card even when the first discard movement event had triggered immediate terminal closure. Each iteration now rechecks terminal closure and both participants' living state before reading cards or asking another choice; a terminal event during the first of two discards leaves only the completed discard in the typed outcome and opens no further decision or event.",
       "remaining": [
-        "贯石斧's two-card own-cost loop still needs the same post-movement termination guard in coordination with the concurrent basic-card WIP caller, which currently decides whether to deal damage after the cost returns.",
+        "贯石斧's parallel cost guard is recorded separately in review.guanshi-axe-cost-sequence; its WIP caller still needs explicit partial-cost outcome support.",
         "Full formal weapon timing windows and multi-version wording checks remain outside this narrow candidate slice."
+      ]
+    },
+    {
+      "id": "review.guanshi-axe-cost-sequence",
+      "obligation": "card-rule:贯石斧",
+      "constraint": "贯石斧's optional forced-damage effect discards two own cards sequentially after an Evade; if settlement closes or either participant dies during the first cost-discard movement event, no second choice is requested and no forced damage is applied; already-discarded cards remain factual.",
+      "source_locator": "bahamut-2018.3-16 sn=123 貫石斧；sn=118 O 即時終局與死者不再參與結算",
+      "implementation": [
+        "sgs.rules.standard_military.play:ClosedPlayRules._resolve_guan_shi_axe"
+      ],
+      "evidence_tests": [
+        "tests/test_standard_military_guan_shi_axe_rules.py::test_guan_shi_axe_accepts_after_physical_evade_and_deals_damage",
+        "tests/test_standard_military_guan_shi_axe_rules.py::test_guan_shi_axe_cost_can_discard_silver_lion_and_recover_attacker",
+        "tests/test_rule_guan_shi_axe_terminal.py::test_guan_shi_axe_stops_cost_after_terminal_in_first_discard"
+      ],
+      "status": "fixed_deviation",
+      "note": "The two-card cost loop previously continued to the second choice after the first cost-discard movement event had triggered immediate terminal closure, then reached the damage call after closure and raised a RuleViolation. Each iteration now checks settlement closure and both participants' living state before reading cards or asking a choice; a terminal event during the first cost returns no forced-damage result, so the caller builds its already-evaded outcome and applies no later damage or decision.",
+      "remaining": [
+        "The concurrent basic-card WIP caller still reconstructs an EVADED BasicUseOutcome when the cost helper aborts, so the partially paid cost/recovery is visible in state and trace but not summarized in that outcome; the caller needs an explicit aborted-cost result when the WIP resolves.",
+        "Formal 贯石斧 timing and weapon-source priority remain candidate and unverified."
       ]
     },
     {
