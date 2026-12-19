@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -152,6 +153,32 @@ def test_trace_report_separates_terminal_capped_and_failed_win_rate_denominators
     assert report["survival"]["capped_final_alive_by_general"]["G8"]["alive_rate"] == 0.0
 
 
+def test_trace_report_never_grants_formal_admission_from_trace_headers() -> None:
+    document = _minimal_document(
+        "claimed-formal",
+        8,
+        "development-terminal",
+        winners=[1, 2, 3],
+        alive=[1, 2, 3],
+    )
+    claimed = replace(
+        document,
+        scenario={**document.scenario, "mode": "formal-admitted"},
+    )
+
+    report = analyze_traces((claimed,))
+
+    assert report["mode"] == "development-not-admitted"
+    assert report["admitted"] is False
+    assert report["dataset"]["scenario_modes"] == ["formal-admitted"]
+    assert report["dataset"]["scenario_mode_counts"] == {"formal-admitted": 1}
+    assert report["dataset"]["unverified_scenario_modes"] == ["formal-admitted"]
+    assert "cannot grant formal ruleset admission" in report["evidence_layers"]["admission"]
+    markdown = render_trace_report_markdown(report)
+    assert "未获准的模式声明" in markdown
+    assert "formal-admitted" in markdown
+
+
 def test_trace_report_diagnoses_capped_budget_utilisation_and_cutoff_tail() -> None:
     def phase(seq: int, turn: int) -> EventRecord:
         return EventRecord(
@@ -294,6 +321,29 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
     assert report["dataset"]["status_counts"] == {
         run.status: sum(1 for item in runs if item.status == run.status) for run in runs
     }
+    assert report["dataset"]["budgets"] == [
+        {
+            "max_phases": 36,
+            "max_actions": 160,
+            "document_count": 2,
+            "game_ids": ["trace-report-1", "trace-report-2"],
+        }
+    ]
+    assert report["dataset"]["declared_policies"] == {"structured": 2}
+    assert report["dataset"]["general_assignments"] == [
+        {
+            "generals": ["孙权"] * 8,
+            "document_count": 2,
+            "game_ids": ["trace-report-1", "trace-report-2"],
+        }
+    ]
+    assert report["dataset"]["role_assignments"] == [
+        {
+            "roles": {str(int(player)): role.value for player, role in ROSTER.items()},
+            "document_count": 2,
+            "game_ids": ["trace-report-1", "trace-report-2"],
+        }
+    ]
     assert any(content.version in version for version in report["dataset"]["rules_versions"])
     skill = report["skills"][str(ZHIHENG)]
     assert skill["mode_observations"] == {"active": 2}
@@ -343,6 +393,8 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
             assert per_run["evidence"][0]["seq"] == expected_events[0].seq
             assert per_run["evidence"][0]["game_id"] == document.game_id
     markdown = render_trace_report_markdown(report)
+    assert "预算（max_phases/max_actions×轨迹数）" in markdown
+    assert "声明内置策略" in markdown
     assert "身份与座次胜率" in markdown
     assert "预算与截断诊断" in markdown
     assert "技能漏斗" in markdown

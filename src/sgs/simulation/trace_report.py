@@ -12,6 +12,7 @@ observations; it never turns capped or failed runs into wins or losses.
 
 from __future__ import annotations
 
+import json
 import math
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -1123,6 +1124,68 @@ def _anomalies(
     return items
 
 
+def _dataset_provenance(documents: Sequence[TraceDocument]) -> dict[str, Any]:
+    """Group recorded budgets and declared content/seat profiles for reproducibility."""
+
+    budget_groups: dict[tuple[int | None, int | None], list[str]] = defaultdict(list)
+    policy_counts: Counter[str] = Counter()
+    general_groups: dict[str, list[str]] = defaultdict(list)
+    role_groups: dict[str, list[str]] = defaultdict(list)
+    for document in documents:
+        scenario = document.scenario
+        phases = _nonnegative_int(scenario.get("max_phases"))
+        actions = _nonnegative_int(scenario.get("max_actions"))
+        budget_groups[(phases, actions)].append(document.game_id)
+        raw_policy = scenario.get("policy")
+        if isinstance(raw_policy, str) and raw_policy.strip():
+            policy_counts[raw_policy] += 1
+        else:
+            policy_counts["unknown"] += 1
+        general_groups[
+            json.dumps(scenario.get("generals"), ensure_ascii=False, sort_keys=True)
+        ].append(document.game_id)
+        role_groups[json.dumps(scenario.get("roles"), ensure_ascii=False, sort_keys=True)].append(
+            document.game_id
+        )
+
+    def grouped_payload(
+        groups: Mapping[str, Sequence[str]],
+        key: str,
+    ) -> list[dict[str, Any]]:
+        return [
+            {
+                key: json.loads(raw),
+                "document_count": len(ids),
+                "game_ids": sorted(ids),
+            }
+            for raw, ids in sorted(groups.items())
+        ]
+
+    budgets = [
+        {
+            "max_phases": phases,
+            "max_actions": actions,
+            "document_count": len(ids),
+            "game_ids": sorted(ids),
+        }
+        for (phases, actions), ids in sorted(
+            budget_groups.items(),
+            key=lambda item: (
+                item[0][0] is None,
+                item[0][0] if item[0][0] is not None else 0,
+                item[0][1] is None,
+                item[0][1] if item[0][1] is not None else 0,
+            ),
+        )
+    ]
+    return {
+        "budgets": budgets,
+        "declared_policies": dict(sorted(policy_counts.items())),
+        "general_assignments": grouped_payload(general_groups, "generals"),
+        "role_assignments": grouped_payload(role_groups, "roles"),
+    }
+
+
 def analyze_traces(
     documents: Sequence[TraceDocument],
     *,
@@ -1171,23 +1234,27 @@ def analyze_traces(
             "per_run": per_run,
         }
     scenarios = sorted(str(document.scenario.get("mode", "unknown")) for document in docs)
-    admitted = all(
-        document.scenario.get("mode") != "development-not-admitted"
-        and _status(document) in _TERMINAL_STATUSES
-        for document in docs
+    scenario_counts = dict(sorted(Counter(scenarios).items()))
+    unverified_scenarios = sorted(
+        mode for mode in scenario_counts if mode != "development-not-admitted"
     )
+    provenance = _dataset_provenance(docs)
     return {
         "schema": TRACE_REPORT_SCHEMA,
-        "mode": "development-not-admitted"
-        if "development-not-admitted" in scenarios
-        else "unspecified",
-        "admitted": admitted and "development-not-admitted" not in scenarios,
+        # Trace headers and outcome labels are self-reported data, not proof of
+        # ruleset freeze or coverage-gate admission. A read-only trace report
+        # therefore never promotes itself to an admitted formal experiment.
+        "mode": "development-not-admitted",
+        "admitted": False,
         "dataset": {
             "document_count": len(docs),
             "game_ids": game_ids,
             "seeds": [document.seed for document in docs],
             "rules_versions": rules_versions,
+            **provenance,
             "scenario_modes": scenarios,
+            "scenario_mode_counts": scenario_counts,
+            "unverified_scenario_modes": unverified_scenarios,
             "policy_versions": {version: sorted(ids) for version, ids in sorted(policies.items())},
             "status_counts": dict(sorted(status_counts.items())),
             "analyzed_runs": sum(
@@ -1216,9 +1283,8 @@ def analyze_traces(
                 "not emitted; design judgments require explicit analysis beyond this report"
             ),
             "admission": (
-                "admitted development trace dataset"
-                if admitted and "development-not-admitted" not in scenarios
-                else "development-not-admitted; not formal strength or rule coverage evidence"
+                "development-not-admitted; trace scenario headers and local status labels "
+                "cannot grant formal ruleset admission or strength evidence"
             ),
         },
         "limitations": [
@@ -1228,6 +1294,8 @@ def analyze_traces(
             "target share, alive rates and response rates are descriptive proxies, "
             "not design verdicts",
             "wall-clock time is not present in semantic traces",
+            "formal admission cannot be inferred from trace headers or status labels; "
+            "non-development declarations remain unverified and are reported as unadmitted",
         ],
     }
 
@@ -1245,7 +1313,14 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
         "",
         f"- 轨迹数：{dataset['document_count']}",
         f"- 种子：{', '.join(str(seed) for seed in dataset['seeds'])}",
+        "- 预算（max_phases/max_actions×轨迹数）："
+        + "；".join(
+            f"{row['max_phases']}/{row['max_actions']}×{row['document_count']}"
+            for row in dataset["budgets"]
+        ),
+        f"- 声明内置策略：{dataset['declared_policies']}",
         f"- 状态分布：{dataset['status_counts']}",
+        f"- 轨迹声明模式：{dataset['scenario_mode_counts']}",
         f"- 规则/内容版本：{', '.join(dataset['rules_versions'])}",
         f"- 已分析（正常终局+capped）：{dataset['analyzed_runs']}；失败：{dataset['failed_runs']}",
         "",
@@ -1254,6 +1329,12 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
         f"- 停止原因：{report['termination']['stop_reason_counts']}",
         f"- capped 对局数：{len(report['termination']['capped_runs'])}",
     ]
+    unverified_modes = dataset["unverified_scenario_modes"]
+    if unverified_modes:
+        lines.append(
+            f"- 未获准的模式声明：{', '.join(unverified_modes)}；"
+            "轨迹头部不能代替规则冻结与覆盖门禁，仍按未准入数据分析。"
+        )
     capped_runs = report["termination"]["capped_runs"]
     if not capped_runs:
         lines.append("- 本批轨迹没有 capped 对局。")
