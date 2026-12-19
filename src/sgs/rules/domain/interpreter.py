@@ -44,6 +44,7 @@ from sgs.engine.effects import (
     SetPhaseContextEffect,
     SetRoleEffect,
     ShuffleZoneEffect,
+    TerminateGameEffect,
 )
 from sgs.engine.errors import InvalidEffectOrigin
 from sgs.engine.runtime import GameRuntime
@@ -204,6 +205,8 @@ class RuleInterpreter:
                 return Immediate(rule_effect_ledger(runtime).signal(effect.event))
             except ValueError as error:
                 raise RuleViolation(str(error)) from error
+        if isinstance(effect, TerminateGameEffect):
+            runtime.terminate(effect.outcome)
         msg = f"rule interpreter does not accept {type(effect).__name__}"
         raise UnhandledEffectError(msg)
 

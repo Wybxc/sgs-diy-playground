@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from collections.abc import Generator
 from contextlib import contextmanager
+from typing import NoReturn
 
 from sgs.effects import ExecutionClosedError, StopExecution
 
@@ -77,7 +78,7 @@ class RuntimeAuthority:
             )
             raise UnmediatedMutationError(msg)
 
-    def terminate(self, outcome: object) -> None:
+    def terminate(self, outcome: object) -> NoReturn:
         if self._terminal is not _NO_TERMINAL:
             raise StopExecution(self._terminal)
         self._terminal = outcome

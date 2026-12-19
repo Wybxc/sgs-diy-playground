@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any, Literal, NoReturn
 
 from sgs.contracts.choice import Choice
 from sgs.contracts.ids import CardId, EventId, InvocationId, PlayerId, SkillId
@@ -240,6 +240,14 @@ class RunCommittedInvocationEffect(Effect[None]):
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
+@dataclass(frozen=True, slots=True)
+class TerminateGameEffect(Effect[NoReturn]):
+    """Request the single absorbing normal terminal outcome for this game."""
+
+    outcome: object
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
 EngineEffect = (
     Choose[Any]
     | RandomInt
@@ -263,6 +271,7 @@ EngineEffect = (
     | RecordInvocationDecisionEffect
     | RecordDeclinedInvocationEffect
     | RunCommittedInvocationEffect
+    | TerminateGameEffect
 )
 
 
@@ -290,4 +299,5 @@ __all__ = [
     "SetPhaseContextEffect",
     "SetRoleEffect",
     "ShuffleZoneEffect",
+    "TerminateGameEffect",
 ]

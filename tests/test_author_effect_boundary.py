@@ -76,6 +76,9 @@ def test_author_counter_and_commit_requests_execute_only_when_awaited() -> None:
                     status="committed",
                 )
             with pytest.raises(UnmediatedMutationError):
+                context._engine.terminate("forged victory")
+            assert context._engine.terminal is None
+            with pytest.raises(UnmediatedMutationError):
                 context.rule_effects.apply(
                     source=CapabilityGrantId("test.author_effect_boundary.direct"),
                     subject=self.id,

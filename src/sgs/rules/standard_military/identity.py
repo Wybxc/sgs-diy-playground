@@ -498,7 +498,7 @@ async def confirm_identity_death(
     # This is the single absorbing domain terminal entry. The recursive
     # driver closes every remaining settlement continuation; the completed
     # records above are the already-published terminal facts.
-    runtime.terminate(result_victory)
+    await runtime.terminate_effect(result_victory)
     return IdentityDeathConfirmation(consequences, killer, result_victory)  # pragma: no cover
 
 

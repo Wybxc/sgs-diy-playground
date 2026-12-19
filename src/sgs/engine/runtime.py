@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Any, Literal, NoReturn
 
 from sgs.contracts.choice import Choice, HandleTable, Selection
 from sgs.contracts.ids import (
@@ -59,6 +59,7 @@ from .effects import (
     SetPhaseContextEffect,
     SetRoleEffect,
     ShuffleZoneEffect,
+    TerminateGameEffect,
 )
 from .errors import DecisionRejectedError, DeckExhaustedError, ObservationUnavailableError
 from .events import GameEvent, TriggerInvocation, TriggerSource
@@ -176,10 +177,14 @@ class GameRuntime:
     def terminal(self) -> object | None:
         return self._authority.terminal
 
-    def terminate(self, outcome: object) -> None:
+    def terminate(self, outcome: object) -> NoReturn:
         """Enter the one absorbing terminal control path for this game."""
 
+        self.require_mutation("terminate")
         self._authority.terminate(outcome)
+
+    def terminate_effect(self, outcome: object) -> TerminateGameEffect:
+        return TerminateGameEffect(outcome, _origin=self._effect_origin)
 
     def terminal_probe(self) -> object | None:
         return self._authority.terminal
