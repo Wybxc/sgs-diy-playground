@@ -214,6 +214,18 @@ def _next_legal_lightning_target(state: GameState, origin: PlayerId) -> PlayerId
     return None
 
 
+def _lightning_reaches_judge_zone(state: GameState, card: CardId, destination: PlayerId) -> bool:
+    """Whether a Lightning move actually left the card in a living judge zone."""
+
+    member = state.players.get(destination)
+    return (
+        member is not None
+        and member.alive
+        and member.health > 0
+        and state.locations.get(card) == ZoneRef(ZoneKind.JUDGE, destination)
+    )
+
+
 _DELAYED_USES_ATTR = "_domain_delayed_trick_uses"
 
 
@@ -343,13 +355,7 @@ class DelayedTrickUsePlan:
                         ),
                         actor=user,
                     )
-                    destination_state = rules._state.players.get(destination)
-                    if (
-                        rules._state.locations.get(card) != ZoneRef(ZoneKind.JUDGE, destination)
-                        or destination_state is None
-                        or not destination_state.alive
-                        or destination_state.health <= 0
-                    ):
+                    if not _lightning_reaches_judge_zone(rules._state, card, destination):
                         _forget_delayed_use(rules.runtime, card)
                         destination = None
                     else:
@@ -627,8 +633,13 @@ async def resolve_delayed_trick_judgment(
                     ),
                     actor=player,
                 )
-                _remember_delayed_use(rules.runtime, card, effect_use.id)
-                summary = f"【{spec.name}】被【无懈可击】抵消，移动到下一名合法目标"
+                if _lightning_reaches_judge_zone(state, card, moved_to):
+                    _remember_delayed_use(rules.runtime, card, effect_use.id)
+                    summary = f"【{spec.name}】被【无懈可击】抵消，移动到下一名合法目标"
+                else:
+                    _forget_delayed_use(rules.runtime, card)
+                    moved_to = None
+                    summary = f"【{spec.name}】被【无懈可击】抵消，转移目标在移动中离场，闪电已弃置"
         else:
             await rules._discard(
                 card,
@@ -763,8 +774,16 @@ async def resolve_delayed_trick_judgment(
                     reason=("standard_military.delayed/Lightning moved to next legal judge zone"),
                     actor=player,
                 )
-                _remember_delayed_use(rules.runtime, card, effect_use.id)
-                summary = f"【{spec.name}】判定为{describe(judgment)}，移动到下一名合法目标"
+                if _lightning_reaches_judge_zone(state, card, moved_to):
+                    _remember_delayed_use(rules.runtime, card, effect_use.id)
+                    summary = f"【{spec.name}】判定为{describe(judgment)}，移动到下一名合法目标"
+                else:
+                    _forget_delayed_use(rules.runtime, card)
+                    moved_to = None
+                    summary = (
+                        f"【{spec.name}】判定为{describe(judgment)}，"
+                        "转移目标在移动中离场，闪电已弃置"
+                    )
     else:
         should_skip = judgment.suit != spec.avoids_skip_suit
         await rules._move_cards(
