@@ -141,7 +141,7 @@ def test_vine_armor_invalidates_normal_slash_but_not_fire_slash() -> None:
     assert damaged.invalidated_by is None
     damage = damaged.damage
     assert damage is not None
-    assert (damage.requested, damage.dealt, damage.nature) == (2, 2, DamageNature.FIRE)
+    assert (damage.requested, damage.dealt, damage.nature) == (1, 2, DamageNature.FIRE)
     assert state2.players[P2].health == 2
     assert state2.cards_in(ZoneRef(ZoneKind.DISCARD)) == (fire,)
 

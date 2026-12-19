@@ -48,7 +48,7 @@ from sgs.rules.domain.context_profiles import (
     register_settlement_boundary,
     settlement_is_closed,
 )
-from sgs.rules.domain.damage import deal_damage
+from sgs.rules.domain.damage import DamageProposal, deal_damage
 
 from .armor import BaguaJudgment
 from .capabilities import (
@@ -250,17 +250,17 @@ async def resolve_standard_military_damage(
 
     state = ctx._engine.state
     was_chained = is_chained(state, target)
-    primary_amount = resolve_incoming_damage(ctx, target, amount, nature=nature)
     primary = await deal_damage(
         ctx,
         source,
         target,
-        primary_amount,
+        amount,
         nature=nature,
         card=card,
         source_skill=source_skill,
         source_effect=source_effect,
         before_health_deduction=_leave_chain_before_elemental_deduction,
+        finalize_damage=_finalize_incoming_damage,
     )
     if settlement_is_closed(ctx._engine):
         return primary
@@ -278,20 +278,31 @@ async def resolve_standard_military_damage(
             break
         if not state.players[other].alive:
             continue
-        follow_amount = resolve_incoming_damage(ctx, other, primary.dealt, nature=primary.nature)
         follow_ups.append(
             await deal_damage(
                 ctx,
                 source,
                 other,
-                follow_amount,
+                primary.dealt,
                 nature=primary.nature,
                 card=card,
                 source_skill=source_skill,
                 before_health_deduction=_leave_chain_before_elemental_deduction,
+                finalize_damage=_finalize_incoming_damage,
             )
         )
     return replace(primary, follow_up=tuple(follow_ups))
+
+
+async def _finalize_incoming_damage(ctx: RuleContext, proposal: DamageProposal) -> int:
+    """Apply enabled armor increments/caps after the general before-window."""
+
+    return resolve_incoming_damage(
+        ctx,
+        proposal.target,
+        proposal.amount,
+        nature=proposal.nature,
+    )
 
 
 async def _leave_chain_before_elemental_deduction(

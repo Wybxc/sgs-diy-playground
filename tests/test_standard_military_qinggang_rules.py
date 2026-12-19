@@ -212,5 +212,5 @@ def test_qinggang_sword_skips_primary_vine_fire_bonus_but_not_chained_other_vine
     assert damage is not None
     assert (damage.requested, damage.dealt, damage.nature) == (1, 1, DamageNature.FIRE)
     [follow_up] = damage.follow_up
-    assert (follow_up.requested, follow_up.dealt, follow_up.nature) == (2, 2, DamageNature.FIRE)
+    assert (follow_up.requested, follow_up.dealt, follow_up.nature) == (1, 2, DamageNature.FIRE)
     assert state.players[P2].health == 3 and state.players[P3].health == 2

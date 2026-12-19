@@ -288,9 +288,14 @@ async def deal_damage(
     before_health_deduction: (
         Callable[[RuleContext, PlayerId, DamageNature, int], Awaitable[None]] | None
     ) = None,
+    finalize_damage: (Callable[[RuleContext, DamageProposal], Awaitable[int]] | None) = None,
 ) -> DamageOutcome:
     """Resolve one damage instance through before, prevention, HP, dying, after.
 
+    ``finalize_damage`` runs after the editable before-window when damage is
+    not prevented, and returns the final nonnegative amount (for example rule
+    profile armor increments/caps). The ``damage.finalized`` rule-event signal
+    follows it. ``requested`` on the outcome keeps the original input amount.
     ``before_health_deduction`` is an optional rule-profile hook run after the
     before-window has finalized a positive, unprevented amount and before HP
     is reduced. It lets a profile change state tied to receiving that damage
@@ -345,11 +350,18 @@ async def deal_damage(
                 },
             )
             return
+        if finalize_damage is not None:
+            finalized = await finalize_damage(ctx, current)
+            if isinstance(finalized, bool) or not isinstance(finalized, int) or finalized < 0:
+                msg = f"damage finalizer returned invalid amount {finalized!r}"
+                raise RuleViolation(msg)
+            actual = finalized
+        else:
+            actual = current.amount
         if source_effect is not None:
             ctx.signal_rule_event(
                 RuleEffectEvent("damage.finalized", subject=target, card_effect=source_effect)
             )
-        actual = current.amount
         if actual == 0:
             return
         if before_health_deduction is not None:

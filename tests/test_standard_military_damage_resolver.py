@@ -44,7 +44,7 @@ def test_skill_style_damage_context_uses_production_fire_bonus_and_chain() -> No
     outcome = drive(runtime, context.damage(P1, P2, 1, nature=DamageNature.FIRE))
 
     assert (outcome.requested, outcome.dealt, outcome.nature) == (
-        2,
+        1,
         2,
         DamageNature.FIRE,
     )
@@ -60,7 +60,7 @@ def test_skill_style_damage_context_uses_silver_lion_cap() -> None:
 
     outcome = drive(runtime, context.damage(P1, P2, 3))
 
-    assert (outcome.requested, outcome.dealt) == (1, 1)
+    assert (outcome.requested, outcome.dealt) == (3, 1)
     assert state.players[P2].health == 3
 
 
@@ -84,5 +84,5 @@ def test_apply_damage_bypasses_profile_and_disabled_armor_skips_profile_modifier
     assert state.players[P2].health == 2
     context.revoke_rule_effect(disabled)
     restored = drive(runtime, context.resolve_damage(P1, P2, 1, nature=DamageNature.FIRE))
-    assert (restored.requested, restored.dealt) == (2, 2)
+    assert (restored.requested, restored.dealt) == (1, 2)
     assert state.players[P2].health == 0

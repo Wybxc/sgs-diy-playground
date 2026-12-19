@@ -92,7 +92,7 @@ def test_silver_lion_caps_wine_and_gudingdao_slash_damage_to_one() -> None:
     assert outcome.status is BasicUseStatus.DAMAGED
     assert (outcome.wine_bonus, outcome.weapon_bonus) == (1, 1)
     assert outcome.damage is not None
-    assert (outcome.damage.requested, outcome.damage.dealt) == (1, 1)
+    assert (outcome.damage.requested, outcome.damage.dealt) == (3, 1)
     assert state.players[P2].health == 3
     assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P2)) == (lion,)
 
@@ -116,7 +116,7 @@ def test_silver_lion_caps_chained_fire_follow_up_damage_to_one() -> None:
     assert damage is not None
     assert (damage.requested, damage.dealt) == (2, 2)
     [follow_up] = damage.follow_up
-    assert (follow_up.requested, follow_up.dealt) == (1, 1)
+    assert (follow_up.requested, follow_up.dealt) == (2, 1)
     assert state.players[P2].health == 2 and state.players[P3].health == 3
 
 
