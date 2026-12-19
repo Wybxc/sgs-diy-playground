@@ -16,7 +16,7 @@ import random
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from sgs.contracts.action import ActionView
+from sgs.contracts.action import ActionView, UseCardActionView
 from sgs.contracts.choice import ChoiceOption
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.rules.domain import RuleViolation, describe
@@ -195,28 +195,24 @@ def describe_play_action_view(rules: ClosedPlayRules, action: PlayAction) -> Act
             (
                 ("user", int(action.user)),
                 ("name", action.name),
-                ("materials", [material_view(state, action.card)]),
+                (
+                    "materials",
+                    [material_view(state, action.card, observer=action.user).to_dict()],
+                ),
             ),
         )
-    return ActionView(
-        "use_card",
-        (
-            ("user", int(action.user)),
-            ("name", action.name),
-            ("operation", action.operation.value),
-            ("materials", [material_view(state, card) for card in action.materials]),
-            ("targets", [int(target) for target in action.targets]),
-            ("selections", [int(selection) for selection in action.selections]),
-            (
-                "source_skill",
-                None if action.source_skill is None else str(action.source_skill),
-            ),
-            ("source_instance", action.source_instance),
-            (
-                "waivers",
-                sorted(waiver.value for waiver in action.permission.waivers),
-            ),
+    return UseCardActionView(
+        user=int(action.user),
+        name=action.name,
+        operation="use" if action.operation.value == "use" else "play",
+        materials=tuple(
+            material_view(state, card, observer=action.user) for card in action.materials
         ),
+        targets=tuple(int(target) for target in action.targets),
+        selections=tuple(int(selection) for selection in action.selections),
+        source_skill=None if action.source_skill is None else str(action.source_skill),
+        source_instance=action.source_instance,
+        waivers=tuple(sorted(waiver.value for waiver in action.permission.waivers)),
     )
 
 

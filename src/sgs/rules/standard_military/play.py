@@ -635,6 +635,9 @@ class ClosedPlayRules:
                 select_hidden_card_option(
                     "目标的一张暗置手牌",
                     card,
+                    state=state,
+                    card=card,
+                    observer=attacker,
                     intent="choose",
                 )
                 for card in held
@@ -644,6 +647,7 @@ class ClosedPlayRules:
                     card,
                     state=state,
                     card=card,
+                    observer=attacker,
                     visibility="public",
                     intent="choose",
                 )
@@ -720,6 +724,7 @@ class ClosedPlayRules:
                     card,
                     state=state,
                     card=card,
+                    observer=attacker,
                     visibility="own",
                     intent="discard",
                 )
@@ -730,6 +735,7 @@ class ClosedPlayRules:
                     card,
                     state=state,
                     card=card,
+                    observer=attacker,
                     visibility="own",
                     intent="discard",
                 )
@@ -804,6 +810,7 @@ class ClosedPlayRules:
                     card,
                     state=state,
                     card=card,
+                    observer=attacker,
                     visibility="public",
                     intent="choose",
                 )

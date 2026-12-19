@@ -191,6 +191,7 @@ class TurnPhaseRules(ClosedPlayRules):
                 card,
                 state=state,
                 card=card,
+                observer=player,
                 visibility="own",
                 intent="discard",
             )

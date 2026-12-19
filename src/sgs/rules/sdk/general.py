@@ -638,6 +638,7 @@ async def _select_active_parameters(
             (card, zone),
             state=state,
             card=card,
+            observer=player,
             visibility="own",
             intent="select",
         )

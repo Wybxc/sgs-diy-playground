@@ -948,6 +948,9 @@ async def choose_target_area_card(
         select_hidden_card_option(
             "目标的一张暗置手牌",
             card,
+            state=state,
+            card=card,
+            observer=user,
             intent="choose",
         )
         for card in held
@@ -957,6 +960,7 @@ async def choose_target_area_card(
             card,
             state=state,
             card=card,
+            observer=user,
             visibility="public",
             intent="choose",
         )
@@ -1416,6 +1420,7 @@ class FireAttackUsePlan:
                             card_id,
                             state=state,
                             card=card_id,
+                            observer=target,
                             visibility="own",
                             intent="reveal",
                         )
@@ -1449,6 +1454,7 @@ class FireAttackUsePlan:
                                 card_id,
                                 state=state,
                                 card=card_id,
+                                observer=user,
                                 visibility="own",
                                 intent="discard",
                             )
@@ -1604,6 +1610,7 @@ class HarvestUsePlan:
                             card_id,
                             state=state,
                             card=card_id,
+                            observer=target,
                             visibility="public",
                             intent="gain",
                         )

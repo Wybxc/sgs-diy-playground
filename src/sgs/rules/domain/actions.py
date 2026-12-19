@@ -304,6 +304,7 @@ class DiscardHandCards(Action[tuple[CardId, ...]]):
                 card,
                 state=state,
                 card=card,
+                observer=self.player,
                 visibility="own",
                 intent="discard",
             )

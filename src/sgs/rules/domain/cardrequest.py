@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol
 
-from sgs.contracts.action import ActionView
+from sgs.contracts.action import CommitCardActionView
 from sgs.contracts.choice import ChoiceOption, Optional, Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.engine.state import ZoneKind, ZoneRef
@@ -210,27 +210,20 @@ def _label(state: GameState, request: CardRequest, offer: _Offer) -> str:
     return f"{request.label_prefix}{rendered}（视为{offer.name}）"
 
 
-def _offer_view(state: GameState, request: CardRequest, offer: _Offer) -> ActionView:
-    return ActionView(
-        "commit_card",
-        (
-            ("player", int(request.player)),
-            ("name", offer.name),
-            ("operation", request.operation.value),
-            ("material_count", len(offer.materials)),
-            ("materials", [material_view(state, card) for card in offer.materials]),
-            ("virtual", offer.source_skill is not None),
-            (
-                "source_skill",
-                None if offer.source_skill is None else str(offer.source_skill),
-            ),
-            ("source_instance", offer.source_instance),
-            ("purpose", request.purpose.value),
-            (
-                "beneficiary",
-                None if request.beneficiary is None else int(request.beneficiary),
-            ),
+def _offer_view(state: GameState, request: CardRequest, offer: _Offer) -> CommitCardActionView:
+    return CommitCardActionView(
+        player=int(request.player),
+        name=offer.name,
+        operation="use" if request.operation is CardOperation.USE else "play",
+        material_count=len(offer.materials),
+        materials=tuple(
+            material_view(state, card, observer=request.player) for card in offer.materials
         ),
+        virtual=offer.source_skill is not None,
+        source_skill=None if offer.source_skill is None else str(offer.source_skill),
+        source_instance=offer.source_instance,
+        purpose=request.purpose.value,
+        beneficiary=None if request.beneficiary is None else int(request.beneficiary),
     )
 
 

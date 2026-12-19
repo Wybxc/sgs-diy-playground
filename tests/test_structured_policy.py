@@ -93,7 +93,18 @@ def _commit_card_view(
             ("name", name),
             ("operation", "use"),
             ("material_count", 1),
-            ("materials", []),
+            (
+                "materials",
+                [
+                    {
+                        "id": 1,
+                        "name": name,
+                        "suit": "heart",
+                        "rank": 1,
+                        "zone": "hand",
+                    }
+                ],
+            ),
             ("virtual", False),
             ("source_skill", None),
             ("source_instance", None),

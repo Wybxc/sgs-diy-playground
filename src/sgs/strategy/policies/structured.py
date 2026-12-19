@@ -9,7 +9,12 @@ formal-evaluation policy.
 
 from __future__ import annotations
 
-from sgs.contracts.action import ActionView
+from sgs.contracts.action import (
+    ActionView,
+    CommitCardActionView,
+    SelectCardActionView,
+    UseCardActionView,
+)
 from sgs.contracts.choice import ChoiceView, OptionView, Selection, pick
 from sgs.contracts.observation import DecisionRequest, Observation, PlayerView
 
@@ -48,18 +53,6 @@ def _player(observation: Observation, player: int) -> PlayerView | None:
 def _int_parameter(view: ActionView, name: str) -> int | None:
     value = view.get(name)
     return value if isinstance(value, int) and not isinstance(value, bool) else None
-
-
-def _str_parameter(view: ActionView, name: str) -> str | None:
-    value = view.get(name)
-    return value if isinstance(value, str) else None
-
-
-def _int_list_parameter(view: ActionView, name: str) -> tuple[int, ...]:
-    value = view.get(name)
-    if not isinstance(value, list):
-        return ()
-    return tuple(item for item in value if isinstance(item, int) and not isinstance(item, bool))
 
 
 def _vulnerability(observation: Observation, targets: tuple[int, ...]) -> int:
@@ -145,11 +138,13 @@ class StructuredDevelopmentPolicy:
     def _ordered_options(
         self, observation: Observation, options: tuple[OptionView, ...]
     ) -> list[tuple[int, OptionView]]:
-        intents = {
-            option.action.get("intent")
-            for option in options
-            if option.action is not None and option.action.kind == "select_card"
-        }
+        intents: set[str] = set()
+        for option in options:
+            if option.action is None:
+                continue
+            action = option.action.typed()
+            if isinstance(action, SelectCardActionView):
+                intents.add(action.intent)
         ascending = bool(intents) and intents <= {"select", "discard", "reveal"}
         if ascending:
             return sorted(
@@ -164,9 +159,19 @@ class StructuredDevelopmentPolicy:
     def _option_score(self, observation: Observation, option: OptionView) -> int:
         if option.action is None:
             return 0
-        return self._action_score(observation, option.action)
+        return self._action_score(observation, option.action.typed())
 
     def _action_score(self, observation: Observation, action: ActionView) -> int:
+        if isinstance(action, UseCardActionView):
+            return self._card_name_score(
+                observation,
+                action.name,
+                targets=action.targets,
+            )
+        if isinstance(action, CommitCardActionView):
+            return self._card_name_score(observation, action.name)
+        if isinstance(action, SelectCardActionView):
+            return 25 if action.card is None else _card_value(action.card.name)
         kind = action.kind
         if kind == "end_play":
             return 0
@@ -200,38 +205,17 @@ class StructuredDevelopmentPolicy:
             return 35
         if kind == "discard_cards":
             return 10 - (_int_parameter(action, "max_count") or 0)
-        if kind == "select_card":
-            card = action.get("card")
-            if isinstance(card, dict):
-                name = card.get("name")
-                if isinstance(name, str):
-                    return _card_value(name)
-            return 25
         if kind == "set_chain":
             return 20
-        if kind == "commit_card":
-            return self._card_name_score(observation, action, _str_parameter(action, "name"))
-        if kind == "use_card":
-            return self._use_card_score(observation, action)
         return 30
-
-    def _use_card_score(self, observation: Observation, action: ActionView) -> int:
-        name = _str_parameter(action, "name")
-        if name is None:
-            return 0
-        targets = _int_list_parameter(action, "targets")
-        return self._card_name_score(observation, action, name, targets=targets)
 
     def _card_name_score(
         self,
         observation: Observation,
-        action: ActionView,
-        name: str | None,
+        name: str,
         *,
         targets: tuple[int, ...] = (),
     ) -> int:
-        if name is None:
-            return 0
         me = _player(observation, int(observation.observer))
         if name == "桃":
             if me is None or me.health >= me.max_health:
