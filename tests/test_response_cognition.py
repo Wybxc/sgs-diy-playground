@@ -164,6 +164,14 @@ def test_low_response_probability_declines_while_high_probability_commits_real_c
     assert evidence.skill_id == str(RESPONSE_SKILL)
     assert evidence.score == 0.1 and evidence.confidence == 0.8
     assert evidence.reason == "test public-health response estimate"
+    gate = rationale.response_gate
+    assert gate is not None
+    assert gate.mode == "cognition_threshold"
+    assert gate.accepted is False
+    assert gate.score == pytest.approx(0.1)
+    assert gate.threshold == 0.35
+    assert gate.sources == ("test.response-cognition@1",)
+    assert gate.to_dict()["sources"] == ["test.response-cognition@1"]
     assert len(declined.recorder.records) > 0
 
     accepted = _production_response_run(
@@ -181,6 +189,10 @@ def test_low_response_probability_declines_while_high_probability_commits_real_c
     assert [item.query_kind for item in accepted_rationale.cognition_evidence] == [
         "ResponseLikelihoodQuery"
     ]
+    assert accepted_rationale.response_gate is not None
+    assert accepted_rationale.response_gate.accepted is True
+    assert accepted_rationale.response_gate.score == 0.9
+    assert accepted_rationale.response_gate.threshold == 0.35
 
 
 def test_response_contribution_is_optional_and_no_contribution_keeps_legal_baseline_accept() -> (

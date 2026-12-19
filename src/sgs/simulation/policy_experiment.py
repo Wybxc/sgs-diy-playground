@@ -233,6 +233,11 @@ def _telemetry_summary(
                         else rationale.score_snapshot.to_dict()
                     ),
                     "cognition_evidence": [item.to_dict() for item in rationale.cognition_evidence],
+                    "response_gate": (
+                        None
+                        if rationale.response_gate is None
+                        else rationale.response_gate.to_dict()
+                    ),
                     "trace": trace_entry,
                 }
             if key not in grouped:
@@ -900,12 +905,26 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
                         f"次优 {snapshot['runner_up_score']}，边际 "
                         f"{snapshot['score_margin']}（比较 {snapshot['compared_options']} 项）"
                     )
+                gate = sample.get("response_gate")
+                if gate is None:
+                    gate_text = ""
+                elif gate["mode"] == "cognition_threshold":
+                    decision = "接受" if gate["accepted"] else "拒绝"
+                    gate_text = (
+                        f"；响应门槛：认知评分 {_fmt(gate['score'])} "
+                        f"{'≥' if gate['accepted'] else '<'} 阈值 {_fmt(gate['threshold'])}"
+                        f" → {decision}"
+                    )
+                else:
+                    decision = "接受" if gate["accepted"] else "拒绝"
+                    gate_text = f"；响应门槛：资源偏好 → {decision}"
                 lines.append(
                     f"  - 种子 `{locator['seed']}`，玩家 {sample['player']}，decision "
                     f"`{locator['decision_id']}`，seq `{locator['seq']}`，event "
                     f"`{locator['event_id']}`，invocation `{locator['invocation_id']}`；"
                     f"`{sample['context']}` 选择「{trace['selected_label'] or '无'}」；"
-                    f"来源 {sources}；fallback {sample['fallback'] or '无'}{score_text}。"
+                    f"来源 {sources}；fallback {sample['fallback'] or '无'}"
+                    f"{score_text}{gate_text}。"
                 )
                 evidence = sample.get("cognition_evidence") or []
                 if evidence:

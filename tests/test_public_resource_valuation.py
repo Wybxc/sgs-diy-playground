@@ -368,6 +368,14 @@ def test_cognition_query_exposes_typed_response_source_beneficiary_and_original_
     assert selected == Selection("some", items=(pick("dodge"),))
     assert policy.telemetry.decisions[-1].covered
     assert policy.telemetry.decisions[-1].sources == ("test.resource-context.cognition@1",)
+    gate = policy.telemetry.decisions[-1].response_gate
+    assert gate is not None
+    assert (gate.mode, gate.accepted, gate.score, gate.threshold) == (
+        "cognition_threshold",
+        True,
+        0.9,
+        0.35,
+    )
 
 
 def test_production_rescue_uses_public_identity_relation_and_falls_back_without_model() -> None:
@@ -392,6 +400,10 @@ def test_production_rescue_uses_public_identity_relation_and_falls_back_without_
     assert ally_rationale.covered
     assert ally_rationale.sources == (DEFAULT_PUBLIC_RESOURCE_MODEL.source,)
     assert ally_rationale.fallback is None
+    assert ally_rationale.response_gate is not None
+    assert ally_rationale.response_gate.mode == "resource_preference"
+    assert ally_rationale.response_gate.accepted is True
+    assert ally_rationale.response_gate.sources == (DEFAULT_PUBLIC_RESOURCE_MODEL.source,)
 
     enemy_policy = BeliefStructuredPolicy()
     enemy_runtime, enemy_rules, _enemy_recorder, _enemy_ids = _identity_runtime_with_policies(
@@ -411,6 +423,9 @@ def test_production_rescue_uses_public_identity_relation_and_falls_back_without_
     assert enemy_rationale.selected_kind == "none"
     assert enemy_rationale.covered
     assert enemy_rationale.sources == (DEFAULT_PUBLIC_RESOURCE_MODEL.source,)
+    assert enemy_rationale.response_gate is not None
+    assert enemy_rationale.response_gate.mode == "resource_preference"
+    assert enemy_rationale.response_gate.accepted is False
 
     fallback_policy = BeliefStructuredPolicy(resource_model=None)
     fallback_runtime, fallback_rules, _fallback_recorder, _fallback_ids = (
@@ -430,6 +445,7 @@ def test_production_rescue_uses_public_identity_relation_and_falls_back_without_
     fallback_rationale = fallback_policy.telemetry.decisions[-1]
     assert not fallback_rationale.covered
     assert fallback_rationale.fallback == "no_cognitive_contribution"
+    assert fallback_rationale.response_gate is None
 
 
 def _nullification_actions(

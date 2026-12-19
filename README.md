@@ -44,7 +44,7 @@ uv run python experiments/run_strategy_comparison.py
 ```
 
 开发运行明确标记为 `development-not-admitted`。胜者终局、平局终局、预算截断、非法策略和运行失败分别记录；截断或失败不计为胜负，平局单独统计。
-上述对照实验还会落盘 `experiments/results/strategy_comparison/report.json` 与 `summary.md`（含身份信念变体、资源估值与威胁/生存估值消融、同种子消融直接配对、技能漏斗、配对差异、逐决策策略来源/选项评分边际/认知评估理由与轨迹定位样例、预算/截断诊断及 seed 1 重放）。来源、覆盖、评分边际与评估理由均是策略侧估计，不是规则事实；结果只验证策略与实验工具，不代表正式强度结论。开发报告默认使用经固定种子探针校准的 `384` 阶段 / `1000` 行动预算；探针证据见 `experiments/results/strategy_comparison/budget_probe.md`，仍会用停止原因、预算利用率和截止尾段诊断暴露任何 capped 对局。
+上述对照实验还会落盘 `experiments/results/strategy_comparison/report.json` 与 `summary.md`（含身份信念变体、资源估值与威胁/生存估值消融、同种子消融直接配对、技能漏斗、配对差异、逐决策策略来源/选项评分边际/认知评估理由/响应门槛判定与轨迹定位样例、预算/截断诊断及 seed 1 重放）。来源、覆盖、评分边际、评估理由与响应门槛均是策略侧估计，不是规则事实；结果只验证策略与实验工具，不代表正式强度结论。开发报告默认使用经固定种子探针校准的 `384` 阶段 / `1000` 行动预算；探针证据见 `experiments/results/strategy_comparison/budget_probe.md`，仍会用停止原因、预算利用率和截止尾段诊断暴露任何 capped 对局。
 
 ```sh
 # 查询正式实验准入状态：未冻结或缺乏覆盖证据时预期返回 blocked

@@ -40,6 +40,7 @@ from .policies import (
     CognitiveStructuredPolicy,
     PolicyCognitionEvidence,
     PolicyDecisionRationale,
+    PolicyResponseGate,
     PolicyScoreSnapshot,
     PolicyTelemetry,
 )
@@ -84,6 +85,7 @@ __all__ = [
     "PlayerAssessmentQuery",
     "PolicyCognitionEvidence",
     "PolicyDecisionRationale",
+    "PolicyResponseGate",
     "PolicyScoreSnapshot",
     "PolicyTelemetry",
     "PublicBehaviorModel",

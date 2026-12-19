@@ -3,6 +3,7 @@ from .cognitive import (
     CognitiveStructuredPolicy,
     PolicyCognitionEvidence,
     PolicyDecisionRationale,
+    PolicyResponseGate,
     PolicyScoreSnapshot,
     PolicyTelemetry,
 )
@@ -16,6 +17,7 @@ __all__ = [
     "DemoPolicy",
     "PolicyCognitionEvidence",
     "PolicyDecisionRationale",
+    "PolicyResponseGate",
     "PolicyScoreSnapshot",
     "PolicyTelemetry",
     "StructuredDevelopmentPolicy",

@@ -75,6 +75,26 @@ class PolicyCognitionEvidence:
 
 
 @dataclass(frozen=True, slots=True)
+class PolicyResponseGate:
+    """Policy-side explanation for an optional response window decision."""
+
+    mode: str
+    accepted: bool
+    score: float | None
+    threshold: float | None
+    sources: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "mode": self.mode,
+            "accepted": self.accepted,
+            "score": self.score,
+            "threshold": self.threshold,
+            "sources": list(self.sources),
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class PolicyDecisionRationale:
     """Policy-side explanation for one decision; never a rule fact."""
 
@@ -89,6 +109,7 @@ class PolicyDecisionRationale:
     fallback: str | None
     score_snapshot: PolicyScoreSnapshot | None = None
     cognition_evidence: tuple[PolicyCognitionEvidence, ...] = ()
+    response_gate: PolicyResponseGate | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -105,6 +126,7 @@ class PolicyDecisionRationale:
                 None if self.score_snapshot is None else self.score_snapshot.to_dict()
             ),
             "cognition_evidence": [item.to_dict() for item in self.cognition_evidence],
+            "response_gate": (None if self.response_gate is None else self.response_gate.to_dict()),
         }
 
 
@@ -181,17 +203,18 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             seed = hashlib.sha256()
             for item in sorted(items, key=lambda value: value.source):
                 seed.update(f"{item.skill_id}:{item.source}".encode())
-            self._version = f"5@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
+            self._version = f"6@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
         else:
             active = StrategyBundle() if bundle is None else bundle
             self._engine = CognitionEngine(active.contributions)
-            self._version = f"5@{active.fingerprint[:16]}+resource:{self._resource_source()}"
+            self._version = f"6@{active.fingerprint[:16]}+resource:{self._resource_source()}"
         self._active_context: CognitionContext | None = None
         self._used_sources: set[str] = set()
         self._rationales: list[PolicyDecisionRationale] = []
         self._capture_option_scores = False
         self._current_score_snapshot: PolicyScoreSnapshot | None = None
         self._current_cognition_evidence: dict[tuple[object, ...], PolicyCognitionEvidence] = {}
+        self._current_response_gate: PolicyResponseGate | None = None
 
     @property
     def version(self) -> str:
@@ -417,7 +440,15 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 assessment = self._engine.assess(context, query)
                 if assessment.covered and assessment.score is not None:
                     self._record_assessment(assessment)
-                    if assessment.score < self._response_accept_threshold:
+                    accepted = assessment.score >= self._response_accept_threshold
+                    self._current_response_gate = PolicyResponseGate(
+                        mode="cognition_threshold",
+                        accepted=accepted,
+                        score=float(assessment.score),
+                        threshold=self._response_accept_threshold,
+                        sources=assessment.sources,
+                    )
+                    if not accepted:
                         return Selection("none")
                     inner = self._select(observation, request, choice.children[0])
                     return Selection("some", items=(inner,))
@@ -425,6 +456,13 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 model = self._resource_model
                 if preference is not None and model is not None:
                     self._used_sources.add(model.source)
+                    self._current_response_gate = PolicyResponseGate(
+                        mode="resource_preference",
+                        accepted=bool(preference),
+                        score=None,
+                        threshold=None,
+                        sources=(model.source,),
+                    )
                     if not preference:
                         return Selection("none")
                     inner = self._select(observation, request, choice.children[0])
@@ -468,14 +506,17 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         )
         self._current_score_snapshot = None
         self._current_cognition_evidence = {}
+        self._current_response_gate = None
         try:
             selection = self._select(observation, request, choice)
             score_snapshot = self._current_score_snapshot
             cognition_evidence = tuple(self._current_cognition_evidence.values())
+            response_gate = self._current_response_gate
         finally:
             self._capture_option_scores = False
             self._current_score_snapshot = None
             self._current_cognition_evidence = {}
+            self._current_response_gate = None
             self._active_context = None
         if choice.opaque_constraints and choice.kind in {"options", "subset"}:
             fallback: str | None = "legal_completion"
@@ -503,6 +544,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 fallback=fallback,
                 score_snapshot=score_snapshot,
                 cognition_evidence=cognition_evidence,
+                response_gate=response_gate,
             )
         )
         return selection
@@ -512,6 +554,7 @@ __all__ = [
     "CognitiveStructuredPolicy",
     "PolicyCognitionEvidence",
     "PolicyDecisionRationale",
+    "PolicyResponseGate",
     "PolicyScoreSnapshot",
     "PolicyTelemetry",
 ]

@@ -148,7 +148,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         "structured-development@1"
     ]
     assert report["variants"]["cognitive"]["policy_versions_observed"][0].startswith(
-        "cognitive-structured@5@"
+        "cognitive-structured@6@"
     )
     assert report["variants"]["cognitive"]["strategy_manifest"]["contributions"]
     assert report["variants"]["ablated"]["strategy_manifest"]["contributions"] == []
@@ -157,7 +157,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         != report["variants"]["ablated"]["policy_versions_observed"]
     )
     assert report["variants"]["belief"]["policy_versions_observed"][0].startswith(
-        "belief-structured@6+5@"
+        "belief-structured@7+6@"
     )
     assert report["variants"]["belief"]["policy_versions_observed"][0].endswith(
         "+threat:sgs.public-threat@1"
@@ -262,6 +262,18 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
             and isinstance(item["reason"], str)
             for item in evidence
         )
+    gated_samples = [item for item in rationales if item.get("response_gate") is not None]
+    assert gated_samples
+    for sample in gated_samples:
+        gate = sample["response_gate"]
+        assert gate["mode"] in {"cognition_threshold", "resource_preference"}
+        assert isinstance(gate["accepted"], bool)
+        assert gate["sources"]
+        if gate["mode"] == "resource_preference":
+            assert gate["score"] is None and gate["threshold"] is None
+        else:
+            assert isinstance(gate["score"], (int, float))
+            assert isinstance(gate["threshold"], (int, float))
     assert cognitive["rationale_samples_omitted"] == (
         cognitive["aggregate"]["policy_telemetry"]["total_decisions"] - len(rationales)
     )
@@ -378,6 +390,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     assert "有评分边际 / 平均边际" in markdown
     assert "策略评分" in markdown
     assert "策略评估：" in markdown
+    assert "响应门槛：" in markdown
     assert "已关联 telemetry/轨迹决策" in markdown
     assert "定位样例" in markdown
     assert "指定消融配对汇总" in markdown

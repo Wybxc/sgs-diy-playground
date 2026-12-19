@@ -81,7 +81,7 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
         seed = "|".join(sorted(model.source for model in self._behavior_models))
         digest = hashlib.sha256(seed.encode("utf-8")).hexdigest()[:12]
         threat = "none" if self._threat_model is None else self._threat_model.source
-        return f"6+{super().version}+behavior:{digest}+threat:{threat}"
+        return f"7+{super().version}+behavior:{digest}+threat:{threat}"
 
     @property
     def behavior_models(self) -> tuple[PublicBehaviorModel, ...]:
