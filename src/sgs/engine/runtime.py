@@ -32,10 +32,31 @@ from sgs.contracts.trace import (
     StateRecord,
     diff_snapshots,
 )
-from sgs.effects import InvalidSelectionError, UnhandledEffectError
+from sgs.effects import InvalidSelectionError, StopExecution
 
+from .authority import RuntimeAuthority
 from .decisions import ChanceOracle, DecisionOracle
-from .effects import Choose, RandomInt
+from .effects import (
+    AddCounterEffect,
+    ChangeHealthEffect,
+    ChangeMaxHealthEffect,
+    Choose,
+    DispatchCardMoveEffect,
+    DispatchEffect,
+    DrawCardsEffect,
+    GrantSkillEffect,
+    InvokeHandlerEffect,
+    MoveCardsEffect,
+    RandomInt,
+    RevokeSkillEffect,
+    RunCallbackEffect,
+    SetAliveEffect,
+    SetCounterEffect,
+    SetMarkEffect,
+    SetPhaseContextEffect,
+    SetRoleEffect,
+    ShuffleZoneEffect,
+)
 from .errors import DecisionRejectedError, DeckExhaustedError, ObservationUnavailableError
 from .events import GameEvent, TriggerInvocation, TriggerSource
 from .recording import Recorder
@@ -94,6 +115,9 @@ class GameRuntime:
         self._decision_oracle = decision_oracle
         self._chance_oracle = chance_oracle
         self._recorder = recorder
+        self._effect_origin = object()
+        self._authority = RuntimeAuthority()
+        self._session: object | None = None
         self._stop_predicate: Callable[[], bool] | None = None
         self._seq = 0
         self._next_decision = 0
@@ -145,7 +169,24 @@ class GameRuntime:
     def stop_requested(self) -> bool:
         """Whether a registered rule flow has requested immediate termination."""
 
-        return self._stop_predicate is not None and bool(self._stop_predicate())
+        return self.terminal is not None or (
+            self._stop_predicate is not None and bool(self._stop_predicate())
+        )
+
+    @property
+    def terminal(self) -> object | None:
+        return self._authority.terminal
+
+    def terminate(self, outcome: object) -> None:
+        """Enter the one absorbing terminal control path for this game."""
+
+        self._authority.terminate(outcome)
+
+    def terminal_probe(self) -> object | None:
+        return self._authority.terminal
+
+    def require_mutation(self, operation: str) -> None:
+        self._authority.require_mutation(operation)
 
     def add_post_move_hook(self, hook: PostMoveHook) -> None:
         """Register one rule-owned callback after ``cards_moved`` event dispatch."""
@@ -218,6 +259,30 @@ class GameRuntime:
         self._invocation_stack.append(scope)
         try:
             yield scope
+        except StopExecution:
+            self._invocation_stack.pop()
+            self._record_invocation(
+                invocation_id,
+                skill=skill,
+                owner=owner,
+                instance=instance,
+                status="terminated",
+                parent=parent,
+                event_id=cause,
+            )
+            raise
+        except GeneratorExit:
+            self._invocation_stack.pop()
+            self._record_invocation(
+                invocation_id,
+                skill=skill,
+                owner=owner,
+                instance=instance,
+                status="terminated" if self.terminal is not None else "failed",
+                parent=parent,
+                event_id=cause,
+            )
+            raise
         except BaseException:
             self._invocation_stack.pop()
             self._record_invocation(
@@ -466,6 +531,7 @@ class GameRuntime:
         )
 
     def _mutate(self, reason: str, operation: Callable[[], Any]) -> Any:
+        self._authority.ensure_not_terminal()
         before = self.state.snapshot()
         result = operation()
         after = self.state.snapshot()
@@ -480,16 +546,21 @@ class GameRuntime:
 
     # -- choices and randomness -----------------------------------------
 
-    async def choose(
+    def choose(
         self,
         player: PlayerId,
         choice: Choice[Any],
         *,
         reason: str,
         source_skill: SkillId | None = None,
-    ) -> Any:
-        return await Choose(
-            player, choice, reason, source_skill, invocation_id=self.current_invocation_id
+    ) -> Choose[Any]:
+        return Choose(
+            player,
+            choice,
+            reason,
+            source_skill,
+            invocation_id=self.current_invocation_id,
+            _origin=self._effect_origin,
         )
 
     def resolve_choose(self, effect: Choose[Any]) -> Any:
@@ -514,8 +585,9 @@ class GameRuntime:
         request = DecisionRequest(context=context, choice_kind=view.kind)
         if self.observer is None:
             raise ObservationUnavailableError(effect.reason)
-        observation = self.observer(self, effect.player)
-        answer = self._decision_oracle.answer(request, observation, view)
+        with self._authority.untrusted_guard():
+            observation = self.observer(self, effect.player)
+            answer = self._decision_oracle.answer(request, observation, view)
 
         seq = self._take_seq()
         if not isinstance(answer, Selection):
@@ -572,18 +644,24 @@ class GameRuntime:
         )
         return selected
 
-    async def random_int(self, stream: str, lower: int, upper: int, *, purpose: str) -> int:
-        return await RandomInt(
-            stream, lower, upper, purpose, invocation_id=self.current_invocation_id
+    def random_int(self, stream: str, lower: int, upper: int, *, purpose: str) -> RandomInt:
+        return RandomInt(
+            stream,
+            lower,
+            upper,
+            purpose,
+            invocation_id=self.current_invocation_id,
+            _origin=self._effect_origin,
         )
 
     def resolve_random(self, effect: RandomInt) -> int:
         if effect.lower > effect.upper:
             msg = f"empty random range [{effect.lower}, {effect.upper}]"
             raise ValueError(msg)
-        result = self._chance_oracle.answer(
-            effect.stream, effect.lower, effect.upper, effect.purpose
-        )
+        with self._authority.untrusted_guard():
+            result = self._chance_oracle.answer(
+                effect.stream, effect.lower, effect.upper, effect.purpose
+            )
         if not isinstance(result, int) or isinstance(result, bool):
             msg = f"chance oracle returned non-integer {result!r}"
             raise TypeError(msg)
@@ -605,7 +683,18 @@ class GameRuntime:
 
     # -- card operations -------------------------------------------------
 
-    async def shuffle_zone(self, zone: ZoneRef, *, reason: str) -> None:
+    def shuffle_zone(self, zone: ZoneRef, *, reason: str) -> ShuffleZoneEffect:
+        return ShuffleZoneEffect(
+            zone=zone,
+            reason=reason,
+            invocation_id=self.current_invocation_id,
+            _origin=self._effect_origin,
+        )
+
+    async def _run_shuffle_zone(self, effect: ShuffleZoneEffect) -> None:
+        zone = effect.zone
+        reason = effect.reason
+        self.require_mutation("shuffle_zone")
         if zone not in self.state.zones:
             msg = f"unknown zone {zone}"
             raise KeyError(msg)
@@ -641,9 +730,10 @@ class GameRuntime:
         commit.
         """
 
+        self.require_mutation("apply_card_move")
         return self._mutate(reason, lambda: self.state.move_cards(cards, to, placement=placement))
 
-    async def dispatch_card_move(
+    def dispatch_card_move(
         self,
         moves: tuple[CardMove, ...],
         to: ZoneRef,
@@ -652,27 +742,44 @@ class GameRuntime:
         actor: PlayerId | None = None,
         source_skill: SkillId | None = None,
         run_hooks: bool = True,
-    ) -> GameEvent:
+    ) -> DispatchCardMoveEffect:
         """Dispatch the ``cards_moved`` fact for an already applied move."""
 
+        return DispatchCardMoveEffect(
+            moves=moves,
+            to=to,
+            reason=reason,
+            actor=actor,
+            source_skill=source_skill,
+            run_hooks=run_hooks,
+            _origin=self._effect_origin,
+        )
+
+    async def _run_dispatch_card_move(self, effect: DispatchCardMoveEffect) -> GameEvent:
+        to = effect.to
+        reason = effect.reason
         recipient = to.owner
         event = await self.dispatch(
             MOVE_EVENT,
-            actor=actor,
+            actor=effect.actor,
             targets=(recipient,) if recipient is not None else (),
-            source_skill=source_skill,
+            source_skill=effect.source_skill,
             summary=reason,
             payload={
                 "reason": reason,
-                "moves": [move_payload(move) for move in moves],
+                "moves": [move_payload(move) for move in effect.moves],
             },
         )
-        if run_hooks:
+        if effect.run_hooks:
             for hook in tuple(self._post_move_hooks):
-                await hook(moves, to)
+                await RunCallbackEffect(
+                    callback=hook,
+                    args=(effect.moves, to),
+                    _origin=self._effect_origin,
+                )
         return event
 
-    async def move_cards(
+    def move_cards(
         self,
         cards: tuple[CardId, ...],
         to: ZoneRef,
@@ -682,26 +789,53 @@ class GameRuntime:
         source_skill: SkillId | None = None,
         placement: Placement = "append",
         run_hooks: bool = True,
-    ) -> tuple[CardMove, ...]:
-        moves = self.apply_card_move(cards, to, reason=reason, placement=placement)
-        await self.dispatch_card_move(
-            moves,
-            to,
+    ) -> MoveCardsEffect:
+        return MoveCardsEffect(
+            cards=cards,
+            to=to,
             reason=reason,
             actor=actor,
             source_skill=source_skill,
+            placement=placement,
             run_hooks=run_hooks,
+            _origin=self._effect_origin,
+        )
+
+    async def _run_move_cards(self, effect: MoveCardsEffect) -> tuple[CardMove, ...]:
+        moves = self.apply_card_move(
+            effect.cards, effect.to, reason=effect.reason, placement=effect.placement
+        )
+        await self.dispatch_card_move(
+            moves,
+            effect.to,
+            reason=effect.reason,
+            actor=effect.actor,
+            source_skill=effect.source_skill,
+            run_hooks=effect.run_hooks,
         )
         return moves
 
-    async def draw_cards(
+    def draw_cards(
         self,
         player: PlayerId,
         count: int,
         *,
         reason: str,
         source_skill: SkillId | None = None,
-    ) -> tuple[CardId, ...]:
+    ) -> DrawCardsEffect:
+        return DrawCardsEffect(
+            player=player,
+            count=count,
+            reason=reason,
+            source_skill=source_skill,
+            _origin=self._effect_origin,
+        )
+
+    async def _run_draw_cards(self, effect: DrawCardsEffect) -> tuple[CardId, ...]:
+        player = effect.player
+        count = effect.count
+        reason = effect.reason
+        source_skill = effect.source_skill
         if count < 0:
             msg = "cannot draw a negative number of cards"
             raise ValueError(msg)
@@ -720,7 +854,7 @@ class GameRuntime:
             source_skill=source_skill,
         )
         member = self.state.players.get(player)
-        if self.stop_requested() or member is None or not member.alive:
+        if member is None or not member.alive:
             return cards
         await self.dispatch(
             DRAW_EVENT,
@@ -741,6 +875,7 @@ class GameRuntime:
         recorded as state changes and is independent of the fixture's helper.
         """
 
+        self.require_mutation("set_phase_context")
         new_turn = turn_number != self.state.turn_number
 
         def apply() -> None:
@@ -752,6 +887,16 @@ class GameRuntime:
         if new_turn:
             self._expire_turn_usages()
 
+    def set_phase_context_effect(
+        self, turn_number: int, player: PlayerId, phase: str
+    ) -> SetPhaseContextEffect:
+        return SetPhaseContextEffect(
+            turn_number=turn_number,
+            player=player,
+            phase=phase,
+            _origin=self._effect_origin,
+        )
+
     # -- player state operations ----------------------------------------
 
     def player(self, player: PlayerId) -> PlayerState:
@@ -762,6 +907,7 @@ class GameRuntime:
             raise KeyError(msg) from None
 
     def change_health(self, player: PlayerId, delta: int, *, reason: str) -> int:
+        self.require_mutation("change_health")
         target = self.player(player)
 
         def apply() -> int:
@@ -770,7 +916,15 @@ class GameRuntime:
 
         return self._mutate(reason, apply)
 
+    def change_health_effect(
+        self, player: PlayerId, delta: int, *, reason: str
+    ) -> ChangeHealthEffect:
+        return ChangeHealthEffect(
+            player=player, delta=delta, reason=reason, _origin=self._effect_origin
+        )
+
     def change_max_health(self, player: PlayerId, delta: int, *, reason: str) -> int:
+        self.require_mutation("change_max_health")
         target = self.player(player)
 
         def apply() -> int:
@@ -779,7 +933,15 @@ class GameRuntime:
 
         return self._mutate(reason, apply)
 
+    def change_max_health_effect(
+        self, player: PlayerId, delta: int, *, reason: str
+    ) -> ChangeMaxHealthEffect:
+        return ChangeMaxHealthEffect(
+            player=player, delta=delta, reason=reason, _origin=self._effect_origin
+        )
+
     def set_alive(self, player: PlayerId, alive: bool, *, reason: str) -> None:
+        self.require_mutation("set_alive")
         target = self.player(player)
 
         def apply() -> None:
@@ -787,9 +949,15 @@ class GameRuntime:
 
         self._mutate(reason, apply)
 
+    def set_alive_effect(self, player: PlayerId, alive: bool, *, reason: str) -> SetAliveEffect:
+        return SetAliveEffect(
+            player=player, alive=alive, reason=reason, _origin=self._effect_origin
+        )
+
     def set_role(self, player: PlayerId, role: str | None, *, reason: str) -> None:
         """Set one player's mode-defined role string and record the transition."""
 
+        self.require_mutation("set_role")
         target = self.player(player)
         if role is not None and (not isinstance(role, str) or not role.strip()):
             msg = "a role must be a non-empty string or None"
@@ -800,7 +968,11 @@ class GameRuntime:
 
         self._mutate(reason, apply)
 
+    def set_role_effect(self, player: PlayerId, role: str | None, *, reason: str) -> SetRoleEffect:
+        return SetRoleEffect(player=player, role=role, reason=reason, _origin=self._effect_origin)
+
     def grant_skill(self, player: PlayerId, skill: SkillId) -> int:
+        self.require_mutation("grant_skill")
         target = self.player(player)
 
         def apply() -> int:
@@ -811,7 +983,11 @@ class GameRuntime:
 
         return self._mutate(f"grant skill {skill}", apply)
 
+    def grant_skill_effect(self, player: PlayerId, skill: SkillId) -> GrantSkillEffect:
+        return GrantSkillEffect(player=player, skill=skill, _origin=self._effect_origin)
+
     def revoke_skill(self, player: PlayerId, instance: int, *, reason: str) -> None:
+        self.require_mutation("revoke_skill")
         target = self.player(player)
 
         def apply() -> None:
@@ -819,10 +995,18 @@ class GameRuntime:
 
         self._mutate(reason, apply)
 
+    def revoke_skill_effect(
+        self, player: PlayerId, instance: int, *, reason: str
+    ) -> RevokeSkillEffect:
+        return RevokeSkillEffect(
+            player=player, instance=instance, reason=reason, _origin=self._effect_origin
+        )
+
     def counter(self, player: PlayerId, instance: int, name: str) -> int:
         return self.state.counters.get((player, instance, name), 0)
 
     def set_counter(self, player: PlayerId, instance: int, name: str, value: int) -> int:
+        self._authority.ensure_not_terminal()
         key = (player, instance, name)
 
         def apply() -> int:
@@ -834,14 +1018,38 @@ class GameRuntime:
 
         return self._mutate(f"set counter {name}", apply)
 
+    def set_counter_effect(
+        self, player: PlayerId, instance: int, name: str, value: int
+    ) -> SetCounterEffect:
+        return SetCounterEffect(
+            player=player,
+            instance=instance,
+            name=name,
+            value=value,
+            _origin=self._effect_origin,
+        )
+
     def add_counter(self, player: PlayerId, instance: int, name: str, delta: int) -> int:
+        self._authority.ensure_not_terminal()
         new_value = self.counter(player, instance, name) + delta
         return self.set_counter(player, instance, name, new_value)
+
+    def add_counter_effect(
+        self, player: PlayerId, instance: int, name: str, delta: int
+    ) -> AddCounterEffect:
+        return AddCounterEffect(
+            player=player,
+            instance=instance,
+            name=name,
+            delta=delta,
+            _origin=self._effect_origin,
+        )
 
     def mark(self, player: PlayerId, namespace: str, name: str) -> int:
         return self.state.marks.get((player, namespace, name), 0)
 
     def set_mark(self, player: PlayerId, namespace: str, name: str, value: int) -> int:
+        self.require_mutation("set_mark")
         key = (player, namespace, name)
 
         def apply() -> int:
@@ -850,9 +1058,20 @@ class GameRuntime:
 
         return self._mutate(f"set mark {name}", apply)
 
+    def set_mark_effect(
+        self, player: PlayerId, namespace: str, name: str, value: int
+    ) -> SetMarkEffect:
+        return SetMarkEffect(
+            player=player,
+            namespace=namespace,
+            name=name,
+            value=value,
+            _origin=self._effect_origin,
+        )
+
     # -- events ----------------------------------------------------------
 
-    async def dispatch(
+    def dispatch(
         self,
         timing: str,
         *,
@@ -863,9 +1082,30 @@ class GameRuntime:
         summary: str,
         payload: dict[str, Any] | None = None,
         during: Callable[[GameEvent], Awaitable[None]] | None = None,
-    ) -> GameEvent:
+    ) -> DispatchEffect:
+        return DispatchEffect(
+            timing=timing,
+            actor=actor,
+            targets=targets,
+            source_card=source_card,
+            source_skill=source_skill,
+            summary=summary,
+            payload=dict(payload) if payload is not None else {},
+            during=during,
+            parent_event=None if self.current_event is None else self.current_event.id,
+            invocation_id=self.current_invocation_id,
+            _origin=self._effect_origin,
+        )
+
+    async def _run_dispatch(self, request: DispatchEffect) -> GameEvent:
+        timing = request.timing
+        actor = request.actor
+        targets = request.targets
+        source_card = request.source_card
+        source_skill = request.source_skill
+        summary = request.summary
         self._next_event += 1
-        parent = self.current_event.id if self.current_event is not None else None
+        parent = None if request.parent_event is None else EventId(int(request.parent_event))
         event = GameEvent(
             id=EventId(self._next_event),
             timing=timing,
@@ -875,7 +1115,7 @@ class GameRuntime:
             source_card=source_card,
             source_skill=source_skill,
             summary=summary,
-            payload=dict(payload) if payload is not None else {},
+            payload=dict(request.payload),
         )
         # Reserve the logical opening position. Even a failed dispatch is recorded
         # below, so sequence numbers stay contiguous when a handler raises.
@@ -883,7 +1123,7 @@ class GameRuntime:
         self._event_stack.append(event)
 
         def write_record(status: str) -> None:
-            assert status in {"completed", "failed"}
+            assert status in {"completed", "failed", "terminated"}
             self._record(
                 EventRecord(
                     seq=event_seq,
@@ -897,23 +1137,13 @@ class GameRuntime:
                     summary=summary,
                     payload=event.payload,
                     invocation_id=self.current_invocation_id,
-                    status="completed" if status == "completed" else "failed",
+                    status=status,
                 )
             )
 
         try:
-            executed: set[
-                tuple[
-                    PlayerId,
-                    SkillId,
-                    int | None,
-                    tuple[int, ...],
-                    tuple[int, int | None],
-                ]
-            ] = set()
+            executed: set[tuple[PlayerId, SkillId, int | None, str]] = set()
             while True:
-                if self.stop_requested():
-                    break
                 invocation = self._next_unexecuted_invocation(
                     timing,
                     event,
@@ -926,7 +1156,14 @@ class GameRuntime:
                 ):
                     continue
                 if invocation.instance is None:
-                    await invocation.handler(self, event, invocation.player, invocation.instance)
+                    await InvokeHandlerEffect(
+                        handler=invocation.handler,
+                        event=event,
+                        player=invocation.player,
+                        instance=invocation.instance,
+                        trusted_infrastructure=invocation.trusted_infrastructure,
+                        _origin=self._effect_origin,
+                    )
                     continue
                 invocation_parent = self.current_invocation_id
                 self._next_invocation += 1
@@ -947,13 +1184,30 @@ class GameRuntime:
                     event_id=event.id,
                     invocation_id=invocation_id,
                 ):
-                    await invocation.handler(self, event, invocation.player, invocation.instance)
-            if during is not None and not self.stop_requested():
+                    await InvokeHandlerEffect(
+                        handler=invocation.handler,
+                        event=event,
+                        player=invocation.player,
+                        instance=invocation.instance,
+                        trusted_infrastructure=invocation.trusted_infrastructure,
+                        _origin=self._effect_origin,
+                    )
+            if request.during is not None:
                 # The event stays on the stack so nested responses, damage,
                 # and dying windows keep it as their parent.
-                await during(event)
+                await RunCallbackEffect(
+                    callback=request.during,
+                    args=(event,),
+                    _origin=self._effect_origin,
+                )
             write_record("completed")
             return event
+        except StopExecution:
+            write_record("terminated")
+            raise
+        except GeneratorExit:
+            write_record("terminated" if self.terminal is not None else "failed")
+            raise
         except BaseException:
             # Preserve the opened event and its partial factual payload; it is not
             # a completed settlement, and the original exception is re-raised.
@@ -970,15 +1224,7 @@ class GameRuntime:
         self,
         timing: str,
         event: GameEvent,
-        executed: set[
-            tuple[
-                PlayerId,
-                SkillId,
-                int | None,
-                tuple[int, ...],
-                tuple[int, int | None],
-            ]
-        ],
+        executed: set[tuple[PlayerId, SkillId, int | None, str]],
     ) -> TriggerInvocation | None:
         for candidate in self.triggers.collect(timing, event, self.state):
             owner_state = self.state.players.get(candidate.player)
@@ -987,14 +1233,11 @@ class GameRuntime:
                 # settlement. Enforce this at the executor boundary so custom
                 # TriggerSources cannot reopen a dead character's opportunity.
                 continue
-            identity = getattr(candidate.handler, "__func__", candidate.handler)
-            owner = getattr(candidate.handler, "__self__", None)
             key = (
                 candidate.player,
                 candidate.skill,
                 candidate.instance,
-                candidate.order,
-                (id(identity), None if owner is None else id(owner)),
+                candidate.declaration_id,
             )
             if key in executed:
                 continue
@@ -1019,22 +1262,4 @@ def zone_label(zone: ZoneRef) -> str:
     return zone.kind.value if zone.owner is None else f"{zone.kind.value}:{zone.owner}"
 
 
-def handle_rule_effect(runtime: GameRuntime, effect: Any) -> Any:
-    """Rule handler: accepts only rule-side effects."""
-
-    if isinstance(effect, Choose):
-        return runtime.resolve_choose(effect)
-    if isinstance(effect, RandomInt):
-        return runtime.resolve_random(effect)
-    msg = f"rule handler does not accept {type(effect).__name__}"
-    raise UnhandledEffectError(msg)
-
-
-class RuleEffectHandler:
-    """Handler object accepted by the generic synchronous driver."""
-
-    def __init__(self, runtime: GameRuntime) -> None:
-        self._runtime = runtime
-
-    def handle(self, effect: Any) -> Any:
-        return handle_rule_effect(self._runtime, effect)
+__all__ = ["GameRuntime", "move_payload", "zone_label"]

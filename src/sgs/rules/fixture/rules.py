@@ -327,7 +327,7 @@ async def use_strike(
         source_skill=action.source_skill,
         placement="append",
     )
-    runtime.add_counter(user, TURN_SCOPE_INSTANCE, STRIKE_COUNT, 1)
+    await runtime.add_counter_effect(user, TURN_SCOPE_INSTANCE, STRIKE_COUNT, 1)
 
     async def resolve(event: Any) -> None:
         del event
@@ -581,6 +581,14 @@ def reset_turn_state(runtime: GameRuntime, rules: RuleBook, player: PlayerId) ->
         runtime.set_counter(player, instance, TURN_USED, 0)
 
 
+async def _reset_turn_state_effect(
+    runtime: GameRuntime, rules: RuleBook, player: PlayerId
+) -> None:
+    await runtime.set_counter_effect(player, TURN_SCOPE_INSTANCE, STRIKE_COUNT, 0)
+    for instance, _definition in rules.grants(runtime.state, player):
+        await runtime.set_counter_effect(player, instance, TURN_USED, 0)
+
+
 async def discard_phase(runtime: GameRuntime, rules: RuleBook, player: PlayerId) -> None:
     state = runtime.state
     actor = state.players[player]
@@ -646,9 +654,9 @@ async def play_fixture_game(runtime: GameRuntime, rules: RuleBook) -> dict[str, 
         if job is None:
             return {"winner": None, "reason": "scheduler_exhausted"}
 
-        runtime.set_phase_context(job.turn_id, job.player, job.phase)
+        await runtime.set_phase_context_effect(job.turn_id, job.player, job.phase)
         if job.phase == first_phase:
-            reset_turn_state(runtime, rules, job.player)
+            await _reset_turn_state_effect(runtime, rules, job.player)
             await runtime.dispatch(
                 "turn.started",
                 actor=job.player,

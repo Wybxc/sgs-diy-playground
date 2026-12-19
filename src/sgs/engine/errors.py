@@ -17,3 +17,7 @@ class ObservationUnavailableError(EngineError):
 
 class DeckExhaustedError(EngineError):
     """A rule asked for more cards than the deck currently contains."""
+
+
+class InvalidEffectOrigin(EngineError):
+    """An Effect request was forged or belongs to a different game runtime."""

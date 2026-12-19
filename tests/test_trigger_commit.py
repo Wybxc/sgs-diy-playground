@@ -221,7 +221,7 @@ def test_commit_rejects_a_grant_revoked_during_its_own_handler() -> None:
             context = self._context
             assert isinstance(context, SkillContext)
             contexts.append(context)
-            context._engine.revoke_skill(
+            await context._engine.revoke_skill_effect(
                 self.id, self.instance, reason="test: revoke during trigger"
             )
             with pytest.raises(RuleViolation, match="no longer active") as error:

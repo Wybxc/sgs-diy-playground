@@ -12,7 +12,6 @@ from sgs.rules.standard_military.basic import (
     PEACH,
     SLASH,
     WINE,
-    BasicUseStatus,
 )
 from sgs.rules.standard_military.identity import identity_victory
 from tests.helpers import ScriptedPolicy, drive, enter_play
@@ -65,7 +64,7 @@ def test_hanbing_sword_stops_second_choice_after_terminal_in_first_discard() -> 
     )
     state = runtime.state
     slash = ids[1][0]
-    first, second = ids[2]
+    _first, second = ids[2]
     _equip_from_deck(state, P1, HANBING)
     runtime.change_health(P1, -4, reason="test setup")
     runtime.triggers = KillTargetOnEvent(
@@ -78,9 +77,11 @@ def test_hanbing_sword_stops_second_choice_after_terminal_in_first_discard() -> 
 
     outcome = drive(runtime, rules.use_slash(P1, slash, P2))
 
-    assert outcome.status is BasicUseStatus.PREVENTED
-    assert outcome.prevented_by == HANBING
-    assert outcome.discarded_cards == (first,)
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert policy.choices == 1
     assert not state.players[P1].alive
     assert state.hand(P2) == (second,)

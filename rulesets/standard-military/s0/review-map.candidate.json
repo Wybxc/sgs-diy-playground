@@ -452,7 +452,7 @@
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_rescue_commit_does_not_confirm_target_death",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_dying_enter_skips_rescue_requests",
         "tests/test_rule_dying_response_window.py::test_rescue_restarts_at_rescuer_and_stops_at_current_players_predecessor",
-        "tests/test_rule_dying_terminal_entry.py::test_production_dying_entry_after_terminal_emits_no_event_and_reports_aborted",
+        "tests/test_rule_dying_terminal_entry.py::test_production_dying_entry_after_terminal_is_rejected_without_events",
         "tests/test_rule_dying_terminal_entry.py::test_fixture_dying_stops_after_terminal_during_entry_event"
       ],
       "status": "fixed_deviation",

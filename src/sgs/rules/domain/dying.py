@@ -242,12 +242,12 @@ async def die(
         msg = "death settlement is closed after game termination"
         raise RuleViolation(msg)
     if state.players[target].health > 0:
-        engine.change_health(
+        await engine.change_health_effect(
             target,
             -state.players[target].health,
             reason="死亡流程将体力改为0",
         )
-    engine.set_alive(target, False, reason="角色死亡")
+    await engine.set_alive_effect(target, False, reason="角色死亡")
     if before_cleanup is not None:
         if not await before_cleanup(ctx, target, source):
             return
@@ -270,7 +270,7 @@ async def die(
             return
     for (owner, namespace, name), value in tuple(state.marks.items()):
         if owner == target and value:
-            engine.set_mark(owner, namespace, name, 0)
+            await engine.set_mark_effect(owner, namespace, name, 0)
     if after_cleanup is not None:
         await after_cleanup(ctx, target, source)
         if settlement_is_closed(engine):

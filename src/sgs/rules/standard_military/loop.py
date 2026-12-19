@@ -172,7 +172,7 @@ async def run_game(
         if job.turn_id != last_turn:
             last_turn = job.turn_id
             turns_started += 1
-        runtime.set_phase_context(job.turn_id, job.player, job.phase)
+        await runtime.set_phase_context_effect(job.turn_id, job.player, job.phase)
         phases_played += 1
         if state.players[job.player].alive and state.players[job.player].health > 0:
             payload = {

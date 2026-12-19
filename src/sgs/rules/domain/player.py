@@ -293,7 +293,7 @@ class BoundPlayer:
         current = context.health(self.id)
         reduced = min(amount, max(0, current))
         if reduced > 0:
-            engine.change_health(self.id, -reduced, reason=message)
+            await engine.change_health_effect(self.id, -reduced, reason=message)
         if context.health(self.id) <= 0:
             await context.resolve_dying(self.id, None)
         context._ensure_open()

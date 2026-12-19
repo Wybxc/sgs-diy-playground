@@ -34,6 +34,10 @@ class FrameFinalizationError(EffectRuntimeError):
     """A suspended frame failed while the driver was closing it."""
 
 
+class ExecutionClosedError(EffectRuntimeError):
+    """A closed game/authority rejected an attempted operation."""
+
+
 class InvalidSelectionError(EffectRuntimeError):
     """A decision response is not valid for the offered choice."""
 

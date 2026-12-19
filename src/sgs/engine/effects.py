@@ -1,13 +1,29 @@
+"""Typed engine effects requested by rule programs through one interpreter.
+
+Each request carries the unforgeable identity token of the runtime that
+created it. The interpreter validates that origin and the current session
+before executing trusted kernel work or delegating a recursive child program.
+"""
+
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
+from typing import Any
 
 from sgs.contracts.choice import Choice
-from sgs.contracts.ids import InvocationId, PlayerId, SkillId
+from sgs.contracts.ids import CardId, EventId, InvocationId, PlayerId, SkillId
 from sgs.effects import Effect
 
+from .events import GameEvent, TriggerHandler
+from .state import Placement, ZoneRef
 
-@dataclass(frozen=True)
+
+def _new_origin() -> object:
+    return object()
+
+
+@dataclass(frozen=True, slots=True)
 class Choose[T](Effect[T]):
     """Ask one player to decide inside a rule-side choice space."""
 
@@ -16,9 +32,10 @@ class Choose[T](Effect[T]):
     reason: str
     source_skill: SkillId | None = None
     invocation_id: InvocationId | None = None
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class RandomInt(Effect[int]):
     """Draw an integer from an independent deterministic random stream."""
 
@@ -27,3 +44,209 @@ class RandomInt(Effect[int]):
     upper: int
     purpose: str
     invocation_id: InvocationId | None = None
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class DispatchEffect(Effect[GameEvent]):
+    timing: str
+    actor: PlayerId | None
+    targets: tuple[PlayerId, ...]
+    source_card: CardId | None
+    source_skill: SkillId | None
+    summary: str
+    payload: dict[str, Any]
+    during: Callable[[GameEvent], Awaitable[None]] | None
+    parent_event: EventId | None
+    invocation_id: InvocationId | None
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class ShuffleZoneEffect(Effect[None]):
+    zone: ZoneRef
+    reason: str
+    invocation_id: InvocationId | None
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class MoveCardsEffect(Effect[tuple[Any, ...]]):
+    cards: tuple[CardId, ...]
+    to: ZoneRef
+    reason: str
+    actor: PlayerId | None
+    source_skill: SkillId | None
+    placement: Placement
+    run_hooks: bool
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class DispatchCardMoveEffect(Effect[GameEvent]):
+    moves: tuple[Any, ...]
+    to: ZoneRef
+    reason: str
+    actor: PlayerId | None
+    source_skill: SkillId | None
+    run_hooks: bool
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class DrawCardsEffect(Effect[tuple[CardId, ...]]):
+    player: PlayerId
+    count: int
+    reason: str
+    source_skill: SkillId | None
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class InvokeHandlerEffect(Effect[None]):
+    """Internal request to run one trigger handler in an untrusted child frame."""
+
+    handler: TriggerHandler
+    event: GameEvent
+    player: PlayerId
+    instance: int | None
+    trusted_infrastructure: bool = False
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class RunCallbackEffect(Effect[Any]):
+    """Internal request to run one rule-owned callback without kernel authority."""
+
+    callback: Callable[..., Awaitable[Any]]
+    args: tuple[Any, ...]
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class ChangeHealthEffect(Effect[int]):
+    player: PlayerId
+    delta: int
+    reason: str
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class ChangeMaxHealthEffect(Effect[int]):
+    player: PlayerId
+    delta: int
+    reason: str
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class SetAliveEffect(Effect[None]):
+    player: PlayerId
+    alive: bool
+    reason: str
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class SetRoleEffect(Effect[None]):
+    player: PlayerId
+    role: str | None
+    reason: str
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class GrantSkillEffect(Effect[int]):
+    player: PlayerId
+    skill: SkillId
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class RevokeSkillEffect(Effect[None]):
+    player: PlayerId
+    instance: int
+    reason: str
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class SetCounterEffect(Effect[int]):
+    player: PlayerId
+    instance: int
+    name: str
+    value: int
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class AddCounterEffect(Effect[int]):
+    player: PlayerId
+    instance: int
+    name: str
+    delta: int
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class SetMarkEffect(Effect[int]):
+    player: PlayerId
+    namespace: str
+    name: str
+    value: int
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class SetPhaseContextEffect(Effect[None]):
+    turn_number: int
+    player: PlayerId
+    phase: str
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+EngineEffect = (
+    Choose[Any]
+    | RandomInt
+    | DispatchEffect
+    | ShuffleZoneEffect
+    | MoveCardsEffect
+    | DispatchCardMoveEffect
+    | DrawCardsEffect
+    | InvokeHandlerEffect
+    | RunCallbackEffect
+    | ChangeHealthEffect
+    | ChangeMaxHealthEffect
+    | SetAliveEffect
+    | SetRoleEffect
+    | GrantSkillEffect
+    | RevokeSkillEffect
+    | SetCounterEffect
+    | AddCounterEffect
+    | SetMarkEffect
+    | SetPhaseContextEffect
+)
+
+
+__all__ = [
+    "AddCounterEffect",
+    "ChangeHealthEffect",
+    "ChangeMaxHealthEffect",
+    "Choose",
+    "DispatchCardMoveEffect",
+    "DispatchEffect",
+    "DrawCardsEffect",
+    "EngineEffect",
+    "GrantSkillEffect",
+    "InvokeHandlerEffect",
+    "MoveCardsEffect",
+    "RandomInt",
+    "RevokeSkillEffect",
+    "RunCallbackEffect",
+    "SetAliveEffect",
+    "SetCounterEffect",
+    "SetMarkEffect",
+    "SetPhaseContextEffect",
+    "SetRoleEffect",
+    "ShuffleZoneEffect",
+]

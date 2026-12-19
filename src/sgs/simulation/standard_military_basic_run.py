@@ -18,10 +18,9 @@ from typing import Any, Literal, cast
 
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.contracts.trace import SCHEMA_VERSION, TraceDocument
-from sgs.effects import run
 from sgs.engine.errors import DecisionRejectedError
-from sgs.engine.runtime import RuleEffectHandler
 from sgs.engine.state import Card, Suit
+from sgs.rules.domain.interpreter import run_rule_program
 from sgs.rules.identity import Role
 from sgs.strategy.sdk.policy import Policy
 from sgs.trace.replay import Playback, PlaybackChanceOracle, ReplayMismatch
@@ -277,7 +276,7 @@ async def _perform(table: BasicUsePrototype, command: PrototypeAction) -> BasicU
     if action == "enter_play":
         # Shape validation guarantees a non-null integer turn for this action.
         assert command.turn is not None
-        table.enter_play(command.turn, player)
+        await table.enter_play_effect(command.turn, player)
         return None
     if action in _CARD_ONLY:
         assert command.card is not None
@@ -330,7 +329,7 @@ def run_prototype_game(
         game_id=config.game_id,
     )
     initial_state = table.state.snapshot()
-    results = run(_execute(table, config.actions), RuleEffectHandler(table.runtime))
+    results = run_rule_program(table.runtime, _execute(table, config.actions)).value
     _check_invariants(table)
     document = TraceDocument(
         game_id=config.game_id,
@@ -382,7 +381,7 @@ def replay_prototype(document: TraceDocument) -> PrototypeRun:
     if table.state.snapshot() != document.initial_state:
         raise ReplayMismatch("replayed initial state differs from the recorded initial state")
     try:
-        results = run(_execute(table, config.actions), RuleEffectHandler(table.runtime))
+        results = run_rule_program(table.runtime, _execute(table, config.actions)).value
     except DecisionRejectedError as error:
         msg = f"recorded decision {error.decision_id} is not legal on replay: {error.reason}"
         raise ReplayMismatch(msg) from error

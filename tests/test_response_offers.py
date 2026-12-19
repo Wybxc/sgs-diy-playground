@@ -188,7 +188,11 @@ def test_request_response_stops_after_offer_triggered_terminal_victory() -> None
 
     result = drive(runtime, request_response(rules.context, request, offers))
 
-    assert result.status is ResponseStatus.ATTEMPT_FAILED
+    assert result == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert calls == ["terminal"]
     assert identity_victory(runtime) == Victory(
         WinningSide.REBELS,

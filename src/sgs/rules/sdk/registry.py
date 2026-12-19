@@ -97,7 +97,7 @@ class RuleBook:
                 continue
             for grant in player.skills:
                 definition = self.definition(grant.skill)
-                for spec in definition.triggers:
+                for trigger_index, spec in enumerate(definition.triggers):
                     if spec.timing != event.timing:
                         continue
                     if (
@@ -124,6 +124,10 @@ class RuleBook:
                                 instance=grant.instance,
                                 order=(position, -spec.priority, grant.instance),
                                 handler=spec.handler,
+                                declaration_id=f"{grant.skill}#trigger:{trigger_index}",
+                                trusted_infrastructure=not bool(
+                                    getattr(spec.handler, "__sgs_bound_author_handler__", False)
+                                ),
                             ),
                         )
                     )

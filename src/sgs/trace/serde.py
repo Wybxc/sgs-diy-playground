@@ -257,7 +257,7 @@ def record_from_dict(data: dict[str, Any]) -> TraceRecord:
         )
     if kind == "event":
         event_status = str(data.get("status", "completed"))
-        if event_status not in {"completed", "failed"}:
+        if event_status not in {"completed", "failed", "terminated"}:
             msg = f"unknown event status {event_status!r}"
             raise ValueError(msg)
         return EventRecord(
@@ -308,7 +308,15 @@ def record_from_dict(data: dict[str, Any]) -> TraceRecord:
     if kind == "invocation":
         raw_instance = data["instance"]
         status = str(data["status"])
-        if status not in {"opportunity", "committed", "declined", "started", "completed", "failed"}:
+        if status not in {
+            "opportunity",
+            "committed",
+            "declined",
+            "started",
+            "completed",
+            "failed",
+            "terminated",
+        }:
             msg = f"unknown invocation status {status!r}"
             raise ValueError(msg)
         return InvocationRecord(

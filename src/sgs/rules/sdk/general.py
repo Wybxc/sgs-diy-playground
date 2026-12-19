@@ -34,9 +34,9 @@ from __future__ import annotations
 
 import inspect
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Coroutine, Iterable
 from dataclasses import dataclass, field, replace
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 
 from sgs.contracts.choice import Choice, Optional, Options, Subset
 from sgs.contracts.ids import CardId, PlayerId, SkillId
@@ -561,7 +561,9 @@ def _trigger_handler(
 ) -> TriggerHandler:
     usage_counter = None if limit is None else ONCE_PER_TURN_COUNTER
 
-    async def handle(runtime: Any, event: Any, player: PlayerId, instance: int | None) -> None:
+    def prepare(
+        runtime: Any, event: Any, player: PlayerId, instance: int | None
+    ) -> Coroutine[Any, Any, None]:
         scope = runtime.current_invocation
         if (
             instance is None
@@ -583,8 +585,13 @@ def _trigger_handler(
         )
         typed = typed_window(event)
         payload = event if typed is None else typed
-        await raw(BoundPlayer(PlayerRef(player), ctx), payload)
+        return cast(Coroutine[Any, Any, None], raw(BoundPlayer(PlayerRef(player), ctx), payload))
 
+    async def handle(runtime: Any, event: Any, player: PlayerId, instance: int | None) -> None:
+        await prepare(runtime, event, player, instance)
+
+    cast(Any, handle).__sgs_bound_author_handler__ = True
+    cast(Any, handle).__sgs_driver_frame__ = prepare
     return handle
 
 

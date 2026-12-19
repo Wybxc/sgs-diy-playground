@@ -2072,7 +2072,7 @@ class IronChainUsePlan:
                 if not isinstance(chosen, bool):
                     msg = "Iron Chain choice must be a chain/unchain boolean"
                     raise rules.violation(msg)
-                rules._set_chained(target, chosen)
+                await rules._set_chained(target, chosen)
                 results.append(
                     IronChainTargetOutcome(target, effect, False, before, is_chained(state, target))
                 )

@@ -366,7 +366,7 @@ async def _leave_chain_before_elemental_deduction(
     if nature in (DamageNature.FIRE, DamageNature.THUNDER) and is_chained(
         ctx._engine.state, target
     ):
-        ctx._engine.set_mark(target, CHAIN_NAMESPACE, CHAIN_KEY, 0)
+        await ctx._engine.set_mark_effect(target, CHAIN_NAMESPACE, CHAIN_KEY, 0)
 
 
 def _chained_follow_up_order(state: GameState, target: PlayerId) -> tuple[PlayerId, ...]:
@@ -641,11 +641,11 @@ class ClosedPlayRules:
             return EvadeResponse(result.committed, bagua, True)
         return EvadeResponse(bagua=bagua, evaded=False)
 
-    def _set_chained(self, player: PlayerId, chained: bool) -> None:
+    async def _set_chained(self, player: PlayerId, chained: bool) -> None:
         current = self.runtime.mark(player, CHAIN_NAMESPACE, CHAIN_KEY)
         target = 1 if chained else 0
         if current != target:
-            self.runtime.set_mark(player, CHAIN_NAMESPACE, CHAIN_KEY, target)
+            await self.runtime.set_mark_effect(player, CHAIN_NAMESPACE, CHAIN_KEY, target)
 
     async def _deal_production_damage(
         self,

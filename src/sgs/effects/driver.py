@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Coroutine
+from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Protocol, cast
@@ -17,6 +17,7 @@ from .core import (
 )
 from .errors import (
     DriverStateError,
+    ExecutionClosedError,
     FrameFinalizationError,
     InvalidYieldError,
     StepBudgetExceeded,
@@ -75,9 +76,12 @@ class Driver[R]:
         handler: EffectInterpreter,
         *,
         resume_guard: ResumeGuard | None = None,
+        terminal_probe: Callable[[], object | None] | None = None,
     ) -> None:
         self._frames: list[_Frame] = [_Frame(program, resume_guard)]
         self._handler = handler
+        self._terminal_probe = terminal_probe
+        self._initial_terminal = None if terminal_probe is None else terminal_probe()
         self._state = DriverState.READY
         self._steps = 0
 
@@ -104,13 +108,22 @@ class Driver[R]:
 
         self._state = DriverState.RUNNING
         answer: Any = None
+        pending_error: BaseException | None = None
         try:
             while True:
                 frame = self._frames[-1]
                 try:
-                    yielded = self._resume(frame, answer)
+                    if pending_error is None:
+                        yielded = self._resume(frame, answer)
+                    else:
+                        error = pending_error
+                        pending_error = None
+                        yielded = self._resume_throw(frame, error)
                 except StopIteration as stop:
                     self._frames.pop()
+                    terminal = self._probe_terminal()
+                    if terminal is not None:
+                        return self._terminated(terminal)
                     if self._frames:
                         answer = stop.value
                         continue
@@ -118,7 +131,27 @@ class Driver[R]:
                     return Completed(stop.value)
                 except StopExecution as terminal:
                     return self._terminated(terminal.value)
+                except Exception as error:
+                    # Match Python await semantics: an ordinary exception is
+                    # thrown into the awaiting parent, which may recover it.
+                    terminal = self._probe_terminal()
+                    if terminal is not None:
+                        return self._terminated(terminal)
+                    self._frames.pop()
+                    if not self._frames:
+                        self._state = DriverState.CLOSED
+                        raise error
+                    pending_error = error
+                    answer = None
+                    continue
+                except BaseException as error:
+                    self._state = DriverState.CLOSED
+                    self._close_frames_after_failure(error)
+                    raise
 
+                terminal = self._probe_terminal()
+                if terminal is not None:
+                    return self._terminated(terminal)
                 if not isinstance(yielded, Effect):
                     msg = f"program yielded non-Effect value of type {type(yielded).__name__}"
                     raise InvalidYieldError(msg)
@@ -132,6 +165,16 @@ class Driver[R]:
                     result = self._interpret(yielded)
                 except StopExecution as terminal:
                     return self._terminated(terminal.value)
+                except Exception as error:
+                    # A handler failure is an exception from awaiting the
+                    # yielded Effect; throw it into that same frame.
+                    pending_error = error
+                    answer = None
+                    continue
+                except BaseException as error:
+                    self._state = DriverState.CLOSED
+                    self._close_frames_after_failure(error)
+                    raise
 
                 if isinstance(result, Delegate):
                     self._frames.append(_Frame(result.program, result.resume_guard))
@@ -155,6 +198,12 @@ class Driver[R]:
         with frame.resume_guard():
             return frame.program.send(answer)
 
+    def _resume_throw(self, frame: _Frame, error: BaseException) -> Any:
+        if frame.resume_guard is None:
+            return frame.program.throw(error)
+        with frame.resume_guard():
+            return frame.program.throw(error)
+
     def _interpret(self, effect: Effect[Any]) -> Immediate[Any] | Delegate[Any] | Stop[Any]:
         interpret = getattr(self._handler, "interpret", None)
         if callable(interpret):
@@ -168,6 +217,11 @@ class Driver[R]:
             raise TypeError(msg)
         handle = cast("Handler", self._handler).handle
         return Immediate(handle(effect))
+
+    def _probe_terminal(self) -> object | None:
+        if self._terminal_probe is None or self._initial_terminal is not None:
+            return None
+        return self._terminal_probe()
 
     def _terminated[S](self, value: S) -> Terminated[S]:
         self._state = DriverState.TERMINATED
@@ -233,6 +287,10 @@ class Driver[R]:
             try:
                 frame.program.close()
                 return
+            except (ExecutionClosedError, StopExecution):
+                # A finalizer tried to cross a closed mutation boundary; the
+                # frame has been terminated and no further effect was run.
+                return
             except RuntimeError as error:
                 text = str(error)
                 if text.endswith("ignored GeneratorExit"):
@@ -247,10 +305,16 @@ def run[R](
     *,
     max_steps: int | None = None,
     resume_guard: ResumeGuard | None = None,
+    terminal_probe: Callable[[], object | None] | None = None,
 ) -> R:
     """Drive ``program`` with ``handler`` until it returns or raises."""
 
-    return Driver(program, handler, resume_guard=resume_guard).run(max_steps=max_steps)
+    return Driver(
+        program,
+        handler,
+        resume_guard=resume_guard,
+        terminal_probe=terminal_probe,
+    ).run(max_steps=max_steps)
 
 
 def run_outcome[R](
@@ -259,7 +323,13 @@ def run_outcome[R](
     *,
     max_steps: int | None = None,
     resume_guard: ResumeGuard | None = None,
+    terminal_probe: Callable[[], object | None] | None = None,
 ) -> Completed[R] | Terminated[Any]:
     """Drive a program and retain a normal terminal outcome as data."""
 
-    return Driver(program, handler, resume_guard=resume_guard).run_outcome(max_steps=max_steps)
+    return Driver(
+        program,
+        handler,
+        resume_guard=resume_guard,
+        terminal_probe=terminal_probe,
+    ).run_outcome(max_steps=max_steps)

@@ -13,7 +13,6 @@ from sgs.rules.standard_military.basic import (
     PEACH,
     SLASH,
     WINE,
-    BasicUseStatus,
 )
 from sgs.rules.standard_military.identity import identity_victory
 from tests.helpers import ScriptedPolicy, drive, enter_play
@@ -79,10 +78,11 @@ def test_guan_shi_axe_stops_cost_after_terminal_in_first_discard() -> None:
 
     outcome = drive(runtime, rules.use_slash(P1, slash, P2))
 
-    assert outcome.status is BasicUseStatus.EVADED
-    assert outcome.damage is None and outcome.forced_by is None
-    assert outcome.response is not None
-    assert outcome.response.logical.materials == (evade,)
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert policy.choices == 1
     assert not state.players[P1].alive
     assert state.players[P2].health == 4

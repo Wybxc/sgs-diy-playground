@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from sgs.contracts.choice import ChoiceView, Selection, pick
-from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.identity import Victory, VictoryReason, WinningSide
@@ -14,7 +13,6 @@ from sgs.rules.standard_military.tricks import (
     IRON_CHAIN,
     PEACH_GARDEN,
     TrickCardRules,
-    TrickUseStatus,
 )
 from tests.helpers import ScriptedPolicy, drive, enter_play
 from tests.test_rule_multi_target_death import KillTargetOnEvent
@@ -57,14 +55,7 @@ def test_archery_terminal_during_target_damage_returns_unavailable_with_partial_
 
     outcome = drive(runtime, TrickCardRules(runtime).use_archery(P4, archery))
 
-    assert outcome.status is TrickUseStatus.UNAVAILABLE
-    assert [result.target for result in outcome.results] == [
-        PlayerId(5),
-        PlayerId(6),
-        PlayerId(7),
-        PlayerId(8),
-        P1,
-    ]
+    assert outcome == _victory()
     assert identity_victory(runtime) == _victory()
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (archery,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
@@ -84,16 +75,7 @@ def test_peach_garden_terminal_during_recovery_returns_unavailable_with_partial_
 
     outcome = drive(runtime, TrickCardRules(runtime).use_peach_garden(P4, peach_garden))
 
-    assert outcome.status is TrickUseStatus.UNAVAILABLE
-    assert [result.target for result in outcome.results] == [
-        P4,
-        P5,
-        PlayerId(6),
-        PlayerId(7),
-        PlayerId(8),
-        P1,
-    ]
-    assert outcome.results[-1].recovery is not None
+    assert outcome == _victory()
     assert identity_victory(runtime) == _victory()
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (peach_garden,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
@@ -120,8 +102,7 @@ def test_iron_chain_terminal_during_target_nullification_returns_unavailable() -
         TrickCardRules(runtime).use_iron_chain(P4, iron_chain, (P5,)),
     )
 
-    assert outcome.status is TrickUseStatus.UNAVAILABLE
-    assert outcome.results == ()
+    assert outcome == _victory()
     assert identity_victory(runtime) == _victory()
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (iron_chain, nullify)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
@@ -141,10 +122,7 @@ def test_harvest_terminal_during_target_gain_returns_unavailable_with_partial_re
 
     outcome = drive(runtime, TrickCardRules(runtime).use_harvest(P4, harvest))
 
-    assert outcome.status is TrickUseStatus.UNAVAILABLE
-    assert len(outcome.revealed) == 8
-    assert [result.target for result in outcome.results] == [P4]
-    assert outcome.results[0].chosen is not None
+    assert outcome == _victory()
     assert identity_victory(runtime) == _victory()
     assert harvest in state.cards_in(ZoneRef(ZoneKind.PROCESSING))
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()

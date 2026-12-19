@@ -6,11 +6,11 @@ from typing import Any, cast
 
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.contracts.trace import TraceDocument
-from sgs.effects import run
 from sgs.engine.errors import DecisionRejectedError
 from sgs.engine.randomness import SeededChanceOracle
-from sgs.engine.runtime import GameRuntime, RuleEffectHandler
+from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import Card, Suit
+from sgs.rules.domain.interpreter import run_rule_program
 from sgs.rules.fixture.constants import (
     BASE_HAND_LIMIT_KEY,
     DISCARD_PHASE,
@@ -147,7 +147,8 @@ def run_fixture_game(
         observer=build_observation,
     )
     initial_state = state.snapshot()
-    outcome = run(_execute(config, runtime, rules), RuleEffectHandler(runtime))
+    driven = run_rule_program(runtime, _execute(config, runtime, rules))
+    outcome = driven.value
     _check_invariants(runtime)
     document = TraceDocument(
         game_id=config.game_id,
@@ -190,7 +191,8 @@ def replay_fixture(document: TraceDocument) -> FixtureRun:
         observer=build_observation,
     )
     try:
-        outcome = run(_execute(config, runtime, rules), RuleEffectHandler(runtime))
+        driven = run_rule_program(runtime, _execute(config, runtime, rules))
+        outcome = driven.value
     except DecisionRejectedError as error:
         msg = f"recorded decision {error.decision_id} is not legal on replay: {error.reason}"
         raise ReplayMismatch(msg) from error

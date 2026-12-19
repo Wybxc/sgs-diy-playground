@@ -48,7 +48,11 @@ def test_terminal_victory_during_recast_discard_stops_draw_and_succeeds() -> Non
 
     outcome = drive(runtime, TrickCardRules(runtime).recast_iron_chain(P1, iron_chain))
 
-    assert outcome.drawn == ()
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert state.cards_in(ZoneRef(ZoneKind.DECK)) == deck_before
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (iron_chain,)
     assert state.hand(P1) == ()
@@ -75,12 +79,16 @@ def test_terminal_victory_during_draw_move_skips_draw_fact_event() -> None:
     )
     enter_play(runtime, P2, 1)
 
-    drawn = drive(
+    outcome = drive(
         runtime,
         rules.context.draw_with_recycle(P2, 1, reason="test draw one"),
     )
 
-    assert drawn == (deck_before[0],)
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert state.hand(P2) == (deck_before[0],)
     assert state.cards_in(ZoneRef(ZoneKind.DECK)) == deck_before[1:]
     assert identity_victory(runtime) == Victory(
@@ -106,12 +114,16 @@ def test_terminal_victory_during_refill_move_stops_before_actual_draw() -> None:
     )
     enter_play(runtime, P2, 1)
 
-    drawn = drive(
+    outcome = drive(
         runtime,
         rules.context.draw_with_recycle(P2, 1, reason="test refill draw"),
     )
 
-    assert drawn == ()
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert state.hand(P2) == ()
     assert len(state.cards_in(ZoneRef(ZoneKind.DECK))) == len(state.cards)
     assert identity_victory(runtime) == Victory(
@@ -146,10 +158,11 @@ def test_terminal_victory_during_judgment_refill_stops_before_reveal() -> None:
 
     outcome = drive(runtime, TurnPhaseRules(runtime).resolve_judge_phase(P1))
 
-    assert outcome.judged == (indulgence,)
-    [resolution] = outcome.resolutions
-    assert resolution.judgment is None
-    assert resolution.judgment_suit is None and resolution.judgment_rank is None
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (indulgence,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()

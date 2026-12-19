@@ -29,7 +29,6 @@ from sgs.rules.standard_military.basic import (
     SLASH,
     BasicCardRules,
     BasicRuleViolation,
-    BasicUseStatus,
 )
 from sgs.rules.standard_military.delayed import INDULGENCE, LIGHTNING
 from sgs.rules.standard_military.identity import (
@@ -377,8 +376,8 @@ def test_lord_death_gives_rebels_victory_and_closes_further_actions() -> None:
 
     outcome = drive(runtime, TrickCardRules(runtime).use_duel(P4, ids[4][0], P1))
 
-    assert outcome.damage is not None and outcome.damage.dying is not None
-    assert outcome.damage.dying.died and not state.players[P1].alive
+    assert outcome == Victory(WinningSide.REBELS, REBELS, VictoryReason.REBELS_ON_LORD_DEATH)
+    assert not state.players[P1].alive
     # Immediate identity victory stops before leave-field cleanup or damage.after.
     assert state.hand(P1) == (ids[1][0],)
     assert identity_deaths(runtime) == (IdentityDeathSettlement(DeathConsequences(P1, Role.LORD)),)
@@ -445,8 +444,11 @@ def test_lord_killing_last_threat_ends_before_reward_or_leave_cleanup() -> None:
     outcome = drive(runtime, TrickCardRules(runtime).use_duel(P1, ids[1][0], P4))
 
     assert not state.players[P4].alive
-    assert outcome.damage is not None and outcome.damage.dying is not None
-    assert outcome.damage.dying.died
+    assert outcome == Victory(
+        WinningSide.LORD_SIDE,
+        LORD_SIDE,
+        VictoryReason.THREATS_ELIMINATED,
+    )
     # The confirm-identity terminal check happens before the leave-field
     # cleanup and before a killer's draw reward. No damage.after follows it.
     assert state.hand(P1) == ()
@@ -596,7 +598,11 @@ def test_terminal_identity_victory_stops_chained_damage_propagation() -> None:
 
     assert not state.players[P1].alive
     assert state.players[P2].alive and state.players[P2].health == 4
-    assert outcome.follow_up == ()
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert runtime.mark(P1, CHAIN_NAMESPACE, CHAIN_KEY) == 0
     assert runtime.mark(P2, CHAIN_NAMESPACE, CHAIN_KEY) == 1
     assert identity_victory(runtime) == Victory(
@@ -618,7 +624,11 @@ def test_terminal_identity_victory_stops_remaining_area_trick_targets() -> None:
     assert not state.players[P1].alive
     assert state.players[P2].alive and state.players[P2].health == 4
     assert state.hand(P2) == (evade,)
-    assert len(outcome.targets) == 7 and len(outcome.results) == 5
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (archery,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert identity_victory(runtime) == Victory(
@@ -650,16 +660,12 @@ def test_run_game_stops_on_lethal_lightning_identity_victory() -> None:
 
     result = drive(runtime, run_game(runtime, max_phases=20))
 
-    assert result.stop_reason == "identity_victory"
-    assert result.phases_played == 2 and result.turns_started == 1
-    assert result.actions_taken == 0
-    assert result.alive == tuple(player for player in PIDS if player != P1)
-    assert result.victory == Victory(
+    assert result == Victory(
         WinningSide.REBELS,
         REBELS,
         VictoryReason.REBELS_ON_LORD_DEATH,
     )
-    assert identity_victory(runtime) == result.victory
+    assert identity_victory(runtime) == result
     assert identity_deaths(runtime) == (IdentityDeathSettlement(DeathConsequences(P1, Role.LORD)),)
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (lightning,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (judgement,)
@@ -699,10 +705,7 @@ def test_run_game_stops_immediately_after_terminal_play_action() -> None:
 
     result = drive(runtime, run_game(runtime, max_phases=10))
 
-    assert result.stop_reason == "identity_victory"
-    assert result.phases_played == 1 and result.turns_started == 1
-    assert result.actions_taken == 1 and result.alive == (P1,)
-    assert result.victory == Victory(
+    assert result == Victory(
         WinningSide.LORD_SIDE,
         LORD_SIDE,
         VictoryReason.THREATS_ELIMINATED,
@@ -733,9 +736,11 @@ def test_terminal_identity_victory_stops_outer_slash_discard() -> None:
 
     outcome = drive(runtime, rules.use_slash(P1, slash, P4))
 
-    assert outcome.status is BasicUseStatus.DAMAGED
-    assert outcome.damage is not None and outcome.damage.dealt == 1
-    assert outcome.damage.dying is not None and outcome.damage.dying.died
+    assert outcome == Victory(
+        WinningSide.LORD_SIDE,
+        LORD_SIDE,
+        VictoryReason.THREATS_ELIMINATED,
+    )
     assert not state.players[P4].alive
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (slash,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
@@ -772,9 +777,11 @@ def test_terminal_victory_during_nullification_stops_chain_and_outer_cleanup() -
 
     outcome = drive(runtime, TrickCardRules(runtime).use_archery(P4, archery))
 
-    assert outcome.targets == (P5, P6, P7, P8, P1, P2, P3)
-    assert outcome.results == ()
-    assert len(outcome.effects) == 1 and outcome.effects[0].target == P5
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert not state.players[P1].alive
     assert state.players[P5].alive and state.players[P5].health == 4
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (archery, first_nullify)
@@ -822,11 +829,7 @@ def test_terminal_victory_during_delayed_trick_judgment_stops_card_and_skip_work
         REBELS,
         VictoryReason.REBELS_ON_LORD_DEATH,
     )
-    assert outcome.judged == (indulgence,)
-    [resolution] = outcome.resolutions
-    assert resolution.judgment == judgment_card
-    assert resolution.skipped_phase is None and resolution.skipped_phase_id is None
-    assert resolution.damage is None
+    assert outcome == identity_victory(runtime)
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (judgment_card,)
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (indulgence,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
@@ -872,11 +875,7 @@ def test_terminal_victory_during_judge_nullification_stops_before_judgment() -> 
         REBELS,
         VictoryReason.REBELS_ON_LORD_DEATH,
     )
-    assert outcome.judged == (indulgence,)
-    [resolution] = outcome.resolutions
-    assert resolution.judgment is None and resolution.judgment_suit is None
-    assert resolution.skipped_phase is None and resolution.skipped_phase_id is None
-    assert resolution.damage is None and resolution.nullifications == ()
+    assert outcome == identity_victory(runtime)
     assert state.cards_in(ZoneRef(ZoneKind.DECK)) == deck_before
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (indulgence,)
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (nullify,)
@@ -923,9 +922,7 @@ def test_terminal_victory_during_delayed_trick_discard_stops_phase_skip() -> Non
         REBELS,
         VictoryReason.REBELS_ON_LORD_DEATH,
     )
-    [resolution] = outcome.resolutions
-    assert resolution.judgment is not None
-    assert resolution.skipped_phase is None and resolution.skipped_phase_id is None
+    assert outcome == identity_victory(runtime)
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
     assert indulgence in state.cards_in(ZoneRef(ZoneKind.DISCARD))
     assert "delayed_trick.resolved" not in [event.timing for event in _events(recorder)]
@@ -958,8 +955,11 @@ def test_terminal_victory_during_equipment_discard_stops_equipment_loss_recovery
 
     outcome = drive(runtime, rules.use_dismantle(P4, dismantle, P2))
 
-    assert outcome.status.value == "discarded"
-    assert outcome.chosen == silver and outcome.recovery is None
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert not state.players[P1].alive
     assert state.players[P2].health == 3
     assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P2)) == ()
@@ -1000,7 +1000,11 @@ def test_terminal_victory_during_identity_penalty_stops_outer_death_and_record()
 
     outcome = drive(runtime, rules.use_duel(P1, duel, P2))
 
-    assert outcome.damage is not None and outcome.damage.dying is not None
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert not state.players[P1].alive and not state.players[P2].alive
     assert identity_victory(runtime) == Victory(
         WinningSide.REBELS,
@@ -1048,9 +1052,7 @@ def test_terminal_victory_during_judgment_reveal_move_stops_before_judgment_even
         REBELS,
         VictoryReason.REBELS_ON_LORD_DEATH,
     )
-    [resolution] = outcome.resolutions
-    assert resolution.judgment == judgment_card
-    assert resolution.skipped_phase is None and resolution.skipped_phase_id is None
+    assert outcome == identity_victory(runtime)
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (judgment_card,)
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (indulgence,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
@@ -1072,15 +1074,12 @@ def test_run_game_stops_before_phase_resolution_when_phase_start_ends_game() -> 
 
     result = drive(runtime, run_game(runtime, max_phases=10))
 
-    assert result.stop_reason == "identity_victory"
-    assert result.phases_played == 1 and result.turns_started == 1
-    assert result.actions_taken == 0
-    assert not state.players[P1].alive
-    assert result.victory == Victory(
+    assert result == Victory(
         WinningSide.REBELS,
         REBELS,
         VictoryReason.REBELS_ON_LORD_DEATH,
     )
+    assert not state.players[P1].alive
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
     timings = [event.timing for event in _events(recorder)]
     assert "phase.end" not in timings and "cards_drawn" not in timings
@@ -1115,10 +1114,11 @@ def test_terminal_victory_during_dying_rescue_heal_stops_rescue_discard() -> Non
 
     outcome = drive(runtime, rules.use_duel(P4, duel, P2))
 
-    assert outcome.damage is not None and outcome.damage.dying is not None
-    dying = outcome.damage.dying
-    assert dying.rescued and not dying.died
-    assert len(dying.rescues) == 1 and dying.rescues[0].card == peach
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert state.players[P2].alive and state.players[P2].health == 1
     assert not state.players[P1].alive
     assert identity_victory(runtime) == Victory(
@@ -1158,10 +1158,11 @@ def test_terminal_victory_during_rescue_commit_does_not_confirm_target_death() -
 
     outcome = drive(runtime, rules.use_duel(P4, duel, P2))
 
-    assert outcome.damage is not None and outcome.damage.dying is not None
-    dying = outcome.damage.dying
-    assert not dying.died and dying.health_after == 0 and dying.rescues == ()
-    assert dying.aborted_by_terminal is True
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert state.players[P2].alive and state.players[P2].health == 0
     assert not state.players[P1].alive
     assert identity_victory(runtime) == Victory(
@@ -1197,10 +1198,7 @@ def test_terminal_victory_during_damage_before_window_stops_hp_application() -> 
         REBELS,
         VictoryReason.REBELS_ON_LORD_DEATH,
     )
-    assert outcome.requested == 1
-    assert outcome.dealt == 0 and outcome.hp_reduced == 0
-    assert outcome.hp_after_application == 4 and outcome.hp_after_resolution == 4
-    assert outcome.alive_after_resolution and outcome.dying is None
+    assert outcome == identity_victory(runtime)
     events = _events(recorder)
     assert not [
         event for event in events if event.timing == "damage.after" and event.targets == (P2,)
@@ -1237,10 +1235,11 @@ def test_terminal_victory_during_dying_enter_skips_rescue_requests() -> None:
 
     assert len(rescue_prompts) == 1
     assert "seat-1" in rescue_prompts[0] and "seat-2" not in rescue_prompts[0]
-    assert outcome.damage is not None and outcome.damage.dying is not None
-    dying = outcome.damage.dying
-    assert dying.aborted_by_terminal is True
-    assert not dying.died and dying.health_after == 0 and dying.rescues == ()
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert state.players[P2].alive and state.players[P2].health == 0
     assert state.players[P3].alive and state.hand(P3) == (ids[3][0],)
     assert not state.players[P1].alive

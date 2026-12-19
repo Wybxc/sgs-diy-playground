@@ -401,7 +401,7 @@ async def deal_damage(
             min(actual, max(0, health_before_deduction)) if engine.player(target).alive else 0
         )
         if health_reduced > 0:
-            engine.change_health(target, -health_reduced, reason="受到伤害")
+            await engine.change_health_effect(target, -health_reduced, reason="受到伤害")
         applied["hp_reduced"] = health_reduced
         applied["hp_after_application"] = engine.player(target).health
         event.payload["health_after"] = applied["hp_after_application"]

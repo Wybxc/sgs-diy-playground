@@ -42,6 +42,8 @@ class TriggerInvocation:
     instance: int | None
     order: tuple[int, ...]
     handler: TriggerHandler
+    declaration_id: str = ""
+    trusted_infrastructure: bool = True
 
 
 class TriggerSource(Protocol):

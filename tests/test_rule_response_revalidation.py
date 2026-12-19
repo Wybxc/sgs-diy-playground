@@ -97,7 +97,11 @@ def test_terminal_victory_during_duel_slash_commit_opens_no_response_use() -> No
 
     outcome = drive(runtime, TrickCardRules(runtime).use_duel(P1, duel, P4))
 
-    assert outcome.duel_slashes == ()
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (duel, slash)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert identity_victory(runtime) == Victory(
@@ -125,7 +129,11 @@ def test_terminal_victory_during_evade_response_commit_opens_no_response_use() -
 
     outcome = drive(runtime, TrickCardRules(runtime).use_archery(P4, archery))
 
-    assert outcome.results == ()
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (archery, evade)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert identity_victory(runtime) == Victory(
@@ -162,8 +170,11 @@ def test_terminal_victory_during_borrow_sword_slash_commit_returns_unavailable()
         TrickCardRules(runtime).use_borrow_sword(P1, borrow, P4, P5),
     )
 
-    assert outcome.status.value == "unavailable"
-    assert outcome.slash is None and outcome.weapon is None
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P4)) == (weapon,)
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (borrow, slash)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()

@@ -1,0 +1,197 @@
+"""The sole interpreter for engine and domain effects on one game runtime.
+
+It validates request provenance, returns explicit immediate/delegated/stop
+results to the generic one-shot driver, and chooses which runtime authority a
+child program receives. Domain implementations run only in trusted child
+frames; trigger handlers and rule callbacks run in untrusted child frames and
+must request their effects through the same driver.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Coroutine
+from typing import Any, cast
+
+from sgs.effects import (
+    Completed,
+    Delegate,
+    Immediate,
+    Stop,
+    Terminated,
+    UnhandledEffectError,
+    run_outcome,
+)
+from sgs.engine.effects import (
+    AddCounterEffect,
+    ChangeHealthEffect,
+    ChangeMaxHealthEffect,
+    Choose,
+    DispatchCardMoveEffect,
+    DispatchEffect,
+    DrawCardsEffect,
+    GrantSkillEffect,
+    InvokeHandlerEffect,
+    MoveCardsEffect,
+    RandomInt,
+    RevokeSkillEffect,
+    RunCallbackEffect,
+    SetAliveEffect,
+    SetCounterEffect,
+    SetMarkEffect,
+    SetPhaseContextEffect,
+    SetRoleEffect,
+    ShuffleZoneEffect,
+)
+from sgs.engine.errors import InvalidEffectOrigin
+from sgs.engine.runtime import GameRuntime
+
+from .actions import ActionRequest, BoundAction
+from .errors import RuleViolation
+
+
+class RuleInterpreter:
+    """Interpret one game's typed effects on a single recursive driver."""
+
+    def __init__(self, runtime: GameRuntime) -> None:
+        if not isinstance(runtime, GameRuntime):
+            msg = "RuleInterpreter needs a GameRuntime"
+            raise TypeError(msg)
+        self._runtime = runtime
+        self._start_terminal = runtime.terminal
+
+    def interpret(
+        self, effect: Any
+    ) -> Immediate[Any] | Delegate[Any] | Stop[Any]:
+        runtime = self._runtime
+        with runtime._authority.trusted_guard():
+            terminal = runtime.terminal
+            if terminal is not None:
+                if self._start_terminal is None:
+                    return Stop(terminal)
+                msg = "action settlement is closed after game termination"
+                raise RuleViolation(msg)
+            if getattr(effect, "_origin", None) is not runtime._effect_origin:
+                msg = f"effect {type(effect).__name__} does not originate from this game"
+                raise InvalidEffectOrigin(msg)
+            return self._interpret_trusted(effect)
+
+    def _interpret_trusted(
+        self, effect: Any
+    ) -> Immediate[Any] | Delegate[Any] | Stop[Any]:
+        runtime = self._runtime
+        trusted = runtime._authority.trusted_guard
+        untrusted = runtime._authority.untrusted_guard
+
+        if isinstance(effect, ActionRequest):
+            return Delegate(self._action_program(effect), trusted)
+        if isinstance(effect, Choose):
+            return Immediate(runtime.resolve_choose(effect))
+        if isinstance(effect, RandomInt):
+            return Immediate(runtime.resolve_random(effect))
+        if isinstance(effect, DispatchEffect):
+            return Delegate(runtime._run_dispatch(effect), trusted)
+        if isinstance(effect, ShuffleZoneEffect):
+            return Delegate(runtime._run_shuffle_zone(effect), trusted)
+        if isinstance(effect, MoveCardsEffect):
+            return Delegate(runtime._run_move_cards(effect), trusted)
+        if isinstance(effect, DispatchCardMoveEffect):
+            return Delegate(runtime._run_dispatch_card_move(effect), trusted)
+        if isinstance(effect, DrawCardsEffect):
+            return Delegate(runtime._run_draw_cards(effect), trusted)
+        if isinstance(effect, InvokeHandlerEffect):
+            guard = trusted if effect.trusted_infrastructure else untrusted
+            prepare = getattr(effect.handler, "__sgs_driver_frame__", None)
+            if callable(prepare):
+                program = prepare(
+                    runtime,
+                    effect.event,
+                    effect.player,
+                    effect.instance,
+                )
+            else:
+                program = effect.handler(
+                    runtime,
+                    effect.event,
+                    effect.player,
+                    effect.instance,
+                )
+            return Delegate(cast("Coroutine[Any, Any, None]", program), guard)
+        if isinstance(effect, RunCallbackEffect):
+            program = effect.callback(*effect.args)
+            if not isinstance(program, Coroutine):
+                msg = "a rule callback must return a one-shot coroutine"
+                raise TypeError(msg)
+            return Delegate(program, untrusted)
+        if isinstance(effect, ChangeHealthEffect):
+            return Immediate(
+                runtime.change_health(effect.player, effect.delta, reason=effect.reason)
+            )
+        if isinstance(effect, ChangeMaxHealthEffect):
+            return Immediate(
+                runtime.change_max_health(effect.player, effect.delta, reason=effect.reason)
+            )
+        if isinstance(effect, SetAliveEffect):
+            runtime.set_alive(effect.player, effect.alive, reason=effect.reason)
+            return Immediate(None)
+        if isinstance(effect, SetRoleEffect):
+            runtime.set_role(effect.player, effect.role, reason=effect.reason)
+            return Immediate(None)
+        if isinstance(effect, GrantSkillEffect):
+            return Immediate(runtime.grant_skill(effect.player, effect.skill))
+        if isinstance(effect, RevokeSkillEffect):
+            runtime.revoke_skill(effect.player, effect.instance, reason=effect.reason)
+            return Immediate(None)
+        if isinstance(effect, SetCounterEffect):
+            return Immediate(
+                runtime.set_counter(effect.player, effect.instance, effect.name, effect.value)
+            )
+        if isinstance(effect, AddCounterEffect):
+            return Immediate(
+                runtime.add_counter(effect.player, effect.instance, effect.name, effect.delta)
+            )
+        if isinstance(effect, SetMarkEffect):
+            return Immediate(
+                runtime.set_mark(effect.player, effect.namespace, effect.name, effect.value)
+            )
+        if isinstance(effect, SetPhaseContextEffect):
+            runtime.set_phase_context(effect.turn_number, effect.player, effect.phase)
+            return Immediate(None)
+        msg = f"rule interpreter does not accept {type(effect).__name__}"
+        raise UnhandledEffectError(msg)
+
+    def _action_program(self, request: ActionRequest[Any]) -> Coroutine[Any, Any, Any]:
+        context = request.context
+        engine = getattr(context, "_engine", None)
+        if engine is not self._runtime:
+            msg = "action context belongs to a different game runtime"
+            raise RuleViolation(msg)
+        context._ensure_open()
+        action = request.action
+        if isinstance(action, BoundAction):
+            action = action.action
+        return action._execute(context)
+
+
+def run_rule_program[R](
+    runtime: GameRuntime,
+    program: Coroutine[Any, Any, R],
+    *,
+    max_steps: int | None = None,
+) -> Completed[R] | Terminated[Any]:
+    """Start one new rule program on a runtime that is still open."""
+
+    already_closed = runtime.terminal is not None
+    outcome = run_outcome(
+        program,
+        RuleInterpreter(runtime),
+        max_steps=max_steps,
+        resume_guard=runtime._authority.untrusted_guard,
+        terminal_probe=runtime.terminal_probe,
+    )
+    if already_closed and isinstance(outcome, Completed):
+        msg = "action settlement is closed after game termination"
+        raise RuleViolation(msg)
+    return outcome
+
+
+__all__ = ["RuleInterpreter", "run_rule_program"]

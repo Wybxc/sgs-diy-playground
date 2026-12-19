@@ -18,7 +18,7 @@ from .ids import (
     SkillId,
 )
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 Json = Any
 StatePathSegment = str | int
 StatePath = tuple[StatePathSegment, ...]
@@ -59,7 +59,7 @@ class StateRecord:
     kind: Literal["state"] = "state"
 
 
-EventStatus = Literal["completed", "failed"]
+EventStatus = Literal["completed", "failed", "terminated"]
 
 
 @dataclass(frozen=True)
@@ -107,7 +107,9 @@ class ChanceRecord:
     kind: Literal["chance"] = "chance"
 
 
-InvocationStatus = Literal["opportunity", "committed", "declined", "started", "completed", "failed"]
+InvocationStatus = Literal[
+    "opportunity", "committed", "declined", "started", "completed", "failed", "terminated"
+]
 
 
 @dataclass(frozen=True)

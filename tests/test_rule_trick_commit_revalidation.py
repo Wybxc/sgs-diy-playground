@@ -9,12 +9,10 @@ import pytest
 from sgs.contracts.trace import EventRecord, ResolutionRecord
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.identity import Victory, VictoryReason, WinningSide
-from sgs.rules.standard_military.delayed import DelayedTrickUseStatus
 from sgs.rules.standard_military.identity import identity_victory
 from sgs.rules.standard_military.tricks import (
     TrickCardRules,
     TrickRuleViolation,
-    TrickUseStatus,
 )
 from sgs.trace.recorder import MemoryRecorder
 from tests.helpers import drive, enter_play
@@ -113,11 +111,11 @@ def test_terminal_on_main_trick_commit_returns_unavailable_without_effect_frame(
 
     outcome = drive(runtime, _run_trick(name, runtime, card))
 
-    expected_status = (
-        DelayedTrickUseStatus.UNAVAILABLE if name == "乐不思蜀" else TrickUseStatus.UNAVAILABLE
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
     )
-    assert outcome.status is expected_status
-    assert outcome.effects == ()
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (card,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P4)) == ()

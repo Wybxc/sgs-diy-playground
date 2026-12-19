@@ -5,7 +5,7 @@ from __future__ import annotations
 from sgs.contracts.trace import EventRecord
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain.context_profiles import wrap_runtime_context
-from sgs.rules.domain.recovery import RecoveryOutcome, use_mend
+from sgs.rules.domain.recovery import use_mend
 from sgs.rules.identity import Victory, VictoryReason, WinningSide
 from sgs.rules.standard_military.identity import identity_victory
 from sgs.trace.recorder import MemoryRecorder
@@ -46,7 +46,11 @@ def test_terminal_during_mend_material_move_stops_card_used_and_discard() -> Non
 
     result = drive(runtime, use_mend(context, P1, P1, (peach,), reason=MEND_REASON))
 
-    assert result is None
+    assert result == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (peach,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert state.players[P1].health == 0 and not state.players[P1].alive
@@ -74,8 +78,11 @@ def test_terminal_during_mend_healed_vector_preserves_recovery_and_processing_ca
 
     result = drive(runtime, use_mend(context, P1, P1, (peach,), reason=MEND_REASON))
 
-    assert isinstance(result, RecoveryOutcome)
-    assert (result.health_before, result.health_after, result.recovered) == (3, 4, 1)
+    assert result == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (peach,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert not state.players[P1].alive

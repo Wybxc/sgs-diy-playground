@@ -321,12 +321,12 @@ async def setup_identity_game(
         lord = players[0].id
     role_reason = "standard_military.identity/setup assign roles"
     for player in players:
-        runtime.set_role(player.id, roster[player.id].value, reason=role_reason)
+        await runtime.set_role_effect(player.id, roster[player.id].value, reason=role_reason)
     bonus = STANDARD_EIGHT_PLAYER_IDENTITY.lord_max_health_bonus
     if bonus:
         bonus_reason = "standard_military.identity/setup lord health bonus"
-        runtime.change_max_health(lord, bonus, reason=bonus_reason)
-        runtime.change_health(lord, bonus, reason=bonus_reason)
+        await runtime.change_max_health_effect(lord, bonus, reason=bonus_reason)
+        await runtime.change_health_effect(lord, bonus, reason=bonus_reason)
     await runtime.shuffle_zone(
         ZoneRef(ZoneKind.DECK),
         reason="standard_military.identity/setup shuffle deck",
@@ -486,7 +486,11 @@ async def confirm_identity_death(
         summary=f"identity victory: {result_victory.side.value}",
         payload=_victory_payload(result_victory),
     )
-    return IdentityDeathConfirmation(consequences, killer, result_victory)
+    # This is the single absorbing domain terminal entry. The recursive
+    # driver closes every remaining settlement continuation; the completed
+    # records above are the already-published terminal facts.
+    runtime.terminate(result_victory)
+    return IdentityDeathConfirmation(consequences, killer, result_victory)  # pragma: no cover
 
 
 async def settle_identity_death(

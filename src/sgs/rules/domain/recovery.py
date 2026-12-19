@@ -75,7 +75,7 @@ async def recover_health(
         if recovered <= 0:
             msg = "recovery validation produced no recoverable health"
             raise RuleViolation(msg)
-        engine.change_health(target, recovered, reason=reason)
+        await engine.change_health_effect(target, recovered, reason=reason)
         after = engine.state.players[target].health
         outcome = RecoveryOutcome(target, amount, before, after, recovered)
         await engine.dispatch(

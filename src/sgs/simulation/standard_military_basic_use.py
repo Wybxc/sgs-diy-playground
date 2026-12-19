@@ -776,6 +776,15 @@ class BasicUsePrototype:
         self._play_phase_token += 1
         self.runtime.set_phase_context(turn, player, "play")
 
+    async def enter_play_effect(self, turn: int, player: PlayerId) -> None:
+        """Effect-mediated play-phase entry used inside a driven game run."""
+
+        self._require_active_game()
+        if player not in self.state.players or not self.state.players[player].alive:
+            raise UseRejected("a dead or unknown player cannot start a play phase")
+        self._play_phase_token += 1
+        await self.runtime.set_phase_context_effect(turn, player, "play")
+
     def _require_supported_table(self) -> None:
         self._require_active_game()
         if self.state.cards_in(ZoneRef(ZoneKind.PROCESSING)):
@@ -991,13 +1000,13 @@ class BasicUsePrototype:
         if used_this_phase != 0 and (weapon is None or not weapon.ignores_slash_limit):
             raise UseRejected("prototype permits one Slash use per entered play phase")
 
-        self.runtime.set_mark(user, MARK_NAMESPACE, mark, used_this_phase + 1)
+        await self.runtime.set_mark_effect(user, MARK_NAMESPACE, mark, used_this_phase + 1)
         pending_key = "wine_pending_turn_plus_one"
         bonus = self.runtime.mark(user, MARK_NAMESPACE, pending_key) == self.state.turn_number + 1
         if bonus:
             # The next Slash declared this turn consumes Wine method 1 even if
             # an Evade later cancels that Slash.
-            self.runtime.set_mark(user, MARK_NAMESPACE, pending_key, 0)
+            await self.runtime.set_mark_effect(user, MARK_NAMESPACE, pending_key, 0)
         await self.runtime.move_cards(
             (card,),
             ZoneRef(ZoneKind.PROCESSING),
@@ -1686,8 +1695,8 @@ class BasicUsePrototype:
         used_key = f"wine_method1_used_turn_{self.state.turn_number}"
         if self.runtime.mark(user, MARK_NAMESPACE, used_key) != 0:
             raise UseRejected("Wine method 1 is limited to once per turn")
-        self.runtime.set_mark(user, MARK_NAMESPACE, used_key, 1)
-        self.runtime.set_mark(
+        await self.runtime.set_mark_effect(user, MARK_NAMESPACE, used_key, 1)
+        await self.runtime.set_mark_effect(
             user, MARK_NAMESPACE, "wine_pending_turn_plus_one", self.state.turn_number + 1
         )
         await self.runtime.move_cards(

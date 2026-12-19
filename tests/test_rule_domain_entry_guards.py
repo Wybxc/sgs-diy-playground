@@ -171,10 +171,16 @@ def test_request_response_never_offers_to_unavailable_requester(requester_case: 
     offer: ResponseOffer = _CountingOffer()
     raw = offer
 
-    result = drive(
-        runtime,
-        request_response(rules.context, _card_request(requester), (raw,)),
-    )
-
-    assert result.status is ResponseStatus.UNAVAILABLE
+    if requester_case == "terminal":
+        with pytest.raises(RuleViolation, match="closed"):
+            drive(
+                runtime,
+                request_response(rules.context, _card_request(requester), (raw,)),
+            )
+    else:
+        result = drive(
+            runtime,
+            request_response(rules.context, _card_request(requester), (raw,)),
+        )
+        assert result.status is ResponseStatus.UNAVAILABLE
     assert isinstance(raw, _CountingOffer) and raw.calls == []

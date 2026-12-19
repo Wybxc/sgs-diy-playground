@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any
 from sgs.contracts.action import ActionView
 from sgs.contracts.choice import Options, Subset
 from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.effects import Effect
 from sgs.engine.state import Card, ZoneKind, ZoneRef
 
 from .cardoptions import select_card_option
@@ -81,10 +82,7 @@ class Action[T](ABC):
 
         selected = _require_context(ctx)
         selected._ensure_open()
-        if settlement_is_closed(selected._engine):
-            msg = "action settlement is closed after game termination"
-            raise RuleViolation(msg)
-        return await self._execute(selected)
+        return await ActionRequest(self, selected)
 
     @abstractmethod
     async def _execute(self, ctx: RuleContext) -> T:
@@ -117,10 +115,27 @@ class BoundAction[T]:
         """Revalidate the still-open scope and perform a fresh settlement."""
 
         self.context._ensure_open()
-        return await self.action.execute(self.context)
+        return await ActionRequest(self.action, self.context)
 
     def __await__(self) -> Generator[Any, Any, T]:
         return self.execute().__await__()
+
+
+@dataclass(frozen=True, slots=True)
+class ActionRequest[T](Effect[T]):
+    """One interpreter-mediated request to revalidate and execute an Action."""
+
+    action: Action[T]
+    context: Any = field(repr=False, compare=False, hash=False)
+    _origin: object = field(default=None, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        engine = getattr(self.context, "_engine", None)
+        origin = getattr(engine, "_effect_origin", None)
+        if origin is None:
+            msg = "an ActionRequest needs a context bound to a live runtime"
+            raise ValueError(msg)
+        object.__setattr__(self, "_origin", origin)
 
 
 @dataclass(frozen=True, slots=True)
@@ -541,6 +556,7 @@ def option[T](
 __all__ = [
     "Action",
     "ActionOption",
+    "ActionRequest",
     "BoundAction",
     "DealDamage",
     "DiscardHandCards",

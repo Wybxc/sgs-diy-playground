@@ -6,10 +6,11 @@ from typing import Any
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
-from sgs.effects import run
+from sgs.effects import Completed
 from sgs.engine.randomness import SeededChanceOracle
-from sgs.engine.runtime import GameRuntime, RuleEffectHandler
+from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import Card, ZoneKind, ZoneRef
+from sgs.rules.domain.interpreter import run_rule_program
 from sgs.rules.fixture.rules import make_rulebook, make_scheduler, make_state
 from sgs.rules.sdk.content import ContentBundle
 from sgs.rules.sdk.registry import RuleBook
@@ -86,7 +87,10 @@ async def _await_program(program: Awaitable[Any]) -> Any:
 def drive(runtime: GameRuntime, program: Awaitable[Any]) -> Any:
     """Drive one-shot effects in any awaitable, including lazy domain Actions."""
 
-    return run(_await_program(program), RuleEffectHandler(runtime))
+    outcome = run_rule_program(runtime, _await_program(program))
+    if isinstance(outcome, Completed):
+        return outcome.value
+    return outcome.value
 
 
 def enter_play(runtime: GameRuntime, player: int = 1, turn: int = 1) -> None:

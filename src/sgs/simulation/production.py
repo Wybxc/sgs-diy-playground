@@ -14,13 +14,14 @@ from typing import Any, Literal, cast
 
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.trace import SCHEMA_VERSION, TraceDocument
-from sgs.effects import run
+from sgs.effects import Completed, Terminated
 from sgs.engine.errors import DecisionRejectedError
 from sgs.engine.randomness import SeededChanceOracle
-from sgs.engine.runtime import GameRuntime, RuleEffectHandler
+from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
 from sgs.engine.state import GameState, PlayerState, SkillGrant, ZoneKind, ZoneRef
 from sgs.rules.domain import RuleViolation
+from sgs.rules.domain.interpreter import run_rule_program
 from sgs.rules.identity import Role, Victory
 from sgs.rules.sdk import ContentBundle, ContentRegistry, RuleBook
 from sgs.rules.standard_military import BASELINE, build_target_deck
@@ -318,7 +319,27 @@ def run_development_game(
     status: RunStatus
     error_message: str | None = None
     try:
-        loop_result = run(_execute(runtime, config), RuleEffectHandler(runtime))
+        driven = run_rule_program(runtime, _execute(runtime, config))
+        if isinstance(driven, Terminated):
+            msg = "identity terminal interrupted the automatic loop"
+            if runtime.terminal is None:
+                raise RuntimeError(msg)
+            loop_result = GameLoopResult(
+                "identity_victory",
+                0,
+                0,
+                0,
+                tuple(
+                    player.id
+                    for player in runtime.state.players.values()
+                    if player.alive
+                ),
+                cast(Victory, driven.value),
+            )
+        elif isinstance(driven, Completed):
+            loop_result = driven.value
+        else:  # pragma: no cover
+            raise RuntimeError("unreachable driver outcome")
         problems = runtime.state.invariant_violations()
         if problems:
             msg = "state invariants violated: " + "; ".join(problems)

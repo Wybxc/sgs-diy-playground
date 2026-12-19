@@ -119,9 +119,11 @@ def test_terminal_victory_during_replaced_armor_move_reports_aborted() -> None:
 
     outcome = drive(runtime, EquipmentCardRules(runtime).use_equip(P1, bagua))
 
-    assert outcome.status is EquipUseStatus.ABORTED_BY_TERMINAL
-    assert outcome.equipped is None
-    assert outcome.replaced == silver and outcome.recovery is None
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == ()
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (bagua,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (silver,)
@@ -248,8 +250,11 @@ def test_terminal_victory_on_equip_commit_does_not_open_effect_or_claim_equipped
 
     outcome = drive(runtime, EquipmentCardRules(runtime).use_equip(P1, bagua))
 
-    assert outcome.status is EquipUseStatus.ABORTED_BY_TERMINAL
-    assert outcome.equipped is None and outcome.effects == ()
+    assert outcome == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (bagua,)
     assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == ()
     assert identity_victory(runtime) == Victory(

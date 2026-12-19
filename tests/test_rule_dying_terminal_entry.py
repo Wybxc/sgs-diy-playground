@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import pytest
+
 from sgs.contracts.trace import EventRecord
-from sgs.rules.domain import RuleContext
+from sgs.rules.domain import RuleContext, RuleViolation
 from sgs.rules.identity import Victory, VictoryReason, WinningSide
 from sgs.rules.standard_military.identity import identity_victory
 from sgs.trace.recorder import MemoryRecorder
@@ -29,20 +31,19 @@ def _victory() -> Victory:
     )
 
 
-def test_production_dying_entry_after_terminal_emits_no_event_and_reports_aborted() -> None:
+def test_production_dying_entry_after_terminal_is_rejected_without_events() -> None:
     runtime, rules, recorder, _ids = _identity_runtime({})
     state = runtime.state
     runtime.change_health(P1, -4, reason="test setup")
+    runtime.change_health(P4, -4, reason="test setup: dying target")
     enter_play(runtime, P1, 1)
     drive(runtime, rules.context.resolve_damage(P1, P1, 4))
     assert identity_victory(runtime) == _victory()
-    runtime.change_health(P4, -4, reason="test setup: dying target")
     records_before = [record for record in recorder.records if isinstance(record, EventRecord)]
 
-    outcome = drive(runtime, rules.context.resolve_dying(P4, P1))
+    with pytest.raises(RuleViolation, match="settlement is closed"):
+        drive(runtime, rules.context.resolve_dying(P4, P1))
 
-    assert outcome.aborted_by_terminal is True
-    assert outcome.died is False and outcome.health_after == 0
     assert state.players[P4].alive
     assert [
         record for record in recorder.records if isinstance(record, EventRecord)
@@ -64,8 +65,7 @@ def test_fixture_dying_stops_after_terminal_during_entry_event() -> None:
 
     outcome = drive(runtime, context.resolve_dying(P4, P1))
 
-    assert outcome.aborted_by_terminal is True
-    assert outcome.died is False and outcome.health_after == 0
+    assert outcome == _victory()
     assert state.players[P4].alive
     assert identity_victory(runtime) == _victory()
     events = _events(recorder)

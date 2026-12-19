@@ -6,7 +6,7 @@ from sgs.contracts.trace import EventRecord
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.identity import Victory, VictoryReason, WinningSide
 from sgs.rules.standard_military.identity import identity_victory
-from sgs.rules.standard_military.tricks import HARVEST, TrickCardRules, TrickUseStatus
+from sgs.rules.standard_military.tricks import HARVEST, TrickCardRules
 from sgs.trace.recorder import MemoryRecorder
 from tests.helpers import drive, enter_play
 from tests.test_rule_multi_target_death import KillTargetOnEvent
@@ -54,8 +54,7 @@ def test_terminal_victory_during_harvest_refill_reports_unavailable_and_no_revea
 
     outcome = drive(runtime, TrickCardRules(runtime).use_harvest(P1, harvest))
 
-    assert outcome.status is TrickUseStatus.UNAVAILABLE
-    assert outcome.revealed == () and outcome.results == () and outcome.effects == ()
+    assert outcome == _victory()
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert len(state.cards_in(ZoneRef(ZoneKind.DECK))) == len(state.cards) - 1
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (harvest,)
@@ -81,9 +80,7 @@ def test_terminal_victory_during_harvest_reveal_move_preserves_moved_cards_only(
 
     outcome = drive(runtime, TrickCardRules(runtime).use_harvest(P1, harvest))
 
-    assert outcome.status is TrickUseStatus.UNAVAILABLE
-    assert outcome.revealed == expected_revealed
-    assert outcome.results == () and outcome.effects == ()
+    assert outcome == _victory()
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (harvest, *expected_revealed)
     assert state.cards_in(ZoneRef(ZoneKind.DECK)) == deck_before[8:]
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
