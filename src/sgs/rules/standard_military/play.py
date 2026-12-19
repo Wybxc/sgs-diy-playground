@@ -316,6 +316,10 @@ async def resolve_standard_military_damage(
 async def _finalize_incoming_damage(ctx: RuleContext, proposal: DamageProposal) -> int:
     """Apply enabled armor increments/caps after the general before-window."""
 
+    if not ctx.is_alive(proposal.target):
+        # The dead character has left play (and this slice's death cleanup has
+        # already removed equipment); its armor must not re-enter settlement.
+        return proposal.amount
     return resolve_incoming_damage(
         ctx,
         proposal.target,

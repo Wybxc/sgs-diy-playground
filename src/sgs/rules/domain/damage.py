@@ -394,13 +394,18 @@ async def deal_damage(
         # Historical baseline J and footnote 31: damage may have a final value
         # larger than current health, but HP deduction hides at most the
         # currently exposed magatama, flooring the resulting health at zero.
-        health_reduced = min(actual, max(0, health_before_deduction))
+        # Historical baseline H: a target that died during an earlier damage
+        # window still receives the remaining timings, but a dead character no
+        # longer deducts health or enters a fresh dying flow.
+        health_reduced = (
+            min(actual, max(0, health_before_deduction)) if engine.player(target).alive else 0
+        )
         if health_reduced > 0:
             engine.change_health(target, -health_reduced, reason="受到伤害")
         applied["hp_reduced"] = health_reduced
         applied["hp_after_application"] = engine.player(target).health
         event.payload["health_after"] = applied["hp_after_application"]
-        if engine.player(target).health <= 0:
+        if engine.player(target).alive and engine.player(target).health <= 0:
             dying_outcome = await ctx.resolve_dying(target, source)
         if settlement_is_closed(engine):
             return

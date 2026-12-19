@@ -291,7 +291,7 @@
     {
       "id": "review.damage-windows",
       "obligation": "timing:damage-windows",
-      "constraint": "Damage proposal edits/prevention precede final amount determination; armor increments then caps apply to the finalized instance; damage.finalized follows final determination; the final value may exceed current health while HP deduction floors at zero; damage.after is emitted after dying for nonterminal death but not after terminal victory. Terminal closure during the before window, finalizer, or pre-deduction hook stops HP application, dying and later damage events. DamageOutcome.hp_before is read after the editable before window and immediately before actual HP deduction, preserving hp_before - hp_reduced == hp_after_application even if a listener changed health.",
+      "constraint": "Damage proposal edits/prevention precede final amount determination; armor increments then caps apply to the finalized instance; damage.finalized follows final determination; the final value may exceed current health while HP deduction floors at zero; damage.after is emitted after dying for nonterminal death but not after terminal victory. Terminal closure during the before window, finalizer, or pre-deduction hook stops HP application, dying and later damage events. If a source or target dies nonterminally during an earlier damage window, the remaining damage timings still occur; an already-dead target takes no further health reduction, opens no new dying flow and no longer contributes armor effects. DamageOutcome.hp_before is read after the editable before window and immediately before actual HP deduction, preserving hp_before - hp_reduced == hp_after_application even if a listener changed health.",
       "source_locator": "bahamut-2018.3-16 sn=118 H/J/O 與 sn=120 脚注 31；sn=123 藤甲/白銀獅子/青釭劍",
       "implementation": [
         "sgs.rules.domain.damage:deal_damage",
@@ -307,10 +307,12 @@
         "tests/test_rule_damage_before_health.py::test_damage_outcome_hp_before_reflects_health_changed_in_before_window",
         "tests/test_rule_chain_semantics.py::test_chain_uses_turn_order_and_resets_before_dying_or_after_windows",
         "tests/test_rule_effects.py::test_qinggang_trace_and_revocation_at_damage_finalization_before_after_window",
-        "tests/test_rule_damage_health_floor.py::test_production_damage_above_current_health_floors_at_zero_and_needs_one_peach"
+        "tests/test_rule_damage_health_floor.py::test_production_damage_above_current_health_floors_at_zero_and_needs_one_peach",
+        "tests/test_rule_damage_dead_participants.py::test_target_dying_during_before_window_still_completes_outer_damage_timings",
+        "tests/test_rule_damage_dead_participants.py::test_source_dying_during_before_window_still_completes_outer_damage_timings"
       ],
       "status": "fixed_deviation",
-      "note": "Armor was previously applied before the general before-window, so a before-window increment could bypass 白银狮子's cap and Qinggang's finalization boundary. The finalizer now runs after that window and before damage.finalized; terminal identity victory prevents damage.after, while nonterminal death still reaches damage.after. DamageOutcome.requested retains the raw input amount. Damage previously reduced health below zero, contradicting sn=118 J and footnote 31; it now floors health at zero and exposes the actual reduction separately as hp_reduced, keeping the finalized value in dealt.",
+      "note": "Armor was previously applied before the general before-window, so a before-window increment could bypass 白银狮子's cap and Qinggang's finalization boundary. The finalizer now runs after that window and before damage.finalized; terminal identity victory prevents damage.after, while nonterminal death still reaches damage.after. DamageOutcome.requested retains the raw input amount. Damage previously reduced health below zero, contradicting sn=118 J and footnote 31; it now floors health at zero and exposes the actual reduction separately as hp_reduced, keeping the finalized value in dealt. For H's nonterminal dead-participant rule, armor finalization now skips a departed target, the core settlement does not deduct or reopen dying for an already-dead target, and both the outer damage.after timing and a dead source's attribution are retained. A nested lethal damage during damage.before is the reproducible production-path counterexample.",
       "remaining": [
         "The ten intermediate historical damage timings are not represented one-to-one; tests only establish the listed narrow constraints.",
         "Composition with future general skills that modify damage at specific intermediate timings remains to be audited."
@@ -532,10 +534,11 @@
         "tests/test_standard_military_identity_rules.py::test_dead_lord_with_sole_surviving_renegade_gives_renegade_victory",
         "tests/test_standard_military_identity_rules.py::test_nonterminal_death_cleans_then_rewards_before_death_after_event",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_identity_penalty_stops_outer_death_and_record",
-        "tests/test_rule_chain_semantics.py::test_nonterminal_death_clears_dead_players_marks_but_keeps_living_marks"
+        "tests/test_rule_chain_semantics.py::test_nonterminal_death_clears_dead_players_marks_but_keeps_living_marks",
+        "tests/test_rule_damage_dead_participants.py::test_death_flow_sets_positive_health_to_zero_before_departure"
       ],
       "status": "fixed_deviation",
-      "note": "Previously rewards/penalties ran before victory, dead cards were discarded before terminal detection, damage.after could follow a terminal identity victory, and nonterminal identity consequences ran only after the shared death event. The death gate marks the target dead and checks identity/victory before cleanup, skips cleanup/rewards/death/damage.after on terminal victory, and on the continuing path performs card/mark cleanup, identity consequences and identity.death_settled before the shared death event and resumed damage.after. Nested events during cleanup or identity consequences are rechecked for terminal closure, stopping remaining marks/records/death events and outer damage resumption.",
+      "note": "Previously rewards/penalties ran before victory, dead cards were discarded before terminal detection, damage.after could follow a terminal identity victory, and nonterminal identity consequences ran only after the shared death event. The death gate marks the target dead and checks identity/victory before cleanup, skips cleanup/rewards/death/damage.after on terminal victory, and on the continuing path performs card/mark cleanup, identity consequences and identity.death_settled before the shared death event and resumed damage.after. Nested events during cleanup or identity consequences are rechecked for terminal closure, stopping remaining marks/records/death events and outer damage resumption. As required by sn=118 O, a death flow entered with positive health first records a change to zero health before departure cleanup.",
       "remaining": [
         "Death-time and death-after skill windows are still represented only by the low-level death event after cleanup; formal skill windows are unimplemented.",
         "Marks granted to other players by a dead player's skills are not yet source-attributed for cleanup.",

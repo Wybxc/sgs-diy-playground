@@ -217,6 +217,12 @@ async def die(
 
     engine = ctx._engine
     state = engine.state
+    if state.players[target].health > 0:
+        engine.change_health(
+            target,
+            -state.players[target].health,
+            reason="死亡流程将体力改为0",
+        )
     engine.set_alive(target, False, reason="角色死亡")
     if before_cleanup is not None:
         if not await before_cleanup(ctx, target, source):
