@@ -23,6 +23,7 @@
         "Every event flow checks each operation when reached: an unexecutable operation is skipped, while later operations are still evaluated independently rather than being canceled wholesale.",
         "Footnote 1 and the associated skill examples: a skill acquired or whose condition becomes satisfied while still at the same timing is also eligible at that timing; a capability's condition is checked when that character's turn in the ordering is reached.",
         "Operating X cards from the draw pile when the pile is short: if draw+discard is insufficient the game ends in a draw; if the draw pile is nonempty but short, all discard cards are placed in random order at the bottom without disturbing existing top cards; an empty draw pile is refilled by shuffling discard.",
+        "Conflict principle: when two effects/operations conflict, the later/higher-priority result governs; if one expresses denial and the other affirmation, denial outranks affirmation. A Locked tag by itself grants no trigger or settlement priority.",
         "Skill/card/rule conflicts and loss-of-skill/death persistence are separate topics; the text does not make a numeric priority field the official order."
       ]
     },
@@ -907,6 +908,26 @@
       "remaining": [
         "Audit ADD/SET/PROHIBIT and negative/positive precedence against sn=112 cases.",
         "Verify same-timing skill/equipment/card priority interaction rather than relying on numeric priorities."
+      ]
+    },
+    {
+      "id": "review.modifier-denial-precedence",
+      "obligation": "modifier:composition-and-conflict",
+      "constraint": "For the supported production modifier keys, an active denial/prohibition cannot be bypassed by a later affirmative SET or ADD contribution, even at a higher numeric priority. The resulting queries must expose the values as forbidden or zero and legal action generation must exclude the prohibited action.",
+      "source_locator": "bahamut-2018.3-16 sn=112 一.1 衝突原則（否定優先於肯定）",
+      "implementation": [
+        "sgs.rules.sdk.registry:RuleBook.query_modifier",
+        "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.use_limit",
+        "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.draw_count"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_modifier_denial_precedence.py::test_prohibition_survives_higher_priority_affirmative_modifiers"
+      ],
+      "status": "pass_narrow",
+      "note": "The historical conflict principle explicitly gives denial precedence over affirmation. The production modifier result retains forbidden reasons independently of later affirmative contributions, StandardMilitaryQueryProvider maps forbidden Slash limits and draw counts to zero, and a synthetic denial at priority 0 plus affirmative SET/ADD at priority 100 yields no legal Slash action and a zero draw count. This verifies only the supported prohibition-over-affirmation rule, not the complete historical conflict hierarchy.",
+      "remaining": [
+        "Positive-versus-positive conflict resolution, source-category priority and negative-value interaction across all official modifier keys remain unfrozen.",
+        "Modifier contribution metadata still exposes numerical edits after a prohibition; only the production forbidden flag is treated as authoritative in this narrow check."
       ]
     },
     {
