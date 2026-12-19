@@ -83,9 +83,7 @@ def test_nested_skill_terminal_closes_frames_and_blocks_decisions_and_effects() 
                     await self.draw(1)
                 except BaseException:
                     calls.append("finally:caught")
-                    cast(Any, self._context)._engine.change_health(
-                        P2, -1, reason="post-terminal"
-                    )
+                    cast(Any, self._context)._engine.change_health(P2, -1, reason="post-terminal")
 
     runtime, rules, recorder, _ids = _identity_runtime({})
     state = runtime.state
@@ -129,16 +127,10 @@ def test_nested_skill_terminal_closes_frames_and_blocks_decisions_and_effects() 
         "terminated",
     ]
     outer_event = next(
-        record
-        for record in records
-        if isinstance(record, EventRecord) and record.timing == timing
+        record for record in records if isinstance(record, EventRecord) and record.timing == timing
     )
     assert outer_event.status == "terminated"
-    victories = [
-        record
-        for record in _events(recorder)
-        if record.timing == IDENTITY_VICTORY_EVENT
-    ]
+    victories = [record for record in _events(recorder) if record.timing == IDENTITY_VICTORY_EVENT]
     assert len(victories) == 1 and victories[0].status == "completed"
     assert not [
         record
@@ -194,15 +186,11 @@ def test_nonterminal_participant_death_still_lets_outer_skill_continue() -> None
         "completed",
     ]
     outer_event = next(
-        record
-        for record in records
-        if isinstance(record, EventRecord) and record.timing == timing
+        record for record in records if isinstance(record, EventRecord) and record.timing == timing
     )
     assert outer_event.status == "completed"
     assert any(
-        event.timing == "cards_drawn"
-        and event.actor == P8
-        and event.payload.get("count") == 1
+        event.timing == "cards_drawn" and event.actor == P8 and event.payload.get("count") == 1
         for event in _events(recorder)
     )
     assert state.invariant_violations() == []

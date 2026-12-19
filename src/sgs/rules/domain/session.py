@@ -50,9 +50,7 @@ class RuleSession:
 
         def observe_rule_effect(effect: RuleEffect, action: RuleEffectAction) -> None:
             category = getattr(effect.modifier, "category", None)
-            category_value = (
-                category.value if isinstance(category, CapabilityCategory) else None
-            )
+            category_value = category.value if isinstance(category, CapabilityCategory) else None
             runtime.record_rule_effect(
                 effect.id,
                 str(effect.source),

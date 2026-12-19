@@ -59,9 +59,7 @@ class RuleInterpreter:
         self._runtime = runtime
         self._start_terminal = runtime.terminal
 
-    def interpret(
-        self, effect: Any
-    ) -> Immediate[Any] | Delegate[Any] | Stop[Any]:
+    def interpret(self, effect: Any) -> Immediate[Any] | Delegate[Any] | Stop[Any]:
         runtime = self._runtime
         with runtime._authority.trusted_guard():
             terminal = runtime.terminal
@@ -75,9 +73,7 @@ class RuleInterpreter:
                 raise InvalidEffectOrigin(msg)
             return self._interpret_trusted(effect)
 
-    def _interpret_trusted(
-        self, effect: Any
-    ) -> Immediate[Any] | Delegate[Any] | Stop[Any]:
+    def _interpret_trusted(self, effect: Any) -> Immediate[Any] | Delegate[Any] | Stop[Any]:
         runtime = self._runtime
         trusted = runtime._authority.trusted_guard
         untrusted = runtime._authority.untrusted_guard

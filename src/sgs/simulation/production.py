@@ -331,11 +331,7 @@ def run_development_game(
                 0,
                 0,
                 0,
-                tuple(
-                    player.id
-                    for player in runtime.state.players.values()
-                    if player.alive
-                ),
+                tuple(player.id for player in runtime.state.players.values() if player.alive),
                 cast(Victory, driven.value),
             )
         elif isinstance(driven, Completed):

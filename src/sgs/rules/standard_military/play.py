@@ -746,10 +746,7 @@ class ClosedPlayRules:
         recovery: RecoveryOutcome | None = None
         count = weapon.prevent_slash_damage_discard_count
         for index in range(count):
-            if (
-                not state.players[attacker].alive
-                or not state.players[target].alive
-            ):
+            if not state.players[attacker].alive or not state.players[target].alive:
                 break
             held = tuple(state.hand(target))
             equipped = tuple(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)))
@@ -840,10 +837,7 @@ class ClosedPlayRules:
         discarded: list[CardId] = []
         recovery: RecoveryOutcome | None = None
         for index in range(2):
-            if (
-                not state.players[attacker].alive
-                or not state.players[target].alive
-            ):
+            if not state.players[attacker].alive or not state.players[target].alive:
                 return None
             held = tuple(state.hand(attacker))
             equipped = tuple(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, attacker)))

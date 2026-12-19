@@ -193,9 +193,7 @@ async def resolve_dying(
         tuple(rescues),
         died=not state.players[target].alive,
         health_after=state.players[target].health,
-        aborted_by_terminal=(
-            state.players[target].alive and state.players[target].health <= 0
-        ),
+        aborted_by_terminal=(state.players[target].alive and state.players[target].health <= 0),
     )
 
 

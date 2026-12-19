@@ -581,9 +581,7 @@ def reset_turn_state(runtime: GameRuntime, rules: RuleBook, player: PlayerId) ->
         runtime.set_counter(player, instance, TURN_USED, 0)
 
 
-async def _reset_turn_state_effect(
-    runtime: GameRuntime, rules: RuleBook, player: PlayerId
-) -> None:
+async def _reset_turn_state_effect(runtime: GameRuntime, rules: RuleBook, player: PlayerId) -> None:
     await runtime.set_counter_effect(player, TURN_SCOPE_INSTANCE, STRIKE_COUNT, 0)
     for instance, _definition in rules.grants(runtime.state, player):
         await runtime.set_counter_effect(player, instance, TURN_USED, 0)

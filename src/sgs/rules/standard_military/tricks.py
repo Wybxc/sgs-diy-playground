@@ -800,10 +800,7 @@ async def resolve_duel_slashes(
     while True:
         required = rules.context.queries.duel_slash_count(other)
         for _ in range(required):
-            if (
-                not _is_living_positive(state, responder)
-                or not _is_living_positive(state, other)
-            ):
+            if not _is_living_positive(state, responder) or not _is_living_positive(state, other):
                 return tuple(played), None
             response = await rules.context.request_card(
                 CardRequest(
@@ -823,9 +820,8 @@ async def resolve_duel_slashes(
                 )
             )
             if response is None:
-                if (
-                    not _is_living_positive(state, responder)
-                    or not _is_living_positive(state, other)
+                if not _is_living_positive(state, responder) or not _is_living_positive(
+                    state, other
                 ):
                     return tuple(played), None
                 damage = await rules._deal_production_damage(
@@ -843,10 +839,7 @@ async def resolve_duel_slashes(
                     summary="Duel Slash played; settled to discard",
                 )
             played.append(DuelSlash(responder, chosen, play_use, materials[1:]))
-            if (
-                not _is_living_positive(state, responder)
-                or not _is_living_positive(state, other)
-            ):
+            if not _is_living_positive(state, responder) or not _is_living_positive(state, other):
                 return tuple(played), None
         responder, other = other, responder
 
@@ -1574,9 +1567,8 @@ class FireAttackUsePlan:
                         revealed_id,
                         reason="standard_military.tricks/Fire-Attack reveal",
                     )
-                    if (
-                        not _is_living_positive(state, user)
-                        or not _is_living_positive(state, target)
+                    if not _is_living_positive(state, user) or not _is_living_positive(
+                        state, target
                     ):
                         outcome = FireAttackUseOutcome(
                             TrickUseStatus.UNAVAILABLE,
@@ -2207,8 +2199,7 @@ class BorrowSwordUsePlan:
                         )
                         forced = await resolve_forced_slash(rules, target, victim, response)
                     elif (
-                        state.locations.get(self.weapon_card)
-                        == ZoneRef(ZoneKind.EQUIPMENT, target)
+                        state.locations.get(self.weapon_card) == ZoneRef(ZoneKind.EQUIPMENT, target)
                         and state.players.get(user) is not None
                         and state.players[user].alive
                         and state.players[user].health > 0
@@ -2697,10 +2688,7 @@ class InsightUsePlan:
         rules._require_committed_materials_in_processing(settlement.committed, label="Insight card")
         with settlement.effect(target=user) as effect:
             canceled, nullifications = await resolve_nullification(rules, effect)
-            if (
-                not canceled
-                and _is_living_positive(rules._state, user)
-            ):
+            if not canceled and _is_living_positive(rules._state, user):
                 drawn = await rules.context.draw_with_recycle(
                     user,
                     INSIGHT_DRAW,
