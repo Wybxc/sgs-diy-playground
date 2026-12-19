@@ -983,6 +983,16 @@ class ClosedPlayRules:
     ) -> tuple[RecoveryOutcome, ...]:
         return await self._discard_cards((card,), actor, summary=summary)
 
+    async def _discard_committed(
+        self, committed: CommittedCard, actor: PlayerId, *, summary: str
+    ) -> tuple[RecoveryOutcome, ...]:
+        """Discard a committed logical card only while its materials stay in processing."""
+
+        if settlement_is_closed(self.runtime):
+            return ()
+        self._require_committed_materials_in_processing(committed, label="Committed card")
+        return await self._discard_cards(committed.logical.materials, actor, summary=summary)
+
 
 __all__ = [
     "BAGUA_REASON",

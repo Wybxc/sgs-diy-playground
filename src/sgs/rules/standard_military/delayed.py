@@ -293,15 +293,41 @@ class DelayedTrickUsePlan:
         user = self.request.user
         card = self.card
         target = self.target
+        if settlement_is_closed(rules.runtime):
+            return DelayedTrickUseOutcome(
+                DelayedTrickUseStatus.UNAVAILABLE,
+                user,
+                target,
+                card,
+                settlement.committed,
+                settlement.use,
+            )
+        rules._require_committed_materials_in_processing(
+            settlement.committed, label=f"{self.spec.reason_prefix} card"
+        )
         with settlement.effect(target=target) as effect:
             canceled, nullifications = await resolve_nullification(rules, effect)
+        if settlement_is_closed(rules.runtime):
+            return DelayedTrickUseOutcome(
+                DelayedTrickUseStatus.UNAVAILABLE,
+                user,
+                target,
+                card,
+                settlement.committed,
+                settlement.use,
+                (effect,),
+                nullifications,
+            )
+        rules._require_committed_materials_in_processing(
+            settlement.committed, label=f"{self.spec.reason_prefix} card"
+        )
         if canceled:
             destination: PlayerId | None = None
             if self.spec.is_lightning:
                 destination = _next_legal_lightning_target(rules._state, user)
                 if destination is None:
-                    await rules._discard(
-                        card,
+                    await rules._discard_committed(
+                        settlement.committed,
                         user,
                         summary="Lightning canceled; no legal next judge zone; settled to discard",
                     )
@@ -318,8 +344,8 @@ class DelayedTrickUsePlan:
                     )
                     _remember_delayed_use(rules.runtime, card, settlement.use.id)
             else:
-                await rules._discard(
-                    card,
+                await rules._discard_committed(
+                    settlement.committed,
                     user,
                     summary=f"{self.spec.reason_prefix} canceled; settled to discard",
                 )
@@ -341,8 +367,8 @@ class DelayedTrickUsePlan:
             or (target_state is None or not target_state.alive or target_state.health <= 0)
             or _judge_has(rules._state, target, self.spec.name)
         ):
-            await rules._discard(
-                card,
+            await rules._discard_committed(
+                settlement.committed,
                 user,
                 summary=(
                     f"{self.spec.reason_prefix} target left play or already has "

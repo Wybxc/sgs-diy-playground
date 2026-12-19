@@ -972,7 +972,7 @@ async def resolve_area_response_trick(
             results.append(
                 _AreaTargetResult(target, effect, canceled=False, damage=damage, bagua=bagua)
             )
-    await rules._discard(card, user, summary=final_discard_summary)
+    await rules._discard_committed(settlement.committed, user, summary=final_discard_summary)
     return (
         settlement.committed,
         settlement.use,
@@ -1082,6 +1082,16 @@ async def resolve_area_trick(
     """Settle one single-target area trick inside a shared use."""
 
     prefix = f"standard_military.tricks/{'Snatch' if gain else 'Dismantle'}"
+    if settlement_is_closed(rules.runtime):
+        return AreaTrickUseOutcome(
+            TrickUseStatus.UNAVAILABLE,
+            user,
+            (target,),
+            settlement.committed,
+            settlement.use,
+            (),
+        )
+    rules._require_committed_materials_in_processing(settlement.committed, label=f"{name} card")
     with settlement.effect(target=target) as effect:
         canceled, nullifications = await resolve_nullification(rules, effect)
         if canceled:
@@ -1158,8 +1168,8 @@ async def resolve_area_trick(
                     chosen_area=area,
                     recovery=loss_recovery,
                 )
-    await rules._discard(
-        card,
+    await rules._discard_committed(
+        settlement.committed,
         user,
         summary=(
             "Snatch resolved; settled to discard"
@@ -1229,6 +1239,29 @@ class AreaResponseUsePlan:
         rules = self.rules
         user = self.request.user
         spec = _AREA_RESPONSE_SPECS[self.name]
+        if settlement_is_closed(rules.runtime):
+            if self.name == SAVAGE:
+                return SavageUseOutcome(
+                    TrickUseStatus.UNAVAILABLE,
+                    user,
+                    self.targets,
+                    settlement.committed,
+                    settlement.use,
+                    (),
+                    (),
+                )
+            return ArcheryUseOutcome(
+                TrickUseStatus.UNAVAILABLE,
+                user,
+                self.targets,
+                settlement.committed,
+                settlement.use,
+                (),
+                (),
+            )
+        rules._require_committed_materials_in_processing(
+            settlement.committed, label=f"{self.name} card"
+        )
         committed, use, effects, raw_results, nullifications = await resolve_area_response_trick(
             rules,
             settlement,
@@ -1491,6 +1524,18 @@ class FireAttackUsePlan:
         target = self.target
         state = rules._state
         outcome: FireAttackUseOutcome
+        if settlement_is_closed(rules.runtime):
+            return FireAttackUseOutcome(
+                TrickUseStatus.UNAVAILABLE,
+                user,
+                (target,),
+                settlement.committed,
+                settlement.use,
+                (),
+            )
+        rules._require_committed_materials_in_processing(
+            settlement.committed, label="Fire Attack card"
+        )
         with settlement.effect(target=target) as effect:
             canceled, nullifications = await resolve_nullification(rules, effect)
             if canceled:
@@ -1630,7 +1675,9 @@ class FireAttackUsePlan:
                             discarded=discarded,
                             damage=damage,
                         )
-        await rules._discard(self.card, user, summary="Fire Attack resolved; settled to discard")
+        await rules._discard_committed(
+            settlement.committed, user, summary="Fire Attack resolved; settled to discard"
+        )
         return outcome
 
 
@@ -1717,6 +1764,18 @@ class HarvestUsePlan:
         rules = self.rules
         user = self.request.user
         state = rules._state
+        if settlement_is_closed(rules.runtime):
+            return HarvestUseOutcome(
+                TrickUseStatus.UNAVAILABLE,
+                user,
+                self.targets,
+                settlement.committed,
+                settlement.use,
+                (),
+                (),
+                (),
+            )
+        rules._require_committed_materials_in_processing(settlement.committed, label="Harvest card")
         revealed = await ensure_draw_pile(
             rules.context,
             len(self.targets),
@@ -1786,7 +1845,9 @@ class HarvestUsePlan:
                 reason="standard_military.tricks/Harvest leftovers to discard",
                 actor=user,
             )
-        await rules._discard(self.card, user, summary="Harvest resolved; settled to discard")
+        await rules._discard_committed(
+            settlement.committed, user, summary="Harvest resolved; settled to discard"
+        )
         return HarvestUseOutcome(
             TrickUseStatus.HARVESTED,
             user,
@@ -1885,6 +1946,19 @@ class IronChainUsePlan:
         rules = self.rules
         user = self.request.user
         state = rules._state
+        if settlement_is_closed(rules.runtime):
+            return IronChainUseOutcome(
+                TrickUseStatus.UNAVAILABLE,
+                user,
+                self.targets,
+                settlement.committed,
+                settlement.use,
+                (),
+                (),
+            )
+        rules._require_committed_materials_in_processing(
+            settlement.committed, label="Iron Chain card"
+        )
         results: list[IronChainTargetOutcome] = []
         nullifications: list[NullificationUse] = []
         for order, target in enumerate(self.targets):
@@ -1936,7 +2010,9 @@ class IronChainUsePlan:
                 results.append(
                     IronChainTargetOutcome(target, effect, False, before, is_chained(state, target))
                 )
-        await rules._discard(self.card, user, summary="Iron Chain resolved; settled to discard")
+        await rules._discard_committed(
+            settlement.committed, user, summary="Iron Chain resolved; settled to discard"
+        )
         return IronChainUseOutcome(
             TrickUseStatus.RESOLVED,
             user,
@@ -2105,6 +2181,19 @@ class BorrowSwordUsePlan:
         target = self.target
         victim = self.victim
         outcome: BorrowSwordUseOutcome
+        if settlement_is_closed(rules.runtime):
+            return BorrowSwordUseOutcome(
+                TrickUseStatus.UNAVAILABLE,
+                user,
+                (target,),
+                victim,
+                settlement.committed,
+                settlement.use,
+                (),
+            )
+        rules._require_committed_materials_in_processing(
+            settlement.committed, label="Borrow Sword card"
+        )
         with settlement.effect(target=target) as effect:
             canceled, nullifications = await resolve_nullification(rules, effect)
             forced: ForcedSlash | None = None
@@ -2216,7 +2305,9 @@ class BorrowSwordUsePlan:
                         slash=forced,
                         weapon=gained_weapon,
                     )
-        await rules._discard(self.card, user, summary="Borrow Sword resolved; settled to discard")
+        await rules._discard_committed(
+            settlement.committed, user, summary="Borrow Sword resolved; settled to discard"
+        )
         return outcome
 
 
@@ -2427,6 +2518,19 @@ class PeachGardenUsePlan:
         results: list[PeachGardenTargetOutcome] = []
         nullifications: list[NullificationUse] = []
         state = rules._state
+        if settlement_is_closed(rules.runtime):
+            return PeachGardenUseOutcome(
+                TrickUseStatus.UNAVAILABLE,
+                user,
+                self.targets,
+                settlement.committed,
+                settlement.use,
+                (),
+                (),
+            )
+        rules._require_committed_materials_in_processing(
+            settlement.committed, label="Peach Garden card"
+        )
         for order, target in enumerate(self.targets):
             if settlement_is_closed(rules.runtime):
                 break
@@ -2455,7 +2559,9 @@ class PeachGardenUsePlan:
                 results.append(
                     PeachGardenTargetOutcome(target, effect, canceled=False, recovery=recovery)
                 )
-        await rules._discard(self.card, user, summary="Peach Garden resolved; settled to discard")
+        await rules._discard_committed(
+            settlement.committed, user, summary="Peach Garden resolved; settled to discard"
+        )
         return PeachGardenUseOutcome(
             TrickUseStatus.RESOLVED,
             user,
@@ -2545,6 +2651,16 @@ class DuelUsePlan:
         target = self.target
         played: tuple[DuelSlash, ...] = ()
         damage: DamageOutcome | None = None
+        if settlement_is_closed(rules.runtime):
+            return TrickUseOutcome(
+                TrickUseStatus.UNAVAILABLE,
+                user,
+                (target,),
+                settlement.committed,
+                settlement.use,
+                (),
+            )
+        rules._require_committed_materials_in_processing(settlement.committed, label="Duel card")
         with settlement.effect(target=target) as effect:
             canceled, nullifications = await resolve_nullification(rules, effect)
             if (
@@ -2562,7 +2678,9 @@ class DuelUsePlan:
                     source_effect=effect.id,
                 )
         if canceled:
-            await rules._discard(self.card, user, summary="Duel canceled; settled to discard")
+            await rules._discard_committed(
+                settlement.committed, user, summary="Duel canceled; settled to discard"
+            )
             return TrickUseOutcome(
                 TrickUseStatus.NULLIFIED,
                 user,
@@ -2572,7 +2690,9 @@ class DuelUsePlan:
                 effects=(effect,),
                 nullifications=nullifications,
             )
-        await rules._discard(self.card, user, summary="Duel resolved; settled to discard")
+        await rules._discard_committed(
+            settlement.committed, user, summary="Duel resolved; settled to discard"
+        )
         return TrickUseOutcome(
             TrickUseStatus.DAMAGED if damage is not None else TrickUseStatus.UNAVAILABLE,
             user,
@@ -2671,6 +2791,16 @@ class InsightUsePlan:
         request = self.request
         user = request.user
         drawn: tuple[CardId, ...] = ()
+        if settlement_is_closed(rules.runtime):
+            return TrickUseOutcome(
+                TrickUseStatus.UNAVAILABLE,
+                user,
+                (user,),
+                settlement.committed,
+                settlement.use,
+                (),
+            )
+        rules._require_committed_materials_in_processing(settlement.committed, label="Insight card")
         with settlement.effect(target=user) as effect:
             canceled, nullifications = await resolve_nullification(rules, effect)
             if (
@@ -2684,7 +2814,9 @@ class InsightUsePlan:
                     reason="standard_military.tricks/Insight draws two",
                 )
         if canceled:
-            await rules._discard(self.card, user, summary="Insight canceled; settled to discard")
+            await rules._discard_committed(
+                settlement.committed, user, summary="Insight canceled; settled to discard"
+            )
             return TrickUseOutcome(
                 TrickUseStatus.NULLIFIED,
                 user,
@@ -2694,7 +2826,9 @@ class InsightUsePlan:
                 effects=(effect,),
                 nullifications=nullifications,
             )
-        await rules._discard(self.card, user, summary="Insight resolved; settled to discard")
+        await rules._discard_committed(
+            settlement.committed, user, summary="Insight resolved; settled to discard"
+        )
         return TrickUseOutcome(
             TrickUseStatus.DRAWN if drawn else TrickUseStatus.UNAVAILABLE,
             user,

@@ -657,8 +657,38 @@
       "note": "Previously response callers trusted CommittedCard after request_card without checking terminal closure or the live processing zone. A commit-triggered move of a Nullification card let the later discard helper pull it from another player's hand; terminal closure during Duel Slash, area Evade or Borrow Sword Slash commits opened a response CardUse after victory, and Borrow Sword then raised a post-terminal rule error while trying to enter the Slash rule. The shared production guard now verifies every physical material remains in processing. Nullification, Duel, area response and Borrow Sword stop before opening their response use when settlement closed, and Borrow Sword returns UNAVAILABLE with its factual unspent weapon and processing cards intact. Production dying also verifies all rescue materials remain processing before recovery/use frames.",
       "remaining": [
         "Virtual generated responses from concrete ResponseOffers (for example Bagua's current WIP path) still need an internal post-judgment terminal check.",
-        "Other post-commit consumers such as delayed-trick, fire-attack, harvest and peach-garden plans still need equivalent processing-zone and terminal revalidation before their effect frames.",
         "NullificationUse, DuelSlash and area-response summary fields still expose only the first physical material even though the underlying CardUse retains the full tuple."
+      ]
+    },
+    {
+      "id": "review.committed-card-main-lifecycle",
+      "obligation": "timing:card-use-windows",
+      "constraint": "After the main trick or delayed-trick card is committed, no card_effect frame or effect work opens if the commit window caused terminal victory. Before effect work and again before final disposal, every committed physical material must still occupy processing; if a commit-triggered event moved the card, settlement must fail closed rather than moving it from its new zone or owner. Terminal closure still suppresses the final discard and preserves already-applied movements.",
+      "source_locator": "bahamut-2018.3-16 sn=117 使用流程與實體材料；sn=112 插入結算與逐操作檢查；sn=118 O 即時終局終止一切結算和流程",
+      "implementation": [
+        "sgs.rules.standard_military.play:ClosedPlayRules._require_committed_materials_in_processing",
+        "sgs.rules.standard_military.play:ClosedPlayRules._discard_committed",
+        "sgs.rules.standard_military.tricks:AreaResponseUsePlan.resolve",
+        "sgs.rules.standard_military.tricks:resolve_area_trick",
+        "sgs.rules.standard_military.tricks:FireAttackUsePlan.resolve",
+        "sgs.rules.standard_military.tricks:HarvestUsePlan.resolve",
+        "sgs.rules.standard_military.tricks:IronChainUsePlan.resolve",
+        "sgs.rules.standard_military.tricks:BorrowSwordUsePlan.resolve",
+        "sgs.rules.standard_military.tricks:PeachGardenUsePlan.resolve",
+        "sgs.rules.standard_military.tricks:DuelUsePlan.resolve",
+        "sgs.rules.standard_military.tricks:InsightUsePlan.resolve",
+        "sgs.rules.standard_military.delayed:DelayedTrickUsePlan.resolve"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_trick_commit_revalidation.py::test_terminal_on_main_trick_commit_returns_unavailable_without_effect_frame",
+        "tests/test_rule_trick_commit_revalidation.py::test_main_trick_material_moved_on_commit_is_rejected_before_effect"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously a terminal victory in the main card's card_committed window did not stop trick plans from opening card_effect frames, drawing/revealing/damaging targets or later moving the committed card. A commit-triggered move of the main card could likewise be undone by a final discard that pulled it from its new zone. All supported trick and delayed-trick plans now check terminal closure and processing material ownership before opening effects and revalidate before final disposal. A synthetic commit event that kills the lord now returns UNAVAILABLE with no post-victory card_effect frame; moving the main card to another player's hand now raises a rule violation and leaves that hand, processing and discard unchanged.",
+      "remaining": [
+        "Basic-card plans and their converted-card commit paths are partly in concurrent WIP and were not edited by this commit.",
+        "A terminal trigger on cards_moved during CommitCard still permits its subsequent card_committed fact event; that commit-fact contract remains a separate open item.",
+        "Nullification triggered during a main trick use is checked by its own response-lifecycle entry; full delayed-window dynamic target changes beyond these synthetic cases remain open."
       ]
     },
     {
