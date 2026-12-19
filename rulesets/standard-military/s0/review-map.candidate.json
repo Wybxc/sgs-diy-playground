@@ -842,6 +842,27 @@
       ]
     },
     {
+      "id": "review.domain-helper-terminal-guards",
+      "obligation": "timing:death-and-terminal",
+      "constraint": "Direct domain calls that bypass Action wrappers must also reject terminal-closed settlement: draw-pile refill/draw helpers and public hand reveal must fail without mutating zones or emitting events after game termination; a dead player cannot reveal a hand card.",
+      "source_locator": "bahamut-2018.3-16 sn=118 O 即時終局終止一切結算和流程與死者不再參與結算；sn=112 牌堆操作；sn=117 展示公開資訊",
+      "implementation": [
+        "sgs.rules.domain.deck:move_to_recycled_deck",
+        "sgs.rules.domain.deck:draw_with_recycle",
+        "sgs.rules.domain.deck:ensure_draw_pile",
+        "sgs.rules.domain.deck:ensure_deck_has_card",
+        "sgs.rules.domain.reveal:reveal_hand_card"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_terminal_domain_helpers.py::test_direct_domain_helper_rejects_post_terminal_call_without_mutation"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously Action wrappers rejected post-terminal execution but direct asynchronous domain helpers did not: draw_with_recycle/ensure_draw_pile could move or draw cards and reveal_hand_card could emit card_revealed after identity victory. All listed helpers now check settlement_is_closed before work and reveal also rejects a dead actor, leaving state and trace unchanged. Existing production callers that check closure mid-flow retain their partial factual outcomes.",
+      "remaining": [
+        "This guard validates the common draw/reveal helpers; exhaustive closure guards for every future domain operation still need to be part of the authoring contract."
+      ]
+    },
+    {
       "id": "review.chain",
       "obligation": "timing:attribute-and-linked-chain",
       "constraint": "Whether an elemental-damage victim is chained is evaluated when damage reaches HP deduction, after before-window edits; such a victim resets before HP deduction and triggers propagation after that damage settlement ends if other chained characters exist. Participants are captured at trigger time in turn-anchored order, each victim resets before its HP deduction, and each propagates with the triggering damage's source/nature and actual health reduction without recursion.",

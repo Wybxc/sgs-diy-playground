@@ -14,6 +14,7 @@ from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.state import Card
 
 from .cards import describe
+from .context_profiles import settlement_is_closed
 from .errors import RuleViolation
 
 if TYPE_CHECKING:
@@ -35,8 +36,14 @@ async def reveal_hand_card(
         raise ValueError(msg)
     engine = ctx._engine
     state = engine.state
+    if settlement_is_closed(engine):
+        msg = "reveal settlement is closed after game termination"
+        raise RuleViolation(msg)
     if player not in state.players:
         msg = f"unknown player {player!r} cannot reveal a hand card"
+        raise RuleViolation(msg)
+    if not state.players[player].alive:
+        msg = f"dead player {player!r} cannot reveal a hand card"
         raise RuleViolation(msg)
     if isinstance(card, bool) or not isinstance(card, int) or card not in state.cards:
         msg = f"unknown card {card!r}"

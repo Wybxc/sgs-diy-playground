@@ -33,6 +33,9 @@ async def move_to_recycled_deck(
     *,
     source_skill: SkillId | None = None,
 ) -> None:
+    if settlement_is_closed(ctx._engine):
+        msg = "draw-pile settlement is closed after game termination"
+        raise RuleViolation(msg)
     await ctx._engine.move_cards(
         discard,
         DECK,
@@ -55,6 +58,9 @@ async def draw_with_recycle(
 
     if isinstance(count, bool) or not isinstance(count, int) or count < 0:
         msg = f"cannot draw {count!r} cards"
+        raise RuleViolation(msg)
+    if settlement_is_closed(ctx._engine):
+        msg = "draw settlement is closed after game termination"
         raise RuleViolation(msg)
     if player not in ctx._engine.state.players:
         msg = f"unknown player {player!r}"
@@ -110,6 +116,9 @@ async def ensure_draw_pile(
         msg = f"cannot prepare {count!r} cards from the draw pile"
         raise RuleViolation(msg)
     engine = ctx._engine
+    if settlement_is_closed(engine):
+        msg = "draw-pile settlement is closed after game termination"
+        raise RuleViolation(msg)
     state = engine.state
     deck = state.cards_in(DECK)
     if len(deck) < count:
@@ -133,6 +142,9 @@ async def ensure_deck_has_card(ctx: RuleContext, *, source_skill: SkillId | None
     """Refill from discard if needed so the top of the draw pile exists."""
 
     engine = ctx._engine
+    if settlement_is_closed(engine):
+        msg = "draw-pile settlement is closed after game termination"
+        raise RuleViolation(msg)
     if engine.state.cards_in(DECK):
         return
     discard = engine.state.cards_in(DISCARD)
