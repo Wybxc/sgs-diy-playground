@@ -36,6 +36,7 @@ class RuleSession:
     card_uses: CardUseLedger
     resolutions: ResolutionLedger
     rule_effects: RuleEffectLedger
+    mode_state: object | None
     _hook_keys: set[str]
 
     def __init__(self, runtime: GameRuntime, profile: ContextProfiles) -> None:
@@ -63,7 +64,18 @@ class RuleSession:
             )
 
         self.rule_effects = RuleEffectLedger(observe_rule_effect)
+        self.mode_state = None
         self._hook_keys = set()
+
+    def attach_mode_state(self, state: object) -> None:
+        """Attach the selected rule set's mutable state once per session."""
+
+        if self.mode_state is None:
+            self.mode_state = state
+            return
+        if self.mode_state is not state:
+            msg = "a rule session cannot replace its mode state after installation"
+            raise RuntimeError(msg)
 
     def ensure_post_move_hook(self, key: str, hook: PostMoveHook) -> None:
         """Register one host hook once per session using a stable key."""

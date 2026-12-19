@@ -49,7 +49,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, cast
+from typing import Any
 
 from sgs.contracts.ids import CardId, CardUseId, PlayerId
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
@@ -225,15 +225,10 @@ def _lightning_reaches_judge_zone(state: GameState, card: CardId, destination: P
     )
 
 
-_DELAYED_USES_ATTR = "_domain_delayed_trick_uses"
-
-
 def _delayed_trick_uses(runtime: Any) -> dict[CardId, CardUseId]:
-    mapping = getattr(runtime, _DELAYED_USES_ATTR, None)
-    if mapping is None:
-        mapping = {}
-        setattr(runtime, _DELAYED_USES_ATTR, mapping)
-    return cast("dict[CardId, CardUseId]", mapping)
+    from .session_state import standard_military_state
+
+    return standard_military_state(runtime).delayed_trick_uses
 
 
 def _remember_delayed_use(runtime: Any, card: CardId, use_id: CardUseId) -> None:

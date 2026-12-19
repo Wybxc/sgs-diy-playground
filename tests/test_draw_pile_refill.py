@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from sgs.contracts.ids import CardId, PlayerId
+from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import Card, ZoneKind, ZoneRef
 from sgs.rules.domain import RuleContext, RuleViolation
@@ -71,6 +72,38 @@ def test_empty_deck_shuffles_discard_and_replays_with_same_seed() -> None:
         assert state.invariant_violations() == []
     assert outcomes[0] == outcomes[1]
     assert len(outcomes[0][0]) == 2 and len(outcomes[0][1]) == 4
+
+
+def test_refill_permutation_is_computed_only_from_discard_below_existing_top() -> None:
+    class RecordingChance:
+        def __init__(self, seed: int) -> None:
+            self.inner = SeededChanceOracle(seed)
+            self.calls: list[tuple[str, int, int, str, int]] = []
+
+        def answer(self, stream: str, lower: int, upper: int, purpose: str) -> int:
+            value = self.inner.answer(stream, lower, upper, purpose)
+            self.calls.append((stream, lower, upper, purpose, value))
+            return value
+
+    runtime, ctx, _recorder = _runtime()
+    state = runtime.state
+    deck = state.cards_in(DECK)
+    top = deck[0]
+    state.move_cards(deck[1:], DISCARD, placement="append")
+    original_bottom = list(state.cards_in(DISCARD))
+    chance = RecordingChance(41)
+    runtime._chance_oracle = chance
+
+    drawn = drive(runtime, draw_with_recycle(ctx, P1, 2, reason="rule-audit/refill-two"))
+
+    shuffle_calls = [call for call in chance.calls if call[0] == "shuffle:discard"]
+    assert [call[2] for call in shuffle_calls] == list(range(len(original_bottom) - 1, 0, -1))
+    assert all(call[1] == 0 and call[3] == "牌堆不足时重洗弃牌堆" for call in shuffle_calls)
+    expected = list(original_bottom)
+    for _, _, upper, _, value in shuffle_calls:
+        expected[upper], expected[value] = expected[value], expected[upper]
+    assert drawn == (top, expected[0])
+    assert state.cards_in(DECK) == tuple(expected[1:])
 
 
 def test_insufficient_draw_and_discard_piles_fail_without_mutation() -> None:

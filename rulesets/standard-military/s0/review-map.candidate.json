@@ -159,6 +159,7 @@
       "evidence_tests": [
         "tests/test_draw_pile_refill.py::test_refill_keeps_existing_top_and_places_only_shuffled_discard_below",
         "tests/test_draw_pile_refill.py::test_empty_deck_shuffles_discard_and_replays_with_same_seed",
+        "tests/test_draw_pile_refill.py::test_refill_permutation_is_computed_only_from_discard_below_existing_top",
         "tests/test_draw_pile_refill.py::test_insufficient_draw_and_discard_piles_fail_without_mutation",
         "tests/test_draw_pile_refill.py::test_dead_player_cannot_draw_or_obtain_draw_action",
         "tests/test_standard_military_armor_rules.py::test_bagua_recycles_nonempty_discard_when_draw_pile_is_empty",

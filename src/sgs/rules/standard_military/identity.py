@@ -56,9 +56,6 @@ IDENTITY_SETUP_EVENT = "identity.setup"
 IDENTITY_ROLE_STREAM = "identity:roles"
 
 _DISCARD = ZoneRef(ZoneKind.DISCARD)
-_DEATHS_ATTR = "_domain_identity_deaths"
-_VICTORY_ATTR = "_domain_identity_victory"
-_INTERRUPTED_ATTR = "_domain_identity_interrupted"
 
 
 @dataclass(frozen=True, slots=True)
@@ -377,25 +374,34 @@ async def setup_identity_game(
 def identity_deaths(runtime: GameRuntime) -> tuple[IdentityDeathSettlement, ...]:
     """Return settled identity deaths in order for one runtime."""
 
-    return tuple(getattr(runtime, _DEATHS_ATTR, ()))
+    from .session_state import optional_standard_military_state
+
+    state = optional_standard_military_state(runtime)
+    return () if state is None else tuple(state.identity_deaths)
 
 
 def identity_victory(runtime: GameRuntime) -> Victory | None:
     """Return the terminal identity victory once recorded, otherwise ``None``."""
 
-    return cast("Victory | None", getattr(runtime, _VICTORY_ATTR, None))
+    from .session_state import optional_standard_military_state
+
+    state = optional_standard_military_state(runtime)
+    return None if state is None else cast("Victory | None", state.identity_victory)
 
 
 def identity_interrupted(runtime: GameRuntime) -> bool:
     """Whether a failed identity death settlement closed this table."""
 
-    return bool(getattr(runtime, _INTERRUPTED_ATTR, False))
+    from .session_state import optional_standard_military_state
+
+    state = optional_standard_military_state(runtime)
+    return False if state is None else bool(state.identity_interrupted)
 
 
 def _record_death(runtime: GameRuntime, settlement: IdentityDeathSettlement) -> None:
-    existing = getattr(runtime, _DEATHS_ATTR, ())
-    deaths = [*existing, settlement] if isinstance(existing, tuple) else [settlement]
-    setattr(runtime, _DEATHS_ATTR, tuple(deaths))
+    from .session_state import standard_military_state
+
+    standard_military_state(runtime).identity_deaths.append(settlement)
 
 
 def _settlement_payload(settlement: IdentityDeathSettlement) -> dict[str, Any]:
@@ -461,11 +467,15 @@ async def confirm_identity_death(
     if result_victory is None:
         return IdentityDeathConfirmation(consequences, killer)
     try:
+        from .session_state import standard_military_state
+
         settlement = IdentityDeathSettlement(consequences)
         _record_death(runtime, settlement)
-        setattr(runtime, _VICTORY_ATTR, result_victory)
+        standard_military_state(runtime).identity_victory = result_victory
     except Exception:
-        setattr(runtime, _INTERRUPTED_ATTR, True)
+        from .session_state import standard_military_state
+
+        standard_military_state(runtime).identity_interrupted = True
         raise
     payload = _settlement_payload(settlement)
     payload["victory"] = _victory_payload(result_victory)
@@ -573,7 +583,9 @@ async def settle_identity_death(
         settlement = IdentityDeathSettlement(consequences, drawn, discarded, recoveries)
         _record_death(runtime, settlement)
     except Exception:
-        setattr(runtime, _INTERRUPTED_ATTR, True)
+        from .session_state import standard_military_state
+
+        standard_military_state(runtime).identity_interrupted = True
         raise
     payload = _settlement_payload(settlement)
     deceased = consequences.deceased

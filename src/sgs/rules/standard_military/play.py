@@ -245,7 +245,7 @@ STANDARD_MILITARY_QUERY_PROVIDER = StandardMilitaryQueryProvider()
 def install_standard_military_session(runtime: GameRuntime) -> RuleSession:
     """Explicitly install the closed production profile for one game session."""
 
-    return ensure_session(
+    session = ensure_session(
         runtime,
         ContextProfiles(
             dying=resolve_basic_dying,
@@ -254,6 +254,10 @@ def install_standard_military_session(runtime: GameRuntime) -> RuleSession:
             settlement_closed=identity_interrupted,
         ),
     )
+    from .session_state import standard_military_state
+
+    standard_military_state(runtime)
+    return session
 
 
 async def resolve_standard_military_damage(
