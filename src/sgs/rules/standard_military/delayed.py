@@ -343,7 +343,17 @@ class DelayedTrickUsePlan:
                         ),
                         actor=user,
                     )
-                    _remember_delayed_use(rules.runtime, card, settlement.use.id)
+                    destination_state = rules._state.players.get(destination)
+                    if (
+                        rules._state.locations.get(card) != ZoneRef(ZoneKind.JUDGE, destination)
+                        or destination_state is None
+                        or not destination_state.alive
+                        or destination_state.health <= 0
+                    ):
+                        _forget_delayed_use(rules.runtime, card)
+                        destination = None
+                    else:
+                        _remember_delayed_use(rules.runtime, card, settlement.use.id)
             else:
                 await rules._discard_committed(
                     settlement.committed,
@@ -394,6 +404,25 @@ class DelayedTrickUsePlan:
             reason=f"standard_military.delayed/{self.spec.reason_prefix} placed in judge zone",
             actor=user,
         )
+        target_state = rules._state.players.get(target)
+        if (
+            rules._state.locations.get(card) != ZoneRef(ZoneKind.JUDGE, target)
+            or target_state is None
+            or not target_state.alive
+            or target_state.health <= 0
+        ):
+            _forget_delayed_use(rules.runtime, card)
+            return DelayedTrickUseOutcome(
+                status=DelayedTrickUseStatus.UNAVAILABLE,
+                user=user,
+                target=target,
+                card=card,
+                committed=settlement.committed,
+                use=settlement.use,
+                effects=(effect,),
+                nullifications=nullifications,
+                destination=None,
+            )
         _remember_delayed_use(rules.runtime, card, settlement.use.id)
         return DelayedTrickUseOutcome(
             status=DelayedTrickUseStatus.PLACED,
