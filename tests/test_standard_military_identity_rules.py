@@ -1018,3 +1018,43 @@ def test_terminal_victory_during_identity_penalty_stops_outer_death_and_record()
     assert "healed" not in [event.timing for event in events]
     _assert_no_event_opened_after_victory(recorder)
     assert state.invariant_violations() == []
+
+
+def test_terminal_victory_during_judgment_reveal_move_stops_before_judgment_event() -> None:
+    runtime, _rules, recorder, _ids = _identity_runtime({})
+    state = runtime.state
+    indulgence = next(
+        card
+        for card in state.cards_in(ZoneRef(ZoneKind.DECK))
+        if state.cards[card].name == INDULGENCE
+    )
+    state.move_cards((indulgence,), ZoneRef(ZoneKind.JUDGE, P1))
+    judgment_card = state.cards_in(ZoneRef(ZoneKind.DECK))[0]
+    runtime.change_health(P1, -4, reason="test setup")
+    runtime.set_phase_context(1, P1, "judge")
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: (
+            event.timing == "cards_moved"
+            and event.payload.get("reason") == "判定：【乐不思蜀】判定"
+        ),
+        P1,
+    )
+
+    outcome = drive(runtime, TurnPhaseRules(runtime).resolve_judge_phase(P1))
+
+    assert not state.players[P1].alive
+    assert identity_victory(runtime) == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
+    [resolution] = outcome.resolutions
+    assert resolution.judgment == judgment_card
+    assert resolution.skipped_phase is None and resolution.skipped_phase_id is None
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (judgment_card,)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (indulgence,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    timings = [event.timing for event in _events(recorder)]
+    assert "judgment" not in timings and "delayed_trick.resolved" not in timings
+    _assert_no_event_opened_after_victory(recorder)
+    assert state.invariant_violations() == []

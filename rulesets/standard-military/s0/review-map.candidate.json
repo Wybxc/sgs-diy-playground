@@ -112,6 +112,7 @@
         "tests/test_standard_military_delayed_tricks.py::test_canceled_lightning_moves_to_next_legal_judge_zone_or_discards",
         "tests/test_standard_military_delayed_tricks.py::test_judge_phase_failed_nullification_chain_judges_normally_and_records_chain",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_judgment_stops_card_and_skip_work",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_judgment_reveal_move_stops_before_judgment_event",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_judge_nullification_stops_before_judgment",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_discard_stops_phase_skip"
       ],
@@ -722,13 +723,14 @@
         "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_outer_slash_discard",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_nullification_stops_chain_and_outer_cleanup",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_judgment_stops_card_and_skip_work",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_judgment_reveal_move_stops_before_judgment_event",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_judge_nullification_stops_before_judgment",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_discard_stops_phase_skip",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_equipment_discard_stops_equipment_loss_recovery",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_identity_penalty_stops_outer_death_and_record"
       ],
       "status": "fixed_deviation",
-      "note": "Production registers the settlement boundary in the typed runtime profile bundle; domain damage and shared death cleanup check it around event windows while remaining independent of identity mode, and identity consequences abort remaining work/records when a nested event closes settlement. Shared card movement refuses post-terminal movement, skips equipment-loss recovery when the move's cards_moved event closes settlement, and rechecks before each loss capability. Domain judgment rejects post-terminal entry and leaves a terminal judgment card in processing after its event. Delayed-trick resolution checks closure after nullification, judgment and its discard event, suppressing post-terminal result/skip work and delayed_trick.resolved; supported Slash, Duel, area-trick, Lightning and delayed-trick paths leave committed cards in processing or judge zones without opening new events after identity.victory.",
+      "note": "Production registers the settlement boundary in the typed runtime profile bundle; domain damage and shared death cleanup check it around event windows while remaining independent of identity mode, and identity consequences abort remaining work/records when a nested event closes settlement. Shared card movement refuses post-terminal movement, skips equipment-loss recovery when the move's cards_moved event closes settlement, and rechecks before each loss capability. Domain judgment rejects post-terminal entry, stops between revealing the judgment card and publishing judgment if the reveal move closes settlement, and leaves a terminal judgment card in processing after its event. Delayed-trick resolution checks closure after nullification, judgment and its discard event, suppressing post-terminal result/skip work and delayed_trick.resolved; supported Slash, Duel, area-trick, Lightning and delayed-trick paths leave committed cards in processing or judge zones without opening new events after identity.victory.",
       "remaining": []
     }
   ],

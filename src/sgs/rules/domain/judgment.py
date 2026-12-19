@@ -44,6 +44,8 @@ async def perform_judgment(
             source_skill=source_skill,
             placement="append",
         )
+        if settlement_is_closed(engine):
+            return card
         await engine.dispatch(
             "judgment",
             actor=player,
