@@ -38,10 +38,11 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from typing import Any, ClassVar
 
-from sgs.contracts.choice import Choice, ChoiceOption, Optional, Options, Subset
+from sgs.contracts.choice import Choice, Optional, Options, Subset
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
 from sgs.engine.state import ZoneKind, ZoneRef
+from sgs.rules.domain.cardoptions import select_card_option
 from sgs.rules.domain.cards import describe
 from sgs.rules.domain.context import RuleContext
 from sgs.rules.domain.damage import typed_window
@@ -632,7 +633,15 @@ async def _select_active_parameters(
         raise RuleViolation(msg)
     maximum = len(available) if spec.maximum is None else min(spec.maximum, len(available))
     options = tuple(
-        ChoiceOption(describe(state.cards[card]), (card, zone)) for card, zone in available
+        select_card_option(
+            describe(state.cards[card]),
+            (card, zone),
+            state=state,
+            card=card,
+            visibility="own",
+            intent="select",
+        )
+        for card, zone in available
     )
     choice: Choice[Any] = Subset(
         spec.prompt, Options(spec.options_prompt, options), minimum=spec.minimum, maximum=maximum

@@ -25,10 +25,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from sgs.contracts.choice import ChoiceOption, Options, Subset
+from sgs.contracts.choice import Options, Subset
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import RuleViolation, describe
+from sgs.rules.domain.cardoptions import select_card_option
 
 from .delayed import DelayedTrickResolution, resolve_delayed_trick_judgment
 from .identity import identity_victory
@@ -184,7 +185,17 @@ class TurnPhaseRules(ClosedPlayRules):
         excess = max(0, len(hand) - limit)
         if excess <= 0:
             return DiscardPhaseOutcome(player, len(hand), limit, 0, ())
-        options = tuple(ChoiceOption(describe(state.cards[card]), card) for card in hand)
+        options = tuple(
+            select_card_option(
+                describe(state.cards[card]),
+                card,
+                state=state,
+                card=card,
+                visibility="own",
+                intent="discard",
+            )
+            for card in hand
+        )
         chosen: tuple[CardId, ...] = await self.context.choose(
             player,
             Subset(

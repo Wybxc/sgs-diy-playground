@@ -15,13 +15,12 @@ import contextlib
 import random
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Any
 
 from sgs.contracts.action import ActionView
 from sgs.contracts.choice import ChoiceOption
 from sgs.contracts.ids import PlayerId, SkillId
-from sgs.engine.state import GameState
 from sgs.rules.domain import RuleViolation, describe
+from sgs.rules.domain.cardoptions import material_view
 from sgs.rules.sdk.types import ActiveRequest
 
 from .play import ClosedPlayRules
@@ -165,24 +164,6 @@ def describe_play_action(rules: ClosedPlayRules, action: PlayAction) -> str:
     return label
 
 
-def _material_view(state: GameState, card: int) -> dict[str, Any]:
-    """Return one policy-visible actor-owned material without relying on labels."""
-
-    physical = state.cards.get(card)
-    if physical is None:
-        return {"id": int(card)}
-    view: dict[str, Any] = {
-        "id": int(physical.id),
-        "name": physical.name,
-        "suit": physical.suit,
-        "rank": physical.rank,
-    }
-    location = state.locations.get(physical.id)
-    if location is not None:
-        view["zone"] = location.kind.value
-    return view
-
-
 def describe_play_action_view(rules: ClosedPlayRules, action: PlayAction) -> ActionView:
     """Describe one play action with stable, structured, JSON-native semantics.
 
@@ -214,7 +195,7 @@ def describe_play_action_view(rules: ClosedPlayRules, action: PlayAction) -> Act
             (
                 ("user", int(action.user)),
                 ("name", action.name),
-                ("materials", [_material_view(state, action.card)]),
+                ("materials", [material_view(state, action.card)]),
             ),
         )
     return ActionView(
@@ -223,7 +204,7 @@ def describe_play_action_view(rules: ClosedPlayRules, action: PlayAction) -> Act
             ("user", int(action.user)),
             ("name", action.name),
             ("operation", action.operation.value),
-            ("materials", [_material_view(state, card) for card in action.materials]),
+            ("materials", [material_view(state, card) for card in action.materials]),
             ("targets", [int(target) for target in action.targets]),
             ("selections", [int(selection) for selection in action.selections]),
             (

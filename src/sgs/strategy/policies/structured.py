@@ -75,6 +75,24 @@ def _vulnerability(observation: Observation, targets: tuple[int, ...]) -> int:
     return max(0, 20 - weakest.health * 3)
 
 
+def _card_value(name: str) -> int:
+    if name == "桃":
+        return 100
+    if name == "无中生有":
+        return 95
+    if name == "闪":
+        return 85
+    if name in {"南蛮入侵", "万箭齐发", "决斗", "过河拆桥", "顺手牵羊", "五谷丰登"}:
+        return 75
+    if name in _SLASH_NAMES:
+        return 70
+    if name == "酒":
+        return 65
+    if name in _EQUIPMENT_NAMES:
+        return 60
+    return 45
+
+
 class StructuredDevelopmentPolicy:
     """A deterministic legal-choice baseline that understands ``ActionView``.
 
@@ -115,28 +133,33 @@ class StructuredDevelopmentPolicy:
         if not choice.options:
             msg = "structured policy received an option choice without options"
             raise ValueError(msg)
-        ranked = sorted(
-            enumerate(choice.options),
-            key=lambda item: (
-                self._option_score(observation, item[1]),
-                -item[0],
-            ),
-            reverse=True,
-        )
+        ranked = self._ordered_options(observation, choice.options)
         return pick(ranked[0][1].handle)
 
     def _select_subset(self, observation: Observation, choice: ChoiceView) -> Selection:
         count = min(choice.minimum, len(choice.options))
-        ranked = sorted(
-            enumerate(choice.options),
-            key=lambda item: (
-                self._option_score(observation, item[1]),
-                -item[0],
-            ),
-            reverse=True,
-        )
+        ranked = self._ordered_options(observation, choice.options)
         chosen = sorted(ranked[:count], key=lambda item: item[0])
         return Selection("list", items=tuple(pick(option.handle) for _, option in chosen))
+
+    def _ordered_options(
+        self, observation: Observation, options: tuple[OptionView, ...]
+    ) -> list[tuple[int, OptionView]]:
+        intents = {
+            option.action.get("intent")
+            for option in options
+            if option.action is not None and option.action.kind == "select_card"
+        }
+        ascending = bool(intents) and intents <= {"select", "discard", "reveal"}
+        if ascending:
+            return sorted(
+                enumerate(options),
+                key=lambda item: (self._option_score(observation, item[1]), item[0]),
+            )
+        return sorted(
+            enumerate(options),
+            key=lambda item: (-self._option_score(observation, item[1]), item[0]),
+        )
 
     def _option_score(self, observation: Observation, option: OptionView) -> int:
         if option.action is None:
@@ -177,6 +200,15 @@ class StructuredDevelopmentPolicy:
             return 35
         if kind == "discard_cards":
             return 10 - (_int_parameter(action, "max_count") or 0)
+        if kind == "select_card":
+            card = action.get("card")
+            if isinstance(card, dict):
+                name = card.get("name")
+                if isinstance(name, str):
+                    return _card_value(name)
+            return 25
+        if kind == "set_chain":
+            return 20
         if kind == "commit_card":
             return self._card_name_score(observation, action, _str_parameter(action, "name"))
         if kind == "use_card":

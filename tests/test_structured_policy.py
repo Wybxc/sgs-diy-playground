@@ -103,6 +103,23 @@ def _commit_card_view(
     )
 
 
+def _select_card_view(
+    name: str,
+    *,
+    intent: str,
+    visibility: str = "own",
+) -> ActionView:
+    return ActionView(
+        "select_card",
+        (
+            ("visibility", visibility),
+            ("zone", "hand"),
+            ("intent", intent),
+            ("card", {"name": name, "suit": "heart", "rank": 1}),
+        ),
+    )
+
+
 def test_structured_policy_ranks_actions_without_using_labels() -> None:
     choice = ChoiceView(
         "options",
@@ -180,6 +197,74 @@ def test_structured_policy_uses_commit_card_semantics_not_response_labels() -> N
     )
 
     assert selected == pick("heal")
+
+
+def test_structured_policy_orders_card_choices_by_structured_intent() -> None:
+    policy = StructuredDevelopmentPolicy()
+    observation = _observation()
+    discard = ChoiceView(
+        "subset",
+        "弃置两张",
+        options=(
+            OptionView(
+                "peach",
+                "任意标签一",
+                action=_select_card_view("桃", intent="discard"),
+            ),
+            OptionView(
+                "slash",
+                "任意标签二",
+                action=_select_card_view("杀", intent="discard"),
+            ),
+            OptionView(
+                "evade",
+                "任意标签三",
+                action=_select_card_view("闪", intent="discard"),
+            ),
+        ),
+        minimum=2,
+        maximum=2,
+    )
+    gain = ChoiceView(
+        "options",
+        "获得一张",
+        options=(
+            OptionView(
+                "slash",
+                "先出现的杀",
+                action=_select_card_view("杀", intent="gain", visibility="public"),
+            ),
+            OptionView(
+                "peach",
+                "后出现的桃",
+                action=_select_card_view("桃", intent="gain", visibility="public"),
+            ),
+        ),
+    )
+    reveal = ChoiceView(
+        "options",
+        "展示一张",
+        options=(
+            OptionView(
+                "peach",
+                "任意一",
+                action=_select_card_view("桃", intent="reveal"),
+            ),
+            OptionView(
+                "slash",
+                "任意二",
+                action=_select_card_view("杀", intent="reveal"),
+            ),
+        ),
+    )
+
+    discarded = policy._select(observation, _request(), discard)
+    gained = policy._select(observation, _request(), gain)
+    revealed = policy._select(observation, _request(), reveal)
+
+    assert discarded == Selection("list", items=(pick("slash"), pick("evade")))
+    assert gained == pick("peach")
+    assert revealed == pick("slash")
 
 
 def test_structured_policy_handles_optional_nullify_evade_subset_and_product() -> None:

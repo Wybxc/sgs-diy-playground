@@ -20,7 +20,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import ClassVar
 
-from sgs.contracts.choice import ChoiceOption, Options
+from sgs.contracts.choice import Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import GameState, Placement, ZoneKind, ZoneRef
@@ -42,6 +42,7 @@ from sgs.rules.domain import (
     describe,
     request_response,
 )
+from sgs.rules.domain.cardoptions import select_card_option, select_hidden_card_option
 
 from .armor import BaguaJudgment
 from .capabilities import (
@@ -628,8 +629,23 @@ class ClosedPlayRules:
             equipped = tuple(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)))
             if not held and not equipped:
                 break
-            options = tuple(ChoiceOption("目标的一张暗置手牌", card) for card in held) + tuple(
-                ChoiceOption(f"装备区：{describe(state.cards[card])}", card) for card in equipped
+            options = tuple(
+                select_hidden_card_option(
+                    "目标的一张暗置手牌",
+                    card,
+                    intent="choose",
+                )
+                for card in held
+            ) + tuple(
+                select_card_option(
+                    f"装备区：{describe(state.cards[card])}",
+                    card,
+                    state=state,
+                    card=card,
+                    visibility="public",
+                    intent="choose",
+                )
+                for card in equipped
             )
             chosen: CardId = await self.context.choose(
                 attacker,
@@ -697,9 +713,25 @@ class ClosedPlayRules:
             held = tuple(state.hand(attacker))
             equipped = tuple(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, attacker)))
             options = tuple(
-                ChoiceOption(f"手牌：{describe(state.cards[card])}", card) for card in held
+                select_card_option(
+                    f"手牌：{describe(state.cards[card])}",
+                    card,
+                    state=state,
+                    card=card,
+                    visibility="own",
+                    intent="discard",
+                )
+                for card in held
             ) + tuple(
-                ChoiceOption(f"装备区：{describe(state.cards[card])}", card) for card in equipped
+                select_card_option(
+                    f"装备区：{describe(state.cards[card])}",
+                    card,
+                    state=state,
+                    card=card,
+                    visibility="own",
+                    intent="discard",
+                )
+                for card in equipped
             )
             chosen: CardId = await self.context.choose(
                 attacker,
@@ -765,7 +797,15 @@ class ClosedPlayRules:
             chosen = mounts[0]
         else:
             options = tuple(
-                ChoiceOption(f"坐骑：{describe(state.cards[card])}", card) for card in mounts
+                select_card_option(
+                    f"坐骑：{describe(state.cards[card])}",
+                    card,
+                    state=state,
+                    card=card,
+                    visibility="public",
+                    intent="choose",
+                )
+                for card in mounts
             )
             chosen: CardId = await self.context.choose(
                 attacker,

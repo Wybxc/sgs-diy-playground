@@ -160,6 +160,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
+from sgs.contracts.action import ActionView
 from sgs.contracts.choice import ChoiceOption, Optional, Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId
 from sgs.engine.state import ZoneKind, ZoneRef
@@ -178,6 +179,7 @@ from sgs.rules.domain import (
     describe,
     open_committed_use,
 )
+from sgs.rules.domain.cardoptions import select_card_option, select_hidden_card_option
 
 from .armor import BaguaJudgment
 from .basic import EVADE, SLASH_FACES, BasicUseOutcome, CixiongSwordsEffect
@@ -942,8 +944,23 @@ async def choose_target_area_card(
     equipped = tuple(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)))
     if not held and not equipped:
         return None
-    options = tuple(ChoiceOption("目标的一张暗置手牌", card) for card in held) + tuple(
-        ChoiceOption(f"装备区：{describe(state.cards[card])}", card) for card in equipped
+    options = tuple(
+        select_hidden_card_option(
+            "目标的一张暗置手牌",
+            card,
+            intent="choose",
+        )
+        for card in held
+    ) + tuple(
+        select_card_option(
+            f"装备区：{describe(state.cards[card])}",
+            card,
+            state=state,
+            card=card,
+            visibility="public",
+            intent="choose",
+        )
+        for card in equipped
     )
     chosen: CardId = await rules.context.choose(user, Options(prompt, options), reason=reason)
     if chosen in held and chosen in state.hand(target):
@@ -1394,7 +1411,15 @@ class FireAttackUsePlan:
                     )
                 else:
                     reveal_options = tuple(
-                        ChoiceOption(describe(state.cards[card_id]), card_id) for card_id in hand
+                        select_card_option(
+                            describe(state.cards[card_id]),
+                            card_id,
+                            state=state,
+                            card=card_id,
+                            visibility="own",
+                            intent="reveal",
+                        )
+                        for card_id in hand
                     )
                     revealed_id: CardId = await rules.context.choose(
                         target,
@@ -1419,7 +1444,14 @@ class FireAttackUsePlan:
                     status = TrickUseStatus.REVEALED
                     if matching:
                         discard_options = tuple(
-                            ChoiceOption(describe(state.cards[card_id]), card_id)
+                            select_card_option(
+                                describe(state.cards[card_id]),
+                                card_id,
+                                state=state,
+                                card=card_id,
+                                visibility="own",
+                                intent="discard",
+                            )
                             for card_id in matching
                         )
                         chosen: CardId | None = await rules.context.choose(
@@ -1567,7 +1599,14 @@ class HarvestUsePlan:
                 chosen: CardId | None = None
                 if remaining:
                     options = tuple(
-                        ChoiceOption(describe(state.cards[card_id]), card_id)
+                        select_card_option(
+                            describe(state.cards[card_id]),
+                            card_id,
+                            state=state,
+                            card=card_id,
+                            visibility="public",
+                            intent="gain",
+                        )
                         for card_id in remaining
                     )
                     chosen = await rules.context.choose(
@@ -1709,8 +1748,22 @@ class IronChainUsePlan:
                     Options(
                         "请选择横置或重置该角色的连环状态",
                         (
-                            ChoiceOption("横置（进入连环状态）", True),
-                            ChoiceOption("重置（解除连环状态）", False),
+                            ChoiceOption(
+                                "横置（进入连环状态）",
+                                True,
+                                action=ActionView(
+                                    "set_chain",
+                                    (("player", int(target)), ("chained", True)),
+                                ),
+                            ),
+                            ChoiceOption(
+                                "重置（解除连环状态）",
+                                False,
+                                action=ActionView(
+                                    "set_chain",
+                                    (("player", int(target)), ("chained", False)),
+                                ),
+                            ),
                         ),
                     ),
                     reason="standard_military.tricks/iron_chain_choice",

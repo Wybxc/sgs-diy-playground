@@ -33,6 +33,7 @@ from sgs.contracts.choice import ChoiceOption, Optional, Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.engine.state import ZoneKind, ZoneRef
 
+from .cardoptions import material_view
 from .cardplay import _PROVIDER_ARGUMENT, CardOperation, CommittedCard
 from .cards import describe
 from .errors import RuleViolation
@@ -209,22 +210,6 @@ def _label(state: GameState, request: CardRequest, offer: _Offer) -> str:
     return f"{request.label_prefix}{rendered}（视为{offer.name}）"
 
 
-def _material_view(state: GameState, card: CardId) -> dict[str, Any]:
-    physical = state.cards.get(card)
-    if physical is None:
-        return {"id": int(card)}
-    view: dict[str, Any] = {
-        "id": int(physical.id),
-        "name": physical.name,
-        "suit": physical.suit,
-        "rank": physical.rank,
-    }
-    location = state.locations.get(card)
-    if location is not None:
-        view["zone"] = location.kind.value
-    return view
-
-
 def _offer_view(state: GameState, request: CardRequest, offer: _Offer) -> ActionView:
     return ActionView(
         "commit_card",
@@ -233,7 +218,7 @@ def _offer_view(state: GameState, request: CardRequest, offer: _Offer) -> Action
             ("name", offer.name),
             ("operation", request.operation.value),
             ("material_count", len(offer.materials)),
-            ("materials", [_material_view(state, card) for card in offer.materials]),
+            ("materials", [material_view(state, card) for card in offer.materials]),
             ("virtual", offer.source_skill is not None),
             (
                 "source_skill",

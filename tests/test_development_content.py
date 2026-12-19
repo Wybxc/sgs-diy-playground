@@ -61,6 +61,17 @@ def test_development_run_assigns_generals_uses_skills_and_replays_pinned_content
     ]
     assert used
     assert all(record.actor is not None for record in used)
+    skill_decisions = [
+        decision
+        for decision in result.trace.decisions
+        if decision.context == "standard.zhiheng/discard"
+    ]
+    assert skill_decisions
+    assert all(
+        option.action is not None and option.action.kind == "select_card"
+        for decision in skill_decisions
+        for option in decision.view.options
+    )
     assert run_development_game(config, content=content, replay=result.trace) == result
 
 
