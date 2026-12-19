@@ -176,6 +176,15 @@ class BoundPlayer:
         self._context._ensure_open()
         return self._context.is_alive(self.id)
 
+    def has_skill(self, skill: SkillId | str) -> bool:
+        """Whether this role currently holds a grant of the declared skill."""
+
+        self._context._ensure_open()
+        if not isinstance(skill, str) or not skill.strip():
+            msg = f"invalid skill id {skill!r}"
+            raise RuleViolation(msg)
+        return self._context.has_skill(self.id, SkillId(skill))
+
     @property
     def hand(self) -> tuple[CardId, ...]:
         """Trusted rule-author view; do not forward private IDs to policies."""
@@ -310,24 +319,31 @@ class BoundPlayer:
             source_skill=self.skill,
         ).bind(context)
 
-    async def lose_health(self, amount: int, *, message: str = "失去体力") -> None:
+    def lose_health(self, amount: int, *, message: str = "失去体力") -> BoundAction[None]:
         """Lose health directly (not damage); enter dying when health reaches zero."""
 
         context = self._action_context()
-        if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
-            msg = f"lose_health needs a positive integer, got {amount!r}"
-            raise RuleViolation(msg)
-        if not self.alive:
-            msg = f"dead player {self.id} cannot lose health"
-            raise RuleViolation(msg)
-        engine = context._engine
-        current = context.health(self.id)
-        reduced = min(amount, max(0, current))
-        if reduced > 0:
-            await engine.change_health_effect(self.id, -reduced, reason=message)
-        if context.health(self.id) <= 0:
-            await context.resolve_dying(self.id, None)
-        context._ensure_open()
+        from .actions import LoseHealth
+
+        return LoseHealth(
+            target=self.id,
+            amount=amount,
+            reason=message,
+            source_skill=self.skill,
+        ).bind(context)
+
+    def change_max_health(self, delta: int, *, message: str = "调整体力上限") -> BoundAction[int]:
+        """Lazily change this living role's maximum health by ``delta``."""
+
+        context = self._action_context()
+        from .actions import ChangeMaxHealth
+
+        return ChangeMaxHealth(
+            target=self.id,
+            delta=delta,
+            reason=message,
+            source_skill=self.skill,
+        ).bind(context)
 
     def apply_rule_effect(
         self,
@@ -381,17 +397,35 @@ class BoundPlayer:
             lookup(normalized)
         return await context._engine.grant_skill_effect(self.id, normalized)
 
-    async def revoke_skill(self, instance: int, *, message: str = "失去技能") -> None:
-        """Revoke one concrete skill grant from this actor."""
+    async def revoke_skill(
+        self, instance: int | SkillId | str, *, message: str = "失去技能"
+    ) -> None:
+        """Revoke one grant instance, or every active grant of a declared skill."""
 
         context = self._action_context()
-        if isinstance(instance, bool) or not isinstance(instance, int) or instance <= 0:
-            msg = f"invalid skill grant instance {instance!r}"
+        if isinstance(instance, int) and not isinstance(instance, bool):
+            if instance <= 0:
+                msg = f"invalid skill grant instance {instance!r}"
+                raise RuleViolation(msg)
+            if context._engine.state.grant_of(self.id, instance) is None:
+                msg = f"player {self.id} does not hold skill grant instance {instance}"
+                raise RuleViolation(msg)
+            await context._engine.revoke_skill_effect(self.id, instance, reason=message)
+            return
+        if not isinstance(instance, str) or not instance.strip():
+            msg = f"invalid skill grant or skill id {instance!r}"
             raise RuleViolation(msg)
-        if context._engine.state.grant_of(self.id, instance) is None:
-            msg = f"player {self.id} does not hold skill grant instance {instance}"
+        skill = SkillId(instance)
+        grants = tuple(
+            grant.instance
+            for grant in context._engine.state.players[self.id].skills
+            if grant.skill == skill
+        )
+        if not grants:
+            msg = f"player {self.id} does not hold skill {skill}"
             raise RuleViolation(msg)
-        await context._engine.revoke_skill_effect(self.id, instance, reason=message)
+        for grant_instance in grants:
+            await context._engine.revoke_skill_effect(self.id, grant_instance, reason=message)
 
     def commit_card(
         self,

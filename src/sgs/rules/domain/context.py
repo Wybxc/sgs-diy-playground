@@ -111,6 +111,18 @@ class RuleContext:
     def is_current_player(self, player: PlayerId) -> bool:
         return self._engine.state.current_player == player
 
+    def has_skill(self, player: PlayerId, skill: SkillId | str) -> bool:
+        """Whether a role currently holds at least one grant of ``skill``."""
+
+        if not isinstance(skill, str) or not skill.strip():
+            msg = f"invalid skill id {skill!r}"
+            raise RuleViolation(msg)
+        member = self._engine.state.players.get(player)
+        if member is None:
+            return False
+        normalized = SkillId(skill)
+        return any(grant.skill == normalized for grant in member.skills)
+
     def is_play_phase(self, player: PlayerId) -> bool:
         state = self._engine.state
         return (

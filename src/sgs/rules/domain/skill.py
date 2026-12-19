@@ -412,6 +412,17 @@ class ReadOnlySkillContext:
         self._ensure_open()
         return bool(self._state.current_player == player)
 
+    def has_skill(self, player: PlayerId, skill: SkillId | str) -> bool:
+        self._ensure_open()
+        if not isinstance(skill, str) or not skill.strip():
+            msg = f"invalid skill id {skill!r}"
+            raise RuleViolation(msg)
+        member = self._state.players.get(player)
+        if member is None:
+            return False
+        normalized = SkillId(skill)
+        return any(grant.skill == normalized for grant in member.skills)
+
     def is_play_phase(self, player: PlayerId) -> bool:
         self._ensure_open()
         state = self._state

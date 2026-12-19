@@ -297,6 +297,105 @@ class DealDamage(Action["DamageOutcome"]):
 
 
 @dataclass(frozen=True, slots=True)
+class LoseHealth(Action[None]):
+    """Lose positive health directly (not damage), entering dying at zero."""
+
+    target: PlayerId
+    amount: int
+    reason: str
+    source_skill: SkillId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("LoseHealth needs a non-empty visible reason")
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        if isinstance(self.amount, bool) or not isinstance(self.amount, int) or self.amount <= 0:
+            msg = f"lose_health needs a positive integer, got {self.amount!r}"
+            raise RuleViolation(msg)
+        player = ctx._engine.state.players.get(self.target)
+        if player is None or not player.alive:
+            msg = f"dead player {self.target!r} cannot lose health"
+            raise RuleViolation(msg)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "lose_health",
+            (
+                ("target", int(self.target)),
+                ("amount", self.amount),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> None:
+        self._is_available(ctx)
+        engine = ctx._engine
+        current = engine.state.players[self.target].health
+        reduced = min(self.amount, max(0, current))
+        if reduced > 0:
+            await engine.change_health_effect(self.target, -reduced, reason=self.reason)
+        if engine.state.players[self.target].health <= 0:
+            await ctx.resolve_dying(self.target, None)
+
+
+@dataclass(frozen=True, slots=True)
+class ChangeMaxHealth(Action[int]):
+    """Increase or decrease one living role's maximum health."""
+
+    target: PlayerId
+    delta: int
+    reason: str
+    source_skill: SkillId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("ChangeMaxHealth needs a non-empty visible reason")
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        if isinstance(self.delta, bool) or not isinstance(self.delta, int) or self.delta == 0:
+            msg = f"max-health change must be a non-zero integer, got {self.delta!r}"
+            raise RuleViolation(msg)
+        player = ctx._engine.state.players.get(self.target)
+        if player is None or not player.alive:
+            msg = f"dead player {self.target!r} cannot change max health"
+            raise RuleViolation(msg)
+        if player.max_health + self.delta < 1:
+            msg = "max health cannot be reduced below 1"
+            raise RuleViolation(msg)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "change_max_health",
+            (
+                ("target", int(self.target)),
+                ("delta", self.delta),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> int:
+        self._is_available(ctx)
+        return await ctx._engine.change_max_health_effect(
+            self.target,
+            self.delta,
+            reason=self.reason,
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class RecoverHealth(Action["RecoveryOutcome"]):
     """Recover positive health up to a living target's maximum; never exceeds it."""
 
@@ -656,11 +755,13 @@ __all__ = [
     "ActionOption",
     "ActionRequest",
     "BoundAction",
+    "ChangeMaxHealth",
     "DealDamage",
     "DiscardHandCards",
     "DiscardSelectedCards",
     "DrawCards",
     "Judge",
+    "LoseHealth",
     "RecoverHealth",
     "option",
     "validate_discard_request",

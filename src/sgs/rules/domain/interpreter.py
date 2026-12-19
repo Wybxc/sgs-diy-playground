@@ -53,11 +53,13 @@ from sgs.engine.runtime import GameRuntime
 from .actions import (
     ActionRequest,
     BoundAction,
+    ChangeMaxHealth,
     DealDamage,
     DiscardHandCards,
     DiscardSelectedCards,
     DrawCards,
     Judge,
+    LoseHealth,
     ObtainPublicCard,
     RecoverHealth,
 )
@@ -76,6 +78,8 @@ _TRUSTED_ACTION_TYPES = frozenset(
         DiscardSelectedCards,
         DrawCards,
         Judge,
+        LoseHealth,
+        ChangeMaxHealth,
         ObtainPublicCard,
         RecoverHealth,
         CommitCard,
