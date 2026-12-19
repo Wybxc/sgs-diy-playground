@@ -1809,6 +1809,77 @@
           "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
         }
       }
+    },
+    {
+      "id": "review.trigger-order-evidence",
+      "obligation": "timing:trigger-order",
+      "constraint": "When multiple living actors can act in one same-timing window, production dispatch opportunities follow seat order starting from the current turn player rather than a global author-priority sort across characters. If the recorded current actor has already left, the anchor is the next living seat after that seat. Dead actors receive no opportunity and every eligible living actor appears exactly once per dispatch; this narrow check does not decide official within-character category priority.",
+      "source_locator": "bahamut-2018.3-16 sn=112 第二章 遊戲規則／結算與多角色回應順序（可回應同一事件的多名角色自當前回合角色起逆時針依序；角色回合內離場後以原角色下家為順序錨點）",
+      "implementation": [
+        "sgs.rules.sdk.registry:RuleBook.collect",
+        "sgs.engine.runtime:GameRuntime.dispatch",
+        "sgs.engine.runtime:GameRuntime._next_unexecuted_invocation"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_trigger_order_evidence.py::test_production_trigger_order_matches_independent_actor_anchor_oracle",
+        "tests/test_s0_trigger_order_evidence.py::test_counterfactual_trigger_order_mutations_are_rejected_by_same_oracle",
+        "tests/test_rule_trigger_order.py::test_same_timing_order_starts_at_current_turn_actor_not_global_priority",
+        "tests/test_rule_trigger_order.py::test_same_timing_without_turn_player_falls_back_to_seat_order"
+      ],
+      "status": "pass_narrow",
+      "note": "The evidence module derives expected actor order from seat order, alive flags, current-player field and each synthetic trigger's declared priority tag; it never calls RuleBook.collect inside the checker. It then drives synthetic triggers through real RuleBook/RuleBook.collect and GameRuntime.dispatch in five four-seat scenarios: anchors at the first and second seats, a dead non-current actor, and departed anchors in the middle and at the last seat. A low-priority current actor precedes high-priority later seats, the departed anchor shifts to the next living seat, dead actors receive no opportunity, and each living actor runs its own handler once. The same oracle rejects global priority sorting, fixed first-seat anchoring, previous-seat anchoring after departure, including a dead actor and duplicating a living actor.",
+      "remaining": [
+        "Official within-character skill/equipment/card category priority, mandatory versus optional ordering and online nullification query-order caveats remain unfrozen and are not covered by this oracle.",
+        "The engine's deterministic first-seat fallback when no turn context exists is a project contract check, not a historical same-timing ruling.",
+        "The historical baseline and candidate manifests remain unfrozen; this narrow pass does not admit the whole trigger-order obligation."
+      ],
+      "independent_expectations": [
+        {
+          "id": "T1",
+          "statement": "Living actors are ordered cyclically from the current turn player's seat in seat order, independent of author priorities assigned to other characters; if that actor has left, the cycle starts at the next living seat after the departed seat."
+        },
+        {
+          "id": "T2",
+          "statement": "A dead actor receives no trigger-handler opportunity during dispatch."
+        },
+        {
+          "id": "T3",
+          "statement": "Each eligible living actor's own handler runs exactly once during one same-timing dispatch."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "TM1",
+          "mutation": "sort actors across characters by author priority before applying the turn-anchored seat cycle",
+          "violates": ["T1"]
+        },
+        {
+          "id": "TM2",
+          "mutation": "anchor at the first living seat instead of the current turn player, or anchor at the previous living seat when the current actor has departed",
+          "violates": ["T1"]
+        },
+        {
+          "id": "TM3",
+          "mutation": "include a dead actor in the handler sequence or duplicate a living actor's handler opportunity",
+          "violates": ["T2", "T3"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_trigger_order_evidence.py",
+        "oracle": "test-local actor-cycle checker derived from seat order, alive flags, current-player anchor and declared priority tags, driven against the real RuleBook/RuleBook.collect and GameRuntime.dispatch path with synthetic triggers",
+        "counterfactual_witnesses": [
+          "global_priority_override",
+          "fixed_seat_origin",
+          "departed_anchor_previous",
+          "include_dead_actor",
+          "duplicate_living_actor"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     }
   ],
   "open_issues": [
