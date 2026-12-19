@@ -27,6 +27,7 @@ Partial/unimplemented boundary:
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 from sgs.contracts.ids import SkillId
@@ -41,7 +42,7 @@ from sgs.rules.authoring import (
     SkillTag,
     option,
 )
-from sgs.rules.sdk import ExtensionPackage
+from sgs.rules.sdk import ExtensionPackage, SkillDef
 
 BAO_XI = SkillId("diy.user_design.dong_zhuo.bao_xi")
 RU_JING = SkillId("diy.user_design.dong_zhuo.ru_jing")
@@ -175,10 +176,22 @@ class DongZhuo(General):
         )
 
 
-SGS_EXTENSION = ExtensionPackage.from_generals(
+_COMPILED = DongZhuo.compile()
+_BAO_XI_DEFINITION = SkillDef(
+    id=BAO_XI,
+    display_name="暴袭",
+    description="用户设计草案（未实现自身条款）：目前作为可由入京失去的技能身份。",
+)
+SGS_EXTENSION = ExtensionPackage(
     name="diy.user-design.dong-zhuo",
     version="snapshot-2026-12-19-partial",
-    generals=(DongZhuo,),
+    skills=(_BAO_XI_DEFINITION, *_COMPILED.skills),
+    generals=(
+        replace(
+            _COMPILED.definition,
+            skills=(BAO_XI, *_COMPILED.definition.skills),
+        ),
+    ),
 )
 
 __all__ = [

@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 
 from experiments.original_designs.dong_zhuo import (
+    BAO_XI,
     BENG_HUAI,
     JIAN_JI,
     RU_JING,
@@ -88,12 +89,13 @@ def test_ru_jing_awakens_only_when_uniquely_highest_draws_to_max_and_gains_skill
     state.players[P1].health = 4
     state.players[P2].max_health = 3
     state.players[P2].health = 3
-    state.players[P1].skills.append(SkillGrant(2, RU_JING))
+    state.players[P1].skills.extend((SkillGrant(1, BAO_XI), SkillGrant(2, RU_JING)))
 
     _dispatch_phase(runtime, P1, "prepare")
 
     assert len(state.hand(P1)) == 4
     skills = [grant.skill for grant in state.players[P1].skills]
+    assert BAO_XI not in skills
     assert RU_JING in skills and BENG_HUAI in skills and JIAN_JI in skills
     assert state.counters[(P1, 2, "awakened")] == 1
     statuses_before = [
@@ -127,7 +129,7 @@ def test_ru_jing_does_not_offer_when_max_health_tied_or_declined() -> None:
     state.players[P1].health = 4
     state.players[P2].max_health = 4
     state.players[P2].health = 4
-    state.players[P1].skills.append(SkillGrant(2, RU_JING))
+    state.players[P1].skills.extend((SkillGrant(1, BAO_XI), SkillGrant(2, RU_JING)))
 
     _dispatch_phase(runtime, P1, "prepare")
 
@@ -147,7 +149,7 @@ def test_ru_jing_does_not_offer_when_max_health_tied_or_declined() -> None:
         if isinstance(record, InvocationRecord) and record.skill == RU_JING
     ]
     assert statuses == ["opportunity", "started", "declined", "completed"]
-    assert [grant.skill for grant in state.players[P1].skills] == [RU_JING]
+    assert [grant.skill for grant in state.players[P1].skills] == [BAO_XI, RU_JING]
     assert len(state.hand(P1)) == 0
 
 
@@ -304,3 +306,10 @@ def test_change_max_health_action_revalidates_dead_target_and_floor() -> None:
                 reason="test: dead target",
             ).bind(rules.context),
         )
+
+
+def test_bao_xi_is_registered_as_grantable_partial_identity() -> None:
+    definition = _book().definition(BAO_XI)
+    assert definition.display_name == "暴袭"
+    assert definition.capabilities == ()
+    assert definition.description.startswith("用户设计草案（未实现自身条款）")
