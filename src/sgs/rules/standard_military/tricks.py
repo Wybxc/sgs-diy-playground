@@ -1285,6 +1285,11 @@ class AreaResponseUsePlan:
         if committed != settlement.committed or use != settlement.use:
             msg = f"{self.name} settlement identities diverged from the shared use"
             raise TrickRuleViolation(msg)
+        status = (
+            TrickUseStatus.UNAVAILABLE
+            if settlement_is_closed(rules.runtime)
+            else TrickUseStatus.RESOLVED
+        )
         if self.name == SAVAGE:
             results = tuple(
                 SavageTargetOutcome(
@@ -1299,7 +1304,7 @@ class AreaResponseUsePlan:
                 for result in raw_results
             )
             return SavageUseOutcome(
-                TrickUseStatus.RESOLVED,
+                status,
                 user,
                 self.targets,
                 committed,
@@ -1322,7 +1327,7 @@ class AreaResponseUsePlan:
             for result in raw_results
         )
         return ArcheryUseOutcome(
-            TrickUseStatus.RESOLVED,
+            status,
             user,
             self.targets,
             committed,
@@ -1875,7 +1880,11 @@ class HarvestUsePlan:
             settlement.committed, user, summary="Harvest resolved; settled to discard"
         )
         return HarvestUseOutcome(
-            TrickUseStatus.HARVESTED,
+            (
+                TrickUseStatus.UNAVAILABLE
+                if settlement_is_closed(rules.runtime)
+                else TrickUseStatus.HARVESTED
+            ),
             user,
             self.targets,
             settlement.committed,
@@ -2040,7 +2049,11 @@ class IronChainUsePlan:
             settlement.committed, user, summary="Iron Chain resolved; settled to discard"
         )
         return IronChainUseOutcome(
-            TrickUseStatus.RESOLVED,
+            (
+                TrickUseStatus.UNAVAILABLE
+                if settlement_is_closed(rules.runtime)
+                else TrickUseStatus.RESOLVED
+            ),
             user,
             self.targets,
             settlement.committed,
@@ -2589,7 +2602,11 @@ class PeachGardenUsePlan:
             settlement.committed, user, summary="Peach Garden resolved; settled to discard"
         )
         return PeachGardenUseOutcome(
-            TrickUseStatus.RESOLVED,
+            (
+                TrickUseStatus.UNAVAILABLE
+                if settlement_is_closed(rules.runtime)
+                else TrickUseStatus.RESOLVED
+            ),
             user,
             self.targets,
             settlement.committed,
