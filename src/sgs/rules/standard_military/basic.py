@@ -492,10 +492,13 @@ async def _resolve_slash_effect(
             if answered.committed is not None:
                 response = answered.committed
                 responses.append(response)
-                evade = response.logical.materials[0]
                 with open_committed_use(rules.context, response, target) as play_settlement:
                     response_uses.append(play_settlement.use)
-                    await rules._discard(evade, target, summary="Evade settled to discard")
+                    await rules._discard_cards(
+                        response.logical.materials,
+                        target,
+                        summary="Evade settled to discard",
+                    )
             elif answered.virtual_use is not None:
                 response_uses.append(answered.virtual_use)
         evaded = evades_completed == evade_requirement

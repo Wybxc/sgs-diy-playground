@@ -27,7 +27,7 @@ from sgs.rules.domain import (
     DamageNature,
     RuleViolation,
 )
-from sgs.rules.sdk import ContentRegistry, RuleBook
+from sgs.rules.sdk import ContentRegistry, RuleBook, VirtualCard
 from sgs.rules.standard_military import build_target_deck
 from sgs.rules.standard_military.basic import (
     EVADE,
@@ -140,6 +140,36 @@ def _runtime(
     return runtime, BasicCardRules(runtime), recorder, hand_ids
 
 
+class _TwoMaterialEvadeSource:
+    """Synthetic conversion source for exercising standard Slash response cleanup."""
+
+    def __init__(self, materials: tuple[CardId, ...], skill: SkillId) -> None:
+        self.materials = materials
+        self.skill = skill
+
+    def collect(
+        self, timing: str, event: GameEvent, state: GameState
+    ) -> tuple[TriggerInvocation, ...]:
+        del timing, event, state
+        return ()
+
+    def definition(self, skill: SkillId) -> object | None:
+        return object() if skill == self.skill else None
+
+    def virtual_cards(self, _state: GameState, _player: PlayerId, use: str):
+        if use != "respond":
+            return ()
+        return (
+            VirtualCard(
+                name=EVADE,
+                materials=self.materials,
+                use=use,
+                source_skill=self.skill,
+                source_instance=1,
+            ),
+        )
+
+
 def _events(recorder: MemoryRecorder) -> list[EventRecord]:
     return [record for record in recorder.records if isinstance(record, EventRecord)]
 
@@ -223,6 +253,34 @@ def test_successful_evade_is_a_separate_physical_play_and_prevents_damage() -> N
         (P2, "play", EVADE),
     ]
     assert all(event.source_skill is None for event in commits)
+    assert state.invariant_violations() == []
+
+
+def test_two_material_converted_evade_discards_every_committed_material() -> None:
+    skill = SkillId("test.synthetic.two-material-evade")
+
+    def choose_conversion(
+        _observation: Observation, _request: DecisionRequest, choice: ChoiceView
+    ) -> Selection:
+        return Selection("some", items=(pick(choice.children[0].options[-1].handle),))
+
+    runtime, rules, _recorder, ids = _runtime(
+        {1: (SLASH,), 2: (EVADE, WINE)},
+        policies={P2: ScriptedPolicy(choose_conversion)},
+    )
+    state = runtime.state
+    first, second = ids[2]
+    state.players[P2].skills.append(SkillGrant(1, skill))
+    runtime.triggers = _TwoMaterialEvadeSource((first, second), skill)
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_slash(P1, ids[1][0], P2))
+
+    assert outcome.status is BasicUseStatus.EVADED
+    assert outcome.response is not None
+    assert outcome.response.logical.materials == (first, second)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (first, second, ids[1][0])
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
     assert state.invariant_violations() == []
 
 
