@@ -29,6 +29,7 @@ from sgs.rules.standard_military.identity import setup_identity_game
 from sgs.rules.standard_military.loop import GameLoopResult, run_game
 from sgs.rules.standard_military.observation import build_production_observation
 from sgs.rules.standard_military.play import install_standard_military_session
+from sgs.rules.standard_military.session_state import standard_military_state
 from sgs.strategy.policies.structured import StructuredDevelopmentPolicy
 from sgs.strategy.policies.uniform import UniformPolicy
 from sgs.strategy.sdk.oracle import PolicyDecisionOracle
@@ -326,11 +327,12 @@ def run_development_game(
             msg = "identity terminal interrupted the automatic loop"
             if runtime.terminal is None:
                 raise RuntimeError(msg)
+            progress = standard_military_state(runtime).loop_progress
             loop_result = GameLoopResult(
                 "identity_victory",
-                0,
-                0,
-                0,
+                progress.phases_played,
+                progress.turns_started,
+                progress.actions_taken,
                 tuple(player.id for player in runtime.state.players.values() if player.alive),
                 cast(Victory, driven.value),
             )

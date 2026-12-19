@@ -44,6 +44,7 @@ from .phases import (
     PhaseRuleViolation,
     TurnPhaseRules,
 )
+from .session_state import standard_military_state
 from .usage import RecastRequest, UseCardRequest
 
 PRODUCTION_PHASES = (DRAW_PHASE, PLAY_PHASE, DISCARD_PHASE)
@@ -98,6 +99,10 @@ async def run_game(
         raise PhaseRuleViolation(msg)
     rules = TurnPhaseRules(runtime)
     state = runtime.state
+    progress = standard_military_state(runtime).loop_progress
+    progress.phases_played = 0
+    progress.turns_started = 0
+    progress.actions_taken = 0
     phases_played = 0
     turns_started = 0
     actions_taken = 0
@@ -172,8 +177,10 @@ async def run_game(
         if job.turn_id != last_turn:
             last_turn = job.turn_id
             turns_started += 1
+            progress.turns_started = turns_started
         await runtime.set_phase_context_effect(job.turn_id, job.player, job.phase)
         phases_played += 1
+        progress.phases_played = phases_played
         if state.players[job.player].alive and state.players[job.player].health > 0:
             payload = {
                 "player": int(job.player),
@@ -243,8 +250,12 @@ async def run_game(
                     ) or not space.contains(action):
                         msg = "selected play action is not in the offered action space"
                         raise RuleViolation(msg)
-                    await execute_play_action(rules, job.player, action)
+                    # Count the chosen action before settlement starts: terminal
+                    # absorption closes this frame while the action has already
+                    # happened and its trace facts remain in the game.
                     actions_taken += 1
+                    progress.actions_taken = actions_taken
+                    await execute_play_action(rules, job.player, action)
                     victory = identity_victory(runtime)
                     if victory is not None:
                         return GameLoopResult(

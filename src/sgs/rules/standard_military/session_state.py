@@ -11,11 +11,21 @@ from sgs.rules.domain.session import RuleSession, get_session
 
 
 @dataclass(slots=True)
+class GameLoopProgress:
+    """Durable progress of the automatic production loop for one session."""
+
+    phases_played: int = 0
+    turns_started: int = 0
+    actions_taken: int = 0
+
+
+@dataclass(slots=True)
 class StandardMilitaryState:
     identity_deaths: list[Any] = field(default_factory=list)
     identity_victory: Any | None = None
     identity_interrupted: bool = False
     delayed_trick_uses: dict[CardId, CardUseId] = field(default_factory=dict)
+    loop_progress: GameLoopProgress = field(default_factory=GameLoopProgress)
 
 
 def standard_military_state(runtime: GameRuntime) -> StandardMilitaryState:
@@ -38,6 +48,7 @@ def optional_standard_military_state(runtime: GameRuntime) -> StandardMilitarySt
 
 
 __all__ = [
+    "GameLoopProgress",
     "StandardMilitaryState",
     "optional_standard_military_state",
     "standard_military_state",
