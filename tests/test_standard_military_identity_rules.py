@@ -305,6 +305,24 @@ def test_nonlord_killing_loyalist_has_no_identity_reward_or_penalty() -> None:
     assert identity_victory(runtime) is None
 
 
+def test_nonterminal_rebel_self_kill_gives_no_reward_and_closes_cleanly() -> None:
+    runtime, rules, _recorder, ids = _identity_runtime({4: (INSIGHT,)})
+    state = runtime.state
+    runtime.change_health(P4, -3, reason="test setup")
+    insight = ids[4][0]
+    enter_play(runtime, P4, 1)
+
+    outcome = drive(runtime, rules.context.resolve_damage(P4, P4, 1))
+
+    assert outcome.dying is not None and outcome.dying.died
+    assert not state.players[P4].alive
+    assert state.hand(P4) == () and state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (insight,)
+    assert identity_deaths(runtime) == (IdentityDeathSettlement(DeathConsequences(P4, Role.REBEL)),)
+    assert identity_interrupted(runtime) is False
+    assert identity_victory(runtime) is None
+    assert state.invariant_violations() == []
+
+
 def test_lord_death_gives_rebels_victory_and_closes_further_actions() -> None:
     runtime, rules, recorder, ids = _identity_runtime({4: (DUEL,), 1: (INSIGHT,)})
     state = runtime.state

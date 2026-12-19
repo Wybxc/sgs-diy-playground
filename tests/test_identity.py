@@ -208,6 +208,19 @@ def test_rebel_killed_without_a_source_gives_no_reward_but_is_revealed() -> None
     assert consequence.forced_discard is None
 
 
+def test_self_kill_does_not_create_killer_rewards_or_penalties() -> None:
+    rebel_suicide = death_consequences(roster(), deceased=PlayerId(8), killer=PlayerId(8))
+    assert rebel_suicide == DeathConsequences(
+        deceased=PlayerId(8),
+        revealed_role=Role.REBEL,
+        draw_reward=None,
+        forced_discard=None,
+    )
+    loyalist_suicide = death_consequences(roster(), deceased=PlayerId(5), killer=PlayerId(5))
+    assert loyalist_suicide.draw_reward is None
+    assert loyalist_suicide.forced_discard is None
+
+
 def test_only_the_lord_losing_lives_for_a_loyalist_suffers_the_penalty() -> None:
     lord_kills = death_consequences(roster(), deceased=PlayerId(1), killer=LORD_PLAYER)
     assert lord_kills == DeathConsequences(

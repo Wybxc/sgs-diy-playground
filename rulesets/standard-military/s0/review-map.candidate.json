@@ -354,10 +354,12 @@
       "evidence_tests": [
         "tests/test_standard_military_identity_rules.py::test_killing_a_rebel_draws_top_three_after_death_and_records_settlement",
         "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_recovery",
-        "tests/test_standard_military_identity_rules.py::test_rebel_reward_uses_shared_refill_and_preserves_existing_top_cards"
+        "tests/test_standard_military_identity_rules.py::test_rebel_reward_uses_shared_refill_and_preserves_existing_top_cards",
+        "tests/test_standard_military_identity_rules.py::test_nonterminal_rebel_self_kill_gives_no_reward_and_closes_cleanly",
+        "tests/test_identity.py::test_self_kill_does_not_create_killer_rewards_or_penalties"
       ],
       "status": "fixed_deviation",
-      "note": "The eight-seat production death path applies consequences only for nonterminal deaths and now uses the shared draw refill for the rebel reward; terminal death stops before the reward or penalty.",
+      "note": "The eight-seat production death path applies consequences only for nonterminal deaths and now uses the shared draw refill for the rebel reward; terminal death stops before the reward or penalty. A killer equal to the deceased no longer produces a self-reward or penalty, matching the historical non-self killer clause.",
       "remaining": [
         "The mode contract is still candidate-not-locked; selection, complete death windows and all general-skill interactions are not admitted.",
         "The reward failure path when both draw and discard are insufficient closes the table as an explicit unsupported draw-terminal case."

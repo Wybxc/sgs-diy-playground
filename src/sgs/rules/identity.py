@@ -190,10 +190,17 @@ def death_consequences(
     deceased_role = roles[deceased]
     draw: DrawReward | None = None
     discard: ForcedDiscard | None = None
-    if killer is not None and deceased_role is Role.REBEL:
-        draw = DrawReward(killer, contract.rebel_kill_draw_count)
-    if killer is not None and deceased_role is Role.LOYALIST and roles[killer] is Role.LORD:
-        discard = ForcedDiscard(killer, contract.lord_kills_loyalist_discard_zones)
+    # The historical death flow excludes the deceased themself from killer
+    # rewards/penalties ("self-kill" does not count as a killer).
+    actionable_killer = killer if killer != deceased else None
+    if actionable_killer is not None and deceased_role is Role.REBEL:
+        draw = DrawReward(actionable_killer, contract.rebel_kill_draw_count)
+    if (
+        actionable_killer is not None
+        and deceased_role is Role.LOYALIST
+        and roles[actionable_killer] is Role.LORD
+    ):
+        discard = ForcedDiscard(actionable_killer, contract.lord_kills_loyalist_discard_zones)
     return DeathConsequences(
         deceased=deceased,
         revealed_role=deceased_role,
