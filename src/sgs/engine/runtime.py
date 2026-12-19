@@ -173,6 +173,7 @@ class GameRuntime:
     def bind_session(self, session: object) -> None:
         """Bind the one explicit domain session for this game."""
 
+        self.require_mutation("bind_session")
         if self._session is not None and self._session is not session:
             msg = "a game runtime can bind only one domain session"
             raise RuntimeError(msg)
@@ -200,6 +201,7 @@ class GameRuntime:
     def add_post_move_hook(self, hook: PostMoveHook) -> None:
         """Register one rule-owned callback after ``cards_moved`` event dispatch."""
 
+        self.require_mutation("add_post_move_hook")
         if not callable(hook):
             msg = "post-move hook must be callable"
             raise TypeError(msg)

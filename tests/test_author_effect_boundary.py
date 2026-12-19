@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import cast
+from typing import Any, cast
 
 import pytest
 
@@ -78,6 +78,12 @@ def test_author_counter_and_commit_requests_execute_only_when_awaited() -> None:
             with pytest.raises(UnmediatedMutationError):
                 context._engine.terminate("forged victory")
             assert context._engine.terminal is None
+
+            async def hook(_moves: Any, _to: Any) -> None:
+                return None
+
+            with pytest.raises(UnmediatedMutationError):
+                context._engine.add_post_move_hook(hook)
             with pytest.raises(UnmediatedMutationError):
                 context.rule_effects.apply(
                     source=CapabilityGrantId("test.author_effect_boundary.direct"),
