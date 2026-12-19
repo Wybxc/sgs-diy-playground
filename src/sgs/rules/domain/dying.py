@@ -217,6 +217,9 @@ async def die(
 
     engine = ctx._engine
     state = engine.state
+    if settlement_is_closed(engine):
+        msg = "death settlement is closed after game termination"
+        raise RuleViolation(msg)
     if state.players[target].health > 0:
         engine.change_health(
             target,

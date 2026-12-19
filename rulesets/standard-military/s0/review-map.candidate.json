@@ -849,22 +849,34 @@
     {
       "id": "review.domain-helper-terminal-guards",
       "obligation": "timing:death-and-terminal",
-      "constraint": "Direct domain calls that bypass Action wrappers must also reject terminal-closed settlement: draw-pile refill/draw helpers and public hand reveal must fail without mutating zones or emitting events after game termination; a dead player cannot reveal a hand card.",
+      "constraint": "Direct domain calls that bypass Action wrappers must also reject terminal-closed settlement, and entry points whose actor is a player must refuse a dead or unknown actor: draw-pile refill/draw, public hand reveal, judgment, recovery, death cleanup and card-response requests fail (or, for the ordered response pipeline, return UNAVAILABLE without trying offers) without mutating zones, health or trace after game termination; a dead player cannot reveal a hand card, perform judgment, recover health or receive a response decision.",
       "source_locator": "bahamut-2018.3-16 sn=118 O 即時終局終止一切結算和流程與死者不再參與結算；sn=112 牌堆操作；sn=117 展示公開資訊",
       "implementation": [
         "sgs.rules.domain.deck:move_to_recycled_deck",
         "sgs.rules.domain.deck:draw_with_recycle",
         "sgs.rules.domain.deck:ensure_draw_pile",
         "sgs.rules.domain.deck:ensure_deck_has_card",
-        "sgs.rules.domain.reveal:reveal_hand_card"
+        "sgs.rules.domain.reveal:reveal_hand_card",
+        "sgs.rules.domain.judgment:perform_judgment_result",
+        "sgs.rules.domain.recovery:validate_recovery",
+        "sgs.rules.domain.recovery:recover_health",
+        "sgs.rules.domain.dying:die",
+        "sgs.rules.domain.cardrequest:request_card",
+        "sgs.rules.domain.cardrequest:request_response"
       ],
       "evidence_tests": [
-        "tests/test_rule_terminal_domain_helpers.py::test_direct_domain_helper_rejects_post_terminal_call_without_mutation"
+        "tests/test_rule_terminal_domain_helpers.py::test_direct_domain_helper_rejects_post_terminal_call_without_mutation",
+        "tests/test_rule_domain_entry_guards.py::test_direct_judgment_rejects_dead_and_unknown_players_without_mutation",
+        "tests/test_rule_domain_entry_guards.py::test_direct_recovery_rejects_post_terminal_call_without_mutation",
+        "tests/test_rule_domain_entry_guards.py::test_direct_death_cleanup_rejects_post_terminal_call_without_mutation",
+        "tests/test_rule_domain_entry_guards.py::test_request_card_rejects_dead_and_post_terminal_requester_without_decision",
+        "tests/test_rule_domain_entry_guards.py::test_request_response_never_offers_to_unavailable_requester"
       ],
       "status": "fixed_deviation",
-      "note": "Previously Action wrappers rejected post-terminal execution but direct asynchronous domain helpers did not: draw_with_recycle/ensure_draw_pile could move or draw cards and reveal_hand_card could emit card_revealed after identity victory. All listed helpers now check settlement_is_closed before work and reveal also rejects a dead actor, leaving state and trace unchanged. Existing production callers that check closure mid-flow retain their partial factual outcomes.",
+      "note": "Previously Action wrappers rejected post-terminal execution but direct asynchronous domain helpers did not: draw_with_recycle/ensure_draw_pile could move or draw cards and reveal_hand_card could emit card_revealed after identity victory; perform_judgment_result could reveal for a dead or unknown player, recover_health could change health post-terminal, die could mark a player dead and move zones post-terminal, and request_card could ask a dead requester for a response. Those domain entry points now check settlement closure and actor availability before opening frames, refilling, deciding or mutating, and request_response returns UNAVAILABLE without invoking offers for a dead or unknown requester. Existing production callers that check closure mid-flow retain their partial factual outcomes.",
       "remaining": [
-        "This guard validates the common draw/reveal helpers; exhaustive closure guards for every future domain operation still need to be part of the authoring contract."
+        "This guard validates the common draw/reveal/judgment/recovery/death/response entry helpers; exhaustive closure guards for every future domain operation still need to be part of the authoring contract.",
+        "The nonofficial fixture dying resolver still uses its own simplified loop rather than the production order; production dying is covered by review.dying-order and review.dying-response-window."
       ]
     },
     {

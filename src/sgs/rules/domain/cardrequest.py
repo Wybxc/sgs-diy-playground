@@ -243,6 +243,13 @@ async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard 
     """
 
     state = ctx._engine.state
+    if settlement_is_closed(ctx._engine):
+        msg = "card response settlement is closed after game termination"
+        raise RuleViolation(msg)
+    player = state.players.get(request.player)
+    if player is None or not player.alive:
+        msg = f"cannot request a card response from unavailable player {request.player!r}"
+        raise RuleViolation(msg)
     offers = _offers(ctx, request)
     if not offers:
         return None
@@ -343,6 +350,10 @@ async def request_response(
         msg = "response offers must be a tuple"
         raise ValueError(msg)
     if settlement_is_closed(ctx._engine):
+        return ResponseOutcome(ResponseStatus.UNAVAILABLE)
+    state = ctx._engine.state
+    requester = state.players.get(request.player)
+    if requester is None or not requester.alive:
         return ResponseOutcome(ResponseStatus.UNAVAILABLE)
     for offer in offers:
         if settlement_is_closed(ctx._engine):

@@ -29,6 +29,9 @@ class RecoveryOutcome:
 def validate_recovery(ctx: RuleContext, target: PlayerId, amount: int) -> None:
     """Reject malformed amounts, dead targets, and recovery at full health."""
 
+    if settlement_is_closed(ctx._engine):
+        msg = "recovery settlement is closed after game termination"
+        raise RuleViolation(msg)
     if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
         msg = f"recovery amount must be a positive integer, got {amount!r}"
         raise RuleViolation(msg)

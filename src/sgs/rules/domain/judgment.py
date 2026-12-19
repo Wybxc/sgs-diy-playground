@@ -41,6 +41,9 @@ async def perform_judgment_result(
     if settlement_is_closed(engine):
         msg = "judgment settlement is closed after game termination"
         raise RuleViolation(msg)
+    if player not in state.players or not state.players[player].alive:
+        msg = f"cannot perform judgment for unavailable player {player!r}"
+        raise RuleViolation(msg)
     with ctx.resolutions.frame("judgment"):
         await ensure_deck_has_card(ctx, source_skill=source_skill)
         deck = state.cards_in(DECK)
