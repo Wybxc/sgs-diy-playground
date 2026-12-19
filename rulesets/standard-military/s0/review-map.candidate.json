@@ -86,10 +86,11 @@
       "evidence_tests": [
         "tests/test_standard_military_turn_phases.py::test_run_game_full_turn_dispatches_phase_events_and_runs_phase_triggers",
         "tests/test_standard_military_delayed_tricks.py::test_run_game_skips_indulgence_play_phase_and_dispatches_phase_skipped",
-        "tests/test_standard_military_identity_rules.py::test_run_game_stops_before_phase_resolution_when_phase_start_ends_game"
+        "tests/test_standard_military_identity_rules.py::test_run_game_stops_before_phase_resolution_when_phase_start_ends_game",
+        "tests/test_standard_military_identity_rules.py::test_run_game_skips_phase_body_when_phase_start_kills_current_player"
       ],
       "status": "evidence_insufficient",
-      "note": "Production tests verify the implemented six-phase scheduler and skip events, but this pass did not independently freeze every begin/end sub-window or no-role-turn rule. The automatic loop now ends immediately if a phase.skipped or phase.start trigger produces identity victory, before resolving that phase or opening further events.",
+      "note": "Production tests verify the implemented six-phase scheduler and skip events, but this pass did not independently freeze every begin/end sub-window or no-role-turn rule. The automatic loop now ends immediately if a phase.skipped or phase.start trigger produces identity victory, before resolving that phase or opening further events. If phase.start instead kills only the current player nonterminally, the loop skips that phase's body and end event rather than resolving a phase for a dead actor; formal turn-end truncation after the current character leaves remains within the unfrozen turn-phase obligation.",
       "remaining": [
         "Line-by-line audit of phase sub-windows and skipped-phase begin/end timing.",
         "No-role turn attribution and formal scheduler terminal rules remain candidate."

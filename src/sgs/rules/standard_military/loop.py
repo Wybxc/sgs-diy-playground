@@ -191,6 +191,8 @@ async def run_game(
                     alive_players(),
                     victory,
                 )
+            if not (state.players[job.player].alive and state.players[job.player].health > 0):
+                continue
             if job.phase == PREPARE_PHASE:
                 await rules.resolve_prepare_phase(job.player)
             elif job.phase == JUDGE_PHASE:

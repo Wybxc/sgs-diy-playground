@@ -1252,3 +1252,34 @@ def test_terminal_victory_during_dying_enter_skips_rescue_requests() -> None:
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (duel,)
     _assert_no_event_opened_after_victory(_recorder)
     assert state.invariant_violations() == []
+
+
+def test_run_game_skips_phase_body_when_phase_start_kills_current_player() -> None:
+    runtime, _rules, recorder, _ids = _identity_runtime({})
+    state = runtime.state
+    order = (P4, P1, P2, P3, P5, P6, P7, P8)
+    runtime.scheduler = TurnScheduler(
+        TURN_PHASES, order, lambda player: state.players[player].alive
+    )
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: event.timing == "phase.start" and event.payload.get("phase") == "prepare",
+        P4,
+    )
+
+    result = drive(runtime, run_game(runtime, max_phases=1))
+
+    assert result.stop_reason == "max_phases"
+    assert result.phases_played == 1 and result.turns_started == 1
+    assert result.actions_taken == 0
+    assert not state.players[P4].alive and state.players[P1].alive
+    assert identity_victory(runtime) is None
+    events = _events(recorder)
+    assert [
+        event.payload["phase"]
+        for event in events
+        if event.timing == PHASE_START_EVENT and event.actor == P4
+    ] == ["prepare"]
+    assert [
+        event for event in events if event.timing == PHASE_END_EVENT and event.actor == P4
+    ] == []
+    assert state.invariant_violations() == []
