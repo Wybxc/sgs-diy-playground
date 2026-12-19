@@ -462,6 +462,29 @@
       ]
     },
     {
+      "id": "review.card.iron-chain-order",
+      "obligation": "card-rule:铁索连环",
+      "constraint": "Choosing two targets for 铁索连环 is an unordered selection; the committed CardUse target list is sorted in action order from the current turn player around the historical counterclockwise seat direction. Public proposals emit every one- or two-player subset once in that canonical order, and a directly supplied reversed target tuple is rejected before commitment or trace creation.",
+      "source_locator": "bahamut-2018.3-16 sn=117 合法使用牌：目標清單按當前回合角色起逆時針編號排序；sn=122 鐵索連環",
+      "implementation": [
+        "sgs.rules.standard_military.tricks:IronChainCardRule.propose",
+        "sgs.rules.standard_military.tricks:IronChainCardRule.plan",
+        "sgs.rules.standard_military.tricks:IronChainUsePlan.resolve"
+      ],
+      "evidence_tests": [
+        "tests/test_standard_military_iron_chain.py::test_iron_chain_action_space_emits_each_subset_in_action_order_once",
+        "tests/test_standard_military_iron_chain.py::test_iron_chain_rejects_reversed_target_order_before_commit",
+        "tests/test_standard_military_iron_chain.py::test_iron_chain_targets_choose_chain_and_unchain_with_identity_and_frames",
+        "tests/test_standard_military_trick_use.py::test_iron_chain_action_proposes_single_and_ordered_pairs_and_settles_through_use_card"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously IronChainCardRule enumerated every ordered target pair, exposing duplicate reversed subsets as distinct legal actions, and plan accepted any target order. That let the user choose settlement order instead of the ordered target list required by sn=117. Proposals now emit canonical combinations in turn-anchored living order and plans reject noncanonical target tuples before commit.",
+      "remaining": [
+        "Pre-settlement skills that add, remove or replace targets and re-sort the target list are not modeled by this closed slice.",
+        "Other multi-target card producers remain covered only by their own all-target order checks; dynamic target-list mutation is still a shared candidate obligation."
+      ]
+    },
+    {
       "id": "review.death-terminal",
       "obligation": "timing:death-and-terminal",
       "constraint": "On death, identity confirmation and immediate victory check occur before death-time skills, leave-field cleanup and rewards/penalties. Terminal victory stops all further settlement. On nonterminal death, leave-field card and mark cleanup precede non-self identity rewards/penalties, which finish before the shared post-cleanup death event and resumed outer damage.after.",

@@ -1967,7 +1967,9 @@ class IronChainCardRule:
             return ()
         target_lists: list[tuple[PlayerId, ...]] = [(target,) for target in candidates]
         target_lists.extend(
-            (first, second) for first in candidates for second in candidates if first != second
+            (candidates[first], candidates[second])
+            for first in range(len(candidates))
+            for second in range(first + 1, len(candidates))
         )
         requests: list[UseCardRequest] = []
         for card in state.hand(player):
@@ -2012,6 +2014,10 @@ class IronChainCardRule:
             or len(set(targets)) != len(targets)
         ):
             msg = "Iron Chain requires one or two distinct living players with positive health"
+            raise rules.violation(msg)
+        action_order = tuple(target for target in self._targets(rules, user) if target in targets)
+        if targets != action_order:
+            msg = "Iron Chain targets must follow current turn player action order"
             raise rules.violation(msg)
         return IronChainUsePlan(rules, request, card, targets)
 

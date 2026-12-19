@@ -26,6 +26,7 @@ from sgs.rules.standard_military.play import (
 )
 from sgs.rules.standard_military.tricks import (
     IRON_CHAIN,
+    IRON_CHAIN_CARD_RULE,
     NULLIFY,
     TrickCardRules,
     TrickRuleViolation,
@@ -192,6 +193,46 @@ def test_iron_chain_per_target_nullification_cancels_choice_and_leaves_status() 
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (nullify, iron)
     assert [record.context for record in _decisions(recorder)] == [NULLIFY_REASON]
     assert responder.asked == [(P2, NULLIFY_REASON)]
+
+
+def test_iron_chain_action_space_emits_each_subset_in_action_order_once() -> None:
+    runtime, rules, _basic, _recorder, _ids, _responder = _runtime(
+        {1: (IRON_CHAIN,), 2: (PEACH,), 3: (PEACH,)}
+    )
+    enter_play(runtime, 1, 1)
+
+    requests = IRON_CHAIN_CARD_RULE.propose(rules, P1)
+
+    assert [request.targets for request in requests] == [
+        (P1,),
+        (P2,),
+        (P3,),
+        (P1, P2),
+        (P1, P3),
+        (P2, P3),
+    ]
+
+
+@pytest.mark.parametrize("targets", [(P2, P1), (P3, P2)])
+def test_iron_chain_rejects_reversed_target_order_before_commit(
+    targets: tuple[PlayerId, ...],
+) -> None:
+    runtime, rules, _basic, recorder, ids, _responder = _runtime(
+        {1: (IRON_CHAIN, PEACH), 2: (PEACH,), 3: (PEACH,)}
+    )
+    state = runtime.state
+    iron, retained = ids[1]
+    enter_play(runtime, 1, 1)
+    before = state.snapshot()
+    record_count = len(recorder.records)
+
+    with pytest.raises(TrickRuleViolation, match="action order"):
+        drive(runtime, rules.use_iron_chain(P1, iron, targets))
+
+    assert state.snapshot() == before
+    assert state.hand(P1) == (iron, retained)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert len(recorder.records) == record_count
 
 
 @pytest.mark.parametrize(

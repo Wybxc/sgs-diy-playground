@@ -1086,15 +1086,15 @@ def test_iron_chain_action_proposes_single_and_ordered_pairs_and_settles_through
     enter_play(runtime, 1, 1)
 
     actions = tuple(generate_play_actions(rules, P1).iter_actions())
-    expected_targets = [(P1,), (P2,), (P1, P2), (P2, P1)]
+    expected_targets = [(P1,), (P2,), (P1, P2)]
     assert actions[0] == EndPlay(P1)
     assert len(actions) == 1 + len(expected_targets) + 1
-    chain_requests = actions[1:5]
+    chain_requests = actions[1:4]
     assert all(isinstance(action, UseCardRequest) for action in chain_requests)
     requests = [action for action in chain_requests if isinstance(action, UseCardRequest)]
     assert [request.targets for request in requests] == expected_targets
     assert all(request.name == IRON_CHAIN and request.materials == (chain,) for request in requests)
-    assert actions[5] == RecastRequest(
+    assert actions[4] == RecastRequest(
         user=P1,
         name=IRON_CHAIN,
         card=chain,
