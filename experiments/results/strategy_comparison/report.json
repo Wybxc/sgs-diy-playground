@@ -4094,6 +4094,156 @@
           },
           "rejected_reasons": {},
           "rejected_examples": [],
+          "option_space": {
+            "total_visible_options": 4681,
+            "mean_visible_options": 5.888050314465409,
+            "max_visible_options": 51,
+            "by_context": {
+              "diy.user_design.cao_cao.mou_ci/take_equipment": {
+                "decisions": 18,
+                "total_visible_options": 29,
+                "mean_visible_options": 1.6111111111111112,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.basic/dying_rescue": {
+                "decisions": 17,
+                "total_visible_options": 18,
+                "mean_visible_options": 1.0588235294117647,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.basic/evade": {
+                "decisions": 41,
+                "total_visible_options": 50,
+                "mean_visible_options": 1.2195121951219512,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.phases/discard_choice": {
+                "decisions": 68,
+                "total_visible_options": 277,
+                "mean_visible_options": 4.073529411764706,
+                "max_visible_options": 10,
+                "min_visible_options": 2
+              },
+              "standard_military.play_action": {
+                "decisions": 457,
+                "total_visible_options": 3926,
+                "mean_visible_options": 8.590809628008753,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/archery_evade": {
+                "decisions": 4,
+                "total_visible_options": 4,
+                "mean_visible_options": 1.0,
+                "max_visible_options": 1,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/dismantle_choice": {
+                "decisions": 11,
+                "total_visible_options": 28,
+                "mean_visible_options": 2.5454545454545454,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/duel_slash": {
+                "decisions": 1,
+                "total_visible_options": 1,
+                "mean_visible_options": 1.0,
+                "max_visible_options": 1,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_discard": {
+                "decisions": 4,
+                "total_visible_options": 9,
+                "mean_visible_options": 2.25,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_reveal": {
+                "decisions": 8,
+                "total_visible_options": 20,
+                "mean_visible_options": 2.5,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/harvest": {
+                "decisions": 21,
+                "total_visible_options": 98,
+                "mean_visible_options": 4.666666666666667,
+                "max_visible_options": 8,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/iron_chain_choice": {
+                "decisions": 37,
+                "total_visible_options": 74,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 2,
+                "min_visible_options": 2
+              },
+              "standard_military.tricks/nullify": {
+                "decisions": 62,
+                "total_visible_options": 63,
+                "mean_visible_options": 1.0161290322580645,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/savage_slash": {
+                "decisions": 29,
+                "total_visible_options": 40,
+                "mean_visible_options": 1.3793103448275863,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/snatch_choice": {
+                "decisions": 13,
+                "total_visible_options": 36,
+                "mean_visible_options": 2.769230769230769,
+                "max_visible_options": 5,
+                "min_visible_options": 1
+              },
+              "standard_military.weapon/hanbing_sword": {
+                "decisions": 2,
+                "total_visible_options": 4,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 2,
+                "min_visible_options": 2
+              },
+              "standard_military.weapon/zhuque_fan": {
+                "decisions": 2,
+                "total_visible_options": 4,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 2,
+                "min_visible_options": 2
+              }
+            },
+            "by_choice_kind": {
+              "optional": {
+                "decisions": 158,
+                "total_visible_options": 185,
+                "mean_visible_options": 1.1708860759493671,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "options": {
+                "decisions": 562,
+                "total_visible_options": 4212,
+                "mean_visible_options": 7.494661921708185,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "subset": {
+                "decisions": 75,
+                "total_visible_options": 284,
+                "mean_visible_options": 3.7866666666666666,
+                "max_visible_options": 10,
+                "min_visible_options": 1
+              }
+            },
+            "scope_note": "counts visible OptionView handles recursively, including nested optional or product choices; it is an offer-space proxy, not a ruleset action count"
+          },
           "scope_note": "observed decision opportunities across analyzed development-terminal and capped runs; failed traces are excluded and reported in anomalies; rejection counts are policy outcomes, not rule facts"
         },
         "complexity": {
@@ -8343,6 +8493,135 @@
           },
           "rejected_reasons": {},
           "rejected_examples": [],
+          "option_space": {
+            "total_visible_options": 5515,
+            "mean_visible_options": 4.034381858083394,
+            "max_visible_options": 51,
+            "by_context": {
+              "standard_military.basic/dying_rescue": {
+                "decisions": 19,
+                "total_visible_options": 21,
+                "mean_visible_options": 1.105263157894737,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.basic/evade": {
+                "decisions": 52,
+                "total_visible_options": 60,
+                "mean_visible_options": 1.1538461538461537,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.phases/discard_choice": {
+                "decisions": 34,
+                "total_visible_options": 120,
+                "mean_visible_options": 3.5294117647058822,
+                "max_visible_options": 6,
+                "min_visible_options": 2
+              },
+              "standard_military.play_action": {
+                "decisions": 655,
+                "total_visible_options": 4479,
+                "mean_visible_options": 6.8381679389312975,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/archery_evade": {
+                "decisions": 11,
+                "total_visible_options": 14,
+                "mean_visible_options": 1.2727272727272727,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/dismantle_choice": {
+                "decisions": 21,
+                "total_visible_options": 46,
+                "mean_visible_options": 2.1904761904761907,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/duel_slash": {
+                "decisions": 7,
+                "total_visible_options": 10,
+                "mean_visible_options": 1.4285714285714286,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_discard": {
+                "decisions": 5,
+                "total_visible_options": 8,
+                "mean_visible_options": 1.6,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_reveal": {
+                "decisions": 13,
+                "total_visible_options": 26,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/harvest": {
+                "decisions": 31,
+                "total_visible_options": 104,
+                "mean_visible_options": 3.3548387096774195,
+                "max_visible_options": 8,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/iron_chain_choice": {
+                "decisions": 26,
+                "total_visible_options": 52,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 2,
+                "min_visible_options": 2
+              },
+              "standard_military.tricks/nullify": {
+                "decisions": 440,
+                "total_visible_options": 477,
+                "mean_visible_options": 1.084090909090909,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/savage_slash": {
+                "decisions": 34,
+                "total_visible_options": 51,
+                "mean_visible_options": 1.5,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/snatch_choice": {
+                "decisions": 19,
+                "total_visible_options": 47,
+                "mean_visible_options": 2.473684210526316,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              }
+            },
+            "by_choice_kind": {
+              "optional": {
+                "decisions": 568,
+                "total_visible_options": 641,
+                "mean_visible_options": 1.1285211267605635,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "options": {
+                "decisions": 765,
+                "total_visible_options": 4754,
+                "mean_visible_options": 6.21437908496732,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "subset": {
+                "decisions": 34,
+                "total_visible_options": 120,
+                "mean_visible_options": 3.5294117647058822,
+                "max_visible_options": 6,
+                "min_visible_options": 2
+              }
+            },
+            "scope_note": "counts visible OptionView handles recursively, including nested optional or product choices; it is an offer-space proxy, not a ruleset action count"
+          },
           "scope_note": "observed decision opportunities across analyzed development-terminal and capped runs; failed traces are excluded and reported in anomalies; rejection counts are policy outcomes, not rule facts"
         },
         "complexity": {
@@ -18057,6 +18336,135 @@
           },
           "rejected_reasons": {},
           "rejected_examples": [],
+          "option_space": {
+            "total_visible_options": 5515,
+            "mean_visible_options": 4.034381858083394,
+            "max_visible_options": 51,
+            "by_context": {
+              "standard_military.basic/dying_rescue": {
+                "decisions": 19,
+                "total_visible_options": 21,
+                "mean_visible_options": 1.105263157894737,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.basic/evade": {
+                "decisions": 52,
+                "total_visible_options": 60,
+                "mean_visible_options": 1.1538461538461537,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.phases/discard_choice": {
+                "decisions": 34,
+                "total_visible_options": 120,
+                "mean_visible_options": 3.5294117647058822,
+                "max_visible_options": 6,
+                "min_visible_options": 2
+              },
+              "standard_military.play_action": {
+                "decisions": 655,
+                "total_visible_options": 4479,
+                "mean_visible_options": 6.8381679389312975,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/archery_evade": {
+                "decisions": 11,
+                "total_visible_options": 14,
+                "mean_visible_options": 1.2727272727272727,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/dismantle_choice": {
+                "decisions": 21,
+                "total_visible_options": 46,
+                "mean_visible_options": 2.1904761904761907,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/duel_slash": {
+                "decisions": 7,
+                "total_visible_options": 10,
+                "mean_visible_options": 1.4285714285714286,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_discard": {
+                "decisions": 5,
+                "total_visible_options": 8,
+                "mean_visible_options": 1.6,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_reveal": {
+                "decisions": 13,
+                "total_visible_options": 26,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/harvest": {
+                "decisions": 31,
+                "total_visible_options": 104,
+                "mean_visible_options": 3.3548387096774195,
+                "max_visible_options": 8,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/iron_chain_choice": {
+                "decisions": 26,
+                "total_visible_options": 52,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 2,
+                "min_visible_options": 2
+              },
+              "standard_military.tricks/nullify": {
+                "decisions": 440,
+                "total_visible_options": 477,
+                "mean_visible_options": 1.084090909090909,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/savage_slash": {
+                "decisions": 34,
+                "total_visible_options": 51,
+                "mean_visible_options": 1.5,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/snatch_choice": {
+                "decisions": 19,
+                "total_visible_options": 47,
+                "mean_visible_options": 2.473684210526316,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              }
+            },
+            "by_choice_kind": {
+              "optional": {
+                "decisions": 568,
+                "total_visible_options": 641,
+                "mean_visible_options": 1.1285211267605635,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "options": {
+                "decisions": 765,
+                "total_visible_options": 4754,
+                "mean_visible_options": 6.21437908496732,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "subset": {
+                "decisions": 34,
+                "total_visible_options": 120,
+                "mean_visible_options": 3.5294117647058822,
+                "max_visible_options": 6,
+                "min_visible_options": 2
+              }
+            },
+            "scope_note": "counts visible OptionView handles recursively, including nested optional or product choices; it is an offer-space proxy, not a ruleset action count"
+          },
           "scope_note": "observed decision opportunities across analyzed development-terminal and capped runs; failed traces are excluded and reported in anomalies; rejection counts are policy outcomes, not rule facts"
         },
         "complexity": {
@@ -28624,6 +29032,135 @@
           },
           "rejected_reasons": {},
           "rejected_examples": [],
+          "option_space": {
+            "total_visible_options": 5814,
+            "mean_visible_options": 4.18273381294964,
+            "max_visible_options": 51,
+            "by_context": {
+              "standard_military.basic/dying_rescue": {
+                "decisions": 21,
+                "total_visible_options": 23,
+                "mean_visible_options": 1.0952380952380953,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.basic/evade": {
+                "decisions": 43,
+                "total_visible_options": 53,
+                "mean_visible_options": 1.2325581395348837,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.phases/discard_choice": {
+                "decisions": 40,
+                "total_visible_options": 141,
+                "mean_visible_options": 3.525,
+                "max_visible_options": 6,
+                "min_visible_options": 2
+              },
+              "standard_military.play_action": {
+                "decisions": 595,
+                "total_visible_options": 4652,
+                "mean_visible_options": 7.818487394957983,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/archery_evade": {
+                "decisions": 11,
+                "total_visible_options": 14,
+                "mean_visible_options": 1.2727272727272727,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/dismantle_choice": {
+                "decisions": 20,
+                "total_visible_options": 45,
+                "mean_visible_options": 2.25,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/duel_slash": {
+                "decisions": 6,
+                "total_visible_options": 9,
+                "mean_visible_options": 1.5,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_discard": {
+                "decisions": 5,
+                "total_visible_options": 9,
+                "mean_visible_options": 1.8,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_reveal": {
+                "decisions": 12,
+                "total_visible_options": 24,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/harvest": {
+                "decisions": 37,
+                "total_visible_options": 122,
+                "mean_visible_options": 3.2972972972972974,
+                "max_visible_options": 8,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/iron_chain_choice": {
+                "decisions": 47,
+                "total_visible_options": 94,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 2,
+                "min_visible_options": 2
+              },
+              "standard_military.tricks/nullify": {
+                "decisions": 497,
+                "total_visible_options": 530,
+                "mean_visible_options": 1.0663983903420524,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/savage_slash": {
+                "decisions": 38,
+                "total_visible_options": 56,
+                "mean_visible_options": 1.4736842105263157,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/snatch_choice": {
+                "decisions": 18,
+                "total_visible_options": 42,
+                "mean_visible_options": 2.3333333333333335,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              }
+            },
+            "by_choice_kind": {
+              "optional": {
+                "decisions": 621,
+                "total_visible_options": 694,
+                "mean_visible_options": 1.1175523349436394,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "options": {
+                "decisions": 729,
+                "total_visible_options": 4979,
+                "mean_visible_options": 6.829903978052126,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "subset": {
+                "decisions": 40,
+                "total_visible_options": 141,
+                "mean_visible_options": 3.525,
+                "max_visible_options": 6,
+                "min_visible_options": 2
+              }
+            },
+            "scope_note": "counts visible OptionView handles recursively, including nested optional or product choices; it is an offer-space proxy, not a ruleset action count"
+          },
           "scope_note": "observed decision opportunities across analyzed development-terminal and capped runs; failed traces are excluded and reported in anomalies; rejection counts are policy outcomes, not rule facts"
         },
         "complexity": {
@@ -39390,6 +39927,135 @@
           },
           "rejected_reasons": {},
           "rejected_examples": [],
+          "option_space": {
+            "total_visible_options": 5315,
+            "mean_visible_options": 5.047483380816714,
+            "max_visible_options": 51,
+            "by_context": {
+              "standard_military.basic/dying_rescue": {
+                "decisions": 19,
+                "total_visible_options": 20,
+                "mean_visible_options": 1.0526315789473684,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.basic/evade": {
+                "decisions": 41,
+                "total_visible_options": 56,
+                "mean_visible_options": 1.3658536585365855,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.phases/discard_choice": {
+                "decisions": 22,
+                "total_visible_options": 80,
+                "mean_visible_options": 3.6363636363636362,
+                "max_visible_options": 6,
+                "min_visible_options": 2
+              },
+              "standard_military.play_action": {
+                "decisions": 549,
+                "total_visible_options": 4528,
+                "mean_visible_options": 8.247723132969035,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/archery_evade": {
+                "decisions": 9,
+                "total_visible_options": 11,
+                "mean_visible_options": 1.2222222222222223,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/dismantle_choice": {
+                "decisions": 18,
+                "total_visible_options": 46,
+                "mean_visible_options": 2.5555555555555554,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/duel_slash": {
+                "decisions": 7,
+                "total_visible_options": 10,
+                "mean_visible_options": 1.4285714285714286,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_discard": {
+                "decisions": 6,
+                "total_visible_options": 10,
+                "mean_visible_options": 1.6666666666666667,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_reveal": {
+                "decisions": 10,
+                "total_visible_options": 18,
+                "mean_visible_options": 1.8,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/harvest": {
+                "decisions": 29,
+                "total_visible_options": 104,
+                "mean_visible_options": 3.586206896551724,
+                "max_visible_options": 8,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/iron_chain_choice": {
+                "decisions": 45,
+                "total_visible_options": 90,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 2,
+                "min_visible_options": 2
+              },
+              "standard_military.tricks/nullify": {
+                "decisions": 249,
+                "total_visible_options": 250,
+                "mean_visible_options": 1.0040160642570282,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/savage_slash": {
+                "decisions": 31,
+                "total_visible_options": 47,
+                "mean_visible_options": 1.5161290322580645,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/snatch_choice": {
+                "decisions": 18,
+                "total_visible_options": 45,
+                "mean_visible_options": 2.5,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              }
+            },
+            "by_choice_kind": {
+              "optional": {
+                "decisions": 362,
+                "total_visible_options": 404,
+                "mean_visible_options": 1.1160220994475138,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "options": {
+                "decisions": 669,
+                "total_visible_options": 4831,
+                "mean_visible_options": 7.221225710014948,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "subset": {
+                "decisions": 22,
+                "total_visible_options": 80,
+                "mean_visible_options": 3.6363636363636362,
+                "max_visible_options": 6,
+                "min_visible_options": 2
+              }
+            },
+            "scope_note": "counts visible OptionView handles recursively, including nested optional or product choices; it is an offer-space proxy, not a ruleset action count"
+          },
           "scope_note": "observed decision opportunities across analyzed development-terminal and capped runs; failed traces are excluded and reported in anomalies; rejection counts are policy outcomes, not rule facts"
         },
         "complexity": {
@@ -48426,6 +49092,135 @@
           },
           "rejected_reasons": {},
           "rejected_examples": [],
+          "option_space": {
+            "total_visible_options": 3645,
+            "mean_visible_options": 6.273666092943201,
+            "max_visible_options": 51,
+            "by_context": {
+              "standard_military.basic/dying_rescue": {
+                "decisions": 11,
+                "total_visible_options": 14,
+                "mean_visible_options": 1.2727272727272727,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.basic/evade": {
+                "decisions": 26,
+                "total_visible_options": 38,
+                "mean_visible_options": 1.4615384615384615,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.phases/discard_choice": {
+                "decisions": 10,
+                "total_visible_options": 37,
+                "mean_visible_options": 3.7,
+                "max_visible_options": 5,
+                "min_visible_options": 2
+              },
+              "standard_military.play_action": {
+                "decisions": 322,
+                "total_visible_options": 3214,
+                "mean_visible_options": 9.98136645962733,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/archery_evade": {
+                "decisions": 7,
+                "total_visible_options": 9,
+                "mean_visible_options": 1.2857142857142858,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/dismantle_choice": {
+                "decisions": 8,
+                "total_visible_options": 16,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/duel_slash": {
+                "decisions": 4,
+                "total_visible_options": 5,
+                "mean_visible_options": 1.25,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_discard": {
+                "decisions": 3,
+                "total_visible_options": 6,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_reveal": {
+                "decisions": 6,
+                "total_visible_options": 16,
+                "mean_visible_options": 2.6666666666666665,
+                "max_visible_options": 4,
+                "min_visible_options": 2
+              },
+              "standard_military.tricks/harvest": {
+                "decisions": 15,
+                "total_visible_options": 64,
+                "mean_visible_options": 4.266666666666667,
+                "max_visible_options": 8,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/iron_chain_choice": {
+                "decisions": 22,
+                "total_visible_options": 44,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 2,
+                "min_visible_options": 2
+              },
+              "standard_military.tricks/nullify": {
+                "decisions": 101,
+                "total_visible_options": 102,
+                "mean_visible_options": 1.00990099009901,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/savage_slash": {
+                "decisions": 34,
+                "total_visible_options": 49,
+                "mean_visible_options": 1.4411764705882353,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/snatch_choice": {
+                "decisions": 12,
+                "total_visible_options": 31,
+                "mean_visible_options": 2.5833333333333335,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              }
+            },
+            "by_choice_kind": {
+              "optional": {
+                "decisions": 186,
+                "total_visible_options": 223,
+                "mean_visible_options": 1.1989247311827957,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "options": {
+                "decisions": 385,
+                "total_visible_options": 3385,
+                "mean_visible_options": 8.792207792207792,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "subset": {
+                "decisions": 10,
+                "total_visible_options": 37,
+                "mean_visible_options": 3.7,
+                "max_visible_options": 5,
+                "min_visible_options": 2
+              }
+            },
+            "scope_note": "counts visible OptionView handles recursively, including nested optional or product choices; it is an offer-space proxy, not a ruleset action count"
+          },
           "scope_note": "observed decision opportunities across analyzed development-terminal and capped runs; failed traces are excluded and reported in anomalies; rejection counts are policy outcomes, not rule facts"
         },
         "complexity": {
@@ -57910,6 +58705,135 @@
           },
           "rejected_reasons": {},
           "rejected_examples": [],
+          "option_space": {
+            "total_visible_options": 3547,
+            "mean_visible_options": 6.147313691507799,
+            "max_visible_options": 51,
+            "by_context": {
+              "standard_military.basic/dying_rescue": {
+                "decisions": 15,
+                "total_visible_options": 18,
+                "mean_visible_options": 1.2,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.basic/evade": {
+                "decisions": 24,
+                "total_visible_options": 33,
+                "mean_visible_options": 1.375,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.phases/discard_choice": {
+                "decisions": 8,
+                "total_visible_options": 32,
+                "mean_visible_options": 4.0,
+                "max_visible_options": 5,
+                "min_visible_options": 2
+              },
+              "standard_military.play_action": {
+                "decisions": 315,
+                "total_visible_options": 3119,
+                "mean_visible_options": 9.901587301587302,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/archery_evade": {
+                "decisions": 7,
+                "total_visible_options": 9,
+                "mean_visible_options": 1.2857142857142858,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/dismantle_choice": {
+                "decisions": 8,
+                "total_visible_options": 16,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/duel_slash": {
+                "decisions": 4,
+                "total_visible_options": 5,
+                "mean_visible_options": 1.25,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_discard": {
+                "decisions": 3,
+                "total_visible_options": 6,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_reveal": {
+                "decisions": 6,
+                "total_visible_options": 15,
+                "mean_visible_options": 2.5,
+                "max_visible_options": 3,
+                "min_visible_options": 2
+              },
+              "standard_military.tricks/harvest": {
+                "decisions": 15,
+                "total_visible_options": 64,
+                "mean_visible_options": 4.266666666666667,
+                "max_visible_options": 8,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/iron_chain_choice": {
+                "decisions": 22,
+                "total_visible_options": 44,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 2,
+                "min_visible_options": 2
+              },
+              "standard_military.tricks/nullify": {
+                "decisions": 104,
+                "total_visible_options": 105,
+                "mean_visible_options": 1.0096153846153846,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/savage_slash": {
+                "decisions": 34,
+                "total_visible_options": 49,
+                "mean_visible_options": 1.4411764705882353,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/snatch_choice": {
+                "decisions": 12,
+                "total_visible_options": 32,
+                "mean_visible_options": 2.6666666666666665,
+                "max_visible_options": 5,
+                "min_visible_options": 1
+              }
+            },
+            "by_choice_kind": {
+              "optional": {
+                "decisions": 191,
+                "total_visible_options": 225,
+                "mean_visible_options": 1.1780104712041886,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "options": {
+                "decisions": 378,
+                "total_visible_options": 3290,
+                "mean_visible_options": 8.703703703703704,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "subset": {
+                "decisions": 8,
+                "total_visible_options": 32,
+                "mean_visible_options": 4.0,
+                "max_visible_options": 5,
+                "min_visible_options": 2
+              }
+            },
+            "scope_note": "counts visible OptionView handles recursively, including nested optional or product choices; it is an offer-space proxy, not a ruleset action count"
+          },
           "scope_note": "observed decision opportunities across analyzed development-terminal and capped runs; failed traces are excluded and reported in anomalies; rejection counts are policy outcomes, not rule facts"
         },
         "complexity": {
@@ -67713,6 +68637,135 @@
           },
           "rejected_reasons": {},
           "rejected_examples": [],
+          "option_space": {
+            "total_visible_options": 3599,
+            "mean_visible_options": 6.048739495798319,
+            "max_visible_options": 51,
+            "by_context": {
+              "standard_military.basic/dying_rescue": {
+                "decisions": 10,
+                "total_visible_options": 12,
+                "mean_visible_options": 1.2,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.basic/evade": {
+                "decisions": 26,
+                "total_visible_options": 36,
+                "mean_visible_options": 1.3846153846153846,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.phases/discard_choice": {
+                "decisions": 11,
+                "total_visible_options": 40,
+                "mean_visible_options": 3.6363636363636362,
+                "max_visible_options": 5,
+                "min_visible_options": 2
+              },
+              "standard_military.play_action": {
+                "decisions": 329,
+                "total_visible_options": 3159,
+                "mean_visible_options": 9.601823708206688,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/archery_evade": {
+                "decisions": 7,
+                "total_visible_options": 9,
+                "mean_visible_options": 1.2857142857142858,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/dismantle_choice": {
+                "decisions": 8,
+                "total_visible_options": 16,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/duel_slash": {
+                "decisions": 4,
+                "total_visible_options": 5,
+                "mean_visible_options": 1.25,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_discard": {
+                "decisions": 3,
+                "total_visible_options": 6,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_reveal": {
+                "decisions": 6,
+                "total_visible_options": 16,
+                "mean_visible_options": 2.6666666666666665,
+                "max_visible_options": 4,
+                "min_visible_options": 2
+              },
+              "standard_military.tricks/harvest": {
+                "decisions": 15,
+                "total_visible_options": 64,
+                "mean_visible_options": 4.266666666666667,
+                "max_visible_options": 8,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/iron_chain_choice": {
+                "decisions": 24,
+                "total_visible_options": 48,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 2,
+                "min_visible_options": 2
+              },
+              "standard_military.tricks/nullify": {
+                "decisions": 104,
+                "total_visible_options": 105,
+                "mean_visible_options": 1.0096153846153846,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/savage_slash": {
+                "decisions": 34,
+                "total_visible_options": 49,
+                "mean_visible_options": 1.4411764705882353,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/snatch_choice": {
+                "decisions": 14,
+                "total_visible_options": 34,
+                "mean_visible_options": 2.4285714285714284,
+                "max_visible_options": 5,
+                "min_visible_options": 1
+              }
+            },
+            "by_choice_kind": {
+              "optional": {
+                "decisions": 188,
+                "total_visible_options": 222,
+                "mean_visible_options": 1.1808510638297873,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "options": {
+                "decisions": 396,
+                "total_visible_options": 3337,
+                "mean_visible_options": 8.426767676767676,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "subset": {
+                "decisions": 11,
+                "total_visible_options": 40,
+                "mean_visible_options": 3.6363636363636362,
+                "max_visible_options": 5,
+                "min_visible_options": 2
+              }
+            },
+            "scope_note": "counts visible OptionView handles recursively, including nested optional or product choices; it is an offer-space proxy, not a ruleset action count"
+          },
           "scope_note": "observed decision opportunities across analyzed development-terminal and capped runs; failed traces are excluded and reported in anomalies; rejection counts are policy outcomes, not rule facts"
         },
         "complexity": {
@@ -78951,6 +80004,135 @@
           },
           "rejected_reasons": {},
           "rejected_examples": [],
+          "option_space": {
+            "total_visible_options": 5315,
+            "mean_visible_options": 5.047483380816714,
+            "max_visible_options": 51,
+            "by_context": {
+              "standard_military.basic/dying_rescue": {
+                "decisions": 19,
+                "total_visible_options": 20,
+                "mean_visible_options": 1.0526315789473684,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.basic/evade": {
+                "decisions": 41,
+                "total_visible_options": 56,
+                "mean_visible_options": 1.3658536585365855,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.phases/discard_choice": {
+                "decisions": 22,
+                "total_visible_options": 80,
+                "mean_visible_options": 3.6363636363636362,
+                "max_visible_options": 6,
+                "min_visible_options": 2
+              },
+              "standard_military.play_action": {
+                "decisions": 549,
+                "total_visible_options": 4528,
+                "mean_visible_options": 8.247723132969035,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/archery_evade": {
+                "decisions": 9,
+                "total_visible_options": 11,
+                "mean_visible_options": 1.2222222222222223,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/dismantle_choice": {
+                "decisions": 18,
+                "total_visible_options": 46,
+                "mean_visible_options": 2.5555555555555554,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/duel_slash": {
+                "decisions": 7,
+                "total_visible_options": 10,
+                "mean_visible_options": 1.4285714285714286,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_discard": {
+                "decisions": 6,
+                "total_visible_options": 10,
+                "mean_visible_options": 1.6666666666666667,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/fire_attack_reveal": {
+                "decisions": 10,
+                "total_visible_options": 18,
+                "mean_visible_options": 1.8,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/harvest": {
+                "decisions": 29,
+                "total_visible_options": 104,
+                "mean_visible_options": 3.586206896551724,
+                "max_visible_options": 8,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/iron_chain_choice": {
+                "decisions": 45,
+                "total_visible_options": 90,
+                "mean_visible_options": 2.0,
+                "max_visible_options": 2,
+                "min_visible_options": 2
+              },
+              "standard_military.tricks/nullify": {
+                "decisions": 249,
+                "total_visible_options": 250,
+                "mean_visible_options": 1.0040160642570282,
+                "max_visible_options": 2,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/savage_slash": {
+                "decisions": 31,
+                "total_visible_options": 47,
+                "mean_visible_options": 1.5161290322580645,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "standard_military.tricks/snatch_choice": {
+                "decisions": 18,
+                "total_visible_options": 45,
+                "mean_visible_options": 2.5,
+                "max_visible_options": 4,
+                "min_visible_options": 1
+              }
+            },
+            "by_choice_kind": {
+              "optional": {
+                "decisions": 362,
+                "total_visible_options": 404,
+                "mean_visible_options": 1.1160220994475138,
+                "max_visible_options": 3,
+                "min_visible_options": 1
+              },
+              "options": {
+                "decisions": 669,
+                "total_visible_options": 4831,
+                "mean_visible_options": 7.221225710014948,
+                "max_visible_options": 51,
+                "min_visible_options": 1
+              },
+              "subset": {
+                "decisions": 22,
+                "total_visible_options": 80,
+                "mean_visible_options": 3.6363636363636362,
+                "max_visible_options": 6,
+                "min_visible_options": 2
+              }
+            },
+            "scope_note": "counts visible OptionView handles recursively, including nested optional or product choices; it is an offer-space proxy, not a ruleset action count"
+          },
           "scope_note": "observed decision opportunities across analyzed development-terminal and capped runs; failed traces are excluded and reported in anomalies; rejection counts are policy outcomes, not rule facts"
         },
         "complexity": {
