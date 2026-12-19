@@ -261,6 +261,13 @@ def test_trace_report_attributes_response_windows_per_responder_and_status_scope
     expected_statuses = {"capped": 1, "development-terminal": 1}
     assert report["resources"]["included_status_counts"] == expected_statuses
     assert report["targeting_and_responses"]["included_status_counts"] == expected_statuses
+    assert report["decision_agency"]["option_space"]["by_choice_kind"]["optional"] == {
+        "decisions": 2,
+        "total_visible_options": 2,
+        "mean_visible_options": 1.0,
+        "max_visible_options": 1,
+        "min_visible_options": 1,
+    }
     assert "failed runs are excluded" in report["resources"]["scope_note"]
     markdown = render_trace_report_markdown(report)
     assert "各回应者响应统计" in markdown
@@ -277,12 +284,19 @@ def test_trace_report_summarizes_decision_agency_and_rejection_locations() -> No
         accepted: bool,
         context: str = "test/decision",
         rejection_reason: str | None = None,
+        option_count: int = 0,
     ) -> DecisionRecord:
         return DecisionRecord(
             seq=seq,
             decision_id=DecisionId(decision_id),
             player=PlayerId(player),
-            view=ChoiceView("options", "确认"),
+            view=ChoiceView(
+                "options",
+                "确认",
+                options=tuple(
+                    OptionView(f"option-{index}", f"选项{index}") for index in range(option_count)
+                ),
+            ),
             context=context,
             source_skill=None,
             selected=Selection("none"),
@@ -297,8 +311,8 @@ def test_trace_report_summarizes_decision_agency_and_rejection_locations() -> No
         winners=[1, 2, 3],
         alive=[1, 2, 3],
         records=(
-            decision(1, 1, 1, accepted=True, context="test/play"),
-            decision(2, 2, 2, accepted=True, context="test/response"),
+            decision(1, 1, 1, accepted=True, context="test/play", option_count=3),
+            decision(2, 2, 2, accepted=True, context="test/response", option_count=2),
             decision(
                 3,
                 3,
@@ -306,6 +320,7 @@ def test_trace_report_summarizes_decision_agency_and_rejection_locations() -> No
                 accepted=False,
                 context="test/response",
                 rejection_reason="invalid handle",
+                option_count=1,
             ),
         ),
     )
@@ -313,7 +328,16 @@ def test_trace_report_summarizes_decision_agency_and_rejection_locations() -> No
         "decision-failed",
         2,
         "invalid-policy",
-        records=(decision(1, 1, 2, accepted=False, rejection_reason="failed run"),),
+        records=(
+            decision(
+                1,
+                1,
+                2,
+                accepted=False,
+                rejection_reason="failed run",
+                option_count=9,
+            ),
+        ),
     )
 
     report = analyze_traces((terminal, failed))
@@ -345,6 +369,31 @@ def test_trace_report_summarizes_decision_agency_and_rejection_locations() -> No
         "accept_rate": 0.5,
     }
     assert agency["rejected_reasons"] == {"invalid handle": 1}
+    option_space = agency["option_space"]
+    assert option_space["total_visible_options"] == 6
+    assert option_space["mean_visible_options"] == 2.0
+    assert option_space["max_visible_options"] == 3
+    assert option_space["by_context"]["test/play"] == {
+        "decisions": 1,
+        "total_visible_options": 3,
+        "mean_visible_options": 3.0,
+        "max_visible_options": 3,
+        "min_visible_options": 3,
+    }
+    assert option_space["by_context"]["test/response"] == {
+        "decisions": 2,
+        "total_visible_options": 3,
+        "mean_visible_options": 1.5,
+        "max_visible_options": 2,
+        "min_visible_options": 1,
+    }
+    assert option_space["by_choice_kind"]["options"] == {
+        "decisions": 3,
+        "total_visible_options": 6,
+        "mean_visible_options": 2.0,
+        "max_visible_options": 3,
+        "min_visible_options": 1,
+    }
     [example] = agency["rejected_examples"]
     assert example["game_id"] == "decision-terminal"
     assert example["player"] == 2
@@ -355,6 +404,7 @@ def test_trace_report_summarizes_decision_agency_and_rejection_locations() -> No
     assert "决策参与与拒绝定位" in markdown
     assert "拒绝样例" in markdown
     assert "invalid handle" in markdown
+    assert "可见选项规模" in markdown
 
 
 def test_trace_report_diagnoses_capped_budget_utilisation_and_cutoff_tail() -> None:

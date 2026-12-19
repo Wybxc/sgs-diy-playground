@@ -309,6 +309,10 @@ def _selected_handles(selection: Selection | None) -> set[str]:
     return handles
 
 
+def _visible_option_count(view: ChoiceView) -> int:
+    return len(view.options) + sum(_visible_option_count(child) for child in view.children)
+
+
 def _typed_action(option: Any) -> Any | None:
     action = getattr(option, "action", None)
     if action is None:
@@ -1002,6 +1006,8 @@ def _decision_agency_metrics(documents: Sequence[TraceDocument]) -> dict[str, An
     by_player: dict[int, Counter[str]] = defaultdict(Counter)
     by_player_context: dict[int, Counter[str]] = defaultdict(Counter)
     by_context: dict[str, Counter[str]] = defaultdict(Counter)
+    options_by_context: dict[str, list[int]] = defaultdict(list)
+    options_by_kind: dict[str, list[int]] = defaultdict(list)
     rejected_reasons: Counter[str] = Counter()
     rejected_examples: list[dict[str, Any]] = []
     for document in included:
@@ -1015,6 +1021,9 @@ def _decision_agency_metrics(documents: Sequence[TraceDocument]) -> dict[str, An
             by_player_context[player][record.context] += 1
             by_context[record.context]["total"] += 1
             by_context[record.context][bucket] += 1
+            visible_options = _visible_option_count(record.view)
+            options_by_context[record.context].append(visible_options)
+            options_by_kind[record.view.kind].append(visible_options)
             if not record.accepted:
                 rejected_reasons[record.rejection_reason or "unspecified"] += 1
                 if len(rejected_examples) < 5:
@@ -1032,6 +1041,18 @@ def _decision_agency_metrics(documents: Sequence[TraceDocument]) -> dict[str, An
     total = sum(counts["total"] for counts in by_player.values())
     accepted = sum(counts["accepted"] for counts in by_player.values())
     rejected = sum(counts["rejected"] for counts in by_player.values())
+    option_total = sum(sum(values) for values in options_by_context.values())
+    all_options = [value for values in options_by_context.values() for value in values]
+
+    def option_stats(values: Sequence[int]) -> dict[str, Any]:
+        return {
+            "decisions": len(values),
+            "total_visible_options": sum(values),
+            "mean_visible_options": sum(values) / len(values) if values else None,
+            "max_visible_options": max(values) if values else None,
+            "min_visible_options": min(values) if values else None,
+        }
+
     return {
         "included_status_counts": dict(
             sorted(Counter(_status(document) for document in included).items())
@@ -1061,6 +1082,22 @@ def _decision_agency_metrics(documents: Sequence[TraceDocument]) -> dict[str, An
         },
         "rejected_reasons": dict(sorted(rejected_reasons.items())),
         "rejected_examples": rejected_examples,
+        "option_space": {
+            "total_visible_options": option_total,
+            "mean_visible_options": option_total / len(all_options) if all_options else None,
+            "max_visible_options": max(all_options) if all_options else None,
+            "by_context": {
+                context: option_stats(values)
+                for context, values in sorted(options_by_context.items())
+            },
+            "by_choice_kind": {
+                kind: option_stats(values) for kind, values in sorted(options_by_kind.items())
+            },
+            "scope_note": (
+                "counts visible OptionView handles recursively, including nested optional "
+                "or product choices; it is an offer-space proxy, not a ruleset action count"
+            ),
+        },
         "scope_note": (
             "observed decision opportunities across analyzed development-terminal and capped "
             "runs; failed traces are excluded and reported in anomalies; rejection counts are "
@@ -1594,12 +1631,15 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
         ]
     )
     agency = report["decision_agency"]
+    option_space = agency["option_space"]
     lines.extend(
         [
             f"- 决策总数：{agency['total_decisions']}；接受：{agency['accepted']}；"
             f"拒绝：{agency['rejected']}；接受率：{agency['accept_rate']}",
             f"- 各玩家决策参与：{agency['by_player']}",
             f"- 拒绝原因：{agency['rejected_reasons'] or '无'}",
+            f"- 可见选项规模（合法选择空间代理）：平均 {option_space['mean_visible_options']}，"
+            f"最大 {option_space['max_visible_options']}；按上下文见 JSON",
         ]
     )
     for example in agency["rejected_examples"]:
