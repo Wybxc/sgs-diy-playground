@@ -143,12 +143,15 @@ def test_disabled_armor_stays_disabled_through_finalization_then_revokes() -> No
 
     probe = _BeforeProbe(add_one)
     runtime, rules, state, _recorder = _runtime(probe, armor="白银狮子")
-    disabled = rules.context.apply_rule_effect(
-        source="test.armor-order/qinggang-probe",
-        subject=P2,
-        modifier=DisableCapabilities(CapabilityCategory.ARMOR),
-        correlation_effect=effect_id,
-        until=RuleEffectUntil("damage.finalized", subject=P2, card_effect=effect_id),
+    disabled = drive(
+        runtime,
+        rules.context.apply_rule_effect(
+            source="test.armor-order/qinggang-probe",
+            subject=P2,
+            modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+            correlation_effect=effect_id,
+            until=RuleEffectUntil("damage.finalized", subject=P2, card_effect=effect_id),
+        ),
     )
     assert rules.context.capability_disabled(P2, CapabilityCategory.ARMOR)
 

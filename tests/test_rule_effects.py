@@ -93,19 +93,25 @@ class EventProbe(TriggerSource):
 def test_rule_effect_ledger_applies_signals_and_revokes_by_identity_with_trace() -> None:
     runtime, _rules, recorder, _ids = _runtime({}, seats=(1, 2))
     context = RuleContext.wrap(runtime)
-    first = context.apply_rule_effect(
-        source="test.rule-effect/first",
-        subject=P2,
-        modifier=DisableCapabilities(CapabilityCategory.ARMOR),
-        correlation_effect=CardEffectId(1),
-        until=RuleEffectUntil("probe.end", subject=P2, card_effect=CardEffectId(1)),
+    first = drive(
+        runtime,
+        context.apply_rule_effect(
+            source="test.rule-effect/first",
+            subject=P2,
+            modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+            correlation_effect=CardEffectId(1),
+            until=RuleEffectUntil("probe.end", subject=P2, card_effect=CardEffectId(1)),
+        ),
     )
-    second = context.apply_rule_effect(
-        source="test.rule-effect/second",
-        subject=P2,
-        modifier=DisableCapabilities(CapabilityCategory.ARMOR),
-        correlation_effect=CardEffectId(2),
-        until=RuleEffectUntil("probe.end", subject=P2, card_effect=CardEffectId(2)),
+    second = drive(
+        runtime,
+        context.apply_rule_effect(
+            source="test.rule-effect/second",
+            subject=P2,
+            modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+            correlation_effect=CardEffectId(2),
+            until=RuleEffectUntil("probe.end", subject=P2, card_effect=CardEffectId(2)),
+        ),
     )
 
     assert context.capability_disabled(P2, CapabilityCategory.ARMOR)
@@ -114,22 +120,27 @@ def test_rule_effect_ledger_applies_signals_and_revokes_by_identity_with_trace()
         RuleEffectId(1),
         RuleEffectId(2),
     ]
-    assert context.signal_rule_event(RuleEffectEvent("probe.other", subject=P2)) == ()
+    assert (
+        drive(runtime, context.signal_rule_event(RuleEffectEvent("probe.other", subject=P2))) == ()
+    )
     assert context.capability_disabled(P2, CapabilityCategory.ARMOR)
 
-    revoked = context.signal_rule_event(
-        RuleEffectEvent("probe.end", subject=P2, card_effect=CardEffectId(1))
+    revoked = drive(
+        runtime,
+        context.signal_rule_event(
+            RuleEffectEvent("probe.end", subject=P2, card_effect=CardEffectId(1))
+        ),
     )
     assert [effect.id for effect in revoked] == [RuleEffectId(1)]
     assert not context.rule_effects.is_active(first)
     assert context.rule_effects.is_active(second)
     assert context.capability_disabled(P2, CapabilityCategory.ARMOR)
 
-    context.revoke_rule_effect(second)
+    drive(runtime, context.revoke_rule_effect(second))
     assert not context.capability_disabled(P2, CapabilityCategory.ARMOR)
     assert context.rule_effects.active == ()
     try:
-        context.revoke_rule_effect(second)
+        drive(runtime, context.revoke_rule_effect(second))
     except RuleViolation as error:
         assert "not active" in str(error)
     else:
@@ -201,16 +212,19 @@ def test_disable_armor_is_subject_scoped_and_restored_after_revoke() -> None:
     assert resolve_incoming_damage(context, P2, 1, nature=DamageNature.FIRE) == 2
     assert resolve_incoming_damage(context, P3, 1, nature=DamageNature.FIRE) == 2
 
-    disabled = context.apply_rule_effect(
-        source="test.validity/probe",
-        subject=P2,
-        modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+    disabled = drive(
+        runtime,
+        context.apply_rule_effect(
+            source="test.validity/probe",
+            subject=P2,
+            modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+        ),
     )
     assert resolve_slash_invalidation(context, P2, slash) is None
     assert resolve_slash_invalidation(context, P3, slash) == VINE
     assert resolve_incoming_damage(context, P2, 1, nature=DamageNature.FIRE) == 1
     assert resolve_incoming_damage(context, P3, 1, nature=DamageNature.FIRE) == 2
-    context.revoke_rule_effect(disabled)
+    drive(runtime, context.revoke_rule_effect(disabled))
     assert resolve_slash_invalidation(context, P2, slash) == VINE
     assert resolve_incoming_damage(context, P2, 1, nature=DamageNature.FIRE) == 2
 
@@ -221,10 +235,13 @@ def test_disabled_armor_loss_capability_is_skipped_by_central_move_hook() -> Non
     lion = _equip(state, P2, SILVER_LION)
     state.players[P2].health = 2
     context = rules.context
-    disabled = context.apply_rule_effect(
-        source="test.validity/probe",
-        subject=P2,
-        modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+    disabled = drive(
+        runtime,
+        context.apply_rule_effect(
+            source="test.validity/probe",
+            subject=P2,
+            modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+        ),
     )
 
     awaitable = rules._move_cards((lion,), ZoneRef(ZoneKind.DISCARD), reason="test.disabled-loss")
@@ -233,7 +250,7 @@ def test_disabled_armor_loss_capability_is_skipped_by_central_move_hook() -> Non
     assert state.players[P2].health == 2
 
     state.move_cards((lion,), ZoneRef(ZoneKind.EQUIPMENT, P2))
-    context.revoke_rule_effect(disabled)
+    drive(runtime, context.revoke_rule_effect(disabled))
     outcome = drive(
         runtime,
         rules._move_cards((lion,), ZoneRef(ZoneKind.DISCARD), reason="test.enabled-loss"),
@@ -349,12 +366,15 @@ def test_qinggang_effect_ends_at_each_baseline_milestone_per_target() -> None:
     context = RuleContext.wrap(runtime)
     targets = (P2, PlayerId(3), PlayerId(4), PlayerId(5))
     effects = tuple(
-        apply_qinggang_armor_disable(
-            context,
-            attacker=P1,
-            target=target,
-            weapon_card=CardId(1),
-            source_effect=CardEffectId(index),
+        drive(
+            runtime,
+            apply_qinggang_armor_disable(
+                context,
+                attacker=P1,
+                target=target,
+                weapon_card=CardId(1),
+                source_effect=CardEffectId(index),
+            ),
         )
         for index, target in enumerate(targets, start=1)
     )
@@ -366,8 +386,11 @@ def test_qinggang_effect_ends_at_each_baseline_milestone_per_target() -> None:
         (DAMAGE_FINALIZED, targets[3], CardEffectId(4)),
     )
     for index, (timing, target, effect_id) in enumerate(milestones):
-        revoked = context.signal_rule_event(
-            RuleEffectEvent(timing, subject=target, card_effect=effect_id)
+        revoked = drive(
+            runtime,
+            context.signal_rule_event(
+                RuleEffectEvent(timing, subject=target, card_effect=effect_id)
+            ),
         )
         assert [effect.id for effect in revoked] == [effects[index].id]
         assert not context.capability_disabled(target, CapabilityCategory.ARMOR)

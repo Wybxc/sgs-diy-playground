@@ -348,7 +348,7 @@ async def deal_damage(
         current = window.proposal
         if current.prevented:
             if source_effect is not None:
-                ctx.signal_rule_event(
+                await ctx.signal_rule_event(
                     RuleEffectEvent("damage.prevented", subject=target, card_effect=source_effect)
                 )
             applied["prevented"] = True
@@ -375,7 +375,7 @@ async def deal_damage(
         else:
             actual = current.amount
         if source_effect is not None:
-            ctx.signal_rule_event(
+            await ctx.signal_rule_event(
                 RuleEffectEvent("damage.finalized", subject=target, card_effect=source_effect)
             )
         if actual == 0:

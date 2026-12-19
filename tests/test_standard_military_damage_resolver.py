@@ -74,16 +74,19 @@ def test_apply_damage_bypasses_profile_and_disabled_armor_skips_profile_modifier
     assert (raw.requested, raw.dealt) == (1, 1)
     assert state.players[P2].health == 3
 
-    disabled = context.apply_rule_effect(
-        source="test.damage-resolver/probe",
-        subject=P2,
-        modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+    disabled = drive(
+        runtime,
+        context.apply_rule_effect(
+            source="test.damage-resolver/probe",
+            subject=P2,
+            modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+        ),
     )
     ignored = drive(runtime, context.resolve_damage(P1, P2, 1, nature=DamageNature.FIRE))
 
     assert (ignored.requested, ignored.dealt) == (1, 1)
     assert state.players[P2].health == 2
-    context.revoke_rule_effect(disabled)
+    drive(runtime, context.revoke_rule_effect(disabled))
     restored = drive(runtime, context.resolve_damage(P1, P2, 1, nature=DamageNature.FIRE))
     assert (restored.requested, restored.dealt) == (1, 2)
     assert state.players[P2].health == 0

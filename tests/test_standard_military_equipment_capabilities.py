@@ -26,6 +26,7 @@ from sgs.rules.standard_military.capabilities import (
     resolve_incoming_damage,
     resolve_slash_invalidation,
 )
+from tests.helpers import drive
 from tests.test_standard_military_basic_rules import _runtime
 
 P1 = PlayerId(1)
@@ -72,25 +73,31 @@ def test_incoming_damage_modifiers_and_disabled_armor_dispatch_through_capabilit
     context = RuleContext.wrap(runtime)
     assert resolve_incoming_damage(context, P1, 1, nature=DamageNature.FIRE) == 2
     assert resolve_incoming_damage(context, P1, 1, nature=DamageNature.THUNDER) == 1
-    disabled = context.apply_rule_effect(
-        source="test.capability/probe",
-        subject=P1,
-        modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+    disabled = drive(
+        runtime,
+        context.apply_rule_effect(
+            source="test.capability/probe",
+            subject=P1,
+            modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+        ),
     )
     assert resolve_incoming_damage(context, P1, 1, nature=DamageNature.FIRE) == 1
-    context.revoke_rule_effect(disabled)
+    drive(runtime, context.revoke_rule_effect(disabled))
     assert resolve_incoming_damage(context, P1, 1, nature=DamageNature.FIRE) == 2
 
     runtime, _slash = _armor_runtime("白银狮子")
     context = RuleContext.wrap(runtime)
     assert resolve_incoming_damage(context, P1, 3, nature=DamageNature.NORMAL) == 1
-    disabled = context.apply_rule_effect(
-        source="test.capability/probe",
-        subject=P1,
-        modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+    disabled = drive(
+        runtime,
+        context.apply_rule_effect(
+            source="test.capability/probe",
+            subject=P1,
+            modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+        ),
     )
     assert resolve_incoming_damage(context, P1, 3, nature=DamageNature.FIRE) == 3
-    context.revoke_rule_effect(disabled)
+    drive(runtime, context.revoke_rule_effect(disabled))
     assert resolve_incoming_damage(context, P1, 3, nature=DamageNature.FIRE) == 1
 
 
@@ -111,13 +118,16 @@ def test_bagua_response_offer_is_contributed_by_hook_only_when_available() -> No
     offers = equipment_response_offers(context, request)
 
     assert len(offers) == 1 and isinstance(offers[0], BaguaResponseOffer)
-    disabled = context.apply_rule_effect(
-        source="test.capability/probe",
-        subject=P1,
-        modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+    disabled = drive(
+        runtime,
+        context.apply_rule_effect(
+            source="test.capability/probe",
+            subject=P1,
+            modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+        ),
     )
     assert equipment_response_offers(context, request) == ()
-    context.revoke_rule_effect(disabled)
+    drive(runtime, context.revoke_rule_effect(disabled))
     assert len(equipment_response_offers(context, request)) == 1
     other_purpose = replace(request, purpose=ResponsePurpose.OTHER)
     assert equipment_response_offers(context, other_purpose) == ()

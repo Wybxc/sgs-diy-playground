@@ -393,7 +393,7 @@ def equipment_response_offers(
     return tuple(offers)
 
 
-def apply_qinggang_armor_disable(
+async def apply_qinggang_armor_disable(
     ctx: RuleContext,
     *,
     attacker: PlayerId,
@@ -418,7 +418,7 @@ def apply_qinggang_armor_disable(
         )
         for timing in QINGGANG_END_TIMINGS
     )
-    return ctx.apply_rule_effect(
+    return await ctx.apply_rule_effect(
         source=source,
         subject=target,
         modifier=DisableCapabilities(CapabilityCategory.ARMOR),

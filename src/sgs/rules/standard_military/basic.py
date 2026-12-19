@@ -436,7 +436,7 @@ async def _resolve_slash_effect(
     )
     cixiong: CixiongSwordsEffect | None = None
     cixiong = await _resolve_cixiong_swords(rules, user=user, target=target, weapon=weapon)
-    rules._apply_slash_armor_disable(user, target, weapon, source_effect=effect.id)
+    await rules._apply_slash_armor_disable(user, target, weapon, source_effect=effect.id)
     nature_changed_by: str | None = None
     if weapon is not None and weapon.changes_normal_slash_to_fire and face == SLASH:
         accepted = await rules.context.confirm(
@@ -506,7 +506,7 @@ async def _resolve_slash_effect(
     response_use = response_uses[0] if response_uses else None
     bagua = bagua_judgments[0] if bagua_judgments else None
     if invalidated_by is None and evaded:
-        rules._signal_rule_event(
+        await rules._signal_rule_event(
             SLASH_EVADED,
             subject=target,
             card_use=settlement.use.id,
@@ -586,16 +586,20 @@ async def _resolve_slash_effect(
                 evade_requirement=evade_requirement,
             )
     elif invalidated_by is None:
-        prevention = await rules._resolve_hanbing_sword_prevention(
-            user,
-            target,
-            weapon,
-            on_prevent=lambda: rules._signal_rule_event(
+
+        async def signal_prevented() -> None:
+            await rules._signal_rule_event(
                 DAMAGE_PREVENTED,
                 subject=target,
                 card_use=settlement.use.id,
                 card_effect=effect.id,
-            ),
+            )
+
+        prevention = await rules._resolve_hanbing_sword_prevention(
+            user,
+            target,
+            weapon,
+            on_prevent=signal_prevented,
         )
         if prevention is not None:
             discarded_cards, recovery = prevention
@@ -695,7 +699,7 @@ async def _settle_slash_target(
                 state=state,
             )
         finally:
-            rules._signal_rule_event(
+            await rules._signal_rule_event(
                 SLASH_TARGET_EFFECT_SETTLED,
                 subject=target,
                 card_use=settlement.use.id,

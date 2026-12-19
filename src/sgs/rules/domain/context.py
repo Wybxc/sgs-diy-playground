@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     from .carduse import CardUseLedger
     from .damage import DamageNature, DamageOutcome, DamageResolver
     from .dying import DyingOutcome
+    from .effects import ApplyRuleEffect, RevokeRuleEffect, SignalRuleEventEffect
     from .recovery import RecoveryOutcome
     from .resolution import ResolutionLedger
     from .ruleeffects import (
@@ -161,15 +162,19 @@ class RuleContext:
         correlation_use: CardUseId | None = None,
         correlation_effect: CardEffectId | None = None,
         until: RuleEffectUntil | tuple[RuleEffectUntil, ...] | None = None,
-    ) -> RuleEffect:
-        """Apply one persistent rule effect and return its independent handle."""
+    ) -> ApplyRuleEffect:
+        """Return an interpreter request for one persistent rule effect."""
 
         from sgs.contracts.ids import CapabilityGrantId
 
+        from .effects import ApplyRuleEffect
         from .errors import RuleViolation
         from .ruleeffects import RuleEffectUntil
 
         self._ensure_open()
+        if not isinstance(source, str) or not source.strip():
+            msg = "a rule effect needs a non-empty source capability grant id"
+            raise RuleViolation(msg)
         if subject not in self._engine.state.players:
             msg = f"unknown rule-effect subject {subject!r}"
             raise RuleViolation(msg)
@@ -183,20 +188,23 @@ class RuleContext:
             msg = "rule-effect until must be a RuleEffectUntil, tuple of them, or None"
             raise RuleViolation(msg)
         try:
-            return self.rule_effects.apply(
-                source=CapabilityGrantId(source),
-                subject=subject,
-                modifier=modifier,
-                correlation_use=correlation_use,
-                correlation_effect=correlation_effect,
-                until=conditions,
-            )
-        except ValueError as error:
+            normalized_source = CapabilityGrantId(source)
+        except (TypeError, ValueError) as error:
             raise RuleViolation(str(error)) from error
+        return ApplyRuleEffect(
+            normalized_source,
+            subject,
+            modifier,
+            correlation_use,
+            correlation_effect,
+            conditions,
+            _origin=self._engine._effect_origin,
+        )
 
-    def revoke_rule_effect(self, effect: RuleEffect) -> None:
-        """Explicitly revoke an active persistent rule effect by its handle."""
+    def revoke_rule_effect(self, effect: RuleEffect) -> RevokeRuleEffect:
+        """Return an interpreter request to revoke one active rule effect."""
 
+        from .effects import RevokeRuleEffect
         from .errors import RuleViolation
         from .ruleeffects import RuleEffect
 
@@ -204,14 +212,12 @@ class RuleContext:
         if not isinstance(effect, RuleEffect):
             msg = "revoke_rule_effect needs a RuleEffect handle"
             raise RuleViolation(msg)
-        try:
-            self.rule_effects.revoke(effect)
-        except ValueError as error:
-            raise RuleViolation(str(error)) from error
+        return RevokeRuleEffect(effect, _origin=self._engine._effect_origin)
 
-    def signal_rule_event(self, event: RuleEffectEvent) -> tuple[RuleEffect, ...]:
-        """Offer one semantic milestone to active rule-effect terminations."""
+    def signal_rule_event(self, event: RuleEffectEvent) -> SignalRuleEventEffect:
+        """Return an interpreter request for one semantic rule milestone."""
 
+        from .effects import SignalRuleEventEffect
         from .errors import RuleViolation
         from .ruleeffects import RuleEffectEvent
 
@@ -219,10 +225,7 @@ class RuleContext:
         if not isinstance(event, RuleEffectEvent):
             msg = "signal_rule_event needs a RuleEffectEvent"
             raise RuleViolation(msg)
-        try:
-            return self.rule_effects.signal(event)
-        except ValueError as error:
-            raise RuleViolation(str(error)) from error
+        return SignalRuleEventEffect(event, _origin=self._engine._effect_origin)
 
     def capability_disabled(self, player: PlayerId, category: CapabilityCategory) -> bool:
         """Unified validity query for capability categories on one player."""

@@ -35,6 +35,7 @@ from sgs.contracts.ids import (
 )
 
 if TYPE_CHECKING:
+    from sgs.engine.authority import RuntimeAuthority
     from sgs.engine.runtime import GameRuntime
 
 
@@ -140,11 +141,17 @@ RuleEffectObserver = Callable[[RuleEffect, RuleEffectAction], None]
 class RuleEffectLedger:
     """Per-runtime active persistent effects and deterministic history."""
 
-    def __init__(self, observer: RuleEffectObserver | None = None) -> None:
+    def __init__(
+        self,
+        observer: RuleEffectObserver | None = None,
+        *,
+        authority: RuntimeAuthority | None = None,
+    ) -> None:
         self._next = 0
         self._active: dict[RuleEffectId, RuleEffect] = {}
         self._records: dict[RuleEffectId, RuleEffect] = {}
         self._observer = observer
+        self._authority = authority
 
     def apply(
         self,
@@ -156,6 +163,8 @@ class RuleEffectLedger:
         correlation_effect: CardEffectId | None = None,
         until: RuleEffectUntil | tuple[RuleEffectUntil, ...] | None = None,
     ) -> RuleEffect:
+        if self._authority is not None:
+            self._authority.require_mutation("rule effect apply")
         if not isinstance(source, str) or not source.strip():
             msg = "a rule effect needs a non-empty source capability grant id"
             raise ValueError(msg)
@@ -198,6 +207,8 @@ class RuleEffectLedger:
         return effect
 
     def revoke(self, effect: RuleEffect) -> None:
+        if self._authority is not None:
+            self._authority.require_mutation("rule effect revoke")
         if not isinstance(effect, RuleEffect):
             msg = "revoke needs a RuleEffect"
             raise ValueError(msg)
@@ -211,6 +222,8 @@ class RuleEffectLedger:
     def signal(self, event: RuleEffectEvent) -> tuple[RuleEffect, ...]:
         """Revoke every active effect with a matching rule-provided condition."""
 
+        if self._authority is not None:
+            self._authority.require_mutation("rule effect signal")
         if not isinstance(event, RuleEffectEvent):
             msg = "signal needs a RuleEffectEvent"
             raise ValueError(msg)

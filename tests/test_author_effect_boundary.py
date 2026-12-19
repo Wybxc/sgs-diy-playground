@@ -6,11 +6,17 @@ from typing import cast
 
 import pytest
 
-from sgs.contracts.ids import PlayerId, SkillId
+from sgs.contracts.ids import CapabilityGrantId, PlayerId, SkillId
 from sgs.contracts.trace import InvocationRecord, StateRecord
 from sgs.engine.authority import UnmediatedMutationError
 from sgs.rules.authoring import DAMAGE_AFTER, BoundPlayer, Damage, General, trigger
-from sgs.rules.domain import RuleContext, RuleViolation, SkillContext
+from sgs.rules.domain import (
+    CapabilityCategory,
+    DisableCapabilities,
+    RuleContext,
+    RuleViolation,
+    SkillContext,
+)
 from sgs.rules.sdk import ContentBundle, ContentRegistry, ExtensionPackage
 from tests.helpers import build_runtime, drive
 
@@ -69,6 +75,22 @@ def test_author_counter_and_commit_requests_execute_only_when_awaited() -> None:
                     instance=self.instance,
                     status="committed",
                 )
+            with pytest.raises(UnmediatedMutationError):
+                context.rule_effects.apply(
+                    source=CapabilityGrantId("test.author_effect_boundary.direct"),
+                    subject=self.id,
+                    modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+                )
+            pending_effect = context.apply_rule_effect(
+                source="test.author_effect_boundary.mediated",
+                subject=self.id,
+                modifier=DisableCapabilities(CapabilityCategory.ARMOR),
+            )
+            assert not context.capability_disabled(self.id, CapabilityCategory.ARMOR)
+            applied = await pending_effect
+            assert context.capability_disabled(self.id, CapabilityCategory.ARMOR)
+            await context.revoke_rule_effect(applied)
+            assert not context.capability_disabled(self.id, CapabilityCategory.ARMOR)
 
             assert await pending_counter == 2
             await pending_commit

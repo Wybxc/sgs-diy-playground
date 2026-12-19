@@ -49,7 +49,9 @@ from sgs.engine.errors import InvalidEffectOrigin
 from sgs.engine.runtime import GameRuntime
 
 from .actions import ActionRequest, BoundAction
+from .effects import ApplyRuleEffect, RevokeRuleEffect, SignalRuleEventEffect
 from .errors import RuleViolation
+from .ruleeffects import rule_effect_ledger
 
 
 class RuleInterpreter:
@@ -175,6 +177,33 @@ class RuleInterpreter:
             )
         if isinstance(effect, RunCommittedInvocationEffect):
             return Delegate(self._committed_invocation_program(effect), trusted)
+        if isinstance(effect, ApplyRuleEffect):
+            if effect.subject not in runtime.state.players:
+                raise RuleViolation(f"unknown rule-effect subject {effect.subject!r}")
+            try:
+                return Immediate(
+                    rule_effect_ledger(runtime).apply(
+                        source=effect.source,
+                        subject=effect.subject,
+                        modifier=effect.modifier,
+                        correlation_use=effect.correlation_use,
+                        correlation_effect=effect.correlation_effect,
+                        until=effect.until,
+                    )
+                )
+            except ValueError as error:
+                raise RuleViolation(str(error)) from error
+        if isinstance(effect, RevokeRuleEffect):
+            try:
+                rule_effect_ledger(runtime).revoke(effect.effect)
+            except ValueError as error:
+                raise RuleViolation(str(error)) from error
+            return Immediate(None)
+        if isinstance(effect, SignalRuleEventEffect):
+            try:
+                return Immediate(rule_effect_ledger(runtime).signal(effect.event))
+            except ValueError as error:
+                raise RuleViolation(str(error)) from error
         msg = f"rule interpreter does not accept {type(effect).__name__}"
         raise UnhandledEffectError(msg)
 

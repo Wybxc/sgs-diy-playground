@@ -63,7 +63,10 @@ class RuleSession:
                 action,
             )
 
-        self.rule_effects = RuleEffectLedger(observe_rule_effect)
+        self.rule_effects = RuleEffectLedger(
+            observe_rule_effect,
+            authority=runtime._authority,
+        )
         self.mode_state = None
         self._hook_keys = set()
 

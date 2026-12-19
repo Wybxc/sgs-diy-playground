@@ -16,7 +16,7 @@ admission.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from typing import ClassVar
 
@@ -669,7 +669,7 @@ class ClosedPlayRules:
             source_effect=source_effect,
         )
 
-    def _signal_rule_event(
+    async def _signal_rule_event(
         self,
         timing: str,
         *,
@@ -679,7 +679,7 @@ class ClosedPlayRules:
     ) -> None:
         """Signal one semantic rule milestone to active persistent effects."""
 
-        self.context.signal_rule_event(
+        await self.context.signal_rule_event(
             RuleEffectEvent(
                 timing,
                 subject=subject,
@@ -688,7 +688,7 @@ class ClosedPlayRules:
             )
         )
 
-    def _apply_slash_armor_disable(
+    async def _apply_slash_armor_disable(
         self,
         attacker: PlayerId,
         target: PlayerId,
@@ -704,7 +704,7 @@ class ClosedPlayRules:
         if weapon_card is None:  # pragma: no cover - validated by equipment query
             msg = "a target-armor-disabling weapon must be physically equipped"
             raise self.violation(msg)
-        return apply_qinggang_armor_disable(
+        return await apply_qinggang_armor_disable(
             self.context,
             attacker=attacker,
             target=target,
@@ -718,7 +718,7 @@ class ClosedPlayRules:
         target: PlayerId,
         weapon: EquippedWeapon | None,
         *,
-        on_prevent: Callable[[], None] | None = None,
+        on_prevent: Callable[[], Awaitable[None]] | None = None,
     ) -> tuple[tuple[CardId, ...], RecoveryOutcome | None] | None:
         """Offer 寒冰剑's optional damage prevention and sequential discards.
 
@@ -745,7 +745,7 @@ class ClosedPlayRules:
         if not accepted:
             return None
         if on_prevent is not None:
-            on_prevent()
+            await on_prevent()
         discarded: list[CardId] = []
         recovery: RecoveryOutcome | None = None
         count = weapon.prevent_slash_damage_discard_count
