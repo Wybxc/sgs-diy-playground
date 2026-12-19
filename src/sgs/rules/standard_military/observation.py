@@ -41,6 +41,7 @@ _PUBLIC_EVENT_TIMINGS = frozenset(
         "identity.reveal",
         "identity.death_settled",
         "identity.victory",
+        "game.draw",
     }
 )
 

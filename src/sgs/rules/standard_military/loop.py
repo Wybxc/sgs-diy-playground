@@ -25,6 +25,7 @@ from sgs.engine.runtime import GameRuntime
 from sgs.rules.domain import RuleEffectEvent, RuleViolation
 from sgs.rules.domain.context_profiles import wrap_runtime_context
 from sgs.rules.identity import Victory
+from sgs.rules.outcome import GameDraw
 
 from .actions import (
     EndPlay,
@@ -69,12 +70,14 @@ class GameLoopResult:
         "max_phases",
         "max_actions",
         "identity_victory",
+        "draw",
     ]
     phases_played: int
     turns_started: int
     actions_taken: int
     alive: tuple[PlayerId, ...]
     victory: Victory | None = None
+    draw: GameDraw | None = None
 
 
 async def run_game(

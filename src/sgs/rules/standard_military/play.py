@@ -51,6 +51,7 @@ from sgs.rules.domain import (
 from sgs.rules.domain.cardoptions import select_card_option, select_hidden_card_option
 from sgs.rules.domain.context_profiles import (
     ContextProfiles,
+    settlement_is_closed,
     wrap_runtime_context,
 )
 from sgs.rules.domain.damage import DamageProposal, deal_damage
@@ -583,6 +584,9 @@ class ClosedPlayRules:
             msg = "identity table is closed after a failed death settlement"
             raise self.violation(msg)
         if identity_victory(self.runtime) is not None:
+            msg = "identity game has ended; no further action is accepted"
+            raise self.violation(msg)
+        if settlement_is_closed(self.runtime):
             msg = "identity game has ended; no further action is accepted"
             raise self.violation(msg)
 

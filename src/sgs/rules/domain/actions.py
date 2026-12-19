@@ -578,11 +578,6 @@ class DrawCards(Action[tuple[CardId, ...]]):
         if not state.players[self.player].alive:
             msg = f"dead player {self.player} cannot draw cards"
             raise RuleViolation(msg)
-        deck = state.cards_in(ZoneRef(ZoneKind.DECK))
-        discard = state.cards_in(ZoneRef(ZoneKind.DISCARD))
-        if len(deck) + len(discard) < self.count:
-            msg = "not enough cards in draw and discard piles"
-            raise RuleViolation(msg)
 
     def describe(self, ctx: RuleContext | None = None) -> ActionView:
         skill = self._effective_skill(ctx)
@@ -625,11 +620,6 @@ class Judge(Action["Card"]):
         state = ctx._engine.state
         if self.player not in state.players or not state.players[self.player].alive:
             msg = f"cannot perform judgment for unavailable player {self.player!r}"
-            raise RuleViolation(msg)
-        if not state.cards_in(ZoneRef(ZoneKind.DECK)) and not state.cards_in(
-            ZoneRef(ZoneKind.DISCARD)
-        ):
-            msg = "both draw pile and discard pile are empty"
             raise RuleViolation(msg)
 
     def describe(self, ctx: RuleContext | None = None) -> ActionView:

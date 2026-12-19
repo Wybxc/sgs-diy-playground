@@ -5,17 +5,18 @@ operating cards from the draw pile: when the draw pile is short but the draw
 and discard piles together suffice, the discard cards are placed in random
 order at the bottom of the draw pile without disturbing existing top cards;
 an empty draw pile is refilled by shuffling the discard pile. If both piles
-together are insufficient, the historical rule ends the game in a draw; that
-terminal outcome is not implemented in this slice, so the operation fails
-closed with ``RuleViolation`` instead of inventing a winner.
+together are insufficient, the operation immediately ends the game in a draw
+through the shared absorbing terminal path without moving cards or inventing
+a winner.
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NoReturn
 
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
+from sgs.rules.outcome import GameDraw
 
 from .context_profiles import settlement_is_closed
 from .errors import RuleViolation
@@ -25,6 +26,41 @@ if TYPE_CHECKING:
 
 DECK = ZoneRef(ZoneKind.DECK)
 DISCARD = ZoneRef(ZoneKind.DISCARD)
+DRAW_EVENT = "game.draw"
+
+
+async def declare_match_draw(
+    ctx: RuleContext,
+    *,
+    reason: str,
+    requested_cards: int,
+    available_cards: int,
+    purpose: str,
+) -> NoReturn:
+    """Publish the public draw fact once and enter the absorbing terminal path."""
+
+    engine = ctx._engine
+    outcome = GameDraw(
+        reason=reason,
+        requested_cards=requested_cards,
+        available_cards=available_cards,
+        purpose=purpose,
+    )
+    await engine.dispatch(
+        DRAW_EVENT,
+        actor=None,
+        targets=(),
+        summary=f"game draw: {reason}",
+        payload={
+            "reason": outcome.reason,
+            "requested_cards": outcome.requested_cards,
+            "available_cards": outcome.available_cards,
+            "purpose": outcome.purpose,
+        },
+    )
+    await engine.terminate_effect(outcome)
+    msg = "draw terminal did not stop rule execution"
+    raise RuntimeError(msg)
 
 
 async def move_to_recycled_deck(
@@ -122,8 +158,13 @@ async def ensure_draw_pile(
     if len(deck) < count:
         discard = state.cards_in(DISCARD)
         if len(deck) + len(discard) < count:
-            msg = "not enough cards in draw and discard piles"
-            raise RuleViolation(msg)
+            await declare_match_draw(
+                ctx,
+                reason="draw_piles_insufficient",
+                requested_cards=count,
+                available_cards=len(deck) + len(discard),
+                purpose=reason,
+            )
         if discard:
             # Shuffle only the discard pile, then append it to the bottom so
             # existing draw-pile top cards are not disturbed.
@@ -147,8 +188,13 @@ async def ensure_deck_has_card(ctx: RuleContext, *, source_skill: SkillId | None
         return
     discard = engine.state.cards_in(DISCARD)
     if not discard:
-        msg = "both draw pile and discard pile are empty"
-        raise RuleViolation(msg)
+        await declare_match_draw(
+            ctx,
+            reason="draw_piles_insufficient",
+            requested_cards=1,
+            available_cards=0,
+            purpose="judgment needs a draw-pile card",
+        )
     await ensure_draw_pile(
         ctx,
         1,

@@ -23,6 +23,7 @@ from sgs.engine.state import GameState, PlayerState, SkillGrant, ZoneKind, ZoneR
 from sgs.rules.domain import RuleViolation
 from sgs.rules.domain.interpreter import run_rule_program
 from sgs.rules.identity import Role, Victory
+from sgs.rules.outcome import GameDraw
 from sgs.rules.sdk import ContentBundle, ContentRegistry, RuleBook
 from sgs.rules.standard_military import BASELINE, build_target_deck
 from sgs.rules.standard_military.identity import setup_identity_game
@@ -256,6 +257,17 @@ def _victory_value(victory: Victory | None) -> dict[str, Any] | None:
     }
 
 
+def _draw_value(draw: GameDraw | None) -> dict[str, Any] | None:
+    if draw is None:
+        return None
+    return {
+        "reason": draw.reason,
+        "requested_cards": draw.requested_cards,
+        "available_cards": draw.available_cards,
+        "purpose": draw.purpose,
+    }
+
+
 async def _execute(runtime: GameRuntime, config: DevelopmentConfig) -> GameLoopResult:
     await setup_identity_game(runtime, roles=config.roles)
     return await run_game(
@@ -324,18 +336,30 @@ def run_development_game(
     try:
         driven = run_rule_program(runtime, _execute(runtime, config))
         if isinstance(driven, Terminated):
-            msg = "identity terminal interrupted the automatic loop"
             if runtime.terminal is None:
-                raise RuntimeError(msg)
+                raise RuntimeError("terminal result is missing from the runtime")
             progress = standard_military_state(runtime).loop_progress
-            loop_result = GameLoopResult(
-                "identity_victory",
-                progress.phases_played,
-                progress.turns_started,
-                progress.actions_taken,
-                tuple(player.id for player in runtime.state.players.values() if player.alive),
-                cast(Victory, driven.value),
-            )
+            alive = tuple(player.id for player in runtime.state.players.values() if player.alive)
+            if isinstance(driven.value, GameDraw):
+                loop_result = GameLoopResult(
+                    "draw",
+                    progress.phases_played,
+                    progress.turns_started,
+                    progress.actions_taken,
+                    alive,
+                    draw=driven.value,
+                )
+            elif isinstance(driven.value, Victory):
+                loop_result = GameLoopResult(
+                    "identity_victory",
+                    progress.phases_played,
+                    progress.turns_started,
+                    progress.actions_taken,
+                    alive,
+                    victory=driven.value,
+                )
+            else:
+                raise RuntimeError(f"unsupported terminal result {type(driven.value).__name__}")
         elif isinstance(driven, Completed):
             loop_result = driven.value
         else:  # pragma: no cover
@@ -357,6 +381,7 @@ def run_development_game(
             "actions_taken": loop_result.actions_taken,
             "alive": [int(player) for player in loop_result.alive],
             "victory": _victory_value(loop_result.victory),
+            "draw": _draw_value(loop_result.draw),
         }
     except DecisionRejectedError as error:
         status = "invalid-policy"

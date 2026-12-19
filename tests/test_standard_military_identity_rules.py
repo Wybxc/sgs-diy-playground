@@ -23,6 +23,7 @@ from sgs.rules.identity import (
     VictoryReason,
     WinningSide,
 )
+from sgs.rules.outcome import GameDraw
 from sgs.rules.standard_military.actions import generate_play_actions
 from sgs.rules.standard_military.basic import (
     PEACH,
@@ -552,7 +553,7 @@ def test_rebel_reward_uses_shared_refill_and_preserves_existing_top_cards() -> N
     assert state.invariant_violations() == []
 
 
-def test_exhausted_draw_and_discard_piles_fail_rebel_reward_and_close_table() -> None:
+def test_exhausted_draw_and_discard_piles_end_rebel_reward_in_draw_and_close_table() -> None:
     def decline(_observation: Any, _request: Any, _view: Any) -> Selection:
         return Selection("none")
 
@@ -568,17 +569,23 @@ def test_exhausted_draw_and_discard_piles_fail_rebel_reward_and_close_table() ->
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     enter_play(runtime, P1, 1)
 
-    with pytest.raises(RuleViolation, match="not enough cards in draw and discard piles"):
-        drive(runtime, TrickCardRules(runtime).use_duel(P1, ids[1][0], P4))
+    outcome = drive(runtime, TrickCardRules(runtime).use_duel(P1, ids[1][0], P4))
 
     assert not state.players[P4].alive
-    assert identity_interrupted(runtime) is True
+    assert outcome == GameDraw(
+        reason="draw_piles_insufficient",
+        requested_cards=3,
+        available_cards=2,
+        purpose="standard_military.identity/rebel kill reward",
+    )
+    assert runtime.terminal == outcome
+    assert identity_interrupted(runtime) is False
     assert identity_deaths(runtime) == () and identity_victory(runtime) is None
     before = state.snapshot()
     record_count = len(recorder.records)
-    with pytest.raises(TrickRuleViolation, match="identity table is closed"):
+    with pytest.raises(TrickRuleViolation, match="identity game has ended"):
         drive(runtime, TrickCardRules(runtime).use_duel(P1, CardId(999_999), P4))
-    with pytest.raises(BasicRuleViolation, match="identity table is closed"):
+    with pytest.raises(BasicRuleViolation, match="identity game has ended"):
         generate_play_actions(BasicCardRules(runtime), P1)
     assert state.snapshot() == before and len(recorder.records) == record_count
 

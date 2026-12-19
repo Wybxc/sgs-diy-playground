@@ -157,8 +157,7 @@ before-effect nullification window is the module-level
 【乐不思蜀】/【兵粮寸断】/【闪电】 are implemented in the adjacent ``delayed``
 module; other tricks and different nullification variants are not implemented
 as registered card-use rules. The shared refill rule covers short draw piles,
-but the historical draw-game outcome for two insufficient piles remains
-unsupported.
+and two insufficient piles enter the historical immediate draw terminal.
 """
 
 from __future__ import annotations
@@ -187,7 +186,7 @@ from sgs.rules.domain import (
     open_committed_use,
 )
 from sgs.rules.domain.cardoptions import select_card_option, select_hidden_card_option
-from sgs.rules.domain.deck import can_refill_draw_pile, ensure_draw_pile
+from sgs.rules.domain.deck import ensure_draw_pile
 
 from .armor import BaguaJudgment
 from .basic import EVADE, SLASH_FACES, BasicUseOutcome, CixiongSwordsEffect
@@ -1868,13 +1867,6 @@ class HarvestCardRule:
         if request.targets != targets:
             msg = "Harvest targets must be every living player starting with the user"
             raise rules.violation(msg)
-        if not can_refill_draw_pile(rules._state, len(targets)):
-            msg = (
-                "五谷丰登 cannot reveal one card per living player because the draw "
-                "and discard piles together are insufficient; draw-game outcome is "
-                "not implemented"
-            )
-            raise rules.violation(msg)
         return HarvestUsePlan(rules, request, card, targets)
 
 
@@ -2763,12 +2755,6 @@ class InsightCardRule:
         user = request.user
         card = request.materials[0]
         rules._require_play_card(user, card, frozenset((request.name,)))
-        if not can_refill_draw_pile(rules._state, INSIGHT_DRAW):
-            msg = (
-                "无中生有 cannot draw two cards because the draw and discard piles "
-                "together are insufficient; draw-game outcome is not implemented"
-            )
-            raise rules.violation(msg)
         return InsightUsePlan(rules, request, card)
 
 

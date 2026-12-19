@@ -178,6 +178,7 @@ class TraceDiagnostic:
     status: str | None
     stop_reason: str | None
     victory: dict[str, Any] | None
+    draw: dict[str, Any] | None
     alive: tuple[int, ...]
     endpoint_censored: bool
     metrics_status: Literal["observed", "unavailable"]
@@ -203,6 +204,7 @@ class TraceDiagnostic:
             "status": self.status,
             "stop_reason": self.stop_reason,
             "victory": self.victory,
+            "draw": self.draw,
             "alive": list(self.alive),
             "endpoint_censored": self.endpoint_censored,
             "metrics_status": self.metrics_status,
@@ -383,6 +385,7 @@ def analyze_trace(
         outcome.get("stop_reason") if isinstance(outcome.get("stop_reason"), str) else None
     )
     victory = outcome.get("victory") if isinstance(outcome.get("victory"), dict) else None
+    draw = outcome.get("draw") if isinstance(outcome.get("draw"), dict) else None
     raw_alive = outcome.get("alive")
     alive = (
         tuple(
@@ -407,6 +410,7 @@ def analyze_trace(
             status=status,
             stop_reason=stop_reason,
             victory=victory,
+            draw=draw,
             alive=alive,
             endpoint_censored=False,
             metrics_status="unavailable",
@@ -710,6 +714,7 @@ def analyze_trace(
         status=status,
         stop_reason=stop_reason,
         victory=victory,
+        draw=draw,
         alive=alive,
         endpoint_censored=status == "capped",
         metrics_status="observed",

@@ -7,19 +7,19 @@ import copy
 import importlib
 import json
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-import pytest
-
 from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.trace import EventRecord
 from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import Card, ZoneKind, ZoneRef
 from sgs.experiment import evaluate_admission, load_candidate_catalog, load_ledger
-from sgs.rules.domain import RuleContext, RuleViolation
+from sgs.rules.domain import RuleContext
 from sgs.rules.domain.deck import draw_with_recycle
+from sgs.rules.outcome import GameDraw
 from sgs.trace.recorder import MemoryRecorder
 from tests.helpers import build_runtime, drive
 
@@ -164,41 +164,74 @@ def test_draw_refill_production_matches_independent_constraints() -> None:
     assert second == first
 
 
-def _shortage_violations(
-    before: tuple[dict[str, Any], int],
-    after: tuple[dict[str, Any], int],
-    shuffle_calls: tuple[str, ...],
-    *,
-    raised: bool,
-) -> set[str]:
-    return set() if raised and before == after and not shuffle_calls else {"E3"}
+@dataclass(frozen=True)
+class ShortageObservation:
+    before_state: dict[str, Any]
+    after_state: dict[str, Any]
+    added_records: tuple[Any, ...]
+    shuffle_calls: tuple[str, ...]
+    requested: int
+    available: int
+    purpose: str
+    terminal: Any
 
 
-def test_shortage_counterfactual_and_real_failure_are_distinguished() -> None:
+def _shortage_violations(observation: ShortageObservation) -> set[str]:
+    violations: set[str] = set()
+    if observation.before_state != observation.after_state or observation.shuffle_calls:
+        violations.add("E3")
+    if observation.terminal != GameDraw(
+        reason="draw_piles_insufficient",
+        requested_cards=observation.requested,
+        available_cards=observation.available,
+        purpose=observation.purpose,
+    ):
+        violations.add("E3")
+    added = observation.added_records
+    if (
+        len(added) != 1
+        or not isinstance(added[0], EventRecord)
+        or added[0].timing != "game.draw"
+        or added[0].status != "completed"
+        or added[0].payload
+        != {
+            "reason": "draw_piles_insufficient",
+            "requested_cards": observation.requested,
+            "available_cards": observation.available,
+            "purpose": observation.purpose,
+        }
+    ):
+        violations.add("E3")
+    return violations
+
+
+def test_shortage_ends_game_in_draw_and_counterfactual_partial_move_is_rejected() -> None:
     runtime, context, recorder, chance = _partition_runtime((2,), (3, 4))
     state = runtime.state
     before_state = state.snapshot()
     before_records = len(recorder.records)
-    with pytest.raises(RuleViolation, match="not enough cards"):
-        drive(runtime, draw_with_recycle(context, P1, 4, reason="s0-evidence/shortage"))
-    assert (
-        _shortage_violations(
-            (before_state, before_records),
-            (state.snapshot(), len(recorder.records)),
-            tuple(call[0] for call in chance.calls),
-            raised=True,
-        )
-        == set()
+    outcome = drive(runtime, draw_with_recycle(context, P1, 4, reason="s0-evidence/shortage"))
+    observation = ShortageObservation(
+        before_state=before_state,
+        after_state=state.snapshot(),
+        added_records=tuple(recorder.records[before_records:]),
+        shuffle_calls=tuple(call[0] for call in chance.calls),
+        requested=4,
+        available=len(state.cards_in(DECK)) + len(state.cards_in(DISCARD)),
+        purpose="s0-evidence/shortage",
+        terminal=runtime.terminal,
     )
+    assert observation.terminal == outcome
+    assert _shortage_violations(observation) == set()
 
     mutated_state = copy.deepcopy(before_state)
     mutated_state["zones"]["deck:"] = mutated_state["zones"]["deck:"][1:]
-    assert _shortage_violations(
-        (before_state, before_records),
-        (mutated_state, before_records),
-        (),
-        raised=True,
-    ) == {"E3"}
+    mutated = replace(observation, before_state=mutated_state)
+    assert "E3" in _shortage_violations(mutated)
+    missing_event = replace(observation, added_records=())
+    assert "E3" in _shortage_violations(missing_event)
+    wrong_winner = replace(observation, terminal={"side": "test", "winners": []})
+    assert "E3" in _shortage_violations(wrong_winner)
 
 
 def test_counterfactual_refill_mutations_are_rejected_by_the_same_oracle() -> None:

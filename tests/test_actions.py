@@ -27,6 +27,7 @@ from sgs.rules.authoring import (
 from sgs.rules.domain import RuleContext
 from sgs.rules.domain.actions import Action
 from sgs.rules.fixture.cards import fixture_deck
+from sgs.rules.outcome import GameDraw
 from sgs.rules.sdk import ContentBundle, ContentRegistry, ExtensionPackage
 from sgs.trace.serde import option_from_dict, option_to_dict, record_from_dict, record_to_dict
 from tests.helpers import ScriptedPolicy, build_runtime, drive
@@ -390,11 +391,26 @@ def test_draw_action_is_lazy_revalidates_recycle_and_describes_public_intent() -
     ]
     assert len(drawn_events) == 1 and drawn_events[0].source_skill == "test.draw"
     impossible = ctx.draw_with_recycle(P1, 1000, reason="too many")
-    assert not impossible.available()
+    assert impossible.available()
     snapshot = runtime.state.snapshot()
-    with pytest.raises(RuleViolation, match="not enough cards"):
-        drive(runtime, impossible)
+    available = len(runtime.state.cards_in(ZoneRef(ZoneKind.DECK))) + len(
+        runtime.state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    )
+    outcome = drive(runtime, impossible)
+    assert outcome == GameDraw(
+        reason="draw_piles_insufficient",
+        requested_cards=1000,
+        available_cards=available,
+        purpose="too many",
+    )
+    assert runtime.terminal == outcome
     assert runtime.state.snapshot() == snapshot
+    draw_events = [
+        record
+        for record in recorder.records
+        if isinstance(record, EventRecord) and record.timing == "game.draw"
+    ]
+    assert len(draw_events) == 1 and draw_events[0].status == "completed"
 
 
 def test_judge_action_is_lazy_checks_available_pile_and_publishes_typed_fact() -> None:

@@ -22,6 +22,7 @@ from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
 from sgs.engine.state import GameState, PlayerState, SkillGrant, ZoneKind, ZoneRef
 from sgs.rules.domain import CardOperation, DamageNature, Resolution, RuleViolation, describe
+from sgs.rules.outcome import GameDraw
 from sgs.rules.sdk import ContentRegistry, RuleBook
 from sgs.rules.standard_military import build_target_deck
 from sgs.rules.standard_military.basic import (
@@ -814,19 +815,33 @@ def test_insight_short_draw_pile_recycles_discard_below_existing_top() -> None:
     assert recorder.records and _recorder2.records
 
 
-def test_insight_rejects_when_draw_and_discard_pools_cannot_supply_two() -> None:
-    runtime, rules, recorder, ids = _runtime({1: (INSIGHT,), 2: ()})
+def test_insight_ends_game_in_draw_when_draw_and_discard_pools_cannot_supply_two() -> None:
+    runtime, rules, recorder, ids = _runtime(
+        {1: (INSIGHT,), 2: ()},
+        policy=ScriptedPolicy(lambda *_args: Selection("none")),
+    )
     state = runtime.state
+    insight = ids[1][0]
     enter_play(runtime, 1, 1)
     deck = state.cards_in(ZoneRef(ZoneKind.DECK))
     state.move_cards(deck[1:], ZoneRef(ZoneKind.HAND, P2))
-    before = state.snapshot()
-    initial_records = len(recorder.records)
+    remaining_deck = state.cards_in(ZoneRef(ZoneKind.DECK))
 
-    with pytest.raises(TrickRuleViolation, match="draw-game outcome is not implemented"):
-        drive(runtime, rules.use_insight(P1, ids[1][0]))
+    outcome = drive(runtime, rules.use_insight(P1, insight))
 
-    assert state.snapshot() == before and len(recorder.records) == initial_records
+    assert outcome == GameDraw(
+        reason="draw_piles_insufficient",
+        requested_cards=2,
+        available_cards=1,
+        purpose="standard_military.tricks/Insight draws two",
+    )
+    assert runtime.terminal == outcome
+    assert state.hand(P1) == () and state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (insight,)
+    assert state.cards_in(ZoneRef(ZoneKind.DECK)) == remaining_deck
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    events = _events(recorder)
+    assert [event.timing for event in events].count("game.draw") == 1
+    assert not [event for event in events if event.timing == "cards_drawn"]
 
 
 @pytest.mark.parametrize(
@@ -2703,7 +2718,6 @@ _HARVEST_ILLEGAL_CASES = [
     ("wrong-hand", "not in the user's hand"),
     ("wrong-face", "does not accept the physical card face"),
     ("unknown-card", "unknown physical card"),
-    ("short-deck", "draw-game outcome is not implemented"),
 ]
 
 
@@ -2714,9 +2728,6 @@ def test_illegal_harvest_requests_are_rejected_before_movement_and_leave_no_reco
     runtime, rules, recorder, ids = _runtime({1: (HARVEST, PEACH), 2: (PEACH,)}, seats=(1, 2, 3, 4))
     state = runtime.state
     card, peach = ids[1]
-    if method == "short-deck":
-        deck = state.cards_in(ZoneRef(ZoneKind.DECK))
-        state.move_cards(deck[2:], ZoneRef(ZoneKind.HAND, P2))
     enter_play(runtime, 1, 1)
     if method == "wrong-phase":
         state.current_phase = "discard"
@@ -2738,6 +2749,34 @@ def test_illegal_harvest_requests_are_rejected_before_movement_and_leave_no_reco
     assert state.snapshot() == before and len(recorder.records) == initial_records
     assert state.hand(P1) == (card, peach)
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+
+
+def test_harvest_short_deck_commits_card_then_ends_game_in_draw() -> None:
+    runtime, rules, recorder, ids = _runtime(
+        {1: (HARVEST, PEACH), 2: (PEACH,)},
+        seats=(1, 2, 3, 4),
+    )
+    state = runtime.state
+    card, peach = ids[1]
+    deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    state.move_cards(deck[2:], ZoneRef(ZoneKind.HAND, P2))
+    remaining_deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_harvest(P1, card))
+
+    assert outcome == GameDraw(
+        reason="draw_piles_insufficient",
+        requested_cards=4,
+        available_cards=2,
+        purpose="standard_military.tricks/Harvest reveals top cards",
+    )
+    assert runtime.terminal == outcome
+    assert state.hand(P1) == (peach,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (card,)
+    assert state.cards_in(ZoneRef(ZoneKind.DECK)) == remaining_deck
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    assert [event.timing for event in _events(recorder)].count("game.draw") == 1
 
 
 def test_fire_attack_reveals_target_card_and_discards_same_suit_for_fire_damage() -> None:

@@ -512,9 +512,11 @@ async def settle_identity_death(
     nonterminal identity death the pure contract decides the killer's draw
     reward and the lord's forced discard; this function moves real cards, runs
     ordinary equipment-loss recovery for equipment discarded from the lord,
-    records and publishes the completed death settlement. A failed consequence
-    (for example an exhausted draw pile) marks the runtime interrupted and
-    re-raises rather than leaving the table playable in a half-settled state.
+    records and publishes the completed death settlement. If a reward draw
+    finds both piles insufficient, the shared draw terminal absorbs the
+    settlement before the identity death record is finalized. An unexpected
+    consequence error marks the runtime interrupted and re-raises rather than
+    leaving the table playable in a half-settled state.
     """
 
     if not isinstance(ctx, RuleContext):

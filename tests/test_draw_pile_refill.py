@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.trace import EventRecord
 from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import Card, ZoneKind, ZoneRef
@@ -14,6 +15,7 @@ from sgs.rules.domain.deck import (
     draw_with_recycle,
     ensure_deck_has_card,
 )
+from sgs.rules.outcome import GameDraw
 from sgs.trace.recorder import MemoryRecorder
 from tests.helpers import build_runtime, drive
 
@@ -106,7 +108,7 @@ def test_refill_permutation_is_computed_only_from_discard_below_existing_top() -
     assert state.cards_in(DECK) == tuple(expected[1:])
 
 
-def test_insufficient_draw_and_discard_piles_fail_without_mutation() -> None:
+def test_insufficient_draw_and_discard_piles_end_game_in_draw_without_mutation() -> None:
     runtime, ctx, recorder = _runtime()
     state = runtime.state
     deck = state.cards_in(DECK)
@@ -116,14 +118,23 @@ def test_insufficient_draw_and_discard_piles_fail_without_mutation() -> None:
     before = state.snapshot()
     records = len(recorder.records)
 
-    with pytest.raises(RuleViolation, match="not enough cards in draw and discard piles"):
-        drive(runtime, draw_with_recycle(ctx, P1, 2, reason="rule-audit/exhausted"))
+    outcome = drive(runtime, draw_with_recycle(ctx, P1, 2, reason="rule-audit/exhausted"))
 
     assert state.snapshot() == before
-    assert len(recorder.records) == records
+    assert outcome == GameDraw(
+        reason="draw_piles_insufficient",
+        requested_cards=2,
+        available_cards=1,
+        purpose="rule-audit/exhausted",
+    )
+    assert runtime.terminal == outcome
+    added = recorder.records[records:]
+    assert len(added) == 1
+    assert isinstance(added[0], EventRecord)
+    assert added[0].timing == "game.draw" and added[0].status == "completed"
 
 
-def test_ensure_deck_has_card_refills_empty_deck_and_rejects_both_empty() -> None:
+def test_ensure_deck_has_card_refills_empty_deck_and_draws_when_both_empty() -> None:
     runtime, ctx, _recorder = _runtime()
     state = runtime.state
     state.move_cards(state.cards_in(DECK), DISCARD, placement="append")
@@ -134,8 +145,16 @@ def test_ensure_deck_has_card_refills_empty_deck_and_rejects_both_empty() -> Non
     empty_runtime, empty_ctx, _empty_recorder = _runtime()
     empty_state = empty_runtime.state
     empty_state.move_cards(empty_state.cards_in(DECK), ZoneRef(ZoneKind.HAND, P1))
-    with pytest.raises(RuleViolation, match="both draw pile and discard pile are empty"):
-        drive(empty_runtime, ensure_deck_has_card(empty_ctx))
+    before = empty_state.snapshot()
+    outcome = drive(empty_runtime, ensure_deck_has_card(empty_ctx))
+    assert outcome == GameDraw(
+        reason="draw_piles_insufficient",
+        requested_cards=1,
+        available_cards=0,
+        purpose="judgment needs a draw-pile card",
+    )
+    assert empty_runtime.terminal == outcome
+    assert empty_state.snapshot() == before
 
 
 def test_dead_player_cannot_draw_or_obtain_draw_action() -> None:

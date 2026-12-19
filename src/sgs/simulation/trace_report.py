@@ -162,6 +162,11 @@ def _victory(document: TraceDocument) -> Mapping[str, Any] | None:
     return raw if isinstance(raw, dict) else None
 
 
+def _draw(document: TraceDocument) -> Mapping[str, Any] | None:
+    raw = _outcome(document).get("draw")
+    return raw if isinstance(raw, dict) else None
+
+
 def _winner_ids(document: TraceDocument) -> frozenset[int] | None:
     victory = _victory(document)
     if victory is None:
@@ -259,13 +264,20 @@ def _wilson_interval(
     return [max(0.0, center - radius), min(1.0, center + radius)]
 
 
-def _proportion_row(successes: int, total: int, *, censored_samples: int = 0) -> dict[str, Any]:
+def _proportion_row(
+    successes: int,
+    total: int,
+    *,
+    censored_samples: int = 0,
+    draw_samples: int = 0,
+) -> dict[str, Any]:
     return {
         "wins": successes,
         "terminal_samples": total,
         "win_rate": successes / total if total else None,
         "wilson_95": _wilson_interval(successes, total),
         "censored_samples_excluded": censored_samples,
+        "draw_samples_excluded": draw_samples,
     }
 
 
@@ -867,6 +879,10 @@ def _win_rate_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
             general = names.get(seat, f"seat-{seat}")
             if status in _TERMINAL_STATUSES:
                 if winners is None:
+                    if _draw(document) is not None:
+                        by_role[role]["draw"] += 1
+                        by_seat[str(seat)]["draw"] += 1
+                        by_general[general]["draw"] += 1
                     continue
                 win = int(seat in winners)
                 bucket = "terminal"
@@ -887,19 +903,28 @@ def _win_rate_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
                 counts["wins"],
                 counts["terminal"],
                 censored_samples=counts["capped"],
+                draw_samples=counts["draw"],
             )
             for key, counts in sorted(counter_map.items())
         }
 
     return {
         "status_counts": dict(sorted(status_counts.items())),
+        "draw_samples": sum(
+            1
+            for document in documents
+            if _status(document) in _TERMINAL_STATUSES and _draw(document) is not None
+        ),
         "by_role": rows(by_role),
         "by_seat": rows(by_seat),
         "by_general": rows(by_general),
         "win_rate_basis": (
-            "terminal development runs only; victory.winners includes winning side seats"
+            "decisive terminal development runs only; victory.winners includes winning "
+            "side seats and draw terminals are excluded separately"
         ),
-        "censored_policy": "capped and failed runs are excluded from win-rate denominators",
+        "censored_policy": (
+            "capped, failed and draw-terminal runs are excluded from win-rate denominators"
+        ),
     }
 
 
@@ -1102,8 +1127,8 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
         "",
         "## 身份与座次胜率（仅正常终局；Wilson 95%）",
         "",
-        "| 分层 | 键 | 胜场 | 终局样本 | 胜率 | 95% 区间 | capped 排除 |",
-        "| --- | --- | ---: | ---: | ---: | --- | ---: |",
+        "| 分层 | 键 | 胜场 | 决胜终局样本 | 胜率 | 95% 区间 | capped 排除 | 平局排除 |",
+        "| --- | --- | ---: | ---: | ---: | --- | ---: | ---: |",
     ]
     for layer_name, layer_key in (
         ("身份", "by_role"),
@@ -1116,7 +1141,8 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
             rate = "不可用" if row["win_rate"] is None else f"{row['win_rate']:.3f}"
             lines.append(
                 f"| {layer_name} | {key} | {row['wins']} | {row['terminal_samples']} | "
-                f"{rate} | {interval} | {row['censored_samples_excluded']} |"
+                f"{rate} | {interval} | {row['censored_samples_excluded']} | "
+                f"{row['draw_samples_excluded']} |"
             )
     lines.extend(["", "## 技能漏斗", ""])
     if not report["skills"]:

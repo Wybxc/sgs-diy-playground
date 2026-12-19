@@ -11,6 +11,7 @@ from sgs.contracts.trace import DecisionRecord, EventRecord
 from sgs.engine.scheduler import TurnScheduler
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import CardOperation, DamageNature
+from sgs.rules.outcome import GameDraw
 from sgs.rules.standard_military.actions import (
     EndPlay,
     describe_play_action,
@@ -108,8 +109,12 @@ def test_insight_is_offered_as_action_and_settles_through_use_card() -> None:
     assert state.invariant_violations() == []
 
 
-def test_insight_plan_rejects_wrong_target_and_short_deck_before_commit() -> None:
-    runtime, rules, recorder, ids = _runtime({1: (INSIGHT,), 2: ()}, seats=(1, 2))
+def test_insight_plan_rejects_wrong_target_and_draw_terminates_on_short_deck() -> None:
+    runtime, rules, recorder, ids = _runtime(
+        {1: (INSIGHT,), 2: ()},
+        seats=(1, 2),
+        policies={P2: ScriptedPolicy(lambda *_args: Selection("none"))},
+    )
     state = runtime.state
     insight = ids[1][0]
     enter_play(runtime, 1, 1)
@@ -137,13 +142,20 @@ def test_insight_plan_rejects_wrong_target_and_short_deck_before_commit() -> Non
 
     deck = state.cards_in(ZoneRef(ZoneKind.DECK))
     state.move_cards(deck[1:], ZoneRef(ZoneKind.HAND, P2))
-    before = state.snapshot()
-    records_before = len(recorder.records)
     space = generate_play_actions(rules, P1)
-    assert tuple(space.iter_actions()) == (EndPlay(P1),)
-    with pytest.raises(BasicRuleViolation, match="draw-game outcome is not implemented"):
-        drive(runtime, use_card(rules, valid_request))
-    assert state.snapshot() == before and len(recorder.records) == records_before
+    assert tuple(space.iter_actions()) == (EndPlay(P1), valid_request)
+    remaining_deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    outcome = drive(runtime, use_card(rules, valid_request))
+    assert outcome == GameDraw(
+        reason="draw_piles_insufficient",
+        requested_cards=2,
+        available_cards=1,
+        purpose="standard_military.tricks/Insight draws two",
+    )
+    assert runtime.terminal == outcome
+    assert state.hand(P1) == () and state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (insight,)
+    assert state.cards_in(ZoneRef(ZoneKind.DECK)) == remaining_deck
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
 
 
 def test_run_game_can_select_insight_action_and_finish_play_phase() -> None:
@@ -976,7 +988,7 @@ def test_harvest_action_proposes_all_living_targets_and_settles_through_use_card
     assert state.invariant_violations() == []
 
 
-def test_harvest_plan_rejects_wrong_targets_short_deck_and_operation_before_commit() -> None:
+def test_harvest_plan_rejects_wrong_targets_and_operation_then_draws_on_short_deck() -> None:
     runtime, rules, recorder, ids = _runtime({1: (HARVEST,), 2: (PEACH,)}, seats=(1, 2))
     state = runtime.state
     harvest = ids[1][0]
@@ -1023,13 +1035,20 @@ def test_harvest_plan_rejects_wrong_targets_short_deck_and_operation_before_comm
 
     deck = state.cards_in(ZoneRef(ZoneKind.DECK))
     state.move_cards(deck[1:], ZoneRef(ZoneKind.HAND, P2))
-    short_before = state.snapshot()
-    short_records = len(recorder.records)
-    assert tuple(generate_play_actions(rules, P1).iter_actions()) == (EndPlay(P1),)
-    with pytest.raises(BasicRuleViolation, match="draw-game outcome is not implemented"):
-        drive(runtime, use_card(rules, valid))
-    assert state.snapshot() == short_before and len(recorder.records) == short_records
-    assert state.hand(P1) == (harvest,)
+    assert tuple(generate_play_actions(rules, P1).iter_actions()) == (EndPlay(P1), valid)
+    remaining_deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    outcome = drive(runtime, use_card(rules, valid))
+    assert outcome == GameDraw(
+        reason="draw_piles_insufficient",
+        requested_cards=2,
+        available_cards=1,
+        purpose="standard_military.tricks/Harvest reveals top cards",
+    )
+    assert runtime.terminal == outcome
+    assert state.hand(P1) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (harvest,)
+    assert state.cards_in(ZoneRef(ZoneKind.DECK)) == remaining_deck
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
 
 
 def test_run_game_can_select_harvest_action_and_finish_play_phase() -> None:
