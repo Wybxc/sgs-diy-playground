@@ -38,7 +38,9 @@ from .identity import (
 from .policies import (
     BeliefStructuredPolicy,
     CognitiveStructuredPolicy,
+    PolicyCognitionEvidence,
     PolicyDecisionRationale,
+    PolicyScoreSnapshot,
     PolicyTelemetry,
 )
 from .relations import (
@@ -80,7 +82,9 @@ __all__ = [
     "IdentityBelief",
     "IdentityEvidence",
     "PlayerAssessmentQuery",
+    "PolicyCognitionEvidence",
     "PolicyDecisionRationale",
+    "PolicyScoreSnapshot",
     "PolicyTelemetry",
     "PublicBehaviorModel",
     "PublicResourceModel",

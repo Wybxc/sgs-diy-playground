@@ -19,7 +19,9 @@ from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
 
 from ..cognition import (
+    AppliedCognitionEstimate,
     CardValueQuery,
+    CognitionAssessment,
     CognitionContext,
     CognitionContribution,
     CognitionEngine,
@@ -51,6 +53,28 @@ class PolicyScoreSnapshot:
 
 
 @dataclass(frozen=True, slots=True)
+class PolicyCognitionEvidence:
+    """One applied public cognition estimate, kept as policy-side explanation."""
+
+    query_kind: str
+    source: str
+    skill_id: str
+    score: float
+    confidence: float
+    reason: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "query_kind": self.query_kind,
+            "source": self.source,
+            "skill_id": self.skill_id,
+            "score": self.score,
+            "confidence": self.confidence,
+            "reason": self.reason,
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class PolicyDecisionRationale:
     """Policy-side explanation for one decision; never a rule fact."""
 
@@ -64,6 +88,7 @@ class PolicyDecisionRationale:
     sources: tuple[str, ...]
     fallback: str | None
     score_snapshot: PolicyScoreSnapshot | None = None
+    cognition_evidence: tuple[PolicyCognitionEvidence, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -79,6 +104,7 @@ class PolicyDecisionRationale:
             "score_snapshot": (
                 None if self.score_snapshot is None else self.score_snapshot.to_dict()
             ),
+            "cognition_evidence": [item.to_dict() for item in self.cognition_evidence],
         }
 
 
@@ -155,16 +181,17 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             seed = hashlib.sha256()
             for item in sorted(items, key=lambda value: value.source):
                 seed.update(f"{item.skill_id}:{item.source}".encode())
-            self._version = f"4@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
+            self._version = f"5@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
         else:
             active = StrategyBundle() if bundle is None else bundle
             self._engine = CognitionEngine(active.contributions)
-            self._version = f"4@{active.fingerprint[:16]}+resource:{self._resource_source()}"
+            self._version = f"5@{active.fingerprint[:16]}+resource:{self._resource_source()}"
         self._active_context: CognitionContext | None = None
         self._used_sources: set[str] = set()
         self._rationales: list[PolicyDecisionRationale] = []
         self._capture_option_scores = False
         self._current_score_snapshot: PolicyScoreSnapshot | None = None
+        self._current_cognition_evidence: dict[tuple[object, ...], PolicyCognitionEvidence] = {}
 
     @property
     def version(self) -> str:
@@ -207,6 +234,34 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         unique = tuple(dict.fromkeys(selected))
         return " + ".join(unique) if unique else None
 
+    def _record_assessment(self, assessment: CognitionAssessment) -> None:
+        self._used_sources.update(assessment.sources)
+        for item in assessment.estimates:
+            evidence = self._policy_evidence(assessment.query_kind, item)
+            key: tuple[object, ...] = (
+                evidence.query_kind,
+                evidence.source,
+                evidence.skill_id,
+                evidence.score,
+                evidence.confidence,
+                evidence.reason,
+            )
+            self._current_cognition_evidence.setdefault(key, evidence)
+
+    @staticmethod
+    def _policy_evidence(
+        query_kind: str,
+        estimate: AppliedCognitionEstimate,
+    ) -> PolicyCognitionEvidence:
+        return PolicyCognitionEvidence(
+            query_kind=query_kind,
+            source=estimate.source,
+            skill_id=estimate.skill_id,
+            score=estimate.score,
+            confidence=estimate.confidence,
+            reason=estimate.reason,
+        )
+
     def _assess_score(self, query: Any) -> float:
         context = self._active_context
         if context is None:
@@ -214,7 +269,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         assessment = self._engine.assess(context, query)
         if not assessment.covered or assessment.score is None:
             return 0.0
-        self._used_sources.update(assessment.sources)
+        self._record_assessment(assessment)
         return assessment.score
 
     def _action_score(self, observation: Observation, action: ActionView) -> int:
@@ -361,7 +416,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             if query is not None:
                 assessment = self._engine.assess(context, query)
                 if assessment.covered and assessment.score is not None:
-                    self._used_sources.update(assessment.sources)
+                    self._record_assessment(assessment)
                     if assessment.score < self._response_accept_threshold:
                         return Selection("none")
                     inner = self._select(observation, request, choice.children[0])
@@ -412,12 +467,15 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             choice.kind in {"options", "optional"} and not choice.opaque_constraints
         )
         self._current_score_snapshot = None
+        self._current_cognition_evidence = {}
         try:
             selection = self._select(observation, request, choice)
             score_snapshot = self._current_score_snapshot
+            cognition_evidence = tuple(self._current_cognition_evidence.values())
         finally:
             self._capture_option_scores = False
             self._current_score_snapshot = None
+            self._current_cognition_evidence = {}
             self._active_context = None
         if choice.opaque_constraints and choice.kind in {"options", "subset"}:
             fallback: str | None = "legal_completion"
@@ -444,6 +502,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 sources=tuple(sorted(self._used_sources)),
                 fallback=fallback,
                 score_snapshot=score_snapshot,
+                cognition_evidence=cognition_evidence,
             )
         )
         return selection
@@ -451,6 +510,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
 
 __all__ = [
     "CognitiveStructuredPolicy",
+    "PolicyCognitionEvidence",
     "PolicyDecisionRationale",
     "PolicyScoreSnapshot",
     "PolicyTelemetry",

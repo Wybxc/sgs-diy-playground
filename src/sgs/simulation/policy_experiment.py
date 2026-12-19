@@ -232,6 +232,7 @@ def _telemetry_summary(
                         if rationale.score_snapshot is None
                         else rationale.score_snapshot.to_dict()
                     ),
+                    "cognition_evidence": [item.to_dict() for item in rationale.cognition_evidence],
                     "trace": trace_entry,
                 }
             if key not in grouped:
@@ -841,7 +842,8 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
             "## 策略决策理由与证据定位",
             "",
             "> 决策上下文、公开选择标签、合法性与轨迹定位符来自规则轨迹；"
-            "来源贡献、覆盖、fallback 与选项评分边际是策略侧标注，不能当作规则事实。",
+            "来源贡献、覆盖、fallback、选项评分边际与策略评估理由是策略侧标注，"
+            "不能当作规则事实。",
             "",
         ]
     )
@@ -905,6 +907,18 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
                     f"`{sample['context']}` 选择「{trace['selected_label'] or '无'}」；"
                     f"来源 {sources}；fallback {sample['fallback'] or '无'}{score_text}。"
                 )
+                evidence = sample.get("cognition_evidence") or []
+                if evidence:
+                    shown = evidence[:3]
+                    details = "；".join(
+                        f"`{item['query_kind']}`←`{item['source']}` "
+                        f"评分 {_fmt(item['score'])}（置信 {_fmt(item['confidence'])}）："
+                        f"{item['reason'] or '无说明'}"
+                        for item in shown
+                    )
+                    omitted = len(evidence) - len(shown)
+                    suffix = f"；另有 {omitted} 项" if omitted > 0 else ""
+                    lines.append(f"    - 策略评估：{details}{suffix}。")
         lines.append("")
     lines.extend(
         [

@@ -206,7 +206,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
     assert type(second).__name__ == "CaoCaoRecommendedPolicy"
     assert first is not second
     assert first.policy_id == "diy.user-design.cao-cao.recommended"
-    assert first.version.startswith("2+4@")
+    assert first.version.startswith("2+5@")
     assert first.version.endswith("+resource:sgs.public-resources@1")
     direct = CaoCaoRecommendedPolicy()
     assert (direct.policy_id, direct.version) == (
@@ -309,6 +309,21 @@ def test_generic_policy_uses_mou_ci_cognition_for_targets_materials_and_conversi
     assert all(
         "diy.user_design.cao_cao.mou_ci.cognition@1" in item.sources for item in telemetry.decisions
     )
+    target_evidence = telemetry.decisions[0].cognition_evidence
+    assert any(
+        item.query_kind == "TargetValueQuery"
+        and item.source == "diy.user_design.cao_cao.mou_ci.cognition@1"
+        and item.skill_id == str(MOU_CI)
+        and item.score == 1.5
+        and item.confidence == 0.6
+        and "装备区公开有牌" in item.reason
+        for item in target_evidence
+    )
+    assert telemetry.decisions[1].cognition_evidence
+    assert all(
+        item.query_kind == "CardValueQuery" and "公开装备可能作为额外攻击材料" in item.reason
+        for item in telemetry.decisions[1].cognition_evidence
+    )
     plain = ChoiceView(
         "options",
         "普通确认",
@@ -324,6 +339,9 @@ def test_generic_policy_uses_mou_ci_cognition_for_targets_materials_and_conversi
     assert fallback.fallback_counts == {"no_cognitive_contribution": 1}
     json_like = telemetry.to_dict()
     assert json_like["total_decisions"] == 3
+    assert json_like["decisions"][0]["cognition_evidence"][0]["source"].endswith(
+        "mou_ci.cognition@1"
+    )
 
 
 def test_dynamic_visible_sheng_lun_grant_updates_cognition_not_general_name() -> None:
@@ -366,9 +384,9 @@ def test_dynamic_visible_sheng_lun_grant_updates_cognition_not_general_name() ->
         ).score
         is None
     )
-    assert run_policy(CognitiveStructuredPolicy(bundle), before, request, choice) == pick(
-        "no_skill"
-    )
+    before_policy = CognitiveStructuredPolicy(bundle)
+    assert run_policy(before_policy, before, request, choice) == pick("no_skill")
+    assert before_policy.telemetry.decisions[-1].cognition_evidence == ()
 
     drive(runtime, runtime.grant_skill_effect(P2, SHENG_LUN))
     after_grant = build_production_observation(runtime, P1)
@@ -378,8 +396,16 @@ def test_dynamic_visible_sheng_lun_grant_updates_cognition_not_general_name() ->
         PlayerAssessmentQuery(P2, "growth"),
     )
     assert granted.score == 6.0 and granted.covered
-    assert run_policy(CognitiveStructuredPolicy(bundle), after_grant, request, choice) == pick(
-        "with_grant"
+    granted_policy = CognitiveStructuredPolicy(bundle)
+    assert run_policy(granted_policy, after_grant, request, choice) == pick("with_grant")
+    granted_evidence = granted_policy.telemetry.decisions[-1].cognition_evidence
+    assert any(
+        item.query_kind == "PlayerAssessmentQuery"
+        and item.source == "diy.user_design.guo_jia.sheng_lun.cognition@1"
+        and item.skill_id == str(SHENG_LUN)
+        and item.score == 6.0
+        and "胜论可见" in item.reason
+        for item in granted_evidence
     )
 
     instance = state.players[P2].skills[0].instance
@@ -393,9 +419,9 @@ def test_dynamic_visible_sheng_lun_grant_updates_cognition_not_general_name() ->
         ).score
         is None
     )
-    assert run_policy(CognitiveStructuredPolicy(bundle), revoked, request, choice) == pick(
-        "no_skill"
-    )
+    revoked_policy = CognitiveStructuredPolicy(bundle)
+    assert run_policy(revoked_policy, revoked, request, choice) == pick("no_skill")
+    assert revoked_policy.telemetry.decisions[-1].cognition_evidence == ()
 
 
 def test_observation_equivalent_hidden_states_produce_identical_cognitive_decisions() -> None:
@@ -487,15 +513,15 @@ def test_same_general_can_swap_policies_and_cognition_never_changes_rule_legalit
     policy_versions = {tuple(sorted(set(run.trace.policies.values()))) for run in runs}
     assert len(policy_versions) == 5
     assert all(
-        version.startswith("diy.user-design.cao-cao.recommended@2+4@")
+        version.startswith("diy.user-design.cao-cao.recommended@2+5@")
         for version in recommended.trace.policies.values()
     )
     assert all(
-        version.startswith("cognitive-structured@4@")
+        version.startswith("cognitive-structured@5@")
         for version in generic_active.trace.policies.values()
     )
     assert all(
-        version.startswith("cognitive-structured@4@")
+        version.startswith("cognitive-structured@5@")
         for version in generic_ablated.trace.policies.values()
     )
     assert generic_active.trace.policies != generic_ablated.trace.policies

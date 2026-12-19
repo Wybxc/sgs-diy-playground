@@ -156,6 +156,14 @@ def test_low_response_probability_declines_while_high_probability_commits_real_c
     assert rationale.covered
     assert "test.response-cognition@1" in rationale.sources
     assert rationale.fallback is None
+    assert rationale.score_snapshot is None
+    assert len(rationale.cognition_evidence) == 1
+    evidence = rationale.cognition_evidence[0]
+    assert evidence.query_kind == "ResponseLikelihoodQuery"
+    assert evidence.source == "test.response-cognition@1"
+    assert evidence.skill_id == str(RESPONSE_SKILL)
+    assert evidence.score == 0.1 and evidence.confidence == 0.8
+    assert evidence.reason == "test public-health response estimate"
     assert len(declined.recorder.records) > 0
 
     accepted = _production_response_run(
@@ -167,8 +175,12 @@ def test_low_response_probability_declines_while_high_probability_commits_real_c
     assert accepted.committed.logical.materials == (accepted.card,)
     assert accepted.state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (accepted.card,)
     assert accepted.state.hand(P2) == ()
-    assert accepted.policy.telemetry.decisions[-1].covered
-    assert "test.response-cognition@1" in accepted.policy.telemetry.decisions[-1].sources
+    accepted_rationale = accepted.policy.telemetry.decisions[-1]
+    assert accepted_rationale.covered
+    assert "test.response-cognition@1" in accepted_rationale.sources
+    assert [item.query_kind for item in accepted_rationale.cognition_evidence] == [
+        "ResponseLikelihoodQuery"
+    ]
 
 
 def test_response_contribution_is_optional_and_no_contribution_keeps_legal_baseline_accept() -> (

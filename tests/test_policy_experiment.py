@@ -148,7 +148,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         "structured-development@1"
     ]
     assert report["variants"]["cognitive"]["policy_versions_observed"][0].startswith(
-        "cognitive-structured@4@"
+        "cognitive-structured@5@"
     )
     assert report["variants"]["cognitive"]["strategy_manifest"]["contributions"]
     assert report["variants"]["ablated"]["strategy_manifest"]["contributions"] == []
@@ -157,7 +157,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         != report["variants"]["ablated"]["policy_versions_observed"]
     )
     assert report["variants"]["belief"]["policy_versions_observed"][0].startswith(
-        "belief-structured@5+4@"
+        "belief-structured@6+5@"
     )
     assert report["variants"]["belief"]["policy_versions_observed"][0].endswith(
         "+threat:sgs.public-threat@1"
@@ -244,6 +244,24 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         group.get("scored_decisions", 0) > 0 and group.get("mean_score_margin") is not None
         for group in cognitive["aggregate"]["policy_telemetry"]["rationale_groups"]
     )
+    authored_samples = [
+        item
+        for item in rationales
+        if any(source.startswith("diy.user_design.cao_cao") for source in item["sources"])
+    ]
+    assert authored_samples
+    for sample in authored_samples:
+        evidence = sample["cognition_evidence"]
+        assert evidence
+        assert all(
+            item["query_kind"]
+            and item["source"].endswith("@1")
+            and item["skill_id"].startswith("diy.user_design.cao_cao")
+            and isinstance(item["score"], (int, float))
+            and isinstance(item["confidence"], (int, float))
+            and isinstance(item["reason"], str)
+            for item in evidence
+        )
     assert cognitive["rationale_samples_omitted"] == (
         cognitive["aggregate"]["policy_telemetry"]["total_decisions"] - len(rationales)
     )
@@ -359,6 +377,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     assert "策略决策理由与证据定位" in markdown
     assert "有评分边际 / 平均边际" in markdown
     assert "策略评分" in markdown
+    assert "策略评估：" in markdown
     assert "已关联 telemetry/轨迹决策" in markdown
     assert "定位样例" in markdown
     assert "指定消融配对汇总" in markdown
