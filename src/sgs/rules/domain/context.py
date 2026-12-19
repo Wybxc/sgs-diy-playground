@@ -32,7 +32,7 @@ if TYPE_CHECKING:
     from .cardrequest import CardRequest
     from .carduse import CardUseLedger
     from .damage import DamageNature, DamageOutcome, DamageResolver
-    from .dying import DyingOutcome, DyingResolver
+    from .dying import DyingOutcome
     from .recovery import RecoveryOutcome
     from .resolution import ResolutionLedger
     from .ruleeffects import (
@@ -43,7 +43,7 @@ if TYPE_CHECKING:
         RuleEffectUntil,
         RuleModifier,
     )
-    from .rulequery import RuleQuery, RuleQueryProvider
+    from .rulequery import RuleQuery
 
 
 _T = TypeVar("_T")
@@ -52,20 +52,10 @@ _T = TypeVar("_T")
 class RuleContext:
     """Domain operations bound to one running game, not a second game state."""
 
-    __slots__ = ("_damage", "_dying", "_engine", "_query")
+    __slots__ = ("_engine",)
 
-    def __init__(
-        self,
-        runtime: GameRuntime,
-        *,
-        dying: DyingResolver | None = None,
-        damage_resolver: DamageResolver | None = None,
-        query_provider: RuleQueryProvider | None = None,
-    ) -> None:
+    def __init__(self, runtime: GameRuntime) -> None:
         self._engine = runtime
-        self._dying = dying
-        self._damage = damage_resolver
-        self._query = query_provider
 
     @classmethod
     def wrap(cls, runtime: GameRuntime | RuleContext) -> RuleContext:
@@ -146,14 +136,11 @@ class RuleContext:
     def queries(self) -> RuleQuery:
         """Return the read-only shared rule-query view over the live state."""
 
+        from .context_profiles import current_profiles
         from .rulequery import RuleQuery
 
-        provider = self._query
-        if provider is None:
-            from .context_profiles import current_profiles
-
-            profiles = current_profiles(self._engine)
-            provider = None if profiles is None else profiles.query_provider
+        profiles = current_profiles(self._engine)
+        provider = None if profiles is None else profiles.query_provider
         return RuleQuery(self._engine.state, provider)
 
     @property
@@ -274,9 +261,9 @@ class RuleContext:
     async def resolve_dying(self, target: PlayerId, source: PlayerId | None = None) -> DyingOutcome:
         """Settle nonpositive health using this context's explicit dying profile.
 
-        Without an injected profile this uses the existing nonofficial fixture
-        resolver. Profiles are trusted rule code; this method performs no
-        eligibility or death checks itself before delegating.
+        Uses the one immutable profile installed on the game's ``RuleSession``.
+        Profiles are trusted rule code; this method performs no eligibility or
+        death checks itself before delegating.
         """
 
         from .context_profiles import current_profiles
@@ -284,10 +271,8 @@ class RuleContext:
 
         state = self._engine.state
         entered_at = state.players[target].health
-        profile = self._dying
-        if profile is None:
-            profiles = current_profiles(self._engine)
-            profile = None if profiles is None else profiles.dying
+        profiles = current_profiles(self._engine)
+        profile = None if profiles is None else profiles.dying
         if profile is None:
             msg = "no dying resolver is configured for this game session"
             raise RuleViolation(msg)
@@ -325,8 +310,6 @@ class RuleContext:
             return outcome
 
     def _effective_damage_resolver(self) -> DamageResolver | None:
-        if self._damage is not None:
-            return self._damage
         from .context_profiles import current_profiles
 
         profiles = current_profiles(self._engine)

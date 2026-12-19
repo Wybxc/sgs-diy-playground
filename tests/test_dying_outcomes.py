@@ -12,6 +12,8 @@ from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import EventRecord, InvocationRecord
+from sgs.engine.randomness import SeededChanceOracle
+from sgs.engine.runtime import GameRuntime
 from sgs.rules.domain import (
     DamageNature,
     DamageOutcome,
@@ -23,8 +25,12 @@ from sgs.rules.domain import (
     SkillContext,
     describe,
 )
+from sgs.rules.domain.context_profiles import ContextProfiles
+from sgs.rules.domain.session import ensure_session
 from sgs.rules.fixture.cards import fixture_deck
+from sgs.rules.fixture.rules import make_rulebook, make_scheduler, make_state
 from sgs.rules.standard_military import build_target_deck
+from sgs.simulation.runner import build_observation
 from sgs.simulation.standard_military_basic_use import (
     INSIGHT,
     PEACH,
@@ -32,6 +38,8 @@ from sgs.simulation.standard_military_basic_use import (
     alive_distance,
     resolve_basic_dying,
 )
+from sgs.strategy.sdk.oracle import PolicyDecisionOracle
+from sgs.trace.recorder import MemoryRecorder
 from tests.helpers import ScriptedPolicy, build_runtime, drive
 from tests.test_standard_military_basic_use import (
     P1,
@@ -378,28 +386,43 @@ def test_basic_dying_profile_rejects_invalid_entry_without_records_or_mutation()
 
 
 def test_rule_context_rejects_profile_outcome_inconsistent_with_state() -> None:
-    table = _table(lambda *_args: Selection("none"))
-    table.runtime.change_health(P2, -4, reason="test setup: zero health without dying")
-    assert table.state.players[P2].alive and table.state.players[P2].health == 0
-
     async def claims_rescued_without_recovery(
         ctx: RuleContext, target: PlayerId, source: PlayerId | None
     ) -> DyingOutcome:
         del ctx
         return DyingOutcome(target, source, 0, (), False, 0)
 
-    custom = RuleContext(table.runtime, dying=claims_rescued_without_recovery)
-    before = table.state.snapshot()
-    recorded_events = [record for record in table.recorder.records if record.kind != "resolution"]
+    rules = make_rulebook()
+    state = make_state(fixture_deck(), generals=("关羽", "张飞"), rules=rules)
+    recorder = MemoryRecorder()
+    runtime = GameRuntime(
+        game_id="test-dying-profile",
+        rules_version=rules.version,
+        seed=7,
+        state=state,
+        scheduler=make_scheduler(state),
+        triggers=rules,
+        decision_oracle=PolicyDecisionOracle({}),
+        chance_oracle=SeededChanceOracle(7),
+        recorder=recorder,
+        observer=build_observation,
+    )
+    ensure_session(runtime, ContextProfiles(dying=claims_rescued_without_recovery))
+    runtime.change_health(P2, -4, reason="test setup: zero health without dying")
+    assert state.players[P2].alive and state.players[P2].health == 0
+
+    custom = RuleContext(runtime)
+    before = state.snapshot()
+    recorded_events = [record for record in recorder.records if record.kind != "resolution"]
     with pytest.raises(RuleViolation, match="surviving dying outcome must end at positive health"):
-        drive(table.runtime, custom.resolve_dying(P2, P1))
-    assert table.state.snapshot() == before
-    assert [record for record in table.recorder.records if record.kind != "resolution"] == (
+        drive(runtime, custom.resolve_dying(P2, P1))
+    assert state.snapshot() == before
+    assert [record for record in recorder.records if record.kind != "resolution"] == (
         recorded_events
     )
     assert [
         (record.action, record.frame_kind)
-        for record in table.recorder.records
+        for record in recorder.records
         if record.kind == "resolution"
     ] == [("opened", "dying"), ("closed", "dying")]
 

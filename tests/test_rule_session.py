@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import inspect
+
 import pytest
 
 from sgs.rules.domain import RuleContext
@@ -56,3 +58,14 @@ def test_constructing_standard_rules_twice_is_idempotent_and_hooks_once() -> Non
 
     assert get_session(runtime) is first
     assert len(runtime._post_move_hooks) == hook_count == 1
+
+
+def test_context_uses_only_the_installed_session_profile() -> None:
+    runtime, _rules, _recorder, _ids = _runtime({}, seats=(1, 2))
+    session = get_session(runtime)
+
+    context = RuleContext(runtime)
+
+    assert context._effective_damage_resolver() is session.profile.damage_resolver
+    assert context.queries._provider is session.profile.query_provider
+    assert tuple(inspect.signature(RuleContext).parameters) == ("runtime",)

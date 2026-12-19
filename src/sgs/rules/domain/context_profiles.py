@@ -61,38 +61,12 @@ def current_profiles(runtime: Any) -> ContextProfiles | None:
     return None
 
 
-def register_context_profiles(runtime: Any, context: RuleContext) -> ContextProfiles:
-    """Install the context's explicit profiles as one immutable session profile."""
-
-    from .session import ensure_session
-
-    if runtime is not context._engine:
-        msg = "context profiles must be registered on the context's own runtime"
-        raise ValueError(msg)
-    profiles = ContextProfiles(
-        dying=context._dying,
-        damage_resolver=context._damage,
-        query_provider=context._query,
-    )
-    return ensure_session(runtime, profiles).profile
-
-
 def wrap_runtime_context(runtime: Any) -> RuleContext:
     """Return a context view backed by the runtime's installed session profile."""
 
     if isinstance(runtime, RuleContext):
         return runtime
-    profiles = current_profiles(runtime)
-    if profiles is None:
-        # Construction is side-effect free; resolver lookup remains fail-closed
-        # until a RuleSession is explicitly installed.
-        return RuleContext(runtime)
-    return RuleContext(
-        runtime,
-        dying=profiles.dying,
-        damage_resolver=profiles.damage_resolver,
-        query_provider=profiles.query_provider,
-    )
+    return RuleContext(runtime)
 
 
 def register_settlement_boundary(runtime: Any, closed: SettlementClosed) -> ContextProfiles:
@@ -129,7 +103,6 @@ __all__ = [
     "ContextProfiles",
     "SettlementClosed",
     "current_profiles",
-    "register_context_profiles",
     "register_settlement_boundary",
     "settlement_is_closed",
     "wrap_runtime_context",
