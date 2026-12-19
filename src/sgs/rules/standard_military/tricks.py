@@ -1104,7 +1104,11 @@ async def resolve_area_trick(
                 (effect,),
                 nullifications=nullifications,
             )
-        elif settlement_is_closed(rules.runtime) or not _is_living_positive(rules._state, target):
+        elif (
+            settlement_is_closed(rules.runtime)
+            or not _is_living_positive(rules._state, target)
+            or not _is_living_positive(rules._state, user)
+        ):
             outcome = AreaTrickUseOutcome(
                 TrickUseStatus.UNAVAILABLE,
                 user,

@@ -430,7 +430,7 @@
     {
       "id": "review.card.area-tricks",
       "obligation": "card-rule:过河拆桥",
-      "constraint": "过河拆桥 and 顺手牵羊 may choose one card from the target's zones, including a public card in the judgment zone; hand cards stay hidden while equipment and judgment cards are public options. If the target dies during the nested nullification window, revalidation returns UNAVAILABLE without selecting a departed character's card.",
+      "constraint": "过河拆桥 and 顺手牵羊 may choose one card from the target's zones, including a public card in the judgment zone; hand cards stay hidden while equipment and judgment cards are public options. If the target or the user dies during the nested nullification window, revalidation returns UNAVAILABLE without selecting a departed character's card, gaining or discarding it.",
       "source_locator": "bahamut-2018.3-16 sn=122 過河拆橋／順手牽羊；sn=118 O 死亡後不再參與結算",
       "implementation": [
         "sgs.rules.standard_military.tricks:choose_target_area_card",
@@ -441,10 +441,12 @@
       "evidence_tests": [
         "tests/test_standard_military_tricks.py::test_area_tricks_can_choose_public_judgment_frame_card",
         "tests/test_standard_military_tricks.py::test_dismantle_can_discard_target_equipment_card_with_public_label",
-        "tests/test_rule_post_nullification_revalidation.py::test_area_trick_reports_unavailable_when_target_dies_during_nullification"
+        "tests/test_rule_post_nullification_revalidation.py::test_area_trick_reports_unavailable_when_target_dies_during_nullification",
+        "tests/test_rule_post_nullification_revalidation.py::test_dismantle_reports_unavailable_when_user_dies_during_nested_nullification",
+        "tests/test_rule_post_nullification_revalidation.py::test_snatch_reports_unavailable_when_user_dies_during_nested_nullification"
       ],
       "status": "fixed_deviation",
-      "note": "Both cards previously limited target zones to hand and equipment despite the source/manifest wording. The target qualification, action proposal, and public choice now include judgment-area cards; moving them preserves material conservation and uses the public card face label. Resolution also rechecks that the target is still living after nullification instead of continuing into a dead character's now-empty zones.",
+      "note": "Both cards previously limited target zones to hand and equipment despite the source/manifest wording. The target qualification, action proposal, and public choice now include judgment-area cards; moving them preserves material conservation and uses the public card face label. Resolution also rechecks that the target is still living after nullification instead of continuing into a dead character's now-empty zones. It now checks the user as well: if a nested nullification event kills the user, no choice is requested from the departed character and no target card is gained or discarded; the result is UNAVAILABLE with the nullification chain preserved and the committed card settled to discard.",
       "remaining": [
         "Other unimplemented card/general content (for example 丈八蛇矛 and 木牛流马) is outside this narrow fix; no formal card coverage is claimed."
       ]

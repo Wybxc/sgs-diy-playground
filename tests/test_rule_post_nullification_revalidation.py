@@ -13,6 +13,7 @@ from sgs.rules.standard_military.tricks import (
     FIRE_ATTACK,
     INSIGHT,
     NULLIFY,
+    SNATCH,
     TrickCardRules,
     TrickUseOutcome,
     TrickUseStatus,
@@ -136,6 +137,67 @@ def test_area_trick_reports_unavailable_when_target_dies_during_nullification() 
         first_nullify,
         dismantle,
     )
+    assert state.invariant_violations() == []
+
+
+def test_dismantle_reports_unavailable_when_user_dies_during_nested_nullification() -> None:
+    runtime, rules, _recorder, ids, responder, first_nullify, counter_nullify = (
+        _counter_nullify_runtime(
+            {1: (DISMANTLE,), 2: (EVADE,), 4: (NULLIFY,), 5: (NULLIFY,)},
+            victim=P1,
+        )
+    )
+    state = runtime.state
+    dismantle = ids[1][0]
+    target_card = ids[2][0]
+
+    outcome = drive(runtime, rules.use_dismantle(P1, dismantle, P2))
+
+    assert outcome.status is TrickUseStatus.UNAVAILABLE
+    assert outcome.chosen is None and outcome.chosen_area is None
+    assert not state.players[P1].alive
+    assert state.hand(P2) == (target_card,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (
+        counter_nullify,
+        first_nullify,
+        dismantle,
+    )
+    assert [reason for _, reason in responder.asked] == [
+        "standard_military.tricks/nullify",
+        "standard_military.tricks/nullify",
+    ]
+    assert state.invariant_violations() == []
+
+
+def test_snatch_reports_unavailable_when_user_dies_during_nested_nullification() -> None:
+    runtime, rules, _recorder, ids, responder, first_nullify, counter_nullify = (
+        _counter_nullify_runtime(
+            {1: (SNATCH,), 2: (EVADE,), 4: (NULLIFY,), 5: (NULLIFY,)},
+            victim=P1,
+        )
+    )
+    state = runtime.state
+    snatch = ids[1][0]
+    target_card = ids[2][0]
+
+    outcome = drive(runtime, rules.use_snatch(P1, snatch, P2))
+
+    assert outcome.status is TrickUseStatus.UNAVAILABLE
+    assert outcome.chosen is None and outcome.chosen_area is None
+    assert not state.players[P1].alive
+    assert state.hand(P2) == (target_card,)
+    assert state.hand(P1) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (
+        counter_nullify,
+        first_nullify,
+        snatch,
+    )
+    assert [reason for _, reason in responder.asked] == [
+        "standard_military.tricks/nullify",
+        "standard_military.tricks/nullify",
+    ]
     assert state.invariant_violations() == []
 
 
