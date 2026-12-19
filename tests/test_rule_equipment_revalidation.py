@@ -79,6 +79,7 @@ class MoveCardOnCommit(TriggerSource):
                 instance=None,
                 order=(0, 0, 0),
                 handler=handle,
+                declaration_id="test.equipment/revalidate",
             ),
         )
 

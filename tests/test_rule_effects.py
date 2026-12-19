@@ -86,6 +86,7 @@ class EventProbe(TriggerSource):
                 instance=None,
                 order=(0, 0, 0),
                 handler=self.handler,
+                declaration_id="test.rule-effect-probe",
             ),
         )
 

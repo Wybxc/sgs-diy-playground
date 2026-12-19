@@ -66,6 +66,7 @@ class _BeforeProbe:
                 instance=None,
                 order=(0,),
                 handler=self.handler,
+                declaration_id="test.armor-order/before",
             ),
         )
 

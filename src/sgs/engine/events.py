@@ -57,10 +57,14 @@ class TriggerSource(Protocol):
         The runtime recollects after each completed invocation so the next
         participant is chosen against current state. A capability already
         executed for this event is suppressed by its player, skill, grant
-        instance, order and handler identity; newly granted skills or newly
+        instance and stable declaration identity; newly granted skills or newly
         satisfied conditions may therefore join the same window, while removed
         grants and owners who are no longer alive are omitted before they
         receive an opportunity.
+
+        Each returned invocation must carry a non-empty, stable
+        ``declaration_id`` unique within its player/skill/instance identity.
+        Ordering is evaluated separately from that identity.
         """
 
         raise NotImplementedError

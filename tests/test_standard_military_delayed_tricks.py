@@ -599,6 +599,7 @@ class _RemoveNextDelayedOnJudgment(TriggerSource):
                 instance=None,
                 order=(0, 0, 0),
                 handler=self.remove,
+                declaration_id="test.delayed/remove-remaining",
             ),
         )
 

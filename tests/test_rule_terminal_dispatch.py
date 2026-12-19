@@ -53,6 +53,7 @@ class TwoTriggerSource(TriggerSource):
                 instance=None,
                 order=(0, 0, 0),
                 handler=self.kill_lord,
+                declaration_id="test.terminal-dispatch/first",
             ),
             TriggerInvocation(
                 skill=SkillId("test.terminal-dispatch/second"),
@@ -60,6 +61,7 @@ class TwoTriggerSource(TriggerSource):
                 instance=None,
                 order=(1, 0, 0),
                 handler=self.second,
+                declaration_id="test.terminal-dispatch/second",
             ),
         )
 

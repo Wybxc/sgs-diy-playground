@@ -61,7 +61,12 @@ from .effects import (
     ShuffleZoneEffect,
     TerminateGameEffect,
 )
-from .errors import DecisionRejectedError, DeckExhaustedError, ObservationUnavailableError
+from .errors import (
+    DecisionRejectedError,
+    DeckExhaustedError,
+    ObservationUnavailableError,
+    TriggerIdentityError,
+)
 from .events import GameEvent, TriggerInvocation, TriggerSource
 from .recording import Recorder
 from .scheduler import TurnScheduler
@@ -1281,19 +1286,31 @@ class GameRuntime:
         event: GameEvent,
         executed: set[tuple[PlayerId, SkillId, int | None, str]],
     ) -> TriggerInvocation | None:
-        for candidate in self.triggers.collect(timing, event, self.state):
-            owner_state = self.state.players.get(candidate.player)
-            if owner_state is None or not owner_state.alive:
-                # A departed character no longer participates in subsequent
-                # settlement. Enforce this at the executor boundary so custom
-                # TriggerSources cannot reopen a dead character's opportunity.
-                continue
+        collected = self.triggers.collect(timing, event, self.state)
+        seen: set[tuple[PlayerId, SkillId, int | None, str]] = set()
+        for candidate in collected:
+            if (
+                not isinstance(candidate.declaration_id, str)
+                or not candidate.declaration_id.strip()
+            ):
+                msg = f"trigger {candidate.skill} needs a non-empty stable declaration_id"
+                raise TriggerIdentityError(msg)
             key = (
                 candidate.player,
                 candidate.skill,
                 candidate.instance,
                 candidate.declaration_id,
             )
+            if key in seen:
+                msg = f"duplicate trigger declaration identity {key!r} in one collection"
+                raise TriggerIdentityError(msg)
+            seen.add(key)
+            owner_state = self.state.players.get(candidate.player)
+            if owner_state is None or not owner_state.alive:
+                # A departed character no longer participates in subsequent
+                # settlement. Enforce this at the executor boundary so custom
+                # TriggerSources cannot reopen a dead character's opportunity.
+                continue
             if key in executed:
                 continue
             executed.add(key)

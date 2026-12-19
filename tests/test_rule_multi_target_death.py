@@ -96,6 +96,7 @@ class KillTargetOnEvent(TriggerSource):
                 instance=None,
                 order=(0, 0, 0),
                 handler=handle,
+                declaration_id="test.multi-target/kill-later-target",
             ),
         )
 

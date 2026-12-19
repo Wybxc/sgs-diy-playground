@@ -68,6 +68,7 @@ class NestedDamageDuringBefore(TriggerSource):
                 instance=None,
                 order=(0, 0, 0),
                 handler=handle,
+                declaration_id="test.damage-death/nested-lethal",
             ),
         )
 

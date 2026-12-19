@@ -56,6 +56,7 @@ class AddDuplicateDelayedTrickOnCommit(TriggerSource):
                 instance=None,
                 order=(0, 0, 0),
                 handler=handle,
+                declaration_id="test.delayed/revalidate",
             ),
         )
 

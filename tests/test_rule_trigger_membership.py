@@ -56,6 +56,7 @@ class DynamicMembershipSource(TriggerSource):
                 instance=None,
                 order=(0, 0, 0),
                 handler=self.grant,
+                declaration_id="test.membership/grantor",
             )
         ]
         for grant in state.players[P1].skills:
@@ -67,6 +68,7 @@ class DynamicMembershipSource(TriggerSource):
                         instance=grant.instance,
                         order=(0, 1, 0),
                         handler=self.granted,
+                        declaration_id="test.membership/granted",
                     )
                 )
         return tuple(invocations)
@@ -112,6 +114,7 @@ class LiveConditionSource(TriggerSource):
                 instance=None,
                 order=(0, 0, 0),
                 handler=self.open,
+                declaration_id="test.membership/open",
             )
         ]
         if state.marks.get((P1, MARK_NAMESPACE, MARK_NAME), 0):
@@ -122,6 +125,7 @@ class LiveConditionSource(TriggerSource):
                     instance=None,
                     order=(0, 1, 0),
                     handler=self.later,
+                    declaration_id="test.membership/later",
                 )
             )
         return tuple(invocations)

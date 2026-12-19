@@ -256,8 +256,26 @@ def test_nested_dispatch_keeps_parent_links_and_exposes_mutable_cancellation() -
 
     triggers = NestedTriggers(
         {
-            "outer": (TriggerInvocation(SkillId("test.outer"), P1, None, (0,), outer_handler),),
-            "inner": (TriggerInvocation(SkillId("test.inner"), P2, None, (0,), inner_handler),),
+            "outer": (
+                TriggerInvocation(
+                    SkillId("test.outer"),
+                    P1,
+                    None,
+                    (0,),
+                    outer_handler,
+                    declaration_id="test.outer",
+                ),
+            ),
+            "inner": (
+                TriggerInvocation(
+                    SkillId("test.inner"),
+                    P2,
+                    None,
+                    (0,),
+                    inner_handler,
+                    declaration_id="test.inner",
+                ),
+            ),
         }
     )
     recorder = MemoryRecorder()

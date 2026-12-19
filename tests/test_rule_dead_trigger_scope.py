@@ -164,6 +164,7 @@ class _DeadOwnerLeakSource(TriggerSource):
                 instance=None,
                 order=(0, 0, 0),
                 handler=self.handle,
+                declaration_id="test.dead-trigger/watcher",
             ),
         )
 

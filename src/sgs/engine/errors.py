@@ -21,3 +21,7 @@ class DeckExhaustedError(EngineError):
 
 class InvalidEffectOrigin(EngineError):
     """An Effect request was forged or belongs to a different game runtime."""
+
+
+class TriggerIdentityError(EngineError):
+    """A trigger source returned a missing, invalid or duplicate declaration identity."""

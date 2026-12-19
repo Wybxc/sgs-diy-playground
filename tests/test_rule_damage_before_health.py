@@ -42,6 +42,7 @@ class HealBeforeDamage(TriggerSource):
                 instance=None,
                 order=(0, 0, 0),
                 handler=self.heal,
+                declaration_id="test.damage-before/heal",
             ),
         )
 
