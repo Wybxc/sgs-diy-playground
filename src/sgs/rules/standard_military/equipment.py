@@ -88,6 +88,7 @@ class EquipmentRuleViolation(RuleViolation):
 class EquipUseStatus(StrEnum):
     EQUIPPED = "equipped"
     ABORTED_BY_TERMINAL = "aborted_by_terminal"
+    ABORTED_BY_DEPARTURE = "aborted_by_departure"
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,9 +97,10 @@ class EquipUseOutcome:
 
     ``committed`` is the card's shared commitment into processing, ``use`` and
     ``effects`` its domain identities, ``equipped`` the physical card now in
-    the user's equipment zone (``None`` when terminal closure stopped before
-    placement), and ``replaced`` the physical card moved from that slot to
-    discard when replacing an occupied slot (otherwise ``None``).
+    the user's equipment zone (``None`` when terminal closure or the user's
+    departure stopped before or during placement), and ``replaced`` the
+    physical card moved from that slot to discard when replacing an occupied
+    slot (otherwise ``None``).
     ``recovery`` is the bounded domain recovery triggered when that replaced
     card was 白银狮子 and the owner was wounded (otherwise ``None``).
     """
@@ -190,6 +192,27 @@ class EquipUsePlan:
                     replaced,
                     recovery,
                 )
+            user_state = state.players.get(user)
+            if user_state is None or not user_state.alive or user_state.health <= 0:
+                if state.locations.get(card) == ZoneRef(ZoneKind.PROCESSING):
+                    await rules._discard_committed(
+                        settlement.committed,
+                        user,
+                        summary=(
+                            "equipment use ended by user departure; "
+                            "committed card settled to discard"
+                        ),
+                    )
+                return EquipUseOutcome(
+                    EquipUseStatus.ABORTED_BY_DEPARTURE,
+                    user,
+                    settlement.committed,
+                    settlement.use,
+                    (effect,),
+                    None,
+                    replaced,
+                    recovery,
+                )
             if state.locations.get(card) != ZoneRef(ZoneKind.PROCESSING):
                 msg = "equipment card is no longer in processing"
                 raise rules.violation(msg)
@@ -218,6 +241,18 @@ class EquipUsePlan:
                     recovery,
                 )
             if equipped is None:
+                user_state = state.players.get(user)
+                if user_state is None or not user_state.alive or user_state.health <= 0:
+                    return EquipUseOutcome(
+                        EquipUseStatus.ABORTED_BY_DEPARTURE,
+                        user,
+                        settlement.committed,
+                        settlement.use,
+                        (effect,),
+                        None,
+                        replaced,
+                        recovery,
+                    )
                 msg = "equipment use did not place the card into its equipment slot"
                 raise rules.violation(msg)
             same_slot = tuple(

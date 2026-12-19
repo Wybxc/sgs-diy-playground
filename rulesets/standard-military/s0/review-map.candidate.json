@@ -195,7 +195,7 @@
     {
       "id": "review.equipment-use-revalidation",
       "obligation": "timing:card-use-windows",
-      "constraint": "Equipment use re-reads the live occupied slot after commitment instead of trusting a plan-time card id; a card removed from processing during commit is rejected rather than moved from its new zone; terminal closure before resolution returns a typed aborted outcome without opening a card_effect frame or claiming the card is equipped.",
+      "constraint": "Equipment use re-reads the live occupied slot after commitment instead of trusting a plan-time card id; a card removed from processing during commit is rejected rather than moved from its new zone; terminal closure before resolution returns a typed aborted outcome without opening a card_effect frame or claiming the card is equipped. If the user dies nonterminally during replacement or placement movement, the use must stop without equipping the dead character and settle the committed card to discard (or leave the death cleanup's disposal as the sole move).",
       "source_locator": "bahamut-2018.3-16 sn=117 使用流程與移動；sn=118 O 即時終局；sn=123 白銀獅子與裝備替換",
       "implementation": [
         "sgs.rules.standard_military.equipment:EquipUsePlan.resolve",
@@ -205,10 +205,12 @@
         "tests/test_rule_equipment_revalidation.py::test_terminal_victory_during_replaced_armor_move_reports_aborted",
         "tests/test_rule_equipment_revalidation.py::test_equip_revalidates_replacement_after_commit_event",
         "tests/test_rule_equipment_revalidation.py::test_equip_rejects_card_removed_from_processing_during_commit",
-        "tests/test_rule_equipment_revalidation.py::test_terminal_victory_on_equip_commit_does_not_open_effect_or_claim_equipped"
+        "tests/test_rule_equipment_revalidation.py::test_terminal_victory_on_equip_commit_does_not_open_effect_or_claim_equipped",
+        "tests/test_rule_equipment_revalidation.py::test_departure_during_replacement_move_discards_committed_equipment_without_equipping",
+        "tests/test_rule_equipment_revalidation.py::test_departure_during_final_equip_move_reports_departure_not_missing_placement"
       ],
       "status": "fixed_deviation",
-      "note": "Previously EquipUsePlan captured the old same-slot card before commit and later moved that stale id to discard, so a commit-triggered transfer could be undone from the card's new owner, and a commit-triggered removal of the new card from processing could move it from another zone into equipment. Terminal closure could also return status EQUIPPED while the new card stayed in processing. Resolution now verifies terminal closure and the new card's processing zone, discovers the occupied slot from live equipment, and returns ABORTED_BY_TERMINAL with equipped=None when terminal closure prevents placement. Each applied movement remains factual.",
+      "note": "Previously EquipUsePlan captured the old same-slot card before commit and later moved that stale id to discard, so a commit-triggered transfer could be undone from the card's new owner, and a commit-triggered removal of the new card from processing could move it from another zone into equipment. Terminal closure could also return status EQUIPPED while the new card stayed in processing. Resolution now verifies terminal closure and the new card's processing zone, discovers the occupied slot from live equipment, and returns ABORTED_BY_TERMINAL with equipped=None when terminal closure prevents placement. A nonterminal death of the equipment user during the replaced-card move previously still moved the new card into the dead character's equipment zone; a nonterminal death during the final placement move previously raised a missing-placement violation after death cleanup had discarded the card. Both now return ABORTED_BY_DEPARTURE, never equip the dead character, and leave the committed card discarded (settled directly if still in processing, or already disposed by death cleanup). Each applied movement remains factual.",
       "remaining": [
         "Basic-card plans and converted-card commit paths remain partly in concurrent WIP and were not edited here.",
         "Equipment loss triggers that can equip another same-slot card from inside a nested event are handled by re-scanning and failing closed on an unresolved repeat; full dynamic equipment replacement semantics are not frozen."
