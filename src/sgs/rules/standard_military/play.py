@@ -749,6 +749,12 @@ class ClosedPlayRules:
         recovery: RecoveryOutcome | None = None
         count = weapon.prevent_slash_damage_discard_count
         for index in range(count):
+            if (
+                settlement_is_closed(self.runtime)
+                or not state.players[attacker].alive
+                or not state.players[target].alive
+            ):
+                break
             held = tuple(state.hand(target))
             equipped = tuple(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)))
             if not held and not equipped:
