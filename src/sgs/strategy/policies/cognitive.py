@@ -14,7 +14,7 @@ from sgs.contracts.action import (
     SelectCardActionView,
     UseCardActionView,
 )
-from sgs.contracts.choice import ChoiceView, Selection
+from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
 
@@ -33,6 +33,24 @@ from .structured import StructuredDevelopmentPolicy
 
 
 @dataclass(frozen=True, slots=True)
+class PolicyScoreSnapshot:
+    """Selected/runner-up option scores for one direct policy choice."""
+
+    selected_score: int
+    runner_up_score: int | None
+    score_margin: int | None
+    compared_options: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "selected_score": self.selected_score,
+            "runner_up_score": self.runner_up_score,
+            "score_margin": self.score_margin,
+            "compared_options": self.compared_options,
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class PolicyDecisionRationale:
     """Policy-side explanation for one decision; never a rule fact."""
 
@@ -45,6 +63,7 @@ class PolicyDecisionRationale:
     covered: bool
     sources: tuple[str, ...]
     fallback: str | None
+    score_snapshot: PolicyScoreSnapshot | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -57,6 +76,9 @@ class PolicyDecisionRationale:
             "covered": self.covered,
             "sources": list(self.sources),
             "fallback": self.fallback,
+            "score_snapshot": (
+                None if self.score_snapshot is None else self.score_snapshot.to_dict()
+            ),
         }
 
 
@@ -133,14 +155,16 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             seed = hashlib.sha256()
             for item in sorted(items, key=lambda value: value.source):
                 seed.update(f"{item.skill_id}:{item.source}".encode())
-            self._version = f"3@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
+            self._version = f"4@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
         else:
             active = StrategyBundle() if bundle is None else bundle
             self._engine = CognitionEngine(active.contributions)
-            self._version = f"3@{active.fingerprint[:16]}+resource:{self._resource_source()}"
+            self._version = f"4@{active.fingerprint[:16]}+resource:{self._resource_source()}"
         self._active_context: CognitionContext | None = None
         self._used_sources: set[str] = set()
         self._rationales: list[PolicyDecisionRationale] = []
+        self._capture_option_scores = False
+        self._current_score_snapshot: PolicyScoreSnapshot | None = None
 
     @property
     def version(self) -> str:
@@ -352,6 +376,30 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                     return Selection("some", items=(inner,))
         return super()._select(observation, request, choice)
 
+    def _select_option(self, observation: Observation, choice: ChoiceView) -> Selection:
+        if not self._capture_option_scores or not choice.options or choice.opaque_constraints:
+            return super()._select_option(observation, choice)
+        scored = [
+            (self._option_score(observation, option), index, option)
+            for index, option in enumerate(choice.options)
+        ]
+        ascending = self._uses_ascending_order(choice.options)
+        if ascending:
+            ranked = sorted(scored, key=lambda item: (item[0], item[1]))
+        else:
+            ranked = sorted(scored, key=lambda item: (-item[0], item[1]))
+        selected_score, _index, selected = ranked[0]
+        runner_up_score = ranked[1][0] if len(ranked) > 1 else None
+        self._current_score_snapshot = PolicyScoreSnapshot(
+            selected_score=selected_score,
+            runner_up_score=runner_up_score,
+            score_margin=(
+                None if runner_up_score is None else abs(selected_score - runner_up_score)
+            ),
+            compared_options=len(ranked),
+        )
+        return pick(selected.handle)
+
     async def decide(
         self,
         observation: Observation,
@@ -360,9 +408,16 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
     ) -> Selection:
         self._active_context = CognitionContext(observation, request.context)
         self._used_sources = set()
+        self._capture_option_scores = (
+            choice.kind in {"options", "optional"} and not choice.opaque_constraints
+        )
+        self._current_score_snapshot = None
         try:
             selection = self._select(observation, request, choice)
+            score_snapshot = self._current_score_snapshot
         finally:
+            self._capture_option_scores = False
+            self._current_score_snapshot = None
             self._active_context = None
         if choice.opaque_constraints and choice.kind in {"options", "subset"}:
             fallback: str | None = "legal_completion"
@@ -388,6 +443,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 covered=bool(self._used_sources),
                 sources=tuple(sorted(self._used_sources)),
                 fallback=fallback,
+                score_snapshot=score_snapshot,
             )
         )
         return selection
@@ -396,5 +452,6 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
 __all__ = [
     "CognitiveStructuredPolicy",
     "PolicyDecisionRationale",
+    "PolicyScoreSnapshot",
     "PolicyTelemetry",
 ]

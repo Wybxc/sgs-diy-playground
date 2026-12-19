@@ -148,7 +148,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         "structured-development@1"
     ]
     assert report["variants"]["cognitive"]["policy_versions_observed"][0].startswith(
-        "cognitive-structured@3@"
+        "cognitive-structured@4@"
     )
     assert report["variants"]["cognitive"]["strategy_manifest"]["contributions"]
     assert report["variants"]["ablated"]["strategy_manifest"]["contributions"] == []
@@ -157,7 +157,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         != report["variants"]["ablated"]["policy_versions_observed"]
     )
     assert report["variants"]["belief"]["policy_versions_observed"][0].startswith(
-        "belief-structured@4+3@"
+        "belief-structured@5+4@"
     )
     assert report["variants"]["belief"]["policy_versions_observed"][0].endswith(
         "+threat:sgs.public-threat@1"
@@ -229,6 +229,21 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     assert "decision_rationale_samples" not in run_telemetry
     rationales = cognitive["rationale_samples"]
     assert rationales
+    scored_samples = [item for item in rationales if item.get("score_snapshot") is not None]
+    assert scored_samples
+    for sample in scored_samples:
+        snapshot = sample["score_snapshot"]
+        assert snapshot["compared_options"] >= 1
+        assert isinstance(snapshot["selected_score"], int)
+        if snapshot["compared_options"] > 1:
+            assert snapshot["runner_up_score"] is not None
+            assert snapshot["score_margin"] == abs(
+                snapshot["selected_score"] - snapshot["runner_up_score"]
+            )
+    assert any(
+        group.get("scored_decisions", 0) > 0 and group.get("mean_score_margin") is not None
+        for group in cognitive["aggregate"]["policy_telemetry"]["rationale_groups"]
+    )
     assert cognitive["rationale_samples_omitted"] == (
         cognitive["aggregate"]["policy_telemetry"]["total_decisions"] - len(rationales)
     )
@@ -342,6 +357,8 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     assert "预算与截断诊断" in markdown
     assert "截断尾段以固定交互事件集合衡量" in markdown
     assert "策略决策理由与证据定位" in markdown
+    assert "有评分边际 / 平均边际" in markdown
+    assert "策略评分" in markdown
     assert "已关联 telemetry/轨迹决策" in markdown
     assert "定位样例" in markdown
     assert "指定消融配对汇总" in markdown

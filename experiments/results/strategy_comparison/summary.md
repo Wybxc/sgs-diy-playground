@@ -15,103 +15,103 @@
 | --- | --- | ---: | ---: | ---: | --- | ---: | ---: | --- |
 | uniform | uniform@1 | 8 | 0 | 0 | 795/0 | 不可用 | 不可用 | {} |
 | structured | structured-development@1 | 8 | 0 | 0 | 1367/0 | 不可用 | 不可用 | {} |
-| cognitive_no_cognition | cognitive-structured@3@363ebad171be7751+resource:none | 8 | 0 | 0 | 1367/0 | 0.000 | 1.000 | {'baseline_nullify_decline': 440, 'no_cognitive_contribution': 927} |
-| cognitive_without_resource | cognitive-structured@3@8828499ebeeae068+resource:none | 8 | 0 | 0 | 1390/0 | 0.267 | 0.733 | {'baseline_nullify_decline': 497, 'no_cognitive_contribution': 522} |
-| cognitive_with_cognition | cognitive-structured@3@8828499ebeeae068+resource:sgs.public-resources@1 | 8 | 0 | 0 | 1053/0 | 0.364 | 0.636 | {'baseline_nullify_decline': 227, 'no_cognitive_contribution': 443} |
-| belief_no_behavior | belief-structured@4+3@8828499ebeeae068+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1 | 8 | 0 | 0 | 581/0 | 0.485 | 0.515 | {'baseline_nullify_decline': 43, 'no_cognitive_contribution': 256} |
-| belief_no_threat | belief-structured@4+3@8828499ebeeae068+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none | 8 | 0 | 0 | 577/0 | 0.477 | 0.523 | {'baseline_nullify_decline': 46, 'no_cognitive_contribution': 256} |
-| belief_with_cognition | belief-structured@4+3@8828499ebeeae068+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1 | 8 | 0 | 0 | 595/0 | 0.482 | 0.518 | {'baseline_nullify_decline': 46, 'no_cognitive_contribution': 262} |
-| recommended_cao_cao | diy.user-design.cao-cao.recommended@2+3@1781f24b9bc88cca+resource:sgs.public-resources@1 | 8 | 0 | 0 | 1053/0 | 0.364 | 0.636 | {'baseline_nullify_decline': 227, 'no_cognitive_contribution': 443} |
+| cognitive_no_cognition | cognitive-structured@4@363ebad171be7751+resource:none | 8 | 0 | 0 | 1367/0 | 0.000 | 1.000 | {'baseline_nullify_decline': 440, 'no_cognitive_contribution': 927} |
+| cognitive_without_resource | cognitive-structured@4@8828499ebeeae068+resource:none | 8 | 0 | 0 | 1390/0 | 0.267 | 0.733 | {'baseline_nullify_decline': 497, 'no_cognitive_contribution': 522} |
+| cognitive_with_cognition | cognitive-structured@4@8828499ebeeae068+resource:sgs.public-resources@1 | 8 | 0 | 0 | 1053/0 | 0.364 | 0.636 | {'baseline_nullify_decline': 227, 'no_cognitive_contribution': 443} |
+| belief_no_behavior | belief-structured@5+4@8828499ebeeae068+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1 | 8 | 0 | 0 | 581/0 | 0.485 | 0.515 | {'baseline_nullify_decline': 43, 'no_cognitive_contribution': 256} |
+| belief_no_threat | belief-structured@5+4@8828499ebeeae068+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none | 8 | 0 | 0 | 577/0 | 0.477 | 0.523 | {'baseline_nullify_decline': 46, 'no_cognitive_contribution': 256} |
+| belief_with_cognition | belief-structured@5+4@8828499ebeeae068+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1 | 8 | 0 | 0 | 595/0 | 0.482 | 0.518 | {'baseline_nullify_decline': 46, 'no_cognitive_contribution': 262} |
+| recommended_cao_cao | diy.user-design.cao-cao.recommended@2+4@1781f24b9bc88cca+resource:sgs.public-resources@1 | 8 | 0 | 0 | 1053/0 | 0.364 | 0.636 | {'baseline_nullify_decline': 227, 'no_cognitive_contribution': 443} |
 
 ## 策略决策理由与证据定位
 
-> 决策上下文、公开选择标签、合法性与轨迹定位符来自规则轨迹；来源贡献、覆盖与 fallback 是策略侧标注，不能当作规则事实。
+> 决策上下文、公开选择标签、合法性与轨迹定位符来自规则轨迹；来源贡献、覆盖、fallback 与选项评分边际是策略侧标注，不能当作规则事实。
 
 ### `cognitive_no_cognition`
 
 - 已关联 telemetry/轨迹决策：1367/1367；缺失轨迹记录 0，轨迹决策无理由 0，选择标签不一致 0。
 
-| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 常见实际选择（标签×次数） |
-| --- | --- | --- | --- | ---: | --- |
-| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 655 | 结束出牌×145；使用「杀」♠8 → 曹操×8；使用「杀」♣J → 曹操×7 |
-| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 440 | — |
-| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 52 | 打出「闪」♦J×7；打出「闪」♥2×5；打出「闪」♦7×5 |
-| `standard_military.phases/discard_choice` | False | 无 | no_cognitive_contribution | 34 | 「无懈可击」♠J×2；「无懈可击」♣K×2；「无懈可击」♥K×2 |
-| `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 34 | 打出「杀」♣2×2；打出「杀」♣5×2；打出「杀」♣8×2 |
-| `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 31 | 「杀」♣6×2；「闪」♥K×2；「万箭齐发」♥A×1 |
-| `standard_military.tricks/iron_chain_choice` | False | 无 | no_cognitive_contribution | 26 | 横置（进入连环状态）×26 |
-| `standard_military.tricks/dismantle_choice` | False | 无 | no_cognitive_contribution | 21 | 目标的一张暗置手牌×18；判定区：「乐不思蜀」♣6×2；判定区：「乐不思蜀」♥6×1 |
-| `standard_military.basic/dying_rescue` | False | 无 | no_cognitive_contribution | 19 | 使用「桃」♥6×4；使用「桃」♥Q×3；使用「桃」♥7×2 |
-| `standard_military.tricks/snatch_choice` | False | 无 | no_cognitive_contribution | 19 | 目标的一张暗置手牌×19 |
+| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 有评分边际 / 平均边际 | 常见实际选择（标签×次数） |
+| --- | --- | --- | --- | ---: | --- | --- |
+| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 655 | 510/20.367 | 结束出牌×145；使用「杀」♠8 → 曹操×8；使用「杀」♣J → 曹操×7 |
+| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 440 | 0/不可用 | — |
+| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 52 | 7/0.000 | 打出「闪」♦J×7；打出「闪」♥2×5；打出「闪」♦7×5 |
+| `standard_military.phases/discard_choice` | False | 无 | no_cognitive_contribution | 34 | 0/不可用 | 「无懈可击」♠J×2；「无懈可击」♣K×2；「无懈可击」♥K×2 |
+| `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 34 | 14/0.000 | 打出「杀」♣2×2；打出「杀」♣5×2；打出「杀」♣8×2 |
+| `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 31 | 24/6.250 | 「杀」♣6×2；「闪」♥K×2；「万箭齐发」♥A×1 |
+| `standard_military.tricks/iron_chain_choice` | False | 无 | no_cognitive_contribution | 26 | 26/0.000 | 横置（进入连环状态）×26 |
+| `standard_military.tricks/dismantle_choice` | False | 无 | no_cognitive_contribution | 21 | 14/1.429 | 目标的一张暗置手牌×18；判定区：「乐不思蜀」♣6×2；判定区：「乐不思蜀」♥6×1 |
+| `standard_military.basic/dying_rescue` | False | 无 | no_cognitive_contribution | 19 | 2/0.000 | 使用「桃」♥6×4；使用「桃」♥Q×3；使用「桃」♥7×2 |
+| `standard_military.tricks/snatch_choice` | False | 无 | no_cognitive_contribution | 19 | 15/0.000 | 目标的一张暗置手牌×19 |
 
 - 策略轨迹定位样例：
-  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 无；fallback no_cognitive_contribution。
+  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 无；fallback no_cognitive_contribution；策略评分 选中 76 / 次优 76，边际 0（比较 11 项）。
   - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
-  - 种子 `1`，玩家 1，decision `4`，seq `219`，event `None`，invocation `None`；`standard_military.tricks/dismantle_choice` 选择「目标的一张暗置手牌」；来源 无；fallback no_cognitive_contribution。
+  - 种子 `1`，玩家 1，decision `4`，seq `219`，event `None`，invocation `None`；`standard_military.tricks/dismantle_choice` 选择「目标的一张暗置手牌」；来源 无；fallback no_cognitive_contribution；策略评分 选中 25 / 次优 25，边际 0（比较 4 项）。
 
 ### `cognitive_without_resource`
 
 - 已关联 telemetry/轨迹决策：1390/1390；缺失轨迹记录 0，轨迹决策无理由 0，选择标签不一致 0。
 
-| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 常见实际选择（标签×次数） |
-| --- | --- | --- | --- | ---: | --- |
-| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 497 | — |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1` | 无 | 371 | 使用「杀」♠8 → 曹操×8；谋刺：将「雌雄双股剑」♠2当【杀】使用 → 曹操×7；使用「杀」♠10 → 曹操×6 |
-| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 224 | 结束出牌×121；使用「古锭刀」♠A×6；使用「赤兔」♥5×6 |
-| `standard_military.tricks/iron_chain_choice` | False | 无 | no_cognitive_contribution | 47 | 横置（进入连环状态）×47 |
-| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 43 | 打出「闪」♦7×5；打出「闪」♥8×4；打出「闪」♦10×4 |
-| `standard_military.phases/discard_choice` | False | 无 | no_cognitive_contribution | 40 | 「无懈可击」♣K×3；「无懈可击」♥K×3；「借刀杀人」♣K×2 |
-| `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 38 | 打出「杀」♣4×3；打出「杀」♠9×2；打出「杀」♣5×2 |
-| `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 37 | 「朱雀羽扇」♦A×2；「杀」♣6×2；「杀」♣8×2 |
-| `standard_military.basic/dying_rescue` | False | 无 | no_cognitive_contribution | 21 | 使用「桃」♥6×4；使用「桃」♥Q×4；使用「桃」♥7×2 |
-| `standard_military.tricks/dismantle_choice` | False | 无 | no_cognitive_contribution | 20 | 目标的一张暗置手牌×17；判定区：「乐不思蜀」♣6×2；判定区：「乐不思蜀」♥6×1 |
+| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 有评分边际 / 平均边际 | 常见实际选择（标签×次数） |
+| --- | --- | --- | --- | ---: | --- | --- |
+| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 497 | 0/不可用 | — |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1` | 无 | 371 | 371/12.154 | 使用「杀」♠8 → 曹操×8；谋刺：将「雌雄双股剑」♠2当【杀】使用 → 曹操×7；使用「杀」♠10 → 曹操×6 |
+| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 224 | 103/40.971 | 结束出牌×121；使用「古锭刀」♠A×6；使用「赤兔」♥5×6 |
+| `standard_military.tricks/iron_chain_choice` | False | 无 | no_cognitive_contribution | 47 | 47/0.000 | 横置（进入连环状态）×47 |
+| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 43 | 9/0.000 | 打出「闪」♦7×5；打出「闪」♥8×4；打出「闪」♦10×4 |
+| `standard_military.phases/discard_choice` | False | 无 | no_cognitive_contribution | 40 | 0/不可用 | 「无懈可击」♣K×3；「无懈可击」♥K×3；「借刀杀人」♣K×2 |
+| `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 38 | 15/0.000 | 打出「杀」♣4×3；打出「杀」♠9×2；打出「杀」♣5×2 |
+| `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 37 | 29/6.897 | 「朱雀羽扇」♦A×2；「杀」♣6×2；「杀」♣8×2 |
+| `standard_military.basic/dying_rescue` | False | 无 | no_cognitive_contribution | 21 | 2/0.000 | 使用「桃」♥6×4；使用「桃」♥Q×4；使用「桃」♥7×2 |
+| `standard_military.tricks/dismantle_choice` | False | 无 | no_cognitive_contribution | 20 | 12/1.667 | 目标的一张暗置手牌×17；判定区：「乐不思蜀」♣6×2；判定区：「乐不思蜀」♥6×1 |
 
 - 策略轨迹定位样例：
-  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`；fallback 无。
+  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`；fallback 无；策略评分 选中 76 / 次优 76，边际 0（比较 11 项）。
   - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
-  - 种子 `1`，玩家 1，decision `4`，seq `219`，event `None`，invocation `None`；`standard_military.tricks/dismantle_choice` 选择「目标的一张暗置手牌」；来源 无；fallback no_cognitive_contribution。
+  - 种子 `1`，玩家 1，decision `4`，seq `219`，event `None`，invocation `None`；`standard_military.tricks/dismantle_choice` 选择「目标的一张暗置手牌」；来源 无；fallback no_cognitive_contribution；策略评分 选中 25 / 次优 25，边际 0（比较 4 项）。
 
 ### `cognitive_with_cognition`
 
 - 已关联 telemetry/轨迹决策：1053/1053；缺失轨迹记录 0，轨迹决策无理由 0，选择标签不一致 0。
 
-| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 常见实际选择（标签×次数） |
-| --- | --- | --- | --- | ---: | --- |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `sgs.public-resources@1` | 无 | 271 | 使用「杀」♠8 → 曹操×7；使用「乐不思蜀」♠6 → 曹操×6；谋刺：将「雌雄双股剑」♠2当【杀】使用 → 曹操×6 |
-| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 227 | — |
-| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 209 | 结束出牌×110；使用「寒冰剑」♠2×5；使用「赤兔」♥5×5 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1` | 无 | 69 | 使用「铁索连环」♣K → 曹操、曹操×5；使用「铁索连环」♣10 → 曹操、曹操×4；使用「铁索连环」♣J → 曹操、曹操×4 |
-| `standard_military.tricks/iron_chain_choice` | False | 无 | no_cognitive_contribution | 45 | 横置（进入连环状态）×45 |
-| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 41 | 打出「闪」♦J×6；打出「闪」♦4×5；打出「闪」♥8×4 |
-| `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 31 | 打出「雷杀」♣7×3；打出「杀」♣4×2；打出「杀」♣5×2 |
-| `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 29 | 「朱雀羽扇」♦A×2；「闪」♥K×2；「万箭齐发」♥A×1 |
-| `standard_military.tricks/nullify` | True | `sgs.public-resources@1` | 无 | 22 | 使用「无懈可击」♠K×4；使用「无懈可击」♣K×4；使用「无懈可击」♣Q×4 |
-| `standard_military.basic/dying_rescue` | False | 无 | no_cognitive_contribution | 19 | 使用「桃」♦2×4；使用「桃」♥6×3；使用「桃」♥3×2 |
+| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 有评分边际 / 平均边际 | 常见实际选择（标签×次数） |
+| --- | --- | --- | --- | ---: | --- | --- |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `sgs.public-resources@1` | 无 | 271 | 271/8.299 | 使用「杀」♠8 → 曹操×7；使用「乐不思蜀」♠6 → 曹操×6；谋刺：将「雌雄双股剑」♠2当【杀】使用 → 曹操×6 |
+| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 227 | 0/不可用 | — |
+| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 209 | 99/41.566 | 结束出牌×110；使用「寒冰剑」♠2×5；使用「赤兔」♥5×5 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1` | 无 | 69 | 69/16.971 | 使用「铁索连环」♣K → 曹操、曹操×5；使用「铁索连环」♣10 → 曹操、曹操×4；使用「铁索连环」♣J → 曹操、曹操×4 |
+| `standard_military.tricks/iron_chain_choice` | False | 无 | no_cognitive_contribution | 45 | 45/0.000 | 横置（进入连环状态）×45 |
+| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 41 | 13/0.000 | 打出「闪」♦J×6；打出「闪」♦4×5；打出「闪」♥8×4 |
+| `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 31 | 14/0.000 | 打出「雷杀」♣7×3；打出「杀」♣4×2；打出「杀」♣5×2 |
+| `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 29 | 24/7.917 | 「朱雀羽扇」♦A×2；「闪」♥K×2；「万箭齐发」♥A×1 |
+| `standard_military.tricks/nullify` | True | `sgs.public-resources@1` | 无 | 22 | 0/不可用 | 使用「无懈可击」♠K×4；使用「无懈可击」♣K×4；使用「无懈可击」♣Q×4 |
+| `standard_military.basic/dying_rescue` | False | 无 | no_cognitive_contribution | 19 | 1/0.000 | 使用「桃」♦2×4；使用「桃」♥6×3；使用「桃」♥3×2 |
 
 - 策略轨迹定位样例：
-  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`；fallback 无。
+  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`；fallback 无；策略评分 选中 76 / 次优 76，边际 0（比较 11 项）。
   - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
-  - 种子 `1`，玩家 1，decision `4`，seq `219`，event `None`，invocation `None`；`standard_military.tricks/dismantle_choice` 选择「目标的一张暗置手牌」；来源 无；fallback no_cognitive_contribution。
+  - 种子 `1`，玩家 1，decision `4`，seq `219`，event `None`，invocation `None`；`standard_military.tricks/dismantle_choice` 选择「目标的一张暗置手牌」；来源 无；fallback no_cognitive_contribution；策略评分 选中 25 / 次优 25，边际 0（比较 4 项）。
 
 ### `belief_no_behavior`
 
 - 已关联 telemetry/轨迹决策：581/581；缺失轨迹记录 0，轨迹决策无理由 0，选择标签不一致 0。
 
-| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 常见实际选择（标签×次数） |
-| --- | --- | --- | --- | ---: | --- |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1`, `sgs.public-threat@1` | 无 | 164 | 使用「杀」♠8 → 曹操×5；谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×5；使用「兵粮寸断」♠10 → 曹操×4 |
-| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 115 | 结束出牌×57；使用「寒冰剑」♠2×5；使用「酒」♣9×5 |
-| `standard_military.tricks/nullify` | True | `sgs.public-resources@1` | 无 | 58 | 使用「无懈可击」♠K×4；使用「无懈可击」♣Q×4；使用「无懈可击」♣K×3 |
-| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 43 | — |
-| `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 34 | 打出「杀」♣7×3；打出「杀」♣J×3；打出「杀」♣5×2 |
-| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 26 | 打出「闪」♥8×4；打出「闪」♦J×4；打出「闪」♥2×3 |
-| `standard_military.tricks/iron_chain_choice` | False | 无 | no_cognitive_contribution | 22 | 横置（进入连环状态）×22 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1` | 无 | 20 | 使用「诸葛连弩」♦A×2；使用「铁索连环」♠J → 曹操、曹操×2；使用「铁索连环」♠Q → 曹操、曹操×2 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@1` | 无 | 20 | 使用「顺手牵羊」♦4 → 曹操×2；结束出牌×2；使用「万箭齐发」♥A → 曹操、曹操、曹操、曹操、曹操、曹操、曹操×1 |
-| `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 15 | 「万箭齐发」♥A×1；「仁王盾」♣2×1；「兵粮寸断」♣4×1 |
+| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 有评分边际 / 平均边际 | 常见实际选择（标签×次数） |
+| --- | --- | --- | --- | ---: | --- | --- |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1`, `sgs.public-threat@1` | 无 | 164 | 164/11.488 | 使用「杀」♠8 → 曹操×5；谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×5；使用「兵粮寸断」♠10 → 曹操×4 |
+| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 115 | 58/33.707 | 结束出牌×57；使用「寒冰剑」♠2×5；使用「酒」♣9×5 |
+| `standard_military.tricks/nullify` | True | `sgs.public-resources@1` | 无 | 58 | 1/0.000 | 使用「无懈可击」♠K×4；使用「无懈可击」♣Q×4；使用「无懈可击」♣K×3 |
+| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 43 | 0/不可用 | — |
+| `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 34 | 13/0.000 | 打出「杀」♣7×3；打出「杀」♣J×3；打出「杀」♣5×2 |
+| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 26 | 11/0.000 | 打出「闪」♥8×4；打出「闪」♦J×4；打出「闪」♥2×3 |
+| `standard_military.tricks/iron_chain_choice` | False | 无 | no_cognitive_contribution | 22 | 22/0.000 | 横置（进入连环状态）×22 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1` | 无 | 20 | 20/14.600 | 使用「诸葛连弩」♦A×2；使用「铁索连环」♠J → 曹操、曹操×2；使用「铁索连环」♠Q → 曹操、曹操×2 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@1` | 无 | 20 | 20/24.050 | 使用「顺手牵羊」♦4 → 曹操×2；结束出牌×2；使用「万箭齐发」♥A → 曹操、曹操、曹操、曹操、曹操、曹操、曹操×1 |
+| `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 15 | 13/5.385 | 「万箭齐发」♥A×1；「仁王盾」♣2×1；「兵粮寸断」♣4×1 |
 
 - 策略轨迹定位样例：
-  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@1`；fallback 无。
+  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@1`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
   - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `sgs.public-resources@1`；fallback 无。
   - 种子 `1`，玩家 1，decision `4`，seq `224`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
 
@@ -119,21 +119,21 @@
 
 - 已关联 telemetry/轨迹决策：577/577；缺失轨迹记录 0，轨迹决策无理由 0，选择标签不一致 0。
 
-| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 常见实际选择（标签×次数） |
-| --- | --- | --- | --- | ---: | --- |
-| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 116 | 结束出牌×59；使用「寒冰剑」♠2×5；使用「酒」♣9×5 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1` | 无 | 94 | 谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×4；使用「杀」♠8 → 曹操×3；使用「杀」♣9 → 曹操×3 |
-| `standard_military.tricks/nullify` | True | `sgs.public-resources@1` | 无 | 58 | 使用「无懈可击」♠K×4；使用「无懈可击」♣Q×4；使用「无懈可击」♣K×3 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1`, `identity-relations@1`, `sgs.public-resources@1` | 无 | 47 | 使用「兵粮寸断」♠10 → 曹操×3；使用「决斗」♦A → 曹操×3；谋刺：将「古锭刀」♠A当【杀】使用 → 曹操×3 |
-| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 46 | — |
-| `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 34 | 打出「杀」♣7×3；打出「杀」♣J×3；打出「杀」♣5×2 |
-| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 24 | 打出「闪」♦J×5；打出「闪」♥8×3；打出「闪」♥K×3 |
-| `standard_military.tricks/iron_chain_choice` | False | 无 | no_cognitive_contribution | 22 | 横置（进入连环状态）×22 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1` | 无 | 20 | 使用「诸葛连弩」♦A×2；使用「铁索连环」♠J → 曹操、曹操×2；使用「铁索连环」♠Q → 曹操、曹操×2 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1` | 无 | 18 | 使用「顺手牵羊」♦4 → 曹操×2；使用「万箭齐发」♥A → 曹操、曹操、曹操、曹操、曹操、曹操、曹操×1；使用「五谷丰登」♥4 → 曹操、曹操、曹操、曹操、曹操、曹操、曹操×1 |
+| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 有评分边际 / 平均边际 | 常见实际选择（标签×次数） |
+| --- | --- | --- | --- | ---: | --- | --- |
+| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 116 | 57/34.561 | 结束出牌×59；使用「寒冰剑」♠2×5；使用「酒」♣9×5 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1` | 无 | 94 | 94/10.096 | 谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×4；使用「杀」♠8 → 曹操×3；使用「杀」♣9 → 曹操×3 |
+| `standard_military.tricks/nullify` | True | `sgs.public-resources@1` | 无 | 58 | 1/0.000 | 使用「无懈可击」♠K×4；使用「无懈可击」♣Q×4；使用「无懈可击」♣K×3 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1`, `identity-relations@1`, `sgs.public-resources@1` | 无 | 47 | 47/11.404 | 使用「兵粮寸断」♠10 → 曹操×3；使用「决斗」♦A → 曹操×3；谋刺：将「古锭刀」♠A当【杀】使用 → 曹操×3 |
+| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 46 | 0/不可用 | — |
+| `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 34 | 13/0.000 | 打出「杀」♣7×3；打出「杀」♣J×3；打出「杀」♣5×2 |
+| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 24 | 8/0.000 | 打出「闪」♦J×5；打出「闪」♥8×3；打出「闪」♥K×3 |
+| `standard_military.tricks/iron_chain_choice` | False | 无 | no_cognitive_contribution | 22 | 22/0.000 | 横置（进入连环状态）×22 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1` | 无 | 20 | 20/13.150 | 使用「诸葛连弩」♦A×2；使用「铁索连环」♠J → 曹操、曹操×2；使用「铁索连环」♠Q → 曹操、曹操×2 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1` | 无 | 18 | 18/27.556 | 使用「顺手牵羊」♦4 → 曹操×2；使用「万箭齐发」♥A → 曹操、曹操、曹操、曹操、曹操、曹操、曹操×1；使用「五谷丰登」♥4 → 曹操、曹操、曹操、曹操、曹操、曹操、曹操×1 |
 
 - 策略轨迹定位样例：
-  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`；fallback 无。
+  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`；fallback 无；策略评分 选中 81 / 次优 81，边际 0（比较 11 项）。
   - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `sgs.public-resources@1`；fallback 无。
   - 种子 `1`，玩家 1，decision `4`，seq `224`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
 
@@ -141,21 +141,21 @@
 
 - 已关联 telemetry/轨迹决策：595/595；缺失轨迹记录 0，轨迹决策无理由 0，选择标签不一致 0。
 
-| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 常见实际选择（标签×次数） |
-| --- | --- | --- | --- | ---: | --- |
-| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 118 | 结束出牌×58；使用「寒冰剑」♠2×5；使用「酒」♣9×5 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1`, `sgs.public-threat@1` | 无 | 96 | 使用「杀」♠8 → 曹操×4；谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×4；使用「杀」♣9 → 曹操×3 |
-| `standard_military.tricks/nullify` | True | `sgs.public-resources@1` | 无 | 58 | 使用「无懈可击」♠K×4；使用「无懈可击」♣Q×4；使用「无懈可击」♣K×3 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1`, `identity-relations@1`, `sgs.public-resources@1`, `sgs.public-threat@1` | 无 | 52 | 使用「兵粮寸断」♠10 → 曹操×3；使用「决斗」♦A → 曹操×3；谋刺：将「古锭刀」♠A当【杀】使用 → 曹操×3 |
-| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 46 | — |
-| `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 34 | 打出「杀」♣7×3；打出「杀」♣J×3；打出「杀」♣5×2 |
-| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 26 | 打出「闪」♦J×5；打出「闪」♦7×4；打出「闪」♥8×3 |
-| `standard_military.tricks/iron_chain_choice` | False | 无 | no_cognitive_contribution | 24 | 横置（进入连环状态）×24 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1` | 无 | 20 | 使用「铁索连环」♣10 → 曹操、曹操×3；使用「诸葛连弩」♦A×2；使用「铁索连环」♠J → 曹操、曹操×2 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1`, `identity-evidence:sgs.public-behavior.supports-lord@1`, `identity-relations@1`, `sgs.public-resources@1`, `sgs.public-threat@1` | 无 | 20 | 使用「决斗」♠A → 曹操×2；谋刺：将「的卢」♣5当【杀】使用 → 曹操×2；使用「乐不思蜀」♠6 → 曹操×1 |
+| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 有评分边际 / 平均边际 | 常见实际选择（标签×次数） |
+| --- | --- | --- | --- | ---: | --- | --- |
+| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 118 | 60/35.583 | 结束出牌×58；使用「寒冰剑」♠2×5；使用「酒」♣9×5 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1`, `sgs.public-threat@1` | 无 | 96 | 96/10.885 | 使用「杀」♠8 → 曹操×4；谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×4；使用「杀」♣9 → 曹操×3 |
+| `standard_military.tricks/nullify` | True | `sgs.public-resources@1` | 无 | 58 | 1/0.000 | 使用「无懈可击」♠K×4；使用「无懈可击」♣Q×4；使用「无懈可击」♣K×3 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1`, `identity-relations@1`, `sgs.public-resources@1`, `sgs.public-threat@1` | 无 | 52 | 52/13.731 | 使用「兵粮寸断」♠10 → 曹操×3；使用「决斗」♦A → 曹操×3；谋刺：将「古锭刀」♠A当【杀】使用 → 曹操×3 |
+| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 46 | 0/不可用 | — |
+| `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 34 | 13/0.000 | 打出「杀」♣7×3；打出「杀」♣J×3；打出「杀」♣5×2 |
+| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 26 | 9/0.000 | 打出「闪」♦J×5；打出「闪」♦7×4；打出「闪」♥8×3 |
+| `standard_military.tricks/iron_chain_choice` | False | 无 | no_cognitive_contribution | 24 | 24/0.000 | 横置（进入连环状态）×24 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1` | 无 | 20 | 20/13.200 | 使用「铁索连环」♣10 → 曹操、曹操×3；使用「诸葛连弩」♦A×2；使用「铁索连环」♠J → 曹操、曹操×2 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1`, `identity-evidence:sgs.public-behavior.supports-lord@1`, `identity-relations@1`, `sgs.public-resources@1`, `sgs.public-threat@1` | 无 | 20 | 20/15.650 | 使用「决斗」♠A → 曹操×2；谋刺：将「的卢」♣5当【杀】使用 → 曹操×2；使用「乐不思蜀」♠6 → 曹操×1 |
 
 - 策略轨迹定位样例：
-  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@1`；fallback 无。
+  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@1`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
   - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `sgs.public-resources@1`；fallback 无。
   - 种子 `1`，玩家 1，decision `4`，seq `224`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
 
@@ -163,23 +163,23 @@
 
 - 已关联 telemetry/轨迹决策：1053/1053；缺失轨迹记录 0，轨迹决策无理由 0，选择标签不一致 0。
 
-| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 常见实际选择（标签×次数） |
-| --- | --- | --- | --- | ---: | --- |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `sgs.public-resources@1` | 无 | 271 | 使用「杀」♠8 → 曹操×7；使用「乐不思蜀」♠6 → 曹操×6；谋刺：将「雌雄双股剑」♠2当【杀】使用 → 曹操×6 |
-| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 227 | — |
-| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 209 | 结束出牌×110；使用「寒冰剑」♠2×5；使用「赤兔」♥5×5 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1` | 无 | 69 | 使用「铁索连环」♣K → 曹操、曹操×5；使用「铁索连环」♣10 → 曹操、曹操×4；使用「铁索连环」♣J → 曹操、曹操×4 |
-| `standard_military.tricks/iron_chain_choice` | False | 无 | no_cognitive_contribution | 45 | 横置（进入连环状态）×45 |
-| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 41 | 打出「闪」♦J×6；打出「闪」♦4×5；打出「闪」♥8×4 |
-| `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 31 | 打出「雷杀」♣7×3；打出「杀」♣4×2；打出「杀」♣5×2 |
-| `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 29 | 「朱雀羽扇」♦A×2；「闪」♥K×2；「万箭齐发」♥A×1 |
-| `standard_military.tricks/nullify` | True | `sgs.public-resources@1` | 无 | 22 | 使用「无懈可击」♠K×4；使用「无懈可击」♣K×4；使用「无懈可击」♣Q×4 |
-| `standard_military.basic/dying_rescue` | False | 无 | no_cognitive_contribution | 19 | 使用「桃」♦2×4；使用「桃」♥6×3；使用「桃」♥3×2 |
+| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 有评分边际 / 平均边际 | 常见实际选择（标签×次数） |
+| --- | --- | --- | --- | ---: | --- | --- |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `sgs.public-resources@1` | 无 | 271 | 271/8.432 | 使用「杀」♠8 → 曹操×7；使用「乐不思蜀」♠6 → 曹操×6；谋刺：将「雌雄双股剑」♠2当【杀】使用 → 曹操×6 |
+| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 227 | 0/不可用 | — |
+| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 209 | 99/41.566 | 结束出牌×110；使用「寒冰剑」♠2×5；使用「赤兔」♥5×5 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1` | 无 | 69 | 69/17.493 | 使用「铁索连环」♣K → 曹操、曹操×5；使用「铁索连环」♣10 → 曹操、曹操×4；使用「铁索连环」♣J → 曹操、曹操×4 |
+| `standard_military.tricks/iron_chain_choice` | False | 无 | no_cognitive_contribution | 45 | 45/0.000 | 横置（进入连环状态）×45 |
+| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 41 | 13/0.000 | 打出「闪」♦J×6；打出「闪」♦4×5；打出「闪」♥8×4 |
+| `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 31 | 14/0.000 | 打出「雷杀」♣7×3；打出「杀」♣4×2；打出「杀」♣5×2 |
+| `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 29 | 24/7.917 | 「朱雀羽扇」♦A×2；「闪」♥K×2；「万箭齐发」♥A×1 |
+| `standard_military.tricks/nullify` | True | `sgs.public-resources@1` | 无 | 22 | 0/不可用 | 使用「无懈可击」♠K×4；使用「无懈可击」♣K×4；使用「无懈可击」♣Q×4 |
+| `standard_military.basic/dying_rescue` | False | 无 | no_cognitive_contribution | 19 | 1/0.000 | 使用「桃」♦2×4；使用「桃」♥6×3；使用「桃」♥3×2 |
 
 - 策略轨迹定位样例：
-  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`；fallback 无。
+  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`；fallback 无；策略评分 选中 76 / 次优 76，边际 0（比较 11 项）。
   - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
-  - 种子 `1`，玩家 1，decision `4`，seq `219`，event `None`，invocation `None`；`standard_military.tricks/dismantle_choice` 选择「目标的一张暗置手牌」；来源 无；fallback no_cognitive_contribution。
+  - 种子 `1`，玩家 1，decision `4`，seq `219`，event `None`，invocation `None`；`standard_military.tricks/dismantle_choice` 选择「目标的一张暗置手牌」；来源 无；fallback no_cognitive_contribution；策略评分 选中 25 / 次优 25，边际 0（比较 4 项）。
 
 
 ## 预算与截断诊断

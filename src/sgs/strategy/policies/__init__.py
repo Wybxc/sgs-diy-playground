@@ -2,6 +2,7 @@ from .belief import BeliefStructuredPolicy
 from .cognitive import (
     CognitiveStructuredPolicy,
     PolicyDecisionRationale,
+    PolicyScoreSnapshot,
     PolicyTelemetry,
 )
 from .demo import DemoPolicy
@@ -13,6 +14,7 @@ __all__ = [
     "CognitiveStructuredPolicy",
     "DemoPolicy",
     "PolicyDecisionRationale",
+    "PolicyScoreSnapshot",
     "PolicyTelemetry",
     "StructuredDevelopmentPolicy",
     "UniformPolicy",

@@ -206,7 +206,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
     assert type(second).__name__ == "CaoCaoRecommendedPolicy"
     assert first is not second
     assert first.policy_id == "diy.user-design.cao-cao.recommended"
-    assert first.version.startswith("2+3@")
+    assert first.version.startswith("2+4@")
     assert first.version.endswith("+resource:sgs.public-resources@1")
     direct = CaoCaoRecommendedPolicy()
     assert (direct.policy_id, direct.version) == (
@@ -487,15 +487,15 @@ def test_same_general_can_swap_policies_and_cognition_never_changes_rule_legalit
     policy_versions = {tuple(sorted(set(run.trace.policies.values()))) for run in runs}
     assert len(policy_versions) == 5
     assert all(
-        version.startswith("diy.user-design.cao-cao.recommended@2+3@")
+        version.startswith("diy.user-design.cao-cao.recommended@2+4@")
         for version in recommended.trace.policies.values()
     )
     assert all(
-        version.startswith("cognitive-structured@3@")
+        version.startswith("cognitive-structured@4@")
         for version in generic_active.trace.policies.values()
     )
     assert all(
-        version.startswith("cognitive-structured@3@")
+        version.startswith("cognitive-structured@4@")
         for version in generic_ablated.trace.policies.values()
     )
     assert generic_active.trace.policies != generic_ablated.trace.policies

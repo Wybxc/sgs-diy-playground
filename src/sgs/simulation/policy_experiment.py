@@ -185,7 +185,7 @@ def _telemetry_summary(
     ] = {}
     grouped: dict[
         tuple[str, bool, tuple[str, ...], str | None],
-        tuple[int, Counter[str]],
+        tuple[int, Counter[str], list[int]],
     ] = {}
     for player, item in observations:
         for rationale in item.decisions:
@@ -227,14 +227,24 @@ def _telemetry_summary(
                     "covered": rationale.covered,
                     "sources": list(rationale.sources),
                     "fallback": rationale.fallback,
+                    "score_snapshot": (
+                        None
+                        if rationale.score_snapshot is None
+                        else rationale.score_snapshot.to_dict()
+                    ),
                     "trace": trace_entry,
                 }
             if key not in grouped:
-                grouped[key] = (0, Counter())
-            count, label_counts = grouped[key]
+                grouped[key] = (0, Counter(), [])
+            count, label_counts, score_margins = grouped[key]
             if rationale.selected_label is not None:
                 label_counts[rationale.selected_label] += 1
-            grouped[key] = (count + 1, label_counts)
+            if (
+                rationale.score_snapshot is not None
+                and rationale.score_snapshot.score_margin is not None
+            ):
+                score_margins.append(rationale.score_snapshot.score_margin)
+            grouped[key] = (count + 1, label_counts, score_margins)
     rationale_samples = sorted(
         representative_entries.values(),
         key=lambda entry: (entry["decision_id"], entry["player"]),
@@ -252,6 +262,11 @@ def _telemetry_summary(
             "sources": list(key[2]),
             "fallback": key[3],
             "count": count,
+            "scored_decisions": len(score_margins),
+            "score_margin_sum": sum(score_margins),
+            "mean_score_margin": (
+                sum(score_margins) / len(score_margins) if score_margins else None
+            ),
             "selected_labels": [
                 {"label": label, "count": label_count}
                 for label, label_count in sorted(
@@ -259,7 +274,7 @@ def _telemetry_summary(
                 )
             ],
         }
-        for key, (count, label_counts) in grouped.items()
+        for key, (count, label_counts, score_margins) in grouped.items()
     ]
     rationale_groups.sort(key=_rationale_group_sort_key)
     return {
@@ -297,7 +312,7 @@ def _aggregate_entries(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     telemetry_links: Counter[str] = Counter()
     telemetry_groups: dict[
         tuple[str, bool, tuple[str, ...], str | None],
-        tuple[int, Counter[str]],
+        tuple[int, Counter[str], int, int],
     ] = {}
     telemetry_instances = 0
     for entry in entries:
@@ -317,7 +332,10 @@ def _aggregate_entries(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                     tuple(group["sources"]),
                     group["fallback"],
                 )
-                previous_count, labels = telemetry_groups.get(key, (0, Counter()))
+                previous_count, labels, scored, margin_sum = telemetry_groups.get(
+                    key,
+                    (0, Counter(), 0, 0),
+                )
                 labels.update(
                     {
                         str(item["label"]): int(item["count"])
@@ -327,6 +345,8 @@ def _aggregate_entries(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                 telemetry_groups[key] = (
                     previous_count + int(group["count"]),
                     labels,
+                    scored + int(group.get("scored_decisions", 0)),
+                    margin_sum + int(group.get("score_margin_sum", 0)),
                 )
     total_decisions = telemetry_totals.get("total_decisions", 0)
     covered_decisions = telemetry_totals.get("covered_decisions", 0)
@@ -352,6 +372,9 @@ def _aggregate_entries(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             "sources": list(key[2]),
             "fallback": key[3],
             "count": count,
+            "scored_decisions": scored,
+            "score_margin_sum": margin_sum,
+            "mean_score_margin": margin_sum / scored if scored else None,
             "selected_labels": [
                 {"label": label, "count": label_count}
                 for label, label_count in sorted(
@@ -359,7 +382,7 @@ def _aggregate_entries(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                 )
             ],
         }
-        for key, (count, labels) in telemetry_groups.items()
+        for key, (count, labels, scored, margin_sum) in telemetry_groups.items()
     ]
     rationale_groups.sort(key=_rationale_group_sort_key)
     return {
@@ -818,7 +841,7 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
             "## 策略决策理由与证据定位",
             "",
             "> 决策上下文、公开选择标签、合法性与轨迹定位符来自规则轨迹；"
-            "来源贡献、覆盖与 fallback 是策略侧标注，不能当作规则事实。",
+            "来源贡献、覆盖、fallback 与选项评分边际是策略侧标注，不能当作规则事实。",
             "",
         ]
     )
@@ -838,8 +861,9 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
                 f"{links.get('trace_decisions_without_rationale', 0)}，选择标签不一致 "
                 f"{links.get('selection_mismatches', 0)}。",
                 "",
-                "| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 常见实际选择（标签×次数） |",
-                "| --- | --- | --- | --- | ---: | --- |",
+                "| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | "
+                "有评分边际 / 平均边际 | 常见实际选择（标签×次数） |",
+                "| --- | --- | --- | --- | ---: | --- | --- |",
             ]
         )
         for group in groups[:10]:
@@ -850,7 +874,9 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
             )
             lines.append(
                 f"| `{group['context']}` | {group['covered']} | {sources} | "
-                f"{fallback} | {group['count']} | {labels or '—'} |"
+                f"{fallback} | {group['count']} | "
+                f"{group.get('scored_decisions', 0)}/{_fmt(group.get('mean_score_margin'))} | "
+                f"{labels or '—'} |"
             )
         samples = [
             item for item in variant.get("rationale_samples", []) if item.get("trace") is not None
@@ -861,12 +887,23 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
                 trace = sample["trace"]
                 locator = trace["locator"]
                 sources = ", ".join(f"`{source}`" for source in sample["sources"]) or "无"
+                snapshot = sample.get("score_snapshot")
+                if snapshot is None:
+                    score_text = ""
+                elif snapshot["runner_up_score"] is None:
+                    score_text = f"；策略评分 {snapshot['selected_score']}（唯一选项）"
+                else:
+                    score_text = (
+                        f"；策略评分 选中 {snapshot['selected_score']} / "
+                        f"次优 {snapshot['runner_up_score']}，边际 "
+                        f"{snapshot['score_margin']}（比较 {snapshot['compared_options']} 项）"
+                    )
                 lines.append(
                     f"  - 种子 `{locator['seed']}`，玩家 {sample['player']}，decision "
                     f"`{locator['decision_id']}`，seq `{locator['seq']}`，event "
                     f"`{locator['event_id']}`，invocation `{locator['invocation_id']}`；"
                     f"`{sample['context']}` 选择「{trace['selected_label'] or '无'}」；"
-                    f"来源 {sources}；fallback {sample['fallback'] or '无'}。"
+                    f"来源 {sources}；fallback {sample['fallback'] or '无'}{score_text}。"
                 )
         lines.append("")
     lines.extend(
