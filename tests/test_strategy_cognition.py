@@ -1,0 +1,527 @@
+"""Strategy packages, public cognition, dynamic skill grants, and policy isolation."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from experiments.original_designs.cao_cao import MOU_CI
+from experiments.original_designs.cao_cao_strategy import (
+    SGS_STRATEGY,
+    CaoCaoRecommendedPolicy,
+)
+from experiments.original_designs.guo_jia import SHENG_LUN
+from sgs.contracts.action import ActionView
+from sgs.contracts.choice import ChoiceView, OptionView, Selection, pick
+from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.observation import (
+    DecisionContext,
+    DecisionRequest,
+    Observation,
+    PlayerView,
+    VisibleCard,
+)
+from sgs.rules.sdk import RuleBook
+from sgs.rules.sdk.loader import ExtensionLoader
+from sgs.rules.standard_military.loop import PLAY_ACTION_REASON
+from sgs.rules.standard_military.observation import build_production_observation
+from sgs.simulation.production import (
+    DevelopmentConfig,
+    run_development_game,
+    structured_policy_factory,
+    uniform_policy_factory,
+)
+from sgs.strategy.cognition import (
+    CognitionContext,
+    CognitionContribution,
+    CognitionEngine,
+    CognitionEstimate,
+    PlayerAssessmentQuery,
+)
+from sgs.strategy.content import (
+    StrategyBundle,
+    StrategyContentError,
+    StrategyLoader,
+    StrategyLoadError,
+    StrategyPackage,
+    StrategyRegistry,
+    seat_policy_factory,
+)
+from sgs.strategy.policies import (
+    CognitiveStructuredPolicy,
+)
+from sgs.strategy.sdk.policy import run_policy
+from tests.helpers import ScriptedPolicy, drive
+from tests.test_standard_military_basic_rules import _runtime
+
+P1, P2, P3 = PlayerId(1), PlayerId(2), PlayerId(3)
+ROOT = Path(__file__).resolve().parents[1]
+CAO_SOURCE = ROOT / "experiments" / "original_designs" / "cao_cao.py"
+CAO_STRATEGY_SOURCE = ROOT / "experiments" / "original_designs" / "cao_cao_strategy.py"
+GUO_SOURCE = ROOT / "experiments" / "original_designs" / "guo_jia.py"
+GUO_STRATEGY_SOURCE = ROOT / "experiments" / "original_designs" / "guo_jia_strategy.py"
+
+
+def _request(*, decision_id: int = 1, state: str = PLAY_ACTION_REASON) -> DecisionRequest:
+    return DecisionRequest(
+        DecisionContext(
+            decision_id=decision_id,
+            player=P1,
+            reason=state,
+            turn=1,
+            phase="play",
+        ),
+        "options",
+    )
+
+
+def _observation(
+    *,
+    p1_skills: tuple[str, ...] = (),
+    p2_skills: tuple[str, ...] = (),
+    p3_skills: tuple[str, ...] = (),
+    p1_equipment: tuple[VisibleCard, ...] = (),
+    p2_equipment: tuple[VisibleCard, ...] = (),
+    p2_name: str = "two",
+    p3_name: str = "three",
+) -> Observation:
+    return Observation(
+        observer=P1,
+        turn=1,
+        phase="play",
+        active_player=P1,
+        alive=(P1, P2, P3),
+        players=(
+            PlayerView(
+                P1,
+                "one",
+                4,
+                4,
+                True,
+                0,
+                (),
+                equipment=p1_equipment,
+                skills=p1_skills,
+            ),
+            PlayerView(
+                P2,
+                p2_name,
+                4,
+                4,
+                True,
+                1,
+                None,
+                equipment=p2_equipment,
+                skills=p2_skills,
+            ),
+            PlayerView(
+                P3,
+                p3_name,
+                4,
+                4,
+                True,
+                1,
+                None,
+                equipment=(),
+                skills=p3_skills,
+            ),
+        ),
+    )
+
+
+def _use_card(
+    name: str,
+    *,
+    user: PlayerId = P1,
+    targets: tuple[PlayerId, ...],
+    source_skill: str | None = None,
+    zone: str = "hand",
+) -> ActionView:
+    return ActionView(
+        "use_card",
+        (
+            ("user", int(user)),
+            ("name", name),
+            ("operation", "use"),
+            (
+                "materials",
+                [
+                    {
+                        "id": 1,
+                        "name": name,
+                        "suit": "club",
+                        "rank": 2,
+                        "zone": zone,
+                    }
+                ],
+            ),
+            ("targets", [int(target) for target in targets]),
+            ("selections", []),
+            ("source_skill", source_skill),
+            ("source_instance", 1 if source_skill is not None else None),
+            ("waivers", []),
+        ),
+    )
+
+
+def _select_card(name: str, *, zone: str, intent: str = "discard") -> ActionView:
+    return ActionView(
+        "select_card",
+        (
+            ("visibility", "own"),
+            ("zone", zone),
+            ("intent", intent),
+            ("card", {"name": name, "suit": "club", "rank": 2}),
+        ),
+    )
+
+
+def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None:
+    bundle = StrategyLoader().load_paths([CAO_STRATEGY_SOURCE])
+
+    assert "diy.user-design.cao-cao.strategy==1#" in bundle.version
+    assert len(bundle.fingerprint) == 64
+    manifest = bundle.manifest()
+    assert manifest["contributions"] == [
+        {
+            "id": "diy.user_design.cao_cao.mou_ci.cognition",
+            "version": "1",
+            "skill_id": str(MOU_CI),
+        }
+    ]
+    assert manifest["recommended_policies"] == [
+        {
+            "general_id": "diy.user_design.cao_cao",
+            "policy_id": "diy.user-design.cao-cao.recommended",
+            "version": "1",
+        }
+    ]
+    recommendation = bundle.recommended_policy("diy.user_design.cao_cao")
+    assert recommendation is not None
+    first = recommendation.create()
+    second = recommendation.create()
+    assert type(first).__name__ == "CaoCaoRecommendedPolicy"
+    assert type(second).__name__ == "CaoCaoRecommendedPolicy"
+    assert first is not second
+    assert (first.policy_id, first.version) == (
+        "diy.user-design.cao-cao.recommended",
+        "1",
+    )
+    direct = CaoCaoRecommendedPolicy()
+    assert (direct.policy_id, direct.version) == (
+        "diy.user-design.cao-cao.recommended",
+        "1",
+    )
+    assert SGS_STRATEGY.name == "diy.user-design.cao-cao.strategy"
+
+
+def test_generic_policy_uses_mou_ci_cognition_for_targets_materials_and_conversion() -> None:
+    bundle = StrategyLoader().load_paths([CAO_STRATEGY_SOURCE])
+    base = CognitiveStructuredPolicy()
+    cognitive = CognitiveStructuredPolicy(bundle)
+    armor = VisibleCard(CardId(11), "八卦阵", "spade", 2)
+    observation = _observation(
+        p1_skills=(str(MOU_CI),),
+        p2_skills=(str(MOU_CI),),
+        p1_equipment=(armor,),
+        p2_equipment=(armor,),
+    )
+
+    target_choice = ChoiceView(
+        "options",
+        "任意提示文字",
+        options=(
+            OptionView(
+                "safe",
+                "普通目标",
+                action=_use_card("杀", targets=(P3,)),
+            ),
+            OptionView(
+                "armed",
+                "公开装备的谋刺角色",
+                action=_use_card("杀", targets=(P2,)),
+            ),
+        ),
+    )
+    base_target = run_policy(base, observation, _request(decision_id=1), target_choice)
+    cognitive_target = run_policy(cognitive, observation, _request(decision_id=1), target_choice)
+    assert base_target == pick("safe")
+    assert cognitive_target == pick("armed")
+
+    retention_choice = ChoiceView(
+        "subset",
+        "选择弃置牌",
+        options=(
+            OptionView(
+                "equipment",
+                "装备区",
+                action=_select_card("杀", zone="equipment"),
+            ),
+            OptionView(
+                "hand",
+                "手牌",
+                action=_select_card("杀", zone="hand"),
+            ),
+        ),
+        minimum=1,
+        maximum=1,
+    )
+    base_retention = run_policy(base, observation, _request(decision_id=2), retention_choice)
+    cognitive_retention = run_policy(
+        cognitive, observation, _request(decision_id=2), retention_choice
+    )
+    assert base_retention == Selection("list", items=(pick("equipment"),))
+    assert cognitive_retention == Selection("list", items=(pick("hand"),))
+
+    conversion_choice = ChoiceView(
+        "options",
+        "选择出牌",
+        options=(
+            OptionView(
+                "normal",
+                "普通杀",
+                action=_use_card("杀", targets=(P3,)),
+            ),
+            OptionView(
+                "converted",
+                "谋刺转化",
+                action=_use_card(
+                    "杀",
+                    targets=(P3,),
+                    source_skill=str(MOU_CI),
+                    zone="equipment",
+                ),
+            ),
+        ),
+    )
+    base_conversion = run_policy(base, observation, _request(decision_id=3), conversion_choice)
+    cognitive_conversion = run_policy(
+        cognitive, observation, _request(decision_id=3), conversion_choice
+    )
+    assert base_conversion == pick("normal")
+    assert cognitive_conversion == pick("converted")
+    telemetry = cognitive.telemetry
+    assert telemetry.total_decisions == 3
+    assert telemetry.covered_decisions == 3
+    assert telemetry.uncovered_rate == 0.0
+    assert telemetry.fallback_counts == {}
+    assert all(
+        "diy.user_design.cao_cao.mou_ci.cognition@1" in item.sources for item in telemetry.decisions
+    )
+    plain = ChoiceView(
+        "options",
+        "普通确认",
+        options=(OptionView("yes", "是"), OptionView("no", "否")),
+    )
+    fallback_policy = CognitiveStructuredPolicy()
+    assert run_policy(fallback_policy, _observation(), _request(decision_id=9), plain) == pick(
+        "yes"
+    )
+    fallback = fallback_policy.telemetry
+    assert fallback.covered_decisions == 0
+    assert fallback.uncovered_rate == 1.0
+    assert fallback.fallback_counts == {"no_cognitive_contribution": 1}
+    json_like = telemetry.to_dict()
+    assert json_like["total_decisions"] == 3
+
+
+def test_dynamic_visible_sheng_lun_grant_updates_cognition_not_general_name() -> None:
+    rules = RuleBook(ExtensionLoader().load_paths([GUO_SOURCE]))
+    runtime, _rules, _recorder, _ids = _runtime(
+        {1: (), 2: (), 3: ()},
+        seats=(1, 2, 3),
+        policies={P1: ScriptedPolicy(lambda *_args: pick("unused"))},
+        triggers=rules,
+    )
+    state = runtime.state
+    state.players[P2].name = "郭嘉"
+    state.players[P3].name = "郭嘉"
+    bundle = StrategyLoader().load_paths([GUO_STRATEGY_SOURCE])
+    engine = CognitionEngine(bundle.contributions)
+    request = _request()
+    choice = ChoiceView(
+        "options",
+        "选择目标",
+        options=(
+            OptionView(
+                "no_skill",
+                "同名但无可见技能",
+                action=_use_card("杀", targets=(P3,)),
+            ),
+            OptionView(
+                "with_grant",
+                "实际公开拥有技能",
+                action=_use_card("杀", targets=(P2,)),
+            ),
+        ),
+    )
+
+    before = build_production_observation(runtime, P1)
+    assert next(v for v in before.players if v.id == P2).skills == ()
+    assert (
+        engine.assess(
+            CognitionContext(before, request.context),
+            PlayerAssessmentQuery(P2, "growth"),
+        ).score
+        is None
+    )
+    assert run_policy(CognitiveStructuredPolicy(bundle), before, request, choice) == pick(
+        "no_skill"
+    )
+
+    drive(runtime, runtime.grant_skill_effect(P2, SHENG_LUN))
+    after_grant = build_production_observation(runtime, P1)
+    assert next(v for v in after_grant.players if v.id == P2).skills == (str(SHENG_LUN),)
+    granted = engine.assess(
+        CognitionContext(after_grant, request.context),
+        PlayerAssessmentQuery(P2, "growth"),
+    )
+    assert granted.score == 6.0 and granted.covered
+    assert run_policy(CognitiveStructuredPolicy(bundle), after_grant, request, choice) == pick(
+        "with_grant"
+    )
+
+    instance = state.players[P2].skills[0].instance
+    drive(runtime, runtime.revoke_skill_effect(P2, instance, reason="test revoke"))
+    revoked = build_production_observation(runtime, P1)
+    assert next(v for v in revoked.players if v.id == P2).skills == ()
+    assert (
+        engine.assess(
+            CognitionContext(revoked, request.context),
+            PlayerAssessmentQuery(P2, "growth"),
+        ).score
+        is None
+    )
+    assert run_policy(CognitiveStructuredPolicy(bundle), revoked, request, choice) == pick(
+        "no_skill"
+    )
+
+
+def test_observation_equivalent_hidden_states_produce_identical_cognitive_decisions() -> None:
+    rules = RuleBook(ExtensionLoader().load_paths([CAO_SOURCE]))
+    first_runtime, _rules, _recorder, _ids = _runtime(
+        {1: (), 2: ("闪", "杀"), 3: ()},
+        seats=(1, 2, 3),
+        policies={P1: ScriptedPolicy(lambda *_args: pick("unused"))},
+        triggers=rules,
+    )
+    second_runtime, _rules, _recorder, _ids = _runtime(
+        {1: (), 2: ("杀", "闪"), 3: ()},
+        seats=(1, 2, 3),
+        policies={P1: ScriptedPolicy(lambda *_args: pick("unused"))},
+        triggers=rules,
+    )
+    first_runtime.state.players[P2].role = "loyalist"
+    second_runtime.state.players[P2].role = "rebel"
+    first_obs = build_production_observation(first_runtime, P1)
+    second_obs = build_production_observation(second_runtime, P1)
+    assert first_obs == second_obs
+    assert next(v for v in first_obs.players if v.id == P2).hand is None
+    assert next(v for v in first_obs.players if v.id == P2).own_role is None
+
+    bundle = StrategyLoader().load_paths([CAO_STRATEGY_SOURCE])
+    choice = ChoiceView(
+        "options",
+        "选择目标",
+        options=(
+            OptionView("p2", "目标二", action=_use_card("杀", targets=(P2,))),
+            OptionView("p3", "目标三", action=_use_card("杀", targets=(P3,))),
+        ),
+    )
+    first_policy = CognitiveStructuredPolicy(bundle)
+    second_policy = CognitiveStructuredPolicy(bundle)
+    first_selection = run_policy(first_policy, first_obs, _request(), choice)
+    second_selection = run_policy(second_policy, second_obs, _request(), choice)
+    assert first_selection == second_selection
+    assert first_policy.telemetry == second_policy.telemetry
+
+
+def test_same_general_can_swap_policies_and_cognition_never_changes_rule_legality() -> None:
+    content = ExtensionLoader().load_paths([CAO_SOURCE])
+    bundle = StrategyLoader().load_paths([CAO_STRATEGY_SOURCE])
+    ablated = StrategyBundle(
+        packages=bundle.packages,
+        contributions=(),
+        recommendations=bundle.recommendations,
+    )
+    config = DevelopmentConfig(
+        seed=3,
+        game_id="strategy-policy-swap",
+        max_phases=24,
+        max_actions=120,
+        policy="structured",
+        generals=("曹操",) * 8,
+    )
+    general_ids = {PlayerId(seat): "diy.user_design.cao_cao" for seat in range(1, 9)}
+    recommended_factory = seat_policy_factory(
+        bundle,
+        general_ids_by_seat=general_ids,
+        fallback=structured_policy_factory,
+    )
+    recommended = run_development_game(config, recommended_factory, content=content)
+    generic_active = run_development_game(
+        replace(config, game_id="strategy-policy-swap-generic"),
+        lambda _game_id, _player, _seed: CognitiveStructuredPolicy(bundle),
+        content=content,
+    )
+    generic_ablated = run_development_game(
+        replace(config, game_id="strategy-policy-swap-ablated"),
+        lambda _game_id, _player, _seed: CognitiveStructuredPolicy(ablated),
+        content=content,
+    )
+    structured = run_development_game(
+        replace(config, game_id="strategy-policy-swap-structured"),
+        structured_policy_factory,
+        content=content,
+    )
+    uniform = run_development_game(
+        replace(config, game_id="strategy-policy-swap-uniform", policy="uniform"),
+        uniform_policy_factory,
+        content=content,
+    )
+    runs = (recommended, generic_active, generic_ablated, structured, uniform)
+    assert all(run.status in {"capped", "development-terminal"} for run in runs)
+    assert all(all(record.accepted for record in run.trace.decisions) for run in runs)
+    assert all(run.trace.rules_version == recommended.trace.rules_version for run in runs)
+    policy_versions = {tuple(sorted(set(run.trace.policies.values()))) for run in runs}
+    assert len(policy_versions) == 5
+    assert all(
+        version == "diy.user-design.cao-cao.recommended@1"
+        for version in recommended.trace.policies.values()
+    )
+    assert all(
+        version.startswith("cognitive-structured@1@")
+        for version in generic_active.trace.policies.values()
+    )
+    assert all(
+        version.startswith("cognitive-structured@1@")
+        for version in generic_ablated.trace.policies.values()
+    )
+    assert generic_active.trace.policies != generic_ablated.trace.policies
+    assert "strategy" not in recommended.trace.rules_version
+
+
+def test_strategy_registry_rejects_duplicates_and_missing_entrypoint(tmp_path: Path) -> None:
+    duplicate = CognitionContribution(
+        "duplicate",
+        "1",
+        MOU_CI,
+        lambda _context, _query: CognitionEstimate(1.0),
+    )
+    registry = StrategyRegistry()
+    registry.install(
+        StrategyPackage("a", "1", cognition=(duplicate,)),
+        digest="a" * 64,
+    )
+    registry.install(
+        StrategyPackage("b", "1", cognition=(duplicate,)),
+        digest="b" * 64,
+    )
+    with pytest.raises(StrategyContentError, match="duplicate cognition"):
+        registry.resolve()
+    bad = tmp_path / "bad_strategy.py"
+    bad.write_text("SGS_EXTENSION = None\n", encoding="utf-8")
+    with pytest.raises(StrategyLoadError, match="SGS_STRATEGY"):
+        StrategyLoader().load_source(bad)

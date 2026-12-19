@@ -9,8 +9,11 @@ from sgs.effects import Effect, UnhandledEffectError, run
 
 
 class Policy(Protocol):
-    policy_id: str
-    version: str
+    @property
+    def policy_id(self) -> str: ...
+
+    @property
+    def version(self) -> str: ...
 
     async def decide(
         self, observation: Observation, request: DecisionRequest, choice: ChoiceView

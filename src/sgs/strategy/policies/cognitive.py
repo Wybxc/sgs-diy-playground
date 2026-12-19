@@ -1,0 +1,248 @@
+"""Generic structured policy that consumes content-published cognition."""
+
+from __future__ import annotations
+
+import hashlib
+from collections import Counter
+from collections.abc import Iterable
+from dataclasses import dataclass
+from typing import Any
+
+from sgs.contracts.action import (
+    ActionView,
+    CommitCardActionView,
+    SelectCardActionView,
+    UseCardActionView,
+)
+from sgs.contracts.choice import ChoiceView, Selection
+from sgs.contracts.ids import PlayerId
+from sgs.contracts.observation import DecisionRequest, Observation
+
+from ..cognition import (
+    CardValueQuery,
+    CognitionContext,
+    CognitionContribution,
+    CognitionEngine,
+    PlayerAssessmentQuery,
+    TargetValueQuery,
+)
+from ..content import StrategyBundle
+from .structured import StructuredDevelopmentPolicy
+
+
+@dataclass(frozen=True, slots=True)
+class PolicyDecisionRationale:
+    """Policy-side explanation for one decision; never a rule fact."""
+
+    decision_id: int
+    context: str
+    choice_kind: str
+    selected_kind: str
+    selected_handle: str | None
+    covered: bool
+    sources: tuple[str, ...]
+    fallback: str | None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "decision_id": self.decision_id,
+            "context": self.context,
+            "choice_kind": self.choice_kind,
+            "selected_kind": self.selected_kind,
+            "selected_handle": self.selected_handle,
+            "covered": self.covered,
+            "sources": list(self.sources),
+            "fallback": self.fallback,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class PolicyTelemetry:
+    """In-memory policy coverage/rationale record, separate from rule traces."""
+
+    decisions: tuple[PolicyDecisionRationale, ...]
+
+    @property
+    def total_decisions(self) -> int:
+        return len(self.decisions)
+
+    @property
+    def covered_decisions(self) -> int:
+        return sum(1 for item in self.decisions if item.covered)
+
+    @property
+    def uncovered_rate(self) -> float | None:
+        if not self.decisions:
+            return None
+        return 1 - self.covered_decisions / len(self.decisions)
+
+    @property
+    def fallback_counts(self) -> dict[str, int]:
+        counts = Counter(item.fallback for item in self.decisions if item.fallback is not None)
+        return dict(sorted(counts.items()))
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "total_decisions": self.total_decisions,
+            "covered_decisions": self.covered_decisions,
+            "uncovered_rate": self.uncovered_rate,
+            "fallback_counts": self.fallback_counts,
+            "decisions": [item.to_dict() for item in self.decisions],
+        }
+
+
+class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
+    """Generic baseline whose action/option scores receive visible-skill estimates.
+
+    The policy contains no general-specific or skill-specific rules. New content
+    behavior comes from versioned ``CognitionContribution`` declarations loaded
+    into this policy's deterministic bundle; with no contributions it remains a
+    legal structured-baseline fallback and records uncovered decisions.
+    """
+
+    policy_id = "cognitive-structured"
+
+    def __init__(
+        self,
+        bundle: StrategyBundle | None = None,
+        *,
+        contributions: Iterable[CognitionContribution] | None = None,
+    ) -> None:
+        if bundle is not None and contributions is not None:
+            raise ValueError("pass either a strategy bundle or explicit contributions")
+        self._bundle = bundle
+        if contributions is not None:
+            items = tuple(contributions)
+            self._engine = CognitionEngine(items)
+            seed = hashlib.sha256()
+            for item in sorted(items, key=lambda value: value.source):
+                seed.update(f"{item.skill_id}:{item.source}".encode())
+            self._version = f"1@{seed.hexdigest()[:16]}"
+        else:
+            active = StrategyBundle() if bundle is None else bundle
+            self._engine = CognitionEngine(active.contributions)
+            self._version = f"1@{active.fingerprint[:16]}"
+        self._active_context: CognitionContext | None = None
+        self._used_sources: set[str] = set()
+        self._rationales: list[PolicyDecisionRationale] = []
+
+    @property
+    def version(self) -> str:
+        return self._version
+
+    @property
+    def telemetry(self) -> PolicyTelemetry:
+        return PolicyTelemetry(tuple(self._rationales))
+
+    @property
+    def contributions(self) -> tuple[CognitionContribution, ...]:
+        return self._engine.contributions
+
+    def _assess_score(self, query: Any) -> float:
+        context = self._active_context
+        if context is None:
+            return 0.0
+        assessment = self._engine.assess(context, query)
+        if not assessment.covered or assessment.score is None:
+            return 0.0
+        self._used_sources.update(assessment.sources)
+        return assessment.score
+
+    def _action_score(self, observation: Observation, action: ActionView) -> int:
+        base = super()._action_score(observation, action)
+        context = self._active_context
+        if context is None:
+            return base
+        delta = 0.0
+        if isinstance(action, UseCardActionView):
+            material_zone = action.materials[0].zone if action.materials else None
+            delta += self._assess_score(
+                CardValueQuery(
+                    owner=PlayerId(action.user),
+                    name=action.name,
+                    operation=action.operation,
+                    zone=material_zone,
+                    source_skill=action.source_skill,
+                )
+            )
+            for target in action.targets:
+                if target == action.user:
+                    continue
+                target_id = PlayerId(target)
+                delta += self._assess_score(
+                    TargetValueQuery(
+                        actor=PlayerId(action.user),
+                        target=target_id,
+                        action=action,
+                    )
+                )
+                delta += 0.5 * self._assess_score(
+                    PlayerAssessmentQuery(player=target_id, dimension="threat")
+                )
+                delta += 0.35 * self._assess_score(
+                    PlayerAssessmentQuery(player=target_id, dimension="growth")
+                )
+        elif isinstance(action, CommitCardActionView):
+            delta += self._assess_score(
+                CardValueQuery(
+                    owner=PlayerId(action.player),
+                    name=action.name,
+                    operation=action.operation,
+                    source_skill=action.source_skill,
+                )
+            )
+        elif isinstance(action, SelectCardActionView) and action.card is not None:
+            delta += self._assess_score(
+                CardValueQuery(
+                    owner=PlayerId(observation.observer),
+                    name=action.card.name,
+                    operation=action.intent,
+                    zone=action.zone,
+                )
+            )
+        return round(base + delta)
+
+    async def decide(
+        self,
+        observation: Observation,
+        request: DecisionRequest,
+        choice: ChoiceView,
+    ) -> Selection:
+        self._active_context = CognitionContext(observation, request.context)
+        self._used_sources = set()
+        try:
+            selection = self._select(observation, request, choice)
+        finally:
+            self._active_context = None
+        if choice.opaque_constraints and choice.kind in {"options", "subset"}:
+            fallback: str | None = "legal_completion"
+        elif (
+            choice.kind == "optional"
+            and request.context.reason.endswith("/nullify")
+            and selection.kind == "none"
+        ):
+            fallback = "baseline_nullify_decline"
+        elif not self._used_sources:
+            fallback = "no_cognitive_contribution"
+        else:
+            fallback = None
+        self._rationales.append(
+            PolicyDecisionRationale(
+                decision_id=int(request.context.decision_id),
+                context=request.context.reason,
+                choice_kind=choice.kind,
+                selected_kind=selection.kind,
+                selected_handle=selection.handle,
+                covered=bool(self._used_sources),
+                sources=tuple(sorted(self._used_sources)),
+                fallback=fallback,
+            )
+        )
+        return selection
+
+
+__all__ = [
+    "CognitiveStructuredPolicy",
+    "PolicyDecisionRationale",
+    "PolicyTelemetry",
+]

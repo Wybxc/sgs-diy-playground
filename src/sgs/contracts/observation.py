@@ -28,6 +28,8 @@ class PlayerView:
     faction: str | None = None
     own_role: str | None = None
     """Private role shown only on the observer's own ``PlayerView``."""
+    skills: tuple[str, ...] = ()
+    """Publicly visible granted skill ids in stable app-defined form."""
 
 
 @dataclass(frozen=True)

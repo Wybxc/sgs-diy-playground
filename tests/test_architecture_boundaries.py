@@ -43,7 +43,7 @@ def test_strategy_and_domain_respect_outer_layer_boundaries() -> None:
             for module in _imports(path)
         ), path
 
-    for path in sorted((SRC / "rules" / "domain").glob("*.py")):
+    for path in sorted((SRC / "rules").rglob("*.py")):
         assert not any(
             _has_prefix(module, ("sgs.strategy", "sgs.simulation", "sgs.trace"))
             for module in _imports(path)
@@ -66,12 +66,13 @@ def test_only_the_domain_interpreter_starts_the_rule_driver() -> None:
 
 
 def test_author_extensions_import_only_public_domain_sdk_and_contracts() -> None:
-    allowed = (
+    allowed_rule = (
         "sgs.contracts",
         "sgs.rules.authoring",
         "sgs.rules.domain",
         "sgs.rules.sdk",
     )
+    allowed_strategy = ("sgs.contracts", "sgs.strategy")
     forbidden_attributes = {"_engine", "_authority", "_effect_origin", "run_rule_program"}
     paths = [
         *sorted((ROOT / "generals").glob("*.py")),
@@ -79,6 +80,7 @@ def test_author_extensions_import_only_public_domain_sdk_and_contracts() -> None
     ]
     assert paths
     for path in paths:
+        allowed = allowed_strategy if path.name.endswith("_strategy.py") else allowed_rule
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
