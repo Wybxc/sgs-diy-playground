@@ -142,6 +142,16 @@ async def run_game(
                     "reason": skipped.reason,
                 },
             )
+            victory = identity_victory(runtime)
+            if victory is not None:
+                return GameLoopResult(
+                    "identity_victory",
+                    phases_played,
+                    turns_started,
+                    actions_taken,
+                    alive_players(),
+                    victory,
+                )
         if job is None:
             return GameLoopResult(
                 "scheduler_exhausted",
@@ -171,6 +181,16 @@ async def run_game(
                 summary=f"{state.players[job.player].name} enters {job.phase} phase",
                 payload=dict(payload),
             )
+            victory = identity_victory(runtime)
+            if victory is not None:
+                return GameLoopResult(
+                    "identity_victory",
+                    phases_played,
+                    turns_started,
+                    actions_taken,
+                    alive_players(),
+                    victory,
+                )
             if job.phase == PREPARE_PHASE:
                 await rules.resolve_prepare_phase(job.player)
             elif job.phase == JUDGE_PHASE:

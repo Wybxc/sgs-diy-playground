@@ -1058,3 +1058,32 @@ def test_terminal_victory_during_judgment_reveal_move_stops_before_judgment_even
     assert "judgment" not in timings and "delayed_trick.resolved" not in timings
     _assert_no_event_opened_after_victory(recorder)
     assert state.invariant_violations() == []
+
+
+def test_run_game_stops_before_phase_resolution_when_phase_start_ends_game() -> None:
+    runtime, _rules, recorder, _ids = _identity_runtime({})
+    state = runtime.state
+    runtime.change_health(P1, -4, reason="test setup")
+    runtime.scheduler = TurnScheduler(TURN_PHASES, PIDS, lambda player: state.players[player].alive)
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: event.timing == "phase.start" and event.payload.get("phase") == "prepare",
+        P1,
+    )
+
+    result = drive(runtime, run_game(runtime, max_phases=10))
+
+    assert result.stop_reason == "identity_victory"
+    assert result.phases_played == 1 and result.turns_started == 1
+    assert result.actions_taken == 0
+    assert not state.players[P1].alive
+    assert result.victory == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    timings = [event.timing for event in _events(recorder)]
+    assert "phase.end" not in timings and "cards_drawn" not in timings
+    assert "judgment" not in timings and "phase.skipped" not in timings
+    _assert_no_event_opened_after_victory(recorder)
+    assert state.invariant_violations() == []
