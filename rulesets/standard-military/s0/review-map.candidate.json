@@ -454,6 +454,46 @@
       ]
     },
     {
+      "id": "review.card.qilin-bow-timing",
+      "obligation": "card-rule:麒麟弓",
+      "constraint": "The historical baseline lists 麒麟弓's optional mount discard at 造成傷害時❷, before the victim loses health. It therefore belongs to the damage-caused timing rather than a post-damage cleanup; a lethal Slash still presents the opportunity while the target is present, and a post-health checkpoint is not equivalent.",
+      "source_locator": "bahamut-2018.3-16 sn=118 H 傷害事件（造成傷害時❷列出麒麟弓）；sn=123 裝備牌",
+      "implementation": [
+        "sgs.rules.standard_military.basic:_resolve_slash_effect",
+        "sgs.rules.standard_military.play:ClosedPlayRules._resolve_qilin_bow_mount_discard"
+      ],
+      "evidence_tests": [
+        "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_offers_and_discards_single_target_mount_after_damage"
+      ],
+      "status": "deviation_open",
+      "note": "The current production Slash path calls _resolve_qilin_bow_mount_discard after _deal_production_damage returns and the function declines once the target is dead. The cited test records this implementation's after-damage timing; it does not establish the historical timing and should not be treated as an independent expected result. A lethal Slash therefore loses the pre-deduction opportunity that sn=118 H assigns to 造成傷害時❷.",
+      "remaining": [
+        "Move the offer/mount discard into the typed pre-health damage timing with live mount and target revalidation, then revise the existing after-damage tests.",
+        "The owning basic/play files are under concurrent WIP, so this review pass recorded the deviation without editing those shared files."
+      ]
+    },
+    {
+      "id": "review.general-view-as-context-scope",
+      "obligation": "skill:std-general-09:武圣",
+      "constraint": "Historical 武圣 and 龙胆 are view-as skills for use or play; their conversion eligibility must follow the consuming use/response context rather than a blanket 'owner is not in own play phase' exclusion. In particular, another card forcing a target to use 【杀】 outside that target's turn invokes formal USE and should receive eligible converted Slash proposals, while ordinary proactive play remains restricted to the actor's play phase.",
+      "source_locator": "bahamut-2018.3-16 sn=117 專題四（武聖／龍膽列為改變使用或打出實體牌的技能）；sn=122 借刀殺人；sn=124–128 武將牌原文措辭待逐字核對",
+      "implementation": [
+        "generals.guan_yu:GuanYu.wusheng",
+        "generals.zhao_yun:ZhaoYun.longdan",
+        "sgs.rules.sdk.registry:RuleBook.virtual_cards"
+      ],
+      "evidence_tests": [
+        "tests/test_skills.py::test_wusheng_treats_red_non_slash_cards_as_slash_and_keeps_material_provenance",
+        "tests/test_standard_military_longdan_rules.py::test_longdan_not_offered_for_play_phase_conversion_outside_play_phase"
+      ],
+      "status": "deviation_open",
+      "note": "Both providers currently reject every use='play' proposal unless BoundPlayer.is_play_phase() is true. A synthetic Borrow Sword forced-use scenario outside the target's own turn receives no converted Slash offer because CardRequest maps formal USE to provider argument 'play'. The cited tests currently certify that restricted provider behavior; they are implementation expectations rather than an independent historical rule result. A trial change was reverted because two parallel-WIP tests explicitly assert that same phase-bound proposal contract.",
+      "remaining": [
+        "Add a typed view-as request context for forced/response use instead of globally removing the play-phase guard, then update the WIP-owned direct proposal tests and add a Borrow Sword forced-use regression.",
+        "Re-audit whether historical 武圣/龙胆/急救/倾国 card wording includes equipment-zone materials; current implementations scan hand only and the repository README records that gap."
+      ]
+    },
+    {
       "id": "review.card.fire-attack",
       "obligation": "card-rule:火攻",
       "constraint": "火攻 revalidates live participants after its nested nullification window, after the public reveal event before requesting a matching-suit discard, and after that discard event before fire damage; death or terminal closure stops later operations with UNAVAILABLE while preserving already completed reveal/discard facts, distinct from an alive target whose hand was emptied during nullification (NO_CARD).",
