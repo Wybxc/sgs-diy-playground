@@ -19,10 +19,10 @@ from sgs.engine.errors import DecisionRejectedError
 from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime, RuleEffectHandler
 from sgs.engine.scheduler import TurnScheduler
-from sgs.engine.state import GameState, PlayerState, ZoneKind, ZoneRef
+from sgs.engine.state import GameState, PlayerState, SkillGrant, ZoneKind, ZoneRef
 from sgs.rules.domain import RuleViolation
 from sgs.rules.identity import Role, Victory
-from sgs.rules.sdk import ContentRegistry, RuleBook
+from sgs.rules.sdk import ContentBundle, ContentRegistry, RuleBook
 from sgs.rules.standard_military import BASELINE, build_target_deck
 from sgs.rules.standard_military.identity import setup_identity_game
 from sgs.rules.standard_military.loop import GameLoopResult, run_game
@@ -55,6 +55,7 @@ class DevelopmentConfig:
     max_actions: int = 500
     roles: Mapping[PlayerId, Role] | None = None
     policy: BuiltinPolicy = "uniform"
+    generals: tuple[str, ...] | None = None
 
     def __post_init__(self) -> None:
         for label, value in (
@@ -70,6 +71,11 @@ class DevelopmentConfig:
             raise ValueError("game_id must be a non-empty string")
         if self.policy not in {"uniform", "structured"}:
             raise ValueError("policy must be 'uniform' or 'structured'")
+        if self.generals is not None:
+            if not isinstance(self.generals, tuple) or len(self.generals) != 8:
+                raise ValueError("generals must be null or a tuple of eight general names")
+            if any(not isinstance(name, str) or not name.strip() for name in self.generals):
+                raise ValueError("every assigned general name must be a non-empty string")
 
     def scenario(self) -> dict[str, Any]:
         return {
@@ -81,6 +87,7 @@ class DevelopmentConfig:
             "max_phases": self.max_phases,
             "max_actions": self.max_actions,
             "policy": self.policy,
+            "generals": None if self.generals is None else list(self.generals),
             "roles": None
             if self.roles is None
             else {
@@ -120,14 +127,40 @@ def _builtin_policy_factory(policy: BuiltinPolicy) -> PolicyFactory:
 
 
 def _runtime(
-    config: DevelopmentConfig, policies: Mapping[PlayerId, Policy], replay: TraceDocument | None
+    config: DevelopmentConfig,
+    policies: Mapping[PlayerId, Policy],
+    replay: TraceDocument | None,
+    content: ContentBundle,
 ):
-    rules = RuleBook(ContentRegistry().resolve())
+    rules = RuleBook(content)
     cards = build_target_deck()
-    players = tuple(
-        PlayerState(PlayerId(seat), f"seat-{seat}", seat, health=4, max_health=4)
-        for seat in range(1, 9)
-    )
+    if config.generals is None:
+        players = tuple(
+            PlayerState(PlayerId(seat), f"seat-{seat}", seat, health=4, max_health=4)
+            for seat in range(1, 9)
+        )
+    else:
+        assigned: list[PlayerState] = []
+        next_instance = 1
+        for seat, name in enumerate(config.generals, start=1):
+            general = content.general(name)
+            skills = []
+            for skill in general.skills:
+                skills.append(SkillGrant(next_instance, skill))
+                next_instance += 1
+            assigned.append(
+                PlayerState(
+                    PlayerId(seat),
+                    general.name,
+                    seat,
+                    health=general.max_health,
+                    max_health=general.max_health,
+                    skills=skills,
+                    faction=general.faction,
+                    gender=general.gender,
+                )
+            )
+        players = tuple(assigned)
     state = GameState(cards, players)
     state.place_new_cards(tuple(card.id for card in cards), ZoneRef(ZoneKind.DECK))
     recorder = MemoryRecorder()
@@ -179,10 +212,21 @@ def run_development_game(
     config: DevelopmentConfig,
     policy_factory: PolicyFactory | None = None,
     *,
+    content: ContentBundle | None = None,
     replay: TraceDocument | None = None,
 ) -> DevelopmentRun:
-    """Run a production-rule identity game, preserving failures as statuses."""
+    """Run a production-rule identity game, preserving failures as statuses.
 
+    ``content`` is an already-resolved immutable extension snapshot. When
+    ``config.generals`` is set, each seat receives the named compiled general,
+    its max health, faction/gender metadata and skill grants before identity
+    setup. The same content snapshot is required again for replay; its exact
+    pins are part of the recorded rules version.
+    """
+
+    if content is not None and not isinstance(content, ContentBundle):
+        raise TypeError("content must be a ContentBundle or None")
+    bundle = ContentRegistry().resolve() if content is None else content
     if replay is not None and replay.schema_version != SCHEMA_VERSION:
         raise ReplayMismatch(
             f"unsupported trace schema version {replay.schema_version}; expected {SCHEMA_VERSION}"
@@ -208,7 +252,7 @@ def run_development_game(
         or replay.scenario != config.scenario()
     ):
         raise ReplayMismatch("development replay config does not match the recorded scenario")
-    runtime, _rules, recorder, oracle, playback = _runtime(config, policies, replay)
+    runtime, _rules, recorder, oracle, playback = _runtime(config, policies, replay, bundle)
     initial_state = runtime.state.snapshot()
     if replay is not None:
         if replay.rules_version != runtime.rules_version:
@@ -283,10 +327,14 @@ def run_development_game(
 def run_development_batch(
     configs: tuple[DevelopmentConfig, ...],
     policy_factory: PolicyFactory | None = None,
+    *,
+    content: ContentBundle | None = None,
 ) -> tuple[DevelopmentRun, ...]:
     """Run each config with fresh policy instances and preserve every status."""
 
-    return tuple(run_development_game(config, policy_factory) for config in configs)
+    return tuple(
+        run_development_game(config, policy_factory, content=content) for config in configs
+    )
 
 
 __all__ = [
