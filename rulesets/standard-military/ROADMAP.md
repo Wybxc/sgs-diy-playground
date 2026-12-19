@@ -10,7 +10,7 @@
 - Trace-first 分析已可从已保存轨迹只读生成身份/座次胜率、技能漏斗、资源流、目标/响应代理、复杂度与预算/截断诊断报告，并支持外部追加指标。capped 对局会显示停止原因、阶段/行动预算利用率、最后交互事件及截止尾段阶段与决策数，不把截断冒作终局，也不直接把尾段安静判作设计缺陷。
 - 策略对照的固定种子预算探针显示：`96/300` 时 24/64 capped，`192/600` 时 3/64 capped，`384/1000` 时 64/64 正常终局且行动预算未成为瓶颈；当前开发样例默认采用 `384/1000`，原始探针范围记录在[预算敏感性报告](../../experiments/results/strategy_comparison/budget_probe.md)。
 - 已选定历史语义基线，候选义务共 130 项；规则集尚未冻结，正式覆盖 0/130，门禁 `blocked`。
-- 候选窄证据闭环已扩展至牌堆重洗、响应否定优先、动态授予生命周期、无懈链、终局吸收和伤害最终化／连环扣减六组；均不计正式覆盖，开发实验尚不能产出正式强度结论。
+- 候选窄证据闭环已扩展至牌堆重洗、响应否定优先、动态授予生命周期、无懈链、终局吸收、伤害最终化／连环扣减和濒死救援窗口／桃酒材料七组；均不计正式覆盖，开发实验尚不能产出正式强度结论。
 
 ## 工作项
 
@@ -21,7 +21,7 @@
 | S0.2 | 目标牌表、规则语义冻结 | 进行中 | 现有目标结构含 161 个物理值，当前候选义务口径须复核；完整效果、来源和例外锁定 |
 | S0.3 | 八人身份模式契约 | 进行中 | 开发运行已可用；正式设置、死亡相关流程、胜负及例外的契约和证据完整 |
 | S0.4 | 参考池能力规范冻结 | 进行中 | 确认候选内容范围、能力语义与来源，逐项对照实现 |
-| S0.5 | 结算、修正器、次数契约 | 进行中 | 六组含独立约束/反事实见证的窄证据均已扩展；牌堆耗尽平局进入生产终局与报告；正式死亡窗口、官方修正器顺序、完整次数生命周期及来源冻结仍未完成 |
+| S0.5 | 结算、修正器、次数契约 | 进行中 | 七组含独立约束/反事实见证的窄证据均已扩展；牌堆耗尽平局进入生产终局与报告；正式死亡窗口、官方修正器顺序、完整次数生命周期及来源冻结仍未完成 |
 | S0.6 | 正式实验准入 | 门禁已实现，未准入 | 按冻结 manifest 核对全部义务，绑定有效实现/测试证据与版本，真实 gate 为 admitted |
 | S1 | 共享内核及稳定作者 SDK | 主体可用 | 递归 Driver、权限、终局、显式会话、一次性提交均已落地；补齐精确用牌范围、通用移动、声明式临时能力等实际需求 |
 | S2 | 目标规则包完整结算 | 进行中 | 核对现有执行路径，补齐缺失机制与组合，不能用候选切片代替正式覆盖 |
@@ -40,7 +40,7 @@
 
 ## 证据入口
 
-- [候选证据台账](s0/review-map.candidate.json)：重点查看 `review.draw-refill`、`review.response-permission-conflict`、`review.dynamic-grant-phase-lifecycle`、`review.nullification-chain-evidence`、`review.terminal-absorption-evidence`、`review.damage-finalization-evidence`；明确各证据的窄范围。
+- [候选证据台账](s0/review-map.candidate.json)：重点查看 `review.draw-refill`、`review.response-permission-conflict`、`review.dynamic-grant-phase-lifecycle`、`review.nullification-chain-evidence`、`review.terminal-absorption-evidence`、`review.damage-finalization-evidence`、`review.dying-window-evidence`；明确各证据的窄范围。
 - [固定种子策略对照与认知消融](../../experiments/results/strategy_comparison/summary.md)；策略实现与注册见 `src/sgs/strategy/` 和 `experiments/original_designs/*_strategy.py`。
 - [正式准入规则](../../docs/coverage-gate.md)。
 - [统一解释器及架构验收](../../docs/adr/0007-unified-effect-interpreter-cutover.md)。

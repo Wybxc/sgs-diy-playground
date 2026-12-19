@@ -1700,6 +1700,115 @@
           "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
         }
       }
+    },
+    {
+      "id": "review.dying-window-evidence",
+      "obligation": "timing:dying-interruption",
+      "constraint": "Within the production basic dying path, the first rescue window starts at the current turn anchor and advances through living seats in seat order. If a committed physical Peach or self-Wine rescue leaves the target still at nonpositive health, the next window starts from that rescuer and advances only through the current turn player's predecessor without wrapping to earlier responders; repeated responders within one window are forbidden. Any living rescuer may be offered Peach, while only the dying target is offered method-2 Wine; an unrelated player's Wine is neither offered nor consumed. Each accepted rescue records a real CardUse/CardEffect, recovers exactly one health, and moves its materials from processing to discard without loss. A rescued target leaves immediately with no trailing decision, while an unrescued dying target is confirmed dead with health set to zero.",
+      "source_locator": "bahamut-2018.3-16 sn=118 N/O（瀕死獨立流程、自當前回合角色起逆時針回應；未脫離時由回應者起續至上家；死亡流程將仍為正數的體力改為零）；sn=121 桃／酒（桃法②救援瀕死角色，酒法②僅瀕死者自救）",
+      "implementation": [
+        "sgs.rules.standard_military.dying:resolve_basic_dying",
+        "sgs.rules.domain.cardrequest:request_card",
+        "sgs.rules.domain.carduse:open_committed_use",
+        "sgs.rules.domain.dying:die"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_dying_window_evidence.py::test_production_rescue_windows_restart_from_rescuer_without_wrapping",
+        "tests/test_s0_dying_window_evidence.py::test_production_rescue_peach_wine_eligibility_and_material_lifecycle",
+        "tests/test_s0_dying_window_evidence.py::test_counterfactual_dying_mutations_are_rejected_by_same_oracles",
+        "tests/test_rule_dying_response_window.py::test_rescue_restarts_at_rescuer_and_stops_at_current_players_predecessor",
+        "tests/test_standard_military_basic_rules.py::test_lethal_slash_self_wine_rescue_restores_health_and_consumes_real_card",
+        "tests/test_standard_military_basic_rules.py::test_other_rescuer_single_peach_rescues_damage_floored_at_zero_and_keeps_extra",
+        "tests/test_standard_military_basic_rules.py::test_declined_rescues_death_discards_target_cards_but_retains_attacker_peach",
+        "tests/test_rule_dying_rescue_materials.py::test_two_material_converted_rescue_records_all_materials_and_causal_frames",
+        "tests/test_rule_dying_rescue_materials.py::test_zero_material_converted_rescue_fails_before_movement_or_decision"
+      ],
+      "status": "pass_narrow",
+      "note": "The evidence module computes expected responder order and wraparound bounds from seat order and recorded accept/decline decisions without calling production dying code, then drives the production BasicCardRules/resolve_dying path. A four-seat negative-health setup observes P1/P2 declines, P3 and P4 rescues, no wrap back to P1 despite retained Peaches, and final death at zero health; a two-seat setup observes only the dying target offered Peach and then self-Wine, while the other player's Wine remains untouched and both rescue cards retain CardUse/CardEffect and material accounting. This covers vanilla physical Peach and method-2 Wine only, not rescue skills, fine-grained dying timings, or nested skill interactions.",
+      "remaining": [
+        "Skill-driven rescue, converted multi-material rescue exceptions, separated dying-enter/dying-after timings and nested dying interactions are not part of this oracle.",
+        "The historical baseline and candidate manifests remain unfrozen; this narrow pass does not admit the whole dying obligation.",
+        "Unrelated dead-player trigger and death-time skill window coverage remains tracked separately."
+      ],
+      "independent_expectations": [
+        {
+          "id": "W1",
+          "statement": "The first window starts at the current turn player's anchor and advances through living responders in seat order; the sequence of accepted rescue decisions matches the recorded rescuers."
+        },
+        {
+          "id": "W2",
+          "statement": "If a committed rescue leaves health nonpositive, the next window begins at that rescuer and strictly advances only within rescuer-through-predecessor order, never wrapping to earlier seats or asking one responder twice in one window."
+        },
+        {
+          "id": "W3",
+          "statement": "A target healed above zero exits immediately with no trailing decline or extra window; a target that exhausts the permitted windows dies and its health is set to zero."
+        },
+        {
+          "id": "M1",
+          "statement": "Only the dying target is offered method-2 Wine; another player's Wine is neither offered nor consumed, while living other rescuers remain eligible to use Peach."
+        },
+        {
+          "id": "M2",
+          "statement": "Every accepted rescue chooses a card that was actually offered and restores exactly one health point."
+        },
+        {
+          "id": "M3",
+          "statement": "Each rescue has linked CardUse/CardEffect causal records, consumes its physical materials from processing into discard without loss, and preserves unoffered cards in their owner's hand."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "WM1",
+          "mutation": "restart the next rescue window from the current turn anchor after a rescue, wrap to an earlier responder, or ask the same responder twice in one window",
+          "violates": ["W2"]
+        },
+        {
+          "id": "WM2",
+          "mutation": "record accepted decisions and rescued cards for different players or count an unaccepted decline as a rescue",
+          "violates": ["W1"]
+        },
+        {
+          "id": "WM3",
+          "mutation": "request another window/decline after the target is healed above zero, or confirm death while leaving non-zero positive health",
+          "violates": ["W3"]
+        },
+        {
+          "id": "MM1",
+          "mutation": "offer or consume another player's method-2 Wine, or lose an unoffered Wine from its owner's hand",
+          "violates": ["M1"]
+        },
+        {
+          "id": "MM2",
+          "mutation": "select a card not present in the offered rescue options or recover zero/other than one health per accepted rescue",
+          "violates": ["M2"]
+        },
+        {
+          "id": "MM3",
+          "mutation": "omit rescue CardUse/CardEffect causal links, leave consumed material in processing, or fail to settle rescue cards into discard",
+          "violates": ["M3"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_dying_window_evidence.py",
+        "oracle": "test-local responder-window segmentation/order checker and offered-selection/recovery/material checker driven by recorded decisions and public outcome facts, without calling resolve_basic_dying",
+        "counterfactual_witnesses": [
+          "restart_at_turn_anchor",
+          "wrap_to_earlier_seat",
+          "duplicate_responder_in_window",
+          "rescuer_list_mismatch",
+          "trailing_decision_after_rescue",
+          "nonzero_dying_death_health",
+          "other_player_wine",
+          "invalid_selected_card",
+          "missing_recovery",
+          "missing_causal_or_discard_settlement"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     }
   ],
   "open_issues": [
