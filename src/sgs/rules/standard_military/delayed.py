@@ -66,6 +66,7 @@ from sgs.rules.domain import (
     describe,
 )
 from sgs.rules.domain.context_profiles import settlement_is_closed
+from sgs.rules.domain.judgment import perform_judgment_result
 
 from .play import ClosedPlayRules
 from .tricks import NullificationUse, resolve_nullification
@@ -629,7 +630,27 @@ async def resolve_delayed_trick_judgment(
             moved_to=moved_to,
             nullifications=nullifications,
         )
-    judgment = await rules.context.judge(player, reason=f"【{spec.name}】判定")
+    judgment_result = await perform_judgment_result(
+        rules.context,
+        player,
+        reason=f"【{spec.name}】判定",
+    )
+    if not judgment_result.revealed:
+        return DelayedTrickResolution(
+            card=card,
+            name=spec.name,
+            player=player,
+            judgment=None,
+            judgment_suit=None,
+            judgment_rank=None,
+            skipped_phase=None,
+            skipped_phase_id=None,
+            nullifications=nullifications,
+        )
+    judgment = judgment_result.card
+    if judgment is None:  # pragma: no cover - revealed implies a concrete card
+        msg = f"{spec.name} judgment was revealed without a card"
+        raise rules.violation(msg)
     if settlement_is_closed(rules.runtime):
         return DelayedTrickResolution(
             card=card,

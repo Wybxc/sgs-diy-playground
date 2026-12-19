@@ -5,7 +5,9 @@ from __future__ import annotations
 from sgs.contracts.trace import EventRecord
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.identity import Victory, VictoryReason, WinningSide
+from sgs.rules.standard_military.delayed import INDULGENCE
 from sgs.rules.standard_military.identity import identity_victory
+from sgs.rules.standard_military.phases import TurnPhaseRules
 from sgs.rules.standard_military.tricks import IRON_CHAIN, TrickCardRules
 from sgs.trace.recorder import MemoryRecorder
 from tests.helpers import drive, enter_play
@@ -118,5 +120,45 @@ def test_terminal_victory_during_refill_move_stops_before_actual_draw() -> None:
         VictoryReason.REBELS_ON_LORD_DEATH,
     )
     assert "cards_drawn" not in [event.timing for event in _events(recorder)]
+    _assert_no_event_opened_after_victory(recorder)
+    assert state.invariant_violations() == []
+
+
+def test_terminal_victory_during_judgment_refill_stops_before_reveal() -> None:
+    runtime, _rules, recorder, _ids = _identity_runtime({})
+    state = runtime.state
+    indulgence = next(
+        card
+        for card in state.cards_in(ZoneRef(ZoneKind.DECK))
+        if state.cards[card].name == INDULGENCE
+    )
+    state.move_cards((indulgence,), ZoneRef(ZoneKind.JUDGE, P1))
+    remaining_deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    state.move_cards(remaining_deck, ZoneRef(ZoneKind.DISCARD))
+    runtime.change_health(P1, -4, reason="test setup")
+    runtime.set_phase_context(1, P1, "judge")
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: (
+            event.timing == "cards_moved" and event.payload.get("reason") == "弃牌堆洗回牌堆"
+        ),
+        P1,
+    )
+
+    outcome = drive(runtime, TurnPhaseRules(runtime).resolve_judge_phase(P1))
+
+    assert outcome.judged == (indulgence,)
+    [resolution] = outcome.resolutions
+    assert resolution.judgment is None
+    assert resolution.judgment_suit is None and resolution.judgment_rank is None
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (indulgence,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    assert len(state.cards_in(ZoneRef(ZoneKind.DECK))) == len(remaining_deck)
+    assert identity_victory(runtime) == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
+    assert "judgment" not in [event.timing for event in _events(recorder)]
     _assert_no_event_opened_after_victory(recorder)
     assert state.invariant_violations() == []

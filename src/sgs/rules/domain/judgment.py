@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from sgs.contracts.ids import PlayerId, SkillId
@@ -18,14 +19,22 @@ if TYPE_CHECKING:
 PROCESSING = ZoneRef(ZoneKind.PROCESSING)
 
 
-async def perform_judgment(
+@dataclass(frozen=True, slots=True)
+class JudgmentResult:
+    """Observed judgment card and whether it was actually revealed."""
+
+    card: Card | None
+    revealed: bool
+
+
+async def perform_judgment_result(
     ctx: RuleContext,
     player: PlayerId,
     *,
     reason: str,
     source_skill: SkillId | None = None,
-) -> Card:
-    """Reveal the top card as a judgment, announce it, then discard it."""
+) -> JudgmentResult:
+    """Run the judgment operation and distinguish refill closure from reveal."""
 
     engine = ctx._engine
     state = engine.state
@@ -34,8 +43,16 @@ async def perform_judgment(
         raise RuleViolation(msg)
     with ctx.resolutions.frame("judgment"):
         await ensure_deck_has_card(ctx, source_skill=source_skill)
-        card_id = state.cards_in(DECK)[0]
+        deck = state.cards_in(DECK)
+        if not deck:
+            if settlement_is_closed(engine):
+                return JudgmentResult(None, False)
+            msg = "judgment requires a draw-pile card after refill"
+            raise RuleViolation(msg)
+        card_id = deck[0]
         card = state.cards[card_id]
+        if settlement_is_closed(engine):
+            return JudgmentResult(card, False)
         await engine.move_cards(
             (card_id,),
             PROCESSING,
@@ -45,7 +62,7 @@ async def perform_judgment(
             placement="append",
         )
         if settlement_is_closed(engine):
-            return card
+            return JudgmentResult(card, True)
         await engine.dispatch(
             "judgment",
             actor=player,
@@ -64,7 +81,7 @@ async def perform_judgment(
             },
         )
         if settlement_is_closed(engine):
-            return card
+            return JudgmentResult(card, True)
         await engine.move_cards(
             (card_id,),
             DISCARD,
@@ -73,4 +90,25 @@ async def perform_judgment(
             source_skill=source_skill,
             placement="append",
         )
-        return card
+        return JudgmentResult(card, True)
+
+
+async def perform_judgment(
+    ctx: RuleContext,
+    player: PlayerId,
+    *,
+    reason: str,
+    source_skill: SkillId | None = None,
+) -> Card:
+    """Reveal the top card as a judgment, announce it, then discard it."""
+
+    result = await perform_judgment_result(
+        ctx,
+        player,
+        reason=reason,
+        source_skill=source_skill,
+    )
+    if result.card is None:
+        msg = "judgment ended before a card could be determined"
+        raise RuleViolation(msg)
+    return result.card
