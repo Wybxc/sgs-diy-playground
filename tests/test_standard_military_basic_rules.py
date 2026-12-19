@@ -16,6 +16,7 @@ from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import EventRecord
+from sgs.engine.errors import DecisionRejectedError
 from sgs.engine.events import GameEvent, TriggerInvocation, TriggerSource
 from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
@@ -322,10 +323,54 @@ def test_two_material_converted_slash_plans_purely_and_uses_shared_executor() ->
     execution = drive(runtime, use_card(rules, request))
 
     assert execution.committed.logical.materials == (first, second)
+    assert execution.committed.logical.source_skill == skill
+    assert execution.committed.logical.source_instance == 1
     assert execution.outcome.status is BasicUseStatus.DAMAGED
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (first, second)
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
     assert state.players[P2].health == 3
+    assert state.invariant_violations() == []
+
+
+def test_failed_two_material_slash_keeps_commit_cost_and_reports_failure() -> None:
+    skill = SkillId("test.synthetic.failed-two-material-slash")
+
+    def invalid_evade(
+        _observation: Observation, _request: DecisionRequest, _choice: ChoiceView
+    ) -> Selection:
+        return Selection("some", items=(Selection("option", handle="stale-handle"),))
+
+    runtime, rules, recorder, ids = _runtime(
+        {1: (SLASH, WINE), 2: (EVADE,)},
+        policies={P2: ScriptedPolicy(invalid_evade)},
+    )
+    state = runtime.state
+    first, second = ids[1]
+    state.players[P1].skills.append(SkillGrant(1, skill))
+    rulebook = runtime.triggers
+    assert isinstance(rulebook, RuleBook)
+    rulebook.skills[skill] = SkillDef(skill, "合成两材料失败测试")
+    runtime.triggers = _TwoMaterialConversionSource((first, second), skill, name=SLASH, use="play")
+    enter_play(runtime, 1, 1)
+    request = UseCardRequest(
+        user=P1,
+        name=SLASH,
+        materials=(first, second),
+        targets=(P2,),
+        source_skill=skill,
+        source_instance=1,
+        reason="test/failing-two-material-slash",
+    )
+
+    with pytest.raises(DecisionRejectedError):
+        drive(runtime, use_card(rules, request))
+
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (first, second)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    assert _mark_value(state.marks, P1, "slash_used") == 1
+    [committed] = [event for event in _events(recorder) if event.timing == "card_committed"]
+    assert committed.source_skill == skill
+    assert committed.payload["materials"] == [int(first), int(second)]
     assert state.invariant_violations() == []
 
 
