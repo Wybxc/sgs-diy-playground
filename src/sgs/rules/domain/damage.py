@@ -328,6 +328,7 @@ async def deal_damage(
     applied = {
         "dealt": 0,
         "prevented": False,
+        "hp_before": hp_before,
         "hp_after_application": hp_before,
         "hp_reduced": 0,
     }
@@ -341,6 +342,9 @@ async def deal_damage(
             msg = "damage.before window is missing its editor"
             raise RuleViolation(msg)
         window.close()  # all before-window listeners ran; core settlement is now read-only
+        health_after_window = engine.player(target).health
+        applied["hp_before"] = health_after_window
+        applied["hp_after_application"] = health_after_window
         if settlement_is_closed(engine):
             return
         current = window.proposal
@@ -386,6 +390,7 @@ async def deal_damage(
                 return
         applied["dealt"] = actual
         health_before_deduction = engine.player(target).health
+        applied["hp_before"] = health_before_deduction
         # Historical baseline J and footnote 31: damage may have a final value
         # larger than current health, but HP deduction hides at most the
         # currently exposed magatama, flooring the resulting health at zero.
@@ -434,7 +439,7 @@ async def deal_damage(
             dealt=int(applied["dealt"]),
             prevented=bool(applied["prevented"]),
             nature=nature,
-            hp_before=hp_before,
+            hp_before=int(applied["hp_before"]),
             hp_after_application=int(applied["hp_after_application"]),
             hp_after_resolution=engine.player(target).health,
             alive_after_resolution=ctx.is_alive(target),

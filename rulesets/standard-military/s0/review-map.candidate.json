@@ -269,7 +269,7 @@
     {
       "id": "review.damage-windows",
       "obligation": "timing:damage-windows",
-      "constraint": "Damage proposal edits/prevention precede final amount determination; armor increments then caps apply to the finalized instance; damage.finalized follows final determination; the final value may exceed current health while HP deduction floors at zero; damage.after is emitted after dying for nonterminal death but not after terminal victory. Terminal closure during the before window, finalizer, or pre-deduction hook stops HP application, dying and later damage events.",
+      "constraint": "Damage proposal edits/prevention precede final amount determination; armor increments then caps apply to the finalized instance; damage.finalized follows final determination; the final value may exceed current health while HP deduction floors at zero; damage.after is emitted after dying for nonterminal death but not after terminal victory. Terminal closure during the before window, finalizer, or pre-deduction hook stops HP application, dying and later damage events. DamageOutcome.hp_before is read after the editable before window and immediately before actual HP deduction, preserving hp_before - hp_reduced == hp_after_application even if a listener changed health.",
       "source_locator": "bahamut-2018.3-16 sn=118 H/J/O 與 sn=120 脚注 31；sn=123 藤甲/白銀獅子/青釭劍",
       "implementation": [
         "sgs.rules.domain.damage:deal_damage",
@@ -282,6 +282,7 @@
         "tests/test_rule_armor_order.py::test_disabled_armor_stays_disabled_through_finalization_then_revokes",
         "tests/test_rule_armor_order.py::test_before_window_prevention_skips_armor_increment_and_chain_reset",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_damage_before_window_stops_hp_application",
+        "tests/test_rule_damage_before_health.py::test_damage_outcome_hp_before_reflects_health_changed_in_before_window",
         "tests/test_rule_chain_semantics.py::test_chain_uses_turn_order_and_resets_before_dying_or_after_windows",
         "tests/test_rule_effects.py::test_qinggang_trace_and_revocation_at_damage_finalization_before_after_window",
         "tests/test_rule_damage_health_floor.py::test_production_damage_above_current_health_floors_at_zero_and_needs_one_peach"
