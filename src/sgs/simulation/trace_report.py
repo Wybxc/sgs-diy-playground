@@ -293,11 +293,16 @@ def _proportion_row(
     *,
     censored_samples: int = 0,
     draw_samples: int = 0,
+    baseline_rate: float | None = None,
 ) -> dict[str, Any]:
+    win_rate = successes / total if total else None
     return {
         "wins": successes,
         "terminal_samples": total,
-        "win_rate": successes / total if total else None,
+        "win_rate": win_rate,
+        "marginal_win_rate": (
+            None if win_rate is None or baseline_rate is None else win_rate - baseline_rate
+        ),
         "wilson_95": _wilson_interval(successes, total),
         "censored_samples_excluded": censored_samples,
         "draw_samples_excluded": draw_samples,
@@ -980,6 +985,10 @@ def _win_rate_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
                 by_seat[str(seat)]["wins"] += win
                 by_general[general]["wins"] += win
 
+    pooled_seat_wins = sum(counts["wins"] for counts in by_seat.values())
+    pooled_seat_samples = sum(counts["terminal"] for counts in by_seat.values())
+    pooled_seat_rate = pooled_seat_wins / pooled_seat_samples if pooled_seat_samples else None
+
     def rows(counter_map: dict[str, Counter[str]]) -> dict[str, Any]:
         return {
             key: _proportion_row(
@@ -987,6 +996,7 @@ def _win_rate_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
                 counts["terminal"],
                 censored_samples=counts["capped"],
                 draw_samples=counts["draw"],
+                baseline_rate=pooled_seat_rate,
             )
             for key, counts in sorted(counter_map.items())
         }
@@ -1001,6 +1011,15 @@ def _win_rate_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
         "by_role": rows(by_role),
         "by_seat": rows(by_seat),
         "by_general": rows(by_general),
+        "marginal_baseline": {
+            "pooled_seat_wins": pooled_seat_wins,
+            "pooled_seat_terminal_samples": pooled_seat_samples,
+            "win_rate": pooled_seat_rate,
+            "definition": (
+                "pooled seat-level win rate across decisive terminal runs; each seat in a "
+                "decisive terminal run contributes one win or loss observation"
+            ),
+        },
         "win_rate_basis": (
             "decisive terminal development runs only; victory.winners includes winning "
             "side seats and draw terminals are excluded separately"
@@ -1593,8 +1612,12 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
             "",
             "## 身份与座次胜率（仅正常终局；Wilson 95%）",
             "",
-            "| 分层 | 键 | 胜场 | 决胜终局样本 | 胜率 | 95% 区间 | capped 排除 | 平局排除 |",
-            "| --- | --- | ---: | ---: | ---: | --- | ---: | ---: |",
+            f"- 边际胜率基线：{report['win_rates']['marginal_baseline']['definition']}；"
+            f"基线值 {report['win_rates']['marginal_baseline']['win_rate']}。",
+            "",
+            "| 分层 | 键 | 胜场 | 决胜终局样本 | 胜率 | 边际胜率 | 95% 区间 | "
+            "capped 排除 | 平局排除 |",
+            "| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |",
         ]
     )
     for layer_name, layer_key in (
@@ -1606,9 +1629,12 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
             lo_hi = row["wilson_95"]
             interval = f"{lo_hi[0]:.3f}–{lo_hi[1]:.3f}" if lo_hi else "不可用"
             rate = "不可用" if row["win_rate"] is None else f"{row['win_rate']:.3f}"
+            marginal = (
+                "不可用" if row["marginal_win_rate"] is None else f"{row['marginal_win_rate']:+.3f}"
+            )
             lines.append(
                 f"| {layer_name} | {key} | {row['wins']} | {row['terminal_samples']} | "
-                f"{rate} | {interval} | {row['censored_samples_excluded']} | "
+                f"{rate} | {marginal} | {interval} | {row['censored_samples_excluded']} | "
                 f"{row['draw_samples_excluded']} |"
             )
     lines.extend(["", "## 技能漏斗", ""])

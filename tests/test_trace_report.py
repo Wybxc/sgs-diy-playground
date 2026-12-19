@@ -146,14 +146,30 @@ def test_trace_report_separates_terminal_capped_and_failed_win_rate_denominators
     assert lord["wins"] == 1
     assert lord["terminal_samples"] == 2
     assert lord["win_rate"] == 0.5
+    assert lord["marginal_win_rate"] == pytest.approx(0.5 - 7 / 16)
     assert lord["censored_samples_excluded"] == 1
     interval = lord["wilson_95"]
     assert interval is not None and 0.0 < interval[0] < 0.5 < interval[1] < 1.0
     assert report["win_rates"]["by_seat"]["1"]["win_rate"] == 0.5
+    assert report["win_rates"]["by_seat"]["1"]["marginal_win_rate"] == pytest.approx(1 / 16)
     assert report["win_rates"]["by_seat"]["4"]["win_rate"] == 0.5
+    assert report["win_rates"]["by_seat"]["8"]["marginal_win_rate"] == pytest.approx(-7 / 16)
+    assert report["win_rates"]["marginal_baseline"] == {
+        "pooled_seat_wins": 7,
+        "pooled_seat_terminal_samples": 16,
+        "win_rate": 0.4375,
+        "definition": (
+            "pooled seat-level win rate across decisive terminal runs; each seat in a "
+            "decisive terminal run contributes one win or loss observation"
+        ),
+    }
     assert report["survival"]["terminal_alive_by_general"]["G1"]["alive_rate"] == 0.5
     assert report["survival"]["capped_final_alive_by_general"]["G1"]["alive_rate"] == 1.0
     assert report["survival"]["capped_final_alive_by_general"]["G8"]["alive_rate"] == 0.0
+    markdown = render_trace_report_markdown(report)
+    assert "边际胜率基线" in markdown
+    assert "| 分层 | 键 | 胜场 | 决胜终局样本 | 胜率 | 边际胜率 |" in markdown
+    assert "+0.062" in markdown
 
 
 def test_trace_report_never_grants_formal_admission_from_trace_headers() -> None:

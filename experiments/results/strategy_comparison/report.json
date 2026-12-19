@@ -947,6 +947,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.21875,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -958,6 +959,7 @@
               "wins": 4,
               "terminal_samples": 16,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.21875,
               "wilson_95": [
                 0.10182067491213048,
                 0.49498316535508774
@@ -969,6 +971,7 @@
               "wins": 24,
               "terminal_samples": 32,
               "win_rate": 0.75,
+              "marginal_win_rate": 0.28125,
               "wilson_95": [
                 0.5789344100575552,
                 0.8674759908149096
@@ -980,6 +983,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.46875,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -993,6 +997,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.21875,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -1004,6 +1009,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.21875,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -1015,6 +1021,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.21875,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -1026,6 +1033,7 @@
               "wins": 6,
               "terminal_samples": 8,
               "win_rate": 0.75,
+              "marginal_win_rate": 0.28125,
               "wilson_95": [
                 0.40927543031016883,
                 0.9285207872478909
@@ -1037,6 +1045,7 @@
               "wins": 6,
               "terminal_samples": 8,
               "win_rate": 0.75,
+              "marginal_win_rate": 0.28125,
               "wilson_95": [
                 0.40927543031016883,
                 0.9285207872478909
@@ -1048,6 +1057,7 @@
               "wins": 6,
               "terminal_samples": 8,
               "win_rate": 0.75,
+              "marginal_win_rate": 0.28125,
               "wilson_95": [
                 0.40927543031016883,
                 0.9285207872478909
@@ -1059,6 +1069,7 @@
               "wins": 6,
               "terminal_samples": 8,
               "win_rate": 0.75,
+              "marginal_win_rate": 0.28125,
               "wilson_95": [
                 0.40927543031016883,
                 0.9285207872478909
@@ -1070,6 +1081,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.46875,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -1083,6 +1095,7 @@
               "wins": 30,
               "terminal_samples": 64,
               "win_rate": 0.46875,
+              "marginal_win_rate": 0.0,
               "wilson_95": [
                 0.35175987425176036,
                 0.5892791294852899
@@ -1090,6 +1103,12 @@
               "censored_samples_excluded": 0,
               "draw_samples_excluded": 0
             }
+          },
+          "marginal_baseline": {
+            "pooled_seat_wins": 30,
+            "pooled_seat_terminal_samples": 64,
+            "win_rate": 0.46875,
+            "definition": "pooled seat-level win rate across decisive terminal runs; each seat in a decisive terminal run contributes one win or loss observation"
           },
           "win_rate_basis": "decisive terminal development runs only; victory.winners includes winning side seats and draw terminals are excluded separately",
           "censored_policy": "capped, failed and draw-terminal runs are excluded from win-rate denominators"
@@ -5395,6 +5414,7 @@
               "wins": 5,
               "terminal_samples": 8,
               "win_rate": 0.625,
+              "marginal_win_rate": 0.25,
               "wilson_95": [
                 0.30574239460262737,
                 0.8631557141764026
@@ -5406,6 +5426,7 @@
               "wins": 10,
               "terminal_samples": 16,
               "win_rate": 0.625,
+              "marginal_win_rate": 0.25,
               "wilson_95": [
                 0.38641040545502714,
                 0.8151876744113636
@@ -5417,6 +5438,7 @@
               "wins": 8,
               "terminal_samples": 32,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.125,
               "wilson_95": [
                 0.1325240091850904,
                 0.4210655899424448
@@ -5428,6 +5450,7 @@
               "wins": 1,
               "terminal_samples": 8,
               "win_rate": 0.125,
+              "marginal_win_rate": -0.25,
               "wilson_95": [
                 0.02241749145005667,
                 0.4708881822128535
@@ -5441,6 +5464,7 @@
               "wins": 5,
               "terminal_samples": 8,
               "win_rate": 0.625,
+              "marginal_win_rate": 0.25,
               "wilson_95": [
                 0.30574239460262737,
                 0.8631557141764026
@@ -5452,6 +5476,7 @@
               "wins": 5,
               "terminal_samples": 8,
               "win_rate": 0.625,
+              "marginal_win_rate": 0.25,
               "wilson_95": [
                 0.30574239460262737,
                 0.8631557141764026
@@ -5463,6 +5488,7 @@
               "wins": 5,
               "terminal_samples": 8,
               "win_rate": 0.625,
+              "marginal_win_rate": 0.25,
               "wilson_95": [
                 0.30574239460262737,
                 0.8631557141764026
@@ -5474,6 +5500,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.125,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -5485,6 +5512,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.125,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -5496,6 +5524,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.125,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -5507,6 +5536,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.125,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -5518,6 +5548,7 @@
               "wins": 1,
               "terminal_samples": 8,
               "win_rate": 0.125,
+              "marginal_win_rate": -0.25,
               "wilson_95": [
                 0.02241749145005667,
                 0.4708881822128535
@@ -5531,6 +5562,7 @@
               "wins": 24,
               "terminal_samples": 64,
               "win_rate": 0.375,
+              "marginal_win_rate": 0.0,
               "wilson_95": [
                 0.2666598017882464,
                 0.497496213159955
@@ -5538,6 +5570,12 @@
               "censored_samples_excluded": 0,
               "draw_samples_excluded": 0
             }
+          },
+          "marginal_baseline": {
+            "pooled_seat_wins": 24,
+            "pooled_seat_terminal_samples": 64,
+            "win_rate": 0.375,
+            "definition": "pooled seat-level win rate across decisive terminal runs; each seat in a decisive terminal run contributes one win or loss observation"
           },
           "win_rate_basis": "decisive terminal development runs only; victory.winners includes winning side seats and draw terminals are excluded separately",
           "censored_policy": "capped, failed and draw-terminal runs are excluded from win-rate denominators"
@@ -15238,6 +15276,7 @@
               "wins": 5,
               "terminal_samples": 8,
               "win_rate": 0.625,
+              "marginal_win_rate": 0.25,
               "wilson_95": [
                 0.30574239460262737,
                 0.8631557141764026
@@ -15249,6 +15288,7 @@
               "wins": 10,
               "terminal_samples": 16,
               "win_rate": 0.625,
+              "marginal_win_rate": 0.25,
               "wilson_95": [
                 0.38641040545502714,
                 0.8151876744113636
@@ -15260,6 +15300,7 @@
               "wins": 8,
               "terminal_samples": 32,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.125,
               "wilson_95": [
                 0.1325240091850904,
                 0.4210655899424448
@@ -15271,6 +15312,7 @@
               "wins": 1,
               "terminal_samples": 8,
               "win_rate": 0.125,
+              "marginal_win_rate": -0.25,
               "wilson_95": [
                 0.02241749145005667,
                 0.4708881822128535
@@ -15284,6 +15326,7 @@
               "wins": 5,
               "terminal_samples": 8,
               "win_rate": 0.625,
+              "marginal_win_rate": 0.25,
               "wilson_95": [
                 0.30574239460262737,
                 0.8631557141764026
@@ -15295,6 +15338,7 @@
               "wins": 5,
               "terminal_samples": 8,
               "win_rate": 0.625,
+              "marginal_win_rate": 0.25,
               "wilson_95": [
                 0.30574239460262737,
                 0.8631557141764026
@@ -15306,6 +15350,7 @@
               "wins": 5,
               "terminal_samples": 8,
               "win_rate": 0.625,
+              "marginal_win_rate": 0.25,
               "wilson_95": [
                 0.30574239460262737,
                 0.8631557141764026
@@ -15317,6 +15362,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.125,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -15328,6 +15374,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.125,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -15339,6 +15386,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.125,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -15350,6 +15398,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.125,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -15361,6 +15410,7 @@
               "wins": 1,
               "terminal_samples": 8,
               "win_rate": 0.125,
+              "marginal_win_rate": -0.25,
               "wilson_95": [
                 0.02241749145005667,
                 0.4708881822128535
@@ -15374,6 +15424,7 @@
               "wins": 24,
               "terminal_samples": 64,
               "win_rate": 0.375,
+              "marginal_win_rate": 0.0,
               "wilson_95": [
                 0.2666598017882464,
                 0.497496213159955
@@ -15381,6 +15432,12 @@
               "censored_samples_excluded": 0,
               "draw_samples_excluded": 0
             }
+          },
+          "marginal_baseline": {
+            "pooled_seat_wins": 24,
+            "pooled_seat_terminal_samples": 64,
+            "win_rate": 0.375,
+            "definition": "pooled seat-level win rate across decisive terminal runs; each seat in a decisive terminal run contributes one win or loss observation"
           },
           "win_rate_basis": "decisive terminal development runs only; victory.winners includes winning side seats and draw terminals are excluded separately",
           "censored_policy": "capped, failed and draw-terminal runs are excluded from win-rate denominators"
@@ -25781,6 +25838,7 @@
               "wins": 4,
               "terminal_samples": 8,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.15625,
               "wilson_95": [
                 0.21521606221387757,
                 0.7847839377861224
@@ -25792,6 +25850,7 @@
               "wins": 8,
               "terminal_samples": 16,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.15625,
               "wilson_95": [
                 0.27999563610326017,
                 0.7200043638967398
@@ -25803,6 +25862,7 @@
               "wins": 8,
               "terminal_samples": 32,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.09375,
               "wilson_95": [
                 0.1325240091850904,
                 0.4210655899424448
@@ -25814,6 +25874,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.09375,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -25827,6 +25888,7 @@
               "wins": 4,
               "terminal_samples": 8,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.15625,
               "wilson_95": [
                 0.21521606221387757,
                 0.7847839377861224
@@ -25838,6 +25900,7 @@
               "wins": 4,
               "terminal_samples": 8,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.15625,
               "wilson_95": [
                 0.21521606221387757,
                 0.7847839377861224
@@ -25849,6 +25912,7 @@
               "wins": 4,
               "terminal_samples": 8,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.15625,
               "wilson_95": [
                 0.21521606221387757,
                 0.7847839377861224
@@ -25860,6 +25924,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.09375,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -25871,6 +25936,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.09375,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -25882,6 +25948,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.09375,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -25893,6 +25960,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.09375,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -25904,6 +25972,7 @@
               "wins": 2,
               "terminal_samples": 8,
               "win_rate": 0.25,
+              "marginal_win_rate": -0.09375,
               "wilson_95": [
                 0.071479212752109,
                 0.5907245696898311
@@ -25917,6 +25986,7 @@
               "wins": 22,
               "terminal_samples": 64,
               "win_rate": 0.34375,
+              "marginal_win_rate": 0.0,
               "wilson_95": [
                 0.23923142078443355,
                 0.46596359790081815
@@ -25924,6 +25994,12 @@
               "censored_samples_excluded": 0,
               "draw_samples_excluded": 0
             }
+          },
+          "marginal_baseline": {
+            "pooled_seat_wins": 22,
+            "pooled_seat_terminal_samples": 64,
+            "win_rate": 0.34375,
+            "definition": "pooled seat-level win rate across decisive terminal runs; each seat in a decisive terminal run contributes one win or loss observation"
           },
           "win_rate_basis": "decisive terminal development runs only; victory.winners includes winning side seats and draw terminals are excluded separately",
           "censored_policy": "capped, failed and draw-terminal runs are excluded from win-rate denominators"
@@ -36713,6 +36789,7 @@
               "wins": 4,
               "terminal_samples": 8,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.0625,
               "wilson_95": [
                 0.21521606221387757,
                 0.7847839377861224
@@ -36724,6 +36801,7 @@
               "wins": 8,
               "terminal_samples": 16,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.0625,
               "wilson_95": [
                 0.27999563610326017,
                 0.7200043638967398
@@ -36735,6 +36813,7 @@
               "wins": 16,
               "terminal_samples": 32,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.0625,
               "wilson_95": [
                 0.33630882869327483,
                 0.6636911713067252
@@ -36746,6 +36825,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.4375,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -36759,6 +36839,7 @@
               "wins": 4,
               "terminal_samples": 8,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.0625,
               "wilson_95": [
                 0.21521606221387757,
                 0.7847839377861224
@@ -36770,6 +36851,7 @@
               "wins": 4,
               "terminal_samples": 8,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.0625,
               "wilson_95": [
                 0.21521606221387757,
                 0.7847839377861224
@@ -36781,6 +36863,7 @@
               "wins": 4,
               "terminal_samples": 8,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.0625,
               "wilson_95": [
                 0.21521606221387757,
                 0.7847839377861224
@@ -36792,6 +36875,7 @@
               "wins": 4,
               "terminal_samples": 8,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.0625,
               "wilson_95": [
                 0.21521606221387757,
                 0.7847839377861224
@@ -36803,6 +36887,7 @@
               "wins": 4,
               "terminal_samples": 8,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.0625,
               "wilson_95": [
                 0.21521606221387757,
                 0.7847839377861224
@@ -36814,6 +36899,7 @@
               "wins": 4,
               "terminal_samples": 8,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.0625,
               "wilson_95": [
                 0.21521606221387757,
                 0.7847839377861224
@@ -36825,6 +36911,7 @@
               "wins": 4,
               "terminal_samples": 8,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.0625,
               "wilson_95": [
                 0.21521606221387757,
                 0.7847839377861224
@@ -36836,6 +36923,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.4375,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -36849,6 +36937,7 @@
               "wins": 28,
               "terminal_samples": 64,
               "win_rate": 0.4375,
+              "marginal_win_rate": 0.0,
               "wilson_95": [
                 0.3229400970440308,
                 0.5591379104300699
@@ -36856,6 +36945,12 @@
               "censored_samples_excluded": 0,
               "draw_samples_excluded": 0
             }
+          },
+          "marginal_baseline": {
+            "pooled_seat_wins": 28,
+            "pooled_seat_terminal_samples": 64,
+            "win_rate": 0.4375,
+            "definition": "pooled seat-level win rate across decisive terminal runs; each seat in a decisive terminal run contributes one win or loss observation"
           },
           "win_rate_basis": "decisive terminal development runs only; victory.winners includes winning side seats and draw terminals are excluded separately",
           "censored_policy": "capped, failed and draw-terminal runs are excluded from win-rate denominators"
@@ -46509,6 +46604,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -46520,6 +46616,7 @@
               "wins": 0,
               "terminal_samples": 16,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.1936076805344365
@@ -46531,6 +46628,7 @@
               "wins": 32,
               "terminal_samples": 32,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.8928208017449293,
                 1.0
@@ -46542,6 +46640,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -46555,6 +46654,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -46566,6 +46666,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -46577,6 +46678,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -46588,6 +46690,7 @@
               "wins": 8,
               "terminal_samples": 8,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.6755924351161198,
                 1.0
@@ -46599,6 +46702,7 @@
               "wins": 8,
               "terminal_samples": 8,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.6755924351161198,
                 1.0
@@ -46610,6 +46714,7 @@
               "wins": 8,
               "terminal_samples": 8,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.6755924351161198,
                 1.0
@@ -46621,6 +46726,7 @@
               "wins": 8,
               "terminal_samples": 8,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.6755924351161198,
                 1.0
@@ -46632,6 +46738,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -46645,6 +46752,7 @@
               "wins": 32,
               "terminal_samples": 64,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.0,
               "wilson_95": [
                 0.3810209474394701,
                 0.6189790525605299
@@ -46652,6 +46760,12 @@
               "censored_samples_excluded": 0,
               "draw_samples_excluded": 0
             }
+          },
+          "marginal_baseline": {
+            "pooled_seat_wins": 32,
+            "pooled_seat_terminal_samples": 64,
+            "win_rate": 0.5,
+            "definition": "pooled seat-level win rate across decisive terminal runs; each seat in a decisive terminal run contributes one win or loss observation"
           },
           "win_rate_basis": "decisive terminal development runs only; victory.winners includes winning side seats and draw terminals are excluded separately",
           "censored_policy": "capped, failed and draw-terminal runs are excluded from win-rate denominators"
@@ -56299,6 +56413,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -56310,6 +56425,7 @@
               "wins": 0,
               "terminal_samples": 16,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.1936076805344365
@@ -56321,6 +56437,7 @@
               "wins": 32,
               "terminal_samples": 32,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.8928208017449293,
                 1.0
@@ -56332,6 +56449,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -56345,6 +56463,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -56356,6 +56475,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -56367,6 +56487,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -56378,6 +56499,7 @@
               "wins": 8,
               "terminal_samples": 8,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.6755924351161198,
                 1.0
@@ -56389,6 +56511,7 @@
               "wins": 8,
               "terminal_samples": 8,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.6755924351161198,
                 1.0
@@ -56400,6 +56523,7 @@
               "wins": 8,
               "terminal_samples": 8,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.6755924351161198,
                 1.0
@@ -56411,6 +56535,7 @@
               "wins": 8,
               "terminal_samples": 8,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.6755924351161198,
                 1.0
@@ -56422,6 +56547,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -56435,6 +56561,7 @@
               "wins": 32,
               "terminal_samples": 64,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.0,
               "wilson_95": [
                 0.3810209474394701,
                 0.6189790525605299
@@ -56442,6 +56569,12 @@
               "censored_samples_excluded": 0,
               "draw_samples_excluded": 0
             }
+          },
+          "marginal_baseline": {
+            "pooled_seat_wins": 32,
+            "pooled_seat_terminal_samples": 64,
+            "win_rate": 0.5,
+            "definition": "pooled seat-level win rate across decisive terminal runs; each seat in a decisive terminal run contributes one win or loss observation"
           },
           "win_rate_basis": "decisive terminal development runs only; victory.winners includes winning side seats and draw terminals are excluded separately",
           "censored_policy": "capped, failed and draw-terminal runs are excluded from win-rate denominators"
@@ -66617,6 +66750,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -66628,6 +66762,7 @@
               "wins": 0,
               "terminal_samples": 16,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.1936076805344365
@@ -66639,6 +66774,7 @@
               "wins": 32,
               "terminal_samples": 32,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.8928208017449293,
                 1.0
@@ -66650,6 +66786,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -66663,6 +66800,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -66674,6 +66812,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -66685,6 +66824,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -66696,6 +66836,7 @@
               "wins": 8,
               "terminal_samples": 8,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.6755924351161198,
                 1.0
@@ -66707,6 +66848,7 @@
               "wins": 8,
               "terminal_samples": 8,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.6755924351161198,
                 1.0
@@ -66718,6 +66860,7 @@
               "wins": 8,
               "terminal_samples": 8,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.6755924351161198,
                 1.0
@@ -66729,6 +66872,7 @@
               "wins": 8,
               "terminal_samples": 8,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.6755924351161198,
                 1.0
@@ -66740,6 +66884,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -66753,6 +66898,7 @@
               "wins": 32,
               "terminal_samples": 64,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.0,
               "wilson_95": [
                 0.3810209474394701,
                 0.6189790525605299
@@ -66760,6 +66906,12 @@
               "censored_samples_excluded": 0,
               "draw_samples_excluded": 0
             }
+          },
+          "marginal_baseline": {
+            "pooled_seat_wins": 32,
+            "pooled_seat_terminal_samples": 64,
+            "win_rate": 0.5,
+            "definition": "pooled seat-level win rate across decisive terminal runs; each seat in a decisive terminal run contributes one win or loss observation"
           },
           "win_rate_basis": "decisive terminal development runs only; victory.winners includes winning side seats and draw terminals are excluded separately",
           "censored_policy": "capped, failed and draw-terminal runs are excluded from win-rate denominators"
@@ -76908,6 +77060,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -76919,6 +77072,7 @@
               "wins": 0,
               "terminal_samples": 16,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.1936076805344365
@@ -76930,6 +77084,7 @@
               "wins": 32,
               "terminal_samples": 32,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.8928208017449293,
                 1.0
@@ -76941,6 +77096,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -76954,6 +77110,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -76965,6 +77122,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -76976,6 +77134,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -76987,6 +77146,7 @@
               "wins": 8,
               "terminal_samples": 8,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.6755924351161198,
                 1.0
@@ -76998,6 +77158,7 @@
               "wins": 8,
               "terminal_samples": 8,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.6755924351161198,
                 1.0
@@ -77009,6 +77170,7 @@
               "wins": 8,
               "terminal_samples": 8,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.6755924351161198,
                 1.0
@@ -77020,6 +77182,7 @@
               "wins": 8,
               "terminal_samples": 8,
               "win_rate": 1.0,
+              "marginal_win_rate": 0.5,
               "wilson_95": [
                 0.6755924351161198,
                 1.0
@@ -77031,6 +77194,7 @@
               "wins": 0,
               "terminal_samples": 8,
               "win_rate": 0.0,
+              "marginal_win_rate": -0.5,
               "wilson_95": [
                 0.0,
                 0.32440756488388023
@@ -77044,6 +77208,7 @@
               "wins": 32,
               "terminal_samples": 64,
               "win_rate": 0.5,
+              "marginal_win_rate": 0.0,
               "wilson_95": [
                 0.3810209474394701,
                 0.6189790525605299
@@ -77051,6 +77216,12 @@
               "censored_samples_excluded": 0,
               "draw_samples_excluded": 0
             }
+          },
+          "marginal_baseline": {
+            "pooled_seat_wins": 32,
+            "pooled_seat_terminal_samples": 64,
+            "win_rate": 0.5,
+            "definition": "pooled seat-level win rate across decisive terminal runs; each seat in a decisive terminal run contributes one win or loss observation"
           },
           "win_rate_basis": "decisive terminal development runs only; victory.winners includes winning side seats and draw terminals are excluded separately",
           "censored_policy": "capped, failed and draw-terminal runs are excluded from win-rate denominators"
