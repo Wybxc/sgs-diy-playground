@@ -401,19 +401,20 @@ def test_illegal_recast_requests_are_rejected_before_movement_and_leave_no_recor
     assert state.hand(P1) == (iron_chain, peach)
 
 
-def test_recast_iron_chain_rejects_empty_draw_pile_even_with_nonempty_discard() -> None:
-    runtime, rules, _basic, recorder, ids, _responder = _runtime(
+def test_recast_iron_chain_refills_empty_draw_pile_from_discard() -> None:
+    runtime, rules, _basic, _recorder, ids, _responder = _runtime(
         {1: (IRON_CHAIN, PEACH)}, seats=(1, 2)
     )
     state = runtime.state
     iron_chain, peach = ids[1]
     state.move_cards(state.cards_in(ZoneRef(ZoneKind.DECK)), ZoneRef(ZoneKind.DISCARD))
     enter_play(runtime, 1, 1)
-    before = state.snapshot()
-    initial_records = len(recorder.records)
+    all_cards = set(state.cards)
+    outcome = drive(runtime, rules.recast_iron_chain(P1, iron_chain))
 
-    with pytest.raises(TrickRuleViolation, match="non-empty draw pile"):
-        drive(runtime, rules.recast_iron_chain(P1, iron_chain))
-
-    assert state.snapshot() == before and len(recorder.records) == initial_records
-    assert state.hand(P1) == (iron_chain, peach)
+    assert len(outcome.drawn) == 1
+    assert state.hand(P1) == (peach, outcome.drawn[0])
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert set(state.cards_in(ZoneRef(ZoneKind.DECK))) | set(state.hand(P1)) == all_cards
+    assert state.invariant_violations() == []

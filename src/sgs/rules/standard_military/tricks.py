@@ -149,9 +149,10 @@ before-effect nullification window is the module-level
 ``resolve_nullification`` helper and the Duel Slash exchange is the shared
 ``resolve_duel_slashes`` helper. The three delayed tricks
 【乐不思蜀】/【兵粮寸断】/【闪电】 are implemented in the adjacent ``delayed``
-module; other tricks, different nullification variants and recycling the
-discard pile when the draw pile is short are not implemented as registered
-card-use rules.
+module; other tricks and different nullification variants are not implemented
+as registered card-use rules. The shared refill rule covers short draw piles,
+but the historical draw-game outcome for two insufficient piles remains
+unsupported.
 """
 
 from __future__ import annotations
@@ -180,6 +181,7 @@ from sgs.rules.domain import (
     open_committed_use,
 )
 from sgs.rules.domain.cardoptions import select_card_option, select_hidden_card_option
+from sgs.rules.domain.deck import can_refill_draw_pile, ensure_draw_pile
 
 from .armor import BaguaJudgment
 from .basic import EVADE, SLASH_FACES, BasicUseOutcome, CixiongSwordsEffect
@@ -1584,8 +1586,11 @@ class HarvestUsePlan:
         rules = self.rules
         user = self.request.user
         state = rules._state
-        deck = state.cards_in(ZoneRef(ZoneKind.DECK))
-        revealed = tuple(deck[: len(self.targets)])
+        revealed = await ensure_draw_pile(
+            rules.context,
+            len(self.targets),
+            reason="standard_military.tricks/Harvest reveals top cards",
+        )
         await rules._move_cards(
             revealed,
             ZoneRef(ZoneKind.PROCESSING),
@@ -1710,11 +1715,11 @@ class HarvestCardRule:
         if request.targets != targets:
             msg = "Harvest targets must be every living player starting with the user"
             raise rules.violation(msg)
-        deck = rules._state.cards_in(ZoneRef(ZoneKind.DECK))
-        if len(deck) < len(targets):
+        if not can_refill_draw_pile(rules._state, len(targets)):
             msg = (
-                "五谷丰登 reveals one card per living player and this slice does not "
-                "recycle a short draw pile"
+                "五谷丰登 cannot reveal one card per living player because the draw "
+                "and discard piles together are insufficient; draw-game outcome is "
+                "not implemented"
             )
             raise rules.violation(msg)
         return HarvestUsePlan(rules, request, card, targets)
@@ -2184,9 +2189,6 @@ class IronChainRecastRule:
     def plan_recast(self, rules: ClosedPlayRules, request: RecastRequest) -> IronChainRecastPlan:
         rules._require_supported_table()
         rules._require_play_card(request.user, request.card, frozenset((request.name,)))
-        if not rules._state.cards_in(ZoneRef(ZoneKind.DECK)):
-            msg = "Iron Chain recast needs a non-empty draw pile in this slice"
-            raise rules.violation(msg)
         return IronChainRecastPlan(rules, request)
 
 
@@ -2513,8 +2515,11 @@ class InsightCardRule:
         user = request.user
         card = request.materials[0]
         rules._require_play_card(user, card, frozenset((request.name,)))
-        if len(rules._state.cards_in(ZoneRef(ZoneKind.DECK))) < INSIGHT_DRAW:
-            msg = "无中生有 draws two cards and this slice does not recycle a short draw pile"
+        if not can_refill_draw_pile(rules._state, INSIGHT_DRAW):
+            msg = (
+                "无中生有 cannot draw two cards because the draw and discard piles "
+                "together are insufficient; draw-game outcome is not implemented"
+            )
             raise rules.violation(msg)
         return InsightUsePlan(rules, request, card)
 
@@ -2543,17 +2548,14 @@ class TrickCardRules(ClosedPlayRules):
     async def use_insight(self, user: PlayerId, card: CardId) -> TrickUseOutcome:
         """Commit 无中生有 and resolve its nested 无懈可击 window before drawing.
 
-        The pre-commit check requires two cards already in the draw pile even
-        if the trick is later canceled: recycling a short pile is outside this
-        slice. An effective outermost 无懈可击 cancels the draw; otherwise the
-        real top two cards are drawn into the user's hand.
+        The shared refill rule supplies the top two cards if the draw pile is
+        short and the discard pile can make up the difference. An effective
+        outermost 无懈可击 cancels the draw; otherwise the real top two cards
+        are drawn into the user's hand.
         """
 
         self._require_supported_table()
         self._require_play_card(user, card, frozenset((INSIGHT,)))
-        if len(self._state.cards_in(ZoneRef(ZoneKind.DECK))) < INSIGHT_DRAW:
-            msg = "无中生有 draws two cards and this slice does not recycle a short draw pile"
-            raise TrickRuleViolation(msg)
         execution = await use_card(
             self,
             UseCardRequest(
@@ -2801,17 +2803,15 @@ class TrickCardRules(ClosedPlayRules):
         """Recast a physical 铁索连环: move it to discard, then draw one card.
 
         Recast is available only for a living user in their own entered play
-        phase holding the physical Iron Chain, with an empty processing zone
-        and at least one card already in the draw pile (no recycle). It is not
+        phase holding the physical Iron Chain and with an empty processing
+        zone. The shared refill rule applies after the card enters discard, so
+        an empty draw pile can be reshuffled from the discard pile. It is not
         a card use: no ``CardUse``/``CardEffect``, resolution frame,
         nullification window or decision is opened.
         """
 
         self._require_supported_table()
         self._require_play_card(user, card, frozenset((IRON_CHAIN,)))
-        if not self._state.cards_in(ZoneRef(ZoneKind.DECK)):
-            msg = "Iron Chain recast needs a non-empty draw pile in this slice"
-            raise TrickRuleViolation(msg)
         execution = await recast_card(
             self,
             RecastRequest(
@@ -2946,8 +2946,9 @@ class TrickCardRules(ClosedPlayRules):
         """Commit 五谷丰登 and reveal one top-deck card per living player.
 
         Targets are all living players ordered from the user around the
-        living seats. The draw pile must already hold that many cards before
-        commitment. The physical trick and the revealed top cards enter the
+        living seats. The shared refill rule supplies top cards if the draw
+        pile is short and the two piles together suffice. The physical trick
+        and the revealed top cards enter the
         public processing zone; each target gets its own pending effect and
         nested 无懈可击 window. An uncanceled target must choose one of the
         remaining revealed cards by its public label and gains it into hand.
@@ -2958,13 +2959,6 @@ class TrickCardRules(ClosedPlayRules):
         self._require_supported_table()
         self._require_play_card(user, card, frozenset((HARVEST,)))
         targets = self._living_from(user)
-        deck = self._state.cards_in(ZoneRef(ZoneKind.DECK))
-        if len(deck) < len(targets):
-            msg = (
-                "五谷丰登 reveals one card per living player and this slice does not "
-                "recycle a short draw pile"
-            )
-            raise TrickRuleViolation(msg)
         execution = await use_card(
             self,
             UseCardRequest(

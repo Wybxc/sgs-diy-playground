@@ -1,0 +1,105 @@
+"""Historical short-draw-pile refill behavior on the shared domain path."""
+
+from __future__ import annotations
+
+import pytest
+
+from sgs.contracts.ids import CardId, PlayerId
+from sgs.engine.runtime import GameRuntime
+from sgs.engine.state import Card, ZoneKind, ZoneRef
+from sgs.rules.domain import RuleContext, RuleViolation
+from sgs.rules.domain.deck import (
+    can_refill_draw_pile,
+    draw_with_recycle,
+    ensure_deck_has_card,
+)
+from sgs.trace.recorder import MemoryRecorder
+from tests.helpers import build_runtime, drive
+
+P1 = PlayerId(1)
+DECK = ZoneRef(ZoneKind.DECK)
+DISCARD = ZoneRef(ZoneKind.DISCARD)
+
+
+def _cards(count: int) -> tuple[Card, ...]:
+    suits = ("spade", "heart", "club", "diamond")
+    return tuple(
+        Card(CardId(index), "杀", suits[(index - 1) % len(suits)], ((index - 1) % 13) + 1)
+        for index in range(1, count + 1)
+    )
+
+
+def _runtime() -> tuple[GameRuntime, RuleContext, MemoryRecorder]:
+    runtime, _rules, recorder = build_runtime(
+        cards=_cards(7),
+        hands={1: (1,)},
+        seed=41,
+    )
+    return runtime, RuleContext.wrap(runtime), recorder
+
+
+def test_refill_keeps_existing_top_and_places_only_shuffled_discard_below() -> None:
+    runtime, ctx, _recorder = _runtime()
+    state = runtime.state
+    deck = state.cards_in(DECK)
+    top = deck[0]
+    state.move_cards(deck[1:], DISCARD, placement="append")
+    assert state.cards_in(DECK) == (top,)
+    discard_ids = set(state.cards_in(DISCARD))
+    assert can_refill_draw_pile(state, 3)
+
+    drawn = drive(runtime, draw_with_recycle(ctx, P1, 3, reason="rule-audit/refill"))
+
+    assert len(drawn) == 3 and drawn[0] == top
+    assert set(drawn[1:]) <= discard_ids
+    assert state.hand(P1) == (CardId(1), *drawn)
+    assert set(state.cards_in(DECK)) == discard_ids - set(drawn[1:])
+    assert state.cards_in(DISCARD) == ()
+    assert state.invariant_violations() == []
+
+
+def test_empty_deck_shuffles_discard_and_replays_with_same_seed() -> None:
+    outcomes = []
+    for _ in range(2):
+        runtime, ctx, _recorder = _runtime()
+        state = runtime.state
+        state.move_cards(state.cards_in(DECK), DISCARD, placement="append")
+        assert can_refill_draw_pile(state, 2)
+        drawn = drive(runtime, draw_with_recycle(ctx, P1, 2, reason="rule-audit/empty"))
+        outcomes.append((drawn, state.cards_in(DECK), state.hand(P1)))
+        assert state.cards_in(DISCARD) == ()
+        assert state.invariant_violations() == []
+    assert outcomes[0] == outcomes[1]
+    assert len(outcomes[0][0]) == 2 and len(outcomes[0][1]) == 4
+
+
+def test_insufficient_draw_and_discard_piles_fail_without_mutation() -> None:
+    runtime, ctx, recorder = _runtime()
+    state = runtime.state
+    deck = state.cards_in(DECK)
+    state.move_cards(deck[:-1], ZoneRef(ZoneKind.HAND, P1), placement="append")
+    assert len(state.cards_in(DECK)) == 1 and state.cards_in(DISCARD) == ()
+    assert not can_refill_draw_pile(state, 2)
+    before = state.snapshot()
+    records = len(recorder.records)
+
+    with pytest.raises(RuleViolation, match="not enough cards in draw and discard piles"):
+        drive(runtime, draw_with_recycle(ctx, P1, 2, reason="rule-audit/exhausted"))
+
+    assert state.snapshot() == before
+    assert len(recorder.records) == records
+
+
+def test_ensure_deck_has_card_refills_empty_deck_and_rejects_both_empty() -> None:
+    runtime, ctx, _recorder = _runtime()
+    state = runtime.state
+    state.move_cards(state.cards_in(DECK), DISCARD, placement="append")
+    drive(runtime, ensure_deck_has_card(ctx))
+    assert len(state.cards_in(DECK)) == len(state.cards) - 1
+    assert state.cards_in(DISCARD) == ()
+
+    empty_runtime, empty_ctx, _empty_recorder = _runtime()
+    empty_state = empty_runtime.state
+    empty_state.move_cards(empty_state.cards_in(DECK), ZoneRef(ZoneKind.HAND, P1))
+    with pytest.raises(RuleViolation, match="both draw pile and discard pile are empty"):
+        drive(empty_runtime, ensure_deck_has_card(empty_ctx))

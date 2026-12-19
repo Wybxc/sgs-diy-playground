@@ -10,7 +10,6 @@ from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import EventRecord
-from sgs.engine.errors import DeckExhaustedError
 from sgs.engine.scheduler import TurnScheduler
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import DamageNature, RecoveryOutcome, RuleViolation
@@ -466,16 +465,45 @@ def test_rescued_rebel_has_no_death_settlement_and_sees_private_role() -> None:
     assert identity_deaths(runtime) == () and identity_victory(runtime) is None
 
 
-def test_short_deck_rebel_reward_fails_after_death_and_closes_table() -> None:
-    runtime, _rules, recorder, ids = _identity_runtime({1: (DUEL,)})
+def test_rebel_reward_uses_shared_refill_and_preserves_existing_top_cards() -> None:
+    runtime, _rules, _recorder, ids = _identity_runtime({1: (DUEL,)})
     state = runtime.state
     runtime.change_health(P4, -3, reason="test setup")
     deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    existing_top = deck[:2]
+    recycled_pool = set(deck[2:])
     state.move_cards(deck[2:], ZoneRef(ZoneKind.DISCARD), placement="append")
-    assert len(state.cards_in(ZoneRef(ZoneKind.DECK))) == 2
     enter_play(runtime, P1, 1)
 
-    with pytest.raises(DeckExhaustedError, match="deck has 2 cards but 3 were requested"):
+    drive(runtime, TrickCardRules(runtime).use_duel(P1, ids[1][0], P4))
+
+    assert not state.players[P4].alive
+    assert identity_interrupted(runtime) is False and identity_victory(runtime) is None
+    [settlement] = identity_deaths(runtime)
+    assert len(settlement.drawn) == 3
+    assert settlement.drawn[:2] == existing_top
+    assert settlement.drawn[2] in recycled_pool
+    assert state.hand(P1) == settlement.drawn
+    assert state.invariant_violations() == []
+
+
+def test_exhausted_draw_and_discard_piles_fail_rebel_reward_and_close_table() -> None:
+    def decline(_observation: Any, _request: Any, _view: Any) -> Selection:
+        return Selection("none")
+
+    runtime, _rules, recorder, ids = _identity_runtime(
+        {1: (DUEL,)},
+        policies={P8: ScriptedPolicy(decline)},
+    )
+    state = runtime.state
+    runtime.change_health(P4, -3, reason="test setup")
+    deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    state.move_cards(deck[2:], ZoneRef(ZoneKind.HAND, P8), placement="append")
+    assert len(state.cards_in(ZoneRef(ZoneKind.DECK))) == 2
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    enter_play(runtime, P1, 1)
+
+    with pytest.raises(RuleViolation, match="not enough cards in draw and discard piles"):
         drive(runtime, TrickCardRules(runtime).use_duel(P1, ids[1][0], P4))
 
     assert not state.players[P4].alive

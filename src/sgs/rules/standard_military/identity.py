@@ -524,7 +524,7 @@ async def settle_identity_death(
         recoveries: tuple[RecoveryOutcome, ...] = ()
         if consequences.draw_reward is not None:
             reward = consequences.draw_reward
-            drawn = await runtime.draw_cards(
+            drawn = await ctx.draw_with_recycle(
                 reward.player,
                 reward.count,
                 reason="standard_military.identity/rebel kill reward",

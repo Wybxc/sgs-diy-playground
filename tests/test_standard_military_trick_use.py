@@ -136,12 +136,12 @@ def test_insight_plan_rejects_wrong_target_and_short_deck_before_commit() -> Non
     assert state.hand(P1) == (insight,)
 
     deck = state.cards_in(ZoneRef(ZoneKind.DECK))
-    state.move_cards(deck[1:], ZoneRef(ZoneKind.DISCARD))
+    state.move_cards(deck[1:], ZoneRef(ZoneKind.HAND, P2))
     before = state.snapshot()
     records_before = len(recorder.records)
     space = generate_play_actions(rules, P1)
     assert tuple(space.iter_actions()) == (EndPlay(P1),)
-    with pytest.raises(BasicRuleViolation, match="does not recycle a short draw pile"):
+    with pytest.raises(BasicRuleViolation, match="draw-game outcome is not implemented"):
         drive(runtime, use_card(rules, valid_request))
     assert state.snapshot() == before and len(recorder.records) == records_before
 
@@ -1022,11 +1022,11 @@ def test_harvest_plan_rejects_wrong_targets_short_deck_and_operation_before_comm
     assert state.snapshot() == before and len(recorder.records) == records_before
 
     deck = state.cards_in(ZoneRef(ZoneKind.DECK))
-    state.move_cards(deck[1:], ZoneRef(ZoneKind.DISCARD))
+    state.move_cards(deck[1:], ZoneRef(ZoneKind.HAND, P2))
     short_before = state.snapshot()
     short_records = len(recorder.records)
     assert tuple(generate_play_actions(rules, P1).iter_actions()) == (EndPlay(P1),)
-    with pytest.raises(BasicRuleViolation, match="does not recycle a short draw pile"):
+    with pytest.raises(BasicRuleViolation, match="draw-game outcome is not implemented"):
         drive(runtime, use_card(rules, valid))
     assert state.snapshot() == short_before and len(recorder.records) == short_records
     assert state.hand(P1) == (harvest,)
@@ -1438,28 +1438,29 @@ def test_iron_chain_recast_action_is_offered_and_executes_without_card_use() -> 
     assert state.invariant_violations() == []
 
 
-def test_iron_chain_recast_requires_nonempty_deck_before_any_change() -> None:
-    runtime, rules, recorder, ids = _runtime({1: (IRON_CHAIN,), 2: ()}, seats=(1, 2))
+def test_iron_chain_recast_is_offered_and_recycles_empty_deck_from_discard() -> None:
+    runtime, rules, _recorder, ids = _runtime({1: (IRON_CHAIN,), 2: ()}, seats=(1, 2))
     state = runtime.state
     chain = ids[1][0]
     deck = state.cards_in(ZoneRef(ZoneKind.DECK))
     state.move_cards(deck, ZoneRef(ZoneKind.DISCARD))
     enter_play(runtime, 1, 1)
-    before = state.snapshot()
-    records_before = len(recorder.records)
 
     actions = tuple(generate_play_actions(rules, P1).iter_actions())
-    assert not any(isinstance(action, RecastRequest) for action in actions)
+    assert any(isinstance(action, RecastRequest) for action in actions)
     request = RecastRequest(
         user=P1,
         name=IRON_CHAIN,
         card=chain,
         reason="standard_military.tricks/recast-Iron-Chain",
     )
-    with pytest.raises(BasicRuleViolation, match="non-empty draw pile"):
-        drive(runtime, recast_card(rules, request))
-    assert state.snapshot() == before and len(recorder.records) == records_before
-    assert state.hand(P1) == (chain,)
+    execution = drive(runtime, recast_card(rules, request))
+    assert execution.card == chain
+    assert len(execution.outcome.drawn) == 1
+    assert state.hand(P1) == execution.outcome.drawn
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
 
 
 def test_run_game_can_select_iron_chain_recast_action_and_finish_play_phase() -> None:

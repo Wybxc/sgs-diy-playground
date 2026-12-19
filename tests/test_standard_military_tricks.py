@@ -783,17 +783,47 @@ def test_forged_nested_nullify_answer_leaves_outer_use_committed_and_fails_close
     assert len(recorder.records) == count
 
 
-def test_short_draw_pile_is_rejected_before_commitment_without_recycling() -> None:
+def test_insight_short_draw_pile_recycles_discard_below_existing_top() -> None:
     runtime, rules, recorder, ids = _runtime({1: (INSIGHT,), 2: ()})
     state = runtime.state
     enter_play(runtime, 1, 1)
     deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    top = deck[0]
     state.move_cards(deck[1:], ZoneRef(ZoneKind.DISCARD))
-    assert len(state.cards_in(ZoneRef(ZoneKind.DECK))) == 1
+    discarded_before = set(deck[1:])
+    assert state.cards_in(ZoneRef(ZoneKind.DECK)) == (top,)
+
+    outcome = drive(runtime, rules.use_insight(P1, ids[1][0]))
+
+    assert outcome.status is TrickUseStatus.DRAWN
+    assert len(outcome.drawn) == 2 and outcome.drawn[0] == top
+    assert outcome.drawn[1] in discarded_before
+    assert state.hand(P1) == outcome.drawn
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (ids[1][0],)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+    # The same seed and refill path produce the same trajectory.
+    runtime2, rules2, _recorder2, ids2 = _runtime({1: (INSIGHT,), 2: ()})
+    state2 = runtime2.state
+    enter_play(runtime2, 1, 1)
+    deck2 = state2.cards_in(ZoneRef(ZoneKind.DECK))
+    state2.move_cards(deck2[1:], ZoneRef(ZoneKind.DISCARD))
+    outcome2 = drive(runtime2, rules2.use_insight(P1, ids2[1][0]))
+    assert outcome2.drawn == outcome.drawn
+    assert state2.cards_in(ZoneRef(ZoneKind.DECK)) == state.cards_in(ZoneRef(ZoneKind.DECK))
+    assert recorder.records and _recorder2.records
+
+
+def test_insight_rejects_when_draw_and_discard_pools_cannot_supply_two() -> None:
+    runtime, rules, recorder, ids = _runtime({1: (INSIGHT,), 2: ()})
+    state = runtime.state
+    enter_play(runtime, 1, 1)
+    deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    state.move_cards(deck[1:], ZoneRef(ZoneKind.HAND, P2))
     before = state.snapshot()
     initial_records = len(recorder.records)
 
-    with pytest.raises(TrickRuleViolation, match="does not recycle a short draw pile"):
+    with pytest.raises(TrickRuleViolation, match="draw-game outcome is not implemented"):
         drive(runtime, rules.use_insight(P1, ids[1][0]))
 
     assert state.snapshot() == before and len(recorder.records) == initial_records
@@ -2553,6 +2583,30 @@ def test_harvest_reveals_one_card_per_living_player_and_each_gains_one_in_seat_o
     ]
 
 
+def test_harvest_recycles_discard_at_bottom_and_keeps_existing_top_card() -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime({1: (HARVEST,), 2: (), 3: ()})
+    state = runtime.state
+    harvest = ids[1][0]
+    deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    top = deck[0]
+    state.move_cards(deck[1:], ZoneRef(ZoneKind.DISCARD))
+    recycled_pool = set(deck[1:])
+    responder.harvest_script.extend([(P1, 0), (P2, 0), (P3, 0)])
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_harvest(P1, harvest))
+
+    assert outcome.targets == (P1, P2, P3)
+    assert len(outcome.revealed) == 3 and outcome.revealed[0] == top
+    assert set(outcome.revealed[1:]) <= recycled_pool
+    assert state.hand(P1) == (top,)
+    assert state.hand(P2) == (outcome.revealed[1],)
+    assert state.hand(P3) == (outcome.revealed[2],)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (harvest,)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+
+
 def test_harvest_skips_dead_players_when_revealing_and_targeting() -> None:
     runtime, rules, _recorder, ids, responder = _responder_runtime(
         {1: (HARVEST,), 3: (PEACH,)}, seats=(1, 2, 3)
@@ -2649,7 +2703,7 @@ _HARVEST_ILLEGAL_CASES = [
     ("wrong-hand", "not in the user's hand"),
     ("wrong-face", "does not accept the physical card face"),
     ("unknown-card", "unknown physical card"),
-    ("short-deck", "does not recycle a short draw pile"),
+    ("short-deck", "draw-game outcome is not implemented"),
 ]
 
 
