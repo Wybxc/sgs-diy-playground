@@ -177,13 +177,15 @@
       "evidence_tests": [
         "tests/test_rule_chain_semantics.py::test_chain_uses_turn_order_and_resets_before_dying_or_after_windows",
         "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_remaining_area_trick_targets",
-        "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_chained_damage_propagation"
+        "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_chained_damage_propagation",
+        "tests/test_rule_response_anchor.py::test_dying_anchor_moves_to_next_living_seat_after_current_player_left",
+        "tests/test_rule_response_anchor.py::test_nullification_anchor_moves_to_next_living_seat_after_current_player_left"
       ],
       "status": "fixed_deviation",
-      "note": "Linked elemental follow-up previously used target-relative seat order; it now anchors from the current turn player and stops on terminal closure while preserving already-completed insertion steps.",
+      "note": "Linked elemental follow-up previously used target-relative seat order; it now anchors from the current turn player and stops on terminal closure while preserving already-completed insertion steps. Dying and nullification response anchors also move to the next living seat when the recorded current turn player has left play, instead of rejecting an otherwise valid response window.",
       "remaining": [
         "Dynamic target-list edits (adding/removing/replacing targets through skills) are not implemented.",
-        "Current-turn player death during a chain event uses the seat after the recorded anchor for living participants; full historical dead-anchor bookkeeping is not separately tested."
+        "The full historical dead-anchor bookkeeping across every multi-character mechanism is not yet audited; current shared helper covers dying, nullification and chain propagation."
       ]
     },
     {
@@ -265,7 +267,8 @@
       "evidence_tests": [
         "tests/test_standard_military_wine.py::test_dying_self_can_use_wine_method2_and_negative_health_needs_both_rescues",
         "tests/test_production_skill_dying_profile.py::test_skill_caused_lethal_damage_uses_production_dying_profile_and_structured_rescue",
-        "tests/test_rule_dying_rescue_materials.py::test_two_material_converted_rescue_records_all_materials_and_causal_frames"
+        "tests/test_rule_dying_rescue_materials.py::test_two_material_converted_rescue_records_all_materials_and_causal_frames",
+        "tests/test_rule_response_anchor.py::test_dying_anchor_moves_to_next_living_seat_after_current_player_left"
       ],
       "status": "pass_narrow",
       "note": "Production rescue order, physical/self-wine and converted Peach responses are covered by existing and new tests; only narrow physical/Peach/Wine rescue is claimed.",
@@ -377,7 +380,8 @@
       "evidence_tests": [
         "tests/test_standard_military_nullification.py::test_two_level_chain_cancels_the_wuxie_restores_draw_and_resolves_lifo",
         "tests/test_standard_military_nullification.py::test_three_level_chain_alternates_effectiveness_and_decline_can_respond_nested",
-        "tests/test_standard_military_iron_chain.py::test_iron_chain_per_target_nullification_cancels_choice_and_leaves_status"
+        "tests/test_standard_military_iron_chain.py::test_iron_chain_per_target_nullification_cancels_choice_and_leaves_status",
+        "tests/test_rule_response_anchor.py::test_nullification_anchor_moves_to_next_living_seat_after_current_player_left"
       ],
       "status": "pass_narrow",
       "note": "Single-target before-effect nested nullification and per-target cancellation are supported by source and tests. The source's online-order caveat and multi-version/National-version clauses are not merged.",

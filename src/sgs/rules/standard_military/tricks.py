@@ -197,6 +197,7 @@ from .play import (
     armor_invalidates_area_trick_card,
     is_chained,
 )
+from .turn_order import living_turn_anchor
 from .usage import (
     RecastRequest,
     UseCardRequest,
@@ -689,8 +690,8 @@ async def resolve_nullification(
         msg = "a nullification window requires a pending card effect"
         raise TrickRuleViolation(msg)
     state = rules._state
-    current = state.current_player
-    if current is None or current not in state.players or not state.players[current].alive:
+    current = living_turn_anchor(state)
+    if current is None:
         msg = "a nullification window requires a living current turn player as anchor"
         raise TrickRuleViolation(msg)
     seats = tuple(

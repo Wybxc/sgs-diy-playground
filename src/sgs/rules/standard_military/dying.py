@@ -45,6 +45,7 @@ from .identity import (
     confirm_identity_death,
     settle_identity_death,
 )
+from .turn_order import living_turn_anchor
 
 PEACH = "桃"
 WINE = "酒"
@@ -71,8 +72,8 @@ async def resolve_basic_dying(
     if state.players[target].health > 0:
         msg = "dying settlement cannot start above zero health"
         raise RuleViolation(msg)
-    current = state.current_player
-    if current is None or current not in state.players or not state.players[current].alive:
+    current = living_turn_anchor(state)
+    if current is None:
         msg = "dying settlement requires a living current turn player as response anchor"
         raise RuleViolation(msg)
 
