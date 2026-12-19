@@ -57,7 +57,8 @@ uv run ruff format --check .
 
 - [曹操·谋刺（部分草案）](experiments/original_designs/cao_cao.py)：出牌阶段开始时获得公开装备牌，以及将己方装备区的牌当作无距离、无次数限制且不可响应的【杀】使用；两项能力独立运行。
 - [董卓（部分草案）](experiments/original_designs/dong_zhuo.py)：唯一最高体力上限时的〖入京〗觉醒与技能替换、结束阶段〖崩坏〗二选一，以及〖僭极〗按体力上限禁止响应的条款。
-- 郭嘉、刘备及其他用户设计已保存原文快照，尚未实现的技能不会伪装成完整角色；用于保障底层机制的最小合成反例保留在 `tests/fixtures/diy/`。
+- [郭嘉（部分草案）](experiments/original_designs/guo_jia.py)：〖遗计〗授予永久〖胜论〗并减体力上限，以及每轮一次安排真实额外回合；〖胜论〗自身条款仍未实现。
+- 刘备及其他用户设计已保存原文快照，尚未实现的技能不会伪装成完整角色；用于保障底层机制的最小合成反例保留在 `tests/fixtures/diy/`。
 
 使用 `ExtensionPackage.from_generals` 导出内容，开发 CLI 支持 `--extension` 加载受信 Python 扩展和 `--general` 指定八个座位；重放扩展对局时应使用相同内容。更多用法见 `development_cli run --help` 和 [作者接口设计](docs/adr/0004-skill-context-invocation-and-authoring-direction.md)。
 

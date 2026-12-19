@@ -31,6 +31,7 @@ from sgs.engine.effects import (
     DispatchEffect,
     DrawCardsEffect,
     GrantSkillEffect,
+    InsertExtraTurnEffect,
     InvokeHandlerEffect,
     MoveCardsEffect,
     RandomInt,
@@ -192,6 +193,12 @@ class RuleInterpreter:
             )
         if isinstance(effect, SetPhaseContextEffect):
             runtime.set_phase_context(effect.turn_number, effect.player, effect.phase)
+            return Immediate(None)
+        if isinstance(effect, InsertExtraTurnEffect):
+            try:
+                runtime.insert_extra_turn(effect.player, new_round=effect.new_round)
+            except ValueError as error:
+                raise RuleViolation(str(error)) from error
             return Immediate(None)
         if isinstance(effect, RecordInvocationDecisionEffect):
             runtime.record_invocation_decision(

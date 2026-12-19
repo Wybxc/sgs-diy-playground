@@ -25,7 +25,7 @@ from .cards import describe
 from .errors import RuleViolation
 
 if TYPE_CHECKING:
-    from sgs.engine.effects import SetCounterEffect
+    from sgs.engine.effects import InsertExtraTurnEffect, SetCounterEffect
     from sgs.engine.runtime import GameRuntime
 
     from .actions import ActionOption, BoundAction
@@ -245,6 +245,17 @@ class RuleContext:
             msg = "signal_rule_event needs a RuleEffectEvent"
             raise RuleViolation(msg)
         return SignalRuleEventEffect(event, _origin=self._engine._effect_origin)
+
+    def schedule_extra_turn(
+        self, player: PlayerId, *, new_round: bool = False
+    ) -> InsertExtraTurnEffect:
+        """Return an interpreter request to queue ``player``'s extra turn."""
+
+        self._ensure_open()
+        if not isinstance(new_round, bool):
+            msg = "extra-turn new_round must be a bool"
+            raise RuleViolation(msg)
+        return self._engine.insert_extra_turn_effect(player, new_round=new_round)
 
     def capability_disabled(self, player: PlayerId, category: CapabilityCategory) -> bool:
         """Unified validity query for capability categories on one player."""

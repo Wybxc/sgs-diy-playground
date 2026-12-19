@@ -46,6 +46,7 @@ from .effects import (
     DispatchEffect,
     DrawCardsEffect,
     GrantSkillEffect,
+    InsertExtraTurnEffect,
     InvokeHandlerEffect,
     MoveCardsEffect,
     RandomInt,
@@ -967,6 +968,31 @@ class GameRuntime:
             turn_number=turn_number,
             player=player,
             phase=phase,
+            _origin=self._effect_origin,
+        )
+
+    def insert_extra_turn(self, player: PlayerId, *, new_round: bool = False) -> None:
+        """Queue one living role's extra turn through the installed scheduler."""
+
+        self.require_mutation("insert_extra_turn")
+        member = self.state.players.get(player)
+        if member is None or not member.alive or member.health <= 0:
+            msg = f"extra turn needs a living player with positive health, got {player!r}"
+            raise ValueError(msg)
+        if not isinstance(new_round, bool):
+            msg = "extra-turn new_round must be a bool"
+            raise ValueError(msg)
+        self._mutate(
+            f"schedule extra turn for player {player}",
+            lambda: self.scheduler.insert_extra_turn(player, new_round=new_round),
+        )
+
+    def insert_extra_turn_effect(
+        self, player: PlayerId, *, new_round: bool = False
+    ) -> InsertExtraTurnEffect:
+        return InsertExtraTurnEffect(
+            player=player,
+            new_round=new_round,
             _origin=self._effect_origin,
         )
 

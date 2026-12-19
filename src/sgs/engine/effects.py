@@ -206,6 +206,15 @@ class SetPhaseContextEffect(Effect[None]):
 
 
 @dataclass(frozen=True, slots=True)
+class InsertExtraTurnEffect(Effect[None]):
+    """Queue one extra turn for a living role on the installed scheduler."""
+
+    player: PlayerId
+    new_round: bool = False
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
 class RecordInvocationDecisionEffect(Effect[None]):
     """Record one explicit commit or decline on an already-entered invocation."""
 
@@ -268,6 +277,7 @@ EngineEffect = (
     | AddCounterEffect
     | SetMarkEffect
     | SetPhaseContextEffect
+    | InsertExtraTurnEffect
     | RecordInvocationDecisionEffect
     | RecordDeclinedInvocationEffect
     | RunCommittedInvocationEffect
@@ -285,6 +295,7 @@ __all__ = [
     "DrawCardsEffect",
     "EngineEffect",
     "GrantSkillEffect",
+    "InsertExtraTurnEffect",
     "InvokeHandlerEffect",
     "MoveCardsEffect",
     "RandomInt",

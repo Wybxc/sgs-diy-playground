@@ -17,7 +17,11 @@ from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from .errors import InvocationClosedError, RuleViolation
 
 if TYPE_CHECKING:
-    from sgs.engine.effects import RecordInvocationDecisionEffect, SetCounterEffect
+    from sgs.engine.effects import (
+        InsertExtraTurnEffect,
+        RecordInvocationDecisionEffect,
+        SetCounterEffect,
+    )
     from sgs.engine.state import Card
     from sgs.rules.sdk.types import SelectedCards
 
@@ -426,6 +430,18 @@ class BoundPlayer:
             raise RuleViolation(msg)
         for grant_instance in grants:
             await context._engine.revoke_skill_effect(self.id, grant_instance, reason=message)
+
+    def schedule_extra_turn(
+        self,
+        target: BoundPlayer | PlayerRef | None = None,
+        *,
+        new_round: bool = False,
+    ) -> InsertExtraTurnEffect:
+        """Request one queued extra turn for this role or an explicit target."""
+
+        context = self._action_context()
+        subject = self.id if target is None else _target_id(target)
+        return context.schedule_extra_turn(subject, new_round=new_round)
 
     def commit_card(
         self,
