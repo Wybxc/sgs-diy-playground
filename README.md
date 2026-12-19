@@ -44,7 +44,7 @@ uv run python experiments/run_strategy_comparison.py
 ```
 
 开发运行明确标记为 `development-not-admitted`。胜者终局、平局终局、预算截断、非法策略和运行失败分别记录；截断或失败不计为胜负，平局单独统计。
-上述对照实验还会落盘 `experiments/results/strategy_comparison/report.json` 与 `summary.md`（含身份信念变体、技能漏斗、配对差异和 seed 1 重放），结果只验证策略与实验工具，不代表正式强度结论。
+上述对照实验还会落盘 `experiments/results/strategy_comparison/report.json` 与 `summary.md`（含身份信念变体、技能漏斗、配对差异、逐决策策略来源与轨迹定位样例及 seed 1 重放），结果只验证策略与实验工具，不代表正式强度结论。
 
 ```sh
 # 查询正式实验准入状态：未冻结或缺乏覆盖证据时预期返回 blocked
