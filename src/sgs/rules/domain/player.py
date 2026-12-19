@@ -23,6 +23,7 @@ if TYPE_CHECKING:
 
     from .actions import ActionOption, BoundAction
     from .cardplay import CardOperation, CommittedCard
+    from .carduserequest import UsePermission
     from .damage import DamageNature, DamageOutcome
     from .effects import ApplyRuleEffect, RevokeRuleEffect, UseCardEffect
     from .recovery import RecoveryOutcome
@@ -407,6 +408,7 @@ class BoundPlayer:
         operation: CardOperation | None = None,
         converted: bool = False,
         selections: tuple[PlayerId, ...] = (),
+        permission: UsePermission | None = None,
         reason: str | None = None,
         commit_reason: str | None = None,
     ) -> UseCardEffect:
@@ -417,7 +419,8 @@ class BoundPlayer:
         this concrete grant and invocation. With ``converted=False`` the
         request is an ordinary physical card use. The selected rule packet
         validates legality, commits materials and resolves the card through the
-        one production path; this method never exposes arbitrary use waivers.
+        one production path. Optional ``permission`` contains only typed,
+        rule-authored waiver facets and never a blanket policy-supplied bypass.
         """
 
         from .cardplay import CardOperation
@@ -428,6 +431,9 @@ class BoundPlayer:
             msg = "use_card converted must be a bool"
             raise RuleViolation(msg)
         selected = CardOperation.USE if operation is None else operation
+        from .carduserequest import UsePermission
+
+        selected_permission = UsePermission() if permission is None else permission
         request = UseCardRequest(
             user=self.id,
             name=name,
@@ -438,6 +444,7 @@ class BoundPlayer:
             source_instance=self.instance if converted else None,
             reason=f"{self.skill}/use_card" if reason is None else reason,
             commit_reason=commit_reason,
+            permission=selected_permission,
             selections=selections,
         )
         return context.use_card(request)
