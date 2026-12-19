@@ -38,8 +38,19 @@ EQUIPMENT = ZoneRef(ZoneKind.EQUIPMENT, P2)
 
 class _BeforeProbe:
     def __init__(self, handler: TriggerHandler) -> None:
-        self.handler = handler
-        self.calls = 0
+        self.handler_calls = 0
+
+        async def counted(
+            runtime: GameRuntime,
+            event: GameEvent,
+            player: PlayerId,
+            instance: int | None,
+        ) -> None:
+            self.handler_calls += 1
+            await handler(runtime, event, player, instance)
+
+        self.handler: TriggerHandler = counted
+        self.collect_calls = 0
 
     def collect(
         self, timing: str, event: GameEvent, state: GameState
@@ -47,7 +58,7 @@ class _BeforeProbe:
         del state
         if timing != "damage.before":
             return ()
-        self.calls += 1
+        self.collect_calls += 1
         return (
             TriggerInvocation(
                 skill=SkillId("test.armor-order/before"),
@@ -106,7 +117,8 @@ def test_silver_lion_cap_runs_after_general_before_window_increment() -> None:
 
     outcome = drive(runtime, rules.context.resolve_damage(P1, P2, 2))
 
-    assert probe.calls == 1
+    assert probe.handler_calls == 1
+    assert probe.collect_calls == 2
     assert (outcome.requested, outcome.dealt) == (2, 1)
     assert state.players[P2].health == 3
     after = next(
@@ -149,7 +161,8 @@ def test_disabled_armor_stays_disabled_through_finalization_then_revokes() -> No
     assert state.players[P2].health == 2
     assert not rules.context.capability_disabled(P2, CapabilityCategory.ARMOR)
     assert disabled not in rules.context.rule_effects.active
-    assert probe.calls == 1
+    assert probe.handler_calls == 1
+    assert probe.collect_calls == 2
 
 
 def test_before_window_prevention_skips_armor_increment_and_chain_reset() -> None:

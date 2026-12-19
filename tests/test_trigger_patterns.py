@@ -131,7 +131,9 @@ def test_composable_typed_after_pattern_filters_before_any_opportunity() -> None
         health_after=2,
         target_alive=True,
     )
-    assert len(observers) == 4
+    # Recollecting after the handler evaluates the live predicate once more;
+    # the executed invocation is then suppressed by its identity key.
+    assert len(observers) == 5
     invocations = _invocations(recorder)
     assert [(item.status, item.owner, item.skill, item.instance) for item in invocations] == [
         ("opportunity", P2, skill, 1),
@@ -202,7 +204,10 @@ def test_before_pattern_narrows_on_the_immutable_initial_proposal() -> None:
     )
     outcome = drive(runtime, RuleContext.wrap(runtime).damage(P1, P2, 1))
     assert outcome.dealt == 1 and runtime.state.players[P2].health == 3
-    assert handled == [] and len(seen) == 1
+    # Predicates run on initial collection and again after the recorder
+    # finishes; the executed skill is not dispatched a second time.
+    assert handled == [] and len(seen) == 2
+    assert [item.amount for item in seen] == [1, 1]
     assert seen[0] == DamageProposal(source=P1, target=P2, amount=1)
     # Only the recorder skill qualified for the small hit; BeforeWatcher did not.
     first = _invocations(recorder)
@@ -220,7 +225,8 @@ def test_before_pattern_narrows_on_the_immutable_initial_proposal() -> None:
     # Predicate saw only a proposal; the handler still receives the open editor.
     assert editor_open_during_handler == [True]
     assert not handled[0].open and handled[0].proposal.amount == 2
-    assert len(seen) == 2 and seen[1].amount == 2
+    assert len(seen) == 5 and [item.amount for item in seen] == [1, 1, 2, 2, 2]
+    assert all(item == DamageProposal(source=P1, target=P2, amount=item.amount) for item in seen)
     started_skills = [item.skill for item in _invocations(recorder) if item.status == "started"]
     assert started_skills == [recorder_skill, skill, recorder_skill]
 

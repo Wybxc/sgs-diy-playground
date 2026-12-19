@@ -52,9 +52,12 @@ class TriggerSource(Protocol):
     ) -> tuple[TriggerInvocation, ...]:
         """Return participants in settlement order.
 
-        This is called once when a window opens. The returned tuple is a
-        snapshot: skills acquired during the window do not join it unless the
-        rule pack explicitly builds a different settlement mechanism.
+        The runtime recollects after each completed invocation so the next
+        participant is chosen against current state. A capability already
+        executed for this event is suppressed by its player, skill, grant
+        instance, order and handler identity; newly granted skills or newly
+        satisfied conditions may therefore join the same window, while removed
+        grants are omitted before they receive an opportunity.
         """
 
         raise NotImplementedError

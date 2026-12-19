@@ -37,7 +37,7 @@ from sgs.effects import InvalidSelectionError, UnhandledEffectError
 from .decisions import ChanceOracle, DecisionOracle
 from .effects import Choose, RandomInt
 from .errors import DecisionRejectedError, DeckExhaustedError, ObservationUnavailableError
-from .events import GameEvent, TriggerSource
+from .events import GameEvent, TriggerInvocation, TriggerSource
 from .recording import Recorder
 from .scheduler import TurnScheduler
 from .state import (
@@ -864,8 +864,23 @@ class GameRuntime:
             )
 
         try:
-            invocations = self.triggers.collect(timing, event, self.state)
-            for invocation in invocations:
+            executed: set[
+                tuple[
+                    PlayerId,
+                    SkillId,
+                    int | None,
+                    tuple[int, ...],
+                    tuple[int, int | None],
+                ]
+            ] = set()
+            while True:
+                invocation = self._next_unexecuted_invocation(
+                    timing,
+                    event,
+                    executed,
+                )
+                if invocation is None:
+                    break
                 if invocation.instance is not None and (
                     self.state.grant_of(invocation.player, invocation.instance) is None
                 ):
@@ -910,6 +925,36 @@ class GameRuntime:
             if callable(close):
                 close()
             self._event_stack.pop()
+
+    def _next_unexecuted_invocation(
+        self,
+        timing: str,
+        event: GameEvent,
+        executed: set[
+            tuple[
+                PlayerId,
+                SkillId,
+                int | None,
+                tuple[int, ...],
+                tuple[int, int | None],
+            ]
+        ],
+    ) -> TriggerInvocation | None:
+        for candidate in self.triggers.collect(timing, event, self.state):
+            identity = getattr(candidate.handler, "__func__", candidate.handler)
+            owner = getattr(candidate.handler, "__self__", None)
+            key = (
+                candidate.player,
+                candidate.skill,
+                candidate.instance,
+                candidate.order,
+                (id(identity), None if owner is None else id(owner)),
+            )
+            if key in executed:
+                continue
+            executed.add(key)
+            return candidate
+        return None
 
 
 def move_payload(move: CardMove) -> dict[str, Any]:
