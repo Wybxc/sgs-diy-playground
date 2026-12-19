@@ -120,7 +120,11 @@ async def resolve_basic_dying(
                     )
                 )
                 if response is not None:
-                    chosen = response.logical.materials[0]
+                    materials = response.logical.materials
+                    if not materials:
+                        msg = "dying rescue response must carry physical materials"
+                        raise RuleViolation(msg)
+                    chosen = materials[0]
                     with open_committed_use(
                         ctx, response, rescuer, targets=(target,)
                     ) as rescue_settlement:
@@ -133,7 +137,7 @@ async def resolve_basic_dying(
                                 actor=rescuer,
                             )
                         await engine.move_cards(
-                            response.logical.materials,
+                            materials,
                             ZoneRef(ZoneKind.DISCARD),
                             reason="standard_military.basic/dying rescue settled",
                             actor=rescuer,
@@ -145,6 +149,7 @@ async def resolve_basic_dying(
                             recovery,
                             use=rescue_use,
                             effect=rescue_effect,
+                            additional_materials=materials[1:],
                         )
                     )
                     if state.players[target].health > 0:

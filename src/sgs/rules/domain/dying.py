@@ -35,7 +35,10 @@ class DyingRescue:
 
     Production rule profiles may record the rescue card's ``use`` and
     ``effect`` identities when they settle the rescue as a full card use;
-    fixture profiles and older callers leave them as ``None``.
+    fixture profiles and older callers leave them as ``None``. ``card`` is the
+    first (and for a physical card only) material for compatibility;
+    ``additional_materials`` retains any further converted-card materials and
+    ``materials`` exposes the complete committed tuple.
     """
 
     rescuer: PlayerId
@@ -43,6 +46,28 @@ class DyingRescue:
     recovery: RecoveryOutcome
     use: CardUse | None = None
     effect: CardEffect | None = None
+    additional_materials: tuple[CardId, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.additional_materials, tuple):
+            msg = "dying rescue additional_materials must be a tuple"
+            raise ValueError(msg)
+        if any(
+            isinstance(card, bool) or not isinstance(card, int)
+            for card in self.additional_materials
+        ):
+            msg = "dying rescue additional materials must be card ids"
+            raise ValueError(msg)
+        all_materials = (self.card, *self.additional_materials)
+        if len(set(all_materials)) != len(all_materials):
+            msg = "a dying rescue cannot repeat a physical material"
+            raise ValueError(msg)
+
+    @property
+    def materials(self) -> tuple[CardId, ...]:
+        """All physical materials committed for this rescue, in commit order."""
+
+        return (self.card, *self.additional_materials)
 
 
 @dataclass(frozen=True, slots=True)
