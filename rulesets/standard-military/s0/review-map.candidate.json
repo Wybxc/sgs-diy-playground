@@ -2217,6 +2217,165 @@
           "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
         }
       }
+    },
+    {
+      "id": "review.identity-setup-evidence",
+      "obligation": "mode:eight-player:initial-setup",
+      "constraint": "For the production eight-seat identity opening, the exact roster is one lord, two loyalists, four rebels and one renegade with the lord in seat one; the lord starts at base maximum and current health plus one while other seats stay at base health; all eight seats receive four unique private hand cards in lord-first order, card zones conserve the full deck, and the turn cycle starts at the lord. A random role deal records seven role chance draws while an explicit roster records none. The public setup event exposes only the lord and hand counts, and each observation reveals only the lord's role, the observer's own role/hand and public hand counts.",
+      "source_locator": "bahamut-2018.3-16 sn=115 八人身份模式流程；sn=118 O 身份公开边界",
+      "implementation": [
+        "sgs.rules.standard_military.identity:setup_identity_game",
+        "sgs.rules.standard_military.observation:build_production_observation"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_identity_mode_evidence.py::test_production_identity_setup_matches_independent_source_constraints",
+        "tests/test_s0_identity_mode_evidence.py::test_identity_setup_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_standard_military_identity_setup.py::test_setup_identity_random_roles_and_hands_are_seed_deterministic",
+        "tests/test_standard_military_identity_setup.py::test_setup_identity_explicit_roles_skip_role_randomness",
+        "tests/test_standard_military_identity_setup.py::test_setup_identity_runs_game_starting_with_lord"
+      ],
+      "status": "pass_narrow",
+      "note": "The independent evidence module derives role counts, the lord health bonus, four-card dealing, deck conservation, turn order, role-randomness count and observation visibility from source constraints without calling the production identity contract functions. It drives real setup_identity_game for a random seed and an explicit roster, then checks the state, public setup event and production observation. Counterfactual observations reject wrong role arithmetic, unboosted lord health, card loss, hidden-role leakage, wrong role draws and private hand/role exposure. This covers the ordinary full-health setup slice only, not character selection, lord-skill selection or statistical proof of shuffle uniformity.",
+      "remaining": [
+        "Statistical uniformity of random role allocation and character selection/lord-skill setup remain outside this narrow production oracle.",
+        "The historical baseline and candidate manifests remain unfrozen; role-roster, lord-health and identity-visibility supporting checks here are not separate formal coverage claims."
+      ],
+      "independent_expectations": [
+        {
+          "id": "IS1",
+          "statement": "The roster contains exactly eight seats with counts (lord=1, loyalist=2, rebel=4, renegade=1), and the lord is seat one."
+        },
+        {
+          "id": "IS2",
+          "statement": "The lord gains one maximum and current health over the base value while every non-lord remains at base health, and the initial turn order begins with the lord."
+        },
+        {
+          "id": "IS3",
+          "statement": "Each of eight seats receives four distinct private cards with the full deck conserved between hands and draw pile, while explicit roles skip role randomness and random roles record a deterministic bounded deal."
+        },
+        {
+          "id": "IS4",
+          "statement": "The setup event contains only the lord, first player, assignment source, hand size and per-seat counts, while each observation reveals the public lord, the observer's own role/hand and no other living role or hidden hand."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "ISM1",
+          "mutation": "use wrong role counts or place a non-lord in seat one",
+          "violates": ["IS1"]
+        },
+        {
+          "id": "ISM2",
+          "mutation": "omit the lord's +1 maximum/current health, alter another seat, or start the turn cycle away from the lord",
+          "violates": ["IS2"]
+        },
+        {
+          "id": "ISM3",
+          "mutation": "deal other than four cards per seat, duplicate cards, lose deck cards, or emit role randomness for an explicit roster",
+          "violates": ["IS3"]
+        },
+        {
+          "id": "ISM4",
+          "mutation": "leak hidden role names in the setup event or expose another living role/hand to an observer",
+          "violates": ["IS4"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_identity_mode_evidence.py",
+        "oracle": "test-local role-arithmetic/health/card-conservation/public-event/observation checker derived without calling production identity contract helpers",
+        "counterfactual_witnesses": [
+          "wrong_role_counts",
+          "missing_lord_health_bonus",
+          "card_or_deck_loss",
+          "role_randomness_on_explicit_roster",
+          "hidden_role_or_hand_leak"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
+    },
+    {
+      "id": "review.identity-death-terminal-evidence",
+      "obligation": "mode:eight-player:terminal-victory",
+      "constraint": "On a production eight-seat identity death, the deceased role is revealed and an independent terminal truth table is applied before leave-field cleanup or consequences: dead lord with the renegade as sole survivor yields renegade victory, otherwise dead lord yields rebel-side victory for all rebel-role seats even if dead; living lord with no living rebel or renegade yields lord/loyalist victory including dead loyalists. An immediate terminal death stops cleanup, low-level death/damage.after events and rewards while retaining already-presentized held cards and emitting one reveal plus one victory fact. A nonterminal death cleans held cards first, then grants a rebel killer three shared-refill cards (never for self-kill) or makes a lord who killed a loyalist discard hand and equipment (with Silver Lion recovery), before the death event and subsequent damage.after.",
+      "source_locator": "bahamut-2018.3-16 sn=118 O 確認身份、即時終局、離場清理、死亡後窗口與非自殺凶手奖惩",
+      "implementation": [
+        "sgs.rules.standard_military.identity:confirm_identity_death",
+        "sgs.rules.standard_military.identity:settle_identity_death",
+        "sgs.rules.standard_military.dying:resolve_basic_dying"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_identity_mode_evidence.py::test_production_identity_death_cases_match_independent_source_constraints",
+        "tests/test_s0_identity_mode_evidence.py::test_identity_death_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_standard_military_identity_rules.py::test_lord_killing_last_threat_ends_before_reward_or_leave_cleanup",
+        "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_recovery"
+      ],
+      "status": "pass_narrow",
+      "note": "The independent evidence module computes terminal side/reason/winners, killer reward and lord penalty from the distilled role/alive truth table without calling victory or death_consequences. It drives real production duel/damage deaths for six cases: lord eliminating the last threat, lone renegade after lord death, multi-survivor rebel victory on lord death, nonterminal rebel killer reward, lord killing a loyalist with Silver Lion recovery, and rebel self-kill. It checks reveal once, terminal-before-cleanup/reward/damage.after suppression, nonterminal cleanup-before-settlement ordering, three shared reward cards, forced hand/equipment discard and recovery. Counterfactual observations reject wrong reveal, wrong terminal branch, leaked cleanup/reward after terminal, missing cleanup/reward or misattributed penalty.",
+      "remaining": [
+        "Formal death-time/death-after skill windows and all nested simultaneous-death combinations remain outside this narrow oracle.",
+        "The reward fixture uses an ample shared draw pile; the separate draw-refill evidence covers exhausted-pile terminal behavior.",
+        "The historical baseline and candidate manifests remain unfrozen; this pass does not formally cover the full terminal-victory/death-consequences obligations."
+      ],
+      "independent_expectations": [
+        {
+          "id": "IT1",
+          "statement": "The death reveal always reports the deceased's actual roster role, and terminal winners are derived only from the full role roster plus post-death living seats."
+        },
+        {
+          "id": "IT2",
+          "statement": "A dead lord yields renegade victory only when seat eight is the sole living renegade; otherwise all rebels win even if some are dead. A living lord wins with all loyalists only when no living rebel or renegade remains."
+        },
+        {
+          "id": "IT3",
+          "statement": "When terminal victory triggers on death, exactly one reveal and one victory fact appear, no cleanup/death/damage.after/reward event follows, held cards remain unchanged, and no identity reward/penalty moves cards."
+        },
+        {
+          "id": "IT4",
+          "statement": "On nonterminal death, held cards are cleaned before the completed reveal settlement; a non-self rebel killer draws exactly three reward cards, a lord killing a loyalist discards hand/equipment with loss recovery, and no other listed role pair receives that consequence."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "ITM1",
+          "mutation": "reveal a different role than the roster's deceased seat",
+          "violates": ["IT1"]
+        },
+        {
+          "id": "ITM2",
+          "mutation": "use lord-alive/last-survivor rules that ignore hidden roles, dead loyalist winner membership, or the sole-surviving-renegade exception",
+          "violates": ["IT2"]
+        },
+        {
+          "id": "ITM3",
+          "mutation": "clean the deceased, emit death/damage.after, pay a killer reward, or emit duplicate victory facts after immediate terminal victory",
+          "violates": ["IT3"]
+        },
+        {
+          "id": "ITM4",
+          "mutation": "reward self-kill or non-rebel deaths, omit cleanup-before-settlement, or fail to attribute the lord's forced discard and Silver Lion recovery",
+          "violates": ["IT4"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_identity_mode_evidence.py",
+        "oracle": "test-local role/alive terminal partition and killer-penalty truth table, checked against production duel/damage traces and card/health state without calling production victory/death-consequence helpers",
+        "counterfactual_witnesses": [
+          "wrong_revealed_role",
+          "wrong_terminal_winner_or_branch",
+          "cleanup_or_reward_after_terminal",
+          "missing_cleanup_or_wrong_reward",
+          "misattributed_forced_discard"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     }
   ],
   "open_issues": [
