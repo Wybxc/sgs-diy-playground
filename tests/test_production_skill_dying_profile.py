@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+from dataclasses import FrozenInstanceError
+from typing import Any, cast
+
+import pytest
+
 from generals.xia_hou_dun import GANGLIE, XiahouDun
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import DecisionRecord
 from sgs.engine.state import GameState, SkillGrant, ZoneKind, ZoneRef
+from sgs.rules.domain.context_profiles import PROFILE_ATTRIBUTE, ContextProfiles
 from sgs.rules.sdk import ContentRegistry, ExtensionPackage, RuleBook
 from sgs.rules.standard_military.basic import PEACH, SLASH, BasicCardRules
 from tests.helpers import ScriptedPolicy, drive, enter_play
@@ -60,6 +66,11 @@ def test_skill_caused_lethal_damage_uses_production_dying_profile_and_structured
     state.players[P2].skills.append(SkillGrant(1, GANGLIE))
     _force_non_heart_top(state)
     rules = BasicCardRules(runtime)
+    profiles = getattr(runtime, PROFILE_ATTRIBUTE)
+    assert isinstance(profiles, ContextProfiles)
+    assert profiles.dying is not None
+    with pytest.raises(FrozenInstanceError):
+        cast(Any, profiles).dying = None
     enter_play(runtime, P1, 1)
 
     outcome = drive(runtime, rules.use_slash(P1, ids[1][0], P2))

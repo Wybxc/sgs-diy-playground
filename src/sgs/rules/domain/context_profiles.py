@@ -1,54 +1,84 @@
-"""Runtime-scoped rule profiles shared by freshly wrapped domain contexts.
+"""Typed runtime-scoped rule profiles shared by freshly wrapped contexts.
 
-The base :class:`RuleContext` can carry explicit dying/damage/query profiles,
-but code that creates a fresh wrapper for the same runtime previously lost
-the dying profile while retaining the runtime-attached damage and query
-profiles. This registry keeps the complete installed profile available to
-every trusted rule wrapper, including skill contexts created by the SDK.
+A rule context is a per-game view over one configured rule set. The base
+``RuleContext.wrap`` remains the compatibility/default path for unconfigured
+runtimes; production composition registers one immutable
+:class:`ContextProfiles` value and SDK wrappers reuse it, so skill contexts do
+not silently fall back to a different dying/damage/query profile.
 """
 
 from __future__ import annotations
 
-from typing import Any
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
 from .context import RuleContext
+
+if TYPE_CHECKING:
+    from .damage import DamageResolver
+    from .dying import DyingResolver
+    from .rulequery import RuleQueryProvider
 
 PROFILE_ATTRIBUTE = "_domain_context_profiles"
 
 
-def register_context_profiles(runtime: Any, context: RuleContext) -> None:
-    """Remember every non-null profile installed by a rule context on runtime."""
+@dataclass(frozen=True, slots=True)
+class ContextProfiles:
+    """One immutable per-game profile bundle installed by rule composition."""
+
+    dying: DyingResolver | None = None
+    damage_resolver: DamageResolver | None = None
+    query_provider: RuleQueryProvider | None = None
+
+    def merged(self, newer: ContextProfiles) -> ContextProfiles:
+        return ContextProfiles(
+            dying=newer.dying if newer.dying is not None else self.dying,
+            damage_resolver=(
+                newer.damage_resolver if newer.damage_resolver is not None else self.damage_resolver
+            ),
+            query_provider=(
+                newer.query_provider if newer.query_provider is not None else self.query_provider
+            ),
+        )
+
+
+def register_context_profiles(runtime: Any, context: RuleContext) -> ContextProfiles:
+    """Merge one context's explicit profiles into the runtime's typed bundle."""
 
     if runtime is not context._engine:
         msg = "context profiles must be registered on the context's own runtime"
         raise ValueError(msg)
     existing = getattr(runtime, PROFILE_ATTRIBUTE, None)
-    profiles: dict[str, Any] = dict(existing) if isinstance(existing, dict) else {}
-    for attribute, name in (
-        ("_dying", "dying"),
-        ("_damage", "damage_resolver"),
-        ("_query", "query_provider"),
-    ):
-        value = getattr(context, attribute)
-        if value is not None:
-            profiles[name] = value
+    previous = existing if isinstance(existing, ContextProfiles) else ContextProfiles()
+    current = ContextProfiles(
+        dying=context._dying,
+        damage_resolver=context._damage,
+        query_provider=context._query,
+    )
+    profiles = previous.merged(current)
     setattr(runtime, PROFILE_ATTRIBUTE, profiles)
+    return profiles
 
 
 def wrap_runtime_context(runtime: Any) -> RuleContext:
-    """Return a context preserving every profile installed for this runtime."""
+    """Return a context preserving every installed typed profile."""
 
     if isinstance(runtime, RuleContext):
         return runtime
-    existing = getattr(runtime, PROFILE_ATTRIBUTE, None)
-    if not isinstance(existing, dict) or not existing:
+    profiles = getattr(runtime, PROFILE_ATTRIBUTE, None)
+    if not isinstance(profiles, ContextProfiles):
         return RuleContext.wrap(runtime)
     return RuleContext(
         runtime,
-        dying=existing.get("dying"),
-        damage_resolver=existing.get("damage_resolver"),
-        query_provider=existing.get("query_provider"),
+        dying=profiles.dying,
+        damage_resolver=profiles.damage_resolver,
+        query_provider=profiles.query_provider,
     )
 
 
-__all__ = ["PROFILE_ATTRIBUTE", "register_context_profiles", "wrap_runtime_context"]
+__all__ = [
+    "PROFILE_ATTRIBUTE",
+    "ContextProfiles",
+    "register_context_profiles",
+    "wrap_runtime_context",
+]
