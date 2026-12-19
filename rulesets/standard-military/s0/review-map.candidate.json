@@ -182,6 +182,28 @@
       ]
     },
     {
+      "id": "review.equipment-use-revalidation",
+      "obligation": "timing:card-use-windows",
+      "constraint": "Equipment use re-reads the live occupied slot after commitment instead of trusting a plan-time card id; a card removed from processing during commit is rejected rather than moved from its new zone; terminal closure before resolution returns a typed aborted outcome without opening a card_effect frame or claiming the card is equipped.",
+      "source_locator": "bahamut-2018.3-16 sn=117 使用流程與移動；sn=118 O 即時終局；sn=123 白銀獅子與裝備替換",
+      "implementation": [
+        "sgs.rules.standard_military.equipment:EquipUsePlan.resolve",
+        "sgs.rules.standard_military.equipment:EquipUseOutcome"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_equipment_revalidation.py::test_terminal_victory_during_replaced_armor_move_reports_aborted",
+        "tests/test_rule_equipment_revalidation.py::test_equip_revalidates_replacement_after_commit_event",
+        "tests/test_rule_equipment_revalidation.py::test_equip_rejects_card_removed_from_processing_during_commit",
+        "tests/test_rule_equipment_revalidation.py::test_terminal_victory_on_equip_commit_does_not_open_effect_or_claim_equipped"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously EquipUsePlan captured the old same-slot card before commit and later moved that stale id to discard, so a commit-triggered transfer could be undone from the card's new owner, and a commit-triggered removal of the new card from processing could move it from another zone into equipment. Terminal closure could also return status EQUIPPED while the new card stayed in processing. Resolution now verifies terminal closure and the new card's processing zone, discovers the occupied slot from live equipment, and returns ABORTED_BY_TERMINAL with equipped=None when terminal closure prevents placement. Each applied movement remains factual.",
+      "remaining": [
+        "Other card-use plans that open a post-commit effect frame still need the same pre-effect terminal and material-location checks.",
+        "Equipment loss triggers that can equip another same-slot card from inside a nested event are handled by re-scanning and failing closed on an unresolved repeat; full dynamic equipment replacement semantics are not frozen."
+      ]
+    },
+    {
       "id": "review.multi-target-and-insertion",
       "obligation": "timing:inserted-and-multi-target",
       "constraint": "Inserted settlement completes before the outer flow resumes; multi-character resolution follows the historical turn-anchored order; a character that dies before their later target turn or during that target's own nullification window no longer receives further effect choices, armor queries, recovery or damage; terminal interruption does not continue later targets or nested nullification.",
