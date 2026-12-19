@@ -1087,3 +1087,46 @@ def test_run_game_stops_before_phase_resolution_when_phase_start_ends_game() -> 
     assert "judgment" not in timings and "phase.skipped" not in timings
     _assert_no_event_opened_after_victory(recorder)
     assert state.invariant_violations() == []
+
+
+def test_terminal_victory_during_dying_rescue_heal_stops_rescue_discard() -> None:
+    def use_peach(
+        observation: Observation, request: DecisionRequest, view: ChoiceView
+    ) -> Selection:
+        assert observation.observer == P1
+        assert request.context.reason == "standard_military.basic/dying_rescue"
+        assert view.kind == "optional"
+        return Selection("some", items=(pick(view.children[0].options[0].handle),))
+
+    runtime, _rules, recorder, ids = _identity_runtime(
+        {1: (PEACH,), 4: (DUEL,)},
+        policies={P1: ScriptedPolicy(use_peach)},
+    )
+    state = runtime.state
+    peach, duel = ids[1][0], ids[4][0]
+    runtime.change_health(P1, -4, reason="test setup")
+    runtime.change_health(P2, -3, reason="test setup")
+    rules = TrickCardRules(runtime)
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: event.timing == "healed" and event.targets == (P2,),
+        P1,
+    )
+    enter_play(runtime, P4, 1)
+
+    outcome = drive(runtime, rules.use_duel(P4, duel, P2))
+
+    assert outcome.damage is not None and outcome.damage.dying is not None
+    dying = outcome.damage.dying
+    assert dying.rescued and not dying.died
+    assert len(dying.rescues) == 1 and dying.rescues[0].card == peach
+    assert state.players[P2].alive and state.players[P2].health == 1
+    assert not state.players[P1].alive
+    assert identity_victory(runtime) == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (duel, peach)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    _assert_no_event_opened_after_victory(recorder)
+    assert state.invariant_violations() == []

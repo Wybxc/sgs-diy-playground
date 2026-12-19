@@ -39,6 +39,7 @@ from sgs.rules.domain import (
     RuleViolation,
     open_committed_use,
 )
+from sgs.rules.domain.context_profiles import settlement_is_closed
 from sgs.rules.domain.dying import die
 
 from .identity import (
@@ -122,6 +123,8 @@ async def resolve_basic_dying(
                     )
                 )
                 if response is not None:
+                    if settlement_is_closed(engine):
+                        break
                     materials = response.logical.materials
                     if not materials:
                         msg = "dying rescue response must carry physical materials"
@@ -138,12 +141,6 @@ async def resolve_basic_dying(
                                 reason="standard_military.basic/dying rescue recovery",
                                 actor=rescuer,
                             )
-                        await engine.move_cards(
-                            materials,
-                            ZoneRef(ZoneKind.DISCARD),
-                            reason="standard_military.basic/dying rescue settled",
-                            actor=rescuer,
-                        )
                     rescues.append(
                         DyingRescue(
                             rescuer,
@@ -154,6 +151,16 @@ async def resolve_basic_dying(
                             additional_materials=materials[1:],
                         )
                     )
+                    if settlement_is_closed(engine):
+                        break
+                    await engine.move_cards(
+                        materials,
+                        ZoneRef(ZoneKind.DISCARD),
+                        reason="standard_military.basic/dying rescue settled",
+                        actor=rescuer,
+                    )
+                    if settlement_is_closed(engine):
+                        break
                     if state.players[target].health > 0:
                         break
                     cursor = rescuer
