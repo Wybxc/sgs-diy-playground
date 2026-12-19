@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 from sgs.contracts.ids import CardEffectId, CardId, PlayerId, SkillId
 from sgs.engine.events import GameEvent
 
+from .context_profiles import settlement_is_closed
 from .errors import RuleViolation
 from .ruleeffects import RuleEffectEvent
 
@@ -288,6 +289,9 @@ async def deal_damage(
 
     validate_damage_request(ctx, source, target, amount, nature=nature, card=card)
     engine = ctx._engine
+    if settlement_is_closed(engine):
+        msg = "damage settlement is closed after game termination"
+        raise RuleViolation(msg)
     hp_before = engine.player(target).health
     request_payload: dict[str, Any] = {
         "source": None if source is None else int(source),
@@ -344,6 +348,8 @@ async def deal_damage(
         event.payload["health_after"] = applied["hp_after_application"]
         if engine.player(target).health <= 0:
             dying_outcome = await ctx.resolve_dying(target, source)
+        if settlement_is_closed(engine):
+            return
         await engine.dispatch(
             DamageTiming.AFTER,
             actor=source,

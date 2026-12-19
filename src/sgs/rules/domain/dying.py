@@ -8,6 +8,7 @@ which is still the fixture's simplified order and is not frozen official rules.
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Protocol
 
@@ -155,18 +156,31 @@ async def resolve_dying(
     )
 
 
-async def die(ctx: RuleContext, target: PlayerId, source: PlayerId | None) -> None:
+async def die(
+    ctx: RuleContext,
+    target: PlayerId,
+    source: PlayerId | None,
+    *,
+    before_cleanup: (
+        Callable[[RuleContext, PlayerId, PlayerId | None], Awaitable[bool]] | None
+    ) = None,
+) -> None:
     """Shared low-level cleanup: mark dead, discard held zones, publish ``death``.
 
     Hand, equipment and judgment-area cards leave in one batch (the production
     delayed-trick slice keeps its judge-zone cards here). Marks and any formal
     death windows are not handled here; this does not decide when death is
-    confirmed or apply identity rewards or victory.
+    confirmed or apply identity rewards or victory. A production mode may pass
+    ``before_cleanup`` after the player is marked dead; returning ``False``
+    means that flow terminated (for example immediate identity victory), so
+    leave-field cleanup and the ``death`` event do not run.
     """
 
     engine = ctx._engine
     state = engine.state
     engine.set_alive(target, False, reason="角色死亡")
+    if before_cleanup is not None and not await before_cleanup(ctx, target, source):
+        return
     held = (
         *state.hand(target),
         *state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)),

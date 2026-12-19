@@ -13,7 +13,7 @@ from sgs.contracts.trace import EventRecord
 from sgs.engine.errors import DeckExhaustedError
 from sgs.engine.scheduler import TurnScheduler
 from sgs.engine.state import ZoneKind, ZoneRef
-from sgs.rules.domain import DamageNature, RecoveryOutcome
+from sgs.rules.domain import DamageNature, RecoveryOutcome, RuleViolation
 from sgs.rules.identity import (
     DeathConsequences,
     DrawReward,
@@ -307,7 +307,7 @@ def test_nonlord_killing_loyalist_has_no_identity_reward_or_penalty() -> None:
 
 
 def test_lord_death_gives_rebels_victory_and_closes_further_actions() -> None:
-    runtime, _rules, recorder, ids = _identity_runtime({4: (DUEL,)})
+    runtime, rules, recorder, ids = _identity_runtime({4: (DUEL,), 1: (INSIGHT,)})
     state = runtime.state
     runtime.change_health(P1, -4, reason="test setup")
     assert state.players[P1].health == 1
@@ -317,10 +317,16 @@ def test_lord_death_gives_rebels_victory_and_closes_further_actions() -> None:
 
     assert outcome.damage is not None and outcome.damage.dying is not None
     assert outcome.damage.dying.died and not state.players[P1].alive
+    # Immediate identity victory stops before leave-field cleanup or damage.after.
+    assert state.hand(P1) == (ids[1][0],)
     assert identity_deaths(runtime) == (IdentityDeathSettlement(DeathConsequences(P1, Role.LORD)),)
     victory = Victory(WinningSide.REBELS, REBELS, VictoryReason.REBELS_ON_LORD_DEATH)
     assert identity_victory(runtime) == victory
     events = _events(recorder)
+    timings = [event.timing for event in events]
+    assert "death" not in timings and "damage.after" not in timings
+    assert IDENTITY_DEATH_EVENT in timings and IDENTITY_VICTORY_EVENT in timings
+    assert timings.index(IDENTITY_DEATH_EVENT) < timings.index(IDENTITY_VICTORY_EVENT)
     won = next(event for event in events if event.timing == IDENTITY_VICTORY_EVENT)
     assert won.payload == {
         "side": "rebels",
@@ -336,6 +342,8 @@ def test_lord_death_gives_rebels_victory_and_closes_further_actions() -> None:
         drive(runtime, BasicCardRules(runtime).use_peach(P4, CardId(999_999)))
     with pytest.raises(BasicRuleViolation, match="identity game has ended"):
         generate_play_actions(BasicCardRules(runtime), P4)
+    with pytest.raises(RuleViolation, match="settlement is closed"):
+        drive(runtime, rules.context.resolve_damage(P4, P2, 1))
     assert state.snapshot() == before and len(recorder.records) == record_count
 
 
@@ -363,26 +371,30 @@ def test_dead_lord_with_sole_surviving_renegade_gives_renegade_victory() -> None
     assert lord.revealed_role == "lord"
 
 
-def test_lord_killing_last_threat_draws_reward_then_wins_including_dead_loyalist() -> None:
-    runtime, _rules, _recorder, ids = _identity_runtime({1: (DUEL,)})
+def test_lord_killing_last_threat_ends_before_reward_or_leave_cleanup() -> None:
+    runtime, rules, recorder, ids = _identity_runtime({1: (DUEL,), 4: (INSIGHT,)})
     state = runtime.state
     for player in (P2, P5, P6, P7, P8):
         runtime.set_alive(player, False, reason="test setup")
     runtime.change_health(P4, -3, reason="test setup")
-    expected_reward = state.cards_in(ZoneRef(ZoneKind.DECK))[:3]
+    deceased_card = ids[4][0]
     enter_play(runtime, P1, 1)
 
-    drive(runtime, TrickCardRules(runtime).use_duel(P1, ids[1][0], P4))
+    outcome = drive(runtime, TrickCardRules(runtime).use_duel(P1, ids[1][0], P4))
 
     assert not state.players[P4].alive
-    assert state.hand(P1) == expected_reward
+    assert outcome.damage is not None and outcome.damage.dying is not None
+    assert outcome.damage.dying.died
+    # The confirm-identity terminal check happens before the leave-field
+    # cleanup and before a killer's draw reward. No damage.after follows it.
+    assert state.hand(P1) == ()
+    assert state.hand(P4) == (deceased_card,)
     settlement = IdentityDeathSettlement(
         DeathConsequences(
             P4,
             Role.REBEL,
             draw_reward=DrawReward(P1, 3),
         ),
-        drawn=expected_reward,
     )
     assert identity_deaths(runtime) == (settlement,)
     assert identity_victory(runtime) == Victory(
@@ -390,6 +402,15 @@ def test_lord_killing_last_threat_draws_reward_then_wins_including_dead_loyalist
         LORD_SIDE,
         VictoryReason.THREATS_ELIMINATED,
     )
+    events = _events(recorder)
+    timings = [event.timing for event in events]
+    assert "death" not in timings and "damage.after" not in timings
+    assert "cards_drawn" not in timings
+    settled = next(event for event in events if event.timing == IDENTITY_DEATH_EVENT)
+    assert settled.payload["drawn"] == [] and settled.payload["discarded"] == []
+    assert settled.payload["victory"]["side"] == "lord_side"
+    with pytest.raises(RuleViolation, match="settlement is closed"):
+        drive(runtime, rules.context.resolve_damage(P1, P3, 1))
 
 
 def test_lord_death_without_lone_renegade_still_gives_rebels_victory() -> None:
@@ -573,7 +594,6 @@ def test_run_game_stops_immediately_after_terminal_play_action() -> None:
     for player in (P2, P3, P5, P6, P7, P8):
         runtime.set_alive(player, False, reason="test setup")
     runtime.change_health(P4, -3, reason="test setup")
-    expected_reward = state.cards_in(ZoneRef(ZoneKind.DECK))[:3]
     runtime.scheduler = TurnScheduler(("play",), PIDS, lambda player: state.players[player].alive)
 
     result = drive(runtime, run_game(runtime, max_phases=10))
@@ -586,12 +606,12 @@ def test_run_game_stops_immediately_after_terminal_play_action() -> None:
         LORD_SIDE,
         VictoryReason.THREATS_ELIMINATED,
     )
-    assert state.hand(P1) == expected_reward
+    assert state.hand(P1) == ()
     settlement = identity_deaths(runtime)[0]
     assert settlement.consequences == DeathConsequences(
         P4, Role.REBEL, draw_reward=DrawReward(P1, 3)
     )
-    assert settlement.drawn == expected_reward
+    assert settlement.drawn == ()
     events = _events(recorder)
     assert not any(
         event.timing == PHASE_END_EVENT and event.payload["phase"] == "play" for event in events

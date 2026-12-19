@@ -13,10 +13,11 @@ This implements the source-aligned rescue order distilled from Bahamut
   health, then settles to discard;
 * if health remains nonpositive a fresh window starts with the rescuer who
   just acted; completing a window without a rescue confirms death;
-* confirmation invokes the shared low-level ``die`` cleanup, then settles
-  candidate eight-seat identity death obligations and terminal victory when
-  the table has a validated complete identity roster (ordinary role-free
-  tables skip that settlement).
+* confirmation marks the target dead and, on a validated eight-seat identity
+  table, reveals the role and checks immediate terminal victory before the
+  shared low-level ``die`` cleanup; terminal victory stops all further
+  settlement and cleanup, while a continuing game performs leave-field
+  cleanup and then identity rewards/penalties.
 
 No rescuer skills, other cards or general injury-source skills participate.
 This is a production rules slice, not a complete dying contract and not
@@ -39,7 +40,11 @@ from sgs.rules.domain import (
 )
 from sgs.rules.domain.dying import die
 
-from .identity import settle_identity_death
+from .identity import (
+    IdentityDeathConfirmation,
+    confirm_identity_death,
+    settle_identity_death,
+)
 
 PEACH = "桃"
 WINE = "酒"
@@ -154,8 +159,20 @@ async def resolve_basic_dying(
             continue
         break
     if state.players[target].alive and state.players[target].health <= 0:
-        await die(ctx, target, source)
-        await settle_identity_death(ctx, target, source)
+        confirmed: list[IdentityDeathConfirmation | None] = []
+
+        async def confirm_before_cleanup(
+            death_ctx: RuleContext,
+            deceased: PlayerId,
+            killer: PlayerId | None,
+        ) -> bool:
+            confirmation = await confirm_identity_death(death_ctx, deceased, killer)
+            confirmed.append(confirmation)
+            return confirmation is None or confirmation.victory is None
+
+        await die(ctx, target, source, before_cleanup=confirm_before_cleanup)
+        if confirmed and confirmed[0] is not None and confirmed[0].victory is None:
+            await settle_identity_death(ctx, confirmed[0])
     return DyingOutcome(
         target=target,
         source=source,

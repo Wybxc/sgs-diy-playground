@@ -43,7 +43,11 @@ from sgs.rules.domain import (
     request_response,
 )
 from sgs.rules.domain.cardoptions import select_card_option, select_hidden_card_option
-from sgs.rules.domain.context_profiles import register_context_profiles
+from sgs.rules.domain.context_profiles import (
+    register_context_profiles,
+    register_settlement_boundary,
+    settlement_is_closed,
+)
 
 from .armor import BaguaJudgment
 from .capabilities import (
@@ -252,7 +256,7 @@ async def resolve_standard_military_damage(
         source_skill=source_skill,
         source_effect=source_effect,
     )
-    if identity_victory(ctx._engine) is not None:
+    if settlement_is_closed(ctx._engine):
         return primary
     if (
         not was_chained
@@ -273,7 +277,7 @@ async def resolve_standard_military_damage(
     )
     follow_ups: list[DamageOutcome] = []
     for other in others:
-        if identity_victory(ctx._engine) is not None:
+        if settlement_is_closed(ctx._engine):
             break
         if not state.players[other].alive:
             continue
@@ -419,6 +423,10 @@ class ClosedPlayRules:
             query_provider=StandardMilitaryQueryProvider(runtime.triggers),
         )
         register_context_profiles(runtime, self.context)
+        register_settlement_boundary(
+            runtime,
+            lambda: identity_victory(runtime) is not None or identity_interrupted(runtime),
+        )
         self.table = TableValidator(runtime, self.violation)
 
     @property

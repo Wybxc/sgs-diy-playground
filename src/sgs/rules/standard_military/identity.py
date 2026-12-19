@@ -12,12 +12,12 @@ as recorded state transitions, deals four private hand cards to every player in
 lord-first seat order, installs a fresh six-phase lord-first scheduler, selects
 the production observer, and publishes a public setup event that names only
 the lord and hand counts. When a living table has a complete valid role
-roster, confirmed death settles the contract's identity obligations on real
-state: a rebel's killer draws the top three cards (without recycling), and a
-lord who killed a loyalist discards their hand and equipment as one batch
-with ordinary equipment-loss recovery (for example 白银狮子). Terminal victory
-is stored on the runtime immediately after those obligations and published as a
-public event.
+roster, confirmed death first reveals identity and performs the historical
+immediate-victory check: a terminal result ends all settlement before
+leave-field cleanup or rewards. If play continues, a rebel's killer draws
+three cards, and a lord who killed a loyalist discards their hand and
+equipment as one batch with ordinary equipment-loss recovery (for example
+白银狮子).
 
 Role-aware observations live in :mod:`sgs.rules.standard_military.observation`.
 An ordinary role-free table never enters this slice. General selection,
@@ -96,6 +96,22 @@ class IdentityDeathSettlement:
     drawn: tuple[CardId, ...] = ()
     discarded: tuple[CardId, ...] = ()
     recoveries: tuple[RecoveryOutcome, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class IdentityDeathConfirmation:
+    """Identity reveal result before death-time/leave-field/penalty steps.
+
+    ``victory`` records the immediate terminal check from the historical
+    death flow. When set, all later settlement and death-flow steps are
+    aborted, so the death settlement recorded on the runtime has no moved
+    cards. A ``None`` victory means play continues to leave-field cleanup and
+    identity consequences.
+    """
+
+    consequences: DeathConsequences
+    killer: PlayerId | None = None
+    victory: Victory | None = None
 
 
 def identity_roster(state: GameState) -> dict[PlayerId, Role] | None:
@@ -414,20 +430,19 @@ def _victory_payload(result: Victory) -> dict[str, Any]:
     }
 
 
-async def settle_identity_death(
+async def confirm_identity_death(
     ctx: RuleContext, deceased: PlayerId, killer: PlayerId | None
-) -> IdentityDeathSettlement | None:
-    """Execute identity death obligations after confirmed shared cleanup.
+) -> IdentityDeathConfirmation | None:
+    """Reveal a dead identity and perform the historical immediate terminal check.
 
     Returns ``None`` for any table without a valid eight-seat identity roster.
-    On an identity table the pure contract decides the killer's draw reward
-    and the lord's forced discard; this function moves the real top cards and
-    cards from the lord's hand and equipment, runs ordinary equipment-loss
-    recovery for any equipped card discarded, records the settlement, and
-    evaluates terminal victory from the post-consequence living set. A failed
-    consequence (for example an exhausted deck during the reward draw) marks
-    the runtime interrupted and re-raises rather than leaving the table
-    playable in a half-settled state.
+    On an identity table the pure contract derives the consequences and the
+    terminal result from the current living set. A terminal result is recorded
+    and published immediately without moving cards: the selected baseline
+    checks victory before death-time skills, leave-field cleanup and identity
+    rewards/penalties, and ends all settlement when it triggers. Nonterminal
+    confirmation defers consequences and the reveal settlement payload until
+    the shared leave-field cleanup has run.
     """
 
     if not isinstance(ctx, RuleContext):
@@ -442,6 +457,67 @@ async def settle_identity_death(
         msg = "identity table is closed after a failed death settlement"
         raise RuleViolation(msg)
     consequences = death_consequences(roster, deceased=deceased, killer=killer)
+    result_victory = victory(roster, alive={player.id for player in state.alive_players()})
+    if result_victory is None:
+        return IdentityDeathConfirmation(consequences, killer)
+    try:
+        settlement = IdentityDeathSettlement(consequences)
+        _record_death(runtime, settlement)
+        setattr(runtime, _VICTORY_ATTR, result_victory)
+    except Exception:
+        setattr(runtime, _INTERRUPTED_ATTR, True)
+        raise
+    payload = _settlement_payload(settlement)
+    payload["victory"] = _victory_payload(result_victory)
+    player_name = state.players[deceased].name
+    await runtime.dispatch(
+        IDENTITY_DEATH_EVENT,
+        actor=killer,
+        targets=(deceased,),
+        summary=f"{player_name} identity revealed: {consequences.revealed_role.value}",
+        payload=payload,
+    )
+    winners = sorted(result_victory.winners)
+    await runtime.dispatch(
+        IDENTITY_VICTORY_EVENT,
+        actor=None,
+        targets=tuple(winners),
+        summary=f"identity victory: {result_victory.side.value}",
+        payload=_victory_payload(result_victory),
+    )
+    return IdentityDeathConfirmation(consequences, killer, result_victory)
+
+
+async def settle_identity_death(
+    ctx: RuleContext, confirmation: IdentityDeathConfirmation
+) -> IdentityDeathSettlement | None:
+    """Execute nonterminal identity rewards/penalties after shared cleanup.
+
+    A confirmation carrying an immediate victory has already ended the game;
+    calling this function for it is an invalid settlement path. On a
+    nonterminal identity death the pure contract decides the killer's draw
+    reward and the lord's forced discard; this function moves real cards, runs
+    ordinary equipment-loss recovery for equipment discarded from the lord,
+    records and publishes the completed death settlement. A failed consequence
+    (for example an exhausted draw pile) marks the runtime interrupted and
+    re-raises rather than leaving the table playable in a half-settled state.
+    """
+
+    if not isinstance(ctx, RuleContext):
+        msg = "identity death settlement needs a RuleContext"
+        raise TypeError(msg)
+    if not isinstance(confirmation, IdentityDeathConfirmation):
+        msg = "identity death settlement needs an IdentityDeathConfirmation"
+        raise TypeError(msg)
+    if confirmation.victory is not None:
+        msg = "terminal identity death cannot execute rewards or penalties"
+        raise RuleViolation(msg)
+    runtime = ctx._engine
+    state = runtime.state
+    consequences = confirmation.consequences
+    if identity_interrupted(runtime):
+        msg = "identity table is closed after a failed death settlement"
+        raise RuleViolation(msg)
     try:
         drawn: tuple[CardId, ...] = ()
         discarded: tuple[CardId, ...] = ()
@@ -489,34 +565,21 @@ async def settle_identity_death(
                 for owner, card in leaving:
                     recovered.extend(await resolve_equipment_loss(ctx, owner, card))
                 recoveries = tuple(recovered)
-        result_victory = victory(roster, alive={player.id for player in state.alive_players()})
         settlement = IdentityDeathSettlement(consequences, drawn, discarded, recoveries)
         _record_death(runtime, settlement)
-        if result_victory is not None:
-            setattr(runtime, _VICTORY_ATTR, result_victory)
     except Exception:
         setattr(runtime, _INTERRUPTED_ATTR, True)
         raise
     payload = _settlement_payload(settlement)
-    if result_victory is not None:
-        payload["victory"] = _victory_payload(result_victory)
+    deceased = consequences.deceased
     player_name = state.players[deceased].name
     await runtime.dispatch(
         IDENTITY_DEATH_EVENT,
-        actor=killer,
+        actor=confirmation.killer,
         targets=(deceased,),
         summary=f"{player_name} identity revealed: {consequences.revealed_role.value}",
         payload=payload,
     )
-    if result_victory is not None:
-        winners = sorted(result_victory.winners)
-        await runtime.dispatch(
-            IDENTITY_VICTORY_EVENT,
-            actor=None,
-            targets=tuple(winners),
-            summary=f"identity victory: {result_victory.side.value}",
-            payload=_victory_payload(result_victory),
-        )
     return settlement
 
 
@@ -525,9 +588,11 @@ __all__ = [
     "IDENTITY_ROLE_STREAM",
     "IDENTITY_SETUP_EVENT",
     "IDENTITY_VICTORY_EVENT",
+    "IdentityDeathConfirmation",
     "IdentityDeathSettlement",
     "IdentitySetupOutcome",
     "assign_identity_roles",
+    "confirm_identity_death",
     "identity_deaths",
     "identity_interrupted",
     "identity_roster",

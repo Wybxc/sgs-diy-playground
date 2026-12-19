@@ -9,6 +9,7 @@ not silently fall back to a different dying/damage/query profile.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -20,6 +21,7 @@ if TYPE_CHECKING:
     from .rulequery import RuleQueryProvider
 
 PROFILE_ATTRIBUTE = "_domain_context_profiles"
+type SettlementClosed = Callable[[], bool]
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,6 +31,7 @@ class ContextProfiles:
     dying: DyingResolver | None = None
     damage_resolver: DamageResolver | None = None
     query_provider: RuleQueryProvider | None = None
+    settlement_closed: SettlementClosed | None = None
 
     def merged(self, newer: ContextProfiles) -> ContextProfiles:
         return ContextProfiles(
@@ -38,6 +41,11 @@ class ContextProfiles:
             ),
             query_provider=(
                 newer.query_provider if newer.query_provider is not None else self.query_provider
+            ),
+            settlement_closed=(
+                newer.settlement_closed
+                if newer.settlement_closed is not None
+                else self.settlement_closed
             ),
         )
 
@@ -76,9 +84,39 @@ def wrap_runtime_context(runtime: Any) -> RuleContext:
     )
 
 
+def register_settlement_boundary(runtime: Any, closed: SettlementClosed) -> ContextProfiles:
+    """Install the generic terminal-settlement guard on a runtime's profile bundle."""
+
+    if not callable(closed):
+        msg = "settlement boundary must be callable"
+        raise ValueError(msg)
+    existing = getattr(runtime, PROFILE_ATTRIBUTE, None)
+    profiles = existing if isinstance(existing, ContextProfiles) else ContextProfiles()
+    updated = ContextProfiles(
+        dying=profiles.dying,
+        damage_resolver=profiles.damage_resolver,
+        query_provider=profiles.query_provider,
+        settlement_closed=closed,
+    )
+    setattr(runtime, PROFILE_ATTRIBUTE, updated)
+    return updated
+
+
+def settlement_is_closed(runtime: Any) -> bool:
+    """Whether the configured rule profile has terminated further settlement."""
+
+    profiles = getattr(runtime, PROFILE_ATTRIBUTE, None)
+    if not isinstance(profiles, ContextProfiles) or profiles.settlement_closed is None:
+        return False
+    return bool(profiles.settlement_closed())
+
+
 __all__ = [
     "PROFILE_ATTRIBUTE",
     "ContextProfiles",
+    "SettlementClosed",
     "register_context_profiles",
+    "register_settlement_boundary",
+    "settlement_is_closed",
     "wrap_runtime_context",
 ]
