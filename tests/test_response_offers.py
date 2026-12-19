@@ -14,10 +14,14 @@ from sgs.rules.domain import (
     RuleContext,
     request_response,
 )
+from sgs.rules.identity import Victory, VictoryReason, WinningSide
 from sgs.rules.standard_military.basic import EVADE, SLASH, BasicUseStatus
+from sgs.rules.standard_military.identity import identity_victory
 from tests.helpers import drive, enter_play
 from tests.test_standard_military_armor_rules import _force_top, _table
 from tests.test_standard_military_basic_rules import _runtime
+from tests.test_standard_military_identity_rules import P1 as LORD
+from tests.test_standard_military_identity_rules import REBELS, _identity_runtime
 
 P1, P2 = PlayerId(1), PlayerId(2)
 
@@ -144,3 +148,50 @@ def test_request_response_skips_unavailable_and_stops_on_decline_or_exhaustion()
     result = drive(runtime, request_response(rules.context, request, offers))
     assert result.status is ResponseStatus.DECLINED
     assert calls == ["decline"]
+
+
+class _TerminalizingOffer:
+    def __init__(self, calls: list[str]) -> None:
+        self.calls = calls
+
+    def available(self, ctx: RuleContext, request: CardRequest) -> bool:
+        del ctx, request
+        return True
+
+    async def offer(self, ctx: RuleContext, request: CardRequest) -> ResponseOutcome:
+        del request
+        self.calls.append("terminal")
+        await ctx.resolve_damage(LORD, LORD, 4)
+        return ResponseOutcome(ResponseStatus.ATTEMPT_FAILED)
+
+
+def test_request_response_stops_after_offer_triggered_terminal_victory() -> None:
+    runtime, rules, _recorder, _ids = _identity_runtime({})
+    runtime.change_health(LORD, -4, reason="test setup")
+    enter_play(runtime, 1, 1)
+    request = CardRequest(
+        player=P2,
+        names=frozenset((EVADE,)),
+        operation=CardOperation.PLAY,
+        prompt="是否打出一张【闪】？",
+        options_prompt="请选择要打出的【闪】",
+        label_prefix="打出",
+        reason="test.response",
+    )
+    calls: list[str] = []
+    after = _ScriptedOffer(
+        ResponseOutcome(ResponseStatus.GENERATED),
+        calls=calls,
+        name="after",
+    )
+    offers: tuple[ResponseOffer, ...] = (_TerminalizingOffer(calls), after)
+
+    result = drive(runtime, request_response(rules.context, request, offers))
+
+    assert result.status is ResponseStatus.ATTEMPT_FAILED
+    assert calls == ["terminal"]
+    assert identity_victory(runtime) == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )

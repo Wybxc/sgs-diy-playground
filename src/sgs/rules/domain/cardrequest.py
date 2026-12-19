@@ -36,6 +36,7 @@ from sgs.engine.state import ZoneKind, ZoneRef
 from .cardoptions import material_view
 from .cardplay import _PROVIDER_ARGUMENT, CardOperation, CommittedCard
 from .cards import describe
+from .context_profiles import settlement_is_closed
 from .errors import RuleViolation
 
 if TYPE_CHECKING:
@@ -331,17 +332,26 @@ async def request_response(
 
     Unavailable offers are skipped. An ``ATTEMPT_FAILED`` result continues to
     the next offer; a committed, generated, declined or final exhausted result
-    ends the pipeline. The caller remains responsible for offer ordering and
-    any rule-specific observation attached to an offer object.
+    ends the pipeline. If settlement closes before or during an offer, no
+    later offer is tried: a closed entry returns ``UNAVAILABLE``, while a
+    closure triggered by an offer returns that offer's factual outcome. The
+    caller remains responsible for offer ordering and checking terminal
+    closure before applying any returned outcome.
     """
 
     if not isinstance(offers, tuple):
         msg = "response offers must be a tuple"
         raise ValueError(msg)
+    if settlement_is_closed(ctx._engine):
+        return ResponseOutcome(ResponseStatus.UNAVAILABLE)
     for offer in offers:
+        if settlement_is_closed(ctx._engine):
+            return ResponseOutcome(ResponseStatus.UNAVAILABLE)
         if not offer.available(ctx, request):
             continue
         outcome = await offer.offer(ctx, request)
+        if settlement_is_closed(ctx._engine):
+            return outcome
         if outcome.status is ResponseStatus.ATTEMPT_FAILED:
             continue
         if outcome.status is ResponseStatus.UNAVAILABLE:
