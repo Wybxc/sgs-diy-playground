@@ -53,6 +53,7 @@ class IdentityEvidence:
     role_likelihoods: tuple[tuple[str, float], ...]
     public_decision_id: int | None = None
     public_event_sequence: int | None = None
+    reason: str = ""
 
     def __post_init__(self) -> None:
         for label, value in (
@@ -86,6 +87,8 @@ class IdentityEvidence:
                 isinstance(value, bool) or not isinstance(value, int) or value <= 0
             ):
                 raise ValueError(f"{label} must be a positive integer or None")
+        if not isinstance(self.reason, str):
+            raise ValueError("identity evidence reason must be a string")
 
     @property
     def likelihoods(self) -> dict[str, float]:
@@ -103,6 +106,7 @@ class IdentityEvidence:
         smoothing: float = 1e-3,
         public_decision_id: int | None = None,
         public_event_sequence: int | None = None,
+        reason: str = "",
     ) -> IdentityEvidence:
         """Convert P(signal | role) and a same-class peer baseline into likelihoods.
 
@@ -139,6 +143,7 @@ class IdentityEvidence:
             role_likelihoods=tuple(likelihoods),
             public_decision_id=public_decision_id,
             public_event_sequence=public_event_sequence,
+            reason=reason,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -149,6 +154,7 @@ class IdentityEvidence:
             "role_likelihoods": {role: likelihood for role, likelihood in self.role_likelihoods},
             "public_decision_id": self.public_decision_id,
             "public_event_sequence": self.public_event_sequence,
+            "reason": self.reason,
         }
 
 

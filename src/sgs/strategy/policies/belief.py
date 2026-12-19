@@ -8,13 +8,13 @@ from collections.abc import Iterable, Mapping
 from sgs.contracts.action import ActionView, SelectCardActionView, UseCardActionView
 from sgs.contracts.choice import ChoiceView, Selection
 from sgs.contracts.ids import PlayerId
-from sgs.contracts.observation import DecisionRequest, Observation
+from sgs.contracts.observation import DecisionContext, DecisionRequest, Observation
 
 from ..behavior import (
     DEFAULT_PUBLIC_BEHAVIOR_MODELS,
     PublicBehaviorModel,
 )
-from ..cognition import CognitionContribution, ResponseLikelihoodQuery
+from ..cognition import CognitionContext, CognitionContribution, ResponseLikelihoodQuery
 from ..content import StrategyBundle
 from ..identity import IdentityBelief, IdentityEvidence
 from ..relations import RelationshipAssessment, assess_relationships
@@ -73,6 +73,7 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
         self._identity_evidence: list[IdentityEvidence] = []
         self._seen_evidence_ids: set[str] = set()
         self._seen_public_event_sequences: set[int] = set()
+        self._authored_behavior_baseline: frozenset[int] | None = None
         self._current_belief: IdentityBelief | None = None
         self._current_relationships: dict[PlayerId, RelationshipAssessment] = {}
 
@@ -109,10 +110,19 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
         self._seen_evidence_ids.add(evidence.evidence_id)
         self._identity_evidence.append(evidence)
 
-    def _belief_for(self, observation: Observation) -> IdentityBelief | None:
+    def _belief_for(
+        self,
+        observation: Observation,
+        decision_context: DecisionContext,
+    ) -> IdentityBelief | None:
         belief = IdentityBelief.from_observation(observation)
         if belief is None:
             return None
+        if self._authored_behavior_baseline is None:
+            self._authored_behavior_baseline = frozenset(
+                event.sequence for event in observation.public_events
+            )
+        cognition_context = CognitionContext(observation, decision_context)
         for public_event in sorted(
             observation.public_events,
             key=lambda event: event.sequence,
@@ -123,6 +133,9 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
             for model in self._behavior_models:
                 evidence = model.evidence_for(observation, public_event)
                 if evidence is not None:
+                    self.observe_identity_evidence(evidence)
+            if public_event.sequence not in self._authored_behavior_baseline:
+                for evidence in self._engine.behavior_evidence(cognition_context, public_event):
                     self.observe_identity_evidence(evidence)
         seated = set(belief.players)
         for evidence in self._identity_evidence:
@@ -137,7 +150,7 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
         request: DecisionRequest,
         choice: ChoiceView,
     ) -> Selection:
-        belief = self._belief_for(observation)
+        belief = self._belief_for(observation, request.context)
         self._current_belief = belief
         self._current_relationships = {} if belief is None else assess_relationships(belief)
         return await super().decide(observation, request, choice)

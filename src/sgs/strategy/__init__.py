@@ -8,6 +8,7 @@ from .behavior import (
 )
 from .cognition import (
     AppliedCognitionEstimate,
+    BehaviorEvidenceEstimate,
     BehaviorSignalQuery,
     CardValueQuery,
     CognitionAssessment,
@@ -70,6 +71,7 @@ __all__ = [
     "STANDARD_EIGHT_PLAYER_ROLES",
     "AppliedCognitionEstimate",
     "AppliedIdentityEvidence",
+    "BehaviorEvidenceEstimate",
     "BehaviorSignalQuery",
     "BeliefStructuredPolicy",
     "CardValueQuery",

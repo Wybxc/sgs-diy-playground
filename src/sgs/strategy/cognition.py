@@ -13,6 +13,7 @@ import math
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Literal
 
 from sgs.contracts.action import ActionView
@@ -23,6 +24,8 @@ from sgs.contracts.observation import (
     PlayerView,
     PublicEvent,
 )
+
+from .identity import IdentityEvidence
 
 
 @dataclass(frozen=True, slots=True)
@@ -160,6 +163,41 @@ class CognitionEstimate:
 
 
 @dataclass(frozen=True, slots=True)
+class BehaviorEvidenceEstimate:
+    """Skill-authored public behavior likelihood estimate for identity updates.
+
+    ``role_rates`` are heuristic P(observed public event | role) guesses with a
+    same-class ``peer_baseline``; they are calibrated and versioned by the
+    owning ``CognitionContribution``, never treated as objective probabilities.
+    """
+
+    role_rates: Mapping[str, float]
+    peer_baseline: float = 0.25
+    smoothing: float = 1e-3
+    reason: str = ""
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.role_rates, Mapping) or not self.role_rates:
+            raise ValueError("behavior evidence estimate needs non-empty role_rates")
+        if not isinstance(self.reason, str):
+            raise ValueError("behavior evidence estimate reason must be a string")
+        IdentityEvidence.calibrated(
+            evidence_id="validation",
+            source="validation",
+            actor=PlayerId(1),
+            role_rates=self.role_rates,
+            peer_baseline=self.peer_baseline,
+            smoothing=self.smoothing,
+            reason=self.reason,
+        )
+        object.__setattr__(
+            self,
+            "role_rates",
+            MappingProxyType(dict(self.role_rates)),
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class AppliedCognitionEstimate:
     """One contribution estimate with stable source attribution."""
 
@@ -206,7 +244,8 @@ class CognitionAssessment:
         }
 
 
-Evaluator = Callable[[CognitionContext, CognitionQuery], CognitionEstimate | None]
+type CognitionEvaluation = CognitionEstimate | BehaviorEvidenceEstimate | None
+Evaluator = Callable[[CognitionContext, CognitionQuery], CognitionEvaluation]
 
 
 @dataclass(frozen=True, slots=True)
@@ -268,6 +307,9 @@ class CognitionEngine:
         return tuple(item for skill in sorted(self._by_skill) for item in self._by_skill[skill])
 
     def assess(self, context: CognitionContext, query: CognitionQuery) -> CognitionAssessment:
+        if isinstance(query, BehaviorSignalQuery):
+            msg = "BehaviorSignalQuery must be evaluated with CognitionEngine.behavior_evidence"
+            raise ValueError(msg)
         visible: set[SkillId] = set()
         for player in query.involved_players():
             visible.update(context.visible_skills(player))
@@ -280,7 +322,7 @@ class CognitionEngine:
                 if not isinstance(estimate, CognitionEstimate):
                     msg = (
                         f"cognition contribution {contribution.source} returned "
-                        "a non-CognitionEstimate value"
+                        "a non-CognitionEstimate value for a scalar cognition query"
                     )
                     raise TypeError(msg)
                 if isinstance(query, ResponseLikelihoodQuery) and not (
@@ -314,9 +356,58 @@ class CognitionEngine:
             score = sum(item.score for item in applied)
         return CognitionAssessment(kind, score, coverage, tuple(applied))
 
+    def behavior_evidence(
+        self,
+        context: CognitionContext,
+        event: PublicEvent,
+    ) -> tuple[IdentityEvidence, ...]:
+        """Run skill-authored behavior models for one legal public event.
+
+        The event must already be present in the observer's ``public_events``.
+        Callers integrating over historical events should only pass events seen
+        after their observation baseline, so a newly visible skill is not
+        retroactively treated as causing earlier events.
+        """
+
+        if event not in context.observation.public_events:
+            msg = "authored behavior evidence requires an event from legal public history"
+            raise ValueError(msg)
+        if event.actor is None or event.actor == context.observation.observer:
+            return ()
+        actor_view = context.player(event.actor)
+        if actor_view is None or not actor_view.alive:
+            return ()
+        query = BehaviorSignalQuery(event.actor, event)
+        produced: list[IdentityEvidence] = []
+        for skill in sorted(context.visible_skills(event.actor)):
+            for contribution in self._by_skill.get(skill, ()):
+                estimate = contribution.evaluate(context, query)
+                if estimate is None:
+                    continue
+                if not isinstance(estimate, BehaviorEvidenceEstimate):
+                    msg = (
+                        f"behavior cognition contribution {contribution.source} returned "
+                        "a non-BehaviorEvidenceEstimate value"
+                    )
+                    raise TypeError(msg)
+                produced.append(
+                    IdentityEvidence.calibrated(
+                        evidence_id=f"{contribution.contribution_id}:event:{event.sequence}",
+                        source=contribution.source,
+                        actor=event.actor,
+                        role_rates=estimate.role_rates,
+                        peer_baseline=estimate.peer_baseline,
+                        smoothing=estimate.smoothing,
+                        public_event_sequence=event.sequence,
+                        reason=estimate.reason,
+                    )
+                )
+        return tuple(produced)
+
 
 __all__ = [
     "AppliedCognitionEstimate",
+    "BehaviorEvidenceEstimate",
     "BehaviorSignalQuery",
     "CardValueQuery",
     "CognitionAssessment",
@@ -324,6 +415,7 @@ __all__ = [
     "CognitionContribution",
     "CognitionEngine",
     "CognitionEstimate",
+    "CognitionEvaluation",
     "CognitionQuery",
     "Evaluator",
     "PlayerAssessmentQuery",
