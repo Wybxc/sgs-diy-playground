@@ -1966,6 +1966,89 @@
           "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
         }
       }
+    },
+    {
+      "id": "review.multi-target-insertion-evidence",
+      "obligation": "timing:inserted-and-multi-target",
+      "constraint": "An inserted settlement that kills a later committed multi-target recipient completes before the outer multi-target loop resumes: the committed target list remains immutable, the dead recipient is applied to no outer effect, and a later living recipient still resolves.",
+      "source_locator": "bahamut-2018.3-16 sn=112 一.2(1)(2)（插入結算先完成再恢復外層）；sn=118 H/O（傷害流程時機、死亡後不再參與結算）",
+      "implementation": [
+        "sgs.rules.standard_military.tricks:resolve_area_response_trick",
+        "sgs.rules.standard_military.play:resolve_standard_military_damage"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_multi_target_insertion_evidence.py::test_production_multi_target_insertion_matches_independent_skip_and_order_oracle",
+        "tests/test_s0_multi_target_insertion_evidence.py::test_counterfactual_multi_target_insertion_mutations_are_rejected_by_same_oracle",
+        "tests/test_rule_multi_target_death.py::test_savage_skips_a_target_who_dies_before_its_effect_frame",
+        "tests/test_rule_multi_target_death.py::test_peach_garden_skips_a_target_who_dies_during_earlier_recovery"
+      ],
+      "status": "pass_narrow",
+      "note": "The evidence module derives the mutable-vs-immutable target expectations from the seat order and a synthetic inserted lethal damage in the first recipient's damage.after window, then drives the real production Savage Assault path. It checks that the committed target list keeps the later victim while result/effect frames exclude only that dead recipient and still include the later living target, that the nested death event is parented to the outer window and completes before the later target's effect opens, and that the physical card settles to discard without processing residue. Counterfactual witnesses reject dropping the committed victim, continuing a dead target, aborting the later living target, skipping its damage, resuming the outer effect before the nested death, unparenting the inserted trigger or leaking/discarding the material at the wrong time.",
+      "remaining": [
+        "This narrow oracle covers one physical Savage Assault with a four-seat synthetic inserted damage trigger; response/nullification windows, terminal closure and other multi-target cards are outside this specific oracle.",
+        "Dynamic target-list edits and complete historical target-list ownership rules remain unimplemented.",
+        "The historical baseline and candidate manifests remain unfrozen; this narrow pass does not admit the whole inserted-and-multi-target obligation."
+      ],
+      "independent_expectations": [
+        {
+          "id": "M1",
+          "statement": "The committed target list keeps the later victim in its original action order even after that recipient dies during the earlier recipient's inserted settlement; the victim is confirmed dead at zero health."
+        },
+        {
+          "id": "M2",
+          "statement": "The inserted lethal settlement is parented to the earlier recipient's damage.after window and completes (including the victim's death confirmation) before the later living recipient's outer effect opens and damages it."
+        },
+        {
+          "id": "M3",
+          "statement": "The dead later recipient produces no outer result/effect record; the later living recipient still produces its result/effect record and loses the expected one health."
+        },
+        {
+          "id": "M4",
+          "statement": "The physical card moves from hand to processing before commitment and to discard only after the outer effect sequence, leaving processing empty and the card in discard."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "MM1",
+          "mutation": "drop the killed recipient from the committed target list or leave the victim alive at positive health",
+          "violates": ["M1"]
+        },
+        {
+          "id": "MM2",
+          "mutation": "remove the inserted trigger's parent relationship or open the later outer effect before the nested death confirmation",
+          "violates": ["M2"]
+        },
+        {
+          "id": "MM3",
+          "mutation": "continue the dead recipient's outer effect, abort the later living recipient, or skip its damage",
+          "violates": ["M3"]
+        },
+        {
+          "id": "MM4",
+          "mutation": "leave the material in processing or discard it before commitment",
+          "violates": ["M4"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_multi_target_insertion_evidence.py",
+        "oracle": "test-local committed-target/result-effect/nested-parent/sequence/zone checker driven by recorded production Savage Assault facts and a synthetic inserted lethal trigger without calling the target loop inside the checker",
+        "counterfactual_witnesses": [
+          "drop_committed_dead_target",
+          "victim_not_dead",
+          "unchain_insertion_parent",
+          "outer_later_effect_before_nested_death",
+          "continue_dead_target",
+          "abort_later_living_target",
+          "skip_later_damage",
+          "leave_material_in_processing",
+          "discard_before_commit"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     }
   ],
   "open_issues": [
