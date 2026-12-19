@@ -44,7 +44,7 @@ async def perform_judgment_result(
     if player not in state.players or not state.players[player].alive:
         msg = f"cannot perform judgment for unavailable player {player!r}"
         raise RuleViolation(msg)
-    with ctx.resolutions.frame("judgment"):
+    with ctx._resolution_ledger().frame("judgment"):
         await ensure_deck_has_card(ctx, source_skill=source_skill)
         deck = state.cards_in(DECK)
         if not deck:

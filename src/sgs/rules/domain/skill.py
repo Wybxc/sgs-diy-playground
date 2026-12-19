@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from .actions import ActionOption, BoundAction
     from .damage import DamageNature, DamageOutcome
     from .player import BoundPlayer
+    from .readviews import ReadOnlyCardUseView, ReadOnlyResolutionView
     from .recovery import RecoveryOutcome
 
 
@@ -68,6 +69,18 @@ class SkillContext(RuleContext):
     @property
     def open(self) -> bool:
         return self._engine.invocation_is_active(self._invocation)
+
+    @property
+    def card_uses(self) -> ReadOnlyCardUseView:  # ty: ignore[incompatible-property-override]
+        from .readviews import ReadOnlyCardUseView
+
+        return ReadOnlyCardUseView(self._card_uses_ledger())
+
+    @property
+    def resolutions(self) -> ReadOnlyResolutionView:  # ty: ignore[incompatible-property-override]
+        from .readviews import ReadOnlyResolutionView
+
+        return ReadOnlyResolutionView(self._resolution_ledger())
 
     def _ensure_open(self) -> None:
         if not self.open:

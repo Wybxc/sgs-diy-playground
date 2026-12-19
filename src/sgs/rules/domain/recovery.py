@@ -68,7 +68,7 @@ async def recover_health(
         msg = "recovery needs a non-empty visible reason"
         raise RuleViolation(msg)
     engine = ctx._engine
-    with ctx.resolutions.frame("recovery"):
+    with ctx._resolution_ledger().frame("recovery"):
         before = engine.state.players[target].health
         maximum = engine.state.players[target].max_health
         recovered = min(amount, maximum - before)

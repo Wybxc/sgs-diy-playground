@@ -122,6 +122,9 @@ class RuleContext:
     def card_uses(self) -> CardUseLedger:
         """Return this runtime's domain card-use and pending-effect ledger."""
 
+        return self._card_uses_ledger()
+
+    def _card_uses_ledger(self) -> CardUseLedger:
         from .carduse import card_use_ledger
 
         return card_use_ledger(self._engine)
@@ -130,6 +133,9 @@ class RuleContext:
     def resolutions(self) -> ResolutionLedger:
         """Return this runtime's active settlement-frame stack and history."""
 
+        return self._resolution_ledger()
+
+    def _resolution_ledger(self) -> ResolutionLedger:
         from .resolution import resolution_ledger
 
         return resolution_ledger(self._engine)
@@ -285,7 +291,7 @@ class RuleContext:
         if profile is None:
             msg = "no dying resolver is configured for this game session"
             raise RuleViolation(msg)
-        with self.resolutions.frame("dying"):
+        with self._resolution_ledger().frame("dying"):
             outcome = await profile(self, target, source)
             if not isinstance(outcome, DyingOutcome):
                 msg = "dying profile must return a DyingOutcome"

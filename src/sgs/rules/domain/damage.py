@@ -423,7 +423,7 @@ async def deal_damage(
             },
         )
 
-    with ctx.resolutions.frame("damage"):
+    with ctx._resolution_ledger().frame("damage"):
         await engine.dispatch(
             DamageTiming.BEFORE,
             actor=source,

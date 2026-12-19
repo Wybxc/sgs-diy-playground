@@ -90,6 +90,15 @@ def test_author_counter_and_commit_requests_execute_only_when_awaited() -> None:
                     subject=self.id,
                     modifier=DisableCapabilities(CapabilityCategory.ARMOR),
                 )
+            assert context.resolutions.stack == context._resolution_ledger().stack
+            assert context.resolutions.current is not None
+            assert context.resolutions.current.kind == "damage"
+            with pytest.raises(AttributeError):
+                getattr(context.card_uses, "open_use")
+            with pytest.raises(AttributeError):
+                getattr(context.resolutions, "open")
+            with pytest.raises(AttributeError):
+                getattr(context.resolutions, "frame")
             pending_effect = context.apply_rule_effect(
                 source="test.author_effect_boundary.mediated",
                 subject=self.id,
