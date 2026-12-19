@@ -17,6 +17,7 @@ from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import Observation, PlayerView, VisibleCard
 
 from .relations import RelationshipAssessment
+from .versioning import strategy_config_digest
 
 HARMFUL_TRICKS = frozenset(
     {
@@ -91,7 +92,7 @@ class PublicResourceModel:
 
     @property
     def source(self) -> str:
-        return f"sgs.public-resources@{self.version}"
+        return f"sgs.public-resources@{self.version}#{strategy_config_digest(self.manifest())}"
 
     def manifest(self) -> dict[str, Any]:
         return {

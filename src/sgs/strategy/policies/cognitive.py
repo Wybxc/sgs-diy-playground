@@ -219,6 +219,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             self._version = (
                 f"6@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
                 f"+survival:{self._survival_retention_weight:g}"
+                f"+response_gate:{self._response_accept_threshold:g}"
             )
         else:
             active = StrategyBundle() if bundle is None else bundle
@@ -226,6 +227,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             self._version = (
                 f"6@{active.fingerprint[:16]}+resource:{self._resource_source()}"
                 f"+survival:{self._survival_retention_weight:g}"
+                f"+response_gate:{self._response_accept_threshold:g}"
             )
         self._active_context: CognitionContext | None = None
         self._used_sources: set[str] = set()

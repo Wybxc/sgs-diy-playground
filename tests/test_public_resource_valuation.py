@@ -210,7 +210,30 @@ def test_resource_model_changes_attack_target_and_discard_retention_without_labe
     assert without_resource.version != with_resource.version
     custom = CognitiveStructuredPolicy(resource_model=PublicResourceModel(version="2"))
     assert custom.version != with_resource.version
-    assert custom.version.endswith("resource:sgs.public-resources@2+survival:30")
+    assert "resource:sgs.public-resources@2#" in custom.version
+    assert custom.version.endswith("+survival:30+response_gate:0.35")
+
+
+def test_policy_versions_track_effective_resource_and_response_configuration() -> None:
+    base_model = PublicResourceModel()
+    tuned_model = PublicResourceModel(target_pressure_weight=4.0)
+    assert base_model.version == tuned_model.version == "1"
+    assert base_model.manifest() != tuned_model.manifest()
+    assert base_model.source != tuned_model.source
+    assert base_model.source.startswith("sgs.public-resources@1#")
+    assert len(base_model.source.rsplit("#", 1)[1]) == 12
+
+    base = CognitiveStructuredPolicy(resource_model=base_model)
+    tuned = CognitiveStructuredPolicy(resource_model=tuned_model)
+    stricter_gate = CognitiveStructuredPolicy(
+        resource_model=base_model,
+        response_accept_threshold=0.6,
+    )
+
+    assert len({base.version, tuned.version, stricter_gate.version}) == 3
+    assert "+resource:sgs.public-resources@1" in base.version
+    assert "+response_gate:0.35" in base.version
+    assert "+response_gate:0.6" in stricter_gate.version
 
 
 def test_resource_relationship_decisions_return_none_when_context_is_insufficient() -> None:

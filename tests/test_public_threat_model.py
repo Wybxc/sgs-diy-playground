@@ -134,7 +134,8 @@ def test_threat_model_uses_public_board_facts_and_known_relations_only() -> None
         dead=frozenset({P4}),
     )
 
-    assert model.source == "sgs.public-threat@1"
+    assert model.source.startswith("sgs.public-threat@1#")
+    assert len(model.source.rsplit("#", 1)[1]) == 12
     assert model.offensive_pressure(observation, P2) == pytest.approx(1.0)
     assert model.offensive_pressure(observation, P3) == pytest.approx(0.45 * 0.25)
     assert model.offensive_pressure(observation, P4) == 0.0
@@ -286,8 +287,8 @@ def test_belief_policy_scales_known_opponent_priority_by_public_pressure_and_can
         "identity-relations@1",
     )
     assert DEFAULT_PUBLIC_THREAT_MODEL.source in with_threat.telemetry.decisions[-1].sources
-    assert with_threat.version.endswith("+threat:sgs.public-threat@1")
-    assert without_threat.version.endswith("+threat:none")
+    assert "+threat:sgs.public-threat@1#" in with_threat.version
+    assert "+threat:none+" in without_threat.version
     assert with_threat.version != without_threat.version
 
 
@@ -370,6 +371,35 @@ def test_belief_policy_retains_defensive_cards_under_public_survival_risk() -> N
         behavior_models=(),
         threat_model=PublicThreatModel(version="2", survival_retention_weight=0.0),
     )
-    assert custom.version.endswith("+threat:sgs.public-threat@2")
+    assert "+threat:sgs.public-threat@2#" in custom.version
     with pytest.raises(TypeError, match="threat_model"):
         BeliefStructuredPolicy(threat_model=cast(Any, "not-a-model"))
+
+
+def test_policy_versions_track_threat_model_and_identity_weight_configuration() -> None:
+    lighter = PublicThreatModel(threat_target_weight=0.5)
+    heavier = PublicThreatModel(threat_target_weight=0.8)
+    assert lighter.version == heavier.version == "1"
+    assert lighter.source != heavier.source
+
+    base = BeliefStructuredPolicy(
+        resource_model=None,
+        behavior_models=(),
+        threat_model=lighter,
+        identity_weight=18.0,
+    )
+    tuned_threat = BeliefStructuredPolicy(
+        resource_model=None,
+        behavior_models=(),
+        threat_model=heavier,
+        identity_weight=18.0,
+    )
+    tuned_identity = BeliefStructuredPolicy(
+        resource_model=None,
+        behavior_models=(),
+        threat_model=lighter,
+        identity_weight=12.0,
+    )
+    assert len({base.version, tuned_threat.version, tuned_identity.version}) == 3
+    assert "+identity_weight:18" in base.version
+    assert "+identity_weight:12" in tuned_identity.version

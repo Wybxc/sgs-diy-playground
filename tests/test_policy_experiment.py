@@ -164,12 +164,10 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     assert report["variants"]["belief"]["policy_versions_observed"][0].startswith(
         "belief-structured@7+6@"
     )
-    assert report["variants"]["belief"]["policy_versions_observed"][0].endswith(
-        "+threat:sgs.public-threat@1"
-    )
-    assert report["variants"]["belief_no_threat"]["policy_versions_observed"][0].endswith(
-        "+threat:none"
-    )
+    belief_version = report["variants"]["belief"]["policy_versions_observed"][0]
+    no_threat_version = report["variants"]["belief_no_threat"]["policy_versions_observed"][0]
+    assert "+threat:sgs.public-threat@1#" in belief_version
+    assert "+threat:none+" in no_threat_version
     assert report["variants"]["belief"]["strategy_manifest"]["public_threat_model"]["model_id"] == (
         "sgs.public-threat"
     )

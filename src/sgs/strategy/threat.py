@@ -16,6 +16,7 @@ from sgs.contracts.observation import Observation, PlayerView
 
 from .relations import RelationshipAssessment
 from .valuation import BENEFICIAL_TRICKS, DEFENSIVE_CARDS, TARGET_PRESSURE_CARDS
+from .versioning import strategy_config_digest
 
 HOSTILE_TARGET_CARDS = TARGET_PRESSURE_CARDS - {"借刀杀人"}
 BENEFICIAL_TARGET_CARDS = BENEFICIAL_TRICKS | {"桃", "桃园结义", "五谷丰登"}
@@ -72,7 +73,7 @@ class PublicThreatModel:
 
     @property
     def source(self) -> str:
-        return f"sgs.public-threat@{self.version}"
+        return f"sgs.public-threat@{self.version}#{strategy_config_digest(self.manifest())}"
 
     def manifest(self) -> dict[str, Any]:
         return {

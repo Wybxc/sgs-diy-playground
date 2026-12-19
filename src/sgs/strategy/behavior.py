@@ -16,6 +16,7 @@ from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import Observation, PublicEvent
 
 from .identity import IdentityEvidence
+from .versioning import strategy_config_digest
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,7 +67,7 @@ class PublicBehaviorModel:
 
     @property
     def source(self) -> str:
-        return f"{self.model_id}@{self.version}"
+        return f"{self.model_id}@{self.version}#{strategy_config_digest(self.manifest())}"
 
     def manifest(self) -> dict[str, Any]:
         return {

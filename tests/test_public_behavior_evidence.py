@@ -180,7 +180,17 @@ def test_behavior_models_are_replaceable_versioned_and_can_be_ablated() -> None:
     assert ablated_belief.probability(P2, "rebel") == pytest.approx(4 / 7)
     assert len(default_belief.evidence) == 1
     assert len(custom_belief.evidence) == 1
-    assert custom_belief.evidence[0].evidence.source == "test.custom-lord-signal@3"
+    assert custom_belief.evidence[0].evidence.source.startswith("test.custom-lord-signal@3#")
+    changed_model = PublicBehaviorModel(
+        model_id="test.custom-lord-signal",
+        version="3",
+        event_kinds=frozenset({"damage.after"}),
+        role_rates={"lord": 0.2, "loyalist": 0.35, "rebel": 0.4, "renegade": 0.35},
+        peer_baseline=0.31,
+    )
+    changed = BeliefStructuredPolicy(behavior_models=(changed_model,))
+    assert changed_model.source != custom_model.source
+    assert changed.version != custom.version
     assert len({ablated.version, default.version, custom.version}) == 3
     assert default.behavior_models == DEFAULT_PUBLIC_BEHAVIOR_MODELS
     assert custom.behavior_models == (custom_model,)
