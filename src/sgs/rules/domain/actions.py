@@ -20,6 +20,7 @@ from sgs.engine.state import Card, ZoneKind, ZoneRef
 
 from .cardoptions import select_card_option
 from .cards import describe
+from .context_profiles import settlement_is_closed
 from .errors import RuleViolation
 
 if TYPE_CHECKING:
@@ -59,6 +60,8 @@ class Action[T](ABC):
         """Pure legality pre-check against an explicit context."""
 
         selected = _require_context(ctx)
+        if settlement_is_closed(selected._engine):
+            return False
         try:
             self._is_available(selected)
         except RuleViolation:
@@ -78,6 +81,9 @@ class Action[T](ABC):
 
         selected = _require_context(ctx)
         selected._ensure_open()
+        if settlement_is_closed(selected._engine):
+            msg = "action settlement is closed after game termination"
+            raise RuleViolation(msg)
         return await self._execute(selected)
 
     @abstractmethod
