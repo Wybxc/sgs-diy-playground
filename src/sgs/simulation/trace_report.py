@@ -1,0 +1,1207 @@
+"""Trace-first development analysis over saved semantic trajectories.
+
+This module never constructs a runtime, executes rules, or replays decisions.
+It consumes only serialized ``TraceDocument`` values and public trace errors.
+All built-in and externally supplied metrics are read-only and preserve event,
+decision, invocation, resolution and rule-effect locators for auditability.
+
+The report is a development analytical artifact. It separates observed trace
+facts, descriptive statistics, censored endpoints, failed runs and unavailable
+observations; it never turns capped or failed runs into wins or losses.
+"""
+
+from __future__ import annotations
+
+import math
+from collections import Counter, defaultdict
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from typing import Any
+
+from sgs.contracts.action import CommitCardActionView, UseCardActionView
+from sgs.contracts.choice import ChoiceView, Selection
+from sgs.contracts.ids import ResolutionId
+from sgs.contracts.trace import (
+    DecisionRecord,
+    EventRecord,
+    InvocationRecord,
+    ResolutionRecord,
+    RuleEffectRecord,
+    SetValue,
+    StateRecord,
+    TraceDocument,
+)
+
+from .development_diagnostics import SkillMode, TraceDiagnostic, analyze_trace
+
+TRACE_REPORT_SCHEMA = "sgs.trace-report/1"
+_SUCCESS_STATUSES = frozenset({"development-terminal", "capped"})
+_TERMINAL_STATUSES = frozenset({"development-terminal"})
+_FAILED_STATUSES = frozenset({"invalid-policy", "rule-violation", "simulation-error"})
+
+
+@dataclass(frozen=True, slots=True)
+class TraceLocator:
+    """Stable pointer back to one public record in a saved trace."""
+
+    game_id: str
+    seed: int
+    seq: int
+    event_id: int | None = None
+    decision_id: int | None = None
+    invocation_id: int | None = None
+    resolution_id: int | None = None
+    rule_effect_id: int | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "game_id": self.game_id,
+            "seed": self.seed,
+            "seq": self.seq,
+            "event_id": self.event_id,
+            "decision_id": self.decision_id,
+            "invocation_id": self.invocation_id,
+            "resolution_id": self.resolution_id,
+            "rule_effect_id": self.rule_effect_id,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class MetricObservation:
+    """Value produced by one composable trace metric and its raw evidence."""
+
+    value: Any
+    unit: str = "count"
+    evidence: tuple[TraceLocator, ...] = ()
+    unavailable_reason: str | None = None
+
+    @property
+    def available(self) -> bool:
+        return self.unavailable_reason is None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "value": self.value,
+            "unit": self.unit,
+            "available": self.available,
+            "unavailable_reason": self.unavailable_reason,
+            "evidence": [locator.to_dict() for locator in self.evidence],
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class TraceMetric:
+    """A read-only dataset extension supplied by an external analyst or agent."""
+
+    name: str
+    description: str
+    compute: Callable[[TraceDocument], MetricObservation]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValueError("trace metric name must be a non-empty string")
+        if not isinstance(self.description, str) or not self.description.strip():
+            raise ValueError("trace metric description must be a non-empty string")
+        if not callable(self.compute):
+            raise ValueError("trace metric compute must be callable")
+
+
+def locate_record(document: TraceDocument, record: Any) -> TraceLocator:
+    """Return the public locator for any trace record carrying ``seq``."""
+
+    raw_invocation = getattr(record, "invocation_id", None)
+    return TraceLocator(
+        game_id=document.game_id,
+        seed=document.seed,
+        seq=int(record.seq),
+        event_id=int(record.id) if isinstance(record, EventRecord) else None,
+        decision_id=int(record.decision_id) if isinstance(record, DecisionRecord) else None,
+        invocation_id=int(raw_invocation)
+        if isinstance(raw_invocation, int) and not isinstance(raw_invocation, bool)
+        else None,
+        resolution_id=(int(record.resolution_id) if isinstance(record, ResolutionRecord) else None),
+        rule_effect_id=(
+            int(record.rule_effect_id) if isinstance(record, RuleEffectRecord) else None
+        ),
+    )
+
+
+def locate_event(document: TraceDocument, event: EventRecord) -> TraceLocator:
+    return TraceLocator(
+        game_id=document.game_id,
+        seed=document.seed,
+        seq=int(event.seq),
+        event_id=int(event.id),
+        invocation_id=None if event.invocation_id is None else int(event.invocation_id),
+    )
+
+
+def locate_decision(document: TraceDocument, decision: DecisionRecord) -> TraceLocator:
+    return TraceLocator(
+        game_id=document.game_id,
+        seed=document.seed,
+        seq=int(decision.seq),
+        event_id=None if decision.event_id is None else int(decision.event_id),
+        decision_id=int(decision.decision_id),
+        invocation_id=None if decision.invocation_id is None else int(decision.invocation_id),
+    )
+
+
+def _status(document: TraceDocument) -> str:
+    outcome = document.outcome if isinstance(document.outcome, dict) else {}
+    raw = outcome.get("status")
+    return raw if isinstance(raw, str) and raw.strip() else "unknown-record"
+
+
+def _outcome(document: TraceDocument) -> Mapping[str, Any]:
+    return document.outcome if isinstance(document.outcome, dict) else {}
+
+
+def _victory(document: TraceDocument) -> Mapping[str, Any] | None:
+    raw = _outcome(document).get("victory")
+    return raw if isinstance(raw, dict) else None
+
+
+def _winner_ids(document: TraceDocument) -> frozenset[int] | None:
+    victory = _victory(document)
+    if victory is None:
+        return None
+    raw = victory.get("winners")
+    if not isinstance(raw, list):
+        return None
+    winners = {int(item) for item in raw if isinstance(item, int) and not isinstance(item, bool)}
+    return frozenset(winners)
+
+
+def _player_names(document: TraceDocument) -> dict[int, str]:
+    names: dict[int, str] = {}
+    players = document.initial_state.get("players")
+    if isinstance(players, dict):
+        for raw_id, raw in players.items():
+            if not isinstance(raw_id, str) or not isinstance(raw, dict):
+                continue
+            try:
+                player_id = int(raw_id)
+            except ValueError:
+                continue
+            name = raw.get("name")
+            names[player_id] = str(name) if name is not None else f"seat-{player_id}"
+    if not names and isinstance(document.final_state, dict):
+        players = document.final_state.get("players")
+        if isinstance(players, dict):
+            for raw_id, raw in players.items():
+                if isinstance(raw_id, str) and isinstance(raw, dict):
+                    try:
+                        player_id = int(raw_id)
+                    except ValueError:
+                        continue
+                    name = raw.get("name")
+                    names[player_id] = str(name) if name is not None else f"seat-{player_id}"
+    return names
+
+
+def _player_roles(document: TraceDocument) -> dict[int, str]:
+    """Resolve final role per seat from explicit scenario or state snapshots."""
+
+    roles: dict[int, str] = {}
+    raw_scenario = document.scenario.get("roles")
+    if isinstance(raw_scenario, dict):
+        for raw_player, raw_role in raw_scenario.items():
+            if isinstance(raw_player, str) and isinstance(raw_role, str):
+                try:
+                    roles[int(raw_player)] = raw_role
+                except ValueError:
+                    continue
+    final_state = document.final_state
+    if isinstance(final_state, dict):
+        players = final_state.get("players")
+        if isinstance(players, dict):
+            for raw_player, raw in players.items():
+                if not isinstance(raw_player, str) or not isinstance(raw, dict):
+                    continue
+                role = raw.get("role")
+                if isinstance(role, str) and role.strip():
+                    try:
+                        roles[int(raw_player)] = role
+                    except ValueError:
+                        continue
+    if roles:
+        return roles
+    # Fall back to recorded state patches (for example a trace without final_state).
+    for record in document.records:
+        if not isinstance(record, StateRecord):
+            continue
+        for operation in record.operations:
+            if (
+                isinstance(operation, SetValue)
+                and len(operation.path) == 3
+                and operation.path[0] == "players"
+                and operation.path[2] == "role"
+                and isinstance(operation.path[1], str)
+                and isinstance(operation.value, str)
+            ):
+                try:
+                    roles[int(operation.path[1])] = operation.value
+                except ValueError:
+                    continue
+    return roles
+
+
+def _wilson_interval(
+    successes: int, total: int, *, z: float = 1.959963984540054
+) -> list[float] | None:
+    if total <= 0:
+        return None
+    rate = successes / total
+    denominator = 1 + z * z / total
+    center = (rate + z * z / (2 * total)) / denominator
+    radius = z * math.sqrt(rate * (1 - rate) / total + z * z / (4 * total * total)) / denominator
+    return [max(0.0, center - radius), min(1.0, center + radius)]
+
+
+def _proportion_row(successes: int, total: int, *, censored_samples: int = 0) -> dict[str, Any]:
+    return {
+        "wins": successes,
+        "terminal_samples": total,
+        "win_rate": successes / total if total else None,
+        "wilson_95": _wilson_interval(successes, total),
+        "censored_samples_excluded": censored_samples,
+    }
+
+
+def _view_options(view: ChoiceView) -> Iterable[Any]:
+    yield from view.options
+    for child in view.children:
+        yield from _view_options(child)
+
+
+def _selected_handles(selection: Selection | None) -> set[str]:
+    if selection is None:
+        return set()
+    handles: set[str] = set()
+    if selection.handle is not None:
+        handles.add(selection.handle)
+    for item in selection.items:
+        handles.update(_selected_handles(item))
+    return handles
+
+
+def _typed_action(option: Any) -> Any | None:
+    action = getattr(option, "action", None)
+    if action is None:
+        return None
+    try:
+        return action.typed()
+    except ValueError:
+        return None
+
+
+def _card_targets(
+    document: TraceDocument,
+) -> tuple[Counter[tuple[int, int, str]], list[TraceLocator]]:
+    counts: Counter[tuple[int, int, str]] = Counter()
+    evidence: list[TraceLocator] = []
+    for record in document.records:
+        if not isinstance(record, DecisionRecord) or not record.accepted:
+            continue
+        selected_handles = _selected_handles(record.selected)
+        if not selected_handles:
+            continue
+        chosen: list[Any] = []
+        for option in _view_options(record.view):
+            if option.handle not in selected_handles:
+                continue
+            action = _typed_action(option)
+            if isinstance(action, UseCardActionView) and action.operation == "use":
+                chosen.append(action)
+        for action in chosen:
+            targets = tuple(action.targets)
+            if not targets:
+                continue
+            for target in targets:
+                if target == action.user:
+                    continue
+                counts[(action.user, target, action.name)] += 1
+            evidence.append(locate_decision(document, record))
+    return counts, evidence
+
+
+def _response_decisions(
+    document: TraceDocument,
+) -> tuple[Counter[str], int, int, list[TraceLocator]]:
+    """Count response windows whose options are structured response commits.
+
+    A window is counted once per decision; it is accepted only when the selected
+    handle resolves to a response ``CommitCardActionView``. Cancellation remains
+    an explicit non-acceptance, not a rule failure.
+    """
+
+    purposes: Counter[str] = Counter()
+    accepted = 0
+    declined = 0
+    evidence: list[TraceLocator] = []
+    for record in document.records:
+        if not isinstance(record, DecisionRecord):
+            continue
+        response_views: dict[str, CommitCardActionView] = {}
+        for option in _view_options(record.view):
+            action = _typed_action(option)
+            if isinstance(action, CommitCardActionView) and action.purpose is not None:
+                response_views[option.handle] = action
+        if not response_views:
+            continue
+        purposes["total_windows"] += 1
+        for action in response_views.values():
+            purposes[f"offered:{action.purpose}"] += 1
+        handles = _selected_handles(record.selected)
+        chosen = next((response_views[h] for h in handles if h in response_views), None)
+        if record.accepted and chosen is not None:
+            accepted += 1
+            purposes[f"accepted:{chosen.purpose}"] += 1
+            evidence.append(locate_decision(document, record))
+        else:
+            declined += 1
+            purposes["declined_or_not_taken"] += 1
+    return purposes, accepted, declined, evidence
+
+
+def _state_totals(
+    document: TraceDocument,
+) -> tuple[Counter[int], Counter[int], Counter[int], Counter[int]]:
+    """Track observed per-player health/max-health deltas and alive transitions."""
+
+    initial = document.initial_state.get("players")
+    current: dict[int, dict[str, Any]] = {}
+    if isinstance(initial, dict):
+        for raw_id, raw in initial.items():
+            if not isinstance(raw_id, str) or not isinstance(raw, dict):
+                continue
+            try:
+                player_id = int(raw_id)
+            except ValueError:
+                continue
+            current[player_id] = {
+                "health": raw.get("health"),
+                "max_health": raw.get("max_health"),
+                "alive": raw.get("alive"),
+            }
+    health_delta: Counter[int] = Counter()
+    max_delta: Counter[int] = Counter()
+    deaths: Counter[int] = Counter()
+    role_changes: Counter[int] = Counter()
+    for record in document.records:
+        if not isinstance(record, StateRecord):
+            continue
+        for operation in record.operations:
+            if not isinstance(operation, SetValue) or len(operation.path) != 3:
+                continue
+            kind, raw_player, field = operation.path
+            if kind != "players" or not isinstance(raw_player, str) or not isinstance(field, str):
+                continue
+            try:
+                player_id = int(raw_player)
+            except ValueError:
+                continue
+            previous = current.setdefault(
+                player_id, {"health": None, "max_health": None, "alive": None}
+            ).get(field)
+            value = operation.value
+            if field == "health" and isinstance(value, int) and isinstance(previous, int):
+                health_delta[player_id] += value - previous
+            elif field == "max_health" and isinstance(value, int) and isinstance(previous, int):
+                max_delta[player_id] += value - previous
+            elif field == "alive" and previous is True and value is False:
+                deaths[player_id] += 1
+            elif field == "role" and value != previous:
+                role_changes[player_id] += 1
+            current[player_id][field] = value
+    return health_delta, max_delta, deaths, role_changes
+
+
+def _aggregate_skill_metrics(
+    documents: Sequence[TraceDocument],
+    diagnostics: Mapping[str, TraceDiagnostic],
+    *,
+    expected_skills: Mapping[str, SkillMode] | None,
+) -> dict[str, Any]:
+    skill_names: set[str] = set(expected_skills or {})
+    for diagnostic in diagnostics.values():
+        skill_names.update(item.skill for item in diagnostic.skills)
+    result: dict[str, Any] = {}
+    for skill in sorted(skill_names):
+        funnel_values: dict[str, int] = defaultdict(int)
+        observed_runs: dict[str, int] = defaultdict(int)
+        unavailable_modes: dict[str, int] = defaultdict(int)
+        missing: Counter[str] = Counter()
+        modes: Counter[str] = Counter()
+        effects: dict[str, int] = defaultdict(int)
+        anomalies: list[dict[str, Any]] = []
+        opportunity_definition: str | None = None
+        for document in documents:
+            diagnostic = diagnostics[document.game_id]
+            if diagnostic.metrics_status != "observed":
+                continue
+            skill_diag = next((item for item in diagnostic.skills if item.skill == skill), None)
+            if skill_diag is None:
+                unavailable_modes["not_observed"] += 1
+                continue
+            modes[skill_diag.mode] += 1
+            if skill_diag.mode == "unknown":
+                unavailable_modes["unknown_mode"] += 1
+            values = {
+                "opportunities": skill_diag.opportunities,
+                "offer_decisions": skill_diag.offer_decisions,
+                "conversion_offer_decisions": skill_diag.conversion_offer_decisions,
+                "conversion_actions_offered": skill_diag.conversion_actions_offered,
+                "virtual_card_commits": skill_diag.virtual_card_commits,
+                "committed": skill_diag.committed,
+                "declined": skill_diag.declined,
+                "completed": skill_diag.completed,
+                "failed": skill_diag.failed,
+                "decision_rejections": skill_diag.decision_rejections,
+                "rule_effects_applied": skill_diag.rule_effects_applied,
+                "rule_effects_revoked": skill_diag.rule_effects_revoked,
+                "rule_effects_active_at_end": skill_diag.rule_effects_active_at_end,
+            }
+            for name, value in values.items():
+                if isinstance(value, int) and not isinstance(value, bool):
+                    funnel_values[name] += value
+                    observed_runs[name] += 1
+                else:
+                    unavailable_modes[f"{name}:unavailable"] += 1
+            for name, value in (
+                ("cards_moved_to_discard", skill_diag.cards_moved_to_discard),
+                ("cards_drawn", skill_diag.cards_drawn),
+                ("heal_events", skill_diag.heal_events),
+                ("health_recovered", skill_diag.health_recovered),
+            ):
+                effects[name] += value
+                observed_runs[f"effect:{name}"] += 1
+            if skill_diag.opportunity_definition is not None:
+                opportunity_definition = skill_diag.opportunity_definition
+            for item in skill_diag.missing_observations:
+                missing[item] += 1
+            for invocation in skill_diag.invocations:
+                for status in invocation.statuses:
+                    if status == "failed":
+                        anomalies.append(
+                            {
+                                "game_id": document.game_id,
+                                "seed": document.seed,
+                                "kind": "failed_invocation",
+                                "invocation_id": invocation.invocation_id,
+                                "owner": invocation.owner,
+                                "statuses": list(invocation.statuses),
+                            }
+                        )
+        result[skill] = {
+            "mode_observations": dict(sorted(modes.items())),
+            "opportunity_definition": opportunity_definition,
+            "funnel": {
+                name: {
+                    "value": funnel_values.get(name, 0),
+                    "observed_runs": observed_runs.get(name, 0),
+                }
+                for name in (
+                    "opportunities",
+                    "offer_decisions",
+                    "conversion_offer_decisions",
+                    "conversion_actions_offered",
+                    "virtual_card_commits",
+                    "committed",
+                    "declined",
+                    "completed",
+                    "failed",
+                    "decision_rejections",
+                )
+            },
+            "rule_effects": {
+                "applied": funnel_values.get("rule_effects_applied", 0),
+                "revoked": funnel_values.get("rule_effects_revoked", 0),
+                "active_at_end": funnel_values.get("rule_effects_active_at_end", 0),
+            },
+            "direct_effects": dict(sorted(effects.items())),
+            "missing_observations": dict(sorted(missing.items())),
+            "unavailable_observations": dict(sorted(unavailable_modes.items())),
+            "failed_invocations": anomalies,
+        }
+    return result
+
+
+def _resource_metrics(
+    documents: Sequence[TraceDocument],
+) -> dict[str, Any]:
+    included = tuple(document for document in documents if _status(document) in _SUCCESS_STATUSES)
+    transitions: Counter[tuple[str, str]] = Counter()
+    by_skill: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
+    evidence: dict[tuple[str, str], list[TraceLocator]] = defaultdict(list)
+    per_player: dict[int, Counter[str]] = defaultdict(Counter)
+    draws: Counter[int] = Counter()
+    draw_events: Counter[int] = Counter()
+    draw_evidence: list[TraceLocator] = []
+    damage_dealt: Counter[int] = Counter()
+    damage_taken: Counter[int] = Counter()
+    heal_events: Counter[int] = Counter()
+    healed: Counter[int] = Counter()
+    damage_evidence: list[TraceLocator] = []
+    for document in included:
+        for record in document.records:
+            if isinstance(record, EventRecord):
+                payload = record.payload
+                if record.timing == "cards_moved":
+                    moves = payload.get("moves")
+                    if not isinstance(moves, list):
+                        continue
+                    for move in moves:
+                        if not isinstance(move, dict):
+                            continue
+                        from_kind = str(move.get("from_kind", "unknown"))
+                        to_kind = str(move.get("to_kind", "unknown"))
+                        key = (from_kind, to_kind)
+                        transitions[key] += 1
+                        by_skill[key][
+                            "unattributed"
+                            if record.source_skill is None
+                            else str(record.source_skill)
+                        ] += 1
+                        if len(evidence[key]) < 3:
+                            evidence[key].append(locate_event(document, record))
+                        from_owner = move.get("from_owner")
+                        to_owner = move.get("to_owner")
+                        if isinstance(from_owner, int) and not isinstance(from_owner, bool):
+                            per_player[from_owner][f"lost_{from_kind}"] += 1
+                        if isinstance(to_owner, int) and not isinstance(to_owner, bool):
+                            per_player[to_owner][f"gained_{to_kind}"] += 1
+                elif record.timing == "cards_drawn":
+                    player = payload.get("player")
+                    count = payload.get("count")
+                    if (
+                        isinstance(player, int)
+                        and not isinstance(player, bool)
+                        and isinstance(count, int)
+                        and not isinstance(count, bool)
+                    ):
+                        draws[player] += count
+                        draw_events[player] += 1
+                        if len(draw_evidence) < 5:
+                            draw_evidence.append(locate_event(document, record))
+                elif record.timing == "damage.after":
+                    source = payload.get("source")
+                    target = payload.get("target")
+                    amount = payload.get("amount")
+                    if isinstance(amount, int) and not isinstance(amount, bool):
+                        if isinstance(source, int) and not isinstance(source, bool):
+                            damage_dealt[source] += amount
+                        if isinstance(target, int) and not isinstance(target, bool):
+                            damage_taken[target] += amount
+                        if len(damage_evidence) < 5:
+                            damage_evidence.append(locate_event(document, record))
+                elif record.timing == "healed":
+                    target = payload.get("target")
+                    recovered = payload.get("recovered")
+                    if (
+                        isinstance(target, int)
+                        and not isinstance(target, bool)
+                        and isinstance(recovered, int)
+                        and not isinstance(recovered, bool)
+                    ):
+                        healed[target] += recovered
+                        heal_events[target] += 1
+    health_delta: Counter[int] = Counter()
+    max_delta: Counter[int] = Counter()
+    deaths: Counter[int] = Counter()
+    role_changes: Counter[int] = Counter()
+    for document in included:
+        h, m, d, r = _state_totals(document)
+        health_delta.update(h)
+        max_delta.update(m)
+        deaths.update(d)
+        role_changes.update(r)
+    return {
+        "card_moves": {
+            "total_moves": sum(transitions.values()),
+            "by_transition": [
+                {
+                    "from_zone": key[0],
+                    "to_zone": key[1],
+                    "count": count,
+                    "by_source_skill": dict(sorted(by_skill[key].items())),
+                    "evidence": [item.to_dict() for item in evidence[key]],
+                }
+                for key, count in sorted(transitions.items())
+            ],
+            "recycle_moves": transitions.get(("discard", "deck"), 0),
+            "by_player": {
+                str(player): dict(sorted(counts.items()))
+                for player, counts in sorted(per_player.items())
+            },
+        },
+        "draws": {
+            "total_cards": sum(draws.values()),
+            "total_events": sum(draw_events.values()),
+            "by_player": {str(player): draws[player] for player in sorted(draws)},
+            "events_by_player": {
+                str(player): draw_events[player] for player in sorted(draw_events)
+            },
+            "evidence": [item.to_dict() for item in draw_evidence],
+        },
+        "health": {
+            "damage_dealt_by_player": {
+                str(player): damage_dealt[player] for player in sorted(damage_dealt)
+            },
+            "damage_taken_by_player": {
+                str(player): damage_taken[player] for player in sorted(damage_taken)
+            },
+            "healed_by_player": {str(player): healed[player] for player in sorted(healed)},
+            "heal_events_by_player": {
+                str(player): heal_events[player] for player in sorted(heal_events)
+            },
+            "observed_health_delta_by_player": {
+                str(player): health_delta[player] for player in sorted(health_delta)
+            },
+            "observed_max_health_delta_by_player": {
+                str(player): max_delta[player] for player in sorted(max_delta)
+            },
+            "death_count_by_player": {str(player): deaths[player] for player in sorted(deaths)},
+            "role_change_count_by_player": {
+                str(player): role_changes[player] for player in sorted(role_changes)
+            },
+            "evidence": [item.to_dict() for item in damage_evidence],
+        },
+    }
+
+
+def _targeting_and_response_metrics(
+    documents: Sequence[TraceDocument],
+) -> dict[str, Any]:
+    included = tuple(document for document in documents if _status(document) in _SUCCESS_STATUSES)
+    target_counts: Counter[tuple[int, int, str]] = Counter()
+    targeted_total: Counter[int] = Counter()
+    target_evidence: list[TraceLocator] = []
+    purposes: Counter[str] = Counter()
+    accepted_responses = 0
+    declined_responses = 0
+    response_evidence: list[TraceLocator] = []
+    for document in included:
+        counts, evidence = _card_targets(document)
+        target_counts.update(counts)
+        target_evidence.extend(evidence[:3])
+        for (chooser, target, _name), count in counts.items():
+            del chooser
+            targeted_total[target] += count
+        purpose_counts, accepted, declined, resp_evidence = _response_decisions(document)
+        purposes.update(purpose_counts)
+        accepted_responses += accepted
+        declined_responses += declined
+        response_evidence.extend(resp_evidence[:3])
+    total_other_targets = sum(targeted_total.values())
+    taunt_share = (
+        {
+            str(player): (
+                targeted_total[player] / total_other_targets if total_other_targets else None
+            )
+            for player in sorted(targeted_total)
+        }
+        if total_other_targets
+        else {}
+    )
+    windows = purposes.get("total_windows", 0)
+    return {
+        "target_selections": {
+            "total_other_targets": total_other_targets,
+            "times_targeted_by_other": {
+                str(player): targeted_total[player] for player in sorted(targeted_total)
+            },
+            "taunt_target_share": taunt_share,
+            "selection_counts": [
+                {
+                    "chooser": chooser,
+                    "target": target,
+                    "card_name": name,
+                    "count": count,
+                }
+                for (chooser, target, name), count in sorted(target_counts.items())
+            ],
+            "evidence": [item.to_dict() for item in target_evidence[:12]],
+        },
+        "responses": {
+            "total_windows": windows,
+            "accepted": accepted_responses,
+            "declined_or_not_taken": declined_responses,
+            "accepted_rate": accepted_responses / (accepted_responses + declined_responses)
+            if accepted_responses + declined_responses
+            else None,
+            "breakdown": dict(sorted(purposes.items())),
+            "evidence": [item.to_dict() for item in response_evidence[:12]],
+        },
+    }
+
+
+def _complexity_metrics(
+    documents: Sequence[TraceDocument],
+) -> dict[str, Any]:
+    per_run: list[dict[str, Any]] = []
+    aggregates: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+    for document in documents:
+        open_resolutions: list[ResolutionId] = []
+        max_depth = 0
+        nested_resolutions = 0
+        for record in document.records:
+            if not isinstance(record, ResolutionRecord):
+                continue
+            if record.action == "opened":
+                if record.parent is not None:
+                    nested_resolutions += 1
+                open_resolutions.append(record.resolution_id)
+                max_depth = max(max_depth, len(open_resolutions))
+            elif open_resolutions and open_resolutions[-1] == record.resolution_id:
+                open_resolutions.pop()
+        outcome = _outcome(document)
+        row = {
+            "game_id": document.game_id,
+            "seed": document.seed,
+            "status": _status(document),
+            "records": len(document.records),
+            "events": sum(1 for item in document.records if isinstance(item, EventRecord)),
+            "decisions": len(document.decisions),
+            "chances": len(document.chances),
+            "state_records": sum(1 for item in document.records if isinstance(item, StateRecord)),
+            "resolutions": sum(
+                1 for item in document.records if isinstance(item, ResolutionRecord)
+            ),
+            "nested_resolutions": nested_resolutions,
+            "max_resolution_depth": max_depth,
+            "invocations": sum(
+                1 for item in document.records if isinstance(item, InvocationRecord)
+            ),
+            "rule_effect_records": sum(
+                1 for item in document.records if isinstance(item, RuleEffectRecord)
+            ),
+            "phases_played": outcome.get("phases_played"),
+            "turns_started": outcome.get("turns_started"),
+            "actions_taken": outcome.get("actions_taken"),
+            "wall_time_available": False,
+        }
+        per_run.append(row)
+        for key in (
+            "records",
+            "events",
+            "decisions",
+            "chances",
+            "state_records",
+            "resolutions",
+            "nested_resolutions",
+            "max_resolution_depth",
+            "invocations",
+            "rule_effect_records",
+        ):
+            raw_value = row.get(key)
+            if isinstance(raw_value, (int, float)) and not isinstance(raw_value, bool):
+                aggregates[row["status"]][key].append(float(raw_value))
+    summary_by_status = {
+        status: {
+            key: {
+                "mean": sum(values) / len(values) if values else None,
+                "max": max(values) if values else None,
+                "median": sorted(values)[len(values) // 2] if values else None,
+            }
+            for key, values in sorted(metrics.items())
+        }
+        for status, metrics in sorted(aggregates.items())
+    }
+    analyzed_series: dict[str, list[float]] = {
+        key: []
+        for key in (
+            "records",
+            "events",
+            "decisions",
+            "chances",
+            "state_records",
+            "resolutions",
+            "nested_resolutions",
+            "max_resolution_depth",
+            "invocations",
+            "rule_effect_records",
+        )
+    }
+    for row in per_run:
+        if row["status"] not in _SUCCESS_STATUSES:
+            continue
+        for key, series in analyzed_series.items():
+            raw_value = row.get(key)
+            if isinstance(raw_value, (int, float)) and not isinstance(raw_value, bool):
+                series.append(float(raw_value))
+    analyzed = {
+        key: {
+            "mean": sum(values) / len(values) if values else None,
+            "max": max(values) if values else None,
+            "median": sorted(values)[len(values) // 2] if values else None,
+        }
+        for key, values in sorted(analyzed_series.items())
+    }
+    return {
+        "per_run": per_run,
+        "aggregate": analyzed,
+        "aggregate_by_status": summary_by_status,
+        "timing": {
+            "wall_time_available": False,
+            "reason": "semantic traces do not record implementation-dependent wall-clock time",
+        },
+    }
+
+
+def _win_rate_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
+    by_role: dict[str, Counter[str]] = defaultdict(Counter)
+    by_seat: dict[str, Counter[str]] = defaultdict(Counter)
+    by_general: dict[str, Counter[str]] = defaultdict(Counter)
+    status_counts = Counter(_status(document) for document in documents)
+    for document in documents:
+        status = _status(document)
+        names = _player_names(document)
+        roles = _player_roles(document)
+        if status not in _SUCCESS_STATUSES:
+            continue
+        winners = _winner_ids(document) if status in _TERMINAL_STATUSES else None
+        for seat in sorted(roles):
+            role = roles[seat]
+            general = names.get(seat, f"seat-{seat}")
+            if status in _TERMINAL_STATUSES:
+                if winners is None:
+                    continue
+                win = int(seat in winners)
+                bucket = "terminal"
+            else:
+                win = 0
+                bucket = "capped"
+            by_role[role][bucket] += 1
+            by_seat[str(seat)][bucket] += 1
+            by_general[general][bucket] += 1
+            if bucket == "terminal":
+                by_role[role]["wins"] += win
+                by_seat[str(seat)]["wins"] += win
+                by_general[general]["wins"] += win
+
+    def rows(counter_map: dict[str, Counter[str]]) -> dict[str, Any]:
+        return {
+            key: _proportion_row(
+                counts["wins"],
+                counts["terminal"],
+                censored_samples=counts["capped"],
+            )
+            for key, counts in sorted(counter_map.items())
+        }
+
+    return {
+        "status_counts": dict(sorted(status_counts.items())),
+        "by_role": rows(by_role),
+        "by_seat": rows(by_seat),
+        "by_general": rows(by_general),
+        "win_rate_basis": (
+            "terminal development runs only; victory.winners includes winning side seats"
+        ),
+        "censored_policy": "capped and failed runs are excluded from win-rate denominators",
+    }
+
+
+def _survival_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
+    terminal_alive: dict[str, Counter[str]] = defaultdict(Counter)
+    capped_alive: dict[str, Counter[str]] = defaultdict(Counter)
+    deaths: Counter[str] = Counter()
+    for document in documents:
+        status = _status(document)
+        names = _player_names(document)
+        alive = _outcome(document).get("alive")
+        alive_ids = (
+            {int(item) for item in alive if isinstance(item, int) and not isinstance(item, bool)}
+            if isinstance(alive, list)
+            else None
+        )
+        if status in _SUCCESS_STATUSES:
+            _health, _max, death_delta, _roles = _state_totals(document)
+            for seat, count in death_delta.items():
+                deaths[names.get(seat, str(seat))] += count
+        if alive_ids is None or status not in _SUCCESS_STATUSES:
+            continue
+        for seat in set(names) | alive_ids:
+            general = names.get(seat, str(seat))
+            bucket = (
+                terminal_alive[general] if status in _TERMINAL_STATUSES else capped_alive[general]
+            )
+            bucket["samples"] += 1
+            bucket["alive"] += int(seat in alive_ids)
+
+    def rows(counter_map: dict[str, Counter[str]]) -> dict[str, Any]:
+        return {
+            key: {
+                "alive_samples": counts["samples"],
+                "alive": counts["alive"],
+                "alive_rate": counts["alive"] / counts["samples"] if counts["samples"] else None,
+            }
+            for key, counts in sorted(counter_map.items())
+        }
+
+    return {
+        "terminal_alive_by_general": rows(terminal_alive),
+        "capped_final_alive_by_general": rows(capped_alive),
+        "death_count_by_general": dict(sorted(deaths.items())),
+        "censored_note": (
+            "capped final alive rates are censored endpoints and not terminal survival"
+        ),
+    }
+
+
+def _anomalies(
+    documents: Sequence[TraceDocument], diagnostics: Mapping[str, TraceDiagnostic]
+) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    for document in documents:
+        diagnostic = diagnostics[document.game_id]
+        for anomaly in diagnostic.anomalies:
+            items.append(
+                {
+                    "game_id": document.game_id,
+                    "seed": document.seed,
+                    "status": _status(document),
+                    "scope": anomaly.scope,
+                    "kind": anomaly.kind,
+                    "locator": {
+                        "game_id": document.game_id,
+                        "seed": document.seed,
+                        "seq": anomaly.seq,
+                    },
+                    "detail": anomaly.detail,
+                }
+            )
+    return items
+
+
+def analyze_traces(
+    documents: Sequence[TraceDocument],
+    *,
+    expected_skills: Mapping[str, SkillMode] | None = None,
+    extra_metrics: Sequence[TraceMetric] = (),
+) -> dict[str, Any]:
+    """Produce one composable trace-first report without re-simulating games."""
+
+    docs = tuple(documents)
+    if not docs:
+        raise ValueError("trace report needs at least one trace document")
+    game_ids = [document.game_id for document in docs]
+    if len(set(game_ids)) != len(game_ids):
+        raise ValueError("trace report requires unique game_id values")
+    expected = {str(skill): mode for skill, mode in (expected_skills or {}).items()}
+    diagnostics = {
+        document.game_id: analyze_trace(document, expected_skills=expected or None)
+        for document in docs
+    }
+    status_counts = Counter(_status(document) for document in docs)
+    rules_versions = sorted({document.rules_version for document in docs})
+    policies: dict[str, list[str]] = defaultdict(list)
+    for document in docs:
+        for _player, version in sorted(document.policies.items()):
+            policies[version].append(document.game_id)
+    extensions: dict[str, Any] = {}
+    for metric in extra_metrics:
+        if metric.name in extensions:
+            raise ValueError(f"duplicate trace metric {metric.name!r}")
+        per_run: dict[str, Any] = {}
+        for document in docs:
+            observation = metric.compute(document)
+            if not isinstance(observation, MetricObservation):
+                raise TypeError(f"trace metric {metric.name!r} must return MetricObservation")
+            per_run[document.game_id] = observation.to_dict()
+        extensions[metric.name] = {
+            "description": metric.description,
+            "unit": next(
+                (
+                    value["unit"]
+                    for value in per_run.values()
+                    if isinstance(value, dict) and value.get("available")
+                ),
+                None,
+            ),
+            "per_run": per_run,
+        }
+    scenarios = sorted(str(document.scenario.get("mode", "unknown")) for document in docs)
+    admitted = all(
+        document.scenario.get("mode") != "development-not-admitted"
+        and _status(document) in _TERMINAL_STATUSES
+        for document in docs
+    )
+    return {
+        "schema": TRACE_REPORT_SCHEMA,
+        "mode": "development-not-admitted"
+        if "development-not-admitted" in scenarios
+        else "unspecified",
+        "admitted": admitted and "development-not-admitted" not in scenarios,
+        "dataset": {
+            "document_count": len(docs),
+            "game_ids": game_ids,
+            "seeds": [document.seed for document in docs],
+            "rules_versions": rules_versions,
+            "scenario_modes": scenarios,
+            "policy_versions": {version: sorted(ids) for version, ids in sorted(policies.items())},
+            "status_counts": dict(sorted(status_counts.items())),
+            "analyzed_runs": sum(
+                count for status, count in status_counts.items() if status in _SUCCESS_STATUSES
+            ),
+            "failed_runs": sum(
+                count
+                for status, count in status_counts.items()
+                if status in _FAILED_STATUSES or status == "unknown-record"
+            ),
+        },
+        "win_rates": _win_rate_metrics(docs),
+        "survival": _survival_metrics(docs),
+        "skills": _aggregate_skill_metrics(docs, diagnostics, expected_skills=expected or None),
+        "resources": _resource_metrics(docs),
+        "targeting_and_responses": _targeting_and_response_metrics(docs),
+        "complexity": _complexity_metrics(docs),
+        "anomalies": _anomalies(docs, diagnostics),
+        "extensions": extensions,
+        "evidence_layers": {
+            "trace_facts": "counts copied from trace events, decisions, state patches and ledgers",
+            "descriptive_statistics": "win rates, Wilson intervals, means and censored endpoints",
+            "policy_estimates": "not inferred by this report; policies remain external estimates",
+            "hypotheses": (
+                "not emitted; design judgments require explicit analysis beyond this report"
+            ),
+            "admission": (
+                "admitted development trace dataset"
+                if admitted and "development-not-admitted" not in scenarios
+                else "development-not-admitted; not formal strength or rule coverage evidence"
+            ),
+        },
+        "limitations": [
+            "trace-first report does not re-simulate or infer counterfactual marginal returns",
+            "capped runs have censored endpoints and are excluded from win-rate denominators",
+            "failed runs are reported separately and never counted as wins or losses",
+            "target share, alive rates and response rates are descriptive proxies, "
+            "not design verdicts",
+            "wall-clock time is not present in semantic traces",
+        ],
+    }
+
+
+def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
+    """Render a compact human-readable report from the machine-readable result."""
+
+    dataset = report["dataset"]
+    lines = [
+        "# Trace-first 开发分析报告",
+        "",
+        "> 仅基于已保存语义轨迹的只读分析；不重新模拟。开发数据不构成正式准入或强度结论。",
+        "",
+        "## 数据集与状态",
+        "",
+        f"- 轨迹数：{dataset['document_count']}",
+        f"- 种子：{', '.join(str(seed) for seed in dataset['seeds'])}",
+        f"- 状态分布：{dataset['status_counts']}",
+        f"- 规则/内容版本：{', '.join(dataset['rules_versions'])}",
+        f"- 已分析（正常终局+capped）：{dataset['analyzed_runs']}；失败：{dataset['failed_runs']}",
+        "",
+        "## 身份与座次胜率（仅正常终局；Wilson 95%）",
+        "",
+        "| 分层 | 键 | 胜场 | 终局样本 | 胜率 | 95% 区间 | capped 排除 |",
+        "| --- | --- | ---: | ---: | ---: | --- | ---: |",
+    ]
+    for layer_name, layer_key in (
+        ("身份", "by_role"),
+        ("座次", "by_seat"),
+        ("武将/实例", "by_general"),
+    ):
+        for key, row in report["win_rates"][layer_key].items():
+            lo_hi = row["wilson_95"]
+            interval = f"{lo_hi[0]:.3f}–{lo_hi[1]:.3f}" if lo_hi else "不可用"
+            rate = "不可用" if row["win_rate"] is None else f"{row['win_rate']:.3f}"
+            lines.append(
+                f"| {layer_name} | {key} | {row['wins']} | {row['terminal_samples']} | "
+                f"{rate} | {interval} | {row['censored_samples_excluded']} |"
+            )
+    lines.extend(["", "## 技能漏斗", ""])
+    if not report["skills"]:
+        lines.append("- 未发现技能记录。")
+    for skill, data in report["skills"].items():
+        funnel = data["funnel"]
+        lines.extend(
+            [
+                f"### `{skill}`",
+                "",
+                f"- 模式：{data['mode_observations']}；机会定义："
+                f"{data['opportunity_definition'] or '无单一总计'}",
+                f"- 机会：{funnel['opportunities']['value']}；提供决策："
+                f"{funnel['offer_decisions']['value']}；转化决策："
+                f"{funnel['conversion_offer_decisions']['value']}；转化用牌："
+                f"{funnel['virtual_card_commits']['value']}",
+                f"- committed/completed/failed/declined："
+                f"{funnel['committed']['value']}/{funnel['completed']['value']}/"
+                f"{funnel['failed']['value']}/{funnel['declined']['value']}",
+                f"- 直接效果：{data['direct_effects']}；规则效果：{data['rule_effects']}",
+                f"- 缺失观测：{data['missing_observations'] or '无'}",
+                "",
+            ]
+        )
+    moves = report["resources"]["card_moves"]
+    draws = report["resources"]["draws"]
+    health = report["resources"]["health"]
+    lines.extend(
+        [
+            "## 资源流与生存代理",
+            "",
+            f"- 牌移动总数：{moves['total_moves']}；洗牌回收移动：{moves['recycle_moves']}",
+            f"- 摸牌：{draws['total_cards']} 张 / {draws['total_events']} 次事件，各座次："
+            f"{draws['by_player']}",
+            f"- 伤害制造：{health['damage_dealt_by_player']}；承受："
+            f"{health['damage_taken_by_player']}；治疗：{health['healed_by_player']}",
+            f"- 体力/上限净变化：{health['observed_health_delta_by_player']} / "
+            f"{health['observed_max_health_delta_by_player']}",
+            "",
+            "## 目标选择、响应与嘲讽代理",
+            "",
+        ]
+    )
+    targeting = report["targeting_and_responses"]["target_selections"]
+    responses = report["targeting_and_responses"]["responses"]
+    lines.extend(
+        [
+            f"- 非自身目标选择总数：{targeting['total_other_targets']}",
+            f"- 各角色被选为目标次数：{targeting['times_targeted_by_other']}",
+            f"- 目标份额（描述性嘲讽代理）：{targeting['taunt_target_share']}",
+            f"- 响应窗口 {responses['total_windows']}；接受 {responses['accepted']}；"
+            f"放弃/未采用 {responses['declined_or_not_taken']}；接受率 "
+            f"{responses['accepted_rate']}",
+            f"- 响应分类：{responses['breakdown']}",
+            "",
+            "## 复杂度与异常定位",
+            "",
+            f"- 概括：{report['complexity']['aggregate']}",
+            f"- 墙钟时间：不可用（{report['complexity']['timing']['reason']}）",
+            f"- 异常数量：{len(report['anomalies'])}",
+        ]
+    )
+    for anomaly in report["anomalies"][:20]:
+        lines.append(
+            f"  - `{anomaly['kind']}` game={anomaly['game_id']} seed={anomaly['seed']} "
+            f"seq={anomaly['locator'].get('seq')} detail={anomaly['detail']}"
+        )
+    if report["extensions"]:
+        lines.extend(["", "## 外部追加指标", ""])
+        for name, data in report["extensions"].items():
+            lines.append(f"- `{name}`：{data['description']}")
+    lines.extend(["", "## 限制", ""])
+    lines.extend(f"- {item}" for item in report["limitations"])
+    lines.append("")
+    return "\n".join(lines)
+
+
+__all__ = [
+    "TRACE_REPORT_SCHEMA",
+    "MetricObservation",
+    "TraceLocator",
+    "TraceMetric",
+    "analyze_traces",
+    "locate_decision",
+    "locate_event",
+    "locate_record",
+    "render_trace_report_markdown",
+]

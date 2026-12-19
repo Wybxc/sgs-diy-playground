@@ -14,7 +14,7 @@
 | 规则解释器 | 统一的 one-shot Effect Driver；处理嵌套结算、授权、材料提交、作用域及终局控制 |
 | 策略 | 根据合法观察与结构化行动选择决策；现有 uniform 和 structured 基线策略 |
 | 模拟与轨迹 | 固定种子和内容版本的开发对局、批量运行、状态与事件记录、确定性重放 |
-| 实验 | 已有原创机制的开发性对照实验；通用强度与可玩性报告、完整正式规则准入仍在推进 |
+| 实验与诊断 | 已保存语义轨迹的只读 Trace-first 报告：身份/座次胜率、技能漏斗、资源流、目标/响应代理、复杂度及原始事件定位；支持外部追加指标 |
 
 ## 快速开始
 
@@ -31,6 +31,10 @@ uv run python -m sgs.simulation.development_cli run \
 # 从开局重执行一份轨迹
 uv run python -m sgs.simulation.development_cli replay \
   traces/standard-military-development-7.trace.json
+
+# 不重新模拟，直接从已保存轨迹生成机器可读与可读分析报告
+uv run python -m sgs.simulation.development_cli analyze traces \
+  --json-out traces/analysis.json --markdown-out traces/analysis.md
 
 # 运行用户原创曹操草案〖谋刺〗的开发性消融实验
 uv run python experiments/run_cao_cao_experiment.py

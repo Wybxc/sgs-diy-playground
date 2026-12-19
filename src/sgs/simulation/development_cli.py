@@ -15,14 +15,19 @@ import sys
 from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from sgs.rules.sdk import ContentBundle, ContentError
 from sgs.rules.sdk.loader import ExtensionLoader, ExtensionLoadError
 from sgs.trace.replay import ReplayMismatch
 from sgs.trace.serde import document_from_json, document_to_json
 
+from .development_diagnostics import SkillMode
 from .production import DevelopmentConfig, run_development_batch, run_development_game
+from .trace_report import (
+    analyze_traces,
+    render_trace_report_markdown,
+)
 
 SUMMARY_SCHEMA = "sgs.development-batch/1"
 _SUCCESS_STATUSES = frozenset({"development-terminal", "capped"})
@@ -101,6 +106,23 @@ def _parser() -> argparse.ArgumentParser:
         help="trusted extension used to resolve assigned generals",
     )
     replay.add_argument("--json", action="store_true", help="print the replay result as JSON")
+
+    analyze = commands.add_parser(
+        "analyze",
+        help="build a trace-first report from saved traces without re-simulating games",
+    )
+    analyze.add_argument("inputs", nargs="+", type=Path, help="trace JSON files or directories")
+    analyze.add_argument(
+        "--expected-skill",
+        dest="expected_skills",
+        action="append",
+        default=[],
+        metavar="SKILL=MODE",
+        help="declare skill mode (active/trigger/other/unknown) for opportunity metrics",
+    )
+    analyze.add_argument("--json-out", type=Path, help="write machine-readable report JSON here")
+    analyze.add_argument("--markdown-out", type=Path, help="write human-readable report here")
+    analyze.add_argument("--json", action="store_true", help="print the report as JSON")
     return parser
 
 
@@ -220,10 +242,78 @@ def _replay_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _trace_paths(inputs: Sequence[Path]) -> list[Path]:
+    paths: list[Path] = []
+    seen: set[Path] = set()
+    for item in inputs:
+        if item.is_dir():
+            candidates = sorted(item.rglob("*.trace.json"))
+        elif item.is_file():
+            candidates = [item]
+        else:
+            msg = f"trace input does not exist: {item}"
+            raise OSError(msg)
+        for candidate in candidates:
+            resolved = candidate.resolve()
+            if resolved not in seen:
+                seen.add(resolved)
+                paths.append(candidate)
+    if not paths:
+        msg = "no trace JSON files were found in the supplied inputs"
+        raise ValueError(msg)
+    return paths
+
+
+def _analyze_command(args: argparse.Namespace) -> int:
+    try:
+        expected: dict[str, SkillMode] = {}
+        for raw in args.expected_skills:
+            if "=" not in raw:
+                raise ValueError(f"expected skill must be SKILL=MODE, got {raw!r}")
+            skill, mode = raw.split("=", 1)
+            if not skill.strip() or mode not in {"active", "trigger", "other", "unknown"}:
+                raise ValueError(f"invalid expected skill declaration {raw!r}")
+            expected[skill.strip()] = cast(SkillMode, mode)
+        paths = _trace_paths(args.inputs)
+        documents = [document_from_json(path.read_text(encoding="utf-8")) for path in paths]
+        report = analyze_traces(
+            documents,
+            expected_skills=expected or None,
+        )
+        markdown = render_trace_report_markdown(report)
+        if args.json_out is not None:
+            args.json_out.parent.mkdir(parents=True, exist_ok=True)
+            args.json_out.write_text(
+                json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+        if args.markdown_out is not None:
+            args.markdown_out.parent.mkdir(parents=True, exist_ok=True)
+            args.markdown_out.write_text(markdown, encoding="utf-8")
+    except (OSError, TypeError, ValueError) as error:
+        print(f"trace analysis failed: {error}", file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        dataset = report["dataset"]
+        print(
+            f"轨迹分析完成（只读，不重新模拟；未准入）：{dataset['document_count']} 份轨迹，"
+            f"状态 {dataset['status_counts']}"
+        )
+        if args.json_out is not None:
+            print(f"机器可读报告：{args.json_out}")
+        if args.markdown_out is not None:
+            print(f"可读报告：{args.markdown_out}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if args.command == "run":
         return _run_command(args)
+    if args.command == "analyze":
+        return _analyze_command(args)
     return _replay_command(args)
 
 

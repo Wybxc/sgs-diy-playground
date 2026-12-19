@@ -1,0 +1,304 @@
+"""Trace-first reports: no re-simulation, stratified metrics, evidence locators."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from generals.sun_quan import ZHIHENG, SunQuan
+from sgs.contracts.ids import PlayerId
+from sgs.contracts.trace import EventRecord, ResolutionRecord, TraceDocument
+from sgs.rules.identity import Role
+from sgs.rules.sdk import ContentBundle, ContentRegistry, ExtensionPackage
+from sgs.simulation.development_cli import main
+from sgs.simulation.production import DevelopmentConfig, run_development_game
+from sgs.simulation.trace_report import (
+    MetricObservation,
+    TraceMetric,
+    analyze_traces,
+    locate_event,
+    render_trace_report_markdown,
+)
+from sgs.trace.serde import document_to_json
+
+ROSTER = {
+    PlayerId(1): Role.LORD,
+    PlayerId(2): Role.LOYALIST,
+    PlayerId(3): Role.LOYALIST,
+    PlayerId(4): Role.REBEL,
+    PlayerId(5): Role.REBEL,
+    PlayerId(6): Role.REBEL,
+    PlayerId(7): Role.REBEL,
+    PlayerId(8): Role.RENEGADE,
+}
+
+
+def _content() -> ContentBundle:
+    registry = ContentRegistry()
+    registry.install(
+        ExtensionPackage.from_generals(
+            name="test.trace-report",
+            version="1",
+            generals=(SunQuan,),
+        ),
+        digest="c" * 64,
+    )
+    return registry.resolve()
+
+
+def _minimal_document(
+    game_id: str,
+    seed: int,
+    status: str,
+    *,
+    winners: list[int] | None = None,
+    alive: list[int] | None = None,
+) -> TraceDocument:
+    players = {
+        str(seat): {
+            "name": f"G{seat}",
+            "seat": seat,
+            "health": 4,
+            "max_health": 4,
+            "alive": True,
+            "role": None,
+            "faction": "test",
+            "gender": None,
+            "skills": [],
+        }
+        for seat in range(1, 9)
+    }
+    scenario_roles = {str(player): role.value for player, role in ROSTER.items()}
+    outcome: dict[str, Any] = {
+        "status": status,
+        "stop_reason": "identity_victory" if winners is not None else "max_phases",
+        "phases_played": 0,
+        "turns_started": 0,
+        "actions_taken": 0,
+        "alive": [] if alive is None else alive,
+        "victory": None
+        if winners is None
+        else {"side": "test", "winners": winners, "reason": "test"},
+    }
+    return TraceDocument(
+        game_id=game_id,
+        rules_version="test-rules",
+        seed=seed,
+        policies={"1": "structured-development@1"},
+        initial_state={"players": players},
+        records=(),
+        final_state={"players": players},
+        outcome=outcome,
+        scenario={
+            "mode": "development-not-admitted",
+            "ruleset": "standard-military",
+            "seats": 8,
+            "roles": scenario_roles,
+        },
+    )
+
+
+def test_trace_report_separates_terminal_capped_and_failed_win_rate_denominators() -> None:
+    documents = (
+        _minimal_document(
+            "win-lord",
+            1,
+            "development-terminal",
+            winners=[1, 2, 3],
+            alive=[1, 2, 3],
+        ),
+        _minimal_document(
+            "win-rebels",
+            2,
+            "development-terminal",
+            winners=[4, 5, 6, 7],
+            alive=[4, 5, 6, 7],
+        ),
+        _minimal_document("censored", 3, "capped", alive=[1, 2]),
+        _minimal_document("failed", 4, "invalid-policy"),
+    )
+
+    report = analyze_traces(documents)
+
+    assert report["mode"] == "development-not-admitted"
+    assert report["admitted"] is False
+    assert report["dataset"]["status_counts"] == {
+        "capped": 1,
+        "development-terminal": 2,
+        "invalid-policy": 1,
+    }
+    assert report["dataset"]["analyzed_runs"] == 3
+    assert report["dataset"]["failed_runs"] == 1
+    lord = report["win_rates"]["by_role"]["lord"]
+    assert lord["wins"] == 1
+    assert lord["terminal_samples"] == 2
+    assert lord["win_rate"] == 0.5
+    assert lord["censored_samples_excluded"] == 1
+    interval = lord["wilson_95"]
+    assert interval is not None and 0.0 < interval[0] < 0.5 < interval[1] < 1.0
+    assert report["win_rates"]["by_seat"]["1"]["win_rate"] == 0.5
+    assert report["win_rates"]["by_seat"]["4"]["win_rate"] == 0.5
+    assert report["survival"]["terminal_alive_by_general"]["G1"]["alive_rate"] == 0.5
+    assert report["survival"]["capped_final_alive_by_general"]["G1"]["alive_rate"] == 1.0
+    assert report["survival"]["capped_final_alive_by_general"]["G8"]["alive_rate"] == 0.0
+
+
+def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -> None:
+    content = _content()
+    runs = tuple(
+        run_development_game(
+            DevelopmentConfig(
+                seed=seed,
+                game_id=f"trace-report-{seed}",
+                max_phases=36,
+                max_actions=160,
+                roles=ROSTER,
+                policy="structured",
+                generals=("孙权",) * 8,
+            ),
+            content=content,
+        )
+        for seed in (1, 2)
+    )
+    documents = tuple(run.trace for run in runs)
+
+    def zhiheng_skill_used(document: TraceDocument) -> MetricObservation:
+        events = tuple(
+            record
+            for record in document.records
+            if isinstance(record, EventRecord)
+            and record.timing == "skill_used"
+            and str(record.source_skill) == str(ZHIHENG)
+        )
+        return MetricObservation(
+            len(events),
+            unit="events",
+            evidence=tuple(locate_event(document, event) for event in events[:2]),
+        )
+
+    report = analyze_traces(
+        documents,
+        expected_skills={ZHIHENG: "active"},
+        extra_metrics=(
+            TraceMetric(
+                "zhiheng_skill_used_events",
+                "Example external metric: count attributed Zhiheng use facts.",
+                zhiheng_skill_used,
+            ),
+        ),
+    )
+
+    assert report["dataset"]["document_count"] == 2
+    assert report["dataset"]["status_counts"] == {
+        run.status: sum(1 for item in runs if item.status == run.status) for run in runs
+    }
+    assert any(content.version in version for version in report["dataset"]["rules_versions"])
+    skill = report["skills"][str(ZHIHENG)]
+    assert skill["mode_observations"] == {"active": 2}
+    assert skill["funnel"]["opportunities"]["observed_runs"] == 2
+    assert skill["funnel"]["offer_decisions"]["value"] >= skill["funnel"]["committed"]["value"]
+    expected_moves = sum(
+        1
+        for document in documents
+        for record in document.records
+        if isinstance(record, EventRecord) and record.timing == "cards_moved"
+        for move in (record.payload.get("moves") or [])
+        if isinstance(move, dict)
+    )
+    expected_draws = sum(
+        int(record.payload.get("count", 0))
+        for document in documents
+        for record in document.records
+        if isinstance(record, EventRecord) and record.timing == "cards_drawn"
+    )
+    assert report["resources"]["card_moves"]["total_moves"] == expected_moves
+    assert report["resources"]["draws"]["total_cards"] == expected_draws
+    assert "total_windows" in report["targeting_and_responses"]["responses"]["breakdown"] or (
+        report["targeting_and_responses"]["responses"]["total_windows"] >= 0
+    )
+    complexity = report["complexity"]["per_run"]
+    assert [row["records"] for row in complexity] == [
+        len(document.records) for document in documents
+    ]
+    assert [row["resolutions"] for row in complexity] == [
+        sum(1 for record in document.records if isinstance(record, ResolutionRecord))
+        for document in documents
+    ]
+    assert report["complexity"]["timing"]["wall_time_available"] is False
+    extension = report["extensions"]["zhiheng_skill_used_events"]
+    for document in documents:
+        per_run = extension["per_run"][document.game_id]
+        expected_events = [
+            record
+            for record in document.records
+            if isinstance(record, EventRecord)
+            and record.timing == "skill_used"
+            and str(record.source_skill) == str(ZHIHENG)
+        ]
+        assert per_run["value"] == len(expected_events)
+        assert per_run["available"] is True
+        if expected_events:
+            assert per_run["evidence"][0]["seq"] == expected_events[0].seq
+            assert per_run["evidence"][0]["game_id"] == document.game_id
+    markdown = render_trace_report_markdown(report)
+    assert "身份与座次胜率" in markdown
+    assert "技能漏斗" in markdown
+    assert "资源流与生存代理" in markdown
+    assert "目标选择、响应与嘲讽代理" in markdown
+    assert "复杂度与异常定位" in markdown
+    assert "zhiheng_skill_used_events" in markdown
+    assert json.loads(json.dumps(report, ensure_ascii=False)) == report
+
+
+def test_cli_analyze_writes_reports_from_saved_traces_without_resimulation(
+    tmp_path: Path, capsys: Any, monkeypatch: Any
+) -> None:
+    run = run_development_game(
+        DevelopmentConfig(
+            seed=9,
+            game_id="cli-trace-report",
+            max_phases=8,
+            max_actions=40,
+            roles=ROSTER,
+            policy="structured",
+            generals=("孙权",) * 8,
+        ),
+        content=_content(),
+    )
+    trace_dir = tmp_path / "saved"
+    trace_dir.mkdir()
+    (trace_dir / "cli-trace-report.trace.json").write_text(
+        document_to_json(run.trace, indent=2), encoding="utf-8"
+    )
+
+    def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+        raise AssertionError("trace analysis must not re-simulate games")
+
+    monkeypatch.setattr("sgs.simulation.development_cli.run_development_game", forbidden)
+    monkeypatch.setattr("sgs.simulation.development_cli.run_development_batch", forbidden)
+    json_out = tmp_path / "report.json"
+    markdown_out = tmp_path / "report.md"
+
+    code = main(
+        [
+            "analyze",
+            str(trace_dir),
+            "--expected-skill",
+            f"{ZHIHENG}=active",
+            "--json-out",
+            str(json_out),
+            "--markdown-out",
+            str(markdown_out),
+            "--json",
+        ]
+    )
+
+    assert code == 0
+    report = json.loads(capsys.readouterr().out)
+    assert json.loads(json_out.read_text(encoding="utf-8")) == report
+    assert report["dataset"]["document_count"] == 1
+    assert report["skills"][str(ZHIHENG)]["mode_observations"] == {"active": 1}
+    assert "Trace-first 开发分析报告" in markdown_out.read_text(encoding="utf-8")
+    assert main(["analyze", str(tmp_path / "missing")]) == 1
+    assert "does not exist" in capsys.readouterr().err
