@@ -144,6 +144,6 @@ MVP 必须交付：
 
 可以延后：高级反事实搜索、复杂不完全信息搜索、自动参数优化、自动策略竞争与进化、可视化、更多模式。它们不阻塞 MVP，也不能用来替代规则完整性。
 
-## 10. 当前进度与后续入口
+## 10. 文档入口
 
-仓库目前只有运行时纵切片、真实内容夹具、类武将作者接口、领域操作与类型化伤害首段、扩展装载地基、S0 候选来源记录与静态覆盖门禁机制，**不是 MVP**。实际可运行范围见 [README](../README.md)；逐项状态、交付物和验收证据见 [MVP 推进表](../rulesets/standard-military/ROADMAP.md)；武将组织决定见 [ADR-0002](adr/0002-general-as-a-class.md)；目标为何持续有效见 [ADR-0001](adr/0001-complete-mvp-goal.md)。
+本文是固定的产品目标和验收口径，不记录随提交变化的实现状态。实际可运行范围见 [README](../README.md)，当前完成状态、验收缺口及证据入口见 [MVP 推进表](../rulesets/standard-military/ROADMAP.md)。现行计算模型见 [ADR-0007](adr/0007-unified-effect-interpreter-cutover.md)，其他资料见 [文档导航](index.md)。
