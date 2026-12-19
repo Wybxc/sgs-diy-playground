@@ -31,6 +31,7 @@ from sgs.simulation.production import (
 )
 from sgs.strategy.content import StrategyBundle, StrategyLoader, seat_policy_factory
 from sgs.strategy.policies import BeliefStructuredPolicy, CognitiveStructuredPolicy
+from sgs.strategy.threat import DEFAULT_PUBLIC_THREAT_MODEL
 from sgs.strategy.valuation import DEFAULT_PUBLIC_RESOURCE_MODEL
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -127,6 +128,28 @@ def build_report(
                 "relationship_model": "standard-victory-side@1",
                 "behavior_models": [],
                 "public_resource_model": DEFAULT_PUBLIC_RESOURCE_MODEL.manifest(),
+                "public_threat_model": DEFAULT_PUBLIC_THREAT_MODEL.manifest(),
+            },
+        ),
+        PolicyVariant(
+            "belief_no_threat",
+            lambda _game_id, _player, _seed: BeliefStructuredPolicy(
+                bundle,
+                threat_model=None,
+            ),
+            description=(
+                "legal-observation joint identity beliefs and behavior without "
+                "public threat or survival heuristics"
+            ),
+            strategy_manifest={
+                **bundle.manifest(),
+                "identity_model": "exact-joint-beliefs@1",
+                "relationship_model": "standard-victory-side@1",
+                "behavior_models": [
+                    model.manifest() for model in BeliefStructuredPolicy().behavior_models
+                ],
+                "public_resource_model": DEFAULT_PUBLIC_RESOURCE_MODEL.manifest(),
+                "public_threat_model": None,
             },
         ),
         PolicyVariant(
@@ -144,6 +167,7 @@ def build_report(
                     model.manifest() for model in BeliefStructuredPolicy().behavior_models
                 ],
                 "public_resource_model": DEFAULT_PUBLIC_RESOURCE_MODEL.manifest(),
+                "public_threat_model": DEFAULT_PUBLIC_THREAT_MODEL.manifest(),
             },
         ),
         PolicyVariant(

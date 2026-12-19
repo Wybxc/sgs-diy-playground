@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Iterable, Mapping
 
-from sgs.contracts.action import ActionView, UseCardActionView
+from sgs.contracts.action import ActionView, SelectCardActionView, UseCardActionView
 from sgs.contracts.choice import ChoiceView, Selection
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
@@ -18,6 +18,11 @@ from ..cognition import CognitionContribution, ResponseLikelihoodQuery
 from ..content import StrategyBundle
 from ..identity import IdentityBelief, IdentityEvidence
 from ..relations import RelationshipAssessment, assess_relationships
+from ..threat import (
+    DEFAULT_PUBLIC_THREAT_MODEL,
+    PublicThreatModel,
+    identity_target_relation_score,
+)
 from ..valuation import DEFAULT_PUBLIC_RESOURCE_MODEL, PublicResourceModel
 from .cognitive import CognitiveStructuredPolicy
 
@@ -41,12 +46,15 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
         identity_weight: float = 18.0,
         behavior_models: Iterable[PublicBehaviorModel] | None = None,
         resource_model: PublicResourceModel | None = DEFAULT_PUBLIC_RESOURCE_MODEL,
+        threat_model: PublicThreatModel | None = DEFAULT_PUBLIC_THREAT_MODEL,
     ) -> None:
         super().__init__(
             bundle,
             contributions=contributions,
             resource_model=resource_model,
         )
+        if threat_model is not None and not isinstance(threat_model, PublicThreatModel):
+            raise TypeError("threat_model must be a PublicThreatModel or None")
         if isinstance(identity_weight, bool) or not isinstance(identity_weight, (int, float)):
             raise ValueError("identity_weight must be numeric")
         if identity_weight < 0:
@@ -61,6 +69,7 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
         if len(sources) != len(set(sources)):
             raise ValueError("behavior_models contain duplicate model sources")
         self._behavior_models = tuple(raw_models)
+        self._threat_model = threat_model
         self._identity_evidence: list[IdentityEvidence] = []
         self._seen_evidence_ids: set[str] = set()
         self._seen_public_event_sequences: set[int] = set()
@@ -71,11 +80,16 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
     def version(self) -> str:
         seed = "|".join(sorted(model.source for model in self._behavior_models))
         digest = hashlib.sha256(seed.encode("utf-8")).hexdigest()[:12]
-        return f"3+{super().version}+behavior:{digest}"
+        threat = "none" if self._threat_model is None else self._threat_model.source
+        return f"4+{super().version}+behavior:{digest}+threat:{threat}"
 
     @property
     def behavior_models(self) -> tuple[PublicBehaviorModel, ...]:
         return self._behavior_models
+
+    @property
+    def threat_model(self) -> PublicThreatModel | None:
+        return self._threat_model
 
     @property
     def current_belief(self) -> IdentityBelief | None:
@@ -130,19 +144,36 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
 
     def _action_score(self, observation: Observation, action: ActionView) -> int:
         base = super()._action_score(observation, action)
-        if not self._current_relationships or not isinstance(action, UseCardActionView):
+        if not self._current_relationships:
             return base
         delta = 0.0
-        for target in action.targets:
-            if target == action.user:
-                continue
-            relationship = self._current_relationships.get(PlayerId(target))
-            if relationship is not None:
+        if isinstance(action, UseCardActionView):
+            relation_score = identity_target_relation_score(
+                observation=observation,
+                actor=PlayerId(action.user),
+                targets=action.targets,
+                card_name=action.name,
+                relationships=self._current_relationships,
+                threat_model=self._threat_model,
+            )
+            if relation_score:
                 self._used_sources.add("identity-belief@1")
                 self._used_sources.add("identity-relations@1")
                 for applied in self._current_belief.evidence if self._current_belief else ():
                     self._used_sources.add(f"identity-evidence:{applied.evidence.source}")
-                delta += self._identity_weight * relationship.hostility_score
+                if self._threat_model is not None:
+                    self._used_sources.add(self._threat_model.source)
+                delta += self._identity_weight * relation_score
+        elif isinstance(action, SelectCardActionView) and self._threat_model is not None:
+            bonus = self._threat_model.defensive_retention_bonus(
+                observation,
+                PlayerId(observation.observer),
+                action,
+                self._current_relationships,
+            )
+            if bonus:
+                delta += bonus
+                self._used_sources.add(self._threat_model.source)
         return round(base + delta)
 
     def _resource_response_preference(

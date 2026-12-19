@@ -22,6 +22,7 @@ from sgs.simulation.production import (
 )
 from sgs.strategy.content import StrategyBundle, StrategyLoader
 from sgs.strategy.policies import BeliefStructuredPolicy, CognitiveStructuredPolicy
+from sgs.strategy.threat import DEFAULT_PUBLIC_THREAT_MODEL
 from tests.test_trace_report import ROSTER
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,6 +86,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
                 "behavior_models": [
                     model.manifest() for model in BeliefStructuredPolicy().behavior_models
                 ],
+                "public_threat_model": DEFAULT_PUBLIC_THREAT_MODEL.manifest(),
             },
         ),
         PolicyVariant(
@@ -98,6 +100,23 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
                 "identity_model": "exact-joint-beliefs@1",
                 "relationship_model": "standard-victory-side@1",
                 "behavior_models": [],
+                "public_threat_model": DEFAULT_PUBLIC_THREAT_MODEL.manifest(),
+            },
+        ),
+        PolicyVariant(
+            "belief_no_threat",
+            lambda _game_id, _player, _seed: BeliefStructuredPolicy(
+                bundle,
+                threat_model=None,
+            ),
+            strategy_manifest={
+                **bundle.manifest(),
+                "identity_model": "exact-joint-beliefs@1",
+                "relationship_model": "standard-victory-side@1",
+                "behavior_models": [
+                    model.manifest() for model in BeliefStructuredPolicy().behavior_models
+                ],
+                "public_threat_model": None,
             },
         ),
         PolicyVariant("invalid", lambda _game_id, _player, _seed: _InvalidPolicy()),
@@ -131,11 +150,27 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         != report["variants"]["ablated"]["policy_versions_observed"]
     )
     assert report["variants"]["belief"]["policy_versions_observed"][0].startswith(
-        "belief-structured@3+3@"
+        "belief-structured@4+3@"
+    )
+    assert report["variants"]["belief"]["policy_versions_observed"][0].endswith(
+        "+threat:sgs.public-threat@1"
+    )
+    assert report["variants"]["belief_no_threat"]["policy_versions_observed"][0].endswith(
+        "+threat:none"
+    )
+    assert report["variants"]["belief"]["strategy_manifest"]["public_threat_model"]["model_id"] == (
+        "sgs.public-threat"
+    )
+    assert (
+        report["variants"]["belief_no_threat"]["strategy_manifest"]["public_threat_model"] is None
     )
     assert (
         report["variants"]["belief"]["policy_versions_observed"]
         != report["variants"]["belief_no_behavior"]["policy_versions_observed"]
+    )
+    assert (
+        report["variants"]["belief"]["policy_versions_observed"]
+        != report["variants"]["belief_no_threat"]["policy_versions_observed"]
     )
     cognitive = report["variants"]["cognitive"]
     ablated_report = report["variants"]["ablated"]
@@ -165,6 +200,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         "ablated",
         "belief",
         "belief_no_behavior",
+        "belief_no_threat",
     ):
         variant = report["variants"][name]
         assert variant["aggregate"]["failed_runs"] == 0
@@ -173,7 +209,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
             run["policy_telemetry"]["instances_with_telemetry"] >= 0 for run in variant["runs"]
         )
         assert variant["trace_analysis"]["win_rates"]["by_role"]
-    for name in ("cognitive", "ablated", "belief", "belief_no_behavior"):
+    for name in ("cognitive", "ablated", "belief", "belief_no_behavior", "belief_no_threat"):
         telemetry = report["variants"][name]["aggregate"]["policy_telemetry"]
         links = telemetry["trace_decision_links"]
         assert links["linked_decisions"] == telemetry["total_decisions"]
@@ -238,6 +274,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
             "ablated",
             "belief",
             "belief_no_behavior",
+            "belief_no_threat",
         )
     )
     assert replay["variants"]["invalid"]["consistent"] is None

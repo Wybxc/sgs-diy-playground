@@ -47,6 +47,12 @@ from .relations import (
     assess_relationships,
     standard_identity_relation,
 )
+from .threat import (
+    DEFAULT_PUBLIC_THREAT_MODEL,
+    PublicThreatModel,
+    identity_target_relation_score,
+    target_relation_direction,
+)
 from .valuation import (
     DEFAULT_PUBLIC_RESOURCE_MODEL,
     PublicResourceModel,
@@ -55,6 +61,7 @@ from .valuation import (
 __all__ = [
     "DEFAULT_PUBLIC_BEHAVIOR_MODELS",
     "DEFAULT_PUBLIC_RESOURCE_MODEL",
+    "DEFAULT_PUBLIC_THREAT_MODEL",
     "PUBLIC_LORD_HOSTILITY_MODEL",
     "PUBLIC_LORD_SUPPORT_MODEL",
     "STANDARD_EIGHT_PLAYER_ROLES",
@@ -77,6 +84,7 @@ __all__ = [
     "PolicyTelemetry",
     "PublicBehaviorModel",
     "PublicResourceModel",
+    "PublicThreatModel",
     "RecommendedPolicy",
     "RelationshipAssessment",
     "ResponseLikelihoodQuery",
@@ -88,6 +96,8 @@ __all__ = [
     "StrategyRegistry",
     "TargetValueQuery",
     "assess_relationships",
+    "identity_target_relation_score",
     "seat_policy_factory",
     "standard_identity_relation",
+    "target_relation_direction",
 ]
