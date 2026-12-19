@@ -106,6 +106,13 @@ async def _resolve_post_move_equipment_loss(
         await resolve_equipment_loss(context, owner, card)
 
 
+def _equipment_loss_hook(runtime: GameRuntime):
+    async def hook(moves: tuple[CardMove, ...], to: ZoneRef) -> None:
+        await _resolve_post_move_equipment_loss(runtime, moves, to)
+
+    return hook
+
+
 def is_chained(state: GameState, player: PlayerId) -> bool:
     """Whether a living player currently holds the production chained status."""
 
@@ -257,6 +264,7 @@ def install_standard_military_session(runtime: GameRuntime) -> RuleSession:
     from .session_state import standard_military_state
 
     standard_military_state(runtime)
+    session.ensure_post_move_hook(_EQUIPMENT_LOSS_HOOK_KEY, _equipment_loss_hook(runtime))
     return session
 
 
@@ -520,16 +528,7 @@ class ClosedPlayRules:
         self.runtime = runtime
         session = install_standard_military_session(runtime)
         self.context = wrap_runtime_context(runtime)
-
-        async def _equipment_loss_hook(
-            moves: tuple[CardMove, ...],
-            to: ZoneRef,
-            *,
-            _runtime: GameRuntime = runtime,
-        ) -> None:
-            await _resolve_post_move_equipment_loss(_runtime, moves, to)
-
-        session.ensure_post_move_hook(_EQUIPMENT_LOSS_HOOK_KEY, _equipment_loss_hook)
+        del session
         self.table = TableValidator(runtime, self.violation)
 
     @property
