@@ -7312,7 +7312,7 @@
     "cognitive_no_cognition": {
       "description": "same cognitive policy with contributions removed as ablation",
       "policy_versions_observed": [
-        "cognitive-structured@1@5a420cdf077b83a9"
+        "cognitive-structured@2@5a420cdf077b83a9"
       ],
       "strategy_manifest": {
         "version": "diy.user-design.cao-cao.strategy==1#03a623221b6d2e078618d7a5afc82ed03032fb1f9647b08fe4fe687967828f33",
@@ -7376,14 +7376,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@1@5a420cdf077b83a9",
-            "2": "cognitive-structured@1@5a420cdf077b83a9",
-            "3": "cognitive-structured@1@5a420cdf077b83a9",
-            "4": "cognitive-structured@1@5a420cdf077b83a9",
-            "5": "cognitive-structured@1@5a420cdf077b83a9",
-            "6": "cognitive-structured@1@5a420cdf077b83a9",
-            "7": "cognitive-structured@1@5a420cdf077b83a9",
-            "8": "cognitive-structured@1@5a420cdf077b83a9"
+            "1": "cognitive-structured@2@5a420cdf077b83a9",
+            "2": "cognitive-structured@2@5a420cdf077b83a9",
+            "3": "cognitive-structured@2@5a420cdf077b83a9",
+            "4": "cognitive-structured@2@5a420cdf077b83a9",
+            "5": "cognitive-structured@2@5a420cdf077b83a9",
+            "6": "cognitive-structured@2@5a420cdf077b83a9",
+            "7": "cognitive-structured@2@5a420cdf077b83a9",
+            "8": "cognitive-structured@2@5a420cdf077b83a9"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -7440,14 +7440,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@1@5a420cdf077b83a9",
-            "2": "cognitive-structured@1@5a420cdf077b83a9",
-            "3": "cognitive-structured@1@5a420cdf077b83a9",
-            "4": "cognitive-structured@1@5a420cdf077b83a9",
-            "5": "cognitive-structured@1@5a420cdf077b83a9",
-            "6": "cognitive-structured@1@5a420cdf077b83a9",
-            "7": "cognitive-structured@1@5a420cdf077b83a9",
-            "8": "cognitive-structured@1@5a420cdf077b83a9"
+            "1": "cognitive-structured@2@5a420cdf077b83a9",
+            "2": "cognitive-structured@2@5a420cdf077b83a9",
+            "3": "cognitive-structured@2@5a420cdf077b83a9",
+            "4": "cognitive-structured@2@5a420cdf077b83a9",
+            "5": "cognitive-structured@2@5a420cdf077b83a9",
+            "6": "cognitive-structured@2@5a420cdf077b83a9",
+            "7": "cognitive-structured@2@5a420cdf077b83a9",
+            "8": "cognitive-structured@2@5a420cdf077b83a9"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -7505,14 +7505,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@1@5a420cdf077b83a9",
-            "2": "cognitive-structured@1@5a420cdf077b83a9",
-            "3": "cognitive-structured@1@5a420cdf077b83a9",
-            "4": "cognitive-structured@1@5a420cdf077b83a9",
-            "5": "cognitive-structured@1@5a420cdf077b83a9",
-            "6": "cognitive-structured@1@5a420cdf077b83a9",
-            "7": "cognitive-structured@1@5a420cdf077b83a9",
-            "8": "cognitive-structured@1@5a420cdf077b83a9"
+            "1": "cognitive-structured@2@5a420cdf077b83a9",
+            "2": "cognitive-structured@2@5a420cdf077b83a9",
+            "3": "cognitive-structured@2@5a420cdf077b83a9",
+            "4": "cognitive-structured@2@5a420cdf077b83a9",
+            "5": "cognitive-structured@2@5a420cdf077b83a9",
+            "6": "cognitive-structured@2@5a420cdf077b83a9",
+            "7": "cognitive-structured@2@5a420cdf077b83a9",
+            "8": "cognitive-structured@2@5a420cdf077b83a9"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -7571,14 +7571,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@1@5a420cdf077b83a9",
-            "2": "cognitive-structured@1@5a420cdf077b83a9",
-            "3": "cognitive-structured@1@5a420cdf077b83a9",
-            "4": "cognitive-structured@1@5a420cdf077b83a9",
-            "5": "cognitive-structured@1@5a420cdf077b83a9",
-            "6": "cognitive-structured@1@5a420cdf077b83a9",
-            "7": "cognitive-structured@1@5a420cdf077b83a9",
-            "8": "cognitive-structured@1@5a420cdf077b83a9"
+            "1": "cognitive-structured@2@5a420cdf077b83a9",
+            "2": "cognitive-structured@2@5a420cdf077b83a9",
+            "3": "cognitive-structured@2@5a420cdf077b83a9",
+            "4": "cognitive-structured@2@5a420cdf077b83a9",
+            "5": "cognitive-structured@2@5a420cdf077b83a9",
+            "6": "cognitive-structured@2@5a420cdf077b83a9",
+            "7": "cognitive-structured@2@5a420cdf077b83a9",
+            "8": "cognitive-structured@2@5a420cdf077b83a9"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -7636,14 +7636,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@1@5a420cdf077b83a9",
-            "2": "cognitive-structured@1@5a420cdf077b83a9",
-            "3": "cognitive-structured@1@5a420cdf077b83a9",
-            "4": "cognitive-structured@1@5a420cdf077b83a9",
-            "5": "cognitive-structured@1@5a420cdf077b83a9",
-            "6": "cognitive-structured@1@5a420cdf077b83a9",
-            "7": "cognitive-structured@1@5a420cdf077b83a9",
-            "8": "cognitive-structured@1@5a420cdf077b83a9"
+            "1": "cognitive-structured@2@5a420cdf077b83a9",
+            "2": "cognitive-structured@2@5a420cdf077b83a9",
+            "3": "cognitive-structured@2@5a420cdf077b83a9",
+            "4": "cognitive-structured@2@5a420cdf077b83a9",
+            "5": "cognitive-structured@2@5a420cdf077b83a9",
+            "6": "cognitive-structured@2@5a420cdf077b83a9",
+            "7": "cognitive-structured@2@5a420cdf077b83a9",
+            "8": "cognitive-structured@2@5a420cdf077b83a9"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -7705,14 +7705,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@1@5a420cdf077b83a9",
-            "2": "cognitive-structured@1@5a420cdf077b83a9",
-            "3": "cognitive-structured@1@5a420cdf077b83a9",
-            "4": "cognitive-structured@1@5a420cdf077b83a9",
-            "5": "cognitive-structured@1@5a420cdf077b83a9",
-            "6": "cognitive-structured@1@5a420cdf077b83a9",
-            "7": "cognitive-structured@1@5a420cdf077b83a9",
-            "8": "cognitive-structured@1@5a420cdf077b83a9"
+            "1": "cognitive-structured@2@5a420cdf077b83a9",
+            "2": "cognitive-structured@2@5a420cdf077b83a9",
+            "3": "cognitive-structured@2@5a420cdf077b83a9",
+            "4": "cognitive-structured@2@5a420cdf077b83a9",
+            "5": "cognitive-structured@2@5a420cdf077b83a9",
+            "6": "cognitive-structured@2@5a420cdf077b83a9",
+            "7": "cognitive-structured@2@5a420cdf077b83a9",
+            "8": "cognitive-structured@2@5a420cdf077b83a9"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -7776,14 +7776,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@1@5a420cdf077b83a9",
-            "2": "cognitive-structured@1@5a420cdf077b83a9",
-            "3": "cognitive-structured@1@5a420cdf077b83a9",
-            "4": "cognitive-structured@1@5a420cdf077b83a9",
-            "5": "cognitive-structured@1@5a420cdf077b83a9",
-            "6": "cognitive-structured@1@5a420cdf077b83a9",
-            "7": "cognitive-structured@1@5a420cdf077b83a9",
-            "8": "cognitive-structured@1@5a420cdf077b83a9"
+            "1": "cognitive-structured@2@5a420cdf077b83a9",
+            "2": "cognitive-structured@2@5a420cdf077b83a9",
+            "3": "cognitive-structured@2@5a420cdf077b83a9",
+            "4": "cognitive-structured@2@5a420cdf077b83a9",
+            "5": "cognitive-structured@2@5a420cdf077b83a9",
+            "6": "cognitive-structured@2@5a420cdf077b83a9",
+            "7": "cognitive-structured@2@5a420cdf077b83a9",
+            "8": "cognitive-structured@2@5a420cdf077b83a9"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -7850,14 +7850,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@1@5a420cdf077b83a9",
-            "2": "cognitive-structured@1@5a420cdf077b83a9",
-            "3": "cognitive-structured@1@5a420cdf077b83a9",
-            "4": "cognitive-structured@1@5a420cdf077b83a9",
-            "5": "cognitive-structured@1@5a420cdf077b83a9",
-            "6": "cognitive-structured@1@5a420cdf077b83a9",
-            "7": "cognitive-structured@1@5a420cdf077b83a9",
-            "8": "cognitive-structured@1@5a420cdf077b83a9"
+            "1": "cognitive-structured@2@5a420cdf077b83a9",
+            "2": "cognitive-structured@2@5a420cdf077b83a9",
+            "3": "cognitive-structured@2@5a420cdf077b83a9",
+            "4": "cognitive-structured@2@5a420cdf077b83a9",
+            "5": "cognitive-structured@2@5a420cdf077b83a9",
+            "6": "cognitive-structured@2@5a420cdf077b83a9",
+            "7": "cognitive-structured@2@5a420cdf077b83a9",
+            "8": "cognitive-structured@2@5a420cdf077b83a9"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -7948,7 +7948,7 @@
             "development-not-admitted"
           ],
           "policy_versions": {
-            "cognitive-structured@1@5a420cdf077b83a9": [
+            "cognitive-structured@2@5a420cdf077b83a9": [
               "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
               "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
               "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
@@ -10946,7 +10946,7 @@
     "cognitive_with_cognition": {
       "description": "generic structured policy consuming public skill cognition",
       "policy_versions_observed": [
-        "cognitive-structured@1@a05616c7130a66b3"
+        "cognitive-structured@2@a05616c7130a66b3"
       ],
       "strategy_manifest": {
         "version": "diy.user-design.cao-cao.strategy==1#03a623221b6d2e078618d7a5afc82ed03032fb1f9647b08fe4fe687967828f33",
@@ -11018,14 +11018,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@1@a05616c7130a66b3",
-            "2": "cognitive-structured@1@a05616c7130a66b3",
-            "3": "cognitive-structured@1@a05616c7130a66b3",
-            "4": "cognitive-structured@1@a05616c7130a66b3",
-            "5": "cognitive-structured@1@a05616c7130a66b3",
-            "6": "cognitive-structured@1@a05616c7130a66b3",
-            "7": "cognitive-structured@1@a05616c7130a66b3",
-            "8": "cognitive-structured@1@a05616c7130a66b3"
+            "1": "cognitive-structured@2@a05616c7130a66b3",
+            "2": "cognitive-structured@2@a05616c7130a66b3",
+            "3": "cognitive-structured@2@a05616c7130a66b3",
+            "4": "cognitive-structured@2@a05616c7130a66b3",
+            "5": "cognitive-structured@2@a05616c7130a66b3",
+            "6": "cognitive-structured@2@a05616c7130a66b3",
+            "7": "cognitive-structured@2@a05616c7130a66b3",
+            "8": "cognitive-structured@2@a05616c7130a66b3"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -11084,14 +11084,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@1@a05616c7130a66b3",
-            "2": "cognitive-structured@1@a05616c7130a66b3",
-            "3": "cognitive-structured@1@a05616c7130a66b3",
-            "4": "cognitive-structured@1@a05616c7130a66b3",
-            "5": "cognitive-structured@1@a05616c7130a66b3",
-            "6": "cognitive-structured@1@a05616c7130a66b3",
-            "7": "cognitive-structured@1@a05616c7130a66b3",
-            "8": "cognitive-structured@1@a05616c7130a66b3"
+            "1": "cognitive-structured@2@a05616c7130a66b3",
+            "2": "cognitive-structured@2@a05616c7130a66b3",
+            "3": "cognitive-structured@2@a05616c7130a66b3",
+            "4": "cognitive-structured@2@a05616c7130a66b3",
+            "5": "cognitive-structured@2@a05616c7130a66b3",
+            "6": "cognitive-structured@2@a05616c7130a66b3",
+            "7": "cognitive-structured@2@a05616c7130a66b3",
+            "8": "cognitive-structured@2@a05616c7130a66b3"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -11151,14 +11151,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@1@a05616c7130a66b3",
-            "2": "cognitive-structured@1@a05616c7130a66b3",
-            "3": "cognitive-structured@1@a05616c7130a66b3",
-            "4": "cognitive-structured@1@a05616c7130a66b3",
-            "5": "cognitive-structured@1@a05616c7130a66b3",
-            "6": "cognitive-structured@1@a05616c7130a66b3",
-            "7": "cognitive-structured@1@a05616c7130a66b3",
-            "8": "cognitive-structured@1@a05616c7130a66b3"
+            "1": "cognitive-structured@2@a05616c7130a66b3",
+            "2": "cognitive-structured@2@a05616c7130a66b3",
+            "3": "cognitive-structured@2@a05616c7130a66b3",
+            "4": "cognitive-structured@2@a05616c7130a66b3",
+            "5": "cognitive-structured@2@a05616c7130a66b3",
+            "6": "cognitive-structured@2@a05616c7130a66b3",
+            "7": "cognitive-structured@2@a05616c7130a66b3",
+            "8": "cognitive-structured@2@a05616c7130a66b3"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -11219,14 +11219,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@1@a05616c7130a66b3",
-            "2": "cognitive-structured@1@a05616c7130a66b3",
-            "3": "cognitive-structured@1@a05616c7130a66b3",
-            "4": "cognitive-structured@1@a05616c7130a66b3",
-            "5": "cognitive-structured@1@a05616c7130a66b3",
-            "6": "cognitive-structured@1@a05616c7130a66b3",
-            "7": "cognitive-structured@1@a05616c7130a66b3",
-            "8": "cognitive-structured@1@a05616c7130a66b3"
+            "1": "cognitive-structured@2@a05616c7130a66b3",
+            "2": "cognitive-structured@2@a05616c7130a66b3",
+            "3": "cognitive-structured@2@a05616c7130a66b3",
+            "4": "cognitive-structured@2@a05616c7130a66b3",
+            "5": "cognitive-structured@2@a05616c7130a66b3",
+            "6": "cognitive-structured@2@a05616c7130a66b3",
+            "7": "cognitive-structured@2@a05616c7130a66b3",
+            "8": "cognitive-structured@2@a05616c7130a66b3"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -11285,14 +11285,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@1@a05616c7130a66b3",
-            "2": "cognitive-structured@1@a05616c7130a66b3",
-            "3": "cognitive-structured@1@a05616c7130a66b3",
-            "4": "cognitive-structured@1@a05616c7130a66b3",
-            "5": "cognitive-structured@1@a05616c7130a66b3",
-            "6": "cognitive-structured@1@a05616c7130a66b3",
-            "7": "cognitive-structured@1@a05616c7130a66b3",
-            "8": "cognitive-structured@1@a05616c7130a66b3"
+            "1": "cognitive-structured@2@a05616c7130a66b3",
+            "2": "cognitive-structured@2@a05616c7130a66b3",
+            "3": "cognitive-structured@2@a05616c7130a66b3",
+            "4": "cognitive-structured@2@a05616c7130a66b3",
+            "5": "cognitive-structured@2@a05616c7130a66b3",
+            "6": "cognitive-structured@2@a05616c7130a66b3",
+            "7": "cognitive-structured@2@a05616c7130a66b3",
+            "8": "cognitive-structured@2@a05616c7130a66b3"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -11356,14 +11356,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@1@a05616c7130a66b3",
-            "2": "cognitive-structured@1@a05616c7130a66b3",
-            "3": "cognitive-structured@1@a05616c7130a66b3",
-            "4": "cognitive-structured@1@a05616c7130a66b3",
-            "5": "cognitive-structured@1@a05616c7130a66b3",
-            "6": "cognitive-structured@1@a05616c7130a66b3",
-            "7": "cognitive-structured@1@a05616c7130a66b3",
-            "8": "cognitive-structured@1@a05616c7130a66b3"
+            "1": "cognitive-structured@2@a05616c7130a66b3",
+            "2": "cognitive-structured@2@a05616c7130a66b3",
+            "3": "cognitive-structured@2@a05616c7130a66b3",
+            "4": "cognitive-structured@2@a05616c7130a66b3",
+            "5": "cognitive-structured@2@a05616c7130a66b3",
+            "6": "cognitive-structured@2@a05616c7130a66b3",
+            "7": "cognitive-structured@2@a05616c7130a66b3",
+            "8": "cognitive-structured@2@a05616c7130a66b3"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -11429,14 +11429,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@1@a05616c7130a66b3",
-            "2": "cognitive-structured@1@a05616c7130a66b3",
-            "3": "cognitive-structured@1@a05616c7130a66b3",
-            "4": "cognitive-structured@1@a05616c7130a66b3",
-            "5": "cognitive-structured@1@a05616c7130a66b3",
-            "6": "cognitive-structured@1@a05616c7130a66b3",
-            "7": "cognitive-structured@1@a05616c7130a66b3",
-            "8": "cognitive-structured@1@a05616c7130a66b3"
+            "1": "cognitive-structured@2@a05616c7130a66b3",
+            "2": "cognitive-structured@2@a05616c7130a66b3",
+            "3": "cognitive-structured@2@a05616c7130a66b3",
+            "4": "cognitive-structured@2@a05616c7130a66b3",
+            "5": "cognitive-structured@2@a05616c7130a66b3",
+            "6": "cognitive-structured@2@a05616c7130a66b3",
+            "7": "cognitive-structured@2@a05616c7130a66b3",
+            "8": "cognitive-structured@2@a05616c7130a66b3"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -11504,14 +11504,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@1@a05616c7130a66b3",
-            "2": "cognitive-structured@1@a05616c7130a66b3",
-            "3": "cognitive-structured@1@a05616c7130a66b3",
-            "4": "cognitive-structured@1@a05616c7130a66b3",
-            "5": "cognitive-structured@1@a05616c7130a66b3",
-            "6": "cognitive-structured@1@a05616c7130a66b3",
-            "7": "cognitive-structured@1@a05616c7130a66b3",
-            "8": "cognitive-structured@1@a05616c7130a66b3"
+            "1": "cognitive-structured@2@a05616c7130a66b3",
+            "2": "cognitive-structured@2@a05616c7130a66b3",
+            "3": "cognitive-structured@2@a05616c7130a66b3",
+            "4": "cognitive-structured@2@a05616c7130a66b3",
+            "5": "cognitive-structured@2@a05616c7130a66b3",
+            "6": "cognitive-structured@2@a05616c7130a66b3",
+            "7": "cognitive-structured@2@a05616c7130a66b3",
+            "8": "cognitive-structured@2@a05616c7130a66b3"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -11604,7 +11604,7 @@
             "development-not-admitted"
           ],
           "policy_versions": {
-            "cognitive-structured@1@a05616c7130a66b3": [
+            "cognitive-structured@2@a05616c7130a66b3": [
               "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
               "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
               "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
@@ -14800,7 +14800,7 @@
     "belief_no_behavior": {
       "description": "legal-observation joint identity beliefs without public behavior evidence",
       "policy_versions_observed": [
-        "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc"
+        "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc"
       ],
       "strategy_manifest": {
         "version": "diy.user-design.cao-cao.strategy==1#03a623221b6d2e078618d7a5afc82ed03032fb1f9647b08fe4fe687967828f33",
@@ -14877,14 +14877,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "2": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "3": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "4": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "5": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "6": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "7": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "8": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc"
+            "1": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "2": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "3": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "4": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "5": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "6": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "7": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "8": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -14955,14 +14955,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "2": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "3": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "4": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "5": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "6": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "7": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "8": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc"
+            "1": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "2": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "3": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "4": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "5": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "6": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "7": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "8": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -15037,14 +15037,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "2": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "3": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "4": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "5": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "6": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "7": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "8": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc"
+            "1": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "2": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "3": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "4": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "5": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "6": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "7": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "8": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -15108,14 +15108,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "2": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "3": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "4": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "5": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "6": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "7": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "8": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc"
+            "1": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "2": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "3": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "4": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "5": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "6": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "7": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "8": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -15190,14 +15190,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "2": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "3": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "4": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "5": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "6": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "7": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "8": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc"
+            "1": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "2": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "3": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "4": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "5": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "6": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "7": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "8": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -15270,14 +15270,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "2": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "3": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "4": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "5": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "6": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "7": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "8": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc"
+            "1": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "2": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "3": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "4": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "5": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "6": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "7": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "8": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -15352,14 +15352,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "2": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "3": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "4": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "5": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "6": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "7": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "8": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc"
+            "1": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "2": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "3": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "4": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "5": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "6": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "7": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "8": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -15433,14 +15433,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "2": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "3": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "4": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "5": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "6": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "7": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc",
-            "8": "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc"
+            "1": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "2": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "3": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "4": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "5": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "6": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "7": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc",
+            "8": "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -15549,7 +15549,7 @@
             "development-not-admitted"
           ],
           "policy_versions": {
-            "belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc": [
+            "belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc": [
               "cao-cao-strategy-comparison-development-belief_no_behavior-1",
               "cao-cao-strategy-comparison-development-belief_no_behavior-1",
               "cao-cao-strategy-comparison-development-belief_no_behavior-1",
@@ -18194,7 +18194,7 @@
     "belief_with_cognition": {
       "description": "legal-observation joint identity beliefs from public behavior plus public skill cognition",
       "policy_versions_observed": [
-        "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17"
+        "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17"
       ],
       "strategy_manifest": {
         "version": "diy.user-design.cao-cao.strategy==1#03a623221b6d2e078618d7a5afc82ed03032fb1f9647b08fe4fe687967828f33",
@@ -18308,14 +18308,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "2": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "3": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "4": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "5": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "6": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "7": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "8": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17"
+            "1": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "2": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "3": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "4": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "5": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "6": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "7": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "8": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -18391,14 +18391,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "2": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "3": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "4": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "5": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "6": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "7": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "8": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17"
+            "1": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "2": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "3": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "4": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "5": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "6": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "7": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "8": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -18474,14 +18474,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "2": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "3": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "4": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "5": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "6": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "7": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "8": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17"
+            "1": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "2": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "3": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "4": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "5": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "6": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "7": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "8": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -18547,14 +18547,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "2": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "3": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "4": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "5": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "6": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "7": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "8": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17"
+            "1": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "2": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "3": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "4": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "5": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "6": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "7": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "8": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -18631,14 +18631,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "2": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "3": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "4": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "5": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "6": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "7": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "8": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17"
+            "1": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "2": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "3": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "4": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "5": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "6": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "7": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "8": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -18712,14 +18712,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "2": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "3": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "4": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "5": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "6": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "7": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "8": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17"
+            "1": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "2": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "3": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "4": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "5": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "6": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "7": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "8": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -18795,14 +18795,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "2": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "3": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "4": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "5": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "6": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "7": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "8": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17"
+            "1": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "2": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "3": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "4": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "5": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "6": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "7": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "8": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -18877,14 +18877,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "2": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "3": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "4": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "5": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "6": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "7": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17",
-            "8": "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17"
+            "1": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "2": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "3": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "4": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "5": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "6": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "7": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17",
+            "8": "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -18995,7 +18995,7 @@
             "development-not-admitted"
           ],
           "policy_versions": {
-            "belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17": [
+            "belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17": [
               "cao-cao-strategy-comparison-development-belief_with_cognition-1",
               "cao-cao-strategy-comparison-development-belief_with_cognition-1",
               "cao-cao-strategy-comparison-development-belief_with_cognition-1",

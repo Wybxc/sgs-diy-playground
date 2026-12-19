@@ -15,10 +15,10 @@
 | --- | --- | ---: | ---: | ---: | --- | ---: | ---: | --- |
 | uniform | uniform@1 | 5 | 3 | 0 | 697/0 | 不可用 | 不可用 | {} |
 | structured | structured-development@1 | 3 | 5 | 0 | 1182/0 | 不可用 | 不可用 | {} |
-| cognitive_no_cognition | cognitive-structured@1@5a420cdf077b83a9 | 3 | 5 | 0 | 1182/0 | 0.000 | 1.000 | {'baseline_nullify_decline': 429, 'no_cognitive_contribution': 753} |
-| cognitive_with_cognition | cognitive-structured@1@a05616c7130a66b3 | 3 | 5 | 0 | 1306/0 | 0.261 | 0.739 | {'baseline_nullify_decline': 482, 'no_cognitive_contribution': 483} |
-| belief_no_behavior | belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc | 7 | 1 | 0 | 789/0 | 0.260 | 0.740 | {'baseline_nullify_decline': 312, 'no_cognitive_contribution': 272} |
-| belief_with_cognition | belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17 | 7 | 1 | 0 | 750/0 | 0.249 | 0.751 | {'baseline_nullify_decline': 304, 'no_cognitive_contribution': 259} |
+| cognitive_no_cognition | cognitive-structured@2@5a420cdf077b83a9 | 3 | 5 | 0 | 1182/0 | 0.000 | 1.000 | {'baseline_nullify_decline': 429, 'no_cognitive_contribution': 753} |
+| cognitive_with_cognition | cognitive-structured@2@a05616c7130a66b3 | 3 | 5 | 0 | 1306/0 | 0.261 | 0.739 | {'baseline_nullify_decline': 482, 'no_cognitive_contribution': 483} |
+| belief_no_behavior | belief-structured@2+2@a05616c7130a66b3+behavior:e3b0c44298fc | 7 | 1 | 0 | 789/0 | 0.260 | 0.740 | {'baseline_nullify_decline': 312, 'no_cognitive_contribution': 272} |
+| belief_with_cognition | belief-structured@2+2@a05616c7130a66b3+behavior:818361e30e17 | 7 | 1 | 0 | 750/0 | 0.249 | 0.751 | {'baseline_nullify_decline': 304, 'no_cognitive_contribution': 259} |
 | recommended_cao_cao | diy.user-design.cao-cao.recommended@1 | 3 | 5 | 0 | 1306/0 | 0.261 | 0.739 | {'baseline_nullify_decline': 482, 'no_cognitive_contribution': 483} |
 
 ## 身份分层终局胜率（capped/失败不计为输赢）
