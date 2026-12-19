@@ -995,6 +995,80 @@ def _win_rate_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
     }
 
 
+def _decision_agency_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
+    """Summarize observed decision participation and rejections without inferring intent."""
+
+    included = tuple(document for document in documents if _status(document) in _SUCCESS_STATUSES)
+    by_player: dict[int, Counter[str]] = defaultdict(Counter)
+    by_player_context: dict[int, Counter[str]] = defaultdict(Counter)
+    by_context: dict[str, Counter[str]] = defaultdict(Counter)
+    rejected_reasons: Counter[str] = Counter()
+    rejected_examples: list[dict[str, Any]] = []
+    for document in included:
+        for record in document.decisions:
+            if not isinstance(record, DecisionRecord):
+                continue
+            bucket = "accepted" if record.accepted else "rejected"
+            player = int(record.player)
+            by_player[player]["total"] += 1
+            by_player[player][bucket] += 1
+            by_player_context[player][record.context] += 1
+            by_context[record.context]["total"] += 1
+            by_context[record.context][bucket] += 1
+            if not record.accepted:
+                rejected_reasons[record.rejection_reason or "unspecified"] += 1
+                if len(rejected_examples) < 5:
+                    rejected_examples.append(
+                        {
+                            "game_id": document.game_id,
+                            "seed": document.seed,
+                            "status": _status(document),
+                            "player": player,
+                            "context": record.context,
+                            "reason": record.rejection_reason,
+                            "locator": locate_decision(document, record).to_dict(),
+                        }
+                    )
+    total = sum(counts["total"] for counts in by_player.values())
+    accepted = sum(counts["accepted"] for counts in by_player.values())
+    rejected = sum(counts["rejected"] for counts in by_player.values())
+    return {
+        "included_status_counts": dict(
+            sorted(Counter(_status(document) for document in included).items())
+        ),
+        "total_decisions": total,
+        "accepted": accepted,
+        "rejected": rejected,
+        "accept_rate": accepted / total if total else None,
+        "by_player": {
+            str(player): {
+                "total": counts["total"],
+                "accepted": counts["accepted"],
+                "rejected": counts["rejected"],
+                "accept_rate": (counts["accepted"] / counts["total"] if counts["total"] else None),
+                "by_context": dict(sorted(by_player_context[player].items())),
+            }
+            for player, counts in sorted(by_player.items())
+        },
+        "by_context": {
+            context: {
+                "total": counts["total"],
+                "accepted": counts["accepted"],
+                "rejected": counts["rejected"],
+                "accept_rate": counts["accepted"] / counts["total"] if counts["total"] else None,
+            }
+            for context, counts in sorted(by_context.items())
+        },
+        "rejected_reasons": dict(sorted(rejected_reasons.items())),
+        "rejected_examples": rejected_examples,
+        "scope_note": (
+            "observed decision opportunities across analyzed development-terminal and capped "
+            "runs; failed traces are excluded and reported in anomalies; rejection counts are "
+            "policy outcomes, not rule facts"
+        ),
+    }
+
+
 def _survival_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
     terminal_alive: dict[str, Counter[str]] = defaultdict(Counter)
     capped_alive: dict[str, Counter[str]] = defaultdict(Counter)
@@ -1328,6 +1402,7 @@ def analyze_traces(
         "skills": _aggregate_skill_metrics(docs, diagnostics, expected_skills=expected or None),
         "resources": _resource_metrics(docs),
         "targeting_and_responses": _targeting_and_response_metrics(docs),
+        "decision_agency": _decision_agency_metrics(docs),
         "complexity": _complexity_metrics(docs),
         "anomalies": _anomalies(docs, diagnostics),
         "extensions": extensions,
@@ -1513,6 +1588,29 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
             f"{responses['accepted_rate']}",
             f"- 响应分类：{responses['breakdown']}",
             f"- 各回应者响应统计：{responder_text or '无'}",
+            "",
+            "## 决策参与与拒绝定位",
+            "",
+        ]
+    )
+    agency = report["decision_agency"]
+    lines.extend(
+        [
+            f"- 决策总数：{agency['total_decisions']}；接受：{agency['accepted']}；"
+            f"拒绝：{agency['rejected']}；接受率：{agency['accept_rate']}",
+            f"- 各玩家决策参与：{agency['by_player']}",
+            f"- 拒绝原因：{agency['rejected_reasons'] or '无'}",
+        ]
+    )
+    for example in agency["rejected_examples"]:
+        locator = example["locator"]
+        lines.append(
+            f"  - 拒绝样例：game={example['game_id']} seed={example['seed']} "
+            f"player={example['player']} decision={locator['decision_id']} "
+            f"context={example['context']} reason={example['reason']}"
+        )
+    lines.extend(
+        [
             "",
             "## 复杂度与异常定位",
             "",

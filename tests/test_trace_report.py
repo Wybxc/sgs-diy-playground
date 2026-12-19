@@ -268,6 +268,95 @@ def test_trace_report_attributes_response_windows_per_responder_and_status_scope
     assert "失败轨迹单列排除" in markdown
 
 
+def test_trace_report_summarizes_decision_agency_and_rejection_locations() -> None:
+    def decision(
+        seq: int,
+        decision_id: int,
+        player: int,
+        *,
+        accepted: bool,
+        context: str = "test/decision",
+        rejection_reason: str | None = None,
+    ) -> DecisionRecord:
+        return DecisionRecord(
+            seq=seq,
+            decision_id=DecisionId(decision_id),
+            player=PlayerId(player),
+            view=ChoiceView("options", "确认"),
+            context=context,
+            source_skill=None,
+            selected=Selection("none"),
+            accepted=accepted,
+            rejection_reason=rejection_reason,
+        )
+
+    terminal = _minimal_document(
+        "decision-terminal",
+        1,
+        "development-terminal",
+        winners=[1, 2, 3],
+        alive=[1, 2, 3],
+        records=(
+            decision(1, 1, 1, accepted=True, context="test/play"),
+            decision(2, 2, 2, accepted=True, context="test/response"),
+            decision(
+                3,
+                3,
+                2,
+                accepted=False,
+                context="test/response",
+                rejection_reason="invalid handle",
+            ),
+        ),
+    )
+    failed = _minimal_document(
+        "decision-failed",
+        2,
+        "invalid-policy",
+        records=(decision(1, 1, 2, accepted=False, rejection_reason="failed run"),),
+    )
+
+    report = analyze_traces((terminal, failed))
+    agency = report["decision_agency"]
+
+    assert agency["included_status_counts"] == {"development-terminal": 1}
+    assert agency["total_decisions"] == 3
+    assert agency["accepted"] == 2
+    assert agency["rejected"] == 1
+    assert agency["accept_rate"] == 2 / 3
+    assert agency["by_player"]["1"] == {
+        "total": 1,
+        "accepted": 1,
+        "rejected": 0,
+        "accept_rate": 1.0,
+        "by_context": {"test/play": 1},
+    }
+    assert agency["by_player"]["2"] == {
+        "total": 2,
+        "accepted": 1,
+        "rejected": 1,
+        "accept_rate": 0.5,
+        "by_context": {"test/response": 2},
+    }
+    assert agency["by_context"]["test/response"] == {
+        "total": 2,
+        "accepted": 1,
+        "rejected": 1,
+        "accept_rate": 0.5,
+    }
+    assert agency["rejected_reasons"] == {"invalid handle": 1}
+    [example] = agency["rejected_examples"]
+    assert example["game_id"] == "decision-terminal"
+    assert example["player"] == 2
+    assert example["reason"] == "invalid handle"
+    assert example["locator"]["decision_id"] == 3
+    assert example["locator"]["seq"] == 3
+    markdown = render_trace_report_markdown(report)
+    assert "决策参与与拒绝定位" in markdown
+    assert "拒绝样例" in markdown
+    assert "invalid handle" in markdown
+
+
 def test_trace_report_diagnoses_capped_budget_utilisation_and_cutoff_tail() -> None:
     def phase(seq: int, turn: int) -> EventRecord:
         return EventRecord(
@@ -489,6 +578,7 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
     assert "技能漏斗" in markdown
     assert "资源流与生存代理" in markdown
     assert "目标选择、响应与嘲讽代理" in markdown
+    assert "决策参与与拒绝定位" in markdown
     assert "复杂度与异常定位" in markdown
     assert "zhiheng_skill_used_events" in markdown
     assert json.loads(json.dumps(report, ensure_ascii=False)) == report
