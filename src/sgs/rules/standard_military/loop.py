@@ -260,6 +260,8 @@ async def run_game(
                     alive_players(),
                     victory,
                 )
+            if not (state.players[job.player].alive and state.players[job.player].health > 0):
+                continue
             await runtime.dispatch(
                 PHASE_END_EVENT,
                 actor=job.player,

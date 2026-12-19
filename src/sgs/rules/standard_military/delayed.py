@@ -636,6 +636,8 @@ async def resolve_delayed_trick_judgment(
         reason=f"【{spec.name}】判定",
     )
     if not judgment_result.revealed:
+        if not state.players[player].alive:
+            _forget_delayed_use(rules.runtime, card)
         return DelayedTrickResolution(
             card=card,
             name=spec.name,
@@ -652,6 +654,19 @@ async def resolve_delayed_trick_judgment(
         msg = f"{spec.name} judgment was revealed without a card"
         raise rules.violation(msg)
     if settlement_is_closed(rules.runtime):
+        return DelayedTrickResolution(
+            card=card,
+            name=spec.name,
+            player=player,
+            judgment=judgment.id,
+            judgment_suit=judgment.suit,
+            judgment_rank=judgment.rank,
+            skipped_phase=None,
+            skipped_phase_id=None,
+            nullifications=nullifications,
+        )
+    if not state.players[player].alive:
+        _forget_delayed_use(rules.runtime, card)
         return DelayedTrickResolution(
             card=card,
             name=spec.name,
