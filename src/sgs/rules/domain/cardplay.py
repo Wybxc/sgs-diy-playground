@@ -50,6 +50,7 @@ _PROVIDER_ARGUMENT = {
     CardOperation.PLAY: "respond",
 }
 _OWNED_MATERIAL_ZONES = frozenset({ZoneKind.HAND, ZoneKind.EQUIPMENT})
+_UNISSUED_COMMIT_AUTHORIZATION = object()
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,15 +84,26 @@ class CommittedCard:
     """Typed observation of one logical-card commitment already moved.
 
     ``moves`` are the actual atomic moves from the engine. ``event_id`` names
-    the public ``card_committed`` fact. Triggers may subsequently change state
+    the public ``card_committed`` fact. ``commit_hook_applied`` records whether
+    this commitment ran its rule-supplied synchronous cost hook before event
+    dispatch; material movement by itself never implies that rule costs ran.
+    Triggers may subsequently change state
     while that fact is dispatched; the initial moves and logical identity stay
     as recorded. Resolution and final placement of the committed materials are
-    deliberately outside this result.
+    deliberately outside this result. The private authorization token is only
+    a session-issued instance identity for one-shot permission lookup; it is
+    excluded from equality and is not part of the durable commitment record.
     """
 
     logical: LogicalCard
     moves: tuple[CardMove, ...]
     event_id: EventId
+    commit_hook_applied: bool = False
+    _authorization_token: object = field(
+        default=_UNISSUED_COMMIT_AUTHORIZATION,
+        repr=False,
+        compare=False,
+    )
 
 
 def _validate_material_owner(ctx: RuleContext, action: CommitCard) -> SkillGrant | None:
@@ -298,7 +310,12 @@ class CommitCard(Action["CommittedCard"]):
                 "source_instance": logical.source_instance,
             },
         )
-        return CommittedCard(logical=logical, moves=moves, event_id=event.id)
+        return CommittedCard(
+            logical=logical,
+            moves=moves,
+            event_id=event.id,
+            commit_hook_applied=self.on_commit is not None,
+        )
 
 
 __all__ = [

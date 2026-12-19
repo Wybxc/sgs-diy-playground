@@ -28,6 +28,7 @@ from sgs.rules.domain import (
     CardOperation,
     CardUse,
     CommittedCard,
+    RuleViolation,
     open_committed_use,
     settle_card_use,
 )
@@ -169,6 +170,12 @@ class UseCardRequest:
                 logical.source_instance,
             ):
                 msg = "card-use request does not match its committed logical card"
+                raise ValueError(msg)
+            if tuple(move.card for move in self.committed.moves) != logical.materials:
+                msg = "card-use commitment moves do not match its logical materials"
+                raise ValueError(msg)
+            if any(move.from_zone.owner != self.user for move in self.committed.moves):
+                msg = "card-use user must own every committed material"
                 raise ValueError(msg)
 
     @classmethod
@@ -381,6 +388,15 @@ async def use_card(rules: ClosedPlayRules, request: UseCardRequest) -> CardUseEx
     ``resolve`` implementation inside the resulting settlement.
     """
 
+    if request.committed is not None:
+        try:
+            rules.context._card_uses_ledger().require_commit_authorization(
+                request.committed,
+                user=request.user,
+                runtime_token=rules.context._engine._effect_origin,
+            )
+        except RuleViolation as error:
+            raise rules.violation(str(error)) from None
     plan = plan_card_use(rules, request)
     if request.committed is None:
         async with settle_card_use(

@@ -42,7 +42,7 @@ class RuleSession:
     def __init__(self, runtime: GameRuntime, profile: ContextProfiles) -> None:
         self.runtime = runtime
         self.profile = profile
-        self.card_uses = CardUseLedger()
+        self.card_uses = CardUseLedger(owner_token=runtime._effect_origin)
         self.resolutions = ResolutionLedger(
             lambda resolution, action: runtime.record_resolution_frame(
                 resolution.id, resolution.kind, resolution.parent, action

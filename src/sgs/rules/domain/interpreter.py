@@ -10,6 +10,7 @@ must request their effects through the same driver.
 from __future__ import annotations
 
 from collections.abc import Coroutine
+from dataclasses import replace
 from typing import Any, cast
 
 from sgs.effects import (
@@ -50,6 +51,7 @@ from sgs.engine.errors import InvalidEffectOrigin
 from sgs.engine.runtime import GameRuntime
 
 from .actions import ActionRequest, BoundAction
+from .cardplay import CommitCard, CommittedCard
 from .effects import ApplyRuleEffect, RevokeRuleEffect, SignalRuleEventEffect
 from .errors import RuleViolation
 from .ruleeffects import rule_effect_ledger
@@ -234,7 +236,19 @@ class RuleInterpreter:
         action = request.action
         if isinstance(action, BoundAction):
             action = action.action
-        return action._execute(context)
+        return self._execute_action(action, context)
+
+    async def _execute_action(self, action: Any, context: Any) -> Any:
+        result = await action._execute(context)
+        if isinstance(action, CommitCard) and isinstance(result, CommittedCard):
+            token = context._card_uses_ledger().issue_commit_authorization(
+                result,
+                operator=action.player,
+                action=action,
+                runtime_token=context._engine._effect_origin,
+            )
+            return replace(result, _authorization_token=token)
+        return result
 
 
 def run_rule_program[R](
