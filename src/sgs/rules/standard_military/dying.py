@@ -133,6 +133,10 @@ async def resolve_basic_dying(
                     if not materials:
                         msg = "dying rescue response must carry physical materials"
                         raise RuleViolation(msg)
+                    processing = set(state.cards_in(ZoneRef(ZoneKind.PROCESSING)))
+                    if any(card not in processing for card in materials):
+                        msg = "dying rescue materials are no longer in processing"
+                        raise RuleViolation(msg)
                     chosen = materials[0]
                     with open_committed_use(
                         ctx, response, rescuer, targets=(target,)

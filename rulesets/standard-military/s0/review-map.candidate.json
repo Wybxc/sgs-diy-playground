@@ -635,6 +635,33 @@
       ]
     },
     {
+      "id": "review.committed-response-lifecycle",
+      "obligation": "timing:card-use-windows",
+      "constraint": "After a Nullification, Duel Slash, area Evade, Borrow Sword Slash or dying rescue response is committed, its physical materials must still occupy processing before a CardUse frame opens or a later discard move is attempted. If a commit-triggered event moves those materials, settlement fails closed instead of moving the card from its new owner or zone. If the commit event causes terminal victory, no response CardUse frame or later card move opens; already committed materials remain processing facts and Borrow Sword reports UNAVAILABLE.",
+      "source_locator": "bahamut-2018.3-16 sn=117 使用/打出與回應使用流程；sn=112 插入結算與逐操作檢查；sn=118 O 即時終局終止一切結算和流程",
+      "implementation": [
+        "sgs.rules.standard_military.play:ClosedPlayRules._require_committed_materials_in_processing",
+        "sgs.rules.standard_military.tricks:resolve_nullification",
+        "sgs.rules.standard_military.tricks:resolve_duel_slashes",
+        "sgs.rules.standard_military.tricks:resolve_area_response_trick",
+        "sgs.rules.standard_military.tricks:BorrowSwordUsePlan.resolve",
+        "sgs.rules.standard_military.dying:resolve_basic_dying"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_response_revalidation.py::test_nullification_material_removed_from_processing_is_rejected_not_discarded_again",
+        "tests/test_rule_response_revalidation.py::test_terminal_victory_during_duel_slash_commit_opens_no_response_use",
+        "tests/test_rule_response_revalidation.py::test_terminal_victory_during_evade_response_commit_opens_no_response_use",
+        "tests/test_rule_response_revalidation.py::test_terminal_victory_during_borrow_sword_slash_commit_returns_unavailable"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously response callers trusted CommittedCard after request_card without checking terminal closure or the live processing zone. A commit-triggered move of a Nullification card let the later discard helper pull it from another player's hand; terminal closure during Duel Slash, area Evade or Borrow Sword Slash commits opened a response CardUse after victory, and Borrow Sword then raised a post-terminal rule error while trying to enter the Slash rule. The shared production guard now verifies every physical material remains in processing. Nullification, Duel, area response and Borrow Sword stop before opening their response use when settlement closed, and Borrow Sword returns UNAVAILABLE with its factual unspent weapon and processing cards intact. Production dying also verifies all rescue materials remain processing before recovery/use frames.",
+      "remaining": [
+        "Virtual generated responses from concrete ResponseOffers (for example Bagua's current WIP path) still need an internal post-judgment terminal check.",
+        "Other post-commit consumers such as delayed-trick, fire-attack, harvest and peach-garden plans still need equivalent processing-zone and terminal revalidation before their effect frames.",
+        "NullificationUse, DuelSlash and area-response summary fields still expose only the first physical material even though the underlying CardUse retains the full tuple."
+      ]
+    },
+    {
       "id": "review.terminal-dispatch",
       "obligation": "timing:death-and-terminal",
       "constraint": "Once an event trigger causes terminal settlement closure, the shared dispatcher stops the current event immediately after that handler returns: it allocates no opportunity to remaining triggers and does not begin a pending core during-callback.",

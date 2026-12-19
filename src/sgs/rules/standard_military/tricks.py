@@ -733,6 +733,7 @@ async def resolve_nullification(
         if response is not None:
             if settlement_is_closed(rules.runtime):
                 return False, ()
+            rules._require_committed_materials_in_processing(response, label="Nullification card")
             chosen = response.logical.materials[0]
             with open_committed_use(rules.context, response, responder) as play_settlement:
                 with play_settlement.effect(target_effect=target_effect.id) as nullify_effect:
@@ -741,6 +742,9 @@ async def resolve_nullification(
                     )
                 if settlement_is_closed(rules.runtime):
                     return False, ()
+                rules._require_committed_materials_in_processing(
+                    response, label="Nullification card"
+                )
                 effective = not nested_canceled
                 disposition = "takes effect" if effective else "is canceled"
                 await rules._discard_cards(
@@ -813,6 +817,9 @@ async def resolve_duel_slashes(
                     other, responder, 1, nature=DamageNature.NORMAL, card=card
                 )
                 return tuple(played), damage
+            if settlement_is_closed(rules.runtime):
+                return tuple(played), None
+            rules._require_committed_materials_in_processing(response, label="Duel Slash")
             chosen = response.logical.materials[0]
             with open_committed_use(rules.context, response, responder) as play_settlement:
                 play_use = play_settlement.use
@@ -932,9 +939,14 @@ async def resolve_area_response_trick(
                     )
                 )
                 evaded = response is not None
+            if settlement_is_closed(rules.runtime):
+                break
             if evaded:
                 chosen: CardId | None = None
                 if response is not None:
+                    rules._require_committed_materials_in_processing(
+                        response, label="Area response"
+                    )
                     chosen = response.logical.materials[0]
                     with open_committed_use(rules.context, response, target) as play_settlement:
                         response_use = play_settlement.use
@@ -2164,8 +2176,15 @@ class BorrowSwordUsePlan:
                                 beneficiary=target,
                             )
                         )
+                    response_aborted = False
                     if response is not None:
-                        forced = await resolve_forced_slash(rules, target, victim, response)
+                        if settlement_is_closed(rules.runtime):
+                            response_aborted = True
+                        else:
+                            rules._require_committed_materials_in_processing(
+                                response, label="Borrow Sword Slash"
+                            )
+                            forced = await resolve_forced_slash(rules, target, victim, response)
                     elif (
                         not settlement_is_closed(rules.runtime)
                         and state.locations.get(self.weapon_card)
@@ -2182,7 +2201,11 @@ class BorrowSwordUsePlan:
                         )
                         gained_weapon = self.weapon_card
                     outcome = BorrowSwordUseOutcome(
-                        TrickUseStatus.RESOLVED,
+                        (
+                            TrickUseStatus.UNAVAILABLE
+                            if response_aborted
+                            else TrickUseStatus.RESOLVED
+                        ),
                         user,
                         (target,),
                         victim,

@@ -540,6 +540,18 @@ class ClosedPlayRules:
             raise self.violation(msg)
         return name
 
+    def _require_committed_materials_in_processing(
+        self, committed: CommittedCard, *, label: str
+    ) -> None:
+        """Revalidate a committed logical card's live physical materials."""
+
+        processing = set(self._state.cards_in(ZoneRef(ZoneKind.PROCESSING)))
+        if not committed.logical.materials or any(
+            card not in processing for card in committed.logical.materials
+        ):
+            msg = f"{label} materials are no longer in processing"
+            raise self.violation(msg)
+
     async def _request_evade(
         self,
         player: PlayerId,
