@@ -15,13 +15,13 @@
 | --- | --- | ---: | ---: | ---: | --- | ---: | ---: | --- |
 | uniform | uniform@1 | 8 | 0 | 0 | 795/0 | 不可用 | 不可用 | {} |
 | structured | structured-development@1 | 8 | 0 | 0 | 1367/0 | 不可用 | 不可用 | {} |
-| cognitive_no_cognition | cognitive-structured@5@363ebad171be7751+resource:none | 8 | 0 | 0 | 1367/0 | 0.000 | 1.000 | {'baseline_nullify_decline': 440, 'no_cognitive_contribution': 927} |
-| cognitive_without_resource | cognitive-structured@5@8828499ebeeae068+resource:none | 8 | 0 | 0 | 1390/0 | 0.267 | 0.733 | {'baseline_nullify_decline': 497, 'no_cognitive_contribution': 522} |
-| cognitive_with_cognition | cognitive-structured@5@8828499ebeeae068+resource:sgs.public-resources@1 | 8 | 0 | 0 | 1053/0 | 0.364 | 0.636 | {'baseline_nullify_decline': 227, 'no_cognitive_contribution': 443} |
-| belief_no_behavior | belief-structured@6+5@8828499ebeeae068+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1 | 8 | 0 | 0 | 581/0 | 0.485 | 0.515 | {'baseline_nullify_decline': 43, 'no_cognitive_contribution': 256} |
-| belief_no_threat | belief-structured@6+5@8828499ebeeae068+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none | 8 | 0 | 0 | 577/0 | 0.477 | 0.523 | {'baseline_nullify_decline': 46, 'no_cognitive_contribution': 256} |
-| belief_with_cognition | belief-structured@6+5@8828499ebeeae068+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1 | 8 | 0 | 0 | 595/0 | 0.482 | 0.518 | {'baseline_nullify_decline': 46, 'no_cognitive_contribution': 262} |
-| recommended_cao_cao | diy.user-design.cao-cao.recommended@2+5@1781f24b9bc88cca+resource:sgs.public-resources@1 | 8 | 0 | 0 | 1053/0 | 0.364 | 0.636 | {'baseline_nullify_decline': 227, 'no_cognitive_contribution': 443} |
+| cognitive_no_cognition | cognitive-structured@6@363ebad171be7751+resource:none | 8 | 0 | 0 | 1367/0 | 0.000 | 1.000 | {'baseline_nullify_decline': 440, 'no_cognitive_contribution': 927} |
+| cognitive_without_resource | cognitive-structured@6@8828499ebeeae068+resource:none | 8 | 0 | 0 | 1390/0 | 0.267 | 0.733 | {'baseline_nullify_decline': 497, 'no_cognitive_contribution': 522} |
+| cognitive_with_cognition | cognitive-structured@6@8828499ebeeae068+resource:sgs.public-resources@1 | 8 | 0 | 0 | 1053/0 | 0.364 | 0.636 | {'baseline_nullify_decline': 227, 'no_cognitive_contribution': 443} |
+| belief_no_behavior | belief-structured@7+6@8828499ebeeae068+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1 | 8 | 0 | 0 | 581/0 | 0.485 | 0.515 | {'baseline_nullify_decline': 43, 'no_cognitive_contribution': 256} |
+| belief_no_threat | belief-structured@7+6@8828499ebeeae068+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none | 8 | 0 | 0 | 577/0 | 0.477 | 0.523 | {'baseline_nullify_decline': 46, 'no_cognitive_contribution': 256} |
+| belief_with_cognition | belief-structured@7+6@8828499ebeeae068+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1 | 8 | 0 | 0 | 595/0 | 0.482 | 0.518 | {'baseline_nullify_decline': 46, 'no_cognitive_contribution': 262} |
+| recommended_cao_cao | diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1 | 8 | 0 | 0 | 1053/0 | 0.364 | 0.636 | {'baseline_nullify_decline': 227, 'no_cognitive_contribution': 443} |
 
 ## 策略决策理由与证据定位
 
@@ -115,7 +115,7 @@
 - 策略轨迹定位样例：
   - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@1`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
     - 策略评估：`PlayerAssessmentQuery`←`diy.user_design.cao_cao.mou_ci.cognition@1` 评分 0.800（置信 0.550）：谋刺可见但当前没有公开装备材料，保留较低的潜在威胁估计。
-  - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `sgs.public-resources@1`；fallback 无。
+  - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `sgs.public-resources@1`；fallback 无；响应门槛：资源偏好 → 拒绝。
   - 种子 `1`，玩家 1，decision `4`，seq `224`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
 
 ### `belief_no_threat`
@@ -138,7 +138,7 @@
 - 策略轨迹定位样例：
   - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`；fallback 无；策略评分 选中 81 / 次优 81，边际 0（比较 11 项）。
     - 策略评估：`PlayerAssessmentQuery`←`diy.user_design.cao_cao.mou_ci.cognition@1` 评分 0.800（置信 0.550）：谋刺可见但当前没有公开装备材料，保留较低的潜在威胁估计。
-  - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `sgs.public-resources@1`；fallback 无。
+  - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `sgs.public-resources@1`；fallback 无；响应门槛：资源偏好 → 拒绝。
   - 种子 `1`，玩家 1，decision `4`，seq `224`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
 
 ### `belief_with_cognition`
@@ -161,7 +161,7 @@
 - 策略轨迹定位样例：
   - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@1`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
     - 策略评估：`PlayerAssessmentQuery`←`diy.user_design.cao_cao.mou_ci.cognition@1` 评分 0.800（置信 0.550）：谋刺可见但当前没有公开装备材料，保留较低的潜在威胁估计。
-  - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `sgs.public-resources@1`；fallback 无。
+  - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `sgs.public-resources@1`；fallback 无；响应门槛：资源偏好 → 拒绝。
   - 种子 `1`，玩家 1，decision `4`，seq `224`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
 
 ### `recommended_cao_cao`
