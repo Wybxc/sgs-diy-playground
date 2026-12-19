@@ -357,6 +357,9 @@ class DrawCards(Action[tuple[CardId, ...]]):
         if self.player not in state.players:
             msg = f"unknown player {self.player!r}"
             raise RuleViolation(msg)
+        if not state.players[self.player].alive:
+            msg = f"dead player {self.player} cannot draw cards"
+            raise RuleViolation(msg)
         deck = state.cards_in(ZoneRef(ZoneKind.DECK))
         discard = state.cards_in(ZoneRef(ZoneKind.DISCARD))
         if len(deck) + len(discard) < self.count:

@@ -103,3 +103,23 @@ def test_ensure_deck_has_card_refills_empty_deck_and_rejects_both_empty() -> Non
     empty_state.move_cards(empty_state.cards_in(DECK), ZoneRef(ZoneKind.HAND, P1))
     with pytest.raises(RuleViolation, match="both draw pile and discard pile are empty"):
         drive(empty_runtime, ensure_deck_has_card(empty_ctx))
+
+
+def test_dead_player_cannot_draw_or_obtain_draw_action() -> None:
+    runtime, ctx, recorder = _runtime()
+    state = runtime.state
+    runtime.set_alive(P1, False, reason="dead draw probe")
+    before = state.snapshot()
+    records = len(recorder.records)
+    action = ctx.draw_with_recycle(P1, 1, reason="rule-audit/dead-draw")
+
+    assert not action.available()
+    with pytest.raises(RuleViolation, match="dead player"):
+        drive(runtime, action)
+    with pytest.raises(RuleViolation, match="dead player"):
+        drive(
+            runtime,
+            draw_with_recycle(ctx, P1, 1, reason="rule-audit/dead-draw-direct"),
+        )
+    assert state.snapshot() == before
+    assert len(recorder.records) == records

@@ -58,6 +58,9 @@ async def draw_with_recycle(
     if player not in ctx._engine.state.players:
         msg = f"unknown player {player!r}"
         raise RuleViolation(msg)
+    if not ctx._engine.state.players[player].alive:
+        msg = f"dead player {player} cannot draw cards"
+        raise RuleViolation(msg)
     if count == 0:
         return ()
     await ensure_draw_pile(

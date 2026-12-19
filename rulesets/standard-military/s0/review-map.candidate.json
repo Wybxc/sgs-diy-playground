@@ -129,12 +129,13 @@
         "tests/test_draw_pile_refill.py::test_refill_keeps_existing_top_and_places_only_shuffled_discard_below",
         "tests/test_draw_pile_refill.py::test_empty_deck_shuffles_discard_and_replays_with_same_seed",
         "tests/test_draw_pile_refill.py::test_insufficient_draw_and_discard_piles_fail_without_mutation",
+        "tests/test_draw_pile_refill.py::test_dead_player_cannot_draw_or_obtain_draw_action",
         "tests/test_standard_military_identity_rules.py::test_rebel_reward_uses_shared_refill_and_preserves_existing_top_cards",
         "tests/test_standard_military_identity_rules.py::test_exhausted_draw_and_discard_piles_fail_rebel_reward_and_close_table",
         "tests/test_standard_military_iron_chain.py::test_recast_iron_chain_refills_empty_draw_pile_from_discard"
       ],
       "status": "fixed_deviation",
-      "note": "Previously the draw phase recycled, identity reward used raw draw_cards, insight/harvest/recast rejected short piles, and short nonempty piles shuffled the existing top. All production entries now use the shared refill operation, preserving existing top cards and the seed-deterministic order.",
+      "note": "Previously the draw phase recycled, identity reward used raw draw_cards, insight/harvest/recast rejected short piles, and short nonempty piles shuffled the existing top. All production entries now use the shared refill operation, preserving existing top cards and the seed-deterministic order; both the shared draw operation and draw action reject dead players without mutating state.",
       "remaining": [
         "When draw+discard are both insufficient, the historical rule ends the game in a draw; the production slice fails closed with RuleViolation because no formal draw terminal outcome is implemented.",
         "The non-admitted simulation prototype still has its own draw helpers and is outside this production audit."
