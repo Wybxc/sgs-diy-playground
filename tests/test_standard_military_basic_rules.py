@@ -849,7 +849,7 @@ def test_lethal_slash_self_wine_rescue_restores_health_and_consumes_real_card() 
     assert state.invariant_violations() == []
 
 
-def test_other_rescuer_commits_successive_peaches_when_one_does_not_leave_dying() -> None:
+def test_other_rescuer_single_peach_rescues_damage_floored_at_zero_and_keeps_extra() -> None:
     runtime, rules, recorder, ids = _runtime({1: (WINE, SLASH, PEACH, PEACH), 2: ()})
     state = runtime.state
     state.players[P2].health = 1
@@ -861,26 +861,27 @@ def test_other_rescuer_commits_successive_peaches_when_one_does_not_leave_dying(
 
     assert outcome.status is BasicUseStatus.DAMAGED and outcome.damage is not None
     damage = outcome.damage
-    assert (damage.requested, damage.dealt, damage.hp_after_application) == (2, 2, -1)
+    assert (damage.requested, damage.dealt, damage.hp_after_application, damage.hp_reduced) == (
+        2,
+        2,
+        0,
+        1,
+    )
     assert (damage.hp_after_resolution, damage.health_after, damage.target_alive) == (1, 1, True)
     dying = damage.dying
     assert dying is not None and dying.rescued and not dying.died
-    assert (dying.entered_at_health, dying.health_after) == (-1, 1)
-    assert [(item.rescuer, item.card) for item in dying.rescues] == [
-        (P1, first_peach),
-        (P1, second_peach),
-    ]
+    assert (dying.entered_at_health, dying.health_after) == (0, 1)
+    assert [(item.rescuer, item.card) for item in dying.rescues] == [(P1, first_peach)]
     assert [
         (item.recovery.health_before, item.recovery.health_after, item.recovery.recovered)
         for item in dying.rescues
-    ] == [(-1, 0, 1), (0, 1, 1)]
+    ] == [(0, 1, 1)]
     assert state.players[P2].alive and state.players[P2].health == 1
-    assert state.hand(P1) == ()
+    assert state.hand(P1) == (second_peach,)
     assert state.hand(P2) == ()
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (
         wine,
         first_peach,
-        second_peach,
         slash,
     )
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
@@ -889,7 +890,7 @@ def test_other_rescuer_commits_successive_peaches_when_one_does_not_leave_dying(
         for event in _events(recorder)
         if event.timing == CARD_COMMITTED_EVENT and event.payload["name"] == PEACH
     ]
-    assert len(rescue_events) == 2
+    assert len(rescue_events) == 1
     assert all(event.actor == P1 and event.source_skill is None for event in rescue_events)
     assert state.invariant_violations() == []
 

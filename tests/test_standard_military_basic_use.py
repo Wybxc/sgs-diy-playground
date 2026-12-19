@@ -149,6 +149,7 @@ def test_slash_without_evade_resolves_on_actual_target_cards_and_trace() -> None
         hp_after_application=3,
         hp_after_resolution=3,
         alive_after_resolution=True,
+        hp_reduced=1,
     )
     assert result.response_card is None and result.recovery is None and result.drawn == ()
     assert table.state.players[P2].health == 3 and table.state.players[P1].health == 4

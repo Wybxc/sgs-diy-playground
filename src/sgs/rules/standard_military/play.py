@@ -241,11 +241,12 @@ async def resolve_standard_military_damage(
     damage and the settled outcome is positive fire/thunder damage, the target
     leaves the chained state before its HP is reduced. After the primary
     damage settlement ends, the other players chained at that point receive
-    the same dealt amount and nature, ordered from the current turn player
-    around living seats (with the target anchor fallback when no turn player
-    is set). Each chain victim leaves the chained state immediately before
-    its own HP deduction and never propagates again; each uses its own armor
-    validity. Marks not participating in this chain event are not cleared.
+    damage equal to the health actually reduced on the triggering victim, with
+    the same nature, ordered from the current turn player around living seats
+    (with the target anchor fallback when no turn player is set). Each chain
+    victim leaves the chained state immediately before its own HP deduction and
+    never propagates again; each uses its own armor validity. Marks not
+    participating in this chain event are not cleared.
     """
 
     state = ctx._engine.state
@@ -267,10 +268,11 @@ async def resolve_standard_military_damage(
     if (
         not was_chained
         or primary.prevented
-        or primary.dealt <= 0
+        or primary.hp_reduced <= 0
         or primary.nature not in (DamageNature.FIRE, DamageNature.THUNDER)
     ):
         return primary
+    chain_amount = primary.hp_reduced
     others = _chained_follow_up_order(state, target)
     follow_ups: list[DamageOutcome] = []
     for other in others:
@@ -283,7 +285,7 @@ async def resolve_standard_military_damage(
                 ctx,
                 source,
                 other,
-                primary.dealt,
+                chain_amount,
                 nature=primary.nature,
                 card=card,
                 source_skill=source_skill,

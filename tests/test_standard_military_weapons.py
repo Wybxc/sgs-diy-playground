@@ -301,6 +301,7 @@ def test_guding_extends_printed_range_and_boosts_slash_against_handless_target(
         hp_after_application=2,
         hp_after_resolution=2,
         alive_after_resolution=True,
+        hp_reduced=2,
     )
     assert table.state.players[P3].health == 2
     assert _equipment(table, P1) == (int(guding.id),)

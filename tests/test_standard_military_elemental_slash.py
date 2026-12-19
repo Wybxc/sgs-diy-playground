@@ -79,6 +79,7 @@ def test_elemental_slash_deals_its_typed_base_damage_without_elemental_side_effe
             hp_after_application=3,
             hp_after_resolution=3,
             alive_after_resolution=True,
+            hp_reduced=1,
         ),
     )
     assert result.response_card is None and result.recovery is None
@@ -129,6 +130,7 @@ def test_wine_boosts_armed_elemental_slash_damage_and_is_consumed(
         hp_after_application=2,
         hp_after_resolution=2,
         alive_after_resolution=True,
+        hp_reduced=2,
     )
     assert result.nullifications == () and result.duel_slashes == ()
     assert table.state.players[P2].health == 2 and table.state.players[P1].health == 4
@@ -209,6 +211,7 @@ def test_lethal_fire_slash_dying_outcome_retains_fire_nature() -> None:
         hp_after_application=0,
         hp_after_resolution=0,
         alive_after_resolution=False,
+        hp_reduced=1,
         dying=DyingOutcome(
             target=P2,
             source=P1,

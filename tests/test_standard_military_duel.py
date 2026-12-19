@@ -113,6 +113,7 @@ def test_duel_target_without_slash_takes_one_normal_damage_from_user() -> None:
             hp_after_application=3,
             hp_after_resolution=3,
             alive_after_resolution=True,
+            hp_reduced=1,
         ),
         duel_slashes=(),
     )
@@ -186,6 +187,7 @@ def test_duel_alternates_all_three_slash_faces_and_failure_damages_that_player()
         hp_after_application=3,
         hp_after_resolution=3,
         alive_after_resolution=True,
+        hp_reduced=1,
     )
     # The target started, the user answered thunder, the target answered
     # normal, then the user had no Slash. The user is the one damaged.
@@ -460,6 +462,7 @@ def test_lethal_duel_damage_uses_injected_dying_profile_and_still_discards_duel(
         hp_after_application=0,
         hp_after_resolution=0,
         alive_after_resolution=False,
+        hp_reduced=1,
         dying=DyingOutcome(
             target=P2,
             source=P1,

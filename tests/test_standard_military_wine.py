@@ -90,6 +90,7 @@ def test_wine_method1_arms_next_slash_once_per_turn_and_expires_across_turns() -
         hp_after_application=2,
         hp_after_resolution=2,
         alive_after_resolution=True,
+        hp_reduced=2,
     )
     assert table.state.players[P2].health == 2
 
@@ -152,7 +153,7 @@ def test_armed_wine_is_consumed_when_its_next_slash_is_evaded() -> None:
     assert len(_decisions(table)) == 2 and all(record.accepted for record in _decisions(table))
 
 
-def test_dying_self_can_use_wine_method2_and_negative_health_needs_both_rescues() -> None:
+def test_dying_self_wine_rescues_damage_floored_at_zero_and_keeps_extra_peach() -> None:
     deck = build_target_deck()
     attack_wine = _named(deck, WINE)[0]
     self_wine = _named(deck, WINE)[1]
@@ -184,11 +185,8 @@ def test_dying_self_can_use_wine_method2_and_negative_health_needs_both_rescues(
     expected_dying = DyingOutcome(
         target=P2,
         source=P1,
-        entered_at_health=-1,
-        rescues=(
-            DyingRescue(P2, self_wine.id, RecoveryOutcome(P2, 1, -1, 0, 1)),
-            DyingRescue(P2, peach.id, RecoveryOutcome(P2, 1, 0, 1, 1)),
-        ),
+        entered_at_health=0,
+        rescues=(DyingRescue(P2, self_wine.id, RecoveryOutcome(P2, 1, 0, 1, 1)),),
         died=False,
         health_after=1,
     )
@@ -203,21 +201,21 @@ def test_dying_self_can_use_wine_method2_and_negative_health_needs_both_rescues(
             prevented=False,
             nature=DamageNature.NORMAL,
             hp_before=1,
-            hp_after_application=-1,
+            hp_after_application=0,
             hp_after_resolution=1,
             alive_after_resolution=True,
             dying=expected_dying,
+            hp_reduced=1,
         ),
     )
-    assert [observer for observer, _labels, _selected in seen] == [P2, P2]
+    assert [observer for observer, _labels, _selected in seen] == [P2]
     assert seen[0][1] == [f"使用{describe(self_wine)}", f"使用{describe(peach)}"]
-    assert seen[1][1] == [f"使用{describe(peach)}"]
     # P3 holds physical Wine, but Wine method 2 is only for the dying self.
     assert table.state.hand(P3) == (bystander_wine.id,)
-    assert table.state.hand(P2) == () and table.state.players[P2].alive
+    assert table.state.hand(P2) == (peach.id,) and table.state.players[P2].alive
     assert table.state.players[P2].health == 1
-    assert _discard(table) == (attack_wine.id, self_wine.id, peach.id, slash.id)
-    assert len(_decisions(table)) == 2
+    assert _discard(table) == (attack_wine.id, self_wine.id, slash.id)
+    assert len(_decisions(table)) == 1
     assert all(record.accepted and record.player == P2 for record in _decisions(table))
 
 

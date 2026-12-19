@@ -96,6 +96,7 @@ def test_lethal_slash_uses_prototype_dying_and_self_peach_rescues_once() -> None
         hp_after_resolution=1,
         alive_after_resolution=True,
         dying=expected_dying,
+        hp_reduced=1,
     )
     assert result.damage is not None and result.damage.dying == expected_dying
     assert expected_dying.rescued and not expected_dying.died

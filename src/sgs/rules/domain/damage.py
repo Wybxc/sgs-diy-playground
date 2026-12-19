@@ -215,6 +215,12 @@ WindowContext = DamageEditor | Damage | None
 class DamageOutcome:
     """Direct damage application separated from final post-resolution state.
 
+    ``dealt`` is the finalized damage value, which may exceed the target's
+    current health. Health deduction hides at most the currently present
+    health, so ``hp_reduced`` records the actual health points removed (for
+    example, a 3-point damage instance against 1 health has ``dealt == 3``
+    and ``hp_reduced == 1``). Chain propagation uses that actual reduction.
+
     ``follow_up`` lists separate damage outcomes initiated by a rule profile
     after this primary damage settled (for example chained elemental
     propagation); the domain operation itself never populates it.
@@ -230,6 +236,7 @@ class DamageOutcome:
     alive_after_resolution: bool
     dying: DyingOutcome | None = None
     follow_up: tuple[DamageOutcome, ...] = ()
+    hp_reduced: int = 0
 
     @property
     def health_after(self) -> int:
@@ -318,7 +325,12 @@ async def deal_damage(
     }
     if source_effect is not None:
         request_payload["source_effect"] = int(source_effect)
-    applied = {"dealt": 0, "prevented": False, "hp_after_application": hp_before}
+    applied = {
+        "dealt": 0,
+        "prevented": False,
+        "hp_after_application": hp_before,
+        "hp_reduced": 0,
+    }
     dying_outcome: DyingOutcome | None = None
 
     async def resolve(event: GameEvent) -> None:
@@ -367,7 +379,14 @@ async def deal_damage(
         if before_health_deduction is not None:
             await before_health_deduction(ctx, target, current.nature, actual)
         applied["dealt"] = actual
-        engine.change_health(target, -actual, reason="受到伤害")
+        health_before_deduction = engine.player(target).health
+        # Historical baseline J and footnote 31: damage may have a final value
+        # larger than current health, but HP deduction hides at most the
+        # currently exposed magatama, flooring the resulting health at zero.
+        health_reduced = min(actual, max(0, health_before_deduction))
+        if health_reduced > 0:
+            engine.change_health(target, -health_reduced, reason="受到伤害")
+        applied["hp_reduced"] = health_reduced
         applied["hp_after_application"] = engine.player(target).health
         event.payload["health_after"] = applied["hp_after_application"]
         if engine.player(target).health <= 0:
@@ -414,6 +433,7 @@ async def deal_damage(
             hp_after_resolution=engine.player(target).health,
             alive_after_resolution=ctx.is_alive(target),
             dying=dying_outcome,
+            hp_reduced=int(applied["hp_reduced"]),
         )
 
 
