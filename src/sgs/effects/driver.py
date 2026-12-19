@@ -1,14 +1,26 @@
 from __future__ import annotations
 
 from collections.abc import Coroutine
+from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 
-from .core import Effect
+from .core import (
+    Completed,
+    Delegate,
+    Effect,
+    Immediate,
+    ResumeGuard,
+    Stop,
+    StopExecution,
+    Terminated,
+)
 from .errors import (
     DriverStateError,
+    FrameFinalizationError,
     InvalidYieldError,
     StepBudgetExceeded,
+    UnexpectedTerminationError,
 )
 
 
@@ -23,23 +35,48 @@ class Handler(Protocol):
     def handle(self, effect: Effect[Any]) -> Any: ...
 
 
+class Interpreter(Protocol):
+    """Answers effects with explicit immediate, child-frame, or stop results."""
+
+    def interpret(self, effect: Effect[Any]) -> Immediate[Any] | Delegate[Any] | Stop[Any]: ...
+
+
+type EffectInterpreter = Handler | Interpreter
+
+
 class DriverState(StrEnum):
     READY = "ready"
     RUNNING = "running"
     FINISHED = "finished"
+    TERMINATED = "terminated"
     CLOSED = "closed"
+
+
+@dataclass(slots=True)
+class _Frame:
+    program: Coroutine[Any, Any, Any]
+    resume_guard: ResumeGuard | None = None
 
 
 class Driver[R]:
     """Drives one coroutine to completion without an event loop.
 
-    The driver owns its program and resumes it at most once. It never swallows
-    an exception raised by the program or its handler; it closes the program
-    and lets the original exception propagate.
+    All parent and child programs run on one frame stack. The driver resumes
+    only the top frame; a delegated child returns its value to the awaiting
+    parent, while a terminal outcome closes the entire stack without resuming
+    any parent. It never swallows an exception raised by a program or its
+    interpreter, and never guesses whether an arbitrary return value is a
+    coroutine: child delegation is the explicit :class:`Delegate` result.
     """
 
-    def __init__(self, program: Coroutine[Any, Any, R], handler: Handler) -> None:
-        self._program = program
+    def __init__(
+        self,
+        program: Coroutine[Any, Any, R],
+        handler: EffectInterpreter,
+        *,
+        resume_guard: ResumeGuard | None = None,
+    ) -> None:
+        self._frames: list[_Frame] = [_Frame(program, resume_guard)]
         self._handler = handler
         self._state = DriverState.READY
         self._steps = 0
@@ -53,6 +90,14 @@ class Driver[R]:
         return self._steps
 
     def run(self, *, max_steps: int | None = None) -> R:
+        outcome = self.run_outcome(max_steps=max_steps)
+        if isinstance(outcome, Completed):
+            return outcome.value
+        raise UnexpectedTerminationError(outcome)
+
+    def run_outcome(self, *, max_steps: int | None = None) -> Completed[R] | Terminated[Any]:
+        """Run until normal completion or one absorbing terminal outcome."""
+
         if self._state is not DriverState.READY:
             msg = f"driver cannot run from state {self._state}"
             raise DriverStateError(msg)
@@ -61,11 +106,18 @@ class Driver[R]:
         answer: Any = None
         try:
             while True:
+                frame = self._frames[-1]
                 try:
-                    yielded = self._program.send(answer)
+                    yielded = self._resume(frame, answer)
                 except StopIteration as stop:
+                    self._frames.pop()
+                    if self._frames:
+                        answer = stop.value
+                        continue
                     self._state = DriverState.FINISHED
-                    return stop.value
+                    return Completed(stop.value)
+                except StopExecution as terminal:
+                    return self._terminated(terminal.value)
 
                 if not isinstance(yielded, Effect):
                     msg = f"program yielded non-Effect value of type {type(yielded).__name__}"
@@ -77,31 +129,137 @@ class Driver[R]:
                     raise StepBudgetExceeded(msg)
 
                 try:
-                    answer = self._handler.handle(yielded)
-                except BaseException:
-                    self._close_after_failure()
-                    raise
-        except BaseException:
-            if self._state is DriverState.RUNNING:
-                self._close_after_failure()
+                    result = self._interpret(yielded)
+                except StopExecution as terminal:
+                    return self._terminated(terminal.value)
+
+                if isinstance(result, Delegate):
+                    self._frames.append(_Frame(result.program, result.resume_guard))
+                    answer = None
+                elif isinstance(result, Stop):
+                    return self._terminated(result.value)
+                elif isinstance(result, Immediate):
+                    answer = result.value
+                else:  # pragma: no cover - protocol guard
+                    msg = f"interpreter returned invalid result {type(result).__name__}"
+                    raise TypeError(msg)
+        except BaseException as error:
+            if self._state in {DriverState.RUNNING, DriverState.TERMINATED}:
+                self._state = DriverState.CLOSED
+                self._close_frames_after_failure(error)
             raise
+
+    def _resume(self, frame: _Frame, answer: Any) -> Any:
+        if frame.resume_guard is None:
+            return frame.program.send(answer)
+        with frame.resume_guard():
+            return frame.program.send(answer)
+
+    def _interpret(self, effect: Effect[Any]) -> Immediate[Any] | Delegate[Any] | Stop[Any]:
+        interpret = getattr(self._handler, "interpret", None)
+        if callable(interpret):
+            result = interpret(effect)
+            if not isinstance(result, (Immediate, Delegate, Stop)):
+                msg = f"interpreter returned invalid result {type(result).__name__}"
+                raise TypeError(msg)
+            return result
+        if not hasattr(self._handler, "handle"):
+            msg = f"effect handler {type(self._handler).__name__} has neither interpret nor handle"
+            raise TypeError(msg)
+        handle = cast("Handler", self._handler).handle
+        return Immediate(handle(effect))
+
+    def _terminated[S](self, value: S) -> Terminated[S]:
+        self._state = DriverState.TERMINATED
+        self._close_frames_after_terminal()
+        return Terminated(value)
 
     def close(self) -> None:
         if self._state is DriverState.RUNNING:
             msg = "cannot close a running driver from outside"
             raise DriverStateError(msg)
-        if self._state is DriverState.CLOSED:
+        if self._state in {DriverState.CLOSED, DriverState.TERMINATED}:
             return
-        self._program.close()
+        if self._state is DriverState.READY:
+            self._frames[0].program.close()
+        else:
+            self._close_frames_after_terminal()
         self._state = DriverState.CLOSED
 
-    def _close_after_failure(self) -> None:
-        self._state = DriverState.CLOSED
-        # A generator that already raised is closed; closing again is harmless.
-        self._program.close()
+    def _close_frames_after_failure(self, original: BaseException) -> None:
+        """Close every frame while preserving the original failure.
+
+        A finalizer error is attached as a note instead of replacing the
+        exception that actually ended execution.
+        """
+
+        for frame in reversed(self._frames):
+            try:
+                self._close_suppressing_post_terminal_awaits(frame)
+            except BaseException as finalizer:
+                detail = f"{type(finalizer).__name__}: {finalizer}"
+                original.add_note(f"frame finalizer also failed: {detail}")
+        self._frames.clear()
+
+    def _close_frames_after_terminal(self) -> None:
+        """Close all suspended frames, allowing only finalizer bookkeeping.
+
+        A ``finally`` that awaits another effect yields during ``close()``.
+        Python reports that attempted yield as ``RuntimeError``; the driver
+        closes the frame once more without interpreting that effect. Real
+        finalizer failures still propagate instead of being mistaken for a
+        successful terminal outcome.
+        """
+
+        frames = list(reversed(self._frames))
+        self._frames.clear()
+        failure: BaseException | None = None
+        for frame in frames:
+            try:
+                self._close_suppressing_post_terminal_awaits(frame)
+            except BaseException as error:
+                if failure is None:
+                    failure = error
+                else:
+                    failure.add_note(
+                        f"another frame finalizer failed: {type(error).__name__}: {error}"
+                    )
+        if failure is not None:
+            raise failure
+
+    @staticmethod
+    def _close_suppressing_post_terminal_awaits(frame: _Frame) -> None:
+        for _ in range(100):
+            try:
+                frame.program.close()
+                return
+            except RuntimeError as error:
+                text = str(error)
+                if text.endswith("ignored GeneratorExit"):
+                    continue
+                raise FrameFinalizationError(str(error)) from error
+        raise FrameFinalizationError("frame kept yielding while being closed")
 
 
-def run[R](program: Coroutine[Any, Any, R], handler: Handler, *, max_steps: int | None = None) -> R:
+def run[R](
+    program: Coroutine[Any, Any, R],
+    handler: EffectInterpreter,
+    *,
+    max_steps: int | None = None,
+    resume_guard: ResumeGuard | None = None,
+) -> R:
     """Drive ``program`` with ``handler`` until it returns or raises."""
 
-    return Driver(program, handler).run(max_steps=max_steps)
+    return Driver(program, handler, resume_guard=resume_guard).run(max_steps=max_steps)
+
+
+def run_outcome[R](
+    program: Coroutine[Any, Any, R],
+    handler: EffectInterpreter,
+    *,
+    max_steps: int | None = None,
+    resume_guard: ResumeGuard | None = None,
+) -> Completed[R] | Terminated[Any]:
+    """Drive a program and retain a normal terminal outcome as data."""
+
+    return Driver(program, handler, resume_guard=resume_guard).run_outcome(max_steps=max_steps)

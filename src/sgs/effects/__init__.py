@@ -1,26 +1,57 @@
-from .core import Effect
-from .driver import Driver, DriverState, Handler, run
+from .core import (
+    Completed,
+    Delegate,
+    Effect,
+    Immediate,
+    ResumeGuard,
+    Stop,
+    StopExecution,
+    Terminated,
+)
+from .driver import (
+    Driver,
+    DriverState,
+    EffectInterpreter,
+    Handler,
+    Interpreter,
+    run,
+    run_outcome,
+)
 from .errors import (
     ChoiceUnavailableError,
     DriverStateError,
     EffectRuntimeError,
+    FrameFinalizationError,
     InvalidSelectionError,
     InvalidYieldError,
     StepBudgetExceeded,
+    UnexpectedTerminationError,
     UnhandledEffectError,
 )
 
 __all__ = [
     "ChoiceUnavailableError",
+    "Completed",
+    "Delegate",
     "Driver",
     "DriverState",
     "DriverStateError",
     "Effect",
+    "EffectInterpreter",
     "EffectRuntimeError",
+    "FrameFinalizationError",
     "Handler",
+    "Immediate",
+    "Interpreter",
     "InvalidSelectionError",
     "InvalidYieldError",
+    "ResumeGuard",
     "StepBudgetExceeded",
+    "Stop",
+    "StopExecution",
+    "Terminated",
+    "UnexpectedTerminationError",
     "UnhandledEffectError",
     "run",
+    "run_outcome",
 ]

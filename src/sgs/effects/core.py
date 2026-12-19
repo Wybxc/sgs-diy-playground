@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from collections.abc import Generator
+from collections.abc import Callable, Coroutine, Generator
+from contextlib import AbstractContextManager
+from dataclasses import dataclass
+from typing import Any
 
 
 class Effect[T]:
@@ -15,3 +18,64 @@ class Effect[T]:
     def __await__(self) -> Generator[Effect[T], T, T]:
         answer = yield self
         return answer
+
+
+@dataclass(frozen=True, slots=True)
+class Immediate[T]:
+    """An interpreter finished one effect without delegating to a child frame."""
+
+    value: T
+
+
+type ResumeGuard = Callable[[], AbstractContextManager[None]]
+
+
+@dataclass(frozen=True, slots=True)
+class Delegate[T]:
+    """An interpreter asks the same driver to run a child program.
+
+    The child is a one-shot coroutine owned by the driver until it finishes.
+    An optional resume guard is entered only while the driver is actually
+    resuming that frame, never while another frame or the caller runs.
+    """
+
+    program: Coroutine[Any, Any, T]
+    resume_guard: ResumeGuard | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Stop[T]:
+    """The current game reached a normal terminal outcome.
+
+    This is an absorbing interpreter result: the driver closes every remaining
+    frame and never resumes a parent program or interprets another effect.
+    """
+
+    value: T
+
+
+class StopExecution[T](BaseException):
+    """Internal non-local signal carrying one absorbing terminal result.
+
+    It intentionally derives from ``BaseException`` rather than ``Exception``
+    so ordinary rule error handlers do not turn termination into a failure.
+    Domain code must raise it only from an interpreter-owned mutation boundary.
+    """
+
+    def __init__(self, value: T) -> None:
+        self.value = value
+        super().__init__("game execution reached a normal terminal outcome")
+
+
+@dataclass(frozen=True, slots=True)
+class Completed[T]:
+    """A driven program returned normally."""
+
+    value: T
+
+
+@dataclass(frozen=True, slots=True)
+class Terminated[T]:
+    """A driven program stopped through the absorbing terminal control path."""
+
+    value: T

@@ -22,6 +22,18 @@ class UnhandledEffectError(EffectRuntimeError):
     """A handler received an effect it does not understand."""
 
 
+class UnexpectedTerminationError(EffectRuntimeError):
+    """``run`` received a terminal outcome; use ``run_outcome`` to consume it."""
+
+    def __init__(self, outcome: object) -> None:
+        self.outcome = outcome
+        super().__init__("program terminated with a normal control outcome")
+
+
+class FrameFinalizationError(EffectRuntimeError):
+    """A suspended frame failed while the driver was closing it."""
+
+
 class InvalidSelectionError(EffectRuntimeError):
     """A decision response is not valid for the offered choice."""
 
