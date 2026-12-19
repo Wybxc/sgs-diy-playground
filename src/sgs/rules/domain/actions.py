@@ -14,10 +14,11 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from sgs.contracts.action import ActionView
-from sgs.contracts.choice import ChoiceOption, Options, Subset
+from sgs.contracts.choice import Options, Subset
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.state import Card, ZoneKind, ZoneRef
 
+from .cardoptions import select_card_option
 from .cards import describe
 from .errors import RuleViolation
 
@@ -297,7 +298,17 @@ class DiscardHandCards(Action[tuple[CardId, ...]]):
         state = engine.state
         minimum, maximum, hand = validate_discard_request(ctx, self.player, self.count)
         source_skill = self._effective_skill(ctx)
-        options = tuple(ChoiceOption(describe(state.cards[card]), card) for card in hand)
+        options = tuple(
+            select_card_option(
+                describe(state.cards[card]),
+                card,
+                state=state,
+                card=card,
+                visibility="own",
+                intent="discard",
+            )
+            for card in hand
+        )
         chosen: tuple[CardId, ...] = await engine.choose(
             self.player,
             Subset(

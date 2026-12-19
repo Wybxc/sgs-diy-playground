@@ -7,11 +7,12 @@ from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.engine.state import ZoneKind, ZoneRef
+from sgs.rules.domain import RuleContext
 from sgs.rules.standard_military.basic import EVADE, PEACH, SLASH, WINE
 from sgs.rules.standard_military.phases import TurnPhaseRules
 from sgs.rules.standard_military.play import TableValidator
 from sgs.rules.standard_military.tricks import TrickCardArea, choose_target_area_card
-from tests.helpers import ScriptedPolicy, drive
+from tests.helpers import ScriptedPolicy, build_runtime, drive
 from tests.test_standard_military_basic_rules import _runtime
 
 P1, P2 = PlayerId(1), PlayerId(2)
@@ -124,3 +125,57 @@ def test_target_area_choice_distinguishes_hidden_hand_from_public_equipment() ->
         ),
     )
     assert hidden_card != equipment
+
+
+def test_author_discard_hand_action_offers_structured_own_hand_choices() -> None:
+    seen: list[ChoiceView] = []
+
+    def choose_two(
+        _observation: Observation, _request: DecisionRequest, choice: ChoiceView
+    ) -> Selection:
+        seen.append(choice)
+        return Selection(
+            "list",
+            items=tuple(pick(option.handle) for option in reversed(choice.options)),
+        )
+
+    runtime, _rules, _recorder = build_runtime(
+        generals=("关羽", "张飞"),
+        policies={P1: ScriptedPolicy(choose_two)},
+    )
+    state = runtime.state
+    owned = tuple(card.id for card in state.cards.values())[:2]
+    state.move_cards(owned, ZoneRef(ZoneKind.HAND, P1))
+
+    discarded = drive(
+        runtime,
+        RuleContext.wrap(runtime).discard_hand_cards(
+            P1,
+            count=2,
+            prompt="弃置两张手牌",
+            reason="test/author-discard",
+        ),
+    )
+
+    assert set(discarded) == set(owned)
+    [view] = seen
+    assert view.kind == "subset" and len(view.options) == 2
+    assert [option.action for option in view.options] == [
+        ActionView(
+            "select_card",
+            (
+                ("visibility", "own"),
+                ("zone", "hand"),
+                ("intent", "discard"),
+                (
+                    "card",
+                    {
+                        "name": state.cards[card].name,
+                        "suit": state.cards[card].suit,
+                        "rank": state.cards[card].rank,
+                    },
+                ),
+            ),
+        )
+        for card in owned
+    ]
