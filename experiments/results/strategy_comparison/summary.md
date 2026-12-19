@@ -17,7 +17,8 @@
 | structured | structured-development@1 | 3 | 5 | 0 | 1182/0 | 不可用 | 不可用 | {} |
 | cognitive_no_cognition | cognitive-structured@1@5a420cdf077b83a9 | 3 | 5 | 0 | 1182/0 | 0.000 | 1.000 | {'baseline_nullify_decline': 429, 'no_cognitive_contribution': 753} |
 | cognitive_with_cognition | cognitive-structured@1@a05616c7130a66b3 | 3 | 5 | 0 | 1306/0 | 0.261 | 0.739 | {'baseline_nullify_decline': 482, 'no_cognitive_contribution': 483} |
-| belief_with_cognition | belief-structured@1+1@a05616c7130a66b3 | 7 | 1 | 0 | 789/0 | 0.260 | 0.740 | {'baseline_nullify_decline': 312, 'no_cognitive_contribution': 272} |
+| belief_no_behavior | belief-structured@2+1@a05616c7130a66b3+behavior:e3b0c44298fc | 7 | 1 | 0 | 789/0 | 0.260 | 0.740 | {'baseline_nullify_decline': 312, 'no_cognitive_contribution': 272} |
+| belief_with_cognition | belief-structured@2+1@a05616c7130a66b3+behavior:818361e30e17 | 7 | 1 | 0 | 750/0 | 0.249 | 0.751 | {'baseline_nullify_decline': 304, 'no_cognitive_contribution': 259} |
 | recommended_cao_cao | diy.user-design.cao-cao.recommended@1 | 3 | 5 | 0 | 1306/0 | 0.261 | 0.739 | {'baseline_nullify_decline': 482, 'no_cognitive_contribution': 483} |
 
 ## 身份分层终局胜率（capped/失败不计为输赢）
@@ -40,6 +41,10 @@
 | cognitive_with_cognition | loyalist | 2 | 6 | 0.333 | 0.097–0.700 | 10 |
 | cognitive_with_cognition | rebel | 4 | 12 | 0.333 | 0.138–0.609 | 20 |
 | cognitive_with_cognition | renegade | 1 | 3 | 0.333 | 0.061–0.792 | 5 |
+| belief_no_behavior | lord | 0 | 7 | 0.000 | 0.000–0.354 | 1 |
+| belief_no_behavior | loyalist | 0 | 14 | 0.000 | 0.000–0.215 | 2 |
+| belief_no_behavior | rebel | 28 | 28 | 1.000 | 0.879–1.000 | 4 |
+| belief_no_behavior | renegade | 0 | 7 | 0.000 | 0.000–0.354 | 1 |
 | belief_with_cognition | lord | 0 | 7 | 0.000 | 0.000–0.354 | 1 |
 | belief_with_cognition | loyalist | 0 | 14 | 0.000 | 0.000–0.215 | 2 |
 | belief_with_cognition | rebel | 28 | 28 | 1.000 | 0.879–1.000 | 4 |
@@ -59,7 +64,8 @@
 | structured | 0 | 87 | 87 | 441 | 84 | 84/82/2 |
 | cognitive_no_cognition | 0 | 87 | 87 | 441 | 84 | 84/82/2 |
 | cognitive_with_cognition | 0 | 84 | 84 | 410 | 84 | 84/82/2 |
-| belief_with_cognition | 0 | 51 | 51 | 331 | 51 | 51/46/5 |
+| belief_no_behavior | 0 | 51 | 51 | 331 | 51 | 51/46/5 |
+| belief_with_cognition | 0 | 47 | 47 | 309 | 47 | 47/42/5 |
 | recommended_cao_cao | 0 | 84 | 84 | 410 | 84 | 84/82/2 |
 
 ## Trace-first 摘要与配对差异
@@ -68,7 +74,8 @@
 - `structured`：平均阶段/回合/行动 83.125/14.375/52.625；牌移动 1891，摸牌 573，其他目标选择 372，响应接受率 0.195，平均决策 147.750，平均嵌套 resolution 深度 6.625。
 - `cognitive_no_cognition`：平均阶段/回合/行动 83.125/14.375/52.625；牌移动 1891，摸牌 573，其他目标选择 372，响应接受率 0.195，平均决策 147.750，平均嵌套 resolution 深度 6.625。
 - `cognitive_with_cognition`：平均阶段/回合/行动 87.500/15.125/54.250；牌移动 2003，摸牌 595，其他目标选择 430，响应接受率 0.194，平均决策 163.250，平均嵌套 resolution 深度 7.000。
-- `belief_with_cognition`：平均阶段/回合/行动 46.125/8.125/32.250；牌移动 1200，摸牌 414，其他目标选择 273，响应接受率 0.216，平均决策 98.625，平均嵌套 resolution 深度 6.625。
+- `belief_no_behavior`：平均阶段/回合/行动 46.125/8.125/32.250；牌移动 1200，摸牌 414，其他目标选择 273，响应接受率 0.216，平均决策 98.625，平均嵌套 resolution 深度 6.625。
+- `belief_with_cognition`：平均阶段/回合/行动 43.125/7.625/29.625；牌移动 1123，摸牌 397，其他目标选择 255，响应接受率 0.208，平均决策 93.750，平均嵌套 resolution 深度 6.625。
 - `recommended_cao_cao`：平均阶段/回合/行动 87.500/15.125/54.250；牌移动 2003，摸牌 595，其他目标选择 430，响应接受率 0.194，平均决策 163.250，平均嵌套 resolution 深度 7.000。
 
 ### `structured` → `uniform`
@@ -92,12 +99,19 @@
 - 行动数差异：{'paired_differences': {'1': 0, '2': 0, '3': 1, '4': -1, '5': 0, '6': 0, '7': 13, '8': 0}, 'sum': 13, 'positive_seeds': 2, 'zero_seeds': 5, 'negative_seeds': 1}
 - `diy.user_design.cao_cao.mou_ci` 转化决策配对差合计 -3，虚拟牌提交配对差合计 0。
 
-### `structured` → `belief_with_cognition`
+### `structured` → `belief_no_behavior`
 
 - 成功配对种子：[1, 2, 3, 4, 5, 6, 7, 8]；双方正常终局配对：[5, 6, 7]；同终局胜者：1/3。
 - 状态变化：{'1': {'baseline': 'capped', 'treatment': 'development-terminal'}, '2': {'baseline': 'capped', 'treatment': 'development-terminal'}, '4': {'baseline': 'capped', 'treatment': 'development-terminal'}, '8': {'baseline': 'capped', 'treatment': 'development-terminal'}}
 - 行动数差异：{'paired_differences': {'1': -8, '2': -20, '3': -7, '4': -24, '5': -27, '6': -30, '7': -10, '8': -37}, 'sum': -163, 'positive_seeds': 0, 'zero_seeds': 0, 'negative_seeds': 8}
 - `diy.user_design.cao_cao.mou_ci` 转化决策配对差合计 -36，虚拟牌提交配对差合计 -33。
+
+### `structured` → `belief_with_cognition`
+
+- 成功配对种子：[1, 2, 3, 4, 5, 6, 7, 8]；双方正常终局配对：[5, 6, 7]；同终局胜者：1/3。
+- 状态变化：{'1': {'baseline': 'capped', 'treatment': 'development-terminal'}, '2': {'baseline': 'capped', 'treatment': 'development-terminal'}, '4': {'baseline': 'capped', 'treatment': 'development-terminal'}, '8': {'baseline': 'capped', 'treatment': 'development-terminal'}}
+- 行动数差异：{'paired_differences': {'1': -22, '2': -20, '3': -7, '4': -24, '5': -27, '6': -37, '7': -10, '8': -37}, 'sum': -184, 'positive_seeds': 0, 'zero_seeds': 0, 'negative_seeds': 8}
+- `diy.user_design.cao_cao.mou_ci` 转化决策配对差合计 -40，虚拟牌提交配对差合计 -37。
 
 ### `structured` → `recommended_cao_cao`
 
@@ -108,7 +122,7 @@
 
 ## 重放验证
 
-- 种子 `1`：每个变体均从开局真实重执行并逐记录一致：uniform=True, structured=True, cognitive_no_cognition=True, cognitive_with_cognition=True, belief_with_cognition=True, recommended_cao_cao=True
+- 种子 `1`：每个变体均从开局真实重执行并逐记录一致：uniform=True, structured=True, cognitive_no_cognition=True, cognitive_with_cognition=True, belief_no_behavior=True, belief_with_cognition=True, recommended_cao_cao=True
 
 ## 限制
 
