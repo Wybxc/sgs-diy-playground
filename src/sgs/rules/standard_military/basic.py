@@ -940,9 +940,6 @@ class SlashCardRule:
                     msg = "converted card needs both source_skill and source_instance"
                     raise rules.violation(msg)
                 rules._require_play_actor(user)
-                if len(request.materials) != 1:
-                    msg = "converted Slash use needs exactly one material in this slice"
-                    raise rules.violation(msg)
                 try:
                     commit = CommitCard(
                         player=user,
@@ -985,9 +982,6 @@ class SlashCardRule:
                 materials = request.materials
             face = request.name
         else:
-            if converted:
-                msg = "precommitted converted Slash is not supported in this slice"
-                raise rules.violation(msg)
             actor = state.players.get(user)
             if actor is None or not actor.alive or actor.health <= 0:
                 msg = "only a living player with positive health may use a card"
@@ -1001,7 +995,7 @@ class SlashCardRule:
             ):
                 msg = "card use requires the user's own entered play phase"
                 raise rules.violation(msg)
-            if len(request.materials) != 1:
+            if not converted and len(request.materials) != 1:
                 msg = "Slash use needs exactly one physical material"
                 raise rules.violation(msg)
             materials = request.materials

@@ -27,7 +27,7 @@ from sgs.rules.domain import (
     DamageNature,
     RuleViolation,
 )
-from sgs.rules.sdk import ContentRegistry, RuleBook, VirtualCard
+from sgs.rules.sdk import ContentRegistry, RuleBook, SkillDef, VirtualCard
 from sgs.rules.standard_military import build_target_deck
 from sgs.rules.standard_military.basic import (
     EVADE,
@@ -41,6 +41,7 @@ from sgs.rules.standard_military.basic import (
     BasicUseStatus,
     seat_distance,
 )
+from sgs.rules.standard_military.usage import UseCardRequest, plan_card_use, use_card
 from sgs.simulation.runner import build_observation
 from sgs.strategy.sdk.oracle import PolicyDecisionOracle
 from sgs.trace.recorder import MemoryRecorder
@@ -140,12 +141,16 @@ def _runtime(
     return runtime, BasicCardRules(runtime), recorder, hand_ids
 
 
-class _TwoMaterialEvadeSource:
-    """Synthetic conversion source for exercising standard Slash response cleanup."""
+class _TwoMaterialConversionSource:
+    """Synthetic conversion source for exercising production card-use paths."""
 
-    def __init__(self, materials: tuple[CardId, ...], skill: SkillId) -> None:
+    def __init__(
+        self, materials: tuple[CardId, ...], skill: SkillId, *, name: str, use: str
+    ) -> None:
         self.materials = materials
         self.skill = skill
+        self.name = name
+        self.use = use
 
     def collect(
         self, timing: str, event: GameEvent, state: GameState
@@ -157,11 +162,11 @@ class _TwoMaterialEvadeSource:
         return object() if skill == self.skill else None
 
     def virtual_cards(self, _state: GameState, _player: PlayerId, use: str):
-        if use != "respond":
+        if use != self.use:
             return ()
         return (
             VirtualCard(
-                name=EVADE,
+                name=self.name,
                 materials=self.materials,
                 use=use,
                 source_skill=self.skill,
@@ -271,7 +276,9 @@ def test_two_material_converted_evade_discards_every_committed_material() -> Non
     state = runtime.state
     first, second = ids[2]
     state.players[P2].skills.append(SkillGrant(1, skill))
-    runtime.triggers = _TwoMaterialEvadeSource((first, second), skill)
+    runtime.triggers = _TwoMaterialConversionSource(
+        (first, second), skill, name=EVADE, use="respond"
+    )
     enter_play(runtime, 1, 1)
 
     outcome = drive(runtime, rules.use_slash(P1, ids[1][0], P2))
@@ -280,6 +287,83 @@ def test_two_material_converted_evade_discards_every_committed_material() -> Non
     assert outcome.response is not None
     assert outcome.response.logical.materials == (first, second)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (first, second, ids[1][0])
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+
+
+def test_two_material_converted_slash_plans_purely_and_uses_shared_executor() -> None:
+    skill = SkillId("test.synthetic.two-material-slash")
+    runtime, rules, recorder, ids = _runtime({1: (SLASH, WINE), 2: ()})
+    state = runtime.state
+    first, second = ids[1]
+    state.players[P1].skills.append(SkillGrant(1, skill))
+    rulebook = runtime.triggers
+    assert isinstance(rulebook, RuleBook)
+    rulebook.skills[skill] = SkillDef(skill, "合成两材料转换")
+    runtime.triggers = _TwoMaterialConversionSource((first, second), skill, name=SLASH, use="play")
+    enter_play(runtime, 1, 1)
+    request = UseCardRequest(
+        user=P1,
+        name=SLASH,
+        materials=(first, second),
+        targets=(P2,),
+        source_skill=skill,
+        source_instance=1,
+        reason="test/two-material-slash",
+    )
+    before = state.snapshot()
+    records_before = len(recorder.records)
+
+    plan = plan_card_use(rules, request)
+
+    assert plan is not None
+    assert state.snapshot() == before
+    assert len(recorder.records) == records_before
+    execution = drive(runtime, use_card(rules, request))
+
+    assert execution.committed.logical.materials == (first, second)
+    assert execution.outcome.status is BasicUseStatus.DAMAGED
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (first, second)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.players[P2].health == 3
+    assert state.invariant_violations() == []
+
+
+def test_precommitted_two_material_slash_uses_the_same_resolver() -> None:
+    skill = SkillId("test.synthetic.precommitted-two-material-slash")
+    runtime, rules, _recorder, ids = _runtime({1: (SLASH, WINE), 2: ()})
+    state = runtime.state
+    first, second = ids[1]
+    state.players[P1].skills.append(SkillGrant(1, skill))
+    rulebook = runtime.triggers
+    assert isinstance(rulebook, RuleBook)
+    rulebook.skills[skill] = SkillDef(skill, "合成两材料强制转换")
+    runtime.triggers = _TwoMaterialConversionSource((first, second), skill, name=SLASH, use="play")
+    enter_play(runtime, 1, 1)
+
+    async def commit_then_use():
+        committed = await rules.context.commit_card(
+            P1,
+            SLASH,
+            (first, second),
+            operation=CardOperation.USE,
+            source_skill=skill,
+            source_instance=1,
+            reason="test/precommit-two-material-slash",
+        )
+        request = UseCardRequest.for_committed(
+            committed,
+            user=P1,
+            targets=(P2,),
+            reason="test/resolve-precommitted-two-material-slash",
+        )
+        return await use_card(rules, request)
+
+    execution = drive(runtime, commit_then_use())
+
+    assert execution.committed.logical.materials == (first, second)
+    assert execution.outcome.status is BasicUseStatus.DAMAGED
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (first, second)
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
     assert state.invariant_violations() == []
 
