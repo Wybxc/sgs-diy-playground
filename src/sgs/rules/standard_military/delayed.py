@@ -560,6 +560,19 @@ async def resolve_delayed_trick_judgment(
             skipped_phase_id=None,
             nullifications=nullifications,
         )
+    if not state.players[player].alive:
+        _forget_delayed_use(rules.runtime, card)
+        return DelayedTrickResolution(
+            card=card,
+            name=spec.name,
+            player=player,
+            judgment=None,
+            judgment_suit=None,
+            judgment_rank=None,
+            skipped_phase=None,
+            skipped_phase_id=None,
+            nullifications=nullifications,
+        )
     if canceled:
         moved_to: PlayerId | None = None
         if spec.is_lightning:

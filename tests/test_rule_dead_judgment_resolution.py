@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from sgs.contracts.choice import ChoiceView, Selection, pick
+from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import EventRecord
 from sgs.engine.scheduler import TurnScheduler
 from sgs.engine.state import ZoneKind, ZoneRef
@@ -9,7 +11,8 @@ from sgs.rules.standard_military.delayed import INDULGENCE
 from sgs.rules.standard_military.identity import identity_victory
 from sgs.rules.standard_military.loop import PHASE_END_EVENT, run_game
 from sgs.rules.standard_military.phases import TurnPhaseRules
-from tests.helpers import drive
+from sgs.rules.standard_military.tricks import NULLIFY
+from tests.helpers import ScriptedPolicy, drive
 from tests.test_rule_multi_target_death import KillTargetOnEvent
 from tests.test_standard_military_identity_rules import (
     P1,
@@ -22,6 +25,18 @@ from tests.test_standard_military_identity_rules import (
     P8,
     _identity_runtime,
 )
+
+NULLIFY_REASON = "standard_military.tricks/nullify"
+
+
+def _accept_nullify(
+    observation: Observation, request: DecisionRequest, view: ChoiceView
+) -> Selection:
+    del observation
+    assert request.context.reason == NULLIFY_REASON
+    assert view.kind == "optional" and view.children
+    inner = view.children[0]
+    return Selection("some", items=(pick(inner.options[0].handle),))
 
 
 def test_death_during_judgment_event_skips_later_delayed_trick_resolution() -> None:
@@ -85,4 +100,38 @@ def test_automatic_loop_does_not_dispatch_phase_end_for_player_who_dies_resolvin
     assert [
         event for event in events if event.timing == PHASE_END_EVENT and event.actor == P4
     ] == []
+    assert state.invariant_violations() == []
+
+
+def test_death_during_judge_nullification_stops_before_canceled_discard() -> None:
+    runtime, _rules, recorder, ids = _identity_runtime(
+        {5: (NULLIFY,)},
+        policies={P5: ScriptedPolicy(_accept_nullify)},
+    )
+    state = runtime.state
+    indulgence = next(
+        card
+        for card in state.cards_in(ZoneRef(ZoneKind.DECK))
+        if state.cards[card].name == INDULGENCE
+    )
+    state.move_cards((indulgence,), ZoneRef(ZoneKind.JUDGE, P4))
+    nullify = ids[5][0]
+    runtime.set_phase_context(1, P4, "judge")
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: event.timing == "card_committed" and event.source_card == nullify,
+        P4,
+    )
+
+    outcome = drive(runtime, TurnPhaseRules(runtime).resolve_judge_phase(P4))
+
+    assert outcome.judged == (indulgence,)
+    [resolution] = outcome.resolutions
+    assert resolution.judgment is None
+    assert len(resolution.nullifications) == 1 and resolution.nullifications[0].effective
+    assert not state.players[P4].alive
+    assert identity_victory(runtime) is None
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert set(state.cards_in(ZoneRef(ZoneKind.DISCARD))) == {indulgence, nullify}
+    timings = [record.timing for record in recorder.records if isinstance(record, EventRecord)]
+    assert "judgment" not in timings and "delayed_trick.resolved" not in timings
     assert state.invariant_violations() == []
