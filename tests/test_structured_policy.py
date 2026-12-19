@@ -80,6 +80,29 @@ def _use_card_view(
     )
 
 
+def _commit_card_view(
+    name: str,
+    *,
+    purpose: str = "dying_rescue",
+    beneficiary: int | None = None,
+) -> ActionView:
+    return ActionView(
+        "commit_card",
+        (
+            ("player", int(P1)),
+            ("name", name),
+            ("operation", "use"),
+            ("material_count", 1),
+            ("materials", []),
+            ("virtual", False),
+            ("source_skill", None),
+            ("source_instance", None),
+            ("purpose", purpose),
+            ("beneficiary", beneficiary),
+        ),
+    )
+
+
 def test_structured_policy_ranks_actions_without_using_labels() -> None:
     choice = ChoiceView(
         "options",
@@ -129,6 +152,34 @@ def test_structured_policy_selects_weakest_structured_slash_target() -> None:
     selected = run_policy(StructuredDevelopmentPolicy(), _observation(), _request(), choice)
 
     assert selected == pick("weak")
+
+
+def test_structured_policy_uses_commit_card_semantics_not_response_labels() -> None:
+    choice = ChoiceView(
+        "options",
+        "选择响应牌",
+        options=(
+            OptionView(
+                "kill",
+                "使用桃",
+                action=_commit_card_view("杀", purpose="slash_play"),
+            ),
+            OptionView(
+                "heal",
+                "使用杀",
+                action=_commit_card_view("桃", beneficiary=int(P1)),
+            ),
+        ),
+    )
+
+    selected = run_policy(
+        StructuredDevelopmentPolicy(),
+        _observation(),
+        _request("standard_military.basic/dying_rescue"),
+        choice,
+    )
+
+    assert selected == pick("heal")
 
 
 def test_structured_policy_handles_optional_nullify_evade_subset_and_product() -> None:
