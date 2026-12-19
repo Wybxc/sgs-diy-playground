@@ -7,6 +7,8 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from generals.sun_quan import ZHIHENG, SunQuan
 from sgs.contracts.action import CommitCardActionView, MaterialView
 from sgs.contracts.choice import ChoiceView, OptionView, Selection, pick
@@ -606,6 +608,7 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
     ]
     assert report["complexity"]["timing"]["wall_time_available"] is False
     extension = report["extensions"]["zhiheng_skill_used_events"]
+    per_run_values: list[int] = []
     for document in documents:
         per_run = extension["per_run"][document.game_id]
         expected_events = [
@@ -616,10 +619,23 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
             and str(record.source_skill) == str(ZHIHENG)
         ]
         assert per_run["value"] == len(expected_events)
+        per_run_values.append(len(expected_events))
         assert per_run["available"] is True
         if expected_events:
             assert per_run["evidence"][0]["seq"] == expected_events[0].seq
             assert per_run["evidence"][0]["game_id"] == document.game_id
+    assert extension["summary"]["runs"] == len(documents)
+    assert extension["summary"]["available_runs"] == len(documents)
+    assert extension["summary"]["unavailable_runs"] == 0
+    assert extension["summary"]["evidence_locators"] == sum(
+        len(row["evidence"]) for row in extension["per_run"].values()
+    )
+    assert extension["summary"]["numeric"] == {
+        "sum": float(sum(per_run_values)),
+        "mean": float(sum(per_run_values) / len(per_run_values)),
+        "min": float(min(per_run_values)),
+        "max": float(max(per_run_values)),
+    }
     markdown = render_trace_report_markdown(report)
     assert "预算（max_phases/max_actions×轨迹数）" in markdown
     assert "声明内置策略" in markdown
@@ -631,6 +647,9 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
     assert "决策参与与拒绝定位" in markdown
     assert "复杂度与异常定位" in markdown
     assert "zhiheng_skill_used_events" in markdown
+    assert "可用 2/2" in markdown
+    assert "单位 events" in markdown
+    assert "证据" in markdown
     assert json.loads(json.dumps(report, ensure_ascii=False)) == report
 
 
@@ -734,8 +753,61 @@ def test_cli_analyze_loads_trusted_external_metric_without_resimulation(
         "unavailable_reason": None,
         "evidence": [],
     }
+    assert extension["summary"] == {
+        "runs": 1,
+        "available_runs": 1,
+        "unavailable_runs": 0,
+        "unavailable_reasons": {},
+        "evidence_locators": 0,
+        "numeric": {"sum": 1.0, "mean": 1.0, "min": 1.0, "max": 1.0},
+    }
 
     bad_path = tmp_path / "bad_metrics.py"
     bad_path.write_text("SGS_METRICS = ('not a metric',)\n", encoding="utf-8")
     assert main(["analyze", str(trace_path), "--metric", str(bad_path)]) == 1
     assert "TraceMetric" in capsys.readouterr().err
+
+
+def test_external_metric_reports_unavailable_runs_and_rejects_mixed_units() -> None:
+    documents = (
+        _minimal_document("metric-a", 1, "development-terminal", winners=[1], alive=[1]),
+        _minimal_document("metric-b", 2, "development-terminal", winners=[2], alive=[2]),
+    )
+    unavailable = analyze_traces(
+        documents,
+        extra_metrics=(
+            TraceMetric(
+                "unavailable_metric",
+                "Metric without evidence in this dataset.",
+                lambda _document: MetricObservation(
+                    None,
+                    unit="events",
+                    unavailable_reason="no matching public events",
+                ),
+            ),
+        ),
+    )
+    extension = unavailable["extensions"]["unavailable_metric"]
+    assert extension["unit"] is None
+    assert extension["summary"] == {
+        "runs": 2,
+        "available_runs": 0,
+        "unavailable_runs": 2,
+        "unavailable_reasons": {"no matching public events": 2},
+        "evidence_locators": 0,
+        "numeric": None,
+    }
+    markdown = render_trace_report_markdown(unavailable)
+    assert "可用 0/2" in markdown
+    assert "no matching public events" in markdown
+
+    mixed = TraceMetric(
+        "mixed_units",
+        "Invalid metric with differing available units.",
+        lambda document: MetricObservation(
+            1,
+            unit="seed" if document.seed == 1 else "cards",
+        ),
+    )
+    with pytest.raises(ValueError, match="inconsistent units"):
+        analyze_traces(documents, extra_metrics=(mixed,))

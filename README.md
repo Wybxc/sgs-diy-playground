@@ -48,7 +48,7 @@ uv run python experiments/run_strategy_comparison.py
 ```
 
 开发运行明确标记为 `development-not-admitted`。胜者终局、平局终局、预算截断、非法策略和运行失败分别记录；截断或失败不计为胜负，平局单独统计。
-`analyze` 支持通过 `--metric <path>` 加载受信 Python 文件或包（导出 `SGS_METRICS: Sequence[TraceMetric]`），在不修改引擎或重新模拟的情况下对已保存轨迹追加只读指标；度量仍须遵守只读轨迹约定并能返回原始记录定位符。
+`analyze` 支持通过 `--metric <path>` 加载受信 Python 文件或包（导出 `SGS_METRICS: Sequence[TraceMetric]`），在不修改引擎或重新模拟的情况下对已保存轨迹追加只读指标；报告记录逐局值、可用性原因、数值摘要（全为有限数值时）和原始记录定位符，度量仍须遵守只读轨迹约定并保持单位一致。
 开发 CLI 的 `run` 与 `replay` 支持显式加载 `--strategy <path>`，并用 `--strategy-policy recommended|cognitive|belief` 选择应用方式：默认按稳定武将 ID 使用作者推荐策略、未匹配座位回退到 `--policy`；也可让通用认知或联合信念策略消费该策略包的认知贡献。策略包内容指纹会进入推荐策略版本，重放时须同时提供相同的 `--extension`、`--strategy` 与 `--strategy-policy`。
 上述对照实验还会落盘 `experiments/results/strategy_comparison/report.json` 与 `summary.md`（含身份信念变体、资源估值与威胁/生存估值消融、同种子消融直接配对、技能漏斗、配对差异、逐决策策略来源/选项评分边际/认知评估理由/响应门槛判定与轨迹定位样例、预算/截断诊断及 seed 1 重放）。来源、覆盖、评分边际、评估理由与响应门槛均是策略侧估计，不是规则事实；结果只验证策略与实验工具，不代表正式强度结论。开发报告默认使用经固定种子探针校准的 `384` 阶段 / `1000` 行动预算；探针证据见 `experiments/results/strategy_comparison/budget_probe.md`，仍会用停止原因、预算利用率和截止尾段诊断暴露任何 capped 对局。
 

@@ -86,6 +86,18 @@ class MetricObservation:
     evidence: tuple[TraceLocator, ...] = ()
     unavailable_reason: str | None = None
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.unit, str) or not self.unit.strip():
+            raise ValueError("metric observation unit must be a non-empty string")
+        if self.unavailable_reason is not None and (
+            not isinstance(self.unavailable_reason, str) or not self.unavailable_reason.strip()
+        ):
+            raise ValueError("metric observation unavailable_reason must be a non-empty string")
+        if not isinstance(self.evidence, tuple) or any(
+            not isinstance(locator, TraceLocator) for locator in self.evidence
+        ):
+            raise ValueError("metric observation evidence must be a tuple of TraceLocator")
+
     @property
     def available(self) -> bool:
         return self.unavailable_reason is None
@@ -1383,21 +1395,53 @@ def analyze_traces(
         if metric.name in extensions:
             raise ValueError(f"duplicate trace metric {metric.name!r}")
         per_run: dict[str, Any] = {}
+        observations: list[MetricObservation] = []
         for document in docs:
             observation = metric.compute(document)
             if not isinstance(observation, MetricObservation):
                 raise TypeError(f"trace metric {metric.name!r} must return MetricObservation")
+            observations.append(observation)
             per_run[document.game_id] = observation.to_dict()
+        available_units = sorted(
+            {observation.unit for observation in observations if observation.available}
+        )
+        if len(available_units) > 1:
+            raise ValueError(
+                f"trace metric {metric.name!r} returned inconsistent units: {available_units}"
+            )
+        unit = available_units[0] if available_units else None
+        available = [observation for observation in observations if observation.available]
+        unavailable_reasons = Counter(
+            observation.unavailable_reason
+            for observation in observations
+            if not observation.available and observation.unavailable_reason is not None
+        )
+        numeric_values = [
+            float(observation.value)
+            for observation in available
+            if isinstance(observation.value, (int, float))
+            and not isinstance(observation.value, bool)
+            and math.isfinite(float(observation.value))
+        ]
+        numeric_summary: dict[str, float] | None = None
+        if available and len(numeric_values) == len(available):
+            numeric_summary = {
+                "sum": sum(numeric_values),
+                "mean": sum(numeric_values) / len(numeric_values),
+                "min": min(numeric_values),
+                "max": max(numeric_values),
+            }
         extensions[metric.name] = {
             "description": metric.description,
-            "unit": next(
-                (
-                    value["unit"]
-                    for value in per_run.values()
-                    if isinstance(value, dict) and value.get("available")
-                ),
-                None,
-            ),
+            "unit": unit,
+            "summary": {
+                "runs": len(observations),
+                "available_runs": len(available),
+                "unavailable_runs": len(observations) - len(available),
+                "unavailable_reasons": dict(sorted(unavailable_reasons.items())),
+                "evidence_locators": sum(len(observation.evidence) for observation in observations),
+                "numeric": numeric_summary,
+            },
             "per_run": per_run,
         }
     scenarios = sorted(str(document.scenario.get("mode", "unknown")) for document in docs)
@@ -1668,6 +1712,35 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
         lines.extend(["", "## 外部追加指标", ""])
         for name, data in report["extensions"].items():
             lines.append(f"- `{name}`：{data['description']}")
+            summary = data["summary"]
+            numeric = summary["numeric"]
+            if numeric is None:
+                value_summary = "无可用数值汇总"
+            else:
+                value_summary = (
+                    f"sum={numeric['sum']:.6g}, mean={numeric['mean']:.6g}, "
+                    f"min={numeric['min']:.6g}, max={numeric['max']:.6g}"
+                )
+            lines.append(
+                f"  - 可用 {summary['available_runs']}/{summary['runs']}；"
+                f"单位 {data['unit'] or '不可用'}；{value_summary}；"
+                f"证据定位符 {summary['evidence_locators']} 条"
+            )
+            if summary["unavailable_reasons"]:
+                lines.append(f"  - 不可用原因：{summary['unavailable_reasons']}")
+            for game_id, row in sorted(data["per_run"].items()):
+                if not row["available"]:
+                    lines.append(f"  - `{game_id}`：不可用（{row['unavailable_reason']}）")
+                    continue
+                evidence = row["evidence"]
+                locator_text = ""
+                if evidence:
+                    first = evidence[0]
+                    locator_text = (
+                        f"；证据 {len(evidence)} 条，首条 seq={first['seq']} "
+                        f"event={first['event_id']} decision={first['decision_id']}"
+                    )
+                lines.append(f"  - `{game_id}`：{row['value']} {row['unit']}{locator_text}")
     lines.extend(["", "## 限制", ""])
     lines.extend(f"- {item}" for item in report["limitations"])
     lines.append("")
