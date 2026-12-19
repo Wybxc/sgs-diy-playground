@@ -368,6 +368,26 @@
       ]
     },
     {
+      "id": "review.lose-health-floor",
+      "obligation": "timing:dying-interruption",
+      "constraint": "A lose-health event uses the same health-deduction floor as damage: one loss operation removes at most the currently exposed health and stops at zero before entering dying, rather than producing negative health and requiring extra rescue.",
+      "source_locator": "bahamut-2018.3-16 sn=118 I 失去體力事件、J 扣減體力事件",
+      "implementation": [
+        "sgs.rules.domain.player:BoundPlayer.lose_health"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_lose_health_floor.py::test_lose_health_floors_at_zero_before_entering_dying",
+        "tests/test_huang_gai.py::test_kurou_death_enters_dying_and_does_not_draw",
+        "tests/test_huang_gai.py::test_kurou_rescued_from_dying_continues_to_draw_two"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously BoundPlayer.lose_health subtracted the full requested amount without a floor. Calling an authored lose_health(3) at one health produced health -2 and entered dying at -2, contradicting the historical health-deduction rule that removes at most the exposed health and reaches zero. It now records only the reducible part, floors at zero, and then opens dying when the resulting health is nonpositive; existing Huang Gai lose-one-health paths remain unchanged.",
+      "remaining": [
+        "The distinct lose-health event sub-windows are still represented only by the shared health change plus dying entry, not the full historical event timing.",
+        "The general caller still cannot be preempted by a nested terminal event returned from resolve_dying; that broader author-handler scope remains open."
+      ]
+    },
+    {
       "id": "review.card.area-tricks",
       "obligation": "card-rule:过河拆桥",
       "constraint": "过河拆桥 and 顺手牵羊 may choose one card from the target's zones, including a public card in the judgment zone; hand cards stay hidden while equipment and judgment cards are public options. If the target dies during the nested nullification window, revalidation returns UNAVAILABLE without selecting a departed character's card.",
