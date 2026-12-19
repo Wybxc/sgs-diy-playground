@@ -745,8 +745,24 @@ async def resolve_delayed_trick_judgment(
             actor=player,
         )
         _forget_delayed_use(rules.runtime, card)
-        if settlement_is_closed(rules.runtime):
+        if settlement_is_closed(rules.runtime) or not (
+            state.players[player].alive and state.players[player].health > 0
+        ):
+            # Terminal closure or death during the discard move ends this
+            # delayed trick's remaining work: no skip is scheduled and no
+            # delayed_trick.resolved result is published for a departed owner.
             skipped = False
+            return DelayedTrickResolution(
+                card=card,
+                name=spec.name,
+                player=player,
+                judgment=judgment.id,
+                judgment_suit=judgment.suit,
+                judgment_rank=judgment.rank,
+                skipped_phase=None,
+                skipped_phase_id=None,
+                nullifications=nullifications,
+            )
         elif should_skip:
             skipped = True
             skip_phase = spec.skip_phase

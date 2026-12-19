@@ -125,6 +125,11 @@ async def run_game(
         skipped_before = len(scheduler.skipped)
         job = scheduler.next_phase()
         for skipped in scheduler.skipped[skipped_before:]:
+            member = state.players.get(skipped.player)
+            if member is None or not member.alive or member.health <= 0:
+                # A departed character no longer participates in settlement;
+                # suppress the queued skip notice instead of publishing it.
+                continue
             player_name = (
                 state.players[skipped.player].name
                 if skipped.player in state.players
