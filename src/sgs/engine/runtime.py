@@ -26,6 +26,7 @@ from sgs.contracts.trace import (
     InvocationRecord,
     InvocationStatus,
     ResolutionAction,
+    ResolutionOutcome,
     ResolutionRecord,
     RuleEffectAction,
     RuleEffectRecord,
@@ -560,10 +561,20 @@ class GameRuntime:
         frame_kind: str,
         parent: ResolutionId | None,
         action: ResolutionAction,
+        outcome: ResolutionOutcome | None = None,
     ) -> None:
         """Record one settlement-frame open or close in the shared trace."""
 
-        self._record(ResolutionRecord(self._take_seq(), resolution_id, frame_kind, parent, action))
+        self._record(
+            ResolutionRecord(
+                self._take_seq(),
+                resolution_id,
+                frame_kind,
+                parent,
+                action,
+                outcome,
+            )
+        )
 
     def record_rule_effect(
         self,

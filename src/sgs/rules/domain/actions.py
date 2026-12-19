@@ -45,6 +45,11 @@ class Action[T](ABC):
     Binding produces a separate :class:`BoundAction` tied to one execution
     scope. A pure action may be bound more than once to different games; a
     bound one has no rebind API and becomes unusable when its scope closes.
+
+    This class is an internal implementation base for trusted domain
+    primitives, not an author extension point. The interpreter executes only
+    explicitly registered implementations; authors compose public actions and
+    effects in ordinary async helpers instead of overriding ``_execute``.
     """
 
     def bind(self, ctx: RuleContext) -> BoundAction[T]:
@@ -96,6 +101,11 @@ class BoundAction[T]:
     action: Action[T]
     context: RuleContext = field(repr=False, compare=False, hash=False)
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.action, Action):
+            msg = "BoundAction needs a trusted domain Action description"
+            raise TypeError(msg)
+
     @property
     def bound(self) -> bool:
         return True
@@ -130,6 +140,9 @@ class ActionRequest[T](Effect[T]):
     _origin: object = field(default=None, repr=False, compare=False)
 
     def __post_init__(self) -> None:
+        if not isinstance(self.action, Action):
+            msg = "ActionRequest needs an Action description"
+            raise TypeError(msg)
         engine = getattr(self.context, "_engine", None)
         origin = getattr(engine, "_effect_origin", None)
         if origin is None:

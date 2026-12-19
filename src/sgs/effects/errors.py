@@ -38,6 +38,10 @@ class ExecutionClosedError(EffectRuntimeError):
     """A closed game/authority rejected an attempted operation."""
 
 
+class CleanupViolationError(EffectRuntimeError):
+    """A frame finalizer attempted to start new game semantics while closing."""
+
+
 class InvalidSelectionError(EffectRuntimeError):
     """A decision response is not valid for the offered choice."""
 

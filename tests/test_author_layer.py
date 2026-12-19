@@ -9,7 +9,6 @@ from sgs.contracts.choice import Selection, pick
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.contracts.trace import DecisionRecord, EventRecord
 from sgs.rules.authoring import (
-    Action,
     BoundAction,
     BoundPlayer,
     Damage,
@@ -24,6 +23,7 @@ from sgs.rules.authoring import (
     trigger,
 )
 from sgs.rules.domain import RuleContext, SkillContext
+from sgs.rules.domain.actions import Action
 from sgs.rules.sdk import ContentRegistry, ExtensionPackage
 from tests.helpers import ScriptedPolicy, build_runtime, drive
 

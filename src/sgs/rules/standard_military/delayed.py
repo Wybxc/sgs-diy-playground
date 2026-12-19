@@ -552,12 +552,13 @@ async def resolve_delayed_trick_judgment(
     if spec is None:
         msg = f"this slice does not implement delayed trick {face.name!r}"
         raise rules.violation(msg)
-    ledger = rules.context.card_uses
+    ledger = rules.context._card_uses_ledger()
     effect_use = _delayed_effect_use(rules, card, player)
-    with rules.context.resolutions.frame("card_effect") as frame:
-        effect = ledger.open_effect(effect_use, target=player, order=0, resolution=frame.id)
+    with (
+        rules.context._resolution_ledger().frame("card_effect") as frame,
+        ledger.effect_scope(effect_use, target=player, order=0, resolution=frame.id) as effect,
+    ):
         canceled, nullifications = await resolve_nullification(rules, effect)
-        ledger.close_effect(effect)
     if not state.players[player].alive:
         _forget_delayed_use(rules.runtime, card)
         return DelayedTrickResolution(

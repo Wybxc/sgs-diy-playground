@@ -14,11 +14,12 @@ from .core import (
     Stop,
     StopExecution,
     Terminated,
+    frame_cleanup_context,
 )
 from .errors import (
+    CleanupViolationError,
     DriverStateError,
     ExecutionClosedError,
-    FrameFinalizationError,
     InvalidYieldError,
     StepBudgetExceeded,
     UnexpectedTerminationError,
@@ -57,6 +58,7 @@ class DriverState(StrEnum):
 class _Frame:
     program: Coroutine[Any, Any, Any]
     resume_guard: ResumeGuard | None = None
+    unwind_guard: ResumeGuard | None = None
 
 
 class Driver[R]:
@@ -76,9 +78,10 @@ class Driver[R]:
         handler: EffectInterpreter,
         *,
         resume_guard: ResumeGuard | None = None,
+        unwind_guard: ResumeGuard | None = None,
         terminal_probe: Callable[[], object | None] | None = None,
     ) -> None:
-        self._frames: list[_Frame] = [_Frame(program, resume_guard)]
+        self._frames: list[_Frame] = [_Frame(program, resume_guard, unwind_guard)]
         self._handler = handler
         self._terminal_probe = terminal_probe
         self._initial_terminal = None if terminal_probe is None else terminal_probe()
@@ -177,7 +180,9 @@ class Driver[R]:
                     raise
 
                 if isinstance(result, Delegate):
-                    self._frames.append(_Frame(result.program, result.resume_guard))
+                    self._frames.append(
+                        _Frame(result.program, result.resume_guard, result.unwind_guard)
+                    )
                     answer = None
                 elif isinstance(result, Stop):
                     return self._terminated(result.value)
@@ -235,7 +240,8 @@ class Driver[R]:
         if self._state in {DriverState.CLOSED, DriverState.TERMINATED}:
             return
         if self._state is DriverState.READY:
-            self._frames[0].program.close()
+            self._close_frame(self._frames[0])
+            self._frames.clear()
         else:
             self._close_frames_after_terminal()
         self._state = DriverState.CLOSED
@@ -249,28 +255,21 @@ class Driver[R]:
 
         for frame in reversed(self._frames):
             try:
-                self._close_suppressing_post_terminal_awaits(frame)
+                self._close_frame(frame)
             except BaseException as finalizer:
                 detail = f"{type(finalizer).__name__}: {finalizer}"
                 original.add_note(f"frame finalizer also failed: {detail}")
         self._frames.clear()
 
     def _close_frames_after_terminal(self) -> None:
-        """Close all suspended frames, allowing only finalizer bookkeeping.
-
-        A ``finally`` that awaits another effect yields during ``close()``.
-        Python reports that attempted yield as ``RuntimeError``; the driver
-        closes the frame once more without interpreting that effect. Real
-        finalizer failures still propagate instead of being mistaken for a
-        successful terminal outcome.
-        """
+        """Close all suspended frames without allowing new game semantics."""
 
         frames = list(reversed(self._frames))
         self._frames.clear()
         failure: BaseException | None = None
         for frame in frames:
             try:
-                self._close_suppressing_post_terminal_awaits(frame)
+                self._close_frame(frame)
             except BaseException as error:
                 if failure is None:
                     failure = error
@@ -282,21 +281,24 @@ class Driver[R]:
             raise failure
 
     @staticmethod
-    def _close_suppressing_post_terminal_awaits(frame: _Frame) -> None:
-        for _ in range(100):
-            try:
-                frame.program.close()
-                return
-            except (ExecutionClosedError, StopExecution):
-                # A finalizer tried to cross a closed mutation boundary; the
-                # frame has been terminated and no further effect was run.
-                return
-            except RuntimeError as error:
-                text = str(error)
-                if text.endswith("ignored GeneratorExit"):
-                    continue
-                raise FrameFinalizationError(str(error)) from error
-        raise FrameFinalizationError("frame kept yielding while being closed")
+    def _close_frame(frame: _Frame) -> None:
+        """Close one frame in explicit cleanup mode.
+
+        ``Effect.__await__`` refuses new awaits while the cleanup context is
+        active, and the frame's unwind guard denies kernel mutations. Structural
+        cleanup, record closure and resource release remain available. Forbidden
+        cleanup activity is absorbed here; real finalizer exceptions propagate.
+        """
+
+        try:
+            with frame_cleanup_context():
+                if frame.unwind_guard is None:
+                    frame.program.close()
+                else:
+                    with frame.unwind_guard():
+                        frame.program.close()
+        except (CleanupViolationError, ExecutionClosedError, StopExecution):
+            return
 
 
 def run[R](
@@ -305,6 +307,7 @@ def run[R](
     *,
     max_steps: int | None = None,
     resume_guard: ResumeGuard | None = None,
+    unwind_guard: ResumeGuard | None = None,
     terminal_probe: Callable[[], object | None] | None = None,
 ) -> R:
     """Drive ``program`` with ``handler`` until it returns or raises."""
@@ -313,6 +316,7 @@ def run[R](
         program,
         handler,
         resume_guard=resume_guard,
+        unwind_guard=unwind_guard,
         terminal_probe=terminal_probe,
     ).run(max_steps=max_steps)
 
@@ -323,6 +327,7 @@ def run_outcome[R](
     *,
     max_steps: int | None = None,
     resume_guard: ResumeGuard | None = None,
+    unwind_guard: ResumeGuard | None = None,
     terminal_probe: Callable[[], object | None] | None = None,
 ) -> Completed[R] | Terminated[Any]:
     """Drive a program and retain a normal terminal outcome as data."""
@@ -331,5 +336,6 @@ def run_outcome[R](
         program,
         handler,
         resume_guard=resume_guard,
+        unwind_guard=unwind_guard,
         terminal_probe=terminal_probe,
     ).run_outcome(max_steps=max_steps)

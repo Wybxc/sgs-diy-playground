@@ -101,6 +101,7 @@ from sgs.rules.domain import (
     describe,
     open_committed_use,
 )
+from sgs.rules.domain.cardplay import _trusted_commit_hook
 from sgs.rules.domain.rulequery import RuleQuery
 
 from .armor import BaguaJudgment
@@ -1071,7 +1072,11 @@ class SlashCardRule:
             if track_wine and wine_bonus:
                 _set_usage_mark(rules, user, "wine_pending", 0)
 
-        charge = charge_commit if track_use_limit or (track_wine and wine_bonus) else None
+        charge = (
+            _trusted_commit_hook(charge_commit)
+            if track_use_limit or (track_wine and wine_bonus)
+            else None
+        )
         if len(request.targets) > 1:
             return MultiTargetSlashUsePlan(
                 rules=rules,
@@ -1184,7 +1189,7 @@ class WineCardRule:
             _set_usage_mark(rules, user, "wine_used", _usage_mark(rules, user, "wine_used") + 1)
             _set_usage_mark(rules, user, "wine_pending", rules._state.turn_number + 1)
 
-        return WineUsePlan(rules, request, card, charge_commit)
+        return WineUsePlan(rules, request, card, _trusted_commit_hook(charge_commit))
 
 
 WINE_CARD_RULE = WineCardRule()

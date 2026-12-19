@@ -18,7 +18,7 @@ from collections.abc import Generator
 from contextlib import contextmanager
 from typing import NoReturn
 
-from sgs.effects import ExecutionClosedError, StopExecution
+from sgs.effects import CleanupViolationError, ExecutionClosedError, StopExecution
 
 _NO_TERMINAL = object()
 
@@ -28,11 +28,12 @@ class UnmediatedMutationError(RuntimeError):
 
 
 class RuntimeAuthority:
-    __slots__ = ("_active_depth", "_terminal", "_trusted_depth")
+    __slots__ = ("_active_depth", "_terminal", "_trusted_depth", "_unwinding_depth")
 
     def __init__(self) -> None:
         self._active_depth = 0
         self._trusted_depth = 0
+        self._unwinding_depth = 0
         self._terminal: object = _NO_TERMINAL
 
     @property
@@ -64,11 +65,30 @@ class RuntimeAuthority:
             self._trusted_depth = saved_trusted
             self._active_depth -= 1
 
+    @contextmanager
+    def unwind_guard(self) -> Generator[None]:
+        """Forbid new game semantics while driver frames are being closed."""
+
+        self._unwinding_depth += 1
+        try:
+            yield
+        finally:
+            self._unwinding_depth -= 1
+
     def ensure_not_terminal(self) -> None:
+        if self._unwinding_depth > 0:
+            msg = "game state mutation attempted while execution frames are unwinding"
+            raise CleanupViolationError(msg)
         if self._terminal is not _NO_TERMINAL:
             raise ExecutionClosedError("game execution is already terminated")
 
     def require_mutation(self, operation: str) -> None:
+        if self._unwinding_depth > 0:
+            msg = (
+                f"{operation} attempted during frame cleanup; finalizers cannot start "
+                "new game operations"
+            )
+            raise CleanupViolationError(msg)
         if self._terminal is not _NO_TERMINAL:
             raise ExecutionClosedError("game execution is already terminated")
         if self._active_depth > 0 and self._trusted_depth == 0:

@@ -1,7 +1,6 @@
 """Three-Kingdoms-Kill domain operations for trusted rule and general authors."""
 
 from .actions import (
-    Action,
     ActionOption,
     BoundAction,
     DealDamage,
@@ -32,6 +31,7 @@ from .cardrequest import (
 from .cards import RED_SUITS, SUIT_SYMBOLS, Suit, describe, is_red
 from .carduse import (
     CardEffect,
+    CardEffectStatus,
     CardUse,
     CardUseLedger,
     CardUseSettlement,
@@ -100,7 +100,6 @@ __all__ = [
     "PHASE_START",
     "RED_SUITS",
     "SUIT_SYMBOLS",
-    "Action",
     "ActionOption",
     "AtLeast",
     "AtMost",
@@ -109,6 +108,7 @@ __all__ = [
     "BoundPlayer",
     "CapabilityCategory",
     "CardEffect",
+    "CardEffectStatus",
     "CardOperation",
     "CardRequest",
     "CardResponseOffer",

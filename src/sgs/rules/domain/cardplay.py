@@ -51,6 +51,31 @@ _PROVIDER_ARGUMENT = {
 }
 _OWNED_MATERIAL_ZONES = frozenset({ZoneKind.HAND, ZoneKind.EQUIPMENT})
 _UNISSUED_COMMIT_AUTHORIZATION = object()
+_TRUSTED_COMMIT_HOOK_TOKEN = object()
+
+
+class TrustedCommitHook:
+    """Rule-pack-owned synchronous commit hook with explicit kernel permission."""
+
+    __slots__ = ("_callback",)
+
+    def __init__(self, callback: Callable[[], None], *, _token: object) -> None:
+        if _token is not _TRUSTED_COMMIT_HOOK_TOKEN:
+            msg = "trusted commit hooks are internal to the selected rule pack"
+            raise TypeError(msg)
+        if not callable(callback):
+            msg = "trusted commit hook callback must be callable"
+            raise TypeError(msg)
+        self._callback = callback
+
+    def __call__(self) -> None:
+        self._callback()
+
+
+def _trusted_commit_hook(callback: Callable[[], None]) -> TrustedCommitHook:
+    """Internal factory for trusted rule-pack commit bookkeeping."""
+
+    return TrustedCommitHook(callback, _token=_TRUSTED_COMMIT_HOOK_TOKEN)
 
 
 @dataclass(frozen=True, slots=True)
@@ -191,11 +216,12 @@ class CommitCard(Action["CommittedCard"]):
     the same offer must be produced by the provider for this operation. A
     failed check does not move any material, write state or emit an event.
 
-    ``on_commit`` is an optional synchronous commit-point hook. Execution
-    moves the materials, runs the hook, and only then dispatches
-    ``cards_moved`` and ``card_committed``, so rule bookkeeping (usage counts,
-    armed-card consumption) is already visible when any trigger window opens.
-    The hook is not part of equality or description and is not serialized.
+    ``on_commit`` is an optional synchronous commit-point observer. Ordinary
+    callables run without kernel mutation authority; internal rule-pack
+    bookkeeping hooks must be explicitly wrapped as :class:`TrustedCommitHook`
+    by the domain package. Execution moves the materials, runs the hook, and
+    only then dispatches ``cards_moved`` and ``card_committed``. The hook is
+    not part of equality or description and is not serialized.
     """
 
     player: PlayerId
@@ -286,7 +312,11 @@ class CommitCard(Action["CommittedCard"]):
             self.materials, destination, reason=self.reason, placement="append"
         )
         if self.on_commit is not None:
-            self.on_commit()
+            if isinstance(self.on_commit, TrustedCommitHook):
+                self.on_commit()
+            else:
+                with engine._authority.untrusted_guard():
+                    self.on_commit()
         await engine.dispatch_card_move(
             moves,
             destination,

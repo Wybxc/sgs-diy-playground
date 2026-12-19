@@ -7,6 +7,7 @@ import pytest
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, ResolutionId
 from sgs.contracts.trace import EventRecord, ResolutionRecord
 from sgs.rules.domain import (
+    CardEffectStatus,
     CardOperation,
     LogicalCard,
     RuleContext,
@@ -95,7 +96,7 @@ def test_settle_card_use_rejects_before_opening_frame_or_ledger_identity() -> No
         context.card_uses.use(CardUseId(1))
 
 
-def test_effect_context_closes_normally_but_leaves_pending_after_failure() -> None:
+def test_effect_context_closes_as_settled_or_aborted_without_pending_leak() -> None:
     runtime, _basic, _recorder, ids = _runtime({1: (PEACH, PEACH), 2: ()})
     context = RuleContext.wrap(runtime)
     runtime.state.players[P1].health = 3
@@ -115,10 +116,12 @@ def test_effect_context_closes_normally_but_leaves_pending_after_failure() -> No
                 observed.append(effect.id)
                 assert context.card_uses.is_pending(effect)
             assert not context.card_uses.is_pending(effect)
+            assert context.card_uses.effect_status(effect) is CardEffectStatus.SETTLED
 
     drive(runtime, normal())
     assert observed == [CardEffectId(1)]
     assert context.resolutions.stack == ()
+    assert context.resolutions.outcome(ResolutionId(2)) == "settled"
 
     async def failing() -> None:
         async with settle_card_use(
@@ -137,8 +140,45 @@ def test_effect_context_closes_normally_but_leaves_pending_after_failure() -> No
         drive(runtime, failing())
     assert observed == [CardEffectId(1), CardEffectId(2)]
     effect_id = observed[-1]
-    assert context.card_uses.is_pending(context.card_uses.effect(effect_id))
+    aborted = context.card_uses.effect(effect_id)
+    assert not context.card_uses.is_pending(aborted)
+    assert context.card_uses.effect_status(aborted) is CardEffectStatus.ABORTED
     assert context.resolutions.stack == ()
+    assert context.resolutions.outcome(ResolutionId(4)) == "aborted"
+
+
+def test_effect_context_marks_terminal_interruption_and_stays_unmatchable() -> None:
+    runtime, _basic, _recorder, ids = _runtime({1: (PEACH,), 2: ()})
+    context = RuleContext.wrap(runtime)
+    runtime.state.players[P1].health = 3
+    peach = ids[1][0]
+
+    async def terminating() -> str:
+        async with settle_card_use(
+            context,
+            player=P1,
+            name=PEACH,
+            materials=(peach,),
+            targets=(P1,),
+            reason="test/terminal-effect",
+        ) as settlement:
+            with settlement.effect(target=P1) as effect:
+                await runtime.terminate_effect("terminal-test")
+                raise AssertionError(f"terminal must not resume past {effect!r}")
+        raise AssertionError("terminal must not resume settlement")
+
+    assert drive(runtime, terminating()) == "terminal-test"
+    effect = context.card_uses.effect(CardEffectId(1))
+    assert not context.card_uses.is_pending(effect)
+    assert context.card_uses.effect_status(effect) is CardEffectStatus.TERMINATED
+    assert context.resolutions.stack == ()
+    assert context.resolutions.outcome(ResolutionId(2)) == "terminated"
+    assert context.resolutions.outcome(ResolutionId(1)) == "terminated"
+    with pytest.raises(ValueError, match="not pending"):
+        context.card_uses.open_effect(
+            context.card_uses.use(CardUseId(1)),
+            target_effect=effect.id,
+        )
 
 
 def test_open_committed_use_wraps_existing_commit_and_manages_effects() -> None:
@@ -162,6 +202,7 @@ def test_open_committed_use_wraps_existing_commit_and_manages_effects() -> None:
         assert settlement.effects == [effect]
     assert context.resolutions.stack == ()
     assert context.card_uses.use(CardUseId(1)) == settlement.use
+    assert context.resolutions.outcome(ResolutionId(1)) == "settled"
 
 
 def test_open_virtual_use_requires_generated_material_less_logical_card() -> None:

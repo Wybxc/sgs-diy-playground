@@ -12,7 +12,6 @@ from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import DecisionRecord, EventRecord
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.authoring import (
-    Action,
     BoundAction,
     BoundPlayer,
     DamageEditor,
@@ -26,6 +25,7 @@ from sgs.rules.authoring import (
     trigger,
 )
 from sgs.rules.domain import RuleContext
+from sgs.rules.domain.actions import Action
 from sgs.rules.fixture.cards import fixture_deck
 from sgs.rules.sdk import ContentBundle, ContentRegistry, ExtensionPackage
 from sgs.trace.serde import option_from_dict, option_to_dict, record_from_dict, record_to_dict

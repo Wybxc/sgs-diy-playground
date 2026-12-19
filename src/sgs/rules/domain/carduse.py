@@ -19,6 +19,7 @@ from __future__ import annotations
 from collections.abc import AsyncGenerator, Callable, Generator
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, field
+from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from sgs.contracts.ids import (
@@ -30,6 +31,7 @@ from sgs.contracts.ids import (
     ResolutionId,
     SkillId,
 )
+from sgs.effects import StopExecution
 from sgs.engine.state import ZoneKind, ZoneRef
 
 from .cardplay import CardOperation, CommitCard, CommittedCard, LogicalCard
@@ -78,6 +80,21 @@ class CardEffect:
     resolution: ResolutionId | None = None
 
 
+class CardEffectStatus(StrEnum):
+    """Lifecycle state of one opened card effect in the session ledger.
+
+    ``PENDING`` means the effect can still participate in settlement (for
+    example as a nullification target). ``SETTLED`` is normal close regardless
+    of domain result such as nullification; ``TERMINATED`` is normal terminal
+    absorption; ``ABORTED`` is failure or cancellation interruption.
+    """
+
+    PENDING = "pending"
+    SETTLED = "settled"
+    TERMINATED = "terminated"
+    ABORTED = "aborted"
+
+
 @dataclass(frozen=True, slots=True)
 class CommitAuthorization:
     """One session-issued commit instance, before or after its one-shot use."""
@@ -102,12 +119,19 @@ class VirtualUseAuthorization:
 class CardUseLedger:
     """Per-runtime allocator and pending-effect registry for card uses."""
 
-    def __init__(self, *, owner_token: object | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        owner_token: object | None = None,
+        terminal_probe: Callable[[], bool] | None = None,
+    ) -> None:
         self._owner_token = owner_token
+        self._terminal_probe = terminal_probe
         self._next_use = 0
         self._next_effect = 0
         self._uses: dict[CardUseId, CardUse] = {}
         self._effects: dict[CardEffectId, CardEffect] = {}
+        self._effect_status: dict[CardEffectId, CardEffectStatus] = {}
         self._pending: set[CardEffectId] = set()
         self._commit_authorizations: dict[object, CommitAuthorization] = {}
         self._commit_event_tokens: dict[EventId, object] = {}
@@ -304,16 +328,60 @@ class CardUseLedger:
             CardEffectId(self._next_effect), use.id, target, order, target_effect, resolution
         )
         self._effects[effect.id] = effect
+        self._effect_status[effect.id] = CardEffectStatus.PENDING
         self._pending.add(effect.id)
         return effect
 
-    def close_effect(self, effect: CardEffect) -> None:
-        """Mark a pending effect as settled; it can no longer be targeted."""
+    def close_effect(
+        self,
+        effect: CardEffect,
+        *,
+        status: CardEffectStatus = CardEffectStatus.SETTLED,
+    ) -> None:
+        """Close one pending effect with its honest lifecycle outcome."""
 
         if effect.id not in self._pending or self._effects.get(effect.id) != effect:
             msg = f"card effect {effect.id!r} is not pending in this ledger"
             raise ValueError(msg)
+        if not isinstance(status, CardEffectStatus) or status is CardEffectStatus.PENDING:
+            msg = f"invalid card-effect close status {status!r}"
+            raise ValueError(msg)
         self._pending.discard(effect.id)
+        self._effect_status[effect.id] = status
+
+    @contextmanager
+    def effect_scope(
+        self,
+        use: CardUse,
+        *,
+        target: PlayerId | None = None,
+        order: int = 0,
+        target_effect: CardEffectId | None = None,
+        resolution: ResolutionId | None = None,
+    ) -> Generator[CardEffect, None, None]:
+        """Open one effect and close it with normal/terminal/abort lifecycle."""
+
+        effect = self.open_effect(
+            use,
+            target=target,
+            order=order,
+            target_effect=target_effect,
+            resolution=resolution,
+        )
+        try:
+            yield effect
+        except BaseException as error:
+            if self.is_pending(effect):
+                status = (
+                    CardEffectStatus.TERMINATED
+                    if isinstance(error, StopExecution)
+                    or (self._terminal_probe is not None and self._terminal_probe())
+                    else CardEffectStatus.ABORTED
+                )
+                self.close_effect(effect, status=status)
+            raise
+        else:
+            self.close_effect(effect, status=CardEffectStatus.SETTLED)
 
     def bind_commit(self, committed: CommittedCard, use: CardUse) -> None:
         """Associate one authorized commit with its sole CardUse identity."""
@@ -383,7 +451,17 @@ class CardUseLedger:
             raise ValueError(msg) from None
 
     def is_pending(self, effect: CardEffect) -> bool:
-        return effect.id in self._pending and self._effects.get(effect.id) == effect
+        return (
+            effect.id in self._pending
+            and self._effects.get(effect.id) == effect
+            and self._effect_status.get(effect.id) is CardEffectStatus.PENDING
+        )
+
+    def effect_status(self, effect: CardEffect) -> CardEffectStatus:
+        if self._effects.get(effect.id) != effect:
+            msg = f"card effect {effect.id!r} is not registered in this ledger"
+            raise ValueError(msg)
+        return self._effect_status[effect.id]
 
     def use(self, use_id: CardUseId) -> CardUse:
         try:
@@ -440,22 +518,19 @@ class CardUseSettlement:
         code behavior for failed settlement attempts.
         """
 
-        ledger = self.context.card_uses
-        with self.context.resolutions.frame("card_effect") as frame:
-            effect = ledger.open_effect(
+        ledger = self.context._card_uses_ledger()
+        with (
+            self.context._resolution_ledger().frame("card_effect") as frame,
+            ledger.effect_scope(
                 self.use,
                 target=target,
                 order=order,
                 target_effect=target_effect,
                 resolution=frame.id,
-            )
+            ) as effect,
+        ):
             self.effects.append(effect)
-            try:
-                yield effect
-            except BaseException:
-                raise
-            else:
-                ledger.close_effect(effect)
+            yield effect
 
 
 @contextmanager
@@ -575,6 +650,7 @@ async def settle_card_use(
 
 __all__ = [
     "CardEffect",
+    "CardEffectStatus",
     "CardUse",
     "CardUseLedger",
     "CardUseSettlement",

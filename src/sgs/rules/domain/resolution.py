@@ -22,6 +22,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
 from sgs.contracts.ids import ResolutionId
+from sgs.contracts.trace import ResolutionOutcome
+from sgs.effects import StopExecution
 
 if TYPE_CHECKING:
     from sgs.engine.runtime import GameRuntime
@@ -37,7 +39,7 @@ class Resolution:
 
 
 ResolutionEvent = Literal["opened", "closed"]
-ResolutionObserver = Callable[[Resolution, ResolutionEvent], None]
+ResolutionObserver = Callable[[Resolution, ResolutionEvent, ResolutionOutcome | None], None]
 
 
 class ResolutionLedger:
@@ -48,11 +50,18 @@ class ResolutionLedger:
     shared trace. Standalone ledgers without an observer behave identically.
     """
 
-    def __init__(self, observer: ResolutionObserver | None = None) -> None:
+    def __init__(
+        self,
+        observer: ResolutionObserver | None = None,
+        *,
+        terminal_probe: Callable[[], bool] | None = None,
+    ) -> None:
         self._next = 0
         self._stack: list[Resolution] = []
         self._records: dict[ResolutionId, Resolution] = {}
+        self._outcomes: dict[ResolutionId, ResolutionOutcome] = {}
         self._observer = observer
+        self._terminal_probe = terminal_probe
 
     def open(self, kind: str) -> Resolution:
         """Open a child frame of the currently active frame (if any)."""
@@ -66,10 +75,10 @@ class ResolutionLedger:
         self._records[resolution.id] = resolution
         self._stack.append(resolution)
         if self._observer is not None:
-            self._observer(resolution, "opened")
+            self._observer(resolution, "opened", None)
         return resolution
 
-    def close(self, resolution: Resolution) -> None:
+    def close(self, resolution: Resolution, *, outcome: ResolutionOutcome = "settled") -> None:
         """Close the frame that is currently the stack top."""
 
         if not isinstance(resolution, Resolution):
@@ -78,19 +87,34 @@ class ResolutionLedger:
         if not self._stack or self._stack[-1] != resolution:
             msg = f"resolution {resolution.id!r} is not the active top frame"
             raise ValueError(msg)
+        if outcome not in {"settled", "terminated", "aborted"}:
+            msg = f"unknown resolution outcome {outcome!r}"
+            raise ValueError(msg)
         self._stack.pop()
+        self._outcomes[resolution.id] = outcome
         if self._observer is not None:
-            self._observer(resolution, "closed")
+            self._observer(resolution, "closed", outcome)
 
     @contextmanager
     def frame(self, kind: str) -> Generator[Resolution]:
         """Open ``kind`` for the duration of a ``with`` block, closing on exit."""
 
         resolution = self.open(kind)
+        outcome: ResolutionOutcome = "settled"
         try:
             yield resolution
+        except StopExecution:
+            outcome = "terminated"
+            raise
+        except BaseException:
+            outcome = (
+                "terminated"
+                if self._terminal_probe is not None and self._terminal_probe()
+                else "aborted"
+            )
+            raise
         finally:
-            self.close(resolution)
+            self.close(resolution, outcome=outcome)
 
     @property
     def current(self) -> Resolution | None:
@@ -109,6 +133,12 @@ class ResolutionLedger:
 
     def is_active(self, resolution_id: ResolutionId) -> bool:
         return any(frame.id == resolution_id for frame in self._stack)
+
+    def outcome(self, resolution_id: ResolutionId) -> ResolutionOutcome | None:
+        """Return this frame's close outcome, or ``None`` while still active."""
+
+        self.get(resolution_id)
+        return self._outcomes.get(resolution_id)
 
     def ancestors(self, resolution_id: ResolutionId) -> tuple[Resolution, ...]:
         """Return root-to-immediate-parent frames for ``resolution_id``."""

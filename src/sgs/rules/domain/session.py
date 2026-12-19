@@ -42,11 +42,15 @@ class RuleSession:
     def __init__(self, runtime: GameRuntime, profile: ContextProfiles) -> None:
         self.runtime = runtime
         self.profile = profile
-        self.card_uses = CardUseLedger(owner_token=runtime._effect_origin)
+        self.card_uses = CardUseLedger(
+            owner_token=runtime._effect_origin,
+            terminal_probe=lambda: runtime.terminal is not None,
+        )
         self.resolutions = ResolutionLedger(
-            lambda resolution, action: runtime.record_resolution_frame(
-                resolution.id, resolution.kind, resolution.parent, action
-            )
+            lambda resolution, action, outcome: runtime.record_resolution_frame(
+                resolution.id, resolution.kind, resolution.parent, action, outcome
+            ),
+            terminal_probe=lambda: runtime.terminal is not None,
         )
 
         def observe_rule_effect(effect: RuleEffect, action: RuleEffectAction) -> None:

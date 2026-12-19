@@ -3,10 +3,13 @@
 The primary declarations are named ``Skill`` objects and bound-self methods;
 standalone decorators remain single-capability shorthand. Unified
 ``SelectionSpec`` spaces cover generic values and owned cards in this slice.
-Explicit SkillContext/RuleContext remain low-level domain tools, not method
-parameters or authoring-facade exports. Selectors of other domain collections,
-relational/dependent spaces, RuleQuery and full lifecycle/cost abstractions
-remain proposals in ``docs/proposals`` until real, tested implementations exist.
+Concrete domain actions and ``BoundAction`` are values offered to choices;
+``Action`` is not an author extension point—compose public operations in async
+helpers or bound-self methods instead. Explicit SkillContext/RuleContext remain
+low-level domain tools, not method parameters or authoring-facade exports.
+Selectors of other domain collections, relational/dependent spaces, RuleQuery
+and full lifecycle/cost abstractions remain proposals in ``docs/proposals``
+until real, tested implementations exist.
 """
 
 from sgs.rules.domain import (
@@ -15,7 +18,6 @@ from sgs.rules.domain import (
     DAMAGE_BEFORE,
     PHASE_END,
     PHASE_START,
-    Action,
     ActionOption,
     AtLeast,
     AtMost,
@@ -75,7 +77,6 @@ __all__ = [
     "DAMAGE_BEFORE",
     "PHASE_END",
     "PHASE_START",
-    "Action",
     "ActionOption",
     "AtLeast",
     "AtMost",

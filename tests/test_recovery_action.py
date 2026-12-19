@@ -8,7 +8,6 @@ import pytest
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.contracts.trace import EventRecord, InvocationRecord, StateRecord
 from sgs.rules.authoring import (
-    Action,
     BoundAction,
     BoundPlayer,
     InvocationClosedError,
@@ -18,6 +17,7 @@ from sgs.rules.authoring import (
     RuleViolation,
 )
 from sgs.rules.domain import RuleContext, SkillContext
+from sgs.rules.domain.actions import Action
 from sgs.rules.fixture.constants import WUSHENG
 from tests.helpers import build_runtime, drive
 

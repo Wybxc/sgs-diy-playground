@@ -18,7 +18,7 @@ from .ids import (
     SkillId,
 )
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 Json = Any
 StatePathSegment = str | int
 StatePath = tuple[StatePathSegment, ...]
@@ -139,6 +139,7 @@ class InvocationRecord:
 
 
 ResolutionAction = Literal["opened", "closed"]
+ResolutionOutcome = Literal["settled", "terminated", "aborted"]
 
 
 @dataclass(frozen=True)
@@ -148,7 +149,9 @@ class ResolutionRecord:
     ``frame_kind`` is the caller-supplied resolution kind (for example
     ``card_use`` or ``damage``); ``parent`` is the active enclosing frame id at
     open time. Closing records repeat the frame identity so a reader can pair
-    opens and closes without consulting the runtime ledger.
+    opens and closes without consulting the runtime ledger. ``outcome`` is
+    ``None`` on open and records whether the closed frame exited normally,
+    was absorbed by a normal terminal, or was aborted by failure/cancellation.
     """
 
     seq: int
@@ -156,6 +159,7 @@ class ResolutionRecord:
     frame_kind: str
     parent: ResolutionId | None
     action: ResolutionAction
+    outcome: ResolutionOutcome | None = None
     kind: Literal["resolution"] = "resolution"
 
 

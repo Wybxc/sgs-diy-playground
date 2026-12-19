@@ -181,7 +181,7 @@ def test_basic_slash_carries_resolution_frames_and_leaves_stack_empty() -> None:
     assert basic.context.resolutions is resolutions
 
 
-def test_duel_forged_response_unwinds_frames_while_effect_stays_pending() -> None:
+def test_duel_forged_response_unwinds_frames_and_marks_effect_aborted() -> None:
     runtime, rules, _recorder, ids, responder = _responder_runtime({1: (DUEL,), 2: (SLASH,)})
     duel = ids[1][0]
     responder.duel_script.extend([(P2, FORGED)])
@@ -193,8 +193,11 @@ def test_duel_forged_response_unwinds_frames_while_effect_stays_pending() -> Non
     resolutions = rules.context.resolutions
     ledger = rules.context.card_uses
     assert resolutions.stack == ()
+    assert resolutions.outcome(ResolutionId(1)) == "aborted"
+    assert resolutions.outcome(ResolutionId(2)) == "aborted"
     assert ledger.use(CardUseId(1)).resolution == ResolutionId(1)
     assert ledger.effect(CardEffectId(1)).resolution == ResolutionId(2)
+    assert not ledger.is_pending(ledger.effect(CardEffectId(1)))
     assert resolutions.get(ResolutionId(1)).kind == "card_use"
     assert resolutions.get(ResolutionId(2)).parent == ResolutionId(1)
 
@@ -394,10 +397,11 @@ def test_resolution_frames_are_recorded_in_trace_with_open_close_order() -> None
         outcome=None,
     )
     raw = document_to_dict(document)
-    assert raw["schema_version"] == SCHEMA_VERSION == 8
+    assert raw["schema_version"] == SCHEMA_VERSION == 9
     restored = document_from_dict(json.loads(json.dumps(raw)))
     assert restored == document
     assert restored.resolutions == tuple(records)
+    assert [record.outcome for record in records if record.action == "closed"] == ["settled"] * 7
 
 
 def test_failed_settlement_closes_recorded_resolution_frames() -> None:
@@ -410,9 +414,12 @@ def test_failed_settlement_closes_recorded_resolution_frames() -> None:
         drive(runtime, rules.use_duel(P1, duel, P2))
 
     records = [record for record in recorder.records if isinstance(record, ResolutionRecord)]
-    assert [(record.action, record.resolution_id, record.frame_kind) for record in records] == [
-        ("opened", ResolutionId(1), "card_use"),
-        ("opened", ResolutionId(2), "card_effect"),
-        ("closed", ResolutionId(2), "card_effect"),
-        ("closed", ResolutionId(1), "card_use"),
+    assert [
+        (record.action, record.resolution_id, record.frame_kind, record.outcome)
+        for record in records
+    ] == [
+        ("opened", ResolutionId(1), "card_use", None),
+        ("opened", ResolutionId(2), "card_effect", None),
+        ("closed", ResolutionId(2), "card_effect", "aborted"),
+        ("closed", ResolutionId(1), "card_use", "aborted"),
     ]

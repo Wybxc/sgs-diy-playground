@@ -19,6 +19,7 @@ from .driver import (
 )
 from .errors import (
     ChoiceUnavailableError,
+    CleanupViolationError,
     DriverStateError,
     EffectRuntimeError,
     ExecutionClosedError,
@@ -32,6 +33,7 @@ from .errors import (
 
 __all__ = [
     "ChoiceUnavailableError",
+    "CleanupViolationError",
     "Completed",
     "Delegate",
     "Driver",

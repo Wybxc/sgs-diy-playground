@@ -1,9 +1,25 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Coroutine, Generator
-from contextlib import AbstractContextManager
+from contextlib import AbstractContextManager, contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any
+
+from .errors import CleanupViolationError
+
+_closing_frames: ContextVar[int] = ContextVar("sgs_closing_effect_frames", default=0)
+
+
+@contextmanager
+def frame_cleanup_context() -> Generator[None]:
+    """Mark that a driver is closing coroutine frames, not resuming them."""
+
+    token = _closing_frames.set(_closing_frames.get() + 1)
+    try:
+        yield
+    finally:
+        _closing_frames.reset(token)
 
 
 class Effect[T]:
@@ -16,6 +32,9 @@ class Effect[T]:
     __slots__ = ()
 
     def __await__(self) -> Generator[Effect[T], T, T]:
+        if _closing_frames.get() > 0:
+            msg = "cannot await an Effect while its driver frame is being closed"
+            raise CleanupViolationError(msg)
         answer = yield self
         return answer
 
@@ -41,6 +60,7 @@ class Delegate[T]:
 
     program: Coroutine[Any, Any, T]
     resume_guard: ResumeGuard | None = None
+    unwind_guard: ResumeGuard | None = None
 
 
 @dataclass(frozen=True, slots=True)

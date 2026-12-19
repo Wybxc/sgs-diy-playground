@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from sgs.contracts.ids import CardEffectId, CardUseId, ResolutionId
 
-    from .carduse import CardEffect, CardUse, CardUseLedger
+    from .carduse import CardEffect, CardEffectStatus, CardUse, CardUseLedger
     from .resolution import Resolution, ResolutionLedger
 
 
@@ -27,6 +27,9 @@ class ReadOnlyCardUseView:
 
     def is_pending(self, effect: CardEffect) -> bool:
         return self._ledger.is_pending(effect)
+
+    def effect_status(self, effect: CardEffect) -> CardEffectStatus:
+        return self._ledger.effect_status(effect)
 
 
 class ReadOnlyResolutionView:

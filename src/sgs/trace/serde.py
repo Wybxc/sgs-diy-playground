@@ -214,6 +214,7 @@ def record_to_dict(record: TraceRecord) -> dict[str, Any]:
             "frame_kind": record.frame_kind,
             "parent": None if record.parent is None else int(record.parent),
             "action": record.action,
+            "outcome": record.outcome,
         }
     if isinstance(record, RuleEffectRecord):
         return base | {
@@ -334,12 +335,24 @@ def record_from_dict(data: dict[str, Any]) -> TraceRecord:
         if action not in {"opened", "closed"}:
             msg = f"unknown resolution action {action!r}"
             raise ValueError(msg)
+        raw_outcome = data.get("outcome")
+        if action == "opened":
+            if raw_outcome is not None:
+                msg = "opened resolution records must not declare an outcome"
+                raise ValueError(msg)
+            outcome = None
+        else:
+            if raw_outcome not in {"settled", "terminated", "aborted"}:
+                msg = f"unknown resolution outcome {raw_outcome!r}"
+                raise ValueError(msg)
+            outcome = raw_outcome
         return ResolutionRecord(
             seq=seq,
             resolution_id=ResolutionId(int(data["resolution_id"])),
             frame_kind=str(data["frame_kind"]),
             parent=None if data["parent"] is None else ResolutionId(int(data["parent"])),
             action=action,
+            outcome=outcome,
         )
     if kind == "rule_effect":
         action = str(data["action"])

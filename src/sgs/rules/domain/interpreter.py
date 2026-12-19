@@ -50,11 +50,32 @@ from sgs.engine.effects import (
 from sgs.engine.errors import InvalidEffectOrigin
 from sgs.engine.runtime import GameRuntime
 
-from .actions import ActionRequest, BoundAction
+from .actions import (
+    ActionRequest,
+    BoundAction,
+    DealDamage,
+    DiscardHandCards,
+    DiscardSelectedCards,
+    DrawCards,
+    Judge,
+    RecoverHealth,
+)
 from .cardplay import CommitCard, CommittedCard
 from .effects import ApplyRuleEffect, RevokeRuleEffect, SignalRuleEventEffect
 from .errors import RuleViolation
 from .ruleeffects import rule_effect_ledger
+
+_TRUSTED_ACTION_TYPES = frozenset(
+    {
+        DealDamage,
+        DiscardHandCards,
+        DiscardSelectedCards,
+        DrawCards,
+        Judge,
+        RecoverHealth,
+        CommitCard,
+    }
+)
 
 
 class RuleInterpreter:
@@ -85,23 +106,24 @@ class RuleInterpreter:
         runtime = self._runtime
         trusted = runtime._authority.trusted_guard
         untrusted = runtime._authority.untrusted_guard
+        unwind = runtime._authority.unwind_guard
 
         if isinstance(effect, ActionRequest):
-            return Delegate(self._action_program(effect), trusted)
+            return Delegate(self._action_program(effect), trusted, unwind)
         if isinstance(effect, Choose):
             return Immediate(runtime.resolve_choose(effect))
         if isinstance(effect, RandomInt):
             return Immediate(runtime.resolve_random(effect))
         if isinstance(effect, DispatchEffect):
-            return Delegate(runtime._run_dispatch(effect), trusted)
+            return Delegate(runtime._run_dispatch(effect), trusted, unwind)
         if isinstance(effect, ShuffleZoneEffect):
-            return Delegate(runtime._run_shuffle_zone(effect), trusted)
+            return Delegate(runtime._run_shuffle_zone(effect), trusted, unwind)
         if isinstance(effect, MoveCardsEffect):
-            return Delegate(runtime._run_move_cards(effect), trusted)
+            return Delegate(runtime._run_move_cards(effect), trusted, unwind)
         if isinstance(effect, DispatchCardMoveEffect):
-            return Delegate(runtime._run_dispatch_card_move(effect), trusted)
+            return Delegate(runtime._run_dispatch_card_move(effect), trusted, unwind)
         if isinstance(effect, DrawCardsEffect):
-            return Delegate(runtime._run_draw_cards(effect), trusted)
+            return Delegate(runtime._run_draw_cards(effect), trusted, unwind)
         if isinstance(effect, InvokeHandlerEffect):
             guard = trusted if effect.trusted_infrastructure else untrusted
             prepare = getattr(effect.handler, "__sgs_driver_frame__", None)
@@ -119,13 +141,13 @@ class RuleInterpreter:
                     effect.player,
                     effect.instance,
                 )
-            return Delegate(cast("Coroutine[Any, Any, None]", program), guard)
+            return Delegate(cast("Coroutine[Any, Any, None]", program), guard, unwind)
         if isinstance(effect, RunCallbackEffect):
             program = effect.callback(*effect.args)
             if not isinstance(program, Coroutine):
                 msg = "a rule callback must return a one-shot coroutine"
                 raise TypeError(msg)
-            return Delegate(program, untrusted)
+            return Delegate(program, untrusted, unwind)
         if isinstance(effect, ChangeHealthEffect):
             return Immediate(
                 runtime.change_health(effect.player, effect.delta, reason=effect.reason)
@@ -179,7 +201,7 @@ class RuleInterpreter:
                 )
             )
         if isinstance(effect, RunCommittedInvocationEffect):
-            return Delegate(self._committed_invocation_program(effect), trusted)
+            return Delegate(self._committed_invocation_program(effect), trusted, unwind)
         if isinstance(effect, ApplyRuleEffect):
             if effect.subject not in runtime.state.players:
                 raise RuleViolation(f"unknown rule-effect subject {effect.subject!r}")
@@ -236,6 +258,12 @@ class RuleInterpreter:
         action = request.action
         if isinstance(action, BoundAction):
             action = action.action
+        if type(action) not in _TRUSTED_ACTION_TYPES:
+            msg = (
+                f"action {type(action).__name__} is not a registered trusted domain action; "
+                "compose public domain effects in an async helper instead"
+            )
+            raise RuleViolation(msg)
         return self._execute_action(action, context)
 
     async def _execute_action(self, action: Any, context: Any) -> Any:
@@ -269,6 +297,7 @@ def run_rule_program[R](
         RuleInterpreter(runtime),
         max_steps=max_steps,
         resume_guard=runtime._authority.untrusted_guard,
+        unwind_guard=runtime._authority.unwind_guard,
         terminal_probe=runtime.terminal_probe,
     )
     if already_closed and isinstance(outcome, Completed):
