@@ -1,0 +1,266 @@
+"""Production-rule development runs and deterministic from-start replay.
+
+This is a composition root: it builds the target deck, identity setup,
+strategy instances, production turn loop, and trace document. It does not
+implement card settlement and its capped/unresolved runs are never admitted
+formal experiments.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from typing import Any, Literal
+
+from sgs.contracts.ids import PlayerId
+from sgs.contracts.trace import TraceDocument
+from sgs.effects import run
+from sgs.engine.errors import DecisionRejectedError
+from sgs.engine.randomness import SeededChanceOracle
+from sgs.engine.runtime import GameRuntime, RuleEffectHandler
+from sgs.engine.scheduler import TurnScheduler
+from sgs.engine.state import GameState, PlayerState, ZoneKind, ZoneRef
+from sgs.rules.domain import RuleViolation
+from sgs.rules.identity import Role, Victory
+from sgs.rules.sdk import ContentRegistry, RuleBook
+from sgs.rules.standard_military import BASELINE, build_target_deck
+from sgs.rules.standard_military.identity import setup_identity_game
+from sgs.rules.standard_military.loop import GameLoopResult, run_game
+from sgs.rules.standard_military.observation import build_production_observation
+from sgs.strategy.policies.uniform import UniformPolicy
+from sgs.strategy.sdk.oracle import PolicyDecisionOracle
+from sgs.strategy.sdk.policy import Policy
+from sgs.trace.recorder import MemoryRecorder
+from sgs.trace.replay import Playback, PlaybackChanceOracle, ReplayMismatch
+
+type RunStatus = Literal[
+    "development-terminal",
+    "capped",
+    "invalid-policy",
+    "rule-violation",
+    "simulation-error",
+]
+type PolicyFactory = Callable[[str, PlayerId, int], Policy]
+
+
+@dataclass(frozen=True, slots=True)
+class DevelopmentConfig:
+    """Reproducible eight-seat standard identity setup and bounded run."""
+
+    seed: int = 7
+    game_id: str = "standard-military-development"
+    max_phases: int = 200
+    max_actions: int = 500
+    roles: Mapping[PlayerId, Role] | None = None
+
+    def __post_init__(self) -> None:
+        for label, value in (
+            ("seed", self.seed),
+            ("max_phases", self.max_phases),
+            ("max_actions", self.max_actions),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError(f"{label} must be an integer")
+        if self.max_phases <= 0 or self.max_actions <= 0:
+            raise ValueError("phase and action caps must be positive")
+        if not isinstance(self.game_id, str) or not self.game_id.strip():
+            raise ValueError("game_id must be a non-empty string")
+
+    def scenario(self) -> dict[str, Any]:
+        return {
+            "mode": "development-not-admitted",
+            "ruleset": "standard-military",
+            "candidate_baseline": BASELINE,
+            "content": "empty-general-package",
+            "seats": 8,
+            "max_phases": self.max_phases,
+            "max_actions": self.max_actions,
+            "roles": None
+            if self.roles is None
+            else {
+                str(int(player)): role.value
+                for player, role in sorted(self.roles.items(), key=lambda item: int(item[0]))
+            },
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class DevelopmentRun:
+    """A development trace and a status kept separate from game victory."""
+
+    status: RunStatus
+    trace: TraceDocument
+    error: str | None = None
+
+
+def uniform_policy_factory(game_id: str, player: PlayerId, seed: int) -> Policy:
+    """Create isolated reproducible legal-sample policies per seat and game."""
+
+    del game_id
+    return UniformPolicy(seed + int(player) * 104729)
+
+
+def _runtime(
+    config: DevelopmentConfig, policies: Mapping[PlayerId, Policy], replay: TraceDocument | None
+):
+    rules = RuleBook(ContentRegistry().resolve())
+    cards = build_target_deck()
+    players = tuple(
+        PlayerState(PlayerId(seat), f"seat-{seat}", seat, health=4, max_health=4)
+        for seat in range(1, 9)
+    )
+    state = GameState(cards, players)
+    state.place_new_cards(tuple(card.id for card in cards), ZoneRef(ZoneKind.DECK))
+    recorder = MemoryRecorder()
+    policy_oracle = PolicyDecisionOracle(policies)
+    playback = Playback(replay) if replay is not None else None
+    decision_oracle = policy_oracle if playback is None else playback
+    chance_oracle = (
+        PlaybackChanceOracle(playback) if playback is not None else SeededChanceOracle(config.seed)
+    )
+    runtime = GameRuntime(
+        game_id=config.game_id,
+        rules_version=f"{rules.version};{BASELINE};development-not-admitted",
+        seed=config.seed,
+        state=state,
+        scheduler=TurnScheduler(
+            ("prepare", "judge", "draw", "play", "discard", "end"),
+            tuple(player.id for player in players),
+            lambda player: state.players[player].alive,
+        ),
+        triggers=rules,
+        decision_oracle=decision_oracle,
+        chance_oracle=chance_oracle,
+        recorder=recorder,
+        observer=build_production_observation,
+    )
+    return runtime, rules, recorder, policy_oracle, playback
+
+
+def _victory_value(victory: Victory | None) -> dict[str, Any] | None:
+    if victory is None:
+        return None
+    return {
+        "side": victory.side.value,
+        "winners": sorted(int(player) for player in victory.winners),
+        "reason": victory.reason.value,
+    }
+
+
+async def _execute(runtime: GameRuntime, config: DevelopmentConfig) -> GameLoopResult:
+    await setup_identity_game(runtime, roles=config.roles)
+    return await run_game(
+        runtime,
+        max_phases=config.max_phases,
+        max_actions=config.max_actions,
+    )
+
+
+def run_development_game(
+    config: DevelopmentConfig,
+    policy_factory: PolicyFactory = uniform_policy_factory,
+    *,
+    replay: TraceDocument | None = None,
+) -> DevelopmentRun:
+    """Run a production-rule identity game, preserving failures as statuses."""
+
+    if (
+        replay is not None
+        and replay.outcome is not None
+        and replay.outcome.get("status")
+        in {
+            "invalid-policy",
+            "rule-violation",
+            "simulation-error",
+        }
+    ):
+        raise ReplayMismatch("failed development runs do not have a replayable decision stream")
+    policies = {
+        PlayerId(seat): policy_factory(config.game_id, PlayerId(seat), config.seed)
+        for seat in range(1, 9)
+    }
+    if replay is not None and (
+        replay.game_id != config.game_id
+        or replay.seed != config.seed
+        or replay.scenario != config.scenario()
+    ):
+        raise ReplayMismatch("development replay config does not match the recorded scenario")
+    runtime, _rules, recorder, oracle, playback = _runtime(config, policies, replay)
+    initial_state = runtime.state.snapshot()
+    outcome: dict[str, Any]
+    status: RunStatus
+    error_message: str | None = None
+    try:
+        loop_result = run(_execute(runtime, config), RuleEffectHandler(runtime))
+        status = (
+            "capped"
+            if loop_result.stop_reason in {"max_phases", "max_actions"}
+            else "development-terminal"
+        )
+        outcome = {
+            "status": status,
+            "stop_reason": loop_result.stop_reason,
+            "phases_played": loop_result.phases_played,
+            "turns_started": loop_result.turns_started,
+            "actions_taken": loop_result.actions_taken,
+            "alive": [int(player) for player in loop_result.alive],
+            "victory": _victory_value(loop_result.victory),
+        }
+    except DecisionRejectedError as error:
+        status = "invalid-policy"
+        error_message = f"decision {error.decision_id}: {error.reason}"
+        outcome = {"status": status, "error": error_message}
+    except RuleViolation as error:
+        status = "rule-violation"
+        error_message = str(error)
+        outcome = {"status": status, "error": error_message}
+    except ReplayMismatch:
+        raise
+    except Exception as error:
+        status = "simulation-error"
+        error_message = f"{type(error).__name__}: {error}"
+        outcome = {"status": status, "error": error_message}
+
+    trace = TraceDocument(
+        game_id=config.game_id,
+        rules_version=runtime.rules_version,
+        seed=config.seed,
+        policies=oracle.versions,
+        initial_state=initial_state,
+        records=recorder.ordered(),
+        final_state=runtime.state.snapshot(),
+        outcome=outcome,
+        scenario=config.scenario(),
+    )
+    if replay is not None:
+        assert playback is not None
+        if replay.outcome is None:
+            raise ReplayMismatch("failed development runs do not have a replayable decision stream")
+        playback.verify_consumed()
+        if trace.records != replay.records:
+            raise ReplayMismatch("production replay record stream differs")
+        if trace.final_state != replay.final_state:
+            raise ReplayMismatch("production replay final state differs")
+        if trace.outcome != replay.outcome:
+            raise ReplayMismatch("production replay outcome differs")
+    return DevelopmentRun(status, trace, error_message)
+
+
+def run_development_batch(
+    configs: tuple[DevelopmentConfig, ...],
+    policy_factory: PolicyFactory = uniform_policy_factory,
+) -> tuple[DevelopmentRun, ...]:
+    """Run each config with fresh policy instances and preserve every status."""
+
+    return tuple(run_development_game(config, policy_factory) for config in configs)
+
+
+__all__ = [
+    "DevelopmentConfig",
+    "DevelopmentRun",
+    "PolicyFactory",
+    "RunStatus",
+    "run_development_batch",
+    "run_development_game",
+    "uniform_policy_factory",
+]

@@ -1,3 +1,10 @@
+from .production import (
+    DevelopmentConfig,
+    DevelopmentRun,
+    run_development_batch,
+    run_development_game,
+    uniform_policy_factory,
+)
 from .runner import FixtureConfig, FixtureRun, SimulationError, replay_fixture, run_fixture_game
 from .standard_military_basic_run import (
     PROTOTYPE_SCENARIO,
@@ -10,6 +17,8 @@ from .standard_military_basic_run import (
 
 __all__ = [
     "PROTOTYPE_SCENARIO",
+    "DevelopmentConfig",
+    "DevelopmentRun",
     "FixtureConfig",
     "FixtureRun",
     "PrototypeAction",
@@ -18,6 +27,9 @@ __all__ = [
     "SimulationError",
     "replay_fixture",
     "replay_prototype",
+    "run_development_batch",
+    "run_development_game",
     "run_fixture_game",
     "run_prototype_game",
+    "uniform_policy_factory",
 ]
