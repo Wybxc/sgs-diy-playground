@@ -94,11 +94,11 @@ def test_author_counter_and_commit_requests_execute_only_when_awaited() -> None:
             assert context.resolutions.current is not None
             assert context.resolutions.current.kind == "damage"
             with pytest.raises(AttributeError):
-                getattr(context.card_uses, "open_use")
+                _ = cast(Any, context.card_uses).open_use
             with pytest.raises(AttributeError):
-                getattr(context.resolutions, "open")
+                _ = cast(Any, context.resolutions).open
             with pytest.raises(AttributeError):
-                getattr(context.resolutions, "frame")
+                _ = cast(Any, context.resolutions).frame
             pending_effect = context.apply_rule_effect(
                 source="test.author_effect_boundary.mediated",
                 subject=self.id,
