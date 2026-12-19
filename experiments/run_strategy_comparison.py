@@ -91,13 +91,35 @@ def build_report(
             strategy_manifest=bundle.manifest(),
         ),
         PolicyVariant(
-            "belief_with_cognition",
-            lambda _game_id, _player, _seed: BeliefStructuredPolicy(bundle),
-            description=("legal-observation joint identity beliefs plus public skill cognition"),
+            "belief_no_behavior",
+            lambda _game_id, _player, _seed: BeliefStructuredPolicy(
+                bundle,
+                behavior_models=(),
+            ),
+            description=(
+                "legal-observation joint identity beliefs without public behavior evidence"
+            ),
             strategy_manifest={
                 **bundle.manifest(),
                 "identity_model": "exact-joint-beliefs@1",
                 "relationship_model": "standard-victory-side@1",
+                "behavior_models": [],
+            },
+        ),
+        PolicyVariant(
+            "belief_with_cognition",
+            lambda _game_id, _player, _seed: BeliefStructuredPolicy(bundle),
+            description=(
+                "legal-observation joint identity beliefs from public behavior plus "
+                "public skill cognition"
+            ),
+            strategy_manifest={
+                **bundle.manifest(),
+                "identity_model": "exact-joint-beliefs@1",
+                "relationship_model": "standard-victory-side@1",
+                "behavior_models": [
+                    model.manifest() for model in BeliefStructuredPolicy().behavior_models
+                ],
             },
         ),
         PolicyVariant(

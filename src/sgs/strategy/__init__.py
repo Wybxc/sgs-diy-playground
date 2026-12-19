@@ -1,5 +1,11 @@
 """Policies and public strategy components. Never import engine internals here."""
 
+from .behavior import (
+    DEFAULT_PUBLIC_BEHAVIOR_MODELS,
+    PUBLIC_LORD_HOSTILITY_MODEL,
+    PUBLIC_LORD_SUPPORT_MODEL,
+    PublicBehaviorModel,
+)
 from .cognition import (
     AppliedCognitionEstimate,
     BehaviorSignalQuery,
@@ -43,6 +49,9 @@ from .relations import (
 )
 
 __all__ = [
+    "DEFAULT_PUBLIC_BEHAVIOR_MODELS",
+    "PUBLIC_LORD_HOSTILITY_MODEL",
+    "PUBLIC_LORD_SUPPORT_MODEL",
     "STANDARD_EIGHT_PLAYER_ROLES",
     "AppliedCognitionEstimate",
     "AppliedIdentityEvidence",
@@ -61,6 +70,7 @@ __all__ = [
     "PlayerAssessmentQuery",
     "PolicyDecisionRationale",
     "PolicyTelemetry",
+    "PublicBehaviorModel",
     "RecommendedPolicy",
     "RelationshipAssessment",
     "ResponseLikelihoodQuery",

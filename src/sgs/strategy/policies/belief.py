@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Iterable, Mapping
 
 from sgs.contracts.action import ActionView, UseCardActionView
@@ -9,6 +10,10 @@ from sgs.contracts.choice import ChoiceView, Selection
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
 
+from ..behavior import (
+    DEFAULT_PUBLIC_BEHAVIOR_MODELS,
+    PublicBehaviorModel,
+)
 from ..cognition import CognitionContribution
 from ..content import StrategyBundle
 from ..identity import IdentityBelief, IdentityEvidence
@@ -33,6 +38,7 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
         *,
         contributions: Iterable[CognitionContribution] | None = None,
         identity_weight: float = 18.0,
+        behavior_models: Iterable[PublicBehaviorModel] | None = None,
     ) -> None:
         super().__init__(bundle, contributions=contributions)
         if isinstance(identity_weight, bool) or not isinstance(identity_weight, (int, float)):
@@ -40,13 +46,30 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
         if identity_weight < 0:
             raise ValueError("identity_weight must be non-negative")
         self._identity_weight = float(identity_weight)
+        raw_models = (
+            DEFAULT_PUBLIC_BEHAVIOR_MODELS if behavior_models is None else tuple(behavior_models)
+        )
+        if any(not isinstance(model, PublicBehaviorModel) for model in raw_models):
+            raise TypeError("behavior_models must contain PublicBehaviorModel values")
+        sources = [model.source for model in raw_models]
+        if len(sources) != len(set(sources)):
+            raise ValueError("behavior_models contain duplicate model sources")
+        self._behavior_models = tuple(raw_models)
         self._identity_evidence: list[IdentityEvidence] = []
+        self._seen_evidence_ids: set[str] = set()
+        self._seen_public_event_sequences: set[int] = set()
         self._current_belief: IdentityBelief | None = None
         self._current_relationships: dict[PlayerId, RelationshipAssessment] = {}
 
     @property
     def version(self) -> str:
-        return f"1+{super().version}"
+        seed = "|".join(sorted(model.source for model in self._behavior_models))
+        digest = hashlib.sha256(seed.encode("utf-8")).hexdigest()[:12]
+        return f"2+{super().version}+behavior:{digest}"
+
+    @property
+    def behavior_models(self) -> tuple[PublicBehaviorModel, ...]:
+        return self._behavior_models
 
     @property
     def current_belief(self) -> IdentityBelief | None:
@@ -61,12 +84,26 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
 
         if not isinstance(evidence, IdentityEvidence):
             raise TypeError("identity evidence must be IdentityEvidence")
+        if evidence.evidence_id in self._seen_evidence_ids:
+            return
+        self._seen_evidence_ids.add(evidence.evidence_id)
         self._identity_evidence.append(evidence)
 
     def _belief_for(self, observation: Observation) -> IdentityBelief | None:
         belief = IdentityBelief.from_observation(observation)
         if belief is None:
             return None
+        for public_event in sorted(
+            observation.public_events,
+            key=lambda event: event.sequence,
+        ):
+            if public_event.sequence in self._seen_public_event_sequences:
+                continue
+            self._seen_public_event_sequences.add(public_event.sequence)
+            for model in self._behavior_models:
+                evidence = model.evidence_for(observation, public_event)
+                if evidence is not None:
+                    self.observe_identity_evidence(evidence)
         seated = set(belief.players)
         for evidence in self._identity_evidence:
             if evidence.actor not in seated:

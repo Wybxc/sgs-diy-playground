@@ -79,6 +79,22 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
                 **bundle.manifest(),
                 "identity_model": "exact-joint-beliefs@1",
                 "relationship_model": "standard-victory-side@1",
+                "behavior_models": [
+                    model.manifest() for model in BeliefStructuredPolicy().behavior_models
+                ],
+            },
+        ),
+        PolicyVariant(
+            "belief_no_behavior",
+            lambda _game_id, _player, _seed: BeliefStructuredPolicy(
+                bundle,
+                behavior_models=(),
+            ),
+            strategy_manifest={
+                **bundle.manifest(),
+                "identity_model": "exact-joint-beliefs@1",
+                "relationship_model": "standard-victory-side@1",
+                "behavior_models": [],
             },
         ),
         PolicyVariant("invalid", lambda _game_id, _player, _seed: _InvalidPolicy()),
@@ -112,7 +128,11 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         != report["variants"]["ablated"]["policy_versions_observed"]
     )
     assert report["variants"]["belief"]["policy_versions_observed"][0].startswith(
-        "belief-structured@1+1@"
+        "belief-structured@2+1@"
+    )
+    assert (
+        report["variants"]["belief"]["policy_versions_observed"]
+        != report["variants"]["belief_no_behavior"]["policy_versions_observed"]
     )
     cognitive = report["variants"]["cognitive"]
     ablated_report = report["variants"]["ablated"]
@@ -130,7 +150,19 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     assert belief_telemetry["covered_decisions"] > 0
     assert belief_telemetry["source_counts"]["identity-belief@1"] > 0
     assert belief_telemetry["source_counts"]["identity-relations@1"] > 0
-    for name in ("uniform", "structured", "cognitive", "ablated", "belief"):
+    no_behavior = report["variants"]["belief_no_behavior"]["aggregate"]["policy_telemetry"]
+    assert all(
+        not source.startswith("identity-evidence:sgs.public-behavior.")
+        for source in no_behavior["source_counts"]
+    )
+    for name in (
+        "uniform",
+        "structured",
+        "cognitive",
+        "ablated",
+        "belief",
+        "belief_no_behavior",
+    ):
         variant = report["variants"][name]
         assert variant["aggregate"]["failed_runs"] == 0
         assert variant["aggregate"]["legality"]["rejected_decisions"] == 0
@@ -152,7 +184,14 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     assert replay is not None and replay["seed"] == 1
     assert all(
         replay["variants"][name]["consistent"] is True
-        for name in ("uniform", "structured", "cognitive", "ablated", "belief")
+        for name in (
+            "uniform",
+            "structured",
+            "cognitive",
+            "ablated",
+            "belief",
+            "belief_no_behavior",
+        )
     )
     assert replay["variants"]["invalid"]["consistent"] is None
     assert replay["variants"]["invalid"]["skipped"] is True
