@@ -71,6 +71,26 @@ class RuleBook:
         self, timing: str, event: GameEvent, state: GameState
     ) -> tuple[TriggerInvocation, ...]:
         del timing
+        players = tuple(sorted(state.players.values(), key=lambda player: player.seat))
+        if not players:
+            return ()
+        # Historical same-timing order runs from the current turn player in
+        # seat order; a departed current player's next living seat anchors the
+        # cycle. Priority orders eligible choices within one character, never
+        # another character ahead of the current turn actor.
+        anchor_index = 0
+        if state.current_player is not None and state.current_player in state.players:
+            anchor_index = next(
+                index for index, player in enumerate(players) if player.id == state.current_player
+            )
+            if not state.players[state.current_player].alive:
+                for offset in range(1, len(players) + 1):
+                    candidate_index = (anchor_index + offset) % len(players)
+                    if players[candidate_index].alive:
+                        anchor_index = candidate_index
+                        break
+        ordered_players = players[anchor_index:] + players[:anchor_index]
+        positions = {player.id: index for index, player in enumerate(ordered_players)}
         found: list[tuple[tuple[int, int, int, str], TriggerInvocation]] = []
         for player in state.players.values():
             for grant in player.skills:
@@ -91,7 +111,8 @@ class RuleBook:
                         event=event,
                     ):
                         continue
-                    key = (-spec.priority, player.seat, grant.instance, str(grant.skill))
+                    position = positions[player.id]
+                    key = (position, -spec.priority, grant.instance, str(grant.skill))
                     found.append(
                         (
                             key,
@@ -99,7 +120,7 @@ class RuleBook:
                                 skill=grant.skill,
                                 player=player.id,
                                 instance=grant.instance,
-                                order=(-spec.priority, player.seat, grant.instance),
+                                order=(position, -spec.priority, grant.instance),
                                 handler=spec.handler,
                             ),
                         )

@@ -195,13 +195,15 @@
         "sgs.rules.domain.skill:SkillContext"
       ],
       "evidence_tests": [
-        "tests/test_rule_effects.py::test_qinggang_effect_ends_at_each_baseline_milestone_per_target"
+        "tests/test_rule_effects.py::test_qinggang_effect_ends_at_each_baseline_milestone_per_target",
+        "tests/test_rule_trigger_order.py::test_same_timing_order_starts_at_current_turn_actor_not_global_priority",
+        "tests/test_rule_trigger_order.py::test_same_timing_without_turn_player_falls_back_to_seat_order"
       ],
-      "status": "version_ambiguous",
-      "note": "The baseline distinguishes skill/equipment/card/rule categories and gives a turn order, while the engine currently orders same-timing participants by author-supplied numeric priority plus stable keys. The historical online note warns that some online nullification query order differs from the general rule. Full mapping is not frozen.",
+      "status": "fixed_deviation",
+      "note": "Previously RuleBook.collect sorted all players globally by author priority before seat. The baseline instead orders multiple characters from the current turn player in seat order, and only then chooses eligible capabilities within that character. Production now anchors the character cycle at the current turn player (next living seat if that player left), preserves priority only within the same character, and has a deterministic seat fallback when no turn player is set. Full category priority remains unfrozen.",
       "remaining": [
-        "Map same-timing priority rules to typed capability categories without turning author priority into an official rule claim.",
-        "Verify lock/mandatory skill ordering against the selected historical text case by case."
+        "Map within-character priority to the historical skill/equipment/card categories without turning an author priority integer into an official rule claim.",
+        "The online nullification query-order caveat and locked/mandatory skill ordering still require case-by-case cross-review."
       ]
     },
     {
