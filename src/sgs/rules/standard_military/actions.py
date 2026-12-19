@@ -16,7 +16,7 @@ import random
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from sgs.contracts.action import ActionView, UseCardActionView
+from sgs.contracts.action import ActionView, UseActiveActionView, UseCardActionView
 from sgs.contracts.choice import ChoiceOption
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.rules.domain import RuleViolation, describe
@@ -180,14 +180,11 @@ def describe_play_action_view(rules: ClosedPlayRules, action: PlayAction) -> Act
             (("player", int(action.player)),),
         )
     if isinstance(action, UseActive):
-        return ActionView(
-            "use_active",
-            (
-                ("player", int(action.player)),
-                ("skill", str(action.skill)),
-                ("instance", action.instance),
-                ("offer_key", action.offer.key),
-            ),
+        return UseActiveActionView(
+            player=int(action.player),
+            skill=str(action.skill),
+            instance=action.instance,
+            offer_key=action.offer.key,
         )
     if isinstance(action, RecastRequest):
         return ActionView(

@@ -13,6 +13,7 @@ from sgs.contracts.action import (
     CommitCardActionView,
     MaterialView,
     SelectCardActionView,
+    UseActiveActionView,
     UseCardActionView,
 )
 from sgs.contracts.ids import CardId, PlayerId
@@ -102,6 +103,12 @@ def test_typed_action_views_roundtrip_without_wire_migration_and_validate_fields
         intent="choose",
         card=None,
     )
+    active = UseActiveActionView(
+        player=int(P1),
+        skill="test.original.skill",
+        instance=2,
+        offer_key="activate",
+    )
 
     for view, expected in (
         (use, UseCardActionView),
@@ -109,6 +116,7 @@ def test_typed_action_views_roundtrip_without_wire_migration_and_validate_fields
         (minimal_commit, CommitCardActionView),
         (select, SelectCardActionView),
         (hidden, SelectCardActionView),
+        (active, UseActiveActionView),
     ):
         wire = json.loads(json.dumps(view.to_dict(), ensure_ascii=False))
         restored = ActionView.from_dict(wire)
@@ -123,6 +131,7 @@ def test_typed_action_views_roundtrip_without_wire_migration_and_validate_fields
     assert minimal_commit.materials is None and minimal_commit.purpose is None
     assert select.card == CardFaceView("八卦阵", "spade", 2)
     assert hidden.card is None
+    assert active.skill == "test.original.skill" and active.instance == 2
     assert use == ActionView("use_card", use.parameters)
 
     with pytest.raises(ValueError, match="materials length"):

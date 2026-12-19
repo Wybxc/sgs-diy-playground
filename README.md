@@ -164,6 +164,9 @@ uv run sgs-demo --replay demo.trace.json
 # 非正式开发模拟：批量种子、结构化基线策略、完整轨迹与从开局重放（不计正式覆盖）
 uv run python -m sgs.simulation.development_cli run --seed 7 --seed 8 --policy structured --max-phases 24 --trace-dir traces
 uv run python -m sgs.simulation.development_cli replay traces/standard-military-development-7.trace.json
+
+# 原创合成武将“灯契师”的对照开发实验；生成 JSON 报告、可读摘要与可重放轨迹
+uv run python experiments/run_lantern_experiment.py
 ```
 
 篡改日志中的决策、随机结果或最终快照，重放会报告不一致；规则与内容摘要不匹配时拒绝重放。

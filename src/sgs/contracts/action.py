@@ -426,6 +426,50 @@ class UseCardActionView(ActionView):
         )
 
 
+class UseActiveActionView(ActionView):
+    """Typed view for selecting one currently eligible active-skill offer."""
+
+    __slots__ = ("instance", "offer_key", "player", "skill")
+    KIND = "use_active"
+
+    def __init__(
+        self,
+        *,
+        player: int,
+        skill: str,
+        instance: int,
+        offer_key: str,
+    ) -> None:
+        player = _positive_int(player, "active-action player")
+        skill = _nonempty_str(skill, "active-action skill")
+        instance = _nonnegative_int(instance, "active-action instance")
+        offer_key = _nonempty_str(offer_key, "active-action offer_key")
+        super().__init__(
+            self.KIND,
+            (
+                ("player", player),
+                ("skill", skill),
+                ("instance", instance),
+                ("offer_key", offer_key),
+            ),
+        )
+        object.__setattr__(self, "player", player)
+        object.__setattr__(self, "skill", skill)
+        object.__setattr__(self, "instance", instance)
+        object.__setattr__(self, "offer_key", offer_key)
+
+    @classmethod
+    def _parse(cls, view: ActionView) -> UseActiveActionView:
+        params = _params(view)
+        _check_keys(params, required={"player", "skill", "instance", "offer_key"})
+        return cls(
+            player=_positive_int(params["player"], "active-action player"),
+            skill=_nonempty_str(params["skill"], "active-action skill"),
+            instance=_nonnegative_int(params["instance"], "active-action instance"),
+            offer_key=_nonempty_str(params["offer_key"], "active-action offer_key"),
+        )
+
+
 class CommitCardActionView(ActionView):
     """Typed view for committing a physical or converted card.
 
@@ -623,10 +667,15 @@ def parse_action_view(view: ActionView) -> ActionView:
     if not isinstance(view, ActionView):
         msg = f"expected ActionView, got {type(view).__name__}"
         raise TypeError(msg)
-    if isinstance(view, (UseCardActionView, CommitCardActionView, SelectCardActionView)):
+    if isinstance(
+        view,
+        (UseCardActionView, UseActiveActionView, CommitCardActionView, SelectCardActionView),
+    ):
         return view
     if view.kind == UseCardActionView.KIND:
         return UseCardActionView._parse(view)
+    if view.kind == UseActiveActionView.KIND:
+        return UseActiveActionView._parse(view)
     if view.kind == CommitCardActionView.KIND:
         return CommitCardActionView._parse(view)
     if view.kind == SelectCardActionView.KIND:
@@ -643,6 +692,7 @@ __all__ = [
     "JsonScalar",
     "MaterialView",
     "SelectCardActionView",
+    "UseActiveActionView",
     "UseCardActionView",
     "parse_action_view",
 ]
