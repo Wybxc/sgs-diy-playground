@@ -721,8 +721,8 @@ async def resolve_nullification(
                     )
                 effective = not nested_canceled
                 disposition = "takes effect" if effective else "is canceled"
-                await rules._discard(
-                    chosen,
+                await rules._discard_cards(
+                    response.logical.materials,
                     responder,
                     summary=f"Nullify {disposition}; settled to discard",
                 )
@@ -781,8 +781,10 @@ async def resolve_duel_slashes(
             chosen = response.logical.materials[0]
             with open_committed_use(rules.context, response, responder) as play_settlement:
                 play_use = play_settlement.use
-                await rules._discard(
-                    chosen, responder, summary="Duel Slash played; settled to discard"
+                await rules._discard_cards(
+                    response.logical.materials,
+                    responder,
+                    summary="Duel Slash played; settled to discard",
                 )
             played.append(DuelSlash(responder, chosen, play_use))
         responder, other = other, responder
@@ -885,7 +887,11 @@ async def resolve_area_response_trick(
                     chosen = response.logical.materials[0]
                     with open_committed_use(rules.context, response, target) as play_settlement:
                         response_use = play_settlement.use
-                        await rules._discard(chosen, target, summary=response_discard_summary)
+                        await rules._discard_cards(
+                            response.logical.materials,
+                            target,
+                            summary=response_discard_summary,
+                        )
                 results.append(
                     _AreaTargetResult(
                         target,

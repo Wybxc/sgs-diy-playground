@@ -128,7 +128,7 @@ async def resolve_basic_dying(
                                 actor=rescuer,
                             )
                         await engine.move_cards(
-                            (chosen,),
+                            response.logical.materials,
                             ZoneRef(ZoneKind.DISCARD),
                             reason="standard_military.basic/dying rescue settled",
                             actor=rescuer,
