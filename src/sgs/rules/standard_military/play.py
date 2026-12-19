@@ -943,8 +943,12 @@ class ClosedPlayRules:
             source_skill=source_skill,
             placement=placement,
         )
+        if settlement_is_closed(self.runtime):
+            return ()
         recoveries: list[RecoveryOutcome] = []
         for owner, card in leaving:
+            if settlement_is_closed(self.runtime):
+                break
             recoveries.extend(await resolve_equipment_loss(self.context, owner, card))
         return tuple(recoveries)
 

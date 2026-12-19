@@ -53,6 +53,7 @@ from sgs.rules.standard_military.phases import TURN_PHASES, TurnPhaseRules
 from sgs.rules.standard_military.play import CHAIN_KEY, CHAIN_NAMESPACE
 from sgs.rules.standard_military.tricks import (
     ARCHERY,
+    DISMANTLE,
     DUEL,
     INSIGHT,
     NULLIFY,
@@ -928,5 +929,47 @@ def test_terminal_victory_during_delayed_trick_discard_stops_phase_skip() -> Non
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
     assert indulgence in state.cards_in(ZoneRef(ZoneKind.DISCARD))
     assert "delayed_trick.resolved" not in [event.timing for event in _events(recorder)]
+    _assert_no_event_opened_after_victory(recorder)
+    assert state.invariant_violations() == []
+
+
+def test_terminal_victory_during_equipment_discard_stops_equipment_loss_recovery() -> None:
+    runtime, _rules, recorder, ids = _identity_runtime({4: (DISMANTLE,)})
+    state = runtime.state
+    dismantle = ids[4][0]
+    silver = next(
+        card
+        for card in state.cards_in(ZoneRef(ZoneKind.DECK))
+        if state.cards[card].name == SILVER_LION
+    )
+    state.move_cards((silver,), ZoneRef(ZoneKind.EQUIPMENT, P2))
+    runtime.change_health(P1, -4, reason="test setup")
+    runtime.change_health(P2, -1, reason="test setup")
+    rules = TrickCardRules(runtime)
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: (
+            event.timing == "cards_moved"
+            and event.payload.get("reason")
+            == "standard_military.tricks/Dismantle discards chosen target equipment card"
+        ),
+        P1,
+    )
+    enter_play(runtime, P4, 1)
+
+    outcome = drive(runtime, rules.use_dismantle(P4, dismantle, P2))
+
+    assert outcome.status.value == "discarded"
+    assert outcome.chosen == silver and outcome.recovery is None
+    assert not state.players[P1].alive
+    assert state.players[P2].health == 3
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P2)) == ()
+    assert silver in state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (dismantle,)
+    assert identity_victory(runtime) == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
+    assert "healed" not in [event.timing for event in _events(recorder)]
     _assert_no_event_opened_after_victory(recorder)
     assert state.invariant_violations() == []
