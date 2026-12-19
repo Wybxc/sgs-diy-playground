@@ -973,3 +973,48 @@ def test_terminal_victory_during_equipment_discard_stops_equipment_loss_recovery
     assert "healed" not in [event.timing for event in _events(recorder)]
     _assert_no_event_opened_after_victory(recorder)
     assert state.invariant_violations() == []
+
+
+def test_terminal_victory_during_identity_penalty_stops_outer_death_and_record() -> None:
+    runtime, _rules, recorder, ids = _identity_runtime({1: (DUEL, INSIGHT)})
+    state = runtime.state
+    duel, insight = ids[1]
+    silver = next(
+        card
+        for card in state.cards_in(ZoneRef(ZoneKind.DECK))
+        if state.cards[card].name == SILVER_LION
+    )
+    state.move_cards((silver,), ZoneRef(ZoneKind.EQUIPMENT, P1))
+    runtime.change_health(P1, -1, reason="test setup")
+    runtime.change_health(P2, -3, reason="test setup")
+    rules = TrickCardRules(runtime)
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: (
+            event.timing == "cards_moved"
+            and event.payload.get("reason")
+            == "standard_military.identity/lord killed a loyalist; discard hand and equipment"
+        ),
+        P1,
+    )
+    enter_play(runtime, P1, 1)
+
+    outcome = drive(runtime, rules.use_duel(P1, duel, P2))
+
+    assert outcome.damage is not None and outcome.damage.dying is not None
+    assert not state.players[P1].alive and not state.players[P2].alive
+    assert identity_victory(runtime) == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
+    assert [item.consequences.deceased for item in identity_deaths(runtime)] == [P1]
+    assert insight in state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    assert silver in state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (duel,)
+    events = _events(recorder)
+    assert "death" not in [event.timing for event in events]
+    settled = [event for event in events if event.timing == IDENTITY_DEATH_EVENT]
+    assert [event.targets for event in settled] == [(P1,)]
+    assert "healed" not in [event.timing for event in events]
+    _assert_no_event_opened_after_victory(recorder)
+    assert state.invariant_violations() == []

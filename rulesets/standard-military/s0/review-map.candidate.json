@@ -477,10 +477,11 @@
         "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_chained_damage_propagation",
         "tests/test_standard_military_identity_rules.py::test_dead_lord_with_sole_surviving_renegade_gives_renegade_victory",
         "tests/test_standard_military_identity_rules.py::test_nonterminal_death_cleans_then_rewards_before_death_after_event",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_identity_penalty_stops_outer_death_and_record",
         "tests/test_rule_chain_semantics.py::test_nonterminal_death_clears_dead_players_marks_but_keeps_living_marks"
       ],
       "status": "fixed_deviation",
-      "note": "Previously rewards/penalties ran before victory, dead cards were discarded before terminal detection, damage.after could follow a terminal identity victory, and nonterminal identity consequences ran only after the shared death event. The death gate marks the target dead and checks identity/victory before cleanup, skips cleanup/rewards/death/damage.after on terminal victory, and on the continuing path performs card/mark cleanup, identity consequences and identity.death_settled before the shared death event and resumed damage.after.",
+      "note": "Previously rewards/penalties ran before victory, dead cards were discarded before terminal detection, damage.after could follow a terminal identity victory, and nonterminal identity consequences ran only after the shared death event. The death gate marks the target dead and checks identity/victory before cleanup, skips cleanup/rewards/death/damage.after on terminal victory, and on the continuing path performs card/mark cleanup, identity consequences and identity.death_settled before the shared death event and resumed damage.after. Nested events during cleanup or identity consequences are rechecked for terminal closure, stopping remaining marks/records/death events and outer damage resumption.",
       "remaining": [
         "Death-time and death-after skill windows are still represented only by the low-level death event after cleanup; formal skill windows are unimplemented.",
         "Marks granted to other players by a dead player's skills are not yet source-attributed for cleanup.",
@@ -502,10 +503,11 @@
         "tests/test_standard_military_identity_rules.py::test_rebel_reward_uses_shared_refill_and_preserves_existing_top_cards",
         "tests/test_standard_military_identity_rules.py::test_nonterminal_rebel_self_kill_gives_no_reward_and_closes_cleanly",
         "tests/test_standard_military_identity_rules.py::test_nonterminal_death_cleans_then_rewards_before_death_after_event",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_identity_penalty_stops_outer_death_and_record",
         "tests/test_identity.py::test_self_kill_does_not_create_killer_rewards_or_penalties"
       ],
       "status": "fixed_deviation",
-      "note": "The eight-seat production death path applies consequences only for nonterminal deaths, after leave-field cleanup and before the shared post-cleanup death event, and uses the shared draw refill for the rebel reward; terminal death stops before cleanup, the reward or penalty. A killer equal to the deceased no longer produces a self-reward or penalty, matching the historical non-self killer clause.",
+      "note": "The eight-seat production death path applies consequences only for nonterminal deaths, after leave-field cleanup and before the shared post-cleanup death event, and uses the shared draw refill for the rebel reward; terminal death stops before cleanup, the reward or penalty. If a nested reward/discard/loss event itself causes immediate terminal victory, remaining consequence work, the settlement record and the outer death event stop. A killer equal to the deceased no longer produces a self-reward or penalty, matching the historical non-self killer clause.",
       "remaining": [
         "The mode contract is still candidate-not-locked; selection, complete death windows and all general-skill interactions are not admitted.",
         "The reward failure path when both draw and discard are insufficient closes the table as an explicit unsupported draw-terminal case."
@@ -722,10 +724,11 @@
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_judgment_stops_card_and_skip_work",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_judge_nullification_stops_before_judgment",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_discard_stops_phase_skip",
-        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_equipment_discard_stops_equipment_loss_recovery"
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_equipment_discard_stops_equipment_loss_recovery",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_identity_penalty_stops_outer_death_and_record"
       ],
       "status": "fixed_deviation",
-      "note": "Production registers the settlement boundary in the typed runtime profile bundle; domain damage checks it before and after dying while remaining independent of identity mode. Shared card movement refuses post-terminal movement, skips equipment-loss recovery when the move's cards_moved event closes settlement, and rechecks before each loss capability. Domain judgment rejects post-terminal entry and leaves a terminal judgment card in processing after its event. Delayed-trick resolution checks closure after nullification, judgment and its discard event, suppressing post-terminal result/skip work and delayed_trick.resolved; supported Slash, Duel, area-trick, Lightning and delayed-trick paths leave committed cards in processing or judge zones without opening new events after identity.victory.",
+      "note": "Production registers the settlement boundary in the typed runtime profile bundle; domain damage and shared death cleanup check it around event windows while remaining independent of identity mode, and identity consequences abort remaining work/records when a nested event closes settlement. Shared card movement refuses post-terminal movement, skips equipment-loss recovery when the move's cards_moved event closes settlement, and rechecks before each loss capability. Domain judgment rejects post-terminal entry and leaves a terminal judgment card in processing after its event. Delayed-trick resolution checks closure after nullification, judgment and its discard event, suppressing post-terminal result/skip work and delayed_trick.resolved; supported Slash, Duel, area-trick, Lightning and delayed-trick paths leave committed cards in processing or judge zones without opening new events after identity.victory.",
       "remaining": []
     }
   ],

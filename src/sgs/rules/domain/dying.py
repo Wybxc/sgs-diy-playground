@@ -17,6 +17,7 @@ from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import ZoneKind, ZoneRef
 
 from .cards import describe
+from .context_profiles import settlement_is_closed
 from .errors import RuleViolation
 from .recovery import use_mend
 
@@ -213,8 +214,11 @@ async def die(
     engine = ctx._engine
     state = engine.state
     engine.set_alive(target, False, reason="角色死亡")
-    if before_cleanup is not None and not await before_cleanup(ctx, target, source):
-        return
+    if before_cleanup is not None:
+        if not await before_cleanup(ctx, target, source):
+            return
+        if settlement_is_closed(engine):
+            return
     held = (
         *state.hand(target),
         *state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)),
@@ -228,11 +232,15 @@ async def die(
             actor=None,
             placement="append",
         )
+        if settlement_is_closed(engine):
+            return
     for (owner, namespace, name), value in tuple(state.marks.items()):
         if owner == target and value:
             engine.set_mark(owner, namespace, name, 0)
     if after_cleanup is not None:
         await after_cleanup(ctx, target, source)
+        if settlement_is_closed(engine):
+            return
     await engine.dispatch(
         "death",
         actor=source,
