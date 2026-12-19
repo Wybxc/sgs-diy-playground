@@ -1246,6 +1246,174 @@
       "status": "fixed_deviation",
       "note": "Production installs one immutable RuleSession profile per game. The shared GameRuntime.terminate path raises an absorbing StopExecution control result that the single recursive effect driver consumes: it closes all suspended frames, records unfinished event/invocation frames as terminated, and never resumes an outer decision, trigger, effect or finally action. Domain state mutation is separately fail-closed after terminal closure, so a finalizer that catches GeneratorExit cannot create new game facts. Ordinary failures propagate through awaiting parents and are recorded failed, never mislabelled terminated. Local participant death is not a global terminal signal; tests verify unrelated outer effects continue. The shared Action view reports available() false after closure and new top-level programs are rejected before running. Supported Slash, Duel, area-trick, Lightning, delayed-trick, dying, response-offer, action, dispatch and loop paths leave committed cards in processing or judge zones without opening new events after identity.victory.",
       "remaining": []
+    },
+    {
+      "id": "review.response-permission-conflict",
+      "obligation": "modifier:composition-and-conflict",
+      "constraint": "For the typed response-permission query, an active prohibition cannot be overridden by an affirmative permit even at a higher layer or numeric priority; contribution provenance is ordered deterministically independent of collection order; a denied responder receives no decision and does not suppress an independently eligible responder in the same production response flow.",
+      "source_locator": "bahamut-2018.3-16 sn=112 一.1 衝突原則（否定優先於肯定）；sn=112 專題二（逐操作檢查）；sn=117 回應牌流程",
+      "implementation": [
+        "sgs.rules.domain.responsequery:evaluate_response_rules",
+        "sgs.rules.domain.rulequery:RuleQuery.can_respond",
+        "sgs.rules.domain.cardrequest:request_card",
+        "sgs.rules.domain.cardrequest:request_response",
+        "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.response_contributions",
+        "sgs.rules.sdk.registry:RuleBook.response_contributions"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_response_conflict_evidence.py::test_production_response_evaluation_matches_independent_conflict_oracle",
+        "tests/test_s0_response_conflict_evidence.py::test_counterfactual_conflict_mutations_are_rejected_by_the_same_oracle",
+        "tests/test_s0_response_conflict_evidence.py::test_denial_skips_only_blocked_responder_through_real_production_path",
+        "tests/test_response_rules.py::test_denial_outranks_higher_layer_permit_contribution",
+        "tests/test_response_rules.py::test_static_response_rule_blocks_one_responder_while_another_can_answer"
+      ],
+      "status": "fixed_deviation",
+      "note": "The first typed response-rule implementation applied contributions in order with later entries overwriting earlier ones, so a layer-100 affirmative permit could override a lower-layer temporary prohibition. The historical conflict principle gives denial precedence over affirmation. evaluate_response_rules now returns allowed=false whenever any active contribution is FORBID, while still publishing deterministic (layer, priority, seat, instance, source) provenance; base_allowed=false can be enabled by PERMIT only when no FORBID is present. The production evidence checks a high-layer static permit against a lower-layer temporary prohibition, confirms the query is read-only, and verifies through the real Archery response flow that the prohibited responder gets no decision while another eligible responder still receives one.",
+      "remaining": [
+        "This evidence covers typed response eligibility only; official source-category priority, positive-versus-positive modifier conflicts and the full historical conflict hierarchy remain unfrozen.",
+        "Response permission rules are an original development-profile extension mechanism; the mapped historical principle governs their denial precedence, not an official character skill."
+      ],
+      "independent_expectations": [
+        {
+          "id": "R1",
+          "statement": "Published response-rule contributions are sorted by their explicit (layer, priority, seat, instance, source) identity, independent of collector or input enumeration order."
+        },
+        {
+          "id": "R2",
+          "statement": "When both FORBID and PERMIT contributions apply, FORBID wins regardless of layer or priority; PERMIT may enable base-denied eligibility only when no prohibition is active."
+        },
+        {
+          "id": "R3",
+          "statement": "Eligibility evaluation has no side effects; in the shared production response flow a denied candidate receives no decision and takes the unresolved outcome, while another eligible candidate is still offered the response window."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "RM1",
+          "mutation": "resolve ordered contributions with last-affirmation-wins so a higher-layer PERMIT overrides FORBID",
+          "violates": [
+            "R2"
+          ]
+        },
+        {
+          "id": "RM2",
+          "mutation": "publish contributions in raw collector order rather than canonical source order",
+          "violates": [
+            "R1"
+          ]
+        },
+        {
+          "id": "RM3",
+          "mutation": "record a decision for a denied responder, or mutate state/records while evaluating eligibility",
+          "violates": [
+            "R3"
+          ]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_response_conflict_evidence.py",
+        "oracle": "test-local source-constraint checker deriving canonical order and denial precedence independently of evaluate_response_rules",
+        "counterfactual_witnesses": [
+          "permit_overrides_forbid",
+          "input_order_dependence",
+          "denied_participant_decision"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
+    },
+    {
+      "id": "review.dynamic-grant-phase-lifecycle",
+      "obligation": "timing:dynamic-skill-membership",
+      "constraint": "A skill granted during an active turn can still receive a later matching trigger opportunity in that same turn/phase; eligibility is evaluated per concrete grant instance; removing one instance suppresses later opportunities for that instance without canceling another live instance or an already-created independent rule effect, and a development-profile phase-scoped effect is revoked at the actual production phase.end milestone after its event.",
+      "source_locator": "bahamut-2018.3-16 sn=112 結算原則／腳注 1（同時機新獲得技能仍可參與）；sn=118 O（死亡後不再參與）",
+      "implementation": [
+        "sgs.rules.sdk.registry:RuleBook.collect",
+        "sgs.engine.runtime:GameRuntime.dispatch",
+        "sgs.rules.domain.ruleeffects:RuleEffectLedger",
+        "sgs.rules.standard_military.loop:run_game",
+        "sgs.rules.domain.player:BoundPlayer.grant_skill",
+        "sgs.rules.domain.player:BoundPlayer.revoke_skill"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_skill_lifecycle_evidence.py::test_phase_scoped_grant_and_independent_effect_match_source_constraints",
+        "tests/test_s0_skill_lifecycle_evidence.py::test_phase_lifecycle_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_s0_skill_lifecycle_evidence.py::test_revoking_one_grant_instance_does_not_suppress_another",
+        "tests/test_original_designs_mechanisms.py::test_wick_inheritor_grants_self_revoking_ember_and_keeps_independent_effect",
+        "tests/test_original_designs_mechanisms.py::test_original_designs_execute_and_replay_in_natural_development_games"
+      ],
+      "status": "pass_narrow",
+      "note": "Source sn=112 footnote 1 and its examples support a newly acquired skill joining the same timing when its turn/eligibility is checked, while sn=118 O supports removed/departed capabilities no longer receiving later ordinary participation and independent effects retaining their own lifetime. The production Wick Inheritor scenario uses only public authoring APIs: the active skill grants a concrete Ember instance, the source loses its own grant, the independent response rule remains active, and the real automatic loop dispatches phase.end in which Ember receives its first opportunity, draws one card and revokes its own instance; the separate phase-scoped rule effect is then revoked by the semantic phase.end signal. Trace order and state are checked against an independent lifecycle oracle, and natural seed-1 development execution replays identically.",
+      "remaining": [
+        "The phase-scoped RuleEffect revocation milestone and the original Wick Inheritor mechanism are development-profile contracts, not official character rulings; the historical source supports only the narrow acquired-skill same-timing membership and nonparticipation-after-loss constraints.",
+        "Formal death-time and death-after skill windows, official per-phase limit reset clauses and source-attributed cleanup of marks on other characters remain open."
+      ],
+      "independent_expectations": [
+        {
+          "id": "L1",
+          "statement": "A concrete skill grant created before a later matching event/phase window in the same turn can receive an opportunity after its grant record and before its own revocation record."
+        },
+        {
+          "id": "L2",
+          "statement": "Loss of the originating grant does not cancel an already-applied independent effect: the effect is active after source loss and its apply/revoke records retain the same independent identity."
+        },
+        {
+          "id": "L3",
+          "statement": "In the actual production loop, the phase.end event opens before the granted trigger's opportunity and self-revocation, and the declared phase-scoped effect is revoked only after that event and trigger handling complete."
+        },
+        {
+          "id": "L4",
+          "statement": "Revoking one concrete grant instance suppresses no opportunity for a different same-skill instance; the remaining instance receives the window and can revoke itself without leaving a pending grant."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "LM1",
+          "mutation": "freeze the skill snapshot at turn start so a newly granted Ember instance never joins the later phase.end window",
+          "violates": [
+            "L1"
+          ]
+        },
+        {
+          "id": "LM2",
+          "mutation": "cancel the independent persistent effect immediately when its source skill grant is revoked",
+          "violates": [
+            "L2"
+          ]
+        },
+        {
+          "id": "LM3",
+          "mutation": "revoke the phase-scoped effect before dispatching phase.end or fail to revoke it at the shared phase.end milestone",
+          "violates": [
+            "L3"
+          ]
+        },
+        {
+          "id": "LM4",
+          "mutation": "revoke every held grant with the same skill name instead of only the requested instance",
+          "violates": [
+            "L4"
+          ]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_skill_lifecycle_evidence.py",
+        "oracle": "test-local lifecycle-order and grant-isolation checker using trace sequence facts and concrete grant instance ids, independent of RuleBook collection and RuleEffectLedger mutation",
+        "counterfactual_witnesses": [
+          "snapshot_membership",
+          "cancel_on_source_loss",
+          "revoke_before_phase_end",
+          "revoke_other_instance"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     }
   ],
   "open_issues": [

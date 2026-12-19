@@ -22,6 +22,9 @@ one-shot `Driver`，它拥有父程序和解释器委派的子程序帧栈：
   `Completed` 与 `Terminated` 分开交给组合根。
 - Python `finally` 仍会收束资源与台账，但终局后的游戏操作由运行时权限
   边界拒绝；驱动层不会解释关闭期间尝试产生的 Effect。
+- coroutine 关闭进入显式 unwind 权限：预算耗尽、取消、故障与终局闭合期间，
+  结构性资源释放和诚实记录仍可完成，但新的游戏语义写入或 Effect 请求被
+  统一拒绝；原始异常保留，真实 finalizer 异常不会被伪装成终局。
 - 死亡不是终局。参与者离场、材料转移、目标或资格变化由相应操作的
   类型化前提和集中复验处理，不引入无区别的 `is_valid`。
 
@@ -35,6 +38,28 @@ one-shot `Driver`，它拥有父程序和解释器委派的子程序帧栈：
 作者直接调用内核写方法或规则效果台账会被 `RuntimeAuthority` 拒绝。
 `SkillContext` 暴露的 `card_uses` / `resolutions` 也是只读视图，可变台账
 只由私有领域访问器提供。纯查询继续通过只读作用域视图同步完成。
+
+`Action` 是解释器内部受信原语的实现基类，不属于公开作者扩展点；它不再从
+领域或 authoring 门面导出，解释器按精确类型清单授权，普通作者通过公开
+领域 Effect、绑定玩家方法或普通 async helper 组合能力。`BoundPlayer.use_card`
+生成携带具体技能授予来源的 `UseCardEffect`，由显式安装在 `RuleSession`
+profile 中的选定规则包 resolver 执行完整生产 `use_card`；会话未配置
+resolver 时失败关闭，不回退到夹具。类型化 `UsePermission`/`UseWaiver`
+只由规则内容声明，策略不能注入；`SkillContext.use_card` 与解释器在提交
+前复验调用归属、活动授予和具体用牌实例。
+
+响应资格与数值次数分离：`RuleQuery.can_respond` 只读组合静态技能、启用
+装备与临时 `ResponseRuleModifier` 的带来源贡献，返回类型化
+`FORBID`/`PERMIT` 结果。否定优先于肯定，贡献排序只提供稳定归因；被禁
+回应者不产生决定机会，也不取消同一窗口中其他合格回应者。动态
+`grant_skill`/`revoke_skill` 与 `apply_rule_effect` 使用同一解释器路径和
+具体授予/效果身份，来源失去不回溯取消已产生的独立效果。
+
+未完成的 `CardEffect` 不再以 pending 冒充可继续参与结算：
+`CardEffectStatus` 区分 `PENDING`、正常 `SETTLED`（含领域抵消）、终局
+`TERMINATED` 与故障/取消 `ABORTED`；`ResolutionRecord.outcome` 同样保留
+正常、终局与中断，schema v9 显式记录。已发生事实不回滚，未完成效果不会
+再匹配为待结算目标，收束过程不触发新的规则事件或牌移动。
 
 每局只有一个显式 `RuleSession`，持有选定规则配置、运行时内核和领域
 台账。生产组合根创建它；测试只能显式选择自己的配置。禁止基于运行时
@@ -60,6 +85,10 @@ one-shot `Driver`，它拥有父程序和解释器委派的子程序帧栈：
 
 - `review.draw-refill` 已连到独立约束检查和反事实变异见证，正式门禁仍
   因规则集未冻结保持 `blocked`（130 项必需、0 项正式覆盖）。
+- `review.response-permission-conflict`（`modifier:composition-and-conflict`）
+  与 `review.dynamic-grant-phase-lifecycle`（`timing:dynamic-skill-membership`）
+  已连到独立约束检查、反事实变异见证、生产正反例和自然开发对局重放；
+  它们仅证明所列窄约束，不冻结 manifest，也不改变 130/0 门禁事实。
 - 预提交 `CommittedCard` 的局内一次性授权已通过生产 `use_card` 与
   `open_committed_use` 回归验证（`tests/test_precommit_authorization.py`）；
   虚拟生成牌记录局内授权。它是共享机制证据，不冒充正式规则覆盖，也不把

@@ -219,7 +219,7 @@ def test_temporary_response_rule_is_independent_of_grant_and_revoked_at_phase_en
     assert ledger.active == ()
 
 
-def test_later_permit_contribution_overrides_temporary_prohibition() -> None:
+def test_denial_outranks_higher_layer_permit_contribution() -> None:
     runtime, recorder, _ids = _custom_runtime(
         (_OverbearGeneral, _PermitGeneral),
         {1: (SLASH,), 2: (EVADE,)},
@@ -247,7 +247,7 @@ def test_later_permit_contribution_overrides_temporary_prohibition() -> None:
     records_before = len(recorder.records)
     result = rules.context.queries.can_respond(query)
 
-    assert result.allowed
+    assert not result.allowed
     assert [item.source.split(":", 1)[0] for item in result.contributions] == [
         "rule_effect",
         "skill",
@@ -313,7 +313,7 @@ def test_production_response_query_carries_use_effect_source_and_purpose_context
     ]
 
 
-def test_response_contribution_order_is_deterministic_and_later_source_wins() -> None:
+def test_response_contribution_order_is_deterministic_and_denial_outranks_affirmation() -> None:
     first = ResponseContribution(
         source="rule_effect:1:test/a",
         op=ResponseRuleOp.PERMIT,
@@ -335,6 +335,6 @@ def test_response_contribution_order_is_deterministic_and_later_source_wins() ->
     reversed_result = evaluate_response_rules((second, first))
 
     assert forward == reversed_result
-    assert forward.allowed
+    assert not forward.allowed
     assert forward.contributions == (second, first)
     assert forward.last_contribution == first

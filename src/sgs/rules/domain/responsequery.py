@@ -4,10 +4,11 @@ The rule-side query answers whether a candidate responder may take a response
 window at all. It is deliberately separate from numeric response requirements
 such as the number of consecutive Evades: a prohibition is not a count of zero.
 Contributions carry an explicit source and deterministic ordering key; later
-contributions in ``(layer, priority, seat, instance, source)`` order override
-earlier ones, so a permit can express an exception to a broader prohibition.
-These are original development-profile mechanics, not a frozen historical
-arbitration rule.
+contributions in ``(layer, priority, seat, instance, source)`` order are
+recorded for attribution, but an active ``FORBID`` contribution outranks an
+affirmative ``PERMIT`` contribution, matching the historical conflict
+principle that denial takes precedence over affirmation. These are original
+development-profile mechanics, not a frozen historical arbitration rule.
 """
 
 from __future__ import annotations
@@ -176,7 +177,7 @@ def evaluate_response_rules(
     *,
     base_allowed: bool = True,
 ) -> ResponseQueryResult:
-    """Combine contributions deterministically: later order-key entries win."""
+    """Combine contributions with deterministic provenance and denial precedence."""
 
     items: list[ResponseContribution] = []
     for contribution in contributions:
@@ -185,13 +186,9 @@ def evaluate_response_rules(
             raise TypeError(msg)
         items.append(contribution)
     ordered = tuple(sorted(items, key=lambda item: item.order_key))
-    allowed = base_allowed
-    for contribution in ordered:
-        if contribution.op is ResponseRuleOp.FORBID:
-            allowed = False
-        elif contribution.op is ResponseRuleOp.PERMIT:
-            allowed = True
-    return ResponseQueryResult(allowed, ordered)
+    forbidden = any(item.op is ResponseRuleOp.FORBID for item in ordered)
+    permitted = any(item.op is ResponseRuleOp.PERMIT for item in ordered)
+    return ResponseQueryResult(False if forbidden else permitted or base_allowed, ordered)
 
 
 __all__ = [
