@@ -23,15 +23,31 @@ from .content import (
     StrategyRegistry,
     seat_policy_factory,
 )
+from .identity import (
+    STANDARD_EIGHT_PLAYER_ROLES,
+    AppliedIdentityEvidence,
+    IdentityBelief,
+    IdentityEvidence,
+)
 from .policies import (
+    BeliefStructuredPolicy,
     CognitiveStructuredPolicy,
     PolicyDecisionRationale,
     PolicyTelemetry,
 )
+from .relations import (
+    RelationshipAssessment,
+    RoleRelation,
+    assess_relationships,
+    standard_identity_relation,
+)
 
 __all__ = [
+    "STANDARD_EIGHT_PLAYER_ROLES",
     "AppliedCognitionEstimate",
+    "AppliedIdentityEvidence",
     "BehaviorSignalQuery",
+    "BeliefStructuredPolicy",
     "CardValueQuery",
     "CognitionAssessment",
     "CognitionContext",
@@ -40,16 +56,22 @@ __all__ = [
     "CognitionEstimate",
     "CognitionQuery",
     "CognitiveStructuredPolicy",
+    "IdentityBelief",
+    "IdentityEvidence",
     "PlayerAssessmentQuery",
     "PolicyDecisionRationale",
     "PolicyTelemetry",
     "RecommendedPolicy",
+    "RelationshipAssessment",
     "ResponseLikelihoodQuery",
+    "RoleRelation",
     "StrategyBundle",
     "StrategyLoader",
     "StrategyPackage",
     "StrategyPackagePin",
     "StrategyRegistry",
     "TargetValueQuery",
+    "assess_relationships",
     "seat_policy_factory",
+    "standard_identity_relation",
 ]

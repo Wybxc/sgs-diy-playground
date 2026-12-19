@@ -30,7 +30,7 @@ from sgs.simulation.production import (
     uniform_policy_factory,
 )
 from sgs.strategy.content import StrategyBundle, StrategyLoader, seat_policy_factory
-from sgs.strategy.policies import CognitiveStructuredPolicy
+from sgs.strategy.policies import BeliefStructuredPolicy, CognitiveStructuredPolicy
 
 ROOT = Path(__file__).resolve().parents[1]
 CAO_SOURCE = ROOT / "experiments" / "original_designs" / "cao_cao.py"
@@ -89,6 +89,16 @@ def build_report(
             lambda _game_id, _player, _seed: CognitiveStructuredPolicy(bundle),
             description="generic structured policy consuming public skill cognition",
             strategy_manifest=bundle.manifest(),
+        ),
+        PolicyVariant(
+            "belief_with_cognition",
+            lambda _game_id, _player, _seed: BeliefStructuredPolicy(bundle),
+            description=("legal-observation joint identity beliefs plus public skill cognition"),
+            strategy_manifest={
+                **bundle.manifest(),
+                "identity_model": "exact-joint-beliefs@1",
+                "relationship_model": "standard-victory-side@1",
+            },
         ),
         PolicyVariant(
             "recommended_cao_cao",

@@ -1,0 +1,106 @@
+"""Structured policy combining public cognition with exact identity beliefs."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+
+from sgs.contracts.action import ActionView, UseCardActionView
+from sgs.contracts.choice import ChoiceView, Selection
+from sgs.contracts.ids import PlayerId
+from sgs.contracts.observation import DecisionRequest, Observation
+
+from ..cognition import CognitionContribution
+from ..content import StrategyBundle
+from ..identity import IdentityBelief, IdentityEvidence
+from ..relations import RelationshipAssessment, assess_relationships
+from .cognitive import CognitiveStructuredPolicy
+
+
+class BeliefStructuredPolicy(CognitiveStructuredPolicy):
+    """Cognitive policy using public identity/relationship estimates.
+
+    Non-identity observations (for example fixtures without role data) fall back
+    to the parent policy's legal behavior and leave identity state unavailable.
+    Behavioral evidence is only installed explicitly from public observations
+    or caller-supplied public likelihood models; no engine access is available.
+    """
+
+    policy_id = "belief-structured"
+
+    def __init__(
+        self,
+        bundle: StrategyBundle | None = None,
+        *,
+        contributions: Iterable[CognitionContribution] | None = None,
+        identity_weight: float = 18.0,
+    ) -> None:
+        super().__init__(bundle, contributions=contributions)
+        if isinstance(identity_weight, bool) or not isinstance(identity_weight, (int, float)):
+            raise ValueError("identity_weight must be numeric")
+        if identity_weight < 0:
+            raise ValueError("identity_weight must be non-negative")
+        self._identity_weight = float(identity_weight)
+        self._identity_evidence: list[IdentityEvidence] = []
+        self._current_belief: IdentityBelief | None = None
+        self._current_relationships: dict[PlayerId, RelationshipAssessment] = {}
+
+    @property
+    def version(self) -> str:
+        return f"1+{super().version}"
+
+    @property
+    def current_belief(self) -> IdentityBelief | None:
+        return self._current_belief
+
+    @property
+    def current_relationships(self) -> Mapping[PlayerId, RelationshipAssessment]:
+        return dict(self._current_relationships)
+
+    def observe_identity_evidence(self, evidence: IdentityEvidence) -> None:
+        """Record one public behavior likelihood for future belief updates."""
+
+        if not isinstance(evidence, IdentityEvidence):
+            raise TypeError("identity evidence must be IdentityEvidence")
+        self._identity_evidence.append(evidence)
+
+    def _belief_for(self, observation: Observation) -> IdentityBelief | None:
+        belief = IdentityBelief.from_observation(observation)
+        if belief is None:
+            return None
+        seated = set(belief.players)
+        for evidence in self._identity_evidence:
+            if evidence.actor not in seated:
+                continue
+            belief = belief.update(evidence)
+        return belief
+
+    async def decide(
+        self,
+        observation: Observation,
+        request: DecisionRequest,
+        choice: ChoiceView,
+    ) -> Selection:
+        belief = self._belief_for(observation)
+        self._current_belief = belief
+        self._current_relationships = {} if belief is None else assess_relationships(belief)
+        return await super().decide(observation, request, choice)
+
+    def _action_score(self, observation: Observation, action: ActionView) -> int:
+        base = super()._action_score(observation, action)
+        if not self._current_relationships or not isinstance(action, UseCardActionView):
+            return base
+        delta = 0.0
+        for target in action.targets:
+            if target == action.user:
+                continue
+            relationship = self._current_relationships.get(PlayerId(target))
+            if relationship is not None:
+                self._used_sources.add("identity-belief@1")
+                self._used_sources.add("identity-relations@1")
+                for applied in self._current_belief.evidence if self._current_belief else ():
+                    self._used_sources.add(f"identity-evidence:{applied.evidence.source}")
+                delta += self._identity_weight * relationship.hostility_score
+        return round(base + delta)
+
+
+__all__ = ["BeliefStructuredPolicy"]
