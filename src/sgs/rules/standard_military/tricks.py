@@ -284,6 +284,11 @@ class NullificationUse:
     card: CardId
     effect: CardEffect
     effective: bool
+    additional_materials: tuple[CardId, ...] = ()
+
+    @property
+    def materials(self) -> tuple[CardId, ...]:
+        return (self.card, *self.additional_materials)
 
 
 @dataclass(frozen=True, slots=True)
@@ -297,6 +302,11 @@ class DuelSlash:
     player: PlayerId
     card: CardId
     use: CardUse
+    additional_materials: tuple[CardId, ...] = ()
+
+    @property
+    def materials(self) -> tuple[CardId, ...]:
+        return (self.card, *self.additional_materials)
 
 
 @dataclass(frozen=True, slots=True)
@@ -349,6 +359,11 @@ class SavageTargetOutcome:
     damage: DamageOutcome | None = None
     response_use: CardUse | None = None
     invalidated_by: str | None = None
+    additional_materials: tuple[CardId, ...] = ()
+
+    @property
+    def materials(self) -> tuple[CardId, ...]:
+        return () if self.slash is None else (self.slash, *self.additional_materials)
 
 
 @dataclass(frozen=True, slots=True)
@@ -430,6 +445,11 @@ class ArcheryTargetOutcome:
     response_use: CardUse | None = None
     bagua: BaguaJudgment | None = None
     invalidated_by: str | None = None
+    additional_materials: tuple[CardId, ...] = ()
+
+    @property
+    def materials(self) -> tuple[CardId, ...]:
+        return () if self.evade is None else (self.evade, *self.additional_materials)
 
 
 @dataclass(frozen=True, slots=True)
@@ -646,6 +666,7 @@ class _AreaTargetResult:
     response_use: CardUse | None = None
     bagua: BaguaJudgment | None = None
     invalidated_by: str | None = None
+    additional_materials: tuple[CardId, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -734,7 +755,8 @@ async def resolve_nullification(
             if settlement_is_closed(rules.runtime):
                 return False, ()
             rules._require_committed_materials_in_processing(response, label="Nullification card")
-            chosen = response.logical.materials[0]
+            materials = response.logical.materials
+            chosen = materials[0]
             with open_committed_use(rules.context, response, responder) as play_settlement:
                 with play_settlement.effect(target_effect=target_effect.id) as nullify_effect:
                     nested_canceled, nested_uses = await resolve_nullification(
@@ -752,7 +774,9 @@ async def resolve_nullification(
                     responder,
                     summary=f"Nullify {disposition}; settled to discard",
                 )
-                record = NullificationUse(responder, chosen, nullify_effect, effective)
+                record = NullificationUse(
+                    responder, chosen, nullify_effect, effective, materials[1:]
+                )
                 return effective, (record, *nested_uses)
         cursor = seats[(positions[responder] + 1) % len(seats)]
     return False, ()
@@ -820,7 +844,8 @@ async def resolve_duel_slashes(
             if settlement_is_closed(rules.runtime):
                 return tuple(played), None
             rules._require_committed_materials_in_processing(response, label="Duel Slash")
-            chosen = response.logical.materials[0]
+            materials = response.logical.materials
+            chosen = materials[0]
             with open_committed_use(rules.context, response, responder) as play_settlement:
                 play_use = play_settlement.use
                 await rules._discard_cards(
@@ -828,7 +853,7 @@ async def resolve_duel_slashes(
                     responder,
                     summary="Duel Slash played; settled to discard",
                 )
-            played.append(DuelSlash(responder, chosen, play_use))
+            played.append(DuelSlash(responder, chosen, play_use, materials[1:]))
             if (
                 settlement_is_closed(rules.runtime)
                 or not _is_living_positive(state, responder)
@@ -943,11 +968,14 @@ async def resolve_area_response_trick(
                 break
             if evaded:
                 chosen: CardId | None = None
+                additional_materials: tuple[CardId, ...] = ()
                 if response is not None:
                     rules._require_committed_materials_in_processing(
                         response, label="Area response"
                     )
-                    chosen = response.logical.materials[0]
+                    materials = response.logical.materials
+                    chosen = materials[0]
+                    additional_materials = materials[1:]
                     with open_committed_use(rules.context, response, target) as play_settlement:
                         response_use = play_settlement.use
                         await rules._discard_cards(
@@ -963,6 +991,7 @@ async def resolve_area_response_trick(
                         played=chosen,
                         response_use=response_use,
                         bagua=bagua,
+                        additional_materials=additional_materials,
                     )
                 )
                 continue
@@ -1300,6 +1329,7 @@ class AreaResponseUsePlan:
                     damage=result.damage,
                     response_use=result.response_use,
                     invalidated_by=result.invalidated_by,
+                    additional_materials=result.additional_materials,
                 )
                 for result in raw_results
             )
@@ -1323,6 +1353,7 @@ class AreaResponseUsePlan:
                 response_use=result.response_use,
                 bagua=result.bagua,
                 invalidated_by=result.invalidated_by,
+                additional_materials=result.additional_materials,
             )
             for result in raw_results
         )

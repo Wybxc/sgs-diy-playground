@@ -286,6 +286,32 @@
       ]
     },
     {
+      "id": "review.multi-material-response-records",
+      "obligation": "timing:card-use-windows",
+      "constraint": "Converted response cards that consume multiple physical materials retain the complete committed material tuple in the typed outcome record as well as in CardUse and card_committed facts; the legacy singular card/slash/evade field keeps the first material for compatibility while additional_materials plus the materials property expose the rest.",
+      "source_locator": "bahamut-2018.3-16 sn=117 多材料虛擬牌與回應使用流程；sn=122 無懈可擊／決鬥／群體錦囊；sn=118 O",
+      "implementation": [
+        "sgs.rules.standard_military.tricks:NullificationUse.materials",
+        "sgs.rules.standard_military.tricks:DuelSlash.materials",
+        "sgs.rules.standard_military.tricks:SavageTargetOutcome.materials",
+        "sgs.rules.standard_military.tricks:ArcheryTargetOutcome.materials",
+        "sgs.rules.standard_military.tricks:resolve_nullification",
+        "sgs.rules.standard_military.tricks:resolve_duel_slashes",
+        "sgs.rules.standard_military.tricks:resolve_area_response_trick"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_multi_material_response_records.py::test_multi_material_nullification_records_all_materials_in_outcome",
+        "tests/test_rule_multi_material_response_records.py::test_multi_material_duel_slash_records_all_materials_in_outcome",
+        "tests/test_rule_multi_material_response_records.py::test_multi_material_archery_evade_records_all_materials_in_outcome"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously a two-material converted response committed both physical cards through the shared CommitCard kernel and CardUse, but NullificationUse, DuelSlash, and area-response outcome records retained only materials[0]. The production response records now carry additional_materials and a materials property returning the complete tuple; synthetic two-material response sources drive the real nullification, Duel, and Archery paths and verify state conservation, outcome tuples, and CardUse identity. Existing single-material positional constructions remain compatible.",
+      "remaining": [
+        "Nullification payload summaries in delayed_trick.resolved still expose only the legacy single card field; a trace-schema migration for multi-material summaries is not part of this narrow fix.",
+        "The concurrent basic-card WIP may add other response outcome records that must follow the same complete-materials contract."
+      ]
+    },
+    {
       "id": "review.multi-target-and-insertion",
       "obligation": "timing:inserted-and-multi-target",
       "constraint": "Inserted settlement completes before the outer flow resumes; multi-character resolution follows the historical turn-anchored order; a character that dies before their later target turn or during that target's own nullification window no longer receives further effect choices, armor queries, recovery or damage; terminal interruption does not continue later targets or nested nullification and marks the resulting multi-target use outcome UNAVAILABLE rather than RESOLVED/HARVESTED while retaining completed target facts; terminal closure during 五谷丰登's refill or reveal move returns UNAVAILABLE without inventing revealed cards (reporting only cards already moved into processing).",
@@ -1160,7 +1186,7 @@
     "Concrete ResponseOffer implementations, including concurrent-WIP Bagua generation after judgment, still require per-offer post-terminal audits.",
     "Dying rescue skills, separated dying timings and nested dying skill interactions are not implemented.",
     "The full historical damage-stage model and same-timing skill/card/equipment priority are not frozen or mapped one-to-one.",
-    "Converted multi-material action records in some trick outcomes still summarize only the first material although their CardUse retains the full tuple.",
+    "Nullification payload summaries in delayed_trick.resolved still expose only the legacy single card field; a trace-schema migration for multi-material summaries remains open.",
     "Counter/mark official scope and lifecycle clauses still require independent source location and review.",
     "Direct RuleContext.wrap(runtime) remains a legacy wrapper that can bypass registered typed profiles; production/SDK paths use wrap_runtime_context, and the legacy entry was not edited while context.py has concurrent WIP.",
     "Widely unimplemented reference content (such as 丈八蛇矛, 木牛流马, many general skills/weapons) remains outside this shared-path audit.",
