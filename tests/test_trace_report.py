@@ -685,3 +685,57 @@ def test_cli_analyze_writes_reports_from_saved_traces_without_resimulation(
     assert "Trace-first 开发分析报告" in markdown_out.read_text(encoding="utf-8")
     assert main(["analyze", str(tmp_path / "missing")]) == 1
     assert "does not exist" in capsys.readouterr().err
+
+
+def test_cli_analyze_loads_trusted_external_metric_without_resimulation(
+    tmp_path: Path, capsys: Any, monkeypatch: Any
+) -> None:
+    trace_path = tmp_path / "external-metric.trace.json"
+    document = _minimal_document(
+        "external-metric",
+        1,
+        "development-terminal",
+        winners=[1, 2, 3],
+        alive=[1, 2, 3],
+    )
+    trace_path.write_text(document_to_json(document, indent=2), encoding="utf-8")
+    metric_path = tmp_path / "external_metrics.py"
+    metric_path.write_text(
+        "\n".join(
+            [
+                "from sgs.simulation.trace_report import MetricObservation, TraceMetric",
+                "",
+                "SGS_METRICS = (",
+                "    TraceMetric(",
+                "        'seed_echo',",
+                "        'Echo the trace seed as an external read-only metric.',",
+                "        lambda document: MetricObservation(document.seed, unit='seed'),",
+                "    ),",
+                ")",
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+        raise AssertionError("trace analysis must not re-simulate games")
+
+    monkeypatch.setattr("sgs.simulation.development_cli.run_development_game", forbidden)
+    monkeypatch.setattr("sgs.simulation.development_cli.run_development_batch", forbidden)
+    assert main(["analyze", str(trace_path), "--metric", str(metric_path), "--json"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    extension = report["extensions"]["seed_echo"]
+    assert extension["unit"] == "seed"
+    assert extension["per_run"]["external-metric"] == {
+        "value": 1,
+        "unit": "seed",
+        "available": True,
+        "unavailable_reason": None,
+        "evidence": [],
+    }
+
+    bad_path = tmp_path / "bad_metrics.py"
+    bad_path.write_text("SGS_METRICS = ('not a metric',)\n", encoding="utf-8")
+    assert main(["analyze", str(trace_path), "--metric", str(bad_path)]) == 1
+    assert "TraceMetric" in capsys.readouterr().err

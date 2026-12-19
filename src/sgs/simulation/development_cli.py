@@ -9,6 +9,8 @@ results or ordinary victories.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import importlib.util
 import json
 import re
 import sys
@@ -42,6 +44,7 @@ from .production import (
     uniform_policy_factory,
 )
 from .trace_report import (
+    TraceMetric,
     analyze_traces,
     locate_decision,
     render_trace_report_markdown,
@@ -246,6 +249,14 @@ def _parser() -> argparse.ArgumentParser:
         metavar="SKILL=MODE",
         help="declare skill mode (active/trigger/other/unknown) for opportunity metrics",
     )
+    analyze.add_argument(
+        "--metric",
+        dest="metrics",
+        type=Path,
+        action="append",
+        default=[],
+        help="trusted Python file/package exporting SGS_METRICS: Sequence[TraceMetric]",
+    )
     analyze.add_argument("--json-out", type=Path, help="write machine-readable report JSON here")
     analyze.add_argument("--markdown-out", type=Path, help="write human-readable report here")
     analyze.add_argument("--json", action="store_true", help="print the report as JSON")
@@ -258,6 +269,54 @@ def _parser() -> argparse.ArgumentParser:
     decision.add_argument("decision_id", type=int)
     decision.add_argument("--json", action="store_true", help="print the inspection as JSON")
     return parser
+
+
+def _load_trace_metrics(paths: Sequence[Path]) -> tuple[TraceMetric, ...]:
+    metrics: list[TraceMetric] = []
+    for raw_path in paths:
+        path = raw_path.resolve()
+        if path.is_dir():
+            location = path / "__init__.py"
+            if not location.is_file():
+                msg = f"trace metric package {path} has no __init__.py"
+                raise ValueError(msg)
+            search_locations: list[str] | None = [str(path)]
+        elif path.is_file():
+            location = path
+            search_locations = None
+        else:
+            msg = f"trace metric source does not exist: {raw_path}"
+            raise OSError(msg)
+        digest = hashlib.sha256(location.read_bytes()).hexdigest()
+        module_name = f"_sgs_trace_metrics_{digest[:24]}"
+        module = sys.modules.get(module_name)
+        if module is None:
+            spec = importlib.util.spec_from_file_location(
+                module_name,
+                location,
+                submodule_search_locations=search_locations,
+            )
+            if spec is None or spec.loader is None:
+                msg = f"cannot create import spec for trace metric source {path}"
+                raise ValueError(msg)
+            module = importlib.util.module_from_spec(spec)
+            sys.modules[module_name] = module
+            try:
+                spec.loader.exec_module(module)
+            except Exception as error:
+                sys.modules.pop(module_name, None)
+                msg = f"importing trace metric source {path} failed: {error}"
+                raise ValueError(msg) from error
+        exported = getattr(module, "SGS_METRICS", None)
+        if isinstance(exported, (str, bytes)) or not isinstance(exported, Sequence):
+            msg = f"{path} must export SGS_METRICS as a sequence of TraceMetric values"
+            raise ValueError(msg)
+        for item in exported:
+            if not isinstance(item, TraceMetric):
+                msg = f"{path} SGS_METRICS contains a non-TraceMetric value"
+                raise ValueError(msg)
+            metrics.append(item)
+    return tuple(metrics)
 
 
 def _run_command(args: argparse.Namespace) -> int:
@@ -444,9 +503,11 @@ def _analyze_command(args: argparse.Namespace) -> int:
             expected[skill.strip()] = cast(SkillMode, mode)
         paths = _trace_paths(args.inputs)
         documents = [document_from_json(path.read_text(encoding="utf-8")) for path in paths]
+        extra_metrics = _load_trace_metrics(args.metrics)
         report = analyze_traces(
             documents,
             expected_skills=expected or None,
+            extra_metrics=extra_metrics,
         )
         markdown = render_trace_report_markdown(report)
         if args.json_out is not None:
