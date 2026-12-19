@@ -137,10 +137,22 @@ def test_checked_in_lantern_report_matches_original_sources_and_discloses_limits
     control_skill = report["variants"]["control"]["aggregate"]["skills"][SKILL_ID]
     assert full_skill["health_recovered"] > 0
     assert control_skill["health_recovered"] == 0
-    assert report["variants"]["control"]["aggregate"]["status_counts"]["simulation-error"] == 1
+    assert report["variants"]["full"]["aggregate"]["status_counts"] == {"capped": 8}
+    assert report["variants"]["control"]["aggregate"]["status_counts"] == {
+        "capped": 5,
+        "development-terminal": 3,
+    }
+    assert report["variants"]["full"]["aggregate"]["failed_runs"] == 0
+    assert report["variants"]["control"]["aggregate"]["failed_runs"] == 0
     assert (
         report["comparison"]["skill_metrics"][SKILL_ID]["health_recovered"]["total_difference"] < 0
     )
+    assert report["comparison"]["paired_successful_seeds"] == list(range(1, 9))
+    assert report["comparison"]["paired_censored_seeds"] == list(range(1, 9))
+    assert report["comparison"]["endpoint_metrics"]["owner_final_mean_health"][
+        "endpoint_censored_when_capped"
+    ]
     assert "未通过正式规则覆盖门禁" in summary
-    assert "simulation-error" in summary
     assert "capped" in summary
+    assert "### 失败运行" not in summary
+    assert "端点截断" in summary
