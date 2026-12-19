@@ -119,7 +119,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         "structured-development@1"
     ]
     assert report["variants"]["cognitive"]["policy_versions_observed"][0].startswith(
-        "cognitive-structured@1@"
+        "cognitive-structured@2@"
     )
     assert report["variants"]["cognitive"]["strategy_manifest"]["contributions"]
     assert report["variants"]["ablated"]["strategy_manifest"]["contributions"] == []
@@ -128,7 +128,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         != report["variants"]["ablated"]["policy_versions_observed"]
     )
     assert report["variants"]["belief"]["policy_versions_observed"][0].startswith(
-        "belief-structured@2+1@"
+        "belief-structured@2+2@"
     )
     assert (
         report["variants"]["belief"]["policy_versions_observed"]

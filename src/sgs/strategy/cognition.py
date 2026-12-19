@@ -272,6 +272,14 @@ class CognitionEngine:
                         "a non-CognitionEstimate value"
                     )
                     raise TypeError(msg)
+                if isinstance(query, ResponseLikelihoodQuery) and not (
+                    0.0 <= float(estimate.score) <= 1.0
+                ):
+                    msg = (
+                        f"response likelihood contribution {contribution.source} "
+                        "must return a score within [0, 1]"
+                    )
+                    raise ValueError(msg)
                 applied.append(
                     AppliedCognitionEstimate(
                         source=contribution.source,

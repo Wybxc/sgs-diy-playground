@@ -492,11 +492,11 @@ def test_same_general_can_swap_policies_and_cognition_never_changes_rule_legalit
         for version in recommended.trace.policies.values()
     )
     assert all(
-        version.startswith("cognitive-structured@1@")
+        version.startswith("cognitive-structured@2@")
         for version in generic_active.trace.policies.values()
     )
     assert all(
-        version.startswith("cognitive-structured@1@")
+        version.startswith("cognitive-structured@2@")
         for version in generic_ablated.trace.policies.values()
     )
     assert generic_active.trace.policies != generic_ablated.trace.policies

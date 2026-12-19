@@ -24,6 +24,7 @@ from ..cognition import (
     CognitionContribution,
     CognitionEngine,
     PlayerAssessmentQuery,
+    ResponseLikelihoodQuery,
     TargetValueQuery,
 )
 from ..content import StrategyBundle
@@ -107,9 +108,17 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         bundle: StrategyBundle | None = None,
         *,
         contributions: Iterable[CognitionContribution] | None = None,
+        response_accept_threshold: float = 0.35,
     ) -> None:
         if bundle is not None and contributions is not None:
             raise ValueError("pass either a strategy bundle or explicit contributions")
+        if isinstance(response_accept_threshold, bool) or not isinstance(
+            response_accept_threshold, (int, float)
+        ):
+            raise ValueError("response_accept_threshold must be numeric")
+        if not 0.0 <= float(response_accept_threshold) <= 1.0:
+            raise ValueError("response_accept_threshold must be within [0, 1]")
+        self._response_accept_threshold = float(response_accept_threshold)
         self._bundle = bundle
         if contributions is not None:
             items = tuple(contributions)
@@ -117,11 +126,11 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             seed = hashlib.sha256()
             for item in sorted(items, key=lambda value: value.source):
                 seed.update(f"{item.skill_id}:{item.source}".encode())
-            self._version = f"1@{seed.hexdigest()[:16]}"
+            self._version = f"2@{seed.hexdigest()[:16]}"
         else:
             active = StrategyBundle() if bundle is None else bundle
             self._engine = CognitionEngine(active.contributions)
-            self._version = f"1@{active.fingerprint[:16]}"
+            self._version = f"2@{active.fingerprint[:16]}"
         self._active_context: CognitionContext | None = None
         self._used_sources: set[str] = set()
         self._rationales: list[PolicyDecisionRationale] = []
@@ -201,6 +210,57 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 )
             )
         return round(base + delta)
+
+    @staticmethod
+    def _response_query(choice: ChoiceView) -> ResponseLikelihoodQuery | None:
+        """Recognize an optional typed card-response offer without parsing labels."""
+
+        if choice.kind != "optional" or len(choice.children) != 1:
+            return None
+        inner = choice.children[0]
+        if inner.kind != "options" or not inner.options:
+            return None
+        actions: list[CommitCardActionView] = []
+        for option in inner.options:
+            if option.action is None:
+                return None
+            action = option.action.typed()
+            if not isinstance(action, CommitCardActionView) or action.purpose is None:
+                return None
+            actions.append(action)
+        identities = {
+            (action.player, action.name, action.operation, action.purpose, action.beneficiary)
+            for action in actions
+        }
+        if len(identities) != 1:
+            return None
+        first = actions[0]
+        return ResponseLikelihoodQuery(
+            responder=PlayerId(first.player),
+            source=None,
+            purpose=first.purpose,
+            name=first.name,
+            operation=first.operation,
+        )
+
+    def _select(
+        self,
+        observation: Observation,
+        request: DecisionRequest,
+        choice: ChoiceView,
+    ) -> Selection:
+        context = self._active_context
+        if context is not None and choice.kind == "optional":
+            query = self._response_query(choice)
+            if query is not None:
+                assessment = self._engine.assess(context, query)
+                if assessment.covered and assessment.score is not None:
+                    self._used_sources.update(assessment.sources)
+                    if assessment.score < self._response_accept_threshold:
+                        return Selection("none")
+                    inner = self._select(observation, request, choice.children[0])
+                    return Selection("some", items=(inner,))
+        return super()._select(observation, request, choice)
 
     async def decide(
         self,
