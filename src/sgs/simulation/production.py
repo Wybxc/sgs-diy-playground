@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.trace import SCHEMA_VERSION, TraceDocument
@@ -95,6 +95,59 @@ class DevelopmentConfig:
                 for player, role in sorted(self.roles.items(), key=lambda item: int(item[0]))
             },
         }
+
+    @classmethod
+    def from_document(cls, document: TraceDocument) -> DevelopmentConfig:
+        """Rebuild the recorded development config for deterministic replay."""
+
+        scenario = document.scenario
+        if (
+            scenario.get("mode") != "development-not-admitted"
+            or scenario.get("ruleset") != "standard-military"
+            or scenario.get("seats") != 8
+        ):
+            raise ReplayMismatch("trace does not contain a development simulation scenario")
+        try:
+            raw_roles = scenario.get("roles")
+            roles: dict[PlayerId, Role] | None
+            if raw_roles is None:
+                roles = None
+            elif isinstance(raw_roles, dict):
+                roles = {}
+                for raw_player, raw_role in raw_roles.items():
+                    if (
+                        not isinstance(raw_player, str)
+                        or not raw_player.isdecimal()
+                        or not isinstance(raw_role, str)
+                    ):
+                        raise ValueError("roles must map numeric seat strings to role names")
+                    roles[PlayerId(int(raw_player))] = Role(raw_role)
+            else:
+                raise ValueError("roles must be a mapping or null")
+            raw_generals = scenario.get("generals")
+            generals: tuple[str, ...] | None
+            if raw_generals is None:
+                generals = None
+            elif isinstance(raw_generals, list) and all(
+                isinstance(name, str) for name in raw_generals
+            ):
+                generals = tuple(raw_generals)
+            else:
+                raise ValueError("generals must be a list of strings or null")
+            raw_policy = scenario.get("policy", "uniform")
+            if raw_policy not in {"uniform", "structured"}:
+                raise ValueError("policy must be 'uniform' or 'structured'")
+            return cls(
+                seed=document.seed,
+                game_id=document.game_id,
+                max_phases=scenario["max_phases"],
+                max_actions=scenario["max_actions"],
+                roles=roles,
+                policy=cast(BuiltinPolicy, raw_policy),
+                generals=generals,
+            )
+        except (KeyError, TypeError, ValueError) as error:
+            raise ReplayMismatch(f"invalid development scenario: {error}") from error
 
 
 @dataclass(frozen=True, slots=True)

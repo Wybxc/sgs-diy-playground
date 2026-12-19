@@ -1,0 +1,190 @@
+"""Development simulation CLI: batch output, content loading, and replay."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from generals.sun_quan import SunQuan
+from sgs.contracts.ids import PlayerId
+from sgs.rules.identity import Role
+from sgs.rules.sdk import ContentBundle, ContentRegistry, ExtensionPackage
+from sgs.simulation.development_cli import main
+from sgs.simulation.production import DevelopmentConfig, run_development_game
+from sgs.trace.serde import document_from_json
+
+
+def _content() -> ContentBundle:
+    registry = ContentRegistry()
+    package = ExtensionPackage.from_generals(
+        name="test.development-cli",
+        version="1",
+        generals=(SunQuan,),
+    )
+    registry.install(package, digest="b" * 64)
+    return registry.resolve()
+
+
+def test_config_rebuilds_from_trace_document_including_roles_generals_and_policy() -> None:
+    roles: dict[PlayerId, Role] = {
+        PlayerId(1): Role.LORD,
+        PlayerId(2): Role.LOYALIST,
+        PlayerId(3): Role.LOYALIST,
+        PlayerId(4): Role.REBEL,
+        PlayerId(5): Role.REBEL,
+        PlayerId(6): Role.REBEL,
+        PlayerId(7): Role.REBEL,
+        PlayerId(8): Role.RENEGADE,
+    }
+    config = DevelopmentConfig(
+        seed=19,
+        game_id="config-roundtrip",
+        max_phases=1,
+        max_actions=10,
+        roles=roles,
+        policy="structured",
+        generals=("孙权",) * 8,
+    )
+    content = _content()
+
+    result = run_development_game(config, content=content)
+
+    assert DevelopmentConfig.from_document(result.trace) == config
+    assert run_development_game(config, content=content, replay=result.trace) == result
+
+
+def test_cli_batch_writes_trace_and_summary_and_replays_consistently(
+    tmp_path: Path, capsys
+) -> None:
+    trace_dir = tmp_path / "traces"
+    summary_path = tmp_path / "summary.json"
+
+    code = main(
+        [
+            "run",
+            "--seed",
+            "51",
+            "--seed",
+            "52",
+            "--max-phases",
+            "3",
+            "--max-actions",
+            "20",
+            "--policy",
+            "structured",
+            "--trace-dir",
+            str(trace_dir),
+            "--summary",
+            str(summary_path),
+            "--json",
+        ]
+    )
+
+    assert code == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["schema"] == "sgs.development-batch/1"
+    assert summary["mode"] == "development-not-admitted"
+    assert summary["counts"] == {"capped": 2}
+    assert [run["seed"] for run in summary["runs"]] == [51, 52]
+    assert json.loads(summary_path.read_text(encoding="utf-8")) == summary
+    for run in summary["runs"]:
+        path = Path(run["trace_path"])
+        assert path.is_file()
+        document = document_from_json(path.read_text(encoding="utf-8"))
+        assert document.game_id == run["game_id"]
+        assert document.outcome == run["outcome"]
+        assert DevelopmentConfig.from_document(document).policy == "structured"
+
+    trace_path = Path(summary["runs"][0]["trace_path"])
+    assert main(["replay", str(trace_path), "--json"]) == 0
+    replay = json.loads(capsys.readouterr().out)
+    assert replay == {
+        "mode": "development-not-admitted",
+        "status": "capped",
+        "records": len(document_from_json(trace_path.read_text(encoding="utf-8")).records),
+        "decisions": len(document_from_json(trace_path.read_text(encoding="utf-8")).decisions),
+        "replay": "consistent",
+    }
+
+
+def test_cli_replay_rejects_tampered_outcome(tmp_path: Path, capsys) -> None:
+    trace_path = tmp_path / "trace.json"
+    assert (
+        main(
+            [
+                "run",
+                "--seed",
+                "61",
+                "--max-phases",
+                "2",
+                "--trace-dir",
+                str(tmp_path),
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+    original = Path(next(tmp_path.glob("*.trace.json")))
+    raw = json.loads(original.read_text(encoding="utf-8"))
+    raw["outcome"]["status"] = "development-terminal"
+    trace_path.write_text(json.dumps(raw), encoding="utf-8")
+
+    assert main(["replay", str(trace_path)]) == 1
+    assert "重放失败" in capsys.readouterr().err
+
+
+def test_cli_loads_extension_and_assigns_diy_general_with_content_bound_replay(
+    tmp_path: Path, capsys
+) -> None:
+    extension = tmp_path / "diy_extension.py"
+    extension.write_text(
+        "\n".join(
+            [
+                "from sgs.rules.sdk import ExtensionPackage, General",
+                "",
+                "class DiyHero(General):",
+                "    id = 'diy.hero'",
+                "    name = 'DIY甲'",
+                "    faction = '群'",
+                "    max_health = 3",
+                "",
+                "SGS_EXTENSION = ExtensionPackage.from_generals(",
+                "    name='cli-diy', version='1', generals=(DiyHero,)",
+                ")",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    trace_dir = tmp_path / "traces"
+    argv = [
+        "run",
+        "--seed",
+        "71",
+        "--max-phases",
+        "1",
+        "--policy",
+        "structured",
+        "--extension",
+        str(extension),
+        "--trace-dir",
+        str(trace_dir),
+        "--json",
+    ]
+    for _ in range(8):
+        argv.extend(("--general", "DIY甲"))
+
+    assert main(argv) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["counts"] == {"capped": 1}
+    assert summary["content"]["packages"][0]["name"] == "cli-diy"
+    trace_path = Path(summary["runs"][0]["trace_path"])
+    trace = document_from_json(trace_path.read_text(encoding="utf-8"))
+    assert all(
+        player["name"] == "DIY甲" and player["max_health"] == 3
+        for player in trace.initial_state["players"].values()
+    )
+
+    assert main(["replay", str(trace_path), "--extension", str(extension)]) == 0
+    assert "重放一致" in capsys.readouterr().out
+    assert main(["replay", str(trace_path)]) == 1
+    assert "重放失败" in capsys.readouterr().err

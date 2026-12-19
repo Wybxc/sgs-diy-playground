@@ -160,6 +160,10 @@ uv run sgs-gate
 # 跑一局真实武将技能的夹具对局并保存轨迹，然后只凭日志重放
 uv run sgs-demo --seed 7 --first 孙权 --second 夏侯惇 --trace-out demo.trace.json
 uv run sgs-demo --replay demo.trace.json
+
+# 非正式开发模拟：批量种子、结构化基线策略、完整轨迹与从开局重放（不计正式覆盖）
+uv run python -m sgs.simulation.development_cli run --seed 7 --seed 8 --policy structured --max-phases 24 --trace-dir traces
+uv run python -m sgs.simulation.development_cli replay traces/standard-military-development-7.trace.json
 ```
 
 篡改日志中的决策、随机结果或最终快照，重放会报告不一致；规则与内容摘要不匹配时拒绝重放。
