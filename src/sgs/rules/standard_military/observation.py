@@ -24,6 +24,26 @@ from sgs.rules.identity import revealed_roles
 
 from .identity import identity_roster
 
+_PUBLIC_EVENT_TIMINGS = frozenset(
+    {
+        "phase.start",
+        "phase.end",
+        "phase.skipped",
+        "card_committed",
+        "card_used",
+        "damage.prevented",
+        "damage.after",
+        "dying.enter",
+        "death",
+        "healed",
+        "judgment",
+        "identity.setup",
+        "identity.reveal",
+        "identity.death_settled",
+        "identity.victory",
+    }
+)
+
 
 def _visible_card(state: GameState, card: CardId) -> VisibleCard:
     physical = state.cards[card]
@@ -86,6 +106,11 @@ def build_production_observation(runtime: GameRuntime, observer: PlayerId) -> Ob
         active_player=state.current_player,
         alive=tuple(player.id for player in state.alive_players()),
         players=tuple(views),
+        public_events=tuple(
+            header
+            for header in runtime.completed_event_headers()
+            if header.kind in _PUBLIC_EVENT_TIMINGS
+        ),
         discard=tuple(
             _visible_card(state, card) for card in state.cards_in(ZoneRef(ZoneKind.DISCARD))
         ),

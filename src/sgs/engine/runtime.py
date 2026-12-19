@@ -18,7 +18,12 @@ from sgs.contracts.ids import (
     RuleEffectId,
     SkillId,
 )
-from sgs.contracts.observation import DecisionContext, DecisionRequest, Observation
+from sgs.contracts.observation import (
+    DecisionContext,
+    DecisionRequest,
+    Observation,
+    PublicEvent,
+)
 from sgs.contracts.trace import (
     ChanceRecord,
     DecisionRecord,
@@ -140,6 +145,9 @@ class GameRuntime:
         self._next_invocation = 0
         self._invocation_stack: list[InvocationScope] = []
         self._post_move_hooks: list[PostMoveHook] = []
+        # Neutral headers of completed events. Rule-side observers apply an
+        # explicit visibility projection before exposing any header to policies.
+        self._completed_event_headers: list[PublicEvent] = []
         # Explicit in-handler decisions are final per invocation. Metadata keeps
         # the original parent/event even if nested calls temporarily change the
         # top of the invocation stack.
@@ -167,6 +175,16 @@ class GameRuntime:
 
     def invocation_is_active(self, invocation_id: InvocationId) -> bool:
         return any(scope.id == invocation_id for scope in self._invocation_stack)
+
+    def completed_event_headers(self) -> tuple[PublicEvent, ...]:
+        """Return completed event headers with no payload or rule summary.
+
+        Only trusted rule-side observation builders should project a selected
+        subset into a policy ``Observation``. Keeping this feed neutral avoids
+        making the generic engine responsible for rule visibility categories.
+        """
+
+        return tuple(self._completed_event_headers)
 
     @property
     def domain_session(self) -> object | None:
@@ -1239,6 +1257,16 @@ class GameRuntime:
                     status=status,
                 )
             )
+            if status == "completed":
+                self._completed_event_headers.append(
+                    PublicEvent(
+                        sequence=int(event.id),
+                        kind=timing,
+                        actor=actor,
+                        targets=targets,
+                        summary="",
+                    )
+                )
 
         try:
             executed: set[tuple[PlayerId, SkillId, int | None, str]] = set()
