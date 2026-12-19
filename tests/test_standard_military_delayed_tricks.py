@@ -604,6 +604,46 @@ class _RemoveNextDelayedOnJudgment(TriggerSource):
         )
 
 
+class _AddDelayedOnJudgment(TriggerSource):
+    def __init__(self, card: CardId) -> None:
+        self.card = card
+        self.added = False
+
+    async def add(
+        self,
+        runtime: GameRuntime,
+        event: GameEvent,
+        player: PlayerId,
+        instance: int | None,
+    ) -> None:
+        del event, player, instance
+        if not self.added:
+            self.added = True
+            await runtime.move_cards(
+                (self.card,),
+                ZoneRef(ZoneKind.JUDGE, P1),
+                reason="test: nested judgment inserts a new delayed trick",
+                actor=None,
+            )
+
+    def collect(
+        self, timing: str, event: GameEvent, state: GameState
+    ) -> tuple[TriggerInvocation, ...]:
+        del state
+        if timing != "judgment" or event.targets != (P1,):
+            return ()
+        return (
+            TriggerInvocation(
+                skill=SkillId("test.delayed/add-during-judgment"),
+                player=P1,
+                instance=None,
+                order=(0, 0, 0),
+                handler=self.add,
+                declaration_id="test.delayed/add-during-judgment",
+            ),
+        )
+
+
 def test_judge_phase_skips_remaining_delayed_trick_removed_during_earlier_judgment() -> None:
     runtime, _rules, recorder, _ids = _runtime({1: (), 2: ()}, seats=(1, 2))
     state = runtime.state
@@ -628,6 +668,39 @@ def test_judge_phase_skips_remaining_delayed_trick_removed_during_earlier_judgme
     assert [event.timing for event in recorder.records if isinstance(event, EventRecord)].count(
         "judgment"
     ) == 1
+    assert state.invariant_violations() == []
+
+
+def test_delayed_trick_added_during_judge_phase_waits_for_later_turn() -> None:
+    runtime, _rules, recorder, _ids = _runtime({1: (), 2: ()}, seats=(1, 2))
+    state = runtime.state
+    indulgence = _deck_card(state, INDULGENCE)
+    supply = _deck_card(state, SUPPLY_SHORTAGE)
+    _put_judge(state, P1, indulgence)
+    judgment = _top_matching(
+        state,
+        lambda card: (
+            card.id not in {indulgence, supply}
+            and card.name not in {INDULGENCE, LIGHTNING, SUPPLY_SHORTAGE}
+        ),
+    )
+    _set_top(state, judgment)
+    trigger = _AddDelayedOnJudgment(supply)
+    runtime.triggers = trigger
+    _scheduler, phase_rules = _enter_judge(runtime)
+
+    outcome = drive(runtime, phase_rules.resolve_judge_phase(P1))
+
+    assert trigger.added
+    assert outcome.judged == (indulgence,)
+    assert [item.name for item in outcome.resolutions] == [INDULGENCE]
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (supply,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (judgment, indulgence)
+    events = [event for event in recorder.records if isinstance(event, EventRecord)]
+    assert [event.timing for event in events].count("judgment") == 1
+    assert [event.source_card for event in events if event.timing == "delayed_trick.resolved"] == [
+        indulgence
+    ]
     assert state.invariant_violations() == []
 
 

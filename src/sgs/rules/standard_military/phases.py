@@ -132,23 +132,20 @@ class TurnPhaseRules(ClosedPlayRules):
         self._require_current_phase(player, JUDGE_PHASE)
         judged: list[CardId] = []
         resolutions: list[DelayedTrickResolution] = []
-        processed: set[CardId] = set()
-        while True:
-            remaining = tuple(
-                card
-                for card in self._state.cards_in(ZoneRef(ZoneKind.JUDGE, player))
-                if card not in processed
-            )
-            if not remaining:
-                break
-            card = remaining[-1]
-            resolution = await resolve_delayed_trick_judgment(self, player, card)
-            processed.add(card)
-            judged.append(card)
-            resolutions.append(resolution)
+        # sn=115 fixes the delayed tricks to judge for this phase before the
+        # first judgment, newest placement first. A nested effect may remove a
+        # pending member (which must then be skipped), but a delayed trick
+        # newly placed during this phase waits for a later turn.
+        scheduled = tuple(reversed(self._state.cards_in(ZoneRef(ZoneKind.JUDGE, player))))
+        for card in scheduled:
             member = self._state.players.get(player)
             if member is None or not member.alive or member.health <= 0:
                 break
+            if card not in self._state.cards_in(ZoneRef(ZoneKind.JUDGE, player)):
+                continue
+            resolution = await resolve_delayed_trick_judgment(self, player, card)
+            judged.append(card)
+            resolutions.append(resolution)
         return JudgePhaseOutcome(player, tuple(judged), tuple(resolutions))
 
     async def resolve_end_phase(self, player: PlayerId) -> EndPhaseOutcome:
