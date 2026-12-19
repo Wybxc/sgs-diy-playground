@@ -1880,6 +1880,92 @@
           "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
         }
       }
+    },
+    {
+      "id": "review.card-use-window-evidence",
+      "obligation": "timing:card-use-windows",
+      "constraint": "For a multi-target card use, targets are ordered by action order starting from the current turn player rather than selection sequence; the play action space offers each distinct one-or-two-target subset of a living Iron Chain execution once in canonical target order; a valid pair creates one CardUse whose CardEffect frames follow that target order as children, with the physical material moving hand to processing before commitment and from processing to discard only after all effects complete; submitting a reversed pair is rejected before any state or trace record changes.",
+      "source_locator": "bahamut-2018.3-16 sn=117 使用牌流程／多目標清單順序（自當前回合角色起按行動順序排列；逐一結算目標；結算後置入棄牌）",
+      "implementation": [
+        "sgs.rules.standard_military.tricks:IronChainCardRule",
+        "sgs.rules.standard_military.actions:generate_play_actions",
+        "sgs.rules.standard_military.usage:use_card",
+        "sgs.rules.domain.carduse:settle_card_use"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_card_use_window_evidence.py::test_production_card_use_lifecycle_matches_independent_target_frame_and_material_oracle",
+        "tests/test_s0_card_use_window_evidence.py::test_counterfactual_card_use_window_mutations_are_rejected_by_same_oracle",
+        "tests/test_card_use_executor.py::test_settle_card_use_opens_frame_and_identity_before_commit_events",
+        "tests/test_standard_military_trick_use.py::test_iron_chain_action_proposes_single_and_ordered_pairs_and_settles_through_use_card",
+        "tests/test_standard_military_iron_chain.py::test_iron_chain_action_space_emits_each_subset_in_action_order_once",
+        "tests/test_standard_military_iron_chain.py::test_iron_chain_rejects_reversed_target_order_before_commit"
+      ],
+      "status": "pass_narrow",
+      "note": "The evidence module derives expected target subsets and internal order from the living seat cycle and current turn player, then checks observed production offers, use targets, child effect frame parents and target/order pairs, recorder sequence relations and final zone facts without calling the production Iron Chain planner inside the oracle. It drives real generate_play_actions/use_card/settle_card_use on a four-seat Iron Chain pair and a separate reversed-target submission that must fail before state or records change. Counterfactual witnesses reject reversed or duplicate offered subsets, reversed effect targets, wrong frame parenting, discard before effects, commit before the processing move, processing residue and accepting the reversed submission.",
+      "remaining": [
+        "This oracle covers one ordinary physical Iron Chain use without Nullification, responses, dynamic target addition/removal or death between targets; those interactions remain covered only by narrower separate checks.",
+        "Complete card-type-specific start/end sub-windows and official all-target/generated-card flows are not frozen by this evidence.",
+        "The historical baseline and candidate manifests remain unfrozen; this narrow pass does not admit the whole card-use-window obligation."
+      ],
+      "independent_expectations": [
+        {
+          "id": "C1",
+          "statement": "The offered Iron Chain requests cover every distinct one-or-two-player subset of living players exactly once; every offered tuple and the selected pair are internally in action order from the current turn player, not selection order."
+        },
+        {
+          "id": "C2",
+          "statement": "A valid two-target use resolves as RESOLVED with one CardUse carrying that canonical target tuple and one child CardEffect frame per target in the same target/order sequence, each parented to the use resolution."
+        },
+        {
+          "id": "C3",
+          "statement": "The physical material moves from hand to processing before card_committed, effect frames open and close in causal order, and the card moves processing to discard only after all effects complete, ending with no processing residue, no card in hand, and the material in discard."
+        },
+        {
+          "id": "C4",
+          "statement": "Submitting a reversed target tuple is rejected before commitment with both the game-state snapshot and trace record list unchanged."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "CM1",
+          "mutation": "offer reversed-pair or duplicate target subsets instead of canonical unique subsets",
+          "violates": ["C1"]
+        },
+        {
+          "id": "CM2",
+          "mutation": "reverse effect target/order tuples or parent an effect frame to a different resolution",
+          "violates": ["C2"]
+        },
+        {
+          "id": "CM3",
+          "mutation": "discard before effect frames close, commit before the hand-to-processing move, or leave material in processing",
+          "violates": ["C3"]
+        },
+        {
+          "id": "CM4",
+          "mutation": "accept or partially commit a reversed target submission",
+          "violates": ["C4"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_card_use_window_evidence.py",
+        "oracle": "test-local target-subset/frame/material/lifecycle checker derived from seat order, current-player anchor, offered requests, resolution records and zone facts, driven through real generate_play_actions, use_card and settle_card_use with a physical Iron Chain",
+        "counterfactual_witnesses": [
+          "reversed_offered_pair",
+          "duplicate_offered_subset",
+          "reversed_effect_targets",
+          "wrong_effect_parent",
+          "discard_before_effects",
+          "commit_before_processing_move",
+          "processing_residue",
+          "accept_reversed_submission"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     }
   ],
   "open_issues": [
