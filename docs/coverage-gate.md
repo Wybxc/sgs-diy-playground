@@ -9,7 +9,8 @@
 - `uv run sgs-gate` 当前输出 `status: blocked`、退出码 1：130 个 `MISSING_COVERAGE` 与 `RULESET_NOT_FROZEN`。`mode`、`timing`、`modifier`、`counter` 的**候选义务清单**已经存在，所以不再报告类别缺失；但候选文本与当前切片机制没有正式运行时实现证据，仍全部未覆盖。
 - 因此 S0.6 是“门禁机制已落地、真实规则尚未通过”，不是 S0.6 或 MVP 完成。
 - 2026-12-19 的 `review.draw-refill` 候选证据试点（独立约束检查、反事实变异见证与真实摸牌路径测试）只记录为可复核候选证据，仍不加入台账；门禁保持 `blocked`、`required=130`、`covered=0`。
-- 2026-12-20 新增 `review.response-permission-conflict`（`modifier:composition-and-conflict`）与 `review.dynamic-grant-phase-lifecycle`（`timing:dynamic-skill-membership`）两组候选证据：均含独立约束检查、反事实见证、真实生产路径测试并由 CI 运行，保留 `review.draw-refill`。它们仅证明所列窄约束，不修改 manifest 或候选台账；门禁仍为 `blocked`、`required=130`、`covered=0`。
+- 2026-12-20 在 `review.draw-refill` 之外已有四组新增候选证据：`review.response-permission-conflict`（`modifier:composition-and-conflict`）、`review.dynamic-grant-phase-lifecycle`（`timing:dynamic-skill-membership`）、`review.nullification-chain-evidence`（`timing:nullification-and-invalidity`）与 `review.terminal-absorption-evidence`（`timing:death-and-terminal`）。它们均含独立约束检查、反事实见证和真实生产路径测试并由 CI 运行；后者还区分终局吸收、真实规则故障与非终局参与者死亡。候选审阅台账共 50 条记录（含未通过/证据不足状态），仍不修改 manifest 或候选台账；门禁仍为 `blocked`、`required=130`、`covered=0`。
+- 本轮同时纠正了候选审阅台账中两条仍指向旧模拟原型同名测试的无懈证据引用，改绑到生产 `TrickCardRules` 测试并新增独立生产证据；原型输出仍不计入规则符合性覆盖。
 
 ## 判定规则
 
