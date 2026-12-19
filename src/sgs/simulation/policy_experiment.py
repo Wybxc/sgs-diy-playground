@@ -840,6 +840,44 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
     lines.extend(
         [
             "",
+            "## 预算与截断诊断",
+            "",
+            "| 变体 | 停止原因 | capped 尾部事实（距最后交互阶段 / 之后决策） |",
+            "| --- | --- | --- |",
+        ]
+    )
+    for name, variant in report["variants"].items():
+        termination = variant["trace_analysis"]["termination"]
+        reasons = "; ".join(
+            f"{status}:{reason}={count}"
+            for status, counts in termination["stop_reason_counts"].items()
+            for reason, count in counts.items()
+        )
+        capped_details = "; ".join(
+            f"seed {row['seed']} {row['stop_reason'] or '未知'} "
+            f"阶段 {row['phases_played']}/{row['phase_budget']} "
+            f"尾段 {row['phases_since_last_interaction']} 阶段/"
+            f"{row['decisions_after_last_interaction']} 决策"
+            for row in termination["capped_runs"]
+        )
+        lines.append(f"| {name} | {reasons} | {capped_details or '无 capped'} |")
+    lines.extend(
+        [
+            "",
+            "- 截断尾段以固定交互事件集合衡量："
+            + ", ".join(
+                f"`{timing}`"
+                for timing in report["variants"][next(iter(report["variants"]))]["trace_analysis"][
+                    "termination"
+                ]["definitions"]["interaction_event_timings"]
+            )
+            + "；只描述截止点附近的轨迹事实，不把 capped 当输赢，也不直接判定策略停滞。",
+            "",
+        ]
+    )
+    lines.extend(
+        [
+            "",
             "## 身份分层终局胜率（capped/失败不计为输赢）",
             "",
             "| 变体 | 身份 | 胜场 | 终局样本 | 胜率 | Wilson 95% | capped 排除 |",

@@ -38,6 +38,16 @@ TRACE_REPORT_SCHEMA = "sgs.trace-report/1"
 _SUCCESS_STATUSES = frozenset({"development-terminal", "capped"})
 _TERMINAL_STATUSES = frozenset({"development-terminal"})
 _FAILED_STATUSES = frozenset({"invalid-policy", "rule-violation", "simulation-error"})
+_INTERACTION_EVENT_TIMINGS = frozenset(
+    {
+        "card_committed",
+        "damage.after",
+        "healed",
+        "death",
+        "judgment",
+        "delayed_trick.resolved",
+    }
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -975,6 +985,119 @@ def _survival_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
     }
 
 
+def _nonnegative_int(value: Any) -> int | None:
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+        return value
+    return None
+
+
+def _termination_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
+    """Describe observed stop reasons and capped cutoff tails without replaying.
+
+    A cutoff tail is purely descriptive: phases recorded after the last
+    completed interaction event in a fixed explicit whitelist. It is not a
+    verdict that a strategy is "stalled", and it does not change win rates.
+    """
+
+    stop_reasons: dict[str, Counter[str]] = defaultdict(Counter)
+    capped_runs: list[dict[str, Any]] = []
+    for document in documents:
+        status = _status(document)
+        outcome = _outcome(document)
+        raw_reason = outcome.get("stop_reason")
+        if isinstance(raw_reason, str) and raw_reason.strip():
+            stop_reasons[status][raw_reason] += 1
+        phase_starts: list[EventRecord] = []
+        last_interaction: tuple[EventRecord, int | None] | None = None
+        current_turn: int | None = None
+        for record in document.records:
+            if not isinstance(record, EventRecord):
+                continue
+            if record.timing == "phase.start":
+                phase_starts.append(record)
+                raw_turn = record.payload.get("turn")
+                turn = _nonnegative_int(raw_turn)
+                if turn is not None:
+                    current_turn = turn
+            if record.status == "completed" and record.timing in _INTERACTION_EVENT_TIMINGS:
+                last_interaction = (record, current_turn)
+        if status != "capped":
+            continue
+        last_seq = -1 if last_interaction is None else int(last_interaction[0].seq)
+        phases_since_last = sum(1 for event in phase_starts if int(event.seq) > last_seq)
+        trailing_decisions = tuple(
+            decision for decision in document.decisions if int(decision.seq) > last_seq
+        )
+        phases_played = _nonnegative_int(outcome.get("phases_played"))
+        if phases_played is None:
+            phases_played = len(phase_starts)
+        turns_started = _nonnegative_int(outcome.get("turns_started"))
+        actions_taken = _nonnegative_int(outcome.get("actions_taken"))
+        phase_budget = _nonnegative_int(document.scenario.get("max_phases"))
+        action_budget = _nonnegative_int(document.scenario.get("max_actions"))
+        alive = outcome.get("alive")
+        last_payload: dict[str, Any] | None = None
+        if last_interaction is not None:
+            event, turn = last_interaction
+            last_payload = {
+                "locator": TraceLocator(
+                    game_id=document.game_id,
+                    seed=document.seed,
+                    seq=int(event.seq),
+                    event_id=int(event.id),
+                ).to_dict(),
+                "timing": event.timing,
+                "turn": turn,
+                "actor": None if event.actor is None else int(event.actor),
+            }
+        capped_runs.append(
+            {
+                "game_id": document.game_id,
+                "seed": document.seed,
+                "stop_reason": (
+                    raw_reason if isinstance(raw_reason, str) and raw_reason.strip() else None
+                ),
+                "phases_played": phases_played,
+                "phase_budget": phase_budget,
+                "phase_budget_fraction": (phases_played / phase_budget if phase_budget else None),
+                "turns_started": turns_started,
+                "actions_taken": actions_taken,
+                "action_budget": action_budget,
+                "action_budget_fraction": (
+                    actions_taken / action_budget
+                    if actions_taken is not None and action_budget
+                    else None
+                ),
+                "alive_count": len(alive) if isinstance(alive, list) else None,
+                "last_interaction": last_payload,
+                "phases_since_last_interaction": phases_since_last,
+                "decisions_after_last_interaction": len(trailing_decisions),
+                "decision_contexts_after_last_interaction": dict(
+                    sorted(Counter(decision.context for decision in trailing_decisions).items())
+                ),
+            }
+        )
+    return {
+        "stop_reason_counts": {
+            status: dict(sorted(counts.items())) for status, counts in sorted(stop_reasons.items())
+        },
+        "capped_runs": capped_runs,
+        "definitions": {
+            "interaction_event_timings": sorted(_INTERACTION_EVENT_TIMINGS),
+            "phase_budget_fraction": "outcome phases_played / scenario max_phases when recorded",
+            "action_budget_fraction": "outcome actions_taken / scenario max_actions when recorded",
+            "phases_since_last_interaction": (
+                "count of completed phase.start events after the last completed interaction "
+                "event in the explicit timings list at trace cutoff"
+            ),
+            "interpretation": (
+                "descriptive cutoff-tail facts only; not a stalled-strategy verdict or "
+                "a replacement for resolving capped endpoints"
+            ),
+        },
+    }
+
+
 def _anomalies(
     documents: Sequence[TraceDocument], diagnostics: Mapping[str, TraceDiagnostic]
 ) -> list[dict[str, Any]]:
@@ -1078,6 +1201,7 @@ def analyze_traces(
         },
         "win_rates": _win_rate_metrics(docs),
         "survival": _survival_metrics(docs),
+        "termination": _termination_metrics(docs),
         "skills": _aggregate_skill_metrics(docs, diagnostics, expected_skills=expected or None),
         "resources": _resource_metrics(docs),
         "targeting_and_responses": _targeting_and_response_metrics(docs),
@@ -1125,11 +1249,57 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
         f"- 规则/内容版本：{', '.join(dataset['rules_versions'])}",
         f"- 已分析（正常终局+capped）：{dataset['analyzed_runs']}；失败：{dataset['failed_runs']}",
         "",
-        "## 身份与座次胜率（仅正常终局；Wilson 95%）",
+        "## 预算与截断诊断",
         "",
-        "| 分层 | 键 | 胜场 | 决胜终局样本 | 胜率 | 95% 区间 | capped 排除 | 平局排除 |",
-        "| --- | --- | ---: | ---: | ---: | --- | ---: | ---: |",
+        f"- 停止原因：{report['termination']['stop_reason_counts']}",
+        f"- capped 对局数：{len(report['termination']['capped_runs'])}",
     ]
+    capped_runs = report["termination"]["capped_runs"]
+    if not capped_runs:
+        lines.append("- 本批轨迹没有 capped 对局。")
+    else:
+        lines.extend(
+            [
+                "",
+                "| seed | 对局 | stop_reason | 阶段/预算 | 行动/预算 | 存活 | "
+                "距最后交互阶段 | 最后交互 | 之后决策 |",
+                "| ---: | --- | --- | ---: | ---: | ---: | ---: | --- | ---: |",
+            ]
+        )
+        for row in capped_runs:
+            phase_fraction = (
+                "不可用"
+                if row["phase_budget_fraction"] is None
+                else f"{row['phase_budget_fraction']:.3f}"
+            )
+            action_fraction = (
+                "不可用"
+                if row["action_budget_fraction"] is None
+                else f"{row['action_budget_fraction']:.3f}"
+            )
+            last = row["last_interaction"]
+            last_text = (
+                "无"
+                if last is None
+                else f"turn {last['turn']} `{last['timing']}` seq {last['locator']['seq']}"
+            )
+            lines.append(
+                f"| {row['seed']} | `{row['game_id']}` | {row['stop_reason'] or '未知'} | "
+                f"{row['phases_played']}/{row['phase_budget']} ({phase_fraction}) | "
+                f"{row['actions_taken']}/{row['action_budget']} ({action_fraction}) | "
+                f"{row['alive_count']} | {row['phases_since_last_interaction']} | "
+                f"{last_text} | {row['decisions_after_last_interaction']} |"
+            )
+    lines.extend(
+        [
+            f"- 口径：{report['termination']['definitions']['interpretation']}",
+            "",
+            "## 身份与座次胜率（仅正常终局；Wilson 95%）",
+            "",
+            "| 分层 | 键 | 胜场 | 决胜终局样本 | 胜率 | 95% 区间 | capped 排除 | 平局排除 |",
+            "| --- | --- | ---: | ---: | ---: | --- | ---: | ---: |",
+        ]
+    )
     for layer_name, layer_key in (
         ("身份", "by_role"),
         ("座次", "by_seat"),

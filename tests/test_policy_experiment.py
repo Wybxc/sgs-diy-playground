@@ -251,6 +251,8 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     assert markdown == render_policy_experiment_markdown(report)
     assert "策略对照开发实验" in markdown
     assert "策略版本、合法性与覆盖率" in markdown
+    assert "预算与截断诊断" in markdown
+    assert "截断尾段以固定交互事件集合衡量" in markdown
     assert "策略决策理由与证据定位" in markdown
     assert "已关联 telemetry/轨迹决策" in markdown
     assert "定位样例" in markdown

@@ -7,8 +7,9 @@ from pathlib import Path
 from typing import Any
 
 from generals.sun_quan import ZHIHENG, SunQuan
-from sgs.contracts.ids import PlayerId
-from sgs.contracts.trace import EventRecord, ResolutionRecord, TraceDocument
+from sgs.contracts.choice import ChoiceView, Selection
+from sgs.contracts.ids import DecisionId, EventId, PlayerId
+from sgs.contracts.trace import DecisionRecord, EventRecord, ResolutionRecord, TraceDocument
 from sgs.rules.identity import Role
 from sgs.rules.sdk import ContentBundle, ContentRegistry, ExtensionPackage
 from sgs.simulation.development_cli import main
@@ -54,6 +55,11 @@ def _minimal_document(
     *,
     winners: list[int] | None = None,
     alive: list[int] | None = None,
+    records: tuple[Any, ...] = (),
+    stop_reason: str | None = None,
+    phases_played: int = 0,
+    turns_started: int = 0,
+    actions_taken: int = 0,
 ) -> TraceDocument:
     players = {
         str(seat): {
@@ -72,10 +78,10 @@ def _minimal_document(
     scenario_roles = {str(player): role.value for player, role in ROSTER.items()}
     outcome: dict[str, Any] = {
         "status": status,
-        "stop_reason": "identity_victory" if winners is not None else "max_phases",
-        "phases_played": 0,
-        "turns_started": 0,
-        "actions_taken": 0,
+        "stop_reason": stop_reason or ("identity_victory" if winners is not None else "max_phases"),
+        "phases_played": phases_played,
+        "turns_started": turns_started,
+        "actions_taken": actions_taken,
         "alive": [] if alive is None else alive,
         "victory": None
         if winners is None
@@ -87,7 +93,7 @@ def _minimal_document(
         seed=seed,
         policies={"1": "structured-development@1"},
         initial_state={"players": players},
-        records=(),
+        records=records,
         final_state={"players": players},
         outcome=outcome,
         scenario={
@@ -95,6 +101,8 @@ def _minimal_document(
             "ruleset": "standard-military",
             "seats": 8,
             "roles": scenario_roles,
+            "max_phases": 96,
+            "max_actions": 300,
         },
     )
 
@@ -142,6 +150,99 @@ def test_trace_report_separates_terminal_capped_and_failed_win_rate_denominators
     assert report["survival"]["terminal_alive_by_general"]["G1"]["alive_rate"] == 0.5
     assert report["survival"]["capped_final_alive_by_general"]["G1"]["alive_rate"] == 1.0
     assert report["survival"]["capped_final_alive_by_general"]["G8"]["alive_rate"] == 0.0
+
+
+def test_trace_report_diagnoses_capped_budget_utilisation_and_cutoff_tail() -> None:
+    def phase(seq: int, turn: int) -> EventRecord:
+        return EventRecord(
+            seq=seq,
+            id=EventId(seq),
+            parent=None,
+            timing="phase.start",
+            actor=PlayerId(1),
+            targets=(),
+            source_card=None,
+            source_skill=None,
+            summary="",
+            payload={"turn": turn, "phase": "play"},
+            status="completed",
+        )
+
+    def decision(seq: int, decision_id: int) -> DecisionRecord:
+        return DecisionRecord(
+            seq=seq,
+            decision_id=DecisionId(decision_id),
+            player=PlayerId(1),
+            view=ChoiceView("options", ""),
+            context="test/end_play",
+            source_skill=None,
+            selected=Selection("none"),
+            accepted=True,
+        )
+
+    interaction = EventRecord(
+        seq=2,
+        id=EventId(2),
+        parent=None,
+        timing="card_committed",
+        actor=PlayerId(1),
+        targets=(),
+        source_card=None,
+        source_skill=None,
+        summary="",
+        payload={},
+        status="completed",
+    )
+    capped = _minimal_document(
+        "capped-tail",
+        3,
+        "capped",
+        alive=[1, 2],
+        phases_played=4,
+        turns_started=4,
+        actions_taken=12,
+        records=(
+            phase(1, 1),
+            interaction,
+            decision(3, 1),
+            phase(4, 2),
+            decision(5, 2),
+            phase(6, 3),
+            phase(7, 4),
+        ),
+    )
+    terminal = _minimal_document(
+        "terminal",
+        4,
+        "development-terminal",
+        winners=[1, 2, 3],
+        alive=[1, 2, 3],
+        stop_reason="identity_victory",
+    )
+
+    report = analyze_traces((capped, terminal))
+    termination = report["termination"]
+
+    assert termination["stop_reason_counts"] == {
+        "capped": {"max_phases": 1},
+        "development-terminal": {"identity_victory": 1},
+    }
+    [row] = termination["capped_runs"]
+    assert row["game_id"] == "capped-tail" and row["seed"] == 3
+    assert row["stop_reason"] == "max_phases"
+    assert row["phase_budget"] == 96 and row["phase_budget_fraction"] == 4 / 96
+    assert row["action_budget"] == 300 and row["action_budget_fraction"] == 12 / 300
+    assert row["alive_count"] == 2
+    assert row["last_interaction"]["timing"] == "card_committed"
+    assert row["last_interaction"]["turn"] == 1
+    assert row["last_interaction"]["locator"]["seq"] == 2
+    assert row["phases_since_last_interaction"] == 3
+    assert row["decisions_after_last_interaction"] == 2
+    assert row["decision_contexts_after_last_interaction"] == {"test/end_play": 2}
+    assert termination["definitions"]["interaction_event_timings"]
+    markdown = render_trace_report_markdown(report)
+    assert "预算与截断诊断" in markdown
+    assert "capped-tail" in markdown
 
 
 def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -> None:
@@ -243,6 +344,7 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
             assert per_run["evidence"][0]["game_id"] == document.game_id
     markdown = render_trace_report_markdown(report)
     assert "身份与座次胜率" in markdown
+    assert "预算与截断诊断" in markdown
     assert "技能漏斗" in markdown
     assert "资源流与生存代理" in markdown
     assert "目标选择、响应与嘲讽代理" in markdown

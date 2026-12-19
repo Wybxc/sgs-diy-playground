@@ -201,8 +201,8 @@ def build_report(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seeds", type=int, nargs="+", default=list(range(1, 9)))
-    parser.add_argument("--max-phases", type=int, default=96)
-    parser.add_argument("--max-actions", type=int, default=300)
+    parser.add_argument("--max-phases", type=int, default=384)
+    parser.add_argument("--max-actions", type=int, default=1000)
     parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
     parser.add_argument("--replay-seed", type=int, default=None)
     args = parser.parse_args()
