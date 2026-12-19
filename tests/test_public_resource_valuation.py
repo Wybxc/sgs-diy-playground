@@ -210,7 +210,7 @@ def test_resource_model_changes_attack_target_and_discard_retention_without_labe
     assert without_resource.version != with_resource.version
     custom = CognitiveStructuredPolicy(resource_model=PublicResourceModel(version="2"))
     assert custom.version != with_resource.version
-    assert custom.version.endswith("resource:sgs.public-resources@2")
+    assert custom.version.endswith("resource:sgs.public-resources@2+survival:30")
 
 
 def test_resource_relationship_decisions_return_none_when_context_is_insufficient() -> None:

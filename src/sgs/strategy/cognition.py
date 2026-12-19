@@ -93,7 +93,11 @@ class TargetValueQuery:
 
 @dataclass(frozen=True, slots=True)
 class PlayerAssessmentQuery:
-    """Estimate a heuristic public capability dimension for one player."""
+    """Estimate a heuristic public dimension for one player.
+
+    ``threat`` and ``growth`` are higher-is-stronger capability estimates.
+    ``survival`` is a higher-is-risker exposure estimate within ``[0, 1]``.
+    """
 
     player: PlayerId
     dimension: Literal["threat", "survival", "growth"]
@@ -342,6 +346,16 @@ class CognitionEngine:
                 ):
                     msg = (
                         f"response likelihood contribution {contribution.source} "
+                        "must return a score within [0, 1]"
+                    )
+                    raise ValueError(msg)
+                if (
+                    isinstance(query, PlayerAssessmentQuery)
+                    and query.dimension == "survival"
+                    and not 0.0 <= float(estimate.score) <= 1.0
+                ):
+                    msg = (
+                        f"survival assessment contribution {contribution.source} "
                         "must return a score within [0, 1]"
                     )
                     raise ValueError(msg)

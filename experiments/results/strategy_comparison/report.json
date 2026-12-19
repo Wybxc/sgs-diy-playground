@@ -8914,7 +8914,7 @@
     "cognitive_no_cognition": {
       "description": "same cognitive policy with both authored cognition and public resource heuristics removed as ablation",
       "policy_versions_observed": [
-        "cognitive-structured@6@fcf3c419ca2bd796+resource:none"
+        "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30"
       ],
       "strategy_manifest": {
         "version": "diy.user-design.cao-cao.strategy==3#1ab76f9ddf9b2ff9094c613f70f66fbb0450135d4099bc0dbe487706bb648c63",
@@ -10377,14 +10377,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "2": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "3": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "4": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "5": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "6": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "7": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "8": "cognitive-structured@6@fcf3c419ca2bd796+resource:none"
+            "1": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "2": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "3": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "4": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "5": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "6": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "7": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "8": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -10982,14 +10982,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "2": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "3": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "4": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "5": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "6": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "7": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "8": "cognitive-structured@6@fcf3c419ca2bd796+resource:none"
+            "1": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "2": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "3": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "4": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "5": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "6": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "7": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "8": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -11640,14 +11640,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "2": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "3": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "4": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "5": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "6": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "7": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "8": "cognitive-structured@6@fcf3c419ca2bd796+resource:none"
+            "1": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "2": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "3": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "4": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "5": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "6": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "7": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "8": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -12325,14 +12325,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "2": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "3": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "4": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "5": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "6": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "7": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "8": "cognitive-structured@6@fcf3c419ca2bd796+resource:none"
+            "1": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "2": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "3": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "4": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "5": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "6": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "7": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "8": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -13046,14 +13046,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "2": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "3": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "4": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "5": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "6": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "7": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "8": "cognitive-structured@6@fcf3c419ca2bd796+resource:none"
+            "1": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "2": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "3": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "4": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "5": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "6": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "7": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "8": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -13561,14 +13561,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "2": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "3": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "4": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "5": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "6": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "7": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "8": "cognitive-structured@6@fcf3c419ca2bd796+resource:none"
+            "1": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "2": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "3": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "4": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "5": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "6": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "7": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "8": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -14130,14 +14130,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "2": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "3": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "4": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "5": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "6": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "7": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "8": "cognitive-structured@6@fcf3c419ca2bd796+resource:none"
+            "1": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "2": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "3": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "4": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "5": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "6": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "7": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "8": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -14526,14 +14526,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "2": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "3": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "4": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "5": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "6": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "7": "cognitive-structured@6@fcf3c419ca2bd796+resource:none",
-            "8": "cognitive-structured@6@fcf3c419ca2bd796+resource:none"
+            "1": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "2": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "3": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "4": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "5": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "6": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "7": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30",
+            "8": "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -15155,7 +15155,7 @@
           },
           "unverified_scenario_modes": [],
           "policy_versions": {
-            "cognitive-structured@6@fcf3c419ca2bd796+resource:none": [
+            "cognitive-structured@6@fcf3c419ca2bd796+resource:none+survival:30": [
               "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
               "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
               "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
@@ -19266,7 +19266,7 @@
     "cognitive_without_resource": {
       "description": "authored public skill cognition without public resource valuation",
       "policy_versions_observed": [
-        "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none"
+        "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30"
       ],
       "strategy_manifest": {
         "version": "diy.user-design.cao-cao.strategy==3#1ab76f9ddf9b2ff9094c613f70f66fbb0450135d4099bc0dbe487706bb648c63",
@@ -20831,14 +20831,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none"
+            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -21452,14 +21452,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none"
+            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -22102,14 +22102,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none"
+            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -22783,14 +22783,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none"
+            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -23394,14 +23394,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none"
+            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -23925,14 +23925,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none"
+            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -24510,14 +24510,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none"
+            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -25053,14 +25053,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none",
-            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none"
+            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30",
+            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -25698,7 +25698,7 @@
           },
           "unverified_scenario_modes": [],
           "policy_versions": {
-            "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none": [
+            "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:none+survival:30": [
               "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
               "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
               "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
@@ -30010,7 +30010,7 @@
     "cognitive_with_cognition": {
       "description": "generic structured policy consuming public skill cognition and versioned public resource heuristics",
       "policy_versions_observed": [
-        "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1"
+        "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30"
       ],
       "strategy_manifest": {
         "version": "diy.user-design.cao-cao.strategy==3#1ab76f9ddf9b2ff9094c613f70f66fbb0450135d4099bc0dbe487706bb648c63",
@@ -31669,14 +31669,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1"
+            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -32407,14 +32407,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1"
+            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -33020,14 +33020,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1"
+            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -33783,14 +33783,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1"
+            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -34330,14 +34330,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1"
+            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -34806,14 +34806,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1"
+            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -35431,14 +35431,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1"
+            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -36024,14 +36024,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1",
-            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1"
+            "1": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "2": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "3": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "4": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "5": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "6": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "7": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30",
+            "8": "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -36630,7 +36630,7 @@
           },
           "unverified_scenario_modes": [],
           "policy_versions": {
-            "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1": [
+            "cognitive-structured@6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30": [
               "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
               "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
               "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
@@ -41082,7 +41082,7 @@
     "belief_no_behavior": {
       "description": "legal-observation joint identity beliefs without public behavior evidence",
       "policy_versions_observed": [
-        "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
+        "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
       ],
       "strategy_manifest": {
         "version": "diy.user-design.cao-cao.strategy==3#1ab76f9ddf9b2ff9094c613f70f66fbb0450135d4099bc0dbe487706bb648c63",
@@ -42483,14 +42483,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -43175,14 +43175,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -43533,14 +43533,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -44200,14 +44200,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -44630,14 +44630,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -45111,14 +45111,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -45494,14 +45494,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -45936,14 +45936,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -46426,7 +46426,7 @@
           },
           "unverified_scenario_modes": [],
           "policy_versions": {
-            "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1": [
+            "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:e3b0c44298fc+threat:sgs.public-threat@1": [
               "cao-cao-strategy-comparison-development-belief_no_behavior-1",
               "cao-cao-strategy-comparison-development-belief_no_behavior-1",
               "cao-cao-strategy-comparison-development-belief_no_behavior-1",
@@ -50423,7 +50423,7 @@
     "belief_no_threat": {
       "description": "legal-observation joint identity beliefs and behavior without public threat or survival heuristics",
       "policy_versions_observed": [
-        "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none"
+        "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none"
       ],
       "strategy_manifest": {
         "version": "diy.user-design.cao-cao.strategy==3#1ab76f9ddf9b2ff9094c613f70f66fbb0450135d4099bc0dbe487706bb648c63",
@@ -52075,14 +52075,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -52782,14 +52782,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -53192,14 +53192,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -53892,14 +53892,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -54343,14 +54343,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -54852,14 +54852,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -55255,14 +55255,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -55713,14 +55713,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -56216,7 +56216,7 @@
           },
           "unverified_scenario_modes": [],
           "policy_versions": {
-            "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none": [
+            "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:none": [
               "cao-cao-strategy-comparison-development-belief_no_threat-1",
               "cao-cao-strategy-comparison-development-belief_no_threat-1",
               "cao-cao-strategy-comparison-development-belief_no_threat-1",
@@ -60555,7 +60555,7 @@
     "belief_with_cognition": {
       "description": "legal-observation joint identity beliefs from public behavior plus public skill cognition",
       "policy_versions_observed": [
-        "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1"
+        "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1"
       ],
       "strategy_manifest": {
         "version": "diy.user-design.cao-cao.strategy==3#1ab76f9ddf9b2ff9094c613f70f66fbb0450135d4099bc0dbe487706bb648c63",
@@ -62289,14 +62289,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -63024,14 +63024,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -63438,14 +63438,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -64185,14 +64185,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -64640,14 +64640,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -65153,14 +65153,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -65561,14 +65561,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -66023,14 +66023,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1",
-            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1"
+            "1": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "2": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "3": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "4": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "5": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "6": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "7": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1",
+            "8": "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -66534,7 +66534,7 @@
           },
           "unverified_scenario_modes": [],
           "policy_versions": {
-            "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1": [
+            "belief-structured@7+6@2b4e1e1d9a5e58fc+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1": [
               "cao-cao-strategy-comparison-development-belief_with_cognition-1",
               "cao-cao-strategy-comparison-development-belief_with_cognition-1",
               "cao-cao-strategy-comparison-development-belief_with_cognition-1",
@@ -70910,7 +70910,7 @@
     "recommended_cao_cao": {
       "description": "author-recommended general policy bound by stable general id",
       "policy_versions_observed": [
-        "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
+        "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
       ],
       "strategy_manifest": {
         "version": "diy.user-design.cao-cao.strategy==3#1ab76f9ddf9b2ff9094c613f70f66fbb0450135d4099bc0dbe487706bb648c63",
@@ -72580,14 +72580,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "2": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "3": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "4": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "5": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "6": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "7": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "8": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
+            "1": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "2": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "3": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "4": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "5": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "6": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "7": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "8": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -73315,14 +73315,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "2": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "3": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "4": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "5": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "6": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "7": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "8": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
+            "1": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "2": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "3": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "4": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "5": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "6": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "7": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "8": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -73729,14 +73729,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "2": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "3": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "4": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "5": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "6": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "7": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "8": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
+            "1": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "2": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "3": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "4": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "5": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "6": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "7": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "8": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -74476,14 +74476,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "2": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "3": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "4": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "5": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "6": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "7": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "8": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
+            "1": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "2": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "3": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "4": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "5": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "6": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "7": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "8": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -74931,14 +74931,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "2": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "3": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "4": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "5": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "6": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "7": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "8": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
+            "1": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "2": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "3": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "4": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "5": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "6": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "7": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "8": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -75444,14 +75444,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "2": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "3": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "4": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "5": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "6": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "7": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "8": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
+            "1": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "2": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "3": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "4": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "5": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "6": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "7": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "8": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -75852,14 +75852,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "2": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "3": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "4": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "5": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "6": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "7": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "8": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
+            "1": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "2": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "3": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "4": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "5": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "6": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "7": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "8": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -76314,14 +76314,14 @@
           "error": null,
           "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
-            "1": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "2": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "3": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "4": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "5": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "6": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "7": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
-            "8": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
+            "1": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "2": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "3": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "4": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "5": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "6": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "7": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e",
+            "8": "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e"
           },
           "policy_telemetry": {
             "policy_instances": 8,
@@ -76825,7 +76825,7 @@
           },
           "unverified_scenario_modes": [],
           "policy_versions": {
-            "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e": [
+            "diy.user-design.cao-cao.recommended@3+7+6@1781f24b9bc88cca+resource:sgs.public-resources@1+survival:30+behavior:818361e30e17+threat:sgs.public-threat@1+bundle:2b4e1e1d9a5e": [
               "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
               "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
               "cao-cao-strategy-comparison-development-recommended_cao_cao-1",

@@ -15,7 +15,7 @@ from experiments.original_designs.cao_cao_strategy import (
 from experiments.original_designs.guo_jia import SHENG_LUN
 from sgs.contracts.action import ActionView, UseActiveActionView
 from sgs.contracts.choice import ChoiceView, OptionView, Selection, pick
-from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.contracts.observation import (
     DecisionContext,
     DecisionRequest,
@@ -214,7 +214,8 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
     assert first.policy_id == "diy.user-design.cao-cao.recommended"
     assert first.version.startswith("3+7+6@")
     assert first.version.endswith(
-        "+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1"
+        "+resource:sgs.public-resources@1+survival:30"
+        "+behavior:818361e30e17+threat:sgs.public-threat@1"
     )
     direct = CaoCaoRecommendedPolicy()
     assert (direct.policy_id, direct.version) == (
@@ -300,6 +301,113 @@ def test_generic_policy_uses_authored_active_skill_action_cognition() -> None:
         and item.reason == "authored active offer preference"
         for item in evidence
     )
+
+
+def test_author_survival_cognition_increases_own_defensive_card_retention() -> None:
+    skill = SkillId("test.author-survival.skill")
+
+    def contribution_with(risk: float) -> CognitionContribution:
+        def evaluate(
+            context: CognitionContext,
+            query: CognitionQuery,
+        ) -> CognitionEstimate | None:
+            if (
+                isinstance(query, PlayerAssessmentQuery)
+                and query.dimension == "survival"
+                and context.has_visible_skill(query.player, skill)
+            ):
+                return CognitionEstimate(risk, 0.8, "authored survival exposure")
+            return None
+
+        return CognitionContribution(
+            contribution_id="test.author-survival",
+            version="1",
+            skill_id=skill,
+            evaluate=evaluate,
+        )
+
+    observation = _observation(p1_skills=(str(skill),))
+    choice = ChoiceView(
+        "subset",
+        "选择保留与弃置",
+        options=(
+            OptionView(
+                "nullify",
+                "无懈可击",
+                action=_select_card("无懈可击", zone="hand"),
+            ),
+            OptionView("slash", "杀", action=_select_card("杀", zone="hand")),
+        ),
+        minimum=1,
+        maximum=1,
+    )
+    baseline = CognitiveStructuredPolicy(resource_model=None)
+    assert run_policy(baseline, observation, _request(), choice) == Selection(
+        "list", items=(pick("nullify"),)
+    )
+    low_risk = CognitiveStructuredPolicy(
+        contributions=(contribution_with(0.1),),
+        resource_model=None,
+    )
+    assert run_policy(low_risk, observation, _request(), choice) == Selection(
+        "list", items=(pick("nullify"),)
+    )
+    high_risk = CognitiveStructuredPolicy(
+        contributions=(contribution_with(0.9),),
+        resource_model=None,
+    )
+    assert run_policy(high_risk, observation, _request(), choice) == Selection(
+        "list", items=(pick("slash"),)
+    )
+    rationale = high_risk.telemetry.decisions[-1]
+    assert rationale.covered
+    assert rationale.sources == ("test.author-survival@1",)
+    assert any(
+        item.query_kind == "PlayerAssessmentQuery"
+        and item.source == "test.author-survival@1"
+        and item.skill_id == str(skill)
+        and item.score == 0.9
+        and item.confidence == 0.8
+        and item.reason == "authored survival exposure"
+        for item in rationale.cognition_evidence
+    )
+
+
+def test_survival_cognition_rejects_out_of_range_risk_and_weight() -> None:
+    observation = _observation(p1_skills=(str(MOU_CI),))
+    choice = ChoiceView(
+        "subset",
+        "选择弃置牌",
+        options=(
+            OptionView(
+                "nullify",
+                "无懈可击",
+                action=_select_card("无懈可击", zone="hand"),
+            ),
+        ),
+        minimum=1,
+        maximum=1,
+    )
+    contribution = CognitionContribution(
+        contribution_id="test.author-survival.invalid",
+        version="1",
+        skill_id=MOU_CI,
+        evaluate=lambda _context, query: (
+            CognitionEstimate(1.2)
+            if isinstance(query, PlayerAssessmentQuery) and query.dimension == "survival"
+            else None
+        ),
+    )
+    policy = CognitiveStructuredPolicy(
+        contributions=(contribution,),
+        resource_model=None,
+    )
+    with pytest.raises(ValueError, match=r"survival assessment.*within \[0, 1\]"):
+        run_policy(policy, observation, _request(), choice)
+    with pytest.raises(ValueError, match="survival_retention_weight"):
+        CognitiveStructuredPolicy(survival_retention_weight=True)
+    with pytest.raises(ValueError, match="survival_retention_weight"):
+        CognitiveStructuredPolicy(survival_retention_weight=101)
 
 
 def test_generic_policy_uses_mou_ci_cognition_for_targets_materials_and_conversion() -> None:

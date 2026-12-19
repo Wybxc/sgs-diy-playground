@@ -31,7 +31,11 @@ from ..cognition import (
     TargetValueQuery,
 )
 from ..content import StrategyBundle
-from ..valuation import DEFAULT_PUBLIC_RESOURCE_MODEL, PublicResourceModel
+from ..valuation import (
+    DEFAULT_PUBLIC_RESOURCE_MODEL,
+    DEFENSIVE_CARDS,
+    PublicResourceModel,
+)
 from .structured import StructuredDevelopmentPolicy
 
 
@@ -183,6 +187,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         *,
         contributions: Iterable[CognitionContribution] | None = None,
         response_accept_threshold: float = 0.35,
+        survival_retention_weight: float = 30.0,
         resource_model: PublicResourceModel | None = DEFAULT_PUBLIC_RESOURCE_MODEL,
     ) -> None:
         if bundle is not None and contributions is not None:
@@ -195,7 +200,14 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             raise ValueError("response_accept_threshold must be within [0, 1]")
         if resource_model is not None and not isinstance(resource_model, PublicResourceModel):
             raise TypeError("resource_model must be a PublicResourceModel or None")
+        if isinstance(survival_retention_weight, bool) or not isinstance(
+            survival_retention_weight, (int, float)
+        ):
+            raise ValueError("survival_retention_weight must be numeric")
+        if not 0.0 <= float(survival_retention_weight) <= 100.0:
+            raise ValueError("survival_retention_weight must be within [0, 100]")
         self._response_accept_threshold = float(response_accept_threshold)
+        self._survival_retention_weight = float(survival_retention_weight)
         self._resource_model = resource_model
         self._bundle = bundle
         if contributions is not None:
@@ -204,11 +216,17 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             seed = hashlib.sha256()
             for item in sorted(items, key=lambda value: value.source):
                 seed.update(f"{item.skill_id}:{item.source}".encode())
-            self._version = f"6@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
+            self._version = (
+                f"6@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
+                f"+survival:{self._survival_retention_weight:g}"
+            )
         else:
             active = StrategyBundle() if bundle is None else bundle
             self._engine = CognitionEngine(active.contributions)
-            self._version = f"6@{active.fingerprint[:16]}+resource:{self._resource_source()}"
+            self._version = (
+                f"6@{active.fingerprint[:16]}+resource:{self._resource_source()}"
+                f"+survival:{self._survival_retention_weight:g}"
+            )
         self._active_context: CognitionContext | None = None
         self._used_sources: set[str] = set()
         self._rationales: list[PolicyDecisionRationale] = []
@@ -372,6 +390,20 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 if bonus:
                     delta += bonus
                     self._used_sources.add(model.source)
+            if (
+                action.visibility == "own"
+                and action.zone in {"hand", "equipment"}
+                and action.intent in {"discard", "select"}
+                and action.card.name in DEFENSIVE_CARDS
+            ):
+                risk = self._assess_score(
+                    PlayerAssessmentQuery(
+                        player=PlayerId(observation.observer),
+                        dimension="survival",
+                    )
+                )
+                if risk > 0:
+                    delta += self._survival_retention_weight * min(risk, 1.0)
         return round(base + delta)
 
     @staticmethod
