@@ -17,6 +17,8 @@ from sgs.trace.serde import document_from_json
 ROOT = Path(__file__).resolve().parents[1]
 CAO_EXTENSION = ROOT / "experiments" / "original_designs" / "cao_cao.py"
 CAO_STRATEGY = ROOT / "experiments" / "original_designs" / "cao_cao_strategy.py"
+GUO_EXTENSION = ROOT / "experiments" / "original_designs" / "guo_jia.py"
+GUO_STRATEGY = ROOT / "experiments" / "original_designs" / "guo_jia_strategy.py"
 
 
 def _content() -> ContentBundle:
@@ -259,3 +261,74 @@ def test_cli_uses_recommended_strategy_and_replays_with_same_strategy_bundle(
     assert "重放一致" in capsys.readouterr().out
     assert main(["replay", str(trace_path), "--extension", str(CAO_EXTENSION)]) == 1
     assert "重放失败" in capsys.readouterr().err
+
+
+def test_cli_applies_cognition_only_strategy_through_generic_cognitive_policy(
+    tmp_path: Path, capsys
+) -> None:
+    trace_dir = tmp_path / "cognitive-strategy-traces"
+    argv = [
+        "run",
+        "--seed",
+        "82",
+        "--max-phases",
+        "1",
+        "--max-actions",
+        "10",
+        "--policy",
+        "structured",
+        "--extension",
+        str(GUO_EXTENSION),
+        "--strategy",
+        str(GUO_STRATEGY),
+        "--strategy-policy",
+        "cognitive",
+        "--trace-dir",
+        str(trace_dir),
+        "--json",
+    ]
+    for _ in range(8):
+        argv.extend(("--general", "郭嘉"))
+
+    assert main(argv) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["strategy"]["application"] == "cognitive"
+    assert summary["runs"][0]["status"] == "capped"
+    trace_path = Path(summary["runs"][0]["trace_path"])
+    trace = document_from_json(trace_path.read_text(encoding="utf-8"))
+    versions = set(trace.policies.values())
+    assert versions
+    assert all(version.startswith("cognitive-structured@") for version in versions)
+
+    assert (
+        main(
+            [
+                "replay",
+                str(trace_path),
+                "--extension",
+                str(GUO_EXTENSION),
+                "--strategy",
+                str(GUO_STRATEGY),
+                "--strategy-policy",
+                "cognitive",
+            ]
+        )
+        == 0
+    )
+    assert "重放一致" in capsys.readouterr().out
+    assert (
+        main(
+            [
+                "replay",
+                str(trace_path),
+                "--extension",
+                str(GUO_EXTENSION),
+                "--strategy",
+                str(GUO_STRATEGY),
+            ]
+        )
+        == 1
+    )
+    assert "重放失败" in capsys.readouterr().err
+    assert main(["run", "--strategy-policy", "cognitive", "--max-phases", "1"]) == 1
+    assert "--strategy-policy requires" in capsys.readouterr().err

@@ -27,6 +27,7 @@ from sgs.strategy.content import (
     StrategyLoadError,
     seat_policy_factory,
 )
+from sgs.strategy.policies import BeliefStructuredPolicy, CognitiveStructuredPolicy
 from sgs.trace.replay import ReplayMismatch
 from sgs.trace.serde import document_from_json, document_to_json
 
@@ -82,10 +83,18 @@ def _strategy_policy_factory(
     content: ContentBundle | None,
     generals: tuple[str, ...] | None,
     fallback_policy: str,
+    application: str,
 ) -> tuple[StrategyBundle | None, PolicyFactory | None]:
     if not strategies:
+        if application != "recommended":
+            msg = "--strategy-policy requires at least one --strategy package"
+            raise ValueError(msg)
         return None, None
     bundle = StrategyLoader().load_paths(strategies)
+    if application == "cognitive":
+        return bundle, lambda _game_id, _player, _seed: CognitiveStructuredPolicy(bundle)
+    if application == "belief":
+        return bundle, lambda _game_id, _player, _seed: BeliefStructuredPolicy(bundle)
     general_ids: dict[PlayerId, str] = {}
     if content is not None and generals is not None:
         for seat, name in enumerate(generals, start=1):
@@ -104,10 +113,12 @@ def _strategy_policy_factory(
 def _strategy_summary(
     bundle: StrategyBundle | None,
     sources: Sequence[Path],
+    application: str,
 ) -> dict[str, Any] | None:
     if bundle is None:
         return None
     return {
+        "application": application,
         **bundle.manifest(),
         "sources": [str(source) for source in sources],
     }
@@ -150,8 +161,17 @@ def _parser() -> argparse.ArgumentParser:
         action="append",
         default=[],
         help=(
-            "trusted strategy package/file exporting SGS_STRATEGY; uses recommended "
-            "policies by stable general id with --policy as fallback"
+            "trusted strategy package/file exporting SGS_STRATEGY; application is selected "
+            "by --strategy-policy and unmatched seats fall back to --policy"
+        ),
+    )
+    run.add_argument(
+        "--strategy-policy",
+        choices=("recommended", "cognitive", "belief"),
+        default="recommended",
+        help=(
+            "apply loaded strategies through author recommendations, the generic cognitive "
+            "structured policy, or the generic belief policy"
         ),
     )
     run.add_argument("--trace-dir", type=Path, help="write each complete trace JSON here")
@@ -175,6 +195,12 @@ def _parser() -> argparse.ArgumentParser:
         action="append",
         default=[],
         help="trusted strategy package/file required to reproduce recommended policies",
+    )
+    replay.add_argument(
+        "--strategy-policy",
+        choices=("recommended", "cognitive", "belief"),
+        default="recommended",
+        help="strategy application mode used when the trace was created",
     )
     replay.add_argument("--json", action="store_true", help="print the replay result as JSON")
 
@@ -207,6 +233,7 @@ def _run_command(args: argparse.Namespace) -> int:
             content=content,
             generals=generals,
             fallback_policy=args.policy,
+            application=args.strategy_policy,
         )
         configs = tuple(
             DevelopmentConfig(
@@ -255,7 +282,11 @@ def _run_command(args: argparse.Namespace) -> int:
                 "seeds": seeds,
             },
             "counts": dict(sorted(counts.items())),
-            "strategy": _strategy_summary(strategy_bundle, args.strategies),
+            "strategy": _strategy_summary(
+                strategy_bundle,
+                args.strategies,
+                args.strategy_policy,
+            ),
             "runs": run_summaries,
         }
         if args.summary is not None:
@@ -307,6 +338,7 @@ def _replay_command(args: argparse.Namespace) -> int:
             content=content,
             generals=config.generals,
             fallback_policy=config.policy,
+            application=args.strategy_policy,
         )
         result = run_development_game(
             config,
