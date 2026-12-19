@@ -824,6 +824,14 @@ def _fmt(value: Any) -> str:
     return str(value)
 
 
+def _fmt_marginal(value: Any) -> str:
+    if value is None:
+        return "不可用"
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return f"{float(value):+.3f}"
+    return str(value)
+
+
 def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
     config = report["config"]
     lines = [
@@ -993,27 +1001,46 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
             "",
         ]
     )
+    baseline_lines: list[str] = []
+    win_rate_rows: list[str] = []
+    for name, variant in report["variants"].items():
+        win_rates = variant["trace_analysis"]["win_rates"]
+        baseline = win_rates.get("marginal_baseline", {})
+        baseline_lines.append(
+            f"- `{name}` 的边际胜率基线："
+            f"{baseline.get('pooled_seat_wins', '不可用')}/"
+            f"{baseline.get('pooled_seat_terminal_samples', '不可用')} = "
+            f"{_fmt(baseline.get('win_rate'))}。"
+        )
+        for layer, layer_key in (("role", "by_role"), ("seat", "by_seat")):
+            for key, row in win_rates[layer_key].items():
+                interval = row["wilson_95"]
+                bounds = (
+                    f"{interval[0]:.3f}–{interval[1]:.3f}"
+                    if isinstance(interval, list) and len(interval) == 2
+                    else "不可用"
+                )
+                win_rate_rows.append(
+                    f"| {name} | {layer} | {key} | {row['wins']} | {row['terminal_samples']} | "
+                    f"{_fmt(row['win_rate'])} | {_fmt_marginal(row.get('marginal_win_rate'))} | "
+                    f"{bounds} | {row['censored_samples_excluded']} |"
+                )
     lines.extend(
         [
             "",
-            "## 身份分层终局胜率（capped/失败不计为输赢）",
+            "## 身份与座次分层终局胜率（仅决胜终局；capped/平局/失败不计为输赢）",
             "",
-            "| 变体 | 身份 | 胜场 | 终局样本 | 胜率 | Wilson 95% | capped 排除 |",
-            "| --- | --- | ---: | ---: | ---: | --- | ---: |",
+            "边际胜率以每个变体在所有决胜终局中的座次级池化胜率为基线；"
+            "每个决胜终局的每个座位贡献一胜或一负观测，capped、平局和失败均不纳入。",
+            "",
+            *baseline_lines,
+            "",
+            "| 变体 | 分层 | 键 | 胜场 | 决胜终局样本 | 胜率 | 边际胜率 | "
+            "Wilson 95% | capped 排除 |",
+            "| --- | --- | --- | ---: | ---: | ---: | ---: | --- | ---: |",
+            *win_rate_rows,
         ]
     )
-    for name, variant in report["variants"].items():
-        for role, row in variant["trace_analysis"]["win_rates"]["by_role"].items():
-            interval = row["wilson_95"]
-            bounds = (
-                f"{interval[0]:.3f}–{interval[1]:.3f}"
-                if isinstance(interval, list) and len(interval) == 2
-                else "不可用"
-            )
-            lines.append(
-                f"| {name} | {role} | {row['wins']} | {row['terminal_samples']} | "
-                f"{_fmt(row['win_rate'])} | {bounds} | {row['censored_samples_excluded']} |"
-            )
     lines.extend(["", "## 技能与认知使用观测", ""])
     for skill in config["expected_skills"]:
         lines.extend(

@@ -391,6 +391,20 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     assert "策略版本、合法性与覆盖率" in markdown
     assert "预算与截断诊断" in markdown
     assert "截断尾段以固定交互事件集合衡量" in markdown
+    assert "身份与座次分层终局胜率（仅决胜终局；capped/平局/失败不计为输赢）" in markdown
+    assert "边际胜率基线" in markdown
+    win_rate_header = (
+        "| 变体 | 分层 | 键 | 胜场 | 决胜终局样本 | 胜率 | 边际胜率 | Wilson 95% | capped 排除 |"
+    )
+    header_index = markdown.index(win_rate_header)
+    assert markdown.index("- `cognitive` 的边际胜率基线") < header_index
+    contiguous_table = []
+    for line in markdown[header_index:].splitlines():
+        if not line.startswith("|"):
+            break
+        contiguous_table.append(line)
+    assert len(contiguous_table) > 2
+    assert "| cognitive | seat | 1 |" in markdown
     assert "策略决策理由与证据定位" in markdown
     assert "有评分边际 / 平均边际" in markdown
     assert "策略评分" in markdown

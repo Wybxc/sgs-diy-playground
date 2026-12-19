@@ -205,46 +205,130 @@
 - 截断尾段以固定交互事件集合衡量：`card_committed`, `damage.after`, `death`, `delayed_trick.resolved`, `healed`, `judgment`；只描述截止点附近的轨迹事实，不把 capped 当输赢，也不直接判定策略停滞。
 
 
-## 身份分层终局胜率（capped/失败不计为输赢）
+## 身份与座次分层终局胜率（仅决胜终局；capped/平局/失败不计为输赢）
 
-| 变体 | 身份 | 胜场 | 终局样本 | 胜率 | Wilson 95% | capped 排除 |
-| --- | --- | ---: | ---: | ---: | --- | ---: |
-| uniform | lord | 2 | 8 | 0.250 | 0.071–0.591 | 0 |
-| uniform | loyalist | 4 | 16 | 0.250 | 0.102–0.495 | 0 |
-| uniform | rebel | 24 | 32 | 0.750 | 0.579–0.867 | 0 |
-| uniform | renegade | 0 | 8 | 0.000 | 0.000–0.324 | 0 |
-| structured | lord | 5 | 8 | 0.625 | 0.306–0.863 | 0 |
-| structured | loyalist | 10 | 16 | 0.625 | 0.386–0.815 | 0 |
-| structured | rebel | 8 | 32 | 0.250 | 0.133–0.421 | 0 |
-| structured | renegade | 1 | 8 | 0.125 | 0.022–0.471 | 0 |
-| cognitive_no_cognition | lord | 5 | 8 | 0.625 | 0.306–0.863 | 0 |
-| cognitive_no_cognition | loyalist | 10 | 16 | 0.625 | 0.386–0.815 | 0 |
-| cognitive_no_cognition | rebel | 8 | 32 | 0.250 | 0.133–0.421 | 0 |
-| cognitive_no_cognition | renegade | 1 | 8 | 0.125 | 0.022–0.471 | 0 |
-| cognitive_without_resource | lord | 4 | 8 | 0.500 | 0.215–0.785 | 0 |
-| cognitive_without_resource | loyalist | 8 | 16 | 0.500 | 0.280–0.720 | 0 |
-| cognitive_without_resource | rebel | 8 | 32 | 0.250 | 0.133–0.421 | 0 |
-| cognitive_without_resource | renegade | 2 | 8 | 0.250 | 0.071–0.591 | 0 |
-| cognitive_with_cognition | lord | 4 | 8 | 0.500 | 0.215–0.785 | 0 |
-| cognitive_with_cognition | loyalist | 8 | 16 | 0.500 | 0.280–0.720 | 0 |
-| cognitive_with_cognition | rebel | 16 | 32 | 0.500 | 0.336–0.664 | 0 |
-| cognitive_with_cognition | renegade | 0 | 8 | 0.000 | 0.000–0.324 | 0 |
-| belief_no_behavior | lord | 0 | 8 | 0.000 | 0.000–0.324 | 0 |
-| belief_no_behavior | loyalist | 0 | 16 | 0.000 | 0.000–0.194 | 0 |
-| belief_no_behavior | rebel | 32 | 32 | 1.000 | 0.893–1.000 | 0 |
-| belief_no_behavior | renegade | 0 | 8 | 0.000 | 0.000–0.324 | 0 |
-| belief_no_threat | lord | 0 | 8 | 0.000 | 0.000–0.324 | 0 |
-| belief_no_threat | loyalist | 0 | 16 | 0.000 | 0.000–0.194 | 0 |
-| belief_no_threat | rebel | 32 | 32 | 1.000 | 0.893–1.000 | 0 |
-| belief_no_threat | renegade | 0 | 8 | 0.000 | 0.000–0.324 | 0 |
-| belief_with_cognition | lord | 0 | 8 | 0.000 | 0.000–0.324 | 0 |
-| belief_with_cognition | loyalist | 0 | 16 | 0.000 | 0.000–0.194 | 0 |
-| belief_with_cognition | rebel | 32 | 32 | 1.000 | 0.893–1.000 | 0 |
-| belief_with_cognition | renegade | 0 | 8 | 0.000 | 0.000–0.324 | 0 |
-| recommended_cao_cao | lord | 0 | 8 | 0.000 | 0.000–0.324 | 0 |
-| recommended_cao_cao | loyalist | 0 | 16 | 0.000 | 0.000–0.194 | 0 |
-| recommended_cao_cao | rebel | 32 | 32 | 1.000 | 0.893–1.000 | 0 |
-| recommended_cao_cao | renegade | 0 | 8 | 0.000 | 0.000–0.324 | 0 |
+边际胜率以每个变体在所有决胜终局中的座次级池化胜率为基线；每个决胜终局的每个座位贡献一胜或一负观测，capped、平局和失败均不纳入。
+
+- `uniform` 的边际胜率基线：30/64 = 0.469。
+- `structured` 的边际胜率基线：24/64 = 0.375。
+- `cognitive_no_cognition` 的边际胜率基线：24/64 = 0.375。
+- `cognitive_without_resource` 的边际胜率基线：22/64 = 0.344。
+- `cognitive_with_cognition` 的边际胜率基线：28/64 = 0.438。
+- `belief_no_behavior` 的边际胜率基线：32/64 = 0.500。
+- `belief_no_threat` 的边际胜率基线：32/64 = 0.500。
+- `belief_with_cognition` 的边际胜率基线：32/64 = 0.500。
+- `recommended_cao_cao` 的边际胜率基线：32/64 = 0.500。
+
+| 变体 | 分层 | 键 | 胜场 | 决胜终局样本 | 胜率 | 边际胜率 | Wilson 95% | capped 排除 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- | ---: |
+| uniform | role | lord | 2 | 8 | 0.250 | -0.219 | 0.071–0.591 | 0 |
+| uniform | role | loyalist | 4 | 16 | 0.250 | -0.219 | 0.102–0.495 | 0 |
+| uniform | role | rebel | 24 | 32 | 0.750 | +0.281 | 0.579–0.867 | 0 |
+| uniform | role | renegade | 0 | 8 | 0.000 | -0.469 | 0.000–0.324 | 0 |
+| uniform | seat | 1 | 2 | 8 | 0.250 | -0.219 | 0.071–0.591 | 0 |
+| uniform | seat | 2 | 2 | 8 | 0.250 | -0.219 | 0.071–0.591 | 0 |
+| uniform | seat | 3 | 2 | 8 | 0.250 | -0.219 | 0.071–0.591 | 0 |
+| uniform | seat | 4 | 6 | 8 | 0.750 | +0.281 | 0.409–0.929 | 0 |
+| uniform | seat | 5 | 6 | 8 | 0.750 | +0.281 | 0.409–0.929 | 0 |
+| uniform | seat | 6 | 6 | 8 | 0.750 | +0.281 | 0.409–0.929 | 0 |
+| uniform | seat | 7 | 6 | 8 | 0.750 | +0.281 | 0.409–0.929 | 0 |
+| uniform | seat | 8 | 0 | 8 | 0.000 | -0.469 | 0.000–0.324 | 0 |
+| structured | role | lord | 5 | 8 | 0.625 | +0.250 | 0.306–0.863 | 0 |
+| structured | role | loyalist | 10 | 16 | 0.625 | +0.250 | 0.386–0.815 | 0 |
+| structured | role | rebel | 8 | 32 | 0.250 | -0.125 | 0.133–0.421 | 0 |
+| structured | role | renegade | 1 | 8 | 0.125 | -0.250 | 0.022–0.471 | 0 |
+| structured | seat | 1 | 5 | 8 | 0.625 | +0.250 | 0.306–0.863 | 0 |
+| structured | seat | 2 | 5 | 8 | 0.625 | +0.250 | 0.306–0.863 | 0 |
+| structured | seat | 3 | 5 | 8 | 0.625 | +0.250 | 0.306–0.863 | 0 |
+| structured | seat | 4 | 2 | 8 | 0.250 | -0.125 | 0.071–0.591 | 0 |
+| structured | seat | 5 | 2 | 8 | 0.250 | -0.125 | 0.071–0.591 | 0 |
+| structured | seat | 6 | 2 | 8 | 0.250 | -0.125 | 0.071–0.591 | 0 |
+| structured | seat | 7 | 2 | 8 | 0.250 | -0.125 | 0.071–0.591 | 0 |
+| structured | seat | 8 | 1 | 8 | 0.125 | -0.250 | 0.022–0.471 | 0 |
+| cognitive_no_cognition | role | lord | 5 | 8 | 0.625 | +0.250 | 0.306–0.863 | 0 |
+| cognitive_no_cognition | role | loyalist | 10 | 16 | 0.625 | +0.250 | 0.386–0.815 | 0 |
+| cognitive_no_cognition | role | rebel | 8 | 32 | 0.250 | -0.125 | 0.133–0.421 | 0 |
+| cognitive_no_cognition | role | renegade | 1 | 8 | 0.125 | -0.250 | 0.022–0.471 | 0 |
+| cognitive_no_cognition | seat | 1 | 5 | 8 | 0.625 | +0.250 | 0.306–0.863 | 0 |
+| cognitive_no_cognition | seat | 2 | 5 | 8 | 0.625 | +0.250 | 0.306–0.863 | 0 |
+| cognitive_no_cognition | seat | 3 | 5 | 8 | 0.625 | +0.250 | 0.306–0.863 | 0 |
+| cognitive_no_cognition | seat | 4 | 2 | 8 | 0.250 | -0.125 | 0.071–0.591 | 0 |
+| cognitive_no_cognition | seat | 5 | 2 | 8 | 0.250 | -0.125 | 0.071–0.591 | 0 |
+| cognitive_no_cognition | seat | 6 | 2 | 8 | 0.250 | -0.125 | 0.071–0.591 | 0 |
+| cognitive_no_cognition | seat | 7 | 2 | 8 | 0.250 | -0.125 | 0.071–0.591 | 0 |
+| cognitive_no_cognition | seat | 8 | 1 | 8 | 0.125 | -0.250 | 0.022–0.471 | 0 |
+| cognitive_without_resource | role | lord | 4 | 8 | 0.500 | +0.156 | 0.215–0.785 | 0 |
+| cognitive_without_resource | role | loyalist | 8 | 16 | 0.500 | +0.156 | 0.280–0.720 | 0 |
+| cognitive_without_resource | role | rebel | 8 | 32 | 0.250 | -0.094 | 0.133–0.421 | 0 |
+| cognitive_without_resource | role | renegade | 2 | 8 | 0.250 | -0.094 | 0.071–0.591 | 0 |
+| cognitive_without_resource | seat | 1 | 4 | 8 | 0.500 | +0.156 | 0.215–0.785 | 0 |
+| cognitive_without_resource | seat | 2 | 4 | 8 | 0.500 | +0.156 | 0.215–0.785 | 0 |
+| cognitive_without_resource | seat | 3 | 4 | 8 | 0.500 | +0.156 | 0.215–0.785 | 0 |
+| cognitive_without_resource | seat | 4 | 2 | 8 | 0.250 | -0.094 | 0.071–0.591 | 0 |
+| cognitive_without_resource | seat | 5 | 2 | 8 | 0.250 | -0.094 | 0.071–0.591 | 0 |
+| cognitive_without_resource | seat | 6 | 2 | 8 | 0.250 | -0.094 | 0.071–0.591 | 0 |
+| cognitive_without_resource | seat | 7 | 2 | 8 | 0.250 | -0.094 | 0.071–0.591 | 0 |
+| cognitive_without_resource | seat | 8 | 2 | 8 | 0.250 | -0.094 | 0.071–0.591 | 0 |
+| cognitive_with_cognition | role | lord | 4 | 8 | 0.500 | +0.062 | 0.215–0.785 | 0 |
+| cognitive_with_cognition | role | loyalist | 8 | 16 | 0.500 | +0.062 | 0.280–0.720 | 0 |
+| cognitive_with_cognition | role | rebel | 16 | 32 | 0.500 | +0.062 | 0.336–0.664 | 0 |
+| cognitive_with_cognition | role | renegade | 0 | 8 | 0.000 | -0.438 | 0.000–0.324 | 0 |
+| cognitive_with_cognition | seat | 1 | 4 | 8 | 0.500 | +0.062 | 0.215–0.785 | 0 |
+| cognitive_with_cognition | seat | 2 | 4 | 8 | 0.500 | +0.062 | 0.215–0.785 | 0 |
+| cognitive_with_cognition | seat | 3 | 4 | 8 | 0.500 | +0.062 | 0.215–0.785 | 0 |
+| cognitive_with_cognition | seat | 4 | 4 | 8 | 0.500 | +0.062 | 0.215–0.785 | 0 |
+| cognitive_with_cognition | seat | 5 | 4 | 8 | 0.500 | +0.062 | 0.215–0.785 | 0 |
+| cognitive_with_cognition | seat | 6 | 4 | 8 | 0.500 | +0.062 | 0.215–0.785 | 0 |
+| cognitive_with_cognition | seat | 7 | 4 | 8 | 0.500 | +0.062 | 0.215–0.785 | 0 |
+| cognitive_with_cognition | seat | 8 | 0 | 8 | 0.000 | -0.438 | 0.000–0.324 | 0 |
+| belief_no_behavior | role | lord | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_no_behavior | role | loyalist | 0 | 16 | 0.000 | -0.500 | 0.000–0.194 | 0 |
+| belief_no_behavior | role | rebel | 32 | 32 | 1.000 | +0.500 | 0.893–1.000 | 0 |
+| belief_no_behavior | role | renegade | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_no_behavior | seat | 1 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_no_behavior | seat | 2 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_no_behavior | seat | 3 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_no_behavior | seat | 4 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| belief_no_behavior | seat | 5 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| belief_no_behavior | seat | 6 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| belief_no_behavior | seat | 7 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| belief_no_behavior | seat | 8 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_no_threat | role | lord | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_no_threat | role | loyalist | 0 | 16 | 0.000 | -0.500 | 0.000–0.194 | 0 |
+| belief_no_threat | role | rebel | 32 | 32 | 1.000 | +0.500 | 0.893–1.000 | 0 |
+| belief_no_threat | role | renegade | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_no_threat | seat | 1 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_no_threat | seat | 2 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_no_threat | seat | 3 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_no_threat | seat | 4 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| belief_no_threat | seat | 5 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| belief_no_threat | seat | 6 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| belief_no_threat | seat | 7 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| belief_no_threat | seat | 8 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_with_cognition | role | lord | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_with_cognition | role | loyalist | 0 | 16 | 0.000 | -0.500 | 0.000–0.194 | 0 |
+| belief_with_cognition | role | rebel | 32 | 32 | 1.000 | +0.500 | 0.893–1.000 | 0 |
+| belief_with_cognition | role | renegade | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_with_cognition | seat | 1 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_with_cognition | seat | 2 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_with_cognition | seat | 3 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| belief_with_cognition | seat | 4 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| belief_with_cognition | seat | 5 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| belief_with_cognition | seat | 6 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| belief_with_cognition | seat | 7 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| belief_with_cognition | seat | 8 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| recommended_cao_cao | role | lord | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| recommended_cao_cao | role | loyalist | 0 | 16 | 0.000 | -0.500 | 0.000–0.194 | 0 |
+| recommended_cao_cao | role | rebel | 32 | 32 | 1.000 | +0.500 | 0.893–1.000 | 0 |
+| recommended_cao_cao | role | renegade | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| recommended_cao_cao | seat | 1 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| recommended_cao_cao | seat | 2 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| recommended_cao_cao | seat | 3 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| recommended_cao_cao | seat | 4 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| recommended_cao_cao | seat | 5 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| recommended_cao_cao | seat | 6 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| recommended_cao_cao | seat | 7 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| recommended_cao_cao | seat | 8 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
 
 ## 技能与认知使用观测
 
