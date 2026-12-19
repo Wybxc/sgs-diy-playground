@@ -698,6 +698,8 @@ async def resolve_nullification(
     if not ledger.is_pending(target_effect):
         msg = "a nullification window requires a pending card effect"
         raise TrickRuleViolation(msg)
+    if settlement_is_closed(rules.runtime):
+        return False, ()
     state = rules._state
     current = living_turn_anchor(state)
     if current is None:
@@ -729,12 +731,16 @@ async def resolve_nullification(
             )
         )
         if response is not None:
+            if settlement_is_closed(rules.runtime):
+                return False, ()
             chosen = response.logical.materials[0]
             with open_committed_use(rules.context, response, responder) as play_settlement:
                 with play_settlement.effect(target_effect=target_effect.id) as nullify_effect:
                     nested_canceled, nested_uses = await resolve_nullification(
                         rules, nullify_effect
                     )
+                if settlement_is_closed(rules.runtime):
+                    return False, ()
                 effective = not nested_canceled
                 disposition = "takes effect" if effective else "is canceled"
                 await rules._discard_cards(
@@ -872,6 +878,10 @@ async def resolve_area_response_trick(
         with settlement.effect(target=target, order=order) as effect:
             canceled, chain = await resolve_nullification(rules, effect)
             nullifications.extend(chain)
+            if settlement_is_closed(rules.runtime):
+                break
+            if not _is_living_positive(state, target):
+                continue
             if canceled:
                 results.append(_AreaTargetResult(target, effect, canceled=True))
                 continue
@@ -1697,6 +1707,10 @@ class HarvestUsePlan:
             with settlement.effect(target=target, order=order) as effect:
                 canceled, chain = await resolve_nullification(rules, effect)
                 nullifications.extend(chain)
+                if settlement_is_closed(rules.runtime):
+                    break
+                if not _is_living_positive(state, target):
+                    continue
                 if canceled:
                     results.append(HarvestTargetOutcome(target, effect, canceled=True))
                     continue
@@ -1849,6 +1863,10 @@ class IronChainUsePlan:
             with settlement.effect(target=target, order=order) as effect:
                 canceled, chain = await resolve_nullification(rules, effect)
                 nullifications.extend(chain)
+                if settlement_is_closed(rules.runtime):
+                    break
+                if not _is_living_positive(state, target):
+                    continue
                 before = is_chained(state, target)
                 if canceled:
                     results.append(IronChainTargetOutcome(target, effect, True, before, before))
@@ -2366,6 +2384,10 @@ class PeachGardenUsePlan:
             with settlement.effect(target=target, order=order) as effect:
                 canceled, chain = await resolve_nullification(rules, effect)
                 nullifications.extend(chain)
+                if settlement_is_closed(rules.runtime):
+                    break
+                if not _is_living_positive(state, target):
+                    continue
                 if canceled:
                     results.append(PeachGardenTargetOutcome(target, effect, canceled=True))
                     continue

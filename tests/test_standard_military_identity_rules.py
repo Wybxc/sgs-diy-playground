@@ -55,10 +55,12 @@ from sgs.rules.standard_military.tricks import (
     ARCHERY,
     DUEL,
     INSIGHT,
+    NULLIFY,
     TrickCardRules,
     TrickRuleViolation,
 )
 from tests.helpers import ScriptedPolicy, drive, enter_play
+from tests.test_rule_multi_target_death import KillTargetOnEvent
 from tests.test_standard_military_basic_rules import _runtime
 
 P1, P2, P3, P4, P5, P6, P7, P8 = (PlayerId(index) for index in range(1, 9))
@@ -707,6 +709,47 @@ def test_terminal_identity_victory_stops_outer_slash_discard() -> None:
         WinningSide.LORD_SIDE,
         LORD_SIDE,
         VictoryReason.THREATS_ELIMINATED,
+    )
+    _assert_no_event_opened_after_victory(recorder)
+    assert state.invariant_violations() == []
+
+
+def test_terminal_victory_during_nullification_stops_chain_and_outer_cleanup() -> None:
+    def use_nullify(
+        observation: Observation, request: DecisionRequest, view: ChoiceView
+    ) -> Selection:
+        assert observation.observer == P5
+        assert request.context.reason == "standard_military.tricks/nullify"
+        assert view.kind == "optional"
+        return Selection("some", items=(pick(view.children[0].options[0].handle),))
+
+    runtime, _rules, recorder, ids = _identity_runtime(
+        {4: (ARCHERY,), 5: (NULLIFY,), 6: (NULLIFY,)},
+        policies={P5: ScriptedPolicy(use_nullify)},
+    )
+    state = runtime.state
+    archery, first_nullify, counter_nullify = ids[4][0], ids[5][0], ids[6][0]
+    runtime.change_health(P1, -4, reason="test setup")
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: event.timing == "card_committed" and event.source_card == first_nullify,
+        P1,
+    )
+    enter_play(runtime, P4, 1)
+
+    outcome = drive(runtime, TrickCardRules(runtime).use_archery(P4, archery))
+
+    assert outcome.targets == (P5, P6, P7, P8, P1, P2, P3)
+    assert outcome.results == ()
+    assert len(outcome.effects) == 1 and outcome.effects[0].target == P5
+    assert not state.players[P1].alive
+    assert state.players[P5].alive and state.players[P5].health == 4
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (archery, first_nullify)
+    assert state.hand(P6) == (counter_nullify,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    assert identity_victory(runtime) == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
     )
     _assert_no_event_opened_after_victory(recorder)
     assert state.invariant_violations() == []

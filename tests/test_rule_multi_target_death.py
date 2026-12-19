@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from sgs.contracts.choice import ChoiceView, Selection, pick
-from sgs.contracts.ids import PlayerId, SkillId
+from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import EventRecord
 from sgs.engine.events import GameEvent, TriggerInvocation, TriggerSource
@@ -20,6 +20,7 @@ from sgs.rules.standard_military.tricks import (
     NULLIFY,
     PEACH_GARDEN,
     SAVAGE,
+    TrickCardRules,
 )
 from sgs.trace.recorder import MemoryRecorder
 from tests.helpers import ScriptedPolicy, drive, enter_play
@@ -28,6 +29,35 @@ from tests.test_standard_military_tricks import _runtime
 P1, P2, P3, P4, P5 = PlayerId(1), PlayerId(2), PlayerId(3), PlayerId(4), PlayerId(5)
 NULLIFY_REASON = "standard_military.tricks/nullify"
 IRON_CHAIN_CHOICE_REASON = "standard_military.tricks/iron_chain_choice"
+HARVEST_REASON = "standard_military.tricks/harvest"
+DYING_RESCUE_REASON = "standard_military.basic/dying_rescue"
+
+
+class CounterChoicePolicy:
+    """Script 无懈 answers and choose the first public option for trick choices."""
+
+    def __init__(self, nullify_script: list[tuple[PlayerId, bool]]) -> None:
+        self.nullify_script = list(nullify_script)
+        self.asked: list[tuple[PlayerId, str]] = []
+
+    def __call__(
+        self, observation: Observation, request: DecisionRequest, view: ChoiceView
+    ) -> Selection:
+        reason = request.context.reason
+        self.asked.append((observation.observer, reason))
+        if reason == NULLIFY_REASON:
+            expected, use = self.nullify_script.pop(0)
+            assert observation.observer == expected
+            assert view.kind == "optional"
+            if not use:
+                return Selection("none")
+            return Selection("some", items=(pick(view.children[0].options[0].handle),))
+        if reason in (HARVEST_REASON, IRON_CHAIN_CHOICE_REASON):
+            assert view.kind == "options" and view.options
+            return pick(view.options[0].handle)
+        if reason == DYING_RESCUE_REASON:
+            return Selection("none")
+        raise AssertionError(f"unexpected decision {reason}")
 
 
 class KillTargetOnEvent(TriggerSource):
@@ -220,5 +250,165 @@ def test_iron_chain_skips_target_killed_during_prior_target_nullification_window
         (P5, counter_nullify, True),
     ]
     assert state.locations[chain] == ZoneRef(ZoneKind.DISCARD)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+
+
+def _counter_policy_runtime(
+    hands: dict[int, tuple[str, ...]],
+    script: list[tuple[PlayerId, bool]],
+) -> tuple[
+    GameRuntime,
+    TrickCardRules,
+    MemoryRecorder,
+    dict[int, list[CardId]],
+    CounterChoicePolicy,
+]:
+    holder: list[CounterChoicePolicy] = []
+    policy = ScriptedPolicy(lambda *args: holder[0](*args))
+    runtime, rules, recorder, ids = _runtime(
+        hands,
+        seats=(1, 2, 3, 4, 5),
+        policy=policy,
+    )
+    selected = CounterChoicePolicy(script)
+    holder.append(selected)
+    return runtime, rules, recorder, ids, selected
+
+
+def test_savage_skips_target_killed_during_its_own_nullification_window() -> None:
+    runtime, rules, _recorder, ids, policy = _counter_policy_runtime(
+        {1: (SAVAGE,), 4: (NULLIFY,), 5: (NULLIFY,)},
+        [(PlayerId(4), True), (PlayerId(5), True)],
+    )
+    state = runtime.state
+    savage = ids[1][0]
+    first_nullify, counter_nullify = ids[4][0], ids[5][0]
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: event.timing == "card_committed" and event.source_card == first_nullify,
+        P2,
+    )
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_savage(P1, savage))
+
+    assert outcome.targets == (P2, P3, P4, P5)
+    assert tuple(result.target for result in outcome.results) == (P3, P4, P5)
+    assert tuple(effect.target for effect in outcome.effects) == (P2, P3, P4, P5)
+    assert not state.players[P2].alive and state.players[P2].health == 0
+    assert [state.players[player].health for player in (P3, P4, P5)] == [3, 3, 3]
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (
+        counter_nullify,
+        first_nullify,
+        savage,
+    )
+    assert [reason for _, reason in policy.asked] == [NULLIFY_REASON, NULLIFY_REASON]
+    assert state.invariant_violations() == []
+
+
+def test_iron_chain_skips_target_killed_during_its_own_nullification_window() -> None:
+    runtime, rules, _recorder, ids, _policy = _counter_policy_runtime(
+        {1: (IRON_CHAIN,), 4: (NULLIFY,), 5: (NULLIFY,)},
+        [(PlayerId(4), True), (PlayerId(5), True)],
+    )
+    state = runtime.state
+    chain = ids[1][0]
+    first_nullify, counter_nullify = ids[4][0], ids[5][0]
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: event.timing == "card_committed" and event.source_card == first_nullify,
+        P2,
+    )
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_iron_chain(P1, chain, (P2, P3)))
+
+    assert outcome.targets == (P2, P3)
+    assert tuple(result.target for result in outcome.results) == (P3,)
+    assert tuple(effect.target for effect in outcome.effects) == (P2, P3)
+    assert outcome.results[0].chained_after
+    assert not state.players[P2].alive
+    assert runtime.mark(P2, CHAIN_NAMESPACE, CHAIN_KEY) == 0
+    assert runtime.mark(P3, CHAIN_NAMESPACE, CHAIN_KEY) == 1
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (
+        counter_nullify,
+        first_nullify,
+        chain,
+    )
+    assert state.invariant_violations() == []
+
+
+def test_peach_garden_skips_target_killed_during_its_own_nullification_window() -> None:
+    runtime, rules, _recorder, ids, policy = _counter_policy_runtime(
+        {1: (PEACH_GARDEN,), 4: (NULLIFY,), 5: (NULLIFY,)},
+        [
+            (PlayerId(4), False),
+            (PlayerId(5), False),
+            (PlayerId(4), True),
+            (PlayerId(5), True),
+        ],
+    )
+    state = runtime.state
+    garden = ids[1][0]
+    first_nullify, counter_nullify = ids[4][0], ids[5][0]
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: event.timing == "card_committed" and event.source_card == first_nullify,
+        P2,
+    )
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_peach_garden(P1, garden))
+
+    assert outcome.targets == (P1, P2, P3, P4, P5)
+    assert tuple(result.target for result in outcome.results) == (P1, P3, P4, P5)
+    assert tuple(effect.target for effect in outcome.effects) == (P1, P2, P3, P4, P5)
+    assert not state.players[P2].alive
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (
+        counter_nullify,
+        first_nullify,
+        garden,
+    )
+    assert [reason for _, reason in policy.asked] == [
+        NULLIFY_REASON,
+        NULLIFY_REASON,
+        NULLIFY_REASON,
+        NULLIFY_REASON,
+    ]
+    assert state.invariant_violations() == []
+
+
+def test_harvest_skips_target_killed_during_its_own_nullification_window() -> None:
+    runtime, rules, _recorder, ids, _policy = _counter_policy_runtime(
+        {1: (HARVEST,), 4: (NULLIFY,), 5: (NULLIFY,)},
+        [
+            (PlayerId(4), False),
+            (PlayerId(5), False),
+            (PlayerId(4), True),
+            (PlayerId(5), True),
+        ],
+    )
+    state = runtime.state
+    harvest = ids[1][0]
+    first_nullify, counter_nullify = ids[4][0], ids[5][0]
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: event.timing == "card_committed" and event.source_card == first_nullify,
+        P2,
+    )
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_harvest(P1, harvest))
+
+    assert outcome.targets == (P1, P2, P3, P4, P5)
+    assert tuple(result.target for result in outcome.results) == (P1, P3, P4, P5)
+    assert tuple(effect.target for effect in outcome.effects) == (P1, P2, P3, P4, P5)
+    chosen = tuple(result.chosen for result in outcome.results)
+    assert all(card is not None for card in chosen)
+    assert len(set(chosen)) == 4 and set(outcome.revealed) - set(chosen) == {outcome.revealed[-1]}
+    assert not state.players[P2].alive
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (
+        counter_nullify,
+        first_nullify,
+        outcome.revealed[-1],
+        harvest,
+    )
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
     assert state.invariant_violations() == []
