@@ -698,6 +698,8 @@ class GameRuntime:
             actor=player,
             source_skill=source_skill,
         )
+        if self.stop_requested():
+            return cards
         await self.dispatch(
             DRAW_EVENT,
             actor=player,

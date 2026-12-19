@@ -2343,9 +2343,11 @@ class IronChainRecastPlan:
             reason="standard_military.tricks/recast-Iron-Chain",
             actor=request.user,
         )
-        drawn = await rules.context.draw_with_recycle(
-            request.user, 1, reason="standard_military.tricks/recast-Iron-Chain draw"
-        )
+        drawn: tuple[CardId, ...] = ()
+        if not settlement_is_closed(rules.runtime):
+            drawn = await rules.context.draw_with_recycle(
+                request.user, 1, reason="standard_military.tricks/recast-Iron-Chain draw"
+            )
         return RecastOutcome(request.user, request.card, drawn)
 
 

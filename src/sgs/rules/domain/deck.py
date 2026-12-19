@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
 
+from .context_profiles import settlement_is_closed
 from .errors import RuleViolation
 
 if TYPE_CHECKING:
@@ -69,6 +70,8 @@ async def draw_with_recycle(
         reason=reason,
         source_skill=source_skill,
     )
+    if settlement_is_closed(ctx._engine):
+        return ()
     return await ctx._engine.draw_cards(
         player,
         count,
