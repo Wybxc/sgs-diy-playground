@@ -32,9 +32,10 @@ if TYPE_CHECKING:
     from .cardplay import CardOperation, CommittedCard
     from .cardrequest import CardRequest
     from .carduse import CardUseLedger
+    from .carduserequest import UseCardRequest
     from .damage import DamageNature, DamageOutcome, DamageResolver
     from .dying import DyingOutcome
-    from .effects import ApplyRuleEffect, RevokeRuleEffect, SignalRuleEventEffect
+    from .effects import ApplyRuleEffect, RevokeRuleEffect, SignalRuleEventEffect, UseCardEffect
     from .recovery import RecoveryOutcome
     from .resolution import ResolutionLedger
     from .ruleeffects import (
@@ -531,6 +532,25 @@ class RuleContext:
             reason=reason,
             on_commit=on_commit,
         ).bind(self)
+
+    def use_card(self, request: UseCardRequest) -> UseCardEffect:
+        """Request one complete logical-card use from the selected rule packet.
+
+        Base contexts carry no skill attribution; converted card requests must
+        come through an active :class:`SkillContext`.
+        """
+
+        from .carduserequest import UseCardRequest as RequestType
+        from .effects import UseCardEffect
+
+        self._ensure_open()
+        if not isinstance(request, RequestType):
+            msg = "use_card needs a UseCardRequest"
+            raise RuleViolation(msg)
+        if request.source_skill is not None or request.source_instance is not None:
+            msg = "converted card-use attribution requires an active skill invocation"
+            raise RuleViolation(msg)
+        return UseCardEffect(request, None, _origin=self._engine._effect_origin)
 
     def judge(
         self, player: PlayerId, *, reason: str, source_skill: SkillId | None = None

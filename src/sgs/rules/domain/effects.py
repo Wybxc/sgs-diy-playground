@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
-from sgs.contracts.ids import CardEffectId, CardUseId, PlayerId
+from sgs.contracts.ids import CardEffectId, CardUseId, InvocationId, PlayerId
 from sgs.effects import Effect
 
+from .carduserequest import CardUseExecution, UseCardRequest
 from .ruleeffects import RuleEffect, RuleEffectEvent, RuleEffectUntil, RuleModifier
 
 
@@ -43,4 +45,13 @@ class SignalRuleEventEffect(Effect[tuple[RuleEffect, ...]]):
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
-__all__ = ["ApplyRuleEffect", "RevokeRuleEffect", "SignalRuleEventEffect"]
+@dataclass(frozen=True, slots=True)
+class UseCardEffect(Effect[CardUseExecution[Any]]):
+    """Request one complete logical-card use from the selected rule packet."""
+
+    request: UseCardRequest
+    invocation_id: InvocationId | None
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+__all__ = ["ApplyRuleEffect", "RevokeRuleEffect", "SignalRuleEventEffect", "UseCardEffect"]

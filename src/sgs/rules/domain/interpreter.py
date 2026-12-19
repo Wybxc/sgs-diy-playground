@@ -61,7 +61,10 @@ from .actions import (
     RecoverHealth,
 )
 from .cardplay import CommitCard, CommittedCard
-from .effects import ApplyRuleEffect, RevokeRuleEffect, SignalRuleEventEffect
+from .carduserequest import CardUseExecution, UseCardRequest
+from .context import RuleContext
+from .context_profiles import current_profiles
+from .effects import ApplyRuleEffect, RevokeRuleEffect, SignalRuleEventEffect, UseCardEffect
 from .errors import RuleViolation
 from .ruleeffects import rule_effect_ledger
 
@@ -110,6 +113,8 @@ class RuleInterpreter:
 
         if isinstance(effect, ActionRequest):
             return Delegate(self._action_program(effect), trusted, unwind)
+        if isinstance(effect, UseCardEffect):
+            return Delegate(self._card_use_program(effect), trusted, unwind)
         if isinstance(effect, Choose):
             return Immediate(runtime.resolve_choose(effect))
         if isinstance(effect, RandomInt):
@@ -247,6 +252,49 @@ class RuleInterpreter:
                 args=(scope,),
                 _origin=runtime._effect_origin,
             )
+
+    async def _card_use_program(self, effect: UseCardEffect) -> CardUseExecution[Any]:
+        runtime = self._runtime
+        request = effect.request
+        if not isinstance(request, UseCardRequest):
+            msg = "UseCardEffect needs a UseCardRequest"
+            raise RuleViolation(msg)
+        if effect.invocation_id is None:
+            if request.source_skill is not None or request.source_instance is not None:
+                msg = "converted card-use attribution requires an active skill invocation"
+                raise RuleViolation(msg)
+        else:
+            scope = runtime.current_invocation
+            if scope is None or scope.id != effect.invocation_id:
+                msg = "card-use request invocation is no longer active"
+                raise RuleViolation(msg)
+            if request.user != scope.owner:
+                msg = "a skill invocation may only request a card use for its owner"
+                raise RuleViolation(msg)
+            if request.source_skill is not None or request.source_instance is not None:
+                if (request.source_skill, request.source_instance) != (
+                    scope.skill,
+                    scope.instance,
+                ):
+                    msg = "converted card-use attribution does not match the active invocation"
+                    raise RuleViolation(msg)
+                if scope.instance is None:
+                    msg = "converted card-use invocation has no skill grant instance"
+                    raise RuleViolation(msg)
+                grant = runtime.state.grant_of(scope.owner, scope.instance)
+                if grant is None or grant.skill != scope.skill:
+                    msg = "converted card-use source skill grant is no longer active"
+                    raise RuleViolation(msg)
+        profiles = current_profiles(runtime)
+        resolver = None if profiles is None else profiles.card_use_resolver
+        if resolver is None:
+            msg = "the installed RuleSession has no card-use resolver"
+            raise RuleViolation(msg)
+        result = await resolver(RuleContext(runtime), request)
+        if not isinstance(result, CardUseExecution):
+            msg = "the installed card-use resolver returned an invalid result"
+            raise RuleViolation(msg)
+        return result
 
     def _action_program(self, request: ActionRequest[Any]) -> Coroutine[Any, Any, Any]:
         context = request.context

@@ -38,6 +38,7 @@ from .carduse import (
     open_virtual_use,
     settle_card_use,
 )
+from .carduserequest import CardUseExecution, UseCardRequest, UsePermission, UseWaiver
 from .context import RuleContext
 from .damage import (
     Damage,
@@ -122,6 +123,7 @@ __all__ = [
     "CardRequest",
     "CardResponseOffer",
     "CardUse",
+    "CardUseExecution",
     "CardUseLedger",
     "CardUseSettlement",
     "Cardinality",
@@ -179,6 +181,9 @@ __all__ = [
     "SelectionSpec",
     "SkillContext",
     "Suit",
+    "UseCardRequest",
+    "UsePermission",
+    "UseWaiver",
     "describe",
     "evaluate_response_rules",
     "is_red",

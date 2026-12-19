@@ -19,194 +19,25 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol
 
-from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.contracts.ids import CardId, PlayerId
 from sgs.rules.domain import (
-    CardEffect,
-    CardOperation,
-    CardUse,
-    CommittedCard,
     RuleViolation,
     open_committed_use,
     settle_card_use,
+)
+from sgs.rules.domain.carduserequest import (
+    CardUseExecution,
+    UseCardRequest,
+    UsePermission,
+    UseWaiver,
 )
 
 if TYPE_CHECKING:
     from sgs.rules.domain import CardUseSettlement
 
     from .play import ClosedPlayRules
-
-
-class UseWaiver(StrEnum):
-    """One ordinary card-use restriction a request permission may waive.
-
-    ``PLAY_PHASE`` skips the user's own entered play-phase requirement.
-    ``TARGET_RANGE`` skips the target distance/attack-range check. ``USE_LIMIT``
-    skips the card's use-limit check and does not charge its commit-time use
-    count. ``WINE`` ignores an armed Wine bonus and leaves it armed for a later
-    Slash. Card-specific requirements and effect resolution are never waived.
-    """
-
-    PLAY_PHASE = "play_phase"
-    USE_LIMIT = "use_limit"
-    WINE = "wine"
-    TARGET_RANGE = "target_range"
-
-
-@dataclass(frozen=True, slots=True)
-class UsePermission:
-    """Explicit request-scoped waivers for ordinary card-use restrictions.
-
-    A waived restriction is not checked and is not recorded as consumed by
-    this use; non-waived restrictions retain their normal checks and commit
-    bookkeeping.
-    """
-
-    waivers: frozenset[UseWaiver] = frozenset()
-
-    def __post_init__(self) -> None:
-        if not isinstance(self.waivers, frozenset) or any(
-            not isinstance(waiver, UseWaiver) for waiver in self.waivers
-        ):
-            msg = "use permission waivers must be a frozenset of UseWaiver values"
-            raise ValueError(msg)
-
-    def waives(self, waiver: UseWaiver) -> bool:
-        if not isinstance(waiver, UseWaiver):
-            msg = f"unknown use waiver {waiver!r}"
-            raise ValueError(msg)
-        return waiver in self.waivers
-
-
-@dataclass(frozen=True, slots=True)
-class UseCardRequest:
-    """One card use/play request, fresh or already committed.
-
-    ``committed`` is ``None`` when ``use_card`` should validate and commit the
-    physical materials. It is set for a card committed earlier by response
-    collection (for example the Slash chosen for 借刀杀人); in that case the
-    request's name, materials, operation, and attribution must equal the
-    committed logical card. ``selections`` carries card-specific extra player
-    choices beyond ``targets`` (for example the victim selected by 借刀杀人);
-    they distinguish actions and feed rule planning without changing the
-    ``CardUse`` target list.
-    """
-
-    user: PlayerId
-    name: str
-    targets: tuple[PlayerId, ...] = ()
-    materials: tuple[CardId, ...] = ()
-    operation: CardOperation = CardOperation.USE
-    source_skill: SkillId | None = None
-    source_instance: int | None = None
-    reason: str = "use card"
-    commit_reason: str | None = None
-    permission: UsePermission = UsePermission()
-    committed: CommittedCard | None = None
-    selections: tuple[PlayerId, ...] = ()
-
-    def __post_init__(self) -> None:
-        if isinstance(self.user, bool) or not isinstance(self.user, int) or self.user <= 0:
-            msg = f"invalid card-use user {self.user!r}"
-            raise ValueError(msg)
-        if not isinstance(self.name, str) or not self.name.strip():
-            msg = "a card-use request needs a non-empty card name"
-            raise ValueError(msg)
-        for field_name, values in (
-            ("targets", self.targets),
-            ("materials", self.materials),
-            ("selections", self.selections),
-        ):
-            if not isinstance(values, tuple) or any(
-                isinstance(value, bool) or not isinstance(value, int) or value <= 0
-                for value in values
-            ):
-                msg = f"card-use {field_name} must be a tuple of positive integers"
-                raise ValueError(msg)
-        if not isinstance(self.operation, CardOperation):
-            msg = f"unknown card-use operation {self.operation!r}"
-            raise ValueError(msg)
-        if self.source_skill is not None and (
-            not isinstance(self.source_skill, str) or not self.source_skill.strip()
-        ):
-            msg = "card-use source_skill must be a non-empty string or None"
-            raise ValueError(msg)
-        if self.source_instance is not None and (
-            isinstance(self.source_instance, bool)
-            or not isinstance(self.source_instance, int)
-            or self.source_instance < 0
-        ):
-            msg = "card-use source_instance must be a non-negative integer or None"
-            raise ValueError(msg)
-        if not isinstance(self.reason, str) or not self.reason.strip():
-            msg = "a card-use request needs a non-empty reason"
-            raise ValueError(msg)
-        if self.commit_reason is not None and (
-            not isinstance(self.commit_reason, str) or not self.commit_reason.strip()
-        ):
-            msg = "card-use commit_reason must be a non-empty string or None"
-            raise ValueError(msg)
-        if not isinstance(self.permission, UsePermission):
-            msg = "card-use permission must be a UsePermission"
-            raise ValueError(msg)
-        if self.committed is not None:
-            if not isinstance(self.committed, CommittedCard):
-                msg = "card-use committed must be a CommittedCard or None"
-                raise ValueError(msg)
-            logical = self.committed.logical
-            if (
-                self.name,
-                self.materials,
-                self.operation,
-                self.source_skill,
-                self.source_instance,
-            ) != (
-                logical.name,
-                logical.materials,
-                logical.operation,
-                logical.source_skill,
-                logical.source_instance,
-            ):
-                msg = "card-use request does not match its committed logical card"
-                raise ValueError(msg)
-            if tuple(move.card for move in self.committed.moves) != logical.materials:
-                msg = "card-use commitment moves do not match its logical materials"
-                raise ValueError(msg)
-            if any(move.from_zone.owner != self.user for move in self.committed.moves):
-                msg = "card-use user must own every committed material"
-                raise ValueError(msg)
-
-    @classmethod
-    def for_committed(
-        cls,
-        committed: CommittedCard,
-        *,
-        user: PlayerId,
-        targets: tuple[PlayerId, ...] = (),
-        selections: tuple[PlayerId, ...] = (),
-        reason: str = "use card",
-        commit_reason: str | None = None,
-        permission: UsePermission = UsePermission(),
-    ) -> UseCardRequest:
-        """Build a request whose logical card was already committed."""
-
-        logical = committed.logical
-        return cls(
-            user=user,
-            name=logical.name,
-            targets=targets,
-            materials=logical.materials,
-            operation=logical.operation,
-            source_skill=logical.source_skill,
-            source_instance=logical.source_instance,
-            reason=reason,
-            commit_reason=commit_reason,
-            permission=permission,
-            committed=committed,
-            selections=selections,
-        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -242,16 +73,6 @@ class CardRecastExecution[T]:
     """A completed recast card paired with its rule-specific outcome."""
 
     card: CardId
-    outcome: T
-
-
-@dataclass(frozen=True, slots=True)
-class CardUseExecution[T]:
-    """Shared settlement identities paired with one handler-specific outcome."""
-
-    committed: CommittedCard
-    use: CardUse
-    effects: tuple[CardEffect, ...]
     outcome: T
 
 

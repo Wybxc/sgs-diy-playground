@@ -279,6 +279,27 @@ class SkillContext(RuleContext):
             source_skill=source_skill,
         ).bind(self)
 
+    def use_card(self, request: Any) -> Any:
+        """Request a complete logical-card use attributed to this invocation."""
+
+        from .carduserequest import UseCardRequest
+        from .effects import UseCardEffect
+
+        self._ensure_open()
+        if not isinstance(request, UseCardRequest):
+            msg = "use_card needs a UseCardRequest"
+            raise RuleViolation(msg)
+        if request.user != self._owner:
+            msg = "a skill invocation may only request a card use for its owner"
+            raise RuleViolation(msg)
+        if (request.source_skill is not None or request.source_instance is not None) and (
+            request.source_skill,
+            request.source_instance,
+        ) != (self._skill, self._instance):
+            msg = "converted card-use attribution does not match this skill invocation"
+            raise RuleViolation(msg)
+        return UseCardEffect(request, self._invocation, _origin=self._engine._effect_origin)
+
     def recover_health(
         self,
         target: PlayerId,

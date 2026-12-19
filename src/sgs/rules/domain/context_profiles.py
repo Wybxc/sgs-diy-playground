@@ -10,18 +10,27 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Protocol
 
 from .context import RuleContext
 
 if TYPE_CHECKING:
     from sgs.engine.runtime import GameRuntime
 
+    from .carduserequest import CardUseExecution, UseCardRequest
     from .damage import DamageResolver
     from .dying import DyingResolver
     from .rulequery import RuleQueryProvider
 
 type SettlementClosed = Callable[[GameRuntime], bool]
+
+
+class CardUseResolver(Protocol):
+    """Selected rule packet implementation for a complete logical-card use."""
+
+    async def __call__(
+        self, context: RuleContext, request: UseCardRequest
+    ) -> CardUseExecution[Any]: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,6 +41,7 @@ class ContextProfiles:
     damage_resolver: DamageResolver | None = None
     query_provider: RuleQueryProvider | None = None
     settlement_closed: SettlementClosed | None = None
+    card_use_resolver: CardUseResolver | None = None
 
     def merged(self, newer: ContextProfiles) -> ContextProfiles:
         return ContextProfiles(
@@ -46,6 +56,11 @@ class ContextProfiles:
                 newer.settlement_closed
                 if newer.settlement_closed is not None
                 else self.settlement_closed
+            ),
+            card_use_resolver=(
+                newer.card_use_resolver
+                if newer.card_use_resolver is not None
+                else self.card_use_resolver
             ),
         )
 
@@ -83,6 +98,7 @@ def register_settlement_boundary(runtime: Any, closed: SettlementClosed) -> Cont
         damage_resolver=existing.damage_resolver,
         query_provider=existing.query_provider,
         settlement_closed=closed,
+        card_use_resolver=existing.card_use_resolver,
     )
     return ensure_session(runtime, updated).profile
 
@@ -100,6 +116,7 @@ def settlement_is_closed(runtime: Any) -> bool:
 
 
 __all__ = [
+    "CardUseResolver",
     "ContextProfiles",
     "SettlementClosed",
     "current_profiles",

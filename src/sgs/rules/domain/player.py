@@ -24,7 +24,7 @@ if TYPE_CHECKING:
     from .actions import ActionOption, BoundAction
     from .cardplay import CardOperation, CommittedCard
     from .damage import DamageNature, DamageOutcome
-    from .effects import ApplyRuleEffect, RevokeRuleEffect
+    from .effects import ApplyRuleEffect, RevokeRuleEffect, UseCardEffect
     from .recovery import RecoveryOutcome
     from .ruleeffects import RuleEffect, RuleEffectUntil, RuleModifier
     from .selection import SelectionSpec
@@ -397,6 +397,50 @@ class BoundPlayer:
             source_instance=self.instance,
             reason=reason,
         )
+
+    def use_card(
+        self,
+        name: str,
+        materials: tuple[CardId, ...],
+        targets: tuple[PlayerId, ...] = (),
+        *,
+        operation: CardOperation | None = None,
+        converted: bool = False,
+        selections: tuple[PlayerId, ...] = (),
+        reason: str | None = None,
+        commit_reason: str | None = None,
+    ) -> UseCardEffect:
+        """Request a complete logical-card use through the selected rule packet.
+
+        ``converted`` declares that this skill's view-as offer turns
+        ``materials`` into the named logical card; attribution is then bound to
+        this concrete grant and invocation. With ``converted=False`` the
+        request is an ordinary physical card use. The selected rule packet
+        validates legality, commits materials and resolves the card through the
+        one production path; this method never exposes arbitrary use waivers.
+        """
+
+        from .cardplay import CardOperation
+        from .carduserequest import UseCardRequest
+
+        context = self._action_context()
+        if not isinstance(converted, bool):
+            msg = "use_card converted must be a bool"
+            raise RuleViolation(msg)
+        selected = CardOperation.USE if operation is None else operation
+        request = UseCardRequest(
+            user=self.id,
+            name=name,
+            targets=targets,
+            materials=materials,
+            operation=selected,
+            source_skill=self.skill if converted else None,
+            source_instance=self.instance if converted else None,
+            reason=f"{self.skill}/use_card" if reason is None else reason,
+            commit_reason=commit_reason,
+            selections=selections,
+        )
+        return context.use_card(request)
 
     def judge(self, *, reason: str = "判定") -> BoundAction[Card]:
         """Return a lazy judgment action attributed to this invocation."""

@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from sgs.contracts.choice import Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
@@ -29,6 +29,7 @@ from sgs.rules.domain import (
     CardRequest,
     CardResponseOffer,
     CardUse,
+    CardUseExecution,
     CommittedCard,
     DamageNature,
     DamageOutcome,
@@ -41,6 +42,7 @@ from sgs.rules.domain import (
     RuleEffect,
     RuleEffectEvent,
     RuleViolation,
+    UseCardRequest,
     describe,
     request_response,
     rule_effect_ledger,
@@ -270,6 +272,19 @@ class StandardMilitaryQueryProvider:
 STANDARD_MILITARY_QUERY_PROVIDER = StandardMilitaryQueryProvider()
 
 
+async def resolve_standard_military_card_use(
+    context: RuleContext, request: UseCardRequest
+) -> CardUseExecution[Any]:
+    """Run one authored card-use request through the selected production rules."""
+
+    from .usage import use_card
+
+    if not isinstance(request, UseCardRequest):
+        msg = "the standard-military card-use resolver needs a UseCardRequest"
+        raise RuleViolation(msg)
+    return await use_card(ClosedPlayRules(context._engine), request)
+
+
 def install_standard_military_session(runtime: GameRuntime) -> RuleSession:
     """Explicitly install the closed production profile for one game session."""
 
@@ -280,6 +295,7 @@ def install_standard_military_session(runtime: GameRuntime) -> RuleSession:
             damage_resolver=resolve_standard_military_damage,
             query_provider=StandardMilitaryQueryProvider(runtime),
             settlement_closed=identity_interrupted,
+            card_use_resolver=resolve_standard_military_card_use,
         ),
     )
     from .session_state import standard_military_state
