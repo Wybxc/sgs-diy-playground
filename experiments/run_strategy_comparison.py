@@ -1,0 +1,172 @@
+"""Fixed-seed development comparison of strategy baselines and cognition ablation.
+
+Usage:
+    uv run python experiments/run_strategy_comparison.py
+
+All outputs are development-not-admitted. Differences validate tooling and
+policy behavior on this workload, not formal game balance or strength.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+from pathlib import Path
+from typing import Any
+
+from experiments.original_designs.cao_cao import MOU_CI
+from experiments.original_designs.cao_cao_strategy import SGS_STRATEGY
+from sgs.contracts.ids import PlayerId
+from sgs.rules.identity import Role
+from sgs.rules.sdk.loader import ExtensionLoader
+from sgs.simulation.policy_experiment import (
+    PolicyExperimentSpec,
+    PolicyVariant,
+    run_policy_experiment,
+    write_policy_experiment_report,
+)
+from sgs.simulation.production import (
+    structured_policy_factory,
+    uniform_policy_factory,
+)
+from sgs.strategy.content import StrategyBundle, StrategyLoader, seat_policy_factory
+from sgs.strategy.policies import CognitiveStructuredPolicy
+
+ROOT = Path(__file__).resolve().parents[1]
+CAO_SOURCE = ROOT / "experiments" / "original_designs" / "cao_cao.py"
+CAO_STRATEGY_SOURCE = ROOT / "experiments" / "original_designs" / "cao_cao_strategy.py"
+OUTPUT_DIR = ROOT / "experiments" / "results" / "strategy_comparison"
+ROSTER: dict[PlayerId, Role] = {
+    PlayerId(1): Role.LORD,
+    PlayerId(2): Role.LOYALIST,
+    PlayerId(3): Role.LOYALIST,
+    PlayerId(4): Role.REBEL,
+    PlayerId(5): Role.REBEL,
+    PlayerId(6): Role.REBEL,
+    PlayerId(7): Role.REBEL,
+    PlayerId(8): Role.RENEGADE,
+}
+
+
+def build_report(
+    *,
+    seeds: tuple[int, ...],
+    max_phases: int,
+    max_actions: int,
+    trace_dir: Path | None = None,
+    replay_seed: int | None = None,
+) -> dict[str, Any]:
+    content = ExtensionLoader().load_paths([CAO_SOURCE])
+    bundle = StrategyLoader().load_paths([CAO_STRATEGY_SOURCE])
+    ablated = StrategyBundle(
+        packages=bundle.packages,
+        contributions=(),
+        recommendations=bundle.recommendations,
+    )
+    general_id = content.general("曹操").id
+    general_ids_by_seat = {PlayerId(seat): general_id for seat in range(1, 9)}
+
+    variants = (
+        PolicyVariant(
+            "uniform",
+            uniform_policy_factory,
+            description="uniform private-RNG legal sampling baseline",
+            scenario_policy="uniform",
+        ),
+        PolicyVariant(
+            "structured",
+            structured_policy_factory,
+            description="existing structured-action deterministic baseline",
+        ),
+        PolicyVariant(
+            "cognitive_no_cognition",
+            lambda _game_id, _player, _seed: CognitiveStructuredPolicy(ablated),
+            description="same cognitive policy with contributions removed as ablation",
+            strategy_manifest=ablated.manifest(),
+        ),
+        PolicyVariant(
+            "cognitive_with_cognition",
+            lambda _game_id, _player, _seed: CognitiveStructuredPolicy(bundle),
+            description="generic structured policy consuming public skill cognition",
+            strategy_manifest=bundle.manifest(),
+        ),
+        PolicyVariant(
+            "recommended_cao_cao",
+            seat_policy_factory(
+                bundle,
+                general_ids_by_seat=general_ids_by_seat,
+                fallback=structured_policy_factory,
+            ),
+            description="author-recommended general policy bound by stable general id",
+            strategy_manifest=bundle.manifest(),
+        ),
+    )
+    spec = PolicyExperimentSpec(
+        experiment_id="cao-cao-strategy-comparison-development",
+        seeds=seeds,
+        generals=("曹操",) * 8,
+        roles=ROSTER,
+        max_phases=max_phases,
+        max_actions=max_actions,
+        expected_skills={MOU_CI: "other"},
+    )
+    report = run_policy_experiment(
+        spec,
+        variants,
+        content=content,
+        trace_dir=(OUTPUT_DIR / "traces") if trace_dir is None else trace_dir,
+        baseline="structured",
+        replay_seed=replay_seed,
+    )
+    for variant in report["variants"].values():
+        for run in variant["runs"]:
+            raw_path = run.get("trace_path")
+            if isinstance(raw_path, str):
+                with contextlib.suppress(ValueError):
+                    run["trace_path"] = (
+                        Path(raw_path).resolve().relative_to(ROOT.resolve()).as_posix()
+                    )
+    report["reproduction"] = {
+        "full_experiment_command": "uv run python experiments/run_strategy_comparison.py",
+        "single_seed_command_pattern": (
+            "uv run python experiments/run_strategy_comparison.py "
+            "--seeds <seed> --output-dir /tmp/strategy-check"
+        ),
+        "rule_content_source": CAO_SOURCE.relative_to(ROOT).as_posix(),
+        "strategy_content_source": CAO_STRATEGY_SOURCE.relative_to(ROOT).as_posix(),
+        "strategy_content": SGS_STRATEGY.name,
+    }
+    return report
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seeds", type=int, nargs="+", default=list(range(1, 9)))
+    parser.add_argument("--max-phases", type=int, default=96)
+    parser.add_argument("--max-actions", type=int, default=300)
+    parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
+    parser.add_argument("--replay-seed", type=int, default=None)
+    args = parser.parse_args()
+    seeds = tuple(args.seeds)
+    replay_seed = args.replay_seed
+    if replay_seed is None and seeds:
+        replay_seed = seeds[0]
+    report = build_report(
+        seeds=seeds,
+        max_phases=args.max_phases,
+        max_actions=args.max_actions,
+        trace_dir=args.output_dir / "traces",
+        replay_seed=replay_seed,
+    )
+    write_policy_experiment_report(
+        report,
+        json_path=args.output_dir / "report.json",
+        markdown_path=args.output_dir / "summary.md",
+    )
+    print(f"策略开发实验报告：{args.output_dir / 'summary.md'}")
+    print(f"机器可读结果：{args.output_dir / 'report.json'}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

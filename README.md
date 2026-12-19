@@ -12,7 +12,7 @@
 | --- | --- |
 | 规则 SDK | 声明技能、触发条件、主动技、视为牌、规则修正及动态技能；使用类型化领域效果描述完整结算 |
 | 规则解释器 | 统一的 one-shot Effect Driver；处理嵌套结算、授权、材料提交、作用域及终局控制 |
-| 策略 | 根据合法观察与结构化行动选择决策；现有 uniform 和 structured 基线策略 |
+| 策略 | uniform/structured 对照基线；独立版本化策略扩展、技能级公开认知贡献、推荐策略及策略侧覆盖率/理由记录 |
 | 模拟与轨迹 | 固定种子和内容版本的开发对局、批量运行、状态与事件记录、确定性重放 |
 | 实验与诊断 | 已保存语义轨迹的只读 Trace-first 报告：身份/座次胜率、技能漏斗、资源流、目标/响应代理、复杂度及原始事件定位；支持外部追加指标 |
 
@@ -38,6 +38,9 @@ uv run python -m sgs.simulation.development_cli analyze traces \
 
 # 运行用户原创曹操草案〖谋刺〗的开发性消融实验
 uv run python experiments/run_cao_cao_experiment.py
+
+# 固定种子比较 uniform、structured、认知补全/消融与作者推荐策略
+uv run python experiments/run_strategy_comparison.py
 ```
 
 开发运行明确标记为 `development-not-admitted`。真实终局、预算截断、非法策略和运行失败分别记录；截断或失败不等于输赢。

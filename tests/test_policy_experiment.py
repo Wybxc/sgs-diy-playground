@@ -1,0 +1,154 @@
+"""Versioned policy comparison reports, telemetry, ablation, and replay."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from experiments.original_designs.cao_cao import MOU_CI
+from sgs.contracts.choice import ChoiceView, Selection
+from sgs.contracts.observation import DecisionRequest, Observation
+from sgs.rules.sdk.loader import ExtensionLoader
+from sgs.simulation.policy_experiment import (
+    PolicyExperimentSpec,
+    PolicyVariant,
+    render_policy_experiment_markdown,
+    run_policy_experiment,
+    write_policy_experiment_report,
+)
+from sgs.simulation.production import (
+    structured_policy_factory,
+    uniform_policy_factory,
+)
+from sgs.strategy.content import StrategyBundle, StrategyLoader
+from sgs.strategy.policies import CognitiveStructuredPolicy
+from tests.test_trace_report import ROSTER
+
+ROOT = Path(__file__).resolve().parents[1]
+CAO_SOURCE = ROOT / "experiments" / "original_designs" / "cao_cao.py"
+CAO_STRATEGY_SOURCE = ROOT / "experiments" / "original_designs" / "cao_cao_strategy.py"
+
+
+class _InvalidPolicy:
+    policy_id = "test-invalid"
+    version = "1"
+
+    async def decide(
+        self, observation: Observation, request: DecisionRequest, choice: ChoiceView
+    ) -> Selection:
+        del observation, request, choice
+        return Selection("none")
+
+
+def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_replay(
+    tmp_path: Path,
+) -> None:
+    content = ExtensionLoader().load_paths([CAO_SOURCE])
+    bundle = StrategyLoader().load_paths([CAO_STRATEGY_SOURCE])
+    ablated = StrategyBundle(
+        packages=bundle.packages,
+        contributions=(),
+        recommendations=bundle.recommendations,
+    )
+    spec = PolicyExperimentSpec(
+        experiment_id="policy-report-test",
+        seeds=(1, 2),
+        generals=("曹操",) * 8,
+        roles=ROSTER,
+        max_phases=8,
+        max_actions=40,
+        expected_skills={MOU_CI: "other"},
+    )
+    variants = (
+        PolicyVariant("uniform", uniform_policy_factory, scenario_policy="uniform"),
+        PolicyVariant("structured", structured_policy_factory),
+        PolicyVariant(
+            "cognitive",
+            lambda _game_id, _player, _seed: CognitiveStructuredPolicy(bundle),
+            strategy_manifest=bundle.manifest(),
+        ),
+        PolicyVariant(
+            "ablated",
+            lambda _game_id, _player, _seed: CognitiveStructuredPolicy(ablated),
+            strategy_manifest=ablated.manifest(),
+        ),
+        PolicyVariant("invalid", lambda _game_id, _player, _seed: _InvalidPolicy()),
+    )
+    trace_dir = tmp_path / "traces"
+
+    report = run_policy_experiment(
+        spec,
+        variants,
+        content=content,
+        trace_dir=trace_dir,
+        baseline="structured",
+        replay_seed=1,
+    )
+
+    assert report["schema"] == "sgs.policy-experiment/1"
+    assert report["mode"] == "development-not-admitted"
+    assert report["admitted"] is False
+    assert report["content"]["version"] == content.version
+    assert report["variants"]["uniform"]["policy_versions_observed"] == ["uniform@1"]
+    assert report["variants"]["structured"]["policy_versions_observed"] == [
+        "structured-development@1"
+    ]
+    assert report["variants"]["cognitive"]["policy_versions_observed"][0].startswith(
+        "cognitive-structured@1@"
+    )
+    assert report["variants"]["cognitive"]["strategy_manifest"]["contributions"]
+    assert report["variants"]["ablated"]["strategy_manifest"]["contributions"] == []
+    assert (
+        report["variants"]["cognitive"]["policy_versions_observed"]
+        != report["variants"]["ablated"]["policy_versions_observed"]
+    )
+    cognitive = report["variants"]["cognitive"]
+    ablated_report = report["variants"]["ablated"]
+    assert cognitive["aggregate"]["policy_telemetry"]["instances_with_telemetry"] == 16
+    assert cognitive["aggregate"]["policy_telemetry"]["total_decisions"] > 0
+    assert cognitive["aggregate"]["policy_telemetry"]["source_counts"]
+    assert ablated_report["aggregate"]["policy_telemetry"]["covered_decisions"] == 0
+    assert ablated_report["aggregate"]["policy_telemetry"]["uncovered_rate"] == 1.0
+    ablated_telemetry = ablated_report["aggregate"]["policy_telemetry"]
+    assert ablated_telemetry["fallback_counts"]["no_cognitive_contribution"] > 0
+    assert (
+        sum(ablated_telemetry["fallback_counts"].values()) == ablated_telemetry["total_decisions"]
+    )
+    for name in ("uniform", "structured", "cognitive", "ablated"):
+        variant = report["variants"][name]
+        assert variant["aggregate"]["failed_runs"] == 0
+        assert variant["aggregate"]["legality"]["rejected_decisions"] == 0
+        assert all(
+            run["policy_telemetry"]["instances_with_telemetry"] >= 0 for run in variant["runs"]
+        )
+        assert variant["trace_analysis"]["win_rates"]["by_role"]
+    invalid = report["variants"]["invalid"]
+    assert invalid["aggregate"]["status_counts"] == {"invalid-policy": 2}
+    assert invalid["aggregate"]["failed_runs"] == 2
+    assert invalid["aggregate"]["legality"]["rejected_decisions"] > 0
+    assert invalid["trace_analysis"]["win_rates"]["by_seat"] == {}
+    assert "cognitive" in report["comparisons"]
+    comparison = report["comparisons"]["cognitive"]
+    assert comparison["paired_seeds"] == [1, 2]
+    assert "status_changes" in comparison
+    assert str(MOU_CI) in comparison["skill_metric_differences"]
+    replay = report["replay_verification"]
+    assert replay is not None and replay["seed"] == 1
+    assert all(
+        replay["variants"][name]["consistent"] is True
+        for name in ("uniform", "structured", "cognitive", "ablated")
+    )
+    assert replay["variants"]["invalid"]["consistent"] is None
+    assert replay["variants"]["invalid"]["skipped"] is True
+    assert (trace_dir / "cognitive" / "1.trace.json").is_file()
+    json_path = tmp_path / "report.json"
+    markdown_path = tmp_path / "summary.md"
+    write_policy_experiment_report(report, json_path=json_path, markdown_path=markdown_path)
+    assert json.loads(json_path.read_text(encoding="utf-8")) == report
+    markdown = markdown_path.read_text(encoding="utf-8")
+    assert markdown == render_policy_experiment_markdown(report)
+    assert "策略对照开发实验" in markdown
+    assert "策略版本、合法性与覆盖率" in markdown
+    assert "capped" in markdown
+    assert "重放验证" in markdown
+    assert json.loads(json.dumps(report, ensure_ascii=False)) == report

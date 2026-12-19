@@ -1,0 +1,697 @@
+"""Controlled development comparisons between versioned policy programs.
+
+Each variant supplies a fresh policy factory over the same production content,
+roles, seeds and budgets. Reports preserve actual policy/strategy versions,
+legality counts, policy-side telemetry separately from rule facts, and
+trace-first metrics. Capped and failed runs are never reported as losses.
+"""
+
+from __future__ import annotations
+
+import json
+from collections import Counter
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from sgs.contracts.ids import PlayerId, SkillId
+from sgs.rules.identity import Role
+from sgs.rules.sdk import ContentBundle
+from sgs.simulation.development_diagnostics import SkillMode, analyze_trace
+from sgs.simulation.production import (
+    BuiltinPolicy,
+    DevelopmentConfig,
+    PolicyFactory,
+    run_development_game,
+)
+from sgs.simulation.trace_report import analyze_traces
+from sgs.trace.serde import document_to_json
+
+POLICY_EXPERIMENT_SCHEMA = "sgs.policy-experiment/1"
+_SUCCESS_STATUSES = frozenset({"capped", "development-terminal"})
+
+
+@dataclass(frozen=True, slots=True)
+class PolicyVariant:
+    """One policy program/factory evaluated under a shared experiment spec."""
+
+    name: str
+    policy_factory: PolicyFactory
+    description: str = ""
+    scenario_policy: BuiltinPolicy = "structured"
+    strategy_manifest: Mapping[str, Any] | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValueError("policy variant needs a non-empty name")
+        if not callable(self.policy_factory):
+            raise ValueError("policy variant factory must be callable")
+        if self.scenario_policy not in {"uniform", "structured"}:
+            raise ValueError("scenario_policy must be uniform or structured")
+
+
+@dataclass(frozen=True, slots=True)
+class PolicyExperimentSpec:
+    """Fixed seeds, content seat assignment, roles, budget and expected skills."""
+
+    experiment_id: str
+    seeds: tuple[int, ...]
+    generals: tuple[str, ...]
+    roles: Mapping[PlayerId, Role] | None = None
+    max_phases: int = 96
+    max_actions: int = 300
+    expected_skills: Mapping[SkillId | str, SkillMode] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.experiment_id, str) or not self.experiment_id.strip():
+            raise ValueError("policy experiment needs a non-empty experiment_id")
+        if not self.seeds or any(
+            isinstance(seed, bool) or not isinstance(seed, int) for seed in self.seeds
+        ):
+            raise ValueError("policy experiment needs integer seeds")
+        if len(self.generals) != 8 or len(set(self.generals)) != 1:
+            # One-general batches keep policy comparisons attributable to program choice.
+            raise ValueError("policy experiment expects eight seats of one shared general")
+        if self.max_phases <= 0 or self.max_actions <= 0:
+            raise ValueError("policy experiment budgets must be positive")
+
+
+def _skill_summary(document: Any, expected_skills: Mapping[str, SkillMode]) -> dict[str, Any]:
+    diagnostic = analyze_trace(document, expected_skills=expected_skills or None)
+    if diagnostic.metrics_status != "observed":
+        return {"status": diagnostic.metrics_status}
+    summary: dict[str, Any] = {}
+    for skill in diagnostic.skills:
+        summary[skill.skill] = {
+            "opportunities": skill.opportunities,
+            "offer_decisions": skill.offer_decisions,
+            "conversion_offer_decisions": skill.conversion_offer_decisions,
+            "conversion_actions_offered": skill.conversion_actions_offered,
+            "virtual_card_commits": skill.virtual_card_commits,
+            "committed": skill.committed,
+            "completed": skill.completed,
+            "failed": skill.failed,
+            "rule_effects_applied": skill.rule_effects_applied,
+            "rule_effects_revoked": skill.rule_effects_revoked,
+            "rule_effects_active_at_end": skill.rule_effects_active_at_end,
+        }
+    return {"status": "observed", "skills": summary}
+
+
+def _telemetry_summary(policies: Mapping[PlayerId, Any]) -> dict[str, Any]:
+    observations: list[Any] = []
+    for policy in policies.values():
+        telemetry = getattr(policy, "telemetry", None)
+        if telemetry is not None and hasattr(telemetry, "total_decisions"):
+            observations.append(telemetry)
+    if not observations:
+        return {
+            "policy_instances": len(policies),
+            "instances_with_telemetry": 0,
+            "total_decisions": None,
+            "covered_decisions": None,
+            "uncovered_rate": None,
+            "fallback_counts": {},
+            "source_counts": {},
+        }
+    total = sum(item.total_decisions for item in observations)
+    covered = sum(item.covered_decisions for item in observations)
+    fallbacks: Counter[str] = Counter()
+    sources: Counter[str] = Counter()
+    for item in observations:
+        fallbacks.update(item.fallback_counts)
+        for decision in item.decisions:
+            sources.update(decision.sources)
+    return {
+        "policy_instances": len(policies),
+        "instances_with_telemetry": len(observations),
+        "total_decisions": total,
+        "covered_decisions": covered,
+        "uncovered_rate": (total - covered) / total if total else None,
+        "fallback_counts": dict(sorted(fallbacks.items())),
+        "source_counts": dict(sorted(sources.items())),
+    }
+
+
+def _aggregate_entries(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    statuses = Counter(str(entry["status"]) for entry in entries)
+    analyzed = [entry for entry in entries if entry["status"] in _SUCCESS_STATUSES]
+    stop_reasons = Counter(
+        str(entry["outcome"].get("stop_reason"))
+        for entry in analyzed
+        if entry["status"] == "capped" and isinstance(entry.get("outcome"), dict)
+    )
+    telemetry_totals: Counter[str] = Counter()
+    telemetry_sources: Counter[str] = Counter()
+    telemetry_fallbacks: Counter[str] = Counter()
+    telemetry_instances = 0
+    for entry in entries:
+        telemetry = entry["policy_telemetry"]
+        if telemetry["instances_with_telemetry"]:
+            telemetry_instances += telemetry["instances_with_telemetry"]
+            if telemetry["total_decisions"] is not None:
+                telemetry_totals["total_decisions"] += telemetry["total_decisions"]
+                telemetry_totals["covered_decisions"] += telemetry["covered_decisions"]
+            telemetry_sources.update(telemetry["source_counts"])
+            telemetry_fallbacks.update(telemetry["fallback_counts"])
+    total_decisions = telemetry_totals.get("total_decisions", 0)
+    covered_decisions = telemetry_totals.get("covered_decisions", 0)
+    progress = {
+        key: (
+            sum(
+                int(entry["outcome"].get(key, 0))
+                for entry in analyzed
+                if isinstance(entry.get("outcome"), dict)
+            )
+            / len(analyzed)
+            if analyzed
+            else None
+        )
+        for key in ("phases_played", "turns_started", "actions_taken")
+    }
+    accepted = sum(int(entry["legality"]["accepted_decisions"]) for entry in entries)
+    rejected = sum(int(entry["legality"]["rejected_decisions"]) for entry in entries)
+    return {
+        "status_counts": dict(sorted(statuses.items())),
+        "runs": len(entries),
+        "analyzed_runs": len(analyzed),
+        "failed_runs": len(entries) - len(analyzed),
+        "capped_runs": statuses["capped"],
+        "terminal_runs": statuses["development-terminal"],
+        "capped_stop_reasons": dict(sorted(stop_reasons.items())),
+        "progress": progress,
+        "legality": {
+            "accepted_decisions": accepted,
+            "rejected_decisions": rejected,
+            "rejection_rate": rejected / (accepted + rejected) if accepted + rejected else None,
+        },
+        "policy_telemetry": {
+            "instances_with_telemetry": telemetry_instances,
+            "total_decisions": total_decisions if telemetry_instances else None,
+            "covered_decisions": covered_decisions if telemetry_instances else None,
+            "uncovered_rate": (
+                (total_decisions - covered_decisions) / total_decisions
+                if telemetry_instances and total_decisions
+                else None
+            ),
+            "fallback_counts": dict(sorted(telemetry_fallbacks.items())),
+            "source_counts": dict(sorted(telemetry_sources.items())),
+        },
+    }
+
+
+def _paired_comparison(
+    baseline: str,
+    treatment: str,
+    base_entries: Sequence[Mapping[str, Any]],
+    treat_entries: Sequence[Mapping[str, Any]],
+    skills: Sequence[str],
+) -> dict[str, Any]:
+    base = {int(entry["seed"]): entry for entry in base_entries}
+    treat = {int(entry["seed"]): entry for entry in treat_entries}
+    paired = sorted(set(base) & set(treat))
+    successful = [
+        seed
+        for seed in paired
+        if base[seed]["status"] in _SUCCESS_STATUSES and treat[seed]["status"] in _SUCCESS_STATUSES
+    ]
+    terminal = [
+        seed
+        for seed in successful
+        if base[seed]["status"] == "development-terminal"
+        and treat[seed]["status"] == "development-terminal"
+    ]
+
+    def outcome_diff(key: str) -> dict[str, Any]:
+        differences = {
+            str(seed): int(treat[seed]["outcome"].get(key, 0))
+            - int(base[seed]["outcome"].get(key, 0))
+            for seed in successful
+        }
+        return {
+            "paired_differences": differences,
+            "sum": sum(differences.values()),
+            "positive_seeds": sum(value > 0 for value in differences.values()),
+            "zero_seeds": sum(value == 0 for value in differences.values()),
+            "negative_seeds": sum(value < 0 for value in differences.values()),
+        }
+
+    skill_differences: dict[str, Any] = {}
+    metrics = (
+        "offer_decisions",
+        "conversion_offer_decisions",
+        "conversion_actions_offered",
+        "virtual_card_commits",
+        "committed",
+        "completed",
+        "failed",
+        "rule_effects_applied",
+        "rule_effects_revoked",
+    )
+    for skill in skills:
+        skill_differences[skill] = {}
+        for metric in metrics:
+            differences = {}
+            observed = True
+            for seed in successful:
+                base_summary = base[seed]["skill_summary"]
+                treat_summary = treat[seed]["skill_summary"]
+                base_value = (
+                    base_summary.get("skills", {}).get(skill, {}).get(metric)
+                    if base_summary.get("status") == "observed"
+                    else None
+                )
+                treat_value = (
+                    treat_summary.get("skills", {}).get(skill, {}).get(metric)
+                    if treat_summary.get("status") == "observed"
+                    else None
+                )
+                if not isinstance(base_value, int) or not isinstance(treat_value, int):
+                    observed = False
+                    break
+                differences[str(seed)] = treat_value - base_value
+            skill_differences[skill][metric] = {
+                "paired_differences": differences if observed else {},
+                "total_difference": sum(differences.values()) if observed else None,
+                "metric_observed_for_all_pairs": observed and bool(successful),
+            }
+    winner_agreement = 0
+    for seed in terminal:
+        base_victory = base[seed]["outcome"].get("victory")
+        treat_victory = treat[seed]["outcome"].get("victory")
+        if isinstance(base_victory, dict) and base_victory == treat_victory:
+            winner_agreement += 1
+    return {
+        "baseline": baseline,
+        "treatment": treatment,
+        "paired_seeds": paired,
+        "paired_successful_seeds": successful,
+        "paired_terminal_seeds": terminal,
+        "status_changes": {
+            str(seed): {
+                "baseline": base[seed]["status"],
+                "treatment": treat[seed]["status"],
+            }
+            for seed in paired
+            if base[seed]["status"] != treat[seed]["status"]
+        },
+        "progress_metric_differences": {
+            key: outcome_diff(key) for key in ("phases_played", "turns_started", "actions_taken")
+        },
+        "skill_metric_differences": skill_differences,
+        "terminal_winner_agreement": {
+            "paired_terminal_runs": len(terminal),
+            "same_winner_runs": winner_agreement,
+        },
+        "interpretation": (
+            "paired seed/id-budget comparison under one fixed content and role layout; "
+            "capped/failed seeds are not wins or losses and differences are not formal "
+            "strength claims"
+        ),
+    }
+
+
+def _capturing_factory(variant: PolicyVariant, created: dict[PlayerId, Any]) -> PolicyFactory:
+    def capturing(game_id: str, player: PlayerId, seed: int) -> Any:
+        policy = variant.policy_factory(game_id, player, seed)
+        created[player] = policy
+        return policy
+
+    return capturing
+
+
+def run_policy_experiment(
+    spec: PolicyExperimentSpec,
+    variants: Sequence[PolicyVariant],
+    *,
+    content: ContentBundle,
+    trace_dir: Path | None = None,
+    baseline: str | None = None,
+    replay_seed: int | None = None,
+) -> dict[str, Any]:
+    """Run all policy variants over identical seeds and return a JSON-ready report."""
+
+    if not variants:
+        raise ValueError("policy experiment needs at least one variant")
+    names = [variant.name for variant in variants]
+    if len(names) != len(set(names)):
+        raise ValueError("policy variant names must be unique")
+    if baseline is not None and baseline not in names:
+        raise ValueError(f"unknown baseline variant {baseline!r}")
+    if replay_seed is not None and replay_seed not in spec.seeds:
+        raise ValueError("replay_seed must be one of the experiment seeds")
+    expected = {str(skill): mode for skill, mode in spec.expected_skills.items()}
+    variant_reports: dict[str, Any] = {}
+    entries_by_variant: dict[str, list[dict[str, Any]]] = {}
+    traces_by_variant: dict[str, dict[int, Any]] = {}
+    for variant in variants:
+        entries: list[dict[str, Any]] = []
+        traces: dict[int, Any] = {}
+        all_versions: set[str] = set()
+        for seed in spec.seeds:
+            config = DevelopmentConfig(
+                seed=seed,
+                game_id=f"{spec.experiment_id}-{variant.name}-{seed}",
+                max_phases=spec.max_phases,
+                max_actions=spec.max_actions,
+                roles=spec.roles,
+                policy=variant.scenario_policy,
+                generals=spec.generals,
+            )
+            created: dict[PlayerId, Any] = {}
+
+            run = run_development_game(
+                config,
+                _capturing_factory(variant, created),
+                content=content,
+            )
+            all_versions.update(run.trace.policies.values())
+            traces[seed] = run.trace
+            trace_path: str | None = None
+            if trace_dir is not None:
+                path = trace_dir / variant.name / f"{seed}.trace.json"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(document_to_json(run.trace, indent=2), encoding="utf-8")
+                trace_path = str(path)
+            decision_records = run.trace.decisions
+            accepted = sum(1 for record in decision_records if record.accepted)
+            rejected = len(decision_records) - accepted
+            entries.append(
+                {
+                    "seed": seed,
+                    "game_id": run.trace.game_id,
+                    "status": run.status,
+                    "error": run.error,
+                    "rules_version": run.trace.rules_version,
+                    "policy_versions": dict(run.trace.policies),
+                    "policy_telemetry": _telemetry_summary(created),
+                    "legality": {
+                        "accepted_decisions": accepted,
+                        "rejected_decisions": rejected,
+                    },
+                    "skill_summary": _skill_summary(run.trace, expected),
+                    "outcome": run.trace.outcome,
+                    "trace_path": trace_path,
+                }
+            )
+        entries_by_variant[variant.name] = entries
+        traces_by_variant[variant.name] = traces
+        trace_analysis = analyze_traces(
+            tuple(traces[seed] for seed in spec.seeds),
+            expected_skills=expected or None,
+        )
+        variant_reports[variant.name] = {
+            "description": variant.description,
+            "policy_versions_observed": sorted(all_versions),
+            "strategy_manifest": (
+                None if variant.strategy_manifest is None else dict(variant.strategy_manifest)
+            ),
+            "aggregate": _aggregate_entries(entries),
+            "runs": entries,
+            "trace_analysis": trace_analysis,
+        }
+    comparisons: dict[str, Any] = {}
+    if baseline is not None:
+        for variant in variants:
+            if variant.name == baseline:
+                continue
+            comparisons[variant.name] = _paired_comparison(
+                baseline,
+                variant.name,
+                entries_by_variant[baseline],
+                entries_by_variant[variant.name],
+                tuple(sorted(expected)),
+            )
+    replay: dict[str, Any] | None = None
+    if replay_seed is not None:
+        replay_variants: dict[str, Any] = {}
+        for variant in variants:
+            original = traces_by_variant[variant.name][replay_seed]
+            original_status = (
+                original.outcome.get("status") if isinstance(original.outcome, dict) else None
+            )
+            if original_status not in _SUCCESS_STATUSES:
+                replay_variants[variant.name] = {
+                    "consistent": None,
+                    "skipped": True,
+                    "reason": "failed runs do not have a replayable decision stream",
+                    "status": original_status,
+                }
+                continue
+            config = DevelopmentConfig(
+                seed=replay_seed,
+                game_id=f"{spec.experiment_id}-{variant.name}-{replay_seed}",
+                max_phases=spec.max_phases,
+                max_actions=spec.max_actions,
+                roles=spec.roles,
+                policy=variant.scenario_policy,
+                generals=spec.generals,
+            )
+            replayed = run_development_game(
+                config,
+                variant.policy_factory,
+                content=content,
+                replay=original,
+            )
+            if replayed.trace != original:
+                raise RuntimeError(
+                    f"policy replay diverged for variant {variant.name!r} seed {replay_seed}"
+                )
+            replay_variants[variant.name] = {
+                "consistent": True,
+                "skipped": False,
+                "records": len(original.records),
+                "status": original_status,
+            }
+        replay = {"seed": replay_seed, "variants": replay_variants}
+    status_totals = Counter(
+        entry["status"] for entries in entries_by_variant.values() for entry in entries
+    )
+    return {
+        "schema": POLICY_EXPERIMENT_SCHEMA,
+        "trace_report_schema": "sgs.trace-report/1",
+        "experiment_id": spec.experiment_id,
+        "mode": "development-not-admitted",
+        "admitted": False,
+        "config": {
+            "seeds": list(spec.seeds),
+            "generals": list(spec.generals),
+            "max_phases": spec.max_phases,
+            "max_actions": spec.max_actions,
+            "roles": None
+            if spec.roles is None
+            else {
+                str(int(player)): role.value
+                for player, role in sorted(spec.roles.items(), key=lambda item: int(item[0]))
+            },
+            "expected_skills": dict(sorted(expected.items())),
+        },
+        "content": {
+            "version": content.version,
+            "packages": [
+                {"name": pin.name, "version": pin.version, "digest": pin.digest}
+                for pin in content.packages
+            ],
+        },
+        "status_totals": dict(sorted(status_totals.items())),
+        "variants": variant_reports,
+        "comparisons": comparisons,
+        "replay_verification": replay,
+        "evidence_layers": {
+            "rule_facts": "accepted decisions, rule trace records and settled outcomes",
+            "policy_estimates": (
+                "policy_telemetry and cognition contribution sources are policy-side heuristics"
+            ),
+            "descriptive_statistics": "trace-first metrics and paired fixed-seed differences",
+            "hypotheses": (
+                "none generated automatically; development results do not establish "
+                "balance or strength"
+            ),
+        },
+        "limitations": [
+            "development-only policy comparison; not admitted for formal strength conclusions",
+            "capped runs have censored endpoints and failed runs are excluded from win rates",
+            "policy fallback/coverage counts are policy telemetry, not rule correctness evidence",
+            "one fixed role/seat layout and bounded seeds cannot establish general "
+            "game-theoretic value",
+        ],
+    }
+
+
+def _fmt(value: Any) -> str:
+    if value is None:
+        return "不可用"
+    if isinstance(value, float):
+        return f"{value:.3f}"
+    return str(value)
+
+
+def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
+    config = report["config"]
+    lines = [
+        f"# 策略对照开发实验：{report['experiment_id']}",
+        "",
+        "> 开发模式、未准入。策略理由/认知覆盖属于策略侧估计，不是规则事实或正式强度结论。",
+        "",
+        "## 固定配置",
+        "",
+        f"- 种子：{', '.join(str(seed) for seed in config['seeds'])}",
+        f"- 预算：`max_phases={config['max_phases']}`，`max_actions={config['max_actions']}`",
+        f"- 内容版本：`{report['content']['version']}`",
+        f"- 八席：{', '.join(config['generals'])}",
+        "",
+        "## 策略版本、合法性与覆盖率",
+        "",
+        "| 变体 | 实际策略版本 | 正常终局 | capped | 失败 | 接受/拒绝决策 | "
+        "认知覆盖 | 未覆盖 | fallback |",
+        "| --- | --- | ---: | ---: | ---: | --- | ---: | ---: | --- |",
+    ]
+    for name, variant in report["variants"].items():
+        aggregate = variant["aggregate"]
+        legality = aggregate["legality"]
+        telemetry = aggregate["policy_telemetry"]
+        coverage = None if telemetry["uncovered_rate"] is None else 1 - telemetry["uncovered_rate"]
+        lines.append(
+            f"| {name} | {', '.join(variant['policy_versions_observed'])} | "
+            f"{aggregate['terminal_runs']} | {aggregate['capped_runs']} | "
+            f"{aggregate['failed_runs']} | "
+            f"{legality['accepted_decisions']}/{legality['rejected_decisions']} | "
+            f"{_fmt(coverage)} | "
+            f"{_fmt(telemetry['uncovered_rate'])} | {telemetry['fallback_counts']} |"
+        )
+    lines.extend(
+        [
+            "",
+            "## 身份分层终局胜率（capped/失败不计为输赢）",
+            "",
+            "| 变体 | 身份 | 胜场 | 终局样本 | 胜率 | Wilson 95% | capped 排除 |",
+            "| --- | --- | ---: | ---: | ---: | --- | ---: |",
+        ]
+    )
+    for name, variant in report["variants"].items():
+        for role, row in variant["trace_analysis"]["win_rates"]["by_role"].items():
+            interval = row["wilson_95"]
+            bounds = (
+                f"{interval[0]:.3f}–{interval[1]:.3f}"
+                if isinstance(interval, list) and len(interval) == 2
+                else "不可用"
+            )
+            lines.append(
+                f"| {name} | {role} | {row['wins']} | {row['terminal_samples']} | "
+                f"{_fmt(row['win_rate'])} | {bounds} | {row['censored_samples_excluded']} |"
+            )
+    lines.extend(["", "## 技能与认知使用观测", ""])
+    for skill in config["expected_skills"]:
+        lines.extend(
+            [
+                f"### `{skill}`",
+                "",
+                "| 变体 | 机会 | 提供决策 | 转化决策 | 转化用牌 | 虚拟提交 | "
+                "规则效果(应用/撤销/终存) |",
+                "| --- | ---: | ---: | ---: | ---: | ---: | --- |",
+            ]
+        )
+        for name, variant in report["variants"].items():
+            skill_data = variant["trace_analysis"]["skills"].get(skill)
+            if skill_data is None:
+                continue
+            funnel = skill_data["funnel"]
+            effects = skill_data["rule_effects"]
+            lines.append(
+                f"| {name} | {funnel['opportunities']['value']} | "
+                f"{funnel['offer_decisions']['value']} | "
+                f"{funnel['conversion_offer_decisions']['value']} | "
+                f"{funnel['conversion_actions_offered']['value']} | "
+                f"{funnel['virtual_card_commits']['value']} | "
+                f"{effects['applied']}/{effects['revoked']}/{effects['active_at_end']} |"
+            )
+    lines.extend(
+        [
+            "",
+            "## Trace-first 摘要与配对差异",
+            "",
+        ]
+    )
+    for name, variant in report["variants"].items():
+        analysis = variant["trace_analysis"]
+        progress = variant["aggregate"]["progress"]
+        resources = analysis["resources"]
+        targeting = analysis["targeting_and_responses"]["target_selections"]
+        responses = analysis["targeting_and_responses"]["responses"]
+        complexity = analysis["complexity"]["aggregate"]
+        lines.append(
+            f"- `{name}`：平均阶段/回合/行动 "
+            f"{_fmt(progress['phases_played'])}/{_fmt(progress['turns_started'])}/"
+            f"{_fmt(progress['actions_taken'])}；牌移动 {resources['card_moves']['total_moves']}，"
+            f"摸牌 {resources['draws']['total_cards']}，其他目标选择 "
+            f"{targeting['total_other_targets']}，响应接受率 "
+            f"{_fmt(responses['accepted_rate'])}，平均决策 "
+            f"{_fmt(complexity['decisions']['mean'])}，平均嵌套 resolution 深度 "
+            f"{_fmt(complexity['max_resolution_depth']['mean'])}。"
+        )
+    for name, comparison in report["comparisons"].items():
+        lines.extend(
+            [
+                "",
+                f"### `{comparison['baseline']}` → `{name}`",
+                "",
+                f"- 成功配对种子：{comparison['paired_successful_seeds']}；"
+                f"双方正常终局配对：{comparison['paired_terminal_seeds']}；"
+                f"同终局胜者：{comparison['terminal_winner_agreement']['same_winner_runs']}/"
+                f"{comparison['terminal_winner_agreement']['paired_terminal_runs']}。",
+                f"- 状态变化：{comparison['status_changes'] or '无'}",
+                f"- 行动数差异：{comparison['progress_metric_differences']['actions_taken']}",
+            ]
+        )
+        for skill, metrics in comparison["skill_metric_differences"].items():
+            conversion = metrics["conversion_offer_decisions"]
+            commits = metrics["virtual_card_commits"]
+            lines.append(
+                f"- `{skill}` 转化决策配对差合计 {_fmt(conversion['total_difference'])}，"
+                f"虚拟牌提交配对差合计 {_fmt(commits['total_difference'])}。"
+            )
+    if not report["comparisons"]:
+        lines.append("- 未指定基线，无配对差异。")
+    replay = report.get("replay_verification")
+    if isinstance(replay, dict):
+        lines.extend(
+            [
+                "",
+                "## 重放验证",
+                "",
+                f"- 种子 `{replay['seed']}`：每个变体均从开局真实重执行并逐记录一致："
+                + ", ".join(
+                    f"{name}={data['consistent']}" for name, data in replay["variants"].items()
+                ),
+            ]
+        )
+    lines.extend(["", "## 限制", ""])
+    lines.extend(f"- {item}" for item in report["limitations"])
+    lines.append("")
+    return "\n".join(lines)
+
+
+def write_policy_experiment_report(
+    report: Mapping[str, Any], *, json_path: Path, markdown_path: Path
+) -> None:
+    json_path.parent.mkdir(parents=True, exist_ok=True)
+    markdown_path.parent.mkdir(parents=True, exist_ok=True)
+    json_path.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    markdown_path.write_text(
+        render_policy_experiment_markdown(report),
+        encoding="utf-8",
+    )
+
+
+__all__ = [
+    "POLICY_EXPERIMENT_SCHEMA",
+    "PolicyExperimentSpec",
+    "PolicyVariant",
+    "render_policy_experiment_markdown",
+    "run_policy_experiment",
+    "write_policy_experiment_report",
+]
