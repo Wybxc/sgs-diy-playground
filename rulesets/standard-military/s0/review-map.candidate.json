@@ -203,8 +203,32 @@
       "note": "Previously EquipUsePlan captured the old same-slot card before commit and later moved that stale id to discard, so a commit-triggered transfer could be undone from the card's new owner, and a commit-triggered removal of the new card from processing could move it from another zone into equipment. Terminal closure could also return status EQUIPPED while the new card stayed in processing. Resolution now verifies terminal closure and the new card's processing zone, discovers the occupied slot from live equipment, and returns ABORTED_BY_TERMINAL with equipped=None when terminal closure prevents placement. Each applied movement remains factual.",
       "remaining": [
         "Basic-card plans and converted-card commit paths remain partly in concurrent WIP and were not edited here.",
-        "Equipment loss capabilities are only invoked explicitly by ClosedPlayRules._move_cards; generic domain moves such as DiscardSelectedCards (for example Zhiheng discarding Silver Lion) and equipment conversion materials leaving equipment at CommitCard bypass that dispatch. A shared rule-configurable move-completion hook is still needed before claiming all equipment losses.",
         "Equipment loss triggers that can equip another same-slot card from inside a nested event are handled by re-scanning and failing closed on an unresolved repeat; full dynamic equipment replacement semantics are not frozen."
+      ]
+    },
+    {
+      "id": "review.equipment-loss-move-hooks",
+      "obligation": "card-rule:白银狮子",
+      "constraint": "When a physical card leaves an equipment zone through any committed move, the post-move equipment-loss capabilities must run after the cards_moved event completes, regardless of whether the move came from a card rule, a generic domain action such as discarding selected cards, or a converted-card commitment. A terminal closure triggered by the cards_moved event suppresses that loss work; a terminal closure triggered by recovery stops later loss effects. Callers that explicitly collect recovery outcomes opt out of the automatic hook to avoid double execution.",
+      "source_locator": "bahamut-2018.3-16 sn=123 白銀獅子失去裝備後回復；sn=112 插入結算順序",
+      "implementation": [
+        "sgs.engine.runtime:GameRuntime.add_post_move_hook",
+        "sgs.engine.runtime:GameRuntime.dispatch_card_move",
+        "sgs.rules.standard_military.play:_resolve_post_move_equipment_loss",
+        "sgs.rules.standard_military.play:ClosedPlayRules._move_cards",
+        "sgs.rules.standard_military.identity:settle_identity_death"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_equipment_loss_moves.py::test_zhiheng_discarding_equipped_silver_lion_runs_loss_recovery",
+        "tests/test_rule_equipment_loss_moves.py::test_commit_converted_equipment_runs_loss_recovery_before_commit_fact",
+        "tests/test_standard_military_silver_lion_rules.py::test_replacing_silver_lion_recovers_wounded_owner",
+        "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_recovery"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously only ClosedPlayRules._move_cards invoked equipment-loss capabilities. A Sun Quan Zhiheng discard through generic DiscardSelectedCards and a converted logical card moving an equipped Silver Lion into processing through CommitCard both lost the equipment without the required recovery. The runtime now owns a rule-configurable post-move hook list, invoked after cards_moved dispatch for both regular moves and pre-applied commit moves. The production hook discovers equipment departures from the actual CardMove batch, skips terminal-closed settlements, and resolves each loss capability. The two existing explicit-outcome paths opt out and keep collecting typed recoveries as before.",
+      "remaining": [
+        "The hook currently implements only the registered loss capabilities (Silver Lion recovery); general equipment-loss trigger windows, source attribution and replacement interactions are still narrow.",
+        "Death cleanup moving a dead character's equipment invokes the hook, but the current recovery capability correctly declines to heal a dead owner; formal death-window equipment interactions remain unimplemented."
       ]
     },
     {

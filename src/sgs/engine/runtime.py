@@ -51,6 +51,7 @@ from .state import (
 )
 
 ObservationBuilder = Callable[["GameRuntime", PlayerId], Observation]
+PostMoveHook = Callable[[tuple[CardMove, ...], ZoneRef], Awaitable[None]]
 
 MOVE_EVENT = "cards_moved"
 DRAW_EVENT = "cards_drawn"
@@ -104,6 +105,7 @@ class GameRuntime:
         self._event_stack: list[GameEvent] = []
         self._next_invocation = 0
         self._invocation_stack: list[InvocationScope] = []
+        self._post_move_hooks: list[PostMoveHook] = []
         # Explicit in-handler decisions are final per invocation. Metadata keeps
         # the original parent/event even if nested calls temporarily change the
         # top of the invocation stack.
@@ -144,6 +146,14 @@ class GameRuntime:
         """Whether a registered rule flow has requested immediate termination."""
 
         return self._stop_predicate is not None and bool(self._stop_predicate())
+
+    def add_post_move_hook(self, hook: PostMoveHook) -> None:
+        """Register one rule-owned callback after ``cards_moved`` event dispatch."""
+
+        if not callable(hook):
+            msg = "post-move hook must be callable"
+            raise TypeError(msg)
+        self._post_move_hooks.append(hook)
 
     def _record_invocation(
         self,
@@ -641,11 +651,12 @@ class GameRuntime:
         reason: str,
         actor: PlayerId | None = None,
         source_skill: SkillId | None = None,
+        run_hooks: bool = True,
     ) -> GameEvent:
         """Dispatch the ``cards_moved`` fact for an already applied move."""
 
         recipient = to.owner
-        return await self.dispatch(
+        event = await self.dispatch(
             MOVE_EVENT,
             actor=actor,
             targets=(recipient,) if recipient is not None else (),
@@ -656,6 +667,10 @@ class GameRuntime:
                 "moves": [move_payload(move) for move in moves],
             },
         )
+        if run_hooks:
+            for hook in tuple(self._post_move_hooks):
+                await hook(moves, to)
+        return event
 
     async def move_cards(
         self,
@@ -666,10 +681,16 @@ class GameRuntime:
         actor: PlayerId | None = None,
         source_skill: SkillId | None = None,
         placement: Placement = "append",
+        run_hooks: bool = True,
     ) -> tuple[CardMove, ...]:
         moves = self.apply_card_move(cards, to, reason=reason, placement=placement)
         await self.dispatch_card_move(
-            moves, to, reason=reason, actor=actor, source_skill=source_skill
+            moves,
+            to,
+            reason=reason,
+            actor=actor,
+            source_skill=source_skill,
+            run_hooks=run_hooks,
         )
         return moves
 

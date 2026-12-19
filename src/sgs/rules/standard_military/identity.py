@@ -565,6 +565,7 @@ async def settle_identity_death(
                     ),
                     actor=penalty.player,
                     placement="append",
+                    run_hooks=False,
                 )
                 if settlement_is_closed(runtime):
                     return None

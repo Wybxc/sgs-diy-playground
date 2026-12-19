@@ -23,7 +23,7 @@ from typing import ClassVar
 from sgs.contracts.choice import Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.engine.runtime import GameRuntime
-from sgs.engine.state import GameState, Placement, ZoneKind, ZoneRef
+from sgs.engine.state import CardMove, GameState, Placement, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     CardOperation,
     CardRequest,
@@ -47,6 +47,7 @@ from sgs.rules.domain.context_profiles import (
     register_context_profiles,
     register_settlement_boundary,
     settlement_is_closed,
+    wrap_runtime_context,
 )
 from sgs.rules.domain.damage import DamageProposal, deal_damage
 
@@ -83,6 +84,31 @@ DRAW_COUNT_KEY = "draw_count"
 HAND_LIMIT_KEY = "hand_limit"
 SLASH_EVADE_COUNT_KEY = "slash_evade_count"
 DUEL_SLASH_COUNT_KEY = "duel_slash_count"
+_EQUIPMENT_LOSS_HOOK_ATTR = "_domain_equipment_loss_hook_registered"
+
+
+async def _resolve_post_move_equipment_loss(
+    runtime: GameRuntime, moves: tuple[CardMove, ...], to: ZoneRef
+) -> None:
+    """Run equipment-loss capabilities for every move leaving an equipment zone."""
+
+    del to
+    if settlement_is_closed(runtime):
+        return
+    leaving = tuple(
+        (move.from_zone.owner, move.card)
+        for move in moves
+        if move.from_zone.kind is ZoneKind.EQUIPMENT
+        and move.from_zone.owner is not None
+        and move.from_zone != move.to_zone
+    )
+    if not leaving:
+        return
+    context = wrap_runtime_context(runtime)
+    for owner, card in leaving:
+        if settlement_is_closed(runtime):
+            break
+        await resolve_equipment_loss(context, owner, card)
 
 
 def is_chained(state: GameState, player: PlayerId) -> bool:
@@ -491,6 +517,18 @@ class ClosedPlayRules:
             runtime,
             lambda: identity_victory(runtime) is not None or identity_interrupted(runtime),
         )
+        if not getattr(runtime, _EQUIPMENT_LOSS_HOOK_ATTR, False):
+
+            async def _equipment_loss_hook(
+                moves: tuple[CardMove, ...],
+                to: ZoneRef,
+                *,
+                _runtime: GameRuntime = runtime,
+            ) -> None:
+                await _resolve_post_move_equipment_loss(_runtime, moves, to)
+
+            runtime.add_post_move_hook(_equipment_loss_hook)
+            setattr(runtime, _EQUIPMENT_LOSS_HOOK_ATTR, True)
         self.table = TableValidator(runtime, self.violation)
 
     @property
@@ -958,6 +996,7 @@ class ClosedPlayRules:
             actor=actor,
             source_skill=source_skill,
             placement=placement,
+            run_hooks=False,
         )
         if settlement_is_closed(self.runtime):
             return ()
