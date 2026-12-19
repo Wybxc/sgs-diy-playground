@@ -823,6 +823,25 @@
       ]
     },
     {
+      "id": "review.fixture-mend-terminal",
+      "obligation": "timing:death-and-terminal",
+      "constraint": "The shared nonofficial Peach domain operation must still respect terminal closure: reject direct entry after closure, stop after its card-to-processing move if that move triggers terminal victory, and stop after card_used if resolution triggers terminal victory without publishing a later discard move or discarding the committed Peach.",
+      "source_locator": "bahamut-2018.3-16 sn=118 O 即時終局終止一切結算和流程；sn=121 桃",
+      "implementation": [
+        "sgs.rules.domain.recovery:use_mend"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_terminal_mend.py::test_terminal_during_mend_material_move_stops_card_used_and_discard",
+        "tests/test_rule_terminal_mend.py::test_terminal_during_mend_healed_vector_preserves_recovery_and_processing_card"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously use_mend moved the Peach into processing and then continued to dispatch card_used and move it to discard even if the cards_moved event or the nested healed event had already ended the game. It now checks terminal closure on entry, immediately after moving to processing, and after the card_used settlement; a terminal cards_moved returns None with the card left processing, while a terminal healed event returns the factual RecoveryOutcome and leaves the Peach processing without a later discard event.",
+      "remaining": [
+        "This is the nonofficial fixture Peach profile; formal multi-rescuer, skill-rescue and full card-use identities for the fixture path remain outside the implemented production slice.",
+        "The same terminal checks still need to be reviewed for other direct domain helpers outside production rules."
+      ]
+    },
+    {
       "id": "review.chain",
       "obligation": "timing:attribute-and-linked-chain",
       "constraint": "Whether an elemental-damage victim is chained is evaluated when damage reaches HP deduction, after before-window edits; such a victim resets before HP deduction and triggers propagation after that damage settlement ends if other chained characters exist. Participants are captured at trigger time in turn-anchored order, each victim resets before its HP deduction, and each propagates with the triggering damage's source/nature and actual health reduction without recursion.",

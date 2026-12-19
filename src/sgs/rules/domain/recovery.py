@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.state import ZoneKind, ZoneRef
 
+from .context_profiles import settlement_is_closed
 from .errors import RuleViolation
 
 if TYPE_CHECKING:
@@ -119,6 +120,9 @@ async def use_mend(
     if not state.players[user].alive or not state.players[target].alive:
         msg = "桃 cannot be used by or on a dead player"
         raise RuleViolation(msg)
+    if settlement_is_closed(engine):
+        msg = "Peach settlement is closed after game termination"
+        raise RuleViolation(msg)
     await engine.move_cards(
         materials,
         ZoneRef(ZoneKind.PROCESSING),
@@ -126,6 +130,8 @@ async def use_mend(
         actor=user,
         placement="append",
     )
+    if settlement_is_closed(engine):
+        return None
 
     recovered: RecoveryOutcome | None = None
 
@@ -174,6 +180,8 @@ async def use_mend(
         },
         during=resolve,
     )
+    if settlement_is_closed(engine):
+        return recovered
     await engine.move_cards(
         materials,
         ZoneRef(ZoneKind.DISCARD),
