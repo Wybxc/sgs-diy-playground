@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 from sgs.contracts.ids import PlayerId
-from sgs.contracts.trace import TraceDocument
+from sgs.contracts.trace import SCHEMA_VERSION, TraceDocument
 from sgs.effects import run
 from sgs.engine.errors import DecisionRejectedError
 from sgs.engine.randomness import SeededChanceOracle
@@ -27,6 +27,7 @@ from sgs.rules.standard_military import BASELINE, build_target_deck
 from sgs.rules.standard_military.identity import setup_identity_game
 from sgs.rules.standard_military.loop import GameLoopResult, run_game
 from sgs.rules.standard_military.observation import build_production_observation
+from sgs.strategy.policies.structured import StructuredDevelopmentPolicy
 from sgs.strategy.policies.uniform import UniformPolicy
 from sgs.strategy.sdk.oracle import PolicyDecisionOracle
 from sgs.strategy.sdk.policy import Policy
@@ -41,6 +42,7 @@ type RunStatus = Literal[
     "simulation-error",
 ]
 type PolicyFactory = Callable[[str, PlayerId, int], Policy]
+type BuiltinPolicy = Literal["uniform", "structured"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,6 +54,7 @@ class DevelopmentConfig:
     max_phases: int = 200
     max_actions: int = 500
     roles: Mapping[PlayerId, Role] | None = None
+    policy: BuiltinPolicy = "uniform"
 
     def __post_init__(self) -> None:
         for label, value in (
@@ -65,6 +68,8 @@ class DevelopmentConfig:
             raise ValueError("phase and action caps must be positive")
         if not isinstance(self.game_id, str) or not self.game_id.strip():
             raise ValueError("game_id must be a non-empty string")
+        if self.policy not in {"uniform", "structured"}:
+            raise ValueError("policy must be 'uniform' or 'structured'")
 
     def scenario(self) -> dict[str, Any]:
         return {
@@ -75,6 +80,7 @@ class DevelopmentConfig:
             "seats": 8,
             "max_phases": self.max_phases,
             "max_actions": self.max_actions,
+            "policy": self.policy,
             "roles": None
             if self.roles is None
             else {
@@ -98,6 +104,19 @@ def uniform_policy_factory(game_id: str, player: PlayerId, seed: int) -> Policy:
 
     del game_id
     return UniformPolicy(seed + int(player) * 104729)
+
+
+def structured_policy_factory(game_id: str, player: PlayerId, seed: int) -> Policy:
+    """Create isolated deterministic policies that consume structured action views."""
+
+    del game_id, player, seed
+    return StructuredDevelopmentPolicy()
+
+
+def _builtin_policy_factory(policy: BuiltinPolicy) -> PolicyFactory:
+    if policy == "structured":
+        return structured_policy_factory
+    return uniform_policy_factory
 
 
 def _runtime(
@@ -158,12 +177,16 @@ async def _execute(runtime: GameRuntime, config: DevelopmentConfig) -> GameLoopR
 
 def run_development_game(
     config: DevelopmentConfig,
-    policy_factory: PolicyFactory = uniform_policy_factory,
+    policy_factory: PolicyFactory | None = None,
     *,
     replay: TraceDocument | None = None,
 ) -> DevelopmentRun:
     """Run a production-rule identity game, preserving failures as statuses."""
 
+    if replay is not None and replay.schema_version != SCHEMA_VERSION:
+        raise ReplayMismatch(
+            f"unsupported trace schema version {replay.schema_version}; expected {SCHEMA_VERSION}"
+        )
     if (
         replay is not None
         and replay.outcome is not None
@@ -175,9 +198,9 @@ def run_development_game(
         }
     ):
         raise ReplayMismatch("failed development runs do not have a replayable decision stream")
+    factory = _builtin_policy_factory(config.policy) if policy_factory is None else policy_factory
     policies = {
-        PlayerId(seat): policy_factory(config.game_id, PlayerId(seat), config.seed)
-        for seat in range(1, 9)
+        PlayerId(seat): factory(config.game_id, PlayerId(seat), config.seed) for seat in range(1, 9)
     }
     if replay is not None and (
         replay.game_id != config.game_id
@@ -187,11 +210,22 @@ def run_development_game(
         raise ReplayMismatch("development replay config does not match the recorded scenario")
     runtime, _rules, recorder, oracle, playback = _runtime(config, policies, replay)
     initial_state = runtime.state.snapshot()
+    if replay is not None:
+        if replay.rules_version != runtime.rules_version:
+            raise ReplayMismatch("development replay rules version differs")
+        if replay.policies != oracle.versions:
+            raise ReplayMismatch("development replay policy versions differ")
+        if replay.initial_state != initial_state:
+            raise ReplayMismatch("development replay initial state differs")
     outcome: dict[str, Any]
     status: RunStatus
     error_message: str | None = None
     try:
         loop_result = run(_execute(runtime, config), RuleEffectHandler(runtime))
+        problems = runtime.state.invariant_violations()
+        if problems:
+            msg = "state invariants violated: " + "; ".join(problems)
+            raise RuntimeError(msg)
         status = (
             "capped"
             if loop_result.stop_reason in {"max_phases", "max_actions"}
@@ -248,7 +282,7 @@ def run_development_game(
 
 def run_development_batch(
     configs: tuple[DevelopmentConfig, ...],
-    policy_factory: PolicyFactory = uniform_policy_factory,
+    policy_factory: PolicyFactory | None = None,
 ) -> tuple[DevelopmentRun, ...]:
     """Run each config with fresh policy instances and preserve every status."""
 
@@ -262,5 +296,6 @@ __all__ = [
     "RunStatus",
     "run_development_batch",
     "run_development_game",
+    "structured_policy_factory",
     "uniform_policy_factory",
 ]

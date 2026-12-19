@@ -3,6 +3,7 @@ from .production import (
     DevelopmentRun,
     run_development_batch,
     run_development_game,
+    structured_policy_factory,
     uniform_policy_factory,
 )
 from .runner import FixtureConfig, FixtureRun, SimulationError, replay_fixture, run_fixture_game
@@ -31,5 +32,6 @@ __all__ = [
     "run_development_game",
     "run_fixture_game",
     "run_prototype_game",
+    "structured_policy_factory",
     "uniform_policy_factory",
 ]
