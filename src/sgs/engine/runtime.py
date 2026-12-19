@@ -93,6 +93,7 @@ class GameRuntime:
         self._decision_oracle = decision_oracle
         self._chance_oracle = chance_oracle
         self._recorder = recorder
+        self._stop_predicate: Callable[[], bool] | None = None
         self._seq = 0
         self._next_decision = 0
         self._next_event = 0
@@ -130,6 +131,19 @@ class GameRuntime:
 
     def invocation_is_active(self, invocation_id: InvocationId) -> bool:
         return any(scope.id == invocation_id for scope in self._invocation_stack)
+
+    def set_stop_predicate(self, predicate: Callable[[], bool] | None) -> None:
+        """Install an optional rule-provided check for ending flow immediately."""
+
+        if predicate is not None and not callable(predicate):
+            msg = "stop predicate must be callable or None"
+            raise TypeError(msg)
+        self._stop_predicate = predicate
+
+    def stop_requested(self) -> bool:
+        """Whether a registered rule flow has requested immediate termination."""
+
+        return self._stop_predicate is not None and bool(self._stop_predicate())
 
     def _record_invocation(
         self,
@@ -874,6 +888,8 @@ class GameRuntime:
                 ]
             ] = set()
             while True:
+                if self.stop_requested():
+                    break
                 invocation = self._next_unexecuted_invocation(
                     timing,
                     event,
@@ -908,7 +924,7 @@ class GameRuntime:
                     invocation_id=invocation_id,
                 ):
                     await invocation.handler(self, event, invocation.player, invocation.instance)
-            if during is not None:
+            if during is not None and not self.stop_requested():
                 # The event stays on the stack so nested responses, damage,
                 # and dying windows keep it as their parent.
                 await during(event)

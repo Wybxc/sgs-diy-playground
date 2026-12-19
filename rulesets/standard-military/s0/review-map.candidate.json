@@ -604,6 +604,28 @@
       ]
     },
     {
+      "id": "review.terminal-dispatch",
+      "obligation": "timing:death-and-terminal",
+      "constraint": "Once an event trigger causes terminal settlement closure, the shared dispatcher stops the current event immediately after that handler returns: it allocates no opportunity to remaining triggers and does not begin a pending core during-callback.",
+      "source_locator": "bahamut-2018.3-16 sn=118 O 即時終局終止一切結算和流程；sn=112 插入結算",
+      "implementation": [
+        "sgs.engine.runtime:GameRuntime.set_stop_predicate",
+        "sgs.engine.runtime:GameRuntime.stop_requested",
+        "sgs.engine.runtime:GameRuntime.dispatch",
+        "sgs.rules.domain.context_profiles:register_settlement_boundary"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_terminal_dispatch.py::test_same_event_stops_remaining_living_triggers_after_terminal_victory",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_damage_before_window_stops_hp_application"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously GameRuntime.dispatch recollected and invoked later living triggers after a first trigger had already closed the game, and could then enter the core during-callback. The engine now owns a generic rule-provided stop predicate; settlement composition binds it to settlement_is_closed. Dispatch checks it before each trigger and before the core callback, so terminal closure stops subsequent participants in the already-open event without the engine importing identity rules.",
+      "remaining": [
+        "A Python trigger handler already executing when nested closure occurs cannot be preempted; rule authors must avoid further game mutations after their own nested calls close settlement.",
+        "Decision and direct action APIs outside event dispatch still rely on caller-side closure checks."
+      ]
+    },
+    {
       "id": "review.chain",
       "obligation": "timing:attribute-and-linked-chain",
       "constraint": "Whether an elemental-damage victim is chained is evaluated when damage reaches HP deduction, after before-window edits; such a victim resets before HP deduction and triggers propagation after that damage settlement ends if other chained characters exist. Participants are captured at trigger time in turn-anchored order, each victim resets before its HP deduction, and each propagates with the triggering damage's source/nature and actual health reduction without recursion.",
@@ -756,6 +778,9 @@
         "sgs.rules.domain.context_profiles:ContextProfiles",
         "sgs.rules.domain.context_profiles:register_settlement_boundary",
         "sgs.rules.domain.context_profiles:settlement_is_closed",
+        "sgs.engine.runtime:GameRuntime.set_stop_predicate",
+        "sgs.engine.runtime:GameRuntime.stop_requested",
+        "sgs.engine.runtime:GameRuntime.dispatch",
         "sgs.rules.domain.context:RuleContext.resolve_dying",
         "sgs.rules.domain.cardrequest:request_response",
         "sgs.rules.domain.judgment:perform_judgment",
@@ -780,10 +805,11 @@
         "tests/test_standard_military_identity_rules.py::test_run_game_stops_before_phase_resolution_when_phase_start_ends_game",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_dying_rescue_heal_stops_rescue_discard",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_rescue_commit_does_not_confirm_target_death",
-        "tests/test_response_offers.py::test_request_response_stops_after_offer_triggered_terminal_victory"
+        "tests/test_response_offers.py::test_request_response_stops_after_offer_triggered_terminal_victory",
+        "tests/test_rule_terminal_dispatch.py::test_same_event_stops_remaining_living_triggers_after_terminal_victory"
       ],
       "status": "fixed_deviation",
-      "note": "Production registers the settlement boundary in the typed runtime profile bundle; domain damage and shared death cleanup check it around event windows while remaining independent of identity mode, and identity consequences abort remaining work/records when a nested event closes settlement. Shared card movement refuses post-terminal movement, skips equipment-loss recovery when the move's cards_moved event closes settlement, and rechecks before each loss capability. The ordered response-offer pipeline stops before later offers once terminal closure occurs. Domain judgment rejects post-terminal entry, stops between revealing the judgment card and publishing judgment if the reveal move closes settlement, and leaves a terminal judgment card in processing after its event. Delayed-trick resolution checks closure after nullification, judgment and its discard event, suppressing post-terminal result/skip work and delayed_trick.resolved; the automatic game loop stops after phase.skipped/phase.start if one of those events ends the game. Dying rescue checks closure after commitment, recovery and rescue-card movement, preserving completed recovery while leaving the committed rescue card in processing; terminal-interrupted unresolved dying is explicitly typed as aborted_by_terminal and checked by RuleContext.resolve_dying without weakening ordinary surviving-outcome validation. Supported Slash, Duel, area-trick, Lightning, delayed-trick, dying, response-offer and loop paths leave committed cards in processing or judge zones without opening new events after identity.victory.",
+      "note": "Production registers the settlement boundary in the typed runtime profile bundle and wires it to the engine's generic stop predicate; GameRuntime.dispatch checks that predicate before each trigger and before its core during-callback, so terminal closure stops later participants in the same open event without engine knowledge of identity rules. Domain damage and shared death cleanup check closure around event windows while remaining independent of identity mode, and identity consequences abort remaining work/records when a nested event closes settlement. Shared card movement refuses post-terminal movement, skips equipment-loss recovery when the move's cards_moved event closes settlement, and rechecks before each loss capability. The ordered response-offer pipeline stops before later offers once terminal closure occurs. Domain judgment rejects post-terminal entry, stops between revealing the judgment card and publishing judgment if the reveal move closes settlement, and leaves a terminal judgment card in processing after its event. Delayed-trick resolution checks closure after nullification, judgment and its discard event, suppressing post-terminal result/skip work and delayed_trick.resolved; the automatic game loop stops after phase.skipped/phase.start if one of those events ends the game. Dying rescue checks closure after commitment, recovery and rescue-card movement, preserving completed recovery while leaving the committed rescue card in processing; terminal-interrupted unresolved dying is explicitly typed as aborted_by_terminal and checked by RuleContext.resolve_dying without weakening ordinary surviving-outcome validation. Supported Slash, Duel, area-trick, Lightning, delayed-trick, dying, response-offer, dispatch and loop paths leave committed cards in processing or judge zones without opening new events after identity.victory.",
       "remaining": []
     }
   ],

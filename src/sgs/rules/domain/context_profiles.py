@@ -99,6 +99,9 @@ def register_settlement_boundary(runtime: Any, closed: SettlementClosed) -> Cont
         settlement_closed=closed,
     )
     setattr(runtime, PROFILE_ATTRIBUTE, updated)
+    set_stop_predicate = getattr(runtime, "set_stop_predicate", None)
+    if callable(set_stop_predicate):
+        set_stop_predicate(closed)
     return updated
 
 
