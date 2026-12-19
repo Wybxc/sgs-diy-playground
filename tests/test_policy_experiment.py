@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from experiments.original_designs.cao_cao import MOU_CI
 from sgs.contracts.choice import ChoiceView, Selection
 from sgs.contracts.observation import DecisionRequest, Observation
@@ -129,6 +131,11 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         content=content,
         trace_dir=trace_dir,
         baseline="structured",
+        comparison_pairs=(
+            ("ablated", "cognitive"),
+            ("belief_no_threat", "belief"),
+            ("belief_no_behavior", "belief"),
+        ),
         replay_seed=1,
     )
 
@@ -263,6 +270,50 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     assert comparison["paired_seeds"] == [1, 2]
     assert "status_changes" in comparison
     assert str(MOU_CI) in comparison["skill_metric_differences"]
+    paired_comparisons = report["paired_comparisons"]
+    assert [(item["baseline"], item["treatment"]) for item in paired_comparisons] == [
+        ("ablated", "cognitive"),
+        ("belief_no_threat", "belief"),
+        ("belief_no_behavior", "belief"),
+    ]
+    threat_pair = paired_comparisons[1]
+    expected_action_sum = sum(
+        int(
+            next(run for run in report["variants"]["belief"]["runs"] if run["seed"] == seed)[
+                "outcome"
+            ].get("actions_taken", 0)
+        )
+        - int(
+            next(
+                run for run in report["variants"]["belief_no_threat"]["runs"] if run["seed"] == seed
+            )["outcome"].get("actions_taken", 0)
+        )
+        for seed in threat_pair["paired_successful_seeds"]
+    )
+    assert threat_pair["paired_seeds"] == [1, 2]
+    assert threat_pair["progress_metric_differences"]["actions_taken"]["sum"] == expected_action_sum
+    assert threat_pair["interpretation"].startswith("paired seed/id-budget comparison")
+    with pytest.raises(ValueError, match="unknown comparison treatment"):
+        run_policy_experiment(
+            spec,
+            variants,
+            content=content,
+            comparison_pairs=(("belief", "missing"),),
+        )
+    with pytest.raises(ValueError, match="two different variants"):
+        run_policy_experiment(
+            spec,
+            variants,
+            content=content,
+            comparison_pairs=(("belief", "belief"),),
+        )
+    with pytest.raises(ValueError, match="duplicate comparison pair"):
+        run_policy_experiment(
+            spec,
+            variants,
+            content=content,
+            comparison_pairs=(("belief", "cognitive"), ("belief", "cognitive")),
+        )
     replay = report["replay_verification"]
     assert replay is not None and replay["seed"] == 1
     assert all(
@@ -293,6 +344,8 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     assert "策略决策理由与证据定位" in markdown
     assert "已关联 telemetry/轨迹决策" in markdown
     assert "定位样例" in markdown
+    assert "指定消融配对汇总" in markdown
+    assert "| `belief_no_threat` | `belief` |" in markdown
     assert "capped" in markdown
     assert "重放验证" in markdown
     assert json.loads(json.dumps(report, ensure_ascii=False)) == report

@@ -48,6 +48,12 @@ ROSTER: dict[PlayerId, Role] = {
     PlayerId(7): Role.REBEL,
     PlayerId(8): Role.RENEGADE,
 }
+COMPARISON_PAIRS: tuple[tuple[str, str], ...] = (
+    ("cognitive_no_cognition", "cognitive_without_resource"),
+    ("cognitive_without_resource", "cognitive_with_cognition"),
+    ("belief_no_threat", "belief_with_cognition"),
+    ("belief_no_behavior", "belief_with_cognition"),
+)
 
 
 def build_report(
@@ -199,6 +205,7 @@ def build_report(
         content=content,
         trace_dir=(OUTPUT_DIR / "traces") if trace_dir is None else trace_dir,
         baseline="structured",
+        comparison_pairs=COMPARISON_PAIRS,
         replay_seed=replay_seed,
     )
     for variant in report["variants"].values():
@@ -218,6 +225,10 @@ def build_report(
         "rule_content_source": CAO_SOURCE.relative_to(ROOT).as_posix(),
         "strategy_content_source": CAO_STRATEGY_SOURCE.relative_to(ROOT).as_posix(),
         "strategy_content": SGS_STRATEGY.name,
+        "comparison_pairs": [
+            {"baseline": baseline, "treatment": treatment}
+            for baseline, treatment in COMPARISON_PAIRS
+        ],
     }
     return report
 

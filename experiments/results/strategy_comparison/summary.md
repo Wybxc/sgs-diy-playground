@@ -324,6 +324,16 @@
 - 行动数差异：{'paired_differences': {'1': 9, '2': -13, '3': 2, '4': -53, '5': -22, '6': -4, '7': 21, '8': -11}, 'sum': -71, 'positive_seeds': 3, 'zero_seeds': 0, 'negative_seeds': 5}
 - `diy.user_design.cao_cao.mou_ci` 转化决策配对差合计 -12，虚拟牌提交配对差合计 -9。
 
+## 指定消融配对汇总
+
+| 基线 | 对照 | 成功配对种子 | 双方终局配对 | 同终局胜者 | 行动数差合计 | 状态变化种子 |
+| --- | --- | --- | --- | --- | ---: | --- |
+| `cognitive_no_cognition` | `cognitive_without_resource` | [1, 2, 3, 4, 5, 6, 7, 8] | [1, 2, 3, 4, 5, 6, 7, 8] | 7/8 | -36 | 无 |
+| `cognitive_without_resource` | `cognitive_with_cognition` | [1, 2, 3, 4, 5, 6, 7, 8] | [1, 2, 3, 4, 5, 6, 7, 8] | 4/8 | -35 | 无 |
+| `belief_no_threat` | `belief_with_cognition` | [1, 2, 3, 4, 5, 6, 7, 8] | [1, 2, 3, 4, 5, 6, 7, 8] | 8/8 | 13 | 无 |
+| `belief_no_behavior` | `belief_with_cognition` | [1, 2, 3, 4, 5, 6, 7, 8] | [1, 2, 3, 4, 5, 6, 7, 8] | 8/8 | 6 | 无 |
+- 各配对仅在相同种子、内容、角色座次和预算下比较；状态变化和差异只作开发诊断，不把 capped/failed 当胜负，也不构成正式强度结论。
+
 ## 重放验证
 
 - 种子 `1`：每个变体均从开局真实重执行并逐记录一致：uniform=True, structured=True, cognitive_no_cognition=True, cognitive_without_resource=True, cognitive_with_cognition=True, belief_no_behavior=True, belief_no_threat=True, belief_with_cognition=True, recommended_cao_cao=True

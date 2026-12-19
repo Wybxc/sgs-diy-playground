@@ -73501,6 +73501,888 @@
       "interpretation": "paired seed/id-budget comparison under one fixed content and role layout; capped/failed seeds are not wins or losses and differences are not formal strength claims"
     }
   },
+  "paired_comparisons": [
+    {
+      "baseline": "cognitive_no_cognition",
+      "treatment": "cognitive_without_resource",
+      "paired_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "paired_successful_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "paired_terminal_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "status_changes": {},
+      "progress_metric_differences": {
+        "phases_played": {
+          "paired_differences": {
+            "1": 0,
+            "2": -12,
+            "3": -18,
+            "4": -140,
+            "5": 0,
+            "6": 0,
+            "7": 35,
+            "8": 0
+          },
+          "sum": -135,
+          "positive_seeds": 1,
+          "zero_seeds": 4,
+          "negative_seeds": 3
+        },
+        "turns_started": {
+          "paired_differences": {
+            "1": 0,
+            "2": -2,
+            "3": -3,
+            "4": -23,
+            "5": 0,
+            "6": 0,
+            "7": 6,
+            "8": 0
+          },
+          "sum": -22,
+          "positive_seeds": 1,
+          "zero_seeds": 4,
+          "negative_seeds": 3
+        },
+        "actions_taken": {
+          "paired_differences": {
+            "1": 0,
+            "2": -4,
+            "3": -4,
+            "4": -41,
+            "5": 0,
+            "6": 0,
+            "7": 13,
+            "8": 0
+          },
+          "sum": -36,
+          "positive_seeds": 1,
+          "zero_seeds": 4,
+          "negative_seeds": 3
+        }
+      },
+      "skill_metric_differences": {
+        "diy.user_design.cao_cao.mou_ci": {
+          "offer_decisions": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": -1,
+              "4": -10,
+              "5": 0,
+              "6": 0,
+              "7": 3,
+              "8": 0
+            },
+            "total_difference": -8,
+            "metric_observed_for_all_pairs": true
+          },
+          "conversion_offer_decisions": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": -1,
+              "4": -10,
+              "5": 0,
+              "6": 0,
+              "7": 3,
+              "8": 0
+            },
+            "total_difference": -8,
+            "metric_observed_for_all_pairs": true
+          },
+          "conversion_actions_offered": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": -1,
+              "4": -35,
+              "5": 0,
+              "6": 0,
+              "7": -1,
+              "8": 0
+            },
+            "total_difference": -37,
+            "metric_observed_for_all_pairs": true
+          },
+          "virtual_card_commits": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": -1,
+              "4": -8,
+              "5": 0,
+              "6": 0,
+              "7": 4,
+              "8": 0
+            },
+            "total_difference": -5,
+            "metric_observed_for_all_pairs": true
+          },
+          "committed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "completed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "failed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "rule_effects_applied": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": -1,
+              "4": -8,
+              "5": 0,
+              "6": 0,
+              "7": 4,
+              "8": 0
+            },
+            "total_difference": -5,
+            "metric_observed_for_all_pairs": true
+          },
+          "rule_effects_revoked": {
+            "paired_differences": {
+              "1": 0,
+              "2": -1,
+              "3": -1,
+              "4": -8,
+              "5": 0,
+              "6": 0,
+              "7": 4,
+              "8": 0
+            },
+            "total_difference": -6,
+            "metric_observed_for_all_pairs": true
+          }
+        }
+      },
+      "terminal_winner_agreement": {
+        "paired_terminal_runs": 8,
+        "same_winner_runs": 7
+      },
+      "interpretation": "paired seed/id-budget comparison under one fixed content and role layout; capped/failed seeds are not wins or losses and differences are not formal strength claims"
+    },
+    {
+      "baseline": "cognitive_without_resource",
+      "treatment": "cognitive_with_cognition",
+      "paired_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "paired_successful_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "paired_terminal_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "status_changes": {},
+      "progress_metric_differences": {
+        "phases_played": {
+          "paired_differences": {
+            "1": 29,
+            "2": -46,
+            "3": 30,
+            "4": -30,
+            "5": -29,
+            "6": -12,
+            "7": 1,
+            "8": -18
+          },
+          "sum": -75,
+          "positive_seeds": 3,
+          "zero_seeds": 0,
+          "negative_seeds": 5
+        },
+        "turns_started": {
+          "paired_differences": {
+            "1": 5,
+            "2": -8,
+            "3": 5,
+            "4": -5,
+            "5": -5,
+            "6": -2,
+            "7": 0,
+            "8": -3
+          },
+          "sum": -13,
+          "positive_seeds": 2,
+          "zero_seeds": 1,
+          "negative_seeds": 5
+        },
+        "actions_taken": {
+          "paired_differences": {
+            "1": 9,
+            "2": -9,
+            "3": 6,
+            "4": -12,
+            "5": -22,
+            "6": -4,
+            "7": 8,
+            "8": -11
+          },
+          "sum": -35,
+          "positive_seeds": 3,
+          "zero_seeds": 0,
+          "negative_seeds": 5
+        }
+      },
+      "skill_metric_differences": {
+        "diy.user_design.cao_cao.mou_ci": {
+          "offer_decisions": {
+            "paired_differences": {
+              "1": 1,
+              "2": 0,
+              "3": 0,
+              "4": -1,
+              "5": -5,
+              "6": 1,
+              "7": 2,
+              "8": -2
+            },
+            "total_difference": -4,
+            "metric_observed_for_all_pairs": true
+          },
+          "conversion_offer_decisions": {
+            "paired_differences": {
+              "1": 1,
+              "2": 0,
+              "3": 0,
+              "4": -1,
+              "5": -5,
+              "6": 1,
+              "7": 2,
+              "8": -2
+            },
+            "total_difference": -4,
+            "metric_observed_for_all_pairs": true
+          },
+          "conversion_actions_offered": {
+            "paired_differences": {
+              "1": 6,
+              "2": 3,
+              "3": -1,
+              "4": -6,
+              "5": -8,
+              "6": 4,
+              "7": 10,
+              "8": -5
+            },
+            "total_difference": 3,
+            "metric_observed_for_all_pairs": true
+          },
+          "virtual_card_commits": {
+            "paired_differences": {
+              "1": 1,
+              "2": 0,
+              "3": 0,
+              "4": -1,
+              "5": -5,
+              "6": 1,
+              "7": 2,
+              "8": -2
+            },
+            "total_difference": -4,
+            "metric_observed_for_all_pairs": true
+          },
+          "committed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "completed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "failed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "rule_effects_applied": {
+            "paired_differences": {
+              "1": 1,
+              "2": 0,
+              "3": 0,
+              "4": -1,
+              "5": -5,
+              "6": 1,
+              "7": 2,
+              "8": -2
+            },
+            "total_difference": -4,
+            "metric_observed_for_all_pairs": true
+          },
+          "rule_effects_revoked": {
+            "paired_differences": {
+              "1": 2,
+              "2": 1,
+              "3": 1,
+              "4": -2,
+              "5": -5,
+              "6": 1,
+              "7": 3,
+              "8": -2
+            },
+            "total_difference": -1,
+            "metric_observed_for_all_pairs": true
+          }
+        }
+      },
+      "terminal_winner_agreement": {
+        "paired_terminal_runs": 8,
+        "same_winner_runs": 4
+      },
+      "interpretation": "paired seed/id-budget comparison under one fixed content and role layout; capped/failed seeds are not wins or losses and differences are not formal strength claims"
+    },
+    {
+      "baseline": "belief_no_threat",
+      "treatment": "belief_with_cognition",
+      "paired_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "paired_successful_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "paired_terminal_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "status_changes": {},
+      "progress_metric_differences": {
+        "phases_played": {
+          "paired_differences": {
+            "1": 6,
+            "2": 0,
+            "3": -1,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          },
+          "sum": 5,
+          "positive_seeds": 1,
+          "zero_seeds": 6,
+          "negative_seeds": 1
+        },
+        "turns_started": {
+          "paired_differences": {
+            "1": 1,
+            "2": 0,
+            "3": -1,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          },
+          "sum": 0,
+          "positive_seeds": 1,
+          "zero_seeds": 6,
+          "negative_seeds": 1
+        },
+        "actions_taken": {
+          "paired_differences": {
+            "1": 1,
+            "2": 0,
+            "3": 11,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 1
+          },
+          "sum": 13,
+          "positive_seeds": 3,
+          "zero_seeds": 5,
+          "negative_seeds": 0
+        }
+      },
+      "skill_metric_differences": {
+        "diy.user_design.cao_cao.mou_ci": {
+          "offer_decisions": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 2,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 2,
+            "metric_observed_for_all_pairs": true
+          },
+          "conversion_offer_decisions": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 2,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 2,
+            "metric_observed_for_all_pairs": true
+          },
+          "conversion_actions_offered": {
+            "paired_differences": {
+              "1": 2,
+              "2": 0,
+              "3": 4,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 6,
+            "metric_observed_for_all_pairs": true
+          },
+          "virtual_card_commits": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 2,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 2,
+            "metric_observed_for_all_pairs": true
+          },
+          "committed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "completed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "failed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "rule_effects_applied": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 2,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 2,
+            "metric_observed_for_all_pairs": true
+          },
+          "rule_effects_revoked": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 1,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 1,
+            "metric_observed_for_all_pairs": true
+          }
+        }
+      },
+      "terminal_winner_agreement": {
+        "paired_terminal_runs": 8,
+        "same_winner_runs": 8
+      },
+      "interpretation": "paired seed/id-budget comparison under one fixed content and role layout; capped/failed seeds are not wins or losses and differences are not formal strength claims"
+    },
+    {
+      "baseline": "belief_no_behavior",
+      "treatment": "belief_with_cognition",
+      "paired_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "paired_successful_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "paired_terminal_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "status_changes": {},
+      "progress_metric_differences": {
+        "phases_played": {
+          "paired_differences": {
+            "1": 0,
+            "2": 0,
+            "3": 6,
+            "4": -1,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          },
+          "sum": 5,
+          "positive_seeds": 1,
+          "zero_seeds": 6,
+          "negative_seeds": 1
+        },
+        "turns_started": {
+          "paired_differences": {
+            "1": 0,
+            "2": 0,
+            "3": 1,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          },
+          "sum": 1,
+          "positive_seeds": 1,
+          "zero_seeds": 7,
+          "negative_seeds": 0
+        },
+        "actions_taken": {
+          "paired_differences": {
+            "1": 1,
+            "2": 1,
+            "3": 5,
+            "4": -1,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          },
+          "sum": 6,
+          "positive_seeds": 3,
+          "zero_seeds": 4,
+          "negative_seeds": 1
+        }
+      },
+      "skill_metric_differences": {
+        "diy.user_design.cao_cao.mou_ci": {
+          "offer_decisions": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "conversion_offer_decisions": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "conversion_actions_offered": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": -1,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": -1,
+            "metric_observed_for_all_pairs": true
+          },
+          "virtual_card_commits": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "committed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "completed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "failed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "rule_effects_applied": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "rule_effects_revoked": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          }
+        }
+      },
+      "terminal_winner_agreement": {
+        "paired_terminal_runs": 8,
+        "same_winner_runs": 8
+      },
+      "interpretation": "paired seed/id-budget comparison under one fixed content and role layout; capped/failed seeds are not wins or losses and differences are not formal strength claims"
+    }
+  ],
   "replay_verification": {
     "seed": 1,
     "variants": {
@@ -73577,6 +74459,24 @@
     "single_seed_command_pattern": "uv run python experiments/run_strategy_comparison.py --seeds <seed> --output-dir /tmp/strategy-check",
     "rule_content_source": "experiments/original_designs/cao_cao.py",
     "strategy_content_source": "experiments/original_designs/cao_cao_strategy.py",
-    "strategy_content": "diy.user-design.cao-cao.strategy"
+    "strategy_content": "diy.user-design.cao-cao.strategy",
+    "comparison_pairs": [
+      {
+        "baseline": "cognitive_no_cognition",
+        "treatment": "cognitive_without_resource"
+      },
+      {
+        "baseline": "cognitive_without_resource",
+        "treatment": "cognitive_with_cognition"
+      },
+      {
+        "baseline": "belief_no_threat",
+        "treatment": "belief_with_cognition"
+      },
+      {
+        "baseline": "belief_no_behavior",
+        "treatment": "belief_with_cognition"
+      }
+    ]
   }
 }

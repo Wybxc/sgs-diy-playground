@@ -520,6 +520,7 @@ def run_policy_experiment(
     content: ContentBundle,
     trace_dir: Path | None = None,
     baseline: str | None = None,
+    comparison_pairs: Sequence[tuple[str, str]] = (),
     replay_seed: int | None = None,
 ) -> dict[str, Any]:
     """Run all policy variants over identical seeds and return a JSON-ready report."""
@@ -531,6 +532,26 @@ def run_policy_experiment(
         raise ValueError("policy variant names must be unique")
     if baseline is not None and baseline not in names:
         raise ValueError(f"unknown baseline variant {baseline!r}")
+    normalized_pairs: list[tuple[str, str]] = []
+    seen_pairs: set[tuple[str, str]] = set()
+    for raw_pair in comparison_pairs:
+        if (
+            not isinstance(raw_pair, tuple)
+            or len(raw_pair) != 2
+            or any(not isinstance(name, str) or not name for name in raw_pair)
+        ):
+            raise ValueError("comparison_pairs must contain (baseline, treatment) string pairs")
+        pair_baseline, treatment = raw_pair
+        if pair_baseline not in names:
+            raise ValueError(f"unknown comparison baseline variant {pair_baseline!r}")
+        if treatment not in names:
+            raise ValueError(f"unknown comparison treatment variant {treatment!r}")
+        if pair_baseline == treatment:
+            raise ValueError("comparison pair needs two different variants")
+        if raw_pair in seen_pairs:
+            raise ValueError(f"duplicate comparison pair {raw_pair!r}")
+        seen_pairs.add(raw_pair)
+        normalized_pairs.append(raw_pair)
     if replay_seed is not None and replay_seed not in spec.seeds:
         raise ValueError("replay_seed must be one of the experiment seeds")
     expected = {str(skill): mode for skill, mode in spec.expected_skills.items()}
@@ -641,6 +662,16 @@ def run_policy_experiment(
                 entries_by_variant[variant.name],
                 tuple(sorted(expected)),
             )
+    paired_comparisons = [
+        _paired_comparison(
+            pair_baseline,
+            treatment,
+            entries_by_variant[pair_baseline],
+            entries_by_variant[treatment],
+            tuple(sorted(expected)),
+        )
+        for pair_baseline, treatment in normalized_pairs
+    ]
     replay: dict[str, Any] | None = None
     if replay_seed is not None:
         replay_variants: dict[str, Any] = {}
@@ -715,6 +746,7 @@ def run_policy_experiment(
         "status_totals": dict(sorted(status_totals.items())),
         "variants": variant_reports,
         "comparisons": comparisons,
+        "paired_comparisons": paired_comparisons,
         "replay_verification": replay,
         "evidence_layers": {
             "rule_facts": "accepted decisions, rule trace records and settled outcomes",
@@ -968,6 +1000,32 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
             )
     if not report["comparisons"]:
         lines.append("- 未指定基线，无配对差异。")
+    paired_comparisons = report.get("paired_comparisons", [])
+    if paired_comparisons:
+        lines.extend(
+            [
+                "",
+                "## 指定消融配对汇总",
+                "",
+                "| 基线 | 对照 | 成功配对种子 | 双方终局配对 | 同终局胜者 | "
+                "行动数差合计 | 状态变化种子 |",
+                "| --- | --- | --- | --- | --- | ---: | --- |",
+            ]
+        )
+        for comparison in paired_comparisons:
+            winner = comparison["terminal_winner_agreement"]
+            lines.append(
+                f"| `{comparison['baseline']}` | `{comparison['treatment']}` | "
+                f"{comparison['paired_successful_seeds']} | "
+                f"{comparison['paired_terminal_seeds']} | "
+                f"{winner['same_winner_runs']}/{winner['paired_terminal_runs']} | "
+                f"{comparison['progress_metric_differences']['actions_taken']['sum']} | "
+                f"{list(comparison['status_changes']) or '无'} |"
+            )
+        lines.append(
+            "- 各配对仅在相同种子、内容、角色座次和预算下比较；状态变化和差异只作开发诊断，"
+            "不把 capped/failed 当胜负，也不构成正式强度结论。"
+        )
     replay = report.get("replay_verification")
     if isinstance(replay, dict):
         lines.extend(
