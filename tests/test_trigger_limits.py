@@ -80,7 +80,7 @@ def test_limited_trigger_commit_charges_once_then_suppresses_until_turn_reset() 
             limit=OncePerTurn(),
         )
         async def watch(self: BoundPlayer, event: Damage) -> None:
-            self.commit_skill()
+            await self.commit_skill()
             calls.append(event.amount)
 
     runtime, rules, recorder = build_runtime(
@@ -309,7 +309,7 @@ def test_new_turn_expires_trigger_usage_for_every_player_without_fixture_reset()
 
         @trigger(skill, "limited owner", DAMAGE_AFTER, limit=OncePerTurn())
         async def watch(self: BoundPlayer, event: Damage) -> None:
-            self.commit_skill()
+            await self.commit_skill()
             used.append(event.amount)
 
     runtime, _rules, recorder = build_runtime(

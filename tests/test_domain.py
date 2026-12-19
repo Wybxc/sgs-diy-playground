@@ -470,7 +470,7 @@ def test_context_counter_and_skill_fact_helpers_use_runtime_records() -> None:
     runtime, _rules, recorder = build_runtime(generals=("张飞", "孙权"))
     ctx = RuleContext.wrap(runtime)
     assert ctx.counter(P1, 9, "probe") == 0
-    assert ctx.set_counter(P1, 9, "probe", 3) == 3
+    assert drive(runtime, ctx.set_counter(P1, 9, "probe", 3)) == 3
     assert ctx.counter(P1, 9, "probe") == 3
     skill = SkillId("test.domain.fact")
     drive(

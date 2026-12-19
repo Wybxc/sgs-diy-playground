@@ -179,7 +179,7 @@ def test_skill_context_identity_nested_attribution_and_closing() -> None:
                 )
                 return
             if ctx.counter(P2, ctx.instance, "nested") == 0:
-                ctx.set_counter(P2, ctx.instance, "nested", 1)
+                await ctx.set_counter(P2, ctx.instance, "nested", 1)
                 action = ctx.damage(ctx.owner, P1, 1)
                 assert action.bound and action.available()
                 assert action.describe().kind == "deal_damage"

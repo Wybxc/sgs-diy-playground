@@ -737,7 +737,9 @@ def _active_spec(
         if isinstance(parameters, SelectOwnCards):
             selected = await _select_active_parameters(runtime, player, skill, parameters)
             if selected is None:
-                runtime.record_declined_invocation(skill=skill, owner=player, instance=instance)
+                await runtime.record_declined_invocation_effect(
+                    skill=skill, owner=player, instance=instance
+                )
                 return
         elif isinstance(parameters, SelectionSpec):
             selected = await resolve_selection(
@@ -749,15 +751,16 @@ def _active_spec(
                 grant=(skill, instance),
             )
             if selected is None:
-                runtime.record_declined_invocation(skill=skill, owner=player, instance=instance)
+                await runtime.record_declined_invocation_effect(
+                    skill=skill, owner=player, instance=instance
+                )
                 return
         if limit is not None and runtime.counter(player, instance, ONCE_PER_TURN_COUNTER) != 0:
             msg = f"active {skill} has already been committed this turn"
             raise RuleViolation(msg)
         counter = None if limit is None else ONCE_PER_TURN_COUNTER
-        async with runtime.committed_invocation(
-            skill=skill, owner=player, instance=instance, counter=counter
-        ) as scope:
+
+        async def run_handler(scope: Any) -> None:
             ctx = SkillContext(
                 wrap_runtime_context(runtime),
                 owner=player,
@@ -770,6 +773,14 @@ def _active_spec(
                 await raw(actor)
             else:
                 await raw(actor, selected)
+
+        await runtime.run_committed_invocation_effect(
+            skill=skill,
+            owner=player,
+            instance=instance,
+            counter=counter,
+            run_handler=run_handler,
+        )
 
     return ActiveSpec(enumerate_offers, execute)
 

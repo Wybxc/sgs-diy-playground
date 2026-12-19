@@ -33,8 +33,11 @@ from sgs.engine.effects import (
     InvokeHandlerEffect,
     MoveCardsEffect,
     RandomInt,
+    RecordDeclinedInvocationEffect,
+    RecordInvocationDecisionEffect,
     RevokeSkillEffect,
     RunCallbackEffect,
+    RunCommittedInvocationEffect,
     SetAliveEffect,
     SetCounterEffect,
     SetMarkEffect,
@@ -152,8 +155,42 @@ class RuleInterpreter:
         if isinstance(effect, SetPhaseContextEffect):
             runtime.set_phase_context(effect.turn_number, effect.player, effect.phase)
             return Immediate(None)
+        if isinstance(effect, RecordInvocationDecisionEffect):
+            runtime.record_invocation_decision(
+                effect.invocation_id,
+                skill=effect.skill,
+                owner=effect.owner,
+                instance=effect.instance,
+                status=effect.status,
+                counter=effect.counter,
+            )
+            return Immediate(None)
+        if isinstance(effect, RecordDeclinedInvocationEffect):
+            return Immediate(
+                runtime.record_declined_invocation(
+                    skill=effect.skill,
+                    owner=effect.owner,
+                    instance=effect.instance,
+                )
+            )
+        if isinstance(effect, RunCommittedInvocationEffect):
+            return Delegate(self._committed_invocation_program(effect), trusted)
         msg = f"rule interpreter does not accept {type(effect).__name__}"
         raise UnhandledEffectError(msg)
+
+    async def _committed_invocation_program(self, effect: RunCommittedInvocationEffect) -> None:
+        runtime = self._runtime
+        async with runtime.committed_invocation(
+            skill=effect.skill,
+            owner=effect.owner,
+            instance=effect.instance,
+            counter=effect.counter,
+        ) as scope:
+            await RunCallbackEffect(
+                callback=effect.run_handler,
+                args=(scope,),
+                _origin=runtime._effect_origin,
+            )
 
     def _action_program(self, request: ActionRequest[Any]) -> Coroutine[Any, Any, Any]:
         context = request.context

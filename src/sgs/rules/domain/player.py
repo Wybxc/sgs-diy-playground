@@ -17,6 +17,7 @@ from sgs.contracts.ids import CardId, PlayerId, SkillId
 from .errors import InvocationClosedError, RuleViolation
 
 if TYPE_CHECKING:
+    from sgs.engine.effects import RecordInvocationDecisionEffect, SetCounterEffect
     from sgs.engine.state import Card
     from sgs.rules.sdk.types import SelectedCards
 
@@ -108,7 +109,7 @@ class BoundPlayer:
         self._context._ensure_open()
         return self._context.counter(self.id, self.instance, name)
 
-    def set_counter(self, name: str, value: int) -> int:
+    def set_counter(self, name: str, value: int) -> SetCounterEffect:
         return self._action_context().set_counter(self.id, self.instance, name, value)
 
     async def record_use(
@@ -118,10 +119,10 @@ class BoundPlayer:
 
         await self._action_context().record_use(summary=summary, details=details)
 
-    def commit_skill(self) -> None:
+    def commit_skill(self) -> RecordInvocationDecisionEffect:
         """Explicitly commit this entered invocation; does not imply effect or charge."""
 
-        self._action_context().commit_skill()
+        return self._action_context().commit_skill()
 
     async def invoke(
         self,
@@ -152,9 +153,9 @@ class BoundPlayer:
             decline_label=decline_label,
         )
         if accepted:
-            context.commit_skill()
+            await context.commit_skill()
         else:
-            context.decline_skill()
+            await context.decline_skill()
         return accepted
 
     @property

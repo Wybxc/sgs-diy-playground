@@ -48,8 +48,11 @@ from .effects import (
     InvokeHandlerEffect,
     MoveCardsEffect,
     RandomInt,
+    RecordDeclinedInvocationEffect,
+    RecordInvocationDecisionEffect,
     RevokeSkillEffect,
     RunCallbackEffect,
+    RunCommittedInvocationEffect,
     SetAliveEffect,
     SetCounterEffect,
     SetMarkEffect,
@@ -319,6 +322,7 @@ class GameRuntime:
         share this invocation id. A failed handler does not refund the limit.
         """
 
+        self.require_mutation("committed_invocation")
         if counter is not None and self.counter(owner, instance, counter) != 0:
             msg = f"active limit {counter!r} was already consumed"
             raise ValueError(msg)
@@ -354,6 +358,7 @@ class GameRuntime:
     ) -> InvocationId:
         """Record an explicit pre-commit decline without starting a handler."""
 
+        self.require_mutation("record_declined_invocation")
         invocation_id = InvocationId(self._next_invocation + 1)
         self._next_invocation += 1
         cause = None if self.current_event is None else self.current_event.id
@@ -462,6 +467,7 @@ class GameRuntime:
         later effects as successful or beneficial.
         """
 
+        self.require_mutation("record_invocation_decision")
         if status not in {"committed", "declined"}:
             msg = f"unknown in-handler invocation decision {status!r}"
             raise ValueError(msg)
@@ -484,6 +490,54 @@ class GameRuntime:
             event_id=event_id,
         )
         self._invocation_decisions[invocation_id] = status
+
+    def record_invocation_decision_effect(
+        self,
+        *,
+        invocation_id: InvocationId,
+        skill: SkillId,
+        owner: PlayerId,
+        instance: int,
+        status: Literal["committed", "declined"],
+        counter: str | None = None,
+    ) -> RecordInvocationDecisionEffect:
+        return RecordInvocationDecisionEffect(
+            invocation_id,
+            skill,
+            owner,
+            instance,
+            status,
+            counter,
+            _origin=self._effect_origin,
+        )
+
+    def record_declined_invocation_effect(
+        self, *, skill: SkillId, owner: PlayerId, instance: int
+    ) -> RecordDeclinedInvocationEffect:
+        return RecordDeclinedInvocationEffect(
+            skill,
+            owner,
+            instance,
+            _origin=self._effect_origin,
+        )
+
+    def run_committed_invocation_effect(
+        self,
+        *,
+        skill: SkillId,
+        owner: PlayerId,
+        instance: int,
+        counter: str | None,
+        run_handler: Callable[[Any], Awaitable[None]],
+    ) -> RunCommittedInvocationEffect:
+        return RunCommittedInvocationEffect(
+            skill,
+            owner,
+            instance,
+            counter,
+            run_handler,
+            _origin=self._effect_origin,
+        )
 
     def _record(self, record: Any) -> None:
         self._recorder.add(record)
@@ -1002,7 +1056,7 @@ class GameRuntime:
         return self.state.counters.get((player, instance, name), 0)
 
     def set_counter(self, player: PlayerId, instance: int, name: str, value: int) -> int:
-        self._authority.ensure_not_terminal()
+        self.require_mutation("set_counter")
         key = (player, instance, name)
 
         def apply() -> int:
@@ -1026,7 +1080,7 @@ class GameRuntime:
         )
 
     def add_counter(self, player: PlayerId, instance: int, name: str, delta: int) -> int:
-        self._authority.ensure_not_terminal()
+        self.require_mutation("add_counter")
         new_value = self.counter(player, instance, name) + delta
         return self.set_counter(player, instance, name, new_value)
 

@@ -18,6 +18,7 @@ from .context import RuleContext
 from .errors import InvocationClosedError, RuleViolation
 
 if TYPE_CHECKING:
+    from sgs.engine.effects import RecordInvocationDecisionEffect, SetCounterEffect
     from sgs.engine.state import Card
 
     from .actions import ActionOption, BoundAction
@@ -95,7 +96,9 @@ class SkillContext(RuleContext):
         # The pure Action never stores this invocation-derived value.
         return self._skill
 
-    def set_counter(self, player: PlayerId, instance: int, name: str, value: int) -> int:
+    def set_counter(
+        self, player: PlayerId, instance: int, name: str, value: int
+    ) -> SetCounterEffect:
         self._ensure_open()
         return super().set_counter(player, instance, name, value)
 
@@ -137,22 +140,31 @@ class SkillContext(RuleContext):
         except ValueError as error:
             raise RuleViolation(str(error)) from error
 
-    def _record_decision(self, status: Literal["committed", "declined"]) -> None:
+    def _decision_effect(
+        self, status: Literal["committed", "declined"]
+    ) -> RecordInvocationDecisionEffect:
         self._ensure_open()
         counter = self._usage_counter if status == "committed" else None
         try:
-            self._engine.record_invocation_decision(
+            self._engine._decidable_invocation(
                 self._invocation,
                 skill=self._skill,
                 owner=self._owner,
                 instance=self._instance,
-                status=status,
                 counter=counter,
             )
         except ValueError as error:
             raise RuleViolation(str(error)) from error
+        return self._engine.record_invocation_decision_effect(
+            invocation_id=self._invocation,
+            skill=self._skill,
+            owner=self._owner,
+            instance=self._instance,
+            status=status,
+            counter=counter,
+        )
 
-    def commit_skill(self) -> None:
+    def commit_skill(self) -> RecordInvocationDecisionEffect:
         """Explicitly commit this already-entered invocation once.
 
         This is distinct from ordinary ``confirm`` and from returning normally.
@@ -162,12 +174,12 @@ class SkillContext(RuleContext):
         declaration.
         """
 
-        self._record_decision("committed")
+        return self._decision_effect("committed")
 
-    def decline_skill(self) -> None:
+    def decline_skill(self) -> RecordInvocationDecisionEffect:
         """Explicitly decline this already-entered invocation once."""
 
-        self._record_decision("declined")
+        return self._decision_effect("declined")
 
     async def record_use(
         self, *, summary: str, details: Mapping[str, object] | None = None

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 
 from sgs.contracts.choice import Choice
 from sgs.contracts.ids import CardId, EventId, InvocationId, PlayerId, SkillId
@@ -205,6 +205,41 @@ class SetPhaseContextEffect(Effect[None]):
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
+@dataclass(frozen=True, slots=True)
+class RecordInvocationDecisionEffect(Effect[None]):
+    """Record one explicit commit or decline on an already-entered invocation."""
+
+    invocation_id: InvocationId
+    skill: SkillId
+    owner: PlayerId
+    instance: int
+    status: Literal["committed", "declined"]
+    counter: str | None
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class RecordDeclinedInvocationEffect(Effect[InvocationId]):
+    """Record an active skill's pre-handler decline."""
+
+    skill: SkillId
+    owner: PlayerId
+    instance: int
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class RunCommittedInvocationEffect(Effect[None]):
+    """Open one committed invocation scope and run its handler without kernel rights."""
+
+    skill: SkillId
+    owner: PlayerId
+    instance: int
+    counter: str | None
+    run_handler: Callable[[Any], Awaitable[None]]
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
 EngineEffect = (
     Choose[Any]
     | RandomInt
@@ -225,6 +260,9 @@ EngineEffect = (
     | AddCounterEffect
     | SetMarkEffect
     | SetPhaseContextEffect
+    | RecordInvocationDecisionEffect
+    | RecordDeclinedInvocationEffect
+    | RunCommittedInvocationEffect
 )
 
 
@@ -241,8 +279,11 @@ __all__ = [
     "InvokeHandlerEffect",
     "MoveCardsEffect",
     "RandomInt",
+    "RecordDeclinedInvocationEffect",
+    "RecordInvocationDecisionEffect",
     "RevokeSkillEffect",
     "RunCallbackEffect",
+    "RunCommittedInvocationEffect",
     "SetAliveEffect",
     "SetCounterEffect",
     "SetMarkEffect",

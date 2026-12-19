@@ -60,7 +60,7 @@ def test_explicit_commit_records_once_without_a_confirm_decision() -> None:
         )
         async def watch(self: BoundPlayer, event: Damage) -> None:
             handled.append(event)
-            self.commit_skill()
+            await self.commit_skill()
             await self.record_use(summary="显式提交", details={"amount": event.amount})
 
     runtime, _rules, recorder = build_runtime(
@@ -139,9 +139,9 @@ def test_explicit_commit_is_final_and_survives_handler_failure() -> None:
         @trigger(skill, "commit then fail", DAMAGE_AFTER)
         async def watch(self: BoundPlayer, event: Damage) -> None:
             del event
-            self.commit_skill()
+            await self.commit_skill()
             with pytest.raises(RuleViolation, match="already recorded committed") as second:
-                self.commit_skill()
+                await self.commit_skill()
             errors.append(str(second.value))
             # invoke checks finality before asking, so no extra decision appears.
             with pytest.raises(RuleViolation, match="already recorded committed") as again:
@@ -183,7 +183,7 @@ def test_active_handler_cannot_record_a_second_commit() -> None:
         @active(skill, "active probe", offer="探针：已提交", when=lambda self: True)
         async def use(self: BoundPlayer) -> None:
             with pytest.raises(RuleViolation, match="already recorded committed"):
-                self.commit_skill()
+                await self.commit_skill()
             handled.append(True)
 
     runtime, rules, recorder = build_runtime(
@@ -225,7 +225,7 @@ def test_commit_rejects_a_grant_revoked_during_its_own_handler() -> None:
                 self.id, self.instance, reason="test: revoke during trigger"
             )
             with pytest.raises(RuleViolation, match="no longer active") as error:
-                self.commit_skill()
+                await self.commit_skill()
             rejected.append(str(error.value))
 
     runtime, _rules, recorder = build_runtime(

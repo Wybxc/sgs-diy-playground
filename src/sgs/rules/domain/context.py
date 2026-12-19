@@ -25,6 +25,7 @@ from .cards import describe
 from .errors import RuleViolation
 
 if TYPE_CHECKING:
+    from sgs.engine.effects import SetCounterEffect
     from sgs.engine.runtime import GameRuntime
 
     from .actions import ActionOption, BoundAction
@@ -255,8 +256,13 @@ class RuleContext:
     def counter(self, player: PlayerId, instance: int, name: str) -> int:
         return self._engine.counter(player, instance, name)
 
-    def set_counter(self, player: PlayerId, instance: int, name: str, value: int) -> int:
-        return self._engine.set_counter(player, instance, name, value)
+    def set_counter(
+        self, player: PlayerId, instance: int, name: str, value: int
+    ) -> SetCounterEffect:
+        """Return one interpreter-mediated counter update."""
+
+        self._ensure_open()
+        return self._engine.set_counter_effect(player, instance, name, value)
 
     async def resolve_dying(self, target: PlayerId, source: PlayerId | None = None) -> DyingOutcome:
         """Settle nonpositive health using this context's explicit dying profile.
