@@ -197,7 +197,6 @@ from .geometry import (
     equipped_production_weapon,
     equipped_production_weapon_card,
 )
-from .identity import identity_victory
 from .play import (
     ClosedPlayRules,
     armor_invalidates_area_trick_card,
@@ -842,9 +841,15 @@ async def resolve_area_response_trick(
 
     results: list[_AreaTargetResult] = []
     nullifications: list[NullificationUse] = []
+    state = rules._state
     for order, target in enumerate(targets):
-        if identity_victory(rules.runtime) is not None:
+        if settlement_is_closed(rules.runtime):
             break
+        target_state = state.players.get(target)
+        if target_state is None or not target_state.alive or target_state.health <= 0:
+            # Death removes the character from later settlement; the original
+            # use's target list remains an immutable commitment snapshot.
+            continue
         with settlement.effect(target=target, order=order) as effect:
             canceled, chain = await resolve_nullification(rules, effect)
             nullifications.extend(chain)
@@ -1640,6 +1645,11 @@ class HarvestUsePlan:
         results: list[HarvestTargetOutcome] = []
         nullifications: list[NullificationUse] = []
         for order, target in enumerate(self.targets):
+            if settlement_is_closed(rules.runtime):
+                break
+            member = state.players.get(target)
+            if member is None or not member.alive or member.health <= 0:
+                continue
             with settlement.effect(target=target, order=order) as effect:
                 canceled, chain = await resolve_nullification(rules, effect)
                 nullifications.extend(chain)
@@ -1787,6 +1797,11 @@ class IronChainUsePlan:
         results: list[IronChainTargetOutcome] = []
         nullifications: list[NullificationUse] = []
         for order, target in enumerate(self.targets):
+            if settlement_is_closed(rules.runtime):
+                break
+            member = state.players.get(target)
+            if member is None or not member.alive or member.health <= 0:
+                continue
             with settlement.effect(target=target, order=order) as effect:
                 canceled, chain = await resolve_nullification(rules, effect)
                 nullifications.extend(chain)
@@ -2299,6 +2314,11 @@ class PeachGardenUsePlan:
         nullifications: list[NullificationUse] = []
         state = rules._state
         for order, target in enumerate(self.targets):
+            if settlement_is_closed(rules.runtime):
+                break
+            member = state.players.get(target)
+            if member is None or not member.alive or member.health <= 0:
+                continue
             with settlement.effect(target=target, order=order) as effect:
                 canceled, chain = await resolve_nullification(rules, effect)
                 nullifications.extend(chain)
