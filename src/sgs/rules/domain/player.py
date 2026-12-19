@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 
 from .errors import InvocationClosedError, RuleViolation
 
@@ -24,7 +24,9 @@ if TYPE_CHECKING:
     from .actions import ActionOption, BoundAction
     from .cardplay import CardOperation, CommittedCard
     from .damage import DamageNature, DamageOutcome
+    from .effects import ApplyRuleEffect, RevokeRuleEffect
     from .recovery import RecoveryOutcome
+    from .ruleeffects import RuleEffect, RuleEffectUntil, RuleModifier
     from .selection import SelectionSpec
     from .skill import ReadOnlySkillContext, SkillContext
 
@@ -298,6 +300,70 @@ class BoundPlayer:
         if context.health(self.id) <= 0:
             await context.resolve_dying(self.id, None)
         context._ensure_open()
+
+    def apply_rule_effect(
+        self,
+        modifier: RuleModifier,
+        *,
+        target: BoundPlayer | PlayerRef | None = None,
+        until: RuleEffectUntil | tuple[RuleEffectUntil, ...] | None = None,
+        correlation_use: CardUseId | None = None,
+        correlation_effect: CardEffectId | None = None,
+    ) -> ApplyRuleEffect:
+        """Request one persistent rule effect attributed to this skill grant.
+
+        The returned effect has its own identity independent of this
+        invocation and grant lifetime. Ordinary callers must await the request
+        for it to take effect; revocation uses the returned handle or a
+        declared ``until`` milestone.
+        """
+
+        context = self._action_context()
+        subject = self.id if target is None else _target_id(target)
+        source = (
+            f"skill:{context.skill}#instance:{context.instance}@invocation:{context.invocation}"
+        )
+        return context.apply_rule_effect(
+            source=source,
+            subject=subject,
+            modifier=modifier,
+            correlation_use=correlation_use,
+            correlation_effect=correlation_effect,
+            until=until,
+        )
+
+    def revoke_rule_effect(self, effect: RuleEffect) -> RevokeRuleEffect:
+        """Request revocation of one still-active persistent rule effect."""
+
+        return self._action_context().revoke_rule_effect(effect)
+
+    async def grant_skill(self, skill: SkillId | str) -> int:
+        """Grant one content-defined skill to this actor and return its instance."""
+
+        context = self._action_context()
+        if not self.alive:
+            msg = f"dead player {self.id} cannot receive a skill"
+            raise RuleViolation(msg)
+        if not isinstance(skill, str) or not skill.strip():
+            msg = f"invalid skill id {skill!r}"
+            raise RuleViolation(msg)
+        normalized = SkillId(skill)
+        lookup = getattr(context._engine.triggers, "definition", None)
+        if callable(lookup):
+            lookup(normalized)
+        return await context._engine.grant_skill_effect(self.id, normalized)
+
+    async def revoke_skill(self, instance: int, *, message: str = "失去技能") -> None:
+        """Revoke one concrete skill grant from this actor."""
+
+        context = self._action_context()
+        if isinstance(instance, bool) or not isinstance(instance, int) or instance <= 0:
+            msg = f"invalid skill grant instance {instance!r}"
+            raise RuleViolation(msg)
+        if context._engine.state.grant_of(self.id, instance) is None:
+            msg = f"player {self.id} does not hold skill grant instance {instance}"
+            raise RuleViolation(msg)
+        await context._engine.revoke_skill_effect(self.id, instance, reason=message)
 
     def commit_card(
         self,

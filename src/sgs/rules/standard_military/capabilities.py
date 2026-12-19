@@ -31,9 +31,11 @@ from sgs.rules.domain import (
     DisableCapabilities,
     LogicalCard,
     RecoveryOutcome,
+    ResponseContribution,
     ResponseOffer,
     ResponseOutcome,
     ResponsePurpose,
+    ResponseQuery,
     ResponseStatus,
     RuleContext,
     RuleEffect,
@@ -101,6 +103,12 @@ class EquipmentCapability:
 
     def response_offers(self, ctx: RuleContext, request: CardRequest) -> tuple[ResponseOffer, ...]:
         del ctx, request
+        return ()
+
+    def response_contributions(
+        self, state: GameState, owner: PlayerId, query: ResponseQuery
+    ) -> tuple[ResponseContribution, ...]:
+        del state, owner, query
         return ()
 
     async def on_lost(
@@ -393,6 +401,21 @@ def equipment_response_offers(
     return tuple(offers)
 
 
+def equipment_response_contributions(
+    ctx: RuleContext, query: ResponseQuery
+) -> tuple[ResponseContribution, ...]:
+    """Collect enabled equipment-authored response permission contributions."""
+
+    state = ctx._engine.state
+    contributions: list[ResponseContribution] = []
+    for player in sorted(state.players.values(), key=lambda item: item.seat):
+        if not player.alive:
+            continue
+        for capability in _enabled_equipment_capabilities(ctx, player.id):
+            contributions.extend(capability.response_contributions(state, player.id, query))
+    return tuple(contributions)
+
+
 async def apply_qinggang_armor_disable(
     ctx: RuleContext,
     *,
@@ -447,6 +470,7 @@ __all__ = [
     "apply_qinggang_armor_disable",
     "equipment_capabilities",
     "equipment_loss_capabilities",
+    "equipment_response_contributions",
     "equipment_response_offers",
     "resolve_area_trick_invalidation",
     "resolve_equipment_loss",

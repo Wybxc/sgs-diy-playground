@@ -21,6 +21,12 @@ from sgs.contracts.ids import PlayerId
 from sgs.engine.state import GameState
 
 from .errors import RuleViolation
+from .responsequery import (
+    ResponseContribution,
+    ResponseQuery,
+    ResponseQueryResult,
+    evaluate_response_rules,
+)
 
 BASE_ATTACK_RANGE = 1
 BASE_DRAW_COUNT = 2
@@ -43,6 +49,10 @@ class RuleQueryProvider(Protocol):
     def slash_evade_count(self, state: GameState, source: PlayerId) -> int: ...
 
     def duel_slash_count(self, state: GameState, opponent: PlayerId) -> int: ...
+
+    def response_contributions(
+        self, state: GameState, query: ResponseQuery
+    ) -> tuple[ResponseContribution, ...]: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -185,6 +195,22 @@ class RuleQuery:
         """Return whether ``target`` is within the base attack range of ``source``."""
 
         return self.distance(source, target) <= self.attack_range(source)
+
+    def can_respond(self, query: ResponseQuery) -> ResponseQueryResult:
+        """Evaluate typed response permissions from explicit rule contributions.
+
+        This is a pure eligibility query. It never requests a decision, emits an
+        event, or mutates state; a prohibition is returned as a typed result
+        rather than encoded as a numeric response count of zero.
+        """
+
+        if not isinstance(query, ResponseQuery):
+            msg = "can_respond needs a ResponseQuery"
+            raise RuleViolation(msg)
+        contributions: tuple[ResponseContribution, ...] = ()
+        if self._provider is not None:
+            contributions = self._provider.response_contributions(self._state, query)
+        return evaluate_response_rules(contributions)
 
 
 __all__ = [

@@ -49,6 +49,7 @@ from sgs.rules.domain.damage import typed_window
 from sgs.rules.domain.errors import RuleViolation
 from sgs.rules.domain.patterns import EventPattern
 from sgs.rules.domain.player import BoundPlayer, PlayerRef
+from sgs.rules.domain.responsequery import ResponseQuery, ResponseRuleOp
 from sgs.rules.domain.selection import SelectionSpec, resolve_selection, selection_available
 from sgs.rules.domain.skill import ReadOnlySkillContext, SkillContext
 
@@ -61,6 +62,8 @@ from .types import (
     GeneralDef,
     ModifierSpec,
     OncePerTurn,
+    ResponseRuleProvider,
+    ResponseRuleSpec,
     SelectedCards,
     SelectOwnCards,
     SkillCapability,
@@ -88,6 +91,9 @@ class _Capability:
     when: Callable[[BoundPlayer], bool] | None = None
     parameters: SelectOwnCards | SelectionSpec[Any] | None = None
     limit: OncePerTurn | None = None
+    layer: int = 0
+    response_op: ResponseRuleOp | None = None
+    reason: str = ""
 
 
 @dataclass(slots=True)
@@ -292,6 +298,63 @@ def active(
     return decorate
 
 
+def _response_rule_capability(
+    stable_id: SkillId | None,
+    name: str,
+    *,
+    layer: int,
+    priority: int,
+    effect: ResponseRuleOp,
+    reason: str,
+) -> _Capability:
+    for label, value in (("layer", layer), ("priority", priority)):
+        if isinstance(value, bool) or not isinstance(value, int):
+            msg = f"response rule {name}: {label} must be an integer"
+            raise ContentError(msg)
+    if not isinstance(effect, ResponseRuleOp):
+        msg = f"response rule {name}: effect must be a ResponseRuleOp"
+        raise ContentError(msg)
+    if not isinstance(reason, str):
+        msg = f"response rule {name}: reason must be a string"
+        raise ContentError(msg)
+    return _Capability(
+        "response_rule",
+        stable_id,
+        name,
+        priority=priority,
+        layer=layer,
+        response_op=effect,
+        reason=reason,
+    )
+
+
+def response_rule(
+    skill_id: str | SkillId,
+    display_name: str,
+    *,
+    layer: int = 0,
+    priority: int = 0,
+    effect: ResponseRuleOp = ResponseRuleOp.FORBID,
+    reason: str = "",
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """Declare a pure conditional response permission for a skill grant."""
+
+    stable_id, name = _skill_identity(skill_id, display_name)
+    capability = _response_rule_capability(
+        stable_id,
+        name,
+        layer=layer,
+        priority=priority,
+        effect=effect,
+        reason=reason,
+    )
+
+    def decorate(method: Callable[..., Any]) -> Callable[..., Any]:
+        return _tag(method, capability)
+
+    return decorate
+
+
 class Skill:
     """A named, documented author object that owns any number of capabilities.
 
@@ -408,6 +471,28 @@ class Skill:
 
     def view_as(self) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
         capability = _view_as_capability(None, self._display_name)
+
+        def decorate(raw: Callable[..., Any]) -> Callable[..., Any]:
+            return self._attach(raw, capability)
+
+        return decorate
+
+    def response_rule(
+        self,
+        *,
+        layer: int = 0,
+        priority: int = 0,
+        effect: ResponseRuleOp = ResponseRuleOp.FORBID,
+        reason: str = "",
+    ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        capability = _response_rule_capability(
+            None,
+            self._display_name,
+            layer=layer,
+            priority=priority,
+            effect=effect,
+            reason=reason,
+        )
 
         def decorate(raw: Callable[..., Any]) -> Callable[..., Any]:
             return self._attach(raw, capability)
@@ -610,6 +695,16 @@ def _view_provider(raw: Callable[..., Any], skill: SkillId) -> ViewAsProvider:
                 source_skill=skill,
                 source_instance=instance,
             )
+
+    return provider
+
+
+def _response_rule_provider(raw: Callable[..., Any], skill: SkillId) -> ResponseRuleProvider:
+    def provider(state: Any, player: PlayerId, instance: int, query: ResponseQuery) -> bool:
+        binding = ReadOnlySkillContext(state, owner=player, skill=skill, instance=instance)
+        if not binding.open:
+            return False
+        return bool(raw(BoundPlayer(PlayerRef(player), binding), query))
 
     return provider
 
@@ -844,6 +939,27 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
                 if not isinstance(item, ModifierSpec):
                     raise fail("modifier method returned a non-ModifierSpec value")
                 capabilities.append(item)
+        elif part == "response_rule":
+            if inspect.iscoroutinefunction(raw):
+                raise fail("a response-rule predicate must be synchronous")
+            _bound_self(raw, fail)
+            parameters = list(inspect.signature(raw).parameters.values())
+            if len(parameters) != 2:
+                raise fail("a response-rule predicate must accept (self: BoundPlayer, query)")
+            annotation = parameters[1].annotation
+            if annotation not in {"ResponseQuery", ResponseQuery}:
+                raise fail("a response-rule predicate must annotate query: ResponseQuery")
+            if capability.response_op is None:
+                raise fail("a response-rule declaration needs a ResponseRuleOp")
+            capabilities.append(
+                ResponseRuleSpec(
+                    layer=capability.layer,
+                    priority=capability.priority,
+                    op=capability.response_op,
+                    reason=capability.reason,
+                    when=_response_rule_provider(raw, skill_id),
+                )
+            )
         elif part == "active":
             if not inspect.iscoroutinefunction(raw):
                 raise fail("an active skill handler must be async")

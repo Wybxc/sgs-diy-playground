@@ -38,23 +38,17 @@ from .cardplay import _PROVIDER_ARGUMENT, CardOperation, CommittedCard
 from .cards import describe
 from .context_profiles import settlement_is_closed
 from .errors import RuleViolation
+from .responsequery import (
+    PublicActorState,
+    ResponsePurpose,
+    ResponseQuery,
+)
 
 if TYPE_CHECKING:
     from sgs.engine.state import GameState
 
     from .carduse import CardUse
     from .context import RuleContext
-
-
-class ResponsePurpose(StrEnum):
-    """Why a response card is being requested, used by context-aware offers."""
-
-    OTHER = "other"
-    EVADE = "evade"
-    NULLIFY = "nullify"
-    SLASH_PLAY = "slash_play"
-    SLASH_USE = "slash_use"
-    DYING_RESCUE = "dying_rescue"
 
 
 @dataclass(frozen=True, slots=True)
@@ -228,6 +222,45 @@ def _offer_view(state: GameState, request: CardRequest, offer: _Offer) -> Commit
     )
 
 
+def _public_actor(state: GameState, player: PlayerId) -> PublicActorState | None:
+    member = state.players.get(player)
+    if member is None:
+        return None
+    return PublicActorState(player, member.health, member.max_health, member.alive)
+
+
+def _response_query(ctx: RuleContext, request: CardRequest) -> ResponseQuery | None:
+    state = ctx._engine.state
+    responder = _public_actor(state, request.player)
+    if responder is None:
+        return None
+    source_use = None
+    if request.source_use is not None:
+        try:
+            source_use = ctx._card_uses_ledger().use(request.source_use)
+        except ValueError:
+            source_use = None
+    source = None if source_use is None else _public_actor(state, source_use.user)
+    target = None if request.beneficiary is None else _public_actor(state, request.beneficiary)
+    return ResponseQuery(
+        responder=responder,
+        source=source,
+        target=target,
+        purpose=request.purpose,
+        operation=request.operation,
+        names=request.names,
+        card_use=request.source_use,
+        card_effect=request.source_effect,
+        source_skill=None if source_use is None else source_use.logical.source_skill,
+        source_instance=None if source_use is None else source_use.logical.source_instance,
+    )
+
+
+def _response_allowed(ctx: RuleContext, request: CardRequest) -> bool:
+    query = _response_query(ctx, request)
+    return query is not None and ctx.queries.can_respond(query).allowed
+
+
 async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard | None:
     """Ask the requested player once whether to commit one matching response.
 
@@ -250,6 +283,8 @@ async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard 
     if player is None or not player.alive:
         msg = f"cannot request a card response from unavailable player {request.player!r}"
         raise RuleViolation(msg)
+    if not _response_allowed(ctx, request):
+        return None
     offers = _offers(ctx, request)
     if not offers:
         return None
@@ -321,7 +356,7 @@ class CardResponseOffer:
     """Physical/converted hand-card offer backed by :func:`request_card`."""
 
     def available(self, ctx: RuleContext, request: CardRequest) -> bool:
-        return bool(_offers(ctx, request))
+        return _response_allowed(ctx, request) and bool(_offers(ctx, request))
 
     async def offer(self, ctx: RuleContext, request: CardRequest) -> ResponseOutcome:
         committed = await request_card(ctx, request)
@@ -356,6 +391,8 @@ async def request_response(
     if requester is None or not requester.alive:
         return ResponseOutcome(ResponseStatus.UNAVAILABLE)
     for offer in offers:
+        if settlement_is_closed(ctx._engine) or not _response_allowed(ctx, request):
+            return ResponseOutcome(ResponseStatus.UNAVAILABLE)
         if not offer.available(ctx, request):
             continue
         outcome = await offer.offer(ctx, request)

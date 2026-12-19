@@ -34,9 +34,12 @@ from sgs.contracts.ids import (
     RuleEffectId,
 )
 
+from .responsequery import ResponseContribution, ResponseQuery, ResponseRuleOp
+
 if TYPE_CHECKING:
     from sgs.engine.authority import RuntimeAuthority
     from sgs.engine.runtime import GameRuntime
+    from sgs.engine.state import GameState
 
 
 class CapabilityCategory(StrEnum):
@@ -61,7 +64,39 @@ class DisableCapabilities:
             raise ValueError(msg)
 
 
-type RuleModifier = DisableCapabilities
+@dataclass(frozen=True, slots=True)
+class ResponseRuleModifier:
+    """Contribute one conditional response permission decision.
+
+    ``when`` receives the immutable public :class:`ResponseQuery` and must be a
+    pure predicate. The temporary effect's own identity and lifetime are
+    tracked by :class:`RuleEffect`, independent of the originating grant.
+    """
+
+    op: ResponseRuleOp
+    when: Callable[[ResponseQuery], bool] | None = None
+    layer: int = 0
+    priority: int = 0
+    reason: str = ""
+    kind: ClassVar[str] = "response_rule"
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.op, ResponseRuleOp):
+            msg = f"unknown response rule operation {self.op!r}"
+            raise ValueError(msg)
+        if self.when is not None and not callable(self.when):
+            msg = "response rule condition must be callable or None"
+            raise ValueError(msg)
+        for label, value in (("layer", self.layer), ("priority", self.priority)):
+            if isinstance(value, bool) or not isinstance(value, int):
+                msg = f"response rule {label} must be an integer"
+                raise ValueError(msg)
+        if not isinstance(self.reason, str):
+            msg = "response rule reason must be a string"
+            raise ValueError(msg)
+
+
+type RuleModifier = DisableCapabilities | ResponseRuleModifier
 
 
 def _validate_optional_id(label: str, value: object) -> None:
@@ -171,7 +206,7 @@ class RuleEffectLedger:
         if isinstance(subject, bool) or not isinstance(subject, int) or subject <= 0:
             msg = f"invalid rule-effect subject {subject!r}"
             raise ValueError(msg)
-        if not isinstance(modifier, DisableCapabilities):
+        if not isinstance(modifier, (DisableCapabilities, ResponseRuleModifier)):
             msg = f"unsupported rule modifier {modifier!r}"
             raise ValueError(msg)
         _validate_optional_id("rule-effect correlation use", correlation_use)
@@ -261,6 +296,33 @@ class RuleEffectLedger:
             for effect in self._active.values()
         )
 
+    def response_contributions(
+        self, state: GameState, query: ResponseQuery
+    ) -> tuple[ResponseContribution, ...]:
+        """Evaluate active response-rule effects without mutating any state."""
+
+        contributions: list[ResponseContribution] = []
+        for effect in self._active.values():
+            modifier = effect.modifier
+            if not isinstance(modifier, ResponseRuleModifier):
+                continue
+            if modifier.when is not None and not bool(modifier.when(query)):
+                continue
+            member = state.players.get(effect.subject)
+            seat = 0 if member is None else member.seat
+            contributions.append(
+                ResponseContribution(
+                    source=f"rule_effect:{int(effect.id)}:{effect.source}",
+                    op=modifier.op,
+                    layer=modifier.layer,
+                    priority=modifier.priority,
+                    seat=seat,
+                    instance=0,
+                    reason=modifier.reason or str(effect.source),
+                )
+            )
+        return tuple(contributions)
+
 
 def rule_effect_ledger(runtime: GameRuntime) -> RuleEffectLedger:
     """Return the persistent rule-effect ledger owned by the game session."""
@@ -273,6 +335,7 @@ def rule_effect_ledger(runtime: GameRuntime) -> RuleEffectLedger:
 __all__ = [
     "CapabilityCategory",
     "DisableCapabilities",
+    "ResponseRuleModifier",
     "RuleEffect",
     "RuleEffectAction",
     "RuleEffectEvent",

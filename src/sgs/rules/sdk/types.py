@@ -9,6 +9,7 @@ from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
 from sgs.engine.state import GameState
 from sgs.rules.domain.patterns import EventPattern
+from sgs.rules.domain.responsequery import ResponseQuery, ResponseRuleOp
 
 ONCE_PER_TURN_COUNTER = "used_this_turn"
 
@@ -147,6 +148,18 @@ class VirtualCard:
 
 
 ViewAsProvider = Callable[[GameState, PlayerId, int, str], Iterable[VirtualCard]]
+type ResponseRuleProvider = Callable[[GameState, PlayerId, int, ResponseQuery], bool]
+
+
+@dataclass(frozen=True, slots=True)
+class ResponseRuleSpec:
+    """One read-only conditional response permission contributed by a skill."""
+
+    layer: int
+    priority: int
+    op: ResponseRuleOp
+    reason: str
+    when: ResponseRuleProvider = field(repr=False, compare=False)
 
 
 @dataclass(frozen=True)
@@ -171,7 +184,7 @@ class ViewAsCapability:
 
 # Canonical compiled content is an ordered tuple of orthogonal capabilities.
 # Convenience accessors on SkillDef are views over that single representation.
-type SkillCapability = TriggerSpec | ModifierSpec | ViewAsCapability | ActiveSpec
+type SkillCapability = TriggerSpec | ModifierSpec | ViewAsCapability | ActiveSpec | ResponseRuleSpec
 
 
 @dataclass(frozen=True)
@@ -215,6 +228,10 @@ class SkillDef:
             if isinstance(item, ActiveSpec):
                 return item
         return None
+
+    @property
+    def response_rules(self) -> tuple[ResponseRuleSpec, ...]:
+        return tuple(item for item in self.capabilities if isinstance(item, ResponseRuleSpec))
 
 
 @dataclass(frozen=True)

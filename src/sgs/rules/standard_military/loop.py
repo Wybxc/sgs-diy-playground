@@ -22,7 +22,8 @@ from typing import Literal
 from sgs.contracts.choice import Options
 from sgs.contracts.ids import PlayerId
 from sgs.engine.runtime import GameRuntime
-from sgs.rules.domain import RuleViolation
+from sgs.rules.domain import RuleEffectEvent, RuleViolation
+from sgs.rules.domain.context_profiles import wrap_runtime_context
 from sgs.rules.identity import Victory
 
 from .actions import (
@@ -288,6 +289,9 @@ async def run_game(
                 targets=(job.player,),
                 summary=f"{state.players[job.player].name} finishes {job.phase} phase",
                 payload=dict(payload),
+            )
+            await wrap_runtime_context(runtime).signal_rule_event(
+                RuleEffectEvent(PHASE_END_EVENT, subject=job.player)
             )
 
 

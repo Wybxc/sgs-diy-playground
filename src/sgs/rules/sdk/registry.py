@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.engine.events import GameEvent, TriggerInvocation
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
+from sgs.rules.domain.responsequery import ResponseContribution, ResponseQuery
 
 from .content import ContentBundle
 from .types import (
@@ -226,3 +227,34 @@ class RuleBook:
             for offer in definition.active.enumerate(runtime, player, instance):
                 offers.append((instance, definition, offer))
         return tuple(offers)
+
+    def response_contributions(
+        self, state: GameState, query: ResponseQuery
+    ) -> tuple[ResponseContribution, ...]:
+        """Evaluate pure per-grant response rules against a public query."""
+
+        contributions: list[ResponseContribution] = []
+        players = tuple(sorted(state.players.values(), key=lambda item: item.seat))
+        for player in players:
+            if not player.alive:
+                continue
+            for grant in player.skills:
+                definition = self.definition(grant.skill)
+                for rule_index, spec in enumerate(definition.response_rules):
+                    if not spec.when(state, player.id, grant.instance, query):
+                        continue
+                    contributions.append(
+                        ResponseContribution(
+                            source=(
+                                f"skill:{grant.skill}#instance:{grant.instance}"
+                                f"#response_rule:{rule_index}"
+                            ),
+                            op=spec.op,
+                            layer=spec.layer,
+                            priority=spec.priority,
+                            seat=player.seat,
+                            instance=grant.instance,
+                            reason=spec.reason or str(grant.skill),
+                        )
+                    )
+        return tuple(contributions)

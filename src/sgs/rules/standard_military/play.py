@@ -33,7 +33,9 @@ from sgs.rules.domain import (
     DamageNature,
     DamageOutcome,
     RecoveryOutcome,
+    ResponseContribution,
     ResponsePurpose,
+    ResponseQuery,
     ResponseStatus,
     RuleContext,
     RuleEffect,
@@ -41,6 +43,7 @@ from sgs.rules.domain import (
     RuleViolation,
     describe,
     request_response,
+    rule_effect_ledger,
 )
 from sgs.rules.domain.cardoptions import select_card_option, select_hidden_card_option
 from sgs.rules.domain.context_profiles import (
@@ -55,6 +58,7 @@ from .capabilities import (
     BAGUA_REASON,
     BaguaResponseOffer,
     apply_qinggang_armor_disable,
+    equipment_response_contributions,
     equipment_response_offers,
     resolve_area_trick_invalidation,
     resolve_equipment_loss,
@@ -191,6 +195,23 @@ class StandardMilitaryQueryProvider:
 
     def _rule_source(self) -> object | None:
         return None if self.runtime is None else self.runtime.triggers
+
+    def response_contributions(
+        self, state: GameState, query: ResponseQuery
+    ) -> tuple[ResponseContribution, ...]:
+        """Compose static skills, equipment and temporary rule effects."""
+
+        contributions: list[ResponseContribution] = []
+        rule_source = self._rule_source()
+        static_collector = getattr(rule_source, "response_contributions", None)
+        if callable(static_collector):
+            contributions.extend(static_collector(state, query))
+        if self.runtime is not None:
+            contributions.extend(
+                rule_effect_ledger(self.runtime).response_contributions(state, query)
+            )
+            contributions.extend(equipment_response_contributions(RuleContext(self.runtime), query))
+        return tuple(contributions)
 
     def distance(self, state: GameState, source: PlayerId, target: PlayerId) -> int:
         try:
