@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 from generals.sun_quan import SunQuan
@@ -54,7 +55,16 @@ def test_config_rebuilds_from_trace_document_including_roles_generals_and_policy
     result = run_development_game(config, content=content)
 
     assert DevelopmentConfig.from_document(result.trace) == config
+    assert result.trace.scenario["content"] == {
+        "version": content.version,
+        "packages": [{"name": "test.development-cli", "version": "1", "digest": "b" * 64}],
+    }
     assert run_development_game(config, content=content, replay=result.trace) == result
+    legacy = replace(
+        result.trace,
+        scenario={**result.trace.scenario, "content": "empty-general-package"},
+    )
+    assert run_development_game(config, content=content, replay=legacy) == result
 
 
 def test_cli_batch_writes_trace_and_summary_and_replays_consistently(
@@ -187,6 +197,7 @@ def test_cli_loads_extension_and_assigns_diy_general_with_content_bound_replay(
         player["name"] == "DIY甲" and player["max_health"] == 3
         for player in trace.initial_state["players"].values()
     )
+    assert trace.scenario["content"]["packages"][0]["name"] == "cli-diy"
 
     assert main(["replay", str(trace_path), "--extension", str(extension)]) == 0
     assert "重放一致" in capsys.readouterr().out

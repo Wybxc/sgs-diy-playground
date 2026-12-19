@@ -86,7 +86,6 @@ class DevelopmentConfig:
             "mode": "development-not-admitted",
             "ruleset": "standard-military",
             "candidate_baseline": BASELINE,
-            "content": "empty-general-package",
             "seats": 8,
             "max_phases": self.max_phases,
             "max_actions": self.max_actions,
@@ -181,6 +180,21 @@ def _builtin_policy_factory(policy: BuiltinPolicy) -> PolicyFactory:
     if policy == "structured":
         return structured_policy_factory
     return uniform_policy_factory
+
+
+def _content_manifest(bundle: ContentBundle) -> dict[str, Any]:
+    return {
+        "version": bundle.version,
+        "packages": [
+            {"name": pin.name, "version": pin.version, "digest": pin.digest}
+            for pin in bundle.packages
+        ],
+    }
+
+
+def _recorded_scenario_matches(recorded: Mapping[str, Any], config: DevelopmentConfig) -> bool:
+    comparable = {key: value for key, value in recorded.items() if key != "content"}
+    return comparable == config.scenario()
 
 
 def _runtime(
@@ -318,7 +332,7 @@ def run_development_game(
     if replay is not None and (
         replay.game_id != config.game_id
         or replay.seed != config.seed
-        or replay.scenario != config.scenario()
+        or not _recorded_scenario_matches(replay.scenario, config)
     ):
         raise ReplayMismatch("development replay config does not match the recorded scenario")
     runtime, _rules, recorder, oracle, playback = _runtime(config, policies, replay, bundle)
@@ -398,6 +412,8 @@ def run_development_game(
         error_message = f"{type(error).__name__}: {error}"
         outcome = {"status": status, "error": error_message}
 
+    scenario = config.scenario()
+    scenario["content"] = _content_manifest(bundle)
     trace = TraceDocument(
         game_id=config.game_id,
         rules_version=runtime.rules_version,
@@ -407,7 +423,7 @@ def run_development_game(
         records=recorder.ordered(),
         final_state=runtime.state.snapshot(),
         outcome=outcome,
-        scenario=config.scenario(),
+        scenario=scenario,
     )
     if replay is not None:
         assert playback is not None
