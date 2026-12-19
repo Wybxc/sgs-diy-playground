@@ -40,6 +40,7 @@ class PolicyDecisionRationale:
     choice_kind: str
     selected_kind: str
     selected_handle: str | None
+    selected_label: str | None
     covered: bool
     sources: tuple[str, ...]
     fallback: str | None
@@ -51,6 +52,7 @@ class PolicyDecisionRationale:
             "choice_kind": self.choice_kind,
             "selected_kind": self.selected_kind,
             "selected_handle": self.selected_handle,
+            "selected_label": self.selected_label,
             "covered": self.covered,
             "sources": list(self.sources),
             "fallback": self.fallback,
@@ -146,6 +148,28 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
     @property
     def contributions(self) -> tuple[CognitionContribution, ...]:
         return self._engine.contributions
+
+    @staticmethod
+    def _selection_label(choice: ChoiceView, selection: Selection) -> str | None:
+        labels: dict[str, str] = {}
+
+        def collect(view: ChoiceView) -> None:
+            labels.update({option.handle: option.label for option in view.options})
+            for child in view.children:
+                collect(child)
+
+        collect(choice)
+        selected: list[str] = []
+
+        def visit(part: Selection) -> None:
+            if part.handle is not None and part.handle in labels:
+                selected.append(labels[part.handle])
+            for item in part.items:
+                visit(item)
+
+        visit(selection)
+        unique = tuple(dict.fromkeys(selected))
+        return " + ".join(unique) if unique else None
 
     def _assess_score(self, query: Any) -> float:
         context = self._active_context
@@ -293,6 +317,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 choice_kind=choice.kind,
                 selected_kind=selection.kind,
                 selected_handle=selection.handle,
+                selected_label=self._selection_label(choice, selection),
                 covered=bool(self._used_sources),
                 sources=tuple(sorted(self._used_sources)),
                 fallback=fallback,

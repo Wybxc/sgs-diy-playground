@@ -170,6 +170,50 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
             run["policy_telemetry"]["instances_with_telemetry"] >= 0 for run in variant["runs"]
         )
         assert variant["trace_analysis"]["win_rates"]["by_role"]
+    for name in ("cognitive", "ablated", "belief", "belief_no_behavior"):
+        telemetry = report["variants"][name]["aggregate"]["policy_telemetry"]
+        links = telemetry["trace_decision_links"]
+        assert links["linked_decisions"] == telemetry["total_decisions"]
+        assert links["missing_trace_records"] == 0
+        assert links["trace_decisions_without_rationale"] == 0
+        assert links["selection_mismatches"] == 0
+        assert telemetry["rationale_groups"]
+    cognitive_run = cognitive["runs"][0]
+    run_telemetry = cognitive_run["policy_telemetry"]
+    assert "decision_rationale_samples" not in run_telemetry
+    rationales = cognitive["rationale_samples"]
+    assert rationales
+    assert cognitive["rationale_samples_omitted"] == (
+        cognitive["aggregate"]["policy_telemetry"]["total_decisions"] - len(rationales)
+    )
+    assert all(
+        item["trace"] is not None
+        and item["trace"]["matches_policy_selection"] is True
+        and item["trace"]["accepted"] is True
+        for item in rationales
+    )
+    assert all(
+        item["trace"]["locator"]["decision_id"] == item["decision_id"]
+        and item["trace"]["locator"]["game_id"] in {run["game_id"] for run in cognitive["runs"]}
+        and item["trace"]["locator"]["seed"] in {run["seed"] for run in cognitive["runs"]}
+        and item["trace"]["locator"]["seq"] > 0
+        for item in rationales
+    )
+    assert {
+        "game_id",
+        "seed",
+        "seq",
+        "event_id",
+        "decision_id",
+        "invocation_id",
+        "resolution_id",
+        "rule_effect_id",
+    } <= set(rationales[0]["trace"]["locator"])
+    uniform_links = report["variants"]["uniform"]["runs"][0]["policy_telemetry"][
+        "trace_decision_links"
+    ]
+    assert uniform_links["trace_decisions"] > 0
+    assert uniform_links["telemetry_decisions"] == 0 and uniform_links["linked_decisions"] == 0
     invalid = report["variants"]["invalid"]
     assert invalid["aggregate"]["status_counts"] == {"invalid-policy": 2}
     assert invalid["aggregate"]["failed_runs"] == 2
@@ -204,6 +248,9 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     assert markdown == render_policy_experiment_markdown(report)
     assert "策略对照开发实验" in markdown
     assert "策略版本、合法性与覆盖率" in markdown
+    assert "策略决策理由与证据定位" in markdown
+    assert "已关联 telemetry/轨迹决策" in markdown
+    assert "定位样例" in markdown
     assert "capped" in markdown
     assert "重放验证" in markdown
     assert json.loads(json.dumps(report, ensure_ascii=False)) == report

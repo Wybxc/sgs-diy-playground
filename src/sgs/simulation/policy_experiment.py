@@ -15,7 +15,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from sgs.contracts.choice import ChoiceView, Selection
 from sgs.contracts.ids import PlayerId, SkillId
+from sgs.contracts.trace import TraceDocument
 from sgs.rules.identity import Role
 from sgs.rules.sdk import ContentBundle
 from sgs.simulation.development_diagnostics import SkillMode, analyze_trace
@@ -25,11 +27,23 @@ from sgs.simulation.production import (
     PolicyFactory,
     run_development_game,
 )
-from sgs.simulation.trace_report import analyze_traces
+from sgs.simulation.trace_report import analyze_traces, locate_decision
 from sgs.trace.serde import document_to_json
 
 POLICY_EXPERIMENT_SCHEMA = "sgs.policy-experiment/1"
 _SUCCESS_STATUSES = frozenset({"capped", "development-terminal"})
+
+
+def _rationale_group_sort_key(
+    group: Mapping[str, Any],
+) -> tuple[int, str, bool, tuple[str, ...], str]:
+    return (
+        -int(group["count"]),
+        str(group["context"]),
+        bool(group["covered"]),
+        tuple(str(source) for source in group["sources"]),
+        str(group["fallback"]),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,12 +113,39 @@ def _skill_summary(document: Any, expected_skills: Mapping[str, SkillMode]) -> d
     return {"status": "observed", "skills": summary}
 
 
-def _telemetry_summary(policies: Mapping[PlayerId, Any]) -> dict[str, Any]:
-    observations: list[Any] = []
-    for policy in policies.values():
+def _trace_selected_label(choice: ChoiceView, selection: Selection | None) -> str | None:
+    if selection is None:
+        return None
+    labels: dict[str, str] = {}
+
+    def collect(view: ChoiceView) -> None:
+        labels.update({option.handle: option.label for option in view.options})
+        for child in view.children:
+            collect(child)
+
+    collect(choice)
+    selected: list[str] = []
+
+    def visit(part: Selection) -> None:
+        if part.handle is not None and part.handle in labels:
+            selected.append(labels[part.handle])
+        for item in part.items:
+            visit(item)
+
+    visit(selection)
+    unique = tuple(dict.fromkeys(selected))
+    return " + ".join(unique) if unique else None
+
+
+def _telemetry_summary(
+    policies: Mapping[PlayerId, Any],
+    document: TraceDocument | None = None,
+) -> dict[str, Any]:
+    observations: list[tuple[PlayerId, Any]] = []
+    for player, policy in policies.items():
         telemetry = getattr(policy, "telemetry", None)
         if telemetry is not None and hasattr(telemetry, "total_decisions"):
-            observations.append(telemetry)
+            observations.append((player, telemetry))
     if not observations:
         return {
             "policy_instances": len(policies),
@@ -114,15 +155,113 @@ def _telemetry_summary(policies: Mapping[PlayerId, Any]) -> dict[str, Any]:
             "uncovered_rate": None,
             "fallback_counts": {},
             "source_counts": {},
+            "rationale_groups": [],
+            "trace_decision_links": {
+                "trace_decisions": 0 if document is None else len(document.decisions),
+                "telemetry_decisions": 0,
+                "linked_decisions": 0,
+                "missing_trace_records": 0,
+                "trace_decisions_without_rationale": 0,
+                "selection_mismatches": 0,
+            },
+            "decision_rationale_samples": [],
         }
-    total = sum(item.total_decisions for item in observations)
-    covered = sum(item.covered_decisions for item in observations)
+    total = sum(item.total_decisions for _player, item in observations)
+    covered = sum(item.covered_decisions for _player, item in observations)
     fallbacks: Counter[str] = Counter()
     sources: Counter[str] = Counter()
-    for item in observations:
+    for _player, item in observations:
         fallbacks.update(item.fallback_counts)
         for decision in item.decisions:
             sources.update(decision.sources)
+    trace_records = () if document is None else document.decisions
+    trace_by_id = {int(record.decision_id): record for record in trace_records}
+    linked_ids: set[int] = set()
+    missing_trace_records = 0
+    selection_mismatches = 0
+    representative_entries: dict[
+        tuple[str, bool, tuple[str, ...], str | None],
+        dict[str, Any],
+    ] = {}
+    grouped: dict[
+        tuple[str, bool, tuple[str, ...], str | None],
+        tuple[int, Counter[str]],
+    ] = {}
+    for player, item in observations:
+        for rationale in item.decisions:
+            record = trace_by_id.get(int(rationale.decision_id))
+            trace_entry: dict[str, Any] | None = None
+            if record is not None and document is not None and int(record.player) == int(player):
+                linked_ids.add(int(rationale.decision_id))
+                trace_label = _trace_selected_label(record.view, record.selected)
+                matches = rationale.selected_label == trace_label
+                if not matches:
+                    selection_mismatches += 1
+                trace_entry = {
+                    "locator": locate_decision(document, record).to_dict(),
+                    "accepted": record.accepted,
+                    "context": record.context,
+                    "source_skill": (
+                        None if record.source_skill is None else str(record.source_skill)
+                    ),
+                    "selected_label": trace_label,
+                    "matches_policy_selection": matches,
+                }
+            else:
+                missing_trace_records += 1
+            key = (
+                rationale.context,
+                bool(rationale.covered),
+                tuple(rationale.sources),
+                rationale.fallback,
+            )
+            if key not in representative_entries:
+                representative_entries[key] = {
+                    "player": int(player),
+                    "decision_id": int(rationale.decision_id),
+                    "context": rationale.context,
+                    "choice_kind": rationale.choice_kind,
+                    "selected_kind": rationale.selected_kind,
+                    "selected_handle": rationale.selected_handle,
+                    "policy_selected_label": rationale.selected_label,
+                    "covered": rationale.covered,
+                    "sources": list(rationale.sources),
+                    "fallback": rationale.fallback,
+                    "trace": trace_entry,
+                }
+            if key not in grouped:
+                grouped[key] = (0, Counter())
+            count, label_counts = grouped[key]
+            if rationale.selected_label is not None:
+                label_counts[rationale.selected_label] += 1
+            grouped[key] = (count + 1, label_counts)
+    rationale_samples = sorted(
+        representative_entries.values(),
+        key=lambda entry: (entry["decision_id"], entry["player"]),
+    )
+    linkable_players = {int(player) for player, _item in observations}
+    trace_decisions_without_rationale = sum(
+        1
+        for record in trace_records
+        if int(record.player) in linkable_players and int(record.decision_id) not in linked_ids
+    )
+    rationale_groups: list[dict[str, Any]] = [
+        {
+            "context": key[0],
+            "covered": key[1],
+            "sources": list(key[2]),
+            "fallback": key[3],
+            "count": count,
+            "selected_labels": [
+                {"label": label, "count": label_count}
+                for label, label_count in sorted(
+                    label_counts.items(), key=lambda item: (-item[1], item[0])
+                )
+            ],
+        }
+        for key, (count, label_counts) in grouped.items()
+    ]
+    rationale_groups.sort(key=_rationale_group_sort_key)
     return {
         "policy_instances": len(policies),
         "instances_with_telemetry": len(observations),
@@ -131,6 +270,16 @@ def _telemetry_summary(policies: Mapping[PlayerId, Any]) -> dict[str, Any]:
         "uncovered_rate": (total - covered) / total if total else None,
         "fallback_counts": dict(sorted(fallbacks.items())),
         "source_counts": dict(sorted(sources.items())),
+        "rationale_groups": rationale_groups,
+        "trace_decision_links": {
+            "trace_decisions": len(trace_records),
+            "telemetry_decisions": total,
+            "linked_decisions": len(linked_ids),
+            "missing_trace_records": missing_trace_records,
+            "trace_decisions_without_rationale": trace_decisions_without_rationale,
+            "selection_mismatches": selection_mismatches,
+        },
+        "decision_rationale_samples": rationale_samples,
     }
 
 
@@ -145,6 +294,11 @@ def _aggregate_entries(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     telemetry_totals: Counter[str] = Counter()
     telemetry_sources: Counter[str] = Counter()
     telemetry_fallbacks: Counter[str] = Counter()
+    telemetry_links: Counter[str] = Counter()
+    telemetry_groups: dict[
+        tuple[str, bool, tuple[str, ...], str | None],
+        tuple[int, Counter[str]],
+    ] = {}
     telemetry_instances = 0
     for entry in entries:
         telemetry = entry["policy_telemetry"]
@@ -155,6 +309,25 @@ def _aggregate_entries(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                 telemetry_totals["covered_decisions"] += telemetry["covered_decisions"]
             telemetry_sources.update(telemetry["source_counts"])
             telemetry_fallbacks.update(telemetry["fallback_counts"])
+            telemetry_links.update(telemetry.get("trace_decision_links", {}))
+            for group in telemetry.get("rationale_groups", []):
+                key = (
+                    str(group["context"]),
+                    bool(group["covered"]),
+                    tuple(group["sources"]),
+                    group["fallback"],
+                )
+                previous_count, labels = telemetry_groups.get(key, (0, Counter()))
+                labels.update(
+                    {
+                        str(item["label"]): int(item["count"])
+                        for item in group.get("selected_labels", [])
+                    }
+                )
+                telemetry_groups[key] = (
+                    previous_count + int(group["count"]),
+                    labels,
+                )
     total_decisions = telemetry_totals.get("total_decisions", 0)
     covered_decisions = telemetry_totals.get("covered_decisions", 0)
     progress = {
@@ -172,6 +345,23 @@ def _aggregate_entries(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     }
     accepted = sum(int(entry["legality"]["accepted_decisions"]) for entry in entries)
     rejected = sum(int(entry["legality"]["rejected_decisions"]) for entry in entries)
+    rationale_groups: list[dict[str, Any]] = [
+        {
+            "context": key[0],
+            "covered": key[1],
+            "sources": list(key[2]),
+            "fallback": key[3],
+            "count": count,
+            "selected_labels": [
+                {"label": label, "count": label_count}
+                for label, label_count in sorted(
+                    labels.items(), key=lambda item: (-item[1], item[0])
+                )
+            ],
+        }
+        for key, (count, labels) in telemetry_groups.items()
+    ]
+    rationale_groups.sort(key=_rationale_group_sort_key)
     return {
         "status_counts": dict(sorted(statuses.items())),
         "runs": len(entries),
@@ -197,6 +387,8 @@ def _aggregate_entries(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             ),
             "fallback_counts": dict(sorted(telemetry_fallbacks.items())),
             "source_counts": dict(sorted(telemetry_sources.items())),
+            "rationale_groups": rationale_groups,
+            "trace_decision_links": dict(sorted(telemetry_links.items())),
         },
     }
 
@@ -349,6 +541,10 @@ def run_policy_experiment(
         entries: list[dict[str, Any]] = []
         traces: dict[int, Any] = {}
         all_versions: set[str] = set()
+        variant_rationale_samples: dict[
+            tuple[str, bool, tuple[str, ...], str | None],
+            dict[str, Any],
+        ] = {}
         for seed in spec.seeds:
             config = DevelopmentConfig(
                 seed=seed,
@@ -377,6 +573,15 @@ def run_policy_experiment(
             decision_records = run.trace.decisions
             accepted = sum(1 for record in decision_records if record.accepted)
             rejected = len(decision_records) - accepted
+            telemetry_summary = _telemetry_summary(created, run.trace)
+            for sample in telemetry_summary.pop("decision_rationale_samples", []):
+                key = (
+                    str(sample["context"]),
+                    bool(sample["covered"]),
+                    tuple(sample["sources"]),
+                    sample["fallback"],
+                )
+                variant_rationale_samples.setdefault(key, sample)
             entries.append(
                 {
                     "seed": seed,
@@ -385,7 +590,7 @@ def run_policy_experiment(
                     "error": run.error,
                     "rules_version": run.trace.rules_version,
                     "policy_versions": dict(run.trace.policies),
-                    "policy_telemetry": _telemetry_summary(created),
+                    "policy_telemetry": telemetry_summary,
                     "legality": {
                         "accepted_decisions": accepted,
                         "rejected_decisions": rejected,
@@ -401,6 +606,10 @@ def run_policy_experiment(
             tuple(traces[seed] for seed in spec.seeds),
             expected_skills=expected or None,
         )
+        rationale_samples = sorted(
+            variant_rationale_samples.values(),
+            key=lambda sample: (int(sample["decision_id"]), int(sample["player"])),
+        )
         variant_reports[variant.name] = {
             "description": variant.description,
             "policy_versions_observed": sorted(all_versions),
@@ -410,6 +619,15 @@ def run_policy_experiment(
             "aggregate": _aggregate_entries(entries),
             "runs": entries,
             "trace_analysis": trace_analysis,
+            "rationale_samples": rationale_samples,
+            "rationale_samples_omitted": (
+                None
+                if all_versions == set()
+                else sum(
+                    int(entry["policy_telemetry"]["total_decisions"] or 0) for entry in entries
+                )
+                - len(rationale_samples)
+            ),
         }
     comparisons: dict[str, Any] = {}
     if baseline is not None:
@@ -501,7 +719,9 @@ def run_policy_experiment(
         "evidence_layers": {
             "rule_facts": "accepted decisions, rule trace records and settled outcomes",
             "policy_estimates": (
-                "policy_telemetry and cognition contribution sources are policy-side heuristics"
+                "policy_telemetry, rationale sources/fallback and decision links are "
+                "policy-side annotations; trace locators, selected labels and legality "
+                "are rule-trace facts joined only by decision_id"
             ),
             "descriptive_statistics": "trace-first metrics and paired fixed-seed differences",
             "hypotheses": (
@@ -560,6 +780,63 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
             f"{_fmt(coverage)} | "
             f"{_fmt(telemetry['uncovered_rate'])} | {telemetry['fallback_counts']} |"
         )
+    lines.extend(
+        [
+            "",
+            "## 策略决策理由与证据定位",
+            "",
+            "> 决策上下文、公开选择标签、合法性与轨迹定位符来自规则轨迹；"
+            "来源贡献、覆盖与 fallback 是策略侧标注，不能当作规则事实。",
+            "",
+        ]
+    )
+    for name, variant in report["variants"].items():
+        telemetry = variant["aggregate"]["policy_telemetry"]
+        groups = telemetry.get("rationale_groups", [])
+        if not groups and not telemetry.get("trace_decision_links"):
+            continue
+        links = telemetry.get("trace_decision_links", {})
+        lines.extend(
+            [
+                f"### `{name}`",
+                "",
+                f"- 已关联 telemetry/轨迹决策：{links.get('linked_decisions', 0)}/"
+                f"{links.get('telemetry_decisions', 0)}；缺失轨迹记录 "
+                f"{links.get('missing_trace_records', 0)}，轨迹决策无理由 "
+                f"{links.get('trace_decisions_without_rationale', 0)}，选择标签不一致 "
+                f"{links.get('selection_mismatches', 0)}。",
+                "",
+                "| 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 常见实际选择（标签×次数） |",
+                "| --- | --- | --- | --- | ---: | --- |",
+            ]
+        )
+        for group in groups[:10]:
+            sources = ", ".join(f"`{source}`" for source in group["sources"]) or "无"
+            fallback = group["fallback"] or "无"
+            labels = "；".join(
+                f"{item['label']}×{item['count']}" for item in group["selected_labels"][:3]
+            )
+            lines.append(
+                f"| `{group['context']}` | {group['covered']} | {sources} | "
+                f"{fallback} | {group['count']} | {labels or '—'} |"
+            )
+        samples = [
+            item for item in variant.get("rationale_samples", []) if item.get("trace") is not None
+        ][:3]
+        if samples:
+            lines.extend(["", "- 策略轨迹定位样例："])
+            for sample in samples:
+                trace = sample["trace"]
+                locator = trace["locator"]
+                sources = ", ".join(f"`{source}`" for source in sample["sources"]) or "无"
+                lines.append(
+                    f"  - 种子 `{locator['seed']}`，玩家 {sample['player']}，decision "
+                    f"`{locator['decision_id']}`，seq `{locator['seq']}`，event "
+                    f"`{locator['event_id']}`，invocation `{locator['invocation_id']}`；"
+                    f"`{sample['context']}` 选择「{trace['selected_label'] or '无'}」；"
+                    f"来源 {sources}；fallback {sample['fallback'] or '无'}。"
+                )
+        lines.append("")
     lines.extend(
         [
             "",
