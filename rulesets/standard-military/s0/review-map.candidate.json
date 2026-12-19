@@ -415,21 +415,43 @@
     {
       "id": "review.card.fire-attack",
       "obligation": "card-rule:火攻",
-      "constraint": "火攻 revalidates that its target remains living after the nested nullification window; death or terminal closure returns UNAVAILABLE without revealing, discarding or damaging, distinct from an alive target whose hand was emptied by nullification exchange (NO_CARD).",
-      "source_locator": "bahamut-2018.3-16 sn=118 O；sn=122 火攻；sn=112 逐步檢查可執行操作",
+      "constraint": "火攻 revalidates live participants after its nested nullification window, after the public reveal event before requesting a matching-suit discard, and after that discard event before fire damage; death or terminal closure stops later operations with UNAVAILABLE while preserving already completed reveal/discard facts, distinct from an alive target whose hand was emptied during nullification (NO_CARD).",
+      "source_locator": "bahamut-2018.3-16 sn=118 O；sn=122 火攻；sn=117 生效前／生效時；sn=112 逐步檢查可執行操作",
       "implementation": [
         "sgs.rules.standard_military.tricks:FireAttackUsePlan.resolve"
       ],
       "evidence_tests": [
         "tests/test_rule_post_nullification_revalidation.py::test_fire_attack_reports_unavailable_when_target_dies_during_nullification",
+        "tests/test_rule_post_nullification_revalidation.py::test_fire_attack_does_not_ask_discard_or_damage_after_target_dies_on_reveal",
+        "tests/test_rule_post_nullification_revalidation.py::test_fire_attack_skips_damage_if_target_dies_while_discard_settles",
         "tests/test_standard_military_tricks.py::test_fire_attack_reports_no_card_when_failed_nullification_emptied_target_hand",
         "tests/test_standard_military_tricks.py::test_fire_attack_reveals_target_card_and_discards_same_suit_for_fire_damage"
       ],
       "status": "fixed_deviation",
-      "note": "火攻 previously fell through to an empty-hand outcome or dead-target choice when the target died during nullification. It now checks live participation and terminal closure first, returning UNAVAILABLE without any reveal, discard or damage decision; the alive-but-emptied NO_CARD path is preserved.",
+      "note": "火攻 previously fell through to an empty-hand outcome or dead-target choice when the target died during nullification, then still requested a matching-suit discard after a trigger killed the target on reveal, and still requested fire damage if a trigger killed the target while the matching discard settled. Each step now revalidates live participants and terminal closure before the next operation; completed reveal/discard observations remain factual and the alive-but-emptied NO_CARD path is preserved.",
       "remaining": [
-        "Target hand changes caused by arbitrary skills between reveal and matching-suit discard are only validated at the existing card-ownership checks.",
-        "Formal fire-damage timing and generalized target-mutation rules remain candidate obligations."
+        "Arbitrary skills changing the user's hand between reveal and discard choice are validated only when the chosen card is committed; formal fire-damage timing and generalized target-mutation rules remain candidate obligations."
+      ]
+    },
+    {
+      "id": "review.card.insight",
+      "obligation": "card-rule:无中生有",
+      "constraint": "After 无中生有's nested nullification window ends uncanceled, the production path revalidates that its user is still alive and settlement is open before drawing; if the user died during nullification, no draw is requested, the outcome is UNAVAILABLE, and the trick settles to discard in a nonterminal game. The actual draw occurs inside the target's CardEffect frame.",
+      "source_locator": "bahamut-2018.3-16 sn=117 生效前／生效時；sn=118 O 死亡後不再參與結算；sn=112 逐步檢查可執行操作",
+      "implementation": [
+        "sgs.rules.standard_military.tricks:InsightUsePlan.resolve",
+        "sgs.rules.domain.deck:draw_with_recycle"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_post_nullification_revalidation.py::test_insight_does_not_draw_for_user_killed_during_nested_nullification",
+        "tests/test_standard_military_tricks.py::test_insight_without_nullification_holders_draws_real_top_two_and_discards",
+        "tests/test_standard_military_tricks.py::test_single_physical_nullify_cancels_insight_and_records_private_choice"
+      ],
+      "status": "fixed_deviation",
+      "note": "无中生有 previously checked only whether nullification canceled the effect, then unconditionally drew two cards for the original user even if nested effects had killed that user; the resulting dead-player draw raised RuleViolation instead of reporting an unavailable effect. It now revalidates terminal/survival state before drawing, reports UNAVAILABLE without drawing for a departed user, and retains the committed card cleanup path.",
+      "remaining": [
+        "Official draw-game terminal when draw and discard are both insufficient remains unimplemented and fails closed.",
+        "General effects that change the user or turn state during card movement after the draw are outside this narrow post-nullification check."
       ]
     },
     {

@@ -1539,64 +1539,85 @@ class FireAttackUsePlan:
                         revealed_id,
                         reason="standard_military.tricks/Fire-Attack reveal",
                     )
-                    matching = tuple(
-                        card_id
-                        for card_id in state.hand(user)
-                        if state.cards[card_id].suit == revealed.suit
-                    )
-                    discarded: CardId | None = None
-                    damage: DamageOutcome | None = None
-                    status = TrickUseStatus.REVEALED
-                    if matching:
-                        discard_options = tuple(
-                            select_card_option(
-                                describe(state.cards[card_id]),
-                                card_id,
-                                state=state,
-                                card=card_id,
-                                observer=user,
-                                visibility="own",
-                                intent="discard",
-                            )
-                            for card_id in matching
-                        )
-                        chosen: CardId | None = await rules.context.choose(
+                    if (
+                        settlement_is_closed(rules.runtime)
+                        or not _is_living_positive(state, user)
+                        or not _is_living_positive(state, target)
+                    ):
+                        outcome = FireAttackUseOutcome(
+                            TrickUseStatus.UNAVAILABLE,
                             user,
-                            Optional(
-                                f"目标展示了{describe(revealed)}，是否弃置一张同花色的手牌？",
-                                Options("请选择要弃置的同花色手牌", discard_options),
-                            ),
-                            reason="standard_military.tricks/fire_attack_discard",
+                            (target,),
+                            settlement.committed,
+                            settlement.use,
+                            (effect,),
+                            nullifications=nullifications,
+                            revealed=revealed_id,
                         )
-                        if chosen is not None:
-                            if chosen not in matching or chosen not in state.hand(user):
-                                msg = (
-                                    "Fire Attack discard no longer selects a matching-suit "
-                                    "hand card"
+                    else:
+                        matching = tuple(
+                            card_id
+                            for card_id in state.hand(user)
+                            if state.cards[card_id].suit == revealed.suit
+                        )
+                        discarded: CardId | None = None
+                        damage: DamageOutcome | None = None
+                        status = TrickUseStatus.REVEALED
+                        if matching:
+                            discard_options = tuple(
+                                select_card_option(
+                                    describe(state.cards[card_id]),
+                                    card_id,
+                                    state=state,
+                                    card=card_id,
+                                    observer=user,
+                                    visibility="own",
+                                    intent="discard",
                                 )
-                                raise rules.violation(msg)
-                            discarded = chosen
-                            await rules._discard(
-                                chosen,
+                                for card_id in matching
+                            )
+                            chosen: CardId | None = await rules.context.choose(
                                 user,
-                                summary="Fire Attack discarded matching-suit card",
+                                Optional(
+                                    f"目标展示了{describe(revealed)}，是否弃置一张同花色的手牌？",
+                                    Options("请选择要弃置的同花色手牌", discard_options),
+                                ),
+                                reason="standard_military.tricks/fire_attack_discard",
                             )
-                            damage = await rules._deal_production_damage(
-                                user, target, 1, nature=DamageNature.FIRE, card=self.card
-                            )
-                            status = TrickUseStatus.DAMAGED
-                    outcome = FireAttackUseOutcome(
-                        status,
-                        user,
-                        (target,),
-                        settlement.committed,
-                        settlement.use,
-                        (effect,),
-                        nullifications=nullifications,
-                        revealed=revealed_id,
-                        discarded=discarded,
-                        damage=damage,
-                    )
+                            if chosen is not None:
+                                if chosen not in matching or chosen not in state.hand(user):
+                                    msg = (
+                                        "Fire Attack discard no longer selects a matching-suit "
+                                        "hand card"
+                                    )
+                                    raise rules.violation(msg)
+                                discarded = chosen
+                                await rules._discard(
+                                    chosen,
+                                    user,
+                                    summary="Fire Attack discarded matching-suit card",
+                                )
+                                if settlement_is_closed(rules.runtime) or not _is_living_positive(
+                                    state, target
+                                ):
+                                    status = TrickUseStatus.UNAVAILABLE
+                                else:
+                                    damage = await rules._deal_production_damage(
+                                        user, target, 1, nature=DamageNature.FIRE, card=self.card
+                                    )
+                                    status = TrickUseStatus.DAMAGED
+                        outcome = FireAttackUseOutcome(
+                            status,
+                            user,
+                            (target,),
+                            settlement.committed,
+                            settlement.use,
+                            (effect,),
+                            nullifications=nullifications,
+                            revealed=revealed_id,
+                            discarded=discarded,
+                            damage=damage,
+                        )
         await rules._discard(self.card, user, summary="Fire Attack resolved; settled to discard")
         return outcome
 
@@ -2618,8 +2639,19 @@ class InsightUsePlan:
         rules = self.rules
         request = self.request
         user = request.user
+        drawn: tuple[CardId, ...] = ()
         with settlement.effect(target=user) as effect:
             canceled, nullifications = await resolve_nullification(rules, effect)
+            if (
+                not canceled
+                and not settlement_is_closed(rules.runtime)
+                and _is_living_positive(rules._state, user)
+            ):
+                drawn = await rules.context.draw_with_recycle(
+                    user,
+                    INSIGHT_DRAW,
+                    reason="standard_military.tricks/Insight draws two",
+                )
         if canceled:
             await rules._discard(self.card, user, summary="Insight canceled; settled to discard")
             return TrickUseOutcome(
@@ -2631,14 +2663,9 @@ class InsightUsePlan:
                 effects=(effect,),
                 nullifications=nullifications,
             )
-        drawn = await rules.context.draw_with_recycle(
-            user,
-            INSIGHT_DRAW,
-            reason="standard_military.tricks/Insight draws two",
-        )
         await rules._discard(self.card, user, summary="Insight resolved; settled to discard")
         return TrickUseOutcome(
-            TrickUseStatus.DRAWN,
+            TrickUseStatus.DRAWN if drawn else TrickUseStatus.UNAVAILABLE,
             user,
             (user,),
             settlement.committed,
