@@ -172,7 +172,52 @@
       "remaining": [
         "When draw+discard are both insufficient, the historical rule ends the game in a draw; the production slice fails closed with RuleViolation because no formal draw terminal outcome is implemented.",
         "The non-admitted simulation prototype still has its own draw helpers and is outside this production audit."
-      ]
+      ],
+      "independent_expectations": [
+        {
+          "id": "E1",
+          "statement": "When the draw pile is nonempty but short and draw+discard supply the request, the existing draw-pile prefix stays unchanged and the randomized discard is appended below it rather than mixed into that prefix."
+        },
+        {
+          "id": "E2",
+          "statement": "When the draw pile is empty and discard can supply the request, the discard is randomized into a new draw pile and the requested top cards are drawn from that permutation."
+        },
+        {
+          "id": "E3",
+          "statement": "When draw+discard cannot supply the request, the operation fails without moving cards, rerandomizing, or emitting draw facts; the source's draw-terminal outcome is not invented by this slice."
+        },
+        {
+          "id": "E4",
+          "statement": "Every production refill consumer shares this operation; cards are conserved across draw pile, discard, and hand, and dead players cannot draw or obtain a draw action."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "M1",
+          "mutation": "shuffle the existing draw-pile prefix together with the discard pile",
+          "violates": ["E1"]
+        },
+        {
+          "id": "M2",
+          "mutation": "draw only from the current pile and reject a refillable request",
+          "violates": ["E2", "E4"]
+        },
+        {
+          "id": "M3",
+          "mutation": "partially move available cards before reporting an insufficient pile",
+          "violates": ["E3"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_draw_refill_evidence.py",
+        "oracle": "test-local source-constraint checker using set/order conservation and recorded shuffle streams, independent of production refill code",
+        "counterfactual_witnesses": ["shuffle_combined", "no_recycle", "partial_then_fail"],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     },
     {
       "id": "review.card-use-window",

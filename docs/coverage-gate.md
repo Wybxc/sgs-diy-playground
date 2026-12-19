@@ -8,6 +8,7 @@
 - 候选台账 `rulesets/standard-military/s0/coverage.candidate.json` 有 0 条覆盖声明。夹具中的四个真实武将类、57 张真实牌面副本和可重放对局都不计入正式覆盖。
 - `uv run sgs-gate` 当前输出 `status: blocked`、退出码 1：130 个 `MISSING_COVERAGE` 与 `RULESET_NOT_FROZEN`。`mode`、`timing`、`modifier`、`counter` 的**候选义务清单**已经存在，所以不再报告类别缺失；但候选文本与当前切片机制没有正式运行时实现证据，仍全部未覆盖。
 - 因此 S0.6 是“门禁机制已落地、真实规则尚未通过”，不是 S0.6 或 MVP 完成。
+- 2026-12-19 的 `review.draw-refill` 候选证据试点（独立约束检查、反事实变异见证与真实摸牌路径测试）只记录为可复核候选证据，仍不加入台账；门禁保持 `blocked`、`required=130`、`covered=0`。
 
 ## 判定规则
 
