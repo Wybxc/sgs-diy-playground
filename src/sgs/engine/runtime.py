@@ -719,7 +719,8 @@ class GameRuntime:
             actor=player,
             source_skill=source_skill,
         )
-        if self.stop_requested():
+        member = self.state.players.get(player)
+        if self.stop_requested() or member is None or not member.alive:
             return cards
         await self.dispatch(
             DRAW_EVENT,
