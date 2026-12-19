@@ -2049,6 +2049,92 @@
           "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
         }
       }
+    },
+    {
+      "id": "review.chain-evidence",
+      "obligation": "timing:attribute-and-linked-chain",
+      "constraint": "Elemental damage checks the primary victim's live chained state at HP deduction after the editable before-window and clears that victim's chain mark before HP deduction. After the primary damage settlement ends, remaining chained participants captured at that trigger time receive one non-recursive follow-up each in current-turn-player seat order, with the triggering source/nature/card/skill attribution and the primary victim's actual HP reduction; participants clear their own marks before HP deduction, while characters chained only during follow-up reactions retain their new marks. Normal damage and prevented elemental damage neither propagate nor clear chain marks.",
+      "source_locator": "bahamut-2018.3-16 sn=118 H/J 與 sn=120 脚注 31；sn=112 一.2(2)",
+      "implementation": [
+        "sgs.rules.standard_military.play:resolve_standard_military_damage",
+        "sgs.rules.standard_military.play:_chained_follow_up_order",
+        "sgs.rules.standard_military.play:_leave_chain_before_elemental_deduction"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_chain_evidence.py::test_production_chain_semantics_match_independent_source_constraints",
+        "tests/test_s0_chain_evidence.py::test_counterfactual_chain_mutations_are_rejected_by_same_oracles",
+        "tests/test_rule_chain_semantics.py::test_chain_uses_turn_order_and_resets_before_dying_or_after_windows",
+        "tests/test_rule_chain_semantics.py::test_chain_does_not_clear_a_player_chained_by_a_later_triggered_effect",
+        "tests/test_rule_chain_semantics.py::test_chain_uses_target_state_changed_to_chained_during_before_window",
+        "tests/test_rule_chain_semantics.py::test_chain_does_not_trigger_if_target_is_unchained_during_before_window"
+      ],
+      "status": "pass_narrow",
+      "note": "The independent evidence module derives expected participant order from seat order, the current-turn anchor and trigger-time membership without calling production chain helpers. Through real BasicCardRules damage resolution it checks a five-seat lethal fire scenario with amount 3 against 1 HP: P2 clears its mark before dying, the after-primary window completes before follow-ups start, P4/P5/P1/P3 resolve sequentially with actual reduction 1 rather than finalized amount 3, source/fire/card/skill attribution is identical to the primary damage, captured participants clear their marks after their before-window and P6 chained only during P4's dying window keeps its new mark. Separate before-window gain/loss cases verify eligibility is read at HP deduction, and normal/prevented cases verify no propagation or mark clearing. Counterfactual observations reject snapshot eligibility, early/reordered/nested propagation, stale marks, overkill-value propagation, lost causality and spurious normal/prevented chaining.",
+      "remaining": [
+        "The primary target's source_effect identity is not copied to follow-up events; formal per-target effect identity for chained damage remains open.",
+        "This narrow oracle does not freeze arbitrary dynamic changes to chain participants during nested reactions beyond the tested capture-time boundary, nor every skill/armor interaction with elemental damage.",
+        "The historical baseline and candidate manifests remain unfrozen; this narrow pass does not admit the whole attribute-and-linked-chain obligation."
+      ],
+      "independent_expectations": [
+        {
+          "id": "CE1",
+          "statement": "Live chain eligibility is read at HP deduction after the before-window: gaining chain state in that window enables propagation and loses it before HP deduction, while losing chain state there suppresses propagation and leaves unrelated chained characters marked."
+        },
+        {
+          "id": "CE2",
+          "statement": "Primary damage completes its before/dying/after windows before propagation begins; members chained by the trigger time are processed in living seat order starting at the current turn player, excluding the primary target, and follow-ups do not nest before the prior one finishes."
+        },
+        {
+          "id": "CE3",
+          "statement": "Each captured follow-up receives the primary victim's actual HP reduction (not an overkill finalized value), preserves the primary source/nature/card/skill attribution, clears its own chain mark before HP deduction, never recursively propagates, and a character chained only during a follow-up reaction retains its new mark."
+        },
+        {
+          "id": "CE4",
+          "statement": "Normal damage and elemental damage prevented in the before-window produce no chain follow-up and leave existing chain marks unchanged."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "CEM1",
+          "mutation": "capture chain eligibility only at damage entry or retain the primary victim's mark through dying",
+          "violates": ["CE1"]
+        },
+        {
+          "id": "CEM2",
+          "mutation": "propagate before the primary after-window or use a fixed/target-relative order instead of the turn-anchored trigger-time participant order",
+          "violates": ["CE2"]
+        },
+        {
+          "id": "CEM3",
+          "mutation": "propagate the finalized overkill amount, change source/nature between primary and follow-up, leave follow-up marks set, recurse, or clear a later-added chain mark",
+          "violates": ["CE3"]
+        },
+        {
+          "id": "CEM4",
+          "mutation": "propagate or clear chain marks for normal damage or for prevented elemental damage",
+          "violates": ["CE4"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_chain_evidence.py",
+        "oracle": "test-local seat-order/chain-membership/window-order/amount/causality checker using only observed production damage windows and outcomes, without calling production chain helpers",
+        "counterfactual_witnesses": [
+          "primary_mark_not_cleared_before_dying",
+          "wrong_turn_order",
+          "propagation_before_primary_settlement",
+          "overkill_value_propagated",
+          "causality_changed",
+          "recursive_propagation",
+          "late_chain_mark_cleared",
+          "before_window_eligibility_ignored",
+          "normal_or_prevented_propagates"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     }
   ],
   "open_issues": [
