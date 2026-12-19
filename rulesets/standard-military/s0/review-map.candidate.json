@@ -1,0 +1,534 @@
+{
+  "schema": "sgs.s0.shared-settlement-review-map/1",
+  "status": "candidate-review-only",
+  "baseline": "bahamut-2018.3-16",
+  "ruleset": "standard-military",
+  "formal_admission": false,
+  "coverage_gate_effect": "none",
+  "scope_note": "This file records narrow source checks, concrete fixes and remaining gaps for shared settlement paths. It is not a coverage ledger entry, does not freeze any manifest, and does not change the 0/130 candidate coverage count. A pass_narrow or fixed_deviation item proves only the listed constraint, never the whole candidate obligation.",
+  "status_definitions": {
+    "pass_narrow": "The listed narrow constraint is supported by the cited historical-baseline distillation and passing production-path tests; unspecified parts remain open.",
+    "fixed_deviation": "A concrete mismatch was reproduced, fixed in the shared production/domain path, and covered by a regression test.",
+    "deviation_open": "A concrete mismatch is known but not yet fixed.",
+    "implementation_missing": "The source-grounded behavior is not implemented in the production slice.",
+    "evidence_insufficient": "The current source review or test evidence does not establish the constraint yet; do not treat current behavior as verified.",
+    "version_ambiguous": "Primary-layer or historical text leaves an ordering/version choice unresolved; no adjudication is invented."
+  },
+  "sources": {
+    "sn=112": {
+      "layer": "primary-historical-rule-text",
+      "locator": "第二章 遊戲規則：一、結算的原則；專題二（操作牌堆不足）",
+      "distilled": [
+        "Inserted settlement completes before the interrupted flow resumes; multi-character resolution/response order runs from the current turn player in the historical counterclockwise direction, with the dead/left current-player anchor rule noted separately.",
+        "Operating X cards from the draw pile when the pile is short: if draw+discard is insufficient the game ends in a draw; if the draw pile is nonempty but short, all discard cards are placed in random order at the bottom without disturbing existing top cards; an empty draw pile is refilled by shuffling discard.",
+        "Skill/card/rule conflicts and loss-of-skill/death persistence are separate topics; the text does not make a numeric priority field the official order."
+      ]
+    },
+    "sn=117": {
+      "layer": "primary-historical-rule-text",
+      "locator": "專題四 合法使用牌：使用流程、目標清單與移動事件",
+      "distilled": [
+        "Card use pre-settlement builds an ordered target list; settlement processes each unresolved target with start/before-effect/effect/after-effect windows.",
+        "A response card's own use settlement completes before the outer timing resumes; conversion still identifies the consumed physical materials and their zone ownership.",
+        "Single-material converted cards inherit that material's suit/rank; multi-material converted cards leave suit/rank unresolved and only retain a color when all materials share it."
+      ]
+    },
+    "sn=118": {
+      "layer": "primary-historical-rule-text",
+      "locator": "H 傷害事件；J 扣減體力事件；N 瀕死事件；O 死亡事件",
+      "distilled": [
+        "Damage has before/after windows and several intermediate timings; all damage windows can still occur after source/target death unless a terminal game end aborts settlement.",
+        "An elemental-damage victim in chained state resets before HP deduction; if the damage is not chain-propagated and other chained characters remain, chain is triggered after that damage settlement ends. Chain victims do not recursively re-trigger chain.",
+        "Dying response windows start from the current turn player; after an actual response that does not leave dying, the next window restarts from that responder through the seat before the current turn player.",
+        "Death flow confirms identity before death-time skills, leave-field cleanup and killer rewards/penalties. A terminal victory at identity confirmation terminates all settlement and flow immediately; otherwise leave-field cleanup precedes non-self killer rewards/penalties."
+      ]
+    },
+    "sn=121": {
+      "layer": "primary-historical-rule-text",
+      "locator": "第五章 遊戲卡牌：一、基本牌",
+      "distilled": [
+        "杀/火杀/雷杀 share the logical card name 杀 while preserving printed/elemental information; Peach and Wine have distinct play-phase and dying uses.",
+        "Wine method 2 is self-only while dying; Peach method 2 can rescue the dying target."
+      ]
+    },
+    "sn=122": {
+      "layer": "primary-historical-rule-text",
+      "locator": "第五章 遊戲卡牌：二、錦囊牌",
+      "distilled": [
+        "Normal 无懈可击 is used before a trick takes effect on a target, targets that card, and cancels it; its own use flow is a trick use flow that can itself be nullified.",
+        "铁索连环 has one-target and two-target methods whose targets choose chain or reset; 五谷丰登 reveals one top-deck card per target at pre-settlement completion and remaining revealed cards are discarded after use settlement.",
+        "决斗 alternates Slash plays sequentially; each played Slash finishes before the other participant decides, rather than nesting."
+      ]
+    },
+    "sn=123": {
+      "layer": "primary-historical-rule-text",
+      "locator": "第五章 遊戲卡牌：三、裝備牌",
+      "distilled": [
+        "藤甲 modifies incoming fire damage before 白银狮子 caps that instance to 1; 白银狮子 also recovers 1 when lost.",
+        "青釭剑 invalidates the target's armor skills until one of four listed milestones, including prevention or determination of the final damage value for that target."
+      ]
+    }
+  },
+  "reviews": [
+    {
+      "id": "review.turn-phases",
+      "obligation": "timing:turn-phases",
+      "constraint": "Phase order and distinct phase-entry/exit windows, skip behavior and no-role turn attribution must come from the selected baseline rather than fixture convenience.",
+      "source_locator": "bahamut-2018.3-16 sn=115/sn=116 phase flow (not re-audited line-by-line in this pass)",
+      "implementation": [
+        "sgs.rules.standard_military.loop:run_game",
+        "sgs.rules.standard_military.phases:TurnPhaseRules"
+      ],
+      "evidence_tests": [
+        "tests/test_standard_military_turn_phases.py::test_run_game_full_turn_dispatches_phase_events_and_runs_phase_triggers",
+        "tests/test_standard_military_delayed_tricks.py::test_run_game_skips_indulgence_play_phase_and_dispatches_phase_skipped"
+      ],
+      "status": "evidence_insufficient",
+      "note": "Production tests verify the implemented six-phase scheduler and skip events, but this pass did not independently freeze every begin/end sub-window or no-role-turn rule.",
+      "remaining": [
+        "Line-by-line audit of phase sub-windows and skipped-phase begin/end timing.",
+        "No-role turn attribution and formal scheduler terminal rules remain candidate."
+      ]
+    },
+    {
+      "id": "review.delayed-tricks",
+      "obligation": "timing:delayed-trick-judgment",
+      "constraint": "Delayed tricks in the judgment area are resolved in reverse placement order; judgment reveal/discard, result modification, skip effects and lightning relocation must follow the baseline.",
+      "source_locator": "bahamut-2018.3-16 sn=118 G 判定事件；sn=122 閃電/樂不思蜀/兵糧寸斷",
+      "implementation": [
+        "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
+        "sgs.rules.standard_military.phases:TurnPhaseRules"
+      ],
+      "evidence_tests": [
+        "tests/test_standard_military_delayed_tricks.py::test_multiple_delayed_tricks_judge_in_reverse_placement_order",
+        "tests/test_standard_military_delayed_tricks.py::test_indulgence_judge_phase_non_heart_skips_play_and_heart_does_not",
+        "tests/test_standard_military_delayed_tricks.py::test_canceled_lightning_moves_to_next_legal_judge_zone_or_discards",
+        "tests/test_standard_military_delayed_tricks.py::test_judge_phase_failed_nullification_chain_judges_normally_and_records_chain"
+      ],
+      "status": "evidence_insufficient",
+      "note": "The production slice covers reverse order, result checks, skip and lightning movement, but judgment-result modification windows and multi-version interactions are not fully audited/frozen.",
+      "remaining": [
+        "Formal judgment modification windows and interaction with retrial skills.",
+        "Complete delayed-trick target/placement legality across expanded skills."
+      ]
+    },
+    {
+      "id": "review.draw-refill",
+      "obligation": "timing:draw-and-deck-recycle",
+      "constraint": "A short nonempty draw pile keeps existing top cards and receives a shuffled discard pile at the bottom; an empty draw pile is refilled by shuffling discard. Draw-phase, trick draws, recast and identity reward share this rule.",
+      "source_locator": "bahamut-2018.3-16 sn=112 專題二（操作牌堆不足）",
+      "implementation": [
+        "sgs.rules.domain.deck:ensure_draw_pile",
+        "sgs.rules.domain.deck:draw_with_recycle",
+        "sgs.rules.standard_military.tricks:InsightUsePlan",
+        "sgs.rules.standard_military.tricks:HarvestUsePlan",
+        "sgs.rules.standard_military.tricks:IronChainRecastPlan",
+        "sgs.rules.standard_military.identity:settle_identity_death"
+      ],
+      "evidence_tests": [
+        "tests/test_draw_pile_refill.py::test_refill_keeps_existing_top_and_places_only_shuffled_discard_below",
+        "tests/test_draw_pile_refill.py::test_empty_deck_shuffles_discard_and_replays_with_same_seed",
+        "tests/test_draw_pile_refill.py::test_insufficient_draw_and_discard_piles_fail_without_mutation",
+        "tests/test_standard_military_identity_rules.py::test_rebel_reward_uses_shared_refill_and_preserves_existing_top_cards",
+        "tests/test_standard_military_identity_rules.py::test_exhausted_draw_and_discard_piles_fail_rebel_reward_and_close_table",
+        "tests/test_standard_military_iron_chain.py::test_recast_iron_chain_refills_empty_draw_pile_from_discard"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously the draw phase recycled, identity reward used raw draw_cards, insight/harvest/recast rejected short piles, and short nonempty piles shuffled the existing top. All production entries now use the shared refill operation, preserving existing top cards and the seed-deterministic order.",
+      "remaining": [
+        "When draw+discard are both insufficient, the historical rule ends the game in a draw; the production slice fails closed with RuleViolation because no formal draw terminal outcome is implemented.",
+        "The non-admitted simulation prototype still has its own draw helpers and is outside this production audit."
+      ]
+    },
+    {
+      "id": "review.card-use-window",
+      "obligation": "timing:card-use-windows",
+      "constraint": "Use, play and discard are distinct operations; a committed card enters processing with a CardUse identity before effects settle, and a response use completes before the outer window resumes.",
+      "source_locator": "bahamut-2018.3-16 sn=117 使用流程／打出；sn=112 插入結算順序",
+      "implementation": [
+        "sgs.rules.domain.carduse:settle_card_use",
+        "sgs.rules.domain.carduse:open_committed_use",
+        "sgs.rules.standard_military.usage:use_card",
+        "sgs.rules.standard_military.tricks:resolve_nullification"
+      ],
+      "evidence_tests": [
+        "tests/test_card_use_executor.py::test_settle_card_use_opens_frame_and_identity_before_commit_events",
+        "tests/test_resolution.py::test_nested_nullification_forms_causal_resolution_chain_from_containing_actions",
+        "tests/test_standard_military_nullification.py::test_two_level_chain_cancels_the_wuxie_restores_draw_and_resolves_lifo"
+      ],
+      "status": "pass_narrow",
+      "note": "Narrow checks confirm distinct commit/use frames and response ordering for supported cards; target addition/removal and complete deferred-window timing are not claimed.",
+      "remaining": [
+        "Targets added, removed or changed during target windows are outside the current closed slice.",
+        "Separate start/end sub-windows for every card type are not modeled one-to-one."
+      ]
+    },
+    {
+      "id": "review.multi-target-and-insertion",
+      "obligation": "timing:inserted-and-multi-target",
+      "constraint": "Inserted settlement completes before the outer flow resumes; multi-character resolution follows the historical turn-anchored order, and terminal interruption does not continue later targets.",
+      "source_locator": "bahamut-2018.3-16 sn=112 一.2(1)(2)；sn=118 H",
+      "implementation": [
+        "sgs.rules.standard_military.play:resolve_standard_military_damage",
+        "sgs.rules.standard_military.tricks:resolve_area_response_trick",
+        "sgs.rules.standard_military.identity:confirm_identity_death"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_chain_semantics.py::test_chain_uses_turn_order_and_resets_before_dying_or_after_windows",
+        "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_remaining_area_trick_targets",
+        "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_chained_damage_propagation"
+      ],
+      "status": "fixed_deviation",
+      "note": "Linked elemental follow-up previously used target-relative seat order; it now anchors from the current turn player and stops on terminal closure while preserving already-completed insertion steps.",
+      "remaining": [
+        "Dynamic target-list edits (adding/removing/replacing targets through skills) are not implemented.",
+        "Current-turn player death during a chain event uses the seat after the recorded anchor for living participants; full historical dead-anchor bookkeeping is not separately tested."
+      ]
+    },
+    {
+      "id": "review.trigger-order",
+      "obligation": "timing:trigger-order",
+      "constraint": "Same-timing multi-skill order, source category priority and mandatory/optional behavior must match the chosen baseline rather than relying on an unspecified numeric priority.",
+      "source_locator": "bahamut-2018.3-16 sn=112 一.2(2)(3) and author notes on online query order",
+      "implementation": [
+        "sgs.rules.sdk.registry:RuleBook",
+        "sgs.rules.domain.skill:SkillContext"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_effects.py::test_qinggang_effect_ends_at_each_baseline_milestone_per_target"
+      ],
+      "status": "version_ambiguous",
+      "note": "The baseline distinguishes skill/equipment/card/rule categories and gives a turn order, while the engine currently orders same-timing participants by author-supplied numeric priority plus stable keys. The historical online note warns that some online nullification query order differs from the general rule. Full mapping is not frozen.",
+      "remaining": [
+        "Map same-timing priority rules to typed capability categories without turning author priority into an official rule claim.",
+        "Verify lock/mandatory skill ordering against the selected historical text case by case."
+      ]
+    },
+    {
+      "id": "review.dynamic-skill-membership",
+      "obligation": "timing:dynamic-skill-membership",
+      "constraint": "Losing a grant or source equipment does not retroactively erase an independent effect already produced; a removed grant is checked before execution; newly acquired memberships do not silently join an already-snapshotted window.",
+      "source_locator": "bahamut-2018.3-16 sn=112 效果分類／失去技能效果；sn=117/118 技能與裝備失去例子",
+      "implementation": [
+        "sgs.rules.domain.ruleeffects:RuleEffectLedger",
+        "sgs.rules.standard_military.capabilities:apply_qinggang_armor_disable",
+        "sgs.engine.runtime:GameRuntime"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_effects.py::test_qinggang_disable_persists_through_nested_evade_skill_and_survives_source_loss",
+        "tests/test_rule_effects.py::test_qinggang_effect_ends_at_each_baseline_milestone_per_target",
+        "tests/test_trigger_limits.py::test_limited_trigger_commit_charges_once_then_suppresses_until_turn_reset"
+      ],
+      "status": "pass_narrow",
+      "note": "The narrow persistence/lifecycle cases above are tested, including Qinggang surviving loss of its source card and grant checks before invocation.",
+      "remaining": [
+        "All dynamic trigger-window membership cases from the candidate obligation are not verified.",
+        "Granted marks on other players are not yet distinguished by source skill for death cleanup."
+      ]
+    },
+    {
+      "id": "review.damage-windows",
+      "obligation": "timing:damage-windows",
+      "constraint": "Damage proposal edits/prevention precede final amount determination; armor increments then caps apply to the finalized instance; damage.finalized follows final determination; damage.after is emitted after dying for nonterminal death but not after terminal victory.",
+      "source_locator": "bahamut-2018.3-16 sn=118 H/J/O；sn=123 藤甲/白銀獅子/青釭劍",
+      "implementation": [
+        "sgs.rules.domain.damage:deal_damage",
+        "sgs.rules.standard_military.play:resolve_standard_military_damage",
+        "sgs.rules.standard_military.play:_finalize_incoming_damage",
+        "sgs.rules.domain.context_profiles:settlement_is_closed"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_armor_order.py::test_silver_lion_cap_runs_after_general_before_window_increment",
+        "tests/test_rule_armor_order.py::test_disabled_armor_stays_disabled_through_finalization_then_revokes",
+        "tests/test_rule_armor_order.py::test_before_window_prevention_skips_armor_increment_and_chain_reset",
+        "tests/test_rule_chain_semantics.py::test_chain_uses_turn_order_and_resets_before_dying_or_after_windows",
+        "tests/test_rule_effects.py::test_qinggang_trace_and_revocation_at_damage_finalization_before_after_window"
+      ],
+      "status": "fixed_deviation",
+      "note": "Armor was previously applied before the general before-window, so a before-window increment could bypass 白银狮子's cap and Qinggang's finalization boundary. The finalizer now runs after that window and before damage.finalized; terminal identity victory prevents damage.after, while nonterminal death still reaches damage.after. DamageOutcome.requested retains the raw input amount.",
+      "remaining": [
+        "The ten intermediate historical damage timings are not represented one-to-one; tests only establish the listed narrow constraints.",
+        "Composition with future general skills that modify damage at specific intermediate timings remains to be audited."
+      ]
+    },
+    {
+      "id": "review.dying-order",
+      "obligation": "timing:dying-interruption",
+      "constraint": "Dying windows start at the current turn player in historical order; a committed rescue that leaves the target still dying restarts the next window from that responder; physical 桃 may rescue the target and only the dying player may use method-2 酒 on self.",
+      "source_locator": "bahamut-2018.3-16 sn=118 N；sn=121 桃/酒",
+      "implementation": [
+        "sgs.rules.standard_military.dying:resolve_basic_dying"
+      ],
+      "evidence_tests": [
+        "tests/test_standard_military_wine.py::test_dying_self_can_use_wine_method2_and_negative_health_needs_both_rescues",
+        "tests/test_production_skill_dying_profile.py::test_skill_caused_lethal_damage_uses_production_dying_profile_and_structured_rescue",
+        "tests/test_rule_dying_rescue_materials.py::test_two_material_converted_rescue_records_all_materials_and_causal_frames"
+      ],
+      "status": "pass_narrow",
+      "note": "Production rescue order, physical/self-wine and converted Peach responses are covered by existing and new tests; only narrow physical/Peach/Wine rescue is claimed.",
+      "remaining": [
+        "Rescue skills, dying-skill opportunities and the full separate enter/dying/after timings are not implemented.",
+        "Nested lethal damage during rescue windows is not comprehensively tested."
+      ]
+    },
+    {
+      "id": "review.rescue-materials",
+      "obligation": "timing:dying-interruption",
+      "constraint": "A rescue commitment records every consumed material and causal card-use/card-effect identity; zero-material converted responses must not be mistaken for a physical commitment.",
+      "source_locator": "bahamut-2018.3-16 sn=117 多實體牌虛擬牌資訊；project CommitCard contract requires a non-empty physical material tuple",
+      "implementation": [
+        "sgs.rules.standard_military.dying:resolve_basic_dying",
+        "sgs.rules.domain.dying:DyingRescue"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_dying_rescue_materials.py::test_two_material_converted_rescue_records_all_materials_and_causal_frames",
+        "tests/test_rule_dying_rescue_materials.py::test_zero_material_converted_rescue_fails_before_movement_or_decision",
+        "tests/test_rule_dying_rescue_materials.py::test_dying_rescue_rejects_duplicate_material_records"
+      ],
+      "status": "fixed_deviation",
+      "note": "Dying rescue previously retained only materials[0]. It now preserves card compatibility plus additional_materials and a full materials property; all materials move to discard and remain in the CardUse record. Multi-material offers are checked and causal frames are verified; zero-material converted offers fail explicitly before movement or decisions.",
+      "remaining": [
+        "Material-less virtual rescue generation is not part of the current physical/convertible CardRequest contract and is intentionally unsupported.",
+        "Similar first-material summary fields in nullification/duel outcome records remain a local observability gap even though the underlying CardUse retains all materials."
+      ]
+    },
+    {
+      "id": "review.death-terminal",
+      "obligation": "timing:death-and-terminal",
+      "constraint": "On death, identity confirmation and immediate victory check occur before death-time skills, leave-field cleanup and rewards/penalties. Terminal victory stops all further settlement; nonterminal death performs cleanup/rewards then resumes outer damage with damage.after.",
+      "source_locator": "bahamut-2018.3-16 sn=118 O 確認身份前／死亡時／離場前／死亡後；sn=112 插入結算",
+      "implementation": [
+        "sgs.rules.standard_military.identity:confirm_identity_death",
+        "sgs.rules.standard_military.identity:settle_identity_death",
+        "sgs.rules.standard_military.dying:resolve_basic_dying",
+        "sgs.rules.domain.dying:die",
+        "sgs.rules.domain.damage:deal_damage"
+      ],
+      "evidence_tests": [
+        "tests/test_standard_military_identity_rules.py::test_lord_death_gives_rebels_victory_and_closes_further_actions",
+        "tests/test_standard_military_identity_rules.py::test_lord_killing_last_threat_ends_before_reward_or_leave_cleanup",
+        "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_chained_damage_propagation",
+        "tests/test_standard_military_identity_rules.py::test_dead_lord_with_sole_surviving_renegade_gives_renegade_victory",
+        "tests/test_rule_chain_semantics.py::test_nonterminal_death_clears_dead_players_marks_but_keeps_living_marks"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously rewards/penalties ran before victory, dead cards were discarded before terminal detection, and damage.after could follow a terminal identity victory. The new death gate marks the target dead, checks identity/victory first, skips cleanup/rewards/damage.after on terminal victory, and performs own-mark cleanup at nonterminal leave-field cleanup.",
+      "remaining": [
+        "Death-time and death-after skill windows are still represented only by the low-level death event after cleanup; formal skill windows are unimplemented.",
+        "Marks granted to other players by a dead player's skills are not yet source-attributed for cleanup.",
+        "Official draw terminal for an exhausted draw+discard pool remains unimplemented."
+      ]
+    },
+    {
+      "id": "review.death-consequences-mode",
+      "obligation": "mode:eight-player:death-consequences",
+      "constraint": "After nonterminal identity death, a killer of a rebel draws three cards through the shared refill rule, and a lord killing a loyalist discards hand/equipment with normal equipment-loss recovery; a terminal victory reaches neither consequence.",
+      "source_locator": "bahamut-2018.3-16 sn=118 O 離場前Ⅱ；sn=112 牌堆操作規則",
+      "implementation": [
+        "sgs.rules.standard_military.identity:settle_identity_death",
+        "sgs.rules.domain.deck:draw_with_recycle"
+      ],
+      "evidence_tests": [
+        "tests/test_standard_military_identity_rules.py::test_killing_a_rebel_draws_top_three_after_death_and_records_settlement",
+        "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_recovery",
+        "tests/test_standard_military_identity_rules.py::test_rebel_reward_uses_shared_refill_and_preserves_existing_top_cards"
+      ],
+      "status": "fixed_deviation",
+      "note": "The eight-seat production death path applies consequences only for nonterminal deaths and now uses the shared draw refill for the rebel reward; terminal death stops before the reward or penalty.",
+      "remaining": [
+        "The mode contract is still candidate-not-locked; selection, complete death windows and all general-skill interactions are not admitted.",
+        "The reward failure path when both draw and discard are insufficient closes the table as an explicit unsupported draw-terminal case."
+      ]
+    },
+    {
+      "id": "review.nullification",
+      "obligation": "timing:nullification-and-invalidity",
+      "constraint": "Normal 无懈可击 targets the pending trick before it takes effect; its own use is nested and can itself be nullified; outer effective/canceled state alternates with the innermost-first settlement; canceled cards still leave processing to discard.",
+      "source_locator": "bahamut-2018.3-16 sn=117 生效前／生效時；sn=122 普通無懈可擊",
+      "implementation": [
+        "sgs.rules.standard_military.tricks:resolve_nullification",
+        "sgs.rules.domain.carduse:CardUseSettlement"
+      ],
+      "evidence_tests": [
+        "tests/test_standard_military_nullification.py::test_two_level_chain_cancels_the_wuxie_restores_draw_and_resolves_lifo",
+        "tests/test_standard_military_nullification.py::test_three_level_chain_alternates_effectiveness_and_decline_can_respond_nested",
+        "tests/test_standard_military_iron_chain.py::test_iron_chain_per_target_nullification_cancels_choice_and_leaves_status"
+      ],
+      "status": "pass_narrow",
+      "note": "Single-target before-effect nested nullification and per-target cancellation are supported by source and tests. The source's online-order caveat and multi-version/National-version clauses are not merged.",
+      "remaining": [
+        "General invalidity versus cancellation across all cards/skills and multi-target modified target lists are not fully audited.",
+        "NullificationUse stores card as its first material; underlying CardUse keeps all materials, but the summary field does not yet expose multi-material details."
+      ]
+    },
+    {
+      "id": "review.chain",
+      "obligation": "timing:attribute-and-linked-chain",
+      "constraint": "A chained elemental-damage victim leaves chained state before HP deduction; a non-chain elemental damage triggers propagation after that damage settlement ends if other chained characters exist. Participants are captured at trigger time in turn-anchored order, each victim resets before its HP deduction, and each propagates with the triggering damage's source/nature/value without recursion.",
+      "source_locator": "bahamut-2018.3-16 sn=118 H/J；sn=112 一.2(2)",
+      "implementation": [
+        "sgs.rules.standard_military.play:resolve_standard_military_damage",
+        "sgs.rules.standard_military.play:_chained_follow_up_order",
+        "sgs.rules.standard_military.play:_leave_chain_before_elemental_deduction",
+        "sgs.rules.domain.damage:deal_damage"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_chain_semantics.py::test_chain_uses_turn_order_and_resets_before_dying_or_after_windows",
+        "tests/test_rule_chain_semantics.py::test_chain_does_not_clear_a_player_chained_by_a_later_triggered_effect",
+        "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_chained_damage_propagation",
+        "tests/test_rule_armor_order.py::test_before_window_prevention_skips_armor_increment_and_chain_reset"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously the primary target kept its chain mark through dying/after, propagation started after the target rather than the current turn player, and all marks were blanket-cleared at the end. The victim now resets immediately before HP deduction, nonterminal lethal still propagates, and only participants captured at trigger time are processed; later chained characters keep their status.",
+      "remaining": [
+        "Exact source treatment when participants change during nested reactions is narrower than the full historical rule set; current behavior captures at chain-trigger time.",
+        "Chain follow-up keeps source/card/skill attribution but does not reuse the primary target effect id; formal per-target effect identity for chain damage remains open."
+      ]
+    },
+    {
+      "id": "review.modifier-conflict",
+      "obligation": "modifier:composition-and-conflict",
+      "constraint": "Conflicting skill/rule effects and negative versus positive operations must compose according to the selected baseline, not merely registration order.",
+      "source_locator": "bahamut-2018.3-16 sn=112 一.1 衝突原則；sn=112 效果分類",
+      "implementation": [
+        "sgs.rules.domain.ruleeffects:RuleEffectLedger",
+        "sgs.rules.sdk.registry:RuleBook"
+      ],
+      "evidence_tests": [
+        "tests/test_standard_military_modifier_composition.py::test_paoxiao_and_crossbow_compose_without_slash_special_casing",
+        "tests/test_rule_effects.py::test_disable_armor_is_subject_scoped_and_restored_after_revoke"
+      ],
+      "status": "evidence_insufficient",
+      "note": "Current ledgers provide deterministic priority/source ordering and forbid/disable behavior, but the full historical conflict hierarchy and negative-over-positive rule have not been mapped and independently tested.",
+      "remaining": [
+        "Audit ADD/SET/PROHIBIT and negative/positive precedence against sn=112 cases.",
+        "Verify same-timing skill/equipment/card priority interaction rather than relying on numeric priorities."
+      ]
+    },
+    {
+      "id": "review.modifier-scope-narrow",
+      "obligation": "modifier:official-keys-and-scope",
+      "constraint": "Supported distance, attack-range and Slash-limit query modifiers are owner-scoped and combine deterministically for the production slice.",
+      "source_locator": "bahamut-2018.3-16 sn=110 距離；sn=112 殺次數限制；sn=123 裝備",
+      "implementation": [
+        "sgs.rules.domain.rulequery:RuleQuery",
+        "sgs.rules.standard_military.play:StandardMilitaryQueryProvider",
+        "sgs.rules.standard_military.geometry:candidate_distance"
+      ],
+      "evidence_tests": [
+        "tests/test_rulequery.py::test_rule_query_distance_uses_living_circle_and_rejects_invalid_pairs",
+        "tests/test_standard_military_modifier_composition.py::test_paoxiao_modifier_raises_slash_limit_in_production_slice",
+        "tests/test_standard_military_modifier_composition.py::test_paoxiao_and_crossbow_compose_without_slash_special_casing"
+      ],
+      "status": "pass_narrow",
+      "note": "Only the listed narrow keys are claimed; the official scope table is still incomplete.",
+      "remaining": [
+        "Full official ownership/scope for hand limit, damage modifiers and target legality is not implemented as one unified modifier model."
+      ]
+    },
+    {
+      "id": "review.modifier-scope-full",
+      "obligation": "modifier:official-keys-and-scope",
+      "constraint": "All official modifier keys and their owner/global scopes must be queryable independently of fixture-specific code.",
+      "source_locator": "bahamut-2018.3-16 sn=110/sn=117/sn=118/sn=123 (only narrow distance/range/use-limit clauses re-audited here)",
+      "implementation": [
+        "sgs.rules.domain.rulequery:RuleQuery",
+        "sgs.rules.standard_military.play:StandardMilitaryQueryProvider"
+      ],
+      "evidence_tests": [
+        "tests/test_rulequery.py::test_rule_query_base_attack_range_and_in_range"
+      ],
+      "status": "implementation_missing",
+      "note": "Several supported keys exist, but the complete official-key set and global/other-subject scopes are not implemented.",
+      "remaining": [
+        "Distance/attack-range/use-count/hand-limit/damage/target-legality scopes need a single complete rule-key table before freezing S0.5."
+      ]
+    },
+    {
+      "id": "review.counter-grant-scope",
+      "obligation": "counter:grant-instance-scope",
+      "constraint": "Counters and marks are isolated by player, grant instance and namespace; repeated or removed grants must not read another instance's counter state.",
+      "source_locator": "bahamut-2018.3-16 (counter-specific clause not located in this pass); mechanism is governed by the project's grant-instance contract",
+      "implementation": [
+        "sgs.engine.runtime:GameRuntime",
+        "sgs.rules.domain.skill:SkillContext"
+      ],
+      "evidence_tests": [
+        "tests/test_trigger_limits.py::test_limited_trigger_commit_charges_once_then_suppresses_until_turn_reset",
+        "tests/test_trigger_limits.py::test_limited_trigger_failure_after_invoke_commit_keeps_charge_and_blocks_reentry"
+      ],
+      "status": "evidence_insufficient",
+      "note": "The engine's isolated counter/mark storage and fail-after-charge behavior are tested, but official counter scope and lifecycle clauses are not yet independently located/frozen.",
+      "remaining": [
+        "Locate and map the baseline's skill-count and mark-lifecycle rulings before any formal counter claim."
+      ]
+    },
+    {
+      "id": "review.counter-turn-lifecycle",
+      "obligation": "counter:turn-phase-lifecycle",
+      "constraint": "Turn/phase limits expire at the correct turn/phase boundary; death or loss of a grant clears the relevant state; gained skills follow the baseline's same-turn usability rule.",
+      "source_locator": "bahamut-2018.3-16 (acquired-skill/counter lifecycle clause not located in this pass)",
+      "implementation": [
+        "sgs.engine.runtime:GameRuntime",
+        "sgs.rules.standard_military.loop:run_game"
+      ],
+      "evidence_tests": [
+        "tests/test_trigger_limits.py::test_new_turn_expires_trigger_usage_for_every_player_without_fixture_reset",
+        "tests/test_trigger_limits.py::test_new_turn_expires_once_per_turn_active_without_manual_reset"
+      ],
+      "status": "evidence_insufficient",
+      "note": "Turn-reset mechanics are tested, but same-turn gained-skill usability and phase-scoped official counters remain unfrozen.",
+      "remaining": [
+        "Map official turn/phase boundary rules and acquired-skill timings to the counter implementation."
+      ]
+    },
+    {
+      "id": "review.selection-public-private",
+      "obligation": null,
+      "category": "framework-invariant",
+      "constraint": "Rule-side legal-completion search skips candidates that violate public group constraints instead of treating a mismatch as a malformed answer; explicit invalid answers are still rejected, and truly empty legal sets raise ChoiceUnavailableError.",
+      "source_locator": "project choice contract (not a historical card rule)",
+      "implementation": [
+        "sgs.contracts.choice:Filtered",
+        "sgs.rules.domain.selection:_prepare"
+      ],
+      "evidence_tests": [
+        "tests/test_choices.py::test_filtered_public_mismatch_is_skipped_during_legal_completion",
+        "tests/test_choices.py::test_filtered_empty_legal_set_raises_choice_unavailable_for_completion_and_sampling",
+        "tests/test_selection_constraints.py::test_public_and_private_constraints_find_later_legal_completion"
+      ],
+      "status": "fixed_deviation",
+      "note": "Filtered._accepts no longer raises on a public-constraint mismatch while searching for a legal completion; explicit decode still rejects it and missing public properties remain configuration errors.",
+      "remaining": []
+    },
+    {
+      "id": "review.settlement-closed-profile",
+      "obligation": null,
+      "category": "framework-invariant",
+      "constraint": "Terminal settlement closure is a generic runtime profile used by domain damage without importing concrete identity rules; new wrappers retain the profile bundle.",
+      "source_locator": "project layering contract and sn=118 O immediate game end",
+      "implementation": [
+        "sgs.rules.domain.context_profiles:ContextProfiles",
+        "sgs.rules.domain.context_profiles:register_settlement_boundary",
+        "sgs.rules.domain.context_profiles:settlement_is_closed"
+      ],
+      "evidence_tests": [
+        "tests/test_standard_military_identity_rules.py::test_lord_death_gives_rebels_victory_and_closes_further_actions",
+        "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_chained_damage_propagation",
+        "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_remaining_area_trick_targets"
+      ],
+      "status": "fixed_deviation",
+      "note": "Production registers the settlement boundary in the typed runtime profile bundle; domain damage checks it before and after dying while remaining independent of identity mode.",
+      "remaining": []
+    }
+  ],
+  "open_issues": [
+    "Formal draw-game terminal for insufficient draw+discard piles is unimplemented; affected operations fail closed with RuleViolation.",
+    "Formal death-time and death-after skill windows are not modeled; the low-level death event currently follows shared cleanup.",
+    "Dying rescue skills, separated dying timings and nested dying skill interactions are not implemented.",
+    "The full historical damage-stage model and same-timing skill/card/equipment priority are not frozen or mapped one-to-one.",
+    "Converted multi-material action records in some trick outcomes still summarize only the first material although their CardUse retains the full tuple.",
+    "Counter/mark official scope and lifecycle clauses still require independent source location and review.",
+    "All manifests remain candidate-not-locked and formal coverage remains 0/130; nothing here admits standard-military or authorizes strength claims."
+  ]
+}
