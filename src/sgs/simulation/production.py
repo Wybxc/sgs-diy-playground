@@ -28,6 +28,7 @@ from sgs.rules.standard_military import BASELINE, build_target_deck
 from sgs.rules.standard_military.identity import setup_identity_game
 from sgs.rules.standard_military.loop import GameLoopResult, run_game
 from sgs.rules.standard_military.observation import build_production_observation
+from sgs.rules.standard_military.play import install_standard_military_session
 from sgs.strategy.policies.structured import StructuredDevelopmentPolicy
 from sgs.strategy.policies.uniform import UniformPolicy
 from sgs.strategy.sdk.oracle import PolicyDecisionOracle
@@ -240,6 +241,7 @@ def _runtime(
         recorder=recorder,
         observer=build_production_observation,
     )
+    install_standard_military_session(runtime)
     return runtime, rules, recorder, policy_oracle, playback
 
 

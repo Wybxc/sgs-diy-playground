@@ -1,10 +1,9 @@
-"""Typed runtime-scoped rule profiles shared by freshly wrapped contexts.
+"""Immutable rule profiles and session-backed context construction.
 
-A rule context is a per-game view over one configured rule set. The base
-``RuleContext.wrap`` remains the compatibility/default path for unconfigured
-runtimes; production composition registers one immutable
-:class:`ContextProfiles` value and SDK wrappers reuse it, so skill contexts do
-not silently fall back to a different dying/damage/query profile.
+A context is only a short-lived view over the one :class:`RuleSession`
+installed on a game runtime. Constructing a wrapper never mutates runtime
+configuration or selects a fallback resolver. Production and fixture
+composition explicitly install their profile before the first driver runs.
 """
 
 from __future__ import annotations
@@ -16,17 +15,18 @@ from typing import TYPE_CHECKING, Any
 from .context import RuleContext
 
 if TYPE_CHECKING:
+    from sgs.engine.runtime import GameRuntime
+
     from .damage import DamageResolver
     from .dying import DyingResolver
     from .rulequery import RuleQueryProvider
 
-PROFILE_ATTRIBUTE = "_domain_context_profiles"
-type SettlementClosed = Callable[[], bool]
+type SettlementClosed = Callable[[GameRuntime], bool]
 
 
 @dataclass(frozen=True, slots=True)
 class ContextProfiles:
-    """One immutable per-game profile bundle installed by rule composition."""
+    """One immutable per-game profile bundle stored by RuleSession."""
 
     dying: DyingResolver | None = None
     damage_resolver: DamageResolver | None = None
@@ -50,32 +50,43 @@ class ContextProfiles:
         )
 
 
+def current_profiles(runtime: Any) -> ContextProfiles | None:
+    """Return the installed immutable profile, or ``None`` before composition."""
+
+    from .session import RuleSession
+
+    session = getattr(runtime, "domain_session", None)
+    if isinstance(session, RuleSession) and session.runtime is runtime:
+        return session.profile
+    return None
+
+
 def register_context_profiles(runtime: Any, context: RuleContext) -> ContextProfiles:
-    """Merge one context's explicit profiles into the runtime's typed bundle."""
+    """Install the context's explicit profiles as one immutable session profile."""
+
+    from .session import ensure_session
 
     if runtime is not context._engine:
         msg = "context profiles must be registered on the context's own runtime"
         raise ValueError(msg)
-    existing = getattr(runtime, PROFILE_ATTRIBUTE, None)
-    previous = existing if isinstance(existing, ContextProfiles) else ContextProfiles()
-    current = ContextProfiles(
+    profiles = ContextProfiles(
         dying=context._dying,
         damage_resolver=context._damage,
         query_provider=context._query,
     )
-    profiles = previous.merged(current)
-    setattr(runtime, PROFILE_ATTRIBUTE, profiles)
-    return profiles
+    return ensure_session(runtime, profiles).profile
 
 
 def wrap_runtime_context(runtime: Any) -> RuleContext:
-    """Return a context preserving every installed typed profile."""
+    """Return a context view backed by the runtime's installed session profile."""
 
     if isinstance(runtime, RuleContext):
         return runtime
-    profiles = getattr(runtime, PROFILE_ATTRIBUTE, None)
-    if not isinstance(profiles, ContextProfiles):
-        return RuleContext.wrap(runtime)
+    profiles = current_profiles(runtime)
+    if profiles is None:
+        # Construction is side-effect free; resolver lookup remains fail-closed
+        # until a RuleSession is explicitly installed.
+        return RuleContext(runtime)
     return RuleContext(
         runtime,
         dying=profiles.dying,
@@ -85,39 +96,39 @@ def wrap_runtime_context(runtime: Any) -> RuleContext:
 
 
 def register_settlement_boundary(runtime: Any, closed: SettlementClosed) -> ContextProfiles:
-    """Install the generic terminal-settlement guard on a runtime's profile bundle."""
+    """Install an explicit failure-closed predicate without changing resolvers."""
+
+    from .session import ensure_session
 
     if not callable(closed):
         msg = "settlement boundary must be callable"
         raise ValueError(msg)
-    existing = getattr(runtime, PROFILE_ATTRIBUTE, None)
-    profiles = existing if isinstance(existing, ContextProfiles) else ContextProfiles()
+    existing = current_profiles(runtime) or ContextProfiles()
     updated = ContextProfiles(
-        dying=profiles.dying,
-        damage_resolver=profiles.damage_resolver,
-        query_provider=profiles.query_provider,
+        dying=existing.dying,
+        damage_resolver=existing.damage_resolver,
+        query_provider=existing.query_provider,
         settlement_closed=closed,
     )
-    setattr(runtime, PROFILE_ATTRIBUTE, updated)
-    set_stop_predicate = getattr(runtime, "set_stop_predicate", None)
-    if callable(set_stop_predicate):
-        set_stop_predicate(closed)
-    return updated
+    return ensure_session(runtime, updated).profile
 
 
 def settlement_is_closed(runtime: Any) -> bool:
-    """Whether the configured rule profile has terminated further settlement."""
+    """Whether terminal control or a declared failure boundary closed play."""
 
-    profiles = getattr(runtime, PROFILE_ATTRIBUTE, None)
-    if not isinstance(profiles, ContextProfiles) or profiles.settlement_closed is None:
+    terminal = getattr(runtime, "terminal", None)
+    if terminal is not None:
+        return True
+    profiles = current_profiles(runtime)
+    if profiles is None or profiles.settlement_closed is None:
         return False
-    return bool(profiles.settlement_closed())
+    return bool(profiles.settlement_closed(runtime))
 
 
 __all__ = [
-    "PROFILE_ATTRIBUTE",
     "ContextProfiles",
     "SettlementClosed",
+    "current_profiles",
     "register_context_profiles",
     "register_settlement_boundary",
     "settlement_is_closed",

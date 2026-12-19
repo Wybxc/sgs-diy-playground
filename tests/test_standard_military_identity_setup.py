@@ -29,6 +29,7 @@ from sgs.rules.standard_military.identity import (
 from sgs.rules.standard_military.loop import PHASE_START_EVENT, run_game
 from sgs.rules.standard_military.observation import build_production_observation
 from sgs.rules.standard_military.phases import TURN_PHASES
+from sgs.rules.standard_military.play import install_standard_military_session
 from sgs.simulation.runner import build_observation
 from sgs.strategy.sdk.oracle import PolicyDecisionOracle
 from sgs.trace.recorder import MemoryRecorder
@@ -96,6 +97,7 @@ def _setup_runtime(
         recorder=recorder,
         observer=build_observation,
     )
+    install_standard_military_session(runtime)
     return runtime, recorder
 
 

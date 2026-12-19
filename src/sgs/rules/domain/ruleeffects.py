@@ -249,35 +249,12 @@ class RuleEffectLedger:
         )
 
 
-_RULE_EFFECT_LEDGER_ATTRIBUTE = "_domain_rule_effect_ledger"
-
-
 def rule_effect_ledger(runtime: GameRuntime) -> RuleEffectLedger:
-    """Return the lazily created persistent rule-effect ledger for one runtime."""
+    """Return the persistent rule-effect ledger owned by the game session."""
 
-    ledger = getattr(runtime, _RULE_EFFECT_LEDGER_ATTRIBUTE, None)
-    if ledger is None:
+    from .session import get_session
 
-        def observe(effect: RuleEffect, action: RuleEffectAction) -> None:
-            category = getattr(effect.modifier, "category", None)
-            category_value = category.value if isinstance(category, CapabilityCategory) else None
-            runtime.record_rule_effect(
-                effect.id,
-                str(effect.source),
-                effect.subject,
-                effect.modifier.kind,
-                category_value,
-                effect.correlation_use,
-                effect.correlation_effect,
-                action,
-            )
-
-        ledger = RuleEffectLedger(observe)
-        setattr(runtime, _RULE_EFFECT_LEDGER_ATTRIBUTE, ledger)
-    if not isinstance(ledger, RuleEffectLedger):
-        msg = "runtime carries an invalid rule-effect ledger"
-        raise TypeError(msg)
-    return ledger
+    return get_session(runtime).rule_effects
 
 
 __all__ = [

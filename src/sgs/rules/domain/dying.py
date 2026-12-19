@@ -144,16 +144,10 @@ async def resolve_dying(
         summary=f"{state.players[target].name} 濒死",
         payload={"target": int(target), "health": state.players[target].health},
     )
-    while (
-        state.players[target].alive
-        and state.players[target].health <= 0
-        and not settlement_is_closed(engine)
-    ):
+    while state.players[target].alive and state.players[target].health <= 0:
         healed_in_pass = False
         order = [target, *(pid for pid in state.players if pid != target)]
         for rescuer in order:
-            if settlement_is_closed(engine):
-                break
             if state.players[target].health > 0:
                 break
             if not state.players[rescuer].alive:
@@ -190,7 +184,7 @@ async def resolve_dying(
         if not healed_in_pass:
             break
 
-    if state.players[target].alive and not settlement_is_closed(engine):
+    if state.players[target].alive:
         await die(ctx, target, source)
     return DyingOutcome(
         target,
@@ -200,9 +194,7 @@ async def resolve_dying(
         died=not state.players[target].alive,
         health_after=state.players[target].health,
         aborted_by_terminal=(
-            settlement_is_closed(engine)
-            and state.players[target].alive
-            and state.players[target].health <= 0
+            state.players[target].alive and state.players[target].health <= 0
         ),
     )
 
@@ -248,11 +240,8 @@ async def die(
             reason="死亡流程将体力改为0",
         )
     await engine.set_alive_effect(target, False, reason="角色死亡")
-    if before_cleanup is not None:
-        if not await before_cleanup(ctx, target, source):
-            return
-        if settlement_is_closed(engine):
-            return
+    if before_cleanup is not None and not await before_cleanup(ctx, target, source):
+        return
     held = (
         *state.hand(target),
         *state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)),
@@ -266,15 +255,11 @@ async def die(
             actor=None,
             placement="append",
         )
-        if settlement_is_closed(engine):
-            return
     for (owner, namespace, name), value in tuple(state.marks.items()):
         if owner == target and value:
             await engine.set_mark_effect(owner, namespace, name, 0)
     if after_cleanup is not None:
         await after_cleanup(ctx, target, source)
-        if settlement_is_closed(engine):
-            return
     await engine.dispatch(
         "death",
         actor=source,

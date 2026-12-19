@@ -118,7 +118,6 @@ class GameRuntime:
         self._effect_origin = object()
         self._authority = RuntimeAuthority()
         self._session: object | None = None
-        self._stop_predicate: Callable[[], bool] | None = None
         self._seq = 0
         self._next_decision = 0
         self._next_event = 0
@@ -158,20 +157,17 @@ class GameRuntime:
     def invocation_is_active(self, invocation_id: InvocationId) -> bool:
         return any(scope.id == invocation_id for scope in self._invocation_stack)
 
-    def set_stop_predicate(self, predicate: Callable[[], bool] | None) -> None:
-        """Install an optional rule-provided check for ending flow immediately."""
+    @property
+    def domain_session(self) -> object | None:
+        return self._session
 
-        if predicate is not None and not callable(predicate):
-            msg = "stop predicate must be callable or None"
-            raise TypeError(msg)
-        self._stop_predicate = predicate
+    def bind_session(self, session: object) -> None:
+        """Bind the one explicit domain session for this game."""
 
-    def stop_requested(self) -> bool:
-        """Whether a registered rule flow has requested immediate termination."""
-
-        return self.terminal is not None or (
-            self._stop_predicate is not None and bool(self._stop_predicate())
-        )
+        if self._session is not None and self._session is not session:
+            msg = "a game runtime can bind only one domain session"
+            raise RuntimeError(msg)
+        self._session = session
 
     @property
     def terminal(self) -> object | None:

@@ -180,6 +180,10 @@ def run_rule_program[R](
 ) -> Completed[R] | Terminated[Any]:
     """Start one new rule program on a runtime that is still open."""
 
+    if runtime.domain_session is None:
+        program.close()
+        msg = "a rule program needs an explicitly installed RuleSession"
+        raise RuntimeError(msg)
     already_closed = runtime.terminal is not None
     outcome = run_outcome(
         program,

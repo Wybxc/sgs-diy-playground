@@ -1,0 +1,110 @@
+"""Explicit per-game domain session: immutable profile and owned ledgers.
+
+The engine runtime owns mutable rules state and trace recording; this session
+owns the selected domain profile and the stateful domain bookkeeping for one
+game. Production composition installs it once before the first driver runs.
+All contexts, interpreters and hand-written rule implementations resolve the
+same session; no context constructor mutates or replaces runtime profiles.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+from .carduse import CardUseLedger
+from .resolution import ResolutionLedger
+from .ruleeffects import (
+    CapabilityCategory,
+    RuleEffect,
+    RuleEffectAction,
+    RuleEffectLedger,
+)
+
+if TYPE_CHECKING:
+    from sgs.engine.runtime import GameRuntime, PostMoveHook
+
+    from .context_profiles import ContextProfiles
+
+
+@dataclass(slots=True)
+class RuleSession:
+    """The one domain session belonging to a game runtime."""
+
+    runtime: GameRuntime
+    profile: ContextProfiles
+    card_uses: CardUseLedger
+    resolutions: ResolutionLedger
+    rule_effects: RuleEffectLedger
+    _hook_keys: set[str]
+
+    def __init__(self, runtime: GameRuntime, profile: ContextProfiles) -> None:
+        self.runtime = runtime
+        self.profile = profile
+        self.card_uses = CardUseLedger()
+        self.resolutions = ResolutionLedger(
+            lambda resolution, action: runtime.record_resolution_frame(
+                resolution.id, resolution.kind, resolution.parent, action
+            )
+        )
+
+        def observe_rule_effect(effect: RuleEffect, action: RuleEffectAction) -> None:
+            category = getattr(effect.modifier, "category", None)
+            category_value = (
+                category.value if isinstance(category, CapabilityCategory) else None
+            )
+            runtime.record_rule_effect(
+                effect.id,
+                str(effect.source),
+                effect.subject,
+                effect.modifier.kind,
+                category_value,
+                effect.correlation_use,
+                effect.correlation_effect,
+                action,
+            )
+
+        self.rule_effects = RuleEffectLedger(observe_rule_effect)
+        self._hook_keys = set()
+
+    def ensure_post_move_hook(self, key: str, hook: PostMoveHook) -> None:
+        """Register one host hook once per session using a stable key."""
+
+        if not isinstance(key, str) or not key.strip():
+            msg = "post-move hook key must be a non-empty string"
+            raise ValueError(msg)
+        if key in self._hook_keys:
+            return
+        self.runtime.add_post_move_hook(hook)
+        self._hook_keys.add(key)
+
+
+def ensure_session(runtime: GameRuntime, profile: ContextProfiles) -> RuleSession:
+    """Create the session or verify an identical existing configuration."""
+
+    existing = runtime.domain_session
+    if existing is not None:
+        if not isinstance(existing, RuleSession):
+            msg = "runtime carries a non-domain session"
+            raise TypeError(msg)
+        if existing.runtime is not runtime:
+            msg = "rule session belongs to a different runtime"
+            raise ValueError(msg)
+        if existing.profile != profile:
+            msg = "rule profile cannot be changed after the game session is installed"
+            raise ValueError(msg)
+        return existing
+    session = RuleSession(runtime, profile)
+    runtime.bind_session(session)
+    return session
+
+
+def get_session(runtime: GameRuntime) -> RuleSession:
+    session = runtime.domain_session
+    if not isinstance(session, RuleSession) or session.runtime is not runtime:
+        msg = "this game has no installed RuleSession"
+        raise RuntimeError(msg)
+    return session
+
+
+__all__ = ["RuleSession", "ensure_session", "get_session"]

@@ -76,8 +76,6 @@ async def draw_with_recycle(
         reason=reason,
         source_skill=source_skill,
     )
-    if settlement_is_closed(ctx._engine):
-        return ()
     return await ctx._engine.draw_cards(
         player,
         count,

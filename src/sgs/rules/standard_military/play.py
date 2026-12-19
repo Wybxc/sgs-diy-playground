@@ -44,12 +44,11 @@ from sgs.rules.domain import (
 )
 from sgs.rules.domain.cardoptions import select_card_option, select_hidden_card_option
 from sgs.rules.domain.context_profiles import (
-    register_context_profiles,
-    register_settlement_boundary,
-    settlement_is_closed,
+    ContextProfiles,
     wrap_runtime_context,
 )
 from sgs.rules.domain.damage import DamageProposal, deal_damage
+from sgs.rules.domain.session import RuleSession, ensure_session
 
 from .armor import BaguaJudgment
 from .capabilities import (
@@ -84,7 +83,7 @@ DRAW_COUNT_KEY = "draw_count"
 HAND_LIMIT_KEY = "hand_limit"
 SLASH_EVADE_COUNT_KEY = "slash_evade_count"
 DUEL_SLASH_COUNT_KEY = "duel_slash_count"
-_EQUIPMENT_LOSS_HOOK_ATTR = "_domain_equipment_loss_hook_registered"
+_EQUIPMENT_LOSS_HOOK_KEY = "standard_military.equipment-loss"
 
 
 async def _resolve_post_move_equipment_loss(
@@ -93,8 +92,6 @@ async def _resolve_post_move_equipment_loss(
     """Run equipment-loss capabilities for every move leaving an equipment zone."""
 
     del to
-    if settlement_is_closed(runtime):
-        return
     leaving = tuple(
         (move.from_zone.owner, move.card)
         for move in moves
@@ -106,8 +103,6 @@ async def _resolve_post_move_equipment_loss(
         return
     context = wrap_runtime_context(runtime)
     for owner, card in leaving:
-        if settlement_is_closed(runtime):
-            break
         await resolve_equipment_loss(context, owner, card)
 
 
@@ -185,7 +180,10 @@ class StandardMilitaryQueryProvider:
     equipment effects instead of being bypassed by the production slice.
     """
 
-    rule_source: object | None = None
+    runtime: GameRuntime | None = None
+
+    def _rule_source(self) -> object | None:
+        return None if self.runtime is None else self.runtime.triggers
 
     def distance(self, state: GameState, source: PlayerId, target: PlayerId) -> int:
         try:
@@ -200,7 +198,7 @@ class StandardMilitaryQueryProvider:
             raise RuleViolation(str(error)) from error
 
     def _modifier(self, key: str, base: int, state: GameState, player: PlayerId) -> int:
-        query_modifier = getattr(self.rule_source, "query_modifier", None)
+        query_modifier = getattr(self._rule_source(), "query_modifier", None)
         if not callable(query_modifier):
             return base
         result = query_modifier(key, base, state, subject=player)
@@ -218,7 +216,7 @@ class StandardMilitaryQueryProvider:
         except EquipmentGeometryError as error:
             raise RuleViolation(str(error)) from error
         limit = 1
-        query_modifier = getattr(self.rule_source, "query_modifier", None)
+        query_modifier = getattr(self._rule_source(), "query_modifier", None)
         if callable(query_modifier):
             result = query_modifier(STRIKE_LIMIT_KEY, limit, state, subject=player)
             if result.forbidden:
@@ -242,6 +240,20 @@ class StandardMilitaryQueryProvider:
 
 
 STANDARD_MILITARY_QUERY_PROVIDER = StandardMilitaryQueryProvider()
+
+
+def install_standard_military_session(runtime: GameRuntime) -> RuleSession:
+    """Explicitly install the closed production profile for one game session."""
+
+    return ensure_session(
+        runtime,
+        ContextProfiles(
+            dying=resolve_basic_dying,
+            damage_resolver=resolve_standard_military_damage,
+            query_provider=StandardMilitaryQueryProvider(runtime),
+            settlement_closed=identity_interrupted,
+        ),
+    )
 
 
 async def resolve_standard_military_damage(
@@ -306,8 +318,6 @@ async def resolve_standard_military_damage(
         before_health_deduction=leave_chain_before_primary_deduction,
         finalize_damage=_finalize_incoming_damage,
     )
-    if settlement_is_closed(ctx._engine):
-        return primary
     if (
         not chain_triggered
         or primary.prevented
@@ -319,8 +329,6 @@ async def resolve_standard_military_damage(
     others = _chained_follow_up_order(state, target)
     follow_ups: list[DamageOutcome] = []
     for other in others:
-        if settlement_is_closed(ctx._engine):
-            break
         if not state.players[other].alive:
             continue
         follow_ups.append(
@@ -506,29 +514,18 @@ class ClosedPlayRules:
             msg = "card rules need a GameRuntime"
             raise TypeError(msg)
         self.runtime = runtime
-        self.context = RuleContext(
-            runtime,
-            dying=resolve_basic_dying,
-            damage_resolver=resolve_standard_military_damage,
-            query_provider=StandardMilitaryQueryProvider(runtime.triggers),
-        )
-        register_context_profiles(runtime, self.context)
-        register_settlement_boundary(
-            runtime,
-            lambda: identity_victory(runtime) is not None or identity_interrupted(runtime),
-        )
-        if not getattr(runtime, _EQUIPMENT_LOSS_HOOK_ATTR, False):
+        session = install_standard_military_session(runtime)
+        self.context = wrap_runtime_context(runtime)
 
-            async def _equipment_loss_hook(
-                moves: tuple[CardMove, ...],
-                to: ZoneRef,
-                *,
-                _runtime: GameRuntime = runtime,
-            ) -> None:
-                await _resolve_post_move_equipment_loss(_runtime, moves, to)
+        async def _equipment_loss_hook(
+            moves: tuple[CardMove, ...],
+            to: ZoneRef,
+            *,
+            _runtime: GameRuntime = runtime,
+        ) -> None:
+            await _resolve_post_move_equipment_loss(_runtime, moves, to)
 
-            runtime.add_post_move_hook(_equipment_loss_hook)
-            setattr(runtime, _EQUIPMENT_LOSS_HOOK_ATTR, True)
+        session.ensure_post_move_hook(_EQUIPMENT_LOSS_HOOK_KEY, _equipment_loss_hook)
         self.table = TableValidator(runtime, self.violation)
 
     @property
@@ -750,8 +747,7 @@ class ClosedPlayRules:
         count = weapon.prevent_slash_damage_discard_count
         for index in range(count):
             if (
-                settlement_is_closed(self.runtime)
-                or not state.players[attacker].alive
+                not state.players[attacker].alive
                 or not state.players[target].alive
             ):
                 break
@@ -845,8 +841,7 @@ class ClosedPlayRules:
         recovery: RecoveryOutcome | None = None
         for index in range(2):
             if (
-                settlement_is_closed(self.runtime)
-                or not state.players[attacker].alive
+                not state.players[attacker].alive
                 or not state.players[target].alive
             ):
                 return None
@@ -986,10 +981,6 @@ class ClosedPlayRules:
         callers can report them in their own typed result.
         """
 
-        if settlement_is_closed(self.runtime):
-            # Immediate terminal victory ends every remaining settlement flow,
-            # including outer card-use cleanup and post-damage weapon effects.
-            return ()
         state = self._state
         leaving: list[tuple[PlayerId, CardId]] = []
         for card in cards:
@@ -1010,12 +1001,8 @@ class ClosedPlayRules:
             placement=placement,
             run_hooks=False,
         )
-        if settlement_is_closed(self.runtime):
-            return ()
         recoveries: list[RecoveryOutcome] = []
         for owner, card in leaving:
-            if settlement_is_closed(self.runtime):
-                break
             recoveries.extend(await resolve_equipment_loss(self.context, owner, card))
         return tuple(recoveries)
 
@@ -1039,8 +1026,6 @@ class ClosedPlayRules:
     ) -> tuple[RecoveryOutcome, ...]:
         """Discard a committed logical card only while its materials stay in processing."""
 
-        if settlement_is_closed(self.runtime):
-            return ()
         self._require_committed_materials_in_processing(committed, label="Committed card")
         return await self._discard_cards(committed.logical.materials, actor, summary=summary)
 

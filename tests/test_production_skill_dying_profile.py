@@ -13,7 +13,8 @@ from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import DecisionRecord
 from sgs.engine.state import GameState, SkillGrant, ZoneKind, ZoneRef
-from sgs.rules.domain.context_profiles import PROFILE_ATTRIBUTE, ContextProfiles
+from sgs.rules.domain.context_profiles import ContextProfiles
+from sgs.rules.domain.session import get_session
 from sgs.rules.sdk import ContentRegistry, ExtensionPackage, RuleBook
 from sgs.rules.standard_military.basic import PEACH, SLASH, BasicCardRules
 from tests.helpers import ScriptedPolicy, drive, enter_play
@@ -66,7 +67,7 @@ def test_skill_caused_lethal_damage_uses_production_dying_profile_and_structured
     state.players[P2].skills.append(SkillGrant(1, GANGLIE))
     _force_non_heart_top(state)
     rules = BasicCardRules(runtime)
-    profiles = getattr(runtime, PROFILE_ATTRIBUTE)
+    profiles = get_session(runtime).profile
     assert isinstance(profiles, ContextProfiles)
     assert profiles.dying is not None
     with pytest.raises(FrozenInstanceError):

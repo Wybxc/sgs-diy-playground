@@ -48,14 +48,10 @@ async def perform_judgment_result(
         await ensure_deck_has_card(ctx, source_skill=source_skill)
         deck = state.cards_in(DECK)
         if not deck:
-            if settlement_is_closed(engine):
-                return JudgmentResult(None, False)
             msg = "judgment requires a draw-pile card after refill"
             raise RuleViolation(msg)
         card_id = deck[0]
         card = state.cards[card_id]
-        if settlement_is_closed(engine):
-            return JudgmentResult(card, False)
         await engine.move_cards(
             (card_id,),
             PROCESSING,
@@ -64,8 +60,6 @@ async def perform_judgment_result(
             source_skill=source_skill,
             placement="append",
         )
-        if settlement_is_closed(engine):
-            return JudgmentResult(card, True)
         await engine.dispatch(
             "judgment",
             actor=player,
@@ -83,8 +77,6 @@ async def perform_judgment_result(
                 "heart": card.suit == "heart",
             },
         )
-        if settlement_is_closed(engine):
-            return JudgmentResult(card, True)
         await engine.move_cards(
             (card_id,),
             DISCARD,

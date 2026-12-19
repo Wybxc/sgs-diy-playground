@@ -133,8 +133,6 @@ async def use_mend(
         actor=user,
         placement="append",
     )
-    if settlement_is_closed(engine):
-        return None
 
     recovered: RecoveryOutcome | None = None
 
@@ -183,8 +181,6 @@ async def use_mend(
         },
         during=resolve,
     )
-    if settlement_is_closed(engine):
-        return recovered
     await engine.move_cards(
         materials,
         ZoneRef(ZoneKind.DISCARD),

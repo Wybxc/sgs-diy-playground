@@ -356,13 +356,9 @@ async def request_response(
     if requester is None or not requester.alive:
         return ResponseOutcome(ResponseStatus.UNAVAILABLE)
     for offer in offers:
-        if settlement_is_closed(ctx._engine):
-            return ResponseOutcome(ResponseStatus.UNAVAILABLE)
         if not offer.available(ctx, request):
             continue
         outcome = await offer.offer(ctx, request)
-        if settlement_is_closed(ctx._engine):
-            return outcome
         if outcome.status is ResponseStatus.ATTEMPT_FAILED:
             continue
         if outcome.status is ResponseStatus.UNAVAILABLE:

@@ -66,10 +66,6 @@ class RuleContext:
         self._dying = dying
         self._damage = damage_resolver
         self._query = query_provider
-        if damage_resolver is not None:
-            cast(Any, runtime)._domain_damage_resolver = damage_resolver
-        if query_provider is not None:
-            cast(Any, runtime)._domain_rule_query_provider = query_provider
 
     @classmethod
     def wrap(cls, runtime: GameRuntime | RuleContext) -> RuleContext:
@@ -77,7 +73,9 @@ class RuleContext:
 
         if isinstance(runtime, RuleContext):
             return runtime
-        return RuleContext(runtime)
+        from .context_profiles import wrap_runtime_context
+
+        return wrap_runtime_context(runtime)
 
     # -- internal action/attribution hooks ------------------------------
 
@@ -152,7 +150,10 @@ class RuleContext:
 
         provider = self._query
         if provider is None:
-            provider = getattr(self._engine, "_domain_rule_query_provider", None)
+            from .context_profiles import current_profiles
+
+            profiles = current_profiles(self._engine)
+            provider = None if profiles is None else profiles.query_provider
         return RuleQuery(self._engine.state, provider)
 
     @property
@@ -278,12 +279,18 @@ class RuleContext:
         eligibility or death checks itself before delegating.
         """
 
+        from .context_profiles import current_profiles
         from .dying import DyingOutcome
-        from .dying import resolve_dying as fixture_profile
 
         state = self._engine.state
         entered_at = state.players[target].health
-        profile = fixture_profile if self._dying is None else self._dying
+        profile = self._dying
+        if profile is None:
+            profiles = current_profiles(self._engine)
+            profile = None if profiles is None else profiles.dying
+        if profile is None:
+            msg = "no dying resolver is configured for this game session"
+            raise RuleViolation(msg)
         with self.resolutions.frame("dying"):
             outcome = await profile(self, target, source)
             if not isinstance(outcome, DyingOutcome):
@@ -320,10 +327,10 @@ class RuleContext:
     def _effective_damage_resolver(self) -> DamageResolver | None:
         if self._damage is not None:
             return self._damage
-        value = getattr(self._engine, "_domain_damage_resolver", None)
-        if value is None:
-            return None
-        return cast("DamageResolver", value)
+        from .context_profiles import current_profiles
+
+        profiles = current_profiles(self._engine)
+        return None if profiles is None else profiles.damage_resolver
 
     async def resolve_damage(
         self,
@@ -346,21 +353,13 @@ class RuleContext:
         damage so damage-prevented/finalized rule milestones can be correlated.
         """
 
-        from .damage import DamageNature, deal_damage
+        from .damage import DamageNature
 
         actual_nature = DamageNature.NORMAL if nature is None else nature
         resolver = self._effective_damage_resolver()
         if resolver is None:
-            return await deal_damage(
-                self,
-                source,
-                target,
-                amount,
-                nature=actual_nature,
-                card=card,
-                source_skill=source_skill,
-                source_effect=source_effect,
-            )
+            msg = "no damage resolver is configured for this game session"
+            raise RuleViolation(msg)
         return await resolver(
             self,
             source,

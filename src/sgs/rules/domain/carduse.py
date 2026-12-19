@@ -179,20 +179,12 @@ class CardUseLedger:
             raise ValueError(msg) from None
 
 
-_LEDGER_ATTRIBUTE = "_domain_card_use_ledger"
-
-
 def card_use_ledger(runtime: GameRuntime) -> CardUseLedger:
-    """Return the lazily created domain ledger belonging to one runtime."""
+    """Return the card-use ledger owned by the runtime's explicit session."""
 
-    ledger = getattr(runtime, _LEDGER_ATTRIBUTE, None)
-    if ledger is None:
-        ledger = CardUseLedger()
-        setattr(runtime, _LEDGER_ATTRIBUTE, ledger)
-    if not isinstance(ledger, CardUseLedger):
-        msg = "runtime carries an invalid card-use ledger"
-        raise TypeError(msg)
-    return ledger
+    from .session import get_session
+
+    return get_session(runtime).card_uses
 
 
 @dataclass(slots=True)

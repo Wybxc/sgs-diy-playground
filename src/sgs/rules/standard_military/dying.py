@@ -105,11 +105,7 @@ async def resolve_basic_dying(
     )
     positions = {player: index for index, player in enumerate(seats)}
     cursor = living_turn_anchor(state) or current
-    while (
-        state.players[target].alive
-        and state.players[target].health <= 0
-        and not settlement_is_closed(engine)
-    ):
+    while state.players[target].alive and state.players[target].health <= 0:
         anchor = living_turn_anchor(state)
         if anchor is None:
             msg = "dying settlement requires a living current turn player as response anchor"
@@ -144,8 +140,6 @@ async def resolve_basic_dying(
                     )
                 )
                 if response is not None:
-                    if settlement_is_closed(engine):
-                        break
                     materials = response.logical.materials
                     if not materials:
                         msg = "dying rescue response must carry physical materials"
@@ -176,16 +170,12 @@ async def resolve_basic_dying(
                             additional_materials=materials[1:],
                         )
                     )
-                    if settlement_is_closed(engine):
-                        break
                     await engine.move_cards(
                         materials,
                         ZoneRef(ZoneKind.DISCARD),
                         reason="standard_military.basic/dying rescue settled",
                         actor=rescuer,
                     )
-                    if settlement_is_closed(engine):
-                        break
                     if state.players[target].health > 0:
                         break
                     cursor = rescuer
@@ -194,11 +184,7 @@ async def resolve_basic_dying(
         if restarted_by_rescue:
             continue
         break
-    if (
-        not settlement_is_closed(engine)
-        and state.players[target].alive
-        and state.players[target].health <= 0
-    ):
+    if state.players[target].alive and state.players[target].health <= 0:
         confirmed: list[IdentityDeathConfirmation | None] = []
 
         async def confirm_before_cleanup(
@@ -233,11 +219,7 @@ async def resolve_basic_dying(
         rescues=tuple(rescues),
         died=not state.players[target].alive,
         health_after=state.players[target].health,
-        aborted_by_terminal=(
-            settlement_is_closed(engine)
-            and state.players[target].alive
-            and state.players[target].health <= 0
-        ),
+        aborted_by_terminal=False,
     )
 
 

@@ -12,6 +12,7 @@ from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import Card, ZoneKind, ZoneRef
 from sgs.rules.domain.interpreter import run_rule_program
 from sgs.rules.fixture.rules import make_rulebook, make_scheduler, make_state
+from sgs.rules.fixture.session import install_fixture_session
 from sgs.rules.sdk.content import ContentBundle
 from sgs.rules.sdk.registry import RuleBook
 from sgs.simulation.runner import build_observation
@@ -77,6 +78,7 @@ def build_runtime(
         recorder=recorder,
         observer=build_observation,
     )
+    install_fixture_session(runtime)
     return runtime, rules, recorder
 
 
@@ -87,6 +89,8 @@ async def _await_program(program: Awaitable[Any]) -> Any:
 def drive(runtime: GameRuntime, program: Awaitable[Any]) -> Any:
     """Drive one-shot effects in any awaitable, including lazy domain Actions."""
 
+    if runtime.domain_session is None:
+        install_fixture_session(runtime)
     outcome = run_rule_program(runtime, _await_program(program))
     if isinstance(outcome, Completed):
         return outcome.value

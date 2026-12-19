@@ -27,6 +27,7 @@ from sgs.rules.fixture.rules import (
     make_state,
     play_fixture_game,
 )
+from sgs.rules.fixture.session import install_fixture_session
 from sgs.rules.sdk.registry import RuleBook
 from sgs.strategy.sdk.oracle import PolicyDecisionOracle
 from sgs.strategy.sdk.policy import Policy
@@ -146,6 +147,7 @@ def run_fixture_game(
         recorder=recorder,
         observer=build_observation,
     )
+    install_fixture_session(runtime)
     initial_state = state.snapshot()
     driven = run_rule_program(runtime, _execute(config, runtime, rules))
     outcome = driven.value
@@ -190,6 +192,7 @@ def replay_fixture(document: TraceDocument) -> FixtureRun:
         recorder=recorder,
         observer=build_observation,
     )
+    install_fixture_session(runtime)
     try:
         driven = run_rule_program(runtime, _execute(config, runtime, rules))
         outcome = driven.value

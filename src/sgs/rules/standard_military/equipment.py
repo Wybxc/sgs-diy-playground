@@ -36,7 +36,6 @@ from sgs.rules.domain import (
     RecoveryOutcome,
     RuleViolation,
 )
-from sgs.rules.domain.context_profiles import settlement_is_closed
 
 from .play import PRODUCTION_EQUIPMENT_KINDS, ClosedPlayRules
 from .usage import UseCardRequest, use_card
@@ -87,7 +86,6 @@ class EquipmentRuleViolation(RuleViolation):
 
 class EquipUseStatus(StrEnum):
     EQUIPPED = "equipped"
-    ABORTED_BY_TERMINAL = "aborted_by_terminal"
     ABORTED_BY_DEPARTURE = "aborted_by_departure"
 
 
@@ -97,8 +95,8 @@ class EquipUseOutcome:
 
     ``committed`` is the card's shared commitment into processing, ``use`` and
     ``effects`` its domain identities, ``equipped`` the physical card now in
-    the user's equipment zone (``None`` when terminal closure or the user's
-    departure stopped before or during placement), and ``replaced`` the
+    the user's equipment zone (``None`` when the user's departure stopped
+    before or during placement), and ``replaced`` the
     physical card moved from that slot to discard when replacing an occupied
     slot (otherwise ``None``).
     ``recovery`` is the bounded domain recovery triggered when that replaced
@@ -136,19 +134,6 @@ class EquipUsePlan:
         card = self.card
         state = rules._state
 
-        def abort(effects: tuple[CardEffect, ...], replaced: CardId | None) -> EquipUseOutcome:
-            return EquipUseOutcome(
-                EquipUseStatus.ABORTED_BY_TERMINAL,
-                user,
-                settlement.committed,
-                settlement.use,
-                effects,
-                None,
-                replaced,
-            )
-
-        if settlement_is_closed(rules.runtime):
-            return abort((), None)
         if state.locations.get(card) != ZoneRef(ZoneKind.PROCESSING):
             msg = "equipment card is no longer in processing"
             raise rules.violation(msg)
@@ -156,7 +141,7 @@ class EquipUsePlan:
             replaced: CardId | None = None
             recovery: RecoveryOutcome | None = None
             seen_replaced: set[CardId] = set()
-            while not settlement_is_closed(rules.runtime):
+            while True:
                 current = next(
                     (
                         held
@@ -181,17 +166,6 @@ class EquipUsePlan:
                 )
                 if recoveries:
                     recovery = recoveries[-1]
-            if settlement_is_closed(rules.runtime):
-                return EquipUseOutcome(
-                    EquipUseStatus.ABORTED_BY_TERMINAL,
-                    user,
-                    settlement.committed,
-                    settlement.use,
-                    (effect,),
-                    None,
-                    replaced,
-                    recovery,
-                )
             user_state = state.players.get(user)
             if user_state is None or not user_state.alive or user_state.health <= 0:
                 if state.locations.get(card) == ZoneRef(ZoneKind.PROCESSING):
@@ -225,21 +199,6 @@ class EquipUsePlan:
             equipped = (
                 card if state.locations.get(card) == ZoneRef(ZoneKind.EQUIPMENT, user) else None
             )
-            if settlement_is_closed(rules.runtime):
-                return EquipUseOutcome(
-                    (
-                        EquipUseStatus.EQUIPPED
-                        if equipped is not None
-                        else EquipUseStatus.ABORTED_BY_TERMINAL
-                    ),
-                    user,
-                    settlement.committed,
-                    settlement.use,
-                    (effect,),
-                    equipped,
-                    replaced,
-                    recovery,
-                )
             if equipped is None:
                 user_state = state.players.get(user)
                 if user_state is None or not user_state.alive or user_state.health <= 0:

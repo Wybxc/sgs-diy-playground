@@ -345,8 +345,6 @@ async def deal_damage(
         health_after_window = engine.player(target).health
         applied["hp_before"] = health_after_window
         applied["hp_after_application"] = health_after_window
-        if settlement_is_closed(engine):
-            return
         current = window.proposal
         if current.prevented:
             if source_effect is not None:
@@ -376,8 +374,6 @@ async def deal_damage(
             actual = finalized
         else:
             actual = current.amount
-        if settlement_is_closed(engine):
-            return
         if source_effect is not None:
             ctx.signal_rule_event(
                 RuleEffectEvent("damage.finalized", subject=target, card_effect=source_effect)
@@ -386,8 +382,6 @@ async def deal_damage(
             return
         if before_health_deduction is not None:
             await before_health_deduction(ctx, target, current.nature, actual)
-            if settlement_is_closed(engine):
-                return
         applied["dealt"] = actual
         health_before_deduction = engine.player(target).health
         applied["hp_before"] = health_before_deduction
@@ -407,8 +401,6 @@ async def deal_damage(
         event.payload["health_after"] = applied["hp_after_application"]
         if engine.player(target).alive and engine.player(target).health <= 0:
             dying_outcome = await ctx.resolve_dying(target, source)
-        if settlement_is_closed(engine):
-            return
         await engine.dispatch(
             DamageTiming.AFTER,
             actor=source,

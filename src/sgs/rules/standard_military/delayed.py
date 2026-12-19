@@ -65,7 +65,6 @@ from sgs.rules.domain import (
     RuleViolation,
     describe,
 )
-from sgs.rules.domain.context_profiles import settlement_is_closed
 from sgs.rules.domain.judgment import perform_judgment_result
 
 from .play import ClosedPlayRules
@@ -306,31 +305,11 @@ class DelayedTrickUsePlan:
         user = self.request.user
         card = self.card
         target = self.target
-        if settlement_is_closed(rules.runtime):
-            return DelayedTrickUseOutcome(
-                DelayedTrickUseStatus.UNAVAILABLE,
-                user,
-                target,
-                card,
-                settlement.committed,
-                settlement.use,
-            )
         rules._require_committed_materials_in_processing(
             settlement.committed, label=f"{self.spec.reason_prefix} card"
         )
         with settlement.effect(target=target) as effect:
             canceled, nullifications = await resolve_nullification(rules, effect)
-        if settlement_is_closed(rules.runtime):
-            return DelayedTrickUseOutcome(
-                DelayedTrickUseStatus.UNAVAILABLE,
-                user,
-                target,
-                card,
-                settlement.committed,
-                settlement.use,
-                (effect,),
-                nullifications,
-            )
         rules._require_committed_materials_in_processing(
             settlement.committed, label=f"{self.spec.reason_prefix} card"
         )
@@ -380,8 +359,9 @@ class DelayedTrickUsePlan:
             )
         target_state = rules._state.players.get(target)
         if (
-            settlement_is_closed(rules.runtime)
-            or (target_state is None or not target_state.alive or target_state.health <= 0)
+            target_state is None
+            or not target_state.alive
+            or target_state.health <= 0
             or _judge_has(rules._state, target, self.spec.name)
         ):
             await rules._discard_committed(
@@ -583,18 +563,6 @@ async def resolve_delayed_trick_judgment(
         effect = ledger.open_effect(effect_use, target=player, order=0, resolution=frame.id)
         canceled, nullifications = await resolve_nullification(rules, effect)
         ledger.close_effect(effect)
-    if settlement_is_closed(rules.runtime):
-        return DelayedTrickResolution(
-            card=card,
-            name=spec.name,
-            player=player,
-            judgment=None,
-            judgment_suit=None,
-            judgment_rank=None,
-            skipped_phase=None,
-            skipped_phase_id=None,
-            nullifications=nullifications,
-        )
     if not state.players[player].alive:
         _forget_delayed_use(rules.runtime, card)
         return DelayedTrickResolution(
@@ -648,8 +616,7 @@ async def resolve_delayed_trick_judgment(
             )
             _forget_delayed_use(rules.runtime, card)
             summary = f"【{spec.name}】被【无懈可击】抵消，未执行判定"
-        if not settlement_is_closed(rules.runtime):
-            await rules.runtime.dispatch(
+        await rules.runtime.dispatch(
                 "delayed_trick.resolved",
                 actor=player,
                 targets=(player,),
@@ -670,7 +637,7 @@ async def resolve_delayed_trick_judgment(
                     "nullified": True,
                     "nullifications": _nullification_payloads(nullifications),
                 },
-            )
+        )
         return DelayedTrickResolution(
             card=card,
             name=spec.name,
@@ -706,18 +673,6 @@ async def resolve_delayed_trick_judgment(
     if judgment is None:  # pragma: no cover - revealed implies a concrete card
         msg = f"{spec.name} judgment was revealed without a card"
         raise rules.violation(msg)
-    if settlement_is_closed(rules.runtime):
-        return DelayedTrickResolution(
-            card=card,
-            name=spec.name,
-            player=player,
-            judgment=judgment.id,
-            judgment_suit=judgment.suit,
-            judgment_rank=judgment.rank,
-            skipped_phase=None,
-            skipped_phase_id=None,
-            nullifications=nullifications,
-        )
     if not state.players[player].alive:
         _forget_delayed_use(rules.runtime, card)
         return DelayedTrickResolution(
@@ -793,12 +748,9 @@ async def resolve_delayed_trick_judgment(
             actor=player,
         )
         _forget_delayed_use(rules.runtime, card)
-        if settlement_is_closed(rules.runtime) or not (
-            state.players[player].alive and state.players[player].health > 0
-        ):
-            # Terminal closure or death during the discard move ends this
-            # delayed trick's remaining work: no skip is scheduled and no
-            # delayed_trick.resolved result is published for a departed owner.
+        if not (state.players[player].alive and state.players[player].health > 0):
+            # Death during the discard move ends this delayed trick's remaining
+            # work: no skip is scheduled and no resolved fact is published.
             skipped = False
             return DelayedTrickResolution(
                 card=card,
@@ -829,8 +781,7 @@ async def resolve_delayed_trick_judgment(
         else:
             skipped = False
             summary = f"【{spec.name}】判定为{describe(judgment)}，不跳过{spec.skip_phase}阶段"
-    if not settlement_is_closed(rules.runtime):
-        await rules.runtime.dispatch(
+    await rules.runtime.dispatch(
             "delayed_trick.resolved",
             actor=player,
             targets=(player,),
@@ -851,7 +802,7 @@ async def resolve_delayed_trick_judgment(
                 "nullified": False,
                 "nullifications": _nullification_payloads(nullifications),
             },
-        )
+    )
     return DelayedTrickResolution(
         card=card,
         name=spec.name,

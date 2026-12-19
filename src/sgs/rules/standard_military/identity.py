@@ -36,7 +36,6 @@ from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
 from sgs.engine.state import GameState, PlayerState, ZoneKind, ZoneRef
 from sgs.rules.domain import RecoveryOutcome, RuleContext, RuleViolation
-from sgs.rules.domain.context_profiles import settlement_is_closed
 from sgs.rules.identity import (
     STANDARD_EIGHT_PLAYER_IDENTITY,
     DeathConsequences,
@@ -523,8 +522,6 @@ async def settle_identity_death(
     if identity_interrupted(runtime):
         msg = "identity table is closed after a failed death settlement"
         raise RuleViolation(msg)
-    if settlement_is_closed(runtime):
-        return None
     try:
         drawn: tuple[CardId, ...] = ()
         discarded: tuple[CardId, ...] = ()
@@ -536,8 +533,6 @@ async def settle_identity_death(
                 reward.count,
                 reason="standard_military.identity/rebel kill reward",
             )
-            if settlement_is_closed(runtime):
-                return None
         if consequences.forced_discard is not None:
             penalty = consequences.forced_discard
             cards: list[CardId] = []
@@ -571,16 +566,10 @@ async def settle_identity_death(
                     placement="append",
                     run_hooks=False,
                 )
-                if settlement_is_closed(runtime):
-                    return None
                 recovered: list[RecoveryOutcome] = []
                 for owner, card in leaving:
-                    if settlement_is_closed(runtime):
-                        return None
                     recovered.extend(await resolve_equipment_loss(ctx, owner, card))
                 recoveries = tuple(recovered)
-        if settlement_is_closed(runtime):
-            return None
         settlement = IdentityDeathSettlement(consequences, drawn, discarded, recoveries)
         _record_death(runtime, settlement)
     except Exception:

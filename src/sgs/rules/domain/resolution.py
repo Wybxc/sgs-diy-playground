@@ -128,24 +128,12 @@ class ResolutionLedger:
         return (*self.ancestors(resolution_id), self.get(resolution_id))
 
 
-_LEDGER_ATTRIBUTE = "_domain_resolution_ledger"
-
-
 def resolution_ledger(runtime: GameRuntime) -> ResolutionLedger:
-    """Return the lazily created resolution ledger belonging to one runtime."""
+    """Return the resolution ledger owned by the runtime's explicit session."""
 
-    ledger = getattr(runtime, _LEDGER_ATTRIBUTE, None)
-    if ledger is None:
-        ledger = ResolutionLedger(
-            lambda resolution, action: runtime.record_resolution_frame(
-                resolution.id, resolution.kind, resolution.parent, action
-            )
-        )
-        setattr(runtime, _LEDGER_ATTRIBUTE, ledger)
-    if not isinstance(ledger, ResolutionLedger):
-        msg = "runtime carries an invalid resolution ledger"
-        raise TypeError(msg)
-    return ledger
+    from .session import get_session
+
+    return get_session(runtime).resolutions
 
 
 __all__ = [

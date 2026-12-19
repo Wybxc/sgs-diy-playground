@@ -66,6 +66,7 @@ def test_skill_style_damage_context_uses_silver_lion_cap() -> None:
 
 def test_apply_damage_bypasses_profile_and_disabled_armor_skips_profile_modifiers() -> None:
     runtime, _rules, _recorder, state = _runtime_with_armor({P2: "藤甲"})
+    runtime.set_phase_context(1, P1, "play")
     context = RuleContext.wrap(runtime)
 
     raw = drive(runtime, context.apply_damage(P1, P2, 1, nature=DamageNature.FIRE))

@@ -132,7 +132,10 @@ from sgs.rules.domain import (
     RuleViolation,
 )
 from sgs.rules.domain.cards import describe, is_red
+from sgs.rules.domain.context_profiles import ContextProfiles, wrap_runtime_context
+from sgs.rules.domain.damage import deal_damage
 from sgs.rules.domain.dying import die
+from sgs.rules.domain.session import ensure_session
 from sgs.rules.identity import (
     STANDARD_EIGHT_PLAYER_IDENTITY,
     DeathConsequences,
@@ -684,7 +687,15 @@ class BasicUsePrototype:
             recorder=self.recorder,
             observer=_observe,
         )
-        self.context = RuleContext(self.runtime, dying=self._resolve_dying)
+        ensure_session(
+            self.runtime,
+            ContextProfiles(
+                dying=self._resolve_dying,
+                damage_resolver=deal_damage,
+                settlement_closed=lambda _runtime: self._identity_interrupted,
+            ),
+        )
+        self.context = wrap_runtime_context(self.runtime)
         self._play_phase_token = 0
 
     def observe(self, observer: PlayerId) -> Observation:
