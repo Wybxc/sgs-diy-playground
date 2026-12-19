@@ -1781,12 +1781,34 @@ class HarvestUsePlan:
             len(self.targets),
             reason="standard_military.tricks/Harvest reveals top cards",
         )
+        if settlement_is_closed(rules.runtime):
+            return HarvestUseOutcome(
+                TrickUseStatus.UNAVAILABLE,
+                user,
+                self.targets,
+                settlement.committed,
+                settlement.use,
+                (),
+                (),
+                (),
+            )
         await rules._move_cards(
             revealed,
             ZoneRef(ZoneKind.PROCESSING),
             reason="standard_military.tricks/Harvest reveals top cards",
             actor=user,
         )
+        if settlement_is_closed(rules.runtime):
+            return HarvestUseOutcome(
+                TrickUseStatus.UNAVAILABLE,
+                user,
+                self.targets,
+                settlement.committed,
+                settlement.use,
+                (),
+                revealed,
+                (),
+            )
         remaining = list(revealed)
         results: list[HarvestTargetOutcome] = []
         nullifications: list[NullificationUse] = []

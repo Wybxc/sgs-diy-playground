@@ -244,7 +244,7 @@
     {
       "id": "review.multi-target-and-insertion",
       "obligation": "timing:inserted-and-multi-target",
-      "constraint": "Inserted settlement completes before the outer flow resumes; multi-character resolution follows the historical turn-anchored order; a character that dies before their later target turn or during that target's own nullification window no longer receives further effect choices, armor queries, recovery or damage; terminal interruption does not continue later targets or nested nullification.",
+      "constraint": "Inserted settlement completes before the outer flow resumes; multi-character resolution follows the historical turn-anchored order; a character that dies before their later target turn or during that target's own nullification window no longer receives further effect choices, armor queries, recovery or damage; terminal interruption does not continue later targets or nested nullification, and terminal closure during 五谷丰登's refill or reveal move returns UNAVAILABLE without inventing revealed cards (reporting only cards already moved into processing).",
       "source_locator": "bahamut-2018.3-16 sn=112 一.2(1)(2)；sn=118 H/O",
       "implementation": [
         "sgs.rules.standard_military.play:resolve_standard_military_damage",
@@ -263,6 +263,8 @@
         "tests/test_rule_multi_target_death.py::test_peach_garden_skips_target_killed_during_its_own_nullification_window",
         "tests/test_rule_multi_target_death.py::test_harvest_skips_target_killed_after_reveal_and_discards_leftover",
         "tests/test_rule_multi_target_death.py::test_harvest_skips_target_killed_during_its_own_nullification_window",
+        "tests/test_rule_terminal_harvest.py::test_terminal_victory_during_harvest_refill_reports_unavailable_and_no_reveal",
+        "tests/test_rule_terminal_harvest.py::test_terminal_victory_during_harvest_reveal_move_preserves_moved_cards_only",
         "tests/test_rule_multi_target_death.py::test_iron_chain_skips_target_killed_during_prior_target_nullification_window",
         "tests/test_rule_multi_target_death.py::test_iron_chain_skips_target_killed_during_its_own_nullification_window",
         "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_remaining_area_trick_targets",
@@ -271,7 +273,7 @@
         "tests/test_rule_response_anchor.py::test_nullification_anchor_moves_to_next_living_seat_after_current_player_left"
       ],
       "status": "fixed_deviation",
-      "note": "Linked elemental follow-up previously used target-relative seat order; it now anchors from the current turn player and stops on terminal closure while preserving already-completed insertion steps. Dying and nullification response anchors also move to the next living seat when the recorded current turn player has left play, instead of rejecting an otherwise valid response window. Multi-target trick loops previously opened effects, choices, armor queries or results for a target already killed by an earlier nested resolution, or continued executing a target killed inside its own nullification window; they now preserve the immutable committed target list but skip dead targets both before and immediately after each nullification window in 南蛮/万箭、五谷、铁索和桃园. Terminal closure inside nullification also stops nested chains without opening later events.",
+      "note": "Linked elemental follow-up previously used target-relative seat order; it now anchors from the current turn player and stops on terminal closure while preserving already-completed insertion steps. Dying and nullification response anchors also move to the next living seat when the recorded current turn player has left play, instead of rejecting an otherwise valid response window. Multi-target trick loops previously opened effects, choices, armor queries or results for a target already killed by an earlier nested resolution, or continued executing a target killed inside its own nullification window; they now preserve the immutable committed target list but skip dead targets both before and immediately after each nullification window in 南蛮/万箭、五谷、铁索和桃园. Terminal closure inside nullification also stops nested chains without opening later events. For 五谷丰登, a terminal refill now returns UNAVAILABLE with no revealed cards, and a terminal reveal move reports only the cards actually moved to processing; it no longer claims a completed harvest after immediate terminal interruption.",
       "remaining": [
         "Dynamic target-list edits (adding/removing/replacing targets through skills) are not implemented.",
         "The full historical dead-anchor bookkeeping across every multi-character mechanism is not yet audited; current shared helper covers dying, nullification and chain propagation.",
