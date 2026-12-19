@@ -7,9 +7,11 @@ from typing import Any
 import pytest
 
 from sgs.contracts.choice import ChoiceView, Selection, pick
-from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import DecisionRecord, EventRecord
+from sgs.engine.events import GameEvent, TriggerInvocation, TriggerSource
+from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import CardOperation, DamageNature
@@ -559,6 +561,72 @@ def test_multiple_delayed_tricks_judge_in_reverse_placement_order() -> None:
         supply,
         indulgence,
     ]
+    assert state.invariant_violations() == []
+
+
+class _RemoveNextDelayedOnJudgment(TriggerSource):
+    def __init__(self, card: CardId) -> None:
+        self.card = card
+        self.removed = False
+
+    async def remove(
+        self,
+        runtime: GameRuntime,
+        event: GameEvent,
+        player: PlayerId,
+        instance: int | None,
+    ) -> None:
+        del event, player, instance
+        if not self.removed:
+            self.removed = True
+            await runtime.move_cards(
+                (self.card,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason="test: nested judgment removes remaining delayed trick",
+                actor=None,
+            )
+
+    def collect(
+        self, timing: str, event: GameEvent, state: GameState
+    ) -> tuple[TriggerInvocation, ...]:
+        del state
+        if timing != "judgment" or event.targets != (P1,):
+            return ()
+        return (
+            TriggerInvocation(
+                skill=SkillId("test.delayed/remove-remaining"),
+                player=P1,
+                instance=None,
+                order=(0, 0, 0),
+                handler=self.remove,
+            ),
+        )
+
+
+def test_judge_phase_skips_remaining_delayed_trick_removed_during_earlier_judgment() -> None:
+    runtime, _rules, recorder, _ids = _runtime({1: (), 2: ()}, seats=(1, 2))
+    state = runtime.state
+    indulgence = _deck_card(state, INDULGENCE)
+    lightning = _deck_card(state, LIGHTNING)
+    _put_judge(state, P1, indulgence)
+    _put_judge(state, P1, lightning)
+    _set_top(state, _top_lightning_success(state))
+    trigger = _RemoveNextDelayedOnJudgment(indulgence)
+    runtime.triggers = trigger
+    _scheduler, phase_rules = _enter_judge(runtime)
+
+    outcome = drive(runtime, phase_rules.resolve_judge_phase(P1))
+
+    assert trigger.removed
+    assert outcome.judged == (lightning,)
+    assert [item.name for item in outcome.resolutions] == [LIGHTNING]
+    assert state.players[P1].health == 1
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD))[0] == indulgence
+    assert lightning in state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    assert [event.timing for event in recorder.records if isinstance(event, EventRecord)].count(
+        "judgment"
+    ) == 1
     assert state.invariant_violations() == []
 
 

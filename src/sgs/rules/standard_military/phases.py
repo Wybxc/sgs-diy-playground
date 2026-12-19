@@ -30,6 +30,7 @@ from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import RuleViolation, describe
 from sgs.rules.domain.cardoptions import select_card_option
+from sgs.rules.domain.context_profiles import settlement_is_closed
 
 from .delayed import DelayedTrickResolution, resolve_delayed_trick_judgment
 from .identity import identity_victory
@@ -131,13 +132,20 @@ class TurnPhaseRules(ClosedPlayRules):
 
         self._require_supported_table()
         self._require_current_phase(player, JUDGE_PHASE)
-        delayed = tuple(reversed(self._state.cards_in(ZoneRef(ZoneKind.JUDGE, player))))
-        if not delayed:
-            return JudgePhaseOutcome(player, (), ())
         judged: list[CardId] = []
         resolutions: list[DelayedTrickResolution] = []
-        for card in delayed:
+        processed: set[CardId] = set()
+        while True:
+            remaining = tuple(
+                card
+                for card in self._state.cards_in(ZoneRef(ZoneKind.JUDGE, player))
+                if card not in processed
+            )
+            if not remaining:
+                break
+            card = remaining[-1]
             resolution = await resolve_delayed_trick_judgment(self, player, card)
+            processed.add(card)
             judged.append(card)
             resolutions.append(resolution)
             member = self._state.players.get(player)
@@ -146,6 +154,7 @@ class TurnPhaseRules(ClosedPlayRules):
                 or not member.alive
                 or member.health <= 0
                 or identity_victory(self.runtime) is not None
+                or settlement_is_closed(self.runtime)
             ):
                 break
         return JudgePhaseOutcome(player, tuple(judged), tuple(resolutions))
