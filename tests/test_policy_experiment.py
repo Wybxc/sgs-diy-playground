@@ -475,6 +475,9 @@ def test_policy_experiment_supports_mixed_roster_and_per_general_recommendations
     assert set(observed["trace_analysis"]["win_rates"]["by_seat"]) == {
         str(seat) for seat in range(1, 9)
     }
+    markdown = render_policy_experiment_markdown(report)
+    assert "| recommended_mixed | general | 曹操 |" in markdown
+    assert "| recommended_mixed | general | 董卓 |" in markdown
     assert (
         observed["trace_analysis"]["win_rates"]["marginal_baseline"]["pooled_seat_terminal_samples"]
         == 8

@@ -1006,6 +1006,9 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
     )
     baseline_lines: list[str] = []
     win_rate_rows: list[str] = []
+    win_rate_layers = [("role", "by_role"), ("seat", "by_seat")]
+    if len(set(config["generals"])) > 1:
+        win_rate_layers.append(("general", "by_general"))
     for name, variant in report["variants"].items():
         win_rates = variant["trace_analysis"]["win_rates"]
         baseline = win_rates.get("marginal_baseline", {})
@@ -1015,7 +1018,7 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
             f"{baseline.get('pooled_seat_terminal_samples', '不可用')} = "
             f"{_fmt(baseline.get('win_rate'))}。"
         )
-        for layer, layer_key in (("role", "by_role"), ("seat", "by_seat")):
+        for layer, layer_key in win_rate_layers:
             for key, row in win_rates[layer_key].items():
                 interval = row["wilson_95"]
                 bounds = (
