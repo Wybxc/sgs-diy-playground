@@ -12,7 +12,9 @@ This implements the source-aligned rescue order distilled from Bahamut
 * each committed rescue card is a real ``CommitCard`` use, then recovers one
   health, then settles to discard;
 * if health remains nonpositive a fresh window starts with the rescuer who
-  just acted; completing a window without a rescue confirms death;
+  just acted and proceeds only through the current turn player's predecessor,
+  rather than wrapping to earlier responders such as the current player;
+  completing a window without a rescue confirms death;
 * confirmation marks the target dead and, on a validated eight-seat identity
   table, reveals the role and checks immediate terminal victory before the
   shared low-level ``die`` cleanup; terminal victory stops all further
@@ -92,16 +94,21 @@ async def resolve_basic_dying(
         player.id for player in sorted(state.players.values(), key=lambda item: item.seat)
     )
     positions = {player: index for index, player in enumerate(seats)}
-    cursor = current
+    cursor = living_turn_anchor(state) or current
     while (
         state.players[target].alive
         and state.players[target].health <= 0
         and not settlement_is_closed(engine)
     ):
-        window_start = cursor
+        anchor = living_turn_anchor(state)
+        if anchor is None:
+            msg = "dying settlement requires a living current turn player as response anchor"
+            raise RuleViolation(msg)
+        anchor_index = positions[anchor]
+        start_offset = (positions[cursor] - anchor_index) % len(seats)
         restarted_by_rescue = False
-        while True:
-            rescuer = cursor
+        for offset in range(start_offset, len(seats)):
+            rescuer = seats[(anchor_index + offset) % len(seats)]
             if state.players[rescuer].alive:
                 allowed = frozenset((PEACH, WINE)) if rescuer == target else frozenset((PEACH,))
                 offers_wine = rescuer == target and any(
@@ -174,9 +181,6 @@ async def resolve_basic_dying(
                     cursor = rescuer
                     restarted_by_rescue = True
                     break
-            cursor = seats[(positions[cursor] + 1) % len(seats)]
-            if cursor == window_start:
-                break
         if restarted_by_rescue:
             continue
         break
