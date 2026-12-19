@@ -54,7 +54,8 @@
     "cards_drawn": "skill-attributed cards_drawn count payload",
     "heal_events": "skill-attributed healed events",
     "health_recovered": "sum of recovered values on skill-attributed healed events",
-    "terminal_identity_victory_rate": "identity-victory runs divided by development-terminal runs; null when no terminal run exists"
+    "terminal_identity_victory_rate": "identity-victory runs divided by development-terminal runs; null when no terminal run exists",
+    "progress": "mean phases/turns/actions actually executed in analyzed runs; capped_stop_reasons distinguishes max_phases from max_actions cuts"
   },
   "variants": {
     "full": {
@@ -83,6 +84,14 @@
         "identity_victory_runs": 4,
         "terminal_identity_victory_rate": 1.0,
         "capped_runs": 4,
+        "capped_stop_reasons": {
+          "max_phases": 4
+        },
+        "progress": {
+          "mean_phases_played": 336.25,
+          "mean_turns_started": 57.0,
+          "mean_actions_taken": 173.25
+        },
         "skills": {
           "diy.original.lantern_warden.lantern_covenant": {
             "opportunities": 431,
@@ -143,6 +152,19 @@
             "8": "structured-development@1"
           },
           "trace_path": "experiments/results/lantern_comparison/traces/full/1.trace.json",
+          "outcome": {
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "phases_played": 384,
+            "turns_started": 65,
+            "actions_taken": 184,
+            "alive": [
+              1,
+              5,
+              8
+            ],
+            "victory": null
+          },
           "diagnostic": {
             "schema": "sgs.development-diagnostics/1",
             "game_id": "lantern-covenant-development-full-1",
@@ -1248,6 +1270,19 @@
             "8": "structured-development@1"
           },
           "trace_path": "experiments/results/lantern_comparison/traces/full/2.trace.json",
+          "outcome": {
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "phases_played": 384,
+            "turns_started": 65,
+            "actions_taken": 207,
+            "alive": [
+              1,
+              2,
+              4
+            ],
+            "victory": null
+          },
           "diagnostic": {
             "schema": "sgs.development-diagnostics/1",
             "game_id": "lantern-covenant-development-full-2",
@@ -2385,6 +2420,29 @@
             "8": "structured-development@1"
           },
           "trace_path": "experiments/results/lantern_comparison/traces/full/3.trace.json",
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 329,
+            "turns_started": 56,
+            "actions_taken": 166,
+            "alive": [
+              3,
+              4,
+              6,
+              7
+            ],
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            }
+          },
           "diagnostic": {
             "schema": "sgs.development-diagnostics/1",
             "game_id": "lantern-covenant-development-full-3",
@@ -3398,6 +3456,30 @@
             "8": "structured-development@1"
           },
           "trace_path": "experiments/results/lantern_comparison/traces/full/4.trace.json",
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 200,
+            "turns_started": 34,
+            "actions_taken": 110,
+            "alive": [
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            }
+          },
           "diagnostic": {
             "schema": "sgs.development-diagnostics/1",
             "game_id": "lantern-covenant-development-full-4",
@@ -4063,6 +4145,18 @@
             "8": "structured-development@1"
           },
           "trace_path": "experiments/results/lantern_comparison/traces/full/5.trace.json",
+          "outcome": {
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "phases_played": 384,
+            "turns_started": 65,
+            "actions_taken": 192,
+            "alive": [
+              1,
+              7
+            ],
+            "victory": null
+          },
           "diagnostic": {
             "schema": "sgs.development-diagnostics/1",
             "game_id": "lantern-covenant-development-full-5",
@@ -5211,6 +5305,26 @@
             "8": "structured-development@1"
           },
           "trace_path": "experiments/results/lantern_comparison/traces/full/6.trace.json",
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 371,
+            "turns_started": 63,
+            "actions_taken": 189,
+            "alive": [
+              1,
+              2
+            ],
+            "victory": {
+              "side": "lord_side",
+              "winners": [
+                1,
+                2,
+                3
+              ],
+              "reason": "all_rebels_and_renegades_dead"
+            }
+          },
           "diagnostic": {
             "schema": "sgs.development-diagnostics/1",
             "game_id": "lantern-covenant-development-full-6",
@@ -6276,6 +6390,28 @@
             "8": "structured-development@1"
           },
           "trace_path": "experiments/results/lantern_comparison/traces/full/7.trace.json",
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 254,
+            "turns_started": 43,
+            "actions_taken": 133,
+            "alive": [
+              4,
+              7,
+              8
+            ],
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            }
+          },
           "diagnostic": {
             "schema": "sgs.development-diagnostics/1",
             "game_id": "lantern-covenant-development-full-7",
@@ -7061,6 +7197,19 @@
             "8": "structured-development@1"
           },
           "trace_path": "experiments/results/lantern_comparison/traces/full/8.trace.json",
+          "outcome": {
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "phases_played": 384,
+            "turns_started": 65,
+            "actions_taken": 205,
+            "alive": [
+              1,
+              3,
+              8
+            ],
+            "victory": null
+          },
           "diagnostic": {
             "schema": "sgs.development-diagnostics/1",
             "game_id": "lantern-covenant-development-full-8",
@@ -8216,6 +8365,14 @@
         "identity_victory_runs": 2,
         "terminal_identity_victory_rate": 1.0,
         "capped_runs": 5,
+        "capped_stop_reasons": {
+          "max_phases": 5
+        },
+        "progress": {
+          "mean_phases_played": 362.0,
+          "mean_turns_started": 61.285714285714285,
+          "mean_actions_taken": 184.42857142857142
+        },
         "skills": {
           "diy.original.lantern_warden.lantern_covenant": {
             "opportunities": 405,
@@ -8278,6 +8435,21 @@
             "8": "structured-development@1"
           },
           "trace_path": "experiments/results/lantern_comparison/traces/control/1.trace.json",
+          "outcome": {
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "phases_played": 384,
+            "turns_started": 65,
+            "actions_taken": 194,
+            "alive": [
+              1,
+              2,
+              4,
+              5,
+              8
+            ],
+            "victory": null
+          },
           "diagnostic": {
             "schema": "sgs.development-diagnostics/1",
             "game_id": "lantern-covenant-development-control-1",
@@ -9457,6 +9629,18 @@
             "8": "structured-development@1"
           },
           "trace_path": "experiments/results/lantern_comparison/traces/control/2.trace.json",
+          "outcome": {
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "phases_played": 384,
+            "turns_started": 65,
+            "actions_taken": 199,
+            "alive": [
+              1,
+              5
+            ],
+            "victory": null
+          },
           "diagnostic": {
             "schema": "sgs.development-diagnostics/1",
             "game_id": "lantern-covenant-development-control-2",
@@ -10576,6 +10760,20 @@
             "8": "structured-development@1"
           },
           "trace_path": "experiments/results/lantern_comparison/traces/control/3.trace.json",
+          "outcome": {
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "phases_played": 384,
+            "turns_started": 65,
+            "actions_taken": 178,
+            "alive": [
+              1,
+              4,
+              6,
+              8
+            ],
+            "victory": null
+          },
           "diagnostic": {
             "schema": "sgs.development-diagnostics/1",
             "game_id": "lantern-covenant-development-control-3",
@@ -11699,6 +11897,19 @@
             "8": "structured-development@1"
           },
           "trace_path": "experiments/results/lantern_comparison/traces/control/4.trace.json",
+          "outcome": {
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "phases_played": 384,
+            "turns_started": 65,
+            "actions_taken": 204,
+            "alive": [
+              1,
+              6,
+              8
+            ],
+            "victory": null
+          },
           "diagnostic": {
             "schema": "sgs.development-diagnostics/1",
             "game_id": "lantern-covenant-development-control-4",
@@ -12813,6 +13024,25 @@
             "8": "structured-development@1"
           },
           "trace_path": "experiments/results/lantern_comparison/traces/control/5.trace.json",
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 237,
+            "turns_started": 40,
+            "actions_taken": 133,
+            "alive": [
+              1
+            ],
+            "victory": {
+              "side": "lord_side",
+              "winners": [
+                1,
+                2,
+                3
+              ],
+              "reason": "all_rebels_and_renegades_dead"
+            }
+          },
           "diagnostic": {
             "schema": "sgs.development-diagnostics/1",
             "game_id": "lantern-covenant-development-control-5",
@@ -13552,6 +13782,29 @@
             "8": "structured-development@1"
           },
           "trace_path": "experiments/results/lantern_comparison/traces/control/6.trace.json",
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 377,
+            "turns_started": 64,
+            "actions_taken": 196,
+            "alive": [
+              4,
+              5,
+              6,
+              8
+            ],
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            }
+          },
           "diagnostic": {
             "schema": "sgs.development-diagnostics/1",
             "game_id": "lantern-covenant-development-control-6",
@@ -14670,6 +14923,20 @@
             "8": "structured-development@1"
           },
           "trace_path": "experiments/results/lantern_comparison/traces/control/7.trace.json",
+          "outcome": {
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "phases_played": 384,
+            "turns_started": 65,
+            "actions_taken": 187,
+            "alive": [
+              1,
+              4,
+              5,
+              7
+            ],
+            "victory": null
+          },
           "diagnostic": {
             "schema": "sgs.development-diagnostics/1",
             "game_id": "lantern-covenant-development-control-7",
@@ -15763,6 +16030,10 @@
             "8": "structured-development@1"
           },
           "trace_path": "experiments/results/lantern_comparison/traces/control/8.trace.json",
+          "outcome": {
+            "status": "simulation-error",
+            "error": "DeckExhaustedError: deck has 0 cards but 3 were requested"
+          },
           "diagnostic": {
             "schema": "sgs.development-diagnostics/1",
             "game_id": "lantern-covenant-development-control-8",

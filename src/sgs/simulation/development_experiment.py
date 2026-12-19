@@ -205,6 +205,21 @@ def _aggregate_variant(
         for entry in entries
         if entry["status"] == "development-terminal" and entry["diagnostic"]["victory"] is not None
     )
+    capped_stop_reasons: Counter[str] = Counter()
+    progress_sums = Counter[str]()
+    for entry in analyzed:
+        outcome = entry.get("outcome")
+        if not isinstance(outcome, dict):
+            continue
+        for key in ("phases_played", "turns_started", "actions_taken"):
+            value = outcome.get(key)
+            if isinstance(value, int) and not isinstance(value, bool):
+                progress_sums[key] += value
+        if entry["status"] == "capped":
+            stop_reason = outcome.get("stop_reason")
+            if isinstance(stop_reason, str):
+                capped_stop_reasons[stop_reason] += 1
+    analyzed_count = len(analyzed)
     return {
         "status_counts": dict(sorted(statuses.items())),
         "runs": len(entries),
@@ -218,6 +233,18 @@ def _aggregate_variant(
             victory_runs / terminal_runs if terminal_runs > 0 else None
         ),
         "capped_runs": statuses["capped"],
+        "capped_stop_reasons": dict(sorted(capped_stop_reasons.items())),
+        "progress": {
+            "mean_phases_played": (
+                progress_sums["phases_played"] / analyzed_count if analyzed_count else None
+            ),
+            "mean_turns_started": (
+                progress_sums["turns_started"] / analyzed_count if analyzed_count else None
+            ),
+            "mean_actions_taken": (
+                progress_sums["actions_taken"] / analyzed_count if analyzed_count else None
+            ),
+        },
         "skills": skill_aggregates,
         "owner_endpoints_by_status": _owner_endpoint_summary(entries),
         "anomaly_counts": dict(sorted(anomaly_counts.items())),
@@ -380,6 +407,7 @@ def run_development_experiment(
                     "rules_version": run.trace.rules_version,
                     "policies": dict(run.trace.policies),
                     "trace_path": trace_path,
+                    "outcome": run.trace.outcome,
                     "diagnostic": _diagnostic_with_flat_endpoint(diagnostic),
                 }
             )
@@ -465,6 +493,8 @@ def run_development_experiment(
             "health_recovered": "sum of recovered values on skill-attributed healed events",
             "terminal_identity_victory_rate": "identity-victory runs divided by "
             "development-terminal runs; null when no terminal run exists",
+            "progress": "mean phases/turns/actions actually executed in analyzed runs; "
+            "capped_stop_reasons distinguishes max_phases from max_actions cuts",
         },
         "variants": variant_reports,
         "comparison": comparison,
@@ -626,11 +656,22 @@ def render_experiment_markdown(report: Mapping[str, Any]) -> str:
     lines.extend(["", "## 终局与限制", ""])
     for name, variant in variants.items():
         aggregate = variant["aggregate"]
+        progress = aggregate["progress"]
+        stop_reasons = (
+            ", ".join(
+                f"{reason}={count}" for reason, count in aggregate["capped_stop_reasons"].items()
+            )
+            or "无"
+        )
         lines.append(
             f"- `{name}`：正常终局 {aggregate['terminal_runs']} 局，身份胜利 "
             f"{aggregate['identity_victory_runs']} 局，终局身份胜率 "
             f"{_fmt(aggregate['terminal_identity_victory_rate'])}；"
-            f"capped {aggregate['capped_runs']} 局不计作输赢。"
+            f"capped {aggregate['capped_runs']} 局（停止原因：{stop_reasons}）"
+            "不计作输赢；已分析对局平均执行 "
+            f"{_fmt(progress['mean_phases_played'])} 阶段、"
+            f"{_fmt(progress['mean_turns_started'])} 回合、"
+            f"{_fmt(progress['mean_actions_taken'])} 行动。"
         )
     lines.append("")
     lines.extend(f"- {item}" for item in report["limitations"])

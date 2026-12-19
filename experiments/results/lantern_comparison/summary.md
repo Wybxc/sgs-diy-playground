@@ -60,8 +60,8 @@
 
 ## 终局与限制
 
-- `full`：正常终局 4 局，身份胜利 4 局，终局身份胜率 1.000；capped 4 局不计作输赢。
-- `control`：正常终局 2 局，身份胜利 2 局，终局身份胜率 1.000；capped 5 局不计作输赢。
+- `full`：正常终局 4 局，身份胜利 4 局，终局身份胜率 1.000；capped 4 局（停止原因：max_phases=4）不计作输赢；已分析对局平均执行 336.250 阶段、57.000 回合、173.250 行动。
+- `control`：正常终局 2 局，身份胜利 2 局，终局身份胜率 1.000；capped 5 局（停止原因：max_phases=5）不计作输赢；已分析对局平均执行 362.000 阶段、61.286 回合、184.429 行动。
 
 - development-only experiment; not admitted by the formal rules coverage gate
 - direct effects and paired deltas are observed associations within these scenarios, not proof of formal correctness or optimized strength
