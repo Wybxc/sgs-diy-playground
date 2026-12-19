@@ -306,6 +306,13 @@ class RuleEffectLedger:
             modifier = effect.modifier
             if not isinstance(modifier, ResponseRuleModifier):
                 continue
+            if effect.correlation_use is not None and query.card_use != effect.correlation_use:
+                continue
+            if (
+                effect.correlation_effect is not None
+                and query.card_effect != effect.correlation_effect
+            ):
+                continue
             if modifier.when is not None and not bool(modifier.when(query)):
                 continue
             member = state.players.get(effect.subject)

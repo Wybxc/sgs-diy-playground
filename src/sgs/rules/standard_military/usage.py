@@ -21,7 +21,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Protocol
 
-from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.ids import CapabilityGrantId, CardId, PlayerId
 from sgs.rules.domain import (
     RuleViolation,
     open_committed_use,
@@ -29,6 +29,7 @@ from sgs.rules.domain import (
 )
 from sgs.rules.domain.carduserequest import (
     CardUseExecution,
+    CardUseInvocation,
     UseCardRequest,
     UsePermission,
     UseWaiver,
@@ -199,7 +200,74 @@ def plan_card_use(rules: ClosedPlayRules, request: UseCardRequest) -> CardUsePla
     return _rule_for(request.name, rules).plan(rules, request)
 
 
-async def use_card(rules: ClosedPlayRules, request: UseCardRequest) -> CardUseExecution[Any]:
+def _apply_use_rule_effects(
+    rules: ClosedPlayRules,
+    request: UseCardRequest,
+    settlement: CardUseSettlement,
+    invocation: CardUseInvocation | None,
+) -> tuple[Any, ...]:
+    if not request.rule_effects:
+        return ()
+    declared: list[tuple[PlayerId, Any, CapabilityGrantId]] = []
+    for declaration in request.rule_effects:
+        subject = request.user if declaration.subject is None else declaration.subject
+        if subject not in rules._state.players:
+            msg = f"use-bound rule-effect subject {subject!r} is not seated"
+            raise rules.violation(msg)
+        if invocation is not None:
+            source = CapabilityGrantId(
+                f"skill:{invocation.skill}#instance:{invocation.instance}"
+                f"@invocation:{invocation.invocation_id}@use:{int(settlement.use.id)}"
+            )
+        elif request.source_skill is not None and request.source_instance is not None:
+            source = CapabilityGrantId(
+                f"skill:{request.source_skill}#instance:{request.source_instance}"
+                f"@use:{int(settlement.use.id)}"
+            )
+        else:
+            source = CapabilityGrantId(f"use:{int(settlement.use.id)}")
+        declared.append((subject, declaration.modifier, source))
+    ledger = rules.context.rule_effects
+    return tuple(
+        ledger.apply(
+            source=source,
+            subject=subject,
+            modifier=modifier,
+            correlation_use=settlement.use.id,
+        )
+        for subject, modifier, source in declared
+    )
+
+
+def _revoke_use_rule_effects(rules: ClosedPlayRules, effects: tuple[Any, ...]) -> None:
+    ledger = rules.context.rule_effects
+    for effect in effects:
+        ledger.revoke(effect)
+
+
+async def _resolve_plan_with_use_effects(
+    rules: ClosedPlayRules,
+    request: UseCardRequest,
+    settlement: CardUseSettlement,
+    plan: CardUsePlan,
+    invocation: CardUseInvocation | None,
+) -> Any:
+    effects = _apply_use_rule_effects(rules, request, settlement, invocation)
+    try:
+        outcome = await plan.resolve(settlement)
+    except Exception:
+        _revoke_use_rule_effects(rules, effects)
+        raise
+    _revoke_use_rule_effects(rules, effects)
+    return outcome
+
+
+async def use_card(
+    rules: ClosedPlayRules,
+    request: UseCardRequest,
+    *,
+    invocation: CardUseInvocation | None = None,
+) -> CardUseExecution[Any]:
     """Execute one logical card use through the shared production entry.
 
     The selected card rule validates the request and computes commit-point
@@ -233,7 +301,9 @@ async def use_card(rules: ClosedPlayRules, request: UseCardRequest) -> CardUseEx
             commit_reason=request.commit_reason,
             on_commit=plan.on_commit,
         ) as settlement:
-            outcome = await plan.resolve(settlement)
+            outcome = await _resolve_plan_with_use_effects(
+                rules, request, settlement, plan, invocation
+            )
         return CardUseExecution(
             settlement.committed,
             settlement.use,
@@ -246,7 +316,7 @@ async def use_card(rules: ClosedPlayRules, request: UseCardRequest) -> CardUseEx
         request.user,
         targets=request.targets,
     ) as settlement:
-        outcome = await plan.resolve(settlement)
+        outcome = await _resolve_plan_with_use_effects(rules, request, settlement, plan, invocation)
     return CardUseExecution(
         request.committed,
         settlement.use,

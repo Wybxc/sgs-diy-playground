@@ -17,7 +17,7 @@ from .context import RuleContext
 if TYPE_CHECKING:
     from sgs.engine.runtime import GameRuntime
 
-    from .carduserequest import CardUseExecution, UseCardRequest
+    from .carduserequest import CardUseExecution, CardUseInvocation, UseCardRequest
     from .damage import DamageResolver
     from .dying import DyingResolver
     from .rulequery import RuleQueryProvider
@@ -29,7 +29,11 @@ class CardUseResolver(Protocol):
     """Selected rule packet implementation for a complete logical-card use."""
 
     async def __call__(
-        self, context: RuleContext, request: UseCardRequest
+        self,
+        context: RuleContext,
+        request: UseCardRequest,
+        *,
+        invocation: CardUseInvocation | None = None,
     ) -> CardUseExecution[Any]: ...
 
 

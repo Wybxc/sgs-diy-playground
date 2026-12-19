@@ -61,7 +61,7 @@ from .actions import (
     RecoverHealth,
 )
 from .cardplay import CommitCard, CommittedCard
-from .carduserequest import CardUseExecution, UseCardRequest
+from .carduserequest import CardUseExecution, CardUseInvocation, UseCardRequest
 from .context import RuleContext
 from .context_profiles import current_profiles
 from .effects import ApplyRuleEffect, RevokeRuleEffect, SignalRuleEventEffect, UseCardEffect
@@ -290,7 +290,14 @@ class RuleInterpreter:
         if resolver is None:
             msg = "the installed RuleSession has no card-use resolver"
             raise RuleViolation(msg)
-        result = await resolver(RuleContext(runtime), request)
+        invocation = None
+        if effect.invocation_id is not None:
+            scope = runtime.current_invocation
+            if scope is None or scope.id != effect.invocation_id or scope.instance is None:
+                msg = "card-use request invocation is no longer active"
+                raise RuleViolation(msg)
+            invocation = CardUseInvocation(scope.skill, scope.instance, scope.id)
+        result = await resolver(RuleContext(runtime), request, invocation=invocation)
         if not isinstance(result, CardUseExecution):
             msg = "the installed card-use resolver returned an invalid result"
             raise RuleViolation(msg)

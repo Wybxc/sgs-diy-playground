@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
     from .actions import ActionOption, BoundAction
     from .cardplay import CardOperation, CommittedCard
-    from .carduserequest import UsePermission
+    from .carduserequest import UsePermission, UseRuleEffect
     from .damage import DamageNature, DamageOutcome
     from .effects import ApplyRuleEffect, RevokeRuleEffect, UseCardEffect
     from .recovery import RecoveryOutcome
@@ -409,6 +409,7 @@ class BoundPlayer:
         converted: bool = False,
         selections: tuple[PlayerId, ...] = (),
         permission: UsePermission | None = None,
+        rule_effects: tuple[UseRuleEffect, ...] = (),
         reason: str | None = None,
         commit_reason: str | None = None,
     ) -> UseCardEffect:
@@ -446,6 +447,7 @@ class BoundPlayer:
             commit_reason=commit_reason,
             permission=selected_permission,
             selections=selections,
+            rule_effects=rule_effects,
         )
         return context.use_card(request)
 

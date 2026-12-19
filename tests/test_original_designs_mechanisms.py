@@ -12,7 +12,7 @@ from experiments.original_designs.scale_arbiter import JIAN_JI
 from experiments.original_designs.shadow_artisan import MOU_CI
 from experiments.original_designs.wick_inheritor import EMBER, KINDLE
 from sgs.contracts.choice import ChoiceView, Selection, pick
-from sgs.contracts.ids import PlayerId, SkillId
+from sgs.contracts.ids import CardUseId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import (
     DecisionRecord,
@@ -137,8 +137,11 @@ def test_shadow_artisan_uses_typed_permissions_and_full_production_resolution() 
     assert skill_use.payload["material"] == [int(armor)]
     assert skill_use.payload["target"] == int(P3)
     assert skill_use.payload["converted"] is True
-    assert skill_use.payload["card_use"] > 0
+    outer_use_id = CardUseId(skill_use.payload["card_use"])
+    assert outer_use_id > 0
     assert len(skill_use.payload["effects"]) == 1
+    assert effects[0].correlation_use == effects[1].correlation_use == outer_use_id
+    assert effects[0].source.endswith(f"@use:{int(outer_use_id)}")
     committed = next(
         record
         for record in events

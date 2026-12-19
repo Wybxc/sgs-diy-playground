@@ -23,6 +23,7 @@ from sgs.rules.authoring import (
     ResponseRuleOp,
     Skill,
     UsePermission,
+    UseRuleEffect,
     UseWaiver,
     select,
 )
@@ -95,33 +96,29 @@ class ShadowArtisan(General):
         assert picked is not None
         target = picked[0]
         owner = self.id
-        instance = self.instance
-        effect = await self.apply_rule_effect(
-            ResponseRuleModifier(
-                op=ResponseRuleOp.FORBID,
-                when=lambda query: (
-                    query.purpose is ResponsePurpose.EVADE
-                    and query.source_skill == MOU_CI
-                    and query.source_instance == instance
-                    and query.source is not None
-                    and query.source.id == owner
-                    and query.responder.id != owner
+        execution = await self.use_card(
+            _SLASH,
+            selected.cards,
+            (target.id,),
+            converted=True,
+            permission=UsePermission(frozenset({UseWaiver.TARGET_RANGE, UseWaiver.USE_LIMIT})),
+            rule_effects=(
+                UseRuleEffect(
+                    ResponseRuleModifier(
+                        op=ResponseRuleOp.FORBID,
+                        when=lambda query: (
+                            query.purpose is ResponsePurpose.EVADE
+                            and query.source is not None
+                            and query.source.id == owner
+                            and query.responder.id != owner
+                        ),
+                        layer=30,
+                        reason="谋刺：本次转化【杀】不可响应",
+                    )
                 ),
-                layer=30,
-                reason="谋刺：本次转化【杀】不可响应",
-            )
+            ),
+            reason="diy.original.shadow_artisan/mou_ci",
         )
-        try:
-            execution = await self.use_card(
-                _SLASH,
-                selected.cards,
-                (target.id,),
-                converted=True,
-                permission=UsePermission(frozenset({UseWaiver.TARGET_RANGE, UseWaiver.USE_LIMIT})),
-                reason="diy.original.shadow_artisan/mou_ci",
-            )
-        finally:
-            await self.revoke_rule_effect(effect)
         await self.record_use(
             summary="谋刺：以装备为材料使用转化【杀】并关闭本次响应窗口",
             details={
@@ -130,7 +127,6 @@ class ShadowArtisan(General):
                 "card_use": int(execution.use.id),
                 "effects": [int(item.id) for item in execution.effects],
                 "converted": execution.committed.logical.virtual,
-                "rule_effect": int(effect.id),
             },
         )
 

@@ -13,10 +13,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
-from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.contracts.ids import CardId, InvocationId, PlayerId, SkillId
 
 from .cardplay import CardOperation, CommittedCard
 from .carduse import CardEffect, CardUse
+from .ruleeffects import DisableCapabilities, ResponseRuleModifier, RuleModifier
 
 
 class UseWaiver(StrEnum):
@@ -61,6 +62,39 @@ class UsePermission:
 
 
 @dataclass(frozen=True, slots=True)
+class UseRuleEffect:
+    """Declare one rule effect whose lifetime is this concrete card use.
+
+    The selected rule packet applies the effect after the use identity is
+    allocated and revokes it on normal use settlement. Its correlation is the
+    exact allocated ``CardUseId`` rather than a skill instance or broad
+    source-tag match, so nested uses from the same grant cannot inherit it.
+    """
+
+    modifier: RuleModifier
+    subject: PlayerId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.modifier, (DisableCapabilities, ResponseRuleModifier)):
+            msg = "use-bound rule effect needs a supported RuleModifier"
+            raise ValueError(msg)
+        if self.subject is not None and (
+            isinstance(self.subject, bool) or not isinstance(self.subject, int) or self.subject <= 0
+        ):
+            msg = "use-bound rule-effect subject must be a positive player id or None"
+            raise ValueError(msg)
+
+
+@dataclass(frozen=True, slots=True)
+class CardUseInvocation:
+    """Validated active skill-invocation provenance supplied by the interpreter."""
+
+    skill: SkillId
+    instance: int
+    invocation_id: InvocationId
+
+
+@dataclass(frozen=True, slots=True)
 class UseCardRequest:
     """One logical card use/play request, fresh or already committed.
 
@@ -84,6 +118,7 @@ class UseCardRequest:
     permission: UsePermission = UsePermission()
     committed: CommittedCard | None = None
     selections: tuple[PlayerId, ...] = ()
+    rule_effects: tuple[UseRuleEffect, ...] = ()
 
     def __post_init__(self) -> None:
         if isinstance(self.user, bool) or not isinstance(self.user, int) or self.user <= 0:
@@ -129,6 +164,11 @@ class UseCardRequest:
         if not isinstance(self.permission, UsePermission):
             msg = "card-use permission must be a UsePermission"
             raise ValueError(msg)
+        if not isinstance(self.rule_effects, tuple) or any(
+            not isinstance(item, UseRuleEffect) for item in self.rule_effects
+        ):
+            msg = "card-use rule_effects must be a tuple of UseRuleEffect values"
+            raise ValueError(msg)
         if self.committed is not None:
             if not isinstance(self.committed, CommittedCard):
                 msg = "card-use committed must be a CommittedCard or None"
@@ -167,6 +207,7 @@ class UseCardRequest:
         reason: str = "use card",
         commit_reason: str | None = None,
         permission: UsePermission = UsePermission(),
+        rule_effects: tuple[UseRuleEffect, ...] = (),
     ) -> UseCardRequest:
         """Build a request whose logical card was already committed."""
 
@@ -184,6 +225,7 @@ class UseCardRequest:
             permission=permission,
             committed=committed,
             selections=selections,
+            rule_effects=rule_effects,
         )
 
 
@@ -199,7 +241,9 @@ class CardUseExecution[T]:
 
 __all__ = [
     "CardUseExecution",
+    "CardUseInvocation",
     "UseCardRequest",
     "UsePermission",
+    "UseRuleEffect",
     "UseWaiver",
 ]
