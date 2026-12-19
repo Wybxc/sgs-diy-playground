@@ -295,3 +295,25 @@ def test_relation_assessments_and_belief_policy_update_target_priority_with_publ
     fallback = BeliefStructuredPolicy()
     assert run_policy(fallback, _observation(own_role=None), _request(), choice) == pick("p3")
     assert fallback.current_belief is None
+
+
+def test_publicly_indistinguishable_worlds_yield_identical_policy_output_and_telemetry() -> None:
+    public_observation = _observation(own_role="lord")
+    # Hidden assignments in two worlds are not fields of Observation; both
+    # policies receive the same legal public value and no engine access.
+    choice = ChoiceView(
+        "options",
+        "选择目标",
+        options=(
+            OptionView("p2", "目标一", action=_slash(PlayerId(1), PlayerId(2))),
+            OptionView("p3", "目标二", action=_slash(PlayerId(1), PlayerId(3))),
+        ),
+    )
+    first = BeliefStructuredPolicy()
+    second = BeliefStructuredPolicy()
+    assert run_policy(first, public_observation, _request(), choice) == run_policy(
+        second, public_observation, _request(), choice
+    )
+    assert first.telemetry.to_dict() == second.telemetry.to_dict()
+    assert first.current_belief is not None and second.current_belief is not None
+    assert first.current_belief.marginals() == second.current_belief.marginals()

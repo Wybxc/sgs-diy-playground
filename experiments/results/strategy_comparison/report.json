@@ -52,8 +52,8 @@
     ]
   },
   "status_totals": {
-    "capped": 23,
-    "development-terminal": 17
+    "capped": 24,
+    "development-terminal": 24
   },
   "variants": {
     "uniform": {
@@ -14797,6 +14797,3399 @@
         ]
       }
     },
+    "belief_with_cognition": {
+      "description": "legal-observation joint identity beliefs plus public skill cognition",
+      "policy_versions_observed": [
+        "belief-structured@1+1@a05616c7130a66b3"
+      ],
+      "strategy_manifest": {
+        "version": "diy.user-design.cao-cao.strategy==1#03a623221b6d2e078618d7a5afc82ed03032fb1f9647b08fe4fe687967828f33",
+        "fingerprint": "a05616c7130a66b336acf26024e8b93baeacb4f90c4230a8ee2656846630cb78",
+        "packages": [
+          {
+            "name": "diy.user-design.cao-cao.strategy",
+            "version": "1",
+            "digest": "03a623221b6d2e078618d7a5afc82ed03032fb1f9647b08fe4fe687967828f33"
+          }
+        ],
+        "contributions": [
+          {
+            "id": "diy.user_design.cao_cao.mou_ci.cognition",
+            "version": "1",
+            "skill_id": "diy.user_design.cao_cao.mou_ci"
+          }
+        ],
+        "recommended_policies": [
+          {
+            "general_id": "diy.user_design.cao_cao",
+            "policy_id": "diy.user-design.cao-cao.recommended",
+            "version": "1"
+          }
+        ],
+        "identity_model": "exact-joint-beliefs@1",
+        "relationship_model": "standard-victory-side@1"
+      },
+      "aggregate": {
+        "status_counts": {
+          "capped": 1,
+          "development-terminal": 7
+        },
+        "runs": 8,
+        "analyzed_runs": 8,
+        "failed_runs": 0,
+        "capped_runs": 1,
+        "terminal_runs": 7,
+        "capped_stop_reasons": {
+          "max_phases": 1
+        },
+        "progress": {
+          "phases_played": 46.125,
+          "turns_started": 8.125,
+          "actions_taken": 32.25
+        },
+        "legality": {
+          "accepted_decisions": 789,
+          "rejected_decisions": 0,
+          "rejection_rate": 0.0
+        },
+        "policy_telemetry": {
+          "instances_with_telemetry": 64,
+          "total_decisions": 789,
+          "covered_decisions": 205,
+          "uncovered_rate": 0.7401774397972116,
+          "fallback_counts": {
+            "baseline_nullify_decline": 312,
+            "no_cognitive_contribution": 272
+          },
+          "source_counts": {
+            "diy.user_design.cao_cao.mou_ci.cognition@1": 205,
+            "identity-belief@1": 205,
+            "identity-relations@1": 205
+          }
+        }
+      },
+      "runs": [
+        {
+          "seed": 1,
+          "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "policy_versions": {
+            "1": "belief-structured@1+1@a05616c7130a66b3",
+            "2": "belief-structured@1+1@a05616c7130a66b3",
+            "3": "belief-structured@1+1@a05616c7130a66b3",
+            "4": "belief-structured@1+1@a05616c7130a66b3",
+            "5": "belief-structured@1+1@a05616c7130a66b3",
+            "6": "belief-structured@1+1@a05616c7130a66b3",
+            "7": "belief-structured@1+1@a05616c7130a66b3",
+            "8": "belief-structured@1+1@a05616c7130a66b3"
+          },
+          "policy_telemetry": {
+            "policy_instances": 8,
+            "instances_with_telemetry": 8,
+            "total_decisions": 201,
+            "covered_decisions": 41,
+            "uncovered_rate": 0.7960199004975125,
+            "fallback_counts": {
+              "baseline_nullify_decline": 101,
+              "no_cognitive_contribution": 59
+            },
+            "source_counts": {
+              "diy.user_design.cao_cao.mou_ci.cognition@1": 41,
+              "identity-belief@1": 41,
+              "identity-relations@1": 41
+            }
+          },
+          "legality": {
+            "accepted_decisions": 201,
+            "rejected_decisions": 0
+          },
+          "skill_summary": {
+            "status": "observed",
+            "skills": {
+              "diy.user_design.cao_cao.mou_ci": {
+                "opportunities": null,
+                "offer_decisions": 8,
+                "conversion_offer_decisions": 8,
+                "conversion_actions_offered": 47,
+                "virtual_card_commits": 8,
+                "committed": 0,
+                "completed": 0,
+                "failed": 0,
+                "rule_effects_applied": 8,
+                "rule_effects_revoked": 8,
+                "rule_effects_active_at_end": 0
+              }
+            }
+          },
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 70,
+            "turns_started": 12,
+            "actions_taken": 51,
+            "alive": [
+              3,
+              7,
+              8
+            ],
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            }
+          },
+          "trace_path": "experiments/results/strategy_comparison/traces/belief_with_cognition/1.trace.json"
+        },
+        {
+          "seed": 2,
+          "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "policy_versions": {
+            "1": "belief-structured@1+1@a05616c7130a66b3",
+            "2": "belief-structured@1+1@a05616c7130a66b3",
+            "3": "belief-structured@1+1@a05616c7130a66b3",
+            "4": "belief-structured@1+1@a05616c7130a66b3",
+            "5": "belief-structured@1+1@a05616c7130a66b3",
+            "6": "belief-structured@1+1@a05616c7130a66b3",
+            "7": "belief-structured@1+1@a05616c7130a66b3",
+            "8": "belief-structured@1+1@a05616c7130a66b3"
+          },
+          "policy_telemetry": {
+            "policy_instances": 8,
+            "instances_with_telemetry": 8,
+            "total_decisions": 116,
+            "covered_decisions": 27,
+            "uncovered_rate": 0.7672413793103449,
+            "fallback_counts": {
+              "baseline_nullify_decline": 60,
+              "no_cognitive_contribution": 29
+            },
+            "source_counts": {
+              "diy.user_design.cao_cao.mou_ci.cognition@1": 27,
+              "identity-belief@1": 27,
+              "identity-relations@1": 27
+            }
+          },
+          "legality": {
+            "accepted_decisions": 116,
+            "rejected_decisions": 0
+          },
+          "skill_summary": {
+            "status": "observed",
+            "skills": {
+              "diy.user_design.cao_cao.mou_ci": {
+                "opportunities": null,
+                "offer_decisions": 9,
+                "conversion_offer_decisions": 9,
+                "conversion_actions_offered": 63,
+                "virtual_card_commits": 9,
+                "committed": 0,
+                "completed": 0,
+                "failed": 0,
+                "rule_effects_applied": 9,
+                "rule_effects_revoked": 8,
+                "rule_effects_active_at_end": 1
+              }
+            }
+          },
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 40,
+            "turns_started": 7,
+            "actions_taken": 35,
+            "alive": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            }
+          },
+          "trace_path": "experiments/results/strategy_comparison/traces/belief_with_cognition/2.trace.json"
+        },
+        {
+          "seed": 3,
+          "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+          "status": "capped",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "policy_versions": {
+            "1": "belief-structured@1+1@a05616c7130a66b3",
+            "2": "belief-structured@1+1@a05616c7130a66b3",
+            "3": "belief-structured@1+1@a05616c7130a66b3",
+            "4": "belief-structured@1+1@a05616c7130a66b3",
+            "5": "belief-structured@1+1@a05616c7130a66b3",
+            "6": "belief-structured@1+1@a05616c7130a66b3",
+            "7": "belief-structured@1+1@a05616c7130a66b3",
+            "8": "belief-structured@1+1@a05616c7130a66b3"
+          },
+          "policy_telemetry": {
+            "policy_instances": 8,
+            "instances_with_telemetry": 8,
+            "total_decisions": 113,
+            "covered_decisions": 35,
+            "uncovered_rate": 0.6902654867256637,
+            "fallback_counts": {
+              "baseline_nullify_decline": 26,
+              "no_cognitive_contribution": 52
+            },
+            "source_counts": {
+              "diy.user_design.cao_cao.mou_ci.cognition@1": 35,
+              "identity-belief@1": 35,
+              "identity-relations@1": 35
+            }
+          },
+          "legality": {
+            "accepted_decisions": 113,
+            "rejected_decisions": 0
+          },
+          "skill_summary": {
+            "status": "observed",
+            "skills": {
+              "diy.user_design.cao_cao.mou_ci": {
+                "opportunities": null,
+                "offer_decisions": 5,
+                "conversion_offer_decisions": 5,
+                "conversion_actions_offered": 28,
+                "virtual_card_commits": 5,
+                "committed": 0,
+                "completed": 0,
+                "failed": 0,
+                "rule_effects_applied": 5,
+                "rule_effects_revoked": 5,
+                "rule_effects_active_at_end": 0
+              }
+            }
+          },
+          "outcome": {
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "phases_played": 96,
+            "turns_started": 17,
+            "actions_taken": 41,
+            "alive": [
+              1,
+              4,
+              5,
+              7,
+              8
+            ],
+            "victory": null
+          },
+          "trace_path": "experiments/results/strategy_comparison/traces/belief_with_cognition/3.trace.json"
+        },
+        {
+          "seed": 4,
+          "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "policy_versions": {
+            "1": "belief-structured@1+1@a05616c7130a66b3",
+            "2": "belief-structured@1+1@a05616c7130a66b3",
+            "3": "belief-structured@1+1@a05616c7130a66b3",
+            "4": "belief-structured@1+1@a05616c7130a66b3",
+            "5": "belief-structured@1+1@a05616c7130a66b3",
+            "6": "belief-structured@1+1@a05616c7130a66b3",
+            "7": "belief-structured@1+1@a05616c7130a66b3",
+            "8": "belief-structured@1+1@a05616c7130a66b3"
+          },
+          "policy_telemetry": {
+            "policy_instances": 8,
+            "instances_with_telemetry": 8,
+            "total_decisions": 58,
+            "covered_decisions": 23,
+            "uncovered_rate": 0.603448275862069,
+            "fallback_counts": {
+              "baseline_nullify_decline": 5,
+              "no_cognitive_contribution": 30
+            },
+            "source_counts": {
+              "diy.user_design.cao_cao.mou_ci.cognition@1": 23,
+              "identity-belief@1": 23,
+              "identity-relations@1": 23
+            }
+          },
+          "legality": {
+            "accepted_decisions": 58,
+            "rejected_decisions": 0
+          },
+          "skill_summary": {
+            "status": "observed",
+            "skills": {
+              "diy.user_design.cao_cao.mou_ci": {
+                "opportunities": null,
+                "offer_decisions": 7,
+                "conversion_offer_decisions": 7,
+                "conversion_actions_offered": 49,
+                "virtual_card_commits": 7,
+                "committed": 0,
+                "completed": 0,
+                "failed": 0,
+                "rule_effects_applied": 7,
+                "rule_effects_revoked": 6,
+                "rule_effects_active_at_end": 1
+              }
+            }
+          },
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 39,
+            "turns_started": 7,
+            "actions_taken": 30,
+            "alive": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            }
+          },
+          "trace_path": "experiments/results/strategy_comparison/traces/belief_with_cognition/4.trace.json"
+        },
+        {
+          "seed": 5,
+          "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-5",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "policy_versions": {
+            "1": "belief-structured@1+1@a05616c7130a66b3",
+            "2": "belief-structured@1+1@a05616c7130a66b3",
+            "3": "belief-structured@1+1@a05616c7130a66b3",
+            "4": "belief-structured@1+1@a05616c7130a66b3",
+            "5": "belief-structured@1+1@a05616c7130a66b3",
+            "6": "belief-structured@1+1@a05616c7130a66b3",
+            "7": "belief-structured@1+1@a05616c7130a66b3",
+            "8": "belief-structured@1+1@a05616c7130a66b3"
+          },
+          "policy_telemetry": {
+            "policy_instances": 8,
+            "instances_with_telemetry": 8,
+            "total_decisions": 87,
+            "covered_decisions": 19,
+            "uncovered_rate": 0.7816091954022989,
+            "fallback_counts": {
+              "baseline_nullify_decline": 42,
+              "no_cognitive_contribution": 26
+            },
+            "source_counts": {
+              "diy.user_design.cao_cao.mou_ci.cognition@1": 19,
+              "identity-belief@1": 19,
+              "identity-relations@1": 19
+            }
+          },
+          "legality": {
+            "accepted_decisions": 87,
+            "rejected_decisions": 0
+          },
+          "skill_summary": {
+            "status": "observed",
+            "skills": {
+              "diy.user_design.cao_cao.mou_ci": {
+                "opportunities": null,
+                "offer_decisions": 5,
+                "conversion_offer_decisions": 5,
+                "conversion_actions_offered": 28,
+                "virtual_card_commits": 5,
+                "committed": 0,
+                "completed": 0,
+                "failed": 0,
+                "rule_effects_applied": 5,
+                "rule_effects_revoked": 5,
+                "rule_effects_active_at_end": 0
+              }
+            }
+          },
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 22,
+            "turns_started": 4,
+            "actions_taken": 23,
+            "alive": [
+              3,
+              5,
+              6,
+              7,
+              8
+            ],
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            }
+          },
+          "trace_path": "experiments/results/strategy_comparison/traces/belief_with_cognition/5.trace.json"
+        },
+        {
+          "seed": 6,
+          "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-6",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "policy_versions": {
+            "1": "belief-structured@1+1@a05616c7130a66b3",
+            "2": "belief-structured@1+1@a05616c7130a66b3",
+            "3": "belief-structured@1+1@a05616c7130a66b3",
+            "4": "belief-structured@1+1@a05616c7130a66b3",
+            "5": "belief-structured@1+1@a05616c7130a66b3",
+            "6": "belief-structured@1+1@a05616c7130a66b3",
+            "7": "belief-structured@1+1@a05616c7130a66b3",
+            "8": "belief-structured@1+1@a05616c7130a66b3"
+          },
+          "policy_telemetry": {
+            "policy_instances": 8,
+            "instances_with_telemetry": 8,
+            "total_decisions": 49,
+            "covered_decisions": 21,
+            "uncovered_rate": 0.5714285714285714,
+            "fallback_counts": {
+              "baseline_nullify_decline": 4,
+              "no_cognitive_contribution": 24
+            },
+            "source_counts": {
+              "diy.user_design.cao_cao.mou_ci.cognition@1": 21,
+              "identity-belief@1": 21,
+              "identity-relations@1": 21
+            }
+          },
+          "legality": {
+            "accepted_decisions": 49,
+            "rejected_decisions": 0
+          },
+          "skill_summary": {
+            "status": "observed",
+            "skills": {
+              "diy.user_design.cao_cao.mou_ci": {
+                "opportunities": null,
+                "offer_decisions": 7,
+                "conversion_offer_decisions": 7,
+                "conversion_actions_offered": 49,
+                "virtual_card_commits": 7,
+                "committed": 0,
+                "completed": 0,
+                "failed": 0,
+                "rule_effects_applied": 7,
+                "rule_effects_revoked": 6,
+                "rule_effects_active_at_end": 1
+              }
+            }
+          },
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 40,
+            "turns_started": 7,
+            "actions_taken": 28,
+            "alive": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            }
+          },
+          "trace_path": "experiments/results/strategy_comparison/traces/belief_with_cognition/6.trace.json"
+        },
+        {
+          "seed": 7,
+          "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-7",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "policy_versions": {
+            "1": "belief-structured@1+1@a05616c7130a66b3",
+            "2": "belief-structured@1+1@a05616c7130a66b3",
+            "3": "belief-structured@1+1@a05616c7130a66b3",
+            "4": "belief-structured@1+1@a05616c7130a66b3",
+            "5": "belief-structured@1+1@a05616c7130a66b3",
+            "6": "belief-structured@1+1@a05616c7130a66b3",
+            "7": "belief-structured@1+1@a05616c7130a66b3",
+            "8": "belief-structured@1+1@a05616c7130a66b3"
+          },
+          "policy_telemetry": {
+            "policy_instances": 8,
+            "instances_with_telemetry": 8,
+            "total_decisions": 83,
+            "covered_decisions": 23,
+            "uncovered_rate": 0.7228915662650602,
+            "fallback_counts": {
+              "baseline_nullify_decline": 32,
+              "no_cognitive_contribution": 28
+            },
+            "source_counts": {
+              "diy.user_design.cao_cao.mou_ci.cognition@1": 23,
+              "identity-belief@1": 23,
+              "identity-relations@1": 23
+            }
+          },
+          "legality": {
+            "accepted_decisions": 83,
+            "rejected_decisions": 0
+          },
+          "skill_summary": {
+            "status": "observed",
+            "skills": {
+              "diy.user_design.cao_cao.mou_ci": {
+                "opportunities": null,
+                "offer_decisions": 5,
+                "conversion_offer_decisions": 5,
+                "conversion_actions_offered": 32,
+                "virtual_card_commits": 5,
+                "committed": 0,
+                "completed": 0,
+                "failed": 0,
+                "rule_effects_applied": 5,
+                "rule_effects_revoked": 4,
+                "rule_effects_active_at_end": 1
+              }
+            }
+          },
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 34,
+            "turns_started": 6,
+            "actions_taken": 29,
+            "alive": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            }
+          },
+          "trace_path": "experiments/results/strategy_comparison/traces/belief_with_cognition/7.trace.json"
+        },
+        {
+          "seed": 8,
+          "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-8",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "policy_versions": {
+            "1": "belief-structured@1+1@a05616c7130a66b3",
+            "2": "belief-structured@1+1@a05616c7130a66b3",
+            "3": "belief-structured@1+1@a05616c7130a66b3",
+            "4": "belief-structured@1+1@a05616c7130a66b3",
+            "5": "belief-structured@1+1@a05616c7130a66b3",
+            "6": "belief-structured@1+1@a05616c7130a66b3",
+            "7": "belief-structured@1+1@a05616c7130a66b3",
+            "8": "belief-structured@1+1@a05616c7130a66b3"
+          },
+          "policy_telemetry": {
+            "policy_instances": 8,
+            "instances_with_telemetry": 8,
+            "total_decisions": 82,
+            "covered_decisions": 16,
+            "uncovered_rate": 0.8048780487804879,
+            "fallback_counts": {
+              "baseline_nullify_decline": 42,
+              "no_cognitive_contribution": 24
+            },
+            "source_counts": {
+              "diy.user_design.cao_cao.mou_ci.cognition@1": 16,
+              "identity-belief@1": 16,
+              "identity-relations@1": 16
+            }
+          },
+          "legality": {
+            "accepted_decisions": 82,
+            "rejected_decisions": 0
+          },
+          "skill_summary": {
+            "status": "observed",
+            "skills": {
+              "diy.user_design.cao_cao.mou_ci": {
+                "opportunities": null,
+                "offer_decisions": 5,
+                "conversion_offer_decisions": 5,
+                "conversion_actions_offered": 35,
+                "virtual_card_commits": 5,
+                "committed": 0,
+                "completed": 0,
+                "failed": 0,
+                "rule_effects_applied": 5,
+                "rule_effects_revoked": 4,
+                "rule_effects_active_at_end": 1
+              }
+            }
+          },
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 28,
+            "turns_started": 5,
+            "actions_taken": 21,
+            "alive": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            }
+          },
+          "trace_path": "experiments/results/strategy_comparison/traces/belief_with_cognition/8.trace.json"
+        }
+      ],
+      "trace_analysis": {
+        "schema": "sgs.trace-report/1",
+        "mode": "development-not-admitted",
+        "admitted": false,
+        "dataset": {
+          "document_count": 8,
+          "game_ids": [
+            "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+            "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+            "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+            "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+            "cao-cao-strategy-comparison-development-belief_with_cognition-5",
+            "cao-cao-strategy-comparison-development-belief_with_cognition-6",
+            "cao-cao-strategy-comparison-development-belief_with_cognition-7",
+            "cao-cao-strategy-comparison-development-belief_with_cognition-8"
+          ],
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "rules_versions": [
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
+          ],
+          "scenario_modes": [
+            "development-not-admitted",
+            "development-not-admitted",
+            "development-not-admitted",
+            "development-not-admitted",
+            "development-not-admitted",
+            "development-not-admitted",
+            "development-not-admitted",
+            "development-not-admitted"
+          ],
+          "policy_versions": {
+            "belief-structured@1+1@a05616c7130a66b3": [
+              "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-5",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-5",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-5",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-5",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-5",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-5",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-5",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-5",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-6",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-6",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-6",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-6",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-6",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-6",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-6",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-6",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-7",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-7",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-7",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-7",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-7",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-7",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-7",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-7",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-8",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-8",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-8",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-8",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-8",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-8",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-8",
+              "cao-cao-strategy-comparison-development-belief_with_cognition-8"
+            ]
+          },
+          "status_counts": {
+            "capped": 1,
+            "development-terminal": 7
+          },
+          "analyzed_runs": 8,
+          "failed_runs": 0
+        },
+        "win_rates": {
+          "status_counts": {
+            "capped": 1,
+            "development-terminal": 7
+          },
+          "by_role": {
+            "lord": {
+              "wins": 0,
+              "terminal_samples": 7,
+              "win_rate": 0.0,
+              "wilson_95": [
+                5.551115123125783e-17,
+                0.35433043506668743
+              ],
+              "censored_samples_excluded": 1
+            },
+            "loyalist": {
+              "wins": 0,
+              "terminal_samples": 14,
+              "win_rate": 0.0,
+              "wilson_95": [
+                1.3877787807814457e-17,
+                0.2153108027376358
+              ],
+              "censored_samples_excluded": 2
+            },
+            "rebel": {
+              "wins": 28,
+              "terminal_samples": 28,
+              "win_rate": 1.0,
+              "wilson_95": [
+                0.8793566952341543,
+                0.9999999999999998
+              ],
+              "censored_samples_excluded": 4
+            },
+            "renegade": {
+              "wins": 0,
+              "terminal_samples": 7,
+              "win_rate": 0.0,
+              "wilson_95": [
+                5.551115123125783e-17,
+                0.35433043506668743
+              ],
+              "censored_samples_excluded": 1
+            }
+          },
+          "by_seat": {
+            "1": {
+              "wins": 0,
+              "terminal_samples": 7,
+              "win_rate": 0.0,
+              "wilson_95": [
+                5.551115123125783e-17,
+                0.35433043506668743
+              ],
+              "censored_samples_excluded": 1
+            },
+            "2": {
+              "wins": 0,
+              "terminal_samples": 7,
+              "win_rate": 0.0,
+              "wilson_95": [
+                5.551115123125783e-17,
+                0.35433043506668743
+              ],
+              "censored_samples_excluded": 1
+            },
+            "3": {
+              "wins": 0,
+              "terminal_samples": 7,
+              "win_rate": 0.0,
+              "wilson_95": [
+                5.551115123125783e-17,
+                0.35433043506668743
+              ],
+              "censored_samples_excluded": 1
+            },
+            "4": {
+              "wins": 7,
+              "terminal_samples": 7,
+              "win_rate": 1.0,
+              "wilson_95": [
+                0.6456695649333126,
+                1.0
+              ],
+              "censored_samples_excluded": 1
+            },
+            "5": {
+              "wins": 7,
+              "terminal_samples": 7,
+              "win_rate": 1.0,
+              "wilson_95": [
+                0.6456695649333126,
+                1.0
+              ],
+              "censored_samples_excluded": 1
+            },
+            "6": {
+              "wins": 7,
+              "terminal_samples": 7,
+              "win_rate": 1.0,
+              "wilson_95": [
+                0.6456695649333126,
+                1.0
+              ],
+              "censored_samples_excluded": 1
+            },
+            "7": {
+              "wins": 7,
+              "terminal_samples": 7,
+              "win_rate": 1.0,
+              "wilson_95": [
+                0.6456695649333126,
+                1.0
+              ],
+              "censored_samples_excluded": 1
+            },
+            "8": {
+              "wins": 0,
+              "terminal_samples": 7,
+              "win_rate": 0.0,
+              "wilson_95": [
+                5.551115123125783e-17,
+                0.35433043506668743
+              ],
+              "censored_samples_excluded": 1
+            }
+          },
+          "by_general": {
+            "曹操": {
+              "wins": 28,
+              "terminal_samples": 56,
+              "win_rate": 0.5,
+              "wilson_95": [
+                0.37331738801362335,
+                0.6266826119863766
+              ],
+              "censored_samples_excluded": 8
+            }
+          },
+          "win_rate_basis": "terminal development runs only; victory.winners includes winning side seats",
+          "censored_policy": "capped and failed runs are excluded from win-rate denominators"
+        },
+        "survival": {
+          "terminal_alive_by_general": {
+            "曹操": {
+              "alive_samples": 56,
+              "alive": 42,
+              "alive_rate": 0.75
+            }
+          },
+          "capped_final_alive_by_general": {
+            "曹操": {
+              "alive_samples": 8,
+              "alive": 5,
+              "alive_rate": 0.625
+            }
+          },
+          "death_count_by_general": {
+            "曹操": 17
+          },
+          "censored_note": "capped final alive rates are censored endpoints and not terminal survival"
+        },
+        "skills": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "mode_observations": {
+              "other": 8
+            },
+            "opportunity_definition": null,
+            "funnel": {
+              "opportunities": {
+                "value": 0,
+                "observed_runs": 0
+              },
+              "offer_decisions": {
+                "value": 51,
+                "observed_runs": 8
+              },
+              "conversion_offer_decisions": {
+                "value": 51,
+                "observed_runs": 8
+              },
+              "conversion_actions_offered": {
+                "value": 331,
+                "observed_runs": 8
+              },
+              "virtual_card_commits": {
+                "value": 51,
+                "observed_runs": 8
+              },
+              "committed": {
+                "value": 0,
+                "observed_runs": 8
+              },
+              "declined": {
+                "value": 0,
+                "observed_runs": 8
+              },
+              "completed": {
+                "value": 0,
+                "observed_runs": 8
+              },
+              "failed": {
+                "value": 0,
+                "observed_runs": 8
+              },
+              "decision_rejections": {
+                "value": 0,
+                "observed_runs": 8
+              }
+            },
+            "rule_effects": {
+              "applied": 51,
+              "revoked": 46,
+              "active_at_end": 5
+            },
+            "direct_effects": {
+              "cards_drawn": 0,
+              "cards_moved_to_discard": 0,
+              "heal_events": 0,
+              "health_recovered": 0
+            },
+            "missing_observations": {
+              "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count": 8
+            },
+            "unavailable_observations": {
+              "opportunities:unavailable": 8
+            },
+            "failed_invocations": []
+          }
+        },
+        "resources": {
+          "card_moves": {
+            "total_moves": 1200,
+            "by_transition": [
+              {
+                "from_zone": "deck",
+                "to_zone": "hand",
+                "count": 414,
+                "by_source_skill": {
+                  "unattributed": 414
+                },
+                "evidence": [
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 173,
+                    "event_id": 1,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 173,
+                    "event_id": 1,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 173,
+                    "event_id": 1,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  }
+                ]
+              },
+              {
+                "from_zone": "deck",
+                "to_zone": "processing",
+                "count": 19,
+                "by_source_skill": {
+                  "unattributed": 19
+                },
+                "evidence": [
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 780,
+                    "event_id": 224,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 780,
+                    "event_id": 224,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 780,
+                    "event_id": 224,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  }
+                ]
+              },
+              {
+                "from_zone": "equipment",
+                "to_zone": "processing",
+                "count": 51,
+                "by_source_skill": {
+                  "diy.user_design.cao_cao.mou_ci": 51
+                },
+                "evidence": [
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 239,
+                    "event_id": 34,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 266,
+                    "event_id": 42,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 516,
+                    "event_id": 129,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  }
+                ]
+              },
+              {
+                "from_zone": "hand",
+                "to_zone": "discard",
+                "count": 48,
+                "by_source_skill": {
+                  "unattributed": 48
+                },
+                "evidence": [
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 221,
+                    "event_id": 29,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 342,
+                    "event_id": 72,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 358,
+                    "event_id": 78,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  }
+                ]
+              },
+              {
+                "from_zone": "hand",
+                "to_zone": "hand",
+                "count": 13,
+                "by_source_skill": {
+                  "unattributed": 13
+                },
+                "evidence": [
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 620,
+                    "event_id": 159,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 913,
+                    "event_id": 264,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 929,
+                    "event_id": 268,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  }
+                ]
+              },
+              {
+                "from_zone": "hand",
+                "to_zone": "processing",
+                "count": 293,
+                "by_source_skill": {
+                  "unattributed": 293
+                },
+                "evidence": [
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 214,
+                    "event_id": 27,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 229,
+                    "event_id": 31,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 256,
+                    "event_id": 39,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  }
+                ]
+              },
+              {
+                "from_zone": "judge",
+                "to_zone": "discard",
+                "count": 6,
+                "by_source_skill": {
+                  "unattributed": 6
+                },
+                "evidence": [
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 863,
+                    "event_id": 250,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+                    "seed": 3,
+                    "seq": 283,
+                    "event_id": 50,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+                    "seed": 3,
+                    "seq": 1213,
+                    "event_id": 404,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  }
+                ]
+              },
+              {
+                "from_zone": "processing",
+                "to_zone": "discard",
+                "count": 275,
+                "by_source_skill": {
+                  "unattributed": 275
+                },
+                "evidence": [
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 224,
+                    "event_id": 30,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 250,
+                    "event_id": 38,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 277,
+                    "event_id": 46,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  }
+                ]
+              },
+              {
+                "from_zone": "processing",
+                "to_zone": "equipment",
+                "count": 51,
+                "by_source_skill": {
+                  "unattributed": 51
+                },
+                "evidence": [
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 233,
+                    "event_id": 33,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 260,
+                    "event_id": 41,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 510,
+                    "event_id": 128,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  }
+                ]
+              },
+              {
+                "from_zone": "processing",
+                "to_zone": "hand",
+                "count": 15,
+                "by_source_skill": {
+                  "unattributed": 15
+                },
+                "evidence": [
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 785,
+                    "event_id": 225,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 791,
+                    "event_id": 226,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 797,
+                    "event_id": 227,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  }
+                ]
+              },
+              {
+                "from_zone": "processing",
+                "to_zone": "judge",
+                "count": 15,
+                "by_source_skill": {
+                  "unattributed": 15
+                },
+                "evidence": [
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 753,
+                    "event_id": 215,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                    "seed": 1,
+                    "seq": 1453,
+                    "event_id": 440,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  },
+                  {
+                    "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+                    "seed": 2,
+                    "seq": 593,
+                    "event_id": 138,
+                    "decision_id": null,
+                    "invocation_id": null,
+                    "resolution_id": null,
+                    "rule_effect_id": null
+                  }
+                ]
+              }
+            ],
+            "recycle_moves": 0,
+            "by_player": {
+              "1": {
+                "gained_equipment": 10,
+                "gained_hand": 59,
+                "gained_judge": 5,
+                "lost_equipment": 10,
+                "lost_hand": 48,
+                "lost_judge": 2
+              },
+              "2": {
+                "gained_equipment": 2,
+                "gained_hand": 51,
+                "gained_judge": 3,
+                "lost_equipment": 2,
+                "lost_hand": 49,
+                "lost_judge": 1
+              },
+              "3": {
+                "gained_equipment": 11,
+                "gained_hand": 72,
+                "gained_judge": 3,
+                "lost_equipment": 11,
+                "lost_hand": 63,
+                "lost_judge": 1
+              },
+              "4": {
+                "gained_equipment": 7,
+                "gained_hand": 55,
+                "lost_equipment": 7,
+                "lost_hand": 47
+              },
+              "5": {
+                "gained_equipment": 11,
+                "gained_hand": 61,
+                "gained_judge": 2,
+                "lost_equipment": 11,
+                "lost_hand": 52
+              },
+              "6": {
+                "gained_equipment": 4,
+                "gained_hand": 52,
+                "gained_judge": 1,
+                "lost_equipment": 4,
+                "lost_hand": 36,
+                "lost_judge": 1
+              },
+              "7": {
+                "gained_equipment": 5,
+                "gained_hand": 50,
+                "gained_judge": 1,
+                "lost_equipment": 5,
+                "lost_hand": 36,
+                "lost_judge": 1
+              },
+              "8": {
+                "gained_equipment": 1,
+                "gained_hand": 42,
+                "lost_equipment": 1,
+                "lost_hand": 23
+              }
+            }
+          },
+          "draws": {
+            "total_cards": 414,
+            "total_events": 141,
+            "by_player": {
+              "1": 56,
+              "2": 48,
+              "3": 68,
+              "4": 50,
+              "5": 56,
+              "6": 50,
+              "7": 46,
+              "8": 40
+            },
+            "events_by_player": {
+              "1": 20,
+              "2": 16,
+              "3": 24,
+              "4": 17,
+              "5": 20,
+              "6": 17,
+              "7": 15,
+              "8": 12
+            },
+            "evidence": [
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 174,
+                "event_id": 2,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 177,
+                "event_id": 4,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 180,
+                "event_id": 6,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 183,
+                "event_id": 8,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 186,
+                "event_id": 10,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              }
+            ]
+          },
+          "health": {
+            "damage_dealt_by_player": {
+              "1": 21,
+              "2": 8,
+              "3": 31,
+              "4": 15,
+              "5": 23,
+              "6": 7,
+              "7": 5,
+              "8": 3
+            },
+            "damage_taken_by_player": {
+              "1": 29,
+              "2": 22,
+              "3": 15,
+              "4": 16,
+              "5": 9,
+              "6": 15,
+              "7": 7,
+              "8": 3
+            },
+            "healed_by_player": {
+              "1": 6,
+              "2": 5,
+              "3": 6,
+              "4": 5,
+              "5": 4,
+              "6": 3,
+              "7": 3,
+              "8": 1
+            },
+            "heal_events_by_player": {
+              "1": 6,
+              "2": 5,
+              "3": 6,
+              "4": 5,
+              "5": 4,
+              "6": 3,
+              "7": 3,
+              "8": 1
+            },
+            "observed_health_delta_by_player": {
+              "1": -22,
+              "2": -17,
+              "3": -9,
+              "4": -11,
+              "5": -5,
+              "6": -11,
+              "7": -4,
+              "8": -2
+            },
+            "observed_max_health_delta_by_player": {
+              "1": 8
+            },
+            "death_count_by_player": {
+              "1": 7,
+              "2": 4,
+              "3": 1,
+              "4": 2,
+              "5": 1,
+              "6": 2
+            },
+            "role_change_count_by_player": {
+              "1": 8,
+              "2": 8,
+              "3": 8,
+              "4": 8,
+              "5": 8,
+              "6": 8,
+              "7": 8,
+              "8": 8
+            },
+            "evidence": [
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 246,
+                "event_id": 37,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 273,
+                "event_id": 45,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 324,
+                "event_id": 67,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 346,
+                "event_id": 74,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 481,
+                "event_id": 119,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              }
+            ]
+          }
+        },
+        "targeting_and_responses": {
+          "target_selections": {
+            "total_other_targets": 273,
+            "times_targeted_by_other": {
+              "1": 65,
+              "2": 42,
+              "3": 37,
+              "4": 34,
+              "5": 21,
+              "6": 27,
+              "7": 26,
+              "8": 21
+            },
+            "taunt_target_share": {
+              "1": 0.23809523809523808,
+              "2": 0.15384615384615385,
+              "3": 0.13553113553113552,
+              "4": 0.12454212454212454,
+              "5": 0.07692307692307693,
+              "6": 0.0989010989010989,
+              "7": 0.09523809523809523,
+              "8": 0.07692307692307693
+            },
+            "selection_counts": [
+              {
+                "chooser": 1,
+                "target": 2,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 2,
+                "card_name": "乐不思蜀",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 2,
+                "card_name": "五谷丰登",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 2,
+                "card_name": "杀",
+                "count": 13
+              },
+              {
+                "chooser": 1,
+                "target": 2,
+                "card_name": "火攻",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 2,
+                "card_name": "火杀",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 2,
+                "card_name": "过河拆桥",
+                "count": 2
+              },
+              {
+                "chooser": 1,
+                "target": 2,
+                "card_name": "铁索连环",
+                "count": 2
+              },
+              {
+                "chooser": 1,
+                "target": 2,
+                "card_name": "雷杀",
+                "count": 2
+              },
+              {
+                "chooser": 1,
+                "target": 2,
+                "card_name": "顺手牵羊",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 3,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 3,
+                "card_name": "五谷丰登",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 3,
+                "card_name": "铁索连环",
+                "count": 2
+              },
+              {
+                "chooser": 1,
+                "target": 3,
+                "card_name": "雷杀",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 4,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 4,
+                "card_name": "五谷丰登",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 4,
+                "card_name": "杀",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 4,
+                "card_name": "火杀",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 5,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 5,
+                "card_name": "五谷丰登",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 6,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 6,
+                "card_name": "五谷丰登",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 6,
+                "card_name": "决斗",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 7,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 7,
+                "card_name": "五谷丰登",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 8,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 1,
+                "target": 8,
+                "card_name": "五谷丰登",
+                "count": 1
+              },
+              {
+                "chooser": 2,
+                "target": 1,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 2,
+                "target": 1,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 2,
+                "target": 3,
+                "card_name": "乐不思蜀",
+                "count": 1
+              },
+              {
+                "chooser": 2,
+                "target": 3,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 2,
+                "target": 3,
+                "card_name": "杀",
+                "count": 6
+              },
+              {
+                "chooser": 2,
+                "target": 3,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 2,
+                "target": 3,
+                "card_name": "火攻",
+                "count": 2
+              },
+              {
+                "chooser": 2,
+                "target": 3,
+                "card_name": "火杀",
+                "count": 2
+              },
+              {
+                "chooser": 2,
+                "target": 3,
+                "card_name": "过河拆桥",
+                "count": 2
+              },
+              {
+                "chooser": 2,
+                "target": 3,
+                "card_name": "铁索连环",
+                "count": 3
+              },
+              {
+                "chooser": 2,
+                "target": 3,
+                "card_name": "顺手牵羊",
+                "count": 2
+              },
+              {
+                "chooser": 2,
+                "target": 4,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 2,
+                "target": 4,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 2,
+                "target": 4,
+                "card_name": "铁索连环",
+                "count": 3
+              },
+              {
+                "chooser": 2,
+                "target": 5,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 2,
+                "target": 5,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 2,
+                "target": 6,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 2,
+                "target": 6,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 2,
+                "target": 7,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 2,
+                "target": 7,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 2,
+                "target": 8,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 2,
+                "target": 8,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 1,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 1,
+                "card_name": "南蛮入侵",
+                "count": 4
+              },
+              {
+                "chooser": 3,
+                "target": 2,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 2,
+                "card_name": "兵粮寸断",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 2,
+                "card_name": "决斗",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 2,
+                "card_name": "南蛮入侵",
+                "count": 2
+              },
+              {
+                "chooser": 3,
+                "target": 2,
+                "card_name": "杀",
+                "count": 7
+              },
+              {
+                "chooser": 3,
+                "target": 2,
+                "card_name": "过河拆桥",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 2,
+                "card_name": "顺手牵羊",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 4,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 4,
+                "card_name": "决斗",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 4,
+                "card_name": "南蛮入侵",
+                "count": 4
+              },
+              {
+                "chooser": 3,
+                "target": 4,
+                "card_name": "杀",
+                "count": 8
+              },
+              {
+                "chooser": 3,
+                "target": 4,
+                "card_name": "铁索连环",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 4,
+                "card_name": "顺手牵羊",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 5,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 5,
+                "card_name": "南蛮入侵",
+                "count": 4
+              },
+              {
+                "chooser": 3,
+                "target": 5,
+                "card_name": "杀",
+                "count": 2
+              },
+              {
+                "chooser": 3,
+                "target": 5,
+                "card_name": "铁索连环",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 6,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 6,
+                "card_name": "南蛮入侵",
+                "count": 3
+              },
+              {
+                "chooser": 3,
+                "target": 6,
+                "card_name": "杀",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 7,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 7,
+                "card_name": "南蛮入侵",
+                "count": 4
+              },
+              {
+                "chooser": 3,
+                "target": 7,
+                "card_name": "铁索连环",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 8,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 3,
+                "target": 8,
+                "card_name": "南蛮入侵",
+                "count": 4
+              },
+              {
+                "chooser": 3,
+                "target": 8,
+                "card_name": "铁索连环",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 1,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 1,
+                "card_name": "乐不思蜀",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 1,
+                "card_name": "决斗",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 1,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 1,
+                "card_name": "杀",
+                "count": 8
+              },
+              {
+                "chooser": 4,
+                "target": 1,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 1,
+                "card_name": "火攻",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 1,
+                "card_name": "过河拆桥",
+                "count": 2
+              },
+              {
+                "chooser": 4,
+                "target": 1,
+                "card_name": "铁索连环",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 2,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 3,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 3,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 3,
+                "card_name": "杀",
+                "count": 2
+              },
+              {
+                "chooser": 4,
+                "target": 3,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 3,
+                "card_name": "顺手牵羊",
+                "count": 2
+              },
+              {
+                "chooser": 4,
+                "target": 5,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 5,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 5,
+                "card_name": "杀",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 5,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 5,
+                "card_name": "顺手牵羊",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 6,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 6,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 6,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 7,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 7,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 7,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 8,
+                "card_name": "万箭齐发",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 8,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 4,
+                "target": 8,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 5,
+                "target": 1,
+                "card_name": "乐不思蜀",
+                "count": 1
+              },
+              {
+                "chooser": 5,
+                "target": 1,
+                "card_name": "决斗",
+                "count": 1
+              },
+              {
+                "chooser": 5,
+                "target": 1,
+                "card_name": "南蛮入侵",
+                "count": 2
+              },
+              {
+                "chooser": 5,
+                "target": 1,
+                "card_name": "杀",
+                "count": 11
+              },
+              {
+                "chooser": 5,
+                "target": 1,
+                "card_name": "过河拆桥",
+                "count": 1
+              },
+              {
+                "chooser": 5,
+                "target": 1,
+                "card_name": "铁索连环",
+                "count": 1
+              },
+              {
+                "chooser": 5,
+                "target": 2,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 5,
+                "target": 3,
+                "card_name": "南蛮入侵",
+                "count": 2
+              },
+              {
+                "chooser": 5,
+                "target": 4,
+                "card_name": "南蛮入侵",
+                "count": 2
+              },
+              {
+                "chooser": 5,
+                "target": 4,
+                "card_name": "杀",
+                "count": 1
+              },
+              {
+                "chooser": 5,
+                "target": 4,
+                "card_name": "顺手牵羊",
+                "count": 2
+              },
+              {
+                "chooser": 5,
+                "target": 6,
+                "card_name": "南蛮入侵",
+                "count": 2
+              },
+              {
+                "chooser": 5,
+                "target": 6,
+                "card_name": "杀",
+                "count": 5
+              },
+              {
+                "chooser": 5,
+                "target": 6,
+                "card_name": "火杀",
+                "count": 2
+              },
+              {
+                "chooser": 5,
+                "target": 6,
+                "card_name": "顺手牵羊",
+                "count": 1
+              },
+              {
+                "chooser": 5,
+                "target": 7,
+                "card_name": "南蛮入侵",
+                "count": 2
+              },
+              {
+                "chooser": 5,
+                "target": 7,
+                "card_name": "雷杀",
+                "count": 1
+              },
+              {
+                "chooser": 5,
+                "target": 8,
+                "card_name": "南蛮入侵",
+                "count": 2
+              },
+              {
+                "chooser": 6,
+                "target": 1,
+                "card_name": "乐不思蜀",
+                "count": 2
+              },
+              {
+                "chooser": 6,
+                "target": 1,
+                "card_name": "五谷丰登",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 1,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 1,
+                "card_name": "杀",
+                "count": 4
+              },
+              {
+                "chooser": 6,
+                "target": 1,
+                "card_name": "过河拆桥",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 1,
+                "card_name": "铁索连环",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 3,
+                "card_name": "五谷丰登",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 3,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 3,
+                "card_name": "过河拆桥",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 4,
+                "card_name": "五谷丰登",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 5,
+                "card_name": "五谷丰登",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 5,
+                "card_name": "兵粮寸断",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 5,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 7,
+                "card_name": "五谷丰登",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 7,
+                "card_name": "兵粮寸断",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 7,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 7,
+                "card_name": "杀",
+                "count": 3
+              },
+              {
+                "chooser": 6,
+                "target": 7,
+                "card_name": "火杀",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 7,
+                "card_name": "雷杀",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 8,
+                "card_name": "五谷丰登",
+                "count": 1
+              },
+              {
+                "chooser": 6,
+                "target": 8,
+                "card_name": "南蛮入侵",
+                "count": 1
+              },
+              {
+                "chooser": 7,
+                "target": 1,
+                "card_name": "乐不思蜀",
+                "count": 1
+              },
+              {
+                "chooser": 7,
+                "target": 1,
+                "card_name": "决斗",
+                "count": 1
+              },
+              {
+                "chooser": 7,
+                "target": 1,
+                "card_name": "杀",
+                "count": 5
+              },
+              {
+                "chooser": 7,
+                "target": 1,
+                "card_name": "火攻",
+                "count": 2
+              },
+              {
+                "chooser": 7,
+                "target": 1,
+                "card_name": "过河拆桥",
+                "count": 1
+              },
+              {
+                "chooser": 7,
+                "target": 1,
+                "card_name": "铁索连环",
+                "count": 1
+              },
+              {
+                "chooser": 7,
+                "target": 2,
+                "card_name": "乐不思蜀",
+                "count": 1
+              },
+              {
+                "chooser": 7,
+                "target": 4,
+                "card_name": "火攻",
+                "count": 1
+              },
+              {
+                "chooser": 7,
+                "target": 6,
+                "card_name": "杀",
+                "count": 1
+              },
+              {
+                "chooser": 7,
+                "target": 6,
+                "card_name": "顺手牵羊",
+                "count": 1
+              },
+              {
+                "chooser": 7,
+                "target": 8,
+                "card_name": "杀",
+                "count": 2
+              },
+              {
+                "chooser": 7,
+                "target": 8,
+                "card_name": "雷杀",
+                "count": 1
+              },
+              {
+                "chooser": 7,
+                "target": 8,
+                "card_name": "顺手牵羊",
+                "count": 1
+              },
+              {
+                "chooser": 8,
+                "target": 1,
+                "card_name": "杀",
+                "count": 2
+              },
+              {
+                "chooser": 8,
+                "target": 1,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 8,
+                "target": 4,
+                "card_name": "决斗",
+                "count": 1
+              },
+              {
+                "chooser": 8,
+                "target": 4,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 8,
+                "target": 5,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 8,
+                "target": 6,
+                "card_name": "杀",
+                "count": 1
+              },
+              {
+                "chooser": 8,
+                "target": 6,
+                "card_name": "桃园结义",
+                "count": 1
+              },
+              {
+                "chooser": 8,
+                "target": 7,
+                "card_name": "杀",
+                "count": 1
+              },
+              {
+                "chooser": 8,
+                "target": 7,
+                "card_name": "桃园结义",
+                "count": 1
+              }
+            ],
+            "evidence": [
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 211,
+                "event_id": null,
+                "decision_id": 1,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 226,
+                "event_id": null,
+                "decision_id": 5,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 236,
+                "event_id": null,
+                "decision_id": 6,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+                "seed": 2,
+                "seq": 211,
+                "event_id": null,
+                "decision_id": 1,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+                "seed": 2,
+                "seq": 227,
+                "event_id": null,
+                "decision_id": 5,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+                "seed": 2,
+                "seq": 243,
+                "event_id": null,
+                "decision_id": 6,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+                "seed": 3,
+                "seq": 211,
+                "event_id": null,
+                "decision_id": 1,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+                "seed": 3,
+                "seq": 230,
+                "event_id": null,
+                "decision_id": 3,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+                "seed": 3,
+                "seq": 241,
+                "event_id": null,
+                "decision_id": 5,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+                "seed": 4,
+                "seq": 211,
+                "event_id": null,
+                "decision_id": 1,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+                "seed": 4,
+                "seq": 230,
+                "event_id": null,
+                "decision_id": 3,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+                "seed": 4,
+                "seq": 240,
+                "event_id": null,
+                "decision_id": 4,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              }
+            ]
+          },
+          "responses": {
+            "total_windows": 398,
+            "accepted": 86,
+            "declined_or_not_taken": 312,
+            "accepted_rate": 0.21608040201005024,
+            "breakdown": {
+              "accepted:dying_rescue": 13,
+              "accepted:evade": 33,
+              "accepted:slash_play": 40,
+              "declined_or_not_taken": 312,
+              "offered:dying_rescue": 14,
+              "offered:evade": 42,
+              "offered:nullify": 328,
+              "offered:slash_play": 59,
+              "total_windows": 398
+            },
+            "evidence": [
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 398,
+                "event_id": null,
+                "decision_id": 21,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 418,
+                "event_id": null,
+                "decision_id": 25,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 430,
+                "event_id": null,
+                "decision_id": 28,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+                "seed": 2,
+                "seq": 292,
+                "event_id": 50,
+                "decision_id": 10,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+                "seed": 2,
+                "seq": 473,
+                "event_id": 99,
+                "decision_id": 47,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+                "seed": 2,
+                "seq": 641,
+                "event_id": null,
+                "decision_id": 73,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+                "seed": 3,
+                "seq": 218,
+                "event_id": null,
+                "decision_id": 2,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+                "seed": 3,
+                "seq": 351,
+                "event_id": null,
+                "decision_id": 19,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+                "seed": 3,
+                "seq": 370,
+                "event_id": null,
+                "decision_id": 22,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+                "seed": 4,
+                "seq": 218,
+                "event_id": null,
+                "decision_id": 2,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+                "seed": 4,
+                "seq": 319,
+                "event_id": null,
+                "decision_id": 9,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+                "seed": 4,
+                "seq": 329,
+                "event_id": null,
+                "decision_id": 10,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              }
+            ]
+          }
+        },
+        "complexity": {
+          "per_run": [
+            {
+              "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+              "seed": 1,
+              "status": "development-terminal",
+              "records": 1552,
+              "events": 485,
+              "decisions": 201,
+              "chances": 160,
+              "state_records": 316,
+              "resolutions": 374,
+              "nested_resolutions": 136,
+              "max_resolution_depth": 7,
+              "invocations": 0,
+              "rule_effect_records": 16,
+              "phases_played": 70,
+              "turns_started": 12,
+              "actions_taken": 51,
+              "wall_time_available": false
+            },
+            {
+              "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+              "seed": 2,
+              "status": "development-terminal",
+              "records": 1023,
+              "events": 293,
+              "decisions": 116,
+              "chances": 160,
+              "state_records": 191,
+              "resolutions": 246,
+              "nested_resolutions": 88,
+              "max_resolution_depth": 7,
+              "invocations": 0,
+              "rule_effect_records": 17,
+              "phases_played": 40,
+              "turns_started": 7,
+              "actions_taken": 35,
+              "wall_time_available": false
+            },
+            {
+              "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+              "seed": 3,
+              "status": "capped",
+              "records": 1477,
+              "events": 520,
+              "decisions": 113,
+              "chances": 160,
+              "state_records": 330,
+              "resolutions": 344,
+              "nested_resolutions": 126,
+              "max_resolution_depth": 7,
+              "invocations": 0,
+              "rule_effect_records": 10,
+              "phases_played": 96,
+              "turns_started": 17,
+              "actions_taken": 41,
+              "wall_time_available": false
+            },
+            {
+              "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+              "seed": 4,
+              "status": "development-terminal",
+              "records": 838,
+              "events": 257,
+              "decisions": 58,
+              "chances": 160,
+              "state_records": 166,
+              "resolutions": 184,
+              "nested_resolutions": 60,
+              "max_resolution_depth": 7,
+              "invocations": 0,
+              "rule_effect_records": 13,
+              "phases_played": 39,
+              "turns_started": 7,
+              "actions_taken": 30,
+              "wall_time_available": false
+            },
+            {
+              "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-5",
+              "seed": 5,
+              "status": "development-terminal",
+              "records": 800,
+              "events": 216,
+              "decisions": 87,
+              "chances": 160,
+              "state_records": 147,
+              "resolutions": 180,
+              "nested_resolutions": 67,
+              "max_resolution_depth": 7,
+              "invocations": 0,
+              "rule_effect_records": 10,
+              "phases_played": 22,
+              "turns_started": 4,
+              "actions_taken": 23,
+              "wall_time_available": false
+            },
+            {
+              "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-6",
+              "seed": 6,
+              "status": "development-terminal",
+              "records": 789,
+              "events": 247,
+              "decisions": 49,
+              "chances": 160,
+              "state_records": 160,
+              "resolutions": 160,
+              "nested_resolutions": 50,
+              "max_resolution_depth": 7,
+              "invocations": 0,
+              "rule_effect_records": 13,
+              "phases_played": 40,
+              "turns_started": 7,
+              "actions_taken": 28,
+              "wall_time_available": false
+            },
+            {
+              "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-7",
+              "seed": 7,
+              "status": "development-terminal",
+              "records": 848,
+              "events": 248,
+              "decisions": 83,
+              "chances": 160,
+              "state_records": 168,
+              "resolutions": 180,
+              "nested_resolutions": 61,
+              "max_resolution_depth": 4,
+              "invocations": 0,
+              "rule_effect_records": 9,
+              "phases_played": 34,
+              "turns_started": 6,
+              "actions_taken": 29,
+              "wall_time_available": false
+            },
+            {
+              "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-8",
+              "seed": 8,
+              "status": "development-terminal",
+              "records": 723,
+              "events": 196,
+              "decisions": 82,
+              "chances": 160,
+              "state_records": 132,
+              "resolutions": 144,
+              "nested_resolutions": 51,
+              "max_resolution_depth": 7,
+              "invocations": 0,
+              "rule_effect_records": 9,
+              "phases_played": 28,
+              "turns_started": 5,
+              "actions_taken": 21,
+              "wall_time_available": false
+            }
+          ],
+          "aggregate": {
+            "chances": {
+              "mean": 160.0,
+              "max": 160.0,
+              "median": 160.0
+            },
+            "decisions": {
+              "mean": 98.625,
+              "max": 201.0,
+              "median": 87.0
+            },
+            "events": {
+              "mean": 307.75,
+              "max": 520.0,
+              "median": 257.0
+            },
+            "invocations": {
+              "mean": 0.0,
+              "max": 0.0,
+              "median": 0.0
+            },
+            "max_resolution_depth": {
+              "mean": 6.625,
+              "max": 7.0,
+              "median": 7.0
+            },
+            "nested_resolutions": {
+              "mean": 79.875,
+              "max": 136.0,
+              "median": 67.0
+            },
+            "records": {
+              "mean": 1006.25,
+              "max": 1552.0,
+              "median": 848.0
+            },
+            "resolutions": {
+              "mean": 226.5,
+              "max": 374.0,
+              "median": 184.0
+            },
+            "rule_effect_records": {
+              "mean": 12.125,
+              "max": 17.0,
+              "median": 13.0
+            },
+            "state_records": {
+              "mean": 201.25,
+              "max": 330.0,
+              "median": 168.0
+            }
+          },
+          "aggregate_by_status": {
+            "capped": {
+              "chances": {
+                "mean": 160.0,
+                "max": 160.0,
+                "median": 160.0
+              },
+              "decisions": {
+                "mean": 113.0,
+                "max": 113.0,
+                "median": 113.0
+              },
+              "events": {
+                "mean": 520.0,
+                "max": 520.0,
+                "median": 520.0
+              },
+              "invocations": {
+                "mean": 0.0,
+                "max": 0.0,
+                "median": 0.0
+              },
+              "max_resolution_depth": {
+                "mean": 7.0,
+                "max": 7.0,
+                "median": 7.0
+              },
+              "nested_resolutions": {
+                "mean": 126.0,
+                "max": 126.0,
+                "median": 126.0
+              },
+              "records": {
+                "mean": 1477.0,
+                "max": 1477.0,
+                "median": 1477.0
+              },
+              "resolutions": {
+                "mean": 344.0,
+                "max": 344.0,
+                "median": 344.0
+              },
+              "rule_effect_records": {
+                "mean": 10.0,
+                "max": 10.0,
+                "median": 10.0
+              },
+              "state_records": {
+                "mean": 330.0,
+                "max": 330.0,
+                "median": 330.0
+              }
+            },
+            "development-terminal": {
+              "chances": {
+                "mean": 160.0,
+                "max": 160.0,
+                "median": 160.0
+              },
+              "decisions": {
+                "mean": 96.57142857142857,
+                "max": 201.0,
+                "median": 83.0
+              },
+              "events": {
+                "mean": 277.42857142857144,
+                "max": 485.0,
+                "median": 248.0
+              },
+              "invocations": {
+                "mean": 0.0,
+                "max": 0.0,
+                "median": 0.0
+              },
+              "max_resolution_depth": {
+                "mean": 6.571428571428571,
+                "max": 7.0,
+                "median": 7.0
+              },
+              "nested_resolutions": {
+                "mean": 73.28571428571429,
+                "max": 136.0,
+                "median": 61.0
+              },
+              "records": {
+                "mean": 939.0,
+                "max": 1552.0,
+                "median": 838.0
+              },
+              "resolutions": {
+                "mean": 209.71428571428572,
+                "max": 374.0,
+                "median": 180.0
+              },
+              "rule_effect_records": {
+                "mean": 12.428571428571429,
+                "max": 17.0,
+                "median": 13.0
+              },
+              "state_records": {
+                "mean": 182.85714285714286,
+                "max": 316.0,
+                "median": 166.0
+              }
+            }
+          },
+          "timing": {
+            "wall_time_available": false,
+            "reason": "semantic traces do not record implementation-dependent wall-clock time"
+          }
+        },
+        "anomalies": [],
+        "extensions": {},
+        "evidence_layers": {
+          "trace_facts": "counts copied from trace events, decisions, state patches and ledgers",
+          "descriptive_statistics": "win rates, Wilson intervals, means and censored endpoints",
+          "policy_estimates": "not inferred by this report; policies remain external estimates",
+          "hypotheses": "not emitted; design judgments require explicit analysis beyond this report",
+          "admission": "development-not-admitted; not formal strength or rule coverage evidence"
+        },
+        "limitations": [
+          "trace-first report does not re-simulate or infer counterfactual marginal returns",
+          "capped runs have censored endpoints and are excluded from win-rate denominators",
+          "failed runs are reported separately and never counted as wins or losses",
+          "target share, alive rates and response rates are descriptive proxies, not design verdicts",
+          "wall-clock time is not present in semantic traces"
+        ]
+      }
+    },
     "recommended_cao_cao": {
       "description": "author-recommended general policy bound by stable general id",
       "policy_versions_observed": [
@@ -19307,6 +22700,238 @@
       },
       "interpretation": "paired seed/id-budget comparison under one fixed content and role layout; capped/failed seeds are not wins or losses and differences are not formal strength claims"
     },
+    "belief_with_cognition": {
+      "baseline": "structured",
+      "treatment": "belief_with_cognition",
+      "paired_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "paired_successful_seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "paired_terminal_seeds": [
+        5,
+        6,
+        7
+      ],
+      "status_changes": {
+        "1": {
+          "baseline": "capped",
+          "treatment": "development-terminal"
+        },
+        "2": {
+          "baseline": "capped",
+          "treatment": "development-terminal"
+        },
+        "4": {
+          "baseline": "capped",
+          "treatment": "development-terminal"
+        },
+        "8": {
+          "baseline": "capped",
+          "treatment": "development-terminal"
+        }
+      },
+      "progress_metric_differences": {
+        "phases_played": {
+          "paired_differences": {
+            "1": -26,
+            "2": -56,
+            "3": 0,
+            "4": -57,
+            "5": -29,
+            "6": -54,
+            "7": -6,
+            "8": -68
+          },
+          "sum": -296,
+          "positive_seeds": 0,
+          "zero_seeds": 1,
+          "negative_seeds": 7
+        },
+        "turns_started": {
+          "paired_differences": {
+            "1": -4,
+            "2": -10,
+            "3": 0,
+            "4": -10,
+            "5": -5,
+            "6": -9,
+            "7": -1,
+            "8": -11
+          },
+          "sum": -50,
+          "positive_seeds": 0,
+          "zero_seeds": 1,
+          "negative_seeds": 7
+        },
+        "actions_taken": {
+          "paired_differences": {
+            "1": -8,
+            "2": -20,
+            "3": -7,
+            "4": -24,
+            "5": -27,
+            "6": -30,
+            "7": -10,
+            "8": -37
+          },
+          "sum": -163,
+          "positive_seeds": 0,
+          "zero_seeds": 0,
+          "negative_seeds": 8
+        }
+      },
+      "skill_metric_differences": {
+        "diy.user_design.cao_cao.mou_ci": {
+          "offer_decisions": {
+            "paired_differences": {
+              "1": -3,
+              "2": -2,
+              "3": -3,
+              "4": -8,
+              "5": -7,
+              "6": -2,
+              "7": -3,
+              "8": -8
+            },
+            "total_difference": -36,
+            "metric_observed_for_all_pairs": true
+          },
+          "conversion_offer_decisions": {
+            "paired_differences": {
+              "1": -3,
+              "2": -2,
+              "3": -3,
+              "4": -8,
+              "5": -7,
+              "6": -2,
+              "7": -3,
+              "8": -8
+            },
+            "total_difference": -36,
+            "metric_observed_for_all_pairs": true
+          },
+          "conversion_actions_offered": {
+            "paired_differences": {
+              "1": -6,
+              "2": -9,
+              "3": -11,
+              "4": -28,
+              "5": -13,
+              "6": 0,
+              "7": -13,
+              "8": -30
+            },
+            "total_difference": -110,
+            "metric_observed_for_all_pairs": true
+          },
+          "virtual_card_commits": {
+            "paired_differences": {
+              "1": -3,
+              "2": -2,
+              "3": -3,
+              "4": -6,
+              "5": -7,
+              "6": -2,
+              "7": -2,
+              "8": -8
+            },
+            "total_difference": -33,
+            "metric_observed_for_all_pairs": true
+          },
+          "committed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "completed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "failed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "metric_observed_for_all_pairs": true
+          },
+          "rule_effects_applied": {
+            "paired_differences": {
+              "1": -3,
+              "2": -2,
+              "3": -3,
+              "4": -6,
+              "5": -7,
+              "6": -2,
+              "7": -2,
+              "8": -8
+            },
+            "total_difference": -33,
+            "metric_observed_for_all_pairs": true
+          },
+          "rule_effects_revoked": {
+            "paired_differences": {
+              "1": -3,
+              "2": -3,
+              "3": -3,
+              "4": -7,
+              "5": -6,
+              "6": -3,
+              "7": -2,
+              "8": -9
+            },
+            "total_difference": -36,
+            "metric_observed_for_all_pairs": true
+          }
+        }
+      },
+      "terminal_winner_agreement": {
+        "paired_terminal_runs": 3,
+        "same_winner_runs": 1
+      },
+      "interpretation": "paired seed/id-budget comparison under one fixed content and role layout; capped/failed seeds are not wins or losses and differences are not formal strength claims"
+    },
     "recommended_cao_cao": {
       "baseline": "structured",
       "treatment": "recommended_cao_cao",
@@ -19549,6 +23174,12 @@
         "skipped": false,
         "records": 1774,
         "status": "capped"
+      },
+      "belief_with_cognition": {
+        "consistent": true,
+        "skipped": false,
+        "records": 1552,
+        "status": "development-terminal"
       },
       "recommended_cao_cao": {
         "consistent": true,
