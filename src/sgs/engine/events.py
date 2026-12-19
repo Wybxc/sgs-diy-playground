@@ -57,7 +57,8 @@ class TriggerSource(Protocol):
         executed for this event is suppressed by its player, skill, grant
         instance, order and handler identity; newly granted skills or newly
         satisfied conditions may therefore join the same window, while removed
-        grants are omitted before they receive an opportunity.
+        grants and owners who are no longer alive are omitted before they
+        receive an opportunity.
         """
 
         raise NotImplementedError

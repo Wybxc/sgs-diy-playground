@@ -93,6 +93,8 @@ class RuleBook:
         positions = {player.id: index for index, player in enumerate(ordered_players)}
         found: list[tuple[tuple[int, int, int, str], TriggerInvocation]] = []
         for player in state.players.values():
+            if not player.alive:
+                continue
             for grant in player.skills:
                 definition = self.definition(grant.skill)
                 for spec in definition.triggers:

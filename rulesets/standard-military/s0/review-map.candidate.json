@@ -43,7 +43,8 @@
         "J with footnote 31: a damage instance's final value may exceed the victim's current health, but HP deduction hides at most the current exposed magatama and floors health at zero; dying therefore starts at zero rather than a negative value.",
         "An elemental-damage victim in chained state resets before HP deduction; if the damage is not chain-propagated and other chained characters remain, chain is triggered after that damage settlement ends. Chain victims do not recursively re-trigger chain.",
         "Dying response windows start from the current turn player; after an actual response that does not leave dying, the next window restarts from that responder through the seat before the current turn player.",
-        "Death flow confirms identity before death-time skills, leave-field cleanup and killer rewards/penalties. A terminal victory at identity confirmation terminates all settlement and flow immediately; otherwise leave-field cleanup precedes non-self killer rewards/penalties."
+        "Death flow confirms identity before death-time skills, leave-field cleanup and killer rewards/penalties. A terminal victory at identity confirmation terminates all settlement and flow immediately; otherwise leave-field cleanup precedes non-self killer rewards/penalties.",
+        "During the death flow, skills not listed for that stage are ineffective; after the death process ends, the dead character no longer participates in subsequent settlement. This excludes the dead character's ordinary triggers even though the damage flow's own windows are still generated for living participants."
       ]
     },
     "sn=121": {
@@ -484,6 +485,26 @@
       ]
     },
     {
+      "id": "review.dead-trigger-participation",
+      "obligation": "timing:dynamic-skill-membership",
+      "constraint": "After a character dies, the shared trigger path allocates no opportunity and runs no handler for that dead owner on later timings, including the lethal damage's own damage.after window. The window itself still opens for living listeners; RuleBook skips dead-owner predicates and the runtime rejects dead-owner candidates from any TriggerSource before recording an invocation.",
+      "source_locator": "bahamut-2018.3-16 sn=118 O 死亡後不再參與結算；sn=118 H 傷害流程時機；sn=118 O 死亡流程未列舉技能無效",
+      "implementation": [
+        "sgs.rules.sdk.registry:RuleBook.collect",
+        "sgs.engine.runtime:GameRuntime._next_unexecuted_invocation"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_dead_trigger_scope.py::test_lethal_damage_does_not_grant_dead_owner_a_damage_after_opportunity",
+        "tests/test_rule_dead_trigger_scope.py::test_runtime_executor_rejects_dead_owner_from_custom_trigger_source"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously RuleBook.collect traversed every seated player without checking life and the runtime checked only grant existence, so an unconditional damage.after skill still received an opportunity and ran after its owner died from the triggering hit, and could be offered again on later damage. RuleBook now omits dead owners before evaluating predicates, and the runtime enforces the same participation boundary for custom sources before allocating any invocation.",
+      "remaining": [
+        "Formal death-time and death-after skill windows remain unimplemented; the current low-level death event is not a claim about which skills are listed for those official timings.",
+        "Dead-owner grants and counters remain stored as inactive state rather than being removed or source-attributed during leave-field cleanup; direct non-trigger queries on dead owners are outside this narrow fix."
+      ]
+    },
+    {
       "id": "review.nullification",
       "obligation": "timing:nullification-and-invalidity",
       "constraint": "Normal 无懈可击 targets the pending trick before it takes effect; its own use is nested and can itself be nullified; outer effective/canceled state alternates with the innermost-first settlement; canceled cards still leave processing to discard in nonterminal play, while terminal closure during a commitment stops further nested windows and cleanup.",
@@ -679,6 +700,7 @@
   "open_issues": [
     "Formal draw-game terminal for insufficient draw+discard piles is unimplemented; affected operations fail closed with RuleViolation.",
     "Formal death-time and death-after skill windows are not modeled; the low-level death event currently follows shared cleanup.",
+    "Dead owners are excluded from shared triggers, but their stored grants/counters are not removed or source-attributed at leave-field cleanup.",
     "Dying rescue skills, separated dying timings and nested dying skill interactions are not implemented.",
     "The full historical damage-stage model and same-timing skill/card/equipment priority are not frozen or mapped one-to-one.",
     "Converted multi-material action records in some trick outcomes still summarize only the first material although their CardUse retains the full tuple.",

@@ -941,6 +941,12 @@ class GameRuntime:
         ],
     ) -> TriggerInvocation | None:
         for candidate in self.triggers.collect(timing, event, self.state):
+            owner_state = self.state.players.get(candidate.player)
+            if owner_state is None or not owner_state.alive:
+                # A departed character no longer participates in subsequent
+                # settlement. Enforce this at the executor boundary so custom
+                # TriggerSources cannot reopen a dead character's opportunity.
+                continue
             identity = getattr(candidate.handler, "__func__", candidate.handler)
             owner = getattr(candidate.handler, "__self__", None)
             key = (
