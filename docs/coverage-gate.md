@@ -11,6 +11,7 @@
 - 2026-12-19 的 `review.draw-refill` 候选证据试点（独立约束检查、反事实变异见证与真实摸牌路径测试）只记录为可复核候选证据，仍不加入台账；门禁保持 `blocked`、`required=130`、`covered=0`。
 - 2026-12-20 在 `review.draw-refill` 之外已有四组新增候选证据：`review.response-permission-conflict`（`modifier:composition-and-conflict`）、`review.dynamic-grant-phase-lifecycle`（`timing:dynamic-skill-membership`）、`review.nullification-chain-evidence`（`timing:nullification-and-invalidity`）与 `review.terminal-absorption-evidence`（`timing:death-and-terminal`）。它们均含独立约束检查、反事实见证和真实生产路径测试并由 CI 运行；后者还区分终局吸收、真实规则故障与非终局参与者死亡。候选审阅台账共 50 条记录（含未通过/证据不足状态），仍不修改 manifest 或候选台账；门禁仍为 `blocked`、`required=130`、`covered=0`。
 - 本轮同时纠正了候选审阅台账中两条仍指向旧模拟原型同名测试的无懈证据引用，改绑到生产 `TrickCardRules` 测试并新增独立生产证据；原型输出仍不计入规则符合性覆盖。
+- `review.draw-refill` 已补上此前缺失的生产分支：两堆合计不足时发布一次 `game.draw` 并通过统一解释器进入吸收性 `GameDraw`，不移动或重洗牌、不虚构胜者、不继续外层结算；真实八人开发对局和确定性重放均通过，Trace-first 报告将平局与决胜终局、capped 分开。该候选证据仍不改变冻结状态或正式门禁。
 
 ## 判定规则
 
