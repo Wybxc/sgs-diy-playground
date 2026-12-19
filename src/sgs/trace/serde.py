@@ -5,7 +5,13 @@ from dataclasses import replace
 from typing import Any
 
 from sgs.contracts.action import ActionView
-from sgs.contracts.choice import ChoiceView, OptionView, Selection
+from sgs.contracts.choice import (
+    ChoicePropertyView,
+    ChoiceView,
+    OptionView,
+    SamePropertyConstraint,
+    Selection,
+)
 from sgs.contracts.ids import (
     CardEffectId,
     CardId,
@@ -43,6 +49,7 @@ def option_to_dict(option: OptionView) -> dict[str, Any]:
         "label": option.label,
         "detail": option.detail,
         "action": None if option.action is None else option.action.to_dict(),
+        "properties": [{"name": item.name, "value": item.value} for item in option.properties],
     }
 
 
@@ -54,7 +61,23 @@ def option_from_dict(data: dict[str, Any]) -> OptionView:
             msg = "option action must be a mapping or null"
             raise ValueError(msg)
         action = ActionView.from_dict(raw_action)
-    return OptionView(str(data["handle"]), str(data["label"]), str(data["detail"]), action)
+    raw_properties = data.get("properties", [])
+    if not isinstance(raw_properties, list):
+        msg = "option properties must be a list"
+        raise ValueError(msg)
+    properties: list[ChoicePropertyView] = []
+    for raw in raw_properties:
+        if not isinstance(raw, dict) or set(raw) != {"name", "value"}:
+            msg = "each option property must contain name and value"
+            raise ValueError(msg)
+        properties.append(ChoicePropertyView(str(raw["name"]), raw["value"]))
+    return OptionView(
+        str(data["handle"]),
+        str(data["label"]),
+        str(data["detail"]),
+        action,
+        tuple(properties),
+    )
 
 
 def view_to_dict(view: ChoiceView) -> dict[str, Any]:
@@ -65,10 +88,22 @@ def view_to_dict(view: ChoiceView) -> dict[str, Any]:
         "children": [view_to_dict(child) for child in view.children],
         "minimum": view.minimum,
         "maximum": view.maximum,
+        "constraints": [constraint.to_dict() for constraint in view.constraints],
+        "opaque_constraints": view.opaque_constraints,
     }
 
 
 def view_from_dict(data: dict[str, Any]) -> ChoiceView:
+    raw_constraints = data.get("constraints", [])
+    if not isinstance(raw_constraints, list):
+        msg = "choice constraints must be a list"
+        raise ValueError(msg)
+    constraints: list[SamePropertyConstraint] = []
+    for raw in raw_constraints:
+        if not isinstance(raw, dict):
+            msg = "each choice constraint must be an object"
+            raise ValueError(msg)
+        constraints.append(SamePropertyConstraint.from_dict(raw))
     return ChoiceView(
         kind=data["kind"],
         prompt=str(data["prompt"]),
@@ -76,6 +111,8 @@ def view_from_dict(data: dict[str, Any]) -> ChoiceView:
         children=tuple(view_from_dict(item) for item in data["children"]),
         minimum=int(data["minimum"]),
         maximum=None if data["maximum"] is None else int(data["maximum"]),
+        constraints=tuple(constraints),
+        opaque_constraints=bool(data.get("opaque_constraints", False)),
     )
 
 

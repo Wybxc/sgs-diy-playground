@@ -15,7 +15,7 @@ from sgs.contracts.action import (
     SelectCardActionView,
     UseCardActionView,
 )
-from sgs.contracts.choice import ChoiceView, OptionView, Selection, pick
+from sgs.contracts.choice import ChoiceView, OptionView, Selection, legal_selection, pick
 from sgs.contracts.observation import DecisionRequest, Observation, PlayerView
 
 _SLASH_NAMES = frozenset({"杀", "火杀", "雷杀"})
@@ -108,6 +108,8 @@ class StructuredDevelopmentPolicy:
     def _select(
         self, observation: Observation, request: DecisionRequest, choice: ChoiceView
     ) -> Selection:
+        if choice.opaque_constraints and choice.kind in ("options", "subset"):
+            return legal_selection()
         if choice.kind == "optional":
             if request.context.reason.endswith("/nullify"):
                 return Selection("none")
@@ -130,14 +132,64 @@ class StructuredDevelopmentPolicy:
         return pick(ranked[0][1].handle)
 
     def _select_subset(self, observation: Observation, choice: ChoiceView) -> Selection:
+        if choice.opaque_constraints:
+            return legal_selection()
+        if choice.constraints:
+            return self._select_constrained_subset(observation, choice)
         count = min(choice.minimum, len(choice.options))
         ranked = self._ordered_options(observation, choice.options)
         chosen = sorted(ranked[:count], key=lambda item: item[0])
         return Selection("list", items=tuple(pick(option.handle) for _, option in chosen))
 
-    def _ordered_options(
-        self, observation: Observation, options: tuple[OptionView, ...]
-    ) -> list[tuple[int, OptionView]]:
+    def _select_constrained_subset(self, observation: Observation, choice: ChoiceView) -> Selection:
+        groups: dict[tuple[object, ...], list[tuple[int, OptionView]]] = {}
+        for index, option in enumerate(choice.options):
+            properties = {item.name: item.value for item in option.properties}
+            key: list[object] = []
+            for constraint in choice.constraints:
+                property_name = constraint.property
+                if property_name not in properties:
+                    msg = f"choice option is missing public property {property_name!r}"
+                    raise ValueError(msg)
+                key.append(properties[property_name])
+            groups.setdefault(tuple(key), []).append((index, option))
+        valid_groups = [group for group in groups.values() if len(group) >= choice.minimum]
+        if not valid_groups:
+            msg = "no visible option group satisfies the public choice constraints"
+            raise ValueError(msg)
+        ascending = self._uses_ascending_order(choice.options)
+        candidates: list[tuple[int, int, list[tuple[int, OptionView]]]] = []
+        for group_index, group in enumerate(valid_groups):
+            group_count = min(choice.minimum, len(group))
+            if ascending:
+                ranked = sorted(
+                    group,
+                    key=lambda item: (
+                        self._option_score(observation, item[1]),
+                        item[0],
+                    ),
+                )
+            else:
+                ranked = sorted(
+                    group,
+                    key=lambda item: (
+                        -self._option_score(observation, item[1]),
+                        item[0],
+                    ),
+                )
+            selected = sorted(ranked[:group_count], key=lambda item: item[0])
+            score = sum(self._option_score(observation, option) for _, option in selected)
+            candidates.append((score, group_index, selected))
+        if ascending:
+            _, _, best = min(candidates, key=lambda item: (item[0], item[1]))
+        else:
+            _, _, best = max(candidates, key=lambda item: (item[0], -item[1]))
+        return Selection(
+            "list",
+            items=tuple(pick(option.handle) for _, option in best),
+        )
+
+    def _uses_ascending_order(self, options: tuple[OptionView, ...]) -> bool:
         intents: set[str] = set()
         for option in options:
             if option.action is None:
@@ -145,7 +197,12 @@ class StructuredDevelopmentPolicy:
             action = option.action.typed()
             if isinstance(action, SelectCardActionView):
                 intents.add(action.intent)
-        ascending = bool(intents) and intents <= {"select", "discard", "reveal"}
+        return bool(intents) and intents <= {"select", "discard", "reveal"}
+
+    def _ordered_options(
+        self, observation: Observation, options: tuple[OptionView, ...]
+    ) -> list[tuple[int, OptionView]]:
+        ascending = self._uses_ascending_order(options)
         if ascending:
             return sorted(
                 enumerate(options),

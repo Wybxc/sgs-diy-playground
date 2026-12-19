@@ -8,20 +8,35 @@ existing ``Choice`` engine. Policies still see only opaque handles and labels;
 candidate values and predicates remain on the rule side.
 
 This module supports generic values and owned cards with element narrowing and
-rule-side tuple constraints such as ``SameBy``. Tuple constraints are enforced
-when the engine decodes the opaque answer; they are deliberately not yet part
-of a structured public constraint explanation. Dependent spaces, full domain
-collections, usage/cost policy and richer availability remain separate work.
+rule-side tuple constraints such as ``SameBy``. Public property equality
+constraints are serialisable in ``ChoiceView``; opaque predicates remain
+private but expose an explicit bounded legal-completion fallback. Availability
+checks prove that at least one satisfying combination exists before a choice
+is offered. Dependent spaces, full domain collections, usage/cost policy and
+richer constraint languages remain separate work.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+import itertools
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, cast
 
-from sgs.contracts.choice import Choice, ChoiceOption, Filtered, Optional, Options, Subset
+from sgs.contracts.choice import (
+    LEGAL_COMPLETION_LIMIT,
+    Choice,
+    ChoiceOption,
+    ChoicePropertyValue,
+    ChoicePropertyView,
+    Filtered,
+    Optional,
+    Options,
+    SamePropertyConstraint,
+    Subset,
+)
 from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.effects import ChoiceUnavailableError
 
 from .cards import describe
 from .errors import RuleViolation
@@ -81,7 +96,23 @@ def AtMost(maximum: int) -> Cardinality:
     return Cardinality(minimum=0, maximum=maximum)
 
 
-def SameBy[T](key: Callable[[T], object]) -> Callable[[tuple[T, ...]], bool]:
+class _SameByPredicate[T]:
+    __slots__ = ("key", "public_key")
+
+    def __init__(self, key: Callable[[T], object], public_key: str | None = None) -> None:
+        self.key = key
+        self.public_key = public_key
+
+    def __call__(self, values: tuple[T, ...]) -> bool:
+        if len(values) <= 1:
+            return True
+        first = self.key(values[0])
+        return all(self.key(value) == first for value in values[1:])
+
+
+def SameBy[T](
+    key: Callable[[T], object], *, public_key: str | None = None
+) -> Callable[[tuple[T, ...]], bool]:
     """Build a tuple constraint: all selected values share the same key.
 
     Empty and single-value tuples satisfy the relation vacuously. Keys are
@@ -93,19 +124,16 @@ def SameBy[T](key: Callable[[T], object]) -> Callable[[tuple[T, ...]], bool]:
 
     if not callable(key):
         raise ValueError("SameBy key must be callable")
+    if public_key is not None and (not isinstance(public_key, str) or not public_key.strip()):
+        raise ValueError("SameBy public_key must be a non-empty string or None")
 
-    def same(values: tuple[T, ...]) -> bool:
-        if len(values) <= 1:
-            return True
-        first = key(values[0])
-        return all(key(value) == first for value in values[1:])
-
-    return same
+    return _SameByPredicate(key, public_key)
 
 
 type SelectionSource[T] = Iterable[T] | Callable[[BoundPlayer], Iterable[T]]
 type SelectionLabel[T] = Callable[[T], str]
 type GroupPredicate[T] = Callable[[tuple[T, ...]], bool]
+type SelectionPublic[T] = Callable[[T], Mapping[str, ChoicePropertyValue]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,6 +141,7 @@ class _Candidate[T]:
     value: T
     label: str
     detail: str
+    properties: tuple[ChoicePropertyView, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,6 +179,8 @@ class SelectionSpec[T]:
     optional: bool = False
     predicates: tuple[Callable[[T], bool], ...] = field(default=(), repr=False, compare=False)
     group_predicates: tuple[GroupPredicate[T], ...] = field(default=(), repr=False, compare=False)
+    public: SelectionPublic[T] | None = field(default=None, repr=False, compare=False)
+    public_constraints: tuple[SamePropertyConstraint, ...] = ()
     _bound_label: Callable[[BoundPlayer, T], tuple[str, str]] | None = field(
         default=None, repr=False, compare=False
     )
@@ -177,7 +208,25 @@ class SelectionSpec[T]:
 
         if not callable(predicate):
             raise ValueError("selection group filter must be callable")
-        return replace(self, group_predicates=(*self.group_predicates, predicate))
+        constraints = self.public_constraints
+        public_key = predicate.public_key if isinstance(predicate, _SameByPredicate) else None
+        if public_key is not None:
+            constraint = SamePropertyConstraint(public_key)
+            if constraint not in constraints:
+                constraints = (*constraints, constraint)
+        return replace(
+            self,
+            group_predicates=(*self.group_predicates, predicate),
+            public_constraints=constraints,
+        )
+
+    def same_property(self, property: str) -> SelectionSpec[T]:
+        """Declare a public all-equal relation over one candidate property."""
+
+        constraint = SamePropertyConstraint(property)
+        if constraint in self.public_constraints:
+            return self
+        return replace(self, public_constraints=(*self.public_constraints, constraint))
 
 
 def _validate_spec[T](spec: SelectionSpec[T]) -> None:
@@ -197,6 +246,14 @@ def _validate_spec[T](spec: SelectionSpec[T]) -> None:
         raise ValueError("selection detail must be callable or None")
     if any(not callable(predicate) for predicate in spec.group_predicates):
         raise ValueError("selection group filters must be callable")
+    if spec.public is not None and not callable(spec.public):
+        raise ValueError("selection public property projector must be callable or None")
+    if not isinstance(spec.public_constraints, tuple) or any(
+        not isinstance(item, SamePropertyConstraint) for item in spec.public_constraints
+    ):
+        raise ValueError("selection public_constraints must be SamePropertyConstraint values")
+    if len(set(spec.public_constraints)) != len(spec.public_constraints):
+        raise ValueError("selection public_constraints cannot contain duplicates")
     if not callable(spec.source) and isinstance(spec.source, (str, bytes)):
         raise ValueError("selection source must be a collection of values, not a string")
 
@@ -209,6 +266,7 @@ def select[T](
     options_prompt: str | None = None,
     label: SelectionLabel[T] | None = None,
     detail: SelectionLabel[T] | None = None,
+    public: SelectionPublic[T] | None = None,
     key: str = "select",
     optional: bool = False,
 ) -> SelectionSpec[T]:
@@ -236,6 +294,7 @@ def select[T](
         source=frozen_source,
         label=label,
         detail=detail,
+        public=public,
         key=key,
         optional=optional,
     )
@@ -272,6 +331,76 @@ def _describe_card(owner: BoundPlayer, card: CardId) -> tuple[str, str]:
     if isinstance(card, bool) or not isinstance(card, int):
         raise RuleViolation(f"card selection candidate must be a CardId, got {card!r}")
     return describe(owner.card(card)), ""
+
+
+def _candidate_properties(
+    owner: BoundPlayer, spec: SelectionSpec[Any], value: Any
+) -> tuple[ChoicePropertyView, ...]:
+    if spec._bound_label is _describe_card:
+        physical = owner.card(cast(CardId, value))
+        return (
+            ChoicePropertyView("name", physical.name),
+            ChoicePropertyView("suit", physical.suit),
+            ChoicePropertyView("rank", physical.rank),
+        )
+    if spec.public is None:
+        return ()
+    raw = spec.public(value)
+    if not isinstance(raw, Mapping):
+        raise RuleViolation("selection public property projector must return a mapping")
+    properties: list[ChoicePropertyView] = []
+    for name, item in raw.items():
+        try:
+            properties.append(ChoicePropertyView(name, item))
+        except (TypeError, ValueError) as error:
+            raise RuleViolation(f"invalid public selection property: {error}") from error
+    return tuple(properties)
+
+
+def _constraint_key(
+    candidate: _Candidate[Any], constraints: tuple[SamePropertyConstraint, ...]
+) -> tuple[ChoicePropertyValue, ...]:
+    properties = {item.name: item.value for item in candidate.properties}
+    values: list[ChoicePropertyValue] = []
+    for constraint in constraints:
+        if constraint.property not in properties:
+            msg = f"selection candidate is missing public property {constraint.property!r}"
+            raise RuleViolation(msg)
+        values.append(properties[constraint.property])
+    return tuple(values)
+
+
+def _has_legal_combination(
+    candidates: tuple[_Candidate[Any], ...],
+    *,
+    minimum: int,
+    maximum: int,
+    constraints: tuple[SamePropertyConstraint, ...],
+    predicates: tuple[GroupPredicate[Any], ...],
+) -> bool:
+    groups: dict[tuple[ChoicePropertyValue, ...], list[_Candidate[Any]]] = {}
+    for candidate in candidates:
+        groups.setdefault(_constraint_key(candidate, constraints), []).append(candidate)
+    inspected = 0
+    for group in groups.values():
+        if len(group) < minimum:
+            continue
+        upper = min(maximum, len(group))
+        if not predicates:
+            return True
+        for count in range(minimum, upper + 1):
+            for combination in itertools.combinations(group, count):
+                inspected += 1
+                if inspected > LEGAL_COMPLETION_LIMIT:
+                    msg = (
+                        "selection relation search exceeded "
+                        f"{LEGAL_COMPLETION_LIMIT} combinations; availability cannot be proven"
+                    )
+                    raise ChoiceUnavailableError(msg)
+                values = tuple(candidate.value for candidate in combination)
+                if all(bool(predicate(values)) for predicate in predicates):
+                    return True
+    return False
 
 
 def _prepare[T](
@@ -331,12 +460,29 @@ def _prepare[T](
             if not allowed:
                 break
         if allowed:
-            candidates.append(_Candidate(value, label, detail))
+            candidates.append(
+                _Candidate(
+                    value,
+                    label,
+                    detail,
+                    _candidate_properties(owner, spec, value),
+                )
+            )
 
     if not candidates or len(candidates) < spec.count.minimum:
         return None
     maximum = spec.count.upper_for(len(candidates))
     if maximum < spec.count.minimum:
+        return None
+    for candidate in candidates:
+        _constraint_key(candidate, spec.public_constraints)
+    if (spec.public_constraints or spec.group_predicates) and not _has_legal_combination(
+        tuple(candidates),
+        minimum=spec.count.minimum,
+        maximum=maximum,
+        constraints=spec.public_constraints,
+        predicates=spec.group_predicates,
+    ):
         return None
     return PreparedSelection(tuple(candidates), spec.count.minimum, maximum)
 
@@ -357,7 +503,15 @@ def selection_available(
 def _choice_for[T](spec: SelectionSpec[T], prepared: PreparedSelection[T]) -> Choice[Any]:
     options = Options(
         spec.options_prompt,
-        tuple(ChoiceOption(item.label, item.value, item.detail) for item in prepared.candidates),
+        tuple(
+            ChoiceOption(
+                item.label,
+                item.value,
+                item.detail,
+                properties=item.properties,
+            )
+            for item in prepared.candidates
+        ),
     )
     subset_prompt = spec.options_prompt if spec.optional else spec.prompt
     subset: Choice[Any] = Subset(
@@ -366,17 +520,48 @@ def _choice_for[T](spec: SelectionSpec[T], prepared: PreparedSelection[T]) -> Ch
         minimum=prepared.minimum,
         maximum=prepared.maximum,
     )
-    if spec.group_predicates:
-        constraints = spec.group_predicates
+    if spec.group_predicates or spec.public_constraints:
+        group_predicates = spec.group_predicates
+        private_predicate: GroupPredicate[Any] | None = None
+        if group_predicates:
 
-        def allowed(values: tuple[Any, ...]) -> bool:
-            return all(bool(predicate(values)) for predicate in constraints)
+            def allowed(values: tuple[Any, ...]) -> bool:
+                return all(bool(constraint(values)) for constraint in group_predicates)
+
+            private_predicate = allowed
+        property_lookup: Callable[[tuple[Any, ...]], tuple[ChoicePropertyView, ...]] | None = None
+        if spec.public_constraints:
+            candidate_properties = tuple(
+                (item.value, item.properties) for item in prepared.candidates
+            )
+
+            def lookup(values: tuple[Any, ...]) -> tuple[ChoicePropertyView, ...]:
+                result: list[ChoicePropertyView] = []
+                for value in values:
+                    matched = next(
+                        (
+                            properties
+                            for candidate_value, properties in candidate_properties
+                            if candidate_value == value
+                        ),
+                        None,
+                    )
+                    if matched is None:
+                        msg = "selected value is no longer one of the prepared candidates"
+                        raise ChoiceUnavailableError(msg)
+                    result.extend(matched)
+                return tuple(result)
+
+            property_lookup = lookup
 
         subset = Filtered(
             subset_prompt,
             subset,
-            allowed,
+            private_predicate,
             reason="the selected combination does not satisfy a declared relation",
+            public_constraints=spec.public_constraints,
+            opaque=bool(spec.group_predicates),
+            property_lookup=property_lookup,
         )
     if spec.optional:
         return Optional(spec.prompt, subset)

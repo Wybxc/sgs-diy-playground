@@ -1,16 +1,61 @@
 from __future__ import annotations
 
 import itertools
+import math
 import random
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from sgs.effects import InvalidSelectionError
+from sgs.effects import ChoiceUnavailableError, InvalidSelectionError
 
 from .action import ActionView
 
 CHOSEN = "chosen"
+LEGAL_COMPLETION_LIMIT = 4096
+
+type ChoicePropertyValue = bool | int | float | str | None
+
+
+@dataclass(frozen=True, slots=True)
+class ChoicePropertyView:
+    """One immutable scalar property exposed with a visible option."""
+
+    name: str
+    value: ChoicePropertyValue
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValueError("choice property name must be a non-empty string")
+        if not (
+            self.value is None
+            or isinstance(self.value, (bool, int, str))
+            or (isinstance(self.value, float) and math.isfinite(self.value))
+        ):
+            raise ValueError("choice property values must be finite JSON scalars")
+
+
+@dataclass(frozen=True, slots=True)
+class SamePropertyConstraint:
+    """Public relation: all selected options share one public property value."""
+
+    property: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.property, str) or not self.property.strip():
+            raise ValueError("same-property constraint needs a non-empty property name")
+
+    def to_dict(self) -> dict[str, str]:
+        return {"kind": "same_property", "property": self.property}
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> SamePropertyConstraint:
+        if set(data) != {"kind", "property"} or data.get("kind") != "same_property":
+            raise ValueError("unknown choice constraint view")
+        raw_property = data.get("property")
+        if not isinstance(raw_property, str):
+            raise ValueError("same-property constraint property must be a string")
+        return cls(raw_property)
 
 
 @dataclass(frozen=True)
@@ -26,6 +71,7 @@ class OptionView:
     label: str
     detail: str = ""
     action: ActionView | None = None
+    properties: tuple[ChoicePropertyView, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -38,19 +84,27 @@ class ChoiceView:
     children: tuple[ChoiceView, ...] = ()
     minimum: int = 0
     maximum: int | None = None
+    constraints: tuple[SamePropertyConstraint, ...] = ()
+    opaque_constraints: bool = False
 
 
 @dataclass(frozen=True)
 class Selection:
     """A serialisable answer expressed only with handles and structure."""
 
-    kind: Literal["option", "none", "some", "list", "tuple"]
+    kind: Literal["option", "none", "some", "list", "tuple", "legal"]
     handle: str | None = None
     items: tuple[Selection, ...] = ()
 
 
 def pick(handle: str) -> Selection:
     return Selection("option", handle=handle)
+
+
+def legal_selection() -> Selection:
+    """Explicitly request one rule-side legal completion without seeing predicates."""
+
+    return Selection("legal")
 
 
 @dataclass(frozen=True)
@@ -60,6 +114,7 @@ class ChoiceOption[T]:
     detail: str = ""
     # Public semantics may be supplied independently of the private value.
     action: ActionView | None = None
+    properties: tuple[ChoicePropertyView, ...] = ()
 
 
 class HandleTable:
@@ -106,6 +161,12 @@ class Choice[T]:
     def sample(self, rng: random.Random) -> T:
         raise NotImplementedError
 
+    def decode_legal(self) -> T:
+        """Resolve an explicit ``Selection('legal')`` contract when supported."""
+
+        msg = f"choice {self.prompt!r} does not offer legal completion fallback"
+        raise InvalidSelectionError(msg)
+
 
 class Options[T](Choice[T]):
     def __init__(self, prompt: str, items: tuple[ChoiceOption[T], ...]) -> None:
@@ -122,6 +183,7 @@ class Options[T](Choice[T]):
                 label=item.label,
                 detail=item.detail,
                 action=item.action,
+                properties=item.properties,
             )
             for index, item in enumerate(self.items)
         )
@@ -155,6 +217,11 @@ class Optional[T](Choice[T | None]):
         )
 
     def decode(self, selection: Selection, handles: HandleTable, path: str) -> T | None:
+        if selection.kind == "legal":
+            if selection.handle is None and not selection.items:
+                return self.inner.decode_legal()
+            msg = "legal completion does not take a handle or nested items"
+            raise InvalidSelectionError(msg)
         if selection.kind == "none" and selection.handle is None and not selection.items:
             return None
         if selection.kind == "some" and len(selection.items) == 1:
@@ -268,24 +335,33 @@ class Product(Choice[tuple[Any, ...]]):
 
 
 class Filtered[T](Choice[T]):
-    """Narrows a choice on the rule side without exposing its predicate."""
+    """Narrows a choice on the rule side with public and/or opaque constraints."""
 
     def __init__(
         self,
         prompt: str,
         inner: Choice[T],
-        predicate: Callable[[T], bool],
+        predicate: Callable[[T], bool] | None = None,
         *,
         reason: str = "the selection is not allowed here",
+        public_constraints: tuple[SamePropertyConstraint, ...] = (),
+        opaque: bool = False,
+        property_lookup: Callable[[T], tuple[ChoicePropertyView, ...]] | None = None,
     ) -> None:
         self.prompt = prompt
         self.inner = inner
         self.predicate = predicate
         self.reason = reason
+        self.public_constraints = public_constraints
+        self.opaque = opaque or predicate is not None
+        self._property_lookup = property_lookup
+        if public_constraints and property_lookup is None:
+            raise ValueError("public constraints require a property lookup")
 
     def build_view(self, handles: HandleTable, path: str) -> ChoiceView:
         inner = self.inner.build_view(handles, f"{path}.filtered")
-        # The public view keeps the original prompt; the filter itself stays private.
+        # The public view keeps the original prompt; predicates stay private
+        # while public property relations are serialisable constraints.
         return ChoiceView(
             inner.kind,
             self.prompt,
@@ -293,26 +369,72 @@ class Filtered[T](Choice[T]):
             children=inner.children,
             minimum=inner.minimum,
             maximum=inner.maximum,
+            constraints=self.public_constraints,
+            opaque_constraints=self.opaque,
         )
 
     def decode(self, selection: Selection, handles: HandleTable, path: str) -> T:
+        if selection.kind == "legal":
+            if selection.handle is None and not selection.items:
+                return self.decode_legal()
+            msg = "legal completion does not take a handle or nested items"
+            raise InvalidSelectionError(msg)
         value = self.inner.decode(selection, handles, f"{path}.filtered")
-        if not self.predicate(value):
+        self._check_public(value)
+        if self.predicate is not None and not self.predicate(value):
             raise InvalidSelectionError(self.reason)
         return value
 
+    def decode_legal(self) -> T:
+        iterator = self.inner.iter_values()
+        for _ in range(LEGAL_COMPLETION_LIMIT):
+            try:
+                value = next(iterator)
+            except StopIteration:
+                msg = f"choice {self.prompt!r} has no legal completion"
+                raise ChoiceUnavailableError(msg) from None
+            if self._accepts(value):
+                return value
+        msg = (
+            f"legal completion for {self.prompt!r} was not found within "
+            f"{LEGAL_COMPLETION_LIMIT} combinations"
+        )
+        raise ChoiceUnavailableError(msg)
+
+    def _selected_properties(self, value: T) -> tuple[ChoicePropertyView, ...]:
+        if self._property_lookup is None:
+            msg = f"choice {self.prompt!r} has no public property lookup"
+            raise ChoiceUnavailableError(msg)
+        return self._property_lookup(value)
+
+    def _check_public(self, value: T) -> None:
+        if not self.public_constraints:
+            return
+        properties = self._selected_properties(value)
+        for constraint in self.public_constraints:
+            values = [item.value for item in properties if item.name == constraint.property]
+            if not values:
+                msg = (
+                    f"choice {self.prompt!r} candidate is missing public property "
+                    f"{constraint.property!r}"
+                )
+                raise ChoiceUnavailableError(msg)
+            if len(set(values)) > 1:
+                msg = f"selected values do not share public property {constraint.property!r}"
+                raise InvalidSelectionError(msg)
+
+    def _accepts(self, value: T) -> bool:
+        self._check_public(value)
+        return self.predicate is None or self.predicate(value)
+
     def iter_values(self) -> Iterator[T]:
         for value in self.inner.iter_values():
-            if self.predicate(value):
+            if self._accepts(value):
                 yield value
 
     def sample(self, rng: random.Random) -> T:
         for _ in range(100):
             value = self.inner.sample(rng)
-            if self.predicate(value):
+            if self._accepts(value):
                 return value
-        candidates = list(self.iter_values())
-        if not candidates:
-            msg = f"choice {self.prompt!r} has no legal values"
-            raise ValueError(msg)
-        return rng.choice(candidates)
+        return self.decode_legal()

@@ -24,3 +24,11 @@ class UnhandledEffectError(EffectRuntimeError):
 
 class InvalidSelectionError(EffectRuntimeError):
     """A decision response is not valid for the offered choice."""
+
+
+class ChoiceUnavailableError(EffectRuntimeError):
+    """A rule-side choice has no provable/available legal completion.
+
+    This is not a policy's invalid answer: the rule either failed to find any
+    satisfying combination or exceeded its bounded constraint-search budget.
+    """

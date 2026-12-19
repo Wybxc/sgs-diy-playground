@@ -1,6 +1,7 @@
 from .core import Effect
 from .driver import Driver, DriverState, Handler, run
 from .errors import (
+    ChoiceUnavailableError,
     DriverStateError,
     EffectRuntimeError,
     InvalidSelectionError,
@@ -10,6 +11,7 @@ from .errors import (
 )
 
 __all__ = [
+    "ChoiceUnavailableError",
     "Driver",
     "DriverState",
     "DriverStateError",
