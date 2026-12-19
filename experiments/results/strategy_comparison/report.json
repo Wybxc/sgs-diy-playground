@@ -779,6 +779,76 @@
           "rules_versions": [
             "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
           ],
+          "budgets": [
+            {
+              "max_phases": 384,
+              "max_actions": 1000,
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-uniform-1",
+                "cao-cao-strategy-comparison-development-uniform-2",
+                "cao-cao-strategy-comparison-development-uniform-3",
+                "cao-cao-strategy-comparison-development-uniform-4",
+                "cao-cao-strategy-comparison-development-uniform-5",
+                "cao-cao-strategy-comparison-development-uniform-6",
+                "cao-cao-strategy-comparison-development-uniform-7",
+                "cao-cao-strategy-comparison-development-uniform-8"
+              ]
+            }
+          ],
+          "declared_policies": {
+            "uniform": 8
+          },
+          "general_assignments": [
+            {
+              "generals": [
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操"
+              ],
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-uniform-1",
+                "cao-cao-strategy-comparison-development-uniform-2",
+                "cao-cao-strategy-comparison-development-uniform-3",
+                "cao-cao-strategy-comparison-development-uniform-4",
+                "cao-cao-strategy-comparison-development-uniform-5",
+                "cao-cao-strategy-comparison-development-uniform-6",
+                "cao-cao-strategy-comparison-development-uniform-7",
+                "cao-cao-strategy-comparison-development-uniform-8"
+              ]
+            }
+          ],
+          "role_assignments": [
+            {
+              "roles": {
+                "1": "lord",
+                "2": "loyalist",
+                "3": "loyalist",
+                "4": "rebel",
+                "5": "rebel",
+                "6": "rebel",
+                "7": "rebel",
+                "8": "renegade"
+              },
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-uniform-1",
+                "cao-cao-strategy-comparison-development-uniform-2",
+                "cao-cao-strategy-comparison-development-uniform-3",
+                "cao-cao-strategy-comparison-development-uniform-4",
+                "cao-cao-strategy-comparison-development-uniform-5",
+                "cao-cao-strategy-comparison-development-uniform-6",
+                "cao-cao-strategy-comparison-development-uniform-7",
+                "cao-cao-strategy-comparison-development-uniform-8"
+              ]
+            }
+          ],
           "scenario_modes": [
             "development-not-admitted",
             "development-not-admitted",
@@ -789,6 +859,10 @@
             "development-not-admitted",
             "development-not-admitted"
           ],
+          "scenario_mode_counts": {
+            "development-not-admitted": 8
+          },
+          "unverified_scenario_modes": [],
           "policy_versions": {
             "uniform@1": [
               "cao-cao-strategy-comparison-development-uniform-1",
@@ -1061,6 +1135,9 @@
             "mode_observations": {
               "other": 8
             },
+            "status_observations": {
+              "development-terminal": 8
+            },
             "opportunity_definition": null,
             "funnel": {
               "opportunities": {
@@ -1125,6 +1202,10 @@
           }
         },
         "resources": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored",
           "card_moves": {
             "total_moves": 1679,
             "by_transition": [
@@ -1952,6 +2033,10 @@
           }
         },
         "targeting_and_responses": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed target and response decisions across analyzed development-terminal and capped runs; failed runs are excluded and descriptive proxies are not design verdicts",
           "target_selections": {
             "total_other_targets": 332,
             "times_targeted_by_other": {
@@ -3484,6 +3569,130 @@
               "offered:slash_play": 41,
               "total_windows": 154
             },
+            "responders": {
+              "1": {
+                "total_windows": 26,
+                "accepted": 12,
+                "declined_or_not_taken": 14,
+                "accepted_rate": 0.46153846153846156,
+                "breakdown": {
+                  "accepted:dying_rescue": 2,
+                  "accepted:evade": 2,
+                  "accepted:nullify": 6,
+                  "accepted:slash_play": 2,
+                  "offered:dying_rescue": 2,
+                  "offered:evade": 8,
+                  "offered:nullify": 13,
+                  "offered:slash_play": 6
+                }
+              },
+              "2": {
+                "total_windows": 18,
+                "accepted": 7,
+                "declined_or_not_taken": 11,
+                "accepted_rate": 0.3888888888888889,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 3,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 1,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 7,
+                  "offered:nullify": 9,
+                  "offered:slash_play": 5
+                }
+              },
+              "3": {
+                "total_windows": 18,
+                "accepted": 7,
+                "declined_or_not_taken": 11,
+                "accepted_rate": 0.3888888888888889,
+                "breakdown": {
+                  "accepted:evade": 4,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 1,
+                  "offered:evade": 7,
+                  "offered:nullify": 10,
+                  "offered:slash_play": 2
+                }
+              },
+              "4": {
+                "total_windows": 18,
+                "accepted": 11,
+                "declined_or_not_taken": 7,
+                "accepted_rate": 0.6111111111111112,
+                "breakdown": {
+                  "accepted:dying_rescue": 2,
+                  "accepted:evade": 3,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 4,
+                  "offered:dying_rescue": 4,
+                  "offered:evade": 8,
+                  "offered:nullify": 3,
+                  "offered:slash_play": 4
+                }
+              },
+              "5": {
+                "total_windows": 18,
+                "accepted": 10,
+                "declined_or_not_taken": 8,
+                "accepted_rate": 0.5555555555555556,
+                "breakdown": {
+                  "accepted:dying_rescue": 2,
+                  "accepted:evade": 3,
+                  "accepted:nullify": 4,
+                  "accepted:slash_play": 1,
+                  "offered:dying_rescue": 3,
+                  "offered:evade": 5,
+                  "offered:nullify": 9,
+                  "offered:slash_play": 2
+                }
+              },
+              "6": {
+                "total_windows": 7,
+                "accepted": 4,
+                "declined_or_not_taken": 3,
+                "accepted_rate": 0.5714285714285714,
+                "breakdown": {
+                  "accepted:evade": 3,
+                  "accepted:slash_play": 1,
+                  "offered:evade": 3,
+                  "offered:slash_play": 6
+                }
+              },
+              "7": {
+                "total_windows": 27,
+                "accepted": 11,
+                "declined_or_not_taken": 16,
+                "accepted_rate": 0.4074074074074074,
+                "breakdown": {
+                  "accepted:dying_rescue": 2,
+                  "accepted:evade": 1,
+                  "accepted:nullify": 4,
+                  "accepted:slash_play": 4,
+                  "offered:dying_rescue": 5,
+                  "offered:evade": 6,
+                  "offered:nullify": 12,
+                  "offered:slash_play": 7
+                }
+              },
+              "8": {
+                "total_windows": 22,
+                "accepted": 11,
+                "declined_or_not_taken": 11,
+                "accepted_rate": 0.5,
+                "breakdown": {
+                  "accepted:dying_rescue": 2,
+                  "accepted:evade": 2,
+                  "accepted:nullify": 4,
+                  "accepted:slash_play": 3,
+                  "offered:dying_rescue": 3,
+                  "offered:evade": 10,
+                  "offered:nullify": 7,
+                  "offered:slash_play": 9
+                }
+              }
+            },
             "evidence": [
               {
                 "game_id": "cao-cao-strategy-comparison-development-uniform-1",
@@ -3881,14 +4090,15 @@
           "descriptive_statistics": "win rates, Wilson intervals, means and censored endpoints",
           "policy_estimates": "not inferred by this report; policies remain external estimates",
           "hypotheses": "not emitted; design judgments require explicit analysis beyond this report",
-          "admission": "development-not-admitted; not formal strength or rule coverage evidence"
+          "admission": "development-not-admitted; trace scenario headers and local status labels cannot grant formal ruleset admission or strength evidence"
         },
         "limitations": [
           "trace-first report does not re-simulate or infer counterfactual marginal returns",
           "capped runs have censored endpoints and are excluded from win-rate denominators",
           "failed runs are reported separately and never counted as wins or losses",
           "target share, alive rates and response rates are descriptive proxies, not design verdicts",
-          "wall-clock time is not present in semantic traces"
+          "wall-clock time is not present in semantic traces",
+          "formal admission cannot be inferred from trace headers or status labels; non-development declarations remain unverified and are reported as unadmitted"
         ]
       },
       "rationale_samples": [],
@@ -4588,6 +4798,76 @@
           "rules_versions": [
             "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
           ],
+          "budgets": [
+            {
+              "max_phases": 384,
+              "max_actions": 1000,
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-structured-1",
+                "cao-cao-strategy-comparison-development-structured-2",
+                "cao-cao-strategy-comparison-development-structured-3",
+                "cao-cao-strategy-comparison-development-structured-4",
+                "cao-cao-strategy-comparison-development-structured-5",
+                "cao-cao-strategy-comparison-development-structured-6",
+                "cao-cao-strategy-comparison-development-structured-7",
+                "cao-cao-strategy-comparison-development-structured-8"
+              ]
+            }
+          ],
+          "declared_policies": {
+            "structured": 8
+          },
+          "general_assignments": [
+            {
+              "generals": [
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操"
+              ],
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-structured-1",
+                "cao-cao-strategy-comparison-development-structured-2",
+                "cao-cao-strategy-comparison-development-structured-3",
+                "cao-cao-strategy-comparison-development-structured-4",
+                "cao-cao-strategy-comparison-development-structured-5",
+                "cao-cao-strategy-comparison-development-structured-6",
+                "cao-cao-strategy-comparison-development-structured-7",
+                "cao-cao-strategy-comparison-development-structured-8"
+              ]
+            }
+          ],
+          "role_assignments": [
+            {
+              "roles": {
+                "1": "lord",
+                "2": "loyalist",
+                "3": "loyalist",
+                "4": "rebel",
+                "5": "rebel",
+                "6": "rebel",
+                "7": "rebel",
+                "8": "renegade"
+              },
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-structured-1",
+                "cao-cao-strategy-comparison-development-structured-2",
+                "cao-cao-strategy-comparison-development-structured-3",
+                "cao-cao-strategy-comparison-development-structured-4",
+                "cao-cao-strategy-comparison-development-structured-5",
+                "cao-cao-strategy-comparison-development-structured-6",
+                "cao-cao-strategy-comparison-development-structured-7",
+                "cao-cao-strategy-comparison-development-structured-8"
+              ]
+            }
+          ],
           "scenario_modes": [
             "development-not-admitted",
             "development-not-admitted",
@@ -4598,6 +4878,10 @@
             "development-not-admitted",
             "development-not-admitted"
           ],
+          "scenario_mode_counts": {
+            "development-not-admitted": 8
+          },
+          "unverified_scenario_modes": [],
           "policy_versions": {
             "structured-development@1": [
               "cao-cao-strategy-comparison-development-structured-1",
@@ -4870,6 +5154,9 @@
             "mode_observations": {
               "other": 8
             },
+            "status_observations": {
+              "development-terminal": 8
+            },
             "opportunity_definition": null,
             "funnel": {
               "opportunities": {
@@ -4934,6 +5221,10 @@
           }
         },
         "resources": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored",
           "card_moves": {
             "total_moves": 2237,
             "by_transition": [
@@ -5691,6 +5982,10 @@
           }
         },
         "targeting_and_responses": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed target and response decisions across analyzed development-terminal and capped runs; failed runs are excluded and descriptive proxies are not design verdicts",
           "target_selections": {
             "total_other_targets": 431,
             "times_targeted_by_other": {
@@ -7264,6 +7559,126 @@
               "offered:slash_play": 61,
               "total_windows": 563
             },
+            "responders": {
+              "1": {
+                "total_windows": 218,
+                "accepted": 19,
+                "declined_or_not_taken": 199,
+                "accepted_rate": 0.0871559633027523,
+                "breakdown": {
+                  "accepted:dying_rescue": 2,
+                  "accepted:evade": 13,
+                  "accepted:slash_play": 4,
+                  "offered:dying_rescue": 2,
+                  "offered:evade": 16,
+                  "offered:nullify": 206,
+                  "offered:slash_play": 7
+                }
+              },
+              "2": {
+                "total_windows": 32,
+                "accepted": 12,
+                "declined_or_not_taken": 20,
+                "accepted_rate": 0.375,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 8,
+                  "accepted:slash_play": 3,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 9,
+                  "offered:nullify": 20,
+                  "offered:slash_play": 4
+                }
+              },
+              "3": {
+                "total_windows": 24,
+                "accepted": 7,
+                "declined_or_not_taken": 17,
+                "accepted_rate": 0.2916666666666667,
+                "breakdown": {
+                  "accepted:evade": 4,
+                  "accepted:slash_play": 3,
+                  "offered:evade": 6,
+                  "offered:nullify": 17,
+                  "offered:slash_play": 5
+                }
+              },
+              "4": {
+                "total_windows": 27,
+                "accepted": 10,
+                "declined_or_not_taken": 17,
+                "accepted_rate": 0.37037037037037035,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 6,
+                  "accepted:slash_play": 3,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 6,
+                  "offered:nullify": 17,
+                  "offered:slash_play": 3
+                }
+              },
+              "5": {
+                "total_windows": 99,
+                "accepted": 20,
+                "declined_or_not_taken": 79,
+                "accepted_rate": 0.20202020202020202,
+                "breakdown": {
+                  "accepted:dying_rescue": 7,
+                  "accepted:evade": 6,
+                  "accepted:slash_play": 7,
+                  "offered:dying_rescue": 8,
+                  "offered:evade": 8,
+                  "offered:nullify": 92,
+                  "offered:slash_play": 7
+                }
+              },
+              "6": {
+                "total_windows": 55,
+                "accepted": 21,
+                "declined_or_not_taken": 34,
+                "accepted_rate": 0.38181818181818183,
+                "breakdown": {
+                  "accepted:dying_rescue": 4,
+                  "accepted:evade": 11,
+                  "accepted:slash_play": 6,
+                  "offered:dying_rescue": 4,
+                  "offered:evade": 12,
+                  "offered:nullify": 48,
+                  "offered:slash_play": 12
+                }
+              },
+              "7": {
+                "total_windows": 36,
+                "accepted": 14,
+                "declined_or_not_taken": 22,
+                "accepted_rate": 0.3888888888888889,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 6,
+                  "accepted:slash_play": 7,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 7,
+                  "offered:nullify": 22,
+                  "offered:slash_play": 10
+                }
+              },
+              "8": {
+                "total_windows": 72,
+                "accepted": 20,
+                "declined_or_not_taken": 52,
+                "accepted_rate": 0.2777777777777778,
+                "breakdown": {
+                  "accepted:dying_rescue": 3,
+                  "accepted:evade": 9,
+                  "accepted:slash_play": 8,
+                  "offered:dying_rescue": 4,
+                  "offered:evade": 10,
+                  "offered:nullify": 55,
+                  "offered:slash_play": 13
+                }
+              }
+            },
             "evidence": [
               {
                 "game_id": "cao-cao-strategy-comparison-development-structured-1",
@@ -7661,14 +8076,15 @@
           "descriptive_statistics": "win rates, Wilson intervals, means and censored endpoints",
           "policy_estimates": "not inferred by this report; policies remain external estimates",
           "hypotheses": "not emitted; design judgments require explicit analysis beyond this report",
-          "admission": "development-not-admitted; not formal strength or rule coverage evidence"
+          "admission": "development-not-admitted; trace scenario headers and local status labels cannot grant formal ruleset admission or strength evidence"
         },
         "limitations": [
           "trace-first report does not re-simulate or infer counterfactual marginal returns",
           "capped runs have censored endpoints and are excluded from win-rate denominators",
           "failed runs are reported separately and never counted as wins or losses",
           "target share, alive rates and response rates are descriptive proxies, not design verdicts",
-          "wall-clock time is not present in semantic traces"
+          "wall-clock time is not present in semantic traces",
+          "formal admission cannot be inferred from trace headers or status labels; non-development declarations remain unverified and are reported as unadmitted"
         ]
       },
       "rationale_samples": [],
@@ -13833,6 +14249,76 @@
           "rules_versions": [
             "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
           ],
+          "budgets": [
+            {
+              "max_phases": 384,
+              "max_actions": 1000,
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-2",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-3",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-4",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-5",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-6",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-7",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-8"
+              ]
+            }
+          ],
+          "declared_policies": {
+            "structured": 8
+          },
+          "general_assignments": [
+            {
+              "generals": [
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操"
+              ],
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-2",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-3",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-4",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-5",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-6",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-7",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-8"
+              ]
+            }
+          ],
+          "role_assignments": [
+            {
+              "roles": {
+                "1": "lord",
+                "2": "loyalist",
+                "3": "loyalist",
+                "4": "rebel",
+                "5": "rebel",
+                "6": "rebel",
+                "7": "rebel",
+                "8": "renegade"
+              },
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-2",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-3",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-4",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-5",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-6",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-7",
+                "cao-cao-strategy-comparison-development-cognitive_no_cognition-8"
+              ]
+            }
+          ],
           "scenario_modes": [
             "development-not-admitted",
             "development-not-admitted",
@@ -13843,6 +14329,10 @@
             "development-not-admitted",
             "development-not-admitted"
           ],
+          "scenario_mode_counts": {
+            "development-not-admitted": 8
+          },
+          "unverified_scenario_modes": [],
           "policy_versions": {
             "cognitive-structured@5@363ebad171be7751+resource:none": [
               "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
@@ -14115,6 +14605,9 @@
             "mode_observations": {
               "other": 8
             },
+            "status_observations": {
+              "development-terminal": 8
+            },
             "opportunity_definition": null,
             "funnel": {
               "opportunities": {
@@ -14179,6 +14672,10 @@
           }
         },
         "resources": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored",
           "card_moves": {
             "total_moves": 2237,
             "by_transition": [
@@ -14936,6 +15433,10 @@
           }
         },
         "targeting_and_responses": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed target and response decisions across analyzed development-terminal and capped runs; failed runs are excluded and descriptive proxies are not design verdicts",
           "target_selections": {
             "total_other_targets": 431,
             "times_targeted_by_other": {
@@ -16509,6 +17010,126 @@
               "offered:slash_play": 61,
               "total_windows": 563
             },
+            "responders": {
+              "1": {
+                "total_windows": 218,
+                "accepted": 19,
+                "declined_or_not_taken": 199,
+                "accepted_rate": 0.0871559633027523,
+                "breakdown": {
+                  "accepted:dying_rescue": 2,
+                  "accepted:evade": 13,
+                  "accepted:slash_play": 4,
+                  "offered:dying_rescue": 2,
+                  "offered:evade": 16,
+                  "offered:nullify": 206,
+                  "offered:slash_play": 7
+                }
+              },
+              "2": {
+                "total_windows": 32,
+                "accepted": 12,
+                "declined_or_not_taken": 20,
+                "accepted_rate": 0.375,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 8,
+                  "accepted:slash_play": 3,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 9,
+                  "offered:nullify": 20,
+                  "offered:slash_play": 4
+                }
+              },
+              "3": {
+                "total_windows": 24,
+                "accepted": 7,
+                "declined_or_not_taken": 17,
+                "accepted_rate": 0.2916666666666667,
+                "breakdown": {
+                  "accepted:evade": 4,
+                  "accepted:slash_play": 3,
+                  "offered:evade": 6,
+                  "offered:nullify": 17,
+                  "offered:slash_play": 5
+                }
+              },
+              "4": {
+                "total_windows": 27,
+                "accepted": 10,
+                "declined_or_not_taken": 17,
+                "accepted_rate": 0.37037037037037035,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 6,
+                  "accepted:slash_play": 3,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 6,
+                  "offered:nullify": 17,
+                  "offered:slash_play": 3
+                }
+              },
+              "5": {
+                "total_windows": 99,
+                "accepted": 20,
+                "declined_or_not_taken": 79,
+                "accepted_rate": 0.20202020202020202,
+                "breakdown": {
+                  "accepted:dying_rescue": 7,
+                  "accepted:evade": 6,
+                  "accepted:slash_play": 7,
+                  "offered:dying_rescue": 8,
+                  "offered:evade": 8,
+                  "offered:nullify": 92,
+                  "offered:slash_play": 7
+                }
+              },
+              "6": {
+                "total_windows": 55,
+                "accepted": 21,
+                "declined_or_not_taken": 34,
+                "accepted_rate": 0.38181818181818183,
+                "breakdown": {
+                  "accepted:dying_rescue": 4,
+                  "accepted:evade": 11,
+                  "accepted:slash_play": 6,
+                  "offered:dying_rescue": 4,
+                  "offered:evade": 12,
+                  "offered:nullify": 48,
+                  "offered:slash_play": 12
+                }
+              },
+              "7": {
+                "total_windows": 36,
+                "accepted": 14,
+                "declined_or_not_taken": 22,
+                "accepted_rate": 0.3888888888888889,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 6,
+                  "accepted:slash_play": 7,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 7,
+                  "offered:nullify": 22,
+                  "offered:slash_play": 10
+                }
+              },
+              "8": {
+                "total_windows": 72,
+                "accepted": 20,
+                "declined_or_not_taken": 52,
+                "accepted_rate": 0.2777777777777778,
+                "breakdown": {
+                  "accepted:dying_rescue": 3,
+                  "accepted:evade": 9,
+                  "accepted:slash_play": 8,
+                  "offered:dying_rescue": 4,
+                  "offered:evade": 10,
+                  "offered:nullify": 55,
+                  "offered:slash_play": 13
+                }
+              }
+            },
             "evidence": [
               {
                 "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
@@ -16906,14 +17527,15 @@
           "descriptive_statistics": "win rates, Wilson intervals, means and censored endpoints",
           "policy_estimates": "not inferred by this report; policies remain external estimates",
           "hypotheses": "not emitted; design judgments require explicit analysis beyond this report",
-          "admission": "development-not-admitted; not formal strength or rule coverage evidence"
+          "admission": "development-not-admitted; trace scenario headers and local status labels cannot grant formal ruleset admission or strength evidence"
         },
         "limitations": [
           "trace-first report does not re-simulate or infer counterfactual marginal returns",
           "capped runs have censored endpoints and are excluded from win-rate denominators",
           "failed runs are reported separately and never counted as wins or losses",
           "target share, alive rates and response rates are descriptive proxies, not design verdicts",
-          "wall-clock time is not present in semantic traces"
+          "wall-clock time is not present in semantic traces",
+          "formal admission cannot be inferred from trace headers or status labels; non-development declarations remain unverified and are reported as unadmitted"
         ]
       },
       "rationale_samples": [
@@ -23764,6 +24386,76 @@
           "rules_versions": [
             "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
           ],
+          "budgets": [
+            {
+              "max_phases": 384,
+              "max_actions": 1000,
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-2",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-3",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-4",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-5",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-6",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-7",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-8"
+              ]
+            }
+          ],
+          "declared_policies": {
+            "structured": 8
+          },
+          "general_assignments": [
+            {
+              "generals": [
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操"
+              ],
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-2",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-3",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-4",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-5",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-6",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-7",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-8"
+              ]
+            }
+          ],
+          "role_assignments": [
+            {
+              "roles": {
+                "1": "lord",
+                "2": "loyalist",
+                "3": "loyalist",
+                "4": "rebel",
+                "5": "rebel",
+                "6": "rebel",
+                "7": "rebel",
+                "8": "renegade"
+              },
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-2",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-3",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-4",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-5",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-6",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-7",
+                "cao-cao-strategy-comparison-development-cognitive_without_resource-8"
+              ]
+            }
+          ],
           "scenario_modes": [
             "development-not-admitted",
             "development-not-admitted",
@@ -23774,6 +24466,10 @@
             "development-not-admitted",
             "development-not-admitted"
           ],
+          "scenario_mode_counts": {
+            "development-not-admitted": 8
+          },
+          "unverified_scenario_modes": [],
           "policy_versions": {
             "cognitive-structured@5@8828499ebeeae068+resource:none": [
               "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
@@ -24046,6 +24742,9 @@
             "mode_observations": {
               "other": 8
             },
+            "status_observations": {
+              "development-terminal": 8
+            },
             "opportunity_definition": null,
             "funnel": {
               "opportunities": {
@@ -24110,6 +24809,10 @@
           }
         },
         "resources": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored",
           "card_moves": {
             "total_moves": 2137,
             "by_transition": [
@@ -24867,6 +25570,10 @@
           }
         },
         "targeting_and_responses": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed target and response decisions across analyzed development-terminal and capped runs; failed runs are excluded and descriptive proxies are not design verdicts",
           "target_selections": {
             "total_other_targets": 457,
             "times_targeted_by_other": {
@@ -26596,6 +27303,126 @@
               "offered:slash_play": 65,
               "total_windows": 616
             },
+            "responders": {
+              "1": {
+                "total_windows": 248,
+                "accepted": 18,
+                "declined_or_not_taken": 230,
+                "accepted_rate": 0.07258064516129033,
+                "breakdown": {
+                  "accepted:dying_rescue": 4,
+                  "accepted:evade": 7,
+                  "accepted:slash_play": 7,
+                  "offered:dying_rescue": 4,
+                  "offered:evade": 11,
+                  "offered:nullify": 233,
+                  "offered:slash_play": 12
+                }
+              },
+              "2": {
+                "total_windows": 34,
+                "accepted": 12,
+                "declined_or_not_taken": 22,
+                "accepted_rate": 0.35294117647058826,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 8,
+                  "accepted:slash_play": 3,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 9,
+                  "offered:nullify": 22,
+                  "offered:slash_play": 4
+                }
+              },
+              "3": {
+                "total_windows": 26,
+                "accepted": 8,
+                "declined_or_not_taken": 18,
+                "accepted_rate": 0.3076923076923077,
+                "breakdown": {
+                  "accepted:evade": 5,
+                  "accepted:slash_play": 3,
+                  "offered:evade": 8,
+                  "offered:nullify": 18,
+                  "offered:slash_play": 5
+                }
+              },
+              "4": {
+                "total_windows": 33,
+                "accepted": 12,
+                "declined_or_not_taken": 21,
+                "accepted_rate": 0.36363636363636365,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 7,
+                  "accepted:slash_play": 4,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 8,
+                  "offered:nullify": 21,
+                  "offered:slash_play": 4
+                }
+              },
+              "5": {
+                "total_windows": 99,
+                "accepted": 16,
+                "declined_or_not_taken": 83,
+                "accepted_rate": 0.16161616161616163,
+                "breakdown": {
+                  "accepted:dying_rescue": 6,
+                  "accepted:evade": 4,
+                  "accepted:slash_play": 6,
+                  "offered:dying_rescue": 7,
+                  "offered:evade": 4,
+                  "offered:nullify": 96,
+                  "offered:slash_play": 6
+                }
+              },
+              "6": {
+                "total_windows": 51,
+                "accepted": 15,
+                "declined_or_not_taken": 36,
+                "accepted_rate": 0.29411764705882354,
+                "breakdown": {
+                  "accepted:dying_rescue": 3,
+                  "accepted:evade": 7,
+                  "accepted:slash_play": 5,
+                  "offered:dying_rescue": 3,
+                  "offered:evade": 8,
+                  "offered:nullify": 50,
+                  "offered:slash_play": 10
+                }
+              },
+              "7": {
+                "total_windows": 39,
+                "accepted": 14,
+                "declined_or_not_taken": 25,
+                "accepted_rate": 0.358974358974359,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 6,
+                  "accepted:slash_play": 7,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 7,
+                  "offered:nullify": 25,
+                  "offered:slash_play": 10
+                }
+              },
+              "8": {
+                "total_windows": 86,
+                "accepted": 24,
+                "declined_or_not_taken": 62,
+                "accepted_rate": 0.27906976744186046,
+                "breakdown": {
+                  "accepted:dying_rescue": 5,
+                  "accepted:evade": 10,
+                  "accepted:slash_play": 9,
+                  "offered:dying_rescue": 6,
+                  "offered:evade": 12,
+                  "offered:nullify": 65,
+                  "offered:slash_play": 14
+                }
+              }
+            },
             "evidence": [
               {
                 "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
@@ -26993,14 +27820,15 @@
           "descriptive_statistics": "win rates, Wilson intervals, means and censored endpoints",
           "policy_estimates": "not inferred by this report; policies remain external estimates",
           "hypotheses": "not emitted; design judgments require explicit analysis beyond this report",
-          "admission": "development-not-admitted; not formal strength or rule coverage evidence"
+          "admission": "development-not-admitted; trace scenario headers and local status labels cannot grant formal ruleset admission or strength evidence"
         },
         "limitations": [
           "trace-first report does not re-simulate or infer counterfactual marginal returns",
           "capped runs have censored endpoints and are excluded from win-rate denominators",
           "failed runs are reported separately and never counted as wins or losses",
           "target share, alive rates and response rates are descriptive proxies, not design verdicts",
-          "wall-clock time is not present in semantic traces"
+          "wall-clock time is not present in semantic traces",
+          "formal admission cannot be inferred from trace headers or status labels; non-development declarations remain unverified and are reported as unadmitted"
         ]
       },
       "rationale_samples": [
@@ -34086,6 +34914,76 @@
           "rules_versions": [
             "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
           ],
+          "budgets": [
+            {
+              "max_phases": 384,
+              "max_actions": 1000,
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-2",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-3",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-4",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-5",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-6",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-7",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-8"
+              ]
+            }
+          ],
+          "declared_policies": {
+            "structured": 8
+          },
+          "general_assignments": [
+            {
+              "generals": [
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操"
+              ],
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-2",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-3",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-4",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-5",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-6",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-7",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-8"
+              ]
+            }
+          ],
+          "role_assignments": [
+            {
+              "roles": {
+                "1": "lord",
+                "2": "loyalist",
+                "3": "loyalist",
+                "4": "rebel",
+                "5": "rebel",
+                "6": "rebel",
+                "7": "rebel",
+                "8": "renegade"
+              },
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-2",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-3",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-4",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-5",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-6",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-7",
+                "cao-cao-strategy-comparison-development-cognitive_with_cognition-8"
+              ]
+            }
+          ],
           "scenario_modes": [
             "development-not-admitted",
             "development-not-admitted",
@@ -34096,6 +34994,10 @@
             "development-not-admitted",
             "development-not-admitted"
           ],
+          "scenario_mode_counts": {
+            "development-not-admitted": 8
+          },
+          "unverified_scenario_modes": [],
           "policy_versions": {
             "cognitive-structured@5@8828499ebeeae068+resource:sgs.public-resources@1": [
               "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
@@ -34368,6 +35270,9 @@
             "mode_observations": {
               "other": 8
             },
+            "status_observations": {
+              "development-terminal": 8
+            },
             "opportunity_definition": null,
             "funnel": {
               "opportunities": {
@@ -34432,6 +35337,10 @@
           }
         },
         "resources": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored",
           "card_moves": {
             "total_moves": 1938,
             "by_transition": [
@@ -35209,6 +36118,10 @@
           }
         },
         "targeting_and_responses": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed target and response decisions across analyzed development-terminal and capped runs; failed runs are excluded and descriptive proxies are not design verdicts",
           "target_selections": {
             "total_other_targets": 423,
             "times_targeted_by_other": {
@@ -36873,6 +37786,132 @@
               "offered:slash_play": 57,
               "total_windows": 356
             },
+            "responders": {
+              "1": {
+                "total_windows": 95,
+                "accepted": 17,
+                "declined_or_not_taken": 78,
+                "accepted_rate": 0.17894736842105263,
+                "breakdown": {
+                  "accepted:dying_rescue": 3,
+                  "accepted:evade": 3,
+                  "accepted:nullify": 5,
+                  "accepted:slash_play": 6,
+                  "offered:dying_rescue": 3,
+                  "offered:evade": 4,
+                  "offered:nullify": 83,
+                  "offered:slash_play": 9
+                }
+              },
+              "2": {
+                "total_windows": 12,
+                "accepted": 12,
+                "declined_or_not_taken": 0,
+                "accepted_rate": 1.0,
+                "breakdown": {
+                  "accepted:evade": 8,
+                  "accepted:nullify": 1,
+                  "accepted:slash_play": 3,
+                  "offered:evade": 9,
+                  "offered:nullify": 1,
+                  "offered:slash_play": 5
+                }
+              },
+              "3": {
+                "total_windows": 26,
+                "accepted": 11,
+                "declined_or_not_taken": 15,
+                "accepted_rate": 0.4230769230769231,
+                "breakdown": {
+                  "accepted:evade": 6,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 3,
+                  "offered:evade": 10,
+                  "offered:nullify": 17,
+                  "offered:slash_play": 5
+                }
+              },
+              "4": {
+                "total_windows": 37,
+                "accepted": 19,
+                "declined_or_not_taken": 18,
+                "accepted_rate": 0.5135135135135135,
+                "breakdown": {
+                  "accepted:dying_rescue": 4,
+                  "accepted:evade": 6,
+                  "accepted:nullify": 3,
+                  "accepted:slash_play": 6,
+                  "offered:dying_rescue": 4,
+                  "offered:evade": 8,
+                  "offered:nullify": 21,
+                  "offered:slash_play": 7
+                }
+              },
+              "5": {
+                "total_windows": 68,
+                "accepted": 18,
+                "declined_or_not_taken": 50,
+                "accepted_rate": 0.2647058823529412,
+                "breakdown": {
+                  "accepted:dying_rescue": 5,
+                  "accepted:evade": 7,
+                  "accepted:nullify": 3,
+                  "accepted:slash_play": 3,
+                  "offered:dying_rescue": 5,
+                  "offered:evade": 8,
+                  "offered:nullify": 53,
+                  "offered:slash_play": 3
+                }
+              },
+              "6": {
+                "total_windows": 33,
+                "accepted": 15,
+                "declined_or_not_taken": 18,
+                "accepted_rate": 0.45454545454545453,
+                "breakdown": {
+                  "accepted:dying_rescue": 3,
+                  "accepted:evade": 6,
+                  "accepted:nullify": 3,
+                  "accepted:slash_play": 3,
+                  "offered:dying_rescue": 3,
+                  "offered:evade": 7,
+                  "offered:nullify": 21,
+                  "offered:slash_play": 6
+                }
+              },
+              "7": {
+                "total_windows": 37,
+                "accepted": 17,
+                "declined_or_not_taken": 20,
+                "accepted_rate": 0.4594594594594595,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 7,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 7,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 9,
+                  "offered:nullify": 23,
+                  "offered:slash_play": 10
+                }
+              },
+              "8": {
+                "total_windows": 48,
+                "accepted": 19,
+                "declined_or_not_taken": 29,
+                "accepted_rate": 0.3958333333333333,
+                "breakdown": {
+                  "accepted:dying_rescue": 3,
+                  "accepted:evade": 7,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 7,
+                  "offered:dying_rescue": 4,
+                  "offered:evade": 12,
+                  "offered:nullify": 31,
+                  "offered:slash_play": 12
+                }
+              }
+            },
             "evidence": [
               {
                 "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
@@ -37270,14 +38309,15 @@
           "descriptive_statistics": "win rates, Wilson intervals, means and censored endpoints",
           "policy_estimates": "not inferred by this report; policies remain external estimates",
           "hypotheses": "not emitted; design judgments require explicit analysis beyond this report",
-          "admission": "development-not-admitted; not formal strength or rule coverage evidence"
+          "admission": "development-not-admitted; trace scenario headers and local status labels cannot grant formal ruleset admission or strength evidence"
         },
         "limitations": [
           "trace-first report does not re-simulate or infer counterfactual marginal returns",
           "capped runs have censored endpoints and are excluded from win-rate denominators",
           "failed runs are reported separately and never counted as wins or losses",
           "target share, alive rates and response rates are descriptive proxies, not design verdicts",
-          "wall-clock time is not present in semantic traces"
+          "wall-clock time is not present in semantic traces",
+          "formal admission cannot be inferred from trace headers or status labels; non-development declarations remain unverified and are reported as unadmitted"
         ]
       },
       "rationale_samples": [
@@ -43220,6 +44260,76 @@
           "rules_versions": [
             "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
           ],
+          "budgets": [
+            {
+              "max_phases": 384,
+              "max_actions": 1000,
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-2",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-3",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-4",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-5",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-6",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-7",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-8"
+              ]
+            }
+          ],
+          "declared_policies": {
+            "structured": 8
+          },
+          "general_assignments": [
+            {
+              "generals": [
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操"
+              ],
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-2",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-3",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-4",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-5",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-6",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-7",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-8"
+              ]
+            }
+          ],
+          "role_assignments": [
+            {
+              "roles": {
+                "1": "lord",
+                "2": "loyalist",
+                "3": "loyalist",
+                "4": "rebel",
+                "5": "rebel",
+                "6": "rebel",
+                "7": "rebel",
+                "8": "renegade"
+              },
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-2",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-3",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-4",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-5",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-6",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-7",
+                "cao-cao-strategy-comparison-development-belief_no_behavior-8"
+              ]
+            }
+          ],
           "scenario_modes": [
             "development-not-admitted",
             "development-not-admitted",
@@ -43230,6 +44340,10 @@
             "development-not-admitted",
             "development-not-admitted"
           ],
+          "scenario_mode_counts": {
+            "development-not-admitted": 8
+          },
+          "unverified_scenario_modes": [],
           "policy_versions": {
             "belief-structured@6+5@8828499ebeeae068+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1": [
               "cao-cao-strategy-comparison-development-belief_no_behavior-1",
@@ -43502,6 +44616,9 @@
             "mode_observations": {
               "other": 8
             },
+            "status_observations": {
+              "development-terminal": 8
+            },
             "opportunity_definition": null,
             "funnel": {
               "opportunities": {
@@ -43566,6 +44683,10 @@
           }
         },
         "resources": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored",
           "card_moves": {
             "total_moves": 1243,
             "by_transition": [
@@ -44298,6 +45419,10 @@
           }
         },
         "targeting_and_responses": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed target and response decisions across analyzed development-terminal and capped runs; failed runs are excluded and descriptive proxies are not design verdicts",
           "target_selections": {
             "total_other_targets": 269,
             "times_targeted_by_other": {
@@ -45422,6 +46547,130 @@
               "offered:slash_play": 54,
               "total_windows": 183
             },
+            "responders": {
+              "1": {
+                "total_windows": 48,
+                "accepted": 12,
+                "declined_or_not_taken": 36,
+                "accepted_rate": 0.25,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 2,
+                  "accepted:nullify": 4,
+                  "accepted:slash_play": 5,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 3,
+                  "offered:nullify": 40,
+                  "offered:slash_play": 7
+                }
+              },
+              "2": {
+                "total_windows": 13,
+                "accepted": 13,
+                "declined_or_not_taken": 0,
+                "accepted_rate": 1.0,
+                "breakdown": {
+                  "accepted:evade": 8,
+                  "accepted:nullify": 1,
+                  "accepted:slash_play": 4,
+                  "offered:evade": 10,
+                  "offered:nullify": 1,
+                  "offered:slash_play": 6
+                }
+              },
+              "3": {
+                "total_windows": 15,
+                "accepted": 10,
+                "declined_or_not_taken": 5,
+                "accepted_rate": 0.6666666666666666,
+                "breakdown": {
+                  "accepted:evade": 5,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 3,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 8,
+                  "offered:nullify": 6,
+                  "offered:slash_play": 5
+                }
+              },
+              "4": {
+                "total_windows": 17,
+                "accepted": 12,
+                "declined_or_not_taken": 5,
+                "accepted_rate": 0.7058823529411765,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 6,
+                  "accepted:nullify": 1,
+                  "accepted:slash_play": 4,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 9,
+                  "offered:nullify": 6,
+                  "offered:slash_play": 4
+                }
+              },
+              "5": {
+                "total_windows": 11,
+                "accepted": 9,
+                "declined_or_not_taken": 2,
+                "accepted_rate": 0.8181818181818182,
+                "breakdown": {
+                  "accepted:evade": 3,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 4,
+                  "offered:dying_rescue": 2,
+                  "offered:evade": 5,
+                  "offered:nullify": 2,
+                  "offered:slash_play": 5
+                }
+              },
+              "6": {
+                "total_windows": 12,
+                "accepted": 10,
+                "declined_or_not_taken": 2,
+                "accepted_rate": 0.8333333333333334,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 3,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 4,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 4,
+                  "offered:nullify": 4,
+                  "offered:slash_play": 7
+                }
+              },
+              "7": {
+                "total_windows": 30,
+                "accepted": 17,
+                "declined_or_not_taken": 13,
+                "accepted_rate": 0.5666666666666667,
+                "breakdown": {
+                  "accepted:evade": 4,
+                  "accepted:nullify": 5,
+                  "accepted:slash_play": 8,
+                  "offered:dying_rescue": 2,
+                  "offered:evade": 5,
+                  "offered:nullify": 17,
+                  "offered:slash_play": 11
+                }
+              },
+              "8": {
+                "total_windows": 37,
+                "accepted": 10,
+                "declined_or_not_taken": 27,
+                "accepted_rate": 0.2702702702702703,
+                "breakdown": {
+                  "accepted:evade": 2,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 6,
+                  "offered:dying_rescue": 6,
+                  "offered:evade": 3,
+                  "offered:nullify": 26,
+                  "offered:slash_play": 9
+                }
+              }
+            },
             "evidence": [
               {
                 "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
@@ -45819,14 +47068,15 @@
           "descriptive_statistics": "win rates, Wilson intervals, means and censored endpoints",
           "policy_estimates": "not inferred by this report; policies remain external estimates",
           "hypotheses": "not emitted; design judgments require explicit analysis beyond this report",
-          "admission": "development-not-admitted; not formal strength or rule coverage evidence"
+          "admission": "development-not-admitted; trace scenario headers and local status labels cannot grant formal ruleset admission or strength evidence"
         },
         "limitations": [
           "trace-first report does not re-simulate or infer counterfactual marginal returns",
           "capped runs have censored endpoints and are excluded from win-rate denominators",
           "failed runs are reported separately and never counted as wins or losses",
           "target share, alive rates and response rates are descriptive proxies, not design verdicts",
-          "wall-clock time is not present in semantic traces"
+          "wall-clock time is not present in semantic traces",
+          "formal admission cannot be inferred from trace headers or status labels; non-development declarations remain unverified and are reported as unadmitted"
         ]
       },
       "rationale_samples": [
@@ -52184,6 +53434,76 @@
           "rules_versions": [
             "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
           ],
+          "budgets": [
+            {
+              "max_phases": 384,
+              "max_actions": 1000,
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                "cao-cao-strategy-comparison-development-belief_no_threat-2",
+                "cao-cao-strategy-comparison-development-belief_no_threat-3",
+                "cao-cao-strategy-comparison-development-belief_no_threat-4",
+                "cao-cao-strategy-comparison-development-belief_no_threat-5",
+                "cao-cao-strategy-comparison-development-belief_no_threat-6",
+                "cao-cao-strategy-comparison-development-belief_no_threat-7",
+                "cao-cao-strategy-comparison-development-belief_no_threat-8"
+              ]
+            }
+          ],
+          "declared_policies": {
+            "structured": 8
+          },
+          "general_assignments": [
+            {
+              "generals": [
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操"
+              ],
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                "cao-cao-strategy-comparison-development-belief_no_threat-2",
+                "cao-cao-strategy-comparison-development-belief_no_threat-3",
+                "cao-cao-strategy-comparison-development-belief_no_threat-4",
+                "cao-cao-strategy-comparison-development-belief_no_threat-5",
+                "cao-cao-strategy-comparison-development-belief_no_threat-6",
+                "cao-cao-strategy-comparison-development-belief_no_threat-7",
+                "cao-cao-strategy-comparison-development-belief_no_threat-8"
+              ]
+            }
+          ],
+          "role_assignments": [
+            {
+              "roles": {
+                "1": "lord",
+                "2": "loyalist",
+                "3": "loyalist",
+                "4": "rebel",
+                "5": "rebel",
+                "6": "rebel",
+                "7": "rebel",
+                "8": "renegade"
+              },
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                "cao-cao-strategy-comparison-development-belief_no_threat-2",
+                "cao-cao-strategy-comparison-development-belief_no_threat-3",
+                "cao-cao-strategy-comparison-development-belief_no_threat-4",
+                "cao-cao-strategy-comparison-development-belief_no_threat-5",
+                "cao-cao-strategy-comparison-development-belief_no_threat-6",
+                "cao-cao-strategy-comparison-development-belief_no_threat-7",
+                "cao-cao-strategy-comparison-development-belief_no_threat-8"
+              ]
+            }
+          ],
           "scenario_modes": [
             "development-not-admitted",
             "development-not-admitted",
@@ -52194,6 +53514,10 @@
             "development-not-admitted",
             "development-not-admitted"
           ],
+          "scenario_mode_counts": {
+            "development-not-admitted": 8
+          },
+          "unverified_scenario_modes": [],
           "policy_versions": {
             "belief-structured@6+5@8828499ebeeae068+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none": [
               "cao-cao-strategy-comparison-development-belief_no_threat-1",
@@ -52466,6 +53790,9 @@
             "mode_observations": {
               "other": 8
             },
+            "status_observations": {
+              "development-terminal": 8
+            },
             "opportunity_definition": null,
             "funnel": {
               "opportunities": {
@@ -52530,6 +53857,10 @@
           }
         },
         "resources": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored",
           "card_moves": {
             "total_moves": 1215,
             "by_transition": [
@@ -53264,6 +54595,10 @@
           }
         },
         "targeting_and_responses": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed target and response decisions across analyzed development-terminal and capped runs; failed runs are excluded and descriptive proxies are not design verdicts",
           "target_selections": {
             "total_other_targets": 274,
             "times_targeted_by_other": {
@@ -54412,6 +55747,128 @@
               "offered:slash_play": 54,
               "total_windows": 188
             },
+            "responders": {
+              "1": {
+                "total_windows": 46,
+                "accepted": 10,
+                "declined_or_not_taken": 36,
+                "accepted_rate": 0.21739130434782608,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:nullify": 4,
+                  "accepted:slash_play": 5,
+                  "offered:dying_rescue": 1,
+                  "offered:nullify": 40,
+                  "offered:slash_play": 7
+                }
+              },
+              "2": {
+                "total_windows": 13,
+                "accepted": 13,
+                "declined_or_not_taken": 0,
+                "accepted_rate": 1.0,
+                "breakdown": {
+                  "accepted:evade": 8,
+                  "accepted:nullify": 1,
+                  "accepted:slash_play": 4,
+                  "offered:evade": 10,
+                  "offered:nullify": 1,
+                  "offered:slash_play": 6
+                }
+              },
+              "3": {
+                "total_windows": 15,
+                "accepted": 10,
+                "declined_or_not_taken": 5,
+                "accepted_rate": 0.6666666666666666,
+                "breakdown": {
+                  "accepted:evade": 5,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 3,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 8,
+                  "offered:nullify": 6,
+                  "offered:slash_play": 5
+                }
+              },
+              "4": {
+                "total_windows": 19,
+                "accepted": 10,
+                "declined_or_not_taken": 9,
+                "accepted_rate": 0.5263157894736842,
+                "breakdown": {
+                  "accepted:dying_rescue": 2,
+                  "accepted:evade": 3,
+                  "accepted:nullify": 1,
+                  "accepted:slash_play": 4,
+                  "offered:dying_rescue": 7,
+                  "offered:evade": 3,
+                  "offered:nullify": 6,
+                  "offered:slash_play": 4
+                }
+              },
+              "5": {
+                "total_windows": 8,
+                "accepted": 7,
+                "declined_or_not_taken": 1,
+                "accepted_rate": 0.875,
+                "breakdown": {
+                  "accepted:evade": 1,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 4,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 2,
+                  "offered:nullify": 2,
+                  "offered:slash_play": 5
+                }
+              },
+              "6": {
+                "total_windows": 16,
+                "accepted": 10,
+                "declined_or_not_taken": 6,
+                "accepted_rate": 0.625,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 4,
+                  "accepted:nullify": 1,
+                  "accepted:slash_play": 4,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 6,
+                  "offered:nullify": 7,
+                  "offered:slash_play": 7
+                }
+              },
+              "7": {
+                "total_windows": 31,
+                "accepted": 17,
+                "declined_or_not_taken": 14,
+                "accepted_rate": 0.5483870967741935,
+                "breakdown": {
+                  "accepted:evade": 5,
+                  "accepted:nullify": 4,
+                  "accepted:slash_play": 8,
+                  "offered:dying_rescue": 2,
+                  "offered:evade": 6,
+                  "offered:nullify": 17,
+                  "offered:slash_play": 11
+                }
+              },
+              "8": {
+                "total_windows": 40,
+                "accepted": 13,
+                "declined_or_not_taken": 27,
+                "accepted_rate": 0.325,
+                "breakdown": {
+                  "accepted:evade": 5,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 6,
+                  "offered:dying_rescue": 5,
+                  "offered:evade": 7,
+                  "offered:nullify": 26,
+                  "offered:slash_play": 9
+                }
+              }
+            },
             "evidence": [
               {
                 "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
@@ -54809,14 +56266,15 @@
           "descriptive_statistics": "win rates, Wilson intervals, means and censored endpoints",
           "policy_estimates": "not inferred by this report; policies remain external estimates",
           "hypotheses": "not emitted; design judgments require explicit analysis beyond this report",
-          "admission": "development-not-admitted; not formal strength or rule coverage evidence"
+          "admission": "development-not-admitted; trace scenario headers and local status labels cannot grant formal ruleset admission or strength evidence"
         },
         "limitations": [
           "trace-first report does not re-simulate or infer counterfactual marginal returns",
           "capped runs have censored endpoints and are excluded from win-rate denominators",
           "failed runs are reported separately and never counted as wins or losses",
           "target share, alive rates and response rates are descriptive proxies, not design verdicts",
-          "wall-clock time is not present in semantic traces"
+          "wall-clock time is not present in semantic traces",
+          "formal admission cannot be inferred from trace headers or status labels; non-development declarations remain unverified and are reported as unadmitted"
         ]
       },
       "rationale_samples": [
@@ -61494,6 +62952,76 @@
           "rules_versions": [
             "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
           ],
+          "budgets": [
+            {
+              "max_phases": 384,
+              "max_actions": 1000,
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-5",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-6",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-7",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-8"
+              ]
+            }
+          ],
+          "declared_policies": {
+            "structured": 8
+          },
+          "general_assignments": [
+            {
+              "generals": [
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操"
+              ],
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-5",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-6",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-7",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-8"
+              ]
+            }
+          ],
+          "role_assignments": [
+            {
+              "roles": {
+                "1": "lord",
+                "2": "loyalist",
+                "3": "loyalist",
+                "4": "rebel",
+                "5": "rebel",
+                "6": "rebel",
+                "7": "rebel",
+                "8": "renegade"
+              },
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-3",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-4",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-5",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-6",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-7",
+                "cao-cao-strategy-comparison-development-belief_with_cognition-8"
+              ]
+            }
+          ],
           "scenario_modes": [
             "development-not-admitted",
             "development-not-admitted",
@@ -61504,6 +63032,10 @@
             "development-not-admitted",
             "development-not-admitted"
           ],
+          "scenario_mode_counts": {
+            "development-not-admitted": 8
+          },
+          "unverified_scenario_modes": [],
           "policy_versions": {
             "belief-structured@6+5@8828499ebeeae068+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1": [
               "cao-cao-strategy-comparison-development-belief_with_cognition-1",
@@ -61776,6 +63308,9 @@
             "mode_observations": {
               "other": 8
             },
+            "status_observations": {
+              "development-terminal": 8
+            },
             "opportunity_definition": null,
             "funnel": {
               "opportunities": {
@@ -61840,6 +63375,10 @@
           }
         },
         "resources": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored",
           "card_moves": {
             "total_moves": 1257,
             "by_transition": [
@@ -62573,6 +64112,10 @@
           }
         },
         "targeting_and_responses": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed target and response decisions across analyzed development-terminal and capped runs; failed runs are excluded and descriptive proxies are not design verdicts",
           "target_selections": {
             "total_other_targets": 275,
             "times_targeted_by_other": {
@@ -63715,6 +65258,128 @@
               "offered:slash_play": 54,
               "total_windows": 185
             },
+            "responders": {
+              "1": {
+                "total_windows": 47,
+                "accepted": 11,
+                "declined_or_not_taken": 36,
+                "accepted_rate": 0.23404255319148937,
+                "breakdown": {
+                  "accepted:evade": 2,
+                  "accepted:nullify": 4,
+                  "accepted:slash_play": 5,
+                  "offered:evade": 3,
+                  "offered:nullify": 40,
+                  "offered:slash_play": 7
+                }
+              },
+              "2": {
+                "total_windows": 13,
+                "accepted": 13,
+                "declined_or_not_taken": 0,
+                "accepted_rate": 1.0,
+                "breakdown": {
+                  "accepted:evade": 8,
+                  "accepted:nullify": 1,
+                  "accepted:slash_play": 4,
+                  "offered:evade": 10,
+                  "offered:nullify": 1,
+                  "offered:slash_play": 6
+                }
+              },
+              "3": {
+                "total_windows": 15,
+                "accepted": 10,
+                "declined_or_not_taken": 5,
+                "accepted_rate": 0.6666666666666666,
+                "breakdown": {
+                  "accepted:evade": 5,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 3,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 8,
+                  "offered:nullify": 6,
+                  "offered:slash_play": 5
+                }
+              },
+              "4": {
+                "total_windows": 15,
+                "accepted": 9,
+                "declined_or_not_taken": 6,
+                "accepted_rate": 0.6,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 3,
+                  "accepted:nullify": 1,
+                  "accepted:slash_play": 4,
+                  "offered:dying_rescue": 2,
+                  "offered:evade": 3,
+                  "offered:nullify": 6,
+                  "offered:slash_play": 4
+                }
+              },
+              "5": {
+                "total_windows": 8,
+                "accepted": 7,
+                "declined_or_not_taken": 1,
+                "accepted_rate": 0.875,
+                "breakdown": {
+                  "accepted:evade": 1,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 4,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 2,
+                  "offered:nullify": 2,
+                  "offered:slash_play": 5
+                }
+              },
+              "6": {
+                "total_windows": 16,
+                "accepted": 10,
+                "declined_or_not_taken": 6,
+                "accepted_rate": 0.625,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 4,
+                  "accepted:nullify": 1,
+                  "accepted:slash_play": 4,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 6,
+                  "offered:nullify": 7,
+                  "offered:slash_play": 7
+                }
+              },
+              "7": {
+                "total_windows": 32,
+                "accepted": 18,
+                "declined_or_not_taken": 14,
+                "accepted_rate": 0.5625,
+                "breakdown": {
+                  "accepted:evade": 6,
+                  "accepted:nullify": 4,
+                  "accepted:slash_play": 8,
+                  "offered:dying_rescue": 2,
+                  "offered:evade": 7,
+                  "offered:nullify": 17,
+                  "offered:slash_play": 11
+                }
+              },
+              "8": {
+                "total_windows": 39,
+                "accepted": 12,
+                "declined_or_not_taken": 27,
+                "accepted_rate": 0.3076923076923077,
+                "breakdown": {
+                  "accepted:evade": 4,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 6,
+                  "offered:dying_rescue": 5,
+                  "offered:evade": 6,
+                  "offered:nullify": 26,
+                  "offered:slash_play": 9
+                }
+              }
+            },
             "evidence": [
               {
                 "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
@@ -64112,14 +65777,15 @@
           "descriptive_statistics": "win rates, Wilson intervals, means and censored endpoints",
           "policy_estimates": "not inferred by this report; policies remain external estimates",
           "hypotheses": "not emitted; design judgments require explicit analysis beyond this report",
-          "admission": "development-not-admitted; not formal strength or rule coverage evidence"
+          "admission": "development-not-admitted; trace scenario headers and local status labels cannot grant formal ruleset admission or strength evidence"
         },
         "limitations": [
           "trace-first report does not re-simulate or infer counterfactual marginal returns",
           "capped runs have censored endpoints and are excluded from win-rate denominators",
           "failed runs are reported separately and never counted as wins or losses",
           "target share, alive rates and response rates are descriptive proxies, not design verdicts",
-          "wall-clock time is not present in semantic traces"
+          "wall-clock time is not present in semantic traces",
+          "formal admission cannot be inferred from trace headers or status labels; non-development declarations remain unverified and are reported as unadmitted"
         ]
       },
       "rationale_samples": [
@@ -71651,6 +73317,76 @@
           "rules_versions": [
             "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
           ],
+          "budgets": [
+            {
+              "max_phases": 384,
+              "max_actions": 1000,
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-2",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-3",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-4",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-5",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-6",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-7",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-8"
+              ]
+            }
+          ],
+          "declared_policies": {
+            "structured": 8
+          },
+          "general_assignments": [
+            {
+              "generals": [
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操",
+                "曹操"
+              ],
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-2",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-3",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-4",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-5",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-6",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-7",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-8"
+              ]
+            }
+          ],
+          "role_assignments": [
+            {
+              "roles": {
+                "1": "lord",
+                "2": "loyalist",
+                "3": "loyalist",
+                "4": "rebel",
+                "5": "rebel",
+                "6": "rebel",
+                "7": "rebel",
+                "8": "renegade"
+              },
+              "document_count": 8,
+              "game_ids": [
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-2",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-3",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-4",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-5",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-6",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-7",
+                "cao-cao-strategy-comparison-development-recommended_cao_cao-8"
+              ]
+            }
+          ],
           "scenario_modes": [
             "development-not-admitted",
             "development-not-admitted",
@@ -71661,6 +73397,10 @@
             "development-not-admitted",
             "development-not-admitted"
           ],
+          "scenario_mode_counts": {
+            "development-not-admitted": 8
+          },
+          "unverified_scenario_modes": [],
           "policy_versions": {
             "diy.user-design.cao-cao.recommended@2+5@1781f24b9bc88cca+resource:sgs.public-resources@1": [
               "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
@@ -71933,6 +73673,9 @@
             "mode_observations": {
               "other": 8
             },
+            "status_observations": {
+              "development-terminal": 8
+            },
             "opportunity_definition": null,
             "funnel": {
               "opportunities": {
@@ -71997,6 +73740,10 @@
           }
         },
         "resources": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored",
           "card_moves": {
             "total_moves": 1938,
             "by_transition": [
@@ -72774,6 +74521,10 @@
           }
         },
         "targeting_and_responses": {
+          "included_status_counts": {
+            "development-terminal": 8
+          },
+          "scope_note": "observed target and response decisions across analyzed development-terminal and capped runs; failed runs are excluded and descriptive proxies are not design verdicts",
           "target_selections": {
             "total_other_targets": 423,
             "times_targeted_by_other": {
@@ -74438,6 +76189,132 @@
               "offered:slash_play": 57,
               "total_windows": 356
             },
+            "responders": {
+              "1": {
+                "total_windows": 95,
+                "accepted": 17,
+                "declined_or_not_taken": 78,
+                "accepted_rate": 0.17894736842105263,
+                "breakdown": {
+                  "accepted:dying_rescue": 3,
+                  "accepted:evade": 3,
+                  "accepted:nullify": 5,
+                  "accepted:slash_play": 6,
+                  "offered:dying_rescue": 3,
+                  "offered:evade": 4,
+                  "offered:nullify": 83,
+                  "offered:slash_play": 9
+                }
+              },
+              "2": {
+                "total_windows": 12,
+                "accepted": 12,
+                "declined_or_not_taken": 0,
+                "accepted_rate": 1.0,
+                "breakdown": {
+                  "accepted:evade": 8,
+                  "accepted:nullify": 1,
+                  "accepted:slash_play": 3,
+                  "offered:evade": 9,
+                  "offered:nullify": 1,
+                  "offered:slash_play": 5
+                }
+              },
+              "3": {
+                "total_windows": 26,
+                "accepted": 11,
+                "declined_or_not_taken": 15,
+                "accepted_rate": 0.4230769230769231,
+                "breakdown": {
+                  "accepted:evade": 6,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 3,
+                  "offered:evade": 10,
+                  "offered:nullify": 17,
+                  "offered:slash_play": 5
+                }
+              },
+              "4": {
+                "total_windows": 37,
+                "accepted": 19,
+                "declined_or_not_taken": 18,
+                "accepted_rate": 0.5135135135135135,
+                "breakdown": {
+                  "accepted:dying_rescue": 4,
+                  "accepted:evade": 6,
+                  "accepted:nullify": 3,
+                  "accepted:slash_play": 6,
+                  "offered:dying_rescue": 4,
+                  "offered:evade": 8,
+                  "offered:nullify": 21,
+                  "offered:slash_play": 7
+                }
+              },
+              "5": {
+                "total_windows": 68,
+                "accepted": 18,
+                "declined_or_not_taken": 50,
+                "accepted_rate": 0.2647058823529412,
+                "breakdown": {
+                  "accepted:dying_rescue": 5,
+                  "accepted:evade": 7,
+                  "accepted:nullify": 3,
+                  "accepted:slash_play": 3,
+                  "offered:dying_rescue": 5,
+                  "offered:evade": 8,
+                  "offered:nullify": 53,
+                  "offered:slash_play": 3
+                }
+              },
+              "6": {
+                "total_windows": 33,
+                "accepted": 15,
+                "declined_or_not_taken": 18,
+                "accepted_rate": 0.45454545454545453,
+                "breakdown": {
+                  "accepted:dying_rescue": 3,
+                  "accepted:evade": 6,
+                  "accepted:nullify": 3,
+                  "accepted:slash_play": 3,
+                  "offered:dying_rescue": 3,
+                  "offered:evade": 7,
+                  "offered:nullify": 21,
+                  "offered:slash_play": 6
+                }
+              },
+              "7": {
+                "total_windows": 37,
+                "accepted": 17,
+                "declined_or_not_taken": 20,
+                "accepted_rate": 0.4594594594594595,
+                "breakdown": {
+                  "accepted:dying_rescue": 1,
+                  "accepted:evade": 7,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 7,
+                  "offered:dying_rescue": 1,
+                  "offered:evade": 9,
+                  "offered:nullify": 23,
+                  "offered:slash_play": 10
+                }
+              },
+              "8": {
+                "total_windows": 48,
+                "accepted": 19,
+                "declined_or_not_taken": 29,
+                "accepted_rate": 0.3958333333333333,
+                "breakdown": {
+                  "accepted:dying_rescue": 3,
+                  "accepted:evade": 7,
+                  "accepted:nullify": 2,
+                  "accepted:slash_play": 7,
+                  "offered:dying_rescue": 4,
+                  "offered:evade": 12,
+                  "offered:nullify": 31,
+                  "offered:slash_play": 12
+                }
+              }
+            },
             "evidence": [
               {
                 "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
@@ -74835,14 +76712,15 @@
           "descriptive_statistics": "win rates, Wilson intervals, means and censored endpoints",
           "policy_estimates": "not inferred by this report; policies remain external estimates",
           "hypotheses": "not emitted; design judgments require explicit analysis beyond this report",
-          "admission": "development-not-admitted; not formal strength or rule coverage evidence"
+          "admission": "development-not-admitted; trace scenario headers and local status labels cannot grant formal ruleset admission or strength evidence"
         },
         "limitations": [
           "trace-first report does not re-simulate or infer counterfactual marginal returns",
           "capped runs have censored endpoints and are excluded from win-rate denominators",
           "failed runs are reported separately and never counted as wins or losses",
           "target share, alive rates and response rates are descriptive proxies, not design verdicts",
-          "wall-clock time is not present in semantic traces"
+          "wall-clock time is not present in semantic traces",
+          "formal admission cannot be inferred from trace headers or status labels; non-development declarations remain unverified and are reported as unadmitted"
         ]
       },
       "rationale_samples": [
