@@ -9,6 +9,7 @@ import pytest
 
 from experiments.original_designs.cao_cao import MOU_CI
 from sgs.contracts.choice import ChoiceView, Selection
+from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.rules.sdk.loader import ExtensionLoader
 from sgs.simulation.policy_experiment import (
@@ -22,7 +23,7 @@ from sgs.simulation.production import (
     structured_policy_factory,
     uniform_policy_factory,
 )
-from sgs.strategy.content import StrategyBundle, StrategyLoader
+from sgs.strategy.content import StrategyBundle, StrategyLoader, seat_policy_factory
 from sgs.strategy.policies import BeliefStructuredPolicy, CognitiveStructuredPolicy
 from sgs.strategy.threat import DEFAULT_PUBLIC_THREAT_MODEL
 from tests.test_trace_report import ROSTER
@@ -30,6 +31,8 @@ from tests.test_trace_report import ROSTER
 ROOT = Path(__file__).resolve().parents[1]
 CAO_SOURCE = ROOT / "experiments" / "original_designs" / "cao_cao.py"
 CAO_STRATEGY_SOURCE = ROOT / "experiments" / "original_designs" / "cao_cao_strategy.py"
+DONG_SOURCE = ROOT / "experiments" / "original_designs" / "dong_zhuo.py"
+DONG_STRATEGY_SOURCE = ROOT / "experiments" / "original_designs" / "dong_zhuo_strategy.py"
 
 
 class _InvalidPolicy:
@@ -415,3 +418,65 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     assert "capped" in markdown
     assert "重放验证" in markdown
     assert json.loads(json.dumps(report, ensure_ascii=False)) == report
+
+
+def test_policy_experiment_supports_mixed_roster_and_per_general_recommendations() -> None:
+    content = ExtensionLoader().load_paths([CAO_SOURCE, DONG_SOURCE])
+    bundle = StrategyLoader().load_paths([CAO_STRATEGY_SOURCE, DONG_STRATEGY_SOURCE])
+    roster = ("曹操",) * 4 + ("董卓",) * 4
+    general_ids_by_seat = {
+        **{PlayerId(seat): content.general("曹操").id for seat in range(1, 5)},
+        **{PlayerId(seat): content.general("董卓").id for seat in range(5, 9)},
+    }
+    spec = PolicyExperimentSpec(
+        experiment_id="mixed-roster-policy",
+        seeds=(1,),
+        generals=roster,
+        roles=ROSTER,
+        max_phases=384,
+        max_actions=1000,
+    )
+    variant = PolicyVariant(
+        "recommended_mixed",
+        seat_policy_factory(
+            bundle,
+            general_ids_by_seat=general_ids_by_seat,
+            fallback=structured_policy_factory,
+        ),
+        description="mixed Cao Cao and Dong Zhuo roster with per-seat author recommendations",
+        strategy_bundle=bundle,
+    )
+
+    report = run_policy_experiment(
+        spec,
+        (variant,),
+        content=content,
+        baseline=None,
+        replay_seed=1,
+    )
+
+    assert report["config"]["generals"] == list(roster)
+    observed = report["variants"]["recommended_mixed"]
+    assert observed["aggregate"]["status_counts"] == {"development-terminal": 1}
+    assert observed["aggregate"]["legality"]["rejected_decisions"] == 0
+    [run] = observed["runs"]
+    assert run["status"] == "development-terminal"
+    for seat in range(1, 5):
+        assert run["policy_versions"][str(seat)].startswith("diy.user-design.cao-cao.recommended@")
+    for seat in range(5, 9):
+        assert run["policy_versions"][str(seat)].startswith(
+            "diy.user-design.dong-zhuo.recommended@"
+        )
+    assert all(
+        f"+bundle:{bundle.fingerprint[:12]}" in version
+        for version in run["policy_versions"].values()
+    )
+    assert set(observed["trace_analysis"]["win_rates"]["by_general"]) == {"曹操", "董卓"}
+    assert set(observed["trace_analysis"]["win_rates"]["by_seat"]) == {
+        str(seat) for seat in range(1, 9)
+    }
+    assert (
+        observed["trace_analysis"]["win_rates"]["marginal_baseline"]["pooled_seat_terminal_samples"]
+        == 8
+    )
+    assert report["replay_verification"]["variants"]["recommended_mixed"]["consistent"] is True

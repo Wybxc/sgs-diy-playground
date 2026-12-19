@@ -102,9 +102,10 @@ class PolicyExperimentSpec:
             isinstance(seed, bool) or not isinstance(seed, int) for seed in self.seeds
         ):
             raise ValueError("policy experiment needs integer seeds")
-        if len(self.generals) != 8 or len(set(self.generals)) != 1:
-            # One-general batches keep policy comparisons attributable to program choice.
-            raise ValueError("policy experiment expects eight seats of one shared general")
+        if len(self.generals) != 8 or any(
+            not isinstance(name, str) or not name.strip() for name in self.generals
+        ):
+            raise ValueError("policy experiment expects eight named general seats")
         if self.max_phases <= 0 or self.max_actions <= 0:
             raise ValueError("policy experiment budgets must be positive")
 
