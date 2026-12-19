@@ -351,7 +351,13 @@ def _card_targets(
 
 def _response_decisions(
     document: TraceDocument,
-) -> tuple[Counter[str], int, int, list[TraceLocator]]:
+) -> tuple[
+    Counter[str],
+    int,
+    int,
+    list[TraceLocator],
+    dict[int, Counter[str]],
+]:
     """Count response windows whose options are structured response commits.
 
     A window is counted once per decision; it is accepted only when the selected
@@ -363,6 +369,7 @@ def _response_decisions(
     accepted = 0
     declined = 0
     evidence: list[TraceLocator] = []
+    responders: dict[int, Counter[str]] = defaultdict(Counter)
     for record in document.records:
         if not isinstance(record, DecisionRecord):
             continue
@@ -373,19 +380,26 @@ def _response_decisions(
                 response_views[option.handle] = action
         if not response_views:
             continue
+        responder = int(record.player)
+        responder_counts = responders[responder]
         purposes["total_windows"] += 1
+        responder_counts["total_windows"] += 1
         for action in response_views.values():
             purposes[f"offered:{action.purpose}"] += 1
+            responder_counts[f"offered:{action.purpose}"] += 1
         handles = _selected_handles(record.selected)
         chosen = next((response_views[h] for h in handles if h in response_views), None)
         if record.accepted and chosen is not None:
             accepted += 1
             purposes[f"accepted:{chosen.purpose}"] += 1
+            responder_counts["accepted"] += 1
+            responder_counts[f"accepted:{chosen.purpose}"] += 1
             evidence.append(locate_decision(document, record))
         else:
             declined += 1
             purposes["declined_or_not_taken"] += 1
-    return purposes, accepted, declined, evidence
+            responder_counts["declined_or_not_taken"] += 1
+    return purposes, accepted, declined, evidence, responders
 
 
 def _state_totals(
@@ -457,6 +471,7 @@ def _aggregate_skill_metrics(
         unavailable_modes: dict[str, int] = defaultdict(int)
         missing: Counter[str] = Counter()
         modes: Counter[str] = Counter()
+        statuses: Counter[str] = Counter()
         effects: dict[str, int] = defaultdict(int)
         anomalies: list[dict[str, Any]] = []
         opportunity_definition: str | None = None
@@ -468,6 +483,7 @@ def _aggregate_skill_metrics(
             if skill_diag is None:
                 unavailable_modes["not_observed"] += 1
                 continue
+            statuses[_status(document)] += 1
             modes[skill_diag.mode] += 1
             if skill_diag.mode == "unknown":
                 unavailable_modes["unknown_mode"] += 1
@@ -519,6 +535,7 @@ def _aggregate_skill_metrics(
                         )
         result[skill] = {
             "mode_observations": dict(sorted(modes.items())),
+            "status_observations": dict(sorted(statuses.items())),
             "opportunity_definition": opportunity_definition,
             "funnel": {
                 name: {
@@ -641,6 +658,13 @@ def _resource_metrics(
         deaths.update(d)
         role_changes.update(r)
     return {
+        "included_status_counts": dict(
+            sorted(Counter(_status(document) for document in included).items())
+        ),
+        "scope_note": (
+            "observed event and resource facts across analyzed development-terminal and capped "
+            "runs; failed runs are excluded and capped endpoints remain censored"
+        ),
         "card_moves": {
             "total_moves": sum(transitions.values()),
             "by_transition": [
@@ -705,6 +729,7 @@ def _targeting_and_response_metrics(
     accepted_responses = 0
     declined_responses = 0
     response_evidence: list[TraceLocator] = []
+    responders: dict[int, Counter[str]] = defaultdict(Counter)
     for document in included:
         counts, evidence = _card_targets(document)
         target_counts.update(counts)
@@ -712,11 +737,15 @@ def _targeting_and_response_metrics(
         for (chooser, target, _name), count in counts.items():
             del chooser
             targeted_total[target] += count
-        purpose_counts, accepted, declined, resp_evidence = _response_decisions(document)
+        purpose_counts, accepted, declined, resp_evidence, per_responder = _response_decisions(
+            document
+        )
         purposes.update(purpose_counts)
         accepted_responses += accepted
         declined_responses += declined
         response_evidence.extend(resp_evidence[:3])
+        for player, counts in per_responder.items():
+            responders[player].update(counts)
     total_other_targets = sum(targeted_total.values())
     taunt_share = (
         {
@@ -729,7 +758,33 @@ def _targeting_and_response_metrics(
         else {}
     )
     windows = purposes.get("total_windows", 0)
+    responder_rows: dict[str, Any] = {}
+    for player, counts in sorted(responders.items()):
+        responder_accepted = counts["accepted"]
+        responder_declined = counts["declined_or_not_taken"]
+        responder_rows[str(player)] = {
+            "total_windows": counts["total_windows"],
+            "accepted": responder_accepted,
+            "declined_or_not_taken": responder_declined,
+            "accepted_rate": (
+                responder_accepted / (responder_accepted + responder_declined)
+                if responder_accepted + responder_declined
+                else None
+            ),
+            "breakdown": {
+                key: value
+                for key, value in sorted(counts.items())
+                if key not in {"total_windows", "accepted", "declined_or_not_taken"}
+            },
+        }
     return {
+        "included_status_counts": dict(
+            sorted(Counter(_status(document) for document in included).items())
+        ),
+        "scope_note": (
+            "observed target and response decisions across analyzed development-terminal and "
+            "capped runs; failed runs are excluded and descriptive proxies are not design verdicts"
+        ),
         "target_selections": {
             "total_other_targets": total_other_targets,
             "times_targeted_by_other": {
@@ -755,6 +810,7 @@ def _targeting_and_response_metrics(
             if accepted_responses + declined_responses
             else None,
             "breakdown": dict(sorted(purposes.items())),
+            "responders": responder_rows,
             "evidence": [item.to_dict() for item in response_evidence[:12]],
         },
     }
@@ -1335,6 +1391,10 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
             f"- 未获准的模式声明：{', '.join(unverified_modes)}；"
             "轨迹头部不能代替规则冻结与覆盖门禁，仍按未准入数据分析。"
         )
+    lines.append(
+        "- 范围：资源、目标、响应与技能漏斗聚合正常终局和 capped 轨迹；"
+        "失败轨迹单列排除，capped 终局指标仍按删失处理。"
+    )
     capped_runs = report["termination"]["capped_runs"]
     if not capped_runs:
         lines.append("- 本批轨迹没有 capped 对局。")
@@ -1439,6 +1499,10 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
     )
     targeting = report["targeting_and_responses"]["target_selections"]
     responses = report["targeting_and_responses"]["responses"]
+    responder_text = "；".join(
+        f"{player} 接受 {row['accepted']}/{row['total_windows']}（接受率 {row['accepted_rate']}）"
+        for player, row in responses["responders"].items()
+    )
     lines.extend(
         [
             f"- 非自身目标选择总数：{targeting['total_other_targets']}",
@@ -1448,6 +1512,7 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
             f"放弃/未采用 {responses['declined_or_not_taken']}；接受率 "
             f"{responses['accepted_rate']}",
             f"- 响应分类：{responses['breakdown']}",
+            f"- 各回应者响应统计：{responder_text or '无'}",
             "",
             "## 复杂度与异常定位",
             "",

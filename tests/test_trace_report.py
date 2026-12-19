@@ -8,7 +8,8 @@ from pathlib import Path
 from typing import Any
 
 from generals.sun_quan import ZHIHENG, SunQuan
-from sgs.contracts.choice import ChoiceView, Selection
+from sgs.contracts.action import CommitCardActionView, MaterialView
+from sgs.contracts.choice import ChoiceView, OptionView, Selection, pick
 from sgs.contracts.ids import DecisionId, EventId, PlayerId
 from sgs.contracts.trace import DecisionRecord, EventRecord, ResolutionRecord, TraceDocument
 from sgs.rules.identity import Role
@@ -177,6 +178,94 @@ def test_trace_report_never_grants_formal_admission_from_trace_headers() -> None
     markdown = render_trace_report_markdown(report)
     assert "未获准的模式声明" in markdown
     assert "formal-admitted" in markdown
+
+
+def test_trace_report_attributes_response_windows_per_responder_and_status_scope() -> None:
+    response_view = ChoiceView(
+        "optional",
+        "是否响应",
+        children=(
+            ChoiceView(
+                "options",
+                "选择响应牌",
+                options=(
+                    OptionView(
+                        "dodge",
+                        "打出闪",
+                        action=CommitCardActionView(
+                            player=int(PlayerId(2)),
+                            name="闪",
+                            operation="play",
+                            material_count=1,
+                            virtual=False,
+                            source_skill=None,
+                            source_instance=None,
+                            materials=(MaterialView(1, "闪", "diamond", 7, "hand"),),
+                            purpose="evade",
+                            beneficiary=int(PlayerId(2)),
+                            source_player=int(PlayerId(1)),
+                            response_to="杀",
+                        ),
+                    ),
+                ),
+            ),
+        ),
+    )
+    accepted = DecisionRecord(
+        seq=1,
+        decision_id=DecisionId(1),
+        player=PlayerId(2),
+        view=response_view,
+        context="test/response",
+        source_skill=None,
+        selected=Selection("some", items=(pick("dodge"),)),
+        accepted=True,
+    )
+    declined = DecisionRecord(
+        seq=2,
+        decision_id=DecisionId(2),
+        player=PlayerId(2),
+        view=response_view,
+        context="test/response",
+        source_skill=None,
+        selected=Selection("none"),
+        accepted=True,
+    )
+    terminal = _minimal_document(
+        "response-terminal",
+        1,
+        "development-terminal",
+        winners=[1, 2, 3],
+        alive=[1, 2, 3],
+        records=(accepted, declined),
+    )
+    capped = _minimal_document("response-capped", 2, "capped", alive=[1, 2])
+
+    report = analyze_traces((terminal, capped))
+
+    responses = report["targeting_and_responses"]["responses"]
+    assert responses["total_windows"] == 2
+    assert responses["accepted"] == 1
+    assert responses["declined_or_not_taken"] == 1
+    assert responses["accepted_rate"] == 0.5
+    assert responses["responders"] == {
+        "2": {
+            "total_windows": 2,
+            "accepted": 1,
+            "declined_or_not_taken": 1,
+            "accepted_rate": 0.5,
+            "breakdown": {"accepted:evade": 1, "offered:evade": 2},
+        }
+    }
+    assert responses["evidence"][0]["decision_id"] == 1
+    expected_statuses = {"capped": 1, "development-terminal": 1}
+    assert report["resources"]["included_status_counts"] == expected_statuses
+    assert report["targeting_and_responses"]["included_status_counts"] == expected_statuses
+    assert "failed runs are excluded" in report["resources"]["scope_note"]
+    markdown = render_trace_report_markdown(report)
+    assert "各回应者响应统计" in markdown
+    assert "2 接受 1/2（接受率 0.5）" in markdown
+    assert "失败轨迹单列排除" in markdown
 
 
 def test_trace_report_diagnoses_capped_budget_utilisation_and_cutoff_tail() -> None:
