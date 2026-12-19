@@ -96,7 +96,8 @@ def build_report(
                 "same cognitive policy with both authored cognition and public resource "
                 "heuristics removed as ablation"
             ),
-            strategy_manifest={**ablated.manifest(), "public_resource_model": None},
+            strategy_bundle=ablated,
+            strategy_manifest={"public_resource_model": None},
         ),
         PolicyVariant(
             "cognitive_without_resource",
@@ -105,7 +106,8 @@ def build_report(
                 resource_model=None,
             ),
             description="authored public skill cognition without public resource valuation",
-            strategy_manifest={**bundle.manifest(), "public_resource_model": None},
+            strategy_bundle=bundle,
+            strategy_manifest={"public_resource_model": None},
         ),
         PolicyVariant(
             "cognitive_with_cognition",
@@ -114,10 +116,8 @@ def build_report(
                 "generic structured policy consuming public skill cognition and "
                 "versioned public resource heuristics"
             ),
-            strategy_manifest={
-                **bundle.manifest(),
-                "public_resource_model": DEFAULT_PUBLIC_RESOURCE_MODEL.manifest(),
-            },
+            strategy_bundle=bundle,
+            strategy_manifest={"public_resource_model": DEFAULT_PUBLIC_RESOURCE_MODEL.manifest()},
         ),
         PolicyVariant(
             "belief_no_behavior",
@@ -128,8 +128,8 @@ def build_report(
             description=(
                 "legal-observation joint identity beliefs without public behavior evidence"
             ),
+            strategy_bundle=bundle,
             strategy_manifest={
-                **bundle.manifest(),
                 "identity_model": "exact-joint-beliefs@1",
                 "relationship_model": "standard-victory-side@1",
                 "behavior_models": [],
@@ -147,8 +147,8 @@ def build_report(
                 "legal-observation joint identity beliefs and behavior without "
                 "public threat or survival heuristics"
             ),
+            strategy_bundle=bundle,
             strategy_manifest={
-                **bundle.manifest(),
                 "identity_model": "exact-joint-beliefs@1",
                 "relationship_model": "standard-victory-side@1",
                 "behavior_models": [
@@ -165,8 +165,8 @@ def build_report(
                 "legal-observation joint identity beliefs from public behavior plus "
                 "public skill cognition"
             ),
+            strategy_bundle=bundle,
             strategy_manifest={
-                **bundle.manifest(),
                 "identity_model": "exact-joint-beliefs@1",
                 "relationship_model": "standard-victory-side@1",
                 "behavior_models": [
@@ -184,10 +184,8 @@ def build_report(
                 fallback=structured_policy_factory,
             ),
             description="author-recommended general policy bound by stable general id",
-            strategy_manifest={
-                **bundle.manifest(),
-                "public_resource_model": DEFAULT_PUBLIC_RESOURCE_MODEL.manifest(),
-            },
+            strategy_bundle=bundle,
+            strategy_manifest={"public_resource_model": DEFAULT_PUBLIC_RESOURCE_MODEL.manifest()},
         ),
     )
     spec = PolicyExperimentSpec(

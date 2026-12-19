@@ -76,7 +76,8 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
                 ablated,
                 resource_model=None,
             ),
-            strategy_manifest={**ablated.manifest(), "public_resource_model": None},
+            strategy_bundle=ablated,
+            strategy_manifest={"public_resource_model": None},
         ),
         PolicyVariant(
             "belief",
@@ -152,6 +153,10 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     )
     assert report["variants"]["cognitive"]["strategy_manifest"]["contributions"]
     assert report["variants"]["ablated"]["strategy_manifest"]["contributions"] == []
+    assert report["variants"]["ablated"]["strategy_manifest"]["fingerprint"] == (
+        ablated.fingerprint
+    )
+    assert report["variants"]["ablated"]["strategy_manifest"]["public_resource_model"] is None
     assert (
         report["variants"]["cognitive"]["policy_versions_observed"]
         != report["variants"]["ablated"]["policy_versions_observed"]

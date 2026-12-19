@@ -27,7 +27,12 @@ from sgs.simulation.production import (
     PolicyFactory,
     run_development_game,
 )
-from sgs.simulation.trace_report import analyze_traces, locate_decision
+from sgs.simulation.trace_report import (
+    TRACE_REPORT_SCHEMA,
+    analyze_traces,
+    locate_decision,
+)
+from sgs.strategy.content import StrategyBundle
 from sgs.trace.serde import document_to_json
 
 POLICY_EXPERIMENT_SCHEMA = "sgs.policy-experiment/1"
@@ -55,6 +60,7 @@ class PolicyVariant:
     description: str = ""
     scenario_policy: BuiltinPolicy = "structured"
     strategy_manifest: Mapping[str, Any] | None = None
+    strategy_bundle: StrategyBundle | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.name, str) or not self.name.strip():
@@ -63,6 +69,18 @@ class PolicyVariant:
             raise ValueError("policy variant factory must be callable")
         if self.scenario_policy not in {"uniform", "structured"}:
             raise ValueError("scenario_policy must be uniform or structured")
+        if self.strategy_bundle is not None and not isinstance(
+            self.strategy_bundle, StrategyBundle
+        ):
+            raise TypeError("strategy_bundle must be a StrategyBundle or None")
+
+    def resolved_strategy_manifest(self) -> dict[str, Any] | None:
+        if self.strategy_bundle is None:
+            return None if self.strategy_manifest is None else dict(self.strategy_manifest)
+        manifest = self.strategy_bundle.manifest()
+        if self.strategy_manifest is not None:
+            manifest.update(self.strategy_manifest)
+        return manifest
 
 
 @dataclass(frozen=True, slots=True)
@@ -663,9 +681,7 @@ def run_policy_experiment(
         variant_reports[variant.name] = {
             "description": variant.description,
             "policy_versions_observed": sorted(all_versions),
-            "strategy_manifest": (
-                None if variant.strategy_manifest is None else dict(variant.strategy_manifest)
-            ),
+            "strategy_manifest": variant.resolved_strategy_manifest(),
             "aggregate": _aggregate_entries(entries),
             "runs": entries,
             "trace_analysis": trace_analysis,
@@ -748,7 +764,7 @@ def run_policy_experiment(
     )
     return {
         "schema": POLICY_EXPERIMENT_SCHEMA,
-        "trace_report_schema": "sgs.trace-report/1",
+        "trace_report_schema": TRACE_REPORT_SCHEMA,
         "experiment_id": spec.experiment_id,
         "mode": "development-not-admitted",
         "admitted": False,
