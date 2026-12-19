@@ -160,6 +160,10 @@ async def run_game(
                 actions_taken,
                 alive_players(),
             )
+        if not (state.players[job.player].alive and state.players[job.player].health > 0):
+            # Queued phases of a departed character are not played and must not
+            # consume the development loop's phase budget.
+            continue
         if job.turn_id != last_turn:
             last_turn = job.turn_id
             turns_started += 1

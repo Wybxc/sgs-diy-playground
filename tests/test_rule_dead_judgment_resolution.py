@@ -103,6 +103,42 @@ def test_automatic_loop_does_not_dispatch_phase_end_for_player_who_dies_resolvin
     assert state.invariant_violations() == []
 
 
+def test_automatic_loop_skips_dead_players_remaining_queued_phases_without_counting() -> None:
+    runtime, _rules, recorder, _ids = _identity_runtime({})
+    state = runtime.state
+    indulgence = next(
+        card
+        for card in state.cards_in(ZoneRef(ZoneKind.DECK))
+        if state.cards[card].name == INDULGENCE
+    )
+    state.move_cards((indulgence,), ZoneRef(ZoneKind.JUDGE, P4))
+    runtime.scheduler = TurnScheduler(
+        ("prepare", "judge", "draw", "play", "discard", "end"),
+        (P4, P5, P6, P7, P8, P1, P2, P3),
+        lambda player: state.players[player].alive,
+    )
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: event.timing == "judgment" and event.targets == (P4,),
+        P4,
+    )
+
+    result = drive(runtime, run_game(runtime, max_phases=4))
+
+    assert result.stop_reason == "max_phases"
+    assert result.phases_played == 4
+    assert result.turns_started == 2
+    assert not state.players[P4].alive
+    assert state.players[P5].alive
+    events = [record for record in recorder.records if isinstance(record, EventRecord)]
+    starts = [event for event in events if event.timing == "phase.start"]
+    assert [(event.actor, event.payload["phase"]) for event in starts] == [
+        (P4, "prepare"),
+        (P4, "judge"),
+        (P5, "prepare"),
+        (P5, "judge"),
+    ]
+
+
 def test_death_during_judge_nullification_stops_before_canceled_discard() -> None:
     runtime, _rules, recorder, ids = _identity_runtime(
         {5: (NULLIFY,)},
