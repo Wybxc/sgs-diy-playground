@@ -2497,7 +2497,9 @@ class IronChainRecastPlan:
             actor=request.user,
         )
         drawn: tuple[CardId, ...] = ()
-        if not settlement_is_closed(rules.runtime):
+        if not settlement_is_closed(rules.runtime) and _is_living_positive(
+            rules._state, request.user
+        ):
             drawn = await rules.context.draw_with_recycle(
                 request.user, 1, reason="standard_military.tricks/recast-Iron-Chain draw"
             )
