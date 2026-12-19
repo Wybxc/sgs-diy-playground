@@ -20,6 +20,7 @@
       "locator": "第二章 遊戲規則：一、結算的原則；專題二（操作牌堆不足）",
       "distilled": [
         "Inserted settlement completes before the interrupted flow resumes; multi-character resolution/response order runs from the current turn player in the historical counterclockwise direction, with the dead/left current-player anchor rule noted separately.",
+        "Every event flow checks each operation when reached: an unexecutable operation is skipped, while later operations are still evaluated independently rather than being canceled wholesale.",
         "Operating X cards from the draw pile when the pile is short: if draw+discard is insufficient the game ends in a draw; if the draw pile is nonempty but short, all discard cards are placed in random order at the bottom without disturbing existing top cards; an empty draw pile is refilled by shuffling discard.",
         "Skill/card/rule conflicts and loss-of-skill/death persistence are separate topics; the text does not make a numeric priority field the official order."
       ]
@@ -316,6 +317,27 @@
       "note": "Both cards previously limited target zones to hand and equipment despite the source/manifest wording. The target qualification, action proposal, and public choice now include judgment-area cards; moving them preserves material conservation and uses the public card face label.",
       "remaining": [
         "Other unimplemented card/general content (for example 丈八蛇矛 and 木牛流马) is outside this narrow fix; no formal card coverage is claimed."
+      ]
+    },
+    {
+      "id": "review.card.borrow-sword",
+      "obligation": "card-rule:借刀杀人",
+      "constraint": "借刀杀人 rechecks the target's original weapon, target/victim eligibility and current attack range after its nested nullification window; if the weapon is gone, neither a Slash response nor a fallback transfer executes, while losing only the Slash opportunity still permits the remaining transfer operation when its own preconditions hold.",
+      "source_locator": "bahamut-2018.3-16 sn=112 專題二（不能執行的操作與借刀殺人例）；sn=122 借刀殺人",
+      "implementation": [
+        "sgs.rules.standard_military.tricks:BorrowSwordUsePlan.resolve",
+        "sgs.rules.standard_military.tricks:BorrowSwordCardRule.plan"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_borrow_sword_revalidation.py::test_borrow_sword_revalidates_weapon_after_nested_nullification_before_target_slash",
+        "tests/test_rule_borrow_sword_revalidation.py::test_borrow_sword_does_not_transfer_weapon_already_discarded_during_nullification",
+        "tests/test_rule_borrow_sword_revalidation.py::test_borrow_sword_skips_out_of_range_slash_but_transfers_remaining_weapon"
+      ],
+      "status": "fixed_deviation",
+      "note": "The plan previously cached the target weapon and victim legality and reused them after nullification settlement. A synthetic trigger moving the weapon at nullification commit caused the discarded weapon to be pulled back into the user's hand, or caused a Slash prompt despite the missing weapon. Resolution now revalidates the exact live zone and range, reports UNAVAILABLE when neither operation can execute, and still evaluates the fallback transfer independently.",
+      "remaining": [
+        "Arbitrary skills changing targets, weapons or life during other card windows remain a broader dynamic-target audit rather than part of this narrow fix.",
+        "Other trick rules that cache commit-time targets still need equivalent per-operation revalidation review."
       ]
     },
     {

@@ -102,7 +102,9 @@ claim. It implements only the following closed behavior:
   attack range (using candidate mount-modified directed distance). After the
   nested 无懈可击 window, an effective outermost nullification cancels the
   trick with no Slash request and no weapon movement. Otherwise the target is
-  offered their own physical Slash faces as a separate ``USE``; if the target
+  revalidated against the live table: if the original weapon is still equipped,
+  the target is offered their own physical Slash faces as a separate ``USE``
+  only while the victim is still a valid living target in range; if the target
   actually uses one, it opens its own ``CardUse``/effect frames and resolves
   against the victim (whose equipped 仁王盾/藤甲 may invalidate the Slash
   unless the attacker's 青釭剑 ignores the victim's armor; otherwise its Evade
@@ -111,8 +113,11 @@ claim. It implements only the following closed behavior:
   the resulting Slash nature and the attacker's 古锭刀 handless target bonus,
   never the attacker's Wine or per-turn Slash limit; the attacker's 麒麟弓 may
   discard one victim mount after positive damage), then settles to discard. If
-  the target declines or has no Slash, the equipped weapon card is moved
-  into the user's hand instead. The trick settles to discard last;
+  the target declines or has no Slash, the still-equipped original weapon card
+  is moved into the user's hand instead. If the weapon left the target's
+  equipment zone during the nested nullification window, neither operation can
+  execute and the outcome is ``UNAVAILABLE`` without inventing a Slash request
+  or moving a discarded card. The trick settles to discard last;
 * a physical ``过河拆桥`` targets one other living player with positive
   health who has at least one card in the hand, equipment or judgment zone at
   commitment (no distance limit); ``顺手牵羊`` has the same target requirement
@@ -182,6 +187,7 @@ from sgs.rules.domain import (
     open_committed_use,
 )
 from sgs.rules.domain.cardoptions import select_card_option, select_hidden_card_option
+from sgs.rules.domain.context_profiles import settlement_is_closed
 from sgs.rules.domain.deck import can_refill_draw_pile, ensure_draw_pile
 
 from .armor import BaguaJudgment
@@ -250,6 +256,7 @@ class TrickUseStatus(StrEnum):
     NULLIFIED = "nullified"
     REVEALED = "revealed"
     RESOLVED = "resolved"
+    UNAVAILABLE = "unavailable"
 
 
 class TrickCardArea(StrEnum):
@@ -546,10 +553,13 @@ class BorrowSwordUseOutcome:
 
     ``status`` is ``NULLIFIED`` when an effective outermost 无懈可击 canceled
     the trick (neither ``slash`` nor ``weapon`` is set), otherwise
-    ``RESOLVED``. ``slash`` is the target's actually used Slash when one was
-    played; ``weapon`` is the physical weapon card moved from the target's
-    equipment zone into the user's hand when the target declined or could not
-    use a Slash. ``victim`` is the chosen victim parameter.
+    ``RESOLVED``, or ``UNAVAILABLE`` when the original target weapon is no
+    longer equipped after the nested nullification window (so neither the
+    Slash response nor the fallback transfer can execute). ``slash`` is the
+    target's actually used Slash when one was played; ``weapon`` is the same
+    physical weapon card actually moved from the target's equipment zone into
+    the user's hand when the target declined or could not use a Slash.
+    ``victim`` is the chosen victim parameter.
     """
 
     status: TrickUseStatus
@@ -1995,45 +2005,90 @@ class BorrowSwordUsePlan:
                     nullifications=nullifications,
                 )
             else:
-                response = await rules.context.request_card(
-                    CardRequest(
-                        player=target,
-                        names=SLASH_FACES,
-                        operation=CardOperation.USE,
-                        prompt=(f"是否对{rules.context.player_name(victim)}使用一张【杀】？"),
-                        options_prompt="请选择要使用的【杀】",
-                        label_prefix="使用",
-                        reason="standard_military.tricks/borrow_sword_slash",
-                        commit_reason="standard_military.tricks/borrow_sword-use-Slash",
-                        purpose=ResponsePurpose.SLASH_USE,
-                        source_card=self.card,
-                        source_use=settlement.use.id,
-                        source_effect=effect.id,
-                        beneficiary=target,
-                    )
+                state = rules._state
+                target_state = state.players.get(target)
+                weapon_available = (
+                    target_state is not None
+                    and target_state.alive
+                    and target_state.health > 0
+                    and state.locations.get(self.weapon_card) == ZoneRef(ZoneKind.EQUIPMENT, target)
                 )
-                if response is None:
-                    await rules._move_cards(
-                        (self.weapon_card,),
-                        ZoneRef(ZoneKind.HAND, user),
-                        reason="standard_military.tricks/Borrow-Sword weapon transferred",
-                        actor=user,
+                if settlement_is_closed(rules.runtime) or not weapon_available:
+                    # The historical example for 借刀杀人 applies the general
+                    # "skip an unexecutable operation, then evaluate the next"
+                    # rule: if the target lost this weapon while the nested
+                    # nullification window settled, it can neither answer with
+                    # a Slash nor lose a weapon that is no longer equipped.
+                    outcome = BorrowSwordUseOutcome(
+                        TrickUseStatus.UNAVAILABLE,
+                        user,
+                        (target,),
+                        victim,
+                        settlement.committed,
+                        settlement.use,
+                        (effect,),
+                        nullifications=nullifications,
                     )
-                    gained_weapon = self.weapon_card
                 else:
-                    forced = await resolve_forced_slash(rules, target, victim, response)
-                outcome = BorrowSwordUseOutcome(
-                    TrickUseStatus.RESOLVED,
-                    user,
-                    (target,),
-                    victim,
-                    settlement.committed,
-                    settlement.use,
-                    (effect,),
-                    nullifications=nullifications,
-                    slash=forced,
-                    weapon=gained_weapon,
-                )
+                    victim_state = state.players.get(victim)
+                    victim_in_range = (
+                        victim_state is not None
+                        and victim_state.alive
+                        and victim_state.health > 0
+                        and victim != target
+                        and rules.context.queries.distance(target, victim)
+                        <= rules.context.queries.attack_range(target)
+                    )
+                    response = None
+                    if victim_in_range:
+                        response = await rules.context.request_card(
+                            CardRequest(
+                                player=target,
+                                names=SLASH_FACES,
+                                operation=CardOperation.USE,
+                                prompt=(
+                                    f"是否对{rules.context.player_name(victim)}使用一张【杀】？"
+                                ),
+                                options_prompt="请选择要使用的【杀】",
+                                label_prefix="使用",
+                                reason="standard_military.tricks/borrow_sword_slash",
+                                commit_reason="standard_military.tricks/borrow_sword-use-Slash",
+                                purpose=ResponsePurpose.SLASH_USE,
+                                source_card=self.card,
+                                source_use=settlement.use.id,
+                                source_effect=effect.id,
+                                beneficiary=target,
+                            )
+                        )
+                    if response is not None:
+                        forced = await resolve_forced_slash(rules, target, victim, response)
+                    elif (
+                        not settlement_is_closed(rules.runtime)
+                        and state.locations.get(self.weapon_card)
+                        == ZoneRef(ZoneKind.EQUIPMENT, target)
+                        and state.players.get(user) is not None
+                        and state.players[user].alive
+                        and state.players[user].health > 0
+                    ):
+                        await rules._move_cards(
+                            (self.weapon_card,),
+                            ZoneRef(ZoneKind.HAND, user),
+                            reason="standard_military.tricks/Borrow-Sword weapon transferred",
+                            actor=user,
+                        )
+                        gained_weapon = self.weapon_card
+                    outcome = BorrowSwordUseOutcome(
+                        TrickUseStatus.RESOLVED,
+                        user,
+                        (target,),
+                        victim,
+                        settlement.committed,
+                        settlement.use,
+                        (effect,),
+                        nullifications=nullifications,
+                        slash=forced,
+                        weapon=gained_weapon,
+                    )
         await rules._discard(self.card, user, summary="Borrow Sword resolved; settled to discard")
         return outcome
 
