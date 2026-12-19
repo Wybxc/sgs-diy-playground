@@ -2475,7 +2475,7 @@ _ILLEGAL_HAND_TRICK_CASES = [
         ("self-target", "target must be another living player with positive health"),
         ("dead-target", "target must be another living player with positive health"),
         ("unknown-target", "target must be another living player with positive health"),
-        ("no-card-target", "hand or equipment zone"),
+        ("no-card-target", "hand, equipment or judgment zone"),
     ]
 ] + [(SNATCH, "far-target", "distance one")]
 
@@ -3061,6 +3061,48 @@ def test_snatch_can_gain_target_equipment_card_when_target_has_no_hand() -> None
     ]
     [decision] = _decisions(_recorder)
     assert decision.context == SNATCH_REASON
+
+
+@pytest.mark.parametrize(
+    ("trick", "method", "expected_status"),
+    [
+        (DISMANTLE, "use_dismantle", TrickUseStatus.DISCARDED),
+        (SNATCH, "use_snatch", TrickUseStatus.GAINED),
+    ],
+)
+def test_area_tricks_can_choose_public_judgment_frame_card(
+    trick: str, method: str, expected_status: TrickUseStatus
+) -> None:
+    runtime, rules, _recorder, ids, responder = _responder_runtime(
+        {1: (trick,), 2: ()}, seats=(1, 2)
+    )
+    state = runtime.state
+    card = ids[1][0]
+    delayed = next(
+        item
+        for item in state.cards_in(ZoneRef(ZoneKind.DECK))
+        if state.cards[item].name == "乐不思蜀"
+    )
+    state.move_cards((delayed,), ZoneRef(ZoneKind.JUDGE, P2))
+    responder.hidden_script.append((P1, 0))
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, getattr(rules, method)(P1, card, P2))
+
+    assert outcome.status is expected_status
+    assert outcome.chosen == delayed and outcome.chosen_area is TrickCardArea.JUDGE
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    [view] = responder.hidden_views
+    [option] = view.options
+    assert option.label == f"判定区：{describe(state.cards[delayed])}"
+    assert option.action is not None and option.action.get("visibility") == "public"
+    if method == "use_snatch":
+        assert state.hand(P1) == (delayed,)
+        assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (card,)
+    else:
+        assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (delayed, card)
+    assert state.invariant_violations() == []
 
 
 def test_dismantle_after_nullification_exchange_still_selects_remaining_equipment() -> None:

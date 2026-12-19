@@ -293,6 +293,26 @@
       ]
     },
     {
+      "id": "review.card.area-tricks",
+      "obligation": "card-rule:过河拆桥",
+      "constraint": "过河拆桥 and 顺手牵羊 may choose one card from the target's zones, including a public card in the judgment zone; hand cards stay hidden while equipment and judgment cards are public options.",
+      "source_locator": "bahamut-2018.3-16 sn=122 過河拆橋／順手牽羊",
+      "implementation": [
+        "sgs.rules.standard_military.tricks:choose_target_area_card",
+        "sgs.rules.standard_military.tricks:AreaTargetCardRule",
+        "sgs.rules.standard_military.tricks:require_area_trick_target"
+      ],
+      "evidence_tests": [
+        "tests/test_standard_military_tricks.py::test_area_tricks_can_choose_public_judgment_frame_card",
+        "tests/test_standard_military_tricks.py::test_dismantle_can_discard_target_equipment_card_with_public_label"
+      ],
+      "status": "fixed_deviation",
+      "note": "Both cards previously limited target zones to hand and equipment despite the source/manifest wording. The target qualification, action proposal, and public choice now include judgment-area cards; moving them preserves material conservation and uses the public card face label.",
+      "remaining": [
+        "Other unimplemented card/general content (for example 丈八蛇矛 and 木牛流马) is outside this narrow fix; no formal card coverage is claimed."
+      ]
+    },
+    {
       "id": "review.death-terminal",
       "obligation": "timing:death-and-terminal",
       "constraint": "On death, identity confirmation and immediate victory check occur before death-time skills, leave-field cleanup and rewards/penalties. Terminal victory stops all further settlement; nonterminal death performs cleanup/rewards then resumes outer damage with damage.after.",
@@ -525,10 +545,13 @@
   "open_issues": [
     "Formal draw-game terminal for insufficient draw+discard piles is unimplemented; affected operations fail closed with RuleViolation.",
     "Formal death-time and death-after skill windows are not modeled; the low-level death event currently follows shared cleanup.",
+    "Outer card-use discard bookkeeping still runs after a terminal identity victory in supported card wrappers; whether that cleanup should be suppressed or hidden from the game-flow trace needs an explicit terminal-cutoff policy.",
     "Dying rescue skills, separated dying timings and nested dying skill interactions are not implemented.",
     "The full historical damage-stage model and same-timing skill/card/equipment priority are not frozen or mapped one-to-one.",
     "Converted multi-material action records in some trick outcomes still summarize only the first material although their CardUse retains the full tuple.",
     "Counter/mark official scope and lifecycle clauses still require independent source location and review.",
+    "Direct RuleContext.wrap(runtime) remains a legacy wrapper that can bypass registered typed profiles; production/SDK paths use wrap_runtime_context, and the legacy entry was not edited while context.py has concurrent WIP.",
+    "Widely unimplemented reference content (such as 丈八蛇矛, 木牛流马, many general skills/weapons) remains outside this shared-path audit.",
     "All manifests remain candidate-not-locked and formal coverage remains 0/130; nothing here admits standard-military or authorizes strength claims."
   ]
 }

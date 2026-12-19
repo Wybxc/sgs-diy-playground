@@ -114,21 +114,22 @@ claim. It implements only the following closed behavior:
   the target declines or has no Slash, the equipped weapon card is moved
   into the user's hand instead. The trick settles to discard last;
 * a physical ``过河拆桥`` targets one other living player with positive
-  health who has at least one card in hand or in the equipment zone at
+  health who has at least one card in the hand, equipment or judgment zone at
   commitment (no distance limit); ``顺手牵羊`` has the same target requirement
   at directed distance one (living-seat base distance with supported equipped
   mounts applied). Both open one pending effect and the same nested 无懈可击
   window; an effective outermost nullification cancels the trick without any
-  area choice. Otherwise the user chooses one card from the target's hand or
-  equipment zone through opaque options: each hand card has the identical
+  area choice. Otherwise the user chooses one card from the target's hand,
+  equipment or judgment zone through opaque options: each hand card has the identical
   hidden label ``目标的一张暗置手牌``, while each public equipment card has a
-  ``装备区：<describe>`` label; ``过河拆桥`` discards the chosen card and
+  ``装备区：<describe>`` label and each public judgment card has a
+  ``判定区：<describe>`` label; ``过河拆桥`` discards the chosen card and
   ``顺手牵羊`` gains it into the user's hand. ``AreaTrickUseOutcome.chosen_area``
-  records whether the card came from ``hand`` or ``equipment``; when a
+  records whether the card came from ``hand``, ``equipment`` or ``judge``; when a
   ``白银狮子`` leaves the target's equipment zone this way and the target is
   wounded, the target recovers one health and ``AreaTrickUseOutcome.recovery``
   records it. If a
-  nullification exchange emptied both the target's hand and equipment zone
+  nullification exchange emptied the target's hand, equipment and judgment zone
   after commitment, no choice is opened and the resolved trick settles with
   no card moved. The trick always settles to discard when its flow finishes.
 
@@ -164,7 +165,7 @@ from typing import TYPE_CHECKING
 from sgs.contracts.action import ActionView
 from sgs.contracts.choice import ChoiceOption, Optional, Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId
-from sgs.engine.state import ZoneKind, ZoneRef
+from sgs.engine.state import GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     CardEffect,
     CardOperation,
@@ -255,6 +256,7 @@ class TrickCardArea(StrEnum):
 
     HAND = "hand"
     EQUIPMENT = "equipment"
+    JUDGE = "judge"
 
 
 @dataclass(frozen=True, slots=True)
@@ -644,7 +646,7 @@ class AreaTrickUseOutcome:
     nested 无懈可击 chain, if any. ``chosen`` is the actual target card moved
     when the effect resolved and ``chosen_area`` is the target area it came
     from; both are ``None`` when canceled or when the target had no card left
-    in hand or equipment after a nullification exchange. ``recovery`` records
+    in hand, equipment or judgment after a nullification exchange. ``recovery`` records
     the bounded owner recovery when a 白银狮子 was lost from the equipment
     zone and its owner was wounded (otherwise ``None``).
     """
@@ -931,50 +933,76 @@ def require_area_trick_target(
     if target_state is None or target == user or not target_state.alive or target_state.health <= 0:
         msg = f"{label} target must be another living player with positive health"
         raise rules.violation(msg)
-    if not state.hand(target) and not state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)):
-        msg = f"{label} target must have a card in their hand or equipment zone in this slice"
+    if not _target_has_area_card(state, target):
+        msg = f"{label} target must have a card in their hand, equipment or judgment zone"
         raise rules.violation(msg)
+
+
+def _target_has_area_card(state: GameState, target: PlayerId) -> bool:
+    return bool(
+        state.hand(target)
+        or state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target))
+        or state.cards_in(ZoneRef(ZoneKind.JUDGE, target))
+    )
 
 
 async def choose_target_area_card(
     rules: ClosedPlayRules, user: PlayerId, target: PlayerId, *, prompt: str, reason: str
 ) -> tuple[CardId, TrickCardArea] | None:
-    """Let ``user`` pick a target hand or equipment card via opaque options."""
+    """Let ``user`` pick a target hand, equipment or judgment card via options."""
 
     state = rules._state
     held = tuple(state.hand(target))
     equipped = tuple(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)))
-    if not held and not equipped:
+    judged = tuple(state.cards_in(ZoneRef(ZoneKind.JUDGE, target)))
+    if not held and not equipped and not judged:
         return None
-    options = tuple(
-        select_hidden_card_option(
-            "目标的一张暗置手牌",
-            card,
-            state=state,
-            card=card,
-            observer=user,
-            intent="choose",
+    options = (
+        tuple(
+            select_hidden_card_option(
+                "目标的一张暗置手牌",
+                card,
+                state=state,
+                card=card,
+                observer=user,
+                intent="choose",
+            )
+            for card in held
         )
-        for card in held
-    ) + tuple(
-        select_card_option(
-            f"装备区：{describe(state.cards[card])}",
-            card,
-            state=state,
-            card=card,
-            observer=user,
-            visibility="public",
-            intent="choose",
+        + tuple(
+            select_card_option(
+                f"装备区：{describe(state.cards[card])}",
+                card,
+                state=state,
+                card=card,
+                observer=user,
+                visibility="public",
+                intent="choose",
+            )
+            for card in equipped
         )
-        for card in equipped
+        + tuple(
+            select_card_option(
+                f"判定区：{describe(state.cards[card])}",
+                card,
+                state=state,
+                card=card,
+                observer=user,
+                visibility="public",
+                intent="choose",
+            )
+            for card in judged
+        )
     )
     chosen: CardId = await rules.context.choose(user, Options(prompt, options), reason=reason)
     if chosen in held and chosen in state.hand(target):
         area = TrickCardArea.HAND
     elif chosen in equipped and chosen in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)):
         area = TrickCardArea.EQUIPMENT
+    elif chosen in judged and chosen in state.cards_in(ZoneRef(ZoneKind.JUDGE, target)):
+        area = TrickCardArea.JUDGE
     else:
-        msg = "area choice no longer selects a card held by the target"
+        msg = "area choice no longer selects a card in the target's areas"
         raise rules.violation(msg)
     return chosen, area
 
@@ -989,7 +1017,7 @@ async def resolve_area_trick(
     name: str,
     gain: bool,
 ) -> AreaTrickUseOutcome:
-    """Settle one single-target hand/equipment trick inside a shared use."""
+    """Settle one single-target area trick inside a shared use."""
 
     prefix = f"standard_military.tricks/{'Snatch' if gain else 'Dismantle'}"
     with settlement.effect(target=target) as effect:
@@ -1317,7 +1345,7 @@ class AreaTargetCardRule:
             if other != player
             and target_state.alive
             and target_state.health > 0
-            and (state.hand(other) or state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, other)))
+            and _target_has_area_card(state, other)
         )
         if not targets:
             return ()
@@ -2756,8 +2784,8 @@ class TrickCardRules(ClosedPlayRules):
         ):
             msg = f"{label} target must be another living player with positive health"
             raise TrickRuleViolation(msg)
-        if not state.hand(target) and not state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)):
-            msg = f"{label} target must have a card in their hand or equipment zone in this slice"
+        if not _target_has_area_card(state, target):
+            msg = f"{label} target must have a card in their hand, equipment or judgment zone"
             raise TrickRuleViolation(msg)
 
     async def use_iron_chain(
@@ -2978,10 +3006,10 @@ class TrickCardRules(ClosedPlayRules):
     async def use_dismantle(
         self, user: PlayerId, card: CardId, target: PlayerId
     ) -> AreaTrickUseOutcome:
-        """Use 过河拆桥 to discard one target hand or equipment card.
+        """Use 过河拆桥 to discard one target hand, equipment or judgment card.
 
         The target must be another living player with positive health holding
-        at least one card in hand or in the equipment zone at commitment; no
+        at least one card in hand, equipment or judgment zone at commitment; no
         distance limit applies. After an effective outermost 无懈可击 cancels
         the trick no area choice is opened.
         """
@@ -3008,10 +3036,10 @@ class TrickCardRules(ClosedPlayRules):
     async def use_snatch(
         self, user: PlayerId, card: CardId, target: PlayerId
     ) -> AreaTrickUseOutcome:
-        """Use 顺手牵羊 to gain one target hand or equipment card at distance one.
+        """Use 顺手牵羊 to gain one target hand, equipment or judgment card at distance one.
 
         The target must be another living player with positive health holding
-        at least one card in hand or in the equipment zone at commitment, at
+        at least one card in hand, equipment or judgment zone at commitment, at
         directed distance one after supported equipped mounts.
         """
 
