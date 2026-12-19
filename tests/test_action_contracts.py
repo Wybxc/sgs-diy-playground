@@ -168,6 +168,43 @@ def test_typed_action_views_roundtrip_without_wire_migration_and_validate_fields
         )
 
 
+def test_commit_card_view_roundtrips_optional_response_context_fields() -> None:
+    view = CommitCardActionView(
+        player=int(P1),
+        name="闪",
+        operation="play",
+        material_count=1,
+        materials=(MaterialView(8, "闪", "diamond", 3, "hand"),),
+        virtual=False,
+        source_skill=None,
+        source_instance=None,
+        purpose="evade",
+        beneficiary=int(P1),
+        source_player=int(P2),
+        response_to="杀",
+    )
+
+    wire = json.loads(json.dumps(view.to_dict(), ensure_ascii=False))
+    restored = ActionView.from_dict(wire)
+
+    assert isinstance(restored, CommitCardActionView)
+    assert restored == view
+    assert restored.source_player == int(P2)
+    assert restored.response_to == "杀"
+    assert restored.typed() is restored
+    with pytest.raises(ValueError, match="extended commit-card fields require materials"):
+        CommitCardActionView(
+            player=int(P1),
+            name="闪",
+            operation="play",
+            material_count=1,
+            virtual=False,
+            source_skill=None,
+            source_instance=None,
+            source_player=int(P2),
+        )
+
+
 def test_card_projection_boundaries_reject_borrowed_or_mislabeled_visibility() -> None:
     cards = (
         Card(CardId(1), "杀", "spade", 7),

@@ -181,7 +181,7 @@ def _select_card(name: str, *, zone: str, intent: str = "discard") -> ActionView
 def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None:
     bundle = StrategyLoader().load_paths([CAO_STRATEGY_SOURCE])
 
-    assert "diy.user-design.cao-cao.strategy==1#" in bundle.version
+    assert "diy.user-design.cao-cao.strategy==2#" in bundle.version
     assert len(bundle.fingerprint) == 64
     manifest = bundle.manifest()
     assert manifest["contributions"] == [
@@ -195,7 +195,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
         {
             "general_id": "diy.user_design.cao_cao",
             "policy_id": "diy.user-design.cao-cao.recommended",
-            "version": "1",
+            "version": "2",
         }
     ]
     recommendation = bundle.recommended_policy("diy.user_design.cao_cao")
@@ -205,14 +205,13 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
     assert type(first).__name__ == "CaoCaoRecommendedPolicy"
     assert type(second).__name__ == "CaoCaoRecommendedPolicy"
     assert first is not second
-    assert (first.policy_id, first.version) == (
-        "diy.user-design.cao-cao.recommended",
-        "1",
-    )
+    assert first.policy_id == "diy.user-design.cao-cao.recommended"
+    assert first.version.startswith("2+3@")
+    assert first.version.endswith("+resource:sgs.public-resources@1")
     direct = CaoCaoRecommendedPolicy()
     assert (direct.policy_id, direct.version) == (
-        "diy.user-design.cao-cao.recommended",
-        "1",
+        first.policy_id,
+        first.version,
     )
     assert SGS_STRATEGY.name == "diy.user-design.cao-cao.strategy"
 
@@ -488,15 +487,15 @@ def test_same_general_can_swap_policies_and_cognition_never_changes_rule_legalit
     policy_versions = {tuple(sorted(set(run.trace.policies.values()))) for run in runs}
     assert len(policy_versions) == 5
     assert all(
-        version == "diy.user-design.cao-cao.recommended@1"
+        version.startswith("diy.user-design.cao-cao.recommended@2+3@")
         for version in recommended.trace.policies.values()
     )
     assert all(
-        version.startswith("cognitive-structured@2@")
+        version.startswith("cognitive-structured@3@")
         for version in generic_active.trace.policies.values()
     )
     assert all(
-        version.startswith("cognitive-structured@2@")
+        version.startswith("cognitive-structured@3@")
         for version in generic_ablated.trace.policies.values()
     )
     assert generic_active.trace.policies != generic_ablated.trace.policies

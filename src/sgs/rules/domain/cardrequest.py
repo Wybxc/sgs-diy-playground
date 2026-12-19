@@ -212,7 +212,15 @@ def _label(state: GameState, request: CardRequest, offer: _Offer) -> str:
     return f"{request.label_prefix}{rendered}（视为{offer.name}）"
 
 
-def _offer_view(state: GameState, request: CardRequest, offer: _Offer) -> CommitCardActionView:
+def _offer_view(
+    state: GameState,
+    request: CardRequest,
+    offer: _Offer,
+    *,
+    source_player: int | None = None,
+    response_to: str | None = None,
+    beneficiary: int | None = None,
+) -> CommitCardActionView:
     return CommitCardActionView(
         player=int(request.player),
         name=offer.name,
@@ -225,8 +233,51 @@ def _offer_view(state: GameState, request: CardRequest, offer: _Offer) -> Commit
         source_skill=None if offer.source_skill is None else str(offer.source_skill),
         source_instance=offer.source_instance,
         purpose=request.purpose.value,
-        beneficiary=None if request.beneficiary is None else int(request.beneficiary),
+        beneficiary=beneficiary,
+        source_player=source_player,
+        response_to=response_to,
     )
+
+
+def _public_response_context(
+    ctx: RuleContext,
+    request: CardRequest,
+) -> tuple[int | None, str | None, int | None]:
+    """Describe the publicly pending effect a response is answering.
+
+    This only enriches policy-visible action semantics; response legality
+    continues to use the existing typed ``ResponseQuery`` path.
+    """
+
+    state = ctx._engine.state
+    ledger = ctx._card_uses_ledger()
+    source_player: int | None = None
+    response_to: str | None = None
+    beneficiary = None if request.beneficiary is None else int(request.beneficiary)
+    if request.source_use is not None:
+        try:
+            source_use = ledger.use(request.source_use)
+        except ValueError:
+            source_use = None
+        if source_use is not None:
+            source_player = int(source_use.user)
+            response_to = source_use.logical.name
+    if request.source_effect is not None:
+        try:
+            effect = ledger.effect(request.source_effect)
+            effect_use = ledger.use(effect.use)
+        except ValueError:
+            effect_use = None
+        if effect_use is not None:
+            source_player = int(effect_use.user)
+            response_to = effect_use.logical.name
+            if beneficiary is None and effect.target is not None:
+                beneficiary = int(effect.target)
+    if response_to is None and request.source_card is not None:
+        physical = state.cards.get(request.source_card)
+        if physical is not None:
+            response_to = physical.name
+    return source_player, response_to, beneficiary
 
 
 def _public_actor(state: GameState, player: PlayerId) -> PublicActorState | None:
@@ -295,11 +346,19 @@ async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard 
     offers = _offers(ctx, request)
     if not offers:
         return None
+    source_player, response_to, beneficiary = _public_response_context(ctx, request)
     options = tuple(
         ChoiceOption(
             _label(state, request, offer),
             offer,
-            action=_offer_view(state, request, offer),
+            action=_offer_view(
+                state,
+                request,
+                offer,
+                source_player=source_player,
+                response_to=response_to,
+                beneficiary=beneficiary,
+            ),
         )
         for offer in offers
     )

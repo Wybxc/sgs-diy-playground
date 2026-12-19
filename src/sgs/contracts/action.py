@@ -475,7 +475,10 @@ class CommitCardActionView(ActionView):
 
     The legacy minimal shape from ``CommitCard.describe`` has no material
     detail. A response-card offer may extend it with known material faces,
-    purpose and beneficiary while preserving the same wire discriminator.
+    purpose, beneficiary, the public ``source_player`` whose pending action is
+    being answered, and ``response_to`` (that pending action's public logical
+    card name), while preserving the same wire discriminator. New causal
+    fields are optional so older minimal and extended views still parse.
     """
 
     __slots__ = (
@@ -486,7 +489,9 @@ class CommitCardActionView(ActionView):
         "operation",
         "player",
         "purpose",
+        "response_to",
         "source_instance",
+        "source_player",
         "source_skill",
         "virtual",
     )
@@ -505,6 +510,8 @@ class CommitCardActionView(ActionView):
         materials: tuple[MaterialView, ...] | None = None,
         purpose: str | None = None,
         beneficiary: int | None = None,
+        source_player: int | None = None,
+        response_to: str | None = None,
     ) -> None:
         player = _positive_int(player, "commit-card player")
         name = _nonempty_str(name, "commit-card name")
@@ -526,7 +533,16 @@ class CommitCardActionView(ActionView):
             purpose = _nonempty_str(purpose, "purpose")
         if beneficiary is not None:
             beneficiary = _positive_int(beneficiary, "beneficiary")
-        if (purpose is not None or beneficiary is not None) and materials is None:
+        if source_player is not None:
+            source_player = _positive_int(source_player, "source_player")
+        if response_to is not None:
+            response_to = _nonempty_str(response_to, "response_to")
+        if (
+            purpose is not None
+            or beneficiary is not None
+            or source_player is not None
+            or response_to is not None
+        ) and materials is None:
             raise ValueError("extended commit-card fields require materials")
         parameters: list[tuple[str, Json]] = [
             ("player", player),
@@ -547,6 +563,10 @@ class CommitCardActionView(ActionView):
             parameters.append(("purpose", purpose))
         if beneficiary is not None:
             parameters.append(("beneficiary", beneficiary))
+        if source_player is not None:
+            parameters.append(("source_player", source_player))
+        if response_to is not None:
+            parameters.append(("response_to", response_to))
         super().__init__(self.KIND, tuple(parameters))
         object.__setattr__(self, "player", player)
         object.__setattr__(self, "name", name)
@@ -558,6 +578,8 @@ class CommitCardActionView(ActionView):
         object.__setattr__(self, "source_instance", source_instance)
         object.__setattr__(self, "purpose", purpose)
         object.__setattr__(self, "beneficiary", beneficiary)
+        object.__setattr__(self, "source_player", source_player)
+        object.__setattr__(self, "response_to", response_to)
 
     @classmethod
     def _parse(cls, view: ActionView) -> CommitCardActionView:
@@ -573,7 +595,13 @@ class CommitCardActionView(ActionView):
                 "source_skill",
                 "source_instance",
             },
-            optional={"materials", "purpose", "beneficiary"},
+            optional={
+                "materials",
+                "purpose",
+                "beneficiary",
+                "source_player",
+                "response_to",
+            },
         )
         materials = _material_list(params["materials"]) if "materials" in params else None
         raw_skill = params["source_skill"]
@@ -583,6 +611,8 @@ class CommitCardActionView(ActionView):
         )
         raw_purpose = params.get("purpose")
         raw_beneficiary = params.get("beneficiary")
+        raw_source_player = params.get("source_player")
+        raw_response_to = params.get("response_to")
         return cls(
             player=_positive_int(params["player"], "commit-card player"),
             name=_nonempty_str(params["name"], "commit-card name"),
@@ -596,6 +626,12 @@ class CommitCardActionView(ActionView):
             beneficiary=None
             if raw_beneficiary is None
             else _positive_int(raw_beneficiary, "beneficiary"),
+            source_player=None
+            if raw_source_player is None
+            else _positive_int(raw_source_player, "source_player"),
+            response_to=None
+            if raw_response_to is None
+            else _nonempty_str(raw_response_to, "response_to"),
         )
 
 

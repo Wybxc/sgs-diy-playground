@@ -28,6 +28,7 @@ from ..cognition import (
     TargetValueQuery,
 )
 from ..content import StrategyBundle
+from ..valuation import DEFAULT_PUBLIC_RESOURCE_MODEL, PublicResourceModel
 from .structured import StructuredDevelopmentPolicy
 
 
@@ -111,6 +112,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         *,
         contributions: Iterable[CognitionContribution] | None = None,
         response_accept_threshold: float = 0.35,
+        resource_model: PublicResourceModel | None = DEFAULT_PUBLIC_RESOURCE_MODEL,
     ) -> None:
         if bundle is not None and contributions is not None:
             raise ValueError("pass either a strategy bundle or explicit contributions")
@@ -120,7 +122,10 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             raise ValueError("response_accept_threshold must be numeric")
         if not 0.0 <= float(response_accept_threshold) <= 1.0:
             raise ValueError("response_accept_threshold must be within [0, 1]")
+        if resource_model is not None and not isinstance(resource_model, PublicResourceModel):
+            raise TypeError("resource_model must be a PublicResourceModel or None")
         self._response_accept_threshold = float(response_accept_threshold)
+        self._resource_model = resource_model
         self._bundle = bundle
         if contributions is not None:
             items = tuple(contributions)
@@ -128,11 +133,11 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             seed = hashlib.sha256()
             for item in sorted(items, key=lambda value: value.source):
                 seed.update(f"{item.skill_id}:{item.source}".encode())
-            self._version = f"2@{seed.hexdigest()[:16]}"
+            self._version = f"3@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
         else:
             active = StrategyBundle() if bundle is None else bundle
             self._engine = CognitionEngine(active.contributions)
-            self._version = f"2@{active.fingerprint[:16]}"
+            self._version = f"3@{active.fingerprint[:16]}+resource:{self._resource_source()}"
         self._active_context: CognitionContext | None = None
         self._used_sources: set[str] = set()
         self._rationales: list[PolicyDecisionRationale] = []
@@ -148,6 +153,13 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
     @property
     def contributions(self) -> tuple[CognitionContribution, ...]:
         return self._engine.contributions
+
+    @property
+    def resource_model(self) -> PublicResourceModel | None:
+        return self._resource_model
+
+    def _resource_source(self) -> str:
+        return "none" if self._resource_model is None else self._resource_model.source
 
     @staticmethod
     def _selection_label(choice: ChoiceView, selection: Selection) -> str | None:
@@ -215,6 +227,15 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 delta += 0.35 * self._assess_score(
                     PlayerAssessmentQuery(player=target_id, dimension="growth")
                 )
+            model = self._resource_model
+            if model is not None and model.target_pressure_applies(action.name):
+                for target in action.targets:
+                    if target == action.user:
+                        continue
+                    bonus = model.target_pressure_bonus(observation, PlayerId(target))
+                    if bonus:
+                        delta += bonus
+                        self._used_sources.add(model.source)
         elif isinstance(action, CommitCardActionView):
             delta += self._assess_score(
                 CardValueQuery(
@@ -233,6 +254,16 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                     zone=action.zone,
                 )
             )
+            model = self._resource_model
+            if model is not None:
+                bonus = model.retention_bonus(
+                    observation,
+                    PlayerId(observation.observer),
+                    action,
+                )
+                if bonus:
+                    delta += bonus
+                    self._used_sources.add(model.source)
         return round(base + delta)
 
     @staticmethod
@@ -253,7 +284,15 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 return None
             actions.append(action)
         identities = {
-            (action.player, action.name, action.operation, action.purpose, action.beneficiary)
+            (
+                action.player,
+                action.name,
+                action.operation,
+                action.purpose,
+                action.beneficiary,
+                action.source_player,
+                action.response_to,
+            )
             for action in actions
         }
         if len(identities) != 1:
@@ -261,11 +300,30 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         first = actions[0]
         return ResponseLikelihoodQuery(
             responder=PlayerId(first.player),
-            source=None,
+            source=None if first.source_player is None else PlayerId(first.source_player),
             purpose=first.purpose,
             name=first.name,
             operation=first.operation,
+            beneficiary=None if first.beneficiary is None else PlayerId(first.beneficiary),
+            response_to=first.response_to,
         )
+
+    def _resource_response_preference(
+        self,
+        observation: Observation,
+        query: ResponseLikelihoodQuery,
+    ) -> bool | None:
+        model = self._resource_model
+        if model is None:
+            return None
+        if query.purpose == "nullify":
+            return model.nullify_decision(
+                observer=PlayerId(observation.observer),
+                beneficiary=query.beneficiary,
+                pending_card_name=query.response_to,
+                relationships={},
+            )
+        return None
 
     def _select(
         self,
@@ -281,6 +339,14 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 if assessment.covered and assessment.score is not None:
                     self._used_sources.update(assessment.sources)
                     if assessment.score < self._response_accept_threshold:
+                        return Selection("none")
+                    inner = self._select(observation, request, choice.children[0])
+                    return Selection("some", items=(inner,))
+                preference = self._resource_response_preference(observation, query)
+                model = self._resource_model
+                if preference is not None and model is not None:
+                    self._used_sources.add(model.source)
+                    if not preference:
                         return Selection("none")
                     inner = self._select(observation, request, choice.children[0])
                     return Selection("some", items=(inner,))
@@ -302,6 +368,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             fallback: str | None = "legal_completion"
         elif (
             choice.kind == "optional"
+            and not self._used_sources
             and request.context.reason.endswith("/nullify")
             and selection.kind == "none"
         ):

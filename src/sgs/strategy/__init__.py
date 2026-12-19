@@ -47,9 +47,14 @@ from .relations import (
     assess_relationships,
     standard_identity_relation,
 )
+from .valuation import (
+    DEFAULT_PUBLIC_RESOURCE_MODEL,
+    PublicResourceModel,
+)
 
 __all__ = [
     "DEFAULT_PUBLIC_BEHAVIOR_MODELS",
+    "DEFAULT_PUBLIC_RESOURCE_MODEL",
     "PUBLIC_LORD_HOSTILITY_MODEL",
     "PUBLIC_LORD_SUPPORT_MODEL",
     "STANDARD_EIGHT_PLAYER_ROLES",
@@ -71,6 +76,7 @@ __all__ = [
     "PolicyDecisionRationale",
     "PolicyTelemetry",
     "PublicBehaviorModel",
+    "PublicResourceModel",
     "RecommendedPolicy",
     "RelationshipAssessment",
     "ResponseLikelihoodQuery",

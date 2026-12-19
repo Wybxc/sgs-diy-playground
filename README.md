@@ -12,7 +12,7 @@
 | --- | --- |
 | 规则 SDK | 声明技能、触发条件、主动技、视为牌、规则修正及动态技能；使用类型化领域效果描述完整结算 |
 | 规则解释器 | 统一的 one-shot Effect Driver；处理嵌套结算、授权、材料提交、作用域及终局控制 |
-| 策略 | uniform/structured 对照基线；仅消费合法 Observation 的联合身份信念与阵营关系估计、独立版本化技能认知、推荐策略及覆盖率/理由记录 |
+| 策略 | uniform/structured 对照基线；仅消费合法 Observation 的联合身份信念与阵营关系估计、独立版本化技能认知、可替换公开资源估值（响应容量、目标压力、保留与救援/无懈关系判断）、推荐策略及覆盖率/理由记录 |
 | 模拟与轨迹 | 固定种子和内容版本的开发对局、批量运行、状态与事件记录、确定性重放 |
 | 实验与诊断 | 已保存语义轨迹的只读 Trace-first 报告：身份/座次胜率、技能漏斗、资源流、目标/响应代理、复杂度及原始事件定位；支持外部追加指标 |
 
@@ -44,7 +44,7 @@ uv run python experiments/run_strategy_comparison.py
 ```
 
 开发运行明确标记为 `development-not-admitted`。胜者终局、平局终局、预算截断、非法策略和运行失败分别记录；截断或失败不计为胜负，平局单独统计。
-上述对照实验还会落盘 `experiments/results/strategy_comparison/report.json` 与 `summary.md`（含身份信念变体、技能漏斗、配对差异、逐决策策略来源与轨迹定位样例及 seed 1 重放），结果只验证策略与实验工具，不代表正式强度结论。
+上述对照实验还会落盘 `experiments/results/strategy_comparison/report.json` 与 `summary.md`（含身份信念变体、资源估值消融、技能漏斗、配对差异、逐决策策略来源与轨迹定位样例及 seed 1 重放），结果只验证策略与实验工具，不代表正式强度结论。
 
 ```sh
 # 查询正式实验准入状态：未冻结或缺乏覆盖证据时预期返回 blocked

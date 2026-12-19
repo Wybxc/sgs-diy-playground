@@ -69,8 +69,11 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         ),
         PolicyVariant(
             "ablated",
-            lambda _game_id, _player, _seed: CognitiveStructuredPolicy(ablated),
-            strategy_manifest=ablated.manifest(),
+            lambda _game_id, _player, _seed: CognitiveStructuredPolicy(
+                ablated,
+                resource_model=None,
+            ),
+            strategy_manifest={**ablated.manifest(), "public_resource_model": None},
         ),
         PolicyVariant(
             "belief",
@@ -119,7 +122,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         "structured-development@1"
     ]
     assert report["variants"]["cognitive"]["policy_versions_observed"][0].startswith(
-        "cognitive-structured@2@"
+        "cognitive-structured@3@"
     )
     assert report["variants"]["cognitive"]["strategy_manifest"]["contributions"]
     assert report["variants"]["ablated"]["strategy_manifest"]["contributions"] == []
@@ -128,7 +131,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         != report["variants"]["ablated"]["policy_versions_observed"]
     )
     assert report["variants"]["belief"]["policy_versions_observed"][0].startswith(
-        "belief-structured@2+2@"
+        "belief-structured@3+3@"
     )
     assert (
         report["variants"]["belief"]["policy_versions_observed"]

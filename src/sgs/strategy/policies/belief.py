@@ -14,10 +14,11 @@ from ..behavior import (
     DEFAULT_PUBLIC_BEHAVIOR_MODELS,
     PublicBehaviorModel,
 )
-from ..cognition import CognitionContribution
+from ..cognition import CognitionContribution, ResponseLikelihoodQuery
 from ..content import StrategyBundle
 from ..identity import IdentityBelief, IdentityEvidence
 from ..relations import RelationshipAssessment, assess_relationships
+from ..valuation import DEFAULT_PUBLIC_RESOURCE_MODEL, PublicResourceModel
 from .cognitive import CognitiveStructuredPolicy
 
 
@@ -39,8 +40,13 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
         contributions: Iterable[CognitionContribution] | None = None,
         identity_weight: float = 18.0,
         behavior_models: Iterable[PublicBehaviorModel] | None = None,
+        resource_model: PublicResourceModel | None = DEFAULT_PUBLIC_RESOURCE_MODEL,
     ) -> None:
-        super().__init__(bundle, contributions=contributions)
+        super().__init__(
+            bundle,
+            contributions=contributions,
+            resource_model=resource_model,
+        )
         if isinstance(identity_weight, bool) or not isinstance(identity_weight, (int, float)):
             raise ValueError("identity_weight must be numeric")
         if identity_weight < 0:
@@ -65,7 +71,7 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
     def version(self) -> str:
         seed = "|".join(sorted(model.source for model in self._behavior_models))
         digest = hashlib.sha256(seed.encode("utf-8")).hexdigest()[:12]
-        return f"2+{super().version}+behavior:{digest}"
+        return f"3+{super().version}+behavior:{digest}"
 
     @property
     def behavior_models(self) -> tuple[PublicBehaviorModel, ...]:
@@ -138,6 +144,31 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
                     self._used_sources.add(f"identity-evidence:{applied.evidence.source}")
                 delta += self._identity_weight * relationship.hostility_score
         return round(base + delta)
+
+    def _resource_response_preference(
+        self,
+        observation: Observation,
+        query: ResponseLikelihoodQuery,
+    ) -> bool | None:
+        model = self._resource_model
+        if model is None:
+            return None
+        if query.purpose == "dying_rescue":
+            if query.beneficiary is None:
+                return None
+            return model.rescue_decision(
+                observer=PlayerId(observation.observer),
+                beneficiary=query.beneficiary,
+                relationships=self._current_relationships,
+            )
+        if query.purpose == "nullify":
+            return model.nullify_decision(
+                observer=PlayerId(observation.observer),
+                beneficiary=query.beneficiary,
+                pending_card_name=query.response_to,
+                relationships=self._current_relationships,
+            )
+        return None
 
 
 __all__ = ["BeliefStructuredPolicy"]

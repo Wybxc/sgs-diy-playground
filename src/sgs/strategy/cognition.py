@@ -94,18 +94,29 @@ class PlayerAssessmentQuery:
 
 @dataclass(frozen=True, slots=True)
 class ResponseLikelihoodQuery:
-    """Estimate whether a public responder is likely to answer an action."""
+    """Estimate whether a public responder is likely to answer an action.
+
+    ``source`` and ``response_to`` identify the public pending action being
+    answered, while ``beneficiary`` is the player protected or affected by the
+    response. All fields come from typed public action semantics rather than
+    localized prompt text.
+    """
 
     responder: PlayerId
     source: PlayerId | None
     purpose: str | None
     name: str | None
     operation: str | None
+    beneficiary: PlayerId | None = None
+    response_to: str | None = None
 
     def involved_players(self) -> tuple[PlayerId, ...]:
-        if self.source is None:
-            return (self.responder,)
-        return tuple(dict.fromkeys((self.responder, self.source)))
+        players: list[PlayerId] = [self.responder]
+        if self.source is not None:
+            players.append(self.source)
+        if self.beneficiary is not None:
+            players.append(self.beneficiary)
+        return tuple(dict.fromkeys(players))
 
 
 @dataclass(frozen=True, slots=True)

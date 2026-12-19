@@ -21,6 +21,7 @@ from sgs.strategy.cognition import (
 )
 from sgs.strategy.content import RecommendedPolicy, StrategyPackage
 from sgs.strategy.policies.cognitive import CognitiveStructuredPolicy
+from sgs.strategy.valuation import DEFAULT_PUBLIC_RESOURCE_MODEL
 
 _SLASH = "杀"
 
@@ -93,11 +94,14 @@ class CaoCaoRecommendedPolicy(CognitiveStructuredPolicy):
     policy_id = "diy.user-design.cao-cao.recommended"
 
     def __init__(self) -> None:
-        super().__init__(contributions=(MOU_CI_COGNITION,))
+        super().__init__(
+            contributions=(MOU_CI_COGNITION,),
+            resource_model=DEFAULT_PUBLIC_RESOURCE_MODEL,
+        )
 
     @property
     def version(self) -> str:
-        return "1"
+        return f"2+{super().version}"
 
     def _action_score(self, observation: Observation, action: ActionView) -> int:
         base = super()._action_score(observation, action)
@@ -122,13 +126,13 @@ class CaoCaoRecommendedPolicy(CognitiveStructuredPolicy):
 
 SGS_STRATEGY = StrategyPackage(
     name="diy.user-design.cao-cao.strategy",
-    version="1",
+    version="2",
     cognition=(MOU_CI_COGNITION,),
     recommended_policies=(
         RecommendedPolicy(
             general_id=CaoCao.id,
             policy_id=CaoCaoRecommendedPolicy.policy_id,
-            version="1",
+            version="2",
             factory=CaoCaoRecommendedPolicy,
         ),
     ),

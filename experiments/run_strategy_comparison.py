@@ -31,6 +31,7 @@ from sgs.simulation.production import (
 )
 from sgs.strategy.content import StrategyBundle, StrategyLoader, seat_policy_factory
 from sgs.strategy.policies import BeliefStructuredPolicy, CognitiveStructuredPolicy
+from sgs.strategy.valuation import DEFAULT_PUBLIC_RESOURCE_MODEL
 
 ROOT = Path(__file__).resolve().parents[1]
 CAO_SOURCE = ROOT / "experiments" / "original_designs" / "cao_cao.py"
@@ -80,15 +81,36 @@ def build_report(
         ),
         PolicyVariant(
             "cognitive_no_cognition",
-            lambda _game_id, _player, _seed: CognitiveStructuredPolicy(ablated),
-            description="same cognitive policy with contributions removed as ablation",
-            strategy_manifest=ablated.manifest(),
+            lambda _game_id, _player, _seed: CognitiveStructuredPolicy(
+                ablated,
+                resource_model=None,
+            ),
+            description=(
+                "same cognitive policy with both authored cognition and public resource "
+                "heuristics removed as ablation"
+            ),
+            strategy_manifest={**ablated.manifest(), "public_resource_model": None},
+        ),
+        PolicyVariant(
+            "cognitive_without_resource",
+            lambda _game_id, _player, _seed: CognitiveStructuredPolicy(
+                bundle,
+                resource_model=None,
+            ),
+            description="authored public skill cognition without public resource valuation",
+            strategy_manifest={**bundle.manifest(), "public_resource_model": None},
         ),
         PolicyVariant(
             "cognitive_with_cognition",
             lambda _game_id, _player, _seed: CognitiveStructuredPolicy(bundle),
-            description="generic structured policy consuming public skill cognition",
-            strategy_manifest=bundle.manifest(),
+            description=(
+                "generic structured policy consuming public skill cognition and "
+                "versioned public resource heuristics"
+            ),
+            strategy_manifest={
+                **bundle.manifest(),
+                "public_resource_model": DEFAULT_PUBLIC_RESOURCE_MODEL.manifest(),
+            },
         ),
         PolicyVariant(
             "belief_no_behavior",
@@ -104,6 +126,7 @@ def build_report(
                 "identity_model": "exact-joint-beliefs@1",
                 "relationship_model": "standard-victory-side@1",
                 "behavior_models": [],
+                "public_resource_model": DEFAULT_PUBLIC_RESOURCE_MODEL.manifest(),
             },
         ),
         PolicyVariant(
@@ -120,6 +143,7 @@ def build_report(
                 "behavior_models": [
                     model.manifest() for model in BeliefStructuredPolicy().behavior_models
                 ],
+                "public_resource_model": DEFAULT_PUBLIC_RESOURCE_MODEL.manifest(),
             },
         ),
         PolicyVariant(
@@ -130,7 +154,10 @@ def build_report(
                 fallback=structured_policy_factory,
             ),
             description="author-recommended general policy bound by stable general id",
-            strategy_manifest=bundle.manifest(),
+            strategy_manifest={
+                **bundle.manifest(),
+                "public_resource_model": DEFAULT_PUBLIC_RESOURCE_MODEL.manifest(),
+            },
         ),
     )
     spec = PolicyExperimentSpec(
