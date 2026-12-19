@@ -15,13 +15,13 @@
 | --- | --- | ---: | ---: | ---: | --- | ---: | ---: | --- |
 | uniform | uniform@1 | 8 | 0 | 0 | 795/0 | 不可用 | 不可用 | {} |
 | structured | structured-development@1 | 8 | 0 | 0 | 1367/0 | 不可用 | 不可用 | {} |
-| cognitive_no_cognition | cognitive-structured@6@363ebad171be7751+resource:none | 8 | 0 | 0 | 1367/0 | 0.000 | 1.000 | {'baseline_nullify_decline': 440, 'no_cognitive_contribution': 927} |
-| cognitive_without_resource | cognitive-structured@6@8828499ebeeae068+resource:none | 8 | 0 | 0 | 1390/0 | 0.267 | 0.733 | {'baseline_nullify_decline': 497, 'no_cognitive_contribution': 522} |
-| cognitive_with_cognition | cognitive-structured@6@8828499ebeeae068+resource:sgs.public-resources@1 | 8 | 0 | 0 | 1053/0 | 0.364 | 0.636 | {'baseline_nullify_decline': 227, 'no_cognitive_contribution': 443} |
-| belief_no_behavior | belief-structured@7+6@8828499ebeeae068+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1 | 8 | 0 | 0 | 581/0 | 0.485 | 0.515 | {'baseline_nullify_decline': 43, 'no_cognitive_contribution': 256} |
-| belief_no_threat | belief-structured@7+6@8828499ebeeae068+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none | 8 | 0 | 0 | 577/0 | 0.477 | 0.523 | {'baseline_nullify_decline': 46, 'no_cognitive_contribution': 256} |
-| belief_with_cognition | belief-structured@7+6@8828499ebeeae068+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1 | 8 | 0 | 0 | 595/0 | 0.482 | 0.518 | {'baseline_nullify_decline': 46, 'no_cognitive_contribution': 262} |
-| recommended_cao_cao | diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:8828499ebeea | 8 | 0 | 0 | 1053/0 | 0.364 | 0.636 | {'baseline_nullify_decline': 227, 'no_cognitive_contribution': 443} |
+| cognitive_no_cognition | cognitive-structured@6@2f04186a6ed20821+resource:none | 8 | 0 | 0 | 1367/0 | 0.000 | 1.000 | {'baseline_nullify_decline': 440, 'no_cognitive_contribution': 927} |
+| cognitive_without_resource | cognitive-structured@6@c49aa2e9ab622e90+resource:none | 8 | 0 | 0 | 1390/0 | 0.267 | 0.733 | {'baseline_nullify_decline': 497, 'no_cognitive_contribution': 522} |
+| cognitive_with_cognition | cognitive-structured@6@c49aa2e9ab622e90+resource:sgs.public-resources@1 | 8 | 0 | 0 | 1053/0 | 0.364 | 0.636 | {'baseline_nullify_decline': 227, 'no_cognitive_contribution': 443} |
+| belief_no_behavior | belief-structured@7+6@c49aa2e9ab622e90+resource:sgs.public-resources@1+behavior:e3b0c44298fc+threat:sgs.public-threat@1 | 8 | 0 | 0 | 581/0 | 0.485 | 0.515 | {'baseline_nullify_decline': 43, 'no_cognitive_contribution': 256} |
+| belief_no_threat | belief-structured@7+6@c49aa2e9ab622e90+resource:sgs.public-resources@1+behavior:818361e30e17+threat:none | 8 | 0 | 0 | 577/0 | 0.477 | 0.523 | {'baseline_nullify_decline': 46, 'no_cognitive_contribution': 256} |
+| belief_with_cognition | belief-structured@7+6@c49aa2e9ab622e90+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1 | 8 | 0 | 0 | 595/0 | 0.482 | 0.518 | {'baseline_nullify_decline': 46, 'no_cognitive_contribution': 262} |
+| recommended_cao_cao | diy.user-design.cao-cao.recommended@2+6@1781f24b9bc88cca+resource:sgs.public-resources@1+bundle:c49aa2e9ab62 | 8 | 0 | 0 | 1053/0 | 0.364 | 0.636 | {'baseline_nullify_decline': 227, 'no_cognitive_contribution': 443} |
 
 ## 策略决策理由与证据定位
 
@@ -103,7 +103,7 @@
 | --- | --- | --- | --- | ---: | --- | --- |
 | `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1`, `sgs.public-threat@1` | 无 | 164 | 164/11.488 | 使用「杀」♠8 → 曹操×5；谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×5；使用「兵粮寸断」♠10 → 曹操×4 |
 | `standard_military.play_action` | False | 无 | no_cognitive_contribution | 115 | 58/33.707 | 结束出牌×57；使用「寒冰剑」♠2×5；使用「酒」♣9×5 |
-| `standard_military.tricks/nullify` | True | `sgs.public-resources@1` | 无 | 58 | 1/0.000 | 使用「无懈可击」♠K×4；使用「无懈可击」♣Q×4；使用「无懈可击」♣K×3 |
+| `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1` | 无 | 58 | 1/0.000 | 使用「无懈可击」♠K×4；使用「无懈可击」♣Q×4；使用「无懈可击」♣K×3 |
 | `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 43 | 0/不可用 | — |
 | `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 34 | 13/0.000 | 打出「杀」♣7×3；打出「杀」♣J×3；打出「杀」♣5×2 |
 | `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 26 | 11/0.000 | 打出「闪」♥8×4；打出「闪」♦J×4；打出「闪」♥2×3 |
@@ -115,7 +115,7 @@
 - 策略轨迹定位样例：
   - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@1`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
     - 策略评估：`PlayerAssessmentQuery`←`diy.user_design.cao_cao.mou_ci.cognition@1` 评分 0.800（置信 0.550）：谋刺可见但当前没有公开装备材料，保留较低的潜在威胁估计。
-  - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `sgs.public-resources@1`；fallback 无；响应门槛：资源偏好 → 拒绝。
+  - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1`；fallback 无；响应门槛：资源偏好 → 拒绝。
   - 种子 `1`，玩家 1，decision `4`，seq `224`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
 
 ### `belief_no_threat`
@@ -126,7 +126,7 @@
 | --- | --- | --- | --- | ---: | --- | --- |
 | `standard_military.play_action` | False | 无 | no_cognitive_contribution | 116 | 57/34.561 | 结束出牌×59；使用「寒冰剑」♠2×5；使用「酒」♣9×5 |
 | `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1` | 无 | 94 | 94/10.096 | 谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×4；使用「杀」♠8 → 曹操×3；使用「杀」♣9 → 曹操×3 |
-| `standard_military.tricks/nullify` | True | `sgs.public-resources@1` | 无 | 58 | 1/0.000 | 使用「无懈可击」♠K×4；使用「无懈可击」♣Q×4；使用「无懈可击」♣K×3 |
+| `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1` | 无 | 51 | 0/不可用 | 使用「无懈可击」♠K×4；使用「无懈可击」♣K×3；使用「无懈可击」♣Q×3 |
 | `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1`, `identity-relations@1`, `sgs.public-resources@1` | 无 | 47 | 47/11.404 | 使用「兵粮寸断」♠10 → 曹操×3；使用「决斗」♦A → 曹操×3；谋刺：将「古锭刀」♠A当【杀】使用 → 曹操×3 |
 | `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 46 | 0/不可用 | — |
 | `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 34 | 13/0.000 | 打出「杀」♣7×3；打出「杀」♣J×3；打出「杀」♣5×2 |
@@ -138,7 +138,7 @@
 - 策略轨迹定位样例：
   - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`；fallback 无；策略评分 选中 81 / 次优 81，边际 0（比较 11 项）。
     - 策略评估：`PlayerAssessmentQuery`←`diy.user_design.cao_cao.mou_ci.cognition@1` 评分 0.800（置信 0.550）：谋刺可见但当前没有公开装备材料，保留较低的潜在威胁估计。
-  - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `sgs.public-resources@1`；fallback 无；响应门槛：资源偏好 → 拒绝。
+  - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1`；fallback 无；响应门槛：资源偏好 → 拒绝。
   - 种子 `1`，玩家 1，decision `4`，seq `224`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
 
 ### `belief_with_cognition`
@@ -149,8 +149,8 @@
 | --- | --- | --- | --- | ---: | --- | --- |
 | `standard_military.play_action` | False | 无 | no_cognitive_contribution | 118 | 60/35.583 | 结束出牌×58；使用「寒冰剑」♠2×5；使用「酒」♣9×5 |
 | `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1`, `sgs.public-threat@1` | 无 | 96 | 96/10.885 | 使用「杀」♠8 → 曹操×4；谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×4；使用「杀」♣9 → 曹操×3 |
-| `standard_military.tricks/nullify` | True | `sgs.public-resources@1` | 无 | 58 | 1/0.000 | 使用「无懈可击」♠K×4；使用「无懈可击」♣Q×4；使用「无懈可击」♣K×3 |
 | `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1`, `identity-relations@1`, `sgs.public-resources@1`, `sgs.public-threat@1` | 无 | 52 | 52/13.731 | 使用「兵粮寸断」♠10 → 曹操×3；使用「决斗」♦A → 曹操×3；谋刺：将「古锭刀」♠A当【杀】使用 → 曹操×3 |
+| `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1` | 无 | 51 | 0/不可用 | 使用「无懈可击」♠K×4；使用「无懈可击」♣K×3；使用「无懈可击」♣Q×3 |
 | `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 46 | 0/不可用 | — |
 | `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 34 | 13/0.000 | 打出「杀」♣7×3；打出「杀」♣J×3；打出「杀」♣5×2 |
 | `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 26 | 9/0.000 | 打出「闪」♦J×5；打出「闪」♦7×4；打出「闪」♥8×3 |
@@ -161,7 +161,7 @@
 - 策略轨迹定位样例：
   - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@1`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
     - 策略评估：`PlayerAssessmentQuery`←`diy.user_design.cao_cao.mou_ci.cognition@1` 评分 0.800（置信 0.550）：谋刺可见但当前没有公开装备材料，保留较低的潜在威胁估计。
-  - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `sgs.public-resources@1`；fallback 无；响应门槛：资源偏好 → 拒绝。
+  - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1`；fallback 无；响应门槛：资源偏好 → 拒绝。
   - 种子 `1`，玩家 1，decision `4`，seq `224`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
 
 ### `recommended_cao_cao`

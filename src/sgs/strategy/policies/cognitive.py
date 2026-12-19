@@ -461,7 +461,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                         accepted=bool(preference),
                         score=None,
                         threshold=None,
-                        sources=(model.source,),
+                        sources=tuple(sorted(self._used_sources)),
                     )
                     if not preference:
                         return Selection("none")

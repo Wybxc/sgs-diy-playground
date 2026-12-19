@@ -398,12 +398,16 @@ def test_production_rescue_uses_public_identity_relation_and_falls_back_without_
     assert ally_rationale.context == "standard_military.basic/dying_rescue"
     assert ally_rationale.selected_kind == "some"
     assert ally_rationale.covered
-    assert ally_rationale.sources == (DEFAULT_PUBLIC_RESOURCE_MODEL.source,)
+    assert ally_rationale.sources == (
+        "identity-belief@1",
+        "identity-relations@1",
+        DEFAULT_PUBLIC_RESOURCE_MODEL.source,
+    )
     assert ally_rationale.fallback is None
     assert ally_rationale.response_gate is not None
     assert ally_rationale.response_gate.mode == "resource_preference"
     assert ally_rationale.response_gate.accepted is True
-    assert ally_rationale.response_gate.sources == (DEFAULT_PUBLIC_RESOURCE_MODEL.source,)
+    assert ally_rationale.response_gate.sources == ally_rationale.sources
 
     enemy_policy = BeliefStructuredPolicy()
     enemy_runtime, enemy_rules, _enemy_recorder, _enemy_ids = _identity_runtime_with_policies(
@@ -422,10 +426,15 @@ def test_production_rescue_uses_public_identity_relation_and_falls_back_without_
     enemy_rationale = enemy_policy.telemetry.decisions[-1]
     assert enemy_rationale.selected_kind == "none"
     assert enemy_rationale.covered
-    assert enemy_rationale.sources == (DEFAULT_PUBLIC_RESOURCE_MODEL.source,)
+    assert enemy_rationale.sources == (
+        "identity-belief@1",
+        "identity-relations@1",
+        DEFAULT_PUBLIC_RESOURCE_MODEL.source,
+    )
     assert enemy_rationale.response_gate is not None
     assert enemy_rationale.response_gate.mode == "resource_preference"
     assert enemy_rationale.response_gate.accepted is False
+    assert enemy_rationale.response_gate.sources == enemy_rationale.sources
 
     fallback_policy = BeliefStructuredPolicy(resource_model=None)
     fallback_runtime, fallback_rules, _fallback_recorder, _fallback_ids = (
@@ -487,7 +496,13 @@ def test_production_nullification_uses_beneficiary_relation_and_typed_response_c
     refused_rationale = refused_policy.telemetry.decisions[-1]
     assert refused_rationale.selected_kind == "none"
     assert refused_rationale.covered
-    assert refused_rationale.sources == (DEFAULT_PUBLIC_RESOURCE_MODEL.source,)
+    assert refused_rationale.sources == (
+        "identity-belief@1",
+        "identity-relations@1",
+        DEFAULT_PUBLIC_RESOURCE_MODEL.source,
+    )
+    assert refused_rationale.response_gate is not None
+    assert refused_rationale.response_gate.sources == refused_rationale.sources
     [refused_action] = _nullification_actions(refused_recorder, P4)
     assert refused_action.purpose == "nullify"
     assert refused_action.source_player == int(P2)
@@ -515,7 +530,13 @@ def test_production_nullification_uses_beneficiary_relation_and_typed_response_c
     accepted_rationale = accepted_policy.telemetry.decisions[-1]
     assert accepted_rationale.selected_kind == "some"
     assert accepted_rationale.covered
-    assert accepted_rationale.sources == (DEFAULT_PUBLIC_RESOURCE_MODEL.source,)
+    assert accepted_rationale.sources == (
+        "identity-belief@1",
+        "identity-relations@1",
+        DEFAULT_PUBLIC_RESOURCE_MODEL.source,
+    )
+    assert accepted_rationale.response_gate is not None
+    assert accepted_rationale.response_gate.sources == accepted_rationale.sources
     [accepted_action] = _nullification_actions(accepted_recorder, P4)
     assert accepted_action.source_player == int(P2)
     assert accepted_action.response_to == DISMANTLE

@@ -157,10 +157,7 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
                 threat_model=self._threat_model,
             )
             if relation_score:
-                self._used_sources.add("identity-belief@1")
-                self._used_sources.add("identity-relations@1")
-                for applied in self._current_belief.evidence if self._current_belief else ():
-                    self._used_sources.add(f"identity-evidence:{applied.evidence.source}")
+                self._record_identity_sources()
                 if self._threat_model is not None:
                     self._used_sources.add(self._threat_model.source)
                 delta += self._identity_weight * relation_score
@@ -176,6 +173,12 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
                 self._used_sources.add(self._threat_model.source)
         return round(base + delta)
 
+    def _record_identity_sources(self) -> None:
+        self._used_sources.add("identity-belief@1")
+        self._used_sources.add("identity-relations@1")
+        for applied in self._current_belief.evidence if self._current_belief else ():
+            self._used_sources.add(f"identity-evidence:{applied.evidence.source}")
+
     def _resource_response_preference(
         self,
         observation: Observation,
@@ -187,18 +190,24 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
         if query.purpose == "dying_rescue":
             if query.beneficiary is None:
                 return None
-            return model.rescue_decision(
+            decision = model.rescue_decision(
                 observer=PlayerId(observation.observer),
                 beneficiary=query.beneficiary,
                 relationships=self._current_relationships,
             )
+            if decision is not None and self._current_relationships:
+                self._record_identity_sources()
+            return decision
         if query.purpose == "nullify":
-            return model.nullify_decision(
+            decision = model.nullify_decision(
                 observer=PlayerId(observation.observer),
                 beneficiary=query.beneficiary,
                 pending_card_name=query.response_to,
                 relationships=self._current_relationships,
             )
+            if decision is not None and self._current_relationships:
+                self._record_identity_sources()
+            return decision
         return None
 
 

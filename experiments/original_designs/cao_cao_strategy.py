@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from experiments.original_designs.cao_cao import MOU_CI, CaoCao
 from sgs.contracts.action import ActionView, SelectCardActionView, UseCardActionView
-from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import Observation
 from sgs.strategy.cognition import (
     CardValueQuery,
@@ -105,8 +104,11 @@ class CaoCaoRecommendedPolicy(CognitiveStructuredPolicy):
 
     def _action_score(self, observation: Observation, action: ActionView) -> int:
         base = super()._action_score(observation, action)
-        context = self._active_context
-        if context is None or not context.has_visible_skill(PlayerId(observation.observer), MOU_CI):
+        observer = next(
+            (view for view in observation.players if view.id == observation.observer),
+            None,
+        )
+        if observer is None or str(MOU_CI) not in observer.skills:
             return base
         if (
             isinstance(action, UseCardActionView)

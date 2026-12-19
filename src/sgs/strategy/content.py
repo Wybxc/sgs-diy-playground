@@ -93,6 +93,19 @@ class RecommendedPolicy:
         if not callable(getattr(policy, "decide", None)):
             msg = f"recommended policy {self.policy_id} factory returned an invalid policy"
             raise TypeError(msg)
+        policy_id = getattr(policy, "policy_id", None)
+        if policy_id != self.policy_id:
+            msg = f"recommended policy {self.policy_id!r} factory returned policy_id {policy_id!r}"
+            raise StrategyContentError(msg)
+        version = getattr(policy, "version", None)
+        if not isinstance(version, str) or not (
+            version == self.version or version.startswith(f"{self.version}+")
+        ):
+            msg = (
+                f"recommended policy {self.policy_id!r} version {self.version!r} "
+                f"does not match factory version {version!r}"
+            )
+            raise StrategyContentError(msg)
         return policy
 
 

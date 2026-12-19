@@ -41,6 +41,7 @@ from sgs.strategy.cognition import (
     PlayerAssessmentQuery,
 )
 from sgs.strategy.content import (
+    RecommendedPolicy,
     StrategyBundle,
     StrategyContentError,
     StrategyLoader,
@@ -574,3 +575,23 @@ def test_strategy_registry_rejects_duplicates_and_missing_entrypoint(tmp_path: P
     bad.write_text("SGS_EXTENSION = None\n", encoding="utf-8")
     with pytest.raises(StrategyLoadError, match="SGS_STRATEGY"):
         StrategyLoader().load_source(bad)
+
+
+def test_recommended_policy_metadata_must_match_factory_result() -> None:
+    wrong_id = RecommendedPolicy(
+        general_id="test.general",
+        policy_id="expected-policy",
+        version="1",
+        factory=lambda: uniform_policy_factory("test-game", P1, 1),
+    )
+    with pytest.raises(StrategyContentError, match="policy_id"):
+        wrong_id.create()
+
+    wrong_version = RecommendedPolicy(
+        general_id="test.general",
+        policy_id="uniform",
+        version="2",
+        factory=lambda: uniform_policy_factory("test-game", P1, 1),
+    )
+    with pytest.raises(StrategyContentError, match="does not match factory version"):
+        wrong_version.create()
