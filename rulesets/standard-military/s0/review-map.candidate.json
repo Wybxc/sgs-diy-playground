@@ -696,10 +696,29 @@
       ]
     },
     {
+      "id": "review.skill-mark-departure-cleanup",
+      "obligation": "timing:death-and-terminal",
+      "constraint": "At leave-field cleanup, after death-time windows and before non-self rewards/penalties, the system clears both the dead character's own marks and every mark other characters gained from activating that dead character's skills; marks unrelated to the dead character (for example living players' chained status) are not wholesale cleared.",
+      "source_locator": "bahamut-2018.3-16 sn=118 O 離場前Ⅰc（弃其所有标记和所有角色因发动其技能获得的所有标记）",
+      "implementation": [
+        "sgs.rules.domain.dying:die",
+        "sgs.engine.runtime:GameRuntime.set_mark"
+      ],
+      "evidence_tests": [
+        "tests/test_rule_chain_semantics.py::test_nonterminal_death_clears_dead_players_marks_but_keeps_living_marks"
+      ],
+      "status": "implementation_missing",
+      "note": "The baseline locator now establishes that leave-field mark cleanup covers two sets: the dead character's own marks and marks on other characters granted by activating that dead character's skills. Production die cleanup currently clears only marks owned by the dead player. Engine marks carry no grant source/owner attribution, and the author mark API is not present outside concurrent WIP, so the second set cannot be identified or safely removed; existing chain tests intentionally keep unrelated living marks. This is recorded as an implementation gap rather than silently treating own-mark cleanup as complete.",
+      "remaining": [
+        "Add generic mark provenance (source player/skill or grant instance) through the domain author API before implementing source-attributed leave-field cleanup, without conflating chain/card-usage state with skill-granted marks.",
+        "Formal death-time/death-after skill windows that receive the same attribution remain unimplemented."
+      ]
+    },
+    {
       "id": "review.death-terminal",
       "obligation": "timing:death-and-terminal",
       "constraint": "On death, identity confirmation and immediate victory check occur before death-time skills, leave-field cleanup and rewards/penalties. Terminal victory stops all further settlement. On nonterminal death, leave-field card and mark cleanup precede non-self identity rewards/penalties, which finish before the shared post-cleanup death event and resumed outer damage.after.",
-      "source_locator": "bahamut-2018.3-16 sn=118 O 確認身份前／死亡時／離場前／死亡後；sn=112 插入結算",
+      "source_locator": "bahamut-2018.3-16 sn=118 O 確認身份前／死亡時／離場前Ⅰc／死亡後；sn=112 插入結算",
       "implementation": [
         "sgs.rules.standard_military.identity:confirm_identity_death",
         "sgs.rules.standard_military.identity:settle_identity_death",
@@ -721,7 +740,7 @@
       "note": "Previously rewards/penalties ran before victory, dead cards were discarded before terminal detection, damage.after could follow a terminal identity victory, and nonterminal identity consequences ran only after the shared death event. The death gate marks the target dead and checks identity/victory before cleanup, skips cleanup/rewards/death/damage.after on terminal victory, and on the continuing path performs card/mark cleanup, identity consequences and identity.death_settled before the shared death event and resumed damage.after. Nested events during cleanup or identity consequences are rechecked for terminal closure, stopping remaining marks/records/death events and outer damage resumption. As required by sn=118 O, a death flow entered with positive health first records a change to zero health before departure cleanup.",
       "remaining": [
         "Death-time and death-after skill windows are still represented only by the low-level death event after cleanup; formal skill windows are unimplemented.",
-        "Marks granted to other players by a dead player's skills are not yet source-attributed for cleanup.",
+        "Marks granted to other players by a dead player's skills are not yet source-attributed for cleanup; see review.skill-mark-departure-cleanup for the exact sn=118 O 離場前Ⅰc obligation.",
         "Official draw terminal for an exhausted draw+discard pool remains unimplemented."
       ]
     },
@@ -1182,7 +1201,7 @@
   "open_issues": [
     "Formal draw-game terminal for insufficient draw+discard piles is unimplemented; affected operations fail closed with RuleViolation.",
     "Formal death-time and death-after skill windows are not modeled; the low-level death event currently follows shared cleanup.",
-    "Dead owners are excluded from shared triggers, but their stored grants/counters are not removed or source-attributed at leave-field cleanup.",
+    "Dead owners are excluded from shared triggers, and sn=118 O leave-field I.c locates both own-mark and skill-granted-mark cleanup, but marks have no source attribution yet; stored grants/counters remain stored rather than being removed at leave-field cleanup.",
     "Concrete ResponseOffer implementations, including concurrent-WIP Bagua generation after judgment, still require per-offer post-terminal audits.",
     "Dying rescue skills, separated dying timings and nested dying skill interactions are not implemented.",
     "The full historical damage-stage model and same-timing skill/card/equipment priority are not frozen or mapped one-to-one.",
