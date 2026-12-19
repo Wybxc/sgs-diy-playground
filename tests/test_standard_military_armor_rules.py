@@ -256,13 +256,51 @@ def test_declining_bagua_does_not_judge_and_uses_physical_evade_request() -> Non
     ]
 
 
-def test_bagua_is_not_offered_when_draw_pile_is_empty_and_declines_to_recycle() -> None:
+def test_bagua_recycles_nonempty_discard_when_draw_pile_is_empty() -> None:
     runtime, basic, recorder, ids, responder, _bagua = _table({1: (SLASH,), 2: (EVADE,)})
     state = runtime.state
     (slash,) = ids[1]
     (evade,) = ids[2]
-    moved = tuple(state.cards_in(ZoneRef(ZoneKind.DECK)))
-    state.move_cards(moved, ZoneRef(ZoneKind.DISCARD))
+    deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    judgment = next(card for card in deck if is_red(state.cards[card]))
+    state.move_cards((judgment,), ZoneRef(ZoneKind.DISCARD))
+    state.move_cards(
+        tuple(card for card in deck if card != judgment),
+        ZoneRef(ZoneKind.HAND, P1),
+    )
+    assert state.cards_in(ZoneRef(ZoneKind.DECK)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (judgment,)
+    responder.bagua_answers.append(True)
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, basic.use_slash(P1, slash, P2))
+
+    assert outcome.status is BasicUseStatus.EVADED
+    assert outcome.bagua is not None
+    assert outcome.bagua.judgment_card == judgment
+    assert outcome.bagua.red and outcome.bagua.produced_evade
+    assert outcome.response is None
+    assert responder.bagua_asked == [
+        (P2, "是否发动【八卦阵】进行判定？若判定结果为红色，视为打出一张【闪】。")
+    ]
+    assert responder.evade_asked == []
+    assert [record.context for record in _decisions(recorder)] == [BAGUA_REASON]
+    assert state.hand(P2) == (evade,)
+    assert state.cards_in(ZoneRef(ZoneKind.DECK)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (judgment, slash)
+    judgment_events = [event for event in _events(recorder) if event.timing == "judgment"]
+    assert len(judgment_events) == 1
+    assert judgment_events[0].actor == P2 and judgment_events[0].source_card == judgment
+    assert state.invariant_violations() == []
+
+
+def test_bagua_is_not_offered_when_draw_and_discard_piles_are_both_empty() -> None:
+    runtime, basic, recorder, ids, responder, _bagua = _table({1: (SLASH,), 2: (EVADE,)})
+    state = runtime.state
+    (slash,) = ids[1]
+    (evade,) = ids[2]
+    deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+    state.move_cards(deck, ZoneRef(ZoneKind.HAND, P1))
     responder.evade_answers.append(0)
     enter_play(runtime, 1, 1)
 
@@ -274,7 +312,9 @@ def test_bagua_is_not_offered_when_draw_pile_is_empty_and_declines_to_recycle() 
     assert responder.bagua_asked == []
     assert [record.context for record in _decisions(recorder)] == [BASIC_EVADE_REASON]
     assert state.cards_in(ZoneRef(ZoneKind.DECK)) == ()
-    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (*moved, evade, slash)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (evade, slash)
+    assert all(event.timing != "judgment" for event in _events(recorder))
+    assert state.invariant_violations() == []
 
 
 def test_archery_evade_request_offers_bagua_red_judgment_virtual_evade() -> None:

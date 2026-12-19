@@ -167,7 +167,7 @@ class BaguaResponseOffer:
         ):
             return False
         return equipped_bagua_card(state, request.player) is not None and bool(
-            state.cards_in(ZoneRef(ZoneKind.DECK))
+            state.cards_in(ZoneRef(ZoneKind.DECK)) or state.cards_in(ZoneRef(ZoneKind.DISCARD))
         )
 
     async def offer(self, ctx: RuleContext, request: CardRequest) -> ResponseOutcome:
