@@ -59,6 +59,7 @@ from sgs.strategy.policies import (
 from sgs.strategy.sdk.policy import run_policy
 from tests.helpers import ScriptedPolicy, drive
 from tests.test_standard_military_basic_rules import _runtime
+from tests.test_trace_report import ROSTER
 
 P1, P2, P3 = PlayerId(1), PlayerId(2), PlayerId(3)
 ROOT = Path(__file__).resolve().parents[1]
@@ -186,7 +187,7 @@ def _select_card(name: str, *, zone: str, intent: str = "discard") -> ActionView
 def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None:
     bundle = StrategyLoader().load_paths([CAO_STRATEGY_SOURCE])
 
-    assert "diy.user-design.cao-cao.strategy==2#" in bundle.version
+    assert "diy.user-design.cao-cao.strategy==3#" in bundle.version
     assert len(bundle.fingerprint) == 64
     manifest = bundle.manifest()
     assert manifest["contributions"] == [
@@ -200,7 +201,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
         {
             "general_id": "diy.user_design.cao_cao",
             "policy_id": "diy.user-design.cao-cao.recommended",
-            "version": "2",
+            "version": "3",
         }
     ]
     recommendation = bundle.recommended_policy("diy.user_design.cao_cao")
@@ -211,8 +212,10 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
     assert type(second).__name__ == "CaoCaoRecommendedPolicy"
     assert first is not second
     assert first.policy_id == "diy.user-design.cao-cao.recommended"
-    assert first.version.startswith("2+6@")
-    assert first.version.endswith("+resource:sgs.public-resources@1")
+    assert first.version.startswith("3+7+6@")
+    assert first.version.endswith(
+        "+resource:sgs.public-resources@1+behavior:818361e30e17+threat:sgs.public-threat@1"
+    )
     direct = CaoCaoRecommendedPolicy()
     assert (direct.policy_id, direct.version) == (
         first.policy_id,
@@ -227,7 +230,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
     assert bound.policy_id == first.policy_id
     assert bound.version == f"{first.version}+bundle:{bundle.fingerprint[:12]}"
     other_bundle = StrategyBundle(
-        packages=(StrategyPackagePin("diy.user-design.cao-cao.strategy", "2", "0" * 64),),
+        packages=(StrategyPackagePin("diy.user-design.cao-cao.strategy", "3", "0" * 64),),
         contributions=bundle.contributions,
         recommendations=bundle.recommendations,
     )
@@ -237,7 +240,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
         fallback=structured_policy_factory,
     )("bound-recommendation", P1, 1)
     assert other_bound.version != bound.version
-    assert SGS_STRATEGY.name == "diy.user-design.cao-cao.strategy"
+    assert SGS_STRATEGY.name == "diy.user-design.cao-cao.strategy" and SGS_STRATEGY.version == "3"
 
 
 def test_generic_policy_uses_authored_active_skill_action_cognition() -> None:
@@ -640,7 +643,7 @@ def test_same_general_can_swap_policies_and_cognition_never_changes_rule_legalit
     policy_versions = {tuple(sorted(set(run.trace.policies.values()))) for run in runs}
     assert len(policy_versions) == 5
     assert all(
-        version.startswith("diy.user-design.cao-cao.recommended@2+6@")
+        version.startswith("diy.user-design.cao-cao.recommended@3+7+6@")
         for version in recommended.trace.policies.values()
     )
     assert all(
@@ -657,6 +660,40 @@ def test_same_general_can_swap_policies_and_cognition_never_changes_rule_legalit
     )
     assert generic_active.trace.policies != generic_ablated.trace.policies
     assert "strategy" not in recommended.trace.rules_version
+
+
+def test_recommended_cao_policy_composes_identity_beliefs_and_authored_cognition() -> None:
+    content = ExtensionLoader().load_paths([CAO_SOURCE])
+    created: dict[PlayerId, CaoCaoRecommendedPolicy] = {}
+
+    def factory(game_id: str, player: PlayerId, seed: int) -> CaoCaoRecommendedPolicy:
+        del game_id, seed
+        policy = CaoCaoRecommendedPolicy()
+        created[player] = policy
+        return policy
+
+    run = run_development_game(
+        DevelopmentConfig(
+            seed=3,
+            game_id="strategy-recommended-identity-composition",
+            max_phases=24,
+            max_actions=120,
+            roles=ROSTER,
+            policy="structured",
+            generals=("曹操",) * 8,
+        ),
+        factory,
+        content=content,
+    )
+
+    assert run.status in {"capped", "development-terminal"}
+    assert all(record.accepted for record in run.trace.decisions)
+    rationales = [
+        rationale for policy in created.values() for rationale in policy.telemetry.decisions
+    ]
+    assert any("identity-belief@1" in item.sources for item in rationales)
+    assert any("identity-relations@1" in item.sources for item in rationales)
+    assert any("diy.user_design.cao_cao.mou_ci.cognition@1" in item.sources for item in rationales)
 
 
 def test_strategy_registry_rejects_duplicates_and_missing_entrypoint(tmp_path: Path) -> None:

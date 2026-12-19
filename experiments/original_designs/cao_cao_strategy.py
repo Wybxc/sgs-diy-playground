@@ -19,7 +19,7 @@ from sgs.strategy.cognition import (
     TargetValueQuery,
 )
 from sgs.strategy.content import RecommendedPolicy, StrategyPackage
-from sgs.strategy.policies.cognitive import CognitiveStructuredPolicy
+from sgs.strategy.policies.belief import BeliefStructuredPolicy
 from sgs.strategy.valuation import DEFAULT_PUBLIC_RESOURCE_MODEL
 
 _SLASH = "杀"
@@ -87,8 +87,8 @@ MOU_CI_COGNITION = CognitionContribution(
 )
 
 
-class CaoCaoRecommendedPolicy(CognitiveStructuredPolicy):
-    """Author-recommended policy prioritizing Mou Ci conversion and material retention."""
+class CaoCaoRecommendedPolicy(BeliefStructuredPolicy):
+    """Author-recommended policy composing identity beliefs with Mou Ci priorities."""
 
     policy_id = "diy.user-design.cao-cao.recommended"
 
@@ -100,7 +100,7 @@ class CaoCaoRecommendedPolicy(CognitiveStructuredPolicy):
 
     @property
     def version(self) -> str:
-        return f"2+{super().version}"
+        return f"3+{super().version}"
 
     def _action_score(self, observation: Observation, action: ActionView) -> int:
         base = super()._action_score(observation, action)
@@ -128,13 +128,13 @@ class CaoCaoRecommendedPolicy(CognitiveStructuredPolicy):
 
 SGS_STRATEGY = StrategyPackage(
     name="diy.user-design.cao-cao.strategy",
-    version="2",
+    version="3",
     cognition=(MOU_CI_COGNITION,),
     recommended_policies=(
         RecommendedPolicy(
             general_id=CaoCao.id,
             policy_id=CaoCaoRecommendedPolicy.policy_id,
-            version="2",
+            version="3",
             factory=CaoCaoRecommendedPolicy,
         ),
     ),
