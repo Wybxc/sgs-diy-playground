@@ -19,6 +19,7 @@ from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
 
 from ..cognition import (
+    ActionValueQuery,
     AppliedCognitionEstimate,
     CardValueQuery,
     CognitionAssessment,
@@ -300,7 +301,12 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         context = self._active_context
         if context is None:
             return base
-        delta = 0.0
+        delta = self._assess_score(
+            ActionValueQuery(
+                actor=PlayerId(observation.observer),
+                action=action,
+            )
+        )
         if isinstance(action, UseCardActionView):
             material_zone = action.materials[0].zone if action.materials else None
             delta += self._assess_score(

@@ -7,6 +7,7 @@ from .behavior import (
     PublicBehaviorModel,
 )
 from .cognition import (
+    ActionValueQuery,
     AppliedCognitionEstimate,
     BehaviorEvidenceEstimate,
     BehaviorSignalQuery,
@@ -69,6 +70,7 @@ __all__ = [
     "PUBLIC_LORD_HOSTILITY_MODEL",
     "PUBLIC_LORD_SUPPORT_MODEL",
     "STANDARD_EIGHT_PLAYER_ROLES",
+    "ActionValueQuery",
     "AppliedCognitionEstimate",
     "AppliedIdentityEvidence",
     "BehaviorEvidenceEstimate",

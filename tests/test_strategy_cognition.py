@@ -13,7 +13,7 @@ from experiments.original_designs.cao_cao_strategy import (
     CaoCaoRecommendedPolicy,
 )
 from experiments.original_designs.guo_jia import SHENG_LUN
-from sgs.contracts.action import ActionView
+from sgs.contracts.action import ActionView, UseActiveActionView
 from sgs.contracts.choice import ChoiceView, OptionView, Selection, pick
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.contracts.observation import (
@@ -34,10 +34,12 @@ from sgs.simulation.production import (
     uniform_policy_factory,
 )
 from sgs.strategy.cognition import (
+    ActionValueQuery,
     CognitionContext,
     CognitionContribution,
     CognitionEngine,
     CognitionEstimate,
+    CognitionQuery,
     PlayerAssessmentQuery,
 )
 from sgs.strategy.content import (
@@ -236,6 +238,65 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
     )("bound-recommendation", P1, 1)
     assert other_bound.version != bound.version
     assert SGS_STRATEGY.name == "diy.user-design.cao-cao.strategy"
+
+
+def test_generic_policy_uses_authored_active_skill_action_cognition() -> None:
+    def evaluate(
+        context: CognitionContext,
+        query: CognitionQuery,
+    ) -> CognitionEstimate | None:
+        del context
+        if not isinstance(query, ActionValueQuery):
+            return None
+        action = query.action
+        if isinstance(action, UseActiveActionView) and action.skill == str(MOU_CI):
+            return CognitionEstimate(42.0, 0.9, "authored active offer preference")
+        return None
+
+    contribution = CognitionContribution(
+        contribution_id="test.active-offer",
+        version="1",
+        skill_id=MOU_CI,
+        evaluate=evaluate,
+    )
+    observation = _observation(p1_skills=(str(MOU_CI),))
+    choice = ChoiceView(
+        "options",
+        "选择出牌阶段动作",
+        options=(
+            OptionView(
+                "other",
+                "主动甲",
+                action=UseActiveActionView(
+                    player=int(P1),
+                    skill="test.other-active",
+                    instance=1,
+                    offer_key="other",
+                ),
+            ),
+            OptionView(
+                "mou",
+                "主动乙",
+                action=UseActiveActionView(
+                    player=int(P1),
+                    skill=str(MOU_CI),
+                    instance=1,
+                    offer_key="mou",
+                ),
+            ),
+        ),
+    )
+    assert run_policy(CognitiveStructuredPolicy(), observation, _request(), choice) == pick("other")
+    policy = CognitiveStructuredPolicy(contributions=(contribution,))
+    assert run_policy(policy, observation, _request(decision_id=2), choice) == pick("mou")
+    evidence = policy.telemetry.decisions[-1].cognition_evidence
+    assert any(
+        item.query_kind == "ActionValueQuery"
+        and item.source == "test.active-offer@1"
+        and item.score == 42.0
+        and item.reason == "authored active offer preference"
+        for item in evidence
+    )
 
 
 def test_generic_policy_uses_mou_ci_cognition_for_targets_materials_and_conversion() -> None:

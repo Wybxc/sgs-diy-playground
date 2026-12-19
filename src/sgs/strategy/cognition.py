@@ -69,6 +69,17 @@ class CardValueQuery:
 
 
 @dataclass(frozen=True, slots=True)
+class ActionValueQuery:
+    """Estimate contextual priority of one complete typed action/offer."""
+
+    actor: PlayerId
+    action: ActionView
+
+    def involved_players(self) -> tuple[PlayerId, ...]:
+        return (self.actor,)
+
+
+@dataclass(frozen=True, slots=True)
 class TargetValueQuery:
     """Estimate net priority of choosing a target with this structured action."""
 
@@ -134,7 +145,8 @@ class BehaviorSignalQuery:
 
 
 type CognitionQuery = (
-    CardValueQuery
+    ActionValueQuery
+    | CardValueQuery
     | TargetValueQuery
     | PlayerAssessmentQuery
     | ResponseLikelihoodQuery
@@ -406,6 +418,7 @@ class CognitionEngine:
 
 
 __all__ = [
+    "ActionValueQuery",
     "AppliedCognitionEstimate",
     "BehaviorEvidenceEstimate",
     "BehaviorSignalQuery",

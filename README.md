@@ -76,7 +76,7 @@ uv run ruff format --check .
 
 使用 `ExtensionPackage.from_generals` 导出内容，开发 CLI 支持 `--extension` 加载受信 Python 扩展和 `--general` 指定八个座位；重放扩展对局时应使用相同内容。更多用法见 `development_cli run --help` 和 [作者接口设计](docs/adr/0004-skill-context-invocation-and-authoring-direction.md)。
 
-原创扩展还可以通过独立的 `SGS_STRATEGY: StrategyPackage` 同版发布策略知识：`recommended_policies` 按稳定武将 ID 提供可选默认策略，`cognition` 按稳定 `SkillId` 发布只读、版本化的启发式评估，供通用 `CognitiveStructuredPolicy` / `BeliefStructuredPolicy` 组合或消融。技能认知只看到当前决策者的 `Observation` 与类型化查询上下文，并随实际公开技能的授予/失去生效；其中 `BehaviorSignalQuery` 可基于基线之后的公开事件发布带角色似然和公开来源的 `BehaviorEvidenceEstimate`。推荐策略只决定合法选项的偏好，规则执行器不会导入或调用策略包。示例见 [cao_cao_strategy.py](experiments/original_designs/cao_cao_strategy.py) 与 [guo_jia_strategy.py](experiments/original_designs/guo_jia_strategy.py)。
+原创扩展还可以通过独立的 `SGS_STRATEGY: StrategyPackage` 同版发布策略知识：`recommended_policies` 按稳定武将 ID 提供可选默认策略，`cognition` 按稳定 `SkillId` 发布只读、版本化的启发式评估，供通用 `CognitiveStructuredPolicy` / `BeliefStructuredPolicy` 组合或消融。技能认知只看到当前决策者的 `Observation` 与类型化查询上下文，并随实际公开技能的授予/失去生效；`ActionValueQuery` 可评估完整的主动技/自定义动作，`BehaviorSignalQuery` 可基于基线之后的公开事件发布带角色似然和公开来源的 `BehaviorEvidenceEstimate`。推荐策略只决定合法选项的偏好，规则执行器不会导入或调用策略包。示例见 [cao_cao_strategy.py](experiments/original_designs/cao_cao_strategy.py) 与 [guo_jia_strategy.py](experiments/original_designs/guo_jia_strategy.py)。
 
 扩展在同一进程内运行，**不是不可信 Python 代码的安全沙箱**。
 
