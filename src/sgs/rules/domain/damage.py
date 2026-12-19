@@ -341,6 +341,8 @@ async def deal_damage(
             msg = "damage.before window is missing its editor"
             raise RuleViolation(msg)
         window.close()  # all before-window listeners ran; core settlement is now read-only
+        if settlement_is_closed(engine):
+            return
         current = window.proposal
         if current.prevented:
             if source_effect is not None:
@@ -370,6 +372,8 @@ async def deal_damage(
             actual = finalized
         else:
             actual = current.amount
+        if settlement_is_closed(engine):
+            return
         if source_effect is not None:
             ctx.signal_rule_event(
                 RuleEffectEvent("damage.finalized", subject=target, card_effect=source_effect)
@@ -378,6 +382,8 @@ async def deal_damage(
             return
         if before_health_deduction is not None:
             await before_health_deduction(ctx, target, current.nature, actual)
+            if settlement_is_closed(engine):
+                return
         applied["dealt"] = actual
         health_before_deduction = engine.player(target).health
         # Historical baseline J and footnote 31: damage may have a final value

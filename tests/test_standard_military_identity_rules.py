@@ -1176,3 +1176,34 @@ def test_terminal_victory_during_rescue_commit_does_not_confirm_target_death() -
     assert "death" not in [event.timing for event in _events(recorder)]
     _assert_no_event_opened_after_victory(recorder)
     assert state.invariant_violations() == []
+
+
+def test_terminal_victory_during_damage_before_window_stops_hp_application() -> None:
+    runtime, rules, recorder, _ids = _identity_runtime({})
+    state = runtime.state
+    runtime.change_health(P1, -4, reason="test setup")
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: event.timing == "damage.before" and event.targets == (P2,),
+        P1,
+    )
+    enter_play(runtime, P4, 1)
+
+    outcome = drive(runtime, rules.context.resolve_damage(P4, P2, 1))
+
+    assert not state.players[P1].alive
+    assert state.players[P2].alive and state.players[P2].health == 4
+    assert identity_victory(runtime) == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
+    assert outcome.requested == 1
+    assert outcome.dealt == 0 and outcome.hp_reduced == 0
+    assert outcome.hp_after_application == 4 and outcome.hp_after_resolution == 4
+    assert outcome.alive_after_resolution and outcome.dying is None
+    events = _events(recorder)
+    assert not [
+        event for event in events if event.timing == "damage.after" and event.targets == (P2,)
+    ]
+    _assert_no_event_opened_after_victory(recorder)
+    assert state.invariant_violations() == []
