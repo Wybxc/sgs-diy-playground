@@ -7,16 +7,19 @@ import pytest
 
 from sgs.contracts.choice import (
     ChoiceOption,
+    ChoicePropertyView,
     Filtered,
     HandleTable,
     Optional,
     Options,
     Product,
+    SamePropertyConstraint,
     Selection,
     Subset,
+    legal_selection,
     pick,
 )
-from sgs.effects import InvalidSelectionError
+from sgs.effects import ChoiceUnavailableError, InvalidSelectionError
 
 
 def options(**labels_and_values: int) -> Options[int]:
@@ -129,6 +132,94 @@ def test_filter_predicate_and_reason_never_enter_public_view() -> None:
     assert choice.decode(pick("d6:r.filtered:1"), handles, "r") == 7
     with pytest.raises(InvalidSelectionError, match="secret reason"):
         choice.decode(pick("d6:r.filtered:0"), handles, "r")
+
+
+def test_filtered_public_mismatch_is_skipped_during_legal_completion() -> None:
+    inner = Options(
+        "cards",
+        (
+            ChoiceOption("heart one", (1, "heart")),
+            ChoiceOption("spade two", (2, "spade")),
+            ChoiceOption("heart three", (3, "heart")),
+        ),
+    )
+    choice = Filtered(
+        "same suit pair",
+        Subset("pair", inner, minimum=2, maximum=2),
+        lambda values: values == ((1, "heart"), (3, "heart")),
+        public_constraints=(SamePropertyConstraint("suit"),),
+        property_lookup=lambda values: tuple(
+            ChoicePropertyView("suit", suit) for _number, suit in values
+        ),
+    )
+    handles = HandleTable("d-filtered-public")
+    choice.build_view(handles, "r")
+
+    # The lexicographically first pair mixes suits, but legal completion must
+    # continue past it, while an explicit answer selecting that pair is bad.
+    assert list(choice.iter_values()) == [((1, "heart"), (3, "heart"))]
+    assert choice.decode(legal_selection(), handles, "r") == (
+        (1, "heart"),
+        (3, "heart"),
+    )
+    assert choice.sample(random.Random(3)) == ((1, "heart"), (3, "heart"))
+    mismatched = Selection(
+        "list",
+        items=(
+            pick("d-filtered-public:r.filtered.items:0"),
+            pick("d-filtered-public:r.filtered.items:1"),
+        ),
+    )
+    with pytest.raises(InvalidSelectionError, match="do not share public property"):
+        choice.decode(mismatched, handles, "r")
+
+
+def test_filtered_empty_legal_set_raises_choice_unavailable_for_completion_and_sampling() -> None:
+    inner = Options(
+        "cards",
+        (
+            ChoiceOption("heart one", (1, "heart")),
+            ChoiceOption("spade two", (2, "spade")),
+        ),
+    )
+    choice = Filtered(
+        "no same-suit pair",
+        Subset("pair", inner, minimum=2, maximum=2),
+        lambda _values: True,
+        public_constraints=(SamePropertyConstraint("suit"),),
+        property_lookup=lambda values: tuple(
+            ChoicePropertyView("suit", suit) for _number, suit in values
+        ),
+    )
+
+    assert list(choice.iter_values()) == []
+    with pytest.raises(ChoiceUnavailableError, match="no legal completion"):
+        choice.decode_legal()
+    with pytest.raises(ChoiceUnavailableError, match="no legal completion"):
+        choice.sample(random.Random(1))
+
+    private_empty = Filtered("no value", options(a=1, b=2), lambda _value: False)
+    assert list(private_empty.iter_values()) == []
+    with pytest.raises(ChoiceUnavailableError, match="no legal completion"):
+        private_empty.decode_legal()
+
+
+def test_filtered_missing_public_property_is_a_rule_configuration_failure() -> None:
+    inner = Options(
+        "cards",
+        (
+            ChoiceOption("one", (1, "heart")),
+            ChoiceOption("two", (2, "spade")),
+        ),
+    )
+    choice = Filtered(
+        "missing suit",
+        Subset("pair", inner, minimum=2, maximum=2),
+        public_constraints=(SamePropertyConstraint("suit"),),
+        property_lookup=lambda _values: (),
+    )
+    with pytest.raises(ChoiceUnavailableError, match="missing public property 'suit'"):
+        choice.decode_legal()
 
 
 def test_product_requires_matching_nested_structure() -> None:

@@ -424,7 +424,21 @@ class Filtered[T](Choice[T]):
                 raise InvalidSelectionError(msg)
 
     def _accepts(self, value: T) -> bool:
-        self._check_public(value)
+        if self.public_constraints:
+            properties = self._selected_properties(value)
+            for constraint in self.public_constraints:
+                values = [item.value for item in properties if item.name == constraint.property]
+                if not values:
+                    msg = (
+                        f"choice {self.prompt!r} candidate is missing public property "
+                        f"{constraint.property!r}"
+                    )
+                    raise ChoiceUnavailableError(msg)
+                if len(set(values)) > 1:
+                    # Candidate enumeration filters rule-side combinations; a
+                    # public mismatch is not a malformed answer and must not
+                    # abort legal-completion search before later candidates.
+                    return False
         return self.predicate is None or self.predicate(value)
 
     def iter_values(self) -> Iterator[T]:

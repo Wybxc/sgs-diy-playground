@@ -168,6 +168,43 @@ def test_opaque_constraint_keeps_predicate_private_and_uses_explicit_legal_compl
         assert decisions[0].selected == Selection("legal")
 
 
+def test_public_and_private_constraints_find_later_legal_completion() -> None:
+    for policy_factory in (
+        lambda: UniformPolicy(31),
+        StructuredDevelopmentPolicy,
+    ):
+        seen, received, records = _run_single_selection(
+            policy_factory,
+            spec_factory=lambda _owner: (
+                select(
+                    (1, 3, 2),
+                    count=Exactly(2),
+                    prompt="从混合顺序中选择公开同组且私有的两项",
+                    label=str,
+                    public=lambda value: {"group": "allowed" if value in (1, 2) else "other"},
+                    key="public_private",
+                )
+                .same_property("group")
+                .where_group(SameBy(lambda value: value in (1, 2)))
+            ),
+            skill_id=f"test.selection.public_private.{policy_factory().policy_id}",
+            hand=(),
+        )
+
+        assert len(seen) == 1
+        view = seen[0]
+        assert view.constraints == (SamePropertyConstraint("group"),)
+        assert view.opaque_constraints is True
+        assert [option.label for option in view.options] == ["1", "3", "2"]
+        # The first enumerated pair (1, 3) violates the public group. Legal
+        # completion must skip it and reach the later valid pair (1, 2).
+        [selected] = received
+        assert selected is not None and set(selected) == {1, 2}
+        decisions = [record for record in records if isinstance(record, DecisionRecord)]
+        assert len(decisions) == 1 and decisions[0].accepted
+        assert decisions[0].selected == Selection("legal")
+
+
 def test_multi_stage_public_constraint_choices_have_independent_views_and_decisions() -> None:
     skill = SkillId("test.selection.multi_stage")
     declaration = Skill("两段同花色选择", id=skill)
