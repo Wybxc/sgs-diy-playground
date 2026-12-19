@@ -1207,3 +1207,48 @@ def test_terminal_victory_during_damage_before_window_stops_hp_application() -> 
     ]
     _assert_no_event_opened_after_victory(recorder)
     assert state.invariant_violations() == []
+
+
+def test_terminal_victory_during_dying_enter_skips_rescue_requests() -> None:
+    rescue_prompts: list[str] = []
+
+    def record_rescue(
+        _observation: Observation, _request: DecisionRequest, view: ChoiceView
+    ) -> Selection:
+        rescue_prompts.append(view.prompt)
+        return Selection("none")
+
+    runtime, _rules, _recorder, ids = _identity_runtime(
+        {3: (PEACH,), 4: (DUEL,)},
+        policies={P3: ScriptedPolicy(record_rescue)},
+    )
+    state = runtime.state
+    duel = ids[4][0]
+    runtime.change_health(P1, -4, reason="test setup")
+    runtime.change_health(P2, -3, reason="test setup")
+    rules = TrickCardRules(runtime)
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: event.timing == "dying.enter" and event.targets == (P2,),
+        P1,
+    )
+    enter_play(runtime, P4, 1)
+
+    outcome = drive(runtime, rules.use_duel(P4, duel, P2))
+
+    assert len(rescue_prompts) == 1
+    assert "seat-1" in rescue_prompts[0] and "seat-2" not in rescue_prompts[0]
+    assert outcome.damage is not None and outcome.damage.dying is not None
+    dying = outcome.damage.dying
+    assert dying.aborted_by_terminal is True
+    assert not dying.died and dying.health_after == 0 and dying.rescues == ()
+    assert state.players[P2].alive and state.players[P2].health == 0
+    assert state.players[P3].alive and state.hand(P3) == (ids[3][0],)
+    assert not state.players[P1].alive
+    assert identity_victory(runtime) == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (duel,)
+    _assert_no_event_opened_after_victory(_recorder)
+    assert state.invariant_violations() == []

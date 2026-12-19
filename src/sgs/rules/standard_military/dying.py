@@ -93,7 +93,11 @@ async def resolve_basic_dying(
     )
     positions = {player: index for index, player in enumerate(seats)}
     cursor = current
-    while state.players[target].alive and state.players[target].health <= 0:
+    while (
+        state.players[target].alive
+        and state.players[target].health <= 0
+        and not settlement_is_closed(engine)
+    ):
         window_start = cursor
         restarted_by_rescue = False
         while True:
