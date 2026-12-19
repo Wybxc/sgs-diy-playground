@@ -34,8 +34,8 @@ ROSTER = {
 
 
 def _variants() -> tuple[ExperimentVariant, ExperimentVariant]:
-    full_path = ROOT / "experiments" / "original_designs" / "lantern_warden_full.py"
-    control_path = ROOT / "experiments" / "original_designs" / "lantern_warden_control.py"
+    full_path = ROOT / "tests" / "fixtures" / "diy" / "lantern_warden_full.py"
+    control_path = ROOT / "tests" / "fixtures" / "diy" / "lantern_warden_control.py"
     return (
         ExperimentVariant(
             "full",
@@ -118,7 +118,7 @@ def test_controlled_experiment_reports_paired_direct_effects_and_replayable_trac
 
 
 def test_checked_in_lantern_report_matches_original_sources_and_discloses_limits() -> None:
-    result_dir = ROOT / "experiments" / "results" / "lantern_comparison"
+    result_dir = ROOT / "tests" / "fixtures" / "results" / "lantern_comparison"
     report = json.loads((result_dir / "report.json").read_text(encoding="utf-8"))
     summary = (result_dir / "summary.md").read_text(encoding="utf-8")
 
@@ -129,7 +129,7 @@ def test_checked_in_lantern_report_matches_original_sources_and_discloses_limits
         ("full", "lantern_warden_full.py"),
         ("control", "lantern_warden_control.py"),
     ):
-        source = ROOT / "experiments" / "original_designs" / filename
+        source = ROOT / "tests" / "fixtures" / "diy" / filename
         pin = report["variants"][variant]["content"]["packages"][0]
         assert pin["digest"] == source_digest(source)
         assert f"#{pin['digest']}" in report["variants"][variant]["content"]["version"]

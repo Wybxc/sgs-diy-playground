@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from sgs.engine.state import Card
     from sgs.rules.sdk.types import SelectedCards
 
-    from .actions import ActionOption, BoundAction
+    from .actions import ActionOption, BoundAction, PublicSourceZone
     from .cardplay import CardOperation, CommittedCard
     from .carduserequest import UsePermission, UseRuleEffect
     from .damage import DamageNature, DamageOutcome
@@ -282,6 +282,33 @@ class BoundPlayer:
     def draw(self, count: int, *, message: str | None = None) -> BoundAction[tuple[CardId, ...]]:
         reason = f"{self.name}摸{count}张牌" if message is None else message
         return self._action_context().draw_with_recycle(self.id, count, reason=reason)
+
+    def obtain_card(
+        self,
+        card: CardId,
+        *,
+        from_player: BoundPlayer | PlayerRef | None = None,
+        from_zone: PublicSourceZone | None = None,
+        message: str = "获得牌",
+    ) -> BoundAction[tuple[CardId, ...]]:
+        """Lazily obtain one face-up equipment/judge/discard card into this hand."""
+
+        from .actions import ObtainPublicCard, PublicSourceZone
+
+        context = self._action_context()
+        selected_zone = PublicSourceZone.EQUIPMENT if from_zone is None else from_zone
+        if not isinstance(selected_zone, PublicSourceZone):
+            msg = f"obtain_card needs a PublicSourceZone, got {selected_zone!r}"
+            raise RuleViolation(msg)
+        source_owner = None if from_player is None else _target_id(from_player)
+        return ObtainPublicCard(
+            actor=self.id,
+            source_owner=source_owner,
+            card=card,
+            source_zone=selected_zone,
+            reason=message,
+            source_skill=self.skill,
+        ).bind(context)
 
     async def lose_health(self, amount: int, *, message: str = "失去体力") -> None:
         """Lose health directly (not damage); enter dying when health reaches zero."""

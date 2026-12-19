@@ -9,7 +9,6 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from experiments.original_designs.wick_inheritor import EMBER, KINDLE
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
@@ -29,13 +28,14 @@ from sgs.rules.standard_military.actions import (
     generate_play_actions,
 )
 from sgs.rules.standard_military.loop import run_game
+from tests.fixtures.diy.wick_inheritor import EMBER, KINDLE
 from tests.helpers import ScriptedPolicy, drive, enter_play
 from tests.test_standard_military_basic_rules import _accept_first, _runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 S0 = ROOT / "rulesets" / "standard-military" / "s0"
 MAP_PATH = S0 / "review-map.candidate.json"
-DESIGN = ROOT / "experiments" / "original_designs" / "wick_inheritor.py"
+DESIGN = ROOT / "tests" / "fixtures" / "diy" / "wick_inheritor.py"
 P1, P2, P3 = PlayerId(1), PlayerId(2), PlayerId(3)
 
 

@@ -1,0 +1,180 @@
+"""Production checks for snapshots of the user's authored Three Kingdoms DIY designs."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from experiments.original_designs.cao_cao import MOU_CI
+from sgs.contracts.choice import ChoiceView, Selection, pick
+from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.observation import DecisionRequest, Observation
+from sgs.contracts.trace import DecisionRecord, EventRecord, InvocationRecord, RuleEffectRecord
+from sgs.engine.state import SkillGrant, ZoneKind, ZoneRef
+from sgs.rules.authoring import PublicSourceZone, UseWaiver
+from sgs.rules.domain import (
+    ObtainPublicCard,
+    RuleViolation,
+    UseCardRequest,
+    rule_effect_ledger,
+)
+from sgs.rules.sdk import RuleBook
+from sgs.rules.sdk.loader import ExtensionLoader
+from sgs.rules.standard_military.actions import execute_play_action, generate_play_actions
+from sgs.rules.standard_military.basic import EVADE, SLASH, BasicUseStatus
+from tests.helpers import ScriptedPolicy, drive, enter_play
+from tests.test_standard_military_basic_rules import _accept_first, _runtime
+
+P1, P2, P3, P4 = PlayerId(1), PlayerId(2), PlayerId(3), PlayerId(4)
+ROOT = Path(__file__).resolve().parents[1]
+CAO_CAO_SOURCE = ROOT / "experiments" / "original_designs" / "cao_cao.py"
+
+
+def _select_first_list(
+    observation: Observation, request: DecisionRequest, choice: ChoiceView
+) -> Selection:
+    if choice.kind == "subset":
+        return Selection("list", items=(pick(choice.options[0].handle),))
+    return _accept_first(observation, request, choice)
+
+
+def _equip(runtime: Any, player: PlayerId, name: str) -> CardId:
+    state = runtime.state
+    card = next(
+        item for item in state.cards_in(ZoneRef(ZoneKind.DECK)) if state.cards[item].name == name
+    )
+    state.move_cards((card,), ZoneRef(ZoneKind.EQUIPMENT, player))
+    return card
+
+
+def _content() -> Any:
+    return ExtensionLoader().load_paths([CAO_CAO_SOURCE])
+
+
+def test_cao_cao_mou_ci_obtains_equipment_at_play_start_as_independent_ability() -> None:
+    runtime, _rules, recorder, _ids = _runtime(
+        {1: (), 2: (), 3: ()},
+        seats=(1, 2, 3),
+        policies={P1: ScriptedPolicy(_select_first_list)},
+        triggers=RuleBook(_content()),
+    )
+    state = runtime.state
+    state.players[P1].skills.append(SkillGrant(1, MOU_CI))
+    armor = _equip(runtime, P2, "八卦阵")
+
+    drive(
+        runtime,
+        runtime.dispatch(
+            "phase.start",
+            actor=P1,
+            targets=(P1,),
+            summary="进入出牌阶段",
+            payload={"player": int(P1), "phase": "play", "turn": 1, "phase_id": 1},
+        ),
+    )
+
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P2)) == ()
+    assert state.hand(P1) == (armor,)
+    assert state.hand(P2) == ()
+    assert state.invariant_violations() == []
+    invocations = [record for record in recorder.records if isinstance(record, InvocationRecord)]
+    assert [record.status for record in invocations if record.skill == MOU_CI] == [
+        "opportunity",
+        "started",
+        "committed",
+        "completed",
+    ]
+    events = [record for record in recorder.records if isinstance(record, EventRecord)]
+    skill_use = next(
+        record
+        for record in events
+        if record.timing == "skill_used" and record.source_skill == MOU_CI
+    )
+    assert skill_use.payload["source_player"] == int(P2)
+    assert skill_use.payload["obtained"] == [int(armor)]
+    assert rule_effect_ledger(runtime).active == ()
+
+
+def test_cao_cao_mou_ci_conversion_ignores_range_and_slash_limit_and_cannot_be_answered() -> None:
+    runtime, rules, recorder, ids = _runtime(
+        {1: (SLASH,), 2: (EVADE, EVADE), 3: (EVADE,), 4: ()},
+        seats=(1, 2, 3, 4),
+        triggers=RuleBook(_content()),
+    )
+    state = runtime.state
+    state.players[P1].skills.append(SkillGrant(1, MOU_CI))
+    armor = _equip(runtime, P1, "八卦阵")
+    physical_slash = ids[1][0]
+    p3_evade = ids[3][0]
+    enter_play(runtime, 1, 1)
+
+    first = drive(runtime, rules.use_slash(P1, physical_slash, P2))
+    assert first.status is BasicUseStatus.EVADED
+    space = generate_play_actions(rules, P1)
+    [converted] = [
+        action
+        for action in space.iter_actions()
+        if isinstance(action, UseCardRequest)
+        and action.source_skill == MOU_CI
+        and action.targets == (P3,)
+    ]
+    assert converted.materials == (armor,)
+    assert converted.permission.waives(UseWaiver.TARGET_RANGE)
+    assert converted.permission.waives(UseWaiver.USE_LIMIT)
+    assert len(converted.rule_effects) == 1
+
+    drive(runtime, execute_play_action(rules, P1, converted))
+
+    assert state.players[P2].health == 4
+    assert state.players[P3].health == 3
+    assert state.hand(P3) == (p3_evade,)
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    discarded = state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    assert physical_slash in discarded and armor in discarded
+    assert state.invariant_violations() == []
+    decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
+    assert not [
+        record
+        for record in decisions
+        if record.player == P3 and record.context == "standard_military.basic/evade"
+    ]
+    effects = [record for record in recorder.records if isinstance(record, RuleEffectRecord)]
+    assert [record.action for record in effects] == ["applied", "revoked"]
+    assert effects[0].rule_effect_id == effects[1].rule_effect_id
+    assert effects[0].correlation_use is not None and effects[0].correlation_use >= 2
+    assert effects[0].source.startswith(f"skill:{MOU_CI}#instance:1")
+    assert effects[0].source.endswith(f"@use:{int(effects[0].correlation_use)}")
+    committed = next(
+        record
+        for record in recorder.records
+        if isinstance(record, EventRecord)
+        and record.timing == "card_committed"
+        and record.source_skill == MOU_CI
+    )
+    assert committed.payload["virtual"] is True
+    assert committed.payload["materials"] == [int(armor)]
+    assert rule_effect_ledger(runtime).active == ()
+
+
+def test_public_card_obtain_revalidates_live_public_zone_at_submission() -> None:
+    runtime, rules, _recorder, _ids = _runtime({1: (), 2: ()}, seats=(1, 2))
+    state = runtime.state
+    armor = _equip(runtime, P2, "八卦阵")
+    action = ObtainPublicCard(
+        actor=P1,
+        source_owner=P2,
+        card=armor,
+        source_zone=PublicSourceZone.EQUIPMENT,
+        reason="测试：提交前材料离开公开区域",
+    ).bind(rules.context)
+    state.move_cards((armor,), ZoneRef(ZoneKind.DISCARD))
+    before = state.snapshot()
+
+    try:
+        drive(runtime, action)
+    except RuleViolation as error:
+        assert "no longer in the declared public source zone" in str(error)
+    else:
+        raise AssertionError("stale public-card source must be rejected")
+    assert state.snapshot() == before

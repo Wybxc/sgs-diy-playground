@@ -11,6 +11,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Generator
 from dataclasses import dataclass, field
+from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
 from sgs.contracts.action import ActionView
@@ -149,6 +150,90 @@ class ActionRequest[T](Effect[T]):
             msg = "an ActionRequest needs a context bound to a live runtime"
             raise ValueError(msg)
         object.__setattr__(self, "_origin", origin)
+
+
+class PublicSourceZone(StrEnum):
+    """Public source zones from which an author may obtain one face-up card."""
+
+    EQUIPMENT = "equipment"
+    JUDGE = "judge"
+    DISCARD = "discard"
+
+
+@dataclass(frozen=True, slots=True)
+class ObtainPublicCard(Action[tuple[CardId, ...]]):
+    """Move one currently face-up public card into the actor's hand."""
+
+    actor: PlayerId
+    source_owner: PlayerId | None
+    card: CardId
+    source_zone: PublicSourceZone = PublicSourceZone.EQUIPMENT
+    reason: str = "获得公共区域的牌"
+    source_skill: SkillId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.source_zone, PublicSourceZone):
+            msg = f"unknown public source zone {self.source_zone!r}"
+            raise ValueError(msg)
+        if self.source_zone is not PublicSourceZone.DISCARD and self.source_owner is None:
+            msg = f"{self.source_zone.value} source needs an owner"
+            raise ValueError(msg)
+        if self.source_zone is PublicSourceZone.DISCARD and self.source_owner is not None:
+            msg = "discard source must not name an owner"
+            raise ValueError(msg)
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            msg = "obtain card needs a non-empty reason"
+            raise ValueError(msg)
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _source_ref(self) -> ZoneRef:
+        return ZoneRef(ZoneKind(self.source_zone.value), self.source_owner)
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        state = ctx._engine.state
+        actor = state.players.get(self.actor)
+        if actor is None or not actor.alive or actor.health <= 0:
+            msg = "obtain card needs a living actor with positive health"
+            raise RuleViolation(msg)
+        if self.source_zone in {PublicSourceZone.EQUIPMENT, PublicSourceZone.JUDGE}:
+            source = state.players.get(self.source_owner)
+            if source is None:
+                msg = f"unknown source player {self.source_owner!r}"
+                raise RuleViolation(msg)
+        if self.card not in state.cards:
+            msg = f"unknown physical card {self.card!r}"
+            raise RuleViolation(msg)
+        if self.card not in state.cards_in(self._source_ref()):
+            msg = "card is no longer in the declared public source zone"
+            raise RuleViolation(msg)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "obtain_public_card",
+            (
+                ("player", int(self.actor)),
+                ("source_owner", None if self.source_owner is None else int(self.source_owner)),
+                ("source_zone", self.source_zone.value),
+                ("card", int(self.card)),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> tuple[CardId, ...]:
+        self._is_available(ctx)
+        await ctx._engine.move_cards(
+            (self.card,),
+            ZoneRef(ZoneKind.HAND, self.actor),
+            reason=self.reason,
+            actor=self.actor,
+            source_skill=self._effective_skill(ctx),
+        )
+        return (self.card,)
 
 
 @dataclass(frozen=True, slots=True)

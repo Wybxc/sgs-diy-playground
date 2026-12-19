@@ -694,6 +694,8 @@ def _view_provider(raw: Callable[..., Any], skill: SkillId) -> ViewAsProvider:
                 use=proposed.use,
                 source_skill=skill,
                 source_instance=instance,
+                permission=proposed.permission,
+                rule_effects=proposed.rule_effects,
             )
 
     return provider

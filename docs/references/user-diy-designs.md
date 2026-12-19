@@ -1,0 +1,96 @@
+# User-Authored DIY Design Snapshot
+
+- Source: user-provided Notion page <https://app.notion.com/p/8c8e92e9a75c83ccaa3981e34207eb51?pvs=204>
+- Snapshot stated by the user: read 2026-12-19 17:45 UTC.
+- Recorded in this repository: 2026-12-20.
+- Ownership: these are the user's own original DIY designs. They are kept here
+  as the authoritative author text for implementation and later comparison;
+  they are not third-party game content and are not a frozen historical ruleset.
+- Implementation status is tracked separately below. Text in this snapshot is
+  not modified to match the current engine. Any uncertain interpretation must
+  be recorded as open rather than silently adjudicated.
+
+## 刘备
+
+群 4/4 桃园三结义
+
+〖结义〗出牌阶段限一次，你可弃置一张牌，令至多两名其他角色各摸一张牌；直到下回合开始，你与这些角色互相计算距离为1。
+
+〖誓同〗与你距离不超过1的角色造成伤害后，其可以令一名其他角色选择一项：1. 摸一张牌；2. 使用一张牌（无次数限制）。
+
+## 张让
+
+群 3/3 十常侍乱政
+
+〖滔乱〗每种牌名限一次，若没有角色处于濒死状态，你可将一张手牌当任意基本牌或普通锦囊牌使用；然后若此牌未造成伤害，你失去1点体力。
+
+〖附势〗你进入濒死状态时，其他角色可以交给你X张牌，视为对你使用一张【桃】（X为此技能本局游戏发动的次数）。
+
+## 董卓
+
+群 4/4 董卓霸京师
+
+〖暴袭〗每回合限一次，一名角色成为黑色牌的目标后，你可以弃一张牌以对其造成1点伤害。若如此做，你加1点体力上限。
+
+〖入京〗觉醒技，准备阶段，若你的体力上限为全场唯一最高，你将手牌摸至体力上限，然后失去〖暴袭〗，获得〖崩坏〗和〖僭极〗。
+
+＊〖崩坏〗锁定技，结束阶段，你选择一项：1. 失去1点体力；2. 减1点体力上限。
+
+＊〖僭极〗锁定技，体力上限不超过你的角色不可响应你使用的牌，你的体力值或体力上限变化后，摸一张牌。
+
+## 曹操
+
+群 3/3 孟德献刀
+
+〖谋刺〗出牌阶段开始时，你可以获得一名角色装备区里的一张牌。你可以将装备牌当无距离和次数限制且不可被响应的【杀】使用。
+
+〖献刀〗出牌阶段限一次，你可以令一名角色获得〖奸雄〗直到此回合结束，且其于本回合下一次受到伤害后回复等量的体力。
+
+## 孙策
+
+吴 4/5 孙策立业
+
+〖锐武〗出牌阶段限两次，你可与一名角色拼点，胜者视为对对方使用一张【决斗】。
+
+〖血戮〗当你造成伤害时，你可以失去1点体力，令此伤害+1，然后摸一张牌。
+
+〖荫嗣〗锁定技，你拼点时，对方的点数减X。当你受到伤害后，你摸一张牌，然后选择一项：1. 减少1点体力上限；2. 弃置X张牌。（X为你已损失的体力值。）
+
+## 郭嘉
+
+魏 3/3 十胜十败论
+
+〖胜论〗锁定技，你于出牌阶段每种牌名限使用一次；若你未受伤，你可以将两张花色相同的手牌当任意一张普通锦囊牌使用。
+
+〖遗计〗 出牌阶段，你可以令一名未拥有〖胜论〗的角色获得〖胜论〗，然后你减1点体力上限。每轮限一次，一名角色的回合结束时，你可以令一名拥有〖胜论〗的角色执行一个额外回合。
+
+## 司马懿
+
+魏 3/3
+
+〖洞迫〗出牌阶段限一次，你可以选择一名其他角色并观看其手牌，然后指定一个牌名，令其将该牌名的全部手牌置于武将牌旁，然后依次使用这些牌（无次数限制）；若无法使用，改为弃置之。
+
+〖痹晦〗出牌阶段限一次，你可以重铸任意张牌，然后本回合其他角色计算与你的距离时+X（X为你重铸的牌数）。
+
+## 曹髦
+
+魏 3/3
+
+〖讨逆〗出牌阶段限一次，你可以选择一名其他角色，令其选择一项：1. 交给你一张牌；2. 将一张手牌当【杀】对你使用，然后此阶段此技能视为未发动过。
+
+〖殉志〗限定技，出牌阶段或你进入濒死状态时，你可以令本回合内：你可以将锦囊牌当无次数限制的【酒】使用；当你受到伤害时，你可以从弃牌堆获得一张【杀】或锦囊牌；此阶段结束后，你执行一个额外的出牌阶段。
+
+〖应诏〗主公技，每名其他魏势力角色限一次，当其因〖讨逆〗交出牌后，你可以令其摸一张牌，然后其可以令此阶段〖讨逆〗视为未发动过。
+
+## Implementation Status
+
+| Design | Public module | Implemented now | Not yet implemented / open points |
+| --- | --- | --- | --- |
+| 曹操 | `experiments/original_designs/cao_cao.py` | Partial `谋刺`: explicit play-start obtain of one public equipment-zone card from any character; independent conversion of owner equipment-zone cards into Slash with typed no-range/no-use-limit permission and exact-use response prohibition bound to the allocated `CardUseId`. | `谋刺` conversion of equipment-type cards in hand is not yet offered because public card-category query is missing; 〖献刀〗 and its temporary 〖奸雄〗 grant plus independent next-damage recovery are not implemented. |
+| 董卓 | pending | Not yet implemented. | Awaiting shared black-card target event data, temporary grant/awakening replacement pieces, and health/max-health change signal for 〖僭极〗 draw. |
+| 郭嘉 | pending | Not yet implemented. | 〖胜论〗 per-card-name use constraint and conversion API; 〖遗计〗 permanent grant and extra-turn scheduling. |
+| 刘备 | pending | Not yet implemented. | Temporary distance relation lifecycle; post-damage `誓同` choice and unrestricted-use sub-program. |
+| 张让、孙策、司马懿、曹髦 | pending | Not yet implemented. | Deferred content after the priority examples. |
+
+No entry in this table is a formal rule coverage claim, and no public draft
+module is part of an admitted formal experiment.

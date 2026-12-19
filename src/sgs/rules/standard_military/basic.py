@@ -920,6 +920,8 @@ class SlashCardRule:
                             targets=legal_targets,
                             source_skill=virtual.source_skill,
                             source_instance=virtual.source_instance,
+                            permission=virtual.permission,
+                            rule_effects=virtual.rule_effects,
                             reason=f"standard_military.basic/use-Slash:{virtual.name}",
                         )
                     )

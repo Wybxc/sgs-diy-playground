@@ -8,9 +8,6 @@ from typing import Any
 
 import pytest
 
-from experiments.original_designs.scale_arbiter import JIAN_JI
-from experiments.original_designs.shadow_artisan import MOU_CI
-from experiments.original_designs.wick_inheritor import EMBER, KINDLE
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import CardUseId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
@@ -40,12 +37,15 @@ from sgs.rules.standard_military.basic import EVADE, SLASH, BasicUseStatus
 from sgs.rules.standard_military.loop import run_game
 from sgs.rules.standard_military.tricks import ARCHERY, TrickCardRules
 from sgs.simulation.production import DevelopmentConfig, run_development_game
+from tests.fixtures.diy.scale_arbiter import JIAN_JI
+from tests.fixtures.diy.shadow_artisan import MOU_CI
+from tests.fixtures.diy.wick_inheritor import EMBER, KINDLE
 from tests.helpers import ScriptedPolicy, drive, enter_play
 from tests.test_standard_military_basic_rules import _accept_first, _runtime
 
 P1, P2, P3 = PlayerId(1), PlayerId(2), PlayerId(3)
 ROOT = Path(__file__).resolve().parents[1]
-DESIGN_DIR = ROOT / "experiments" / "original_designs"
+DESIGN_DIR = ROOT / "tests" / "fixtures" / "diy"
 
 
 def _content(filename: str) -> Any:

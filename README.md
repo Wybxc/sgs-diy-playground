@@ -32,8 +32,8 @@ uv run python -m sgs.simulation.development_cli run \
 uv run python -m sgs.simulation.development_cli replay \
   traces/standard-military-development-7.trace.json
 
-# 运行已有原创“灯契师”开发性对照实验
-uv run python experiments/run_lantern_experiment.py
+# 运行用户原创曹操草案〖谋刺〗的开发性消融实验
+uv run python experiments/run_cao_cao_experiment.py
 ```
 
 开发运行明确标记为 `development-not-admitted`。真实终局、预算截断、非法策略和运行失败分别记录；截断或失败不等于输赢。
@@ -53,11 +53,10 @@ uv run ruff format --check .
 
 一个武将以 `General` 类定义元数据与一组命名 `Skill`。技能的规则组合使用普通 Python 和 `async def`，通过角色绑定的 `BoundPlayer` 接口请求领域操作。策略负责合法行动之间的选择，而不是替作者绕过规则。
 
-可运行的原创示例：
+用户原创设计快照与实现边界见 [user-diy-designs.md](docs/references/user-diy-designs.md)。当前公开可运行的示例：
 
-- [铸影师](experiments/original_designs/shadow_artisan.py)：转换材料、完整用牌及响应资格修正。
-- [衡焰师](experiments/original_designs/scale_arbiter.py)：基于公开状态的上下文相关响应规则。
-- [续灯人](experiments/original_designs/wick_inheritor.py)：动态技能授予、自撤销及独立规则效果生命周期。
+- [曹操·谋刺（部分草案）](experiments/original_designs/cao_cao.py)：出牌阶段开始时获得公开装备牌，以及将己方装备区的牌当作无距离、无次数限制且不可响应的【杀】使用；两项能力独立运行。
+- 董卓、郭嘉、刘备及其他用户设计已保存原文快照，尚未实现的技能不会伪装成完整角色；用于保障底层机制的最小合成反例保留在 `tests/fixtures/diy/`。
 
 使用 `ExtensionPackage.from_generals` 导出内容，开发 CLI 支持 `--extension` 加载受信 Python 扩展和 `--general` 指定八个座位；重放扩展对局时应使用相同内容。更多用法见 `development_cli run --help` 和 [作者接口设计](docs/adr/0004-skill-context-invocation-and-authoring-direction.md)。
 

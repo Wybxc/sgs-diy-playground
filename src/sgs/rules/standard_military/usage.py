@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 from sgs.contracts.ids import CapabilityGrantId, CardId, PlayerId
 from sgs.rules.domain import (
+    RuleEffect,
     RuleViolation,
     open_committed_use,
     settle_card_use,
@@ -200,12 +201,12 @@ def plan_card_use(rules: ClosedPlayRules, request: UseCardRequest) -> CardUsePla
     return _rule_for(request.name, rules).plan(rules, request)
 
 
-def _apply_use_rule_effects(
+async def _apply_use_rule_effects(
     rules: ClosedPlayRules,
     request: UseCardRequest,
     settlement: CardUseSettlement,
     invocation: CardUseInvocation | None,
-) -> tuple[Any, ...]:
+) -> tuple[RuleEffect, ...]:
     if not request.rule_effects:
         return ()
     declared: list[tuple[PlayerId, Any, CapabilityGrantId]] = []
@@ -227,22 +228,22 @@ def _apply_use_rule_effects(
         else:
             source = CapabilityGrantId(f"use:{int(settlement.use.id)}")
         declared.append((subject, declaration.modifier, source))
-    ledger = rules.context.rule_effects
-    return tuple(
-        ledger.apply(
-            source=source,
-            subject=subject,
-            modifier=modifier,
-            correlation_use=settlement.use.id,
+    effects: list[RuleEffect] = []
+    for subject, modifier, source in declared:
+        effects.append(
+            await rules.context.apply_rule_effect(
+                source=source,
+                subject=subject,
+                modifier=modifier,
+                correlation_use=settlement.use.id,
+            )
         )
-        for subject, modifier, source in declared
-    )
+    return tuple(effects)
 
 
-def _revoke_use_rule_effects(rules: ClosedPlayRules, effects: tuple[Any, ...]) -> None:
-    ledger = rules.context.rule_effects
+async def _revoke_use_rule_effects(rules: ClosedPlayRules, effects: tuple[RuleEffect, ...]) -> None:
     for effect in effects:
-        ledger.revoke(effect)
+        await rules.context.revoke_rule_effect(effect)
 
 
 async def _resolve_plan_with_use_effects(
@@ -252,13 +253,13 @@ async def _resolve_plan_with_use_effects(
     plan: CardUsePlan,
     invocation: CardUseInvocation | None,
 ) -> Any:
-    effects = _apply_use_rule_effects(rules, request, settlement, invocation)
+    effects = await _apply_use_rule_effects(rules, request, settlement, invocation)
     try:
         outcome = await plan.resolve(settlement)
     except Exception:
-        _revoke_use_rule_effects(rules, effects)
+        await _revoke_use_rule_effects(rules, effects)
         raise
-    _revoke_use_rule_effects(rules, effects)
+    await _revoke_use_rule_effects(rules, effects)
     return outcome
 
 

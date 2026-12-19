@@ -28,7 +28,7 @@ class _InvalidPolicy:
 
 def _full_content():
     return ExtensionLoader().load_paths(
-        [ROOT / "experiments" / "original_designs" / "lantern_warden_full.py"]
+        [ROOT / "tests" / "fixtures" / "diy" / "lantern_warden_full.py"]
     )
 
 

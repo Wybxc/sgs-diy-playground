@@ -36,6 +36,7 @@ from sgs.engine.state import ZoneKind, ZoneRef
 from .cardoptions import material_view
 from .cardplay import _PROVIDER_ARGUMENT, CardOperation, CommittedCard
 from .cards import describe
+from .carduserequest import UsePermission
 from .context_profiles import settlement_is_closed
 from .errors import RuleViolation
 from .responsequery import (
@@ -152,6 +153,12 @@ def _converted_offers(state: GameState, request: CardRequest, providers: Any) ->
         source_instance = getattr(candidate, "source_instance", None)
         if getattr(candidate, "use", None) != use:
             msg = "response provider returned a converted offer for another operation"
+            raise RuleViolation(msg)
+        if getattr(candidate, "rule_effects", ()) or getattr(candidate, "permission", None) not in (
+            None,
+            UsePermission(),
+        ):
+            msg = "converted response offers cannot carry proactive use permissions or rule effects"
             raise RuleViolation(msg)
         if not isinstance(name, str) or not name.strip():
             msg = "response provider returned a converted offer without a card name"

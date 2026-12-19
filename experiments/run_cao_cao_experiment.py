@@ -1,11 +1,10 @@
-"""Run the controlled development comparison for the original Lantern Warden.
+"""Development ablation for the user-authored Cao Cao draft 〖谋刺〗.
 
 Usage:
-    uv run python experiments/run_lantern_experiment.py
+    uv run python experiments/run_cao_cao_experiment.py
 
-The script writes machine-readable JSON, a readable Markdown report, and full
-development traces. It is intentionally marked not admitted and is suitable
-only for bounded development diagnosis, not formal strength claims.
+Outputs are explicitly development-not-admitted and are not formal strength
+or rule-coverage claims.
 """
 
 from __future__ import annotations
@@ -25,9 +24,10 @@ from sgs.simulation.development_experiment import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_DIR = ROOT / "experiments" / "original_designs"
-OUTPUT_DIR = ROOT / "experiments" / "results" / "lantern_comparison"
-SKILL_ID = "diy.original.lantern_warden.lantern_covenant"
+DESIGN_DIR = ROOT / "experiments" / "original_designs"
+CONTROL_DIR = ROOT / "experiments" / "controls"
+OUTPUT_DIR = ROOT / "experiments" / "results" / "cao_cao_comparison"
+SKILL_ID = "diy.user_design.cao_cao.mou_ci"
 ROSTER: dict[PlayerId, Role] = {
     PlayerId(1): Role.LORD,
     PlayerId(2): Role.LOYALIST,
@@ -47,15 +47,13 @@ def build_report(
     max_actions: int,
     trace_dir: Path | None = None,
 ) -> dict[str, Any]:
-    full_source = SOURCE_DIR / "lantern_warden_full.py"
-    control_source = SOURCE_DIR / "lantern_warden_control.py"
-    full_content = ExtensionLoader().load_paths([full_source])
-    control_content = ExtensionLoader().load_paths([control_source])
+    full_source = DESIGN_DIR / "cao_cao.py"
+    control_source = CONTROL_DIR / "cao_cao_ablation.py"
     spec = ExperimentSpec(
-        experiment_id="lantern-covenant-development",
+        experiment_id="cao-cao-mou-ci-development",
         seeds=seeds,
-        generals=("灯契师",) * 8,
-        skill_modes={SKILL_ID: "active"},
+        generals=("曹操",) * 8,
+        skill_modes={SKILL_ID: "other"},
         max_phases=max_phases,
         max_actions=max_actions,
         policy="structured",
@@ -63,39 +61,32 @@ def build_report(
     )
     variants = (
         ExperimentVariant(
-            name="full",
-            content=full_content,
-            extension_sources=(full_source.relative_to(ROOT).as_posix(),),
+            "design",
+            ExtensionLoader().load_paths([full_source]),
+            (full_source.relative_to(ROOT).as_posix(),),
         ),
         ExperimentVariant(
-            name="control",
-            content=control_content,
-            extension_sources=(control_source.relative_to(ROOT).as_posix(),),
+            "ablation",
+            ExtensionLoader().load_paths([control_source]),
+            (control_source.relative_to(ROOT).as_posix(),),
         ),
     )
     report = run_development_experiment(
         spec,
         variants,
         trace_dir=(OUTPUT_DIR / "traces") if trace_dir is None else trace_dir,
-        baseline="full",
-        treatment="control",
+        baseline="design",
+        treatment="ablation",
     )
-    for variant_report in report["variants"].values():
-        for run in variant_report["runs"]:
-            raw_trace_path = run["trace_path"]
-            if raw_trace_path is not None:
-                path = Path(raw_trace_path)
-                try:
-                    rendered = path.relative_to(ROOT).as_posix()
-                except ValueError:
-                    rendered = path.as_posix()
-                run["trace_path"] = rendered
     report["reproduction"] = {
-        "full_experiment_command": "uv run python experiments/run_lantern_experiment.py",
-        "single_seed_anomaly_command_pattern": (
-            "uv run python experiments/run_lantern_experiment.py "
-            "--seeds <seed> --output-dir /tmp/lantern-check"
+        "experiment_command": "uv run python experiments/run_cao_cao_experiment.py",
+        "single_seed_command_pattern": (
+            "uv run python experiments/run_cao_cao_experiment.py "
+            "--seeds <seed> --output-dir /tmp/cao-cao-check"
         ),
+        "design_source": full_source.relative_to(ROOT).as_posix(),
+        "ablation_source": control_source.relative_to(ROOT).as_posix(),
+        "design_status": "partial user-design draft; not formal coverage",
     }
     return report
 
@@ -103,8 +94,8 @@ def build_report(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seeds", type=int, nargs="+", default=list(range(1, 9)))
-    parser.add_argument("--max-phases", type=int, default=384)
-    parser.add_argument("--max-actions", type=int, default=2000)
+    parser.add_argument("--max-phases", type=int, default=192)
+    parser.add_argument("--max-actions", type=int, default=600)
     parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
     args = parser.parse_args()
     report = build_report(

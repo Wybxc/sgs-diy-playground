@@ -8,6 +8,7 @@ from typing import Any
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
 from sgs.engine.state import GameState
+from sgs.rules.domain.carduserequest import UsePermission, UseRuleEffect
 from sgs.rules.domain.patterns import EventPattern
 from sgs.rules.domain.responsequery import ResponseQuery, ResponseRuleOp
 
@@ -138,13 +139,28 @@ class ModifierSpec:
 
 @dataclass(frozen=True)
 class VirtualCard:
-    """A proposed logical card; the runtime attaches skill/instance attribution."""
+    """A proposed logical card; the runtime attaches skill/instance attribution.
+
+    ``permission`` and ``rule_effects`` are optional typed declarations for the
+    resulting proactive use. They are copied to the generated UseCardRequest
+    and bound to that concrete CardUseId by the selected rule packet.
+    """
 
     name: str
     materials: tuple[CardId, ...]
     use: str = "play"
     source_skill: SkillId | None = None
     source_instance: int | None = None
+    permission: UsePermission = field(default_factory=UsePermission)
+    rule_effects: tuple[UseRuleEffect, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.permission, UsePermission):
+            raise ValueError("virtual card permission must be a UsePermission")
+        if not isinstance(self.rule_effects, tuple) or any(
+            not isinstance(item, UseRuleEffect) for item in self.rule_effects
+        ):
+            raise ValueError("virtual card rule_effects must be a tuple of UseRuleEffect values")
 
 
 ViewAsProvider = Callable[[GameState, PlayerId, int, str], Iterable[VirtualCard]]
