@@ -172,6 +172,52 @@ def test_chain_does_not_clear_a_player_chained_by_a_later_triggered_effect() -> 
     assert is_chained(state, P5)
 
 
+def test_chain_uses_target_state_changed_to_chained_during_before_window() -> None:
+    def chain_target(timing: str, event: GameEvent, state: GameState) -> None:
+        if timing == "damage.before" and event.targets == (P2,):
+            state.marks[(P2, CHAIN_NAMESPACE, CHAIN_KEY)] = 1
+
+    runtime, rules, _recorder, _cards = _runtime(seats=(P1, P2, P3), probe=ChainProbe(chain_target))
+    state = runtime.state
+    runtime.set_phase_context(1, P1, "play")
+    runtime.set_mark(P3, CHAIN_NAMESPACE, CHAIN_KEY, 1)
+
+    outcome = drive(
+        runtime,
+        rules.context.resolve_damage(P1, P2, 1, nature=DamageNature.FIRE),
+    )
+
+    assert len(outcome.follow_up) == 1
+    assert (outcome.follow_up[0].hp_before, outcome.follow_up[0].hp_after_application) == (4, 3)
+    assert state.players[P2].health == 3 and state.players[P3].health == 3
+    assert runtime.mark(P2, CHAIN_NAMESPACE, CHAIN_KEY) == 0
+    assert runtime.mark(P3, CHAIN_NAMESPACE, CHAIN_KEY) == 0
+
+
+def test_chain_does_not_trigger_if_target_is_unchained_during_before_window() -> None:
+    def unchain_target(timing: str, event: GameEvent, state: GameState) -> None:
+        if timing == "damage.before" and event.targets == (P2,):
+            state.marks[(P2, CHAIN_NAMESPACE, CHAIN_KEY)] = 0
+
+    runtime, rules, _recorder, _cards = _runtime(
+        seats=(P1, P2, P3), probe=ChainProbe(unchain_target)
+    )
+    state = runtime.state
+    runtime.set_phase_context(1, P1, "play")
+    runtime.set_mark(P2, CHAIN_NAMESPACE, CHAIN_KEY, 1)
+    runtime.set_mark(P3, CHAIN_NAMESPACE, CHAIN_KEY, 1)
+
+    outcome = drive(
+        runtime,
+        rules.context.resolve_damage(P1, P2, 1, nature=DamageNature.FIRE),
+    )
+
+    assert outcome.follow_up == ()
+    assert state.players[P2].health == 3 and state.players[P3].health == 4
+    assert runtime.mark(P2, CHAIN_NAMESPACE, CHAIN_KEY) == 0
+    assert runtime.mark(P3, CHAIN_NAMESPACE, CHAIN_KEY) == 1
+
+
 def test_nonterminal_death_clears_dead_players_marks_but_keeps_living_marks() -> None:
     runtime, rules, _recorder, _cards = _runtime(seats=(P1, P2, P3, P4, P5))
     state = runtime.state

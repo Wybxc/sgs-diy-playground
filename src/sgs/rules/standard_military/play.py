@@ -237,9 +237,12 @@ async def resolve_standard_military_damage(
 
     Enabled armor capabilities contribute their incoming fire bonus and damage
     cap; disabling armor is persistent rule state queried through the context
-    rather than a resolver flag. When ``target`` is chained before the primary
-    damage and the settled outcome is positive fire/thunder damage, the target
-    leaves the chained state before its HP is reduced. After the primary
+    rather than a resolver flag. The chained status is evaluated when the
+    primary damage reaches HP deduction, after the editable before-window, so
+    a state change in that window determines whether chain is eligible. When
+    ``target`` is chained at that point and the settled outcome is positive
+    fire/thunder damage, the target leaves the chained state before its HP is
+    reduced. After the primary
     damage settlement ends, the other players chained at that point receive
     damage equal to the health actually reduced on the triggering victim, with
     the same nature, ordered from the current turn player around living seats
@@ -250,7 +253,21 @@ async def resolve_standard_military_damage(
     """
 
     state = ctx._engine.state
-    was_chained = is_chained(state, target)
+    chain_triggered = False
+
+    async def leave_chain_before_primary_deduction(
+        damage_ctx: RuleContext,
+        damaged: PlayerId,
+        damage_nature: DamageNature,
+        amount: int,
+    ) -> None:
+        nonlocal chain_triggered
+        if damage_nature in (DamageNature.FIRE, DamageNature.THUNDER) and is_chained(
+            state, damaged
+        ):
+            chain_triggered = True
+        await _leave_chain_before_elemental_deduction(damage_ctx, damaged, damage_nature, amount)
+
     primary = await deal_damage(
         ctx,
         source,
@@ -260,13 +277,13 @@ async def resolve_standard_military_damage(
         card=card,
         source_skill=source_skill,
         source_effect=source_effect,
-        before_health_deduction=_leave_chain_before_elemental_deduction,
+        before_health_deduction=leave_chain_before_primary_deduction,
         finalize_damage=_finalize_incoming_damage,
     )
     if settlement_is_closed(ctx._engine):
         return primary
     if (
-        not was_chained
+        not chain_triggered
         or primary.prevented
         or primary.hp_reduced <= 0
         or primary.nature not in (DamageNature.FIRE, DamageNature.THUNDER)
