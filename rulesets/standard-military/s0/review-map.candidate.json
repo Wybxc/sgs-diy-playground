@@ -1606,6 +1606,100 @@
           "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
         }
       }
+    },
+    {
+      "id": "review.damage-finalization-evidence",
+      "obligation": "timing:damage-windows",
+      "constraint": "A production damage instance completes the editable damage.before window before armor finalization: Silver Lion-style capping runs after an increment made in that window. Prevention in damage.before suppresses damage.finalized, HP reduction and chain reset/propagation. An armor-disable effect scoped until damage.finalized stays effective through finalization and is revoked afterward. The finalized damage value may exceed current health while HP reduction floors at zero, and elemental chain propagation uses actual HP reduction: the primary chained victim leaves chain before deduction, captured follow-up victims reset before their own deduction, and no recursive propagation starts.",
+      "source_locator": "bahamut-2018.3-16 sn=118 H/J（傷害時點、最終傷害值與實際扣減體力）；sn=120 腳註 31；sn=123 藤甲／白銀獅子／青釭劍",
+      "implementation": [
+        "sgs.rules.domain.damage:deal_damage",
+        "sgs.rules.standard_military.play:resolve_standard_military_damage",
+        "sgs.rules.standard_military.play:_finalize_incoming_damage",
+        "sgs.rules.standard_military.play:_leave_chain_before_elemental_deduction"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_damage_finalization_evidence.py::test_production_damage_finalization_matches_independent_source_constraints",
+        "tests/test_s0_damage_finalization_evidence.py::test_counterfactual_damage_finalization_mutations_are_rejected_by_same_oracles",
+        "tests/test_rule_armor_order.py::test_silver_lion_cap_runs_after_general_before_window_increment",
+        "tests/test_rule_armor_order.py::test_disabled_armor_stays_disabled_through_finalization_then_revokes",
+        "tests/test_rule_armor_order.py::test_before_window_prevention_skips_armor_increment_and_chain_reset",
+        "tests/test_rule_damage_health_floor.py::test_production_damage_above_current_health_floors_at_zero_and_needs_one_peach",
+        "tests/test_rule_damage_health_floor.py::test_chain_propagates_actual_health_reduction_not_damage_value_above_health"
+      ],
+      "status": "pass_narrow",
+      "note": "The new evidence module derives source constraints without calling the production damage resolver, then runs the shared production resolver through BasicCardRules with real target-deck armor cards and a synthetic armor-disable effect. It confirms before-window edits and prevention precede armor finalization; damage.finalized controls armor-disable revocation; HP never goes negative while the finalized damage fact keeps its larger value; and chain propagation uses actual HP reduction with nonrecursive reset. This is narrow evidence for the listed clauses, not a frozen ten-stage damage model or coverage of all armor, weapon, skill and dying interactions.",
+      "remaining": [
+        "The historical ten-stage damage timing model and every same-timing skill/card/equipment priority remain unfrozen.",
+        "General prevention/transfer effects, all armor variants, nested dying rescue skills and complex multi-source chain interactions are outside this narrow oracle.",
+        "Other chains, elemental interactions and concurrent WIP armor/card-face changes still require separate source review; none are admitted by this entry."
+      ],
+      "independent_expectations": [
+        {
+          "id": "F1",
+          "statement": "After an editable damage.before window raises a requested two-point instance to three, an enabled Silver Lion cap runs after that window and finalizes the instance to one point, with health reduced by one."
+        },
+        {
+          "id": "F2",
+          "statement": "Prevention in damage.before yields zero dealt damage, leaves health unchanged, emits no damage.finalized revocation, keeps existing chain marks, and creates no chain follow-up damage."
+        },
+        {
+          "id": "F3",
+          "statement": "An armor-disabling effect whose declared until-scope is damage.finalized prevents the Silver Lion cap from applying to the finalized instance and is revoked only after that finalization boundary."
+        },
+        {
+          "id": "F4",
+          "statement": "A finalized damage value may exceed current health, but HP reduction equals min(current health, finalized damage), leaves health at zero rather than negative, and is separately recorded from the final damage value."
+        },
+        {
+          "id": "F5",
+          "statement": "For chained elemental damage, the primary victim leaves chain before HP deduction, each captured follow-up victim resets before its own deduction, and the propagated amount equals the primary victim's actual HP reduction rather than its larger finalized damage value; no recursive follow-up is created."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "FM1",
+          "mutation": "apply armor capping before the editable damage.before window, so the handler observes an already capped value or the later increment escapes the cap",
+          "violates": ["F1"]
+        },
+        {
+          "id": "FM2",
+          "mutation": "emit damage.finalized, reset chain state or propagate chain damage after damage.before prevention",
+          "violates": ["F2"]
+        },
+        {
+          "id": "FM3",
+          "mutation": "apply the Silver Lion cap while armor is disabled until damage.finalized, or leave the disable active after that boundary",
+          "violates": ["F3"]
+        },
+        {
+          "id": "FM4",
+          "mutation": "report or subtract the full finalized damage even when it exceeds current health, producing negative health or failing to record the floored reduction",
+          "violates": ["F4"]
+        },
+        {
+          "id": "FM5",
+          "mutation": "propagate the larger finalized damage value through chain instead of actual HP reduction, skip pre-deduction chain reset, leave a victim chained, or recursively propagate",
+          "violates": ["F5"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_damage_finalization_evidence.py",
+        "oracle": "test-local source-constraint checkers over recorded before-window proposals, finalized/dealt values, rule-effect scope, HP facts, chain marks and follow-up outcomes without calling production finalization or chain helpers",
+        "counterfactual_witnesses": [
+          "cap_before_before_window",
+          "prevention_still_finalizes",
+          "cap_while_armor_disabled",
+          "negative_health_from_final_value",
+          "chain_propagates_final_value",
+          "recursive_chain_or_stale_mark"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     }
   ],
   "open_issues": [
