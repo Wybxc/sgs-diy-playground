@@ -16,7 +16,9 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+from sgs.contracts.choice import ChoiceView, Selection
 from sgs.contracts.ids import PlayerId, SkillId
+from sgs.contracts.observation import DecisionRequest, Observation
 
 from .cognition import CognitionContribution
 from .sdk.policy import Policy
@@ -341,10 +343,41 @@ def seat_policy_factory(
             else None
         )
         if recommendation is not None:
-            return recommendation.create()
+            policy = recommendation.create()
+            return _BoundRecommendedPolicy(
+                policy,
+                bundle_fingerprint=bundle.fingerprint,
+            )
         return fallback(game_id, player, seed)
 
     return factory
+
+
+@dataclass(slots=True)
+class _BoundRecommendedPolicy:
+    """Attach the strategy package fingerprint to a recommended policy identity."""
+
+    _policy: Policy
+    bundle_fingerprint: str
+
+    @property
+    def policy_id(self) -> str:
+        return self._policy.policy_id
+
+    @property
+    def version(self) -> str:
+        return f"{self._policy.version}+bundle:{self.bundle_fingerprint[:12]}"
+
+    async def decide(
+        self,
+        observation: Observation,
+        request: DecisionRequest,
+        choice: ChoiceView,
+    ) -> Selection:
+        return await self._policy.decide(observation, request, choice)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._policy, name)
 
 
 __all__ = [

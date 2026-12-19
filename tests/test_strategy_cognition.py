@@ -46,6 +46,7 @@ from sgs.strategy.content import (
     StrategyLoader,
     StrategyLoadError,
     StrategyPackage,
+    StrategyPackagePin,
     StrategyRegistry,
     seat_policy_factory,
 )
@@ -213,6 +214,25 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
         first.policy_id,
         first.version,
     )
+    factory = seat_policy_factory(
+        bundle,
+        general_ids_by_seat={P1: "diy.user_design.cao_cao"},
+        fallback=structured_policy_factory,
+    )
+    bound = factory("bound-recommendation", P1, 1)
+    assert bound.policy_id == first.policy_id
+    assert bound.version == f"{first.version}+bundle:{bundle.fingerprint[:12]}"
+    other_bundle = StrategyBundle(
+        packages=(StrategyPackagePin("diy.user-design.cao-cao.strategy", "2", "0" * 64),),
+        contributions=bundle.contributions,
+        recommendations=bundle.recommendations,
+    )
+    other_bound = seat_policy_factory(
+        other_bundle,
+        general_ids_by_seat={P1: "diy.user_design.cao_cao"},
+        fallback=structured_policy_factory,
+    )("bound-recommendation", P1, 1)
+    assert other_bound.version != bound.version
     assert SGS_STRATEGY.name == "diy.user-design.cao-cao.strategy"
 
 
@@ -514,6 +534,10 @@ def test_same_general_can_swap_policies_and_cognition_never_changes_rule_legalit
     assert len(policy_versions) == 5
     assert all(
         version.startswith("diy.user-design.cao-cao.recommended@2+6@")
+        for version in recommended.trace.policies.values()
+    )
+    assert all(
+        f"+bundle:{bundle.fingerprint[:12]}" in version
         for version in recommended.trace.policies.values()
     )
     assert all(
