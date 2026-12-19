@@ -176,6 +176,12 @@ def _status(document: TraceDocument) -> str:
     return raw if isinstance(raw, str) and raw.strip() else "unknown-record"
 
 
+def trace_status(document: TraceDocument) -> str:
+    """Return the self-reported trace status without promoting it to admission."""
+
+    return _status(document)
+
+
 def _outcome(document: TraceDocument) -> Mapping[str, Any]:
     return document.outcome if isinstance(document.outcome, dict) else {}
 
@@ -1783,4 +1789,5 @@ __all__ = [
     "locate_event",
     "locate_record",
     "render_trace_report_markdown",
+    "trace_status",
 ]

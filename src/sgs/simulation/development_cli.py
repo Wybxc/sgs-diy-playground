@@ -17,7 +17,7 @@ import sys
 from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from sgs.contracts.choice import ChoiceView, Selection
 from sgs.contracts.ids import PlayerId
@@ -44,6 +44,10 @@ from .production import (
     run_development_game,
     structured_policy_factory,
     uniform_policy_factory,
+)
+from .trace_comparison import (
+    compare_trace_groups,
+    render_trace_comparison_markdown,
 )
 from .trace_report import (
     TraceMetric,
@@ -274,6 +278,24 @@ def _parser() -> argparse.ArgumentParser:
     analyze.add_argument("--json-out", type=Path, help="write machine-readable report JSON here")
     analyze.add_argument("--markdown-out", type=Path, help="write human-readable report here")
     analyze.add_argument("--json", action="store_true", help="print the report as JSON")
+
+    compare = commands.add_parser(
+        "compare",
+        help="compare two saved trace groups by seed without re-simulating games",
+    )
+    compare.add_argument("baseline", type=Path, help="baseline trace JSON file or directory")
+    compare.add_argument("treatment", type=Path, help="treatment trace JSON file or directory")
+    compare.add_argument(
+        "--expected-skill",
+        dest="expected_skills",
+        action="append",
+        default=[],
+        metavar="SKILL=MODE",
+        help="declare skill mode (active/trigger/other/unknown) for opportunity metrics",
+    )
+    compare.add_argument("--json-out", type=Path, help="write machine-readable report JSON here")
+    compare.add_argument("--markdown-out", type=Path, help="write human-readable report here")
+    compare.add_argument("--json", action="store_true", help="print the report as JSON")
 
     decision = commands.add_parser(
         "decision",
@@ -541,16 +563,21 @@ def _trace_paths(inputs: Sequence[Path]) -> list[Path]:
     return paths
 
 
+def _parse_expected_skills(values: Sequence[str]) -> dict[str, SkillMode]:
+    expected: dict[str, SkillMode] = {}
+    for raw in values:
+        if "=" not in raw:
+            raise ValueError(f"expected skill must be SKILL=MODE, got {raw!r}")
+        skill, mode = raw.split("=", 1)
+        if not skill.strip() or mode not in {"active", "trigger", "other", "unknown"}:
+            raise ValueError(f"invalid expected skill declaration {raw!r}")
+        expected[skill.strip()] = mode
+    return expected
+
+
 def _analyze_command(args: argparse.Namespace) -> int:
     try:
-        expected: dict[str, SkillMode] = {}
-        for raw in args.expected_skills:
-            if "=" not in raw:
-                raise ValueError(f"expected skill must be SKILL=MODE, got {raw!r}")
-            skill, mode = raw.split("=", 1)
-            if not skill.strip() or mode not in {"active", "trigger", "other", "unknown"}:
-                raise ValueError(f"invalid expected skill declaration {raw!r}")
-            expected[skill.strip()] = cast(SkillMode, mode)
+        expected = _parse_expected_skills(args.expected_skills)
         paths = _trace_paths(args.inputs)
         documents = [document_from_json(path.read_text(encoding="utf-8")) for path in paths]
         extra_metrics = _load_trace_metrics(args.metrics)
@@ -579,6 +606,51 @@ def _analyze_command(args: argparse.Namespace) -> int:
         print(
             f"轨迹分析完成（只读，不重新模拟；未准入）：{dataset['document_count']} 份轨迹，"
             f"状态 {dataset['status_counts']}"
+        )
+        if args.json_out is not None:
+            print(f"机器可读报告：{args.json_out}")
+        if args.markdown_out is not None:
+            print(f"可读报告：{args.markdown_out}")
+    return 0
+
+
+def _compare_command(args: argparse.Namespace) -> int:
+    try:
+        expected = _parse_expected_skills(args.expected_skills)
+        baseline_documents = [
+            document_from_json(path.read_text(encoding="utf-8"))
+            for path in _trace_paths([args.baseline])
+        ]
+        treatment_documents = [
+            document_from_json(path.read_text(encoding="utf-8"))
+            for path in _trace_paths([args.treatment])
+        ]
+        report = compare_trace_groups(
+            baseline_documents,
+            treatment_documents,
+            expected_skills=expected or None,
+        )
+        markdown = render_trace_comparison_markdown(report)
+        if args.json_out is not None:
+            args.json_out.parent.mkdir(parents=True, exist_ok=True)
+            args.json_out.write_text(
+                json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+        if args.markdown_out is not None:
+            args.markdown_out.parent.mkdir(parents=True, exist_ok=True)
+            args.markdown_out.write_text(markdown, encoding="utf-8")
+    except (OSError, TypeError, ValueError) as error:
+        print(f"trace comparison failed: {error}", file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        pairing = report["pairing"]
+        print(
+            "轨迹配对比较完成（只读，不重新模拟；未准入）："
+            f"共同 seed {len(pairing['paired_seeds'])}，"
+            f"兼容并成功配对 {len(pairing['successful_seeds'])}"
         )
         if args.json_out is not None:
             print(f"机器可读报告：{args.json_out}")
@@ -667,6 +739,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_command(args)
     if args.command == "analyze":
         return _analyze_command(args)
+    if args.command == "compare":
+        return _compare_command(args)
     if args.command == "decision":
         return _decision_command(args)
     return _replay_command(args)
