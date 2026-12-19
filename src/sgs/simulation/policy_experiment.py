@@ -156,10 +156,12 @@ def _trace_selected_label(choice: ChoiceView, selection: Selection | None) -> st
     return " + ".join(unique) if unique else None
 
 
-def _telemetry_summary(
+def summarize_policy_telemetry(
     policies: Mapping[PlayerId, Any],
     document: TraceDocument | None = None,
 ) -> dict[str, Any]:
+    """Summarize policy-side decisions and link them to one complete rule trace."""
+
     observations: list[tuple[PlayerId, Any]] = []
     for player, policy in policies.items():
         telemetry = getattr(policy, "telemetry", None)
@@ -642,7 +644,7 @@ def run_policy_experiment(
             decision_records = run.trace.decisions
             accepted = sum(1 for record in decision_records if record.accepted)
             rejected = len(decision_records) - accepted
-            telemetry_summary = _telemetry_summary(created, run.trace)
+            telemetry_summary = summarize_policy_telemetry(created, run.trace)
             for sample in telemetry_summary.pop("decision_rationale_samples", []):
                 key = (
                     str(sample["context"]),
@@ -1180,5 +1182,6 @@ __all__ = [
     "PolicyVariant",
     "render_policy_experiment_markdown",
     "run_policy_experiment",
+    "summarize_policy_telemetry",
     "write_policy_experiment_report",
 ]

@@ -103,6 +103,7 @@ def test_cli_batch_writes_trace_and_summary_and_replays_consistently(
     assert summary["mode"] == "development-not-admitted"
     assert summary["counts"] == {"capped": 2}
     assert [run["seed"] for run in summary["runs"]] == [51, 52]
+    assert all(run["policy_telemetry"] is None for run in summary["runs"])
     assert json.loads(summary_path.read_text(encoding="utf-8")) == summary
     for run in summary["runs"]:
         path = Path(run["trace_path"])
@@ -217,9 +218,9 @@ def test_cli_uses_recommended_strategy_and_replays_with_same_strategy_bundle(
         "--seed",
         "81",
         "--max-phases",
-        "1",
+        "4",
         "--max-actions",
-        "10",
+        "40",
         "--policy",
         "structured",
         "--extension",
@@ -239,8 +240,29 @@ def test_cli_uses_recommended_strategy_and_replays_with_same_strategy_bundle(
     assert summary["strategy"]["packages"][0]["name"] == "diy.user-design.cao-cao.strategy"
     assert summary["strategy"]["recommended_policies"][0]["general_id"] == "diy.user_design.cao_cao"
     assert summary["runs"][0]["status"] == "capped"
+    telemetry = summary["runs"][0]["policy_telemetry"]
+    assert telemetry["policy_instances"] == 8
+    assert telemetry["instances_with_telemetry"] == 8
+    assert telemetry["total_decisions"] > 0
+    assert telemetry["covered_decisions"] > 0
+    assert telemetry["fallback_counts"]
+    links = telemetry["trace_decision_links"]
+    assert links["linked_decisions"] == telemetry["total_decisions"]
+    assert links["missing_trace_records"] == 0
+    assert links["selection_mismatches"] == 0
+    samples = telemetry["decision_rationale_samples"]
+    assert samples
+    assert all(
+        sample["trace"]["matches_policy_selection"] is True
+        and sample["trace"]["accepted"] is True
+        and sample["trace"]["locator"]["game_id"] == summary["runs"][0]["game_id"]
+        and sample["trace"]["locator"]["decision_id"] == sample["decision_id"]
+        for sample in samples
+    )
     trace_path = Path(summary["runs"][0]["trace_path"])
-    trace = document_from_json(trace_path.read_text(encoding="utf-8"))
+    trace_text = trace_path.read_text(encoding="utf-8")
+    assert "cognition_evidence" not in trace_text
+    trace = document_from_json(trace_text)
     versions = set(trace.policies.values())
     assert versions
     assert all(version.startswith("diy.user-design.cao-cao.recommended@") for version in versions)
@@ -295,6 +317,7 @@ def test_cli_applies_cognition_only_strategy_through_generic_cognitive_policy(
     summary = json.loads(capsys.readouterr().out)
     assert summary["strategy"]["application"] == "cognitive"
     assert summary["runs"][0]["status"] == "capped"
+    assert summary["runs"][0]["policy_telemetry"]["instances_with_telemetry"] == 8
     trace_path = Path(summary["runs"][0]["trace_path"])
     trace = document_from_json(trace_path.read_text(encoding="utf-8"))
     versions = set(trace.policies.values())

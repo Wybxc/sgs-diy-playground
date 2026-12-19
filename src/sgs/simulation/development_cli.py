@@ -31,10 +31,12 @@ from sgs.strategy.content import (
     seat_policy_factory,
 )
 from sgs.strategy.policies import BeliefStructuredPolicy, CognitiveStructuredPolicy
+from sgs.strategy.sdk.policy import Policy
 from sgs.trace.replay import ReplayMismatch
 from sgs.trace.serde import document_from_json, document_to_json
 
 from .development_diagnostics import SkillMode
+from .policy_experiment import summarize_policy_telemetry
 from .production import (
     DevelopmentConfig,
     PolicyFactory,
@@ -128,6 +130,18 @@ def _strategy_summary(
         **bundle.manifest(),
         "sources": [str(source) for source in sources],
     }
+
+
+def _capturing_policy_factory(
+    base: PolicyFactory,
+    created: dict[PlayerId, Policy],
+) -> PolicyFactory:
+    def factory(game_id: str, player: PlayerId, seed: int) -> Policy:
+        policy = base(game_id, player, seed)
+        created[player] = policy
+        return policy
+
+    return factory
 
 
 def _selection_payload(selection: Selection | None) -> dict[str, Any] | None:
@@ -342,7 +356,22 @@ def _run_command(args: argparse.Namespace) -> int:
             )
             for seed in seeds
         )
-        runs = run_development_batch(configs, policy_factory, content=content)
+        if policy_factory is None:
+            runs = run_development_batch(configs, None, content=content)
+            telemetry_summaries: list[dict[str, Any] | None] = [None] * len(runs)
+        else:
+            captured_runs = []
+            telemetry_summaries = []
+            for config in configs:
+                created: dict[PlayerId, Policy] = {}
+                run = run_development_game(
+                    config,
+                    _capturing_policy_factory(policy_factory, created),
+                    content=content,
+                )
+                captured_runs.append(run)
+                telemetry_summaries.append(summarize_policy_telemetry(created, run.trace))
+            runs = tuple(captured_runs)
         trace_paths: list[str | None] = []
         if args.trace_dir is not None:
             args.trace_dir.mkdir(parents=True, exist_ok=True)
@@ -362,8 +391,14 @@ def _run_command(args: argparse.Namespace) -> int:
                 "decisions": len(item.trace.decisions),
                 "outcome": item.trace.outcome,
                 "trace_path": trace_path,
+                "policy_telemetry": telemetry,
             }
-            for item, trace_path in zip(runs, trace_paths, strict=True)
+            for item, trace_path, telemetry in zip(
+                runs,
+                trace_paths,
+                telemetry_summaries,
+                strict=True,
+            )
         ]
         counts = Counter(item.status for item in runs)
         summary = {
@@ -413,9 +448,24 @@ def _run_command(args: argparse.Namespace) -> int:
             suffix = f" stop={stop}" if stop is not None else ""
             if item["error"] is not None:
                 suffix += f" error={item['error']}"
+            telemetry = item["policy_telemetry"]
+            telemetry_suffix = ""
+            if (
+                isinstance(telemetry, dict)
+                and telemetry["instances_with_telemetry"]
+                and telemetry["total_decisions"] is not None
+            ):
+                links = telemetry["trace_decision_links"]
+                fallback = telemetry["fallback_counts"]
+                telemetry_suffix = (
+                    f" telemetry={telemetry['covered_decisions']}/"
+                    f"{telemetry['total_decisions']} "
+                    f"links={links['linked_decisions']}/{telemetry['total_decisions']} "
+                    f"fallback={fallback}"
+                )
             print(
                 f"  {item['game_id']} seed={item['seed']}: {item['status']}{suffix} "
-                f"records={item['records']} decisions={item['decisions']}"
+                f"records={item['records']} decisions={item['decisions']}{telemetry_suffix}"
             )
         if args.trace_dir is not None:
             print(f"轨迹目录：{args.trace_dir}")
