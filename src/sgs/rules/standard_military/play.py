@@ -43,6 +43,7 @@ from sgs.rules.domain import (
     request_response,
 )
 from sgs.rules.domain.cardoptions import select_card_option, select_hidden_card_option
+from sgs.rules.domain.context_profiles import register_context_profiles
 
 from .armor import BaguaJudgment
 from .capabilities import (
@@ -417,6 +418,7 @@ class ClosedPlayRules:
             damage_resolver=resolve_standard_military_damage,
             query_provider=StandardMilitaryQueryProvider(runtime.triggers),
         )
+        register_context_profiles(runtime, self.context)
         self.table = TableValidator(runtime, self.violation)
 
     @property

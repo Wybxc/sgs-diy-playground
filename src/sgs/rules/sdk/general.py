@@ -44,7 +44,7 @@ from sgs.engine.events import TriggerHandler
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain.cardoptions import select_card_option
 from sgs.rules.domain.cards import describe
-from sgs.rules.domain.context import RuleContext
+from sgs.rules.domain.context_profiles import wrap_runtime_context
 from sgs.rules.domain.damage import typed_window
 from sgs.rules.domain.errors import RuleViolation
 from sgs.rules.domain.patterns import EventPattern
@@ -574,7 +574,7 @@ def _trigger_handler(
             msg = f"trigger {skill} was not entered through an engine invocation scope"
             raise ContentError(msg)
         ctx = SkillContext(
-            RuleContext.wrap(runtime),
+            wrap_runtime_context(runtime),
             owner=player,
             skill=skill,
             instance=instance,
@@ -656,7 +656,7 @@ async def _select_active_parameters(
                 maximum=maximum,
             ),
         )
-    chosen: Any = await RuleContext.wrap(runtime).choose(
+    chosen: Any = await wrap_runtime_context(runtime).choose(
         player, choice, reason=f"{skill}/{spec.key}", source_skill=skill
     )
     if chosen is None:
@@ -733,7 +733,7 @@ def _active_spec(
                 return
         elif isinstance(parameters, SelectionSpec):
             selected = await resolve_selection(
-                RuleContext.wrap(runtime),
+                wrap_runtime_context(runtime),
                 player,
                 parameters,
                 reason=f"{skill}/{parameters.key}",
@@ -751,7 +751,7 @@ def _active_spec(
             skill=skill, owner=player, instance=instance, counter=counter
         ) as scope:
             ctx = SkillContext(
-                RuleContext.wrap(runtime),
+                wrap_runtime_context(runtime),
                 owner=player,
                 skill=skill,
                 instance=instance,
