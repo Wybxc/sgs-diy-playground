@@ -64,6 +64,7 @@ CAO_SOURCE = ROOT / "experiments" / "original_designs" / "cao_cao.py"
 CAO_STRATEGY_SOURCE = ROOT / "experiments" / "original_designs" / "cao_cao_strategy.py"
 GUO_SOURCE = ROOT / "experiments" / "original_designs" / "guo_jia.py"
 GUO_STRATEGY_SOURCE = ROOT / "experiments" / "original_designs" / "guo_jia_strategy.py"
+DONG_SOURCE = ROOT / "experiments" / "original_designs" / "dong_zhuo.py"
 
 
 def _request(*, decision_id: int = 1, state: str = PLAY_ACTION_REASON) -> DecisionRequest:
@@ -482,6 +483,50 @@ def test_observation_equivalent_hidden_states_produce_identical_cognitive_decisi
     second_selection = run_policy(second_policy, second_obs, _request(), choice)
     assert first_selection == second_selection
     assert first_policy.telemetry == second_policy.telemetry
+
+
+def test_guo_jia_production_transfer_activates_stranger_cognition_for_other_generals() -> None:
+    content = ExtensionLoader().load_paths([GUO_SOURCE, DONG_SOURCE])
+    bundle = StrategyLoader().load_paths([GUO_STRATEGY_SOURCE])
+    created: dict[PlayerId, CognitiveStructuredPolicy] = {}
+
+    def factory(game_id: str, player: PlayerId, seed: int) -> CognitiveStructuredPolicy:
+        del game_id
+        policy = CognitiveStructuredPolicy(bundle)
+        created[player] = policy
+        return policy
+
+    run = run_development_game(
+        DevelopmentConfig(
+            seed=3,
+            game_id="guo-cognition-transfer-production",
+            max_phases=384,
+            max_actions=1000,
+            policy="structured",
+            generals=("郭嘉",) * 4 + ("董卓",) * 4,
+        ),
+        factory,
+        content=content,
+    )
+
+    assert run.status == "development-terminal"
+    assert all(record.accepted for record in run.trace.decisions)
+    source = "diy.user_design.guo_jia.sheng_lun.cognition@1"
+    recipients_with_evidence = {
+        player: [
+            evidence
+            for rationale in policy.telemetry.decisions
+            for evidence in rationale.cognition_evidence
+            if evidence.source == source
+        ]
+        for player, policy in created.items()
+        if int(player) > 4
+    }
+    assert any(recipients_with_evidence.values())
+    for evidence in (item for items in recipients_with_evidence.values() for item in items):
+        assert evidence.skill_id == str(SHENG_LUN)
+        assert evidence.query_kind == "PlayerAssessmentQuery"
+        assert "胜论可见" in evidence.reason
 
 
 def test_same_general_can_swap_policies_and_cognition_never_changes_rule_legality() -> None:
