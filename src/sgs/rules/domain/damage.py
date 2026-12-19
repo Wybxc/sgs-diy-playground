@@ -423,7 +423,10 @@ async def deal_damage(
                 "nature": current.nature.value,
                 "card": None if card is None else int(card),
                 "source_skill": None if source_skill is None else str(source_skill),
-                "health_after": applied["hp_after_application"],
+                # This timing is after HP deduction and dying resolution, so
+                # the observed health is the post-dying state, not the
+                # intermediate zero before a rescue.
+                "health_after": engine.player(target).health,
                 "alive": engine.player(target).alive,
             },
         )
