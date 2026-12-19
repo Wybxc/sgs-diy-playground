@@ -1,0 +1,2959 @@
+{
+  "schema": "sgs.development-experiment/1",
+  "diagnostic_schema": "sgs.development-diagnostics/1",
+  "experiment_id": "cao-cao-mou-ci-development",
+  "mode": "development-not-admitted",
+  "admitted": false,
+  "config": {
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "generals": [
+      "曹操",
+      "曹操",
+      "曹操",
+      "曹操",
+      "曹操",
+      "曹操",
+      "曹操",
+      "曹操"
+    ],
+    "max_phases": 192,
+    "max_actions": 600,
+    "policy": "structured",
+    "roles": {
+      "1": "lord",
+      "2": "loyalist",
+      "3": "loyalist",
+      "4": "rebel",
+      "5": "rebel",
+      "6": "rebel",
+      "7": "rebel",
+      "8": "renegade"
+    },
+    "skill_modes": {
+      "diy.user_design.cao_cao.mou_ci": "other"
+    }
+  },
+  "metric_definitions": {
+    "opportunities": "active: unique eligible play phases with an observed offer; trigger: explicit InvocationRecord opportunity",
+    "offer_decisions": "decisions where an active action or converted card action attributed to the skill was offered",
+    "conversion_offer_decisions": "decisions that offered at least one converted-card action attributed to the skill",
+    "conversion_actions_offered": "total converted-card action options attributed to the skill across observed decisions",
+    "virtual_card_commits": "skill-attributed card_committed events with virtual=true",
+    "committed": "InvocationRecord committed stages",
+    "declined": "InvocationRecord declined stages",
+    "completed": "InvocationRecord completed handler returns",
+    "failed": "InvocationRecord failed handler returns",
+    "decision_rejections": "skill-attributed decisions rejected by the engine",
+    "rule_effects_applied": "skill-attributed RuleEffectRecord applied operations",
+    "rule_effects_revoked": "skill-attributed RuleEffectRecord revoked operations",
+    "rule_effects_active_at_end": "skill-attributed persistent effects active in the final trace snapshot; terminal closure prevents further matching",
+    "cards_moved_to_discard": "skill-attributed cards_moved events targeting discard",
+    "cards_drawn": "skill-attributed cards_drawn count payload",
+    "heal_events": "skill-attributed healed events",
+    "health_recovered": "sum of recovered values on skill-attributed healed events",
+    "terminal_identity_victory_rate": "identity-victory runs divided by development-terminal runs; null when no terminal run exists",
+    "progress": "mean phases/turns/actions actually executed in analyzed runs; capped_stop_reasons distinguishes max_phases from max_actions cuts"
+  },
+  "variants": {
+    "design": {
+      "content": {
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d",
+        "packages": [
+          {
+            "name": "diy.user-design.cao-cao",
+            "version": "snapshot-2026-12-19-partial",
+            "digest": "facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d"
+          }
+        ]
+      },
+      "extension_sources": [
+        "experiments/original_designs/cao_cao.py"
+      ],
+      "aggregate": {
+        "status_counts": {
+          "capped": 1,
+          "development-terminal": 7
+        },
+        "runs": 8,
+        "analyzed_runs": 8,
+        "failed_runs": 0,
+        "terminal_runs": 7,
+        "identity_victory_runs": 7,
+        "terminal_identity_victory_rate": 1.0,
+        "capped_runs": 1,
+        "capped_stop_reasons": {
+          "max_phases": 1
+        },
+        "progress": {
+          "mean_phases_played": 109.375,
+          "mean_turns_started": 18.75,
+          "mean_actions_taken": 62.625
+        },
+        "skills": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "opportunities": 0,
+            "offer_decisions": 101,
+            "conversion_offer_decisions": 101,
+            "conversion_actions_offered": 462,
+            "virtual_card_commits": 98,
+            "committed": 0,
+            "declined": 0,
+            "completed": 0,
+            "failed": 0,
+            "decision_rejections": 0,
+            "rule_effects_applied": 98,
+            "rule_effects_revoked": 94,
+            "rule_effects_active_at_end": 4,
+            "cards_moved_to_discard": 0,
+            "cards_drawn": 0,
+            "heal_events": 0,
+            "health_recovered": 0,
+            "analyzed_runs_with_skill_observation": 0,
+            "runs_with_opportunities": 0,
+            "ratios": {
+              "committed_per_opportunity": null,
+              "completed_per_committed": null,
+              "health_recovered_per_opportunity": null
+            }
+          }
+        },
+        "owner_endpoints_by_status": {
+          "capped": {
+            "owner_observations": 8,
+            "owner_final_alive_rate": 0.25,
+            "owner_final_mean_health": 0.625,
+            "owner_final_mean_hand_count": 0.125,
+            "owner_final_mean_equipment_count": 0.0,
+            "endpoint_censored": true
+          },
+          "development-terminal": {
+            "owner_observations": 56,
+            "owner_final_alive_rate": 0.16071428571428573,
+            "owner_final_mean_health": 0.4107142857142857,
+            "owner_final_mean_hand_count": 0.5714285714285714,
+            "owner_final_mean_equipment_count": 0.0,
+            "endpoint_censored": false
+          }
+        },
+        "anomaly_counts": {}
+      },
+      "runs": [
+        {
+          "seed": 1,
+          "game_id": "cao-cao-mou-ci-development-design-1",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "policies": {
+            "1": "structured-development@1",
+            "2": "structured-development@1",
+            "3": "structured-development@1",
+            "4": "structured-development@1",
+            "5": "structured-development@1",
+            "6": "structured-development@1",
+            "7": "structured-development@1",
+            "8": "structured-development@1"
+          },
+          "trace_path": "experiments/results/cao_cao_comparison/traces/design/1.trace.json",
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 100,
+            "turns_started": 17,
+            "actions_taken": 61,
+            "alive": [
+              1
+            ],
+            "victory": {
+              "side": "lord_side",
+              "winners": [
+                1,
+                2,
+                3
+              ],
+              "reason": "all_rebels_and_renegades_dead"
+            }
+          },
+          "diagnostic": {
+            "schema": "sgs.development-diagnostics/1",
+            "game_id": "cao-cao-mou-ci-development-design-1",
+            "seed": 1,
+            "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "victory": {
+              "side": "lord_side",
+              "winners": [
+                1,
+                2,
+                3
+              ],
+              "reason": "all_rebels_and_renegades_dead"
+            },
+            "alive": [
+              1
+            ],
+            "endpoint_censored": false,
+            "metrics_status": "observed",
+            "skills": [
+              {
+                "skill": "diy.user_design.cao_cao.mou_ci",
+                "mode": "other",
+                "owners": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8
+                ],
+                "opportunity_definition": null,
+                "opportunities": null,
+                "eligible_play_phases": 0,
+                "offer_decisions": 12,
+                "conversion_offer_decisions": 12,
+                "conversion_actions_offered": 54,
+                "virtual_card_commits": 12,
+                "trigger_opportunity_records": 0,
+                "committed": 0,
+                "declined": 0,
+                "started": 0,
+                "completed": 0,
+                "failed": 0,
+                "skill_used_events": 0,
+                "rule_effects_applied": 12,
+                "rule_effects_revoked": 11,
+                "rule_effects_active_at_end": 1,
+                "decisions": [],
+                "decision_rejections": 0,
+                "direct_effects": {
+                  "cards_moved_to_discard": 0,
+                  "cards_drawn_events": 0,
+                  "cards_drawn": 0,
+                  "heal_events": 0,
+                  "health_recovered": 0
+                },
+                "invocations": [],
+                "missing_observations": [
+                  "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count"
+                ]
+              }
+            ],
+            "owners_final": [
+              {
+                "player": 1,
+                "name": "曹操",
+                "alive": true,
+                "health": 4,
+                "max_health": 4,
+                "hand_count": 5,
+                "equipment_count": 0
+              },
+              {
+                "player": 2,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 3,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 4,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 5,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 6,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 7,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 8,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 1,
+                "equipment_count": 0
+              }
+            ],
+            "anomalies": [],
+            "limitations": [
+              "direct skill effects are observed invocation facts, not counterfactual marginal returns",
+              "1 skill-attributed persistent rule effect(s) remained active in the final snapshot (including uses interrupted by normal terminal closure); closed settlement cannot match them again"
+            ],
+            "owner_endpoints_flat": {
+              "owner_final_alive_rate": 0.125,
+              "owner_final_mean_health": 0.5,
+              "owner_final_mean_hand_count": 0.75,
+              "owner_final_mean_equipment_count": 0.0
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "game_id": "cao-cao-mou-ci-development-design-2",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "policies": {
+            "1": "structured-development@1",
+            "2": "structured-development@1",
+            "3": "structured-development@1",
+            "4": "structured-development@1",
+            "5": "structured-development@1",
+            "6": "structured-development@1",
+            "7": "structured-development@1",
+            "8": "structured-development@1"
+          },
+          "trace_path": "experiments/results/cao_cao_comparison/traces/design/2.trace.json",
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 122,
+            "turns_started": 21,
+            "actions_taken": 67,
+            "alive": [
+              5
+            ],
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            }
+          },
+          "diagnostic": {
+            "schema": "sgs.development-diagnostics/1",
+            "game_id": "cao-cao-mou-ci-development-design-2",
+            "seed": 2,
+            "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            },
+            "alive": [
+              5
+            ],
+            "endpoint_censored": false,
+            "metrics_status": "observed",
+            "skills": [
+              {
+                "skill": "diy.user_design.cao_cao.mou_ci",
+                "mode": "other",
+                "owners": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8
+                ],
+                "opportunity_definition": null,
+                "opportunities": null,
+                "eligible_play_phases": 0,
+                "offer_decisions": 13,
+                "conversion_offer_decisions": 13,
+                "conversion_actions_offered": 75,
+                "virtual_card_commits": 13,
+                "trigger_opportunity_records": 0,
+                "committed": 0,
+                "declined": 0,
+                "started": 0,
+                "completed": 0,
+                "failed": 0,
+                "skill_used_events": 0,
+                "rule_effects_applied": 13,
+                "rule_effects_revoked": 13,
+                "rule_effects_active_at_end": 0,
+                "decisions": [],
+                "decision_rejections": 0,
+                "direct_effects": {
+                  "cards_moved_to_discard": 0,
+                  "cards_drawn_events": 0,
+                  "cards_drawn": 0,
+                  "heal_events": 0,
+                  "health_recovered": 0
+                },
+                "invocations": [],
+                "missing_observations": [
+                  "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count"
+                ]
+              }
+            ],
+            "owners_final": [
+              {
+                "player": 1,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 4,
+                "hand_count": 1,
+                "equipment_count": 0
+              },
+              {
+                "player": 2,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 3,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 4,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 5,
+                "name": "曹操",
+                "alive": true,
+                "health": 3,
+                "max_health": 3,
+                "hand_count": 3,
+                "equipment_count": 0
+              },
+              {
+                "player": 6,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 7,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 8,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              }
+            ],
+            "anomalies": [],
+            "limitations": [
+              "direct skill effects are observed invocation facts, not counterfactual marginal returns"
+            ],
+            "owner_endpoints_flat": {
+              "owner_final_alive_rate": 0.125,
+              "owner_final_mean_health": 0.375,
+              "owner_final_mean_hand_count": 0.5,
+              "owner_final_mean_equipment_count": 0.0
+            }
+          }
+        },
+        {
+          "seed": 3,
+          "game_id": "cao-cao-mou-ci-development-design-3",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "policies": {
+            "1": "structured-development@1",
+            "2": "structured-development@1",
+            "3": "structured-development@1",
+            "4": "structured-development@1",
+            "5": "structured-development@1",
+            "6": "structured-development@1",
+            "7": "structured-development@1",
+            "8": "structured-development@1"
+          },
+          "trace_path": "experiments/results/cao_cao_comparison/traces/design/3.trace.json",
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 176,
+            "turns_started": 30,
+            "actions_taken": 79,
+            "alive": [
+              1
+            ],
+            "victory": {
+              "side": "lord_side",
+              "winners": [
+                1,
+                2,
+                3
+              ],
+              "reason": "all_rebels_and_renegades_dead"
+            }
+          },
+          "diagnostic": {
+            "schema": "sgs.development-diagnostics/1",
+            "game_id": "cao-cao-mou-ci-development-design-3",
+            "seed": 3,
+            "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "victory": {
+              "side": "lord_side",
+              "winners": [
+                1,
+                2,
+                3
+              ],
+              "reason": "all_rebels_and_renegades_dead"
+            },
+            "alive": [
+              1
+            ],
+            "endpoint_censored": false,
+            "metrics_status": "observed",
+            "skills": [
+              {
+                "skill": "diy.user_design.cao_cao.mou_ci",
+                "mode": "other",
+                "owners": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8
+                ],
+                "opportunity_definition": null,
+                "opportunities": null,
+                "eligible_play_phases": 0,
+                "offer_decisions": 15,
+                "conversion_offer_decisions": 15,
+                "conversion_actions_offered": 51,
+                "virtual_card_commits": 15,
+                "trigger_opportunity_records": 0,
+                "committed": 0,
+                "declined": 0,
+                "started": 0,
+                "completed": 0,
+                "failed": 0,
+                "skill_used_events": 0,
+                "rule_effects_applied": 15,
+                "rule_effects_revoked": 14,
+                "rule_effects_active_at_end": 1,
+                "decisions": [],
+                "decision_rejections": 0,
+                "direct_effects": {
+                  "cards_moved_to_discard": 0,
+                  "cards_drawn_events": 0,
+                  "cards_drawn": 0,
+                  "heal_events": 0,
+                  "health_recovered": 0
+                },
+                "invocations": [],
+                "missing_observations": [
+                  "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count"
+                ]
+              }
+            ],
+            "owners_final": [
+              {
+                "player": 1,
+                "name": "曹操",
+                "alive": true,
+                "health": 1,
+                "max_health": 4,
+                "hand_count": 1,
+                "equipment_count": 0
+              },
+              {
+                "player": 2,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 3,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 4,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 5,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 6,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 7,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 8,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 1,
+                "equipment_count": 0
+              }
+            ],
+            "anomalies": [],
+            "limitations": [
+              "direct skill effects are observed invocation facts, not counterfactual marginal returns",
+              "1 skill-attributed persistent rule effect(s) remained active in the final snapshot (including uses interrupted by normal terminal closure); closed settlement cannot match them again"
+            ],
+            "owner_endpoints_flat": {
+              "owner_final_alive_rate": 0.125,
+              "owner_final_mean_health": 0.125,
+              "owner_final_mean_hand_count": 0.25,
+              "owner_final_mean_equipment_count": 0.0
+            }
+          }
+        },
+        {
+          "seed": 4,
+          "game_id": "cao-cao-mou-ci-development-design-4",
+          "status": "capped",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "policies": {
+            "1": "structured-development@1",
+            "2": "structured-development@1",
+            "3": "structured-development@1",
+            "4": "structured-development@1",
+            "5": "structured-development@1",
+            "6": "structured-development@1",
+            "7": "structured-development@1",
+            "8": "structured-development@1"
+          },
+          "trace_path": "experiments/results/cao_cao_comparison/traces/design/4.trace.json",
+          "outcome": {
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "phases_played": 192,
+            "turns_started": 33,
+            "actions_taken": 88,
+            "alive": [
+              1,
+              6
+            ],
+            "victory": null
+          },
+          "diagnostic": {
+            "schema": "sgs.development-diagnostics/1",
+            "game_id": "cao-cao-mou-ci-development-design-4",
+            "seed": 4,
+            "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "victory": null,
+            "alive": [
+              1,
+              6
+            ],
+            "endpoint_censored": true,
+            "metrics_status": "observed",
+            "skills": [
+              {
+                "skill": "diy.user_design.cao_cao.mou_ci",
+                "mode": "other",
+                "owners": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8
+                ],
+                "opportunity_definition": null,
+                "opportunities": null,
+                "eligible_play_phases": 0,
+                "offer_decisions": 19,
+                "conversion_offer_decisions": 19,
+                "conversion_actions_offered": 82,
+                "virtual_card_commits": 17,
+                "trigger_opportunity_records": 0,
+                "committed": 0,
+                "declined": 0,
+                "started": 0,
+                "completed": 0,
+                "failed": 0,
+                "skill_used_events": 0,
+                "rule_effects_applied": 17,
+                "rule_effects_revoked": 17,
+                "rule_effects_active_at_end": 0,
+                "decisions": [],
+                "decision_rejections": 0,
+                "direct_effects": {
+                  "cards_moved_to_discard": 0,
+                  "cards_drawn_events": 0,
+                  "cards_drawn": 0,
+                  "heal_events": 0,
+                  "health_recovered": 0
+                },
+                "invocations": [],
+                "missing_observations": [
+                  "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count"
+                ]
+              }
+            ],
+            "owners_final": [
+              {
+                "player": 1,
+                "name": "曹操",
+                "alive": true,
+                "health": 4,
+                "max_health": 4,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 2,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 3,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 4,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 5,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 6,
+                "name": "曹操",
+                "alive": true,
+                "health": 1,
+                "max_health": 3,
+                "hand_count": 1,
+                "equipment_count": 0
+              },
+              {
+                "player": 7,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 8,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              }
+            ],
+            "anomalies": [],
+            "limitations": [
+              "direct skill effects are observed invocation facts, not counterfactual marginal returns",
+              "the run stopped at a configured phase/action budget; final health, alive count and victory are censored endpoints"
+            ],
+            "owner_endpoints_flat": {
+              "owner_final_alive_rate": 0.25,
+              "owner_final_mean_health": 0.625,
+              "owner_final_mean_hand_count": 0.125,
+              "owner_final_mean_equipment_count": 0.0
+            }
+          }
+        },
+        {
+          "seed": 5,
+          "game_id": "cao-cao-mou-ci-development-design-5",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "policies": {
+            "1": "structured-development@1",
+            "2": "structured-development@1",
+            "3": "structured-development@1",
+            "4": "structured-development@1",
+            "5": "structured-development@1",
+            "6": "structured-development@1",
+            "7": "structured-development@1",
+            "8": "structured-development@1"
+          },
+          "trace_path": "experiments/results/cao_cao_comparison/traces/design/5.trace.json",
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 51,
+            "turns_started": 9,
+            "actions_taken": 50,
+            "alive": [
+              8
+            ],
+            "victory": {
+              "side": "renegade",
+              "winners": [
+                8
+              ],
+              "reason": "lone_renegade_survives_lord"
+            }
+          },
+          "diagnostic": {
+            "schema": "sgs.development-diagnostics/1",
+            "game_id": "cao-cao-mou-ci-development-design-5",
+            "seed": 5,
+            "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "victory": {
+              "side": "renegade",
+              "winners": [
+                8
+              ],
+              "reason": "lone_renegade_survives_lord"
+            },
+            "alive": [
+              8
+            ],
+            "endpoint_censored": false,
+            "metrics_status": "observed",
+            "skills": [
+              {
+                "skill": "diy.user_design.cao_cao.mou_ci",
+                "mode": "other",
+                "owners": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8
+                ],
+                "opportunity_definition": null,
+                "opportunities": null,
+                "eligible_play_phases": 0,
+                "offer_decisions": 12,
+                "conversion_offer_decisions": 12,
+                "conversion_actions_offered": 41,
+                "virtual_card_commits": 12,
+                "trigger_opportunity_records": 0,
+                "committed": 0,
+                "declined": 0,
+                "started": 0,
+                "completed": 0,
+                "failed": 0,
+                "skill_used_events": 0,
+                "rule_effects_applied": 12,
+                "rule_effects_revoked": 11,
+                "rule_effects_active_at_end": 1,
+                "decisions": [],
+                "decision_rejections": 0,
+                "direct_effects": {
+                  "cards_moved_to_discard": 0,
+                  "cards_drawn_events": 0,
+                  "cards_drawn": 0,
+                  "heal_events": 0,
+                  "health_recovered": 0
+                },
+                "invocations": [],
+                "missing_observations": [
+                  "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count"
+                ]
+              }
+            ],
+            "owners_final": [
+              {
+                "player": 1,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 4,
+                "hand_count": 2,
+                "equipment_count": 0
+              },
+              {
+                "player": 2,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 3,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 4,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 5,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 6,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 7,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 8,
+                "name": "曹操",
+                "alive": true,
+                "health": 1,
+                "max_health": 3,
+                "hand_count": 1,
+                "equipment_count": 0
+              }
+            ],
+            "anomalies": [],
+            "limitations": [
+              "direct skill effects are observed invocation facts, not counterfactual marginal returns",
+              "1 skill-attributed persistent rule effect(s) remained active in the final snapshot (including uses interrupted by normal terminal closure); closed settlement cannot match them again"
+            ],
+            "owner_endpoints_flat": {
+              "owner_final_alive_rate": 0.125,
+              "owner_final_mean_health": 0.125,
+              "owner_final_mean_hand_count": 0.375,
+              "owner_final_mean_equipment_count": 0.0
+            }
+          }
+        },
+        {
+          "seed": 6,
+          "game_id": "cao-cao-mou-ci-development-design-6",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "policies": {
+            "1": "structured-development@1",
+            "2": "structured-development@1",
+            "3": "structured-development@1",
+            "4": "structured-development@1",
+            "5": "structured-development@1",
+            "6": "structured-development@1",
+            "7": "structured-development@1",
+            "8": "structured-development@1"
+          },
+          "trace_path": "experiments/results/cao_cao_comparison/traces/design/6.trace.json",
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 94,
+            "turns_started": 16,
+            "actions_taken": 58,
+            "alive": [
+              1
+            ],
+            "victory": {
+              "side": "lord_side",
+              "winners": [
+                1,
+                2,
+                3
+              ],
+              "reason": "all_rebels_and_renegades_dead"
+            }
+          },
+          "diagnostic": {
+            "schema": "sgs.development-diagnostics/1",
+            "game_id": "cao-cao-mou-ci-development-design-6",
+            "seed": 6,
+            "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "victory": {
+              "side": "lord_side",
+              "winners": [
+                1,
+                2,
+                3
+              ],
+              "reason": "all_rebels_and_renegades_dead"
+            },
+            "alive": [
+              1
+            ],
+            "endpoint_censored": false,
+            "metrics_status": "observed",
+            "skills": [
+              {
+                "skill": "diy.user_design.cao_cao.mou_ci",
+                "mode": "other",
+                "owners": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8
+                ],
+                "opportunity_definition": null,
+                "opportunities": null,
+                "eligible_play_phases": 0,
+                "offer_decisions": 9,
+                "conversion_offer_decisions": 9,
+                "conversion_actions_offered": 49,
+                "virtual_card_commits": 9,
+                "trigger_opportunity_records": 0,
+                "committed": 0,
+                "declined": 0,
+                "started": 0,
+                "completed": 0,
+                "failed": 0,
+                "skill_used_events": 0,
+                "rule_effects_applied": 9,
+                "rule_effects_revoked": 9,
+                "rule_effects_active_at_end": 0,
+                "decisions": [],
+                "decision_rejections": 0,
+                "direct_effects": {
+                  "cards_moved_to_discard": 0,
+                  "cards_drawn_events": 0,
+                  "cards_drawn": 0,
+                  "heal_events": 0,
+                  "health_recovered": 0
+                },
+                "invocations": [],
+                "missing_observations": [
+                  "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count"
+                ]
+              }
+            ],
+            "owners_final": [
+              {
+                "player": 1,
+                "name": "曹操",
+                "alive": true,
+                "health": 2,
+                "max_health": 4,
+                "hand_count": 4,
+                "equipment_count": 0
+              },
+              {
+                "player": 2,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 3,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 4,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 5,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 6,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 7,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 8,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 1,
+                "equipment_count": 0
+              }
+            ],
+            "anomalies": [],
+            "limitations": [
+              "direct skill effects are observed invocation facts, not counterfactual marginal returns"
+            ],
+            "owner_endpoints_flat": {
+              "owner_final_alive_rate": 0.125,
+              "owner_final_mean_health": 0.25,
+              "owner_final_mean_hand_count": 0.625,
+              "owner_final_mean_equipment_count": 0.0
+            }
+          }
+        },
+        {
+          "seed": 7,
+          "game_id": "cao-cao-mou-ci-development-design-7",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "policies": {
+            "1": "structured-development@1",
+            "2": "structured-development@1",
+            "3": "structured-development@1",
+            "4": "structured-development@1",
+            "5": "structured-development@1",
+            "6": "structured-development@1",
+            "7": "structured-development@1",
+            "8": "structured-development@1"
+          },
+          "trace_path": "experiments/results/cao_cao_comparison/traces/design/7.trace.json",
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 40,
+            "turns_started": 7,
+            "actions_taken": 39,
+            "alive": [
+              4,
+              7,
+              8
+            ],
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            }
+          },
+          "diagnostic": {
+            "schema": "sgs.development-diagnostics/1",
+            "game_id": "cao-cao-mou-ci-development-design-7",
+            "seed": 7,
+            "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            },
+            "alive": [
+              4,
+              7,
+              8
+            ],
+            "endpoint_censored": false,
+            "metrics_status": "observed",
+            "skills": [
+              {
+                "skill": "diy.user_design.cao_cao.mou_ci",
+                "mode": "other",
+                "owners": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8
+                ],
+                "opportunity_definition": null,
+                "opportunities": null,
+                "eligible_play_phases": 0,
+                "offer_decisions": 8,
+                "conversion_offer_decisions": 8,
+                "conversion_actions_offered": 45,
+                "virtual_card_commits": 7,
+                "trigger_opportunity_records": 0,
+                "committed": 0,
+                "declined": 0,
+                "started": 0,
+                "completed": 0,
+                "failed": 0,
+                "skill_used_events": 0,
+                "rule_effects_applied": 7,
+                "rule_effects_revoked": 6,
+                "rule_effects_active_at_end": 1,
+                "decisions": [],
+                "decision_rejections": 0,
+                "direct_effects": {
+                  "cards_moved_to_discard": 0,
+                  "cards_drawn_events": 0,
+                  "cards_drawn": 0,
+                  "heal_events": 0,
+                  "health_recovered": 0
+                },
+                "invocations": [],
+                "missing_observations": [
+                  "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count"
+                ]
+              }
+            ],
+            "owners_final": [
+              {
+                "player": 1,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 4,
+                "hand_count": 3,
+                "equipment_count": 0
+              },
+              {
+                "player": 2,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 3,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 4,
+                "name": "曹操",
+                "alive": true,
+                "health": 2,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 5,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 6,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 7,
+                "name": "曹操",
+                "alive": true,
+                "health": 3,
+                "max_health": 3,
+                "hand_count": 3,
+                "equipment_count": 0
+              },
+              {
+                "player": 8,
+                "name": "曹操",
+                "alive": true,
+                "health": 3,
+                "max_health": 3,
+                "hand_count": 2,
+                "equipment_count": 0
+              }
+            ],
+            "anomalies": [],
+            "limitations": [
+              "direct skill effects are observed invocation facts, not counterfactual marginal returns",
+              "1 skill-attributed persistent rule effect(s) remained active in the final snapshot (including uses interrupted by normal terminal closure); closed settlement cannot match them again"
+            ],
+            "owner_endpoints_flat": {
+              "owner_final_alive_rate": 0.375,
+              "owner_final_mean_health": 1.0,
+              "owner_final_mean_hand_count": 1.0,
+              "owner_final_mean_equipment_count": 0.0
+            }
+          }
+        },
+        {
+          "seed": 8,
+          "game_id": "cao-cao-mou-ci-development-design-8",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "policies": {
+            "1": "structured-development@1",
+            "2": "structured-development@1",
+            "3": "structured-development@1",
+            "4": "structured-development@1",
+            "5": "structured-development@1",
+            "6": "structured-development@1",
+            "7": "structured-development@1",
+            "8": "structured-development@1"
+          },
+          "trace_path": "experiments/results/cao_cao_comparison/traces/design/8.trace.json",
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 100,
+            "turns_started": 17,
+            "actions_taken": 59,
+            "alive": [
+              1
+            ],
+            "victory": {
+              "side": "lord_side",
+              "winners": [
+                1,
+                2,
+                3
+              ],
+              "reason": "all_rebels_and_renegades_dead"
+            }
+          },
+          "diagnostic": {
+            "schema": "sgs.development-diagnostics/1",
+            "game_id": "cao-cao-mou-ci-development-design-8",
+            "seed": 8,
+            "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "victory": {
+              "side": "lord_side",
+              "winners": [
+                1,
+                2,
+                3
+              ],
+              "reason": "all_rebels_and_renegades_dead"
+            },
+            "alive": [
+              1
+            ],
+            "endpoint_censored": false,
+            "metrics_status": "observed",
+            "skills": [
+              {
+                "skill": "diy.user_design.cao_cao.mou_ci",
+                "mode": "other",
+                "owners": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8
+                ],
+                "opportunity_definition": null,
+                "opportunities": null,
+                "eligible_play_phases": 0,
+                "offer_decisions": 13,
+                "conversion_offer_decisions": 13,
+                "conversion_actions_offered": 65,
+                "virtual_card_commits": 13,
+                "trigger_opportunity_records": 0,
+                "committed": 0,
+                "declined": 0,
+                "started": 0,
+                "completed": 0,
+                "failed": 0,
+                "skill_used_events": 0,
+                "rule_effects_applied": 13,
+                "rule_effects_revoked": 13,
+                "rule_effects_active_at_end": 0,
+                "decisions": [],
+                "decision_rejections": 0,
+                "direct_effects": {
+                  "cards_moved_to_discard": 0,
+                  "cards_drawn_events": 0,
+                  "cards_drawn": 0,
+                  "heal_events": 0,
+                  "health_recovered": 0
+                },
+                "invocations": [],
+                "missing_observations": [
+                  "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count"
+                ]
+              }
+            ],
+            "owners_final": [
+              {
+                "player": 1,
+                "name": "曹操",
+                "alive": true,
+                "health": 4,
+                "max_health": 4,
+                "hand_count": 4,
+                "equipment_count": 0
+              },
+              {
+                "player": 2,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 3,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 4,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 5,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 6,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 7,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              },
+              {
+                "player": 8,
+                "name": "曹操",
+                "alive": false,
+                "health": 0,
+                "max_health": 3,
+                "hand_count": 0,
+                "equipment_count": 0
+              }
+            ],
+            "anomalies": [],
+            "limitations": [
+              "direct skill effects are observed invocation facts, not counterfactual marginal returns"
+            ],
+            "owner_endpoints_flat": {
+              "owner_final_alive_rate": 0.125,
+              "owner_final_mean_health": 0.5,
+              "owner_final_mean_hand_count": 0.5,
+              "owner_final_mean_equipment_count": 0.0
+            }
+          }
+        }
+      ]
+    },
+    "ablation": {
+      "content": {
+        "version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171",
+        "packages": [
+          {
+            "name": "diy.user-design.cao-cao-ablation",
+            "version": "ablation-no-skills",
+            "digest": "11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171"
+          }
+        ]
+      },
+      "extension_sources": [
+        "experiments/controls/cao_cao_ablation.py"
+      ],
+      "aggregate": {
+        "status_counts": {
+          "capped": 5,
+          "development-terminal": 3
+        },
+        "runs": 8,
+        "analyzed_runs": 8,
+        "failed_runs": 0,
+        "terminal_runs": 3,
+        "identity_victory_runs": 3,
+        "terminal_identity_victory_rate": 1.0,
+        "capped_runs": 5,
+        "capped_stop_reasons": {
+          "max_phases": 5
+        },
+        "progress": {
+          "mean_phases_played": 161.25,
+          "mean_turns_started": 28.0,
+          "mean_actions_taken": 62.375
+        },
+        "skills": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "opportunities": 0,
+            "offer_decisions": 0,
+            "conversion_offer_decisions": 0,
+            "conversion_actions_offered": 0,
+            "virtual_card_commits": 0,
+            "committed": 0,
+            "declined": 0,
+            "completed": 0,
+            "failed": 0,
+            "decision_rejections": 0,
+            "rule_effects_applied": 0,
+            "rule_effects_revoked": 0,
+            "rule_effects_active_at_end": 0,
+            "cards_moved_to_discard": 0,
+            "cards_drawn": 0,
+            "heal_events": 0,
+            "health_recovered": 0,
+            "analyzed_runs_with_skill_observation": 0,
+            "runs_with_opportunities": 0,
+            "ratios": {
+              "committed_per_opportunity": null,
+              "completed_per_committed": null,
+              "health_recovered_per_opportunity": null
+            }
+          }
+        },
+        "owner_endpoints_by_status": {},
+        "anomaly_counts": {}
+      },
+      "runs": [
+        {
+          "seed": 1,
+          "game_id": "cao-cao-mou-ci-development-ablation-1",
+          "status": "capped",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171;bahamut-2018.3-16;development-not-admitted",
+          "policies": {
+            "1": "structured-development@1",
+            "2": "structured-development@1",
+            "3": "structured-development@1",
+            "4": "structured-development@1",
+            "5": "structured-development@1",
+            "6": "structured-development@1",
+            "7": "structured-development@1",
+            "8": "structured-development@1"
+          },
+          "trace_path": "experiments/results/cao_cao_comparison/traces/ablation/1.trace.json",
+          "outcome": {
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "phases_played": 192,
+            "turns_started": 33,
+            "actions_taken": 63,
+            "alive": [
+              1,
+              5,
+              6,
+              8
+            ],
+            "victory": null
+          },
+          "diagnostic": {
+            "schema": "sgs.development-diagnostics/1",
+            "game_id": "cao-cao-mou-ci-development-ablation-1",
+            "seed": 1,
+            "rules_version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171;bahamut-2018.3-16;development-not-admitted",
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "victory": null,
+            "alive": [
+              1,
+              5,
+              6,
+              8
+            ],
+            "endpoint_censored": true,
+            "metrics_status": "observed",
+            "skills": [
+              {
+                "skill": "diy.user_design.cao_cao.mou_ci",
+                "mode": "other",
+                "owners": [],
+                "opportunity_definition": null,
+                "opportunities": null,
+                "eligible_play_phases": 0,
+                "offer_decisions": 0,
+                "conversion_offer_decisions": 0,
+                "conversion_actions_offered": 0,
+                "virtual_card_commits": 0,
+                "trigger_opportunity_records": 0,
+                "committed": 0,
+                "declined": 0,
+                "started": 0,
+                "completed": 0,
+                "failed": 0,
+                "skill_used_events": 0,
+                "rule_effects_applied": 0,
+                "rule_effects_revoked": 0,
+                "rule_effects_active_at_end": 0,
+                "decisions": [],
+                "decision_rejections": 0,
+                "direct_effects": {
+                  "cards_moved_to_discard": 0,
+                  "cards_drawn_events": 0,
+                  "cards_drawn": 0,
+                  "heal_events": 0,
+                  "health_recovered": 0
+                },
+                "invocations": [],
+                "missing_observations": [
+                  "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count"
+                ]
+              }
+            ],
+            "owners_final": [],
+            "anomalies": [],
+            "limitations": [
+              "direct skill effects are observed invocation facts, not counterfactual marginal returns",
+              "the run stopped at a configured phase/action budget; final health, alive count and victory are censored endpoints"
+            ],
+            "owner_endpoints_flat": {
+              "owner_final_alive_rate": null,
+              "owner_final_mean_health": null,
+              "owner_final_mean_hand_count": null,
+              "owner_final_mean_equipment_count": null
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "game_id": "cao-cao-mou-ci-development-ablation-2",
+          "status": "capped",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171;bahamut-2018.3-16;development-not-admitted",
+          "policies": {
+            "1": "structured-development@1",
+            "2": "structured-development@1",
+            "3": "structured-development@1",
+            "4": "structured-development@1",
+            "5": "structured-development@1",
+            "6": "structured-development@1",
+            "7": "structured-development@1",
+            "8": "structured-development@1"
+          },
+          "trace_path": "experiments/results/cao_cao_comparison/traces/ablation/2.trace.json",
+          "outcome": {
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "phases_played": 192,
+            "turns_started": 33,
+            "actions_taken": 76,
+            "alive": [
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "victory": null
+          },
+          "diagnostic": {
+            "schema": "sgs.development-diagnostics/1",
+            "game_id": "cao-cao-mou-ci-development-ablation-2",
+            "seed": 2,
+            "rules_version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171;bahamut-2018.3-16;development-not-admitted",
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "victory": null,
+            "alive": [
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "endpoint_censored": true,
+            "metrics_status": "observed",
+            "skills": [
+              {
+                "skill": "diy.user_design.cao_cao.mou_ci",
+                "mode": "other",
+                "owners": [],
+                "opportunity_definition": null,
+                "opportunities": null,
+                "eligible_play_phases": 0,
+                "offer_decisions": 0,
+                "conversion_offer_decisions": 0,
+                "conversion_actions_offered": 0,
+                "virtual_card_commits": 0,
+                "trigger_opportunity_records": 0,
+                "committed": 0,
+                "declined": 0,
+                "started": 0,
+                "completed": 0,
+                "failed": 0,
+                "skill_used_events": 0,
+                "rule_effects_applied": 0,
+                "rule_effects_revoked": 0,
+                "rule_effects_active_at_end": 0,
+                "decisions": [],
+                "decision_rejections": 0,
+                "direct_effects": {
+                  "cards_moved_to_discard": 0,
+                  "cards_drawn_events": 0,
+                  "cards_drawn": 0,
+                  "heal_events": 0,
+                  "health_recovered": 0
+                },
+                "invocations": [],
+                "missing_observations": [
+                  "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count"
+                ]
+              }
+            ],
+            "owners_final": [],
+            "anomalies": [],
+            "limitations": [
+              "direct skill effects are observed invocation facts, not counterfactual marginal returns",
+              "the run stopped at a configured phase/action budget; final health, alive count and victory are censored endpoints"
+            ],
+            "owner_endpoints_flat": {
+              "owner_final_alive_rate": null,
+              "owner_final_mean_health": null,
+              "owner_final_mean_hand_count": null,
+              "owner_final_mean_equipment_count": null
+            }
+          }
+        },
+        {
+          "seed": 3,
+          "game_id": "cao-cao-mou-ci-development-ablation-3",
+          "status": "capped",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171;bahamut-2018.3-16;development-not-admitted",
+          "policies": {
+            "1": "structured-development@1",
+            "2": "structured-development@1",
+            "3": "structured-development@1",
+            "4": "structured-development@1",
+            "5": "structured-development@1",
+            "6": "structured-development@1",
+            "7": "structured-development@1",
+            "8": "structured-development@1"
+          },
+          "trace_path": "experiments/results/cao_cao_comparison/traces/ablation/3.trace.json",
+          "outcome": {
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "phases_played": 192,
+            "turns_started": 33,
+            "actions_taken": 62,
+            "alive": [
+              1,
+              3,
+              4,
+              5,
+              6,
+              8
+            ],
+            "victory": null
+          },
+          "diagnostic": {
+            "schema": "sgs.development-diagnostics/1",
+            "game_id": "cao-cao-mou-ci-development-ablation-3",
+            "seed": 3,
+            "rules_version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171;bahamut-2018.3-16;development-not-admitted",
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "victory": null,
+            "alive": [
+              1,
+              3,
+              4,
+              5,
+              6,
+              8
+            ],
+            "endpoint_censored": true,
+            "metrics_status": "observed",
+            "skills": [
+              {
+                "skill": "diy.user_design.cao_cao.mou_ci",
+                "mode": "other",
+                "owners": [],
+                "opportunity_definition": null,
+                "opportunities": null,
+                "eligible_play_phases": 0,
+                "offer_decisions": 0,
+                "conversion_offer_decisions": 0,
+                "conversion_actions_offered": 0,
+                "virtual_card_commits": 0,
+                "trigger_opportunity_records": 0,
+                "committed": 0,
+                "declined": 0,
+                "started": 0,
+                "completed": 0,
+                "failed": 0,
+                "skill_used_events": 0,
+                "rule_effects_applied": 0,
+                "rule_effects_revoked": 0,
+                "rule_effects_active_at_end": 0,
+                "decisions": [],
+                "decision_rejections": 0,
+                "direct_effects": {
+                  "cards_moved_to_discard": 0,
+                  "cards_drawn_events": 0,
+                  "cards_drawn": 0,
+                  "heal_events": 0,
+                  "health_recovered": 0
+                },
+                "invocations": [],
+                "missing_observations": [
+                  "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count"
+                ]
+              }
+            ],
+            "owners_final": [],
+            "anomalies": [],
+            "limitations": [
+              "direct skill effects are observed invocation facts, not counterfactual marginal returns",
+              "the run stopped at a configured phase/action budget; final health, alive count and victory are censored endpoints"
+            ],
+            "owner_endpoints_flat": {
+              "owner_final_alive_rate": null,
+              "owner_final_mean_health": null,
+              "owner_final_mean_hand_count": null,
+              "owner_final_mean_equipment_count": null
+            }
+          }
+        },
+        {
+          "seed": 4,
+          "game_id": "cao-cao-mou-ci-development-ablation-4",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171;bahamut-2018.3-16;development-not-admitted",
+          "policies": {
+            "1": "structured-development@1",
+            "2": "structured-development@1",
+            "3": "structured-development@1",
+            "4": "structured-development@1",
+            "5": "structured-development@1",
+            "6": "structured-development@1",
+            "7": "structured-development@1",
+            "8": "structured-development@1"
+          },
+          "trace_path": "experiments/results/cao_cao_comparison/traces/ablation/4.trace.json",
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 124,
+            "turns_started": 22,
+            "actions_taken": 59,
+            "alive": [
+              3,
+              4,
+              6,
+              7,
+              8
+            ],
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            }
+          },
+          "diagnostic": {
+            "schema": "sgs.development-diagnostics/1",
+            "game_id": "cao-cao-mou-ci-development-ablation-4",
+            "seed": 4,
+            "rules_version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171;bahamut-2018.3-16;development-not-admitted",
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            },
+            "alive": [
+              3,
+              4,
+              6,
+              7,
+              8
+            ],
+            "endpoint_censored": false,
+            "metrics_status": "observed",
+            "skills": [
+              {
+                "skill": "diy.user_design.cao_cao.mou_ci",
+                "mode": "other",
+                "owners": [],
+                "opportunity_definition": null,
+                "opportunities": null,
+                "eligible_play_phases": 0,
+                "offer_decisions": 0,
+                "conversion_offer_decisions": 0,
+                "conversion_actions_offered": 0,
+                "virtual_card_commits": 0,
+                "trigger_opportunity_records": 0,
+                "committed": 0,
+                "declined": 0,
+                "started": 0,
+                "completed": 0,
+                "failed": 0,
+                "skill_used_events": 0,
+                "rule_effects_applied": 0,
+                "rule_effects_revoked": 0,
+                "rule_effects_active_at_end": 0,
+                "decisions": [],
+                "decision_rejections": 0,
+                "direct_effects": {
+                  "cards_moved_to_discard": 0,
+                  "cards_drawn_events": 0,
+                  "cards_drawn": 0,
+                  "heal_events": 0,
+                  "health_recovered": 0
+                },
+                "invocations": [],
+                "missing_observations": [
+                  "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count"
+                ]
+              }
+            ],
+            "owners_final": [],
+            "anomalies": [],
+            "limitations": [
+              "direct skill effects are observed invocation facts, not counterfactual marginal returns"
+            ],
+            "owner_endpoints_flat": {
+              "owner_final_alive_rate": null,
+              "owner_final_mean_health": null,
+              "owner_final_mean_hand_count": null,
+              "owner_final_mean_equipment_count": null
+            }
+          }
+        },
+        {
+          "seed": 5,
+          "game_id": "cao-cao-mou-ci-development-ablation-5",
+          "status": "capped",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171;bahamut-2018.3-16;development-not-admitted",
+          "policies": {
+            "1": "structured-development@1",
+            "2": "structured-development@1",
+            "3": "structured-development@1",
+            "4": "structured-development@1",
+            "5": "structured-development@1",
+            "6": "structured-development@1",
+            "7": "structured-development@1",
+            "8": "structured-development@1"
+          },
+          "trace_path": "experiments/results/cao_cao_comparison/traces/ablation/5.trace.json",
+          "outcome": {
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "phases_played": 192,
+            "turns_started": 34,
+            "actions_taken": 73,
+            "alive": [
+              1,
+              4
+            ],
+            "victory": null
+          },
+          "diagnostic": {
+            "schema": "sgs.development-diagnostics/1",
+            "game_id": "cao-cao-mou-ci-development-ablation-5",
+            "seed": 5,
+            "rules_version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171;bahamut-2018.3-16;development-not-admitted",
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "victory": null,
+            "alive": [
+              1,
+              4
+            ],
+            "endpoint_censored": true,
+            "metrics_status": "observed",
+            "skills": [
+              {
+                "skill": "diy.user_design.cao_cao.mou_ci",
+                "mode": "other",
+                "owners": [],
+                "opportunity_definition": null,
+                "opportunities": null,
+                "eligible_play_phases": 0,
+                "offer_decisions": 0,
+                "conversion_offer_decisions": 0,
+                "conversion_actions_offered": 0,
+                "virtual_card_commits": 0,
+                "trigger_opportunity_records": 0,
+                "committed": 0,
+                "declined": 0,
+                "started": 0,
+                "completed": 0,
+                "failed": 0,
+                "skill_used_events": 0,
+                "rule_effects_applied": 0,
+                "rule_effects_revoked": 0,
+                "rule_effects_active_at_end": 0,
+                "decisions": [],
+                "decision_rejections": 0,
+                "direct_effects": {
+                  "cards_moved_to_discard": 0,
+                  "cards_drawn_events": 0,
+                  "cards_drawn": 0,
+                  "heal_events": 0,
+                  "health_recovered": 0
+                },
+                "invocations": [],
+                "missing_observations": [
+                  "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count"
+                ]
+              }
+            ],
+            "owners_final": [],
+            "anomalies": [],
+            "limitations": [
+              "direct skill effects are observed invocation facts, not counterfactual marginal returns",
+              "the run stopped at a configured phase/action budget; final health, alive count and victory are censored endpoints"
+            ],
+            "owner_endpoints_flat": {
+              "owner_final_alive_rate": null,
+              "owner_final_mean_health": null,
+              "owner_final_mean_hand_count": null,
+              "owner_final_mean_equipment_count": null
+            }
+          }
+        },
+        {
+          "seed": 6,
+          "game_id": "cao-cao-mou-ci-development-ablation-6",
+          "status": "capped",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171;bahamut-2018.3-16;development-not-admitted",
+          "policies": {
+            "1": "structured-development@1",
+            "2": "structured-development@1",
+            "3": "structured-development@1",
+            "4": "structured-development@1",
+            "5": "structured-development@1",
+            "6": "structured-development@1",
+            "7": "structured-development@1",
+            "8": "structured-development@1"
+          },
+          "trace_path": "experiments/results/cao_cao_comparison/traces/ablation/6.trace.json",
+          "outcome": {
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "phases_played": 192,
+            "turns_started": 33,
+            "actions_taken": 72,
+            "alive": [
+              1,
+              6,
+              8
+            ],
+            "victory": null
+          },
+          "diagnostic": {
+            "schema": "sgs.development-diagnostics/1",
+            "game_id": "cao-cao-mou-ci-development-ablation-6",
+            "seed": 6,
+            "rules_version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171;bahamut-2018.3-16;development-not-admitted",
+            "status": "capped",
+            "stop_reason": "max_phases",
+            "victory": null,
+            "alive": [
+              1,
+              6,
+              8
+            ],
+            "endpoint_censored": true,
+            "metrics_status": "observed",
+            "skills": [
+              {
+                "skill": "diy.user_design.cao_cao.mou_ci",
+                "mode": "other",
+                "owners": [],
+                "opportunity_definition": null,
+                "opportunities": null,
+                "eligible_play_phases": 0,
+                "offer_decisions": 0,
+                "conversion_offer_decisions": 0,
+                "conversion_actions_offered": 0,
+                "virtual_card_commits": 0,
+                "trigger_opportunity_records": 0,
+                "committed": 0,
+                "declined": 0,
+                "started": 0,
+                "completed": 0,
+                "failed": 0,
+                "skill_used_events": 0,
+                "rule_effects_applied": 0,
+                "rule_effects_revoked": 0,
+                "rule_effects_active_at_end": 0,
+                "decisions": [],
+                "decision_rejections": 0,
+                "direct_effects": {
+                  "cards_moved_to_discard": 0,
+                  "cards_drawn_events": 0,
+                  "cards_drawn": 0,
+                  "heal_events": 0,
+                  "health_recovered": 0
+                },
+                "invocations": [],
+                "missing_observations": [
+                  "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count"
+                ]
+              }
+            ],
+            "owners_final": [],
+            "anomalies": [],
+            "limitations": [
+              "direct skill effects are observed invocation facts, not counterfactual marginal returns",
+              "the run stopped at a configured phase/action budget; final health, alive count and victory are censored endpoints"
+            ],
+            "owner_endpoints_flat": {
+              "owner_final_alive_rate": null,
+              "owner_final_mean_health": null,
+              "owner_final_mean_hand_count": null,
+              "owner_final_mean_equipment_count": null
+            }
+          }
+        },
+        {
+          "seed": 7,
+          "game_id": "cao-cao-mou-ci-development-ablation-7",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171;bahamut-2018.3-16;development-not-admitted",
+          "policies": {
+            "1": "structured-development@1",
+            "2": "structured-development@1",
+            "3": "structured-development@1",
+            "4": "structured-development@1",
+            "5": "structured-development@1",
+            "6": "structured-development@1",
+            "7": "structured-development@1",
+            "8": "structured-development@1"
+          },
+          "trace_path": "experiments/results/cao_cao_comparison/traces/ablation/7.trace.json",
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 136,
+            "turns_started": 24,
+            "actions_taken": 59,
+            "alive": [
+              2,
+              5,
+              7
+            ],
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            }
+          },
+          "diagnostic": {
+            "schema": "sgs.development-diagnostics/1",
+            "game_id": "cao-cao-mou-ci-development-ablation-7",
+            "seed": 7,
+            "rules_version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171;bahamut-2018.3-16;development-not-admitted",
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            },
+            "alive": [
+              2,
+              5,
+              7
+            ],
+            "endpoint_censored": false,
+            "metrics_status": "observed",
+            "skills": [
+              {
+                "skill": "diy.user_design.cao_cao.mou_ci",
+                "mode": "other",
+                "owners": [],
+                "opportunity_definition": null,
+                "opportunities": null,
+                "eligible_play_phases": 0,
+                "offer_decisions": 0,
+                "conversion_offer_decisions": 0,
+                "conversion_actions_offered": 0,
+                "virtual_card_commits": 0,
+                "trigger_opportunity_records": 0,
+                "committed": 0,
+                "declined": 0,
+                "started": 0,
+                "completed": 0,
+                "failed": 0,
+                "skill_used_events": 0,
+                "rule_effects_applied": 0,
+                "rule_effects_revoked": 0,
+                "rule_effects_active_at_end": 0,
+                "decisions": [],
+                "decision_rejections": 0,
+                "direct_effects": {
+                  "cards_moved_to_discard": 0,
+                  "cards_drawn_events": 0,
+                  "cards_drawn": 0,
+                  "heal_events": 0,
+                  "health_recovered": 0
+                },
+                "invocations": [],
+                "missing_observations": [
+                  "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count"
+                ]
+              }
+            ],
+            "owners_final": [],
+            "anomalies": [],
+            "limitations": [
+              "direct skill effects are observed invocation facts, not counterfactual marginal returns"
+            ],
+            "owner_endpoints_flat": {
+              "owner_final_alive_rate": null,
+              "owner_final_mean_health": null,
+              "owner_final_mean_hand_count": null,
+              "owner_final_mean_equipment_count": null
+            }
+          }
+        },
+        {
+          "seed": 8,
+          "game_id": "cao-cao-mou-ci-development-ablation-8",
+          "status": "development-terminal",
+          "error": null,
+          "rules_version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171;bahamut-2018.3-16;development-not-admitted",
+          "policies": {
+            "1": "structured-development@1",
+            "2": "structured-development@1",
+            "3": "structured-development@1",
+            "4": "structured-development@1",
+            "5": "structured-development@1",
+            "6": "structured-development@1",
+            "7": "structured-development@1",
+            "8": "structured-development@1"
+          },
+          "trace_path": "experiments/results/cao_cao_comparison/traces/ablation/8.trace.json",
+          "outcome": {
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "phases_played": 70,
+            "turns_started": 12,
+            "actions_taken": 35,
+            "alive": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            }
+          },
+          "diagnostic": {
+            "schema": "sgs.development-diagnostics/1",
+            "game_id": "cao-cao-mou-ci-development-ablation-8",
+            "seed": 8,
+            "rules_version": "diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171;bahamut-2018.3-16;development-not-admitted",
+            "status": "development-terminal",
+            "stop_reason": "identity_victory",
+            "victory": {
+              "side": "rebels",
+              "winners": [
+                4,
+                5,
+                6,
+                7
+              ],
+              "reason": "lord_dead_without_lone_renegade"
+            },
+            "alive": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "endpoint_censored": false,
+            "metrics_status": "observed",
+            "skills": [
+              {
+                "skill": "diy.user_design.cao_cao.mou_ci",
+                "mode": "other",
+                "owners": [],
+                "opportunity_definition": null,
+                "opportunities": null,
+                "eligible_play_phases": 0,
+                "offer_decisions": 0,
+                "conversion_offer_decisions": 0,
+                "conversion_actions_offered": 0,
+                "virtual_card_commits": 0,
+                "trigger_opportunity_records": 0,
+                "committed": 0,
+                "declined": 0,
+                "started": 0,
+                "completed": 0,
+                "failed": 0,
+                "skill_used_events": 0,
+                "rule_effects_applied": 0,
+                "rule_effects_revoked": 0,
+                "rule_effects_active_at_end": 0,
+                "decisions": [],
+                "decision_rejections": 0,
+                "direct_effects": {
+                  "cards_moved_to_discard": 0,
+                  "cards_drawn_events": 0,
+                  "cards_drawn": 0,
+                  "heal_events": 0,
+                  "health_recovered": 0
+                },
+                "invocations": [],
+                "missing_observations": [
+                  "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count"
+                ]
+              }
+            ],
+            "owners_final": [],
+            "anomalies": [],
+            "limitations": [
+              "direct skill effects are observed invocation facts, not counterfactual marginal returns"
+            ],
+            "owner_endpoints_flat": {
+              "owner_final_alive_rate": null,
+              "owner_final_mean_health": null,
+              "owner_final_mean_hand_count": null,
+              "owner_final_mean_equipment_count": null
+            }
+          }
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "baseline": "design",
+    "treatment": "ablation",
+    "paired_seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "paired_successful_seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "paired_censored_seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "skill_metrics": {
+      "diy.user_design.cao_cao.mou_ci": {
+        "opportunities": {
+          "paired_differences": {},
+          "total_difference": null,
+          "positive_seeds": 0,
+          "zero_seeds": 0,
+          "negative_seeds": 0,
+          "metric_observed_for_all_pairs": false
+        },
+        "offer_decisions": {
+          "paired_differences": {
+            "1": -12,
+            "2": -13,
+            "3": -15,
+            "4": -19,
+            "5": -12,
+            "6": -9,
+            "7": -8,
+            "8": -13
+          },
+          "total_difference": -101,
+          "positive_seeds": 0,
+          "zero_seeds": 0,
+          "negative_seeds": 8,
+          "metric_observed_for_all_pairs": true
+        },
+        "conversion_offer_decisions": {
+          "paired_differences": {
+            "1": -12,
+            "2": -13,
+            "3": -15,
+            "4": -19,
+            "5": -12,
+            "6": -9,
+            "7": -8,
+            "8": -13
+          },
+          "total_difference": -101,
+          "positive_seeds": 0,
+          "zero_seeds": 0,
+          "negative_seeds": 8,
+          "metric_observed_for_all_pairs": true
+        },
+        "conversion_actions_offered": {
+          "paired_differences": {
+            "1": -54,
+            "2": -75,
+            "3": -51,
+            "4": -82,
+            "5": -41,
+            "6": -49,
+            "7": -45,
+            "8": -65
+          },
+          "total_difference": -462,
+          "positive_seeds": 0,
+          "zero_seeds": 0,
+          "negative_seeds": 8,
+          "metric_observed_for_all_pairs": true
+        },
+        "virtual_card_commits": {
+          "paired_differences": {
+            "1": -12,
+            "2": -13,
+            "3": -15,
+            "4": -17,
+            "5": -12,
+            "6": -9,
+            "7": -7,
+            "8": -13
+          },
+          "total_difference": -98,
+          "positive_seeds": 0,
+          "zero_seeds": 0,
+          "negative_seeds": 8,
+          "metric_observed_for_all_pairs": true
+        },
+        "committed": {
+          "paired_differences": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          },
+          "total_difference": 0,
+          "positive_seeds": 0,
+          "zero_seeds": 8,
+          "negative_seeds": 0,
+          "metric_observed_for_all_pairs": true
+        },
+        "declined": {
+          "paired_differences": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          },
+          "total_difference": 0,
+          "positive_seeds": 0,
+          "zero_seeds": 8,
+          "negative_seeds": 0,
+          "metric_observed_for_all_pairs": true
+        },
+        "completed": {
+          "paired_differences": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          },
+          "total_difference": 0,
+          "positive_seeds": 0,
+          "zero_seeds": 8,
+          "negative_seeds": 0,
+          "metric_observed_for_all_pairs": true
+        },
+        "failed": {
+          "paired_differences": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          },
+          "total_difference": 0,
+          "positive_seeds": 0,
+          "zero_seeds": 8,
+          "negative_seeds": 0,
+          "metric_observed_for_all_pairs": true
+        },
+        "decision_rejections": {
+          "paired_differences": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          },
+          "total_difference": 0,
+          "positive_seeds": 0,
+          "zero_seeds": 8,
+          "negative_seeds": 0,
+          "metric_observed_for_all_pairs": true
+        },
+        "rule_effects_applied": {
+          "paired_differences": {
+            "1": -12,
+            "2": -13,
+            "3": -15,
+            "4": -17,
+            "5": -12,
+            "6": -9,
+            "7": -7,
+            "8": -13
+          },
+          "total_difference": -98,
+          "positive_seeds": 0,
+          "zero_seeds": 0,
+          "negative_seeds": 8,
+          "metric_observed_for_all_pairs": true
+        },
+        "rule_effects_revoked": {
+          "paired_differences": {
+            "1": -11,
+            "2": -13,
+            "3": -14,
+            "4": -17,
+            "5": -11,
+            "6": -9,
+            "7": -6,
+            "8": -13
+          },
+          "total_difference": -94,
+          "positive_seeds": 0,
+          "zero_seeds": 0,
+          "negative_seeds": 8,
+          "metric_observed_for_all_pairs": true
+        },
+        "rule_effects_active_at_end": {
+          "paired_differences": {
+            "1": -1,
+            "2": 0,
+            "3": -1,
+            "4": 0,
+            "5": -1,
+            "6": 0,
+            "7": -1,
+            "8": 0
+          },
+          "total_difference": -4,
+          "positive_seeds": 0,
+          "zero_seeds": 4,
+          "negative_seeds": 4,
+          "metric_observed_for_all_pairs": true
+        },
+        "cards_moved_to_discard": {
+          "paired_differences": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          },
+          "total_difference": 0,
+          "positive_seeds": 0,
+          "zero_seeds": 8,
+          "negative_seeds": 0,
+          "metric_observed_for_all_pairs": true
+        },
+        "cards_drawn": {
+          "paired_differences": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          },
+          "total_difference": 0,
+          "positive_seeds": 0,
+          "zero_seeds": 8,
+          "negative_seeds": 0,
+          "metric_observed_for_all_pairs": true
+        },
+        "heal_events": {
+          "paired_differences": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          },
+          "total_difference": 0,
+          "positive_seeds": 0,
+          "zero_seeds": 8,
+          "negative_seeds": 0,
+          "metric_observed_for_all_pairs": true
+        },
+        "health_recovered": {
+          "paired_differences": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          },
+          "total_difference": 0,
+          "positive_seeds": 0,
+          "zero_seeds": 8,
+          "negative_seeds": 0,
+          "metric_observed_for_all_pairs": true
+        }
+      }
+    },
+    "endpoint_metrics": {
+      "owner_final_alive_rate": {
+        "paired_differences": {},
+        "mean_difference": null,
+        "pair_count": 0,
+        "censored_seeds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "endpoint_censored_when_capped": true
+      },
+      "owner_final_mean_health": {
+        "paired_differences": {},
+        "mean_difference": null,
+        "pair_count": 0,
+        "censored_seeds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "endpoint_censored_when_capped": true
+      },
+      "owner_final_mean_hand_count": {
+        "paired_differences": {},
+        "mean_difference": null,
+        "pair_count": 0,
+        "censored_seeds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "endpoint_censored_when_capped": true
+      },
+      "owner_final_mean_equipment_count": {
+        "paired_differences": {},
+        "mean_difference": null,
+        "pair_count": 0,
+        "censored_seeds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "endpoint_censored_when_capped": true
+      }
+    },
+    "interpretation": "paired observed differences in named development variants; capped endpoints are censored, and these values are not counterfactual person-level returns or admitted formal strength evidence"
+  },
+  "limitations": [
+    "development-only experiment; not admitted by the formal rules coverage gate",
+    "direct effects and paired deltas are observed associations within these scenarios, not proof of formal correctness or optimized strength",
+    "6 run(s) stopped at the configured budget; their final health/alive/victory endpoints are censored and excluded from the terminal identity-victory rate",
+    "4 skill-attributed persistent rule effect(s) remained active in final snapshots; closed settlement cannot match them again"
+  ],
+  "reproduction": {
+    "full_experiment_command": "uv run python experiments/run_cao_cao_experiment.py",
+    "single_seed_anomaly_command_pattern": "uv run python experiments/run_cao_cao_experiment.py --seeds <seed> --output-dir /tmp/cao-cao-check",
+    "design_source": "experiments/original_designs/cao_cao.py",
+    "ablation_source": "experiments/controls/cao_cao_ablation.py",
+    "design_status": "partial user-design draft; not formal coverage"
+  }
+}

@@ -676,12 +676,18 @@ async def _settle_slash_target(
     primary_material: CardId,
     converted: bool,
     face: str,
-    weapon: EquippedWeapon | None,
     wine_bonus: int,
     amount: int,
     nature: DamageNature,
     state: GameState,
 ) -> BasicUseOutcome:
+    user = request.user
+    actor = state.players.get(user)
+    weapon = (
+        equipped_production_weapon(state, user)
+        if actor is not None and actor.alive and actor.health > 0
+        else None
+    )
     with settlement.effect(target=target, order=order) as effect:
         try:
             return await _resolve_slash_effect(
@@ -718,7 +724,6 @@ class SlashUsePlan:
     target: PlayerId
     materials: tuple[CardId, ...]
     converted: bool
-    weapon: EquippedWeapon | None
     wine_bonus: int
     charge_commit: Callable[[], None] | None
 
@@ -740,7 +745,6 @@ class SlashUsePlan:
             primary_material=materials[0],
             converted=self.converted,
             face=self.face,
-            weapon=self.weapon,
             wine_bonus=self.wine_bonus,
             amount=1 + self.wine_bonus,
             nature=slash_nature(self.face),
@@ -786,7 +790,6 @@ class MultiTargetSlashUsePlan:
     targets: tuple[PlayerId, ...]
     materials: tuple[CardId, ...]
     converted: bool
-    weapon: EquippedWeapon | None
     wine_bonus: int
     charge_commit: Callable[[], None] | None
 
@@ -811,7 +814,6 @@ class MultiTargetSlashUsePlan:
                 primary_material=materials[0],
                 converted=self.converted,
                 face=self.face,
-                weapon=self.weapon,
                 wine_bonus=self.wine_bonus,
                 amount=1 + self.wine_bonus,
                 nature=slash_nature(self.face),
@@ -1087,7 +1089,6 @@ class SlashCardRule:
                 targets=request.targets,
                 materials=materials,
                 converted=converted,
-                weapon=weapon,
                 wine_bonus=wine_bonus,
                 charge_commit=charge,
             )
@@ -1098,7 +1099,6 @@ class SlashCardRule:
             target=request.targets[0],
             materials=materials,
             converted=converted,
-            weapon=weapon,
             wine_bonus=wine_bonus,
             charge_commit=charge,
         )

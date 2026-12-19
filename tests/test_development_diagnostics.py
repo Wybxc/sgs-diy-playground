@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from experiments.original_designs.cao_cao import MOU_CI
 from sgs.contracts.choice import ChoiceView, Selection
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.rules.sdk.loader import ExtensionLoader
@@ -30,6 +31,10 @@ def _full_content():
     return ExtensionLoader().load_paths(
         [ROOT / "tests" / "fixtures" / "diy" / "lantern_warden_full.py"]
     )
+
+
+def _cao_cao_content():
+    return ExtensionLoader().load_paths([ROOT / "experiments" / "original_designs" / "cao_cao.py"])
 
 
 def test_active_skill_diagnostics_count_offers_once_per_window_and_attribute_effects() -> None:
@@ -127,3 +132,35 @@ def test_unknown_or_missing_skill_reports_gaps_instead_of_fabricated_zero_opport
     assert "skill grant/owner was not observed" in " ".join(missing_active.missing_observations)
     assert unknown.opportunities is None
     assert any("mode was not supplied" in item for item in unknown.missing_observations)
+
+
+def test_conversion_offers_and_use_bound_rule_effects_are_observed_without_fake_total() -> None:
+    run = run_development_game(
+        DevelopmentConfig(
+            seed=1,
+            game_id="diagnostic-cao-cao-conversion",
+            max_phases=12,
+            max_actions=80,
+            policy="structured",
+            generals=("曹操",) * 8,
+        ),
+        content=_cao_cao_content(),
+    )
+
+    diagnostic = analyze_trace(run.trace, expected_skills={MOU_CI: "other"})
+
+    assert diagnostic.metrics_status == "observed"
+    skill = diagnostic.skill(MOU_CI)
+    assert skill.mode == "other"
+    assert skill.opportunities is None
+    assert any("capability-level observations" in item for item in skill.missing_observations)
+    assert not any("not supplied" in item for item in skill.missing_observations)
+    assert skill.conversion_offer_decisions > 0
+    assert skill.conversion_actions_offered >= skill.conversion_offer_decisions
+    assert skill.offer_decisions >= skill.conversion_offer_decisions
+    assert skill.virtual_card_commits > 0
+    assert skill.rule_effects_applied > 0
+    assert skill.rule_effects_revoked == skill.rule_effects_applied
+    assert skill.rule_effects_active_at_end == 0
+    data = diagnostic.to_dict()
+    assert json.loads(json.dumps(data, ensure_ascii=False)) == data

@@ -14,12 +14,18 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from sgs.contracts.action import UseActiveActionView
+from sgs.contracts.action import (
+    ActionView,
+    CommitCardActionView,
+    UseActiveActionView,
+    UseCardActionView,
+)
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.contracts.trace import (
     DecisionRecord,
     EventRecord,
     InvocationRecord,
+    RuleEffectRecord,
     TraceDocument,
 )
 
@@ -63,6 +69,9 @@ class SkillDiagnostic:
     opportunities: int | None
     eligible_play_phases: int
     offer_decisions: int
+    conversion_offer_decisions: int
+    conversion_actions_offered: int
+    virtual_card_commits: int
     trigger_opportunity_records: int
     committed: int
     declined: int
@@ -70,6 +79,9 @@ class SkillDiagnostic:
     completed: int
     failed: int
     skill_used_events: int
+    rule_effects_applied: int
+    rule_effects_revoked: int
+    rule_effects_active_at_end: int
     decisions: tuple[tuple[str, int, int], ...]
     decision_rejections: int
     cards_moved_to_discard: int
@@ -89,6 +101,9 @@ class SkillDiagnostic:
             "opportunities": self.opportunities,
             "eligible_play_phases": self.eligible_play_phases,
             "offer_decisions": self.offer_decisions,
+            "conversion_offer_decisions": self.conversion_offer_decisions,
+            "conversion_actions_offered": self.conversion_actions_offered,
+            "virtual_card_commits": self.virtual_card_commits,
             "trigger_opportunity_records": self.trigger_opportunity_records,
             "committed": self.committed,
             "declined": self.declined,
@@ -96,6 +111,9 @@ class SkillDiagnostic:
             "completed": self.completed,
             "failed": self.failed,
             "skill_used_events": self.skill_used_events,
+            "rule_effects_applied": self.rule_effects_applied,
+            "rule_effects_revoked": self.rule_effects_revoked,
+            "rule_effects_active_at_end": self.rule_effects_active_at_end,
             "decisions": [
                 {"context": context, "accepted": accepted, "rejected": rejected}
                 for context, accepted, rejected in self.decisions
@@ -200,6 +218,23 @@ def _event_move_count(event: EventRecord, *, to_kind: str) -> int:
     if not isinstance(moves, list):
         return 0
     return sum(1 for move in moves if isinstance(move, dict) and move.get("to_kind") == to_kind)
+
+
+def _rule_effect_belongs_to_skill(source: str, skill: str) -> bool:
+    prefix = f"skill:{skill}"
+    if source == prefix:
+        return True
+    if not source.startswith(prefix):
+        return False
+    return source[len(prefix) : len(prefix) + 1] in {"#", "@", ":", "/"}
+
+
+def _conversion_offer_skill(action: ActionView) -> str | None:
+    if isinstance(action, UseCardActionView):
+        return action.source_skill
+    if isinstance(action, CommitCardActionView) and action.virtual:
+        return action.source_skill
+    return None
 
 
 def _skill_owners(document: TraceDocument, skill: str) -> tuple[int, ...]:
@@ -401,9 +436,12 @@ def analyze_trace(
     eligible_phases: Counter[str] = Counter()
     counted_windows: set[tuple[str, int, int]] = set()
     offer_decisions: Counter[str] = Counter()
+    conversion_offer_decisions: Counter[str] = Counter()
+    conversion_actions_offered: Counter[str] = Counter()
     active_play_window: tuple[int, int] | None = None
     active_phase_seen = False
     observed_offer_skills: set[str] = set()
+    observed_conversion_skills: set[str] = set()
     for record in document.records:
         if isinstance(record, EventRecord):
             if record.timing == "phase.start" and record.payload.get("phase") == "play":
@@ -414,12 +452,10 @@ def analyze_trace(
             elif record.timing == "phase.end" and record.payload.get("phase") == "play":
                 active_play_window = None
             continue
-        if (
-            not isinstance(record, DecisionRecord)
-            or record.context != "standard_military.play_action"
-        ):
+        if not isinstance(record, DecisionRecord):
             continue
-        offered_here: set[str] = set()
+        active_offers_here: set[str] = set()
+        conversion_offers_here: set[str] = set()
         for option in record.view.options:
             if option.action is None:
                 continue
@@ -428,11 +464,20 @@ def analyze_trace(
             except ValueError:
                 continue
             if isinstance(action, UseActiveActionView):
-                offered_here.add(action.skill)
-                offer_decisions[action.skill] += 1
+                active_offers_here.add(action.skill)
                 observed_offer_skills.add(action.skill)
-        if active_play_window is not None:
-            for skill in offered_here:
+            else:
+                conversion_skill = _conversion_offer_skill(action)
+                if conversion_skill is not None:
+                    conversion_offers_here.add(conversion_skill)
+                    conversion_actions_offered[conversion_skill] += 1
+                    observed_conversion_skills.add(conversion_skill)
+        for skill in active_offers_here | conversion_offers_here:
+            offer_decisions[skill] += 1
+        for skill in conversion_offers_here:
+            conversion_offer_decisions[skill] += 1
+        if record.context == "standard_military.play_action" and active_play_window is not None:
+            for skill in active_offers_here:
                 window_key = (skill, active_play_window[0], active_play_window[1])
                 if window_key not in counted_windows:
                     counted_windows.add(window_key)
@@ -506,6 +551,26 @@ def analyze_trace(
             and not isinstance(record.payload.get("recovered"), bool)
         )
         skill_used_events = sum(1 for record in attributed_events if record.timing == "skill_used")
+        virtual_card_commits = sum(
+            1
+            for record in attributed_events
+            if record.timing == "card_committed" and record.payload.get("virtual") is True
+        )
+        effect_states: dict[int, bool] = {}
+        rule_effects_applied = 0
+        rule_effects_revoked = 0
+        for record in document.records:
+            if not isinstance(record, RuleEffectRecord) or not _rule_effect_belongs_to_skill(
+                record.source, skill
+            ):
+                continue
+            if record.action == "applied":
+                rule_effects_applied += 1
+                effect_states[int(record.rule_effect_id)] = True
+            elif record.action == "revoked":
+                rule_effects_revoked += 1
+                effect_states[int(record.rule_effect_id)] = False
+        rule_effects_active_at_end = sum(1 for active in effect_states.values() if active)
 
         invocation_views: list[InvocationDiagnostic] = []
         by_invocation: dict[int, list[InvocationRecord]] = defaultdict(list)
@@ -569,10 +634,22 @@ def analyze_trace(
             opportunities = invocation_statuses["opportunity"]
             if not owners:
                 missing.append("skill grant/owner was not observed in the trace")
+        elif mode == "other":
+            opportunity_definition = None
+            opportunities = None
+            missing.append(
+                "skill mode 'other' combines capability kinds; use capability-level "
+                "observations instead of one total opportunity count"
+            )
         else:
             opportunity_definition = None
             opportunities = None
             missing.append("skill mode was not supplied and could not be inferred")
+            if skill in observed_conversion_skills:
+                missing.append(
+                    "conversion offers were observed, but no skill mode was supplied to "
+                    "define a single opportunity total"
+                )
 
         skill_diagnostics.append(
             SkillDiagnostic(
@@ -583,6 +660,9 @@ def analyze_trace(
                 opportunities=opportunities,
                 eligible_play_phases=eligible_phases[skill],
                 offer_decisions=offer_decisions[skill],
+                conversion_offer_decisions=conversion_offer_decisions[skill],
+                conversion_actions_offered=conversion_actions_offered[skill],
+                virtual_card_commits=virtual_card_commits,
                 trigger_opportunity_records=invocation_statuses["opportunity"],
                 committed=invocation_statuses["committed"],
                 declined=invocation_statuses["declined"],
@@ -590,6 +670,9 @@ def analyze_trace(
                 completed=invocation_statuses["completed"],
                 failed=invocation_statuses["failed"],
                 skill_used_events=skill_used_events,
+                rule_effects_applied=rule_effects_applied,
+                rule_effects_revoked=rule_effects_revoked,
+                rule_effects_active_at_end=rule_effects_active_at_end,
                 decisions=decisions,
                 decision_rejections=sum(
                     1 for record in attributed_decisions if not record.accepted
@@ -607,6 +690,13 @@ def analyze_trace(
     limitations = [
         "direct skill effects are observed invocation facts, not counterfactual marginal returns",
     ]
+    active_at_end = sum(item.rule_effects_active_at_end for item in skill_diagnostics)
+    if active_at_end:
+        limitations.append(
+            f"{active_at_end} skill-attributed persistent rule effect(s) remained active in "
+            "the final snapshot (including uses interrupted by normal terminal closure); "
+            "closed settlement cannot match them again"
+        )
     if status == "capped":
         limitations.append(
             "the run stopped at a configured phase/action budget; final health, "

@@ -10,6 +10,7 @@ or rule-coverage claims.
 from __future__ import annotations
 
 import argparse
+import contextlib
 from pathlib import Path
 from typing import Any
 
@@ -78,9 +79,17 @@ def build_report(
         baseline="design",
         treatment="ablation",
     )
+    for variant in report["variants"].values():
+        for run in variant["runs"]:
+            raw_path = run.get("trace_path")
+            if isinstance(raw_path, str):
+                with contextlib.suppress(ValueError):
+                    run["trace_path"] = (
+                        Path(raw_path).resolve().relative_to(ROOT.resolve()).as_posix()
+                    )
     report["reproduction"] = {
-        "experiment_command": "uv run python experiments/run_cao_cao_experiment.py",
-        "single_seed_command_pattern": (
+        "full_experiment_command": "uv run python experiments/run_cao_cao_experiment.py",
+        "single_seed_anomaly_command_pattern": (
             "uv run python experiments/run_cao_cao_experiment.py "
             "--seeds <seed> --output-dir /tmp/cao-cao-check"
         ),

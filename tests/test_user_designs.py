@@ -2,32 +2,48 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from experiments.original_designs.cao_cao import MOU_CI
 from sgs.contracts.choice import ChoiceView, Selection, pick
-from sgs.contracts.ids import CardId, PlayerId
+from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import DecisionRecord, EventRecord, InvocationRecord, RuleEffectRecord
 from sgs.engine.state import SkillGrant, ZoneKind, ZoneRef
-from sgs.rules.authoring import PublicSourceZone, UseWaiver
+from sgs.rules.authoring import (
+    BoundPlayer,
+    General,
+    PublicSourceZone,
+    Skill,
+    UsePermission,
+    UseWaiver,
+)
 from sgs.rules.domain import (
+    CardOperation,
+    CardRequest,
     ObtainPublicCard,
+    ResponsePurpose,
     RuleViolation,
     UseCardRequest,
+    request_card,
     rule_effect_ledger,
 )
-from sgs.rules.sdk import RuleBook
+from sgs.rules.sdk import ContentRegistry, ExtensionPackage, RuleBook, VirtualCard
 from sgs.rules.sdk.loader import ExtensionLoader
 from sgs.rules.standard_military.actions import execute_play_action, generate_play_actions
-from sgs.rules.standard_military.basic import EVADE, SLASH, BasicUseStatus
+from sgs.rules.standard_military.basic import EVADE, PEACH, SLASH, BasicUseStatus
+from sgs.rules.standard_military.usage import use_card
 from tests.helpers import ScriptedPolicy, drive, enter_play
 from tests.test_standard_military_basic_rules import _accept_first, _runtime
 
 P1, P2, P3, P4 = PlayerId(1), PlayerId(2), PlayerId(3), PlayerId(4)
 ROOT = Path(__file__).resolve().parents[1]
 CAO_CAO_SOURCE = ROOT / "experiments" / "original_designs" / "cao_cao.py"
+_SMUGGLED_RESPONSE = SkillId("test.user_designs.smuggled_response")
 
 
 def _select_first_list(
@@ -49,6 +65,41 @@ def _equip(runtime: Any, player: PlayerId, name: str) -> CardId:
 
 def _content() -> Any:
     return ExtensionLoader().load_paths([CAO_CAO_SOURCE])
+
+
+class _SmuggledResponseGeneral(General):
+    id = "test.user-design.smuggled-response"
+    name = "synthetic-smuggled-response"
+    faction = "test"
+    max_health = 4
+
+    smuggle = Skill("smuggle", id=_SMUGGLED_RESPONSE)
+
+    @smuggle.view_as()
+    def response_as_slash(self: BoundPlayer, use: str) -> Iterable[VirtualCard]:
+        if use != "respond" or not self.equipment:
+            return ()
+        return (
+            VirtualCard(
+                name=SLASH,
+                materials=(self.equipment[0],),
+                use=use,
+                permission=UsePermission(frozenset({UseWaiver.USE_LIMIT})),
+            ),
+        )
+
+
+def _smuggling_book() -> RuleBook:
+    registry = ContentRegistry()
+    registry.install(
+        ExtensionPackage.from_generals(
+            name="test.user-design.smuggled-response",
+            version="1",
+            generals=(_SmuggledResponseGeneral,),
+        ),
+        digest="9" * 64,
+    )
+    return RuleBook(registry.resolve())
 
 
 def test_cao_cao_mou_ci_obtains_equipment_at_play_start_as_independent_ability() -> None:
@@ -178,3 +229,106 @@ def test_public_card_obtain_revalidates_live_public_zone_at_submission() -> None
     else:
         raise AssertionError("stale public-card source must be rejected")
     assert state.snapshot() == before
+
+
+def test_mou_ci_does_not_apply_a_weapon_effect_after_using_it_as_material() -> None:
+    runtime, rules, recorder, _ids = _runtime(
+        {1: (), 2: (EVADE,)},
+        seats=(1, 2),
+        triggers=RuleBook(_content()),
+    )
+    state = runtime.state
+    state.players[P1].skills.append(SkillGrant(1, MOU_CI))
+    weapon = _equip(runtime, P1, "青釭剑")
+    armor = _equip(runtime, P2, "仁王盾")
+    enter_play(runtime, 1, 1)
+
+    converted = next(
+        action
+        for action in generate_play_actions(rules, P1).iter_actions()
+        if isinstance(action, UseCardRequest)
+        and action.source_skill == MOU_CI
+        and action.targets == (P2,)
+    )
+    execution = drive(runtime, use_card(rules, converted))
+
+    assert execution.outcome.status is BasicUseStatus.INVALIDATED
+    assert execution.outcome.invalidated_by == "仁王盾"
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P2)) == (armor,)
+    assert weapon in state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    assert state.players[P2].health == 4
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert rule_effect_ledger(runtime).active == ()
+    assert state.invariant_violations() == []
+    effect_records = [record for record in recorder.records if isinstance(record, RuleEffectRecord)]
+    assert {record.modifier_kind for record in effect_records} <= {"response_rule"}
+    assert all(
+        not record.source.startswith("standard_military.weapon/qinggang")
+        for record in effect_records
+    )
+
+
+def test_nonmatching_response_request_ignores_proactive_conversion_declarations() -> None:
+    runtime, rules, _recorder, _ids = _runtime(
+        {1: (), 2: ()},
+        seats=(1, 2),
+        triggers=RuleBook(_content()),
+    )
+    state = runtime.state
+    state.players[P1].skills.append(SkillGrant(1, MOU_CI))
+    armor = _equip(runtime, P1, "八卦阵")
+    enter_play(runtime, 1, 1)
+
+    committed = drive(
+        runtime,
+        request_card(
+            rules.context,
+            CardRequest(
+                player=P1,
+                names=frozenset({PEACH}),
+                operation=CardOperation.USE,
+                purpose=ResponsePurpose.DYING_RESCUE,
+                prompt="是否打出【桃】？",
+                options_prompt="请选择【桃】",
+                label_prefix="打出",
+                reason="test.nonmatching-response",
+            ),
+        ),
+    )
+
+    assert committed is None
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == (armor,)
+    assert state.invariant_violations() == []
+
+
+def test_matching_response_offer_still_rejects_proactive_declarations() -> None:
+    book = _smuggling_book()
+    runtime, rules, _recorder, _ids = _runtime(
+        {1: (), 2: ()},
+        seats=(1, 2),
+        triggers=book,
+    )
+    state = runtime.state
+    state.players[P1].skills.append(SkillGrant(1, _SMUGGLED_RESPONSE))
+    _equip(runtime, P1, "八卦阵")
+    enter_play(runtime, 1, 1)
+    assert len(book.virtual_cards(state, P1, "respond")) == 1
+
+    with pytest.raises(RuleViolation, match="cannot carry proactive use permissions"):
+        drive(
+            runtime,
+            request_card(
+                rules.context,
+                CardRequest(
+                    player=P1,
+                    names=frozenset({SLASH}),
+                    operation=CardOperation.PLAY,
+                    purpose=ResponsePurpose.SLASH_PLAY,
+                    prompt="是否打出【杀】？",
+                    options_prompt="请选择【杀】",
+                    label_prefix="打出",
+                    reason="test.smuggled-response",
+                ),
+            ),
+        )

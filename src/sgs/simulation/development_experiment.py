@@ -36,11 +36,17 @@ _SUCCESS_STATUSES = frozenset({"capped", "development-terminal"})
 _COMPARED_METRICS = (
     "opportunities",
     "offer_decisions",
+    "conversion_offer_decisions",
+    "conversion_actions_offered",
+    "virtual_card_commits",
     "committed",
     "declined",
     "completed",
     "failed",
     "decision_rejections",
+    "rule_effects_applied",
+    "rule_effects_revoked",
+    "rule_effects_active_at_end",
     "cards_moved_to_discard",
     "cards_drawn",
     "heal_events",
@@ -87,11 +93,17 @@ def _metric_value(skill_diag: Mapping[str, Any], metric: str) -> int | None:
         return value if isinstance(value, int) and not isinstance(value, bool) else None
     if metric in {
         "offer_decisions",
+        "conversion_offer_decisions",
+        "conversion_actions_offered",
+        "virtual_card_commits",
         "committed",
         "declined",
         "completed",
         "failed",
         "decision_rejections",
+        "rule_effects_applied",
+        "rule_effects_revoked",
+        "rule_effects_active_at_end",
     }:
         value = skill_diag.get(metric)
         return value if isinstance(value, int) and not isinstance(value, bool) else None
@@ -456,6 +468,18 @@ def run_development_experiment(
         limitations.append(
             f"{failed} failed run(s) are reported separately and excluded from metric sums"
         )
+    active_at_end = sum(
+        count
+        for variant in variant_reports.values()
+        for skill in variant["aggregate"]["skills"].values()
+        for count in (skill.get("rule_effects_active_at_end", 0),)
+        if isinstance(count, int) and not isinstance(count, bool)
+    )
+    if active_at_end:
+        limitations.append(
+            f"{active_at_end} skill-attributed persistent rule effect(s) remained active in "
+            "final snapshots; closed settlement cannot match them again"
+        )
     return {
         "schema": EXPERIMENT_SCHEMA,
         "diagnostic_schema": DIAGNOSTIC_SCHEMA,
@@ -481,12 +505,22 @@ def run_development_experiment(
         "metric_definitions": {
             "opportunities": "active: unique eligible play phases with an observed offer; "
             "trigger: explicit InvocationRecord opportunity",
-            "offer_decisions": "play-action decisions where the active skill was an offered option",
+            "offer_decisions": "decisions where an active action or converted card action "
+            "attributed to the skill was offered",
+            "conversion_offer_decisions": "decisions that offered at least one converted-card "
+            "action attributed to the skill",
+            "conversion_actions_offered": "total converted-card action options attributed to "
+            "the skill across observed decisions",
+            "virtual_card_commits": "skill-attributed card_committed events with virtual=true",
             "committed": "InvocationRecord committed stages",
             "declined": "InvocationRecord declined stages",
             "completed": "InvocationRecord completed handler returns",
             "failed": "InvocationRecord failed handler returns",
             "decision_rejections": "skill-attributed decisions rejected by the engine",
+            "rule_effects_applied": "skill-attributed RuleEffectRecord applied operations",
+            "rule_effects_revoked": "skill-attributed RuleEffectRecord revoked operations",
+            "rule_effects_active_at_end": "skill-attributed persistent effects active in the "
+            "final trace snapshot; terminal closure prevents further matching",
             "cards_moved_to_discard": "skill-attributed cards_moved events targeting discard",
             "cards_drawn": "skill-attributed cards_drawn count payload",
             "heal_events": "skill-attributed healed events",
@@ -604,9 +638,10 @@ def render_experiment_markdown(report: Mapping[str, Any]) -> str:
             [
                 f"### `{skill}`（{mode}）",
                 "",
-                "| 变体 | 机会 | 提供决策 | committed | completed | failed | "
-                "拒绝决策 | 弃置牌 | 摸牌 | 治疗次数 | 回复体力 |",
-                "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+                "| 变体 | 机会 | 提供决策 | 转化决策 | 转化用牌 | committed | completed | failed | "
+                "拒绝决策 | 规则效果(应用/撤销/终存) | 弃置牌 | 摸牌 | 治疗次数 | 回复体力 |",
+                "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | "
+                "---: | ---: | ---: | ---: |",
             ]
         )
         for name, variant in variants.items():
@@ -615,8 +650,13 @@ def render_experiment_markdown(report: Mapping[str, Any]) -> str:
                 continue
             lines.append(
                 f"| {name} | {skill_data['opportunities']} | {skill_data['offer_decisions']} | "
+                f"{skill_data['conversion_offer_decisions']} | "
+                f"{skill_data['conversion_actions_offered']} | "
                 f"{skill_data['committed']} | {skill_data['completed']} | "
                 f"{skill_data['failed']} | {skill_data['decision_rejections']} | "
+                f"{skill_data['rule_effects_applied']}/"
+                f"{skill_data['rule_effects_revoked']}/"
+                f"{skill_data['rule_effects_active_at_end']} | "
                 f"{skill_data['cards_moved_to_discard']} | {skill_data['cards_drawn']} | "
                 f"{skill_data['heal_events']} | {skill_data['health_recovered']} |"
             )
@@ -678,8 +718,12 @@ def render_experiment_markdown(report: Mapping[str, Any]) -> str:
     lines.extend(["", "## 运行与重放", ""])
     reproduction = report.get("reproduction")
     if isinstance(reproduction, dict):
-        full_command = reproduction.get("full_experiment_command")
-        single_command = reproduction.get("single_seed_anomaly_command_pattern")
+        full_command = reproduction.get("full_experiment_command") or reproduction.get(
+            "experiment_command"
+        )
+        single_command = reproduction.get(
+            "single_seed_anomaly_command_pattern"
+        ) or reproduction.get("single_seed_command_pattern")
         if isinstance(full_command, str):
             lines.append(f"- 重新运行实验：`{full_command}`")
         if isinstance(single_command, str):

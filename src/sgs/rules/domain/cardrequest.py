@@ -154,12 +154,6 @@ def _converted_offers(state: GameState, request: CardRequest, providers: Any) ->
         if getattr(candidate, "use", None) != use:
             msg = "response provider returned a converted offer for another operation"
             raise RuleViolation(msg)
-        if getattr(candidate, "rule_effects", ()) or getattr(candidate, "permission", None) not in (
-            None,
-            UsePermission(),
-        ):
-            msg = "converted response offers cannot carry proactive use permissions or rule effects"
-            raise RuleViolation(msg)
         if not isinstance(name, str) or not name.strip():
             msg = "response provider returned a converted offer without a card name"
             raise RuleViolation(msg)
@@ -185,6 +179,12 @@ def _converted_offers(state: GameState, request: CardRequest, providers: Any) ->
             raise RuleViolation(msg)
         if name not in request.names:
             continue
+        if getattr(candidate, "rule_effects", ()) or getattr(candidate, "permission", None) not in (
+            None,
+            UsePermission(),
+        ):
+            msg = "converted response offers cannot carry proactive use permissions or rule effects"
+            raise RuleViolation(msg)
         offer = _Offer(name, materials, SkillId(source_skill), source_instance)
         if offer not in seen:
             seen.add(offer)
