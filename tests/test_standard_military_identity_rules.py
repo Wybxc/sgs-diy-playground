@@ -29,6 +29,7 @@ from sgs.rules.standard_military.basic import (
     SLASH,
     BasicCardRules,
     BasicRuleViolation,
+    BasicUseStatus,
 )
 from sgs.rules.standard_military.delayed import LIGHTNING
 from sgs.rules.standard_military.identity import (
@@ -92,6 +93,14 @@ def _identity_runtime(
 
 def _events(recorder: Any) -> list[EventRecord]:
     return [record for record in recorder.records if isinstance(record, EventRecord)]
+
+
+def _assert_no_event_opened_after_victory(recorder: Any) -> None:
+    events = _events(recorder)
+    victories = [event for event in events if event.timing == IDENTITY_VICTORY_EVENT]
+    assert len(victories) == 1
+    victory = victories[0]
+    assert not [event for event in events if event.seq > victory.seq]
 
 
 def test_assign_identity_roles_applies_lord_bonus_and_validates_setup() -> None:
@@ -562,7 +571,7 @@ def test_terminal_identity_victory_stops_chained_damage_propagation() -> None:
 
 
 def test_terminal_identity_victory_stops_remaining_area_trick_targets() -> None:
-    runtime, _rules, _recorder, ids = _identity_runtime({4: (ARCHERY,), 2: ("闪",)})
+    runtime, _rules, recorder, ids = _identity_runtime({4: (ARCHERY,), 2: ("闪",)})
     state = runtime.state
     archery, evade = ids[4][0], ids[2][0]
     runtime.change_health(P1, -4, reason="test setup")
@@ -574,11 +583,14 @@ def test_terminal_identity_victory_stops_remaining_area_trick_targets() -> None:
     assert state.players[P2].alive and state.players[P2].health == 4
     assert state.hand(P2) == (evade,)
     assert len(outcome.targets) == 7 and len(outcome.results) == 5
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (archery,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert identity_victory(runtime) == Victory(
         WinningSide.REBELS,
         REBELS,
         VictoryReason.REBELS_ON_LORD_DEATH,
     )
+    _assert_no_event_opened_after_victory(recorder)
 
 
 def test_run_game_stops_on_lethal_lightning_identity_victory() -> None:
@@ -613,6 +625,8 @@ def test_run_game_stops_on_lethal_lightning_identity_victory() -> None:
     )
     assert identity_victory(runtime) == result.victory
     assert identity_deaths(runtime) == (IdentityDeathSettlement(DeathConsequences(P1, Role.LORD)),)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (lightning,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (judgement,)
     events = _events(recorder)
     phases_started = [
         event.payload["phase"] for event in events if event.timing == PHASE_START_EVENT
@@ -620,6 +634,8 @@ def test_run_game_stops_on_lethal_lightning_identity_victory() -> None:
     phases_ended = [event.payload["phase"] for event in events if event.timing == PHASE_END_EVENT]
     assert phases_started == ["prepare", "judge"] and phases_ended == ["prepare"]
     assert any(event.timing == IDENTITY_VICTORY_EVENT for event in events)
+    assert not any(event.timing == "delayed_trick.resolved" for event in events)
+    _assert_no_event_opened_after_victory(recorder)
 
 
 def test_run_game_stops_immediately_after_terminal_play_action() -> None:
@@ -634,11 +650,12 @@ def test_run_game_stops_immediately_after_terminal_play_action() -> None:
                 return pick(option.handle)
         raise AssertionError("Duel action missing")
 
-    runtime, _rules, recorder, _ids = _identity_runtime(
+    runtime, _rules, recorder, ids = _identity_runtime(
         {1: (DUEL,)},
         policies={P1: ScriptedPolicy(choose_duel)},
     )
     state = runtime.state
+    duel = ids[1][0]
     for player in (P2, P3, P5, P6, P7, P8):
         runtime.set_alive(player, False, reason="test setup")
     runtime.change_health(P4, -3, reason="test setup")
@@ -655,6 +672,8 @@ def test_run_game_stops_immediately_after_terminal_play_action() -> None:
         VictoryReason.THREATS_ELIMINATED,
     )
     assert state.hand(P1) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (duel,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     settlement = identity_deaths(runtime)[0]
     assert settlement.consequences == DeathConsequences(
         P4, Role.REBEL, draw_reward=DrawReward(P1, 3)
@@ -664,3 +683,30 @@ def test_run_game_stops_immediately_after_terminal_play_action() -> None:
     assert not any(
         event.timing == PHASE_END_EVENT and event.payload["phase"] == "play" for event in events
     )
+    _assert_no_event_opened_after_victory(recorder)
+
+
+def test_terminal_identity_victory_stops_outer_slash_discard() -> None:
+    runtime, rules, recorder, ids = _identity_runtime({1: (SLASH,)})
+    state = runtime.state
+    slash = ids[1][0]
+    for player in (P2, P3, P5, P6, P7, P8):
+        runtime.set_alive(player, False, reason="test setup")
+    runtime.change_health(P4, -3, reason="test setup")
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_slash(P1, slash, P4))
+
+    assert outcome.status is BasicUseStatus.DAMAGED
+    assert outcome.damage is not None and outcome.damage.dealt == 1
+    assert outcome.damage.dying is not None and outcome.damage.dying.died
+    assert not state.players[P4].alive
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (slash,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
+    assert identity_victory(runtime) == Victory(
+        WinningSide.LORD_SIDE,
+        LORD_SIDE,
+        VictoryReason.THREATS_ELIMINATED,
+    )
+    _assert_no_event_opened_after_victory(recorder)
+    assert state.invariant_violations() == []

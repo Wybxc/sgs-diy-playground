@@ -65,6 +65,7 @@ from sgs.rules.domain import (
     RuleViolation,
     describe,
 )
+from sgs.rules.domain.context_profiles import settlement_is_closed
 
 from .play import ClosedPlayRules
 from .tricks import NullificationUse, resolve_nullification
@@ -524,28 +525,29 @@ async def resolve_delayed_trick_judgment(
             )
             _forget_delayed_use(rules.runtime, card)
             summary = f"【{spec.name}】被【无懈可击】抵消，未执行判定"
-        await rules.runtime.dispatch(
-            "delayed_trick.resolved",
-            actor=player,
-            targets=(player,),
-            source_card=card,
-            summary=summary,
-            payload={
-                "player": int(player),
-                "card": int(card),
-                "name": spec.name,
-                "judgment": None,
-                "judgment_suit": None,
-                "judgment_rank": None,
-                "skipped": False,
-                "skipped_phase": None,
-                "skipped_phase_id": None,
-                "damage_dealt": None,
-                "moved_to": None if moved_to is None else int(moved_to),
-                "nullified": True,
-                "nullifications": _nullification_payloads(nullifications),
-            },
-        )
+        if not settlement_is_closed(rules.runtime):
+            await rules.runtime.dispatch(
+                "delayed_trick.resolved",
+                actor=player,
+                targets=(player,),
+                source_card=card,
+                summary=summary,
+                payload={
+                    "player": int(player),
+                    "card": int(card),
+                    "name": spec.name,
+                    "judgment": None,
+                    "judgment_suit": None,
+                    "judgment_rank": None,
+                    "skipped": False,
+                    "skipped_phase": None,
+                    "skipped_phase_id": None,
+                    "damage_dealt": None,
+                    "moved_to": None if moved_to is None else int(moved_to),
+                    "nullified": True,
+                    "nullifications": _nullification_payloads(nullifications),
+                },
+            )
         return DelayedTrickResolution(
             card=card,
             name=spec.name,
@@ -629,28 +631,29 @@ async def resolve_delayed_trick_judgment(
             summary = f"【{spec.name}】判定为{describe(judgment)}，跳过{skip_phase}阶段"
         else:
             summary = f"【{spec.name}】判定为{describe(judgment)}，不跳过{spec.skip_phase}阶段"
-    await rules.runtime.dispatch(
-        "delayed_trick.resolved",
-        actor=player,
-        targets=(player,),
-        source_card=card,
-        summary=summary,
-        payload={
-            "player": int(player),
-            "card": int(card),
-            "name": spec.name,
-            "judgment": int(judgment.id),
-            "judgment_suit": judgment.suit,
-            "judgment_rank": judgment.rank,
-            "skipped": skipped,
-            "skipped_phase": spec.skip_phase if skipped else None,
-            "skipped_phase_id": skipped_phase_id,
-            "damage_dealt": None if damage is None else damage.dealt,
-            "moved_to": None if moved_to is None else int(moved_to),
-            "nullified": False,
-            "nullifications": _nullification_payloads(nullifications),
-        },
-    )
+    if not settlement_is_closed(rules.runtime):
+        await rules.runtime.dispatch(
+            "delayed_trick.resolved",
+            actor=player,
+            targets=(player,),
+            source_card=card,
+            summary=summary,
+            payload={
+                "player": int(player),
+                "card": int(card),
+                "name": spec.name,
+                "judgment": int(judgment.id),
+                "judgment_suit": judgment.suit,
+                "judgment_rank": judgment.rank,
+                "skipped": skipped,
+                "skipped_phase": spec.skip_phase if skipped else None,
+                "skipped_phase_id": skipped_phase_id,
+                "damage_dealt": None if damage is None else damage.dealt,
+                "moved_to": None if moved_to is None else int(moved_to),
+                "nullified": False,
+                "nullifications": _nullification_payloads(nullifications),
+            },
+        )
     return DelayedTrickResolution(
         card=card,
         name=spec.name,

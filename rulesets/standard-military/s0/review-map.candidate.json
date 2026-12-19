@@ -597,22 +597,26 @@
       "implementation": [
         "sgs.rules.domain.context_profiles:ContextProfiles",
         "sgs.rules.domain.context_profiles:register_settlement_boundary",
-        "sgs.rules.domain.context_profiles:settlement_is_closed"
+        "sgs.rules.domain.context_profiles:settlement_is_closed",
+        "sgs.rules.standard_military.play:ClosedPlayRules._move_cards",
+        "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment"
       ],
       "evidence_tests": [
         "tests/test_standard_military_identity_rules.py::test_lord_death_gives_rebels_victory_and_closes_further_actions",
         "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_chained_damage_propagation",
-        "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_remaining_area_trick_targets"
+        "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_remaining_area_trick_targets",
+        "tests/test_standard_military_identity_rules.py::test_run_game_stops_on_lethal_lightning_identity_victory",
+        "tests/test_standard_military_identity_rules.py::test_run_game_stops_immediately_after_terminal_play_action",
+        "tests/test_standard_military_identity_rules.py::test_terminal_identity_victory_stops_outer_slash_discard"
       ],
       "status": "fixed_deviation",
-      "note": "Production registers the settlement boundary in the typed runtime profile bundle; domain damage checks it before and after dying while remaining independent of identity mode.",
+      "note": "Production registers the settlement boundary in the typed runtime profile bundle; domain damage checks it before and after dying while remaining independent of identity mode. Shared card movement now refuses post-terminal movement as a whole, and delayed-trick resolution suppresses its public completion event after terminal closure; supported Slash, Duel, area-trick and Lightning paths leave committed cards in processing or judge zones without opening new events after identity.victory.",
       "remaining": []
     }
   ],
   "open_issues": [
     "Formal draw-game terminal for insufficient draw+discard piles is unimplemented; affected operations fail closed with RuleViolation.",
     "Formal death-time and death-after skill windows are not modeled; the low-level death event currently follows shared cleanup.",
-    "Outer card-use discard bookkeeping still runs after a terminal identity victory in supported card wrappers; whether that cleanup should be suppressed or hidden from the game-flow trace needs an explicit terminal-cutoff policy.",
     "Dying rescue skills, separated dying timings and nested dying skill interactions are not implemented.",
     "The full historical damage-stage model and same-timing skill/card/equipment priority are not frozen or mapped one-to-one.",
     "Converted multi-material action records in some trick outcomes still summarize only the first material although their CardUse retains the full tuple.",

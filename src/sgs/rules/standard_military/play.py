@@ -903,6 +903,10 @@ class ClosedPlayRules:
         callers can report them in their own typed result.
         """
 
+        if settlement_is_closed(self.runtime):
+            # Immediate terminal victory ends every remaining settlement flow,
+            # including outer card-use cleanup and post-damage weapon effects.
+            return ()
         state = self._state
         leaving: list[tuple[PlayerId, CardId]] = []
         for card in cards:
