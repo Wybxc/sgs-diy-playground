@@ -368,6 +368,48 @@ def test_precommitted_two_material_slash_uses_the_same_resolver() -> None:
     assert state.invariant_violations() == []
 
 
+def test_two_material_converted_slash_opens_one_effect_per_target() -> None:
+    skill = SkillId("test.synthetic.two-material-multi-target-slash")
+    runtime, rules, _recorder, ids = _runtime({1: (SLASH, WINE), 2: (), 3: ()}, seats=(1, 2, 3))
+    state = runtime.state
+    first, second = ids[1]
+    state.players[P1].skills.append(SkillGrant(1, skill))
+    rulebook = runtime.triggers
+    assert isinstance(rulebook, RuleBook)
+    rulebook.skills[skill] = SkillDef(skill, "合成两材料多目标转换")
+    runtime.triggers = _TwoMaterialConversionSource((first, second), skill, name=SLASH, use="play")
+    halberd = next(card for card in state.cards.values() if card.name == "方天画戟")
+    state.move_cards((halberd.id,), ZoneRef(ZoneKind.EQUIPMENT, P1))
+    enter_play(runtime, 1, 1)
+
+    execution = drive(
+        runtime,
+        use_card(
+            rules,
+            UseCardRequest(
+                user=P1,
+                name=SLASH,
+                materials=(first, second),
+                targets=(P2, P3),
+                source_skill=skill,
+                source_instance=1,
+                reason="test/two-material-multi-target-slash",
+            ),
+        ),
+    )
+
+    assert execution.committed.logical.materials == (first, second)
+    assert tuple(effect.target for effect in execution.effects) == (P2, P3)
+    assert tuple(result.status for result in execution.outcome.results) == (
+        BasicUseStatus.DAMAGED,
+        BasicUseStatus.DAMAGED,
+    )
+    assert state.players[P2].health == state.players[P3].health == 3
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (first, second)
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
+
+
 def test_declining_actual_evade_retains_hand_and_suffers_damage() -> None:
     runtime, rules, _recorder, ids = _runtime(
         {1: (SLASH,), 2: (EVADE,)},
