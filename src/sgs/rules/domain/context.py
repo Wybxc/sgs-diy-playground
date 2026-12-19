@@ -302,7 +302,17 @@ class RuleContext:
             if outcome.died == current.alive:
                 msg = "dying outcome died flag disagrees with final alive state"
                 raise RuleViolation(msg)
-            if not outcome.died and outcome.health_after <= 0:
+            from .context_profiles import settlement_is_closed
+
+            if outcome.aborted_by_terminal and (
+                not settlement_is_closed(self._engine) or outcome.died or outcome.health_after > 0
+            ):
+                msg = (
+                    "terminal-aborted dying outcome requires closed settlement and "
+                    "a living target at nonpositive health"
+                )
+                raise RuleViolation(msg)
+            if not outcome.died and outcome.health_after <= 0 and not outcome.aborted_by_terminal:
                 msg = "surviving dying outcome must end at positive health"
                 raise RuleViolation(msg)
             return outcome

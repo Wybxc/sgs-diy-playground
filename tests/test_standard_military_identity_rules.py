@@ -1130,3 +1130,49 @@ def test_terminal_victory_during_dying_rescue_heal_stops_rescue_discard() -> Non
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     _assert_no_event_opened_after_victory(recorder)
     assert state.invariant_violations() == []
+
+
+def test_terminal_victory_during_rescue_commit_does_not_confirm_target_death() -> None:
+    def use_peach(
+        observation: Observation, request: DecisionRequest, view: ChoiceView
+    ) -> Selection:
+        assert observation.observer == P1
+        assert request.context.reason == "standard_military.basic/dying_rescue"
+        assert view.kind == "optional"
+        return Selection("some", items=(pick(view.children[0].options[0].handle),))
+
+    runtime, _rules, recorder, ids = _identity_runtime(
+        {1: (PEACH,), 4: (DUEL,)},
+        policies={P1: ScriptedPolicy(use_peach)},
+    )
+    state = runtime.state
+    peach, duel = ids[1][0], ids[4][0]
+    runtime.change_health(P1, -4, reason="test setup")
+    runtime.change_health(P2, -3, reason="test setup")
+    rules = TrickCardRules(runtime)
+    runtime.triggers = KillTargetOnEvent(
+        lambda event: event.timing == "card_committed" and event.source_card == peach,
+        P1,
+    )
+    enter_play(runtime, P4, 1)
+
+    outcome = drive(runtime, rules.use_duel(P4, duel, P2))
+
+    assert outcome.damage is not None and outcome.damage.dying is not None
+    dying = outcome.damage.dying
+    assert not dying.died and dying.health_after == 0 and dying.rescues == ()
+    assert dying.aborted_by_terminal is True
+    assert state.players[P2].alive and state.players[P2].health == 0
+    assert not state.players[P1].alive
+    assert identity_victory(runtime) == Victory(
+        WinningSide.REBELS,
+        REBELS,
+        VictoryReason.REBELS_ON_LORD_DEATH,
+    )
+    assert [item.consequences.deceased for item in identity_deaths(runtime)] == [P1]
+    settled = [event for event in _events(recorder) if event.timing == IDENTITY_DEATH_EVENT]
+    assert [event.targets for event in settled] == [(P1,)]
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (duel, peach)
+    assert "death" not in [event.timing for event in _events(recorder)]
+    _assert_no_event_opened_after_victory(recorder)
+    assert state.invariant_violations() == []

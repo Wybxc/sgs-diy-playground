@@ -79,6 +79,9 @@ class DyingOutcome:
     committed cards in order. ``died`` is authoritative even when a profile
     leaves a dead target's health at or below zero; it does not by itself assert
     any official order, eligible rescuer, reward, or terminal rule.
+    ``aborted_by_terminal`` is true only when terminal settlement closure
+    interrupted dying before a living target at nonpositive health could be
+    rescued or confirmed dead.
     """
 
     target: PlayerId
@@ -87,6 +90,7 @@ class DyingOutcome:
     rescues: tuple[DyingRescue, ...]
     died: bool
     health_after: int
+    aborted_by_terminal: bool = False
 
     @property
     def rescued(self) -> bool:

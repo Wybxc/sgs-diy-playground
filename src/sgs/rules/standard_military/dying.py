@@ -172,7 +172,11 @@ async def resolve_basic_dying(
         if restarted_by_rescue:
             continue
         break
-    if state.players[target].alive and state.players[target].health <= 0:
+    if (
+        not settlement_is_closed(engine)
+        and state.players[target].alive
+        and state.players[target].health <= 0
+    ):
         confirmed: list[IdentityDeathConfirmation | None] = []
 
         async def confirm_before_cleanup(
@@ -207,6 +211,11 @@ async def resolve_basic_dying(
         rescues=tuple(rescues),
         died=not state.players[target].alive,
         health_after=state.players[target].health,
+        aborted_by_terminal=(
+            settlement_is_closed(engine)
+            and state.players[target].alive
+            and state.players[target].health <= 0
+        ),
     )
 
 

@@ -304,10 +304,11 @@
         "tests/test_production_skill_dying_profile.py::test_skill_caused_lethal_damage_uses_production_dying_profile_and_structured_rescue",
         "tests/test_rule_dying_rescue_materials.py::test_two_material_converted_rescue_records_all_materials_and_causal_frames",
         "tests/test_rule_response_anchor.py::test_dying_anchor_moves_to_next_living_seat_after_current_player_left",
-        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_dying_rescue_heal_stops_rescue_discard"
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_dying_rescue_heal_stops_rescue_discard",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_rescue_commit_does_not_confirm_target_death"
       ],
       "status": "fixed_deviation",
-      "note": "Production rescue order, physical/self-wine and converted Peach responses are covered by existing and new tests; only narrow physical/Peach/Wine rescue is claimed. Because baseline damage floors health at zero, an overflow lethal hit enters dying at zero and one Peach/self-Wine restores survival instead of requiring multiple rescue cards. Rescue now rechecks terminal closure after commitment, recovery and rescue-card movement: a terminal event during recovery records the factual recovery but leaves the committed card in processing and opens no later event.",
+      "note": "Production rescue order, physical/self-wine and converted Peach responses are covered by existing and new tests; only narrow physical/Peach/Wine rescue is claimed. Because baseline damage floors health at zero, an overflow lethal hit enters dying at zero and one Peach/self-Wine restores survival instead of requiring multiple rescue cards. Rescue now rechecks terminal closure after commitment, recovery and rescue-card movement: a terminal event during recovery records the factual recovery but leaves the committed card in processing and opens no later event. If terminal closure interrupts dying before either resolution, the target remains alive at nonpositive health and the outcome marks aborted_by_terminal instead of confirming a new death.",
       "remaining": [
         "Rescue skills, dying-skill opportunities and the full separate enter/dying/after timings are not implemented.",
         "Nested lethal damage during rescue windows is not comprehensively tested."
@@ -735,6 +736,7 @@
         "sgs.rules.domain.context_profiles:ContextProfiles",
         "sgs.rules.domain.context_profiles:register_settlement_boundary",
         "sgs.rules.domain.context_profiles:settlement_is_closed",
+        "sgs.rules.domain.context:RuleContext.resolve_dying",
         "sgs.rules.domain.judgment:perform_judgment",
         "sgs.rules.standard_military.play:ClosedPlayRules._move_cards",
         "sgs.rules.standard_military.dying:resolve_basic_dying",
@@ -755,10 +757,11 @@
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_equipment_discard_stops_equipment_loss_recovery",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_identity_penalty_stops_outer_death_and_record",
         "tests/test_standard_military_identity_rules.py::test_run_game_stops_before_phase_resolution_when_phase_start_ends_game",
-        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_dying_rescue_heal_stops_rescue_discard"
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_dying_rescue_heal_stops_rescue_discard",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_rescue_commit_does_not_confirm_target_death"
       ],
       "status": "fixed_deviation",
-      "note": "Production registers the settlement boundary in the typed runtime profile bundle; domain damage and shared death cleanup check it around event windows while remaining independent of identity mode, and identity consequences abort remaining work/records when a nested event closes settlement. Shared card movement refuses post-terminal movement, skips equipment-loss recovery when the move's cards_moved event closes settlement, and rechecks before each loss capability. Domain judgment rejects post-terminal entry, stops between revealing the judgment card and publishing judgment if the reveal move closes settlement, and leaves a terminal judgment card in processing after its event. Delayed-trick resolution checks closure after nullification, judgment and its discard event, suppressing post-terminal result/skip work and delayed_trick.resolved; the automatic game loop stops after phase.skipped/phase.start if one of those events ends the game. Dying rescue checks closure after commitment, recovery and rescue-card movement, preserving completed recovery while leaving the committed rescue card in processing. Supported Slash, Duel, area-trick, Lightning, delayed-trick, dying and loop paths leave committed cards in processing or judge zones without opening new events after identity.victory.",
+      "note": "Production registers the settlement boundary in the typed runtime profile bundle; domain damage and shared death cleanup check it around event windows while remaining independent of identity mode, and identity consequences abort remaining work/records when a nested event closes settlement. Shared card movement refuses post-terminal movement, skips equipment-loss recovery when the move's cards_moved event closes settlement, and rechecks before each loss capability. Domain judgment rejects post-terminal entry, stops between revealing the judgment card and publishing judgment if the reveal move closes settlement, and leaves a terminal judgment card in processing after its event. Delayed-trick resolution checks closure after nullification, judgment and its discard event, suppressing post-terminal result/skip work and delayed_trick.resolved; the automatic game loop stops after phase.skipped/phase.start if one of those events ends the game. Dying rescue checks closure after commitment, recovery and rescue-card movement, preserving completed recovery while leaving the committed rescue card in processing; terminal-interrupted unresolved dying is explicitly typed as aborted_by_terminal and checked by RuleContext.resolve_dying without weakening ordinary surviving-outcome validation. Supported Slash, Duel, area-trick, Lightning, delayed-trick, dying and loop paths leave committed cards in processing or judge zones without opening new events after identity.victory.",
       "remaining": []
     }
   ],
