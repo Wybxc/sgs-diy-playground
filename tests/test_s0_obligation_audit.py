@@ -1,0 +1,302 @@
+"""Checks for the machine-readable S0 obligation audit and evidence bindings."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from sgs.experiment.admission import evaluate_s0_workspace, load_candidate_catalog
+from sgs.experiment.obligation_audit import (
+    AUDIT_REPORT_SCHEMA,
+    ObligationAuditError,
+    build_obligation_audit_report,
+    main,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+S0 = ROOT / "rulesets" / "standard-military" / "s0"
+READY_IDS = {
+    "mode:eight-player:identity-visibility",
+    "mode:eight-player:lord-health",
+    "mode:eight-player:role-roster",
+    "mode:eight-player:terminal-victory",
+}
+
+
+def _copy_s0(tmp_path: Path) -> Path:
+    target = tmp_path / "s0"
+    shutil.copytree(S0, target)
+    return target
+
+
+def _read(path: Path) -> dict[str, Any]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    assert isinstance(payload, dict)
+    return payload
+
+
+def _write(path: Path, payload: dict[str, Any]) -> None:
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> None:
+    report = build_obligation_audit_report(S0)
+    catalog = load_candidate_catalog(S0 / "manifest")
+    catalog_ids = {item.id for item in catalog.requirements}
+    entries = report["obligations"]
+
+    assert report["schema"] == AUDIT_REPORT_SCHEMA
+    assert report["baseline"] == "bahamut-2018.3-16"
+    assert len(catalog_ids) == 130
+    assert len(entries) == 130
+    assert {entry["obligation_id"] for entry in entries} == catalog_ids
+    assert len({entry["obligation_id"] for entry in entries}) == 130
+    assert sum(group["total"] for group in report["by_group"].values()) == 130
+    assert set(report["summary"]["readiness"]) == {"blocked_source", "ready_for_freeze"}
+
+    ready = {
+        entry["obligation_id"] for entry in entries if entry["readiness"] == "ready_for_freeze"
+    }
+    assert ready == READY_IDS
+    for entry in entries:
+        if entry["obligation_id"] in READY_IDS:
+            assert entry["baseline"]["status"] == "confirmed"
+            assert entry["baseline"]["locator"]
+            assert entry["baseline"]["conditions"]
+            assert not entry["blockers"]
+            assert entry["spec_complete"] is True
+            assert entry["production"]["status"] == "complete"
+            assert entry["production"]["paths"]
+            assert entry["production"]["remaining"] == []
+            assert len(entry["evidence"]["full_duty_tests"]) >= 2
+            assert entry["evidence"]["oracle"]
+            binding = entry["evidence"]["binding"]
+            assert binding["production_sources"] and binding["test_sources"]
+        else:
+            assert entry["readiness"] != "ready_for_freeze"
+            assert entry["blockers"]
+
+    formal = report["formal_admission"]
+    gate = evaluate_s0_workspace(S0)
+    assert formal == {
+        "status": "blocked",
+        "ruleset_version": gate.ruleset_version,
+        "required": 130,
+        "covered": 0,
+        "issue_codes": ["MISSING_COVERAGE", "RULESET_NOT_FROZEN"],
+        "frozen_obligations": 0,
+        "note": formal["note"],
+    }
+    assert gate.status == "blocked" and gate.required == 130 and gate.covered == 0
+    assert _read(S0 / "coverage.candidate.json")["entries"] == []
+    assert report["summary"]["ready_for_freeze_ids"] == sorted(READY_IDS)
+    assert report["summary"]["total"] == 130
+    assert report["summary"]["candidate_reviews_total"] == 62
+
+
+def test_ready_evidence_binds_the_actual_source_file_digests() -> None:
+    report = build_obligation_audit_report(S0)
+    ready_entries = [
+        entry for entry in report["obligations"] if entry["readiness"] == "ready_for_freeze"
+    ]
+    assert len(ready_entries) == 4
+    for entry in ready_entries:
+        binding = entry["evidence"]["binding"]
+        assert binding["production_sources"]
+        assert binding["test_sources"]
+        for relative, digest in binding["production_sources"].items():
+            assert relative.startswith("src/")
+            assert digest == _sha256(ROOT / relative)
+        for relative, digest in binding["test_sources"].items():
+            assert relative.startswith("tests/test_")
+            assert digest == _sha256(ROOT / relative)
+
+
+def test_checked_in_reports_are_current_and_check_detects_tampering(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    s0 = _copy_s0(tmp_path)
+    assert main(["--s0-dir", str(s0), "--write"]) == 0
+    generated_json = (s0 / "obligation-audit.report.json").read_text(encoding="utf-8")
+    generated_md = (s0 / "obligation-audit.md").read_text(encoding="utf-8")
+    assert generated_json == (S0 / "obligation-audit.report.json").read_text(encoding="utf-8")
+    assert generated_md == (S0 / "obligation-audit.md").read_text(encoding="utf-8")
+    capsys.readouterr()
+    assert main(["--s0-dir", str(s0), "--check"]) == 0
+    assert "total=130" in capsys.readouterr().out
+
+    payload = _read(s0 / "obligation-audit.report.json")
+    payload["formal_admission"]["status"] = "admitted"
+    _write(s0 / "obligation-audit.report.json", payload)
+    assert main(["--s0-dir", str(s0), "--check"]) == 1
+    assert "report is stale" in capsys.readouterr().err
+
+    assert main(["--s0-dir", str(s0), "--write"]) == 0
+    (s0 / "obligation-audit.md").write_text("stale report\n", encoding="utf-8")
+    assert main(["--s0-dir", str(s0), "--check"]) == 1
+    assert "report is stale" in capsys.readouterr().err
+    assert main(["--s0-dir", str(tmp_path / "missing")]) == 2
+    assert "invalid obligation audit" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("mutation", "message"),
+    [
+        (
+            lambda policy: policy["obligations"]["mode:eight-player:role-roster"]["production"][
+                "paths"
+            ].append("sgs.rules.identity:not_a_real_audit_symbol"),
+            "unknown production symbol",
+        ),
+        (
+            lambda policy: policy["obligations"]["mode:eight-player:role-roster"][
+                "full_duty_tests"
+            ].append("tests/test_identity.py::not_a_real_test"),
+            "unknown full-duty test",
+        ),
+        (
+            lambda policy: policy["obligations"]["mode:eight-player:role-roster"][
+                "full_duty_tests"
+            ].append(
+                "tests/test_identity.py::test_role_assignment_requires_exact_multiset_and_finds_unique_lord"
+            ),
+            "duplicate full-duty test",
+        ),
+        (
+            lambda policy: policy["obligations"].__setitem__(
+                "not:an:obligation",
+                policy["obligations"]["mode:eight-player:role-roster"],
+            ),
+            "unknown obligation overrides",
+        ),
+        (
+            lambda policy: policy["groups"][0]["dependencies"].append("identity-mode"),
+            "unknown or self dependencies",
+        ),
+        (
+            lambda policy: policy["groups"][5]["dependencies"].append("identity-mode"),
+            "cycle",
+        ),
+    ],
+)
+def test_audit_rejects_broken_policy_bindings(
+    tmp_path: Path,
+    mutation: Any,
+    message: str,
+) -> None:
+    s0 = _copy_s0(tmp_path)
+    policy_path = s0 / "obligation-audit.json"
+    policy = _read(policy_path)
+    mutation(policy)
+    _write(policy_path, policy)
+    with pytest.raises(ObligationAuditError, match=message):
+        build_obligation_audit_report(s0)
+
+
+@pytest.mark.parametrize(
+    ("mutation", "message"),
+    [
+        (
+            lambda entry: entry.__setitem__("oracle", None),
+            "full-duty tests require confirmed complete source",
+        ),
+        (
+            lambda entry: entry["production"].__setitem__("status", "partial"),
+            "full-duty tests require confirmed complete source",
+        ),
+        (
+            lambda entry: entry["baseline"].__setitem__("status", "partial"),
+            "full-duty tests require confirmed complete source",
+        ),
+        (
+            lambda entry: entry["production"].__setitem__("remaining", ["unreviewed work"]),
+            "complete production still lists remaining work",
+        ),
+    ],
+)
+def test_full_duty_claims_cannot_be_detached_from_complete_evidence(
+    tmp_path: Path,
+    mutation: Any,
+    message: str,
+) -> None:
+    s0 = _copy_s0(tmp_path)
+    policy_path = s0 / "obligation-audit.json"
+    policy = _read(policy_path)
+    mutation(policy["obligations"]["mode:eight-player:role-roster"])
+    _write(policy_path, policy)
+    with pytest.raises(ObligationAuditError, match=message):
+        build_obligation_audit_report(s0)
+
+
+def test_removing_full_duty_evidence_downgrades_readiness_without_changing_gate(
+    tmp_path: Path,
+) -> None:
+    s0 = _copy_s0(tmp_path)
+    policy_path = s0 / "obligation-audit.json"
+    policy = _read(policy_path)
+    entry = policy["obligations"]["mode:eight-player:role-roster"]
+    entry["full_duty_tests"] = []
+    entry["oracle"] = None
+    _write(policy_path, policy)
+
+    report = build_obligation_audit_report(s0)
+    roster = next(
+        item
+        for item in report["obligations"]
+        if item["obligation_id"] == "mode:eight-player:role-roster"
+    )
+    assert roster["readiness"] == "blocked_evidence"
+    assert "evidence:no_full_duty_tests" in roster["blockers"]
+    assert "evidence:no_independent_oracle" in roster["blockers"]
+    assert set(report["summary"]["ready_for_freeze_ids"]) == READY_IDS - {
+        "mode:eight-player:role-roster"
+    }
+    assert report["formal_admission"]["status"] == "blocked"
+    assert report["formal_admission"]["covered"] == 0
+    assert report["formal_admission"]["required"] == 130
+
+
+def test_review_map_links_statuses_and_unmapped_framework_reviews_are_checked(
+    tmp_path: Path,
+) -> None:
+    s0 = _copy_s0(tmp_path)
+    policy_path = s0 / "obligation-audit.json"
+    original_policy = _read(policy_path)
+
+    policy = json.loads(json.dumps(original_policy))
+    del policy["cross_cutting_reviews"]["review.selection-public-private"]
+    _write(policy_path, policy)
+    with pytest.raises(ObligationAuditError, match="unmapped cross-cutting review"):
+        build_obligation_audit_report(s0)
+
+    policy = json.loads(json.dumps(original_policy))
+    policy["cross_cutting_reviews"] = {
+        "review.turn-phases": {"linked_obligations": ["timing:turn-phases"]}
+    }
+    _write(policy_path, policy)
+    with pytest.raises(ObligationAuditError, match="must not claim one obligation"):
+        build_obligation_audit_report(s0)
+
+    _write(policy_path, original_policy)
+    review_map_path = s0 / "review-map.candidate.json"
+    original_review_map = _read(review_map_path)
+    review_map = json.loads(json.dumps(original_review_map))
+    review_map["reviews"][0]["status"] = "invented_status"
+    _write(review_map_path, review_map)
+    with pytest.raises(ObligationAuditError, match="unknown status"):
+        build_obligation_audit_report(s0)
+
+    review_map = json.loads(json.dumps(original_review_map))
+    review_map["reviews"][0]["evidence_tests"] = ["tests/test_identity.py::not_a_real_test"]
+    _write(review_map_path, review_map)
+    with pytest.raises(ObligationAuditError, match=r"test_identity.py::not_a_real_test"):
+        build_obligation_audit_report(s0)

@@ -71,6 +71,9 @@ Trace-first 报告的按身份、座次与武将胜率同时给出相对“决�
 # 查询正式实验准入状态：未冻结或缺乏覆盖证据时预期返回 blocked
 uv run sgs-gate
 
+# 校验 130 项义务的审阅就绪映射、生产符号/测试/证据摘要及正式门禁摘要
+uv run sgs-rules-audit --check
+
 # 回归与静态检查
 uv run pytest
 uv run ty check

@@ -1,0 +1,912 @@
+{
+  "schema": "sgs.s0.obligation-audit-policy/1",
+  "baseline": "bahamut-2018.3-16",
+  "scope_gaps": [
+    "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
+    "The candidate card catalog still derives 43 card-name obligations from the 2025 160-card candidate list, while the selected-baseline structural target deck contains 161 physical cards including 木牛流马; formal card scope is therefore not frozen.",
+    "The candidate general roster comes from a community summary; faction, health, lord-skill applicability and full per-skill texts still require baseline alignment.",
+    "General selection and lord-skill selection are not represented as standalone obligation IDs in the 130-item candidate catalog; mode completeness remains blocked even where individual identity obligations are ready."
+  ],
+  "groups": [
+    {
+      "id": "identity-mode",
+      "title": "Eight-player identity mode",
+      "obligations": [
+        "mode:eight-player:role-roster",
+        "mode:eight-player:initial-setup",
+        "mode:eight-player:lord-health",
+        "mode:eight-player:identity-visibility",
+        "mode:eight-player:death-consequences",
+        "mode:eight-player:terminal-victory"
+      ],
+      "dependencies": [
+        "shared-turn-trigger",
+        "shared-damage-dying-death"
+      ]
+    },
+    {
+      "id": "cards-basic-and-tricks",
+      "title": "Basic and trick card effects",
+      "card_names": [
+        "杀",
+        "火杀",
+        "雷杀",
+        "闪",
+        "桃",
+        "酒",
+        "桃园结义",
+        "万箭齐发",
+        "五谷丰登",
+        "乐不思蜀",
+        "无中生有",
+        "过河拆桥",
+        "闪电",
+        "决斗",
+        "顺手牵羊",
+        "南蛮入侵",
+        "无懈可击",
+        "借刀杀人",
+        "火攻",
+        "兵粮寸断",
+        "铁索连环"
+      ],
+      "default_production_paths": [
+        "sgs.rules.standard_military.basic",
+        "sgs.rules.standard_military.tricks",
+        "sgs.rules.standard_military.delayed",
+        "sgs.rules.standard_military.play"
+      ],
+      "dependencies": [
+        "shared-turn-trigger",
+        "shared-damage-dying-death",
+        "shared-modifiers-counters"
+      ]
+    },
+    {
+      "id": "cards-equipment",
+      "title": "Equipment and mount card effects",
+      "card_names": [
+        "麒麟弓",
+        "赤兔",
+        "爪黄飞电",
+        "雌雄双股剑",
+        "八卦阵",
+        "寒冰剑",
+        "青龙偃月刀",
+        "绝影",
+        "青釭剑",
+        "丈八蛇矛",
+        "大宛",
+        "诸葛连弩",
+        "贯石斧",
+        "方天画戟",
+        "紫骍",
+        "仁王盾",
+        "的卢",
+        "白银狮子",
+        "藤甲",
+        "古锭刀",
+        "朱雀羽扇",
+        "骅骝"
+      ],
+      "default_production_paths": [
+        "sgs.rules.standard_military.equipment",
+        "sgs.rules.standard_military.armor",
+        "sgs.rules.standard_military.capabilities",
+        "sgs.rules.standard_military.play"
+      ],
+      "dependencies": [
+        "shared-turn-trigger",
+        "shared-modifiers-counters",
+        "shared-damage-dying-death"
+      ]
+    },
+    {
+      "id": "reference-generals",
+      "title": "Reference general definitions",
+      "kinds": [
+        "general"
+      ],
+      "dependencies": [
+        "reference-skills",
+        "identity-mode"
+      ]
+    },
+    {
+      "id": "reference-skills",
+      "title": "Reference general skills",
+      "kinds": [
+        "skill"
+      ],
+      "dependencies": [
+        "shared-turn-trigger",
+        "shared-damage-dying-death",
+        "shared-modifiers-counters"
+      ]
+    },
+    {
+      "id": "shared-turn-trigger",
+      "title": "Shared turn, trigger and card-use lifecycle",
+      "obligations": [
+        "timing:turn-phases",
+        "timing:delayed-trick-judgment",
+        "timing:draw-and-deck-recycle",
+        "timing:card-use-windows",
+        "timing:inserted-and-multi-target",
+        "timing:trigger-order",
+        "timing:dynamic-skill-membership"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "shared-damage-dying-death",
+      "title": "Shared damage, dying, death and terminal settlement",
+      "obligations": [
+        "timing:damage-windows",
+        "timing:dying-interruption",
+        "timing:death-and-terminal",
+        "timing:nullification-and-invalidity",
+        "timing:attribute-and-linked-chain"
+      ],
+      "dependencies": [
+        "shared-turn-trigger"
+      ]
+    },
+    {
+      "id": "shared-modifiers-counters",
+      "title": "Shared modifiers, counters and grant identity",
+      "obligations": [
+        "modifier:composition-and-conflict",
+        "modifier:official-keys-and-scope",
+        "counter:grant-instance-scope",
+        "counter:turn-phase-lifecycle"
+      ],
+      "dependencies": [
+        "shared-turn-trigger"
+      ]
+    }
+  ],
+  "defaults": {
+    "card": {
+      "baseline": {
+        "status": "not_reviewed",
+        "locator": null,
+        "conditions": [],
+        "exceptions": [],
+        "notes": [
+          "The full printed text, applicable identity-mode label and interaction scope for this card have not been independently frozen against the selected historical baseline."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "not_audited",
+        "paths": [],
+        "remaining": [
+          "Complete the baseline card-face/version adjudication, independent full acceptance conditions and a production-path audit; existing candidate reviews remain narrow."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "general": {
+      "baseline": {
+        "status": "not_reviewed",
+        "locator": null,
+        "conditions": [],
+        "exceptions": [],
+        "notes": [
+          "The candidate roster is a community summary; faction, health, lord-skill eligibility and complete skill membership still need baseline alignment."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "missing",
+        "paths": [],
+        "remaining": [
+          "No complete production reference-general package or source-frozen definition exists for this entry."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "skill": {
+      "baseline": {
+        "status": "not_reviewed",
+        "locator": null,
+        "conditions": [],
+        "exceptions": [],
+        "notes": [
+          "The complete selected-baseline skill text, version label, applicability and interaction clauses have not been independently frozen."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "missing",
+        "paths": [],
+        "remaining": [
+          "No complete formal production implementation and full-duty evidence cover this reference skill; fixture or SDK examples do not count."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    }
+  },
+  "cross_cutting_reviews": {
+    "review.selection-public-private": {
+      "linked_obligations": [
+        "timing:card-use-windows",
+        "modifier:official-keys-and-scope"
+      ],
+      "reason": "Shared action selection/completion mechanics support several obligations but are not a standalone 130-item catalog entry."
+    },
+    "review.settlement-closed-profile": {
+      "linked_obligations": [
+        "timing:death-and-terminal",
+        "timing:draw-and-deck-recycle"
+      ],
+      "reason": "The interpreter/profile guard is a cross-cutting architecture proof; it does not supply the missing rule semantics for a specific obligation."
+    }
+  },
+  "obligations": {
+    "mode:eight-player:role-roster": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=115 A.2（八人身份牌数量表、随机发放身份与座次）",
+        "conditions": [
+          "Exactly eight seated players receive one identity each with counts lord=1, loyalist=2, rebel=4 and renegade=1.",
+          "The lord has seat number 1; other seats are numbered in order from the lord."
+        ],
+        "exceptions": [],
+        "notes": []
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.identity:validate_role_assignment",
+          "sgs.rules.standard_military.identity:assign_identity_roles",
+          "sgs.rules.standard_military.identity:setup_identity_game"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_identity_freeze_evidence.py::test_role_roster_and_lord_health_follow_confirmed_identity_source",
+        "tests/test_s0_identity_mode_evidence.py::test_production_identity_setup_matches_independent_source_constraints",
+        "tests/test_s0_identity_mode_evidence.py::test_identity_setup_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_identity.py::test_role_assignment_requires_exact_multiset_and_finds_unique_lord"
+      ],
+      "oracle": "Independent literal eight-seat role multiset and seat-one lord facts checked against real setup output; counterfactual mutation rejects a wrong multiset."
+    },
+    "mode:eight-player:initial-setup": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=115 A.2（随机身份与一号位主公）、A.3（选将）、A.5（四张起始手牌）、A.6（主公先行动）",
+        "conditions": [
+          "Role cards are dealt uniformly at random; one lord takes seat 1.",
+          "Each player receives four top-deck cards after formation/shuffle of the deck.",
+          "The lord acts first and play proceeds around the table in the stated seat order."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The candidate obligation omits the general-selection step explicitly present in A.3; full mode setup cannot freeze until that scope gap is resolved.",
+          "The existing independent oracle checks the number of role chance draws but does not prove statistical uniformity across all legal role assignments."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.standard_military.identity:setup_identity_game",
+          "sgs.rules.standard_military.identity:_draw_identity_roles"
+        ],
+        "remaining": [
+          "Resolve and implement the historical general-selection/lord-skill setup scope.",
+          "Provide independently derived uniformity evidence for the role deal before the full initial-setup obligation is frozen."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "mode:eight-player:lord-health": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=115 A.4（玩家数大于4时主公体力牌为武将体力+1）",
+        "conditions": [
+          "In an eight-player game the lord's maximum and initial current health equal the chosen general's base health plus one.",
+          "Every non-lord's maximum and initial current health equal that general's base health."
+        ],
+        "exceptions": [
+          "The +1 clause applies because eight players is greater than four."
+        ],
+        "notes": []
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.identity:lord_max_health",
+          "sgs.rules.standard_military.identity:assign_identity_roles",
+          "sgs.rules.standard_military.identity:setup_identity_game"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_identity_freeze_evidence.py::test_role_roster_and_lord_health_follow_confirmed_identity_source",
+        "tests/test_s0_identity_mode_evidence.py::test_production_identity_setup_matches_independent_source_constraints",
+        "tests/test_identity.py::test_eight_player_lord_adds_one_maximum_health"
+      ],
+      "oracle": "Independent base-health-plus-one arithmetic checked with a three-health production table and counterfactual missing-bonus mutation."
+    },
+    "mode:eight-player:identity-visibility": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=115 A.2（主公明置、其余身份扣置）；sn=118 O(1)（确认身份前翻明身份牌）",
+        "conditions": [
+          "At setup only the lord's identity is public; living non-lords' identities remain hidden.",
+          "Each observer knows their own identity and private hand but not another living player's hidden identity or hand.",
+          "A confirmed death reveals the deceased's identity before terminal/leave-field continuation."
+        ],
+        "exceptions": [],
+        "notes": []
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.identity:revealed_roles",
+          "sgs.rules.standard_military.identity:setup_identity_game",
+          "sgs.rules.standard_military.identity:confirm_identity_death",
+          "sgs.rules.standard_military.observation:build_production_observation"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_identity_freeze_evidence.py::test_identity_visibility_projection_follows_confirmed_identity_source",
+        "tests/test_s0_identity_mode_evidence.py::test_production_identity_setup_matches_independent_source_constraints",
+        "tests/test_standard_military_identity_rules.py::test_production_observation_hides_living_roles_and_reveals_lord_and_dead",
+        "tests/test_identity.py::test_only_lord_and_dead_players_are_in_the_public_identity_projection"
+      ],
+      "oracle": "Independent per-observer projection oracle checks public lord, revealed dead role, private own role/hand and absence of other living roles/hands; mutations reject leakage."
+    },
+    "mode:eight-player:death-consequences": {
+      "baseline": {
+        "status": "ambiguous",
+        "locator": "bahamut-2018.3-16 sn=115 A.7（杀死反贼者摸三张；主公杀死忠臣者弃置所有牌）；sn=118 O(3)II（非自杀凶手执行奖惩）",
+        "conditions": [
+          "A non-self killer of a rebel draws three cards after the nonterminal death cleanup.",
+          "A lord who kills a loyalist executes the lord's penalty after leave-field cleanup.",
+          "Death reveals the deceased's identity."
+        ],
+        "exceptions": [
+          "Self-kill does not trigger killer reward/penalty.",
+          "A terminal victory at identity confirmation stops before cleanup or consequences."
+        ],
+        "notes": [
+          "sn=115 A.7 says '弃置所有牌'; the candidate manifest and production implement hand plus equipment. The baseline clauses available here do not explicitly resolve whether judgment-area cards are excluded, so the exact penalty zone set requires explicit adjudication."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.identity:death_consequences",
+          "sgs.rules.standard_military.identity:confirm_identity_death",
+          "sgs.rules.standard_military.identity:settle_identity_death"
+        ],
+        "remaining": [
+          "Adjudicate the forced-discard zone wording against the selected baseline before freezing.",
+          "Formal death-time/death-after windows and simultaneous death consequences remain outside the current production evidence."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "mode:eight-player:terminal-victory": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=115 A.1（身份模式游戏结束条件与获胜角色）；sn=118 O(1)（确认身份后若满足结束条件立即终止一切结算与流程）",
+        "conditions": [
+          "If the lord is dead and the sole survivor is the renegade, that renegade alone wins.",
+          "If the lord is dead otherwise, all rebel-role players win regardless of whether some rebels are dead.",
+          "If the lord is alive and every rebel and renegade is dead, the lord and all loyalists win regardless of whether some loyalists are dead.",
+          "While the lord and at least one rebel or renegade live, the game continues.",
+          "Immediate terminal victory ends all further settlement before death-time, leave-field and reward/penalty work."
+        ],
+        "exceptions": [],
+        "notes": []
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.identity:victory",
+          "sgs.rules.standard_military.identity:confirm_identity_death",
+          "sgs.rules.standard_military.loop:run_game"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_identity_freeze_evidence.py::test_terminal_victory_truth_table_matches_confirmed_source_all_subsets",
+        "tests/test_s0_identity_mode_evidence.py::test_production_identity_death_cases_match_independent_source_constraints",
+        "tests/test_standard_military_identity_rules.py::test_lord_killing_last_threat_ends_before_reward_or_leave_cleanup",
+        "tests/test_identity.py::test_all_256_alive_subsets_obey_the_terminal_partition"
+      ],
+      "oracle": "Test-local source truth table checked against production victory for all 256 alive subsets, plus independent production death cases and counterfactual winner mutations."
+    },
+    "timing:turn-phases": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=115 A.6（身份模式回合六阶段与时机表）；sn=118 O（回合内离场后回到原时机并收束回合）",
+        "conditions": [
+          "A normal turn visits prepare, judge, draw, play, discard and end phases in that order.",
+          "A nonterminal death during the turn does not silently allow remaining phases for the departed actor; the open flow continues then the turn reaches its end boundary before the next turn."
+        ],
+        "exceptions": [
+          "Phase-skipping and extra-turn cases require their own settled clauses."
+        ],
+        "notes": [
+          "The detailed before-start/start and turn-end-before windows are not all represented yet."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.standard_military.phases:TurnPhaseRules",
+          "sgs.rules.standard_military.loop:run_game",
+          "sgs.engine.scheduler:TurnScheduler"
+        ],
+        "remaining": [
+          "Model and independently verify the fine before-start/start phase windows and turn-end-before windows before freezing the full obligation."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "timing:delayed-trick-judgment": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=115 A.6（判定阶段置入顺序）；sn=118 G（判定流程五时机）；sn=117 闪电与涅槃示例",
+        "conditions": [
+          "Judge-phase pending delayed tricks are fixed from those already present at phase entry and resolved newest first; later removal skips a member and later insertion waits for a later turn.",
+          "Judgment reveals an initial card, provides the pre-result replacement window, determines the result from the final card, and then settles later windows and the delayed trick."
+        ],
+        "exceptions": [
+          "Immediate terminal closure stops further delayed-trick and phase work."
+        ],
+        "notes": [
+          "Judgment replacement and retrial-skill interactions and all multi-version details are not fully audited."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_judge_phase",
+          "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
+          "sgs.rules.domain.judgment:perform_judgment_result"
+        ],
+        "remaining": [
+          "Complete typed judgment replacement/retrial interactions and their production evidence; complete target/skill variants remain open."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "timing:draw-and-deck-recycle": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=112 第二章专题二（对牌堆操作不足时的置底/洗牌/平局规则）",
+        "conditions": [
+          "A nonempty but short draw pile keeps its existing top prefix and appends a randomized discard pile below it when the two piles suffice.",
+          "An empty draw pile is refilled by randomizing a sufficient discard pile.",
+          "If the two piles together cannot supply the operation, the game ends in a draw without moving or shuffling cards or continuing outer settlement."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The full obligation also mentions draw quantity/source and all boundary forms; the independent evidence currently covers the shared refill/game-draw slice and production consumers."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.domain.deck:draw_with_recycle",
+          "sgs.rules.domain.deck:ensure_deck_has_card",
+          "sgs.rules.standard_military.identity:settle_identity_death"
+        ],
+        "remaining": [
+          "Extend the independent obligation-level clauses to every draw-quantity/source boundary and freeze them before the whole obligation is marked complete."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "timing:card-use-windows": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=116（使用流程）、sn=117（用牌与目标窗口）、sn=112（回应与插入结算）",
+        "conditions": [
+          "Legal card use follows declaration, target choices/checks, commitment, per-target before-effect/effect/after windows, response opportunities and final material settlement.",
+          "Submitted targets are processed in the required living-seat order from the current-turn anchor."
+        ],
+        "exceptions": [
+          "Specific card and skill modifiers alter legal responses and target lists only through typed, source-attributed rules."
+        ],
+        "notes": [
+          "Only selected multi-target and response slices have independent full traces; the complete common window matrix is not frozen."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.domain.carduse:CardUseLedger",
+          "sgs.rules.standard_military.usage:use_card",
+          "sgs.rules.standard_military.basic:BasicCardRules",
+          "sgs.rules.standard_military.tricks:TrickCardRules"
+        ],
+        "remaining": [
+          "Freeze and independently verify the complete target/response/before-effect window matrix across generated, converted and physical cards."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "timing:inserted-and-multi-target": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=112 一.2(1)(2)（插入结算优先与多角色座序）；sn=117（多目标结算顺序）；sn=118 O（死者不再参与后续结算）",
+        "conditions": [
+          "An inserted event completes before the interrupted outer flow resumes.",
+          "Multi-target effects settle in the prescribed order; a dead target is skipped for later participation while other living targets continue, and removing one target does not silently cancel unrelated targets."
+        ],
+        "exceptions": [
+          "Immediate terminal victory ends all outer and inner continuations."
+        ],
+        "notes": [
+          "Arbitrary nested target-list edits and all cancellation sources remain open."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.standard_military.tricks:TrickCardRules",
+          "sgs.rules.domain.damage:deal_damage",
+          "sgs.rules.domain.carduse:settle_card_use"
+        ],
+        "remaining": [
+          "Complete independent verification for nested target removal/addition, partial cancellation and mixed card/skill insertions."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "timing:trigger-order": {
+      "baseline": {
+        "status": "ambiguous",
+        "locator": "bahamut-2018.3-16 sn=112 第二章（同时机多角色从当前回合角色起逆时针、离场锚点移到下家；角色内类别优先级与版本注记）",
+        "conditions": [
+          "Eligible living actors receive opportunities from the current-turn player's seat around the table; a departed current player shifts the anchor to the next living seat.",
+          "A departed actor receives no new trigger opportunity; each eligible living actor gets one opportunity per declared trigger identity."
+        ],
+        "exceptions": [
+          "Mandatory versus optional and official within-character skill/equipment/card category order need explicit adjudication."
+        ],
+        "notes": [
+          "The general actor-order principle is clear, but the complete official category priority and online nullification caveat are not frozen."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.sdk.registry:RuleBook.collect",
+          "sgs.engine.runtime:GameRuntime._next_unexecuted_invocation",
+          "sgs.rules.domain.responsequery:evaluate_response_rules"
+        ],
+        "remaining": [
+          "Adjudicate and implement official within-character category/mandatory ordering and online nullification exception boundaries; then verify the entire obligation."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "timing:dynamic-skill-membership": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=112 脚注1（同一时机新获得技能仍可参与）；sn=118 O（失去/离场后不再参与后续普通结算）",
+        "conditions": [
+          "A skill acquired during a timing can participate later in that same timing when its own eligibility is satisfied.",
+          "A removed grant or dead owner receives no new ordinary participation; already-independent effects retain their own declared lifetime."
+        ],
+        "exceptions": [
+          "Official death-time/death-after skill windows require separate freeze."
+        ],
+        "notes": [
+          "Current evidence uses authored development-profile lifecycle rules; official skill-loss effect-category clauses are not fully audited."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.sdk.registry:RuleBook.collect",
+          "sgs.engine.runtime:GameRuntime",
+          "sgs.rules.domain.ruleeffects:RuleEffectLedger"
+        ],
+        "remaining": [
+          "Freeze the complete official effect-category behavior after skill loss/death and verify all source-attributed cleanup/lifetime clauses."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "timing:damage-windows": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=118 H/J（伤害流程与扣减体力）；sn=120 脚注31（最终伤害与实际扣减）；sn=123（防具相关条款）",
+        "conditions": [
+          "Damage resolves through its source-bearing before/after windows, finalized value and prevention before bounded HP deduction and dying insertion.",
+          "A finalized damage value may exceed current health while actual HP reduction is bounded at zero and separately tracked."
+        ],
+        "exceptions": [
+          "Prevented damage creates no HP reduction and follows its separate prevented path."
+        ],
+        "notes": [
+          "The historical ten-stage damage model, transfer effects and all armor/skill interactions remain unfrozen."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.domain.damage:deal_damage",
+          "sgs.rules.domain.context:RuleContext.resolve_damage",
+          "sgs.rules.standard_military.capabilities"
+        ],
+        "remaining": [
+          "Freeze the complete stage/category order, prevention/transfer semantics and remaining armor and skill interactions."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "timing:dying-interruption": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=118 N/O（濒死事件、回应顺序与死亡条件）；sn=121（桃法②/酒法②）",
+        "conditions": [
+          "Nonpositive health inserts the dying flow; rescue responders are consulted in the current-turn-anchored cyclic order and a successful rescue to positive health ends the flow.",
+          "If dying is not rescued within the allowed windows, death proceeds with health set to zero."
+        ],
+        "exceptions": [
+          "Only the dying character's own 酒 method② applies; other characters' 酒 is not a rescue card."
+        ],
+        "notes": [
+          "Dying rescue skills, fine dying sub-timings and nested dying skill interactions remain unimplemented/unfrozen."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.standard_military.dying:resolve_basic_dying",
+          "sgs.rules.domain.dying:resolve_dying"
+        ],
+        "remaining": [
+          "Implement and verify rescue skill windows, fine dying sub-timings and arbitrary nested dying interactions."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "timing:death-and-terminal": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=118 O（确认身份前/死亡时/离场前/死亡后；即时终局终止一切结算）",
+        "conditions": [
+          "Confirmation reveals identity and checks immediate victory before death-time, leave-field cleanup and rewards.",
+          "Immediate terminal victory publishes its facts once and stops all outer continuations, while a nonterminal death continues the prescribed death and outer settlement flow."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The formal death-time/death-after skill lists and all simultaneous/nested death combinations are not yet modeled and audited."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.domain.interpreter:RuleInterpreter",
+          "sgs.rules.domain.dying:die",
+          "sgs.rules.standard_military.identity:confirm_identity_death",
+          "sgs.rules.standard_military.identity:settle_identity_death"
+        ],
+        "remaining": [
+          "Implement formal death-time/death-after windows and verify all simultaneous death and terminal-producing interactions."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "timing:nullification-and-invalidity": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=117（生效前/生效时/被抵消后）；sn=122（普通无懈可击条款）",
+        "conditions": [
+          "Nullifications nested before a target takes effect resolve from the innermost outward and negate the immediately enclosing pending effect; the base trick takes effect only under an even chain length.",
+          "Every accepted response is a committed card use with retained causal lineage and material conservation."
+        ],
+        "exceptions": [
+          "The target scope uses ordinary identity-mode 无懈可击, not the national-war variant."
+        ],
+        "notes": [
+          "General invalidity versus cancellation, multi-target modified lists and online query-order caveats remain open."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.standard_military.tricks:TrickCardRules",
+          "sgs.rules.domain.carduse:settle_card_use",
+          "sgs.rules.domain.cardrequest:request_card"
+        ],
+        "remaining": [
+          "Audit general invalidity/cancellation across all cards, skills and target-list changes before freezing the whole obligation."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "timing:attribute-and-linked-chain": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=118 H/J（属性伤害、连环捕获与同值传递）；sn=120 脚注31；sn=112 一.2(2)",
+        "conditions": [
+          "Eligibility for a chained target is read at HP deduction after the before-window; a chained victim resets before deduction.",
+          "After the primary damage flow completes, other eligible chained characters resolve sequentially from the current-turn anchor, receive the primary actual HP reduction, retain source/nature/card/skill attribution and do not recursively propagate."
+        ],
+        "exceptions": [
+          "Normal damage and prevented elemental damage do not propagate or clear existing chain marks."
+        ],
+        "notes": [
+          "Per-target effect identity and arbitrary nested dynamic changes remain open."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.domain.context:RuleContext.resolve_damage",
+          "sgs.rules.domain.damage:deal_damage"
+        ],
+        "remaining": [
+          "Complete per-target causal identity and nested chain-participant interaction evidence."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "modifier:composition-and-conflict": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=112 一.1（效果冲突优先级）与角色内优先级原则",
+        "conditions": [
+          "Active prohibitions override affirmative changes regardless of layer or priority.",
+          "Contributions have deterministic source-attributed ordering independent of insertion order, and a prohibition is removed when its source is revoked."
+        ],
+        "exceptions": [
+          "Positive-versus-positive conflict resolution and official source-category priority remain to be specified."
+        ],
+        "notes": [
+          "Response eligibility is a development-profile mechanism; the historical principle only supplies denial precedence."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.sdk.registry:RuleBook.query_modifier",
+          "sgs.rules.domain.responsequery:evaluate_response_rules",
+          "sgs.rules.domain.rulequery:RuleQuery"
+        ],
+        "remaining": [
+          "Freeze the complete official modifier conflict hierarchy, positive-vs-positive rules and source-category priority."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "modifier:official-keys-and-scope": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=110 距離；sn=112 殺次數限制；sn=123 裝備與防具/武器条款",
+        "conditions": [
+          "Living-seat directed distance floors at one; source offensive mounts reduce outgoing distance and target defensive mounts increase incoming distance.",
+          "Printed attack range and owner-scoped Slash/酒 limits follow the selected equipment and skill modifiers."
+        ],
+        "exceptions": [
+          "Dead seats do not participate in distance calculation."
+        ],
+        "notes": [
+          "The complete official rule-key set and owner/global/other-subject scopes (hand limit, damage, target legality) are not implemented."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.domain.rulequery:RuleQuery",
+          "sgs.rules.sdk.registry:RuleBook.query_modifier",
+          "sgs.rules.standard_military.play"
+        ],
+        "remaining": [
+          "Build and freeze the complete official modifier-key/scope table before the obligation can be completed."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "counter:grant-instance-scope": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=112/sn=118（技能实例与同名技能独立性、失去技能/死亡时的标记和延时效果类别）",
+        "conditions": [
+          "Same-name skill grants are distinct by player and concrete grant instance; revoking one does not consume or reset another.",
+          "Counters, marks and modifier contributions bind to their concrete grant instance and survive until their own declared scope/reset."
+        ],
+        "exceptions": [
+          "Already-independent effects are governed by their own category rather than automatically cancelled when the source grant disappears."
+        ],
+        "notes": [
+          "Source-attributed cleanup of marks/counters affecting other characters and full storage cleanup remain open."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.engine.runtime:GameRuntime",
+          "sgs.rules.sdk.registry:RuleBook",
+          "sgs.rules.domain.ruleeffects:RuleEffectLedger"
+        ],
+        "remaining": [
+          "Complete official counter/mark cleanup categories and cross-character source attribution before freezing."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "counter:turn-phase-lifecycle": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=115 回合时机表；sn=118 O；sn=112 脚注1（同机时新技能参与）",
+        "conditions": [
+          "A skill gained during an active timing can participate later in that same timing, subject to its own limit.",
+          "Turn/phase limits reset at their declared official lifecycle boundaries and departed instances no longer receive opportunities."
+        ],
+        "exceptions": [],
+        "notes": [
+          "Complete official per-turn/per-phase definitions, delayed reset and death cleanup evidence remain incomplete."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.engine.runtime:GameRuntime",
+          "sgs.engine.scheduler:TurnScheduler",
+          "sgs.rules.sdk.general:OncePerTurn"
+        ],
+        "remaining": [
+          "Freeze official phase/turn limit reset points, delayed resets and death cleanup semantics and verify them end to end."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    }
+  }
+}

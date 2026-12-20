@@ -21,6 +21,7 @@
 - [历史语义基线决定](adr/0005-bahamut-2018-historical-baseline.md)及[来源台账](references/bahamut-rules.md)：版本选择、证据来源和已知限制。
 - [目标规则集](../rulesets/standard-military/)：候选 manifest、结算规范、义务与证据。
 - [覆盖台账与准入](coverage-gate.md)：正式实验的检查和失败条件。
+- [130 项义务审阅映射](../rulesets/standard-military/s0/obligation-audit.md)：来源、规范、生产路径、全责证据、阻塞与正式门禁的机器可查摘要（不等价于正式覆盖）。
 - [候选审阅记录](../rulesets/standard-military/s0/review-map.candidate.json)：已核对的窄约束、修复、偏差、缺失及不确定项，不等价于正式覆盖。
 
 ## 架构与历史

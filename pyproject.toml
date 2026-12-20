@@ -17,6 +17,7 @@ dev = [
 [project.scripts]
 sgs-demo = "sgs.simulation.demo:main"
 sgs-gate = "sgs.experiment.admission:main"
+sgs-rules-audit = "sgs.experiment.obligation_audit:main"
 
 [build-system]
 requires = ["hatchling"]
