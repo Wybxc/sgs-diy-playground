@@ -16,7 +16,7 @@
 - 开发 CLI 的 `analyze --metric <path>` 可加载受信 Python 模块导出的 `SGS_METRICS: Sequence[TraceMetric]`，在不改引擎、不重新模拟的前提下追加只读轨迹指标与证据定位；报告汇总每项指标的可用/不可用局数、原因、单位一致性校验、全数值时的 sum/mean/min/max 与逐局首条证据定位，便于外部 Agent 复用公共报告。
 - 策略对照的固定种子预算探针显示：`96/300` 时 24/64 capped，`192/600` 时 3/64 capped，`384/1000` 时 64/64 正常终局且行动预算未成为瓶颈；当前开发样例默认采用 `384/1000`，原始探针范围记录在[预算敏感性报告](../../experiments/results/strategy_comparison/budget_probe.md)。
 - 已选定历史语义基线，候选义务共 130 项；规则集尚未冻结，正式覆盖 0/130，门禁 `blocked`。
-- 候选窄证据闭环已扩展至牌堆重洗、响应否定优先、动态授予生命周期、无懈链、终局吸收、伤害最终化／连环扣减、连环捕获与传播、修正器距离/范围/次数作用域、濒死救援窗口／桃酒材料、同时机多角色触发座序、多目标用牌窗口／材料生命周期、多目标嵌套死亡插入、八人身份开局与公开投影、身份死亡／即时终局／奖惩、判定阶段起始成员集合／嵌套移除与新增隔离，以及轮次边界／额定回合游标十六项；均不计正式覆盖，开发实验尚不能产出正式强度结论。
+- 候选窄证据闭环已扩展至牌堆重洗、响应否定优先、动态授予生命周期、无懈链、终局吸收、伤害最终化／连环扣减、连环捕获与传播、修正器距离/范围/次数作用域、濒死救援窗口／桃酒材料、同时机多角色触发座序、多目标用牌窗口／材料生命周期、多目标嵌套死亡插入、八人身份开局与公开投影、身份死亡／即时终局／奖惩、判定阶段起始成员集合／嵌套移除与新增隔离、轮次边界／额定回合游标，以及同名授予实例的独立计数／撤销隔离／重新获得十七项；均不计正式覆盖，开发实验尚不能产出正式强度结论。
 
 ## 工作项
 
@@ -27,7 +27,7 @@
 | S0.2 | 目标牌表、规则语义冻结 | 进行中 | 现有目标结构含 161 个物理值，当前候选义务口径须复核；完整效果、来源和例外锁定 |
 | S0.3 | 八人身份模式契约 | 进行中 | 开发运行已可用；正式设置、死亡相关流程、胜负及例外的契约和证据完整 |
 | S0.4 | 参考池能力规范冻结 | 进行中 | 确认候选内容范围、能力语义与来源，逐项对照实现 |
-| S0.5 | 结算、修正器、次数契约 | 进行中 | 十六项含独立约束/反事实见证的窄证据均已扩展；牌堆耗尽平局进入生产终局与报告；正式死亡窗口、官方修正器顺序、角色内官方类别优先级、完整次数生命周期及来源冻结仍未完成 |
+| S0.5 | 结算、修正器、次数契约 | 进行中 | 十七项含独立约束/反事实见证的窄证据均已扩展；牌堆耗尽平局进入生产终局与报告；正式死亡窗口、官方修正器顺序、角色内官方类别优先级、完整次数生命周期及来源冻结仍未完成 |
 | S0.6 | 正式实验准入 | 门禁已实现，未准入 | 按冻结 manifest 核对全部义务，绑定有效实现/测试证据与版本，真实 gate 为 admitted |
 | S1 | 共享内核及稳定作者 SDK | 主体可用 | 递归 Driver、权限、终局、显式会话、一次性提交均已落地；补齐精确用牌范围、通用移动、声明式临时能力等实际需求 |
 | S2 | 目标规则包完整结算 | 进行中 | 核对现有执行路径，补齐缺失机制与组合，不能用候选切片代替正式覆盖 |
@@ -46,7 +46,7 @@
 
 ## 证据入口
 
-- [候选证据台账](s0/review-map.candidate.json)：重点查看 `review.draw-refill`、`review.response-permission-conflict`、`review.dynamic-grant-phase-lifecycle`、`review.nullification-chain-evidence`、`review.terminal-absorption-evidence`、`review.damage-finalization-evidence`、`review.dying-window-evidence`、`review.trigger-order-evidence`、`review.card-use-window-evidence`、`review.multi-target-insertion-evidence`、`review.chain-evidence`、`review.modifier-scope-evidence`、`review.identity-setup-evidence`、`review.identity-death-terminal-evidence`、`review.delayed-judge-membership-evidence`、`review.turn-round-boundary-evidence`；明确各证据的窄范围。
+- [候选证据台账](s0/review-map.candidate.json)：重点查看 `review.draw-refill`、`review.response-permission-conflict`、`review.dynamic-grant-phase-lifecycle`、`review.nullification-chain-evidence`、`review.terminal-absorption-evidence`、`review.damage-finalization-evidence`、`review.dying-window-evidence`、`review.trigger-order-evidence`、`review.card-use-window-evidence`、`review.multi-target-insertion-evidence`、`review.chain-evidence`、`review.modifier-scope-evidence`、`review.identity-setup-evidence`、`review.identity-death-terminal-evidence`、`review.delayed-judge-membership-evidence`、`review.turn-round-boundary-evidence`、`review.counter-grant-scope`；明确各证据的窄范围。
 - [固定种子策略对照与认知消融](../../experiments/results/strategy_comparison/summary.md)；策略实现与注册见 `src/sgs/strategy/` 和 `experiments/original_designs/*_strategy.py`。
 - [正式准入规则](../../docs/coverage-gate.md)。
 - [统一解释器及架构验收](../../docs/adr/0007-unified-effect-interpreter-cutover.md)。

@@ -1150,21 +1150,95 @@
     {
       "id": "review.counter-grant-scope",
       "obligation": "counter:grant-instance-scope",
-      "constraint": "Counters and marks are isolated by player, grant instance and namespace; repeated or removed grants must not read another instance's counter state.",
-      "source_locator": "bahamut-2018.3-16 (counter-specific clause not located in this pass); mechanism is governed by the project's grant-instance contract",
+      "constraint": "Each concrete granted instance of a same-named trigger skill is a distinct skill identity. Two simultaneously held same-name grants can each receive an opportunity and charge their own turn-limit counter in the same timing, and after each commits it is independently suppressed for the rest of that turn. Revoking one grant removes only that instance's future opportunities and does not clear or release another grant's counter. Re-acquiring the same-name skill allocates a new instance with a fresh counter rather than reusing a revoked instance's state; advancing to a new turn expires the remaining active instances' turn-scoped limits independently.",
+      "source_locator": "bahamut-2018.3-16 sn=110「技能」術語（同一角色同時或先後擁有的兩個同名觸發類技能視為不同的技能；不同角色擁有的同名技能互相獨立）；sn=112 角色失去技能後已產生效果的處理（本條窄证据只核對同名技能實例與計數隔離）",
       "implementation": [
+        "sgs.rules.sdk.registry:RuleBook.collect",
         "sgs.engine.runtime:GameRuntime",
+        "sgs.engine.runtime:GameRuntime._next_unexecuted_invocation",
+        "sgs.engine.runtime:GameRuntime._consume_usage_counter",
         "sgs.rules.domain.skill:SkillContext"
       ],
       "evidence_tests": [
+        "tests/test_s0_grant_counter_scope_evidence.py::test_production_same_named_grant_instances_isolate_limits_and_revocation",
+        "tests/test_s0_grant_counter_scope_evidence.py::test_grant_counter_scope_counterfactuals_are_rejected_by_same_oracle",
+        "tests/test_dynamic_skill_lifecycle.py::test_dynamic_grants_coexist_and_are_revoked_by_author_api",
         "tests/test_trigger_limits.py::test_limited_trigger_commit_charges_once_then_suppresses_until_turn_reset",
         "tests/test_trigger_limits.py::test_limited_trigger_failure_after_invoke_commit_keeps_charge_and_blocks_reentry"
       ],
-      "status": "evidence_insufficient",
-      "note": "The engine's isolated counter/mark storage and fail-after-charge behavior are tested, but official counter scope and lifecycle clauses are not yet independently located/frozen.",
+      "status": "pass_narrow",
+      "note": "The selected historical baseline distinguishes same-name trigger skills held simultaneously or successively by one character and states that same-name skills owned by different characters are independent. Production identifies trigger participation by player, skill id, concrete grant instance and declaration id; its turn limit and author counter keys include that instance. The independent evidence module derives an eligibility/counter model from instance identities and turn usage alone, drives the real recursive interpreter with two same-name grants, then revokes one, regrants the same skill, and advances the turn. It verifies two independent commits in one window, separate suppression after each commit, survival and retained charge of the remaining grant when the first is revoked, a fresh identity/counter for the regrant while the surviving grant stays suppressed, and renewed independent eligibility next turn. No rule implementation change was needed for this narrow case.",
       "remaining": [
-        "Locate and map the baseline's skill-count and mark-lifecycle rulings before any formal counter claim."
-      ]
+        "sn=112 and sn=118 distinguish skill-derived cards, marks and delayed/state effects when a skill is lost or its owner dies; source attribution and cleanup of marks/counters created for other characters are not complete, so no claim is made for those lifecycle clauses here.",
+        "Status-skill and equipment-skill instance independence, same-name trigger skills spread across different owners, and official per-turn/per-phase count definitions remain outside this narrow witness.",
+        "Revoked grant counters remain stored as inert historical state rather than being physically removed; new grant identities never read them, but full counter cleanup remains open.",
+        "The historical baseline and candidate manifests remain unfrozen; this narrow verification is candidate evidence, not formal coverage or admission of counter:grant-instance-scope."
+      ],
+      "independent_expectations": [
+        {
+          "id": "G1",
+          "statement": "Two same-name trigger-skill grants held simultaneously by one character are distinct identities and both receive opportunities and commit independently in the same timing window."
+        },
+        {
+          "id": "G2",
+          "statement": "Each grant instance owns its turn-limit charge and author counter: once both commit once in a turn, repeats are suppressed for both, and revoking or charging one never suppresses or resets the other."
+        },
+        {
+          "id": "G3",
+          "statement": "Revoking one grant instance removes only that instance's future opportunities; the other grant remains active and its already-consumed turn limit remains consumed in the same turn."
+        },
+        {
+          "id": "G4",
+          "statement": "After revocation, granting the same skill again allocates a new instance identity with a fresh zero counter; it receives an opportunity in the same turn while the previously used surviving instance remains suppressed."
+        },
+        {
+          "id": "G5",
+          "statement": "Entering a new turn independently expires the active instances' turn-scoped framework limits, allowing both active instances once more, while each author counter increments only for its own execution; the revoked instance is never offered."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "GCM1",
+          "mutation": "collapse simultaneously held same-name trigger grants into a single skill identity so only one instance receives opportunity or commits",
+          "violates": ["G1"]
+        },
+        {
+          "id": "GCM2",
+          "mutation": "share one turn-limit or author counter across grant instances or clear the second instance's charge when the first is revoked",
+          "violates": ["G2"]
+        },
+        {
+          "id": "GCM3",
+          "mutation": "revoke every same-name grant when one instance is revoked, keep offering the revoked instance, or let revocation suppress the surviving instance",
+          "violates": ["G3"]
+        },
+        {
+          "id": "GCM4",
+          "mutation": "reuse the revoked instance id/counter on reacquisition or release the surviving instance's already-consumed limit",
+          "violates": ["G4"]
+        },
+        {
+          "id": "GCM5",
+          "mutation": "advance the turn without independently expiring active instances, reoffer the revoked grant, or mix author counters between active instances",
+          "violates": ["G5"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_grant_counter_scope_evidence.py",
+        "oracle": "test-local same-name grant instance lifecycle model over stable instance ids, consumed turn limits and active author counters, checked against real RuleBook.collect and recursive GameRuntime dispatch",
+        "counterfactual_witnesses": [
+          "collapse_same_name_instances",
+          "share_or_reset_other_instance_counter",
+          "wrong_revocation_scope",
+          "reuse_revoked_instance_identity_on_regrant",
+          "missed_independent_turn_expiry_or_mixed_author_counter"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     },
     {
       "id": "review.counter-turn-lifecycle",
