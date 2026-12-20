@@ -39,7 +39,7 @@ class Example(General):
 
 这是接口示意，`example.*` 不是内置内容。`Skill(name, *, id=None, description="", tags=())` 的显示名必填，稳定 `id` 可选（缺省编译为 `<武将id>.<属性名>`）；`description` 是作者技能描述，`tags` 只接受 `SkillTag` 值。标签只是冻结的规则分类元数据，`LOCKED` 并不会让框架自动选择、提交或扣次；强制发动、次数与决定能否取消是分开的规则维度。编译输出 `SkillDef(id, display_name, description, tags, capabilities)`（`name` 是 `display_name` 的读写别名属性），其中 `capabilities` 按声明顺序保存触发/修正/视为/主动各项，旧的分类查询属性从同一元组派生。一个 `Skill` 只能绑定一个类属性，不能跨类/别名复用或在类创建后追加方法；同 `id` 的冲突显示名或两个 `Skill` 声明会在编译时拒绝。
 
-单能力文件可使用下表的独立装饰器简写。同 `id` 的简写与一个 `Skill` 对象可在迁移期合并，元数据取 `Skill`。十二名内置武将现均以 `Skill` 对象 + 对应 `@*_skill.trigger()/view_as()/modifier()/active()` 声明，稳定 ID 与夹具行为不变。四类能力各有固定契约：
+单能力文件可使用下表的独立装饰器简写。同 `id` 的简写与一个 `Skill` 对象可在迁移期合并，元数据取 `Skill`。十四名内置武将现均以 `Skill` 对象 + 对应 `@*_skill.trigger()/view_as()/modifier()/active()` 声明，稳定 ID 与夹具行为不变。四类能力各有固定契约：
 
 | 能力（独立简写） | 作者方法 | 运行时授予 |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ class Example(General):
 
 新增一名武将：新建一个模块写一个类，在 `generals/__init__.py` 导入并将类加入 `ExtensionPackage.from_generals(...)` 的清单。装载器只通过包的 `SGS_EXTENSION` 取得编译结果，摘要覆盖本目录全部 `.py`；改类源码就会产生新内容锁。类方法不应把对局数据存进方法 `self`：次数用绑定角色的 grant 作用域计数器/`OncePerTurn`，持续规则用静态修正，临时信息用事件与局部标记。技能应读取实际技能拥有者，而不是假定仍是原始武将。
 
-当前十二名武将是**非官方双人夹具**的类，只实现下列范围；不是正式规则包或标准版完整参考池：
+当前十四名武将是**非官方双人夹具**的类，只实现下列范围；不是正式规则包或标准版完整参考池：
 
 | 类／模块 | 真实武将技能 | 夹具内已实现 | 明确未实现或边界 |
 | --- | --- | --- | --- |
@@ -67,6 +67,7 @@ class Example(General):
 | `DiaoChan`／`diao_chan.py` | 貂蝉「闭月」 | `@trigger(PHASE_START.where(...))` 仅在拥有者自己的结束阶段 `phase.start` 事件获得机会（机会前资格过滤其他角色阶段），以 `self.invoke` 显式询问并提交/拒绝，接受后摸一张牌；发动与效果由自动 Invocation 和实际领域记录归因，无需手工写使用日志 | 「离间」；标准/標〖闭月〗已有 `ready_for_freeze` 证据，武将定义仍待补技能 |
 | `LvBu`／`lv_bu.py` | 吕布「无双」 | 单一锁定技 `@modifier` 返回两个 `ModifierOp.ADD +1` 的冻结修正：`slash_evade_count` 使拥有者使用的生产【杀】要求目标连续成功使用多张【闪】；`duel_slash_count` 使与拥有者决斗的角色每次需连续打出多张【杀】。共享查询计算后，【杀】在首目标效果前为全目标冻结要求，【决斗】在无懈窗口前冻结双方要求，中途失去授予不重写已生效要求 | 同名无双授予的叠加口径待历史来源裁定；其他技能、转化响应与正式规则文本未冻结 |
 | `MaChao`／`ma_chao.py` | 马超「马术」「铁骑」 | 「马术」以锁定静态 `@modifier` 提供拥有者至其他角色 -1 的有向距离修正，与候选距离/装备修正相加后下限 1；「铁骑」在拥有者使用的【杀】指定目标后按目标可选判定，红判经类型化 `ResponseRuleModifier` 仅禁止本次对该目标结算中使用【闪】（包括【八卦阵】虚拟响应），随该目标 Slash 效果结算撤销；黑判、拒绝、撤销或多目标另一席不会误封 | 仅 standard/標 可选判定条款；界/1V1 等版本分离，不扩张完整官方修正器键表 |
+| `ZhangLiao`／`zhang_liao.py` | 张辽「突袭」 | `@trigger(PHASE_START.where(...))` 仅在拥有者自己的摸牌阶段开始且至少一名其他存活角色有手牌时可选发动；接受后以临时数值 `RuleEffect` 将本阶段额定摸牌数改为 0，按当前回合行动顺序选择至多两名有手牌的其他角色（至少一名），逐一以不透明暗置手牌选项取得各一张并记录真实移牌归因；拒绝不扣次不设修正，阶段结束撤销修正 | 仅 standard/標 摸牌开始时可选的「改为0、至多两名各一张」条款；界/3V3 的 X 数版本、1V1 版本与细化 ❶/❷ 同窗排序不在内 |
 | `ZhaoYun`／`zhao_yun.py` | 赵云「龙胆」 | `@view_as` 在主动或受限请求上下文中把【闪】视为普通【杀】使用，并把实体【杀】/【火杀】/【雷杀】视为【闪】打出；复用共享 `SlashCardRule`、`CardRequest` 与 `CommitCard` 归因 | 其他技能、跨版本措辞与正式规则文本 |
 
 已实现的行为只依赖 `sgs.rules.sdk`、`sgs.rules.domain` 与公共 contracts，不直接访问 `GameRuntime`、牌区或事件 payload。编译后的触发与主动 handler 在运行时收到 `BoundPlayer`（实际角色身份 + 当前 `SkillContext` 权限），作者不接收或转发 `SkillContext`。触发与只读绑定可读 `id/name/hp/max_hp/alive/hand/equipment/counter/card/skill`、`is_play_phase()`／`is_current_player()` 与按座次排列的全部角色只读代理 `players`，触发谓词可使用类型化 `DAMAGE_BEFORE`／`DAMAGE_AFTER`／`PHASE_START`／`PHASE_END` 事件模式，行动包括 `damage/recover/draw/discard_hand/discard_selected/judge/confirm/choose_one` 等；`PlayerRef` 是稳定引用，代理不能重绑，Invocation 关闭后读与行动均抛 `InvocationClosedError`。`@view_as` 与 `when` 收到的绑定没有行动权限，只用于同步读查询。

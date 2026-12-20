@@ -2,7 +2,7 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4",
-  "policy_digest": "bf31671dbbbfd47ef62b5205e136e95851f5c04e3922d829a0041c51cc25ae36",
+  "policy_digest": "9db738e2f6d44c76bae9e3cc26981f1eea08bc1b1da681f5acfeaa2127cf2f2b",
   "review_map_digest": "b7985d62f8aebc9d436066b6b528870b0873509f3cac8301e0eb9f6ee2bc2223",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
@@ -1051,6 +1051,47 @@
         "A dead or revoked owner receives no new opportunity even while a living owner with the same declared trigger still resolves in the same event."
       ]
     },
+    "interp.tuxi-draw-zero-and-hidden-transfers": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124【張遼】——前將軍（標）及相隨共用突襲條款；sn=115 摸牌階段開始時❷",
+          "claim": "At the start of the owner's draw phase, standard/標 突袭 may be activated to change the rated draw count to 0 and choose at most two other characters who have hand cards; after doing so the owner obtains one hand card from each chosen character."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110「至多/少X」；sn=112 一.2(2)a 張遼兩目標例證",
+          "claim": "The rule defines 至多 X as a positive chosen count no greater than X, so among available hand-holding candidates 突袭 selects one or two targets. The source's explicit Zhang Liao example says that when two characters are targeted, their hand cards are obtained successively in the current-turn-character seat order around the table."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=112 一.2(2)a 張遼兩目標座序例證；sn=110「至多/少X」",
+          "result": "corroborates",
+          "detail": "The source's own 张辽 example fixes settlement of multiple chosen targets in current-turn seat order, while the 至多 definition fixes a positive upper-bounded selection count; together they distinguish selecting only 1 or 2 of three eligible characters from selecting zero and distinguish settlement order from the order in which targets were clicked."
+        }
+      ],
+      "source_fidelity_anchor_count": 1,
+      "exceptions": [
+        "The selected standard/標 clause is the draw-start optional 改为0 + at-most-two-hidden-card-transfer version; the labeled 界限突破/3V3 X-count version and 1V1 version are separate entries and excluded.",
+        "The production profile maps 摸牌阶段开始时❷ to its shared phase.start window before draw-phase resolution; ordering against distinct subwindow ❶ or other same-start effects is outside this skill's evidence and remains under the shared timing obligations.",
+        "The zero change applies to the rated draw count for this draw phase only and composes as the established zero override; leaving the phase restores the base query. Declining or having no eligible hand-holding target creates no zero modifier.",
+        "The baseline identifies hidden hand cards only as physical cards in hand without prescribing a random card-selection algorithm; production exposes only opaque positional hidden-card choices to the rule chooser and keeps physical IDs on the rule side."
+      ],
+      "conformance_checks": [
+        "Real production scenarios cover selection of two from a wrapped action-order pair while clicking them in reverse, selection of one among three candidates, owner decline, non-owner/non-draw/no-candidate negatives, rated count 0/2 observations, actual drawn counts, opaque hidden options, phase-end revocation, repeated later draw phase, successful ownership/order of obtained cards, attribution and counterfactual mutations."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "With three eligible other characters holding cards, the subset offers one-or-two choices; if only two hold cards, both are selected and acquisition begins with the next seat in action order from the current turn character even when the policy listed the opposite target first.",
+        "On activation the rated draw count is 0 and the phase draws no cards, while actual hand cards are obtained from the chosen holders; after phase end the rated count returns to 2 and a later own draw phase offers 突袭 again.",
+        "Declining preserves the ordinary two-card draw and records declined; a non-owner in another player's draw phase gets no opportunity, and with no other hand-holding character no opportunity is recorded."
+      ]
+    },
     "interp.hidden-hand-and-fanjian": {
       "status": "confirmed",
       "basis": [
@@ -1278,46 +1319,46 @@
     "total": 130,
     "readiness": {
       "blocked_implementation": 1,
-      "blocked_source": 70,
-      "ready_for_freeze": 59
+      "blocked_source": 68,
+      "ready_for_freeze": 61
     },
     "source_status": {
       "ambiguous": 1,
-      "confirmed": 60,
-      "not_reviewed": 55,
+      "confirmed": 62,
+      "not_reviewed": 53,
       "partial": 14
     },
     "production_status": {
-      "complete": 59,
-      "missing": 36,
+      "complete": 61,
+      "missing": 34,
       "not_audited": 19,
       "partial": 16
     },
-    "spec_complete": 60,
+    "spec_complete": 62,
     "interpretation_status": {
-      "confirmed": 62,
-      "not_reviewed": 67,
+      "confirmed": 64,
+      "not_reviewed": 65,
       "provisional": 1
     },
     "interpretation_records": {
-      "confirmed": 30,
+      "confirmed": 31,
       "provisional": 1
     },
     "interpretation_cross_check_kinds": {
       "independent_source": 1,
       "section_cross_reference": 26,
       "version_comparison": 8,
-      "worked_example": 10
+      "worked_example": 11
     },
     "interpretation_cross_check_results": {
       "clarifies": 1,
-      "corroborates": 37,
+      "corroborates": 38,
       "version_difference_excluded": 7
     },
-    "interpretations_with_source_fidelity_anchor": 30,
+    "interpretations_with_source_fidelity_anchor": 31,
     "interpretations_with_independent_source_cross_check": 9,
-    "production_complete": 59,
-    "full_duty_evidence_entries": 59,
+    "production_complete": 61,
+    "full_duty_evidence_entries": 61,
     "ready_for_freeze_ids": [
       "card-rule:万箭齐发",
       "card-rule:乐不思蜀",
@@ -1344,6 +1385,7 @@
       "card-rule:骅骝",
       "counter:turn-phase-lifecycle",
       "general:std-general-03",
+      "general:std-general-04",
       "general:std-general-07",
       "general:std-general-09",
       "general:std-general-10",
@@ -1361,6 +1403,7 @@
       "mode:eight-player:role-roster",
       "mode:eight-player:terminal-victory",
       "skill:std-general-03:刚烈",
+      "skill:std-general-04:突袭",
       "skill:std-general-07:倾国",
       "skill:std-general-07:洛神",
       "skill:std-general-09:武圣",
@@ -1389,18 +1432,18 @@
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 71,
-      "evidence:no_independent_oracle": 71,
+      "evidence:no_full_duty_tests": 69,
+      "evidence:no_independent_oracle": 69,
       "implementation_incomplete": 1,
       "interpretation:interp.once-per-game-active-reacquisition:provisional": 1,
-      "interpretation:not_reviewed": 67,
-      "production:missing": 36,
+      "interpretation:not_reviewed": 65,
+      "production:missing": 34,
       "production:not_audited": 19,
       "production:partial": 16,
       "source:ambiguous": 1,
-      "source:not_reviewed": 55,
+      "source:not_reviewed": 53,
       "source:partial": 14,
-      "spec_incomplete": 70
+      "spec_incomplete": 68
     }
   },
   "by_kind": {
@@ -1422,8 +1465,8 @@
       "total": 25,
       "readiness": {
         "blocked_implementation": 1,
-        "blocked_source": 13,
-        "ready_for_freeze": 11
+        "blocked_source": 12,
+        "ready_for_freeze": 12
       }
     },
     "mode": {
@@ -1441,8 +1484,8 @@
     "skill": {
       "total": 40,
       "readiness": {
-        "blocked_source": 24,
-        "ready_for_freeze": 16
+        "blocked_source": 23,
+        "ready_for_freeze": 17
       }
     },
     "timing": {
@@ -1538,11 +1581,12 @@
       "total": 25,
       "readiness": {
         "blocked_implementation": 1,
-        "blocked_source": 13,
-        "ready_for_freeze": 11
+        "blocked_source": 12,
+        "ready_for_freeze": 12
       },
       "ready_obligations": [
         "general:std-general-03",
+        "general:std-general-04",
         "general:std-general-07",
         "general:std-general-09",
         "general:std-general-10",
@@ -1565,11 +1609,12 @@
       ],
       "total": 40,
       "readiness": {
-        "blocked_source": 24,
-        "ready_for_freeze": 16
+        "blocked_source": 23,
+        "ready_for_freeze": 17
       },
       "ready_obligations": [
         "skill:std-general-03:刚烈",
+        "skill:std-general-04:突袭",
         "skill:std-general-07:倾国",
         "skill:std-general-07:洛神",
         "skill:std-general-09:武圣",
@@ -5473,43 +5518,50 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【張遼】——前將軍（標）及共用突襲條款",
+        "conditions": [
+          "The selected standard/標 Zhang Liao general is named 张辽, belongs to the Wei faction (魏), has maximum health 4, and declares only the skill 突袭.",
+          "The compiled general identity is standard.zhang_liao with sole initial/registered skill standard.tuxi; 突袭 has no locked/awakening/limited tag printed in the selected entry, and other labeled Zhang Liao variants are excluded."
+        ],
         "exceptions": [],
         "notes": [
-          "The candidate roster is a community summary; faction, health, lord-skill eligibility and complete skill membership still need baseline alignment."
+          "Independent sn=124 entries for 界限突破, 3V3, 臺灣, 1V1 and 國-標 are separate variants and are not merged into this standard/標 definition."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete production reference-general package or source-frozen definition exists for this entry."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.zhang_liao:ZhangLiao",
+          "generals.zhang_liao:ZhangLiao.compile",
+          "generals.zhang_liao:TU_XI"
+        ],
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_zhang_liao_evidence.py::test_zhang_liao_metadata_matches_source_snapshot",
+          "tests/test_s0_reference_zhang_liao_evidence.py::test_zhang_liao_metadata_oracle_rejects_counterfactual_mutations"
+        ],
+        "oracle": "A test-local ZhangLiaoSourceObservation oracle derived from the labeled sn=124 entry checks real compiled content for general ID standard.zhang_liao, name 张辽, Wei faction, maximum health 4, sole initial/registered skill standard.tuxi and empty tags for 突袭; mutated name, faction, health, initial skills or skill tag are rejected.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/zhang_liao.py": "ad01a059aae8a873b0673d09dd3124e1fa959e5236b2a35075f6387de8aeb485"
+          },
+          "test_sources": {
+            "tests/test_s0_reference_zhang_liao_evidence.py": "890cc82dd80bff6d58c5757ba116889d7477f3cf68ddd84c4fc86d18a1459349"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "skill:std-general-04:突袭",
@@ -5526,43 +5578,65 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124【張遼】——前將軍（標）及相隨共用突襲條款；sn=115 摸牌階段開始時❷；sn=110「至多/少X」；sn=112 一.2(2)a 張遼例證",
+        "conditions": [
+          "At the start of the owner's own draw phase, 突袭 is optional and is eligible only when at least one other living character has a hand card. Declining records a decline without changing the rated draw count, selecting targets, moving cards or creating a rule effect.",
+          "On acceptance, the owner changes the current draw phase's rated draw count to 0 through a temporary rule effect that expires at phase end; other additive draw modifiers cannot make the final draw nonzero. The subsequent draw phase result draws no cards, while a declined or unoffered phase draws its ordinary modifier-adjusted count.",
+          "The owner chooses one or two eligible other living hand-holding characters, respecting 至多 as a positive count up to two; three or more candidates offer subsets of size one or two, and handless characters are not candidates.",
+          "For each chosen target, the owner chooses a hidden hand card through opaque positional options and physically obtains exactly one card from that target into the owner's hand with the 突袭 invocation attribution. Two targets are settled in current-turn living action order, independent of listed click order; all remaining hands and moved cards are conserved, and later own draw phases can activate again."
+        ],
+        "exceptions": [
+          "The selected standard/標 entry is used; 界限突破/3V3's variable X penalty and 1V1's hand-comparison variant are separate entries and excluded.",
+          "The shared production phase.start event represents the start-of-draw window; distinct official subwindow ❶ ordering and cross-skill same-start priority are outside this skill obligation.",
+          "The hidden physical card choice is represented with the project's opaque positional handle convention; no official random algorithm is claimed."
+        ],
         "notes": [
-          "The complete selected-baseline skill text, version label, applicability and interaction clauses have not been independently frozen."
+          "Independent production evidence covers two targets with reversed click order and seat wrap, one-of-three selection, decline, non-owner/non-draw/no-candidate negatives, 0/2 rated counts, actual draw counts, hidden option labels, effect revocation, repeated later draw phase, card conservation and counterfactual mutations."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.tuxi-draw-zero-and-hidden-transfers"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete formal production implementation and full-duty evidence cover this reference skill; fixture or SDK examples do not count."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.zhang_liao:ZhangLiao.tuxi",
+          "generals.zhang_liao:_tuxi_candidates",
+          "generals.zhang_liao:_action_order",
+          "sgs.rules.sdk.registry:RuleBook.collect",
+          "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.draw_count",
+          "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_draw_phase",
+          "sgs.rules.domain.actions:ObtainHandCard"
+        ],
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_zhang_liao_evidence.py::test_tuxi_full_duty_production_scenarios_match_independent_source_oracle",
+          "tests/test_s0_reference_zhang_liao_evidence.py::test_tuxi_only_offers_at_owner_draw_phase_start_and_repeats_across_turns",
+          "tests/test_s0_reference_zhang_liao_evidence.py::test_tuxi_source_oracle_rejects_counterfactual_mutations"
+        ],
+        "oracle": "A test-local TuxiObservation oracle derived from the sn=124/sn=115/sn=110/sn=112 clauses checks real production phase.start/TurnPhaseRules/draw-count/selection/hidden-hand/ObtainHandCard runs: invocation statuses, decision contexts and option labels, positive one-or-two selection, reversed-click action-order acquisition, rated count 0 before draw with no drawn cards, phase-end return to 2 and later repeat, target/owner hand conservation, Tuxi-attributed card moves, temporary modifier applied/revoked actions and invariants. Counterfactual decision order, acquisition order, zero modifier, hand contents, effect lifecycle and rejected-decision mutations are rejected.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/zhang_liao.py": "ad01a059aae8a873b0673d09dd3124e1fa959e5236b2a35075f6387de8aeb485",
+            "src/sgs/rules/domain/actions.py": "ff58723a30a3b00006de18390c1a7d97a3e1c53577ad1b348303620f3486ffd2",
+            "src/sgs/rules/sdk/registry.py": "ad98667a4c77a8850679b2db40dc1dd7fc5b3441a4a0f70c4d2030696cfc6ebf",
+            "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
+            "src/sgs/rules/standard_military/play.py": "51f9f04eec5c080f07c92ca4d9f44ac9cc9d9ae2813e1ba579a108bd18a6a695"
+          },
+          "test_sources": {
+            "tests/test_s0_reference_zhang_liao_evidence.py": "890cc82dd80bff6d58c5757ba116889d7477f3cf68ddd84c4fc86d18a1459349"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "general:std-general-05",

@@ -17,6 +17,7 @@ from .sun_quan import SunQuan
 from .sun_shang_xiang import SunShangXiang
 from .xia_hou_dun import XiahouDun
 from .zhang_fei import ZhangFei
+from .zhang_liao import ZhangLiao
 from .zhao_yun import ZhaoYun
 from .zhen_ji import ZhenJi
 from .zhou_yu import ZhouYu
@@ -31,6 +32,7 @@ SGS_EXTENSION = ExtensionPackage.from_generals(
     generals=(
         GuanYu,
         ZhangFei,
+        ZhangLiao,
         SunQuan,
         XiahouDun,
         HuangGai,
@@ -61,6 +63,7 @@ __all__ = [
     "SunShangXiang",
     "XiahouDun",
     "ZhangFei",
+    "ZhangLiao",
     "ZhaoYun",
     "ZhenJi",
     "ZhouYu",

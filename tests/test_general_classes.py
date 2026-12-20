@@ -18,6 +18,7 @@ from generals import (
     SunShangXiang,
     XiahouDun,
     ZhangFei,
+    ZhangLiao,
     ZhaoYun,
     ZhenJi,
     ZhouYu,
@@ -57,6 +58,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
         DiaoChan,
         LvBu,
         MaChao,
+        ZhangLiao,
         ZhaoYun,
         SunShangXiang,
     )
@@ -73,6 +75,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
         ("貂蝉", "standard.diao_chan", 3),
         ("吕布", "standard.lv_bu", 4),
         ("马超", "standard.ma_chao", 4),
+        ("张辽", "standard.zhang_liao", 4),
         ("赵云", "standard.zhao_yun", 4),
         ("孙尚香", "standard.sun_shang_xiang", 3),
     ]
@@ -111,6 +114,7 @@ def test_each_general_module_declares_exactly_one_top_level_general_class() -> N
         "sun_shang_xiang.py",
         "xia_hou_dun.py",
         "zhang_fei.py",
+        "zhang_liao.py",
         "zhao_yun.py",
         "zhen_ji.py",
         "zhou_yu.py",
