@@ -1178,14 +1178,80 @@
         "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.draw_count"
       ],
       "evidence_tests": [
+        "tests/test_s0_modifier_denial_evidence.py::test_production_modifier_denial_obeys_independent_precedence_oracle",
+        "tests/test_s0_modifier_denial_evidence.py::test_modifier_denial_counterfactual_mutations_fail_same_oracle",
         "tests/test_rule_modifier_denial_precedence.py::test_prohibition_survives_higher_priority_affirmative_modifiers"
       ],
       "status": "pass_narrow",
-      "note": "The historical conflict principle explicitly gives denial precedence over affirmation. The production modifier result retains forbidden reasons independently of later affirmative contributions, StandardMilitaryQueryProvider maps forbidden Slash limits and draw counts to zero, and a synthetic denial at priority 0 plus affirmative SET/ADD at priority 100 yields no legal Slash action and a zero draw count. This verifies only the supported prohibition-over-affirmation rule, not the complete historical conflict hierarchy.",
+      "note": "The historical conflict principle explicitly gives denial precedence over affirmation. The independent evidence module constructs denial at layer 0 / priority 0 and affirmative SET/ADD at layer 5 / priority 100, inserts the affirmative grant first, and checks canonical contribution ordering, retained forbidden reasons, zero effective Slash-limit and draw-count queries, absence of a legal Slash action, read-only state/record preservation, and restoration of the affirmative limits after revoking the prohibition. Counterfactual observations reject affirmative-overrides-denial, provider ignoring the forbidden flag, insertion-order provenance, query mutation, and a sticky prohibition. This verifies only the supported prohibition-over-affirmation rule, not the complete historical conflict hierarchy.",
       "remaining": [
         "Positive-versus-positive conflict resolution, source-category priority and negative-value interaction across all official modifier keys remain unfrozen.",
         "Modifier contribution metadata still exposes numerical edits after a prohibition; only the production forbidden flag is treated as authoritative in this narrow check."
-      ]
+      ],
+      "independent_expectations": [
+        {
+          "id": "MD1",
+          "statement": "Active PROHIBIT contributions remain reported in the forbidden reasons for the supported Slash-limit and draw-count keys even when an affirmative SET or ADD has higher layer and priority."
+        },
+        {
+          "id": "MD2",
+          "statement": "The production query provider maps forbidden Slash-limit and draw-count results to zero and produces no legal Slash action, regardless of affirmative values."
+        },
+        {
+          "id": "MD3",
+          "statement": "Contribution provenance is emitted in canonical (layer, priority, seat, instance, skill) order independent of grant insertion order."
+        },
+        {
+          "id": "MD4",
+          "statement": "Evaluating these queries/action spaces is read-only, and removing the prohibition restores the affirmative Slash limit 9, draw count 11, and the single legal Slash option."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "MDM1",
+          "mutation": "let a higher-layer/higher-priority affirmative SET or ADD replace an active prohibition",
+          "violates": [
+            "MD1",
+            "MD2"
+          ]
+        },
+        {
+          "id": "MDM2",
+          "mutation": "retain forbidden reasons but let the production provider return the affirmative numeric value and legal Slash offer",
+          "violates": [
+            "MD2"
+          ]
+        },
+        {
+          "id": "MDM3",
+          "mutation": "emit contributions in grant insertion order rather than canonical modifier order",
+          "violates": [
+            "MD3"
+          ]
+        },
+        {
+          "id": "MDM4",
+          "mutation": "mutate state/records while querying, or leave the prohibition active after its grant is revoked",
+          "violates": [
+            "MD4"
+          ]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_modifier_denial_evidence.py",
+        "oracle": "test-local modifier precedence/order/read-only/restoration checker derived from denial-over-affirmation and canonical provenance, compared with real RuleBook.query_modifier, StandardMilitaryQueryProvider and generate_play_actions",
+        "counterfactual_witnesses": [
+          "affirmative_overrides_prohibition",
+          "provider_ignores_forbidden_flag",
+          "insertion_order_provenance",
+          "mutating_or_sticky_prohibition"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     },
     {
       "id": "review.modifier-scope-narrow",
