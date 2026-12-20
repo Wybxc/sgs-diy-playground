@@ -12,6 +12,8 @@
 
 次数范围由声明决定：`OncePerTurn()` 按具体回合、`OncePerPhase()` 按进入的具体阶段、`OncePerGame()` 按整局计。拒绝发动不扣次，提交后失败不退款；同一回合内插入的新出牌阶段是新的阶段实例，可重置 `OncePerPhase()`，不会重置 `OncePerTurn()`。
 
+需要让其他角色选择隐藏手牌时，使用绑定的 `select_hidden_hand_card(source, prompt=...)`；它返回规则侧实体 `CardId`，策略只见不含牌面、花色或 ID 的隐藏选项。随后可用 `reveal_hand_card(card, from_player=source, ...)` 和 `obtain_hand_card(card, from_player=source, ...)` 分别展示、获得该牌；两者都经统一解释器复验牌仍在来源手牌、参与者可继续结算后再执行，前一个事件或终局不会被视为后一步已成功。
+
 `ModifierSpec` 既可由静态 `@modifier` 在编译时冻结，也可在已提交技能中通过 `await self.apply_rule_effect(modifier, until=RuleEffectUntil(...))` 应用为有独立身份和撤销时机的临时规则效果。例如摸牌阶段可选 +1 应改变额定摸牌数而不是绕过修正直接多摸牌，使“改为 0”与加法修正继续按统一查询合成。
 
 `@view_as` 保持同步只读提供者 `(self: BoundPlayer, use)`，运行时按实际授予自动附加来源技能和实例。普通出牌阶段的主动提案仍限于当前角色的出牌阶段；被其他牌或效果要求正式使用/打出时，消费方提供类型化 `ViewAsContext`，作者可从 `self.view_as_context` 只读取得其操作、目的、强制性与因果身份。没有上下文的一次性只读查询保留旧语义；提供者不能凭上下文直接提交牌，转换仍由共享 `CardRequest` / `UseCardRequest` / `CommitCard` 在实际提交点复验。

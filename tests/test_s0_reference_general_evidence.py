@@ -10,9 +10,10 @@ mutations.
 
 from __future__ import annotations
 
+import json
 from collections import defaultdict, deque
 from dataclasses import dataclass, replace
-from typing import Any
+from typing import Any, TypedDict
 
 import pytest
 
@@ -22,7 +23,7 @@ from generals.huang_gai import KUROU, HuangGai
 from generals.lv_bu import WUSHUANG, LvBu
 from generals.zhang_fei import PAOXIAO, ZhangFei
 from generals.zhao_yun import LONGDAN, ZhaoYun
-from generals.zhou_yu import YINGZI, ZhouYu
+from generals.zhou_yu import FANJIAN, YINGZI, ZhouYu
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
@@ -40,6 +41,7 @@ from sgs.engine.state import GameState, PlayerState, SkillGrant, ZoneKind, ZoneR
 from sgs.rules.domain import (
     CardOperation,
     CardRequest,
+    DamageNature,
     LogicalCard,
     RuleContext,
     RuleEffectEvent,
@@ -89,6 +91,7 @@ from sgs.rules.standard_military.usage import UseCardRequest, use_card
 from sgs.simulation.runner import build_observation
 from sgs.strategy.sdk.oracle import PolicyDecisionOracle
 from sgs.trace.recorder import MemoryRecorder
+from sgs.trace.serde import view_to_dict
 from tests.helpers import ScriptedPolicy, drive, enter_play, first_option
 
 P1, P2, P3 = PlayerId(1), PlayerId(2), PlayerId(3)
@@ -215,6 +218,12 @@ SOURCE_GENERALS: dict[str, GeneralSourceFact] = {
         (("无双", frozenset({SkillTag.LOCKED})),),
     ),
     "黄盖": GeneralSourceFact("黄盖", "吴", 4, (("苦肉", frozenset()),)),
+    "周瑜": GeneralSourceFact(
+        "周瑜",
+        "吴",
+        3,
+        (("英姿", frozenset()), ("反间", frozenset())),
+    ),
 }
 
 
@@ -237,13 +246,13 @@ def test_reference_general_metadata_and_locked_classification_match_source() -> 
     package = ExtensionPackage.from_generals(
         name="test.s0-reference-general-metadata",
         version="1",
-        generals=(GuanYu, ZhangFei, ZhaoYun, HuaTuo, LvBu, HuangGai),
+        generals=(GuanYu, ZhangFei, ZhaoYun, HuaTuo, LvBu, HuangGai, ZhouYu),
     )
     registry.install(package, digest="9" * 64)
     bundle = registry.resolve()
 
     facts: list[GeneralSourceFact] = []
-    for name in ("关羽", "张飞", "赵云", "华佗", "吕布", "黄盖"):
+    for name in ("关羽", "张飞", "赵云", "华佗", "吕布", "黄盖", "周瑜"):
         definition = bundle.general(name)
         facts.append(
             GeneralSourceFact(
@@ -263,6 +272,7 @@ def test_reference_general_metadata_and_locked_classification_match_source() -> 
         SOURCE_GENERALS["华佗"],
         SOURCE_GENERALS["吕布"],
         SOURCE_GENERALS["黄盖"],
+        SOURCE_GENERALS["周瑜"],
     ]
     assert all(_general_violations(fact) == set() for fact in facts)
     assert bundle.general("关羽").id == "standard.guan_yu"
@@ -271,12 +281,14 @@ def test_reference_general_metadata_and_locked_classification_match_source() -> 
     assert bundle.general("华佗").id == "standard.hua_tuo"
     assert bundle.general("吕布").id == "standard.lv_bu"
     assert bundle.general("黄盖").id == "standard.huang_gai"
+    assert bundle.general("周瑜").id == "standard.zhou_yu"
     assert bundle.general("关羽").skills == (WUSHENG,)
     assert bundle.general("张飞").skills == (PAOXIAO,)
     assert bundle.general("赵云").skills == (LONGDAN,)
     assert bundle.general("华佗").skills == (JIJIU, QINGNANG)
     assert bundle.general("吕布").skills == (WUSHUANG,)
     assert bundle.general("黄盖").skills == (KUROU,)
+    assert bundle.general("周瑜").skills == (YINGZI, FANJIAN)
 
 
 def test_reference_general_oracle_rejects_counterfactual_mutations() -> None:
@@ -288,6 +300,7 @@ def test_reference_general_oracle_rejects_counterfactual_mutations() -> None:
     hua_tuo = SOURCE_GENERALS["华佗"]
     lv_bu = SOURCE_GENERALS["吕布"]
     huang_gai = SOURCE_GENERALS["黄盖"]
+    zhou_yu = SOURCE_GENERALS["周瑜"]
     cases = [
         (replace(zhang_fei, faction="魏"), "G1_FACTION"),
         (replace(zhang_fei, max_health=3), "G2_MAX_HEALTH"),
@@ -316,6 +329,17 @@ def test_reference_general_oracle_rejects_counterfactual_mutations() -> None:
             "G3_SKILL_MEMBERSHIP_OR_LOCKED_TAG",
         ),
         (replace(huang_gai, faction="蜀"), "G1_FACTION"),
+        (
+            replace(zhou_yu, skills=(("英姿", frozenset()),)),
+            "G3_SKILL_MEMBERSHIP_OR_LOCKED_TAG",
+        ),
+        (
+            replace(
+                zhou_yu, skills=(("英姿", frozenset()), ("反间", frozenset({SkillTag.LOCKED})))
+            ),
+            "G3_SKILL_MEMBERSHIP_OR_LOCKED_TAG",
+        ),
+        (replace(zhou_yu, max_health=4), "G2_MAX_HEALTH"),
     ]
     for mutated, code in cases:
         assert code in _general_violations(mutated)
@@ -2327,3 +2351,414 @@ def test_yingzi_oracle_rejects_counterfactual_mutations() -> None:
     ]
     for mutated, code in cases:
         assert code in _yingzi_violations(mutated)
+
+
+class _FanjianEvidencePolicy:
+    """Source-test policy for 反间 without using production labels as an oracle."""
+
+    def __init__(self, *, suit_label: str, card_index: int, decline: bool = False) -> None:
+        self.suit_label = suit_label
+        self.card_index = card_index
+        self.decline = decline
+        self.views: list[tuple[PlayerId, str, ChoiceView]] = []
+
+    def __call__(
+        self, observation: Observation, request: DecisionRequest, view: ChoiceView
+    ) -> Selection:
+        self.views.append((observation.observer, request.context.reason, view))
+        if request.context.reason == f"{FANJIAN}/target":
+            if self.decline:
+                return Selection("none")
+            assert view.kind == "optional" and view.children[0].kind == "subset"
+            inner = view.children[0]
+            return Selection(
+                "some",
+                items=(Selection("list", items=(pick(inner.options[0].handle),)),),
+            )
+        if request.context.reason == f"{FANJIAN}/suit":
+            assert view.kind == "subset"
+            handle = next(
+                option.handle for option in view.options if option.label == self.suit_label
+            )
+            return Selection("list", items=(pick(handle),))
+        if request.context.reason == f"{FANJIAN}/card":
+            assert view.kind == "options"
+            return pick(view.options[self.card_index].handle)
+        raise AssertionError(request.context.reason)
+
+
+def _fanjian_play_offer(rules: Any, player: PlayerId) -> UseActive | None:
+    offers = [
+        action
+        for action in generate_play_actions(rules, player).iter_actions()
+        if isinstance(action, UseActive) and action.skill == FANJIAN
+    ]
+    assert len(offers) <= 1
+    return offers[0] if offers else None
+
+
+@dataclass(frozen=True, slots=True)
+class FanjianObservation:
+    scenario: str
+    offer_available: bool
+    offer_read_only: bool
+    invocation_statuses: tuple[str, ...]
+    decision_contexts: tuple[str, ...]
+    precommit_target_unattributed: bool
+    handler_decisions_attributed: bool
+    hidden_card_view_safe: bool
+    reveal_actor: int | None
+    reveal_holder: int | None
+    reveal_before_move: bool
+    card_location: str
+    hand_total_preserved: bool
+    target_health_after: int
+    damage_events: int
+    damage_attributed: bool
+    damage_normal_one: bool
+    phase_counter_after: int
+    offer_after_use: bool
+    invariants_clean: bool
+
+
+class _FanjianExpected(TypedDict):
+    statuses: tuple[str, ...]
+    contexts: tuple[str, ...]
+    reveal: tuple[int, int] | None
+    location: str
+    health: int
+    damage: int
+    counter: int
+    offer_after: bool
+
+
+_EXPECTED_FANJIAN_SCENARIOS: dict[str, _FanjianExpected] = {
+    "mismatch_heart_vs_spade": {
+        "statuses": ("committed", "started", "completed"),
+        "contexts": ("target", "suit", "card"),
+        "reveal": (int(P2), int(P1)),
+        "location": "target",
+        "health": 3,
+        "damage": 2,
+        "counter": 1,
+        "offer_after": False,
+    },
+    "match_spade_vs_spade": {
+        "statuses": ("committed", "started", "completed"),
+        "contexts": ("target", "suit", "card"),
+        "reveal": (int(P2), int(P1)),
+        "location": "target",
+        "health": 4,
+        "damage": 0,
+        "counter": 1,
+        "offer_after": False,
+    },
+    "declined_before_commit": {
+        "statuses": ("declined",),
+        "contexts": ("target",),
+        "reveal": None,
+        "location": "owner",
+        "health": 4,
+        "damage": 0,
+        "counter": 0,
+        "offer_after": True,
+    },
+}
+
+
+def _fanjian_violations(observation: FanjianObservation) -> set[str]:
+    violations: set[str] = set()
+    expected = _EXPECTED_FANJIAN_SCENARIOS.get(observation.scenario)
+    if expected is None:
+        violations.add("F0_SCENARIO")
+    if not observation.offer_available or not observation.offer_read_only:
+        violations.add("F1_OFFER")
+    if expected is not None:
+        if observation.invocation_statuses != expected["statuses"]:
+            violations.add("F2_INVOCATION")
+        if observation.decision_contexts != tuple(
+            f"{FANJIAN}/{context}" for context in expected["contexts"]
+        ):
+            violations.add("F3_DECISIONS")
+        expected_reveal = expected["reveal"]
+        if observation.reveal_actor != (
+            None if expected_reveal is None else expected_reveal[0]
+        ) or observation.reveal_holder != (None if expected_reveal is None else expected_reveal[1]):
+            violations.add("F6_REVEAL")
+        if observation.card_location != expected["location"]:
+            violations.add("F7_TRANSFER")
+        if observation.target_health_after != expected["health"]:
+            violations.add("F8_RESULT")
+        if observation.damage_events != expected["damage"]:
+            violations.add("F8_RESULT")
+        if observation.phase_counter_after != expected["counter"]:
+            violations.add("F10_LIMIT")
+        if observation.offer_after_use is not expected["offer_after"]:
+            violations.add("F10_LIMIT")
+    if not observation.precommit_target_unattributed:
+        violations.add("F4_PRECOMMIT_ATTRIBUTION")
+    if not observation.handler_decisions_attributed:
+        violations.add("F4_HANDLER_ATTRIBUTION")
+    if not observation.hidden_card_view_safe:
+        violations.add("F5_HIDDEN_INFORMATION")
+    if not observation.reveal_before_move:
+        violations.add("F6_REVEAL")
+    if not observation.hand_total_preserved:
+        violations.add("F7_TRANSFER")
+    if not observation.damage_attributed or not observation.damage_normal_one:
+        violations.add("F9_DAMAGE_ATTRIBUTION")
+    if not observation.invariants_clean:
+        violations.add("F11_INVARIANTS")
+    return violations
+
+
+def _fanjian_observation(
+    *,
+    scenario: str,
+    offer_available: bool,
+    offer_read_only: bool,
+    chosen_card: CardId,
+    policy: _FanjianEvidencePolicy,
+    rules: Any,
+    recorder: MemoryRecorder,
+    state: GameState,
+) -> FanjianObservation:
+    invocations = [
+        record
+        for record in recorder.records
+        if isinstance(record, InvocationRecord) and record.skill == FANJIAN
+    ]
+    committed = next(
+        (record for record in invocations if record.status == "committed"),
+        None,
+    )
+    decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
+    target_decision = next(
+        (record for record in decisions if record.context == f"{FANJIAN}/target"),
+        None,
+    )
+    handler_decisions = [
+        record for record in decisions if record.context in {f"{FANJIAN}/suit", f"{FANJIAN}/card"}
+    ]
+    handler_decisions_attributed = all(
+        committed is not None
+        and record.invocation_id == committed.invocation_id
+        and record.player == P2
+        for record in handler_decisions
+    ) and len(handler_decisions) == (0 if committed is None else 2)
+    card_record = next(
+        (record for record in decisions if record.context == f"{FANJIAN}/card"),
+        None,
+    )
+    hidden_card_view_safe = True
+    if card_record is not None:
+        options = card_record.view.options
+        hidden_card_view_safe = bool(options) and all(
+            option.label.startswith("第")
+            and option.action is not None
+            and option.action.get("visibility") == "hidden"
+            and option.action.get("card") is None
+            and option.action.get("zone") == "hand"
+            for option in options
+        )
+        serialized = json.dumps(view_to_dict(card_record.view), ensure_ascii=False)
+        hidden_card_view_safe = hidden_card_view_safe and not any(
+            token in serialized
+            for token in (
+                state.cards[chosen_card].name,
+                state.cards[chosen_card].suit,
+                str(int(chosen_card)),
+            )
+        )
+    events = [record for record in recorder.records if isinstance(record, EventRecord)]
+    reveal = next((event for event in events if event.timing == "card_revealed"), None)
+    moved = next((event for event in events if event.timing == "cards_moved"), None)
+    reveal_before_move = (reveal is None and moved is None) or (
+        reveal is not None and moved is not None and reveal.seq < moved.seq
+    )
+    location = (
+        "target"
+        if chosen_card in state.hand(P2)
+        else "owner"
+        if chosen_card in state.hand(P1)
+        else "discard"
+        if chosen_card in state.cards_in(ZoneRef(ZoneKind.DISCARD))
+        else "other"
+    )
+    damage_events = [event for event in events if event.timing.startswith("damage.")]
+    damage_attributed = all(
+        committed is not None
+        and event.source_skill == FANJIAN
+        and event.invocation_id == committed.invocation_id
+        and event.payload.get("source") == int(P1)
+        and event.payload.get("target") == int(P2)
+        and event.payload.get("amount") == 1
+        and event.payload.get("nature") == DamageNature.NORMAL.value
+        for event in damage_events
+    )
+    reveal_actor = None if reveal is None or reveal.actor is None else int(reveal.actor)
+    raw_reveal_holder = None if reveal is None else reveal.payload.get("player")
+    reveal_holder = int(raw_reveal_holder) if isinstance(raw_reveal_holder, int) else None
+    return FanjianObservation(
+        scenario=scenario,
+        offer_available=offer_available,
+        offer_read_only=offer_read_only,
+        invocation_statuses=tuple(record.status for record in invocations),
+        decision_contexts=tuple(record.context for record in decisions),
+        precommit_target_unattributed=(
+            target_decision is not None and target_decision.invocation_id is None
+        ),
+        handler_decisions_attributed=handler_decisions_attributed,
+        hidden_card_view_safe=hidden_card_view_safe,
+        reveal_actor=reveal_actor,
+        reveal_holder=reveal_holder,
+        reveal_before_move=reveal_before_move,
+        card_location=location,
+        hand_total_preserved=len(state.hand(P1)) + len(state.hand(P2)) == 2,
+        target_health_after=state.players[P2].health,
+        damage_events=len(damage_events),
+        damage_attributed=damage_attributed,
+        damage_normal_one=True,
+        phase_counter_after=runtime_counter_for_fanjian(state),
+        offer_after_use=_fanjian_play_offer(rules, P1) is not None,
+        invariants_clean=state.invariant_violations() == [],
+    )
+
+
+def runtime_counter_for_fanjian(state: GameState) -> int:
+    return int(state.counters.get((P1, 1, ONCE_PER_PHASE_COUNTER), 0))
+
+
+def test_fanjian_full_duty_hidden_choice_obtain_and_damage_match_source_oracle() -> None:
+    observations: list[FanjianObservation] = []
+    scenarios = (
+        ("mismatch_heart_vs_spade", "红桃", False, 1),
+        ("match_spade_vs_spade", "黑桃", False, 1),
+        ("declined_before_commit", "红桃", True, 1),
+    )
+    for scenario, suit_label, decline, card_index in scenarios:
+        policy = _FanjianEvidencePolicy(
+            suit_label=suit_label,
+            card_index=card_index,
+            decline=decline,
+        )
+        runtime, recorder, ids = _runtime(
+            {1: ("桃", "决斗"), 2: ()},
+            book=_book(ZhouYu),
+            policy=ScriptedPolicy(policy),
+        )
+        state = runtime.state
+        _grant(state, P1, FANJIAN)
+        runtime.set_phase_context(1, P1, "play")
+        rules = BasicCardRules(runtime)
+        snapshot = state.snapshot()
+        offer = _fanjian_play_offer(rules, P1)
+        offer_available = offer is not None
+        offer_read_only = snapshot == state.snapshot() and not [
+            record
+            for record in recorder.records
+            if isinstance(record, (EventRecord, InvocationRecord))
+        ]
+        assert offer is not None
+        drive(runtime, execute_play_action(rules, P1, offer))
+        observations.append(
+            _fanjian_observation(
+                scenario=scenario,
+                offer_available=offer_available,
+                offer_read_only=offer_read_only,
+                chosen_card=ids[1][card_index],
+                policy=policy,
+                rules=rules,
+                recorder=recorder,
+                state=state,
+            )
+        )
+    assert len(observations) == 3
+    assert all(_fanjian_violations(observation) == set() for observation in observations)
+
+
+def test_fanjian_requires_play_phase_grant_hand_and_living_target() -> None:
+    runtime, recorder, ids = _runtime({1: ("桃",)}, book=_book(ZhouYu))
+    state = runtime.state
+    held = ids[1][0]
+    runtime.set_phase_context(1, P1, "play")
+    rules = BasicCardRules(runtime)
+    book = runtime.triggers
+    assert isinstance(book, RuleBook)
+    assert _fanjian_play_offer(rules, P1) is None
+    _grant(state, P1, FANJIAN)
+    assert _fanjian_play_offer(rules, P1) is not None
+    runtime.set_phase_context(2, P1, "draw")
+    assert not [
+        request for request in book.active_requests(runtime, state, P1) if request[1].id == FANJIAN
+    ]
+    runtime.set_phase_context(3, P1, "play")
+    state.move_cards((held,), ZoneRef(ZoneKind.DISCARD))
+    assert _fanjian_play_offer(rules, P1) is None
+    state.move_cards((held,), ZoneRef(ZoneKind.HAND, P1))
+    state.players[P2].alive = False
+    assert _fanjian_play_offer(rules, P1) is None
+    state.players[P2].alive = True
+    assert _fanjian_play_offer(rules, P1) is not None
+    offer = _fanjian_play_offer(rules, P1)
+    assert offer is not None
+    state.move_cards((held,), ZoneRef(ZoneKind.DISCARD))
+    with pytest.raises(BasicRuleViolation):
+        drive(runtime, execute_play_action(rules, P1, offer))
+    assert runtime.counter(P1, 1, ONCE_PER_PHASE_COUNTER) == 0
+    assert not [record for record in recorder.records if isinstance(record, InvocationRecord)]
+
+
+def test_fanjian_oracle_rejects_counterfactual_mutations() -> None:
+    valid = FanjianObservation(
+        scenario="mismatch_heart_vs_spade",
+        offer_available=True,
+        offer_read_only=True,
+        invocation_statuses=("committed", "started", "completed"),
+        decision_contexts=(
+            f"{FANJIAN}/target",
+            f"{FANJIAN}/suit",
+            f"{FANJIAN}/card",
+        ),
+        precommit_target_unattributed=True,
+        handler_decisions_attributed=True,
+        hidden_card_view_safe=True,
+        reveal_actor=int(P2),
+        reveal_holder=int(P1),
+        reveal_before_move=True,
+        card_location="target",
+        hand_total_preserved=True,
+        target_health_after=3,
+        damage_events=2,
+        damage_attributed=True,
+        damage_normal_one=True,
+        phase_counter_after=1,
+        offer_after_use=False,
+        invariants_clean=True,
+    )
+    assert _fanjian_violations(valid) == set()
+    cases = [
+        (replace(valid, scenario="unknown"), "F0_SCENARIO"),
+        (replace(valid, offer_available=False), "F1_OFFER"),
+        (
+            replace(valid, invocation_statuses=("started", "completed")),
+            "F2_INVOCATION",
+        ),
+        (replace(valid, decision_contexts=()), "F3_DECISIONS"),
+        (replace(valid, precommit_target_unattributed=False), "F4_PRECOMMIT_ATTRIBUTION"),
+        (replace(valid, handler_decisions_attributed=False), "F4_HANDLER_ATTRIBUTION"),
+        (replace(valid, hidden_card_view_safe=False), "F5_HIDDEN_INFORMATION"),
+        (replace(valid, reveal_actor=int(P1)), "F6_REVEAL"),
+        (replace(valid, reveal_holder=int(P2)), "F6_REVEAL"),
+        (replace(valid, reveal_before_move=False), "F6_REVEAL"),
+        (replace(valid, card_location="owner"), "F7_TRANSFER"),
+        (replace(valid, hand_total_preserved=False), "F7_TRANSFER"),
+        (replace(valid, target_health_after=4), "F8_RESULT"),
+        (replace(valid, damage_events=0), "F8_RESULT"),
+        (replace(valid, damage_attributed=False), "F9_DAMAGE_ATTRIBUTION"),
+        (replace(valid, phase_counter_after=0), "F10_LIMIT"),
+        (replace(valid, offer_after_use=True), "F10_LIMIT"),
+        (replace(valid, invariants_clean=False), "F11_INVARIANTS"),
+    ]
+    for mutated, code in cases:
+        assert code in _fanjian_violations(mutated)

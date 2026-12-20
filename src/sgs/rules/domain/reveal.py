@@ -28,8 +28,13 @@ async def reveal_hand_card(
     *,
     reason: str,
     source_skill: SkillId | None = None,
+    actor: PlayerId | None = None,
 ) -> Card:
-    """Dispatch a public ``card_revealed`` fact for one held hand card."""
+    """Dispatch a public ``card_revealed`` fact for one held hand card.
+
+    ``player`` is the holder and ``actor`` is the player performing the reveal;
+    omitting ``actor`` means the holder reveals their own card.
+    """
 
     if not isinstance(reason, str) or not reason.strip():
         msg = "revealing a hand card needs a non-empty reason"
@@ -45,6 +50,13 @@ async def reveal_hand_card(
     if not state.players[player].alive:
         msg = f"dead player {player!r} cannot reveal a hand card"
         raise RuleViolation(msg)
+    revealer = player if actor is None else actor
+    if revealer not in state.players:
+        msg = f"unknown player {revealer!r} cannot reveal a hand card"
+        raise RuleViolation(msg)
+    if not state.players[revealer].alive:
+        msg = f"dead player {revealer!r} cannot reveal a hand card"
+        raise RuleViolation(msg)
     if isinstance(card, bool) or not isinstance(card, int) or card not in state.cards:
         msg = f"unknown card {card!r}"
         raise RuleViolation(msg)
@@ -52,13 +64,18 @@ async def reveal_hand_card(
         msg = "only a card held in the revealing player's hand can be revealed"
         raise RuleViolation(msg)
     held = state.cards[card]
+    if revealer == player:
+        summary = f"{state.players[player].name} 展示了{describe(held)}"
+    else:
+        holder_name = state.players[player].name
+        summary = f"{state.players[revealer].name} 展示了{holder_name}的手牌{describe(held)}"
     await engine.dispatch(
         "card_revealed",
-        actor=player,
+        actor=revealer,
         targets=(player,),
         source_card=card,
         source_skill=source_skill,
-        summary=f"{state.players[player].name} 展示了{describe(held)}",
+        summary=summary,
         payload={
             "player": int(player),
             "card": int(card),

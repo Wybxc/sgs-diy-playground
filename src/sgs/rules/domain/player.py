@@ -25,6 +25,7 @@ if TYPE_CHECKING:
     from sgs.rules.sdk.types import SelectedCards
 
     from .actions import ActionOption, BoundAction, PublicSourceZone
+    from .cardoptions import CardIntent
     from .cardplay import CardOperation, CommittedCard, ViewAsContext
     from .carduserequest import UsePermission, UseRuleEffect
     from .damage import DamageNature, DamageOutcome
@@ -295,6 +296,66 @@ class BoundPlayer:
         reason = f"{self.name}摸{count}张牌" if message is None else message
         return self._action_context().draw_with_recycle(self.id, count, reason=reason)
 
+    async def select_hidden_hand_card(
+        self,
+        source: BoundPlayer | PlayerRef,
+        *,
+        prompt: str,
+        key: str | None = None,
+        intent: CardIntent = "choose",
+    ) -> CardId:
+        """Choose one physical card from another living player's hidden hand.
+
+        The returned card id stays on the trusted rule side. Policies see only
+        positional hidden-card options with no face, suit, rank or physical id.
+        """
+
+        from sgs.contracts.choice import Options
+
+        from .cardoptions import select_hidden_card_option
+
+        context = self._action_context()
+        if not isinstance(prompt, str) or not prompt.strip():
+            msg = "select_hidden_hand_card needs a non-empty prompt"
+            raise RuleViolation(msg)
+        source_id = _target_id(source)
+        if source_id == self.id:
+            msg = "select_hidden_hand_card requires another player's hand"
+            raise RuleViolation(msg)
+        state = context._engine.state
+        chooser = state.players.get(self.id)
+        if chooser is None or not chooser.alive:
+            msg = f"unavailable chooser {self.id!r} cannot select a hidden hand card"
+            raise RuleViolation(msg)
+        holder = state.players.get(source_id)
+        if holder is None or not holder.alive:
+            msg = f"unavailable hand holder {source_id!r}"
+            raise RuleViolation(msg)
+        held = state.hand(source_id)
+        if not held:
+            msg = f"player {source_id} has no hand card to select"
+            raise RuleViolation(msg)
+        options = tuple(
+            select_hidden_card_option(
+                f"第{index}张暗置手牌",
+                card,
+                state=state,
+                card=card,
+                observer=self.id,
+                intent=intent,
+            )
+            for index, card in enumerate(held, start=1)
+        )
+        chosen: CardId = await context.choose(
+            self.id,
+            Options(prompt, options),
+            reason=self._scoped_key("hidden_hand", key),
+        )
+        if chosen not in state.hand(source_id):
+            msg = "hidden hand choice no longer selects a card held by the source player"
+            raise RuleViolation(msg)
+        return chosen
+
     def obtain_card(
         self,
         card: CardId,
@@ -318,6 +379,46 @@ class BoundPlayer:
             source_owner=source_owner,
             card=card,
             source_zone=selected_zone,
+            reason=message,
+            source_skill=self.skill,
+        ).bind(context)
+
+    def obtain_hand_card(
+        self,
+        card: CardId,
+        *,
+        from_player: BoundPlayer | PlayerRef,
+        message: str = "获得一张手牌",
+    ) -> BoundAction[tuple[CardId, ...]]:
+        """Lazily obtain one selected hidden hand card from another player."""
+
+        from .actions import ObtainHandCard
+
+        context = self._action_context()
+        return ObtainHandCard(
+            actor=self.id,
+            source=_target_id(from_player),
+            card=card,
+            reason=message,
+            source_skill=self.skill,
+        ).bind(context)
+
+    def reveal_hand_card(
+        self,
+        card: CardId,
+        *,
+        from_player: BoundPlayer | PlayerRef | None = None,
+        message: str = "展示一张手牌",
+    ) -> BoundAction[Card]:
+        """Lazily reveal one held hand card, optionally from another player."""
+
+        from .actions import RevealHandCard
+
+        context = self._action_context()
+        return RevealHandCard(
+            actor=self.id,
+            holder=self.id if from_player is None else _target_id(from_player),
+            card=card,
             reason=message,
             source_skill=self.skill,
         ).bind(context)

@@ -61,8 +61,10 @@ from .actions import (
     DrawCards,
     Judge,
     LoseHealth,
+    ObtainHandCard,
     ObtainPublicCard,
     RecoverHealth,
+    RevealHandCard,
 )
 from .cardplay import CommitCard, CommittedCard
 from .carduserequest import CardUseExecution, CardUseInvocation, UseCardRequest
@@ -81,8 +83,10 @@ _TRUSTED_ACTION_TYPES = frozenset(
         Judge,
         LoseHealth,
         ChangeMaxHealth,
+        ObtainHandCard,
         ObtainPublicCard,
         RecoverHealth,
+        RevealHandCard,
         CommitCard,
     }
 )

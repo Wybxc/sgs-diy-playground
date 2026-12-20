@@ -1396,27 +1396,77 @@
         "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【周瑜】——大都督（標）",
         "conditions": [
           "The selected standard/標 Zhou Yu general is named 周瑜, belongs to the Wu faction (吴), has maximum health 3, and declares both 英姿 and 反间; neither clause is printed as a locked skill in this entry.",
-          "The target production definition must expose the 英姿 and 反间 members under stable identities without merging the different 界限突破, 3V3 or other printed variants."
+          "The compiled general identity is standard.zhou_yu and its two skill identities are standard.yingzi and standard.fanjian without merging the different 界限突破, 3V3 or other printed variants."
         ],
         "exceptions": [],
         "notes": [
-          "The source metadata is confirmed, but the current production ZhouYu class only declares 英姿. 反间 remains missing, so this general-definition obligation is blocked by implementation rather than source or evidence uncertainty."
+          "The sn=126 界限突破, 3V3 and other printed Zhou Yu entries are separate variants and are excluded from this standard/標 general definition."
         ]
       },
       "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "generals.zhou_yu:ZhouYu",
           "generals.zhou_yu:ZhouYu.compile",
-          "generals.zhou_yu:YINGZI"
+          "generals.zhou_yu:YINGZI",
+          "generals.zhou_yu:FANJIAN"
         ],
-        "remaining": [
-          "Declare the 反间 skill member on standard/zhou_yu and implement its complete standard/標 behavior and evidence before freezing the general definition."
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_general_evidence.py::test_reference_general_metadata_and_locked_classification_match_source",
+        "tests/test_s0_reference_general_evidence.py::test_reference_general_oracle_rejects_counterfactual_mutations"
+      ],
+      "oracle": "The test-local source table independently binds the sn=126 standard/標 Zhou Yu metadata to the real extension bundle: name, Wu faction, maximum health 3, ordered 英姿/反间 membership without locked tags, stable general/skill identities and exact skill tuple. Missing skills, wrong lock tags and incorrect health are rejected by the same table."
+    },
+    "skill:std-general-19:反间": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【周瑜】——大都督（標）反間；sn=120 腳註[116]",
+        "conditions": [
+          "During the owner's entered play phase, once per phase and only while the owner has at least one hand card, 反间 is an optional active skill. The owner may decline before commit, which records declined, changes no state and consumes no usage counter; any other living character may be chosen as target.",
+          "The target chooses one of the four suits publicly. The target then chooses one of the owner's current hidden hand cards. The policy sees only hidden positional options with no card face, suit, rank or physical card id; the rule side retains the concrete card identity for revalidation.",
+          "The chosen card is publicly revealed before it is obtained. The reveal records the target as actor and the owner as card holder; after revalidation that the card is still in the owner's hand and both roles remain able to proceed, the same physical card moves from the owner's hand to the target's hand with conserved identity and source attribution.",
+          "Only after the card has entered the target's hand is that in-hand suit compared with the target's earlier suit choice. If different, the owner deals exactly one normal damage to the target through the shared damage path; if equal, no damage occurs. The damage carries the 反间 source skill and the same committed invocation.",
+          "A committed activation consumes the phase-scoped limit before the handler, suppresses a second offer in the same phase, and becomes available again in a later phase instance. Missing grant, empty owner hand, non-play phase, no legal other living target, revoked grant or an offer stale after the hand changed produce no committed invocation."
+        ],
+        "exceptions": [],
+        "notes": [
+          "Footnote [116] fixes the suit check after the shown card is in the target's hand rather than at reveal time. The selected standard/標 reference pool contains no implemented suit-changing skill, so production currently observes the physical card face in that hand zone and records the check point explicitly; an external suit modifier such as 红颜 is outside this reference-pool evidence.",
+          "This obligation covers the standard/標 wording printed at sn=126. The 1V1 wording that obtains before revealing and the 界限突破/other variants are separate entries and are not merged here."
         ]
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.zhou_yu:ZhouYu.fanjian",
+          "generals.zhou_yu:ZhouYu",
+          "sgs.rules.sdk.general:_active_spec",
+          "sgs.rules.domain.player:BoundPlayer.select_hidden_hand_card",
+          "sgs.rules.domain.player:BoundPlayer.reveal_hand_card",
+          "sgs.rules.domain.player:BoundPlayer.obtain_hand_card",
+          "sgs.rules.domain.actions:RevealHandCard",
+          "sgs.rules.domain.actions:ObtainHandCard",
+          "sgs.rules.domain.reveal:reveal_hand_card",
+          "sgs.rules.domain.interpreter:RuleInterpreter._action_program",
+          "sgs.rules.standard_military.actions:generate_play_actions",
+          "sgs.rules.standard_military.actions:execute_play_action"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_general_evidence.py::test_fanjian_full_duty_hidden_choice_obtain_and_damage_match_source_oracle",
+        "tests/test_s0_reference_general_evidence.py::test_fanjian_requires_play_phase_grant_hand_and_living_target",
+        "tests/test_s0_reference_general_evidence.py::test_fanjian_oracle_rejects_counterfactual_mutations",
+        "tests/test_standard_military_zhouyu_fanjian_rules.py::test_fanjian_reveals_selected_hidden_card_then_obtains_and_conditions_damage",
+        "tests/test_standard_military_zhouyu_fanjian_rules.py::test_fanjian_decline_is_not_committed_and_new_play_phase_resets_phase_limit",
+        "tests/test_standard_military_zhouyu_fanjian_rules.py::test_fanjian_offer_requires_grant_hand_living_target_and_play_phase",
+        "tests/test_standard_military_zhouyu_fanjian_rules.py::test_fanjian_stale_offer_is_rejected_before_decision_or_commit",
+        "tests/test_standard_military_zhouyu_fanjian_rules.py::test_hidden_hand_author_api_rejects_own_hand_and_stale_transfer"
+      ],
+      "oracle": "A test-local FanjianObservation oracle independently checks three real production play paths derived from sn=126 and footnote [116]: mismatch (target chooses heart, selects the second hidden club card, gets reveal-before-move, target holds the card, owner retains the other card, one normal damage with source skill and invocation attribution, phase counter consumed and same-phase offer suppressed), match (same flow without damage), and pre-commit decline (declined record only, unchanged state, no counter, offer still available). It separately checks four suit options, hidden ActionView with no face or physical id, reveal actor/holder facts, hand conservation, read-only offer generation and missing grant, empty hand, dead target, wrong phase and stale-offer rejection. Counterfactual mutations exercise each oracle failure code."
     },
     "skill:std-general-19:英姿": {
       "baseline": {

@@ -407,6 +407,7 @@ def _prepare[T](
     state: GameState,
     *,
     actor: PlayerId,
+    grant_owner: PlayerId | None = None,
     spec: SelectionSpec[T],
     skill: SkillId,
     instance: int,
@@ -416,7 +417,12 @@ def _prepare[T](
     from .player import BoundPlayer, PlayerRef
     from .skill import ReadOnlySkillContext
 
-    view = ReadOnlySkillContext(state, owner=actor, skill=skill, instance=instance)
+    view = ReadOnlySkillContext(
+        state,
+        owner=actor if grant_owner is None else grant_owner,
+        skill=skill,
+        instance=instance,
+    )
     # Even an eager value space is executable only while the owning grant is
     # installed; a retained stale declaration cannot obtain a fresh decision.
     view._ensure_open()
@@ -591,13 +597,16 @@ async def resolve_selection[T](
 
     if isinstance(context, SkillContext):
         binding_skill, binding_instance = context.skill, context.instance
+        grant_owner: PlayerId | None = context.owner
     elif grant is not None:
         binding_skill, binding_instance = grant
+        grant_owner = actor
     else:
         raise RuleViolation("selection needs the skill grant that owns its read-only source")
     prepared = _prepare(
         state,
         actor=actor,
+        grant_owner=grant_owner,
         spec=spec,
         skill=binding_skill,
         instance=binding_instance,

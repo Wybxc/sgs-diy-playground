@@ -237,6 +237,133 @@ class ObtainPublicCard(Action[tuple[CardId, ...]]):
 
 
 @dataclass(frozen=True, slots=True)
+class ObtainHandCard(Action[tuple[CardId, ...]]):
+    """Move one selected hidden hand card from another player to the actor."""
+
+    actor: PlayerId
+    source: PlayerId
+    card: CardId
+    reason: str = "获得一张手牌"
+    source_skill: SkillId | None = None
+
+    def __post_init__(self) -> None:
+        if self.actor == self.source:
+            msg = "obtain_hand_card requires another player's hand card"
+            raise ValueError(msg)
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("obtain_hand_card needs a non-empty reason")
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        state = ctx._engine.state
+        actor = state.players.get(self.actor)
+        if actor is None or not actor.alive or actor.health <= 0:
+            msg = "obtain_hand_card needs a living actor with positive health"
+            raise RuleViolation(msg)
+        source = state.players.get(self.source)
+        if source is None or not source.alive or source.health <= 0:
+            msg = "obtain_hand_card needs a living source with positive health"
+            raise RuleViolation(msg)
+        if self.card not in state.hand(self.source):
+            msg = "selected card is no longer in the source player's hand"
+            raise RuleViolation(msg)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "obtain_hand_card",
+            (
+                ("player", int(self.actor)),
+                ("source_owner", int(self.source)),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> tuple[CardId, ...]:
+        self._is_available(ctx)
+        await ctx._engine.move_cards(
+            (self.card,),
+            ZoneRef(ZoneKind.HAND, self.actor),
+            reason=self.reason,
+            actor=self.actor,
+            source_skill=self._effective_skill(ctx),
+        )
+        return (self.card,)
+
+
+@dataclass(frozen=True, slots=True)
+class RevealHandCard(Action[Card]):
+    """Publicly reveal one hand card without moving it.
+
+    ``actor`` is the player performing the reveal and ``holder`` is the living
+    player whose hand currently contains the card; they may be the same.
+    """
+
+    actor: PlayerId
+    holder: PlayerId
+    card: CardId
+    reason: str
+    source_skill: SkillId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("reveal_hand_card needs a non-empty reason")
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        state = ctx._engine.state
+        for player_id in (self.holder, self.actor):
+            if player_id not in state.players:
+                msg = f"unknown player {player_id!r} cannot reveal a hand card"
+                raise RuleViolation(msg)
+            if not state.players[player_id].alive:
+                msg = f"dead player {player_id!r} cannot reveal a hand card"
+                raise RuleViolation(msg)
+        if (
+            isinstance(self.card, bool)
+            or not isinstance(self.card, int)
+            or self.card not in state.cards
+        ):
+            msg = f"unknown card {self.card!r}"
+            raise RuleViolation(msg)
+        if self.card not in state.hand(self.holder):
+            msg = "only a card held in the revealing player's hand can be revealed"
+            raise RuleViolation(msg)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "reveal_hand_card",
+            (
+                ("actor", int(self.actor)),
+                ("holder", int(self.holder)),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> Card:
+        from .reveal import reveal_hand_card
+
+        self._is_available(ctx)
+        return await reveal_hand_card(
+            ctx,
+            self.holder,
+            self.card,
+            reason=self.reason,
+            source_skill=self._effective_skill(ctx),
+            actor=self.actor,
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class DealDamage(Action["DamageOutcome"]):
     source: PlayerId | None
     target: PlayerId
@@ -752,7 +879,9 @@ __all__ = [
     "DrawCards",
     "Judge",
     "LoseHealth",
+    "ObtainHandCard",
     "RecoverHealth",
+    "RevealHandCard",
     "option",
     "validate_discard_request",
 ]

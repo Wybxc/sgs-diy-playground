@@ -564,12 +564,19 @@ class RuleContext:
         *,
         reason: str,
         source_skill: SkillId | None = None,
+        actor: PlayerId | None = None,
     ) -> Card:
         """Reveal one held hand card publicly without moving it."""
 
-        from .reveal import reveal_hand_card
+        from .actions import RevealHandCard
 
-        return await reveal_hand_card(self, player, card, reason=reason, source_skill=source_skill)
+        return await RevealHandCard(
+            actor=player if actor is None else actor,
+            holder=player,
+            card=card,
+            reason=reason,
+            source_skill=source_skill,
+        ).bind(self)
 
     # -- combat domain operation ----------------------------------------
 

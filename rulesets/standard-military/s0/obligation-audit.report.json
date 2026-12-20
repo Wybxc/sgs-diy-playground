@@ -2,7 +2,7 @@
   "schema": "sgs.s0.obligation-audit-report/1",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "fb86c5516c49808448494c81395f809d6f370ba279b2f0b89884fd7167cb5733",
-  "policy_digest": "25eb626f8d025295d53d9637b456dc2ad62dee5333d97db602c4cefc9c448f7c",
+  "policy_digest": "9f55589bc6aa60f295b3519b01a31bfe40a2cd29a74c082d7c9e1c2e5dceb0c8",
   "review_map_digest": "48adf4b2a01a6e0e0babbabe654a84d2bc00d01f3acf64196b5338929dcb1bac",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
@@ -13,30 +13,30 @@
   "summary": {
     "total": 130,
     "readiness": {
-      "blocked_implementation": 1,
-      "blocked_source": 109,
-      "ready_for_freeze": 20
+      "blocked_source": 108,
+      "ready_for_freeze": 22
     },
     "source_status": {
       "ambiguous": 2,
-      "confirmed": 21,
-      "not_reviewed": 93,
+      "confirmed": 22,
+      "not_reviewed": 92,
       "partial": 14
     },
     "production_status": {
-      "complete": 20,
-      "missing": 50,
+      "complete": 22,
+      "missing": 49,
       "not_audited": 43,
-      "partial": 17
+      "partial": 16
     },
-    "spec_complete": 21,
-    "production_complete": 20,
-    "full_duty_evidence_entries": 20,
+    "spec_complete": 22,
+    "production_complete": 22,
+    "full_duty_evidence_entries": 22,
     "ready_for_freeze_ids": [
       "general:std-general-09",
       "general:std-general-10",
       "general:std-general-12",
       "general:std-general-18",
+      "general:std-general-19",
       "general:std-general-23",
       "general:std-general-24",
       "mode:eight-player:identity-visibility",
@@ -48,6 +48,7 @@
       "skill:std-general-10:咆哮",
       "skill:std-general-12:龙胆",
       "skill:std-general-18:苦肉",
+      "skill:std-general-19:反间",
       "skill:std-general-19:英姿",
       "skill:std-general-23:急救",
       "skill:std-general-23:青囊",
@@ -65,16 +66,15 @@
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 110,
-      "evidence:no_independent_oracle": 110,
-      "implementation_incomplete": 1,
-      "production:missing": 50,
+      "evidence:no_full_duty_tests": 108,
+      "evidence:no_independent_oracle": 108,
+      "production:missing": 49,
       "production:not_audited": 43,
-      "production:partial": 17,
+      "production:partial": 16,
       "source:ambiguous": 2,
-      "source:not_reviewed": 93,
+      "source:not_reviewed": 92,
       "source:partial": 14,
-      "spec_incomplete": 109
+      "spec_incomplete": 108
     }
   },
   "by_kind": {
@@ -93,9 +93,8 @@
     "general": {
       "total": 25,
       "readiness": {
-        "blocked_implementation": 1,
         "blocked_source": 18,
-        "ready_for_freeze": 6
+        "ready_for_freeze": 7
       }
     },
     "mode": {
@@ -114,8 +113,8 @@
     "skill": {
       "total": 40,
       "readiness": {
-        "blocked_source": 33,
-        "ready_for_freeze": 7
+        "blocked_source": 32,
+        "ready_for_freeze": 8
       }
     },
     "timing": {
@@ -183,15 +182,15 @@
       ],
       "total": 25,
       "readiness": {
-        "blocked_implementation": 1,
         "blocked_source": 18,
-        "ready_for_freeze": 6
+        "ready_for_freeze": 7
       },
       "ready_obligations": [
         "general:std-general-09",
         "general:std-general-10",
         "general:std-general-12",
         "general:std-general-18",
+        "general:std-general-19",
         "general:std-general-23",
         "general:std-general-24"
       ],
@@ -206,14 +205,15 @@
       ],
       "total": 40,
       "readiness": {
-        "blocked_source": 33,
-        "ready_for_freeze": 7
+        "blocked_source": 32,
+        "ready_for_freeze": 8
       },
       "ready_obligations": [
         "skill:std-general-09:武圣",
         "skill:std-general-10:咆哮",
         "skill:std-general-12:龙胆",
         "skill:std-general-18:苦肉",
+        "skill:std-general-19:反间",
         "skill:std-general-19:英姿",
         "skill:std-general-23:急救",
         "skill:std-general-23:青囊"
@@ -4191,7 +4191,7 @@
             "generals/guan_yu.py": "0fdc3ab94c8c32afd4f76848d9e0bfba6e170c49fb8138d2600195ea0cd044af"
           },
           "test_sources": {
-            "tests/test_s0_reference_general_evidence.py": "a5df6bb0204b307de099e3ad5734954fb800858279a1bb8ac5a7bcf7012dc70e"
+            "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34"
           }
         }
       },
@@ -4274,7 +4274,7 @@
             "src/sgs/rules/standard_military/usage.py": "f720b89d078e9e909ea35d0ffef2168e5bbdaecc625d27bf00e1c6bf48fa02d6"
           },
           "test_sources": {
-            "tests/test_s0_reference_general_evidence.py": "a5df6bb0204b307de099e3ad5734954fb800858279a1bb8ac5a7bcf7012dc70e"
+            "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34"
           }
         }
       },
@@ -4329,7 +4329,7 @@
             "generals/zhang_fei.py": "185ef41f9055891cda7affe2681eb350a9e7c33ac77665e0d50d2eb34139e9b2"
           },
           "test_sources": {
-            "tests/test_s0_reference_general_evidence.py": "a5df6bb0204b307de099e3ad5734954fb800858279a1bb8ac5a7bcf7012dc70e"
+            "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34"
           }
         }
       },
@@ -4390,7 +4390,7 @@
             "src/sgs/rules/standard_military/play.py": "29ccde6d7a4bbbfd9cacea11689ea264de4dd2f6c09e3c805713b56f455d8f4b"
           },
           "test_sources": {
-            "tests/test_s0_reference_general_evidence.py": "a5df6bb0204b307de099e3ad5734954fb800858279a1bb8ac5a7bcf7012dc70e"
+            "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34"
           }
         }
       },
@@ -4594,7 +4594,7 @@
             "generals/zhao_yun.py": "f4dc2a1d78d8060ba49a7a80b4a305beef86f8acd363127544e8fd5d7f05cea4"
           },
           "test_sources": {
-            "tests/test_s0_reference_general_evidence.py": "a5df6bb0204b307de099e3ad5734954fb800858279a1bb8ac5a7bcf7012dc70e"
+            "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34"
           }
         }
       },
@@ -4663,7 +4663,7 @@
             "src/sgs/rules/standard_military/usage.py": "f720b89d078e9e909ea35d0ffef2168e5bbdaecc625d27bf00e1c6bf48fa02d6"
           },
           "test_sources": {
-            "tests/test_s0_reference_general_evidence.py": "a5df6bb0204b307de099e3ad5734954fb800858279a1bb8ac5a7bcf7012dc70e"
+            "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34"
           }
         }
       },
@@ -5363,7 +5363,7 @@
             "generals/huang_gai.py": "d9b0ce1925a019478e1f1e41ec8fe3cd6dd8cc2e52e1a554ded74106374992b1"
           },
           "test_sources": {
-            "tests/test_s0_reference_general_evidence.py": "a5df6bb0204b307de099e3ad5734954fb800858279a1bb8ac5a7bcf7012dc70e"
+            "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34"
           }
         }
       },
@@ -5426,14 +5426,14 @@
         "binding": {
           "production_sources": {
             "generals/huang_gai.py": "d9b0ce1925a019478e1f1e41ec8fe3cd6dd8cc2e52e1a554ded74106374992b1",
-            "src/sgs/rules/domain/actions.py": "60c1957860db32603a03ca3e70baccafb57edf9f9a222a8d6a2a0ad37145c85b",
+            "src/sgs/rules/domain/actions.py": "ac25ca6a5579458f9e2ab91445fe9b385eccda7c6a8f48628be54070b695462b",
             "src/sgs/rules/domain/dying.py": "334b764166a22f060e178874f31c8ecf512d695ece9fb4feb5f38108d58866fb",
             "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
             "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
           },
           "test_sources": {
             "tests/test_huang_gai.py": "a93f5f4a8f349ebbb5ae8b58108047c51ce7f4b9dd03e1ffc791aab0415ccf76",
-            "tests/test_s0_reference_general_evidence.py": "a5df6bb0204b307de099e3ad5734954fb800858279a1bb8ac5a7bcf7012dc70e"
+            "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34"
           }
         }
       },
@@ -5458,44 +5458,43 @@
         "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【周瑜】——大都督（標）",
         "conditions": [
           "The selected standard/標 Zhou Yu general is named 周瑜, belongs to the Wu faction (吴), has maximum health 3, and declares both 英姿 and 反间; neither clause is printed as a locked skill in this entry.",
-          "The target production definition must expose the 英姿 and 反间 members under stable identities without merging the different 界限突破, 3V3 or other printed variants."
+          "The compiled general identity is standard.zhou_yu and its two skill identities are standard.yingzi and standard.fanjian without merging the different 界限突破, 3V3 or other printed variants."
         ],
         "exceptions": [],
         "notes": [
-          "The source metadata is confirmed, but the current production ZhouYu class only declares 英姿. 反间 remains missing, so this general-definition obligation is blocked by implementation rather than source or evidence uncertainty."
+          "The sn=126 界限突破, 3V3 and other printed Zhou Yu entries are separate variants and are excluded from this standard/標 general definition."
         ],
         "blockers": []
       },
       "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "generals.zhou_yu:ZhouYu",
           "generals.zhou_yu:ZhouYu.compile",
-          "generals.zhou_yu:YINGZI"
+          "generals.zhou_yu:YINGZI",
+          "generals.zhou_yu:FANJIAN"
         ],
-        "remaining": [
-          "Declare the 反间 skill member on standard/zhou_yu and implement its complete standard/標 behavior and evidence before freezing the general definition."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_general_evidence.py::test_reference_general_metadata_and_locked_classification_match_source",
+          "tests/test_s0_reference_general_evidence.py::test_reference_general_oracle_rejects_counterfactual_mutations"
+        ],
+        "oracle": "The test-local source table independently binds the sn=126 standard/標 Zhou Yu metadata to the real extension bundle: name, Wu faction, maximum health 3, ordered 英姿/反间 membership without locked tags, stable general/skill identities and exact skill tuple. Missing skills, wrong lock tags and incorrect health are rejected by the same table.",
         "binding": {
           "production_sources": {
-            "generals/zhou_yu.py": "4bddd37ca1bc47232bf652093579a742b35b51e554026a46a75da2c9d98334e7"
+            "generals/zhou_yu.py": "b9280e766fc244aee7be507728bccd144947f6a968672808ccb773724e4c1113"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34"
+          }
         }
       },
-      "readiness": "blocked_implementation",
-      "blockers": [
-        "production:partial",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle",
-        "implementation_incomplete"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "skill:std-general-19:英姿",
@@ -5554,7 +5553,7 @@
         "oracle": "A test-local YingziObservation oracle checks three real production draw phases: accepted (opportunity/started/committed/completed, one decision, numeric_modifier applied then revoked, rated count 3 before draw, actual top three cards drawn, count back to 2 after phase.end), declined (opportunity/started/declined/completed, no numeric effect, count and draw 2), and accepted alongside a static SET-0 effect (count and draw remain 0 while the independent +1 effect still applies/revokes correctly). A separate production scope check proves no trigger in non-draw or another player's draw phase and that a later own draw phase offers and commits again. Counterfactual mutations exercise each oracle failure code.",
         "binding": {
           "production_sources": {
-            "generals/zhou_yu.py": "4bddd37ca1bc47232bf652093579a742b35b51e554026a46a75da2c9d98334e7",
+            "generals/zhou_yu.py": "b9280e766fc244aee7be507728bccd144947f6a968672808ccb773724e4c1113",
             "src/sgs/rules/domain/ruleeffects.py": "9cf1ca2ff1ea8f9c1b5919821eb8626230247eb1f970ca09941209ff637837a9",
             "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
             "src/sgs/rules/standard_military/loop.py": "3ca8695c06916d8bf2767bdbc5b7900e13dab01edfed9a1677d6301f9ae08d46",
@@ -5563,7 +5562,7 @@
           },
           "test_sources": {
             "tests/test_rule_effects.py": "61bffbfbb50ae6b8ae1c81d591a747efca3e32139a204129c8dae0cc64022cb3",
-            "tests/test_s0_reference_general_evidence.py": "a5df6bb0204b307de099e3ad5734954fb800858279a1bb8ac5a7bcf7012dc70e",
+            "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34",
             "tests/test_standard_military_phases.py": "d7a4d7494267c9fd998442993dd0dacf0163250b2055b136bfd6636012bddf53"
           }
         }
@@ -5586,40 +5585,72 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【周瑜】——大都督（標）反間；sn=120 腳註[116]",
+        "conditions": [
+          "During the owner's entered play phase, once per phase and only while the owner has at least one hand card, 反间 is an optional active skill. The owner may decline before commit, which records declined, changes no state and consumes no usage counter; any other living character may be chosen as target.",
+          "The target chooses one of the four suits publicly. The target then chooses one of the owner's current hidden hand cards. The policy sees only hidden positional options with no card face, suit, rank or physical card id; the rule side retains the concrete card identity for revalidation.",
+          "The chosen card is publicly revealed before it is obtained. The reveal records the target as actor and the owner as card holder; after revalidation that the card is still in the owner's hand and both roles remain able to proceed, the same physical card moves from the owner's hand to the target's hand with conserved identity and source attribution.",
+          "Only after the card has entered the target's hand is that in-hand suit compared with the target's earlier suit choice. If different, the owner deals exactly one normal damage to the target through the shared damage path; if equal, no damage occurs. The damage carries the 反间 source skill and the same committed invocation.",
+          "A committed activation consumes the phase-scoped limit before the handler, suppresses a second offer in the same phase, and becomes available again in a later phase instance. Missing grant, empty owner hand, non-play phase, no legal other living target, revoked grant or an offer stale after the hand changed produce no committed invocation."
+        ],
         "exceptions": [],
         "notes": [
-          "The complete selected-baseline skill text, version label, applicability and interaction clauses have not been independently frozen."
+          "Footnote [116] fixes the suit check after the shown card is in the target's hand rather than at reveal time. The selected standard/標 reference pool contains no implemented suit-changing skill, so production currently observes the physical card face in that hand zone and records the check point explicitly; an external suit modifier such as 红颜 is outside this reference-pool evidence.",
+          "This obligation covers the standard/標 wording printed at sn=126. The 1V1 wording that obtains before revealing and the 界限突破/other variants are separate entries and are not merged here."
         ],
         "blockers": []
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete formal production implementation and full-duty evidence cover this reference skill; fixture or SDK examples do not count."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.zhou_yu:ZhouYu.fanjian",
+          "generals.zhou_yu:ZhouYu",
+          "sgs.rules.sdk.general:_active_spec",
+          "sgs.rules.domain.player:BoundPlayer.select_hidden_hand_card",
+          "sgs.rules.domain.player:BoundPlayer.reveal_hand_card",
+          "sgs.rules.domain.player:BoundPlayer.obtain_hand_card",
+          "sgs.rules.domain.actions:RevealHandCard",
+          "sgs.rules.domain.actions:ObtainHandCard",
+          "sgs.rules.domain.reveal:reveal_hand_card",
+          "sgs.rules.domain.interpreter:RuleInterpreter._action_program",
+          "sgs.rules.standard_military.actions:generate_play_actions",
+          "sgs.rules.standard_military.actions:execute_play_action"
+        ],
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_general_evidence.py::test_fanjian_full_duty_hidden_choice_obtain_and_damage_match_source_oracle",
+          "tests/test_s0_reference_general_evidence.py::test_fanjian_requires_play_phase_grant_hand_and_living_target",
+          "tests/test_s0_reference_general_evidence.py::test_fanjian_oracle_rejects_counterfactual_mutations",
+          "tests/test_standard_military_zhouyu_fanjian_rules.py::test_fanjian_reveals_selected_hidden_card_then_obtains_and_conditions_damage",
+          "tests/test_standard_military_zhouyu_fanjian_rules.py::test_fanjian_decline_is_not_committed_and_new_play_phase_resets_phase_limit",
+          "tests/test_standard_military_zhouyu_fanjian_rules.py::test_fanjian_offer_requires_grant_hand_living_target_and_play_phase",
+          "tests/test_standard_military_zhouyu_fanjian_rules.py::test_fanjian_stale_offer_is_rejected_before_decision_or_commit",
+          "tests/test_standard_military_zhouyu_fanjian_rules.py::test_hidden_hand_author_api_rejects_own_hand_and_stale_transfer"
+        ],
+        "oracle": "A test-local FanjianObservation oracle independently checks three real production play paths derived from sn=126 and footnote [116]: mismatch (target chooses heart, selects the second hidden club card, gets reveal-before-move, target holds the card, owner retains the other card, one normal damage with source skill and invocation attribution, phase counter consumed and same-phase offer suppressed), match (same flow without damage), and pre-commit decline (declined record only, unchanged state, no counter, offer still available). It separately checks four suit options, hidden ActionView with no face or physical id, reveal actor/holder facts, hand conservation, read-only offer generation and missing grant, empty hand, dead target, wrong phase and stale-offer rejection. Counterfactual mutations exercise each oracle failure code.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/zhou_yu.py": "b9280e766fc244aee7be507728bccd144947f6a968672808ccb773724e4c1113",
+            "src/sgs/rules/domain/actions.py": "ac25ca6a5579458f9e2ab91445fe9b385eccda7c6a8f48628be54070b695462b",
+            "src/sgs/rules/domain/interpreter.py": "715a8d8aa04a788c56336a234a24dbf48e393a71277c8314131472cbcc3054a2",
+            "src/sgs/rules/domain/player.py": "e8ce58fafbfd8a2bb22724c773d2610224d8f0a318f0d79fb61f1bd8cf9f2516",
+            "src/sgs/rules/domain/reveal.py": "aa57d7162f1c4dd13dca6e4ae23499a6cb616b15ee7932d07b18adc364b83741",
+            "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
+            "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
+          },
+          "test_sources": {
+            "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34",
+            "tests/test_standard_military_zhouyu_fanjian_rules.py": "9a38b60fad60871914ee6839fea03b0be1eba24d9c7bd9153ca993e172b33720"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "general:std-general-20",
@@ -6117,7 +6148,7 @@
             "generals/hua_tuo.py": "7277ee06e3cae9c99bc191960a1a4b10bd7d21013f79e25dd6295a242682942c"
           },
           "test_sources": {
-            "tests/test_s0_reference_general_evidence.py": "a5df6bb0204b307de099e3ad5734954fb800858279a1bb8ac5a7bcf7012dc70e"
+            "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34"
           }
         }
       },
@@ -6185,7 +6216,7 @@
             "src/sgs/rules/standard_military/usage.py": "f720b89d078e9e909ea35d0ffef2168e5bbdaecc625d27bf00e1c6bf48fa02d6"
           },
           "test_sources": {
-            "tests/test_s0_reference_general_evidence.py": "a5df6bb0204b307de099e3ad5734954fb800858279a1bb8ac5a7bcf7012dc70e"
+            "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34"
           }
         }
       },
@@ -6255,7 +6286,7 @@
           },
           "test_sources": {
             "tests/test_phase_usage_limits.py": "c02e4f9b506a56a8e4c5e015a1501abd79da6130990f64860f2c21914f145514",
-            "tests/test_s0_reference_general_evidence.py": "a5df6bb0204b307de099e3ad5734954fb800858279a1bb8ac5a7bcf7012dc70e",
+            "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34",
             "tests/test_standard_military_huatuo_qingnang_rules.py": "70a8c7606944ba116e2c26fcb9acfabd431a03d9f645bee777e44c4096437fb3"
           }
         }
@@ -6311,7 +6342,7 @@
             "generals/lv_bu.py": "10323ff97eee9815c7ce04fb6f50ded0f8cb45988d9346f41cefb84e673b0b5a"
           },
           "test_sources": {
-            "tests/test_s0_reference_general_evidence.py": "a5df6bb0204b307de099e3ad5734954fb800858279a1bb8ac5a7bcf7012dc70e"
+            "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34"
           }
         }
       },
@@ -7232,7 +7263,7 @@
         "oracle": "Test-local source formula for rated draw count (SET 0 override, additive sum with floor 0) checked through the real query and draw phase, plus independent conservation/order/shuffle/GameDraw event oracles for refill and repeated-supply boundaries; counterfactual mutations reject generic-priority leakage, negative counts, missing refills, combined shuffles, partial moves and invented winners.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/actions.py": "60c1957860db32603a03ca3e70baccafb57edf9f9a222a8d6a2a0ad37145c85b",
+            "src/sgs/rules/domain/actions.py": "ac25ca6a5579458f9e2ab91445fe9b385eccda7c6a8f48628be54070b695462b",
             "src/sgs/rules/domain/deck.py": "07c86368963fce65e20c0422aa8b2c4a80c3083560269fb6355e5c0fbfe487a6",
             "src/sgs/rules/domain/judgment.py": "d941e5803a3e50fffe5fa2894e970ad020e944d9d22825e9a56096c599870409",
             "src/sgs/rules/outcome.py": "1c0f946831d328dbaa58e71af0712bf4f0e1a99e1715faa882b09a259d49157b",
@@ -7727,7 +7758,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/context.py": "438c8200376826b7cfde522da13e930cddc45e1bdb36b55fce84006c39cace45",
+            "src/sgs/rules/domain/context.py": "e9067c0a97aa411ccb415ae82c68de0140b017d8e60e161e1b1a4521e23da8a4",
             "src/sgs/rules/domain/damage.py": "f7d12391fe9e1deb96fd52e64b9a35a3f8d31fdc0c3a8fcbb983020fa48ffd31",
             "src/sgs/rules/standard_military/capabilities.py": "cc99e28aa495d4fab7f1a1e1217d7e67789f86d6751a681d77c22ae659604ae1"
           },
@@ -7973,7 +8004,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/dying.py": "334b764166a22f060e178874f31c8ecf512d695ece9fb4feb5f38108d58866fb",
-            "src/sgs/rules/domain/interpreter.py": "06fbab37f83c7595298a5945a71135f2b85031d5526115305e91a82ab780719c",
+            "src/sgs/rules/domain/interpreter.py": "715a8d8aa04a788c56336a234a24dbf48e393a71277c8314131472cbcc3054a2",
             "src/sgs/rules/standard_military/identity.py": "40fc01987a64b46700fd8bfa7e707690a5b9903064efa7bf73bbf5b92e3433c1"
           },
           "test_sources": {}
@@ -8151,7 +8182,7 @@
         "oracle": "Independent test-local derivation from seats, current-turn anchor, trigger-time chain membership, observed damage-window order, damage values and causal fields (source/nature/card/skill/source_effect). It never calls production chain helpers. It covers eligibility changes in the before-window, lethal primary deduction, captured and late-added participants, pre-deduction marks, nonrecursive actual-reduction propagation, unchanged source attribution after nonterminal source death, fixed captured-target resolution after a later mark loss, and normal/prevented non-propagation; counterfactual observations reject each inverted ordering, stale mark, overkill value, lost causal identity, aborted follow-up, early propagation and spurious trigger.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/context.py": "438c8200376826b7cfde522da13e930cddc45e1bdb36b55fce84006c39cace45",
+            "src/sgs/rules/domain/context.py": "e9067c0a97aa411ccb415ae82c68de0140b017d8e60e161e1b1a4521e23da8a4",
             "src/sgs/rules/domain/damage.py": "f7d12391fe9e1deb96fd52e64b9a35a3f8d31fdc0c3a8fcbb983020fa48ffd31",
             "src/sgs/rules/standard_military/play.py": "29ccde6d7a4bbbfd9cacea11689ea264de4dd2f6c09e3c805713b56f455d8f4b"
           },

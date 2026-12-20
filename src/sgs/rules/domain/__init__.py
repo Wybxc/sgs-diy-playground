@@ -10,9 +10,11 @@ from .actions import (
     DrawCards,
     Judge,
     LoseHealth,
+    ObtainHandCard,
     ObtainPublicCard,
     PublicSourceZone,
     RecoverHealth,
+    RevealHandCard,
     option,
 )
 from .cardplay import (
@@ -167,6 +169,7 @@ __all__ = [
     "Judge",
     "LogicalCard",
     "LoseHealth",
+    "ObtainHandCard",
     "ObtainPublicCard",
     "PlayerRef",
     "PublicActorState",
@@ -185,6 +188,7 @@ __all__ = [
     "ResponseRuleModifier",
     "ResponseRuleOp",
     "ResponseStatus",
+    "RevealHandCard",
     "RuleContext",
     "RuleEffect",
     "RuleEffectAction",
