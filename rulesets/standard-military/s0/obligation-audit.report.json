@@ -2,7 +2,7 @@
   "schema": "sgs.s0.obligation-audit-report/1",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "fb86c5516c49808448494c81395f809d6f370ba279b2f0b89884fd7167cb5733",
-  "policy_digest": "9f55589bc6aa60f295b3519b01a31bfe40a2cd29a74c082d7c9e1c2e5dceb0c8",
+  "policy_digest": "d61ec8646e26b8bd5d5c2f2261a692dc6a8942cc0cff53dd25d9b708bae4e347",
   "review_map_digest": "48adf4b2a01a6e0e0babbabe654a84d2bc00d01f3acf64196b5338929dcb1bac",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
@@ -13,24 +13,25 @@
   "summary": {
     "total": 130,
     "readiness": {
-      "blocked_source": 108,
-      "ready_for_freeze": 22
+      "blocked_implementation": 3,
+      "blocked_source": 102,
+      "ready_for_freeze": 25
     },
     "source_status": {
       "ambiguous": 2,
-      "confirmed": 22,
-      "not_reviewed": 92,
+      "confirmed": 28,
+      "not_reviewed": 86,
       "partial": 14
     },
     "production_status": {
-      "complete": 22,
-      "missing": 49,
+      "complete": 25,
+      "missing": 43,
       "not_audited": 43,
-      "partial": 16
+      "partial": 19
     },
-    "spec_complete": 22,
-    "production_complete": 22,
-    "full_duty_evidence_entries": 22,
+    "spec_complete": 28,
+    "production_complete": 25,
+    "full_duty_evidence_entries": 25,
     "ready_for_freeze_ids": [
       "general:std-general-09",
       "general:std-general-10",
@@ -44,14 +45,17 @@
       "mode:eight-player:lord-health",
       "mode:eight-player:role-roster",
       "mode:eight-player:terminal-victory",
+      "skill:std-general-07:倾国",
       "skill:std-general-09:武圣",
       "skill:std-general-10:咆哮",
       "skill:std-general-12:龙胆",
+      "skill:std-general-15:制衡",
       "skill:std-general-18:苦肉",
       "skill:std-general-19:反间",
       "skill:std-general-19:英姿",
       "skill:std-general-23:急救",
       "skill:std-general-23:青囊",
+      "skill:std-general-25:闭月",
       "timing:attribute-and-linked-chain",
       "timing:draw-and-deck-recycle"
     ],
@@ -66,15 +70,16 @@
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 108,
-      "evidence:no_independent_oracle": 108,
-      "production:missing": 49,
+      "evidence:no_full_duty_tests": 105,
+      "evidence:no_independent_oracle": 105,
+      "implementation_incomplete": 3,
+      "production:missing": 43,
       "production:not_audited": 43,
-      "production:partial": 16,
+      "production:partial": 19,
       "source:ambiguous": 2,
-      "source:not_reviewed": 92,
+      "source:not_reviewed": 86,
       "source:partial": 14,
-      "spec_incomplete": 108
+      "spec_incomplete": 102
     }
   },
   "by_kind": {
@@ -93,7 +98,8 @@
     "general": {
       "total": 25,
       "readiness": {
-        "blocked_source": 18,
+        "blocked_implementation": 3,
+        "blocked_source": 15,
         "ready_for_freeze": 7
       }
     },
@@ -113,8 +119,8 @@
     "skill": {
       "total": 40,
       "readiness": {
-        "blocked_source": 32,
-        "ready_for_freeze": 8
+        "blocked_source": 29,
+        "ready_for_freeze": 11
       }
     },
     "timing": {
@@ -182,7 +188,8 @@
       ],
       "total": 25,
       "readiness": {
-        "blocked_source": 18,
+        "blocked_implementation": 3,
+        "blocked_source": 15,
         "ready_for_freeze": 7
       },
       "ready_obligations": [
@@ -205,18 +212,21 @@
       ],
       "total": 40,
       "readiness": {
-        "blocked_source": 32,
-        "ready_for_freeze": 8
+        "blocked_source": 29,
+        "ready_for_freeze": 11
       },
       "ready_obligations": [
+        "skill:std-general-07:倾国",
         "skill:std-general-09:武圣",
         "skill:std-general-10:咆哮",
         "skill:std-general-12:龙胆",
+        "skill:std-general-15:制衡",
         "skill:std-general-18:苦肉",
         "skill:std-general-19:反间",
         "skill:std-general-19:英姿",
         "skill:std-general-23:急救",
-        "skill:std-general-23:青囊"
+        "skill:std-general-23:青囊",
+        "skill:std-general-25:闭月"
       ],
       "candidate_review_count": 1
     },
@@ -3859,21 +3869,28 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【甄姬】——薄幸的美人 體力上限 3（標）",
+        "conditions": [
+          "The selected standard/標 Zhen Ji general is named 甄姬, belongs to the Wei faction (魏), has maximum health 3, and declares both 倾国 and 洛神 without a locked tag on either skill in the selected entry.",
+          "The compiled general identity is standard.zhen_ji with ordered skill identities standard.qingguo and standard.luoshen; the other 1V1, national and expansion variants are not merged into this definition."
+        ],
         "exceptions": [],
         "notes": [
-          "The candidate roster is a community summary; faction, health, lord-skill eligibility and complete skill membership still need baseline alignment."
+          "The source metadata is confirmed and 倾国 has complete production evidence. 洛神 is still missing, so the general-definition obligation remains blocked by implementation."
         ],
         "blockers": []
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "missing",
-        "paths": [],
+        "status": "partial",
+        "paths": [
+          "generals.zhen_ji:ZhenJi",
+          "generals.zhen_ji:ZhenJi.compile",
+          "generals.zhen_ji:QINGGUO"
+        ],
         "remaining": [
-          "No complete production reference-general package or source-frozen definition exists for this entry."
+          "Declare and implement 洛神 on the standard/標 Zhen Ji definition with judgment/obtain/repeat evidence before freezing the general definition."
         ]
       },
       "candidate_reviews": [],
@@ -3881,17 +3898,18 @@
         "full_duty_tests": [],
         "oracle": null,
         "binding": {
-          "production_sources": {},
+          "production_sources": {
+            "generals/zhen_ji.py": "6ffffa6879f36c6493713852f7d0accb2eb908e3bcab2682303e413f373cf86b"
+          },
           "test_sources": {}
         }
       },
-      "readiness": "blocked_source",
+      "readiness": "blocked_implementation",
       "blockers": [
-        "source:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
+        "production:partial",
         "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
+        "evidence:no_independent_oracle",
+        "implementation_incomplete"
       ]
     },
     {
@@ -3909,40 +3927,67 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【甄姬】——薄幸的美人（標）傾國",
+        "conditions": [
+          "When the owner declares a formal USE or PLAY of 【闪】, the owner may optionally change the physical-card selection standard for that logical 【闪】 to one black hand card. The material restriction is hand-only; black equipment cards are outside this standard/標 wording.",
+          "A converted commitment keeps the logical name 【闪】 and the requested USE or PLAY operation, consumes exactly one owned black hand material, and records source_skill 倾国 with the concrete grant instance and virtual provenance. Red hand cards and already-physical 【闪】 are not converted.",
+          "Proactive conversion is not offered as an unrelated play action: conversion requires a consuming request for 【闪】. A real Slash response, an area-trick response and a formal USE request can consume the converted Evade through CardRequest; declining, lacking a qualifying black hand card or losing the grant leaves normal physical response legality unchanged.",
+          "An actual converted commitment is recorded only at card_committed with a virtual logical card, no physical source_card and the correct operation. It creates no synthetic 倾国 InvocationRecord; the material moves through shared processing/discard paths and terminal/response settlement remains owned by the shared interpreter."
+        ],
         "exceptions": [],
         "notes": [
-          "The complete selected-baseline skill text, version label, applicability and interaction clauses have not been independently frozen."
+          "The 1V1 entry at sn=124 allows an equipment-zone material instead; it is a different printed variant and is not merged into this standard/標 obligation."
         ],
         "blockers": []
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete formal production implementation and full-duty evidence cover this reference skill; fixture or SDK examples do not count."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.zhen_ji:ZhenJi.qingguo",
+          "sgs.rules.sdk.general:_view_provider",
+          "sgs.rules.sdk.registry:RuleBook.virtual_cards_with_context",
+          "sgs.rules.domain.cardplay:CommitCard",
+          "sgs.rules.domain.cardrequest:request_card",
+          "sgs.rules.standard_military.basic:BasicCardRules",
+          "sgs.rules.standard_military.tricks:TrickCardRules",
+          "sgs.rules.standard_military.usage:use_card"
+        ],
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_existing_skill_evidence.py::test_qingguo_full_duty_black_hand_use_play_and_scope_match_source_oracle",
+          "tests/test_s0_reference_existing_skill_evidence.py::test_qingguo_oracle_rejects_counterfactual_mutations",
+          "tests/test_standard_military_response_conversion_rules.py::test_qingguo_converts_black_hand_card_to_an_evade_response",
+          "tests/test_standard_military_response_conversion_rules.py::test_qingguo_leaves_red_cards_and_physical_evades_unchanged",
+          "tests/test_standard_military_response_conversion_rules.py::test_qingguo_converted_evade_answers_archery_area_response",
+          "tests/test_view_as_request_context.py::test_qingguo_does_not_extend_black_hand_requirement_to_equipment",
+          "tests/test_view_as_request_context.py::test_qingguo_supports_formal_use_of_evade_from_black_hand_card"
+        ],
+        "oracle": "A test-local QingguoObservation oracle independently checks four real production scenarios derived from sn=124: a black hand card answering a Slash PLAY as virtual 【闪】 (evaded, logical name/PLAY/material provenance, red hand retained, material discarded, no health loss), a red hand card remaining unconverted (damage taken), a black equipment card remaining unconverted (damage taken, equipment preserved), and a formal USE request committing a black hand card as virtual 【闪】 into processing. It verifies card_committed attribution, one material, source instance, absence of synthetic invocations and clean invariants; counterfactual mutations exercise every oracle failure code.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/zhen_ji.py": "6ffffa6879f36c6493713852f7d0accb2eb908e3bcab2682303e413f373cf86b",
+            "src/sgs/rules/domain/cardplay.py": "27863299edc311caf75a18ed31ef2b5b8d620683aab826ff041b0346f48f6044",
+            "src/sgs/rules/domain/cardrequest.py": "e54b2e1f4b6cec272152d154f58e58b411421b1fe275bed4ccd6e510cdb17880",
+            "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
+            "src/sgs/rules/sdk/registry.py": "6f14bbe715115fe4ad0b30a6b0cfcfd10a014bf61a65a88e2cf39a3e8bebca1d",
+            "src/sgs/rules/standard_military/basic.py": "92652c21774312cc72e7f36b847bbd3f7d551028a0e444c66c6577800082a523",
+            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656",
+            "src/sgs/rules/standard_military/usage.py": "f720b89d078e9e909ea35d0ffef2168e5bbdaecc625d27bf00e1c6bf48fa02d6"
+          },
+          "test_sources": {
+            "tests/test_s0_reference_existing_skill_evidence.py": "b9ad26ccc115485385d7bb9a509abe27aecc2567ddcfaafab4c8cdb44153fa1e",
+            "tests/test_standard_military_response_conversion_rules.py": "555a9f39e0e1f24c0087392eab865189d59d2c333c54411d6c4acf711e298d9d",
+            "tests/test_view_as_request_context.py": "57d6804d4b87d98fbd3c1401e30ec1037431ea9c54923074bb45c98bfd2cf0c7"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "skill:std-general-07:洛神",
@@ -4982,21 +5027,28 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【孫權】——年輕的賢君 體力上限 4（標）",
+        "conditions": [
+          "The selected standard/標 Sun Quan general is named 孙权, belongs to the Wu faction (吴), has maximum health 4, and declares 制衡 and the lord skill 救援.",
+          "The compiled general identity is standard.sun_quan with ordered skill identities standard.zhiheng and standard.jiuyuan; 救援's lord-skill applicability is evaluated by the identity-mode setup rather than assumed for every seat."
+        ],
         "exceptions": [],
         "notes": [
-          "The candidate roster is a community summary; faction, health, lord-skill eligibility and complete skill membership still need baseline alignment."
+          "The source metadata is confirmed and 制衡 has complete production evidence. 救援 remains missing, so the general-definition obligation is blocked by implementation."
         ],
         "blockers": []
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "missing",
-        "paths": [],
+        "status": "partial",
+        "paths": [
+          "generals.sun_quan:SunQuan",
+          "generals.sun_quan:SunQuan.compile",
+          "generals.sun_quan:ZHIHENG"
+        ],
         "remaining": [
-          "No complete production reference-general package or source-frozen definition exists for this entry."
+          "Declare and implement the lord skill 救援 with identity-mode applicability and recovery evidence before freezing the standard/標 Sun Quan definition."
         ]
       },
       "candidate_reviews": [],
@@ -5004,17 +5056,18 @@
         "full_duty_tests": [],
         "oracle": null,
         "binding": {
-          "production_sources": {},
+          "production_sources": {
+            "generals/sun_quan.py": "d4412a51faf721e4df33ca77a51a75843b1c453653781460545ff07fbdb04f91"
+          },
           "test_sources": {}
         }
       },
-      "readiness": "blocked_source",
+      "readiness": "blocked_implementation",
       "blockers": [
-        "source:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
+        "production:partial",
         "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
+        "evidence:no_independent_oracle",
+        "implementation_incomplete"
       ]
     },
     {
@@ -5032,40 +5085,58 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【孫權】——年輕的賢君（標）制衡；sn=115 出牌階段限一次",
+        "conditions": [
+          "In the owner's entered play phase, 制衡 is an optional active skill limited to one committed use per concrete play-phase instance. It is not printed as a locked skill and a new play phase in the same turn is a fresh limit instance.",
+          "Before commit the owner selects at least one card from their own hand or equipment zone; the selection is legal only if at least one such card exists and the read-only offer does not mutate state. Accepting that declaration commits the invocation and charges the phase-scoped counter before the handler.",
+          "The committed handler discards the selected owned cards and draws exactly the same number from the shared deck/recycling path. Physical selection labels and pre-commit attribution stay rule-side, and both the discard and draw records belong to the same committed invocation and source skill 制衡.",
+          "A second use in the same play phase is suppressed. Entering another phase instance resets the phase counter and makes a later use available; missing grant, empty hand and equipment, non-play phase, or an offer stale after the selected cards moved are rejected without committing or charging."
+        ],
         "exceptions": [],
         "notes": [
-          "The complete selected-baseline skill text, version label, applicability and interaction clauses have not been independently frozen."
+          "The production implementation previously declared OncePerTurn by mistake; it now uses OncePerPhase to match the selected wording and the shared phase-instance model."
         ],
         "blockers": []
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete formal production implementation and full-duty evidence cover this reference skill; fixture or SDK examples do not count."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.sun_quan:SunQuan.zhiheng",
+          "sgs.rules.sdk.general:_active_spec",
+          "sgs.rules.sdk.general:_select_active_parameters",
+          "sgs.rules.domain.actions:DiscardSelectedCards",
+          "sgs.rules.domain.actions:DrawCards",
+          "sgs.rules.standard_military.actions:generate_play_actions",
+          "sgs.rules.standard_military.actions:execute_play_action"
+        ],
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_existing_skill_evidence.py::test_zhiheng_full_duty_optional_discard_draw_equals_count_and_phase_limit_matches_source",
+          "tests/test_s0_reference_existing_skill_evidence.py::test_zhiheng_scope_requires_play_phase_grant_and_discardable_card",
+          "tests/test_s0_reference_existing_skill_evidence.py::test_zhiheng_oracle_rejects_counterfactual_mutations",
+          "tests/test_phase_usage_limits.py::test_once_per_phase_active_resets_for_a_repeated_phase_in_the_same_turn"
+        ],
+        "oracle": "A test-local ZhihengObservation oracle checks two real production play-action executions: discarding one hand card (one selected/discarded, one drawn, retained hand plus real deck-top card) and discarding two hand cards plus one equipment card (three selected/discarded, three drawn, equipment cleared). It verifies pure offers, pre-commit attribution, committed/started/completed lifecycle, equally sized discard/draw, actual top cards, phase-only counter, suppression in the same phase, availability in a new phase instance, and clean invariants. Separate production scope checks cover missing grant, no owned cards, wrong phase, stale offer and no side effects; counterfactual mutations exercise each oracle failure code.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/sun_quan.py": "d4412a51faf721e4df33ca77a51a75843b1c453653781460545ff07fbdb04f91",
+            "src/sgs/rules/domain/actions.py": "ac25ca6a5579458f9e2ab91445fe9b385eccda7c6a8f48628be54070b695462b",
+            "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
+            "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
+          },
+          "test_sources": {
+            "tests/test_phase_usage_limits.py": "c02e4f9b506a56a8e4c5e015a1501abd79da6130990f64860f2c21914f145514",
+            "tests/test_s0_reference_existing_skill_evidence.py": "b9ad26ccc115485385d7bb9a509abe27aecc2567ddcfaafab4c8cdb44153fa1e"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "skill:std-general-15:救援",
@@ -6441,21 +6512,28 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=127 群勢力武將【貂蟬】——絕世的舞姬 體力上限 3（標）",
+        "conditions": [
+          "The selected standard/標 Diao Chan general is named 貂蝉, belongs to the Qun faction (群), has maximum health 3, and declares both 离间 and 闭月 without a locked tag on either skill in the selected entry.",
+          "The compiled general identity is standard.diao_chan with ordered skill identities standard.lijian and standard.biyue; the 1V1, national and other printed variants are not merged into this definition."
+        ],
         "exceptions": [],
         "notes": [
-          "The candidate roster is a community summary; faction, health, lord-skill eligibility and complete skill membership still need baseline alignment."
+          "The source metadata is confirmed and 闭月 has complete production evidence. 离间 remains missing, so the general-definition obligation is blocked by implementation."
         ],
         "blockers": []
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "missing",
-        "paths": [],
+        "status": "partial",
+        "paths": [
+          "generals.diao_chan:DiaoChan",
+          "generals.diao_chan:DiaoChan.compile",
+          "generals.diao_chan:BIYUE"
+        ],
         "remaining": [
-          "No complete production reference-general package or source-frozen definition exists for this entry."
+          "Declare and implement 离间 with its male-role Duel use path and evidence before freezing the standard/標 Diao Chan definition."
         ]
       },
       "candidate_reviews": [],
@@ -6463,17 +6541,18 @@
         "full_duty_tests": [],
         "oracle": null,
         "binding": {
-          "production_sources": {},
+          "production_sources": {
+            "generals/diao_chan.py": "fdaa58b48c42bf72e428aa652738893faa1f7f83d619e582da8adf4315f54c10"
+          },
           "test_sources": {}
         }
       },
-      "readiness": "blocked_source",
+      "readiness": "blocked_implementation",
       "blockers": [
-        "source:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
+        "production:partial",
         "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
+        "evidence:no_independent_oracle",
+        "implementation_incomplete"
       ]
     },
     {
@@ -6541,40 +6620,56 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=127 群勢力武將【貂蟬】——絕世的舞姬（標）閉月",
+        "conditions": [
+          "At the start of the owner's own end phase, 闭月 is an optional trigger. The owner may explicitly commit to draw one card or decline; declining records declined and leaves hand/state unchanged and does not consume another use.",
+          "Acceptance records opportunity/started/committed/completed on one invocation and draws exactly one top card through the shared draw path with the source skill and invocation attribution. There is no per-turn or per-phase cap, so each later applicable end phase can invoke it again.",
+          "Another player's end phase, the owner's non-end phase, a dead owner or a revoked/missing grant creates no opportunity and no draw. The skill does not deal damage and leaves state invariants intact."
+        ],
         "exceptions": [],
         "notes": [
-          "The complete selected-baseline skill text, version label, applicability and interaction clauses have not been independently frozen."
+          "Production uses the real PHASE_START window for the owner's end phase and custom provenance with the shared trigger invocation path; existing production-loop tests cover the same path inside run_game."
         ],
         "blockers": []
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete formal production implementation and full-duty evidence cover this reference skill; fixture or SDK examples do not count."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.diao_chan:DiaoChan.biyue",
+          "sgs.rules.sdk.general:_trigger_handler",
+          "sgs.rules.domain.actions:DrawCards",
+          "sgs.rules.standard_military.loop:run_game"
+        ],
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_existing_skill_evidence.py::test_biyue_full_duty_optional_end_phase_draw_matches_source_oracle",
+          "tests/test_s0_reference_existing_skill_evidence.py::test_biyue_only_opens_for_own_end_phase_and_repeats_across_turns",
+          "tests/test_s0_reference_existing_skill_evidence.py::test_biyue_oracle_rejects_counterfactual_mutations",
+          "tests/test_standard_military_diaochan_biyue_rules.py::test_biyue_asks_commits_and_draws_one_at_end_phase_start",
+          "tests/test_standard_military_diaochan_biyue_rules.py::test_biyue_decline_records_declined_and_draws_nothing",
+          "tests/test_standard_military_diaochan_biyue_rules.py::test_biyue_does_not_open_on_another_players_end_phase_start"
+        ],
+        "oracle": "A test-local BiyueObservation oracle checks accepted and declined real end-phase trigger paths: accepted records opportunity/started/committed/completed on one decision-attributed invocation, draws the actual top card and attributes cards_drawn to 闭月; declined records opportunity/started/declined/completed without draw or state change. Separate production scope checks cover own play phase, another player's end phase and repeated invocations in later turns. Counterfactual mutations exercise every oracle failure code.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/diao_chan.py": "fdaa58b48c42bf72e428aa652738893faa1f7f83d619e582da8adf4315f54c10",
+            "src/sgs/rules/domain/actions.py": "ac25ca6a5579458f9e2ab91445fe9b385eccda7c6a8f48628be54070b695462b",
+            "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
+            "src/sgs/rules/standard_military/loop.py": "3ca8695c06916d8bf2767bdbc5b7900e13dab01edfed9a1677d6301f9ae08d46"
+          },
+          "test_sources": {
+            "tests/test_s0_reference_existing_skill_evidence.py": "b9ad26ccc115485385d7bb9a509abe27aecc2567ddcfaafab4c8cdb44153fa1e",
+            "tests/test_standard_military_diaochan_biyue_rules.py": "ae989588e756fd5eb442d632a22ddf9c4107978dac6682496f53f67ad753ed8b"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "mode:eight-player:role-roster",

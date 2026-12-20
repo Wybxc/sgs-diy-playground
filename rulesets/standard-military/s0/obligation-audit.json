@@ -1507,6 +1507,203 @@
         "tests/test_rule_effects.py::test_numeric_modifier_spec_is_an_independently_revocable_rule_effect"
       ],
       "oracle": "A test-local YingziObservation oracle checks three real production draw phases: accepted (opportunity/started/committed/completed, one decision, numeric_modifier applied then revoked, rated count 3 before draw, actual top three cards drawn, count back to 2 after phase.end), declined (opportunity/started/declined/completed, no numeric effect, count and draw 2), and accepted alongside a static SET-0 effect (count and draw remain 0 while the independent +1 effect still applies/revokes correctly). A separate production scope check proves no trigger in non-draw or another player's draw phase and that a later own draw phase offers and commits again. Counterfactual mutations exercise each oracle failure code."
+    },
+    "general:std-general-07": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【甄姬】——薄幸的美人 體力上限 3（標）",
+        "conditions": [
+          "The selected standard/標 Zhen Ji general is named 甄姬, belongs to the Wei faction (魏), has maximum health 3, and declares both 倾国 and 洛神 without a locked tag on either skill in the selected entry.",
+          "The compiled general identity is standard.zhen_ji with ordered skill identities standard.qingguo and standard.luoshen; the other 1V1, national and expansion variants are not merged into this definition."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The source metadata is confirmed and 倾国 has complete production evidence. 洛神 is still missing, so the general-definition obligation remains blocked by implementation."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "generals.zhen_ji:ZhenJi",
+          "generals.zhen_ji:ZhenJi.compile",
+          "generals.zhen_ji:QINGGUO"
+        ],
+        "remaining": [
+          "Declare and implement 洛神 on the standard/標 Zhen Ji definition with judgment/obtain/repeat evidence before freezing the general definition."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "skill:std-general-07:倾国": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【甄姬】——薄幸的美人（標）傾國",
+        "conditions": [
+          "When the owner declares a formal USE or PLAY of 【闪】, the owner may optionally change the physical-card selection standard for that logical 【闪】 to one black hand card. The material restriction is hand-only; black equipment cards are outside this standard/標 wording.",
+          "A converted commitment keeps the logical name 【闪】 and the requested USE or PLAY operation, consumes exactly one owned black hand material, and records source_skill 倾国 with the concrete grant instance and virtual provenance. Red hand cards and already-physical 【闪】 are not converted.",
+          "Proactive conversion is not offered as an unrelated play action: conversion requires a consuming request for 【闪】. A real Slash response, an area-trick response and a formal USE request can consume the converted Evade through CardRequest; declining, lacking a qualifying black hand card or losing the grant leaves normal physical response legality unchanged.",
+          "An actual converted commitment is recorded only at card_committed with a virtual logical card, no physical source_card and the correct operation. It creates no synthetic 倾国 InvocationRecord; the material moves through shared processing/discard paths and terminal/response settlement remains owned by the shared interpreter."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The 1V1 entry at sn=124 allows an equipment-zone material instead; it is a different printed variant and is not merged into this standard/標 obligation."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.zhen_ji:ZhenJi.qingguo",
+          "sgs.rules.sdk.general:_view_provider",
+          "sgs.rules.sdk.registry:RuleBook.virtual_cards_with_context",
+          "sgs.rules.domain.cardplay:CommitCard",
+          "sgs.rules.domain.cardrequest:request_card",
+          "sgs.rules.standard_military.basic:BasicCardRules",
+          "sgs.rules.standard_military.tricks:TrickCardRules",
+          "sgs.rules.standard_military.usage:use_card"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_existing_skill_evidence.py::test_qingguo_full_duty_black_hand_use_play_and_scope_match_source_oracle",
+        "tests/test_s0_reference_existing_skill_evidence.py::test_qingguo_oracle_rejects_counterfactual_mutations",
+        "tests/test_standard_military_response_conversion_rules.py::test_qingguo_converts_black_hand_card_to_an_evade_response",
+        "tests/test_standard_military_response_conversion_rules.py::test_qingguo_leaves_red_cards_and_physical_evades_unchanged",
+        "tests/test_standard_military_response_conversion_rules.py::test_qingguo_converted_evade_answers_archery_area_response",
+        "tests/test_view_as_request_context.py::test_qingguo_does_not_extend_black_hand_requirement_to_equipment",
+        "tests/test_view_as_request_context.py::test_qingguo_supports_formal_use_of_evade_from_black_hand_card"
+      ],
+      "oracle": "A test-local QingguoObservation oracle independently checks four real production scenarios derived from sn=124: a black hand card answering a Slash PLAY as virtual 【闪】 (evaded, logical name/PLAY/material provenance, red hand retained, material discarded, no health loss), a red hand card remaining unconverted (damage taken), a black equipment card remaining unconverted (damage taken, equipment preserved), and a formal USE request committing a black hand card as virtual 【闪】 into processing. It verifies card_committed attribution, one material, source instance, absence of synthetic invocations and clean invariants; counterfactual mutations exercise every oracle failure code."
+    },
+    "general:std-general-15": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【孫權】——年輕的賢君 體力上限 4（標）",
+        "conditions": [
+          "The selected standard/標 Sun Quan general is named 孙权, belongs to the Wu faction (吴), has maximum health 4, and declares 制衡 and the lord skill 救援.",
+          "The compiled general identity is standard.sun_quan with ordered skill identities standard.zhiheng and standard.jiuyuan; 救援's lord-skill applicability is evaluated by the identity-mode setup rather than assumed for every seat."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The source metadata is confirmed and 制衡 has complete production evidence. 救援 remains missing, so the general-definition obligation is blocked by implementation."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "generals.sun_quan:SunQuan",
+          "generals.sun_quan:SunQuan.compile",
+          "generals.sun_quan:ZHIHENG"
+        ],
+        "remaining": [
+          "Declare and implement the lord skill 救援 with identity-mode applicability and recovery evidence before freezing the standard/標 Sun Quan definition."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "skill:std-general-15:制衡": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【孫權】——年輕的賢君（標）制衡；sn=115 出牌階段限一次",
+        "conditions": [
+          "In the owner's entered play phase, 制衡 is an optional active skill limited to one committed use per concrete play-phase instance. It is not printed as a locked skill and a new play phase in the same turn is a fresh limit instance.",
+          "Before commit the owner selects at least one card from their own hand or equipment zone; the selection is legal only if at least one such card exists and the read-only offer does not mutate state. Accepting that declaration commits the invocation and charges the phase-scoped counter before the handler.",
+          "The committed handler discards the selected owned cards and draws exactly the same number from the shared deck/recycling path. Physical selection labels and pre-commit attribution stay rule-side, and both the discard and draw records belong to the same committed invocation and source skill 制衡.",
+          "A second use in the same play phase is suppressed. Entering another phase instance resets the phase counter and makes a later use available; missing grant, empty hand and equipment, non-play phase, or an offer stale after the selected cards moved are rejected without committing or charging."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The production implementation previously declared OncePerTurn by mistake; it now uses OncePerPhase to match the selected wording and the shared phase-instance model."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.sun_quan:SunQuan.zhiheng",
+          "sgs.rules.sdk.general:_active_spec",
+          "sgs.rules.sdk.general:_select_active_parameters",
+          "sgs.rules.domain.actions:DiscardSelectedCards",
+          "sgs.rules.domain.actions:DrawCards",
+          "sgs.rules.standard_military.actions:generate_play_actions",
+          "sgs.rules.standard_military.actions:execute_play_action"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_existing_skill_evidence.py::test_zhiheng_full_duty_optional_discard_draw_equals_count_and_phase_limit_matches_source",
+        "tests/test_s0_reference_existing_skill_evidence.py::test_zhiheng_scope_requires_play_phase_grant_and_discardable_card",
+        "tests/test_s0_reference_existing_skill_evidence.py::test_zhiheng_oracle_rejects_counterfactual_mutations",
+        "tests/test_phase_usage_limits.py::test_once_per_phase_active_resets_for_a_repeated_phase_in_the_same_turn"
+      ],
+      "oracle": "A test-local ZhihengObservation oracle checks two real production play-action executions: discarding one hand card (one selected/discarded, one drawn, retained hand plus real deck-top card) and discarding two hand cards plus one equipment card (three selected/discarded, three drawn, equipment cleared). It verifies pure offers, pre-commit attribution, committed/started/completed lifecycle, equally sized discard/draw, actual top cards, phase-only counter, suppression in the same phase, availability in a new phase instance, and clean invariants. Separate production scope checks cover missing grant, no owned cards, wrong phase, stale offer and no side effects; counterfactual mutations exercise each oracle failure code."
+    },
+    "general:std-general-25": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=127 群勢力武將【貂蟬】——絕世的舞姬 體力上限 3（標）",
+        "conditions": [
+          "The selected standard/標 Diao Chan general is named 貂蝉, belongs to the Qun faction (群), has maximum health 3, and declares both 离间 and 闭月 without a locked tag on either skill in the selected entry.",
+          "The compiled general identity is standard.diao_chan with ordered skill identities standard.lijian and standard.biyue; the 1V1, national and other printed variants are not merged into this definition."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The source metadata is confirmed and 闭月 has complete production evidence. 离间 remains missing, so the general-definition obligation is blocked by implementation."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "generals.diao_chan:DiaoChan",
+          "generals.diao_chan:DiaoChan.compile",
+          "generals.diao_chan:BIYUE"
+        ],
+        "remaining": [
+          "Declare and implement 离间 with its male-role Duel use path and evidence before freezing the standard/標 Diao Chan definition."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "skill:std-general-25:闭月": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=127 群勢力武將【貂蟬】——絕世的舞姬（標）閉月",
+        "conditions": [
+          "At the start of the owner's own end phase, 闭月 is an optional trigger. The owner may explicitly commit to draw one card or decline; declining records declined and leaves hand/state unchanged and does not consume another use.",
+          "Acceptance records opportunity/started/committed/completed on one invocation and draws exactly one top card through the shared draw path with the source skill and invocation attribution. There is no per-turn or per-phase cap, so each later applicable end phase can invoke it again.",
+          "Another player's end phase, the owner's non-end phase, a dead owner or a revoked/missing grant creates no opportunity and no draw. The skill does not deal damage and leaves state invariants intact."
+        ],
+        "exceptions": [],
+        "notes": [
+          "Production uses the real PHASE_START window for the owner's end phase and custom provenance with the shared trigger invocation path; existing production-loop tests cover the same path inside run_game."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.diao_chan:DiaoChan.biyue",
+          "sgs.rules.sdk.general:_trigger_handler",
+          "sgs.rules.domain.actions:DrawCards",
+          "sgs.rules.standard_military.loop:run_game"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_existing_skill_evidence.py::test_biyue_full_duty_optional_end_phase_draw_matches_source_oracle",
+        "tests/test_s0_reference_existing_skill_evidence.py::test_biyue_only_opens_for_own_end_phase_and_repeats_across_turns",
+        "tests/test_s0_reference_existing_skill_evidence.py::test_biyue_oracle_rejects_counterfactual_mutations",
+        "tests/test_standard_military_diaochan_biyue_rules.py::test_biyue_asks_commits_and_draws_one_at_end_phase_start",
+        "tests/test_standard_military_diaochan_biyue_rules.py::test_biyue_decline_records_declined_and_draws_nothing",
+        "tests/test_standard_military_diaochan_biyue_rules.py::test_biyue_does_not_open_on_another_players_end_phase_start"
+      ],
+      "oracle": "A test-local BiyueObservation oracle checks accepted and declined real end-phase trigger paths: accepted records opportunity/started/committed/completed on one decision-attributed invocation, draws the actual top card and attributes cards_drawn to 闭月; declined records opportunity/started/declined/completed without draw or state change. Separate production scope checks cover own play phase, another player's end phase and repeated invocations in later turns. Counterfactual mutations exercise every oracle failure code."
     }
   }
 }

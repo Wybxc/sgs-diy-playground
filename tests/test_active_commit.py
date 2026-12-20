@@ -22,6 +22,7 @@ from sgs.rules.authoring import (
 from sgs.rules.fixture.constants import EVADE, INSIGHT, MEND, STRIKE, ZHIHENG
 from sgs.rules.fixture.rules import UseActive, execute_action, generate_actions
 from sgs.rules.sdk import (
+    ONCE_PER_PHASE_COUNTER,
     ONCE_PER_TURN_COUNTER,
     ContentError,
     ContentRegistry,
@@ -89,7 +90,7 @@ def test_zhiheng_params_from_hand_and_equipment_are_accepted_before_commit() -> 
     assert state.cards_in(DISCARD) == (1, 3, 4)
     assert state.cards_in(HAND) == (2, 5, 6, 7)
     assert state.cards_in(EQUIPMENT) == ()
-    assert runtime.counter(P1, offer.instance, ONCE_PER_TURN_COUNTER) == 1
+    assert runtime.counter(P1, offer.instance, ONCE_PER_PHASE_COUNTER) == 1
 
     records = list(recorder.records)
     decision = next(record for record in records if isinstance(record, DecisionRecord))
@@ -106,7 +107,7 @@ def test_zhiheng_params_from_hand_and_equipment_are_accepted_before_commit() -> 
         record
         for record in records
         if isinstance(record, StateRecord)
-        and record.reason == f"set counter {ONCE_PER_TURN_COUNTER}"
+        and record.reason == f"set counter {ONCE_PER_PHASE_COUNTER}"
     )
     assert counter_charge.invocation_id is None
     assert decision.seq < counter_charge.seq < committed.seq < started.seq
@@ -149,7 +150,7 @@ def test_zhiheng_offers_and_commits_with_only_equipment_available() -> None:
     assert runtime.state.cards_in(EQUIPMENT) == ()
     assert runtime.state.cards_in(DISCARD) == (4,)
     assert len(runtime.state.hand(P1)) == 1
-    assert runtime.counter(P1, offers[0].instance, ONCE_PER_TURN_COUNTER) == 1
+    assert runtime.counter(P1, offers[0].instance, ONCE_PER_PHASE_COUNTER) == 1
     stages = [record for record in recorder.records if isinstance(record, InvocationRecord)]
     assert [record.status for record in stages] == ["committed", "started", "completed"]
 

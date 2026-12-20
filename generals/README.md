@@ -58,13 +58,13 @@ class Example(General):
 | --- | --- | --- | --- |
 | `GuanYu`／`guan_yu.py` | 关羽「武圣」 | `@view_as` 同步 `(self: BoundPlayer, use)`：普通主动提案限于出牌阶段，把手牌或装备区红色非【杀】实体牌视为【杀】使用；正式响应或其他牌强制的回合外使用结合 `view_as_context` 处理，运行时附加来源技能与授予实例 | 官方完整牌名/版本范围；仅只读 provider，不自行行动 |
 | `ZhangFei`／`zhang_fei.py` | 张飞「咆哮」 | `SkillTag.LOCKED` 静态 `@modifier` 返回冻结 `ModifierSpec`，令拥有者使用【杀】无次数限制，不改变【酒】或其他牌的限制 | 其他版本与未来非锁定技失效交互 |
-| `SunQuan`／`sun_quan.py` | 孙权「制衡」「救援」 | 单一 `@active`：出牌阶段限一次；提交前从手牌/装备区选至少一张，接受后扣次数并记 `committed`，handler 以 `discard_selected` 弃置、摸等量并记录使用 | 「救援」；非官方交互，不是完整官方文本或历史时序冻结 |
+| `SunQuan`／`sun_quan.py` | 孙权「制衡」「救援」 | 单一 `@active`：出牌阶段限一次（`OncePerPhase()`，按具体阶段实例）；提交前从手牌/装备区选至少一张，接受后扣次数并记 `committed`，handler 以 `discard_selected` 弃置、摸等量并自动归因 | 「救援」；标准/標〖制衡〗已有 `ready_for_freeze` 证据，武将定义仍待补技能 |
 | `XiahouDun`／`xia_hou_dun.py` | 夏侯惇「刚烈」 | `@trigger` 接收 `DAMAGE_AFTER.where(...)`：只有仍存活、为本次伤害目标且来源存在、伤害大于0的实际拥有者获得机会；进入后 `(self: BoundPlayer, event: Damage)` 以 `await self.invoke(...)` 显式询问并提交/拒绝，惰性判定、非红桃来源在弃两张手牌或受1点伤害中择优；仅手牌≥2时可弃牌 | 装备区弃牌、普通确认不等于提交、无自动扣次/正式时机与收益 |
 | `HuangGai`／`huang_gai.py` | 黄盖「苦肉」 | 单一无参数 `@active`：出牌阶段可反复选择，无次数限制；框架写 `committed`→`started` 后失去 1 点体力（非伤害），濒死获救后在同次发动继续摸两张，确认死亡则停止 | 标准/標条款与生产正反例已建立 `ready_for_freeze` 证据；其他修订版本不合并 |
 | `ZhouYu`／`zhou_yu.py` | 周瑜「英姿」「反间」 | 「英姿」在摸牌阶段开始可选应用仅本阶段有效的临时 `draw_count +1` 数值 RuleEffect，阶段末撤销，仍服从改为 0；「反间」出牌阶段限一次，目标选花色及周瑜的一张隐藏手牌，展示后由目标获得，进入其手牌后花色不同则周瑜造成 1 点普通伤害，支持拒绝不扣次与阶段实例重置 | 外部花色改写〖红颜〗等未来修正；其他版本及正式覆盖 |
-| `ZhenJi`／`zhen_ji.py` | 甄姬「倾国」 | `@view_as` 对正式使用或打出【闪】的请求，把标准/標版本限定的黑色手牌视为【闪】，经共享 `CardRequest` 进入生产响应窗口；装备区黑色牌不参与该版本转化 | 「洛神」与完整官方时机/牌名范围 |
+| `ZhenJi`／`zhen_ji.py` | 甄姬「倾国」 | `@view_as` 对正式使用或打出【闪】的请求，把标准/標版本限定的黑色手牌视为【闪】，经共享 `CardRequest` 进入生产响应窗口；装备区黑色牌不参与该版本转化 | 「洛神」；标准/標〖倾国〗已有 `ready_for_freeze` 证据，武将定义仍待补技能 |
 | `HuaTuo`／`hua_tuo.py` | 华佗「急救」「青囊」 | 「急救」以 `@view_as` 在拥有者非当前回合角色时（`BoundPlayer.is_current_player()` 为假）把手牌或装备区红色且非【桃】的实体牌视为【桃】用于 `USE`，经共享 `CardRequest` 参与生产濒死救援；「青囊」以 `@active` 在出牌阶段限一次，经 `SelectOwnCards` 预选一张手牌、`discard_selected` 支付弃牌后从 `BoundPlayer.players` 枚举存活受伤角色，并以绑定恢复行动择一回复 1 点体力（单目标自动执行） | 回合外完整时机、正史/界修订与完整青囊时机 |
-| `DiaoChan`／`diao_chan.py` | 貂蝉「闭月」 | `@trigger(PHASE_START.where(...))` 仅在拥有者自己的结束阶段 `phase.start` 事件获得机会（机会前资格过滤其他角色阶段），以 `self.invoke` 显式询问并提交/拒绝，接受后摸一张牌；发动与效果由自动 Invocation 和实际领域记录归因，无需手工写使用日志 | 「离间」、其他结束阶段时机/技能与正式规则文本 |
+| `DiaoChan`／`diao_chan.py` | 貂蝉「闭月」 | `@trigger(PHASE_START.where(...))` 仅在拥有者自己的结束阶段 `phase.start` 事件获得机会（机会前资格过滤其他角色阶段），以 `self.invoke` 显式询问并提交/拒绝，接受后摸一张牌；发动与效果由自动 Invocation 和实际领域记录归因，无需手工写使用日志 | 「离间」；标准/標〖闭月〗已有 `ready_for_freeze` 证据，武将定义仍待补技能 |
 | `LvBu`／`lv_bu.py` | 吕布「无双」 | 单一锁定技 `@modifier` 返回两个 `ModifierOp.ADD +1` 的冻结修正：`slash_evade_count` 使拥有者使用的生产【杀】要求目标连续成功使用多张【闪】；`duel_slash_count` 使与拥有者决斗的角色每次需连续打出多张【杀】。共享查询计算后，【杀】在首目标效果前为全目标冻结要求，【决斗】在无懈窗口前冻结双方要求，中途失去授予不重写已生效要求 | 同名无双授予的叠加口径待历史来源裁定；其他技能、转化响应与正式规则文本未冻结 |
 | `ZhaoYun`／`zhao_yun.py` | 赵云「龙胆」 | `@view_as` 在主动或受限请求上下文中把【闪】视为普通【杀】使用，并把实体【杀】/【火杀】/【雷杀】视为【闪】打出；复用共享 `SlashCardRule`、`CardRequest` 与 `CommitCard` 归因 | 其他技能、跨版本措辞与正式规则文本 |
 

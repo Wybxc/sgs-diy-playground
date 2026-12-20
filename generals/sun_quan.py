@@ -7,7 +7,7 @@ from sgs.rules.domain import BoundPlayer
 from sgs.rules.sdk import (
     CardZone,
     General,
-    OncePerTurn,
+    OncePerPhase,
     SelectedCards,
     SelectOwnCards,
     Skill,
@@ -34,7 +34,7 @@ class SunQuan(General):
             key="discard",
             options_prompt="制衡：请选择要弃置的牌",
         ),
-        limit=OncePerTurn(),
+        limit=OncePerPhase(),
     )
     async def zhiheng(self: BoundPlayer, selected: SelectedCards) -> None:
         # Selection is accepted, the limit is charged, and this handler was

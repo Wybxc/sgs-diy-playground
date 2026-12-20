@@ -38,11 +38,14 @@ READY_IDS = {
     "skill:std-general-09:武圣",
     "skill:std-general-10:咆哮",
     "skill:std-general-12:龙胆",
+    "skill:std-general-07:倾国",
+    "skill:std-general-15:制衡",
     "skill:std-general-18:苦肉",
     "skill:std-general-19:反间",
     "skill:std-general-19:英姿",
     "skill:std-general-23:急救",
     "skill:std-general-23:青囊",
+    "skill:std-general-25:闭月",
     "timing:attribute-and-linked-chain",
     "timing:draw-and-deck-recycle",
 }
@@ -82,6 +85,7 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
     assert len({entry["obligation_id"] for entry in entries}) == 130
     assert sum(group["total"] for group in report["by_group"].values()) == 130
     assert set(report["summary"]["readiness"]) == {
+        "blocked_implementation",
         "blocked_source",
         "ready_for_freeze",
     }
@@ -156,6 +160,8 @@ def test_reference_general_evidence_binds_root_package_sources() -> None:
         ("skill:std-general-12:龙胆", "generals/zhao_yun.py"),
         ("general:std-general-18", "generals/huang_gai.py"),
         ("skill:std-general-18:苦肉", "generals/huang_gai.py"),
+        ("skill:std-general-07:倾国", "generals/zhen_ji.py"),
+        ("skill:std-general-15:制衡", "generals/sun_quan.py"),
         ("general:std-general-19", "generals/zhou_yu.py"),
         ("skill:std-general-19:反间", "generals/zhou_yu.py"),
         ("skill:std-general-19:英姿", "generals/zhou_yu.py"),
@@ -163,6 +169,7 @@ def test_reference_general_evidence_binds_root_package_sources() -> None:
         ("skill:std-general-23:急救", "generals/hua_tuo.py"),
         ("skill:std-general-23:青囊", "generals/hua_tuo.py"),
         ("general:std-general-24", "generals/lv_bu.py"),
+        ("skill:std-general-25:闭月", "generals/diao_chan.py"),
     ):
         entry = by_id[obligation_id]
         assert entry["readiness"] == "ready_for_freeze"

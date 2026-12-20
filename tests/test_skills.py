@@ -17,7 +17,6 @@ from sgs.rules.fixture.constants import (
     PAOXIAO,
     STRIKE,
     STRIKE_COUNT,
-    TURN_USED,
     UNLIMITED_STRIKES,
     WUSHENG,
     ZHIHENG,
@@ -32,6 +31,7 @@ from sgs.rules.fixture.rules import (
     strike_limit,
 )
 from sgs.rules.sdk.registry import RuleBook
+from sgs.rules.sdk.types import ONCE_PER_PHASE_COUNTER
 from sgs.strategy.policies import DemoPolicy
 from tests.helpers import ScriptedPolicy, build_runtime, drive, enter_play
 
@@ -170,7 +170,7 @@ def test_paoxiao_allows_repeated_slashes_and_losing_the_skill_removes_that_modif
 # -- 制衡 -----------------------------------------------------------------
 
 
-def test_zhiheng_once_per_turn_discards_any_chosen_subset_then_draws_the_same_count() -> None:
+def test_zhiheng_once_per_phase_discards_any_chosen_subset_then_draws_the_same_count() -> None:
     cards = (
         card(1, STRIKE, "spade", 7),
         card(2, EVADE, "heart", 2),
@@ -211,7 +211,7 @@ def test_zhiheng_once_per_turn_discards_any_chosen_subset_then_draws_the_same_co
     assert state.cards_in(DISCARD) == (1, 3)
     assert state.hand(P1) == (2, 4, 5)
     instance = offer.instance
-    assert runtime.counter(P1, instance, TURN_USED) == 1
+    assert runtime.counter(P1, instance, ONCE_PER_PHASE_COUNTER) == 1
     assert not [
         option
         for option in generate_actions(runtime, rules, P1)
@@ -234,8 +234,8 @@ def test_zhiheng_once_per_turn_discards_any_chosen_subset_then_draws_the_same_co
         drive(runtime, execute_action(runtime, rules, P1, offer))
     assert state.snapshot() == before
 
-    reset_turn_state(runtime, rules, P1)
-    assert runtime.counter(P1, instance, TURN_USED) == 0
+    runtime.set_phase_context(1, P1, "play")
+    assert runtime.counter(P1, instance, ONCE_PER_PHASE_COUNTER) == 0
     assert [
         option
         for option in generate_actions(runtime, rules, P1)
