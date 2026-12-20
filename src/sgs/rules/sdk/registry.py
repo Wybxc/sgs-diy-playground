@@ -6,6 +6,7 @@ from sgs.contracts.ids import PlayerId, SkillId
 from sgs.engine.events import GameEvent, TriggerInvocation
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
 from sgs.rules.domain.cardplay import ViewAsContext
+from sgs.rules.domain.recoveryquery import RecoveryContribution, RecoveryQuery
 from sgs.rules.domain.responsequery import ResponseContribution, ResponseQuery
 
 from .content import ContentBundle
@@ -273,6 +274,35 @@ class RuleBook:
                                 f"#response_rule:{rule_index}"
                             ),
                             op=spec.op,
+                            layer=spec.layer,
+                            priority=spec.priority,
+                            seat=player.seat,
+                            instance=grant.instance,
+                            reason=spec.reason or str(grant.skill),
+                        )
+                    )
+        return tuple(contributions)
+
+    def recovery_contributions(
+        self, state: GameState, query: RecoveryQuery
+    ) -> tuple[RecoveryContribution, ...]:
+        """Evaluate pure per-grant recovery corrections over public facts."""
+
+        contributions: list[RecoveryContribution] = []
+        players = tuple(sorted(state.players.values(), key=lambda item: item.seat))
+        for player in players:
+            for grant in player.skills:
+                definition = self.definition(grant.skill)
+                for rule_index, spec in enumerate(definition.recovery_rules):
+                    if not spec.when(state, player.id, grant.instance, query):
+                        continue
+                    contributions.append(
+                        RecoveryContribution(
+                            source=(
+                                f"skill:{grant.skill}#instance:{grant.instance}"
+                                f"#recovery_rule:{rule_index}"
+                            ),
+                            bonus=spec.bonus,
                             layer=spec.layer,
                             priority=spec.priority,
                             seat=player.seat,

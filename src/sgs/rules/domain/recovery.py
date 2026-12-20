@@ -10,6 +10,8 @@ from sgs.engine.state import ZoneKind, ZoneRef
 
 from .context_profiles import settlement_is_closed
 from .errors import RuleViolation
+from .recoveryquery import RecoveryQuery
+from .responsequery import PublicActorState, ResponsePurpose
 
 if TYPE_CHECKING:
     from .context import RuleContext
@@ -56,6 +58,8 @@ async def recover_health(
     reason: str,
     source_skill: SkillId | None = None,
     actor: PlayerId | None = None,
+    card_name: str | None = None,
+    purpose: ResponsePurpose | None = None,
 ) -> RecoveryOutcome:
     """Recover up to ``amount`` health without exceeding the target's maximum.
 
@@ -63,11 +67,29 @@ async def recover_health(
     It does not itself decide whether dying, a card, or a skill may call it.
     """
 
+    engine = ctx._engine
+    state = engine.state
+    if card_name is not None and actor is not None:
+        user = state.players.get(actor)
+        recipient = state.players.get(target)
+        if user is not None and recipient is not None:
+            query = RecoveryQuery(
+                user=PublicActorState(user.id, user.health, user.max_health, user.alive),
+                target=PublicActorState(
+                    recipient.id,
+                    recipient.health,
+                    recipient.max_health,
+                    recipient.alive,
+                ),
+                card_name=card_name,
+                user_faction=user.faction,
+                purpose=purpose,
+            )
+            amount = ctx.queries.recovery_amount(query, base=amount).amount
     validate_recovery(ctx, target, amount)
     if not isinstance(reason, str) or not reason.strip():
         msg = "recovery needs a non-empty visible reason"
         raise RuleViolation(msg)
-    engine = ctx._engine
     with ctx._resolution_ledger().frame("recovery"):
         before = engine.state.players[target].health
         maximum = engine.state.players[target].max_health
@@ -149,6 +171,7 @@ async def use_mend(
                 reason="【桃】回复体力",
                 source_skill=ctx._bound_source_skill(),
                 actor=user,
+                card_name="桃",
             )
         else:
             # Preserve the fixture's observable no-op for a degenerate direct

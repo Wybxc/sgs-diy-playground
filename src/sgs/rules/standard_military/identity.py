@@ -47,6 +47,7 @@ from sgs.rules.identity import (
     validate_role_assignment,
     victory,
 )
+from sgs.rules.sdk.types import SkillTag
 
 from .capabilities import resolve_equipment_loss
 
@@ -318,6 +319,19 @@ async def setup_identity_game(
     role_reason = "standard_military.identity/setup assign roles"
     for player in players:
         await runtime.set_role_effect(player.id, roster[player.id].value, reason=role_reason)
+    definition_of = getattr(runtime.triggers, "definition", None)
+    if callable(definition_of):
+        for player in players:
+            if roster[player.id] is Role.LORD:
+                continue
+            for grant in tuple(player.skills):
+                definition = definition_of(grant.skill)
+                if SkillTag.LORD in definition.tags:
+                    await runtime.revoke_skill_effect(
+                        player.id,
+                        grant.instance,
+                        reason="identity setup: non-lord does not own printed lord skill",
+                    )
     bonus = STANDARD_EIGHT_PLAYER_IDENTITY.lord_max_health_bonus
     if bonus:
         bonus_reason = "standard_military.identity/setup lord health bonus"

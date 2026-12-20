@@ -159,6 +159,8 @@ async def resolve_basic_dying(
                                 1,
                                 reason="standard_military.basic/dying rescue recovery",
                                 actor=rescuer,
+                                card_name=PEACH,
+                                purpose=ResponsePurpose.DYING_RESCUE,
                             )
                     rescues.append(
                         DyingRescue(

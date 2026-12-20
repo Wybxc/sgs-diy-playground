@@ -128,6 +128,27 @@
         "A policy must not see the hidden suit/card ID; a declined activation consumes no usage, and a suit comparison made before transfer would differ from the source's post-hand-entry check."
       ]
     },
+    "interp.rescue-recovery": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126 吳勢力武將【孫權】...（標）救援；sn=113「主公技」标签定义",
+          "claim": "救援 is a printed lord skill: another Wu-faction character using a Peach on the lord recovers one additional health; a non-lord does not own the printed general-card lord skill at setup, while an independently acquired lord skill follows its own grant."
+        }
+      ],
+      "exceptions": [
+        "The clause does not increase recovery when the Peach user is the lord themself, another faction, or the owner no longer holds the granted skill."
+      ],
+      "cross_checks": [
+        "Cross-read the exact recovery wording against sn=113 lord-skill ownership and the production dying card-use path; checked that the real Peach is still consumed and the lord survives at the actual bounded recovery."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A Wu rescuer's Peach on the Sun Quan lord changes recovery from 1 to 2, while a Wei rescuer or a Sun Quan without the grant recovers only 1; identity setup removes the printed lord skill from non-lord seats."
+      ]
+    },
     "interp.judgment-card-retention": {
       "status": "confirmed",
       "basis": [
@@ -1874,23 +1895,26 @@
         ],
         "exceptions": [],
         "notes": [
-          "The source metadata is confirmed and 制衡 has complete production evidence. 救援 remains missing, so the general-definition obligation is blocked by implementation."
+          "The source metadata is confirmed and both 制衡 and the printed lord skill 救援 have complete production evidence."
         ]
       },
       "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "generals.sun_quan:SunQuan",
           "generals.sun_quan:SunQuan.compile",
-          "generals.sun_quan:ZHIHENG"
+          "generals.sun_quan:ZHIHENG",
+          "generals.sun_quan:JIUYUAN",
+          "sgs.rules.standard_military.identity:setup_identity_game"
         ],
-        "remaining": [
-          "Declare and implement the lord skill 救援 with identity-mode applicability and recovery evidence before freezing the standard/標 Sun Quan definition."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_reference_jiuyuan_evidence.py::test_jiuyuan_full_duty_wu_peach_on_lord_recovers_two_matches_source_oracle",
+        "tests/test_s0_reference_jiuyuan_evidence.py::test_production_identity_setup_keeps_printed_lord_skill_only_on_lord"
+      ],
+      "oracle": "Independent source checks verify the compiled Sun Quan identity (name, Wu faction, health 4, ordered 制衡/救援), real production identity setup retains the printed lord skill only on the lord, and a JiuyuanObservation oracle checks recovery amount 2 for another Wu rescuer versus 1 for non-Wu or no grant; counterfactual amount/health/card/survival mutations are rejected."
     },
     "skill:std-general-15:制衡": {
       "interpretation_refs": ["interp.phase-and-draw-quota"],
@@ -1929,6 +1953,42 @@
         "tests/test_phase_usage_limits.py::test_once_per_phase_active_resets_for_a_repeated_phase_in_the_same_turn"
       ],
       "oracle": "A test-local ZhihengObservation oracle checks two real production play-action executions: discarding one hand card (one selected/discarded, one drawn, retained hand plus real deck-top card) and discarding two hand cards plus one equipment card (three selected/discarded, three drawn, equipment cleared). It verifies pure offers, pre-commit attribution, committed/started/completed lifecycle, equally sized discard/draw, actual top cards, phase-only counter, suppression in the same phase, availability in a new phase instance, and clean invariants. Separate production scope checks cover missing grant, no owned cards, wrong phase, stale offer and no side effects; counterfactual mutations exercise each oracle failure code."
+    },
+    "skill:std-general-15:救援": {
+      "interpretation_refs": ["interp.rescue-recovery"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【孫權】——年輕的賢君（標）救援；sn=113「主公技」",
+        "conditions": [
+          "救援 is a printed lord skill with canonical identity standard.jiuyuan; identity setup grants it to the lord seat and removes that printed lord skill from non-lord initial grants.",
+          "When another living Wu-faction character uses a real physical 桃 to rescue the owner during dying, the recovery amount is increased from 1 to 2 before bounded healing, the 桃 is still consumed normally, and the owner survives with the actual recovered amount attributed to the rescue path.",
+          "The increase does not apply when the Peach user is from another faction, is the owner themself, or the owner does not hold the granted skill; ordinary non-Peach recovery is unaffected."
+        ],
+        "exceptions": [],
+        "notes": [
+          "This evidence covers the selected standard/標 Sun Quan entry at sn=126 and the printed lord-skill ownership rule at sn=113; other Sun Quan variants are excluded."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.sun_quan:SunQuan.jiuyuan",
+          "generals.sun_quan:JIUYUAN",
+          "sgs.rules.sdk.general:_recovery_rule_provider",
+          "sgs.rules.sdk.registry:RuleBook.recovery_contributions",
+          "sgs.rules.domain.rulequery:RuleQuery.recovery_amount",
+          "sgs.rules.domain.recovery:recover_health",
+          "sgs.rules.standard_military.dying:resolve_basic_dying",
+          "sgs.rules.standard_military.identity:setup_identity_game"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_jiuyuan_evidence.py::test_jiuyuan_full_duty_wu_peach_on_lord_recovers_two_matches_source_oracle",
+        "tests/test_s0_reference_jiuyuan_evidence.py::test_production_identity_setup_keeps_printed_lord_skill_only_on_lord"
+      ],
+      "oracle": "A test-local JiuyuanObservation oracle independently checks production dying rescue across another Wu rescuer (recovered 2 of requested 2), a non-Wu rescuer (recovered 1 of requested 1), and a target without the grant (recovered 1 of 1), including real Peach consumption and survival; counterfactual requested/recovered/health/card/survival mutations are rejected. Production identity setup independently verifies only the lord seat retains the printed lord skill."
     },
     "general:std-general-25": {
       "interpretation_refs": ["interp.reference-metadata"],

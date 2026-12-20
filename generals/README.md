@@ -58,7 +58,7 @@ class Example(General):
 | --- | --- | --- | --- |
 | `GuanYu`／`guan_yu.py` | 关羽「武圣」 | `@view_as` 同步 `(self: BoundPlayer, use)`：普通主动提案限于出牌阶段，把手牌或装备区红色非【杀】实体牌视为【杀】使用；正式响应或其他牌强制的回合外使用结合 `view_as_context` 处理，运行时附加来源技能与授予实例 | 官方完整牌名/版本范围；仅只读 provider，不自行行动 |
 | `ZhangFei`／`zhang_fei.py` | 张飞「咆哮」 | `SkillTag.LOCKED` 静态 `@modifier` 返回冻结 `ModifierSpec`，令拥有者使用【杀】无次数限制，不改变【酒】或其他牌的限制 | 其他版本与未来非锁定技失效交互 |
-| `SunQuan`／`sun_quan.py` | 孙权「制衡」「救援」 | 单一 `@active`：出牌阶段限一次（`OncePerPhase()`，按具体阶段实例）；提交前从手牌/装备区选至少一张，接受后扣次数并记 `committed`，handler 以 `discard_selected` 弃置、摸等量并自动归因 | 「救援」；标准/標〖制衡〗已有 `ready_for_freeze` 证据，武将定义仍待补技能 |
+| `SunQuan`／`sun_quan.py` | 孙权「制衡」「救援」 | 「制衡」为 `@active`：出牌阶段限一次（`OncePerPhase()`，按具体阶段实例），提交前从手牌/装备区选至少一张，接受后扣次数并记 `committed`，handler 以 `discard_selected` 弃置、摸等量并自动归因；「救援」以 `@recovery_rule` 对另一吴势力角色用【桃】救援主公的回复量 +1，真实身份初始化仅主公保留该印制主公技 | 其他版本与正式覆盖 |
 | `XiahouDun`／`xia_hou_dun.py` | 夏侯惇「刚烈」 | `@trigger` 接收 `DAMAGE_AFTER.where(...)`：仍存活、为本次伤害目标且实际伤害大于0的拥有者获得机会（无来源伤害仍可判定）；进入后 `(self: BoundPlayer, event: Damage)` 以 `await self.invoke(...)` 显式询问并提交/拒绝，惰性判定；非红桃时由存活来源在弃两张手牌或受1点伤害中择优，无来源跳过该步，来源不足两张手牌时只能承受伤害 | 标准/標武将定义与〖刚烈〗已有 `ready_for_freeze` 证据；其他版本与正式覆盖未冻结 |
 | `HuangGai`／`huang_gai.py` | 黄盖「苦肉」 | 单一无参数 `@active`：出牌阶段可反复选择，无次数限制；框架写 `committed`→`started` 后失去 1 点体力（非伤害），濒死获救后在同次发动继续摸两张，确认死亡则停止 | 标准/標条款与生产正反例已建立 `ready_for_freeze` 证据；其他修订版本不合并 |
 | `ZhouYu`／`zhou_yu.py` | 周瑜「英姿」「反间」 | 「英姿」在摸牌阶段开始可选应用仅本阶段有效的临时 `draw_count +1` 数值 RuleEffect，阶段末撤销，仍服从改为 0；「反间」出牌阶段限一次，目标选花色及周瑜的一张隐藏手牌，展示后由目标获得，进入其手牌后花色不同则周瑜造成 1 点普通伤害，支持拒绝不扣次与阶段实例重置 | 外部花色改写〖红颜〗等未来修正；其他版本及正式覆盖 |

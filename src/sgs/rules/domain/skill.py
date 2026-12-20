@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     from .player import BoundPlayer
     from .readviews import ReadOnlyCardUseView, ReadOnlyResolutionView
     from .recovery import RecoveryOutcome
+    from .responsequery import ResponsePurpose
 
 
 class SkillContext(RuleContext):
@@ -313,6 +314,8 @@ class SkillContext(RuleContext):
         reason: str,
         actor: PlayerId | None = None,
         source_skill: SkillId | None = None,
+        card_name: str | None = None,
+        purpose: ResponsePurpose | None = None,
     ) -> BoundAction[RecoveryOutcome]:
         self._ensure_open()
         from .actions import RecoverHealth
@@ -323,6 +326,8 @@ class SkillContext(RuleContext):
             reason=reason,
             actor=actor,
             source_skill=source_skill,
+            card_name=card_name,
+            purpose=purpose,
         ).bind(self)
 
     async def confirm(

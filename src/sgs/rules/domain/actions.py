@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from .context import RuleContext
     from .damage import DamageOutcome
     from .recovery import RecoveryOutcome
+    from .responsequery import ResponsePurpose
 
 
 def _require_context(ctx: RuleContext | None) -> RuleContext:
@@ -538,6 +539,8 @@ class RecoverHealth(Action["RecoveryOutcome"]):
     reason: str
     actor: PlayerId | None = None
     source_skill: SkillId | None = None
+    card_name: str | None = None
+    purpose: ResponsePurpose | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.reason, str) or not self.reason.strip():
@@ -574,6 +577,8 @@ class RecoverHealth(Action["RecoveryOutcome"]):
             reason=self.reason,
             source_skill=self._effective_skill(ctx),
             actor=self.actor,
+            card_name=self.card_name,
+            purpose=self.purpose,
         )
 
 

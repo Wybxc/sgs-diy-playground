@@ -50,6 +50,7 @@ from sgs.rules.domain.damage import typed_window
 from sgs.rules.domain.errors import RuleViolation
 from sgs.rules.domain.patterns import EventPattern
 from sgs.rules.domain.player import BoundPlayer, PlayerRef
+from sgs.rules.domain.recoveryquery import RecoveryQuery
 from sgs.rules.domain.responsequery import ResponseQuery, ResponseRuleOp
 from sgs.rules.domain.selection import SelectionSpec, resolve_selection, selection_available
 from sgs.rules.domain.skill import ReadOnlySkillContext, SkillContext
@@ -67,6 +68,8 @@ from .types import (
     OncePerGame,
     OncePerPhase,
     OncePerTurn,
+    RecoveryRuleProvider,
+    RecoveryRuleSpec,
     ResponseRuleProvider,
     ResponseRuleSpec,
     SelectedCards,
@@ -100,6 +103,7 @@ class _Capability:
     activation: TriggerActivation = TriggerActivation.OPTIONAL
     layer: int = 0
     response_op: ResponseRuleOp | None = None
+    recovery_bonus: int = 0
     reason: str = ""
 
 
@@ -382,6 +386,60 @@ def response_rule(
     return decorate
 
 
+def _recovery_rule_capability(
+    stable_id: SkillId | None,
+    name: str,
+    *,
+    layer: int,
+    priority: int,
+    bonus: int,
+    reason: str,
+) -> _Capability:
+    for label, value in (("layer", layer), ("priority", priority), ("bonus", bonus)):
+        if isinstance(value, bool) or not isinstance(value, int):
+            msg = f"recovery rule {name}: {label} must be an integer"
+            raise ContentError(msg)
+    if not isinstance(reason, str):
+        msg = f"recovery rule {name}: reason must be a string"
+        raise ContentError(msg)
+    return _Capability(
+        "recovery_rule",
+        stable_id,
+        name,
+        priority=priority,
+        layer=layer,
+        recovery_bonus=bonus,
+        reason=reason,
+    )
+
+
+def recovery_rule(
+    skill_id: str | SkillId,
+    display_name: str,
+    *,
+    layer: int = 0,
+    priority: int = 0,
+    bonus: int = 0,
+    reason: str = "",
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """Declare a pure conditional additive correction to recovery."""
+
+    stable_id, name = _skill_identity(skill_id, display_name)
+    capability = _recovery_rule_capability(
+        stable_id,
+        name,
+        layer=layer,
+        priority=priority,
+        bonus=bonus,
+        reason=reason,
+    )
+
+    def decorate(method: Callable[..., Any]) -> Callable[..., Any]:
+        return _tag(method, capability)
+
+    return decorate
+
+
 class Skill:
     """A named, documented author object that owns any number of capabilities.
 
@@ -524,6 +582,28 @@ class Skill:
             layer=layer,
             priority=priority,
             effect=effect,
+            reason=reason,
+        )
+
+        def decorate(raw: Callable[..., Any]) -> Callable[..., Any]:
+            return self._attach(raw, capability)
+
+        return decorate
+
+    def recovery_rule(
+        self,
+        *,
+        layer: int = 0,
+        priority: int = 0,
+        bonus: int = 0,
+        reason: str = "",
+    ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        capability = _recovery_rule_capability(
+            None,
+            self._display_name,
+            layer=layer,
+            priority=priority,
+            bonus=bonus,
             reason=reason,
         )
 
@@ -772,6 +852,16 @@ def _view_provider(raw: Callable[..., Any], skill: SkillId) -> ViewAsProvider:
 
 def _response_rule_provider(raw: Callable[..., Any], skill: SkillId) -> ResponseRuleProvider:
     def provider(state: Any, player: PlayerId, instance: int, query: ResponseQuery) -> bool:
+        binding = ReadOnlySkillContext(state, owner=player, skill=skill, instance=instance)
+        if not binding.open:
+            return False
+        return bool(raw(BoundPlayer(PlayerRef(player), binding), query))
+
+    return provider
+
+
+def _recovery_rule_provider(raw: Callable[..., Any], skill: SkillId) -> RecoveryRuleProvider:
+    def provider(state: Any, player: PlayerId, instance: int, query: RecoveryQuery) -> bool:
         binding = ReadOnlySkillContext(state, owner=player, skill=skill, instance=instance)
         if not binding.open:
             return False
@@ -1042,6 +1132,25 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
                     op=capability.response_op,
                     reason=capability.reason,
                     when=_response_rule_provider(raw, skill_id),
+                )
+            )
+        elif part == "recovery_rule":
+            if inspect.iscoroutinefunction(raw):
+                raise fail("a recovery-rule predicate must be synchronous")
+            _bound_self(raw, fail)
+            parameters = list(inspect.signature(raw).parameters.values())
+            if len(parameters) != 2:
+                raise fail("a recovery-rule predicate must accept (self: BoundPlayer, query)")
+            annotation = parameters[1].annotation
+            if annotation not in {"RecoveryQuery", RecoveryQuery}:
+                raise fail("a recovery-rule predicate must annotate query: RecoveryQuery")
+            capabilities.append(
+                RecoveryRuleSpec(
+                    layer=capability.layer,
+                    priority=capability.priority,
+                    bonus=capability.recovery_bonus,
+                    reason=capability.reason,
+                    when=_recovery_rule_provider(raw, skill_id),
                 )
             )
         elif part == "active":

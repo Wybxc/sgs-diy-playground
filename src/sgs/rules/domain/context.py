@@ -38,6 +38,7 @@ if TYPE_CHECKING:
     from .effects import ApplyRuleEffect, RevokeRuleEffect, SignalRuleEventEffect, UseCardEffect
     from .recovery import RecoveryOutcome
     from .resolution import ResolutionLedger
+    from .responsequery import ResponsePurpose
     from .ruleeffects import (
         CapabilityCategory,
         RuleEffect,
@@ -620,6 +621,8 @@ class RuleContext:
         reason: str,
         actor: PlayerId | None = None,
         source_skill: SkillId | None = None,
+        card_name: str | None = None,
+        purpose: ResponsePurpose | None = None,
     ) -> BoundAction[RecoveryOutcome]:
         """Return a lazy bounded recovery action; legality is rechecked on execution."""
 
@@ -631,6 +634,8 @@ class RuleContext:
             reason=reason,
             actor=actor,
             source_skill=source_skill,
+            card_name=card_name,
+            purpose=purpose,
         ).bind(self)
 
     async def confirm(

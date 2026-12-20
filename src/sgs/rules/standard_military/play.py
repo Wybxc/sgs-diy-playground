@@ -55,6 +55,7 @@ from sgs.rules.domain.context_profiles import (
     wrap_runtime_context,
 )
 from sgs.rules.domain.damage import DamageProposal, deal_damage
+from sgs.rules.domain.recoveryquery import RecoveryContribution, RecoveryQuery
 from sgs.rules.domain.session import RuleSession, ensure_session
 from sgs.rules.sdk.types import ModifierOp
 
@@ -217,6 +218,15 @@ class StandardMilitaryQueryProvider:
             )
             contributions.extend(equipment_response_contributions(RuleContext(self.runtime), query))
         return tuple(contributions)
+
+    def recovery_contributions(
+        self, state: GameState, query: RecoveryQuery
+    ) -> tuple[RecoveryContribution, ...]:
+        collector = getattr(self._rule_source(), "recovery_contributions", None)
+        if not callable(collector):
+            return ()
+        result = collector(state, query)
+        return tuple(result)
 
     def distance(self, state: GameState, source: PlayerId, target: PlayerId) -> int:
         try:

@@ -11,6 +11,7 @@ from sgs.engine.state import GameState
 from sgs.rules.domain.cardplay import ViewAsContext
 from sgs.rules.domain.carduserequest import UsePermission, UseRuleEffect
 from sgs.rules.domain.patterns import EventPattern
+from sgs.rules.domain.recoveryquery import RecoveryQuery
 from sgs.rules.domain.responsequery import ResponseQuery, ResponseRuleOp
 from sgs.rules.domain.ruleeffects import NumericRuleModifier
 
@@ -201,6 +202,7 @@ ViewAsProvider = Callable[
     Iterable[VirtualCard],
 ]
 type ResponseRuleProvider = Callable[[GameState, PlayerId, int, ResponseQuery], bool]
+type RecoveryRuleProvider = Callable[[GameState, PlayerId, int, RecoveryQuery], bool]
 
 
 @dataclass(frozen=True, slots=True)
@@ -212,6 +214,17 @@ class ResponseRuleSpec:
     op: ResponseRuleOp
     reason: str
     when: ResponseRuleProvider = field(repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class RecoveryRuleSpec:
+    """One read-only conditional correction to a recovery amount."""
+
+    layer: int
+    priority: int
+    bonus: int
+    reason: str
+    when: RecoveryRuleProvider = field(repr=False, compare=False)
 
 
 @dataclass(frozen=True)
@@ -236,7 +249,9 @@ class ViewAsCapability:
 
 # Canonical compiled content is an ordered tuple of orthogonal capabilities.
 # Convenience accessors on SkillDef are views over that single representation.
-type SkillCapability = TriggerSpec | ModifierSpec | ViewAsCapability | ActiveSpec | ResponseRuleSpec
+type SkillCapability = (
+    TriggerSpec | ModifierSpec | ViewAsCapability | ActiveSpec | ResponseRuleSpec | RecoveryRuleSpec
+)
 
 
 @dataclass(frozen=True)
@@ -284,6 +299,10 @@ class SkillDef:
     @property
     def response_rules(self) -> tuple[ResponseRuleSpec, ...]:
         return tuple(item for item in self.capabilities if isinstance(item, ResponseRuleSpec))
+
+    @property
+    def recovery_rules(self) -> tuple[RecoveryRuleSpec, ...]:
+        return tuple(item for item in self.capabilities if isinstance(item, RecoveryRuleSpec))
 
 
 @dataclass(frozen=True)

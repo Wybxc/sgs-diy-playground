@@ -21,6 +21,12 @@ from sgs.contracts.ids import PlayerId
 from sgs.engine.state import GameState
 
 from .errors import RuleViolation
+from .recoveryquery import (
+    RecoveryContribution,
+    RecoveryQuery,
+    RecoveryQueryResult,
+    evaluate_recovery,
+)
 from .responsequery import (
     ResponseContribution,
     ResponseQuery,
@@ -53,6 +59,10 @@ class RuleQueryProvider(Protocol):
     def response_contributions(
         self, state: GameState, query: ResponseQuery
     ) -> tuple[ResponseContribution, ...]: ...
+
+    def recovery_contributions(
+        self, state: GameState, query: RecoveryQuery
+    ) -> tuple[RecoveryContribution, ...]: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -211,6 +221,17 @@ class RuleQuery:
         if self._provider is not None:
             contributions = self._provider.response_contributions(self._state, query)
         return evaluate_response_rules(contributions)
+
+    def recovery_amount(self, query: RecoveryQuery, *, base: int = 1) -> RecoveryQueryResult:
+        """Compose conditional additive corrections to one recovery amount."""
+
+        if not isinstance(query, RecoveryQuery):
+            msg = "recovery_amount needs a RecoveryQuery"
+            raise RuleViolation(msg)
+        contributions: tuple[RecoveryContribution, ...] = ()
+        if self._provider is not None:
+            contributions = self._provider.recovery_contributions(self._state, query)
+        return evaluate_recovery(base, contributions)
 
 
 __all__ = [

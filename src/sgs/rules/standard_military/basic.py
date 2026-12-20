@@ -1244,7 +1244,11 @@ class PeachUsePlan:
         card = self.card
         with settlement.effect(target=user) as effect:
             recovery = await rules.context.recover_health(
-                user, 1, reason="standard_military.basic/Peach recovery", actor=user
+                user,
+                1,
+                reason="standard_military.basic/Peach recovery",
+                actor=user,
+                card_name=PEACH,
             )
         await rules._discard(card, user, summary="Peach recovery settled; card to discard")
         return BasicUseOutcome(

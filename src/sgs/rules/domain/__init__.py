@@ -72,6 +72,7 @@ from .errors import InvocationClosedError, RuleViolation
 from .patterns import DAMAGE_AFTER, DAMAGE_BEFORE, PHASE_END, PHASE_START, EventPattern
 from .player import BoundPlayer, PlayerRef
 from .recovery import RecoveryOutcome
+from .recoveryquery import RecoveryContribution, RecoveryQuery, RecoveryQueryResult
 from .resolution import Resolution, ResolutionLedger, resolution_ledger
 from .responsequery import (
     PublicActorState,
@@ -178,7 +179,10 @@ __all__ = [
     "PublicSourceZone",
     "ReadOnlySkillContext",
     "RecoverHealth",
+    "RecoveryContribution",
     "RecoveryOutcome",
+    "RecoveryQuery",
+    "RecoveryQueryResult",
     "Resolution",
     "ResolutionLedger",
     "ResponseContribution",

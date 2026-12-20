@@ -137,7 +137,7 @@ def test_package_is_assembled_from_classes_without_a_skill_registry() -> None:
         cards=("杀",),
     )
     assert tuple(general.name for general in package.generals) == ("张飞", "孙权")
-    assert {skill.display_name for skill in package.skills} == {"咆哮", "制衡"}
+    assert {skill.display_name for skill in package.skills} == {"咆哮", "制衡", "救援"}
     assert all(
         skill.id in package.generals[0].skills or skill.id in package.generals[1].skills
         for skill in package.skills

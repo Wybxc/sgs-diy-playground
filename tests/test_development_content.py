@@ -42,9 +42,9 @@ def test_development_run_assigns_generals_uses_skills_and_replays_pinned_content
     assert [players[str(seat)]["name"] for seat in range(1, 9)] == ["孙权"] * 8
     assert all(players[str(seat)]["max_health"] == 4 for seat in range(1, 9))
     assert all(players[str(seat)]["faction"] == "吴" for seat in range(1, 9))
-    assert [players[str(seat)]["skills"] for seat in range(1, 9)] == [
-        [[seat, str(ZHIHENG)]] for seat in range(1, 9)
-    ]
+    assert [
+        [skill for _instance, skill in players[str(seat)]["skills"]] for seat in range(1, 9)
+    ] == [[str(ZHIHENG), "standard.jiuyuan"]] * 8
     records = result.trace.records
     assert any(
         isinstance(record, InvocationRecord)
