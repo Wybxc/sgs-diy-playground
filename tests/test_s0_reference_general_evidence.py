@@ -18,6 +18,7 @@ import pytest
 
 from generals.guan_yu import WUSHENG, GuanYu
 from generals.hua_tuo import JIJIU, QINGNANG, HuaTuo
+from generals.huang_gai import KUROU, HuangGai
 from generals.lv_bu import WUSHUANG, LvBu
 from generals.zhang_fei import PAOXIAO, ZhangFei
 from generals.zhao_yun import LONGDAN, ZhaoYun
@@ -198,6 +199,7 @@ SOURCE_GENERALS: dict[str, GeneralSourceFact] = {
         4,
         (("无双", frozenset({SkillTag.LOCKED})),),
     ),
+    "黄盖": GeneralSourceFact("黄盖", "吴", 4, (("苦肉", frozenset()),)),
 }
 
 
@@ -220,13 +222,13 @@ def test_reference_general_metadata_and_locked_classification_match_source() -> 
     package = ExtensionPackage.from_generals(
         name="test.s0-reference-general-metadata",
         version="1",
-        generals=(GuanYu, ZhangFei, ZhaoYun, HuaTuo, LvBu),
+        generals=(GuanYu, ZhangFei, ZhaoYun, HuaTuo, LvBu, HuangGai),
     )
     registry.install(package, digest="9" * 64)
     bundle = registry.resolve()
 
     facts: list[GeneralSourceFact] = []
-    for name in ("关羽", "张飞", "赵云", "华佗", "吕布"):
+    for name in ("关羽", "张飞", "赵云", "华佗", "吕布", "黄盖"):
         definition = bundle.general(name)
         facts.append(
             GeneralSourceFact(
@@ -245,6 +247,7 @@ def test_reference_general_metadata_and_locked_classification_match_source() -> 
         SOURCE_GENERALS["赵云"],
         SOURCE_GENERALS["华佗"],
         SOURCE_GENERALS["吕布"],
+        SOURCE_GENERALS["黄盖"],
     ]
     assert all(_general_violations(fact) == set() for fact in facts)
     assert bundle.general("关羽").id == "standard.guan_yu"
@@ -252,11 +255,13 @@ def test_reference_general_metadata_and_locked_classification_match_source() -> 
     assert bundle.general("赵云").id == "standard.zhao_yun"
     assert bundle.general("华佗").id == "standard.hua_tuo"
     assert bundle.general("吕布").id == "standard.lv_bu"
+    assert bundle.general("黄盖").id == "standard.huang_gai"
     assert bundle.general("关羽").skills == (WUSHENG,)
     assert bundle.general("张飞").skills == (PAOXIAO,)
     assert bundle.general("赵云").skills == (LONGDAN,)
     assert bundle.general("华佗").skills == (JIJIU, QINGNANG)
     assert bundle.general("吕布").skills == (WUSHUANG,)
+    assert bundle.general("黄盖").skills == (KUROU,)
 
 
 def test_reference_general_oracle_rejects_counterfactual_mutations() -> None:
@@ -267,6 +272,7 @@ def test_reference_general_oracle_rejects_counterfactual_mutations() -> None:
     zhao_yun = SOURCE_GENERALS["赵云"]
     hua_tuo = SOURCE_GENERALS["华佗"]
     lv_bu = SOURCE_GENERALS["吕布"]
+    huang_gai = SOURCE_GENERALS["黄盖"]
     cases = [
         (replace(zhang_fei, faction="魏"), "G1_FACTION"),
         (replace(zhang_fei, max_health=3), "G2_MAX_HEALTH"),
@@ -290,6 +296,11 @@ def test_reference_general_oracle_rejects_counterfactual_mutations() -> None:
             "G3_SKILL_MEMBERSHIP_OR_LOCKED_TAG",
         ),
         (replace(lv_bu, faction="魏"), "G1_FACTION"),
+        (
+            replace(huang_gai, skills=(("苦肉", frozenset({SkillTag.LOCKED})),)),
+            "G3_SKILL_MEMBERSHIP_OR_LOCKED_TAG",
+        ),
+        (replace(huang_gai, faction="蜀"), "G1_FACTION"),
     ]
     for mutated, code in cases:
         assert code in _general_violations(mutated)
@@ -1694,3 +1705,296 @@ def test_qingnang_oracle_rejects_counterfactual_mutations() -> None:
     ]
     for mutated, code in cases:
         assert code in _qingnang_violations(mutated)
+
+
+@dataclass(frozen=True, slots=True)
+class KurouObservation:
+    scenario: str
+    offer_available: bool
+    offer_read_only: bool
+    invocation_statuses: tuple[str, ...]
+    health_after: int
+    hand_size_after: int
+    top_cards_collected: bool
+    drawn_total: int
+    loss_states_attributed: bool
+    draw_events_attributed: bool
+    damage_events: int
+    dying_entries: int
+    rescue_uses: int
+    death_events: int
+    alive_after: bool
+    invariants_clean: bool
+
+
+_EXPECTED_KUROU_SCENARIOS = {
+    "repeat_twice_in_play_phase": (6, 2, 4, 4, 0, 0, 0, True),
+    "rescued_loss_continues_to_draw": (3, 1, 2, 2, 1, 1, 0, True),
+    "unrescued_loss_stops_before_draw": (3, 0, 0, 0, 1, 0, 1, False),
+}
+
+
+def _kurou_violations(observation: KurouObservation) -> set[str]:
+    violations: set[str] = set()
+    expected = _EXPECTED_KUROU_SCENARIOS.get(observation.scenario)
+    if expected is None:
+        violations.add("K0_SCENARIO")
+    if not observation.offer_available or not observation.offer_read_only:
+        violations.add("K1_OFFER_NOT_PURE")
+    if expected is not None:
+        statuses, health, hand_size, drawn, dying, rescues, deaths, alive = expected
+        if len(observation.invocation_statuses) != statuses or any(
+            status not in {"committed", "started", "completed"}
+            for status in observation.invocation_statuses
+        ):
+            violations.add("K2_INVOCATION")
+        if observation.health_after != health or observation.alive_after is not alive:
+            violations.add("K3_HEALTH_OR_LIFE")
+        if observation.hand_size_after != hand_size or observation.drawn_total != drawn:
+            violations.add("K4_DRAW_COUNT")
+        if (
+            observation.dying_entries != dying
+            or observation.rescue_uses != rescues
+            or observation.death_events != deaths
+        ):
+            violations.add("K5_DYING_RESCUE_DEATH_ORDER")
+    if not observation.top_cards_collected:
+        violations.add("K6_TOP_CARDS_NOT_DRAWN")
+    if not observation.loss_states_attributed or not observation.draw_events_attributed:
+        violations.add("K7_ATTRIBUTION")
+    if observation.damage_events != 0:
+        violations.add("K8_LOSS_IS_NOT_DAMAGE")
+    if not observation.invariants_clean:
+        violations.add("K9_INVARIANTS")
+    return violations
+
+
+def _kurou_observation(
+    *,
+    scenario: str,
+    offer_available: bool,
+    offer_read_only: bool,
+    top_cards: tuple[CardId, ...],
+    recorder: MemoryRecorder,
+    state: GameState,
+) -> KurouObservation:
+    invocations = [
+        record
+        for record in recorder.records
+        if isinstance(record, InvocationRecord) and record.skill == KUROU
+    ]
+    committed_ids = {record.invocation_id for record in invocations if record.status == "committed"}
+    loss_states = [
+        record
+        for record in recorder.records
+        if isinstance(record, StateRecord) and record.reason == "苦肉：失去1点体力"
+    ]
+    draw_events = [
+        record
+        for record in recorder.records
+        if isinstance(record, EventRecord) and record.timing == "cards_drawn"
+    ]
+    events = [record for record in recorder.records if isinstance(record, EventRecord)]
+    return KurouObservation(
+        scenario=scenario,
+        offer_available=offer_available,
+        offer_read_only=offer_read_only,
+        invocation_statuses=tuple(record.status for record in invocations),
+        health_after=state.players[P1].health,
+        hand_size_after=len(state.hand(P1)),
+        top_cards_collected=state.hand(P1) == top_cards,
+        drawn_total=sum(
+            int(event.payload.get("count", 0))
+            for event in draw_events
+            if isinstance(event.payload.get("count"), int)
+        ),
+        loss_states_attributed=(
+            len(loss_states) == len(committed_ids)
+            and all(record.invocation_id in committed_ids for record in loss_states)
+        ),
+        draw_events_attributed=all(
+            event.source_skill == KUROU and event.invocation_id in committed_ids
+            for event in draw_events
+        ),
+        damage_events=sum(1 for event in events if event.timing.startswith("damage.")),
+        dying_entries=sum(1 for event in events if event.timing == "dying.enter"),
+        rescue_uses=sum(
+            1
+            for event in events
+            if event.timing == "card_committed"
+            and event.payload.get("player") == int(P1)
+            and event.payload.get("name") == PEACH
+            and event.payload.get("operation") == CardOperation.USE.value
+        ),
+        death_events=sum(1 for event in events if event.timing == "death"),
+        alive_after=state.players[P1].alive,
+        invariants_clean=state.invariant_violations() == [],
+    )
+
+
+def _kurou_offer(rules: Any, player: PlayerId) -> UseActive | None:
+    offers = [
+        action
+        for action in generate_play_actions(rules, player).iter_actions()
+        if isinstance(action, UseActive) and action.skill == KUROU
+    ]
+    assert len(offers) <= 1
+    return offers[0] if offers else None
+
+
+def test_kurou_full_duty_repeat_dying_and_death_paths_match_source_oracle() -> None:
+    book = _book(HuangGai)
+    observations: list[KurouObservation] = []
+
+    runtime, recorder, _ids = _runtime({1: (), 2: ()}, book=book)
+    state = runtime.state
+    _grant(state, P1, KUROU)
+    enter_play(runtime, 1, 70)
+    snapshot = state.snapshot()
+    rules = BasicCardRules(runtime)
+    offer = _kurou_offer(rules, P1)
+    assert offer is not None
+    top_cards = state.cards_in(ZoneRef(ZoneKind.DECK))[:4]
+    offer_read_only = state.snapshot() == snapshot and not [
+        record for record in recorder.records if isinstance(record, InvocationRecord)
+    ]
+    drive(runtime, execute_play_action(rules, P1, offer))
+    assert state.players[P1].health == 3 and len(state.hand(P1)) == 2
+    drive(runtime, execute_play_action(rules, P1, offer))
+    observations.append(
+        _kurou_observation(
+            scenario="repeat_twice_in_play_phase",
+            offer_available=True,
+            offer_read_only=offer_read_only,
+            top_cards=top_cards,
+            recorder=recorder,
+            state=state,
+        )
+    )
+
+    runtime, recorder, _ids = _runtime({1: (PEACH,), 2: ()}, book=book)
+    state = runtime.state
+    _grant(state, P1, KUROU)
+    state.players[P1].health = 1
+    enter_play(runtime, 1, 71)
+    snapshot = state.snapshot()
+    rules = BasicCardRules(runtime)
+    offer = _kurou_offer(rules, P1)
+    assert offer is not None
+    top_cards = state.cards_in(ZoneRef(ZoneKind.DECK))[:2]
+    offer_read_only = state.snapshot() == snapshot and not [
+        record for record in recorder.records if isinstance(record, InvocationRecord)
+    ]
+    drive(runtime, execute_play_action(rules, P1, offer))
+    observations.append(
+        _kurou_observation(
+            scenario="rescued_loss_continues_to_draw",
+            offer_available=True,
+            offer_read_only=offer_read_only,
+            top_cards=top_cards,
+            recorder=recorder,
+            state=state,
+        )
+    )
+
+    runtime, recorder, _ids = _runtime({1: (), 2: ()}, book=book)
+    state = runtime.state
+    _grant(state, P1, KUROU)
+    state.players[P1].health = 1
+    enter_play(runtime, 1, 72)
+    snapshot = state.snapshot()
+    rules = BasicCardRules(runtime)
+    offer = _kurou_offer(rules, P1)
+    assert offer is not None
+    offer_read_only = state.snapshot() == snapshot and not [
+        record for record in recorder.records if isinstance(record, InvocationRecord)
+    ]
+    drive(runtime, execute_play_action(rules, P1, offer))
+    observations.append(
+        _kurou_observation(
+            scenario="unrescued_loss_stops_before_draw",
+            offer_available=True,
+            offer_read_only=offer_read_only,
+            top_cards=(),
+            recorder=recorder,
+            state=state,
+        )
+    )
+
+    assert len(observations) == 3
+    assert all(_kurou_violations(observation) == set() for observation in observations)
+
+
+def test_kurou_requires_play_phase_grant_and_positive_health() -> None:
+    book = _book(HuangGai)
+    runtime, _recorder, _ids = _runtime({1: (), 2: ()}, book=book)
+    state = runtime.state
+    assert book.active_requests(runtime, state, P1) == ()
+    _grant(state, P1, KUROU)
+    assert book.active_requests(runtime, state, P1) == ()
+    enter_play(runtime, 1, 73)
+    assert len(book.active_requests(runtime, state, P1)) == 1
+    enter_play(runtime, 2, 73)
+    assert book.active_requests(runtime, state, P1) == ()
+    runtime.set_phase_context(2, P1, "draw")
+    assert book.active_requests(runtime, state, P1) == ()
+    runtime.set_phase_context(2, P1, "play")
+    assert len(book.active_requests(runtime, state, P1)) == 1
+
+    runtime.revoke_skill(P1, 1, reason="测试：失去苦肉")
+    assert book.active_requests(runtime, state, P1) == ()
+
+    dying_runtime, _dying_recorder, _dying_ids = _runtime({1: (), 2: ()}, book=book)
+    dying_state = dying_runtime.state
+    _grant(dying_state, P1, KUROU)
+    dying_state.players[P1].health = 0
+    enter_play(dying_runtime, 1, 74)
+    assert book.active_requests(dying_runtime, dying_state, P1) == ()
+
+
+def test_kurou_oracle_rejects_counterfactual_mutations() -> None:
+    valid = KurouObservation(
+        scenario="repeat_twice_in_play_phase",
+        offer_available=True,
+        offer_read_only=True,
+        invocation_statuses=(
+            "committed",
+            "started",
+            "completed",
+            "committed",
+            "started",
+            "completed",
+        ),
+        health_after=2,
+        hand_size_after=4,
+        top_cards_collected=True,
+        drawn_total=4,
+        loss_states_attributed=True,
+        draw_events_attributed=True,
+        damage_events=0,
+        dying_entries=0,
+        rescue_uses=0,
+        death_events=0,
+        alive_after=True,
+        invariants_clean=True,
+    )
+    assert _kurou_violations(valid) == set()
+    cases = [
+        (replace(valid, scenario="unknown"), "K0_SCENARIO"),
+        (replace(valid, offer_read_only=False), "K1_OFFER_NOT_PURE"),
+        (
+            replace(valid, invocation_statuses=("committed", "started", "completed")),
+            "K2_INVOCATION",
+        ),
+        (replace(valid, health_after=3), "K3_HEALTH_OR_LIFE"),
+        (replace(valid, hand_size_after=2), "K4_DRAW_COUNT"),
+        (replace(valid, drawn_total=2), "K4_DRAW_COUNT"),
+        (replace(valid, death_events=1), "K5_DYING_RESCUE_DEATH_ORDER"),
+        (replace(valid, top_cards_collected=False), "K6_TOP_CARDS_NOT_DRAWN"),
+        (replace(valid, loss_states_attributed=False), "K7_ATTRIBUTION"),
+        (replace(valid, draw_events_attributed=False), "K7_ATTRIBUTION"),
+        (replace(valid, damage_events=1), "K8_LOSS_IS_NOT_DAMAGE"),
+        (replace(valid, invariants_clean=False), "K9_INVARIANTS"),
+    ]
+    for mutated, code in cases:
+        assert code in _kurou_violations(mutated)
