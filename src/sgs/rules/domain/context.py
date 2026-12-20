@@ -14,7 +14,7 @@ and richer action semantics will extend it behind the same boundary.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from sgs.contracts.choice import Choice, ChoiceOption, Options
@@ -423,7 +423,7 @@ class RuleContext:
             source_effect=source_effect,
         )
 
-    # -- decisions and public skill facts -------------------------------
+    # -- decisions -------------------------------------------------------
 
     async def choose[T](
         self,
@@ -439,33 +439,6 @@ class RuleContext:
             player, choice, reason=reason, source_skill=source_skill
         )
         return answer
-
-    async def skill_used(
-        self,
-        player: PlayerId,
-        instance: int,
-        skill: SkillId,
-        *,
-        summary: str,
-        details: Mapping[str, object] | None = None,
-    ) -> None:
-        """Publish a skill-use fact for tracing; domain mutations stay in operations."""
-
-        payload: dict[str, Any] = {
-            "player": int(player),
-            "skill": str(skill),
-            "instance": instance,
-        }
-        if details is not None:
-            payload.update(details)
-        await self._engine.dispatch(
-            "skill_used",
-            actor=player,
-            targets=(player,),
-            source_skill=skill,
-            summary=summary,
-            payload=payload,
-        )
 
     # -- card operations -------------------------------------------------
 

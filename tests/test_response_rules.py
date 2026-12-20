@@ -149,7 +149,7 @@ class _OverbearGeneral(General):
         limit=OncePerTurn(),
     )
     async def overbear_now(self: BoundPlayer) -> None:
-        effect = await self.apply_rule_effect(
+        await self.apply_rule_effect(
             ResponseRuleModifier(
                 op=ResponseRuleOp.FORBID,
                 when=lambda query: (
@@ -162,10 +162,6 @@ class _OverbearGeneral(General):
                 reason="僭极：体力上限压制",
             ),
             until=RuleEffectUntil(PHASE_END.timing, subject=self.id),
-        )
-        await self.record_use(
-            summary="僭极：建立体力上限响应压制",
-            details={"rule_effect": int(effect.id)},
         )
 
 

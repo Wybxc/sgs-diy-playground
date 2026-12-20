@@ -275,10 +275,6 @@ class EarlyDeparture(General):
     async def depart_now(self: BoundPlayer, _event: Any) -> None:
         await self.commit_skill()
         await self.damage(self, 4)
-        await self.record_use(
-            summary="outer trigger resumed after nonterminal self-death",
-            details={"alive_after_damage": bool(self.alive)},
-        )
 
 
 class TurnEndObserver(General):
@@ -291,15 +287,8 @@ class TurnEndObserver(General):
 
     @observe.trigger(TURN_END)
     async def observe_turn_end(self: BoundPlayer, event: Any) -> None:
+        del event
         await self.commit_skill()
-        await self.record_use(
-            summary="turn-end observer ran",
-            details={
-                "turn": event.payload.get("turn"),
-                "player": event.payload.get("player"),
-                "ended_early": event.payload.get("ended_early"),
-            },
-        )
 
 
 def _book(*generals: type[General]) -> RuleBook:
@@ -484,26 +473,27 @@ def test_departed_current_player_closes_turn_after_current_event_before_next_tur
         1,
         True,
     )
-    outer_use = next(
-        event
-        for event in events
-        if event.timing == "skill_used" and event.source_skill == EARLY_DEPARTURE
-    )
-    assert outer_use.seq < turn_end.seq
-    observer_opportunities = [
+    outer_completed = next(
         record
         for record in recorder.records
         if isinstance(record, InvocationRecord)
-        and record.skill == TURN_END_OBSERVER
-        and record.status == "opportunity"
-    ]
-    assert len(observer_opportunities) == 1
-    observer_use = next(
-        event
-        for event in events
-        if event.timing == "skill_used" and event.source_skill == TURN_END_OBSERVER
+        and record.skill == EARLY_DEPARTURE
+        and record.status == "completed"
     )
-    assert observer_use.parent == turn_end.id
+    assert outer_completed.seq < turn_end.seq
+    observer_invocations = [
+        record
+        for record in recorder.records
+        if isinstance(record, InvocationRecord) and record.skill == TURN_END_OBSERVER
+    ]
+    assert [record.status for record in observer_invocations] == [
+        "opportunity",
+        "started",
+        "committed",
+        "completed",
+    ]
+    observer_opportunity = observer_invocations[0]
+    assert observer_opportunity.event_id == turn_end.id
     next_turn_start = next(
         event
         for event in events
@@ -511,9 +501,7 @@ def test_departed_current_player_closes_turn_after_current_event_before_next_tur
         and event.actor == P5
         and event.payload.get("phase") == "prepare"
     )
-    assert turn_end.seq < observer_use.seq < next_turn_start.seq
-    assert observer_use.payload["turn"] == 1
-    assert observer_use.payload["ended_early"] is True
+    assert turn_end.seq < observer_opportunity.seq < next_turn_start.seq
     public_p1 = build_production_observation(runtime, P1)
     public_p5 = build_production_observation(runtime, P5)
     assert public_p1.public_events == public_p5.public_events
@@ -525,7 +513,7 @@ def test_departed_current_player_closes_turn_after_current_event_before_next_tur
     observation = TurnBoundaryObservation(
         boundaries=_boundaries(recorder),
         observer_turns=(1,),
-        outer_completed_before_turn_end=outer_use.seq < turn_end.seq,
+        outer_completed_before_turn_end=outer_completed.seq < turn_end.seq,
     )
     assert (
         _early_departure_violations(

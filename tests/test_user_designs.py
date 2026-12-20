@@ -136,13 +136,19 @@ def test_cao_cao_mou_ci_obtains_equipment_at_play_start_as_independent_ability()
         "completed",
     ]
     events = [record for record in recorder.records if isinstance(record, EventRecord)]
-    skill_use = next(
+    invocation_id = next(
+        record.invocation_id for record in invocations if record.status == "committed"
+    )
+    moved = next(
         record
         for record in events
-        if record.timing == "skill_used" and record.source_skill == MOU_CI
+        if record.timing == "cards_moved" and record.source_skill == MOU_CI
     )
-    assert skill_use.payload["source_player"] == int(P2)
-    assert skill_use.payload["obtained"] == [int(armor)]
+    assert moved.invocation_id == invocation_id
+    [move] = moved.payload["moves"]
+    assert move["card"] == int(armor)
+    assert (move["from_kind"], move["from_owner"]) == ("equipment", int(P2))
+    assert (move["to_kind"], move["to_owner"]) == ("hand", int(P1))
     assert rule_effect_ledger(runtime).active == ()
 
 

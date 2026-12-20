@@ -64,10 +64,7 @@ class LanternWarden(General):
     )
     async def lantern_covenant(self: BoundPlayer, selected: SelectedCards) -> None:
         await self.discard_selected(selected, message="灯契：弃置一张手牌作为代价")
-        drawn = await self.draw(1, message="灯契：摸一张牌")
-        pair: tuple[CardId, ...] = ()
-        pair_suit: str | None = None
-        healed = 0
+        await self.draw(1, message="灯契：摸一张牌")
         if _has_same_suit_pair(self):
             picked = await self.select(
                 select_cards(
@@ -79,21 +76,9 @@ class LanternWarden(General):
                 ).same_property("suit")
             )
             assert picked is not None
-            pair = picked
-            pair_suit = self.card(pair[0]).suit
+            pair_suit = self.card(picked[0]).suit
             if pair_suit in _RED_SUITS and self.hp < self.max_hp:
-                recovery = await self.recover(self, 1, message="灯契：赤色余辉回复1点体力")
-                healed = recovery.recovered
-        await self.record_use(
-            summary="灯契：弃一摸一并结算同花色余辉",
-            details={
-                "cost": [int(card) for card in selected.cards],
-                "drawn": [int(card) for card in drawn],
-                "pair": [int(card) for card in pair],
-                "pair_suit": pair_suit,
-                "healed": healed,
-            },
-        )
+                await self.recover(self, 1, message="灯契：赤色余辉回复1点体力")
 
 
 SGS_EXTENSION = ExtensionPackage.from_generals(

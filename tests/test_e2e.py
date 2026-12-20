@@ -12,6 +12,7 @@ from sgs.contracts.trace import (
     ChanceRecord,
     DecisionRecord,
     EventRecord,
+    InvocationRecord,
     StateRecord,
     TraceDocument,
     apply_changes,
@@ -109,8 +110,12 @@ def test_same_seed_and_fixture_policies_reproduce_identical_game() -> None:
 def test_one_trace_supports_several_analyses_without_resimulating() -> None:
     document = run_demo(("孙权", "夏侯惇"), 7)
     assert document.outcome is not None and int(document.outcome["winner"]) in (1, 2)
-    skill_uses = [
-        event for event in events(document, "skill_used") if event.source_skill == ZHIHENG
+    activations = [
+        record
+        for record in document.records
+        if isinstance(record, InvocationRecord)
+        and record.skill == ZHIHENG
+        and record.status == "committed"
     ]
     judgments = events(document, "judgment")
     ganglie_decisions = [
@@ -126,7 +131,7 @@ def test_one_trace_supports_several_analyses_without_resimulating() -> None:
         and record.selected.handle == record.view.options[-1].handle
     ]
     cards_moved = sum(len(event.payload["moves"]) for event in events(document, "cards_moved"))
-    assert skill_uses and judgments and ganglie_decisions
+    assert activations and judgments and ganglie_decisions
     assert len(refused) == 0
     assert cards_moved > 100
     assert all(record.accepted for record in document.records if isinstance(record, DecisionRecord))
@@ -142,7 +147,12 @@ def test_two_demo_pairings_together_exercise_all_four_real_skills() -> None:
     assert virtual_used and str(virtual_used[0].source_skill) == "standard.wusheng"
 
     sun_quan = run_demo(("孙权", "夏侯惇"), 7)
-    assert any(event.source_skill == ZHIHENG for event in events(sun_quan, "skill_used"))
+    assert any(
+        isinstance(record, InvocationRecord)
+        and record.skill == ZHIHENG
+        and record.status == "committed"
+        for record in sun_quan.records
+    )
     assert events(sun_quan, "judgment")
 
 

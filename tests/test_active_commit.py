@@ -179,7 +179,6 @@ def test_optional_parameter_decline_is_recorded_without_handler_or_counter() -> 
         )
         async def optional_probe(self: BoundPlayer, selected: SelectedCards) -> None:
             calls.append(selected.cards)
-            await self.record_use(summary="不应到达")
 
     class Other(General):
         id = "test.active.optional_other"
@@ -225,9 +224,6 @@ def test_optional_parameter_decline_is_recorded_without_handler_or_counter() -> 
     stages = [record for record in recorder.records if isinstance(record, InvocationRecord)]
     assert [record.status for record in stages] == ["declined"]
     assert stages[0].skill == skill and stages[0].owner == P1
-    assert not [
-        record for record in recorder.records if getattr(record, "timing", "") == "skill_used"
-    ]
     # The offer remains available because no activation was committed or charged.
     assert any(
         isinstance(option.value, UseActive) and option.value.skill == skill

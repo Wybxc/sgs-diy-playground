@@ -46,12 +46,12 @@
     }
   },
   "content": {
-    "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d",
+    "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9",
     "packages": [
       {
         "name": "diy.user-design.cao-cao",
-        "version": "snapshot-2026-12-19-partial",
-        "digest": "facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d"
+        "version": "snapshot-2026-12-19-partial.2",
+        "digest": "ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9"
       }
     ]
   },
@@ -66,12 +66,12 @@
       ],
       "strategy_manifest": null,
       "content": {
-        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d",
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9",
         "packages": [
           {
             "name": "diy.user-design.cao-cao",
-            "version": "snapshot-2026-12-19-partial",
-            "digest": "facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d"
+            "version": "snapshot-2026-12-19-partial.2",
+            "digest": "ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9"
           }
         ]
       },
@@ -116,7 +116,7 @@
           "game_id": "cao-cao-strategy-comparison-development-uniform-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "uniform@1",
             "2": "uniform@1",
@@ -190,7 +190,7 @@
               "visible_options_total": 747
             },
             "complexity": {
-              "events": 586,
+              "events": 584,
               "decisions": 121,
               "resolutions": 310,
               "nested_resolutions": 106,
@@ -242,7 +242,7 @@
           "game_id": "cao-cao-strategy-comparison-development-uniform-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "uniform@1",
             "2": "uniform@1",
@@ -316,7 +316,7 @@
               "visible_options_total": 450
             },
             "complexity": {
-              "events": 404,
+              "events": 403,
               "decisions": 80,
               "resolutions": 250,
               "nested_resolutions": 83,
@@ -373,7 +373,7 @@
           "game_id": "cao-cao-strategy-comparison-development-uniform-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "uniform@1",
             "2": "uniform@1",
@@ -497,7 +497,7 @@
           "game_id": "cao-cao-strategy-comparison-development-uniform-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "uniform@1",
             "2": "uniform@1",
@@ -627,7 +627,7 @@
           "game_id": "cao-cao-strategy-comparison-development-uniform-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "uniform@1",
             "2": "uniform@1",
@@ -701,7 +701,7 @@
               "visible_options_total": 566
             },
             "complexity": {
-              "events": 412,
+              "events": 411,
               "decisions": 89,
               "resolutions": 248,
               "nested_resolutions": 87,
@@ -754,7 +754,7 @@
           "game_id": "cao-cao-strategy-comparison-development-uniform-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "uniform@1",
             "2": "uniform@1",
@@ -828,7 +828,7 @@
               "visible_options_total": 518
             },
             "complexity": {
-              "events": 479,
+              "events": 478,
               "decisions": 87,
               "resolutions": 264,
               "nested_resolutions": 83,
@@ -881,7 +881,7 @@
           "game_id": "cao-cao-strategy-comparison-development-uniform-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "uniform@1",
             "2": "uniform@1",
@@ -1011,7 +1011,7 @@
           "game_id": "cao-cao-strategy-comparison-development-uniform-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "uniform@1",
             "2": "uniform@1",
@@ -1085,7 +1085,7 @@
               "visible_options_total": 560
             },
             "complexity": {
-              "events": 539,
+              "events": 537,
               "decisions": 106,
               "resolutions": 300,
               "nested_resolutions": 111,
@@ -1162,7 +1162,7 @@
             8
           ],
           "rules_versions": [
-            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {
@@ -1665,7 +1665,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-1",
                   "seed": 1,
-                  "seq": 1446,
+                  "seq": 1445,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 2,
@@ -1755,7 +1755,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-8",
                   "seed": 8,
-                  "seq": 1362,
+                  "seq": 1361,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 2,
@@ -1867,7 +1867,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-1",
                   "seed": 1,
-                  "seq": 1420,
+                  "seq": 1419,
                   "event_id": null,
                   "decision_id": 109,
                   "invocation_id": null,
@@ -1899,7 +1899,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-1",
                   "seed": 1,
-                  "seq": 1447,
+                  "seq": 1446,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 2,
@@ -1989,7 +1989,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-8",
                   "seed": 8,
-                  "seq": 1363,
+                  "seq": 1362,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 2,
@@ -2011,7 +2011,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-1",
                   "seed": 1,
-                  "seq": 1449,
+                  "seq": 1448,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 2,
@@ -2061,7 +2061,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-8",
                   "seed": 8,
-                  "seq": 1365,
+                  "seq": 1364,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 2,
@@ -2115,7 +2115,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-1",
                   "seed": 1,
-                  "seq": 1409,
+                  "seq": 1408,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 1,
@@ -2125,7 +2125,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-1",
                   "seed": 1,
-                  "seq": 1454,
+                  "seq": 1452,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 2,
@@ -2135,7 +2135,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-2",
                   "seed": 2,
-                  "seq": 311,
+                  "seq": 310,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 1,
@@ -2175,7 +2175,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 858,
+                  "seq": 857,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 2,
@@ -2195,7 +2195,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-6",
                   "seed": 6,
-                  "seq": 1281,
+                  "seq": 1280,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 2,
@@ -2205,7 +2205,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-8",
                   "seed": 8,
-                  "seq": 1133,
+                  "seq": 1132,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 1,
@@ -2215,7 +2215,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-8",
                   "seed": 8,
-                  "seq": 1370,
+                  "seq": 1368,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 2,
@@ -2248,8 +2248,8 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-1",
                   "seed": 1,
-                  "seq": 1448,
-                  "event_id": 536,
+                  "seq": 1447,
+                  "event_id": 535,
                   "decision_id": 111,
                   "invocation_id": 2,
                   "resolution_id": null,
@@ -2258,8 +2258,8 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-1",
                   "seed": 1,
-                  "seq": 1450,
-                  "event_id": 536,
+                  "seq": 1449,
+                  "event_id": 535,
                   "decision_id": 112,
                   "invocation_id": 2,
                   "resolution_id": null,
@@ -2460,10 +2460,10 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-1",
                   "seed": 1,
-                  "seq": 1408,
-                  "event_id": 517,
+                  "seq": 1451,
+                  "event_id": 536,
                   "decision_id": null,
-                  "invocation_id": 1,
+                  "invocation_id": 2,
                   "resolution_id": null,
                   "rule_effect_id": null
                 }
@@ -2780,8 +2780,8 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-1",
                     "seed": 1,
-                    "seq": 1452,
-                    "event_id": 537,
+                    "seq": 1451,
+                    "event_id": 536,
                     "decision_id": null,
                     "invocation_id": 2,
                     "resolution_id": null,
@@ -3088,8 +3088,8 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-1",
                     "seed": 1,
-                    "seq": 1535,
-                    "event_id": 579,
+                    "seq": 1533,
+                    "event_id": 577,
                     "decision_id": null,
                     "invocation_id": null,
                     "resolution_id": null,
@@ -3098,8 +3098,8 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-2",
                     "seed": 2,
-                    "seq": 949,
-                    "event_id": 317,
+                    "seq": 948,
+                    "event_id": 316,
                     "decision_id": null,
                     "invocation_id": null,
                     "resolution_id": null,
@@ -3130,8 +3130,8 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-2",
                     "seed": 2,
-                    "seq": 984,
-                    "event_id": 337,
+                    "seq": 983,
+                    "event_id": 336,
                     "decision_id": null,
                     "invocation_id": null,
                     "resolution_id": null,
@@ -3140,8 +3140,8 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-2",
                     "seed": 2,
-                    "seq": 1019,
-                    "event_id": 357,
+                    "seq": 1018,
+                    "event_id": 356,
                     "decision_id": null,
                     "invocation_id": null,
                     "resolution_id": null,
@@ -3150,8 +3150,8 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-5",
                     "seed": 5,
-                    "seq": 1123,
-                    "event_id": 383,
+                    "seq": 1122,
+                    "event_id": 382,
                     "decision_id": null,
                     "invocation_id": null,
                     "resolution_id": null,
@@ -3393,8 +3393,8 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-1",
                     "seed": 1,
-                    "seq": 1463,
-                    "event_id": 541,
+                    "seq": 1461,
+                    "event_id": 539,
                     "decision_id": null,
                     "invocation_id": null,
                     "resolution_id": null,
@@ -3403,8 +3403,8 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-1",
                     "seed": 1,
-                    "seq": 1525,
-                    "event_id": 576,
+                    "seq": 1523,
+                    "event_id": 574,
                     "decision_id": null,
                     "invocation_id": null,
                     "resolution_id": null,
@@ -3882,8 +3882,8 @@
               {
                 "game_id": "cao-cao-strategy-comparison-development-uniform-2",
                 "seed": 2,
-                "seq": 373,
-                "event_id": 79,
+                "seq": 372,
+                "event_id": 78,
                 "decision_id": null,
                 "invocation_id": null,
                 "resolution_id": null,
@@ -3892,8 +3892,8 @@
               {
                 "game_id": "cao-cao-strategy-comparison-development-uniform-2",
                 "seed": 2,
-                "seq": 387,
-                "event_id": 80,
+                "seq": 386,
+                "event_id": 79,
                 "decision_id": null,
                 "invocation_id": null,
                 "resolution_id": null,
@@ -5597,7 +5597,7 @@
               {
                 "game_id": "cao-cao-strategy-comparison-development-uniform-2",
                 "seed": 2,
-                "seq": 326,
+                "seq": 325,
                 "event_id": null,
                 "decision_id": 19,
                 "invocation_id": null,
@@ -5607,7 +5607,7 @@
               {
                 "game_id": "cao-cao-strategy-comparison-development-uniform-2",
                 "seed": 2,
-                "seq": 333,
+                "seq": 332,
                 "event_id": null,
                 "decision_id": 21,
                 "invocation_id": null,
@@ -5617,7 +5617,7 @@
               {
                 "game_id": "cao-cao-strategy-comparison-development-uniform-2",
                 "seed": 2,
-                "seq": 359,
+                "seq": 358,
                 "event_id": null,
                 "decision_id": 25,
                 "invocation_id": null,
@@ -6122,8 +6122,8 @@
               "game_id": "cao-cao-strategy-comparison-development-uniform-1",
               "seed": 1,
               "status": "development-terminal",
-              "records": 1558,
-              "events": 586,
+              "records": 1556,
+              "events": 584,
               "decisions": 121,
               "chances": 160,
               "state_records": 363,
@@ -6141,8 +6141,8 @@
               "game_id": "cao-cao-strategy-comparison-development-uniform-2",
               "seed": 2,
               "status": "development-terminal",
-              "records": 1157,
-              "events": 404,
+              "records": 1156,
+              "events": 403,
               "decisions": 80,
               "chances": 160,
               "state_records": 245,
@@ -6198,8 +6198,8 @@
               "game_id": "cao-cao-strategy-comparison-development-uniform-5",
               "seed": 5,
               "status": "development-terminal",
-              "records": 1185,
-              "events": 412,
+              "records": 1184,
+              "events": 411,
               "decisions": 89,
               "chances": 160,
               "state_records": 258,
@@ -6217,8 +6217,8 @@
               "game_id": "cao-cao-strategy-comparison-development-uniform-6",
               "seed": 6,
               "status": "development-terminal",
-              "records": 1300,
-              "events": 479,
+              "records": 1299,
+              "events": 478,
               "decisions": 87,
               "chances": 160,
               "state_records": 292,
@@ -6255,8 +6255,8 @@
               "game_id": "cao-cao-strategy-comparison-development-uniform-8",
               "seed": 8,
               "status": "development-terminal",
-              "records": 1449,
-              "events": 539,
+              "records": 1447,
+              "events": 537,
               "decisions": 106,
               "chances": 160,
               "state_records": 323,
@@ -6283,9 +6283,9 @@
               "median": 95.0
             },
             "events": {
-              "mean": 513.0,
+              "mean": 512.125,
               "max": 937.0,
-              "median": 479.0
+              "median": 478.0
             },
             "invocations": {
               "mean": 5.5,
@@ -6303,9 +6303,9 @@
               "median": 87.0
             },
             "records": {
-              "mean": 1390.875,
+              "mean": 1390.0,
               "max": 2319.0,
-              "median": 1300.0
+              "median": 1299.0
             },
             "resolutions": {
               "mean": 287.5,
@@ -6336,9 +6336,9 @@
                 "median": 95.0
               },
               "events": {
-                "mean": 513.0,
+                "mean": 512.125,
                 "max": 937.0,
-                "median": 479.0
+                "median": 478.0
               },
               "invocations": {
                 "mean": 5.5,
@@ -6356,9 +6356,9 @@
                 "median": 87.0
               },
               "records": {
-                "mean": 1390.875,
+                "mean": 1390.0,
                 "max": 2319.0,
-                "median": 1300.0
+                "median": 1299.0
               },
               "resolutions": {
                 "mean": 287.5,
@@ -6410,12 +6410,12 @@
       ],
       "strategy_manifest": null,
       "content": {
-        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d",
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9",
         "packages": [
           {
             "name": "diy.user-design.cao-cao",
-            "version": "snapshot-2026-12-19-partial",
-            "digest": "facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d"
+            "version": "snapshot-2026-12-19-partial.2",
+            "digest": "ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9"
           }
         ]
       },
@@ -6460,7 +6460,7 @@
           "game_id": "cao-cao-strategy-comparison-development-structured-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "structured-development@1",
             "2": "structured-development@1",
@@ -6584,7 +6584,7 @@
           "game_id": "cao-cao-strategy-comparison-development-structured-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "structured-development@1",
             "2": "structured-development@1",
@@ -6709,7 +6709,7 @@
           "game_id": "cao-cao-strategy-comparison-development-structured-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "structured-development@1",
             "2": "structured-development@1",
@@ -6833,7 +6833,7 @@
           "game_id": "cao-cao-strategy-comparison-development-structured-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "structured-development@1",
             "2": "structured-development@1",
@@ -6957,7 +6957,7 @@
           "game_id": "cao-cao-strategy-comparison-development-structured-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "structured-development@1",
             "2": "structured-development@1",
@@ -7079,7 +7079,7 @@
           "game_id": "cao-cao-strategy-comparison-development-structured-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "structured-development@1",
             "2": "structured-development@1",
@@ -7203,7 +7203,7 @@
           "game_id": "cao-cao-strategy-comparison-development-structured-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "structured-development@1",
             "2": "structured-development@1",
@@ -7330,7 +7330,7 @@
           "game_id": "cao-cao-strategy-comparison-development-structured-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "structured-development@1",
             "2": "structured-development@1",
@@ -7476,7 +7476,7 @@
             8
           ],
           "rules_versions": [
-            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {
@@ -12081,12 +12081,12 @@
         "public_resource_model": null
       },
       "content": {
-        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d",
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9",
         "packages": [
           {
             "name": "diy.user-design.cao-cao",
-            "version": "snapshot-2026-12-19-partial",
-            "digest": "facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d"
+            "version": "snapshot-2026-12-19-partial.2",
+            "digest": "ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9"
           }
         ]
       },
@@ -13533,7 +13533,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35",
@@ -14184,7 +14184,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35",
@@ -14888,7 +14888,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35",
@@ -15619,7 +15619,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35",
@@ -16386,7 +16386,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35",
@@ -16947,7 +16947,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35",
@@ -17562,7 +17562,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35",
@@ -18004,7 +18004,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35",
@@ -18593,7 +18593,7 @@
             8
           ],
           "rules_versions": [
-            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {
@@ -23713,12 +23713,12 @@
         "public_resource_model": null
       },
       "content": {
-        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d",
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9",
         "packages": [
           {
             "name": "diy.user-design.cao-cao",
-            "version": "snapshot-2026-12-19-partial",
-            "digest": "facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d"
+            "version": "snapshot-2026-12-19-partial.2",
+            "digest": "ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9"
           }
         ]
       },
@@ -25245,7 +25245,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35",
@@ -25912,7 +25912,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35",
@@ -26632,7 +26632,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35",
@@ -27379,7 +27379,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35",
@@ -28178,7 +28178,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35",
@@ -28755,7 +28755,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35",
@@ -29386,7 +29386,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35",
@@ -29975,7 +29975,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35",
@@ -30580,7 +30580,7 @@
             8
           ],
           "rules_versions": [
-            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {
@@ -35833,12 +35833,12 @@
         }
       },
       "content": {
-        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d",
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9",
         "packages": [
           {
             "name": "diy.user-design.cao-cao",
-            "version": "snapshot-2026-12-19-partial",
-            "digest": "facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d"
+            "version": "snapshot-2026-12-19-partial.2",
+            "digest": "ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9"
           }
         ]
       },
@@ -37547,7 +37547,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35",
@@ -38438,7 +38438,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35",
@@ -39161,7 +39161,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35",
@@ -39966,7 +39966,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35",
@@ -40829,7 +40829,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35",
@@ -41398,7 +41398,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35",
@@ -42121,7 +42121,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35",
@@ -42916,7 +42916,7 @@
           "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35",
             "2": "cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35",
@@ -43693,7 +43693,7 @@
             8
           ],
           "rules_versions": [
-            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {
@@ -49268,12 +49268,12 @@
         }
       },
       "content": {
-        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d",
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9",
         "packages": [
           {
             "name": "diy.user-design.cao-cao",
-            "version": "snapshot-2026-12-19-partial",
-            "digest": "facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d"
+            "version": "snapshot-2026-12-19-partial.2",
+            "digest": "ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9"
           }
         ]
       },
@@ -50536,7 +50536,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -51208,7 +51208,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -51628,7 +51628,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -52329,7 +52329,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -52791,7 +52791,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -53318,7 +53318,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -53745,7 +53745,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -54239,7 +54239,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -54675,7 +54675,7 @@
             8
           ],
           "rules_versions": [
-            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {
@@ -59621,12 +59621,12 @@
         "public_threat_model": null
       },
       "content": {
-        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d",
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9",
         "packages": [
           {
             "name": "diy.user-design.cao-cao",
-            "version": "snapshot-2026-12-19-partial",
-            "digest": "facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d"
+            "version": "snapshot-2026-12-19-partial.2",
+            "digest": "ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9"
           }
         ]
       },
@@ -61159,7 +61159,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18",
@@ -61892,7 +61892,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18",
@@ -62363,7 +62363,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18",
@@ -63120,7 +63120,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18",
@@ -63603,7 +63603,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18",
@@ -64157,7 +64157,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18",
@@ -64604,7 +64604,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18",
@@ -65095,7 +65095,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18",
@@ -65542,7 +65542,7 @@
             8
           ],
           "rules_versions": [
-            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {
@@ -70879,12 +70879,12 @@
         }
       },
       "content": {
-        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d",
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9",
         "packages": [
           {
             "name": "diy.user-design.cao-cao",
-            "version": "snapshot-2026-12-19-partial",
-            "digest": "facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d"
+            "version": "snapshot-2026-12-19-partial.2",
+            "digest": "ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9"
           }
         ]
       },
@@ -72475,7 +72475,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_pressure_floor-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18",
@@ -73262,7 +73262,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_pressure_floor-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18",
@@ -73738,7 +73738,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_pressure_floor-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18",
@@ -74516,7 +74516,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_pressure_floor-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18",
@@ -75003,7 +75003,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_pressure_floor-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18",
@@ -75562,7 +75562,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_pressure_floor-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18",
@@ -76014,7 +76014,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_pressure_floor-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18",
@@ -76528,7 +76528,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_no_pressure_floor-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18",
@@ -76985,7 +76985,7 @@
             8
           ],
           "rules_versions": [
-            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {
@@ -82362,12 +82362,12 @@
         }
       },
       "content": {
-        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d",
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9",
         "packages": [
           {
             "name": "diy.user-design.cao-cao",
-            "version": "snapshot-2026-12-19-partial",
-            "digest": "facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d"
+            "version": "snapshot-2026-12-19-partial.2",
+            "digest": "ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9"
           }
         ]
       },
@@ -83944,7 +83944,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -84717,7 +84717,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -85193,7 +85193,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -85957,7 +85957,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -86444,7 +86444,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -87003,7 +87003,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -87455,7 +87455,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -87969,7 +87969,7 @@
           "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -88426,7 +88426,7 @@
             8
           ],
           "rules_versions": [
-            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {
@@ -93698,12 +93698,12 @@
         }
       },
       "content": {
-        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d",
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9",
         "packages": [
           {
             "name": "diy.user-design.cao-cao",
-            "version": "snapshot-2026-12-19-partial",
-            "digest": "facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d"
+            "version": "snapshot-2026-12-19-partial.2",
+            "digest": "ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9"
           }
         ]
       },
@@ -95228,7 +95228,7 @@
           "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e",
@@ -95968,7 +95968,7 @@
           "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e",
@@ -96424,7 +96424,7 @@
           "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e",
@@ -97183,7 +97183,7 @@
           "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e",
@@ -97597,7 +97597,7 @@
           "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e",
@@ -98136,7 +98136,7 @@
           "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e",
@@ -98584,7 +98584,7 @@
           "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e",
@@ -99074,7 +99074,7 @@
           "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e",
@@ -99527,7 +99527,7 @@
             8
           ],
           "rules_versions": [
-            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {
@@ -104715,12 +104715,12 @@
         }
       },
       "content": {
-        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d",
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9",
         "packages": [
           {
             "name": "diy.user-design.cao-cao",
-            "version": "snapshot-2026-12-19-partial",
-            "digest": "facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d"
+            "version": "snapshot-2026-12-19-partial.2",
+            "digest": "ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9"
           }
         ]
       },
@@ -106297,7 +106297,7 @@
           "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370",
@@ -107070,7 +107070,7 @@
           "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370",
@@ -107546,7 +107546,7 @@
           "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370",
@@ -108310,7 +108310,7 @@
           "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370",
@@ -108797,7 +108797,7 @@
           "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370",
@@ -109356,7 +109356,7 @@
           "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370",
@@ -109808,7 +109808,7 @@
           "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370",
@@ -110322,7 +110322,7 @@
           "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370",
@@ -110779,7 +110779,7 @@
             8
           ],
           "rules_versions": [
-            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {
@@ -116275,16 +116275,16 @@
           },
           "events": {
             "paired_differences": {
-              "1": -30,
-              "2": -336,
+              "1": -32,
+              "2": -337,
               "3": -4,
               "4": -839,
-              "5": -36,
-              "6": -89,
+              "5": -37,
+              "6": -90,
               "7": 149,
-              "8": -73
+              "8": -75
             },
-            "total_difference": -1258,
+            "total_difference": -1265,
             "positive_seeds": 1,
             "zero_seeds": 0,
             "negative_seeds": 7,
@@ -126652,7 +126652,7 @@
       "uniform": {
         "consistent": true,
         "skipped": false,
-        "records": 1558,
+        "records": 1556,
         "status": "development-terminal"
       },
       "structured": {

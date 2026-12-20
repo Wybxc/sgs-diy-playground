@@ -96,7 +96,7 @@ class ShadowArtisan(General):
         assert picked is not None
         target = picked[0]
         owner = self.id
-        execution = await self.use_card(
+        await self.use_card(
             _SLASH,
             selected.cards,
             (target.id,),
@@ -118,16 +118,6 @@ class ShadowArtisan(General):
                 ),
             ),
             reason="diy.original.shadow_artisan/mou_ci",
-        )
-        await self.record_use(
-            summary="谋刺：以装备为材料使用转化【杀】并关闭本次响应窗口",
-            details={
-                "material": [int(card) for card in selected.cards],
-                "target": int(target.id),
-                "card_use": int(execution.use.id),
-                "effects": [int(item.id) for item in execution.effects],
-                "converted": execution.committed.logical.virtual,
-            },
         )
 
 

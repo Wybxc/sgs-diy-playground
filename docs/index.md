@@ -13,6 +13,7 @@
 
 - [规则与策略作者指南](authoring.md)：内容注册、作者 SDK、专属策略和公共认知的使用入口。
 - [统一领域效果解释器](adr/0007-unified-effect-interpreter-cutover.md)：当前计算模型、可信执行边界、终局/中断及会话。
+- [自动技能活动记录](adr/0008-automatic-skill-activity-records.md)：统一提交、领域效果与轨迹归因，移除手工使用日志。
 - [一名武将一个类](adr/0002-general-as-a-class.md)：内容定义与作者接口的基本组织。
 - [领域操作与类型化结算](adr/0003-domain-operations-and-typed-settlement.md)；[技能绑定与发动作用域](adr/0004-skill-context-invocation-and-authoring-direction.md)：领域及 SDK 设计演进。
 - [原创扩展示例](../experiments/original_designs/)：从实际代码理解转换、响应规则、动态授权等通用机制。

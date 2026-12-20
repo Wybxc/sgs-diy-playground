@@ -62,7 +62,6 @@ def test_active_skill_diagnostics_count_offers_once_per_window_and_attribute_eff
     assert skill.offer_decisions >= skill.opportunities
     assert skill.committed == skill.completed > 0
     assert skill.declined == skill.failed == skill.decision_rejections == 0
-    assert skill.skill_used_events == skill.committed
     assert skill.cards_moved_to_discard == skill.committed
     assert skill.cards_drawn == skill.committed
     assert skill.health_recovered > 0

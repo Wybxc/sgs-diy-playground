@@ -6,7 +6,7 @@ import pytest
 
 from generals.guan_yu import WUSHENG, GuanYu
 from sgs.contracts.ids import PlayerId
-from sgs.contracts.trace import EventRecord
+from sgs.contracts.trace import EventRecord, InvocationRecord
 from sgs.engine.state import GameState, SkillGrant, ZoneKind, ZoneRef
 from sgs.rules.domain import CardOperation
 from sgs.rules.sdk import ContentRegistry, ExtensionPackage, RuleBook
@@ -95,6 +95,11 @@ def test_wusheng_converted_slash_is_an_action_space_request_and_uses_unified_set
     assert committed.payload["name"] == SLASH
     assert committed.payload["materials"] == [int(red_card)]
     assert committed.payload["virtual"] is True
+    assert not [
+        record
+        for record in recorder.records
+        if isinstance(record, InvocationRecord) and record.skill == WUSHENG
+    ]
     assert state.invariant_violations() == []
 
 

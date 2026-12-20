@@ -40,7 +40,7 @@ class ScaleArbiter(General):
     )
     async def jian_ji_now(self: BoundPlayer) -> None:
         owner = self.id
-        effect = await self.apply_rule_effect(
+        await self.apply_rule_effect(
             ResponseRuleModifier(
                 op=ResponseRuleOp.FORBID,
                 when=lambda query: (
@@ -53,10 +53,6 @@ class ScaleArbiter(General):
                 reason="僭极：体力上限压制",
             ),
             until=RuleEffectUntil(PHASE_END.timing, subject=owner),
-        )
-        await self.record_use(
-            summary="僭极：建立持续至本阶段结束的体力上限响应压制",
-            details={"rule_effect": int(effect.id)},
         )
 
 

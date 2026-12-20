@@ -7479,7 +7479,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/context.py": "3b92dd0e8a41f8356525675eefef8bf8202685877635a0fadee5cf3f18d69a8a",
+            "src/sgs/rules/domain/context.py": "0dbf577077ed3d2c3b34c37644bcda3760dea067b27369739db3ccb2296a988e",
             "src/sgs/rules/domain/damage.py": "f7d12391fe9e1deb96fd52e64b9a35a3f8d31fdc0c3a8fcbb983020fa48ffd31",
             "src/sgs/rules/standard_military/capabilities.py": "cc99e28aa495d4fab7f1a1e1217d7e67789f86d6751a681d77c22ae659604ae1"
           },
@@ -7903,7 +7903,7 @@
         "oracle": "Independent test-local derivation from seats, current-turn anchor, trigger-time chain membership, observed damage-window order, damage values and causal fields (source/nature/card/skill/source_effect). It never calls production chain helpers. It covers eligibility changes in the before-window, lethal primary deduction, captured and late-added participants, pre-deduction marks, nonrecursive actual-reduction propagation, unchanged source attribution after nonterminal source death, fixed captured-target resolution after a later mark loss, and normal/prevented non-propagation; counterfactual observations reject each inverted ordering, stale mark, overkill value, lost causal identity, aborted follow-up, early propagation and spurious trigger.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/context.py": "3b92dd0e8a41f8356525675eefef8bf8202685877635a0fadee5cf3f18d69a8a",
+            "src/sgs/rules/domain/context.py": "0dbf577077ed3d2c3b34c37644bcda3760dea067b27369739db3ccb2296a988e",
             "src/sgs/rules/domain/damage.py": "f7d12391fe9e1deb96fd52e64b9a35a3f8d31fdc0c3a8fcbb983020fa48ffd31",
             "src/sgs/rules/standard_military/play.py": "f1400a4f1fae881b7fed9d064360bed531494f168c3c614c78a0adaff32e9fb6"
           },

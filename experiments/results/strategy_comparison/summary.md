@@ -6,7 +6,7 @@
 
 - 种子：1, 2, 3, 4, 5, 6, 7, 8
 - 预算：`max_phases=384`，`max_actions=1000`
-- 内容版本：`diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d`
+- 内容版本：`diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9`
 - 八席：曹操, 曹操, 曹操, 曹操, 曹操, 曹操, 曹操, 曹操
 
 ## 策略版本、合法性与覆盖率

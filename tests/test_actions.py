@@ -354,7 +354,7 @@ def test_confirm_is_plain_yes_no_decision_without_implicit_commitment() -> None:
     assert seen == [(["确认执行", "暂不执行"], "probe_confirm", str(skill))]
     assert runtime.state.snapshot() == before
     events = [record for record in recorder.records if isinstance(record, EventRecord)]
-    assert not any(event.timing == "skill_used" for event in events)
+    assert events == []
     assert not any(
         record.context == "probe_confirm" and record.source_skill != skill
         for record in recorder.records

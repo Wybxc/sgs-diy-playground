@@ -42,7 +42,3 @@ class SunQuan(General):
         await self.discard_selected(selected, message="制衡：弃置牌")
         count = len(selected.cards)
         await self.draw(count, message="制衡：摸牌")
-        await self.record_use(
-            summary="制衡：弃置并摸等量的牌",
-            details={"discarded": [int(card) for card in selected.cards], "drawn": count},
-        )

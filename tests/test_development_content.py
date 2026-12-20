@@ -7,7 +7,7 @@ from typing import Any, cast
 import pytest
 
 from generals.sun_quan import ZHIHENG, SunQuan
-from sgs.contracts.trace import EventRecord, InvocationRecord
+from sgs.contracts.trace import InvocationRecord, StateRecord
 from sgs.rules.sdk import ContentBundle, ContentError, ContentRegistry, ExtensionPackage
 from sgs.simulation.production import DevelopmentConfig, run_development_game
 
@@ -52,15 +52,22 @@ def test_development_run_assigns_generals_uses_skills_and_replays_pinned_content
         and record.status == "completed"
         for record in records
     )
-    used = [
+    committed = [
         record
         for record in records
-        if isinstance(record, EventRecord)
-        and record.timing == "skill_used"
-        and record.source_skill == ZHIHENG
+        if isinstance(record, InvocationRecord)
+        and record.skill == ZHIHENG
+        and record.status == "committed"
     ]
-    assert used
-    assert all(record.actor is not None for record in used)
+    assert committed
+    assert all(record.owner is not None and record.instance is not None for record in committed)
+    committed_ids = {record.invocation_id for record in committed}
+    assert any(
+        isinstance(record, StateRecord)
+        and record.invocation_id in committed_ids
+        and record.reason == "制衡：弃置牌"
+        for record in records
+    )
     skill_decisions = [
         decision
         for decision in result.trace.decisions

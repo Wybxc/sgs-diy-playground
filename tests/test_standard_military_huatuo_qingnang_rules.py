@@ -155,22 +155,12 @@ def test_qingnang_discards_selected_card_and_recovers_chosen_wounded_player() ->
     assert len(healed) == 1
     assert healed[0].actor == P1 and healed[0].targets == (P2,)
     assert healed[0].source_skill == QINGNANG
+    assert healed[0].invocation_id == invocations[0].invocation_id
     assert healed[0].payload == {
         "target": int(P2),
         "before": 2,
         "after": 3,
         "requested": 1,
-        "recovered": 1,
-    }
-    used = [event for event in events if event.timing == "skill_used"]
-    assert len(used) == 1
-    assert used[0].source_skill == QINGNANG and used[0].actor == P1
-    assert used[0].payload == {
-        "player": int(P1),
-        "skill": str(QINGNANG),
-        "instance": offer.instance,
-        "discarded": [int(peach)],
-        "target": int(P2),
         "recovered": 1,
     }
     assert state.invariant_violations() == []
@@ -207,14 +197,13 @@ def test_qingnang_single_wounded_target_executes_without_a_target_decision() -> 
     assert state.players[P1].health == 3 and state.players[P2].health == 4
     decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
     assert [record.context for record in decisions] == ["standard.qingnang/discard"]
-    used = next(
-        record
-        for record in recorder.records
-        if isinstance(record, EventRecord) and record.timing == "skill_used"
-    )
-    assert used.payload["target"] == int(P1)
-    assert used.payload["discarded"] == [int(peach)]
-    assert used.payload["recovered"] == 1
+    healed = [
+        event
+        for event in recorder.records
+        if isinstance(event, EventRecord) and event.timing == "healed"
+    ]
+    assert len(healed) == 1 and healed[0].source_skill == QINGNANG
+    assert healed[0].targets == (P1,) and healed[0].payload["recovered"] == 1
 
 
 def test_qingnang_targets_are_revalidated_when_no_wounded_player_remains() -> None:

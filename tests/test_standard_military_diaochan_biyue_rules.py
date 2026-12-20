@@ -96,16 +96,13 @@ def test_biyue_asks_commits_and_draws_one_at_end_phase_start() -> None:
         ("phase.end", P1),
     ]
     assert phase_events[0].seq < invoke[0].seq < phase_events[1].seq
-    used = [event for event in events if event.timing == "skill_used"]
-    assert len(used) == 1
-    assert used[0].source_skill == BIYUE and used[0].actor == P1
-    assert used[0].payload["drawn"] == 1
     drawn = [
         event
         for event in events
         if event.timing == "cards_drawn" and event.source_skill == BIYUE and event.actor == P1
     ]
     assert len(drawn) == 1 and drawn[0].payload["count"] == 1
+    assert drawn[0].invocation_id == invoke[0].invocation_id
     assert state.invariant_violations() == []
 
 
@@ -137,7 +134,6 @@ def test_biyue_decline_records_declined_and_draws_nothing() -> None:
         "completed",
     ]
     events = [record for record in recorder.records if isinstance(record, EventRecord)]
-    assert not any(event.timing == "skill_used" for event in events)
     assert not any(
         event.timing == "cards_drawn" and event.source_skill == BIYUE for event in events
     )

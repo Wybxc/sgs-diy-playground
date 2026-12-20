@@ -38,4 +38,3 @@ class DiaoChan(General):
         if not accepted:
             return
         await self.draw(1, message="闭月：摸一张牌")
-        await self.record_use(summary="闭月：摸一张牌", details={"drawn": 1})

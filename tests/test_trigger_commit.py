@@ -61,7 +61,6 @@ def test_explicit_commit_records_once_without_a_confirm_decision() -> None:
         async def watch(self: BoundPlayer, event: Damage) -> None:
             handled.append(event)
             await self.commit_skill()
-            await self.record_use(summary="显式提交", details={"amount": event.amount})
 
     runtime, _rules, recorder = build_runtime(
         generals=("bystander", "commit-probe"), bundle=_bundle(DirectCommit, _Bystander)
@@ -83,9 +82,6 @@ def test_explicit_commit_records_once_without_a_confirm_decision() -> None:
     assert opportunity.parent == started.parent == committed.parent == completed.parent is None
     assert opportunity.seq < started.seq < committed.seq < completed.seq
     assert not [r for r in records if isinstance(r, DecisionRecord)]
-    used = next(r for r in records if isinstance(r, EventRecord) and r.timing == "skill_used")
-    assert used.invocation_id == committed.invocation_id
-    assert committed.seq < used.seq < completed.seq
     # Explicit commit neither charges a framework counter nor fabricates a use.
     assert runtime.counter(P2, 1, ONCE_PER_TURN_COUNTER) == 0
 

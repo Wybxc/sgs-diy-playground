@@ -217,14 +217,17 @@ def test_zhiheng_once_per_turn_discards_any_chosen_subset_then_draws_the_same_co
         for option in generate_actions(runtime, rules, P1)
         if isinstance(option.value, UseActive) and option.value.skill == ZHIHENG
     ]
-    used_event = next(
+    stages = [record for record in recorder.records if isinstance(record, InvocationRecord)]
+    assert [record.status for record in stages] == ["committed", "started", "completed"]
+    assert len({record.invocation_id for record in stages}) == 1
+    invocation_id = stages[0].invocation_id
+    drawn = next(
         record
         for record in recorder.records
-        if isinstance(record, EventRecord) and record.timing == "skill_used"
+        if isinstance(record, EventRecord) and record.timing == "cards_drawn"
     )
-    assert used_event.source_skill == ZHIHENG
-    assert used_event.payload["discarded"] == [1, 3]
-    assert used_event.payload["drawn"] == 2
+    assert drawn.source_skill == ZHIHENG and drawn.invocation_id == invocation_id
+    assert drawn.payload["count"] == 2
 
     before = state.snapshot()
     with pytest.raises(FixtureRuleError, match="no longer legal"):

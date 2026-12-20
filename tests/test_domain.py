@@ -466,20 +466,13 @@ def test_damage_outcome_separates_application_from_later_resolution_effects() ->
     assert runtime.state.players[P2].health == 4
 
 
-def test_context_counter_and_skill_fact_helpers_use_runtime_records() -> None:
+def test_context_counter_helpers_use_runtime_records() -> None:
     runtime, _rules, recorder = build_runtime(generals=("张飞", "孙权"))
     ctx = RuleContext.wrap(runtime)
     assert ctx.counter(P1, 9, "probe") == 0
     assert drive(runtime, ctx.set_counter(P1, 9, "probe", 3)) == 3
     assert ctx.counter(P1, 9, "probe") == 3
-    skill = SkillId("test.domain.fact")
-    drive(
-        runtime,
-        ctx.skill_used(P1, 9, skill, summary="probe used", details={"value": 2}),
-    )
-    event = next(record for record in recorder.records if isinstance(record, EventRecord))
-    assert event.timing == "skill_used" and event.source_skill == skill
-    assert event.payload == {"player": 1, "skill": str(skill), "instance": 9, "value": 2}
+    assert not [record for record in recorder.records if isinstance(record, EventRecord)]
 
 
 def test_reveal_hand_card_dispatches_public_event_and_rejects_invalid_targets() -> None:

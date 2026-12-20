@@ -114,26 +114,13 @@ class DongZhuo(General):
         del event
         before_hand = len(self.hand)
         needed = max(0, self.max_hp - before_hand)
-        drawn: tuple[int, ...] = ()
         if needed > 0:
-            drawn = tuple(
-                int(card) for card in await self.draw(needed, message="入京：将手牌摸至体力上限")
-            )
+            await self.draw(needed, message="入京：将手牌摸至体力上限")
         had_bao_xi = self.has_skill(BAO_XI)
         if had_bao_xi:
             await self.revoke_skill(BAO_XI, message="入京：失去暴袭")
         await self.grant_skill(BENG_HUAI)
         await self.grant_skill(JIAN_JI)
-        await self.record_use(
-            summary="入京：觉醒，摸牌至体力上限并替换技能",
-            details={
-                "drawn": list(drawn),
-                "lost": [str(BAO_XI)] if had_bao_xi else [],
-                "declared_but_unimplemented": [str(BAO_XI)],
-                "gained": [str(BENG_HUAI), str(JIAN_JI)],
-                "max_health": int(self.max_hp),
-            },
-        )
 
     @beng_huai.trigger(
         PHASE_END.where(_end_phase_of_owner),
@@ -179,7 +166,7 @@ _BAO_XI_DEFINITION = SkillDef(
 )
 SGS_EXTENSION = ExtensionPackage(
     name="diy.user-design.dong-zhuo",
-    version="snapshot-2026-12-19-partial.2",
+    version="snapshot-2026-12-19-partial.3",
     skills=(_BAO_XI_DEFINITION, *_COMPILED.skills),
     generals=(
         replace(

@@ -29,7 +29,7 @@ from sgs.simulation.trace_report import (
     MetricObservation,
     TraceMetric,
     analyze_traces,
-    locate_event,
+    locate_record,
     render_trace_report_markdown,
 )
 from sgs.trace.serde import document_to_json
@@ -544,18 +544,18 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
     )
     documents = tuple(run.trace for run in runs)
 
-    def zhiheng_skill_used(document: TraceDocument) -> MetricObservation:
-        events = tuple(
+    def zhiheng_committed(document: TraceDocument) -> MetricObservation:
+        records = tuple(
             record
             for record in document.records
-            if isinstance(record, EventRecord)
-            and record.timing == "skill_used"
-            and str(record.source_skill) == str(ZHIHENG)
+            if isinstance(record, InvocationRecord)
+            and record.status == "committed"
+            and str(record.skill) == str(ZHIHENG)
         )
         return MetricObservation(
-            len(events),
-            unit="events",
-            evidence=tuple(locate_event(document, event) for event in events[:2]),
+            len(records),
+            unit="invocations",
+            evidence=tuple(locate_record(document, record) for record in records[:2]),
         )
 
     report = analyze_traces(
@@ -563,9 +563,9 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
         expected_skills={ZHIHENG: "active"},
         extra_metrics=(
             TraceMetric(
-                "zhiheng_skill_used_events",
-                "Example external metric: count attributed Zhiheng use facts.",
-                zhiheng_skill_used,
+                "zhiheng_committed_invocations",
+                "Example external metric: count automatic Zhiheng activation commitments.",
+                zhiheng_committed,
             ),
         ),
     )
@@ -673,22 +673,22 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
         for document in documents
     ]
     assert report["complexity"]["timing"]["wall_time_available"] is False
-    extension = report["extensions"]["zhiheng_skill_used_events"]
+    extension = report["extensions"]["zhiheng_committed_invocations"]
     per_run_values: list[int] = []
     for document in documents:
         per_run = extension["per_run"][document.game_id]
-        expected_events = [
+        expected_records = [
             record
             for record in document.records
-            if isinstance(record, EventRecord)
-            and record.timing == "skill_used"
-            and str(record.source_skill) == str(ZHIHENG)
+            if isinstance(record, InvocationRecord)
+            and record.status == "committed"
+            and str(record.skill) == str(ZHIHENG)
         ]
-        assert per_run["value"] == len(expected_events)
-        per_run_values.append(len(expected_events))
+        assert per_run["value"] == len(expected_records)
+        per_run_values.append(len(expected_records))
         assert per_run["available"] is True
-        if expected_events:
-            assert per_run["evidence"][0]["seq"] == expected_events[0].seq
+        if expected_records:
+            assert per_run["evidence"][0]["seq"] == expected_records[0].seq
             assert per_run["evidence"][0]["game_id"] == document.game_id
     assert extension["summary"]["runs"] == len(documents)
     assert extension["summary"]["available_runs"] == len(documents)
@@ -713,9 +713,9 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
     assert "目标选择、响应与嘲讽代理" in markdown
     assert "决策参与与拒绝定位" in markdown
     assert "复杂度与异常定位" in markdown
-    assert "zhiheng_skill_used_events" in markdown
+    assert "zhiheng_committed_invocations" in markdown
     assert "可用 2/2" in markdown
-    assert "单位 events" in markdown
+    assert "单位 invocations" in markdown
     assert "证据" in markdown
     assert json.loads(json.dumps(report, ensure_ascii=False)) == report
 

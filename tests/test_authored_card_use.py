@@ -131,7 +131,7 @@ class _MouCiGeneral(General):
             )
         )
         try:
-            execution = await self.use_card(
+            await self.use_card(
                 SLASH,
                 selected.cards,
                 (P2,),
@@ -140,15 +140,6 @@ class _MouCiGeneral(General):
             )
         finally:
             await self.revoke_rule_effect(effect)
-        await self.record_use(
-            summary="谋刺：装备转化并使用【杀】",
-            details={
-                "material": [int(card) for card in selected.cards],
-                "card_use": int(execution.use.id),
-                "effects": [int(item.id) for item in execution.effects],
-                "converted": execution.committed.logical.virtual,
-            },
-        )
 
 
 def test_author_use_card_runs_full_converted_production_resolution_and_revokes_window() -> None:

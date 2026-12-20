@@ -6,6 +6,8 @@
 
 武将以 `General` 类定义元数据与命名的 `Skill`。触发技、主动技、视为牌和规则修正由作者 SDK 表达；结算逻辑通过普通 Python 与 `async def`，借助角色绑定的 `BoundPlayer` 请求类型化领域效果。
 
+作者不手写技能使用日志：机会、提交/拒绝、进入、完成/失败/终止由框架自动写入 `InvocationRecord`，领域效果、决策和随机记录带同一 `invocation_id`。视为牌只在实际提交时记录，持续修正只在 `RuleEffectRecord` 应用/撤销时记录；只读资格查询不产生发动。
+
 触发条款用 `activation=TriggerActivation.MANDATORY` 声明强制发动，可用 `limit=OncePerGame()` 声明每局限次；框架在 handler 执行前自动提交并计次，不询问是否发动，但 handler 内仍可进行合法选择。普通触发默认可选，作者以 `invoke` 询问接受或拒绝，拒绝不扣次。`SkillTag.LOCKED` 只分类规则内容，不把整个技能变成强制；觉醒技触发则须以 `TriggerActivation.MANDATORY` 和 `OncePerGame()` 编译。
 
 `ExtensionPackage.from_generals` 可导出规则内容。阅读以下真实示例：

@@ -18,7 +18,7 @@ from .ids import (
     SkillId,
 )
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 Json = Any
 StatePathSegment = str | int
 StatePath = tuple[StatePathSegment, ...]
@@ -114,17 +114,20 @@ InvocationStatus = Literal[
 
 @dataclass(frozen=True)
 class InvocationRecord:
-    """One stage of a skill opportunity, activation, or entered handler.
+    """Authoritative, runtime-generated lifecycle of one skill activation.
 
     ``opportunity`` marks a trigger collected for resolution. Active skills
     emit ``committed`` before handler ``started``; optional parameter decline
     emits only ``declined`` without entering the handler. An entered trigger
     may explicitly record ``committed`` or ``declined`` on the same id after
-    its ``started`` record through invoke/commit_skill. A trigger that never
-    makes such a declaration has no commit record; plain ``confirm`` is not a
-    commitment. ``completed`` means only that the handler returned, not that
-    its effect succeeded or was beneficial; ``failed`` means it raised, even
-    after an explicit commit, which is not rolled back.
+    its ``started`` record through invoke/commit_skill or automatic mandatory
+    commit. A trigger that never makes such a declaration has no commit record;
+    plain ``confirm`` is not a commitment. ``completed`` means only that the
+    handler returned, not that its effect succeeded or was beneficial;
+    ``failed`` means it raised, even after an explicit commit, which is not
+    rolled back; ``terminated`` means normal terminal absorption interrupted
+    it. Domain operations carry this ``invocation_id`` directly, so authors do
+    not publish a separate skill-use event.
     """
 
     seq: int

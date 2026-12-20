@@ -56,7 +56,7 @@ uv run python -m sgs.simulation.development_cli compare \
 - 技能漏斗（发动机会、提供、提交、失败）、分母及不可用原因；
 - 资源流、伤害、治疗、目标与响应行为及技能来源；
 - 决策参与、可见选项规模、结算复杂度和预算截断诊断；
-- 原始轨迹中的事件、技能发动与决策定位。
+- 原始轨迹中的事件、自动技能生命周期记录与决策定位。
 
 `analyze --metric <path>` 加载受信 Python 模块导出的 `SGS_METRICS: Sequence[TraceMetric]`，对已有轨迹追加只读指标。报告记录逐局值、可用性原因、有限数值摘要、单位及证据定位，不要求重新运行模拟。
 

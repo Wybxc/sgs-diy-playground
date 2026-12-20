@@ -6,7 +6,7 @@
 
 - 种子：1, 2, 3, 4, 5, 6, 7, 8
 - 预算：`max_phases=384`，`max_actions=1000`
-- 内容版本：`diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49`
+- 内容版本：`diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.3#bc76237246e280676a3bd2bb4480a8454913da24666a023a8b8741d555b89921`
 - 八席：曹操, 曹操, 曹操, 曹操, 董卓, 董卓, 董卓, 董卓
 
 ## 策略版本、合法性与覆盖率

@@ -78,7 +78,7 @@ class WickInheritor(General):
         assert picked is not None
         target = picked[0]
         owner = self.id
-        effect = await self.apply_rule_effect(
+        await self.apply_rule_effect(
             ResponseRuleModifier(
                 op=ResponseRuleOp.PERMIT,
                 when=lambda query: (
@@ -89,15 +89,7 @@ class WickInheritor(General):
             ),
             until=RuleEffectUntil(PHASE_END.timing, subject=owner),
         )
-        granted = await self.player(target.id).grant_skill(EMBER)
-        await self.record_use(
-            summary="薪传：授予临时【余烬】并留下独立响应许可，随后失去【薪传】",
-            details={
-                "target": int(target.id),
-                "granted_instance": granted,
-                "rule_effect": int(effect.id),
-            },
-        )
+        await self.player(target.id).grant_skill(EMBER)
         await self.revoke_skill(self.instance, message="薪传：传火完成后失去本技能")
 
 
@@ -111,15 +103,8 @@ class EmberKeeper(General):
 
     @ember.trigger(PHASE_END)
     async def ember_fades(self: BoundPlayer, event: Any) -> None:
-        drawn = await self.draw(1, message="余烬：阶段末回响摸一张牌")
-        await self.record_use(
-            summary="余烬：阶段末回响后自行熄灭",
-            details={
-                "phase_player": event.payload.get("player"),
-                "phase": event.payload.get("phase"),
-                "drawn": [int(card) for card in drawn],
-            },
-        )
+        del event
+        await self.draw(1, message="余烬：阶段末回响摸一张牌")
         await self.revoke_skill(self.instance, message="余烬：阶段末临时授予结束")
 
 

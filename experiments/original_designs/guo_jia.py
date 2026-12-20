@@ -108,15 +108,7 @@ class GuoJia(General):
             msg = "遗计无法将体力上限降至1以下"
             raise RuleViolation(msg)
         await target.grant_skill(SHENG_LUN)
-        new_max = await self.change_max_health(-1, message="遗计：减1点体力上限")
-        await self.record_use(
-            summary="遗计：令一名角色获得胜论，并减1点体力上限",
-            details={
-                "target": int(target.id),
-                "granted": str(SHENG_LUN),
-                "max_health": int(new_max),
-            },
-        )
+        await self.change_max_health(-1, message="遗计：减1点体力上限")
 
     @yi_ji.trigger(TURN_END.where(_can_offer_extra_turn))
     async def grant_extra_turn(self: BoundPlayer, event: Any) -> None:
@@ -146,13 +138,6 @@ class GuoJia(General):
         target = self.player(picked[0].id)
         await self.schedule_extra_turn(target)
         await self.set_counter(_EXTRA_TURN_ROUND_COUNTER, token)
-        await self.record_use(
-            summary="遗计：令一名拥有胜论的角色执行一个额外回合",
-            details={
-                "target": int(target.id),
-                "round": token - 1,
-            },
-        )
 
 
 _COMPILED = GuoJia.compile()
@@ -164,7 +149,7 @@ _SHENG_LUN_DEFINITION = SkillDef(
 )
 SGS_EXTENSION = ExtensionPackage(
     name="diy.user-design.guo-jia",
-    version="snapshot-2026-12-19-partial",
+    version="snapshot-2026-12-19-partial.2",
     skills=(_SHENG_LUN_DEFINITION, *_COMPILED.skills),
     generals=(
         replace(

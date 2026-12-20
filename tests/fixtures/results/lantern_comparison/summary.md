@@ -13,17 +13,17 @@
 
 | 变体 | 内容版本 | capped | terminal | invalid-policy | rule-violation | simulation-error |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| full | `diy.original.lantern.full==1#643d0d61b6ee1128f4f64f465b67eab98d34d69501e32e2590aba1e0981141e7` | 8 | 0 | 0 | 0 | 0 |
-| control | `diy.original.lantern.control==1#e0159b8d2ab7f56ab9a0e19a5329bf423bec090b30b1581acb62ebf2bd8fe242` | 5 | 3 | 0 | 0 | 0 |
+| full | `diy.original.lantern.full==1#72117cb49b74150c5f664a0c5388949e26f538bd9e1e1a8e251738a3f4b89092` | 8 | 0 | 0 | 0 | 0 |
+| control | `diy.original.lantern.control==1#9a8d9329da514f75a824b497468ceea3e9d2b035d90f69e2c92944c224debef2` | 5 | 3 | 0 | 0 | 0 |
 
 ## 能力观测与直接效果
 
 ### `diy.original.lantern_warden.lantern_covenant`（active）
 
-| 变体 | 机会 | 提供决策 | committed | completed | failed | 拒绝决策 | 弃置牌 | 摸牌 | 治疗次数 | 回复体力 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| full | 491 | 972 | 473 | 473 | 0 | 0 | 473 | 473 | 48 | 48 |
-| control | 449 | 896 | 431 | 431 | 0 | 0 | 431 | 431 | 0 | 0 |
+| 变体 | 机会 | 提供决策 | 转化决策 | 转化用牌 | committed | completed | failed | 拒绝决策 | 规则效果(应用/撤销/终存) | 弃置牌 | 摸牌 | 治疗次数 | 回复体力 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| full | 491 | 972 | 0 | 0 | 473 | 473 | 0 | 0 | 0/0/0 | 473 | 473 | 48 | 48 |
+| control | 449 | 896 | 0 | 0 | 431 | 431 | 0 | 0 | 0/0/0 | 431 | 431 | 0 | 0 |
 
 ## 对照差异
 
@@ -33,11 +33,17 @@
 | --- | --- | ---: | --- |
 | `diy.original.lantern_warden.lantern_covenant` | `opportunities` | -42 | 2/0/6 |
 | `diy.original.lantern_warden.lantern_covenant` | `offer_decisions` | -76 | 2/0/6 |
+| `diy.original.lantern_warden.lantern_covenant` | `conversion_offer_decisions` | 0 | 0/8/0 |
+| `diy.original.lantern_warden.lantern_covenant` | `conversion_actions_offered` | 0 | 0/8/0 |
+| `diy.original.lantern_warden.lantern_covenant` | `virtual_card_commits` | 0 | 0/8/0 |
 | `diy.original.lantern_warden.lantern_covenant` | `committed` | -42 | 2/0/6 |
 | `diy.original.lantern_warden.lantern_covenant` | `declined` | 0 | 0/8/0 |
 | `diy.original.lantern_warden.lantern_covenant` | `completed` | -42 | 2/0/6 |
 | `diy.original.lantern_warden.lantern_covenant` | `failed` | 0 | 0/8/0 |
 | `diy.original.lantern_warden.lantern_covenant` | `decision_rejections` | 0 | 0/8/0 |
+| `diy.original.lantern_warden.lantern_covenant` | `rule_effects_applied` | 0 | 0/8/0 |
+| `diy.original.lantern_warden.lantern_covenant` | `rule_effects_revoked` | 0 | 0/8/0 |
+| `diy.original.lantern_warden.lantern_covenant` | `rule_effects_active_at_end` | 0 | 0/8/0 |
 | `diy.original.lantern_warden.lantern_covenant` | `cards_moved_to_discard` | -42 | 2/0/6 |
 | `diy.original.lantern_warden.lantern_covenant` | `cards_drawn` | -42 | 2/0/6 |
 | `diy.original.lantern_warden.lantern_covenant` | `heal_events` | -48 | 0/0/8 |
@@ -65,7 +71,7 @@
 
 - 重新运行实验：`uv run python experiments/run_lantern_experiment.py`
 - 复现单个异常种子：`uv run python experiments/run_lantern_experiment.py --seeds <seed> --output-dir /tmp/lantern-check`
-- `full` 扩展：`experiments/original_designs/lantern_warden_full.py`
-  重放示例：`uv run python -m sgs.simulation.development_cli replay experiments/results/lantern_comparison/traces/full/1.trace.json --extension experiments/original_designs/lantern_warden_full.py`
-- `control` 扩展：`experiments/original_designs/lantern_warden_control.py`
-  重放示例：`uv run python -m sgs.simulation.development_cli replay experiments/results/lantern_comparison/traces/control/1.trace.json --extension experiments/original_designs/lantern_warden_control.py`
+- `full` 扩展：`tests/fixtures/diy/lantern_warden_full.py`
+  重放示例：`uv run python -m sgs.simulation.development_cli replay experiments/results/lantern_comparison/traces/full/1.trace.json --extension tests/fixtures/diy/lantern_warden_full.py`
+- `control` 扩展：`tests/fixtures/diy/lantern_warden_control.py`
+  重放示例：`uv run python -m sgs.simulation.development_cli replay experiments/results/lantern_comparison/traces/control/1.trace.json --extension tests/fixtures/diy/lantern_warden_control.py`

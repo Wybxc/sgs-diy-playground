@@ -29,7 +29,7 @@ from sgs.contracts.trace import (
     TraceDocument,
 )
 
-DIAGNOSTIC_SCHEMA = "sgs.development-diagnostics/1"
+DIAGNOSTIC_SCHEMA = "sgs.development-diagnostics/2"
 _SUCCESS_STATUSES = frozenset({"capped", "development-terminal"})
 type SkillMode = Literal["active", "trigger", "other", "unknown"]
 
@@ -44,7 +44,6 @@ class InvocationDiagnostic:
     cards_moved_to_discard: int
     cards_drawn: int
     health_recovered: int
-    skill_used_events: int
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -56,7 +55,6 @@ class InvocationDiagnostic:
             "cards_moved_to_discard": self.cards_moved_to_discard,
             "cards_drawn": self.cards_drawn,
             "health_recovered": self.health_recovered,
-            "skill_used_events": self.skill_used_events,
         }
 
 
@@ -78,7 +76,6 @@ class SkillDiagnostic:
     started: int
     completed: int
     failed: int
-    skill_used_events: int
     rule_effects_applied: int
     rule_effects_revoked: int
     rule_effects_active_at_end: int
@@ -110,7 +107,6 @@ class SkillDiagnostic:
             "started": self.started,
             "completed": self.completed,
             "failed": self.failed,
-            "skill_used_events": self.skill_used_events,
             "rule_effects_applied": self.rule_effects_applied,
             "rule_effects_revoked": self.rule_effects_revoked,
             "rule_effects_active_at_end": self.rule_effects_active_at_end,
@@ -554,7 +550,6 @@ def analyze_trace(
             if isinstance(record.payload.get("recovered"), int)
             and not isinstance(record.payload.get("recovered"), bool)
         )
-        skill_used_events = sum(1 for record in attributed_events if record.timing == "skill_used")
         virtual_card_commits = sum(
             1
             for record in attributed_events
@@ -619,9 +614,6 @@ def analyze_trace(
                         and isinstance(record.payload.get("recovered"), int)
                         and not isinstance(record.payload.get("recovered"), bool)
                     ),
-                    skill_used_events=sum(
-                        1 for record in inv_events if record.timing == "skill_used"
-                    ),
                 )
             )
 
@@ -673,7 +665,6 @@ def analyze_trace(
                 started=invocation_statuses["started"],
                 completed=invocation_statuses["completed"],
                 failed=invocation_statuses["failed"],
-                skill_used_events=skill_used_events,
                 rule_effects_applied=rule_effects_applied,
                 rule_effects_revoked=rule_effects_revoked,
                 rule_effects_active_at_end=rule_effects_active_at_end,

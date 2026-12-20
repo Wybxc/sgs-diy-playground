@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 from sgs.contracts.choice import ChoiceView, Selection, pick
-from sgs.contracts.ids import CardUseId, PlayerId, SkillId
+from sgs.contracts.ids import PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import (
     DecisionRecord,
@@ -129,17 +129,9 @@ def test_shadow_artisan_uses_typed_permissions_and_full_production_resolution() 
     assert [record.action for record in effects] == ["applied", "revoked"]
     assert effects[0].source.startswith(f"skill:{MOU_CI}#instance:1@invocation:")
     events = [record for record in recorder.records if isinstance(record, EventRecord)]
-    skill_use = next(
-        record
-        for record in events
-        if record.timing == "skill_used" and record.source_skill == MOU_CI
-    )
-    assert skill_use.payload["material"] == [int(armor)]
-    assert skill_use.payload["target"] == int(P3)
-    assert skill_use.payload["converted"] is True
-    outer_use_id = CardUseId(skill_use.payload["card_use"])
+    outer_use_id = effects[0].correlation_use
+    assert outer_use_id is not None
     assert outer_use_id > 0
-    assert len(skill_use.payload["effects"]) == 1
     assert effects[0].correlation_use == effects[1].correlation_use == outer_use_id
     assert effects[0].source.endswith(f"@use:{int(outer_use_id)}")
     committed = next(
@@ -151,6 +143,12 @@ def test_shadow_artisan_uses_typed_permissions_and_full_production_resolution() 
     assert committed.payload["materials"] == [int(armor)]
     assert committed.payload["virtual"] is True
     assert committed.payload["source_instance"] == 1
+    assert committed.invocation_id is not None
+    assert f"@invocation:{int(committed.invocation_id)}" in effects[0].source
+    damage = next(
+        record for record in events if record.timing == "damage.after" and record.targets == (P3,)
+    )
+    assert damage.invocation_id == committed.invocation_id
     assert rule_effect_ledger(runtime).active == ()
 
 
@@ -348,15 +346,6 @@ def test_original_designs_execute_and_replay_in_natural_development_games(
         assert all(record.source.startswith(f"skill:{MOU_CI}") for record in applied.values())
         assert len(applied) == stages[(MOU_CI, "committed")]
         assert len(applied) - len(revoked) <= stages[(MOU_CI, "terminated")]
-        skill_events = [
-            record
-            for record in records
-            if isinstance(record, EventRecord)
-            and record.timing == "skill_used"
-            and record.source_skill == MOU_CI
-        ]
-        assert skill_events
-        assert all(event.payload["converted"] is True for event in skill_events)
         committed_events = [
             record
             for record in records
@@ -364,8 +353,12 @@ def test_original_designs_execute_and_replay_in_natural_development_games(
             and record.timing == "card_committed"
             and record.source_skill == MOU_CI
         ]
-        assert len(committed_events) >= len(skill_events)
+        assert committed_events
         assert all(event.payload["virtual"] is True for event in committed_events)
+        assert all(
+            event.invocation_id is not None or event.payload["source_instance"] is not None
+            for event in committed_events
+        )
     elif filename == "scale_arbiter.py":
         assert stages[(JIAN_JI, "committed")] >= 1
         assert stages[(JIAN_JI, "completed")] == stages[(JIAN_JI, "committed")]

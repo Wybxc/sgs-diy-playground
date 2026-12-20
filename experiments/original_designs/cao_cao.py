@@ -109,18 +109,11 @@ class CaoCao(General):
         )
         assert picked is not None
         choice = picked[0]
-        moved = await self.obtain_card(
+        await self.obtain_card(
             choice.card,
             from_player=self.player(choice.owner),
             from_zone=PublicSourceZone.EQUIPMENT,
             message="谋刺：获得一名角色装备区的牌",
-        )
-        await self.record_use(
-            summary="谋刺：获得一名角色装备区的一张牌",
-            details={
-                "source_player": int(choice.owner),
-                "obtained": [int(card) for card in moved],
-            },
         )
 
     @mou_ci.view_as()
@@ -158,7 +151,7 @@ class CaoCao(General):
 
 SGS_EXTENSION = ExtensionPackage.from_generals(
     name="diy.user-design.cao-cao",
-    version="snapshot-2026-12-19-partial",
+    version="snapshot-2026-12-19-partial.2",
     generals=(CaoCao,),
 )
 

@@ -24,9 +24,5 @@ class HuangGai(General):
     )
     async def kurou(self: BoundPlayer) -> None:
         await self.lose_health(1, message="苦肉：失去1点体力")
-        await self.record_use(
-            summary="苦肉：失去1点体力",
-            details={"health": self.hp, "alive": self.alive},
-        )
         if self.alive:
             await self.draw(2, message="苦肉：摸两张牌")

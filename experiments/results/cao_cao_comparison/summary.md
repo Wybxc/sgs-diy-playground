@@ -13,7 +13,7 @@
 
 | 变体 | 内容版本 | capped | terminal | invalid-policy | rule-violation | simulation-error |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| design | `diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d` | 1 | 7 | 0 | 0 | 0 |
+| design | `diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9` | 1 | 7 | 0 | 0 | 0 |
 | ablation | `diy.user-design.cao-cao-ablation==ablation-no-skills#11be89222d0550cbad1177208e558eadf12754914c720914cc96efba4e5a8171` | 5 | 3 | 0 | 0 | 0 |
 
 ## 能力观测与直接效果

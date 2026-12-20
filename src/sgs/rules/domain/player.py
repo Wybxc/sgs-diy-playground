@@ -8,7 +8,6 @@ the invocation closes, its operations raise ``InvocationClosedError``.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -118,13 +117,6 @@ class BoundPlayer:
 
     def set_counter(self, name: str, value: int) -> SetCounterEffect:
         return self._action_context().set_counter(self.id, self.instance, name, value)
-
-    async def record_use(
-        self, *, summary: str, details: Mapping[str, object] | None = None
-    ) -> None:
-        """Record a public skill-use fact for the current grant."""
-
-        await self._action_context().record_use(summary=summary, details=details)
 
     def commit_skill(self) -> RecordInvocationDecisionEffect:
         """Explicitly commit this entered invocation; does not imply effect or charge."""

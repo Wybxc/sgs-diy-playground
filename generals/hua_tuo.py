@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 from sgs.contracts.ids import SkillId
-from sgs.rules.domain import BoundPlayer, RecoveryOutcome, is_red, option
+from sgs.rules.domain import BoundPlayer, is_red, option
 from sgs.rules.sdk import (
     CardZone,
     General,
@@ -67,14 +67,6 @@ class HuaTuo(General):
             for member in self.players
             if member.alive and member.hp < member.max_hp
         )
-        outcome: RecoveryOutcome = await self.choose_one(
+        await self.choose_one(
             "青囊：选择回复体力的角色", *options, auto_single=True
-        )
-        await self.record_use(
-            summary="青囊：弃置一张手牌并令一名角色回复体力",
-            details={
-                "discarded": [int(card) for card in selected.cards],
-                "target": int(outcome.target),
-                "recovered": outcome.recovered,
-            },
         )

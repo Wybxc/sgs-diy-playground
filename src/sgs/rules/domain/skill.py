@@ -8,7 +8,6 @@ ends; operations that decide or mutate raise ``InvocationClosedError``.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Literal
 
 from sgs.contracts.choice import Choice
@@ -137,18 +136,6 @@ class SkillContext(RuleContext):
             player, choice, reason=reason, source_skill=self._attribute(source_skill)
         )
 
-    async def skill_used(
-        self,
-        player: PlayerId,
-        instance: int,
-        skill: SkillId,
-        *,
-        summary: str,
-        details: Mapping[str, object] | None = None,
-    ) -> None:
-        self._ensure_open()
-        await super().skill_used(player, instance, skill, summary=summary, details=details)
-
     def _ensure_decidable(self) -> None:
         self._ensure_open()
         try:
@@ -204,16 +191,6 @@ class SkillContext(RuleContext):
         """Explicitly decline this already-entered invocation once."""
 
         return self._decision_effect("declined")
-
-    async def record_use(
-        self, *, summary: str, details: Mapping[str, object] | None = None
-    ) -> None:
-        """Publish the use of this bound skill with identity filled automatically."""
-
-        self._ensure_open()
-        await super().skill_used(
-            self._owner, self._instance, self._skill, summary=summary, details=details
-        )
 
     def discard_hand_cards(
         self,

@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from sgs.contracts.ids import PlayerId
-from sgs.contracts.trace import DecisionRecord, EventRecord, TraceDocument
+from sgs.contracts.trace import DecisionRecord, EventRecord, InvocationRecord, TraceDocument
 from sgs.rules.fixture.package import fixture_bundle
 from sgs.strategy.policies import DemoPolicy
 from sgs.trace.replay import ReplayMismatch
@@ -38,7 +38,9 @@ def summarize(document: TraceDocument) -> str:
     events = [record for record in document.records if isinstance(record, EventRecord)]
     decisions = [record for record in document.records if isinstance(record, DecisionRecord)]
     skill_uses = Counter(
-        str(event.source_skill) for event in events if event.timing == "skill_used"
+        str(record.skill)
+        for record in document.records
+        if isinstance(record, InvocationRecord) and record.status == "committed"
     )
     outcome = document.outcome or {}
     winner = outcome.get("winner")
@@ -48,7 +50,7 @@ def summarize(document: TraceDocument) -> str:
         f"结果：{'平局/无胜者' if winner is None else '玩家 ' + str(winner) + ' 获胜（最后存活）'}",
         f"轨迹：{len(document.records)} 条记录，{len(decisions)} 次决策，"
         f"{len(document.chances)} 次随机请求，{len(events)} 个事件",
-        "主动技发动事件："
+        "技能提交发动："
         + (", ".join(f"{key}×{value}" for key, value in sorted(skill_uses.items())) or "无"),
         "判定次数：" + str(sum(1 for event in events if event.timing == "judgment")),
     ]

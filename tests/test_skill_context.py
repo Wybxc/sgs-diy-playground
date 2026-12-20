@@ -135,13 +135,6 @@ def test_real_skill_trace_separates_opportunities_invocations_and_attribution() 
             assert invocation_id is not None and invocation_id in by_id
             stages = by_id[invocation_id]
             assert stages["started"].seq < record.seq < stages["completed"].seq
-    used = next(
-        record
-        for record in document.records
-        if isinstance(record, EventRecord) and record.timing == "skill_used"
-    )
-    assert used.invocation_id is not None
-    assert used.source_skill == by_id[used.invocation_id]["started"].skill
 
 
 def _bundle(*classes: type[General]) -> ContentBundle:
@@ -174,9 +167,6 @@ def test_skill_context_identity_nested_attribution_and_closing() -> None:
             captured.append(ctx)
             if event.target != ctx.owner or event.source is None:
                 # Entered for a nested event caused by this skill, but no effect.
-                await ctx.record_use(
-                    summary="observed other damage", details={"amount": event.amount}
-                )
                 return
             if ctx.counter(P2, ctx.instance, "nested") == 0:
                 await ctx.set_counter(P2, ctx.instance, "nested", 1)
@@ -189,7 +179,6 @@ def test_skill_context_identity_nested_attribution_and_closing() -> None:
                 assert inner.dealt == 1 and inner.hp_after_application == 3
                 # Entering the child did not replace or close the parent's binding.
                 assert ctx.open and ctx._engine.current_invocation_id == ctx.invocation
-            await ctx.record_use(summary="nested probe acted", details={"amount": event.amount})
 
     class Other(General):
         id = "test.context.other"
@@ -227,13 +216,9 @@ def test_skill_context_identity_nested_attribution_and_closing() -> None:
     assert [event.seq for event in invocations] == sorted(event.seq for event in invocations)
 
     events = [record for record in recorder.ordered() if isinstance(record, EventRecord)]
-    nested_events = [
-        event for event in events if event.timing in {"damage.before", "damage.after", "skill_used"}
-    ]
-    # The nested invocation records its skill use first. Nested damage windows are
-    # recorded while the outer invocation is still active; the root damage windows
-    # complete after it unwinds and therefore have no skill attribution.
-    assert len(events) == 6
+    # Nested damage windows are recorded while the outer invocation is still
+    # active; the root damage windows finish after it unwinds and are unattributed.
+    assert len(events) == 4
     nested_before = next(
         event for event in events if event.timing == "damage.before" and event.targets == (P1,)
     )
@@ -243,14 +228,6 @@ def test_skill_context_identity_nested_attribution_and_closing() -> None:
     assert nested_before.source_skill == skill and nested_before.invocation_id == InvocationId(1)
     assert nested_after.source_skill == skill and nested_after.invocation_id == InvocationId(1)
     assert nested_after.payload["health_after"] == 3
-    uses = [event for event in nested_events if event.timing == "skill_used"]
-    assert [
-        (event.actor, event.source_skill, event.invocation_id, event.payload["amount"])
-        for event in uses
-    ] == [
-        (P2, skill, InvocationId(2), 1),
-        (P2, skill, InvocationId(1), 1),
-    ]
     attributed_state = [
         record
         for record in recorder.records
@@ -266,8 +243,6 @@ def test_skill_context_identity_nested_attribution_and_closing() -> None:
         outer.damage(P2, P1, 1)
     with pytest.raises(InvocationClosedError, match="has ended"):
         drive(runtime, pending_actions[0].execute())
-    with pytest.raises(InvocationClosedError, match="has ended"):
-        drive(runtime, outer.record_use(summary="late"))
     assert runtime.state.snapshot() == snapshot
     assert len(recorder.records) == recorded
 
@@ -312,5 +287,5 @@ def test_failed_handler_records_failure_and_keeps_scope_closed() -> None:
     assert {record.invocation_id for record in invocations} == {InvocationId(1)}
     assert len(captured) == 1 and not captured[0].open
     with pytest.raises(InvocationClosedError):
-        drive(runtime, captured[0].record_use(summary="late"))
+        captured[0].set_counter(P2, 1, "late", 1)
     assert runtime.state.players[P2].health == 4

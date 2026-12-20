@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from generals.huang_gai import KUROU
 from sgs.contracts.ids import PlayerId
-from sgs.contracts.trace import EventRecord, StateRecord
+from sgs.contracts.trace import EventRecord, InvocationRecord, StateRecord
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import Card
 from sgs.rules.fixture.cards import fixture_deck
@@ -33,11 +33,19 @@ def test_kurou_is_repeatable_loses_health_not_damage_and_draws_two() -> None:
     assert runtime.player(P1).health == 2 and len(runtime.state.hand(P1)) == 4
     events = [record for record in recorder.ordered() if isinstance(record, EventRecord)]
     assert not any(event.timing in {"damage.before", "damage.after"} for event in events)
-    uses = [event for event in events if event.timing == "skill_used"]
-    assert len(uses) == 2 and all(event.source_skill == KUROU for event in uses)
-    assert [event.payload["health"] for event in uses] == [3, 2]
+    invocations = [record for record in recorder.ordered() if isinstance(record, InvocationRecord)]
+    assert [(record.skill, record.status) for record in invocations] == [
+        (KUROU, "committed"),
+        (KUROU, "started"),
+        (KUROU, "completed"),
+        (KUROU, "committed"),
+        (KUROU, "started"),
+        (KUROU, "completed"),
+    ]
+    committed_ids = [record.invocation_id for record in invocations if record.status == "committed"]
     draws = [event for event in events if event.timing == "cards_drawn"]
     assert len(draws) == 2 and all(event.source_skill == KUROU for event in draws)
+    assert [event.invocation_id for event in draws] == committed_ids
     state = [
         record
         for record in recorder.ordered()
@@ -64,8 +72,18 @@ def test_kurou_death_enters_dying_and_does_not_draw() -> None:
     assert any(event.timing == "dying.enter" for event in events)
     assert any(event.timing == "death" and event.targets == (P1,) for event in events)
     assert not any(event.timing == "cards_drawn" for event in events)
-    used = next(event for event in events if event.timing == "skill_used")
-    assert used.source_skill == KUROU and used.payload["alive"] is False
+    invocations = [record for record in recorder.ordered() if isinstance(record, InvocationRecord)]
+    assert [(record.skill, record.status) for record in invocations] == [
+        (KUROU, "committed"),
+        (KUROU, "started"),
+        (KUROU, "completed"),
+    ]
+    lost_health = next(
+        record
+        for record in recorder.ordered()
+        if isinstance(record, StateRecord) and record.reason == "苦肉：失去1点体力"
+    )
+    assert lost_health.invocation_id == invocations[0].invocation_id
 
 
 def test_kurou_rescued_from_dying_continues_to_draw_two() -> None:
