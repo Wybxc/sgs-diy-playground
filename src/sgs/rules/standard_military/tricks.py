@@ -35,8 +35,9 @@ claim. It implements only the following closed behavior:
 * a physical ``南蛮入侵`` targets every other living player in seat order
   starting from the next living seat after the user (wrapping around). Each
   target gets its own pending ``CardEffect`` in that order; its own
-  nullification window resolves before it, and an effective nullification
-  cancels the effect for that target only. An uncanceled target is offered
+  settlement-start armor invalidation (for example 藤甲) precedes its
+  nullification window, and an effective nullification cancels the effect for
+  that target only. An uncanceled target is offered
   only their own held physical Slash faces and may actually play one
   (``CardOperation.PLAY``, committed into processing and discarded
   immediately, not a Slash use and not affected by Wine); otherwise the
@@ -46,7 +47,8 @@ claim. It implements only the following closed behavior:
   targets finish;
 * a physical ``万箭齐发`` targets every other living player in the same seat
   order as 南蛮入侵. Each target gets its own pending effect and nullification
-  window; an uncanceled target is offered only their own held physical
+  window, after the same settlement-start armor invalidation; an uncanceled
+  target is offered only their own held physical
   ``闪`` and may actually play one (``CardOperation.PLAY``, committed and
   discarded immediately), or else suffers one point of normal damage from
   the user. The same shared per-target resolution handles both response
@@ -888,12 +890,14 @@ async def resolve_area_response_trick(
 ]:
     """Settle every target of one area response trick inside a shared use.
 
-    Each target opens its own pending effect inside a resolution frame and
-    gets its own nested 无懈可击 window. An uncanceled target is offered
-    only physical cards in ``response_names`` as a ``PLAY`` commitment,
-    which settles to discard immediately; otherwise the user deals one
-    point of normal damage. The trick settles to discard after all
-    targets finish.
+    Each target opens its own pending effect inside a resolution frame.
+    Settlement-start armor invalidation (such as 藤甲) is checked first, so an
+    invalidated target never reaches its before-effect 无懈可击 window or
+    response request. Other targets get their own nested 无懈可击 window; an
+    uncanceled target is offered only physical cards in ``response_names`` as
+    a ``PLAY`` commitment, which settles to discard immediately; otherwise the
+    user deals one point of normal damage. The trick settles to discard after
+    all targets finish.
     """
 
     results: list[_AreaTargetResult] = []
@@ -906,13 +910,6 @@ async def resolve_area_response_trick(
             # use's target list remains an immutable commitment snapshot.
             continue
         with settlement.effect(target=target, order=order) as effect:
-            canceled, chain = await resolve_nullification(rules, effect)
-            nullifications.extend(chain)
-            if not _is_living_positive(state, target):
-                continue
-            if canceled:
-                results.append(_AreaTargetResult(target, effect, canceled=True))
-                continue
             invalidated_by = armor_invalidates_area_trick_card(rules.context, target, name)
             if invalidated_by is not None:
                 results.append(
@@ -923,6 +920,13 @@ async def resolve_area_response_trick(
                         invalidated_by=invalidated_by,
                     )
                 )
+                continue
+            canceled, chain = await resolve_nullification(rules, effect)
+            nullifications.extend(chain)
+            if not _is_living_positive(state, target):
+                continue
+            if canceled:
+                results.append(_AreaTargetResult(target, effect, canceled=True))
                 continue
             bagua: BaguaJudgment | None = None
             response_use: CardUse | None = None

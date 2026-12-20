@@ -283,7 +283,7 @@ def test_renwang_shield_does_not_invalidate_normal_area_tricks(
     assert len(getattr(responder, asked_attr)) == 1
 
 
-def test_nullification_cancels_vine_target_before_armor_invalidation() -> None:
+def test_vine_armor_invalidates_before_any_nullification_window() -> None:
     runtime, rules, _recorder, ids, responder = _responder_runtime(
         {1: (SAVAGE,), 2: (NULLIFY,)}, seats=(1, 2)
     )
@@ -291,14 +291,16 @@ def test_nullification_cancels_vine_target_before_armor_invalidation() -> None:
     savage = ids[1][0]
     nullify = ids[2][0]
     _equip_from_deck(state, P2, VINE)
-    responder.script.append((P2, nullify))
     enter_play(runtime, 1, 1)
 
     outcome = drive(runtime, rules.use_savage(P1, savage))
 
     [result] = outcome.results
-    assert result.canceled
-    assert result.invalidated_by is None
+    assert result.canceled is False
+    assert result.invalidated_by == VINE
     assert result.damage is None
     assert state.players[P2].health == 4
-    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (nullify, savage)
+    assert state.hand(P2) == (nullify,)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (savage,)
+    assert responder.asked == []
+    assert _decisions(_recorder) == []

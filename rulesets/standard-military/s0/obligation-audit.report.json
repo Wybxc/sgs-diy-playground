@@ -2,7 +2,7 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4",
-  "policy_digest": "c39cd3ef7099de65d9b4ab223b5dcec7a64245bbbbafbd1a1ff92bf2bc2bb5e7",
+  "policy_digest": "235d17e2c9d38134f0eca2d8ae1cf076b591052832d4f46327fa28e41dd85f62",
   "review_map_digest": "60048b54ee1f3e2132b343369145a84a28ba365850681b3c60dc5b85bd39a2a3",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
@@ -256,6 +256,65 @@
       "distinguishing_cases": [
         "All living characters are targets starting with the user and wrapping by seat, but a full-health target heals zero and remains distinct from a canceled target.",
         "Canceling the first target does not cancel later targets; a counter-Nullify restores only the target window it negates; a target killed before its turn or during its own window is not healed afterward."
+      ]
+    },
+    "interp.area-response-tricks": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122「萬箭齊發」「南蠻入侵」（界限突破/國-標）",
+          "claim": "In the selected identity-mode text, 万箭齐发 and 南蛮入侵 are normal tricks used in the play phase with every other character as targets. Each target must play 闪 (for 万箭齐发) or 杀 (for 南蛮入侵), or else take one point of normal damage caused by the user."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=121 基本牌【殺】牌名说明；sn=117 角色使用牌的流程（指定目標排序、對當前目標使用結算開始時、對當前目標生效前）；sn=112 第二章插入結算；sn=118 O",
+          "claim": "普【杀】、火【杀】和雷【杀】all have the card name 杀, so any physical Slash face can answer 南蛮入侵 without producing elemental damage. Targets settle in action order with independent per-target before-effect nullification windows; a character who dies before their later target settlement no longer participates, and immediate terminal closure absorbs the rest."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=123【藤甲】【仁王盾】；sn=117 對當前目標使用結算開始時",
+          "claim": "藤甲's locked skill makes 南蛮入侵 and 万箭齐发 ineffective for its wearer at the target settlement-start step, before the before-effect window; therefore no nullification or response window is generated for that target. 仁王盾 only invalidates black 杀 and does not invalidate these ordinary tricks."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "version_comparison",
+          "source": "gltjk-3.0-2014",
+          "locator": "card/scroll：萬箭齊發、南蠻入侵",
+          "result": "version_difference_excluded",
+          "detail": "The earlier independently retrieved page agrees on play phase, every other character as target, 闪/杀 responses and otherwise 1 damage, while omitting the selected 2018 text's explicit 普通 nature and 3V3 direction choice; ADR-0005 keeps the selected text and excludes the variant."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 指定目標排序、對當前目標使用結算開始時及生效前；sn=112 第二章；sn=118 O",
+          "result": "corroborates",
+          "detail": "Cross-read the target list ordering and per-target timings with inserted settlement and death participation: armor invalidation at settlement start precedes any before-effect nullification window, and later dead targets no longer participate."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=121【殺】牌名；sn=123【藤甲】【仁王盾】",
+          "result": "corroborates",
+          "detail": "Cross-read the three physical Slash faces' shared card name against 南蛮入侵's 杀 response and read 藤甲's explicit invalidation of both area tricks versus 仁王盾's black-Slash-only scope."
+        }
+      ],
+      "source_fidelity_anchor_count": 3,
+      "exceptions": [
+        "The 3V3 direction-choice actions and 1V1 single-opponent entries are excluded from the selected identity-mode obligation.",
+        "The earlier GLTJK 3.0 text omits the explicit '普通' label on the one damage and uses earlier window vocabulary; ADR-0005 adopts the selected 2018 text and its per-target use-flow order."
+      ],
+      "conformance_checks": [
+        "Independent production cases cover both cards, all three Slash faces, declined responses, per-target cancellation, nested counter-nullification restoration, death during an earlier target's damage, 藤甲 invalidation before any nullify request, and 仁王盾 remaining nullifiable; counterfactual mutations reject altered target/order/cancellation/armor/prompt/damage/material facts.",
+        "The earlier production path opened the nullification window before checking 藤甲 invalidation. That conformance observation was compared with sn=117/sn=123 and corrected; the old test expectation that a 藤甲 target could be nullified before armor invalidation was removed."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A 藤甲 target of either area trick receives no 无懈可击 or response decision even while holding a 无懈可击 and a response card, takes no damage and keeps both cards; a 仁王盾 wearer does not invalidate the trick and still receives its nullification window.",
+        "A target may decline to play 闪/杀 and then takes one normal damage; playing any of 普杀/火杀/雷杀 answers 南蛮入侵 with no elemental damage, while 万箭齐发 only accepts 闪.",
+        "An effective nullification cancels only one target's effect; a counter-nullification restores that window without canceling later targets. A later target killed during an earlier target's damage performs no response or damage when its turn arrives."
       ]
     },
     "interp.view-as-consuming-context": {
@@ -537,46 +596,48 @@
     "total": 130,
     "readiness": {
       "blocked_implementation": 1,
-      "blocked_source": 95,
-      "ready_for_freeze": 34
+      "blocked_source": 93,
+      "ready_for_freeze": 36
     },
     "source_status": {
       "ambiguous": 1,
-      "confirmed": 35,
-      "not_reviewed": 80,
+      "confirmed": 37,
+      "not_reviewed": 78,
       "partial": 14
     },
     "production_status": {
-      "complete": 34,
+      "complete": 36,
       "missing": 39,
-      "not_audited": 41,
+      "not_audited": 39,
       "partial": 16
     },
-    "spec_complete": 35,
+    "spec_complete": 37,
     "interpretation_status": {
-      "confirmed": 36,
-      "not_reviewed": 93,
+      "confirmed": 38,
+      "not_reviewed": 91,
       "provisional": 1
     },
     "interpretation_records": {
-      "confirmed": 14,
+      "confirmed": 15,
       "provisional": 1
     },
     "interpretation_cross_check_kinds": {
       "independent_source": 1,
-      "section_cross_reference": 10,
-      "version_comparison": 2,
+      "section_cross_reference": 12,
+      "version_comparison": 3,
       "worked_example": 4
     },
     "interpretation_cross_check_results": {
-      "corroborates": 15,
-      "version_difference_excluded": 2
+      "corroborates": 17,
+      "version_difference_excluded": 3
     },
-    "interpretations_with_source_fidelity_anchor": 14,
-    "interpretations_with_independent_source_cross_check": 3,
-    "production_complete": 34,
-    "full_duty_evidence_entries": 34,
+    "interpretations_with_source_fidelity_anchor": 15,
+    "interpretations_with_independent_source_cross_check": 4,
+    "production_complete": 36,
+    "full_duty_evidence_entries": 36,
     "ready_for_freeze_ids": [
+      "card-rule:万箭齐发",
+      "card-rule:南蛮入侵",
       "card-rule:无中生有",
       "card-rule:桃园结义",
       "general:std-general-03",
@@ -623,26 +684,26 @@
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 96,
-      "evidence:no_independent_oracle": 96,
+      "evidence:no_full_duty_tests": 94,
+      "evidence:no_independent_oracle": 94,
       "implementation_incomplete": 1,
       "interpretation:interp.once-per-game-active-reacquisition:provisional": 1,
-      "interpretation:not_reviewed": 93,
+      "interpretation:not_reviewed": 91,
       "production:missing": 39,
-      "production:not_audited": 41,
+      "production:not_audited": 39,
       "production:partial": 16,
       "source:ambiguous": 1,
-      "source:not_reviewed": 80,
+      "source:not_reviewed": 78,
       "source:partial": 14,
-      "spec_incomplete": 95
+      "spec_incomplete": 93
     }
   },
   "by_kind": {
     "card": {
       "total": 43,
       "readiness": {
-        "blocked_source": 41,
-        "ready_for_freeze": 2
+        "blocked_source": 39,
+        "ready_for_freeze": 4
       }
     },
     "counter": {
@@ -716,10 +777,12 @@
       ],
       "total": 21,
       "readiness": {
-        "blocked_source": 19,
-        "ready_for_freeze": 2
+        "blocked_source": 17,
+        "ready_for_freeze": 4
       },
       "ready_obligations": [
+        "card-rule:万箭齐发",
+        "card-rule:南蛮入侵",
         "card-rule:无中生有",
         "card-rule:桃园结义"
       ],
@@ -927,7 +990,7 @@
         "oracle": "Test-local source oracle checks target/effect/result order, full-health no-op, independent per-target cancellation and nested parity, bounded +1 recovery, skipped dead targets, heal-event facts and physical discard order across seven production scenarios plus counterfactual mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656",
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3",
             "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {
@@ -956,53 +1019,74 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=122「萬箭齊發」（界限突破/國-標）；sn=117 使用流程與生效前；sn=118 O；sn=123【藤甲】【仁王盾】；sn=129 身分牌堆",
+        "conditions": [
+          "万箭齐发是出牌阶段使用的普通锦囊，目标为所有其他角色；在选定八人身份模式中不含 3V3 结算方向选择或 1V1 单对手变体。",
+          "目标按当前回合角色起座次动作顺序成为当前目标；藤甲在其对当前目标使用结算开始时令此牌对其无效，因此该目标不获得生效前无懈窗口或【闪】响应窗口，也不受伤。",
+          "其他目标各自经历生效前无懈窗口，普通【无懈可击】和嵌套反制仅决定该目标效果是否被抵消；未取消的目标可打出自己的【闪】（或依八卦阵的独立装备技能进行判定并生成虚拟【闪】），否则受到使用者造成的 1 点普通伤害。",
+          "非终局中在其结算前已死亡的目标不再参与响应或伤害；即时终局吸收余下目标与收尾。全部目标处理后实体锦囊进入弃牌堆，打出的【闪】与无懈牌按各自流程先入弃牌堆。"
+        ],
+        "exceptions": [
+          "3V3 同时选择结算方向的版本和 1V1 以对手为唯一目标的版本不适用于选定身份模式义务。",
+          "藤甲对目标无效是无懈窗口之前发生的装备技能结果，不属于“被无懈抵消”；仁王盾只无效黑色【杀】，不无效万箭齐发。",
+          "2014 GLTJK 3.0 的对应条目只写 1 点伤害而未明写普通属性；本项采用选定 2018 文本的 1 点普通伤害。"
+        ],
         "notes": [
-          "The full printed text, applicable identity-mode label and interaction scope for this card have not been independently frozen against the selected historical baseline."
+          "候选表与选定目标结构牌堆均有唯一一张万箭齐发（红桃 A），本项只确认该牌效果与该实体副本，不冻结整体牌堆。",
+          "独立生产证据覆盖两组来源版本核对、普通/无懈/嵌套反制、目标跳过、藤甲与仁王盾顺序差异、八卦阵真实响应集成及反事实观测变异；旧生产先开无懈再判藤甲的偏差已修复。"
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.area-response-tricks",
+        "interp.normal-trick-nullification-window"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "not_audited",
+        "status": "complete",
         "paths": [
-          "sgs.rules.standard_military.basic",
-          "sgs.rules.standard_military.tricks",
-          "sgs.rules.standard_military.delayed",
-          "sgs.rules.standard_military.play"
+          "sgs.rules.standard_military.tricks:AreaResponseCardRule",
+          "sgs.rules.standard_military.tricks:AreaResponseUsePlan",
+          "sgs.rules.standard_military.tricks:resolve_area_response_trick",
+          "sgs.rules.standard_military.tricks:resolve_nullification",
+          "sgs.rules.standard_military.usage:use_card"
         ],
-        "remaining": [
-          "Complete the baseline card-face/version adjudication, independent full acceptance conditions and a production-path audit; existing candidate reviews remain narrow."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_area_response_tricks_evidence.py::test_area_response_production_cases_match_independent_source_oracle",
+          "tests/test_s0_area_response_tricks_evidence.py::test_vine_invalidation_precedes_nullify_window_while_renwang_does_not",
+          "tests/test_s0_area_response_tricks_evidence.py::test_area_response_counterfactual_mutations_are_rejected_by_same_oracle",
+          "tests/test_standard_military_tricks.py::test_archery_hits_every_other_living_player_and_discards_trick",
+          "tests/test_standard_military_tricks.py::test_archery_target_plays_evade_and_other_decliner_takes_damage",
+          "tests/test_standard_military_tricks.py::test_archery_per_target_nullification_cancels_only_that_targets_effect",
+          "tests/test_standard_military_tricks.py::test_archery_lethal_damage_dies_and_remaining_target_still_resolves",
+          "tests/test_standard_military_armor_effects_rules.py::test_vine_armor_invalidates_archery_attack_without_evade_prompt",
+          "tests/test_standard_military_armor_rules.py::test_archery_evade_request_offers_bagua_red_judgment_virtual_evade",
+          "tests/test_standard_military_armor_rules.py::test_archery_evade_request_after_black_bagua_still_offers_physical_evade",
+          "tests/test_rule_terminal_multi_target_status.py::test_archery_terminal_during_target_damage_returns_unavailable_with_partial_results"
+        ],
+        "oracle": "Test-local source oracle derives every-other-target seat order, per-target nullification parity, 闪-only response facts, 1 normal damage from the user, 藤甲-before-nullify invalidation, deaths skipping later frames, commit attribution, final discard order and result status across five production scenarios, and rejects fourteen counterfactual observation mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
-            "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3",
+            "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_rule_terminal_multi_target_status.py": "7234cc36b04497b55c298e1df7784ddf846b724b48507712b378c6c7470bae49",
+            "tests/test_s0_area_response_tricks_evidence.py": "2209eff7ac6eaf18363bdd4c011bd569ea2ed16b0f96d61a945c6f2632e5a0ab",
+            "tests/test_standard_military_armor_effects_rules.py": "93540a4686defc8a51f13cf56e99b1a954c91979f75b8afd322cecfd746329e4",
+            "tests/test_standard_military_armor_rules.py": "07e424e00eeda0139c64e9b15ac7605ce4755810d468ded0172fc9c9d34a243f",
+            "tests/test_standard_military_tricks.py": "49e5a8e907efd6b2be094f722b30dc3e0b2577271d97f6198a7db9646f9cb097"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:not_audited",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "card-rule:闪",
@@ -1075,7 +1159,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -1149,7 +1233,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -1213,7 +1297,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -1412,7 +1496,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -1501,7 +1585,7 @@
         "oracle": "Test-local source oracle fixes self-only target, draw-two effect, nested nullification parity, physical card settlement order and nonterminal death behavior; real production scenarios and counterfactual observation mutations check the same invariants, while a wrong-target request is rejected before commit.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656",
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3",
             "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {
@@ -1590,7 +1674,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -1670,7 +1754,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -1734,7 +1818,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -1872,7 +1956,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -2149,7 +2233,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -2370,53 +2454,75 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=122「南蠻入侵」（界限突破/國-標）；sn=121【殺】牌名；sn=117 使用流程與生效前；sn=118 O；sn=123【藤甲】【仁王盾】；sn=129 身分牌堆",
+        "conditions": [
+          "南蛮入侵是出牌阶段使用的普通锦囊，目标为所有其他角色；在选定八人身份模式中不含 3V3 结算方向选择或 1V1 单对手变体。",
+          "目标按当前回合角色起座次动作顺序成为当前目标；藤甲在其对当前目标使用结算开始时令此牌对其无效，因此该目标不获得生效前无懈窗口或【杀】响应窗口，也不受伤。",
+          "其他目标各自经历生效前无懈窗口，普通【无懈可击】和嵌套反制仅决定该目标效果是否被抵消；未取消的目标可打出自己的【杀】——普【杀】、火【杀】和雷【杀】牌名均为【杀】，均能响应且不产生火焰或雷电伤害——否则受到使用者造成的 1 点普通伤害。",
+          "非终局中在其结算前已死亡的目标不再参与响应或伤害；即时终局吸收余下目标与收尾。全部目标处理后实体锦囊进入弃牌堆，打出的【杀】与无懈牌按各自流程先入弃牌堆。"
+        ],
+        "exceptions": [
+          "3V3 同时选择结算方向的版本和 1V1 以对手为唯一目标的版本不适用于选定身份模式义务。",
+          "藤甲对目标无效是无懈窗口之前发生的装备技能结果，不属于“被无懈抵消”；仁王盾只无效黑色【杀】，不无效南蛮入侵。",
+          "2014 GLTJK 3.0 的对应条目只写 1 点伤害而未明写普通属性；本项采用选定 2018 文本的 1 点普通伤害。"
+        ],
         "notes": [
-          "The full printed text, applicable identity-mode label and interaction scope for this card have not been independently frozen against the selected historical baseline."
+          "候选表与选定目标结构牌堆均有三张南蛮入侵（黑桃 7、黑桃 K、梅花 7），本项只确认该牌效果与这三张实体副本，不冻结整体牌堆。",
+          "独立生产证据覆盖三面【杀】响应、普通/无懈/嵌套反制、目标跳过、藤甲与仁王盾顺序差异、多层插入结算与反事实观测变异；旧生产先开无懈再判藤甲的偏差已修复。"
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.area-response-tricks",
+        "interp.normal-trick-nullification-window"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "not_audited",
+        "status": "complete",
         "paths": [
-          "sgs.rules.standard_military.basic",
-          "sgs.rules.standard_military.tricks",
-          "sgs.rules.standard_military.delayed",
-          "sgs.rules.standard_military.play"
+          "sgs.rules.standard_military.tricks:AreaResponseCardRule",
+          "sgs.rules.standard_military.tricks:AreaResponseUsePlan",
+          "sgs.rules.standard_military.tricks:resolve_area_response_trick",
+          "sgs.rules.standard_military.tricks:resolve_nullification",
+          "sgs.rules.standard_military.usage:use_card"
         ],
-        "remaining": [
-          "Complete the baseline card-face/version adjudication, independent full acceptance conditions and a production-path audit; existing candidate reviews remain narrow."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_area_response_tricks_evidence.py::test_area_response_production_cases_match_independent_source_oracle",
+          "tests/test_s0_area_response_tricks_evidence.py::test_vine_invalidation_precedes_nullify_window_while_renwang_does_not",
+          "tests/test_s0_area_response_tricks_evidence.py::test_area_response_counterfactual_mutations_are_rejected_by_same_oracle",
+          "tests/test_standard_military_tricks.py::test_savage_hits_every_other_living_player_and_discards_trick",
+          "tests/test_standard_military_tricks.py::test_savage_accepts_every_slash_face_as_a_play_and_other_target_takes_damage",
+          "tests/test_standard_military_tricks.py::test_savage_per_target_nullification_cancels_only_that_target",
+          "tests/test_standard_military_tricks.py::test_savage_nested_nullification_restores_one_target_while_later_target_resolves",
+          "tests/test_standard_military_armor_effects_rules.py::test_vine_armor_invalidates_savage_assault_without_opening_response",
+          "tests/test_standard_military_armor_effects_rules.py::test_vine_armor_invalidates_before_any_nullification_window",
+          "tests/test_standard_military_armor_effects_rules.py::test_renwang_shield_does_not_invalidate_normal_area_tricks",
+          "tests/test_s0_multi_target_insertion_evidence.py::test_production_multi_target_insertion_matches_independent_skip_and_order_oracle",
+          "tests/test_rule_multi_target_death.py::test_savage_skips_a_target_who_dies_before_its_effect_frame"
+        ],
+        "oracle": "Test-local source oracle derives every-other-target seat order, per-target nullification parity, any Slash face response without elemental damage, 1 normal damage from the user, 藤甲-before-nullify invalidation, deaths skipping later frames, commit attribution, final discard order and result status across five production scenarios, and rejects fourteen counterfactual observation mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
-            "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3",
+            "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_rule_multi_target_death.py": "6459d45c100e4193c4ee1599f994538c2e5b10b0e5d3c19f00cd418f41c3b236",
+            "tests/test_s0_area_response_tricks_evidence.py": "2209eff7ac6eaf18363bdd4c011bd569ea2ed16b0f96d61a945c6f2632e5a0ab",
+            "tests/test_s0_multi_target_insertion_evidence.py": "62b8a0046b8a74101725120f46b212cbee4f16936dcd372984b2ac90be18790b",
+            "tests/test_standard_military_armor_effects_rules.py": "93540a4686defc8a51f13cf56e99b1a954c91979f75b8afd322cecfd746329e4",
+            "tests/test_standard_military_tricks.py": "49e5a8e907efd6b2be094f722b30dc3e0b2577271d97f6198a7db9646f9cb097"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:not_audited",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "card-rule:无懈可击",
@@ -2472,7 +2578,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -3061,7 +3167,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -3138,7 +3244,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -3205,7 +3311,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -3410,7 +3516,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -3474,7 +3580,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -3545,7 +3651,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -3624,7 +3730,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -4783,7 +4889,7 @@
             "src/sgs/rules/sdk/general.py": "7bcfc5245f73c90f98734cf352e2c58c01718be4e84bb1cf2b28ab0a331ed7dd",
             "src/sgs/rules/sdk/registry.py": "ad98667a4c77a8850679b2db40dc1dd7fc5b3441a4a0f70c4d2030696cfc6ebf",
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656",
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3",
             "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {
@@ -5578,7 +5684,7 @@
             "src/sgs/rules/domain/cardrequest.py": "e54b2e1f4b6cec272152d154f58e58b411421b1fe275bed4ccd6e510cdb17880",
             "src/sgs/rules/sdk/general.py": "7bcfc5245f73c90f98734cf352e2c58c01718be4e84bb1cf2b28ab0a331ed7dd",
             "src/sgs/rules/sdk/registry.py": "ad98667a4c77a8850679b2db40dc1dd7fc5b3441a4a0f70c4d2030696cfc6ebf",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656",
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3",
             "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {
@@ -7482,7 +7588,7 @@
             "src/sgs/rules/domain/rulequery.py": "1df95e21ec5ed25cf5111a7e17ae78cc68a4099a101e18fea893f734c00afdd4",
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -8412,7 +8518,7 @@
             "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656",
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3",
             "src/sgs/simulation/production.py": "683877f902c3d9381d523f86792087d2a4ae1b5141a571262a22e11c04ed2e09",
             "src/sgs/simulation/trace_report.py": "a5f90e048f4044bb1e764e2cc257093498f8634656dfd7c8a5cbf3c7ebf185d1"
           },
@@ -8546,7 +8652,7 @@
           "production_sources": {
             "src/sgs/rules/domain/carduse.py": "88121590f5f80309e30073e8bbe32a893d9597e763a543ec80dab935b9f3a001",
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656",
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3",
             "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {}
@@ -8645,7 +8751,7 @@
           "production_sources": {
             "src/sgs/rules/domain/carduse.py": "88121590f5f80309e30073e8bbe32a893d9597e763a543ec80dab935b9f3a001",
             "src/sgs/rules/domain/damage.py": "f7d12391fe9e1deb96fd52e64b9a35a3f8d31fdc0c3a8fcbb983020fa48ffd31",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
@@ -9253,7 +9359,7 @@
           "production_sources": {
             "src/sgs/rules/domain/cardrequest.py": "e54b2e1f4b6cec272152d154f58e58b411421b1fe275bed4ccd6e510cdb17880",
             "src/sgs/rules/domain/carduse.py": "88121590f5f80309e30073e8bbe32a893d9597e763a543ec80dab935b9f3a001",
-            "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
+            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
           },
           "test_sources": {}
         }
