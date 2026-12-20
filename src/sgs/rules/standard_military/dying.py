@@ -150,6 +150,7 @@ async def resolve_basic_dying(
                         msg = "dying rescue materials are no longer in processing"
                         raise RuleViolation(msg)
                     chosen = materials[0]
+                    rescue_name = response.logical.name
                     with open_committed_use(
                         ctx, response, rescuer, targets=(target,)
                     ) as rescue_settlement:
@@ -160,7 +161,7 @@ async def resolve_basic_dying(
                                 1,
                                 reason="standard_military.basic/dying rescue recovery",
                                 actor=rescuer,
-                                card_name=PEACH,
+                                card_name=rescue_name,
                                 purpose=ResponsePurpose.DYING_RESCUE,
                             )
                     rescues.append(

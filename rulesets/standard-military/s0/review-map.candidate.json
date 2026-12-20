@@ -85,6 +85,94 @@
   },
   "reviews": [
     {
+      "id": "review.basic-card-evade-peach-wine",
+      "obligation": "card-rule:酒",
+      "constraint": "The shared dying rescue recovery path passes the committed response's actual logical card name into the recovery query. A self-used Wine method ② is identified as 酒, never as 桃, so a source-attributed Peach-only recovery correction does not alter its one-point self rescue; Peach method ② keeps its own name and other-character rescue eligibility.",
+      "source_locator": "bahamut-2018.3-16 sn=121【桃】使用方法②、【酒】使用方法②；sn=118 N(3) 瀕死回應牌；sn=110「回復體力」",
+      "implementation": [
+        "sgs.rules.standard_military.dying:resolve_basic_dying",
+        "sgs.rules.domain.recovery:recover_health"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_basic_card_evidence.py::test_wine_method2_self_only_and_real_card_attribution_match_source_oracle",
+        "tests/test_s0_basic_card_evidence.py::test_wine_method2_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_basic_card_evidence.py::test_evade_full_duty_physical_response_matches_source_oracle",
+        "tests/test_s0_basic_card_evidence.py::test_peach_full_duty_active_and_dying_methods_match_source_oracle"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously resolve_basic_dying always passed card_name='桃' to recovery even when the committed dying response was Wine method ②. A minimal production counterexample granted a Peach-only +1 recovery rule and let a dying character self-use Wine: the old path asked the recovery query with 桃, recovered 2 and failed the independent expected 1-point self-rescue; the new path passes response.logical.name=酒 and recovers exactly 1 while real Peach rescue still queries 桃. The same production batch adds source-derived full-duty oracles for 闪, 桃 and 酒 covering accepted/declined physical Evade responses, active and dying Peach, self-only dying Wine, turn-scoped Wine method ①, all three Slash faces, consumption on Evade, and rejection-before-mutation negatives.",
+      "remaining": [
+        "This review records the Wine/Peach attribution fix and the three narrow card obligations; it does not freeze the whole basic-card group or the Slash/Slash-face obligations whose material-less target/creation paths remain open.",
+        "Converted/virtual providers such as 急救, 龙胆 and 八卦阵 remain governed by their own skill/equipment obligations; their shared response path is regression-covered rather than redefined here.",
+        "The historical baseline and candidate manifests remain unfrozen and formal coverage remains 0/130."
+      ],
+      "independent_expectations": [
+        {
+          "id": "BPW1",
+          "statement": "A dying character self-using Wine method ② recovers exactly one health and is queried as Wine, so a recovery rule that only recognizes 桃 does not add a bonus."
+        },
+        {
+          "id": "BPW2",
+          "statement": "A dying character or another living responder committing Peach method ② recovers one health and is queried as 桃; an unrelated character's Wine is never an eligible rescue card."
+        },
+        {
+          "id": "BPW3",
+          "statement": "An ordinary Slash target may commit 闪 as a separate targetless PLAY use that cancels the Slash; declining keeps the card and takes damage, and a non-target is not asked."
+        },
+        {
+          "id": "BPW4",
+          "statement": "Wine method ① is usable once per turn across concrete play phases, boosts the next eligible Slash by one base damage, is consumed even by an evaded Slash, and resets only in a later turn."
+        },
+        {
+          "id": "BPW5",
+          "statement": "Peach method ① is repeatable in a play phase while wounded and self-only, while Peach method ② rescues a dying target from self or another responder; full-health and wrong-target requests reject without moving a card."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "BPWM1",
+          "mutation": "report the self-Wine rescue card name as 桃 so a Peach-only recovery modifier triggers",
+          "violates": ["BPW1"]
+        },
+        {
+          "id": "BPWM2",
+          "mutation": "allow another character's Wine to rescue the dying target or misconsume an unplayed / declined card",
+          "violates": ["BPW2"]
+        },
+        {
+          "id": "BPWM3",
+          "mutation": "treat Evade as proactive play, let a non-target answer, commit the wrong user/operation, or fail to consume an accepted Evade card",
+          "violates": ["BPW3"]
+        },
+        {
+          "id": "BPWM4",
+          "mutation": "make Wine method-① use phase-scoped, keep the bonus into another turn or after it is consumed, or apply it to Duel",
+          "violates": ["BPW4"]
+        },
+        {
+          "id": "BPWM5",
+          "mutation": "apply Peach recovery above missing health, allow full-health/wrong-target active Peach, or move a card before rejecting an illegal use",
+          "violates": ["BPW5"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_basic_card_evidence.py",
+        "oracle": "test-local EvadeObservation, PeachObservation, WineMethodOneObservation and WineMethodTwoObservation source tables over real BasicCardRules/Duel/use_card production paths; a production Peach-only recovery-rule counterexample demonstrates the prior Wine-as-Peach failure and the corrected attribution",
+        "counterfactual_witnesses": [
+          "wine_rescue_queried_as_peach",
+          "other_wine_rescue_or_lost_card",
+          "proactive_or_wrong_user_evade",
+          "phase_scoped_or_recycled_wine_bonus",
+          "unbounded_or_mutating_illegal_peach"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
+    },
+    {
       "id": "review.turn-phases",
       "obligation": "timing:turn-phases",
       "constraint": "Within the implemented turn boundary, prepare, judge, draw, play, discard and end retain the baseline order; each entered living phase exposes its entry before the body and exit after the body, and a skipped phase contributes no body or start/end boundaries. A living turn ends exactly once at turn.end even when its last phase was skipped. If the current turn character dies nonterminally during a turn before the separate turn-end-before windows, the already-running outer event flow finishes, the departed character receives no further phase boundaries, living characters still receive one turn.end opportunity for that turn (including authored turn-end skills such as Guo Jia's Yi Ji), and the next living character's turn begins only afterward. The baseline's separate before-start/start sub-windows and turn-end-before 1..7 windows are not claimed by this narrow constraint.",
