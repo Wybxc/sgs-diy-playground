@@ -15,9 +15,9 @@
 | --- | --- | ---: | ---: | ---: | --- | ---: | ---: | --- | ---: | --- |
 | uniform | uniform@1 | 8 | 0 | 0 | 994/0 | 不可用 | 不可用 | {} | 不可用 | {} |
 | structured | structured-development@1 | 8 | 0 | 0 | 1058/0 | 不可用 | 不可用 | {} | 不可用 | {} |
-| belief_with_cognition | belief-structured@8+7@8baa8b5c2ff68cba+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@1#db1be0ba93a1+identity_weight:18 | 8 | 0 | 0 | 747/0 | 0.418 | 0.582 | {'baseline_nullify_decline': 35, 'no_cognitive_contribution': 400} | 0.000 | {} |
-| recommended_authors_without_cognition | diy.user-design.cao-cao.recommended@3+8+7@e3b0c44298fc1c14+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@1#db1be0ba93a1+identity_weight:18+bundle:d5eb93852ddb, diy.user-design.dong-zhuo.recommended@1+8+7@e3b0c44298fc1c14+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@1#db1be0ba93a1+identity_weight:18+bundle:d5eb93852ddb | 8 | 0 | 0 | 786/0 | 0.415 | 0.585 | {'baseline_nullify_decline': 31, 'no_cognitive_contribution': 429} | 0.000 | {} |
-| recommended_authors | diy.user-design.cao-cao.recommended@3+8+7@1781f24b9bc88cca+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@1#db1be0ba93a1+identity_weight:18+bundle:8baa8b5c2ff6, diy.user-design.dong-zhuo.recommended@1+8+7@fe448837d21c1b72+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@1#db1be0ba93a1+identity_weight:18+bundle:8baa8b5c2ff6 | 8 | 0 | 0 | 790/0 | 0.414 | 0.586 | {'baseline_nullify_decline': 39, 'no_cognitive_contribution': 424} | 0.000 | {} |
+| belief_with_cognition | belief-structured@8+7@8baa8b5c2ff68cba+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18 | 8 | 0 | 0 | 747/0 | 0.418 | 0.582 | {'baseline_nullify_decline': 35, 'no_cognitive_contribution': 400} | 0.000 | {} |
+| recommended_authors_without_cognition | diy.user-design.cao-cao.recommended@3+8+7@e3b0c44298fc1c14+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:d5eb93852ddb, diy.user-design.dong-zhuo.recommended@1+8+7@e3b0c44298fc1c14+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:d5eb93852ddb | 8 | 0 | 0 | 786/0 | 0.415 | 0.585 | {'baseline_nullify_decline': 31, 'no_cognitive_contribution': 429} | 0.000 | {} |
+| recommended_authors | diy.user-design.cao-cao.recommended@3+8+7@1781f24b9bc88cca+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:8baa8b5c2ff6, diy.user-design.dong-zhuo.recommended@1+8+7@fe448837d21c1b72+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:8baa8b5c2ff6 | 8 | 0 | 0 | 790/0 | 0.414 | 0.586 | {'baseline_nullify_decline': 39, 'no_cognitive_contribution': 424} | 0.000 | {} |
 
 ## 策略决策理由与证据定位
 
@@ -30,18 +30,18 @@
 | 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 有评分边际 / 平均边际 | 常见实际选择（标签×次数） |
 | --- | --- | --- | --- | ---: | --- | --- |
 | `standard_military.play_action` | False | 无 | no_cognitive_contribution | 193 | 119/28.739 | 结束出牌×74；使用「古锭刀」♠A×6；使用「寒冰剑」♠2×6 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `diy.user_design.dong_zhuo.jian_ji.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@1#db1be0ba93a1` | 无 | 78 | 78/11.769 | 谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×4；使用「过河拆桥」♣4 → 曹操×3；使用「乐不思蜀」♣6 → 曹操×2 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `diy.user_design.dong_zhuo.jian_ji.cognition@1`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@1#db1be0ba93a1` | 无 | 64 | 64/15.234 | 使用「乐不思蜀」♠6 → 曹操×2；使用「决斗」♦A → 董卓×2；使用「桃」♥4×2 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `diy.user_design.dong_zhuo.jian_ji.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@2#48be502191ee` | 无 | 78 | 78/11.769 | 谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×4；使用「过河拆桥」♣4 → 曹操×3；使用「乐不思蜀」♣6 → 曹操×2 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `diy.user_design.dong_zhuo.jian_ji.cognition@1`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@2#48be502191ee` | 无 | 64 | 64/15.234 | 使用「乐不思蜀」♠6 → 曹操×2；使用「决斗」♦A → 董卓×2；使用「桃」♥4×2 |
 | `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439` | 无 | 48 | 0/不可用 | 使用「无懈可击」♠K×3；使用「无懈可击」♣K×3；使用「无懈可击」♣Q×3 |
 | `diy.user_design.dong_zhuo.beng_huai/choose_one` | False | 无 | no_cognitive_contribution | 38 | 38/0.000 | 失去1点体力×38 |
 | `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 35 | 0/不可用 | — |
 | `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 33 | 28/6.786 | 「无懈可击」♠K×2；「闪」♥K×2；「万箭齐发」♥A×1 |
 | `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 31 | 11/0.000 | 打出「杀」♣J×3；打出「杀」♣5×2；打出「杀」♣7×2 |
 | `diy.user_design.cao_cao.mou_ci/take_equipment` | False | 无 | no_cognitive_contribution | 22 | 11/0.000 | 是×11；董卓的朱雀羽扇×2；董卓的的卢×2 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `diy.user_design.dong_zhuo.jian_ji.cognition@1`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-evidence:sgs.public-behavior.supports-lord@1#1362c8a53adb`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@1#db1be0ba93a1` | 无 | 18 | 18/10.278 | 使用「万箭齐发」♥A → 曹操、曹操、董卓×1；使用「乐不思蜀」♠6 → 曹操×1；使用「乐不思蜀」♠6 → 董卓×1 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `diy.user_design.dong_zhuo.jian_ji.cognition@1`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-evidence:sgs.public-behavior.supports-lord@1#1362c8a53adb`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@2#48be502191ee` | 无 | 18 | 18/10.278 | 使用「万箭齐发」♥A → 曹操、曹操、董卓×1；使用「乐不思蜀」♠6 → 曹操×1；使用「乐不思蜀」♠6 → 董卓×1 |
 
 - 策略轨迹定位样例：
-  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`, `diy.user_design.dong_zhuo.jian_ji.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@1#db1be0ba93a1`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
+  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`, `diy.user_design.dong_zhuo.jian_ji.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@2#48be502191ee`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
     - 策略评估：`PlayerAssessmentQuery`←`diy.user_design.cao_cao.mou_ci.cognition@1` 评分 0.800（置信 0.550）：谋刺可见但当前没有公开装备材料，保留较低的潜在威胁估计；`PlayerAssessmentQuery`←`diy.user_design.dong_zhuo.jian_ji.cognition@1` 评分 3.900（置信 0.650）：僭极可见：7 名存活对手体力上限不超过持有者，其用牌时的响应压制提高威胁估计。
   - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`；fallback 无；响应门槛：资源偏好 → 拒绝。
   - 种子 `1`，玩家 1，decision `4`，seq `232`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「白银狮子」♣A」；来源 无；fallback no_cognitive_contribution；策略评分 选中 65 / 次优 65，边际 0（比较 4 项）。
@@ -53,8 +53,8 @@
 | 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 有评分边际 / 平均边际 | 常见实际选择（标签×次数） |
 | --- | --- | --- | --- | ---: | --- | --- |
 | `standard_military.play_action` | False | 无 | no_cognitive_contribution | 207 | 126/33.135 | 结束出牌×81；使用「寒冰剑」♠2×6；使用「的卢」♣5×6 |
-| `standard_military.play_action` | True | `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@1#db1be0ba93a1` | 无 | 96 | 96/17.521 | 使用「乐不思蜀」♠6 → 曹操×3；使用「无中生有」♥8×3；谋刺：将「朱雀羽扇」♦A当【杀】使用 → 董卓×3 |
-| `standard_military.play_action` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@1#db1be0ba93a1` | 无 | 95 | 95/12.074 | 谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×4；使用「过河拆桥」♣4 → 曹操×3；使用「顺手牵羊」♠3 → 曹操×3 |
+| `standard_military.play_action` | True | `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@2#48be502191ee` | 无 | 96 | 96/17.521 | 使用「乐不思蜀」♠6 → 曹操×3；使用「无中生有」♥8×3；谋刺：将「朱雀羽扇」♦A当【杀】使用 → 董卓×3 |
+| `standard_military.play_action` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@2#48be502191ee` | 无 | 95 | 95/12.074 | 谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×4；使用「过河拆桥」♣4 → 曹操×3；使用「顺手牵羊」♠3 → 曹操×3 |
 | `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439` | 无 | 48 | 0/不可用 | 使用「无懈可击」♠K×3；使用「无懈可击」♣K×3；使用「无懈可击」♣Q×3 |
 | `diy.user_design.dong_zhuo.beng_huai/choose_one` | False | 无 | no_cognitive_contribution | 41 | 41/0.000 | 失去1点体力×41 |
 | `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 37 | 31/7.419 | 「无懈可击」♠K×2；「闪」♥K×2；「万箭齐发」♥A×1 |
@@ -64,7 +64,7 @@
 | `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 20 | 6/0.000 | 打出「闪」♦10×3；打出「闪」♥2×2；打出「闪」♥8×2 |
 
 - 策略轨迹定位样例：
-  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@1#db1be0ba93a1`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
+  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@2#48be502191ee`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
   - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`；fallback 无；响应门槛：资源偏好 → 拒绝。
   - 种子 `1`，玩家 1，decision `4`，seq `232`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「白银狮子」♣A」；来源 无；fallback no_cognitive_contribution；策略评分 选中 65 / 次优 65，边际 0（比较 4 项）。
 
@@ -75,18 +75,18 @@
 | 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 有评分边际 / 平均边际 | 常见实际选择（标签×次数） |
 | --- | --- | --- | --- | ---: | --- | --- |
 | `standard_military.play_action` | False | 无 | no_cognitive_contribution | 205 | 126/30.714 | 结束出牌×79；使用「古锭刀」♠A×6；使用「寒冰剑」♠2×6 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@1#db1be0ba93a1` | 无 | 77 | 77/11.247 | 谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×4；使用「过河拆桥」♣4 → 曹操×3；使用「南蛮入侵」♣7 → 曹操、曹操、董卓、董卓、董卓、董卓、曹操×2 |
-| `standard_military.play_action` | True | `diy.user_design.dong_zhuo.jian_ji.cognition@1`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@1#db1be0ba93a1` | 无 | 50 | 50/15.780 | 使用「无中生有」♥8×3；使用「乐不思蜀」♠6 → 曹操×2；使用「兵粮寸断」♠10 → 董卓×2 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@2#48be502191ee` | 无 | 77 | 77/11.247 | 谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×4；使用「过河拆桥」♣4 → 曹操×3；使用「南蛮入侵」♣7 → 曹操、曹操、董卓、董卓、董卓、董卓、曹操×2 |
+| `standard_military.play_action` | True | `diy.user_design.dong_zhuo.jian_ji.cognition@1`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@2#48be502191ee` | 无 | 50 | 50/15.780 | 使用「无中生有」♥8×3；使用「乐不思蜀」♠6 → 曹操×2；使用「兵粮寸断」♠10 → 董卓×2 |
 | `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439` | 无 | 48 | 0/不可用 | 使用「无懈可击」♠K×3；使用「无懈可击」♣K×3；使用「无懈可击」♣Q×3 |
 | `diy.user_design.dong_zhuo.beng_huai/choose_one` | False | 无 | no_cognitive_contribution | 41 | 41/0.000 | 失去1点体力×41 |
 | `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 39 | 0/不可用 | — |
 | `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 38 | 32/7.188 | 「无懈可击」♠K×2；「杀」♣8×2；「闪」♥K×2 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@1#db1be0ba93a1` | 无 | 31 | 31/22.452 | 谋刺：将「朱雀羽扇」♦A当【杀】使用 → 董卓×2；使用「乐不思蜀」♣6 → 董卓×1；使用「决斗」♣A → 董卓×1 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@2#48be502191ee` | 无 | 31 | 31/22.452 | 谋刺：将「朱雀羽扇」♦A当【杀】使用 → 董卓×2；使用「乐不思蜀」♣6 → 董卓×1；使用「决斗」♣A → 董卓×1 |
 | `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 31 | 11/0.000 | 打出「杀」♣J×3；打出「杀」♣5×2；打出「杀」♣7×2 |
 | `diy.user_design.cao_cao.mou_ci/take_equipment` | False | 无 | no_cognitive_contribution | 22 | 11/0.000 | 是×11；董卓的朱雀羽扇×2；董卓的的卢×2 |
 
 - 策略轨迹定位样例：
-  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@1#db1be0ba93a1`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
+  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@1`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@2#48be502191ee`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
     - 策略评估：`PlayerAssessmentQuery`←`diy.user_design.cao_cao.mou_ci.cognition@1` 评分 0.800（置信 0.550）：谋刺可见但当前没有公开装备材料，保留较低的潜在威胁估计。
   - 种子 `1`，玩家 1，decision `2`，seq `217`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`；fallback 无；响应门槛：资源偏好 → 拒绝。
   - 种子 `1`，玩家 1，decision `4`，seq `232`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「白银狮子」♣A」；来源 无；fallback no_cognitive_contribution；策略评分 选中 65 / 次优 65，边际 0（比较 4 项）。

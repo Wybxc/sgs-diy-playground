@@ -51,9 +51,10 @@ class PublicThreatModel:
     private hand faces and hidden roles are never available to this model.
     """
 
-    version: str = "1"
+    version: str = "2"
     threat_target_weight: float = 0.5
     survival_retention_weight: float = 30.0
+    pressure_floor_weight: float = 0.8
 
     def __post_init__(self) -> None:
         if not isinstance(self.version, str) or not self.version.strip():
@@ -70,6 +71,12 @@ class PublicThreatModel:
             raise ValueError("survival_retention_weight must be numeric")
         if not 0.0 <= float(self.survival_retention_weight) <= 100.0:
             raise ValueError("survival_retention_weight must be within [0, 100]")
+        if isinstance(self.pressure_floor_weight, bool) or not isinstance(
+            self.pressure_floor_weight, (int, float)
+        ):
+            raise ValueError("pressure_floor_weight must be numeric")
+        if not 0.0 <= float(self.pressure_floor_weight) <= 1.0:
+            raise ValueError("pressure_floor_weight must be within [0, 1]")
 
     @property
     def source(self) -> str:
@@ -81,6 +88,7 @@ class PublicThreatModel:
             "version": self.version,
             "threat_target_weight": float(self.threat_target_weight),
             "survival_retention_weight": float(self.survival_retention_weight),
+            "pressure_floor_weight": float(self.pressure_floor_weight),
             "hostile_target_cards": sorted(HOSTILE_TARGET_CARDS),
             "beneficial_target_cards": sorted(BENEFICIAL_TARGET_CARDS),
         }
@@ -114,10 +122,16 @@ class PublicThreatModel:
         observer: PlayerId,
         relationships: Mapping[PlayerId, RelationshipAssessment] | None = None,
     ) -> float:
-        """Combine personal exposure with known hostile public pressure in [0, 1]."""
+        """Combine personal exposure with known hostile public pressure in [0, 1].
+
+        Intrinsic exposure is zero for a healthy character with enough hand
+        cards, but hostile public pressure must still contribute to the
+        retention estimate. The external-pressure floor prevents that zero
+        from masking an armed or otherwise threatening opposing side.
+        """
 
         base = self.exposure(observation, observer)
-        if base <= 0.0 or not relationships:
+        if not relationships:
             return base
         hostile_pressure = 0.0
         for view in observation.players:
@@ -131,7 +145,9 @@ class PublicThreatModel:
                 view.id,
             )
         bounded_pressure = min(1.0, hostile_pressure / 2.0)
-        return min(1.0, base * (1.0 + bounded_pressure))
+        intrinsic = base * (1.0 + bounded_pressure)
+        external_floor = self.pressure_floor_weight * bounded_pressure
+        return round(min(1.0, max(intrinsic, external_floor)), 6)
 
     def defensive_retention_bonus(
         self,

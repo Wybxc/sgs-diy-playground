@@ -134,7 +134,7 @@ def test_threat_model_uses_public_board_facts_and_known_relations_only() -> None
         dead=frozenset({P4}),
     )
 
-    assert model.source.startswith("sgs.public-threat@1#")
+    assert model.source.startswith("sgs.public-threat@2#")
     assert len(model.source.rsplit("#", 1)[1]) == 12
     assert model.offensive_pressure(observation, P2) == pytest.approx(1.0)
     assert model.offensive_pressure(observation, P3) == pytest.approx(0.45 * 0.25)
@@ -255,6 +255,37 @@ def test_threat_model_uses_public_board_facts_and_known_relations_only() -> None
         PublicThreatModel(survival_retention_weight=101.0)
 
 
+def test_survival_risk_and_retention_expose_hostile_pressure_at_zero_exposure() -> None:
+    own_hand = tuple(VisibleCard(CardId(index), "杀", "club", index) for index in range(1, 5))
+    healthy = _observation(
+        revealed={P2: "rebel"},
+        hand_counts={P2: 4},
+        equip_counts={P2: 2},
+        own_hand=own_hand,
+    )
+    model = DEFAULT_PUBLIC_THREAT_MODEL
+    assert model.exposure(healthy, P1) == 0.0
+    hostile = {P2: _relation(P2, 0.0, 1.0)}
+    allied = {P2: _relation(P2, 1.0, 0.0)}
+
+    risk = model.survival_risk(healthy, P1, hostile)
+    assert risk == pytest.approx(0.4)
+    assert 0.0 < risk <= 1.0
+    assert model.survival_risk(healthy, P1, allied) == 0.0
+    assert model.survival_risk(healthy, P1, {}) == 0.0
+    assert model.defensive_retention_bonus(healthy, P1, _discard("闪"), hostile) == 12
+    assert model.defensive_retention_bonus(healthy, P1, _discard("闪"), allied) == 0
+
+    ablated = PublicThreatModel(pressure_floor_weight=0.0)
+    assert ablated.survival_risk(healthy, P1, hostile) == 0.0
+    assert ablated.manifest()["pressure_floor_weight"] == 0.0
+    assert ablated.source != model.source
+    assert model.manifest()["pressure_floor_weight"] == 0.8
+    for invalid in (-0.1, 1.1, True, "0.5"):
+        with pytest.raises(ValueError, match="pressure_floor_weight"):
+            PublicThreatModel(pressure_floor_weight=cast(Any, invalid))
+
+
 def test_belief_policy_scales_known_opponent_priority_by_public_pressure_and_can_ablate() -> None:
     observation = _observation(
         revealed={P2: "rebel", P3: "rebel"},
@@ -287,7 +318,7 @@ def test_belief_policy_scales_known_opponent_priority_by_public_pressure_and_can
         "identity-relations@1",
     )
     assert DEFAULT_PUBLIC_THREAT_MODEL.source in with_threat.telemetry.decisions[-1].sources
-    assert "+threat:sgs.public-threat@1#" in with_threat.version
+    assert "+threat:sgs.public-threat@2#" in with_threat.version
     assert "+threat:none+" in without_threat.version
     assert with_threat.version != without_threat.version
 
@@ -379,7 +410,7 @@ def test_belief_policy_retains_defensive_cards_under_public_survival_risk() -> N
 def test_policy_versions_track_threat_model_and_identity_weight_configuration() -> None:
     lighter = PublicThreatModel(threat_target_weight=0.5)
     heavier = PublicThreatModel(threat_target_weight=0.8)
-    assert lighter.version == heavier.version == "1"
+    assert lighter.version == heavier.version == "2"
     assert lighter.source != heavier.source
 
     base = BeliefStructuredPolicy(

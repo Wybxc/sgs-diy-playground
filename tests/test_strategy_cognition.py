@@ -218,7 +218,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
     assert "+resource:sgs.public-resources@1#" in first.version
     assert "+survival:30+response_gate:0.35+" in first.version
     assert "+behavior:" in first.version
-    assert "+threat:sgs.public-threat@1#" in first.version
+    assert "+threat:sgs.public-threat@2#" in first.version
     assert first.version.endswith("+identity_weight:18")
     direct = CaoCaoRecommendedPolicy()
     assert (direct.policy_id, direct.version) == (
