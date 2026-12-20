@@ -419,6 +419,65 @@
         "When one of two targets is nullified, the other still takes one revealed card and the unclaimed card enters discard before the physical trick; a target killed only after the reveal leaves its card as leftover for others or discard without changing the already revealed X."
       ]
     },
+    "interp.ordinary-nullify-card": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122 普【無懈可擊】（界限突破/軍爭/EX/1V1/3V3/國-標/國-勢備）",
+          "claim": "Ordinary 无懈可击 is used at the timing before a trick card takes effect on a target; its use target is that card and its effect cancels that card. The National-war 无懈可击 methods with additional cross-faction clauses are separate entries."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 對當前目標生效前／被抵消後與使用流程；sn=120 腳註[35]（無懈可擊的使用目標可以是另一張牌）",
+          "claim": "When a trick is before taking effect on a target, ordinary Nullify may respond against that pending card, and the Nullify's own use flow can itself be answered by another Nullify. An effective outer Nullify moves the target to the canceled timing; a canceled Nullify restores the original effect without opening a new unrelated outer window."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=112 一.2(2) 多名角色對同一事件回應的座次順序與第 121 行無懈可擊例證",
+          "claim": "Multiple characters responding to the same event act in living seat order starting from the current turn player. The worked example with B using Nullify, C countering it, and the outer 过河拆桥 then taking effect establishes nested parity and the fact that a canceled Nullify returns to the original effect rather than inventing another cancellation."
+        }
+      ],
+      "exceptions": [
+        "The National-war 无懈可击 entries with extra target restriction/linked-target clauses are excluded from this ordinary card obligation.",
+        "Ordinary Nullify cannot be proactively used during the play phase without a pending before-effect trick card; its use is a response to that card's timing.",
+        "The source note says the online client may special-case Nullify waiting order for user experience; this project follows the ruleset's stated multi-character response order starting from the current turn player."
+      ],
+      "cross_checks": [
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=112 一.2(2) 第 121 行過河拆橋／無懈可擊例證",
+          "result": "corroborates",
+          "detail": "In the worked example B uses ordinary Nullify, C uses Nullify against B's Nullify, and the outer 过河拆桥 takes effect with B having no cards. This confirms nested targeting of a Nullify effect and two-level restoration of the base effect."
+        },
+        {
+          "kind": "version_comparison",
+          "source": "gltjk-3.0-2014",
+          "locator": "card/scroll：無懈可擊（普通、國、1V1）",
+          "result": "version_difference_excluded",
+          "detail": "The earlier page agrees on ordinary Nullify's before-target-effect timing, target as the pending trick card and cancellation effect, while also separating the National-war methods. ADR-0005 uses the selected ordinary entry and excludes the National-war variant."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 對當前目標生效前、被抵消後與時機生成；sn=120 腳註[35]；sn=112 一.2(2)",
+          "result": "corroborates",
+          "detail": "Cross-read ordinary Nullify's target-is-a-card footnote with the before-effect/canceled timing and living-seat response order; the parity and innermost-first material order are shared with the nested nullification interpretation."
+        }
+      ],
+      "conformance_checks": [
+        "Independent ordinary-card evidence drives a real 无懈可击 chain with P2 initially declining while holding two copies, P3 using one, P2 answering in the nested window with one remaining copy, and P2 declining the remaining nested offer; it checks order, hand retention, effect links, parity, restored draw and LIFO discard, and a separate production request confirms no proactive play-phase Nullify rule exists.",
+        "Existing production chain, decline-order, anchor, own-card, multiple-card and terminal-nullification tests remain bound; no new production deviation was found for ordinary Nullify in this pass."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A holder with two physical 无懈可击 who declines the outer window keeps both cards and may accept in a nested window using one; the remaining copy is offered again in the new nested window and can be declined while the already-used card is never offered again.",
+        "Three nested Nullifies alternate outer effective/canceled status with chain depth; the innermost committed Nullify leaves processing first, then the outer Nullifies, and a base trick restored by an even chain resolves and later discards naturally.",
+        "A direct play-phase UseCardRequest naming ordinary 无懈可击 is rejected as having no production proactive card-use rule and leaves all cards and trace records untouched."
+      ]
+    },
     "interp.view-as-consuming-context": {
       "status": "confirmed",
       "basis": [
@@ -1223,6 +1282,58 @@
         "tests/test_rule_terminal_multi_target_status.py::test_harvest_terminal_during_target_gain_returns_unavailable_with_partial_results"
       ],
       "oracle": "Test-local source oracle derives system reveal X from the still-living target count at the reveal point, fixed top-prefix reveal, per-target gain/cancellation, remaining-card then base-card discard, nullification parity and terminal/liveness facts, checks four real production scenarios and rejects thirteen counterfactual mutations of target snapshot, participation, results, revealed prefix, deck/hand/discard, prompts, nullification, liveness, status and ledger closure."
+    },
+    "card-rule:无懈可击": {
+      "interpretation_refs": [
+        "interp.ordinary-nullify-card",
+        "interp.normal-trick-nullification-window"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=122 普【無懈可擊】（界限突破/軍爭/EX/1V1/3V3/國-標/國-勢備）；sn=117 生效前／被抵消後；sn=120 腳註[35]；sn=112 一.2(2)；sn=129 身分牌堆",
+        "conditions": [
+          "普通【无懈可击】是在锦囊牌对目标生效前使用的响应牌，使用目标是该待结算牌/效果，作用为抵消该目标效果；它不能在出牌阶段无待结算锦囊时主动使用。国战【无懈可击】的额外方法与本项分开。",
+          "被无懈可击指向的普通锦囊效果本身亦可成为新的无懈目标；每次实际使用无懈可击都建立自己的使用结算与嵌套无懈窗口。链条最内层无懈总是有效，向外按层数交替有效/被抵消；奇数张总链抵消原目标效果，偶数张总链恢复原目标效果，恢复后不凭空重开另一轮外层窗口。",
+          "同一时机多名角色可回应时，从当前回合角色起按存活座次顺序依次询问；每次只在自己当前手牌中选择一张实体普通无懈可击或拒绝，拒绝不移动牌。嵌套窗口重新按实时手牌提供选项，已经使用的牌不再出现，未使用和拒绝的牌可保留；角色可使用自己的无懈可击抵消自己正在结算的锦囊/无懈效果。",
+          "实际承诺的无懈可击进入处理区并作为独立 USE 提交；结算顺序由内向外逐张回弃牌堆，最后原锦囊按其是否被抵消继续效果或进入被抵消后流程，再按原规则收尾。伪造承诺、非手牌来源或终局后的回应均失败封闭；即时终局打断承诺链时不再开启嵌套窗口或伪造弃牌。"
+        ],
+        "exceptions": [
+          "国【无懈可击】使用方法②及势力相关目标限制不属于本项；1V1/3V3 的普通无懈效果与身份模式相同。",
+          "在线客户端对无懈询问顺序的体验性特殊处理不是规则依据；本项目采用选定规则正文的当前回合角色起座次回应顺序。",
+          "无懈只能回应仍处于生效前时机的目标锦囊效果；对已过时机或普通装备/基本牌效果不能作为普通无懈主动使用，除非具体牌面/技能另有规定。"
+        ],
+        "notes": [
+          "候选表与选定目标结构牌堆均有七张普通无懈可击（黑桃 J/K、方块 Q、梅花 Q/K、红桃 A/K），本项只确认普通无懈效果与这七张副本，不冻结整体牌堆。",
+          "独立生产证据覆盖位置顺序、外层拒绝后嵌套接受、同手两张实体牌的剩余重报价、奇数/偶数链条、效果对象链接、内到外弃牌、手牌保留与主动使用拒绝；嵌套链证据与现有生产回归继续绑定。"
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.tricks:resolve_nullification",
+          "sgs.rules.domain.cardrequest:request_card",
+          "sgs.rules.domain.carduse:open_committed_use",
+          "sgs.rules.standard_military.usage:use_card"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_ordinary_nullify_evidence.py::test_ordinary_nullify_production_matches_source_seat_order_parity_and_materials",
+        "tests/test_s0_ordinary_nullify_evidence.py::test_ordinary_nullify_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_s0_ordinary_nullify_evidence.py::test_ordinary_nullify_cannot_be_used_proactively_or_outside_its_window",
+        "tests/test_s0_nullification_chain_evidence.py::test_production_nullification_chains_match_independent_parity_and_lifo_oracle",
+        "tests/test_s0_nullification_chain_evidence.py::test_counterfactual_nullification_mutations_are_rejected_by_same_oracle",
+        "tests/test_standard_military_tricks.py::test_all_living_nullify_holders_decline_in_order_and_keep_cards_then_draw",
+        "tests/test_standard_military_tricks.py::test_nullify_window_starts_at_current_turn_player_and_wraps_living_seats",
+        "tests/test_standard_military_tricks.py::test_user_may_use_own_physical_nullify_on_own_insight",
+        "tests/test_standard_military_tricks.py::test_multiple_nullifiers_are_own_opaque_options_and_nested_window_reoffers_remaining",
+        "tests/test_standard_military_tricks.py::test_two_level_chain_restores_draw_and_resolves_innermost_first",
+        "tests/test_standard_military_tricks.py::test_three_level_chain_alternates_effectiveness_and_discard_order",
+        "tests/test_rule_response_anchor.py::test_nullification_anchor_moves_to_next_living_seat_after_current_player_left",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_nullification_stops_chain_and_outer_cleanup"
+      ],
+      "oracle": "Two independent source-derived oracles cover ordinary Nullify: a test-local chain/effect-link/parity/LIFO material checker and a real production seat-order scenario with two cards, outer decline, nested acceptance, remaining-card reoffer and decline, plus proactive-request zero-side-effect rejection and counterfactual mutations. Existing production chain/decline/anchor/own-card/terminal tests complete the full-duty set."
     },
     "mode:eight-player:role-roster": {
       "interpretation_refs": ["interp.identity-mode"],

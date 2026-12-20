@@ -29,6 +29,7 @@ READY_IDS = {
     "card-rule:南蛮入侵",
     "card-rule:铁索连环",
     "card-rule:五谷丰登",
+    "card-rule:无懈可击",
     "general:std-general-09",
     "general:std-general-10",
     "general:std-general-12",
@@ -504,9 +505,9 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
 
     assert report["sources"]["bahamut-2018.3-16"]["role"] == "selected-historical-baseline"
     assert report["sources"]["gltjk-3.0-2014"]["version"] == "GLTJK 3.0 (2014-04-11)"
-    assert report["summary"]["interpretation_records"] == {"confirmed": 17, "provisional": 1}
-    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 17
-    assert report["summary"]["interpretations_with_independent_source_cross_check"] == 6
+    assert report["summary"]["interpretation_records"] == {"confirmed": 18, "provisional": 1}
+    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 18
+    assert report["summary"]["interpretations_with_independent_source_cross_check"] == 7
     assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0
 
     for interpretation_id, details in report["interpretations"].items():
