@@ -12,6 +12,7 @@ from .guan_yu import GuanYu
 from .hua_tuo import HuaTuo
 from .huang_gai import HuangGai
 from .lv_bu import LvBu
+from .ma_chao import MaChao
 from .sun_quan import SunQuan
 from .sun_shang_xiang import SunShangXiang
 from .xia_hou_dun import XiahouDun
@@ -38,6 +39,7 @@ SGS_EXTENSION = ExtensionPackage.from_generals(
         ZhenJi,
         DiaoChan,
         LvBu,
+        MaChao,
         ZhaoYun,
         SunShangXiang,
     ),
@@ -54,6 +56,7 @@ __all__ = [
     "HuaTuo",
     "HuangGai",
     "LvBu",
+    "MaChao",
     "SunQuan",
     "SunShangXiang",
     "XiahouDun",

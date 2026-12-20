@@ -83,6 +83,7 @@ from .patterns import (
     HEALTH_CHANGED,
     PHASE_END,
     PHASE_START,
+    SLASH_TARGET_EFFECT_SETTLED,
     EventPattern,
 )
 from .player import BoundPlayer, PlayerRef
@@ -147,6 +148,7 @@ __all__ = [
     "PHASE_END",
     "PHASE_START",
     "RED_SUITS",
+    "SLASH_TARGET_EFFECT_SETTLED",
     "SUIT_SYMBOLS",
     "ActionOption",
     "AtLeast",

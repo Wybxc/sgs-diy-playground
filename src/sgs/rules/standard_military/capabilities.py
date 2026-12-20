@@ -25,6 +25,7 @@ from typing import ClassVar, Protocol
 from sgs.contracts.ids import CardEffectId, CardId, PlayerId
 from sgs.engine.state import Card, GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import (
+    SLASH_TARGET_EFFECT_SETTLED,
     CapabilityCategory,
     CardOperation,
     CardRequest,
@@ -49,7 +50,6 @@ from sgs.rules.domain.damage import DamageNature
 from .armor import BaguaJudgment, equipped_bagua_card, equipped_production_armor
 
 BAGUA_REASON = "standard_military.armor/bagua"
-SLASH_TARGET_EFFECT_SETTLED = "slash.target_effect_settled"
 SLASH_EVADED = "slash.evaded"
 DAMAGE_PREVENTED = "damage.prevented"
 DAMAGE_FINALIZED = "damage.finalized"

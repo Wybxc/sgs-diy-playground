@@ -526,6 +526,77 @@
         "With the mount physically equipped, an offensive P1 may Snatch a base-distance-two P3 while P3's reverse Slash is out of range; a defensive P1 blocks P2's incoming Snatch at base distance one while P1 can still Slash P2."
       ]
     },
+    "interp.owner-distance-modifier": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=125 蜀勢力武將【馬超】——一騎當千（標）馬術",
+          "claim": "The selected standard/標 Ma Chao's locked skill 马术 makes its owner's distance to other characters decrease by one, modifying only that owner's outgoing directed distance."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110「距離」及赤兔／的盧示例",
+          "claim": "Distance between distinct living characters is the shortest living-seat ring distance with dead seats excluded. Additive directed modifiers sum and the final distance between distinct characters is at least one, while self-distance is zero."
+        }
+      ],
+      "exceptions": [
+        "This interpretation fixes the subtractive outgoing standard/標 马术 modifier and its additive composition with base distance and equipment modifiers; it does not claim the complete official modifier-key table for incoming or set-distance effects."
+      ],
+      "cross_checks": [
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110「距離」赤兔／的盧有向示例；sn=125（標）馬超馬術",
+          "result": "corroborates",
+          "detail": "The worked examples distinguish outgoing from incoming distance and floor at one; cross-reading them with 马术's owner-to-others -1 wording fixes owner-scoped outgoing subtraction that stacks additively with mounts."
+        }
+      ],
+      "conformance_checks": [
+        "Production compiles the locked modifier, evaluates ordered living-seat distances in a six-seat state, stacks it with offensive/defensive mounts, restores the value after grant removal, and gates a real four-seat Slash whose base target distance is two."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "On six living seats P1→P4 changes from 3 to 2 with 马术 while P4→P1 stays 3, adjacent P1→P2 stays 1, and adding P1's offensive mount lowers P1→P4 to 1; a defensive mount on P3 adds one to incoming P1→P3 before 马术 subtracts one."
+      ]
+    },
+    "interp.tieji-target-response-prohibition": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=125 蜀勢力武將【馬超】——一騎當千（標）鐵騎",
+          "claim": "After a Slash designates a target and Ma Chao is its user, 铁骑 may be activated for that target to perform a judgment. If the judgment is red, that target is not a legal user of Evade for the target-specific settlement of this Slash; if the judgment is not red, the restriction is not imposed."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 角色需要打出牌時❶、角色使用牌的流程；sn=123【八卦陣】",
+          "claim": "A player who has a reason preventing use/play of a named response card cannot initiate a corresponding response skill such as 八卦阵 to produce that card. A target-specific response restriction applies within that target's Slash settlement rather than changing the shared numeric required-Evade count."
+        }
+      ],
+      "exceptions": [
+        "The standard/標 optional judgment clause is used; labeled variants such as the 界限突破 marker/choice version and the 1V1 version are separate and excluded.",
+        "The source clause does not by itself freeze every future same-timing interaction with target-changing effects; this record covers its designated-target optional trigger, red-result target response prohibition and ordinary settlement lifetime."
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=125（標）馬超鐵騎；sn=117 角色需要打出牌時❶及使用牌目標結算；sn=123【八卦陣】",
+          "result": "corroborates",
+          "detail": "Cross-read the red-judgment prohibition's target-and-use scope with the general pre-response legality gate that blocks a response skill when no legal response card exists; this supports skipping physical Evade and armor-produced Evade only for the judged target while leaving another target's same use untouched."
+        }
+      ],
+      "conformance_checks": [
+        "Production evidence covers red, black, declined, revoked-grant and multi-target one-red/one-black Slash runs, including a red target carrying 八卦阵 and Evade; it checks per-target invocation/judgment attribution, absence/presence of response windows, health/material outcomes and revocation of the temporary prohibition."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "Red judgment suppresses only P2's physical and Bagua Evade offers for that Slash target while P3 on the same multi-target Slash can still respond; black judgment or decline leaves the ordinary Evade choice; after the target effect settles, no response prohibition remains for later card uses."
+      ]
+    },
     "interp.duel-alternating-plays": {
       "status": "confirmed",
       "basis": [
@@ -3206,6 +3277,108 @@
         "tests/test_s0_reference_general_evidence.py::test_longdan_oracle_rejects_counterfactual_mutations"
       ],
       "oracle": "A test-local LongdanObservation oracle independently checks six real production scenarios derived from the source wording: proactive Evade-to-normal-Slash USE, Borrow Sword forced off-turn Evade-to-Slash USE, Duel Evade-to-Slash PLAY, and normal/fire/thunder physical Slash-to-Evade PLAY responses. It validates material face, logical name, USE/PLAY operation, one owned material consumed, resulting health, virtual commit provenance, absence of a synthetic invocation and clean invariants; separate production negatives cover wrong logical face, non-eligible card, optional decline, grant revocation and out-of-phase proactive offers, while counterfactual mutations hit each oracle failure code."
+    },
+    "general:std-general-13": {
+      "interpretation_refs": ["interp.reference-metadata"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【馬超】——一騎當千（標）",
+        "conditions": [
+          "The selected standard/標 Ma Chao general is named 马超, belongs to the Shu faction (蜀), has maximum health 4, and declares 马术 and 铁骑 in that order.",
+          "The compiled general identity is standard.ma_chao with initial skills standard.mashu and standard.tieji; 马术 is printed as a locked skill and 铁骑 is not, and no other labeled Ma Chao variant is merged into this definition."
+        ],
+        "exceptions": [],
+        "notes": [
+          "Independent sn=125 entries for 界限突破, 3V3, 臺灣, 1V1 and 國-標 are separate variants and excluded from this standard/標 obligation."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.ma_chao:MaChao",
+          "generals.ma_chao:MaChao.compile",
+          "generals.ma_chao:MASHU",
+          "generals.ma_chao:TIEJI"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_ma_chao_evidence.py::test_machao_metadata_and_locked_tag_match_source_oracle",
+        "tests/test_s0_reference_ma_chao_evidence.py::test_machao_counterfactual_mutations_are_rejected_by_same_oracles"
+      ],
+      "oracle": "A test-local GeneralObservation oracle derived from sn=125 standard/標 Ma Chao checks real compiled content: name 马超, Shu faction, maximum health 4, ordered skills 马术/铁骑, stable production identities and exact tags (马术 locked, 铁骑 unlocked); faction, tag and membership mutations are rejected."
+    },
+    "skill:std-general-13:马术": {
+      "interpretation_refs": ["interp.owner-distance-modifier"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【馬超】——一騎當千（標）馬術；sn=110「距離」",
+        "conditions": [
+          "马术 is a locked static skill of standard/標 Ma Chao; while the concrete grant is active, its owner's outgoing distance to every other living character is reduced by one and other characters' distance to the owner is unchanged.",
+          "Distance uses the living-seat directed ring with dead seats excluded, sums additive contributions from skills and equipment, and floors at one for distinct characters; self-distance remains zero.",
+          "Production Slash legality reads this query: on four seats a target at base distance two becomes legal at ordinary range one with 马术, and removing the grant restores the baseline rejection."
+        ],
+        "exceptions": [
+          "Other Ma Chao variants and other distance-modifying skills are excluded; this obligation covers only the standard/標 printed locked 马术 clause."
+        ],
+        "notes": [
+          "LOCKED classifies 马术 as a locked skill; it is implemented as a static rule modifier and does not create a mandatory trigger opportunity."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.ma_chao:MaChao.mashu",
+          "sgs.rules.sdk.registry:RuleBook.query_modifier",
+          "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.distance",
+          "sgs.rules.standard_military.basic:SlashCardRule.plan"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_ma_chao_evidence.py::test_mashu_distance_and_slash_legality_match_source_oracle",
+        "tests/test_s0_reference_ma_chao_evidence.py::test_machao_counterfactual_mutations_are_rejected_by_same_oracles"
+      ],
+      "oracle": "A test-local DistanceObservation oracle derived from the directed-distance and 马术 clauses checks real production queries: four baseline directed pairs, owner-outgoing reduction with reverse direction unchanged, adjacent floor-one, additive stacking with offensive and defensive mounts, restoration after grant removal and real four-seat Slash legality without/with the grant; counterfactual direction or legality changes are rejected."
+    },
+    "skill:std-general-13:铁骑": {
+      "interpretation_refs": ["interp.tieji-target-response-prohibition"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【馬超】——一騎當千（標）鐵騎；sn=117 角色需要打出牌時❶、使用牌流程；sn=123【八卦陣】",
+        "conditions": [
+          "铁骑 is an optional standard/標 Ma Chao trigger after a Slash (normal, fire or thunder face) designates a target while its user is the owner. Each designated target receives its own optional invocation and judgment.",
+          "A red judgment makes that target not a legal user of 闪 for this Slash's target-specific settlement: neither a physical Evade nor an equipment skill such as 八卦阵 that would produce a virtual Evade is offered. A black judgment or an explicit decline leaves response eligibility unchanged.",
+          "The restriction is target- and use-specific, not a numeric requirement change: another target of the same multi-target Slash may respond according to its own judgment, and the temporary prohibition is revoked when that target's Slash effect settles. A missing or revoked grant produces no trigger or judgment."
+        ],
+        "exceptions": [
+          "The standard/標 optional judgment clause is used; labeled variants such as the 界限突破 marker/choice version and the 1V1 version are excluded."
+        ],
+        "notes": [
+          "Only the target designated by the current CARD_TARGET window is checked; a non-owner using a Slash does not gain Ma Chao's 铁骑 opportunity."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.ma_chao:MaChao.tieji",
+          "sgs.rules.domain.patterns:CARD_TARGET",
+          "sgs.rules.domain.ruleeffects:ResponseRuleModifier",
+          "sgs.rules.domain.responsequery:evaluate_response_rules",
+          "sgs.rules.standard_military.usage:_dispatch_card_targets",
+          "sgs.rules.standard_military.basic:BasicCardRules.use_slash",
+          "sgs.rules.standard_military.basic:BasicCardRules.use_slash_targets"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_ma_chao_evidence.py::test_tieji_full_duty_response_prohibition_and_target_scope_match_source_oracle",
+        "tests/test_s0_reference_ma_chao_evidence.py::test_machao_counterfactual_mutations_are_rejected_by_same_oracles"
+      ],
+      "oracle": "A test-local TiejiObservation oracle derived from the standard/標 wording checks real red/black/declined/revoked/non-owner and two-target production runs: per-target invocation statuses and judged suits, single committed-then-completed attribution, presence or absence of Evade/Bagua decisions, health and hand conservation, one applied/revoked forbid effect for a red target with no leak, and clean invariants; counterfactual response-window, effect-lifecycle and outcome mutations are rejected."
     },
     "general:std-general-23": {
       "interpretation_refs": ["interp.reference-metadata"],

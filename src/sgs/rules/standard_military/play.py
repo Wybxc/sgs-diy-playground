@@ -89,6 +89,7 @@ from .session_state import optional_standard_military_state
 
 CHAIN_NAMESPACE = "standard_military.chain"
 CHAIN_KEY = "chained"
+DISTANCE_KEY = "distance"
 STRIKE_LIMIT_KEY = "strike_limit"
 DRAW_COUNT_KEY = "draw_count"
 HAND_LIMIT_KEY = "hand_limit"
@@ -239,9 +240,19 @@ class StandardMilitaryQueryProvider:
 
     def distance(self, state: GameState, source: PlayerId, target: PlayerId) -> int:
         try:
-            return candidate_distance(state, source, target).distance
+            base = candidate_distance(state, source, target).distance
         except EquipmentGeometryError as error:
             raise RuleViolation(str(error)) from error
+        if source == target:
+            return base
+        query_modifier = getattr(self._rule_source(), "query_modifier", None)
+        if not callable(query_modifier):
+            return base
+        result = query_modifier(DISTANCE_KEY, base, state, subject=source)
+        if result.forbidden:
+            msg = f"distance from {source!r} to {target!r} is prohibited by an active modifier"
+            raise RuleViolation(msg)
+        return max(1, int(result.value))
 
     def attack_range(self, state: GameState, player: PlayerId) -> int:
         try:
@@ -1267,6 +1278,7 @@ __all__ = [
     "BAGUA_REASON",
     "CHAIN_KEY",
     "CHAIN_NAMESPACE",
+    "DISTANCE_KEY",
     "DRAW_COUNT_KEY",
     "DUEL_SLASH_COUNT_KEY",
     "HAND_LIMIT_KEY",

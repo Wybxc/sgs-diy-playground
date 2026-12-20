@@ -132,6 +132,9 @@ HEALTH_CHANGED: EventPattern[HealthChange] = EventPattern(
 CARD_TARGET_EVENT = "card.target"
 # One living target has been designated by a committed logical card use.
 CARD_TARGET: EventPattern[GameEvent] = EventPattern(CARD_TARGET_EVENT, _decode_event)
+# The per-target settlement of one committed Slash use has reached a terminal
+# outcome (including armor invalidation and ordinary settlement).
+SLASH_TARGET_EFFECT_SETTLED = "slash.target_effect_settled"
 
 __all__ = [
     "CARD_TARGET",
@@ -141,6 +144,7 @@ __all__ = [
     "HEALTH_CHANGED",
     "PHASE_END",
     "PHASE_START",
+    "SLASH_TARGET_EFFECT_SETTLED",
     "TURN_END",
     "EventPattern",
 ]
