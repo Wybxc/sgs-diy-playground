@@ -724,7 +724,7 @@ def test_paoxiao_full_duty_usage_limit_matches_independent_source_oracle() -> No
     wine_limit = rules.context.queries.use_limit(P1, WINE)
     instance = next(grant.instance for grant in state.players[P1].skills if grant.skill == PAOXIAO)
     runtime.revoke_skill(P1, instance, reason="test: lose 咆哮")
-    with pytest.raises(BasicRuleViolation, match="already used a Slash this turn"):
+    with pytest.raises(BasicRuleViolation, match="already used a Slash in this play phase"):
         drive(runtime, rules.use_slash(P1, after_loss, P2))
 
     control, _control_recorder, control_ids = _runtime(
@@ -735,7 +735,7 @@ def test_paoxiao_full_duty_usage_limit_matches_independent_source_oracle() -> No
     control_rules = BasicCardRules(control)
     first = drive(control, control_rules.use_slash(P1, control_ids[1][0], P2))
     assert first.status is BasicUseStatus.DAMAGED
-    with pytest.raises(BasicRuleViolation, match="already used a Slash this turn"):
+    with pytest.raises(BasicRuleViolation, match="already used a Slash in this play phase"):
         drive(control, control_rules.use_slash(P1, control_ids[1][1], P2))
 
     observation = PaoxiaoObservation(

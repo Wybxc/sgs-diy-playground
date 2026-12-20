@@ -273,12 +273,36 @@ def seat_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
         raise BasicRuleViolation(str(error)) from None
 
 
-def _usage_mark(rules: ClosedPlayRules, user: PlayerId, key: str) -> int:
-    return rules.runtime.mark(user, USAGE_NAMESPACE, f"{key}:{rules._state.turn_number}:{user}")
+def _usage_key(rules: ClosedPlayRules, user: PlayerId, key: str, *, phase_scoped: bool) -> str:
+    marker = rules.runtime.phase_instance if phase_scoped else rules._state.turn_number
+    scope = "phase" if phase_scoped else "turn"
+    return f"{key}:{scope}:{marker}:{user}"
 
 
-def _set_usage_mark(rules: ClosedPlayRules, user: PlayerId, key: str, value: int) -> None:
-    rules.runtime.set_mark(user, USAGE_NAMESPACE, f"{key}:{rules._state.turn_number}:{user}", value)
+def _usage_mark(
+    rules: ClosedPlayRules, user: PlayerId, key: str, *, phase_scoped: bool = False
+) -> int:
+    return rules.runtime.mark(
+        user,
+        USAGE_NAMESPACE,
+        _usage_key(rules, user, key, phase_scoped=phase_scoped),
+    )
+
+
+def _set_usage_mark(
+    rules: ClosedPlayRules,
+    user: PlayerId,
+    key: str,
+    value: int,
+    *,
+    phase_scoped: bool = False,
+) -> None:
+    rules.runtime.set_mark(
+        user,
+        USAGE_NAMESPACE,
+        _usage_key(rules, user, key, phase_scoped=phase_scoped),
+        value,
+    )
 
 
 async def _resolve_qinglong_blade_follow_up(
@@ -1105,8 +1129,11 @@ class SlashCardRule:
         track_wine = not request.permission.waives(UseWaiver.WINE)
         if track_use_limit:
             slash_limit = rules.context.queries.use_limit(user, SLASH)
-            if slash_limit is not None and _usage_mark(rules, user, "slash_used") >= slash_limit:
-                msg = "this player has already used a Slash this turn"
+            if (
+                slash_limit is not None
+                and _usage_mark(rules, user, "slash_used", phase_scoped=True) >= slash_limit
+            ):
+                msg = "this player has already used a Slash in this play phase"
                 raise rules.violation(msg)
         if track_wine:
             wine_bonus = (
@@ -1116,7 +1143,11 @@ class SlashCardRule:
         def charge_commit() -> None:
             if track_use_limit:
                 _set_usage_mark(
-                    rules, user, "slash_used", _usage_mark(rules, user, "slash_used") + 1
+                    rules,
+                    user,
+                    "slash_used",
+                    _usage_mark(rules, user, "slash_used", phase_scoped=True) + 1,
+                    phase_scoped=True,
                 )
             if track_wine and wine_bonus:
                 _set_usage_mark(rules, user, "wine_pending", 0)

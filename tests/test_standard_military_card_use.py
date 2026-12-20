@@ -182,7 +182,7 @@ def test_use_limit_waiver_allows_extra_slash_without_incrementing_count() -> Non
 
     first_outcome = drive(runtime, rules.use_slash(P1, first, P2))
     assert first_outcome.status is BasicUseStatus.DAMAGED
-    with pytest.raises(BasicRuleViolation, match="already used a Slash this turn"):
+    with pytest.raises(BasicRuleViolation, match="already used a Slash in this play phase"):
         drive(runtime, rules.use_slash(P1, second, P2))
     assert _mark_value(state.marks, P1, "slash_used") == 1
 

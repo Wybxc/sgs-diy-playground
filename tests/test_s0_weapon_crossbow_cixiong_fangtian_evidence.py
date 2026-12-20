@@ -519,18 +519,20 @@ def _observe_fangtian() -> FangtianObservation:
         and len({effect.use for effect in outcome.effects}) == 1
         and all(not ledger.is_pending(effect) for effect in outcome.effects)
     )
-    # A legal single-target Slash in the next turn would consume another use;
-    # inside this turn the multi-target use already consumed the ordinary cap.
+    # A legal single-target Slash in the next play phase would consume another
+    # use; inside this concrete play phase the multi-target use already
+    # consumed the ordinary cap.
     replacement = next(
         card for card in state.cards_in(ZoneRef(ZoneKind.DECK)) if state.cards[card].name == SLASH
     )
     state.move_cards((replacement,), ZoneRef(ZoneKind.HAND, P1))
     second_blocked = _propagates(lambda: drive(runtime, rules.use_slash(P1, replacement, P2)))
-    mark_key = f"slash_used:{state.turn_number}:{int(P1)}"
     mark_value = next(
         value
         for (owner, namespace, name), value in state.marks.items()
-        if owner == P1 and namespace == "standard_military.basic.rules" and name == mark_key
+        if owner == P1
+        and namespace == "standard_military.basic.rules"
+        and name.startswith(f"slash_used:phase:{runtime.phase_instance}:")
     )
     wrong_runtime, wrong_rules, _wrong_recorder, wrong_ids = _runtime(
         {1: (FANGTIAN, SLASH), 2: (), 3: ()},

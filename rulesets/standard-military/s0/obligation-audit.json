@@ -613,7 +613,7 @@
       ],
       "exceptions": [
         "The selected standard/identity target entry is the named 诸葛连弩 with range 1; the 3V3 card 连弩 is excluded.",
-        "The skill belongs only to the living weapon owner while the physical weapon remains equipped. Replacing or losing it restores ordinary usage-limit checks, under which Slashes already used in the turn still count.",
+        "The skill belongs only to the living weapon owner while the physical weapon remains equipped. Replacing or losing it restores ordinary usage-limit checks, under which Slashes already used in that concrete play phase still count.",
         "The clause removes only the Slash use-count limit; it does not waive target, distance, response, Wine count or effect restrictions."
       ],
       "cross_checks": [
@@ -626,13 +626,13 @@
         }
       ],
       "conformance_checks": [
-        "Production evidence equips the real target-deck crossbow, executes normal/fire/thunder Slash uses in one turn, checks owner-only unlimited query and attack range 1, verifies Wine's second use is still rejected, replaces the crossbow with another weapon and observes the ordinary cap after three prior uses, and runs an unarmed two-Slash control."
+        "Production evidence equips the real target-deck crossbow, executes normal/fire/thunder Slash uses in one concrete play phase, checks owner-only unlimited query and attack range 1, verifies Wine's second use is still rejected, replaces the crossbow with another weapon in that phase and observes the ordinary cap after three prior uses, and runs an unarmed two-Slash control."
       ],
       "open_questions": [],
       "competing_interpretations": [],
       "distinguishing_cases": [
         "With 诸葛连弩 equipped, the owner can use normal, fire and thunder Slashes more than once in one play phase while another player still has limit 1; a second Wine use in the turn remains illegal.",
-        "After three crossbow Slashes, replacing the weapon restores the ordinary once-per-turn limit and a fourth Slash is rejected because those uses still count.",
+        "After three crossbow Slashes, replacing the weapon restores the ordinary once-per-play-phase limit and a fourth Slash is rejected because those uses still count; entering a new concrete play phase starts a new Slash count.",
         "Without the crossbow, an ordinary owner succeeds on the first Slash and is rejected on the second."
       ]
     },
@@ -1056,6 +1056,45 @@
         "With three eligible other characters holding cards, the subset offers one-or-two choices; if only two hold cards, both are selected and acquisition begins with the next seat in action order from the current turn character even when the policy listed the opposite target first.",
         "On activation the rated draw count is 0 and the phase draws no cards, while actual hand cards are obtained from the chosen holders; after phase end the rated count returns to 2 and a later own draw phase offers 突袭 again.",
         "Declining preserves the ordinary two-card draw and records declined; a non-owner in another player's draw phase gets no opportunity, and with no other hand-holding character no opportunity is recorded."
+      ]
+    },
+    "interp.slash-phase-limit": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=121 第五章基本牌【殺】三種實體面；sn=112 第二章二.2(2)a 共牌名與次數限制",
+          "claim": "Normal, fire and thunder Slash faces all have card name 杀 and share the printed active-use timing 出牌阶段限一次."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=115 A.6 出牌階段內閒置時間點與「出牌階段限一次」說明；sn=120 腳註[36]、[53]",
+          "claim": "Every concrete play phase has its own idle timings, and a card whose text says 出牌阶段限一次 can be used at only one idle timing in each play phase. Wine method 1 is turn-scoped by footnote[36], while footnote[53] says the Slash usage count still increases when 诸葛连弩 removes the cap; losing the crossbow in that phase therefore leaves the already-used count in force for that phase."
+        }
+      ],
+      "exceptions": [
+        "The phase-scoped limit governs active play-phase Slash USE. Slash PLAY responses such as Duel or Evade answers follow their own response rules and do not consume this active-use counter.",
+        "Wine method 1 and its pending next-Slash bonus are turn-scoped; entering a second concrete play phase in the same turn does not reset Wine's once-per-turn method-1 use or the bonus duration. Wine method 2 while dying is a separate use.",
+        "Skills or weapons that waive, remove or raise the Slash cap compose through typed use-limit/waiver rules. Unlimited uses still increment the concrete phase count; a separate follow-up use that explicitly waives USE_LIMIT does not."
+      ],
+      "cross_checks": [
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=120 腳註[36]【酒】每回合限一次與腳註[53]諸葛連弩不檢測上限但次數增加例證；sn=115「出牌階段限一次」說明",
+          "result": "corroborates",
+          "detail": "The source examples distinguish turn-scoped Wine from the Slash count, which is tied to the concrete play phase: with unlimited 诸葛连弩 the Slash uses still increment the count, and losing the crossbow in that phase makes the raised count binding again. Together with the concrete-play-phase wording, this rules out both a turn-wide Slash quota and resetting Wine when another play phase opens in the same turn."
+        }
+      ],
+      "conformance_checks": [
+        "A minimal production reproduction showed the former Slash usage mark keyed only by turn id, so a second Slash in a newly entered play phase of the same turn was rejected. The production basic-card path now keys the Slash usage mark by the runtime's read-only concrete phase_instance marker while Wine method-1 usage and pending bonus remain turn-scoped. Real BasicCardRules tests with a second set_phase_context(1, P1, play) verify the first phase's Wine+Slash deals 2, the second Slash in that same phase is rejected without state/record changes, a Fire Slash in the new phase is allowed and deals 1, a third Slash in the new phase is rejected, a second Wine in the new phase is still rejected, each concrete phase has its own count one mark, and counterfactual mutations are rejected. Updated equipment evidence keeps the crossbow and Fangtian observed use-count assertions passing under the corrected key."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "In two concrete play phases with the same turn id 1, the owner uses one Slash in each phase (normal then fire); a second Slash inside either phase is rejected, while the new phase allows its first Slash.",
+        "Wine method 1 used in the first play phase still makes a second Wine method 1 illegal when a new play phase opens later in the same turn; its armed bonus is consumed by the first Slash that actually uses it.",
+        "With 诸葛连弩 the usage mark increments for unlimited Slash uses; replacing the crossbow within that same concrete phase restores the ordinary cap against the already-used count, while entering a new concrete play phase starts a new count from zero."
       ]
     },
     "interp.skill-grant-mark-cleanup": {
@@ -2614,14 +2653,14 @@
       "oracle": "Independent source-derived oracles distinguish four Lightning branches: an ordinary play-phase Nullify discards without relocation; a 2–9 spade judgment deals three unsourced thunder damage and discards; a failed judgment relocates to the next legal judge zone; and a judge-phase before-judgment Nullify consumes no deck judgment yet relocates. Production observations check status, damage source/amount/nature, HP, judge-zone ownership, judgment/resolved events, card zones, discard order, and closure, and reject counterfactual mutations including the excluded older broad-relocation behavior. Existing tests cover target legality, destination death revalidation, no legal target, lethal/chained damage and terminal/death stops."
     },
     "card-rule:诸葛连弩": {
-      "interpretation_refs": ["interp.crossbow-unlimited-slash"],
+      "interpretation_refs": ["interp.crossbow-unlimited-slash", "interp.slash-phase-limit"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=123【諸葛連弩】（界限突破/1V1/國-標）；sn=121【殺】三種實體面牌名",
         "conditions": [
           "诸葛连弩是攻击范围 1 的目标武器；其锁定装备技能令存活装备者在持有实体牌期间使用【杀】无次数限制，普通、火、雷三种实体【杀】面均属于【杀】。",
           "该无次数限制仅属于装备者本人；其他角色的【杀】次数查询仍为普通上限，且【酒】每回合限一次等其他次数限制不被放宽。",
-          "装备诸葛连弩前或替换失去它后，按普通【杀】次数规则校验；本回合已实际使用的【杀】继续计入普通次数，不能因曾装备连弩而清除既有使用事实。",
+          "装备诸葛连弩前或替换失去它后，按普通【杀】次数规则校验；当前具体出牌阶段已实际使用的【杀】继续计入普通次数，不能因曾装备连弩而清除既有使用事实；进入新的具体出牌阶段才开始新的阶段次数。",
           "实际连续使用后每张实体牌均按共享提交与结算进入处理区并弃置，界/1V1/国标共同标注的 3V3【连弩】+3 是另一张牌名，不混入。"
         ],
         "exceptions": [
@@ -2690,7 +2729,7 @@
       "oracle": "A test-local CixiongObservation oracle derived from the source branches checks real production scenarios: multi/only-draw target option labels, target vs owner decision order, chosen branch, exact hand counts after discard/owner draw, target health, draw event, extra discard card, decline/no-trigger absence of prompt, all decisions accepted and invariants; counterfactual handless-option, hand-count and rejected-decision mutations are rejected."
     },
     "card-rule:方天画戟": {
-      "interpretation_refs": ["interp.fangtian-last-hand-target-cap"],
+      "interpretation_refs": ["interp.fangtian-last-hand-target-cap", "interp.slash-phase-limit"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=123【方天畫戟】（界限突破/3V3）；sn=112 一.2(2)a；sn=117 目標清單排序",

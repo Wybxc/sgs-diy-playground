@@ -171,6 +171,18 @@ class GameRuntime:
         return self._invocation_stack[-1] if self._invocation_stack else None
 
     @property
+    def phase_instance(self) -> int:
+        """Monotonic marker of the currently entered concrete phase instance.
+
+        Every ``set_phase_context`` call enters a new phase instance, even when
+        the same phase label repeats under the same turn id. Rule code that
+        tracks "once per play phase" state can key on this read-only marker.
+        It is zero before any phase is entered.
+        """
+
+        return self._phase_marker
+
+    @property
     def current_invocation_id(self) -> InvocationId | None:
         scope = self.current_invocation
         return None if scope is None else scope.id
@@ -469,7 +481,7 @@ class GameRuntime:
         if scope == "turn":
             marker = self.state.turn_number
         elif scope == "phase":
-            marker = self._phase_marker
+            marker = self.phase_instance
         else:
             marker = 0
         self.state.usage_scopes[key] = (scope, marker)
@@ -488,7 +500,7 @@ class GameRuntime:
         """Clear framework counters from earlier turns/phases, for every owner."""
 
         current_turn = self.state.turn_number
-        current_phase = self._phase_marker
+        current_phase = self.phase_instance
         expired = [
             key
             for key, (scope, marker) in self.state.usage_scopes.items()

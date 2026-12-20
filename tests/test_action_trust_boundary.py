@@ -104,4 +104,11 @@ def test_trusted_rule_pack_commit_hook_still_charges_usage() -> None:
 
     drive(runtime, rules.use_slash(P1, slash, P2))
 
-    assert runtime.mark(P1, USAGE_NAMESPACE, f"slash_used:1:{P1}") == 1
+    assert (
+        runtime.mark(
+            P1,
+            USAGE_NAMESPACE,
+            f"slash_used:phase:{runtime.phase_instance}:{P1}",
+        )
+        == 1
+    )

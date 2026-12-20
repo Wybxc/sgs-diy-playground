@@ -1554,6 +1554,92 @@
       }
     },
     {
+      "id": "review.slash-phase-scope",
+      "obligation": "card-rule:杀",
+      "constraint": "A play-phase Slash active USE is limited once per concrete play phase, not once per turn id. Normal, fire and thunder physical faces share that quota. Using a Slash in a first play phase consumes the quota for that concrete phase; entering a second concrete play phase in the same turn opens a fresh Slash quota while Wine method-1 use and its pending bonus remain turn-scoped. A blocked repeat in the same phase performs no state change and writes no record.",
+      "source_locator": "bahamut-2018.3-16 sn=121【殺】三種實體面「出牌階段限一次」；sn=115 A.6 出牌階段內閒置時間點與限一次說明；sn=120 腳註[36]【酒】每回合限一次、腳註[53]諸葛連弩不檢測上限但仍累計使用次數",
+      "implementation": [
+        "sgs.engine.runtime:GameRuntime.phase_instance",
+        "sgs.rules.standard_military.basic:_usage_key",
+        "sgs.rules.standard_military.basic:_usage_mark",
+        "sgs.rules.standard_military.basic:_set_usage_mark",
+        "sgs.rules.standard_military.basic:SlashCardRule.plan",
+        "sgs.rules.standard_military.basic:WineCardRule.plan"
+      ],
+      "evidence_tests": [
+        "tests/test_slash_phase_scope.py::test_slash_limit_resets_only_on_a_new_concrete_play_phase",
+        "tests/test_slash_phase_scope.py::test_slash_phase_scope_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_weapon_crossbow_cixiong_fangtian_evidence.py::test_zhu_ge_crossbow_matches_independent_source_oracle",
+        "tests/test_s0_weapon_crossbow_cixiong_fangtian_evidence.py::test_fangtian_halberd_matches_independent_source_oracle"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously the production BasicCardRules Slash usage mark was keyed only by turn_number. A minimal production reproduction used a Slash in play phase 1, entered a new play phase with set_phase_context(1, P1, play) under the same turn id, and the second Slash was wrongly rejected as already used this turn. The source ties 出牌阶段限一次 to each concrete play phase and explicitly distinguishes turn-scoped Wine. Production now exposes a read-only GameRuntime.phase_instance marker incremented on every entered phase and keys the Slash usage mark by that marker; Wine method-1 usage and pending bonus stay turn-scoped. The new production test verifies the first phase's Wine+Slash, same-phase rejection without mutation or records, allowed Fire Slash and rejection of a third Slash in the new phase, turn-scoped second-Wine rejection across phases, separate phase marks, and counterfactual oracle mutations. Existing crossbow and Fangtian evidence lookup was updated to the concrete phase mark and still passes; the Go/Fire/Thunder Duel PLAY paths and Paoxiao unlimited-Slash test remain green.",
+      "remaining": [
+        "Other shared Slash-related timing evidence (e.g. 青龙偃月刀 follow-up and 方天 multi-target counts) is regression-covered here but not re-frozen in this narrow fix.",
+        "The basic Slash/Fire Slash/Thunder Slash card obligations still require their own full source-faithful specifications and complete evidence; this review records only the concrete-phase quota fix.",
+        "The historical baseline and candidate manifests remain unfrozen; this fixed deviation is candidate evidence, not formal admission."
+      ],
+      "independent_expectations": [
+        {
+          "id": "SPS1",
+          "statement": "A normal Slash used with an armed Wine method-1 bonus in the first concrete play phase deals 2 damage and records one usage in that phase."
+        },
+        {
+          "id": "SPS2",
+          "statement": "A second Slash request in the same concrete play phase is rejected before movement, commitment or records, leaving the victim and state unchanged."
+        },
+        {
+          "id": "SPS3",
+          "statement": "Entering a new concrete play phase under the same turn id permits the first Slash of that phase (here a Fire Slash dealing 1 without the already-consumed Wine bonus), and rejects a third Slash attempt within the same new phase."
+        },
+        {
+          "id": "SPS4",
+          "statement": "Wine method-1 use is turn-scoped: a second Wine request in the second play phase of the same turn is rejected and changes no state."
+        },
+        {
+          "id": "SPS5",
+          "statement": "Each concrete phase stores its own usage mark value one; Wine's usage mark remains keyed by turn id."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "SPM1",
+          "mutation": "key Slash usage only by turn id so the new play phase does not reset the ordinary cap",
+          "violates": ["SPS3"]
+        },
+        {
+          "id": "SPM2",
+          "mutation": "allow a second Slash in the same concrete phase or mutate state/records on that rejected request",
+          "violates": ["SPS2"]
+        },
+        {
+          "id": "SPM3",
+          "mutation": "make Wine method-1 usage or the pending bonus phase-scoped so a second Wine is allowed in the same turn",
+          "violates": ["SPS4"]
+        },
+        {
+          "id": "SPM4",
+          "mutation": "reuse one phase mark across phases or lose the turn-scoped Wine marker",
+          "violates": ["SPS5"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_slash_phase_scope.py",
+        "oracle": "test-local SlashPhaseObservation oracle over concrete phase markers, Slash/Wine requests, victim health, state snapshots and recorded trace state, checked against real BasicCardRules and Wine/Slash production paths",
+        "counterfactual_witnesses": [
+          "turn_id_only_slash_cap",
+          "same_phase_repeat_or_mutating_reject",
+          "phase_scoped_wine_or_missing_turn_marker",
+          "shared_or_missing_phase_usage_mark"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
+    },
+    {
       "id": "review.counter-turn-lifecycle",
       "obligation": "counter:turn-phase-lifecycle",
       "constraint": "A skill acquired during an active timing can participate later in that same timing with its own concrete grant state and usage limit. Explicit commitment consumes a turn/phase allotment while declines, read-only offer queries and uncommitted confirmations do not; later failure does not refund a committed charge. OncePerPhase follows each concrete phase instance, including a repeated play phase in the same turn; OncePerTurn survives phase changes and expires for every player when a new turn is entered. A dead owner or revoked grant receives no new opportunity, and another same-name grant or new grant instance retains its own state.",

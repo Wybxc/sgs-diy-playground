@@ -768,7 +768,7 @@ def test_all_slash_faces_share_turn_limit_which_expires_on_next_turn() -> None:
 
     before = state.snapshot()
     initial_records = len(recorder.records)
-    with pytest.raises(BasicRuleViolation, match="already used a Slash this turn"):
+    with pytest.raises(BasicRuleViolation, match="already used a Slash in this play phase"):
         drive(runtime, rules.use_slash(P1, second, P2))
     assert state.snapshot() == before and len(recorder.records) == initial_records
 
@@ -777,7 +777,7 @@ def test_all_slash_faces_share_turn_limit_which_expires_on_next_turn() -> None:
     assert second_outcome.status is BasicUseStatus.DAMAGED and second_outcome.damage is not None
     assert second_outcome.damage.nature is DamageNature.FIRE
     assert second_outcome.damage.health_after == 2
-    with pytest.raises(BasicRuleViolation, match="already used a Slash this turn"):
+    with pytest.raises(BasicRuleViolation, match="already used a Slash in this play phase"):
         drive(runtime, rules.use_slash(P1, third, P2))
     assert state.hand(P1) == (third,)
 
