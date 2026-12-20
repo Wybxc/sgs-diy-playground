@@ -604,7 +604,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -667,7 +667,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -753,7 +753,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -827,7 +827,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -891,7 +891,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -1090,7 +1090,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -1166,7 +1166,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -1258,7 +1258,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -1338,7 +1338,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -1402,7 +1402,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -1540,7 +1540,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -1817,7 +1817,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -2071,7 +2071,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -2140,7 +2140,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -2729,7 +2729,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -2806,7 +2806,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -2873,7 +2873,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -3078,7 +3078,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -3142,7 +3142,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -3213,7 +3213,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -3292,7 +3292,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
@@ -3944,7 +3944,7 @@
             "src/sgs/rules/domain/context.py": "11c7d43b5b06aee71e4dc3f910a0cd7f18b97018d3de837e14f7957a74898606",
             "src/sgs/rules/domain/interpreter.py": "df25b16d91729997906db1780489a3d4bb8b895773b93a9c931e0ffa0e33b97a",
             "src/sgs/rules/sdk/general.py": "7bcfc5245f73c90f98734cf352e2c58c01718be4e84bb1cf2b28ab0a331ed7dd",
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0"
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06"
           },
           "test_sources": {
             "tests/test_s0_reference_ganglie_evidence.py": "e140b913317bf0f015a556bfa730caf63ed992a4c491d960bde1280e77be79ff",
@@ -4453,9 +4453,9 @@
             "src/sgs/rules/domain/cardrequest.py": "e54b2e1f4b6cec272152d154f58e58b411421b1fe275bed4ccd6e510cdb17880",
             "src/sgs/rules/sdk/general.py": "7bcfc5245f73c90f98734cf352e2c58c01718be4e84bb1cf2b28ab0a331ed7dd",
             "src/sgs/rules/sdk/registry.py": "ad98667a4c77a8850679b2db40dc1dd7fc5b3441a4a0f70c4d2030696cfc6ebf",
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656",
-            "src/sgs/rules/standard_military/usage.py": "f720b89d078e9e909ea35d0ffef2168e5bbdaecc625d27bf00e1c6bf48fa02d6"
+            "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {
             "tests/test_s0_reference_existing_skill_evidence.py": "b9ad26ccc115485385d7bb9a509abe27aecc2567ddcfaafab4c8cdb44153fa1e",
@@ -4531,7 +4531,7 @@
             "generals/zhen_ji.py": "bae4f4158dc382529c2b7399be7809d8467deef992e6df2157e0a3b269f4cdb7",
             "src/sgs/rules/domain/actions.py": "e7c67911267fc35245e5246a70ddf1478f21813e5f7e16d371c3498a2d05d269",
             "src/sgs/rules/domain/judgment.py": "1f71f644328c8ebe9a8a59f486ba599731237e183125e7886db102c02b7deb3d",
-            "src/sgs/rules/domain/player.py": "9a7a6ed78128bbdd43615b033f5afcb2f220a4de97f9945f9957170746b88126",
+            "src/sgs/rules/domain/player.py": "bec11a26686fd4f9cc6f7d389e371d46935a1e12298b4f881f5379f96004f1a6",
             "src/sgs/rules/domain/skill.py": "c9c9688d6b8ffe12ec7431ac9a0364b1534f2d0bbb88318b8e8830285c6b9edc"
           },
           "test_sources": {
@@ -4836,7 +4836,7 @@
             "src/sgs/rules/domain/cardrequest.py": "e54b2e1f4b6cec272152d154f58e58b411421b1fe275bed4ccd6e510cdb17880",
             "src/sgs/rules/sdk/general.py": "7bcfc5245f73c90f98734cf352e2c58c01718be4e84bb1cf2b28ab0a331ed7dd",
             "src/sgs/rules/sdk/registry.py": "ad98667a4c77a8850679b2db40dc1dd7fc5b3441a4a0f70c4d2030696cfc6ebf",
-            "src/sgs/rules/standard_military/usage.py": "f720b89d078e9e909ea35d0ffef2168e5bbdaecc625d27bf00e1c6bf48fa02d6"
+            "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {
             "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34"
@@ -4959,7 +4959,7 @@
           "production_sources": {
             "generals/zhang_fei.py": "185ef41f9055891cda7affe2681eb350a9e7c33ac77665e0d50d2eb34139e9b2",
             "src/sgs/rules/sdk/registry.py": "ad98667a4c77a8850679b2db40dc1dd7fc5b3441a4a0f70c4d2030696cfc6ebf",
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93"
           },
           "test_sources": {
@@ -5250,7 +5250,7 @@
             "src/sgs/rules/sdk/general.py": "7bcfc5245f73c90f98734cf352e2c58c01718be4e84bb1cf2b28ab0a331ed7dd",
             "src/sgs/rules/sdk/registry.py": "ad98667a4c77a8850679b2db40dc1dd7fc5b3441a4a0f70c4d2030696cfc6ebf",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656",
-            "src/sgs/rules/standard_military/usage.py": "f720b89d078e9e909ea35d0ffef2168e5bbdaecc625d27bf00e1c6bf48fa02d6"
+            "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {
             "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34"
@@ -6335,7 +6335,7 @@
             "generals/zhou_yu.py": "b9280e766fc244aee7be507728bccd144947f6a968672808ccb773724e4c1113",
             "src/sgs/rules/domain/actions.py": "e7c67911267fc35245e5246a70ddf1478f21813e5f7e16d371c3498a2d05d269",
             "src/sgs/rules/domain/interpreter.py": "df25b16d91729997906db1780489a3d4bb8b895773b93a9c931e0ffa0e33b97a",
-            "src/sgs/rules/domain/player.py": "9a7a6ed78128bbdd43615b033f5afcb2f220a4de97f9945f9957170746b88126",
+            "src/sgs/rules/domain/player.py": "bec11a26686fd4f9cc6f7d389e371d46935a1e12298b4f881f5379f96004f1a6",
             "src/sgs/rules/domain/reveal.py": "aa57d7162f1c4dd13dca6e4ae23499a6cb616b15ee7932d07b18adc364b83741",
             "src/sgs/rules/sdk/general.py": "7bcfc5245f73c90f98734cf352e2c58c01718be4e84bb1cf2b28ab0a331ed7dd",
             "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
@@ -6945,7 +6945,7 @@
             "src/sgs/rules/sdk/general.py": "7bcfc5245f73c90f98734cf352e2c58c01718be4e84bb1cf2b28ab0a331ed7dd",
             "src/sgs/rules/sdk/registry.py": "ad98667a4c77a8850679b2db40dc1dd7fc5b3441a4a0f70c4d2030696cfc6ebf",
             "src/sgs/rules/standard_military/dying.py": "0e89e761e9e40a2033f1d115196f98e3ffbdb15e46a93b747e171861be56ea03",
-            "src/sgs/rules/standard_military/usage.py": "f720b89d078e9e909ea35d0ffef2168e5bbdaecc625d27bf00e1c6bf48fa02d6"
+            "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {
             "tests/test_s0_reference_general_evidence.py": "ee95327ecae4747bd02dd4a7a7049de58477868fbabb7dc0f532abee435c2b34"
@@ -7151,7 +7151,7 @@
           "production_sources": {
             "generals/lv_bu.py": "10323ff97eee9815c7ce04fb6f50ded0f8cb45988d9346f41cefb84e673b0b5a",
             "src/sgs/rules/domain/rulequery.py": "1df95e21ec5ed25cf5111a7e17ae78cc68a4099a101e18fea893f734c00afdd4",
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656"
           },
@@ -8215,9 +8215,9 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/carduse.py": "88121590f5f80309e30073e8bbe32a893d9597e763a543ec80dab935b9f3a001",
-            "src/sgs/rules/standard_military/basic.py": "111c6f13196e21369f031a61931eb371d00d1f42851b7804c7764feb0e8389d0",
+            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656",
-            "src/sgs/rules/standard_military/usage.py": "f720b89d078e9e909ea35d0ffef2168e5bbdaecc625d27bf00e1c6bf48fa02d6"
+            "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {}
         }

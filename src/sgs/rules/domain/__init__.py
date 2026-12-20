@@ -69,7 +69,15 @@ from .damage import (
 )
 from .dying import DyingOutcome, DyingRescue, DyingResolver
 from .errors import InvocationClosedError, RuleViolation
-from .patterns import DAMAGE_AFTER, DAMAGE_BEFORE, PHASE_END, PHASE_START, EventPattern
+from .patterns import (
+    CARD_TARGET,
+    CARD_TARGET_EVENT,
+    DAMAGE_AFTER,
+    DAMAGE_BEFORE,
+    PHASE_END,
+    PHASE_START,
+    EventPattern,
+)
 from .player import BoundPlayer, PlayerRef
 from .recovery import RecoveryOutcome
 from .recoveryquery import RecoveryContribution, RecoveryQuery, RecoveryQueryResult
@@ -122,6 +130,8 @@ __all__ = [
     "BASE_DRAW_COUNT",
     "BASE_USE_LIMITS",
     "CARD_COMMITTED_EVENT",
+    "CARD_TARGET",
+    "CARD_TARGET_EVENT",
     "DAMAGE_AFTER",
     "DAMAGE_BEFORE",
     "PHASE_END",

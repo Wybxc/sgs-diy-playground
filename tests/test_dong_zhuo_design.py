@@ -525,8 +525,13 @@ def test_change_max_health_action_revalidates_dead_target_and_floor() -> None:
         )
 
 
-def test_bao_xi_is_registered_as_grantable_partial_identity() -> None:
+def test_bao_xi_is_registered_as_optional_once_per_turn_card_target_trigger() -> None:
+    from sgs.rules.sdk import ONCE_PER_TURN_COUNTER, TriggerActivation
+
     definition = _book().definition(BAO_XI)
     assert definition.display_name == "暴袭"
-    assert definition.capabilities == ()
-    assert definition.description.startswith("用户设计草案（未实现自身条款）")
+    assert len(definition.triggers) == 1
+    trigger = definition.triggers[0]
+    assert trigger.timing == "card.target"
+    assert trigger.activation is TriggerActivation.OPTIONAL
+    assert trigger.counter == ONCE_PER_TURN_COUNTER and trigger.counter_scope == "turn"

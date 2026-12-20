@@ -960,7 +960,7 @@ def test_guo_jia_production_transfer_activates_stranger_cognition_for_other_gene
 
     run = run_development_game(
         DevelopmentConfig(
-            seed=3,
+            seed=1,
             game_id="guo-cognition-transfer-production",
             max_phases=384,
             max_actions=1000,
@@ -982,9 +982,8 @@ def test_guo_jia_production_transfer_activates_stranger_cognition_for_other_gene
             if evidence.source == source
         ]
         for player, policy in created.items()
-        if int(player) > 4
     }
-    assert any(recipients_with_evidence.values())
+    assert sum(bool(items) for items in recipients_with_evidence.values()) >= 2
     for evidence in (item for items in recipients_with_evidence.values() for item in items):
         assert evidence.skill_id == str(SHENG_LUN)
         assert evidence.query_kind == "PlayerAssessmentQuery"

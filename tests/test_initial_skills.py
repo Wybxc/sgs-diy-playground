@@ -100,7 +100,7 @@ def test_loaded_dong_zhuo_starts_with_only_bao_xi_and_ru_jing_then_awakens_in_pr
 
     run = run_development_game(config, content=content)
 
-    assert run.status == "capped"
+    assert run.status == "development-terminal"
     initial_players = run.trace.initial_state["players"]
     assert {
         tuple(skill for _instance, skill in initial_players[str(seat)]["skills"])

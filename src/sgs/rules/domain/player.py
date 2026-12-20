@@ -292,6 +292,28 @@ class BoundPlayer:
             reason=message,
         ).bind(context)
 
+    def discard_cards(
+        self,
+        cards: CardId | tuple[CardId, ...],
+        *,
+        message: str = "弃置牌",
+    ) -> BoundAction[tuple[CardId, ...]]:
+        """Lazily discard selected owned hand/equipment cards with live revalidation."""
+
+        from .actions import DiscardSelectedCards
+
+        normalized = (cards,) if isinstance(cards, int) and not isinstance(cards, bool) else cards
+        if not isinstance(normalized, tuple) or not normalized:
+            msg = "discard_cards needs one CardId or a non-empty tuple of CardIds"
+            raise RuleViolation(msg)
+        context = self._action_context()
+        return DiscardSelectedCards(
+            actor=self.id,
+            cards=normalized,
+            reason=message,
+            source_skill=self.skill,
+        ).bind(context)
+
     def draw(self, count: int, *, message: str | None = None) -> BoundAction[tuple[CardId, ...]]:
         reason = f"{self.name}摸{count}张牌" if message is None else message
         return self._action_context().draw_with_recycle(self.id, count, reason=reason)

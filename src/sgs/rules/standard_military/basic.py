@@ -157,6 +157,7 @@ class BasicUseStatus(StrEnum):
     PREVENTED = "prevented"
     RECOVERED = "recovered"
     WINE_ARMED = "wine_armed"
+    UNAVAILABLE = "unavailable"
 
 
 class CixiongChoice(StrEnum):
@@ -692,6 +693,17 @@ async def _settle_slash_target(
         else None
     )
     with settlement.effect(target=target, order=order) as effect:
+        if target not in state.players or not state.players[target].alive:
+            return BasicUseOutcome(
+                BasicUseStatus.UNAVAILABLE,
+                user,
+                (target,),
+                settlement.committed,
+                settlement.use,
+                (effect,),
+                wine_bonus=wine_bonus,
+                evade_requirement=evade_requirement,
+            )
         try:
             return await _resolve_slash_effect(
                 rules,

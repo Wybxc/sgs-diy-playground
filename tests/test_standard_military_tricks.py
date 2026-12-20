@@ -382,6 +382,7 @@ def test_insight_without_nullification_holders_draws_real_top_two_and_discards()
     assert [event.timing for event in events] == [
         "cards_moved",
         "card_committed",
+        "card.target",
         "cards_moved",
         "cards_drawn",
         "cards_moved",
@@ -479,6 +480,7 @@ def test_all_living_nullify_holders_decline_in_order_and_keep_cards_then_draw() 
     assert [event.timing for event in _events(recorder)] == [
         "cards_moved",
         "card_committed",
+        "card.target",
         "cards_moved",
         "cards_drawn",
         "cards_moved",
@@ -739,7 +741,11 @@ def test_forged_outer_nullify_answer_is_rejected_and_committed_trick_fails_close
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (insight,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert state.cards_in(ZoneRef(ZoneKind.DECK)) == deck_before
-    assert [event.timing for event in _events(recorder)] == ["cards_moved", "card_committed"]
+    assert [event.timing for event in _events(recorder)] == [
+        "cards_moved",
+        "card_committed",
+        "card.target",
+    ]
     [decision] = _decisions(recorder)
     assert decision.player == P2 and not decision.accepted and decision.rejection_reason
     assert decision.selected is not None and decision.context == NULLIFY_REASON
@@ -772,6 +778,7 @@ def test_forged_nested_nullify_answer_leaves_outer_use_committed_and_fails_close
     assert [event.timing for event in _events(recorder)] == [
         "cards_moved",
         "card_committed",
+        "card.target",
         "cards_moved",
         "card_committed",
     ]
@@ -1244,7 +1251,11 @@ def test_duel_forged_slash_answer_is_rejected_after_commit_without_damage() -> N
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert state.hand(P2) == (held,)
     assert state.players[P2].health == 4 and state.players[P1].health == 4
-    assert [event.timing for event in _events(recorder)] == ["cards_moved", "card_committed"]
+    assert [event.timing for event in _events(recorder)] == [
+        "cards_moved",
+        "card_committed",
+        "card.target",
+    ]
     [decision] = _decisions(recorder)
     assert decision.player == P2 and not decision.accepted and decision.rejection_reason
     assert decision.selected is not None and decision.context == DUEL_REASON
@@ -1690,7 +1701,12 @@ def test_savage_forged_slash_answer_is_rejected_after_commit_without_damage() ->
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert state.hand(P2) == (held,)
     assert state.players[P2].health == 4 and state.players[P1].health == 4
-    assert [event.timing for event in _events(recorder)] == ["cards_moved", "card_committed"]
+    assert [event.timing for event in _events(recorder)] == [
+        "cards_moved",
+        "card_committed",
+        "card.target",
+        "card.target",
+    ]
     [decision] = _decisions(recorder)
     assert decision.player == P2 and not decision.accepted and decision.rejection_reason
     assert decision.context == SAVAGE_REASON
@@ -2125,7 +2141,12 @@ def test_archery_forged_evade_answer_is_rejected_after_commit_without_damage() -
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert state.hand(P2) == (held,)
     assert state.players[P2].health == 4 and state.players[P1].health == 4
-    assert [event.timing for event in _events(recorder)] == ["cards_moved", "card_committed"]
+    assert [event.timing for event in _events(recorder)] == [
+        "cards_moved",
+        "card_committed",
+        "card.target",
+        "card.target",
+    ]
     assert rules.context.resolutions.stack == ()
     [decision] = _decisions(recorder)
     assert decision.player == P2 and not decision.accepted and decision.rejection_reason
@@ -2467,7 +2488,11 @@ def test_snatch_forged_hidden_choice_is_rejected_after_commit() -> None:
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
     assert state.hand(P2) == (held,)
     assert state.hand(P1) == ()
-    assert [event.timing for event in _events(recorder)] == ["cards_moved", "card_committed"]
+    assert [event.timing for event in _events(recorder)] == [
+        "cards_moved",
+        "card_committed",
+        "card.target",
+    ]
     assert rules.context.resolutions.stack == ()
     [decision] = _decisions(recorder)
     assert decision.player == P1 and not decision.accepted and decision.rejection_reason

@@ -64,6 +64,7 @@ def test_use_equip_moves_bagua_into_empty_slot_with_use_identity_and_frames() ->
     assert [event.timing for event in events] == [
         "cards_moved",
         "card_committed",
+        "card.target",
         "cards_moved",
     ]
     assert events[1].actor == P1 and events[1].source_card == bagua
@@ -179,6 +180,7 @@ def test_use_equip_replaces_weapon_in_occupied_slot_and_discards_old_card() -> N
     assert [event.timing for event in events] == [
         "cards_moved",
         "card_committed",
+        "card.target",
         "cards_moved",
         "cards_moved",
     ]

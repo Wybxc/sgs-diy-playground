@@ -6,6 +6,9 @@ development implementation, not formal rule coverage.
 
 Implemented from the snapshot:
 
+* 〖暴袭〗: once per turn, after any character becomes a living target of a
+  committed black physical card, the owner may discard one own hand/equipment
+  card, deal 1 damage to that target, then increase maximum health by 1.
 * 〖入京〗: mandatory once-per-game awakening at the owner's prepare phase
   while the owner's maximum health is uniquely highest among living roles;
   draw up to maximum health, lose 〖暴袭〗, and gain 〖崩坏〗 and 〖僭极〗.
@@ -16,9 +19,6 @@ Implemented from the snapshot:
 
 Partial/unimplemented boundary:
 
-* 〖暴袭〗 is registered as declared content only. The shared card-target
-  window carrying black-card evidence and its nested discard/damage/max-health
-  lifecycle are not yet implemented, so no activation is offered.
 * 〖僭极〗's draw clause after a health or maximum-health change is not yet
   attached. Its timing relative to dying, nested changes and simultaneous
   health/maximum changes needs an explicit shared milestone and independent
@@ -30,21 +30,25 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Any
 
-from sgs.contracts.ids import SkillId
+from sgs.contracts.ids import PlayerId, SkillId
 from sgs.rules.authoring import (
+    CARD_TARGET,
     PHASE_END,
     PHASE_START,
     BoundPlayer,
+    Exactly,
     General,
     OncePerGame,
+    OncePerTurn,
     ResponseQuery,
     ResponseRuleOp,
     Skill,
     SkillTag,
     TriggerActivation,
     option,
+    select_cards,
 )
-from sgs.rules.sdk import ExtensionPackage, SkillDef
+from sgs.rules.sdk import ExtensionPackage
 
 BAO_XI = SkillId("diy.user_design.dong_zhuo.bao_xi")
 RU_JING = SkillId("diy.user_design.dong_zhuo.ru_jing")
@@ -80,12 +84,31 @@ def _end_phase_of_owner(owner: BoundPlayer, event: Any) -> bool:
     )
 
 
+def _can_raid(owner: BoundPlayer, event: Any) -> bool:
+    payload = getattr(event, "payload", {})
+    target_alive = False
+    if isinstance(payload, dict) and isinstance(payload.get("target"), int):
+        target_alive = owner.player(PlayerId(payload["target"])).alive
+    return bool(
+        owner.alive
+        and isinstance(payload, dict)
+        and payload.get("black") is True
+        and (owner.hand or owner.equipment)
+        and target_alive
+    )
+
+
 class DongZhuo(General):
     id = "diy.user_design.dong_zhuo"
     name = "董卓"
     faction = "群"
     max_health = 4
 
+    bao_xi = Skill(
+        "暴袭",
+        id=BAO_XI,
+        description="用户设计草案：黑色牌目标后弃一张牌造成伤害并加上限。",
+    )
     ru_jing = Skill(
         "入京",
         id=RU_JING,
@@ -104,6 +127,36 @@ class DongZhuo(General):
         description="用户设计草案（部分实现）：体力上限不超过你的角色不可响应你使用的牌。",
         tags=(SkillTag.LOCKED,),
     )
+
+    @bao_xi.trigger(CARD_TARGET.where(_can_raid), limit=OncePerTurn())
+    async def raid(self: BoundPlayer, event: Any) -> None:
+        if not _can_raid(self, event):
+            return
+        payload = event.payload
+        target_id = PlayerId(int(payload["target"]))
+        target = self.player(target_id)
+        if not await self.invoke(
+            f"是否发动【暴袭】，弃置一张牌并对{target.name}造成1点伤害？",
+            accept_label="发动【暴袭】",
+            decline_label="不发动",
+            key="activate",
+        ):
+            return
+        chosen = await self.select(
+            select_cards(
+                lambda owner: (*owner.hand, *owner.equipment),
+                count=Exactly(1),
+                prompt="暴袭：弃置一张牌",
+                options_prompt="暴袭：请选择要弃置的牌",
+                key="discard",
+            )
+        )
+        assert chosen is not None
+        await self.discard_cards(chosen[0], message="暴袭：弃置一张牌")
+        await self.damage(target, 1)
+        if not self.alive:
+            return
+        await self.change_max_health(1, message="暴袭：加1点体力上限")
 
     @ru_jing.trigger(
         PHASE_START.where(_prepare_phase_of_owner),
@@ -159,19 +212,13 @@ class DongZhuo(General):
 
 
 _COMPILED = DongZhuo.compile()
-_BAO_XI_DEFINITION = SkillDef(
-    id=BAO_XI,
-    display_name="暴袭",
-    description="用户设计草案（未实现自身条款）：目前作为可由入京失去的技能身份。",
-)
 SGS_EXTENSION = ExtensionPackage(
     name="diy.user-design.dong-zhuo",
-    version="snapshot-2026-12-19-partial.4",
-    skills=(_BAO_XI_DEFINITION, *_COMPILED.skills),
+    version="snapshot-2026-12-19-partial.5",
+    skills=_COMPILED.skills,
     generals=(
         replace(
             _COMPILED.definition,
-            skills=(BAO_XI, *_COMPILED.definition.skills),
             initial_skills=(BAO_XI, RU_JING),
         ),
     ),

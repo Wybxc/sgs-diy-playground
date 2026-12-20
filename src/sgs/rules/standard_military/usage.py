@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 from sgs.contracts.ids import CapabilityGrantId, CardId, PlayerId
 from sgs.rules.domain import (
+    CARD_TARGET_EVENT,
     RuleEffect,
     RuleViolation,
     open_committed_use,
@@ -255,12 +256,49 @@ async def _resolve_plan_with_use_effects(
 ) -> Any:
     effects = await _apply_use_rule_effects(rules, request, settlement, invocation)
     try:
+        await _dispatch_card_targets(rules, settlement)
         outcome = await plan.resolve(settlement)
     except Exception:
         await _revoke_use_rule_effects(rules, effects)
         raise
     await _revoke_use_rule_effects(rules, effects)
     return outcome
+
+
+async def _dispatch_card_targets(rules: ClosedPlayRules, settlement: CardUseSettlement) -> None:
+    """Publish one committed target-designation window per living target."""
+
+    use = settlement.use
+    logical = use.logical
+    materials = logical.materials
+    suit = (
+        rules._state.cards[materials[0]].suit
+        if len(materials) == 1 and materials[0] in rules._state.cards
+        else None
+    )
+    black = suit in {"spade", "club"}
+    for order, target in enumerate(use.targets):
+        if not rules._state.players[target].alive:
+            continue
+        await rules.runtime.dispatch(
+            CARD_TARGET_EVENT,
+            actor=use.user,
+            targets=(target,),
+            source_card=materials[0] if len(materials) == 1 else None,
+            source_skill=logical.source_skill,
+            summary=f"{logical.name} targets {rules._state.players[target].name}",
+            payload={
+                "target": int(target),
+                "user": int(use.user),
+                "name": logical.name,
+                "suit": suit,
+                "black": black,
+                "virtual": logical.virtual,
+                "materials": [int(card) for card in materials],
+                "card_use": int(use.id),
+                "order": order,
+            },
+        )
 
 
 async def use_card(

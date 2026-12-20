@@ -1,8 +1,9 @@
 """Recommended strategy and public cognition for the authored Dong Zhuo draft.
 
-Only the implemented, publicly visible 〖僭极〗 response clause is interpreted
-here. The contribution is a replaceable heuristic bound to the stable skill id;
-the rule executor never imports this strategy-side package.
+The public 〖僭极〗 clause and cross-skill growth transition are interpreted
+here; 〖暴袭〗 uses generic legal action/resource evaluation rather than a
+Dong-Zhuo-specific optimizer. Contributions are replaceable heuristics bound
+to stable ids; the rule executor never imports this strategy-side package.
 """
 
 from __future__ import annotations

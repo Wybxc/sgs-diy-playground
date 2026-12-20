@@ -120,8 +120,13 @@ PHASE_END: EventPattern[GameEvent] = EventPattern("phase.end", _decode_event)
 # The final public boundary after a character's turn has finished (including a
 # nonterminal departed current character's turn-end window).
 TURN_END: EventPattern[GameEvent] = EventPattern("turn.end", _decode_event)
+CARD_TARGET_EVENT = "card.target"
+# One living target has been designated by a committed logical card use.
+CARD_TARGET: EventPattern[GameEvent] = EventPattern(CARD_TARGET_EVENT, _decode_event)
 
 __all__ = [
+    "CARD_TARGET",
+    "CARD_TARGET_EVENT",
     "DAMAGE_AFTER",
     "DAMAGE_BEFORE",
     "PHASE_END",
