@@ -25,7 +25,6 @@ from tests.test_standard_military_identity_rules import (
 )
 
 PLACE_REASON = "standard_military.delayed/Indulgence placed in judge zone"
-CANCEL_MOVE_REASON = "standard_military.delayed/Lightning canceled; moved to next legal judge zone"
 NULLIFY_REASON = "standard_military.tricks/nullify"
 JUDGE_FAILED_MOVE_REASON = "standard_military.delayed/Lightning moved to next legal judge zone"
 JUDGE_CANCEL_MOVE_REASON = (
@@ -70,28 +69,29 @@ def test_target_killed_during_indulgence_placement_reports_unavailable() -> None
     assert state.invariant_violations() == []
 
 
-def test_destination_killed_during_canceled_lightning_transfer_reports_discard() -> None:
+def test_nullified_play_phase_lightning_never_relocates_to_next_target() -> None:
     runtime, _rules, _recorder, ids = _identity_runtime(
         {1: (LIGHTNING,), 2: ("无懈可击",)},
         policies={P2: ScriptedPolicy(_nullify_once_then_decline)},
     )
     state = runtime.state
     lightning = ids[1][0]
-    runtime.triggers = KillTargetOnEvent(
-        lambda event: (
-            event.timing == "cards_moved" and event.payload.get("reason") == CANCEL_MOVE_REASON
-        ),
-        P2,
+    second_lightning = next(
+        card
+        for card in state.cards_in(ZoneRef(ZoneKind.DECK))
+        if state.cards[card].name == LIGHTNING
     )
+    state.move_cards((second_lightning,), ZoneRef(ZoneKind.JUDGE, P2))
     enter_play(runtime, P1, 1)
 
     outcome = drive(runtime, TrickCardRules(runtime).use_lightning(P1, lightning))
 
     assert outcome.status is DelayedTrickUseStatus.NULLIFIED
     assert outcome.destination is None
-    assert not state.players[P2].alive
-    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == ()
-    assert lightning in state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    assert state.players[P2].alive
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == (second_lightning,)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P4)) == ()
+    assert set(state.cards_in(ZoneRef(ZoneKind.DISCARD))) == {ids[2][0], lightning}
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
     assert identity_victory(runtime) is None
     assert state.invariant_violations() == []

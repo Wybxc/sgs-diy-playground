@@ -881,7 +881,7 @@ def test_lightning_action_targets_self_places_in_own_judge_zone_and_rejects_inva
     rules2.table.validate()
 
 
-def test_canceled_lightning_moves_to_next_legal_judge_zone_or_discards() -> None:
+def test_canceled_play_phase_lightning_discards_without_relocating() -> None:
     runtime, rules, _recorder, ids = _runtime(
         {1: (LIGHTNING,), 2: (NULLIFY,), 3: ()}, seats=(1, 2, 3)
     )
@@ -908,40 +908,14 @@ def test_canceled_lightning_moves_to_next_legal_judge_zone_or_discards() -> None
     outcome = execution.outcome
     assert isinstance(outcome, DelayedTrickUseOutcome)
     assert outcome.status is DelayedTrickUseStatus.NULLIFIED and not outcome.placed
-    assert outcome.destination == P3
+    assert outcome.destination is None
     assert len(outcome.nullifications) == 1 and outcome.nullifications[0].effective
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
     assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == (second_lightning,)
-    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P3)) == (lightning,)
-    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (nullify,)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P3)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (nullify, lightning)
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
-
-    runtime2, rules2, _recorder2, ids2 = _runtime({1: (LIGHTNING,), 2: (NULLIFY,)}, seats=(1, 2))
-    state2 = runtime2.state
-    first = ids2[1][0]
-    second = _deck_card(state2, LIGHTNING)
-    _put_judge(state2, P2, second)
-    enter_play(runtime2, 1, 1)
-    canceled = drive(
-        runtime2,
-        use_card(
-            rules2,
-            UseCardRequest(
-                P1,
-                LIGHTNING,
-                (P1,),
-                (first,),
-                reason="standard_military.delayed/use-Lightning",
-            ),
-        ),
-    ).outcome
-    assert isinstance(canceled, DelayedTrickUseOutcome)
-    assert canceled.status is DelayedTrickUseStatus.NULLIFIED
-    assert canceled.destination is None
-    assert state2.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
-    assert state2.cards_in(ZoneRef(ZoneKind.JUDGE, P2)) == (second,)
-    assert set(state2.cards_in(ZoneRef(ZoneKind.DISCARD))) == {ids2[2][0], first}
-    assert state2.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert state.invariant_violations() == []
 
 
 def test_lightning_judgment_success_deals_three_thunder_and_discards() -> None:

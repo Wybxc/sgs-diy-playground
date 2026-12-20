@@ -11,12 +11,9 @@ the card in the appropriate judge zone or settles it for cancellation. A
 player's judge zone cannot contain two copies of the same delayed trick name.
 乐不思蜀 targets another living player with positive health; 兵粮寸断 additionally
 requires directed distance one at commitment; 闪电 targets its user themself
-and requires that their judge zone does not already contain 闪电. When a
-闪电 use is canceled by an effective nullification, this candidate slice
-applies the manifest's special default-destination note rather than a plain
-discard: the canceled card moves to the next legal living target's judge zone
-in seat order after its user (skipping players that already contain 闪电), or
-to discard if no such target exists.
+and requires that their judge zone does not already contain 闪电. All three
+play-phase uses settle to discard when their placement is canceled by an
+effective nullification.
 
 During the owner's judge phase each delayed trick still in the judge zone is
 processed in reverse placement order (the most recently placed card first,
@@ -34,10 +31,10 @@ discards it if no such target exists. Before judgment each delayed trick opens a
 pending judge-phase card effect and the same nested 无懈可击 window used for
 ordinary tricks. An effective nullification cancels that judgment without
 consuming a deck card: 乐不思蜀/兵粮寸断 settle to discard with no skip, while
-闪电 uses the same special default-destination move to the next legal judge
-zone (or discard when none exists). A nullification chain that ultimately
-fails is recorded but does not stop judgment. Each processed delayed trick
-publishes a ``delayed_trick.resolved`` public event with judgment and
+闪电's judge-phase special use applies its default-destination rewrite to the
+next legal judge zone (or discard when none exists). A nullification chain
+that ultimately fails is recorded but does not stop judgment. Each processed
+delayed trick publishes a ``delayed_trick.resolved`` public event with judgment and
 nullification details. A lethal 闪电 stops further judge-phase processing
 after the shared low-level death cleanup discards the dead player's remaining
 judge-zone cards. The scheduler omits scheduled phases and ``run_game``
@@ -126,8 +123,8 @@ class DelayedTrickUseOutcome:
     """Typed observation of one completed delayed-trick use.
 
     ``destination`` is the judge-zone owner receiving the physical card: the
-    request target for a placed card, the relocated next legal target for a
-    canceled 闪电, or ``None`` when a canceled card settled to discard. An
+    request target for a placed card, or ``None`` when a canceled play-phase
+    card settled to discard. An
     ``UNAVAILABLE`` use means the target left play, settlement closed, or the
     target judge zone already gained the same delayed trick during the
     commitment or nested nullification window, so the card settled to discard
@@ -309,38 +306,12 @@ class DelayedTrickUsePlan:
             settlement.committed, label=f"{self.spec.reason_prefix} card"
         )
         if canceled:
-            destination: PlayerId | None = None
-            if self.spec.is_lightning:
-                destination = _next_legal_lightning_target(rules._state, user)
-                if destination is None:
-                    await rules._discard_committed(
-                        settlement.committed,
-                        user,
-                        summary="Lightning canceled; no legal next judge zone; settled to discard",
-                    )
-                    _forget_delayed_use(rules.runtime, card)
-                else:
-                    await rules._move_cards(
-                        (card,),
-                        ZoneRef(ZoneKind.JUDGE, destination),
-                        reason=(
-                            "standard_military.delayed/Lightning canceled; "
-                            "moved to next legal judge zone"
-                        ),
-                        actor=user,
-                    )
-                    if not _lightning_reaches_judge_zone(rules._state, card, destination):
-                        _forget_delayed_use(rules.runtime, card)
-                        destination = None
-                    else:
-                        _remember_delayed_use(rules.runtime, card, settlement.use.id)
-            else:
-                await rules._discard_committed(
-                    settlement.committed,
-                    user,
-                    summary=f"{self.spec.reason_prefix} canceled; settled to discard",
-                )
-                _forget_delayed_use(rules.runtime, card)
+            await rules._discard_committed(
+                settlement.committed,
+                user,
+                summary=f"{self.spec.reason_prefix} canceled; settled to discard",
+            )
+            _forget_delayed_use(rules.runtime, card)
             return DelayedTrickUseOutcome(
                 status=DelayedTrickUseStatus.NULLIFIED,
                 user=user,
@@ -350,7 +321,7 @@ class DelayedTrickUsePlan:
                 use=settlement.use,
                 effects=(effect,),
                 nullifications=nullifications,
-                destination=destination,
+                destination=None,
             )
         target_state = rules._state.players.get(target)
         if (
