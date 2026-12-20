@@ -6,18 +6,18 @@
 
 - 种子：1, 2, 3, 4, 5, 6, 7, 8
 - 预算：`max_phases=384`，`max_actions=1000`
-- 内容版本：`diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.5#c2410f8cf37ae2425dc00f50920025614edab7fb2d941b8b58c7ee8c2b1b3f10`
+- 内容版本：`diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb`
 - 八席：曹操, 曹操, 曹操, 曹操, 董卓, 董卓, 董卓, 董卓
 
 ## 策略版本、合法性与覆盖率
 
 | 变体 | 实际策略版本 | 正常终局 | capped | 失败 | 接受/拒绝决策 | 认知覆盖 | 未覆盖 | fallback | 未知动作选择 | 未知动作类型 |
 | --- | --- | ---: | ---: | ---: | --- | ---: | ---: | --- | ---: | --- |
-| uniform | uniform@1 | 8 | 0 | 0 | 672/0 | 不可用 | 不可用 | {} | 不可用 | {} |
-| structured | structured-development@1 | 8 | 0 | 0 | 546/0 | 不可用 | 不可用 | {} | 不可用 | {} |
-| belief_with_cognition | belief-structured@8+8@c3d0c02b0e09fe9c+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18 | 8 | 0 | 0 | 601/0 | 0.348 | 0.652 | {'baseline_nullify_decline': 23, 'no_cognitive_contribution': 369} | 0.000 | {} |
-| recommended_authors_without_cognition | diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:56f271fe7a56, diy.user-design.dong-zhuo.recommended@4+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:56f271fe7a56 | 8 | 0 | 0 | 575/0 | 0.348 | 0.652 | {'baseline_nullify_decline': 18, 'no_cognitive_contribution': 357} | 0.000 | {} |
-| recommended_authors | diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:c3d0c02b0e09, diy.user-design.dong-zhuo.recommended@4+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:c3d0c02b0e09 | 8 | 0 | 0 | 601/0 | 0.348 | 0.652 | {'baseline_nullify_decline': 23, 'no_cognitive_contribution': 369} | 0.000 | {} |
+| uniform | uniform@1 | 8 | 0 | 0 | 595/0 | 不可用 | 不可用 | {} | 不可用 | {} |
+| structured | structured-development@1 | 8 | 0 | 0 | 528/0 | 不可用 | 不可用 | {} | 不可用 | {} |
+| belief_with_cognition | belief-structured@8+8@c3d0c02b0e09fe9c+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18 | 8 | 0 | 0 | 541/0 | 0.344 | 0.656 | {'baseline_nullify_decline': 22, 'no_cognitive_contribution': 333} | 0.000 | {} |
+| recommended_authors_without_cognition | diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:56f271fe7a56, diy.user-design.dong-zhuo.recommended@4+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:56f271fe7a56 | 8 | 0 | 0 | 518/0 | 0.346 | 0.654 | {'baseline_nullify_decline': 18, 'no_cognitive_contribution': 321} | 0.000 | {} |
+| recommended_authors | diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:c3d0c02b0e09, diy.user-design.dong-zhuo.recommended@4+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:c3d0c02b0e09 | 8 | 0 | 0 | 541/0 | 0.344 | 0.656 | {'baseline_nullify_decline': 22, 'no_cognitive_contribution': 333} | 0.000 | {} |
 
 ## 策略决策理由与证据定位
 
@@ -25,71 +25,71 @@
 
 ### `belief_with_cognition`
 
-- 已关联 telemetry/轨迹决策：601/601；缺失轨迹记录 0，轨迹决策无理由 0，选择标签不一致 0。
+- 已关联 telemetry/轨迹决策：541/541；缺失轨迹记录 0，轨迹决策无理由 0，选择标签不一致 0。
 
 | 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 有评分边际 / 平均边际 | 常见实际选择（标签×次数） |
 | --- | --- | --- | --- | ---: | --- | --- |
 | `diy.user_design.dong_zhuo.bao_xi/activate` | False | 无 | no_cognitive_contribution | 100 | 100/0.000 | 发动【暴袭】×100 |
-| `diy.user_design.dong_zhuo.bao_xi/discard` | False | 无 | no_cognitive_contribution | 100 | 0/不可用 | 「贯石斧」♦5×3；「酒」♣3×3；「闪」♦7×3 |
-| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 92 | 53/31.132 | 结束出牌×39；使用「寒冰剑」♠2×4；使用「爪黄飞电」♥K×4 |
-| `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40` | 无 | 36 | 1/0.000 | 使用「无懈可击」♣K×2；使用「无懈可击」♥K×2；使用「无懈可击」♦Q×2 |
+| `diy.user_design.dong_zhuo.bao_xi/discard` | False | 无 | no_cognitive_contribution | 100 | 0/不可用 | 「贯石斧」♦5×3；「酒」♣3×3；「闪」♦4×3 |
+| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 76 | 44/36.364 | 结束出牌×32；使用「寒冰剑」♠2×4；使用「爪黄飞电」♥K×3 |
+| `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40` | 无 | 33 | 0/不可用 | 使用「无懈可击」♠J×2；使用「无懈可击」♣K×2；使用「无懈可击」♥K×1 |
 | `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@2`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`, `sgs.public-threat@2#48be502191ee` | 无 | 30 | 30/10.167 | 谋刺：将「寒冰剑」♠2当【杀】使用 → 董卓×2；使用「乐不思蜀」♣6 → 曹操×1；使用「兵粮寸断」♣4 → 董卓×1 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@2`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`, `sgs.public-threat@2#48be502191ee` | 无 | 24 | 24/12.500 | 使用「万箭齐发」♥A → 曹操、董卓、董卓、董卓、董卓、曹操×1；使用「万箭齐发」♥A → 曹操、董卓、董卓、董卓、董卓、曹操、曹操×1；使用「乐不思蜀」♥6 → 曹操×1 |
-| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 23 | 0/不可用 | — |
-| `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40` | 无 | 21 | 1/0.000 | 使用「无懈可击」♠K×3；使用「无懈可击」♣Q×2；使用「无懈可击」♠J×1 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@2`, `diy.user_design.dong_zhuo.jian_ji.cognition@2`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`, `sgs.public-threat@2#48be502191ee` | 无 | 20 | 20/16.550 | 使用「乐不思蜀」♣6 → 曹操×2；使用「兵粮寸断」♠10 → 曹操×2；使用「桃」♥7×2 |
-| `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 16 | 11/10.909 | 「无懈可击」♠K×2；「乐不思蜀」♣6×1；「南蛮入侵」♠7×1 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@2`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`, `sgs.public-threat@2#48be502191ee` | 无 | 24 | 24/13.708 | 使用「万箭齐发」♥A → 曹操、董卓、董卓、董卓、董卓、曹操×1；使用「万箭齐发」♥A → 曹操、董卓、董卓、董卓、董卓、曹操、曹操×1；使用「乐不思蜀」♥6 → 曹操×1 |
+| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 22 | 0/不可用 | — |
+| `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40` | 无 | 20 | 1/0.000 | 使用「无懈可击」♠K×3；使用「无懈可击」♣Q×2；使用「无懈可击」♥A×1 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@2`, `diy.user_design.dong_zhuo.jian_ji.cognition@2`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`, `sgs.public-threat@2#48be502191ee` | 无 | 14 | 14/7.714 | 使用「桃」♥7×2；使用「火杀」♦5 → 曹操×2；使用「万箭齐发」♥A → 董卓、董卓、曹操、曹操×1 |
+| `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 14 | 10/13.000 | 「无懈可击」♠K×2；「乐不思蜀」♣6×1；「南蛮入侵」♠7×1 |
 
 - 策略轨迹定位样例：
-  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@2`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@2#48be502191ee`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
+  - 种子 `1`，玩家 1，decision `1`，seq `213`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@2`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@2#48be502191ee`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
     - 策略评估：`PlayerAssessmentQuery`←`diy.user_design.cao_cao.mou_ci.cognition@2` 评分 0.800（置信 0.550）：谋刺可见但当前没有公开装备材料，保留较低的潜在威胁估计。
-  - 种子 `1`，玩家 1，decision `2`，seq `218`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`；fallback 无；响应门槛：资源偏好 → 拒绝。
-  - 种子 `1`，玩家 1，decision `4`，seq `225`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
+  - 种子 `1`，玩家 1，decision `2`，seq `220`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`；fallback 无；响应门槛：资源偏好 → 拒绝。
+  - 种子 `1`，玩家 1，decision `4`，seq `227`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
 
 ### `recommended_authors_without_cognition`
 
-- 已关联 telemetry/轨迹决策：575/575；缺失轨迹记录 0，轨迹决策无理由 0，选择标签不一致 0。
+- 已关联 telemetry/轨迹决策：518/518；缺失轨迹记录 0，轨迹决策无理由 0，选择标签不一致 0。
 
 | 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 有评分边际 / 平均边际 | 常见实际选择（标签×次数） |
 | --- | --- | --- | --- | ---: | --- | --- |
 | `diy.user_design.dong_zhuo.bao_xi/activate` | False | 无 | no_cognitive_contribution | 99 | 99/0.000 | 发动【暴袭】×99 |
-| `diy.user_design.dong_zhuo.bao_xi/discard` | False | 无 | no_cognitive_contribution | 99 | 0/不可用 | 「贯石斧」♦5×3；「酒」♣3×3；「闪」♦7×3 |
-| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 88 | 50/31.800 | 结束出牌×38；使用「寒冰剑」♠2×4；使用「爪黄飞电」♥K×4 |
-| `standard_military.play_action` | True | `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`, `sgs.public-threat@2#48be502191ee` | 无 | 64 | 64/12.922 | 使用「桃」♥7×3；使用「乐不思蜀」♣6 → 曹操×2；使用「兵粮寸断」♠10 → 曹操×2 |
-| `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40` | 无 | 33 | 1/0.000 | 使用「无懈可击」♣K×2；使用「无懈可击」♥K×2；使用「无懈可击」♦Q×2 |
-| `standard_military.play_action` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`, `sgs.public-threat@2#48be502191ee` | 无 | 31 | 31/14.484 | 使用「万箭齐发」♥A → 曹操、董卓、董卓、董卓、董卓、曹操×1；使用「万箭齐发」♥A → 曹操、董卓、董卓、董卓、董卓、曹操、曹操×1；使用「乐不思蜀」♥6 → 曹操×1 |
-| `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40` | 无 | 21 | 1/0.000 | 使用「无懈可击」♠K×3；使用「无懈可击」♣Q×2；使用「无懈可击」♠J×1 |
+| `diy.user_design.dong_zhuo.bao_xi/discard` | False | 无 | no_cognitive_contribution | 99 | 0/不可用 | 「贯石斧」♦5×3；「酒」♣3×3；「闪」♦4×3 |
+| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 72 | 41/37.561 | 结束出牌×31；使用「寒冰剑」♠2×4；使用「爪黄飞电」♥K×3 |
+| `standard_military.play_action` | True | `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`, `sgs.public-threat@2#48be502191ee` | 无 | 60 | 60/9.883 | 使用「桃」♥7×3；使用「乐不思蜀」♠6 → 曹操×2；使用「杀」♠10 → 董卓×2 |
+| `standard_military.play_action` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`, `sgs.public-threat@2#48be502191ee` | 无 | 31 | 31/15.419 | 使用「万箭齐发」♥A → 曹操、董卓、董卓、董卓、董卓、曹操×1；使用「万箭齐发」♥A → 曹操、董卓、董卓、董卓、董卓、曹操、曹操×1；使用「乐不思蜀」♥6 → 曹操×1 |
+| `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40` | 无 | 31 | 1/0.000 | 使用「无懈可击」♠J×2；使用「无懈可击」♣K×2；使用「无懈可击」♥K×1 |
+| `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40` | 无 | 20 | 1/0.000 | 使用「无懈可击」♠K×3；使用「无懈可击」♣Q×2；使用「无懈可击」♥A×1 |
 | `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 18 | 0/不可用 | — |
-| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 12 | 5/0.000 | 打出「闪」♦J×4；打出「闪」♥K×2；打出「闪」♦2×2 |
-| `standard_military.play_action` | True | `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-evidence:sgs.public-behavior.supports-lord@1#1362c8a53adb`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`, `sgs.public-threat@2#48be502191ee` | 无 | 12 | 12/29.333 | 使用「万箭齐发」♥A → 董卓、曹操×1；使用「杀」♠9 → 董卓×1；使用「杀」♣9 → 董卓×1 |
+| `standard_military.play_action` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@2#48be502191ee` | 无 | 10 | 10/1.300 | 使用「无中生有」♥J×1；使用「杀」♠7 → 曹操×1；使用「杀」♣5 → 曹操×1 |
+| `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 10 | 8/8.125 | 「乐不思蜀」♣6×1；「南蛮入侵」♠7×1；「大宛」♠K×1 |
 
 - 策略轨迹定位样例：
-  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@2#48be502191ee`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
-  - 种子 `1`，玩家 1，decision `2`，seq `218`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`；fallback 无；响应门槛：资源偏好 → 拒绝。
-  - 种子 `1`，玩家 1，decision `4`，seq `225`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
+  - 种子 `1`，玩家 1，decision `1`，seq `213`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@2#48be502191ee`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
+  - 种子 `1`，玩家 1，decision `2`，seq `220`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`；fallback 无；响应门槛：资源偏好 → 拒绝。
+  - 种子 `1`，玩家 1，decision `4`，seq `227`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
 
 ### `recommended_authors`
 
-- 已关联 telemetry/轨迹决策：601/601；缺失轨迹记录 0，轨迹决策无理由 0，选择标签不一致 0。
+- 已关联 telemetry/轨迹决策：541/541；缺失轨迹记录 0，轨迹决策无理由 0，选择标签不一致 0。
 
 | 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 有评分边际 / 平均边际 | 常见实际选择（标签×次数） |
 | --- | --- | --- | --- | ---: | --- | --- |
 | `diy.user_design.dong_zhuo.bao_xi/activate` | False | 无 | no_cognitive_contribution | 100 | 100/0.000 | 发动【暴袭】×100 |
-| `diy.user_design.dong_zhuo.bao_xi/discard` | False | 无 | no_cognitive_contribution | 100 | 0/不可用 | 「贯石斧」♦5×3；「酒」♣3×3；「闪」♦7×3 |
-| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 92 | 53/31.132 | 结束出牌×39；使用「寒冰剑」♠2×4；使用「爪黄飞电」♥K×4 |
-| `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40` | 无 | 36 | 1/0.000 | 使用「无懈可击」♣K×2；使用「无懈可击」♥K×2；使用「无懈可击」♦Q×2 |
+| `diy.user_design.dong_zhuo.bao_xi/discard` | False | 无 | no_cognitive_contribution | 100 | 0/不可用 | 「贯石斧」♦5×3；「酒」♣3×3；「闪」♦4×3 |
+| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 76 | 44/36.364 | 结束出牌×32；使用「寒冰剑」♠2×4；使用「爪黄飞电」♥K×3 |
+| `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40` | 无 | 33 | 0/不可用 | 使用「无懈可击」♠J×2；使用「无懈可击」♣K×2；使用「无懈可击」♥K×1 |
 | `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@2`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`, `sgs.public-threat@2#48be502191ee` | 无 | 30 | 30/10.167 | 谋刺：将「寒冰剑」♠2当【杀】使用 → 董卓×2；使用「乐不思蜀」♣6 → 曹操×1；使用「兵粮寸断」♣4 → 董卓×1 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@2`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`, `sgs.public-threat@2#48be502191ee` | 无 | 24 | 24/12.500 | 使用「万箭齐发」♥A → 曹操、董卓、董卓、董卓、董卓、曹操×1；使用「万箭齐发」♥A → 曹操、董卓、董卓、董卓、董卓、曹操、曹操×1；使用「乐不思蜀」♥6 → 曹操×1 |
-| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 23 | 0/不可用 | — |
-| `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40` | 无 | 21 | 1/0.000 | 使用「无懈可击」♠K×3；使用「无懈可击」♣Q×2；使用「无懈可击」♠J×1 |
-| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@2`, `diy.user_design.dong_zhuo.jian_ji.cognition@2`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`, `sgs.public-threat@2#48be502191ee` | 无 | 20 | 20/16.550 | 使用「乐不思蜀」♣6 → 曹操×2；使用「兵粮寸断」♠10 → 曹操×2；使用「桃」♥7×2 |
-| `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 16 | 11/10.909 | 「无懈可击」♠K×2；「乐不思蜀」♣6×1；「南蛮入侵」♠7×1 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@2`, `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`, `sgs.public-threat@2#48be502191ee` | 无 | 24 | 24/13.708 | 使用「万箭齐发」♥A → 曹操、董卓、董卓、董卓、董卓、曹操×1；使用「万箭齐发」♥A → 曹操、董卓、董卓、董卓、董卓、曹操、曹操×1；使用「乐不思蜀」♥6 → 曹操×1 |
+| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 22 | 0/不可用 | — |
+| `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40` | 无 | 20 | 1/0.000 | 使用「无懈可击」♠K×3；使用「无懈可击」♣Q×2；使用「无懈可击」♥A×1 |
+| `standard_military.play_action` | True | `diy.user_design.cao_cao.mou_ci.cognition@2`, `diy.user_design.dong_zhuo.jian_ji.cognition@2`, `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`, `sgs.public-threat@2#48be502191ee` | 无 | 14 | 14/7.714 | 使用「桃」♥7×2；使用「火杀」♦5 → 曹操×2；使用「万箭齐发」♥A → 董卓、董卓、曹操、曹操×1 |
+| `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 14 | 10/13.000 | 「无懈可击」♠K×2；「乐不思蜀」♣6×1；「南蛮入侵」♠7×1 |
 
 - 策略轨迹定位样例：
-  - 种子 `1`，玩家 1，decision `1`，seq `211`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@2`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@2#48be502191ee`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
+  - 种子 `1`，玩家 1，decision `1`，seq `213`，event `None`，invocation `None`；`standard_military.play_action` 选择「使用「过河拆桥」♥Q → 曹操」；来源 `diy.user_design.cao_cao.mou_ci.cognition@2`, `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@2#48be502191ee`；fallback 无；策略评分 选中 83 / 次优 83，边际 0（比较 11 项）。
     - 策略评估：`PlayerAssessmentQuery`←`diy.user_design.cao_cao.mou_ci.cognition@2` 评分 0.800（置信 0.550）：谋刺可见但当前没有公开装备材料，保留较低的潜在威胁估计。
-  - 种子 `1`，玩家 1，decision `2`，seq `218`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`；fallback 无；响应门槛：资源偏好 → 拒绝。
-  - 种子 `1`，玩家 1，decision `4`，seq `225`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
+  - 种子 `1`，玩家 1，decision `2`，seq `220`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@2#fc3f178aad40`；fallback 无；响应门槛：资源偏好 → 拒绝。
+  - 种子 `1`，玩家 1，decision `4`，seq `227`，event `None`，invocation `None`；`standard_military.tricks/nullify` 选择「无」；来源 无；fallback baseline_nullify_decline。
 
 
 ## 预算与截断诊断
@@ -111,9 +111,9 @@
 
 - `uniform` 的边际胜率基线：31/64 = 0.484。
 - `structured` 的边际胜率基线：29/64 = 0.453。
-- `belief_with_cognition` 的边际胜率基线：28/64 = 0.438。
-- `recommended_authors_without_cognition` 的边际胜率基线：31/64 = 0.484。
-- `recommended_authors` 的边际胜率基线：28/64 = 0.438。
+- `belief_with_cognition` 的边际胜率基线：29/64 = 0.453。
+- `recommended_authors_without_cognition` 的边际胜率基线：32/64 = 0.500。
+- `recommended_authors` 的边际胜率基线：29/64 = 0.453。
 
 | 变体 | 分层 | 键 | 胜场 | 决胜终局样本 | 胜率 | 边际胜率 | Wilson 95% | capped 排除 |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- | ---: |
@@ -145,121 +145,160 @@
 | structured | seat | 8 | 1 | 8 | 0.125 | -0.328 | 0.022–0.471 | 0 |
 | structured | general | 曹操 | 7 | 32 | 0.219 | -0.234 | 0.110–0.388 | 0 |
 | structured | general | 董卓 | 22 | 32 | 0.688 | +0.234 | 0.514–0.820 | 0 |
-| belief_with_cognition | role | lord | 1 | 8 | 0.125 | -0.312 | 0.022–0.471 | 0 |
-| belief_with_cognition | role | loyalist | 2 | 16 | 0.125 | -0.312 | 0.035–0.360 | 0 |
-| belief_with_cognition | role | rebel | 24 | 32 | 0.750 | +0.312 | 0.579–0.867 | 0 |
-| belief_with_cognition | role | renegade | 1 | 8 | 0.125 | -0.312 | 0.022–0.471 | 0 |
-| belief_with_cognition | seat | 1 | 1 | 8 | 0.125 | -0.312 | 0.022–0.471 | 0 |
-| belief_with_cognition | seat | 2 | 1 | 8 | 0.125 | -0.312 | 0.022–0.471 | 0 |
-| belief_with_cognition | seat | 3 | 1 | 8 | 0.125 | -0.312 | 0.022–0.471 | 0 |
-| belief_with_cognition | seat | 4 | 6 | 8 | 0.750 | +0.312 | 0.409–0.929 | 0 |
-| belief_with_cognition | seat | 5 | 6 | 8 | 0.750 | +0.312 | 0.409–0.929 | 0 |
-| belief_with_cognition | seat | 6 | 6 | 8 | 0.750 | +0.312 | 0.409–0.929 | 0 |
-| belief_with_cognition | seat | 7 | 6 | 8 | 0.750 | +0.312 | 0.409–0.929 | 0 |
-| belief_with_cognition | seat | 8 | 1 | 8 | 0.125 | -0.312 | 0.022–0.471 | 0 |
-| belief_with_cognition | general | 曹操 | 9 | 32 | 0.281 | -0.156 | 0.156–0.454 | 0 |
-| belief_with_cognition | general | 董卓 | 19 | 32 | 0.594 | +0.156 | 0.423–0.745 | 0 |
-| recommended_authors_without_cognition | role | lord | 1 | 8 | 0.125 | -0.359 | 0.022–0.471 | 0 |
-| recommended_authors_without_cognition | role | loyalist | 2 | 16 | 0.125 | -0.359 | 0.035–0.360 | 0 |
-| recommended_authors_without_cognition | role | rebel | 28 | 32 | 0.875 | +0.391 | 0.719–0.950 | 0 |
-| recommended_authors_without_cognition | role | renegade | 0 | 8 | 0.000 | -0.484 | 0.000–0.324 | 0 |
-| recommended_authors_without_cognition | seat | 1 | 1 | 8 | 0.125 | -0.359 | 0.022–0.471 | 0 |
-| recommended_authors_without_cognition | seat | 2 | 1 | 8 | 0.125 | -0.359 | 0.022–0.471 | 0 |
-| recommended_authors_without_cognition | seat | 3 | 1 | 8 | 0.125 | -0.359 | 0.022–0.471 | 0 |
-| recommended_authors_without_cognition | seat | 4 | 7 | 8 | 0.875 | +0.391 | 0.529–0.978 | 0 |
-| recommended_authors_without_cognition | seat | 5 | 7 | 8 | 0.875 | +0.391 | 0.529–0.978 | 0 |
-| recommended_authors_without_cognition | seat | 6 | 7 | 8 | 0.875 | +0.391 | 0.529–0.978 | 0 |
-| recommended_authors_without_cognition | seat | 7 | 7 | 8 | 0.875 | +0.391 | 0.529–0.978 | 0 |
-| recommended_authors_without_cognition | seat | 8 | 0 | 8 | 0.000 | -0.484 | 0.000–0.324 | 0 |
-| recommended_authors_without_cognition | general | 曹操 | 10 | 32 | 0.312 | -0.172 | 0.180–0.486 | 0 |
-| recommended_authors_without_cognition | general | 董卓 | 21 | 32 | 0.656 | +0.172 | 0.483–0.796 | 0 |
-| recommended_authors | role | lord | 1 | 8 | 0.125 | -0.312 | 0.022–0.471 | 0 |
-| recommended_authors | role | loyalist | 2 | 16 | 0.125 | -0.312 | 0.035–0.360 | 0 |
-| recommended_authors | role | rebel | 24 | 32 | 0.750 | +0.312 | 0.579–0.867 | 0 |
-| recommended_authors | role | renegade | 1 | 8 | 0.125 | -0.312 | 0.022–0.471 | 0 |
-| recommended_authors | seat | 1 | 1 | 8 | 0.125 | -0.312 | 0.022–0.471 | 0 |
-| recommended_authors | seat | 2 | 1 | 8 | 0.125 | -0.312 | 0.022–0.471 | 0 |
-| recommended_authors | seat | 3 | 1 | 8 | 0.125 | -0.312 | 0.022–0.471 | 0 |
-| recommended_authors | seat | 4 | 6 | 8 | 0.750 | +0.312 | 0.409–0.929 | 0 |
-| recommended_authors | seat | 5 | 6 | 8 | 0.750 | +0.312 | 0.409–0.929 | 0 |
-| recommended_authors | seat | 6 | 6 | 8 | 0.750 | +0.312 | 0.409–0.929 | 0 |
-| recommended_authors | seat | 7 | 6 | 8 | 0.750 | +0.312 | 0.409–0.929 | 0 |
-| recommended_authors | seat | 8 | 1 | 8 | 0.125 | -0.312 | 0.022–0.471 | 0 |
-| recommended_authors | general | 曹操 | 9 | 32 | 0.281 | -0.156 | 0.156–0.454 | 0 |
-| recommended_authors | general | 董卓 | 19 | 32 | 0.594 | +0.156 | 0.423–0.745 | 0 |
+| belief_with_cognition | role | lord | 0 | 8 | 0.000 | -0.453 | 0.000–0.324 | 0 |
+| belief_with_cognition | role | loyalist | 0 | 16 | 0.000 | -0.453 | 0.000–0.194 | 0 |
+| belief_with_cognition | role | rebel | 28 | 32 | 0.875 | +0.422 | 0.719–0.950 | 0 |
+| belief_with_cognition | role | renegade | 1 | 8 | 0.125 | -0.328 | 0.022–0.471 | 0 |
+| belief_with_cognition | seat | 1 | 0 | 8 | 0.000 | -0.453 | 0.000–0.324 | 0 |
+| belief_with_cognition | seat | 2 | 0 | 8 | 0.000 | -0.453 | 0.000–0.324 | 0 |
+| belief_with_cognition | seat | 3 | 0 | 8 | 0.000 | -0.453 | 0.000–0.324 | 0 |
+| belief_with_cognition | seat | 4 | 7 | 8 | 0.875 | +0.422 | 0.529–0.978 | 0 |
+| belief_with_cognition | seat | 5 | 7 | 8 | 0.875 | +0.422 | 0.529–0.978 | 0 |
+| belief_with_cognition | seat | 6 | 7 | 8 | 0.875 | +0.422 | 0.529–0.978 | 0 |
+| belief_with_cognition | seat | 7 | 7 | 8 | 0.875 | +0.422 | 0.529–0.978 | 0 |
+| belief_with_cognition | seat | 8 | 1 | 8 | 0.125 | -0.328 | 0.022–0.471 | 0 |
+| belief_with_cognition | general | 曹操 | 7 | 32 | 0.219 | -0.234 | 0.110–0.388 | 0 |
+| belief_with_cognition | general | 董卓 | 22 | 32 | 0.688 | +0.234 | 0.514–0.820 | 0 |
+| recommended_authors_without_cognition | role | lord | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| recommended_authors_without_cognition | role | loyalist | 0 | 16 | 0.000 | -0.500 | 0.000–0.194 | 0 |
+| recommended_authors_without_cognition | role | rebel | 32 | 32 | 1.000 | +0.500 | 0.893–1.000 | 0 |
+| recommended_authors_without_cognition | role | renegade | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| recommended_authors_without_cognition | seat | 1 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| recommended_authors_without_cognition | seat | 2 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| recommended_authors_without_cognition | seat | 3 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| recommended_authors_without_cognition | seat | 4 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| recommended_authors_without_cognition | seat | 5 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| recommended_authors_without_cognition | seat | 6 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| recommended_authors_without_cognition | seat | 7 | 8 | 8 | 1.000 | +0.500 | 0.676–1.000 | 0 |
+| recommended_authors_without_cognition | seat | 8 | 0 | 8 | 0.000 | -0.500 | 0.000–0.324 | 0 |
+| recommended_authors_without_cognition | general | 曹操 | 8 | 32 | 0.250 | -0.250 | 0.133–0.421 | 0 |
+| recommended_authors_without_cognition | general | 董卓 | 24 | 32 | 0.750 | +0.250 | 0.579–0.867 | 0 |
+| recommended_authors | role | lord | 0 | 8 | 0.000 | -0.453 | 0.000–0.324 | 0 |
+| recommended_authors | role | loyalist | 0 | 16 | 0.000 | -0.453 | 0.000–0.194 | 0 |
+| recommended_authors | role | rebel | 28 | 32 | 0.875 | +0.422 | 0.719–0.950 | 0 |
+| recommended_authors | role | renegade | 1 | 8 | 0.125 | -0.328 | 0.022–0.471 | 0 |
+| recommended_authors | seat | 1 | 0 | 8 | 0.000 | -0.453 | 0.000–0.324 | 0 |
+| recommended_authors | seat | 2 | 0 | 8 | 0.000 | -0.453 | 0.000–0.324 | 0 |
+| recommended_authors | seat | 3 | 0 | 8 | 0.000 | -0.453 | 0.000–0.324 | 0 |
+| recommended_authors | seat | 4 | 7 | 8 | 0.875 | +0.422 | 0.529–0.978 | 0 |
+| recommended_authors | seat | 5 | 7 | 8 | 0.875 | +0.422 | 0.529–0.978 | 0 |
+| recommended_authors | seat | 6 | 7 | 8 | 0.875 | +0.422 | 0.529–0.978 | 0 |
+| recommended_authors | seat | 7 | 7 | 8 | 0.875 | +0.422 | 0.529–0.978 | 0 |
+| recommended_authors | seat | 8 | 1 | 8 | 0.125 | -0.328 | 0.022–0.471 | 0 |
+| recommended_authors | general | 曹操 | 7 | 32 | 0.219 | -0.234 | 0.110–0.388 | 0 |
+| recommended_authors | general | 董卓 | 22 | 32 | 0.688 | +0.234 | 0.514–0.820 | 0 |
 
 ## 技能与认知使用观测
 
 ### `diy.user_design.cao_cao.mou_ci`
 
-| 变体 | 机会 | 提供决策 | 转化决策 | 转化用牌 | 虚拟提交 | 规则效果(应用/撤销/终存) |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| uniform | 0 | 36 | 36 | 220 | 20 | 20/20/0 |
-| structured | 0 | 16 | 16 | 79 | 14 | 14/14/0 |
-| belief_with_cognition | 0 | 22 | 22 | 97 | 22 | 22/22/0 |
-| recommended_authors_without_cognition | 0 | 21 | 21 | 95 | 21 | 21/21/0 |
-| recommended_authors | 0 | 22 | 22 | 97 | 22 | 22/22/0 |
+| 变体 | 机会 | 提供决策 | 转化决策 | 转化用牌 | 虚拟提交 | 规则效果(应用/撤销/终存) | 当前体力增/减 | 体力上限增/减 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| uniform | 0 | 18 | 18 | 113 | 11 | 11/11/0 | 1/0 | 0/0 |
+| structured | 0 | 14 | 14 | 77 | 12 | 12/12/0 | 0/0 | 0/0 |
+| belief_with_cognition | 0 | 17 | 17 | 87 | 17 | 17/17/0 | 0/0 | 0/0 |
+| recommended_authors_without_cognition | 0 | 16 | 16 | 85 | 16 | 16/16/0 | 0/0 | 0/0 |
+| recommended_authors | 0 | 17 | 17 | 87 | 17 | 17/17/0 | 0/0 | 0/0 |
+### `diy.user_design.dong_zhuo.bao_xi`
+
+| 变体 | 机会 | 提供决策 | 转化决策 | 转化用牌 | 虚拟提交 | 规则效果(应用/撤销/终存) | 当前体力增/减 | 体力上限增/减 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| uniform | 158 | 0 | 0 | 0 | 0 | 0/0/0 | 2/89 | 86/0 |
+| structured | 93 | 0 | 0 | 0 | 0 | 0/0/0 | 9/93 | 89/0 |
+| belief_with_cognition | 100 | 0 | 0 | 0 | 0 | 0/0/0 | 7/100 | 95/0 |
+| recommended_authors_without_cognition | 99 | 0 | 0 | 0 | 0 | 0/0/0 | 7/99 | 94/0 |
+| recommended_authors | 100 | 0 | 0 | 0 | 0 | 0/0/0 | 7/100 | 95/0 |
+### `diy.user_design.dong_zhuo.beng_huai`
+
+| 变体 | 机会 | 提供决策 | 转化决策 | 转化用牌 | 虚拟提交 | 规则效果(应用/撤销/终存) | 当前体力增/减 | 体力上限增/减 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| uniform | 7 | 0 | 0 | 0 | 0 | 0/0/0 | 0/5 | 0/2 |
+| structured | 2 | 0 | 0 | 0 | 0 | 0/0/0 | 0/2 | 0/0 |
+| belief_with_cognition | 5 | 0 | 0 | 0 | 0 | 0/0/0 | 0/5 | 0/0 |
+| recommended_authors_without_cognition | 5 | 0 | 0 | 0 | 0 | 0/0/0 | 0/5 | 0/0 |
+| recommended_authors | 5 | 0 | 0 | 0 | 0 | 0/0/0 | 0/5 | 0/0 |
 ### `diy.user_design.dong_zhuo.jian_ji`
 
-| 变体 | 机会 | 提供决策 | 转化决策 | 转化用牌 | 虚拟提交 | 规则效果(应用/撤销/终存) |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| uniform | 0 | 0 | 0 | 0 | 0 | 0/0/0 |
-| structured | 0 | 0 | 0 | 0 | 0 | 0/0/0 |
-| belief_with_cognition | 0 | 0 | 0 | 0 | 0 | 0/0/0 |
-| recommended_authors_without_cognition | 0 | 0 | 0 | 0 | 0 | 0/0/0 |
-| recommended_authors | 0 | 0 | 0 | 0 | 0 | 0/0/0 |
+| 变体 | 机会 | 提供决策 | 转化决策 | 转化用牌 | 虚拟提交 | 规则效果(应用/撤销/终存) | 当前体力增/减 | 体力上限增/减 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| uniform | 16 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0 | 0/0 |
+| structured | 5 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0 | 0/0 |
+| belief_with_cognition | 16 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0 | 0/0 |
+| recommended_authors_without_cognition | 18 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0 | 0/0 |
+| recommended_authors | 16 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0 | 0/0 |
+### `diy.user_design.dong_zhuo.ru_jing`
+
+| 变体 | 机会 | 提供决策 | 转化决策 | 转化用牌 | 虚拟提交 | 规则效果(应用/撤销/终存) | 当前体力增/减 | 体力上限增/减 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| uniform | 5 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0 | 0/0 |
+| structured | 2 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0 | 0/0 |
+| belief_with_cognition | 5 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0 | 0/0 |
+| recommended_authors_without_cognition | 5 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0 | 0/0 |
+| recommended_authors | 5 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0 | 0/0 |
 
 ## Trace-first 摘要与配对差异
 
-- `uniform`：平均阶段/回合/行动 49.625/8.750/20.500；牌移动 1119，摸牌 458，其他目标选择 166，响应接受率 0.388，平均决策 84.000，平均嵌套 resolution 深度 6.250。
-- `structured`：平均阶段/回合/行动 30.125/5.500/18.625；牌移动 986，摸牌 404，其他目标选择 126，响应接受率 0.236，平均决策 68.250，平均嵌套 resolution 深度 5.125。
-- `belief_with_cognition`：平均阶段/回合/行动 36.250/6.625/22.500；牌移动 1164，摸牌 447，其他目标选择 154，响应接受率 0.444，平均决策 75.125，平均嵌套 resolution 深度 5.250。
-- `recommended_authors_without_cognition`：平均阶段/回合/行动 36.125/6.625/21.625；牌移动 1135，摸牌 445，其他目标选择 148，响应接受率 0.465，平均决策 71.875，平均嵌套 resolution 深度 5.250。
-- `recommended_authors`：平均阶段/回合/行动 36.250/6.625/22.500；牌移动 1164，摸牌 447，其他目标选择 154，响应接受率 0.444，平均决策 75.125，平均嵌套 resolution 深度 5.250。
+- `uniform`：平均阶段/回合/行动 41.750/7.375/17.125；牌移动 1027，摸牌 441，其他目标选择 153，响应接受率 0.391，平均决策 74.375，平均嵌套 resolution 深度 5.375。
+- `structured`：平均阶段/回合/行动 28.625/5.250/17.750；牌移动 973，摸牌 405，其他目标选择 123，响应接受率 0.236，平均决策 66.000，平均嵌套 resolution 深度 5.125。
+- `belief_with_cognition`：平均阶段/回合/行动 31.375/5.750/19.125；牌移动 1050，摸牌 443，其他目标选择 129，响应接受率 0.398，平均决策 67.625，平均嵌套 resolution 深度 5.375。
+- `recommended_authors_without_cognition`：平均阶段/回合/行动 31.250/5.750/18.375；牌移动 1028，摸牌 443，其他目标选择 123，响应接受率 0.419，平均决策 64.750，平均嵌套 resolution 深度 5.375。
+- `recommended_authors`：平均阶段/回合/行动 31.375/5.750/19.125；牌移动 1050，摸牌 443，其他目标选择 129，响应接受率 0.398，平均决策 67.625，平均嵌套 resolution 深度 5.375。
 
 ### `structured` → `uniform`
 
 - 成功配对种子：[1, 2, 3, 4, 5, 6, 7, 8]；双方正常终局配对：[1, 2, 3, 4, 5, 6, 7, 8]；同终局胜者：6/8。
 - 状态变化：无
-- 行动数差异：{'paired_differences': {'1': 15, '2': 13, '3': -31, '4': 12, '5': -19, '6': 6, '7': 3, '8': 16}, 'sum': 15, 'positive_seeds': 6, 'zero_seeds': 0, 'negative_seeds': 2}
-- 资源/行为配对差合计：牌移动 133，摸牌 54，伤害 28，治疗 -3，其他目标 40，接受响应 3（仅观察时域，不作因果或终局结论）。
-- `diy.user_design.cao_cao.mou_ci` 转化决策配对差合计 20，虚拟牌提交配对差合计 6。
+- 行动数差异：{'paired_differences': {'1': 14, '2': 14, '3': -33, '4': 0, '5': -19, '6': 16, '7': 3, '8': 0}, 'sum': -5, 'positive_seeds': 4, 'zero_seeds': 2, 'negative_seeds': 2}
+- 资源/行为配对差合计：牌移动 54，摸牌 36，伤害 16，治疗 -13，其他目标 30，接受响应 6（仅观察时域，不作因果或终局结论）。
+- `diy.user_design.cao_cao.mou_ci` 转化决策配对差合计 4，虚拟牌提交配对差合计 -1。
+- `diy.user_design.dong_zhuo.bao_xi` 转化决策配对差合计 0，虚拟牌提交配对差合计 0。
+- `diy.user_design.dong_zhuo.beng_huai` 转化决策配对差合计 0，虚拟牌提交配对差合计 0。
 - `diy.user_design.dong_zhuo.jian_ji` 转化决策配对差合计 0，虚拟牌提交配对差合计 0。
+- `diy.user_design.dong_zhuo.ru_jing` 转化决策配对差合计 0，虚拟牌提交配对差合计 0。
 
 ### `structured` → `belief_with_cognition`
 
-- 成功配对种子：[1, 2, 3, 4, 5, 6, 7, 8]；双方正常终局配对：[1, 2, 3, 4, 5, 6, 7, 8]；同终局胜者：5/8。
+- 成功配对种子：[1, 2, 3, 4, 5, 6, 7, 8]；双方正常终局配对：[1, 2, 3, 4, 5, 6, 7, 8]；同终局胜者：6/8。
 - 状态变化：无
-- 行动数差异：{'paired_differences': {'1': 10, '2': 37, '3': -26, '4': -6, '5': 4, '6': 11, '7': -1, '8': 2}, 'sum': 31, 'positive_seeds': 5, 'zero_seeds': 0, 'negative_seeds': 3}
-- 资源/行为配对差合计：牌移动 178，摸牌 43，伤害 10，治疗 -2，其他目标 28，接受响应 25（仅观察时域，不作因果或终局结论）。
-- `diy.user_design.cao_cao.mou_ci` 转化决策配对差合计 6，虚拟牌提交配对差合计 8。
+- 行动数差异：{'paired_differences': {'1': 10, '2': 3, '3': -6, '4': -6, '5': 4, '6': 5, '7': -1, '8': 2}, 'sum': 11, 'positive_seeds': 5, 'zero_seeds': 0, 'negative_seeds': 3}
+- 资源/行为配对差合计：牌移动 77，摸牌 38，伤害 6，治疗 -6，其他目标 6，接受响应 15（仅观察时域，不作因果或终局结论）。
+- `diy.user_design.cao_cao.mou_ci` 转化决策配对差合计 3，虚拟牌提交配对差合计 5。
+- `diy.user_design.dong_zhuo.bao_xi` 转化决策配对差合计 0，虚拟牌提交配对差合计 0。
+- `diy.user_design.dong_zhuo.beng_huai` 转化决策配对差合计 0，虚拟牌提交配对差合计 0。
 - `diy.user_design.dong_zhuo.jian_ji` 转化决策配对差合计 0，虚拟牌提交配对差合计 0。
+- `diy.user_design.dong_zhuo.ru_jing` 转化决策配对差合计 0，虚拟牌提交配对差合计 0。
 
 ### `structured` → `recommended_authors_without_cognition`
 
-- 成功配对种子：[1, 2, 3, 4, 5, 6, 7, 8]；双方正常终局配对：[1, 2, 3, 4, 5, 6, 7, 8]；同终局胜者：6/8。
+- 成功配对种子：[1, 2, 3, 4, 5, 6, 7, 8]；双方正常终局配对：[1, 2, 3, 4, 5, 6, 7, 8]；同终局胜者：7/8。
 - 状态变化：无
-- 行动数差异：{'paired_differences': {'1': 10, '2': 37, '3': -26, '4': -6, '5': -4, '6': 12, '7': -1, '8': 2}, 'sum': 24, 'positive_seeds': 4, 'zero_seeds': 0, 'negative_seeds': 4}
-- 资源/行为配对差合计：牌移动 149，摸牌 41，伤害 7，治疗 -1，其他目标 22，接受响应 23（仅观察时域，不作因果或终局结论）。
-- `diy.user_design.cao_cao.mou_ci` 转化决策配对差合计 5，虚拟牌提交配对差合计 7。
+- 行动数差异：{'paired_differences': {'1': 10, '2': 3, '3': -4, '4': -6, '5': -4, '6': 5, '7': -1, '8': 2}, 'sum': 5, 'positive_seeds': 4, 'zero_seeds': 0, 'negative_seeds': 4}
+- 资源/行为配对差合计：牌移动 55，摸牌 38，伤害 3，治疗 -4，其他目标 0，接受响应 14（仅观察时域，不作因果或终局结论）。
+- `diy.user_design.cao_cao.mou_ci` 转化决策配对差合计 2，虚拟牌提交配对差合计 4。
+- `diy.user_design.dong_zhuo.bao_xi` 转化决策配对差合计 0，虚拟牌提交配对差合计 0。
+- `diy.user_design.dong_zhuo.beng_huai` 转化决策配对差合计 0，虚拟牌提交配对差合计 0。
 - `diy.user_design.dong_zhuo.jian_ji` 转化决策配对差合计 0，虚拟牌提交配对差合计 0。
+- `diy.user_design.dong_zhuo.ru_jing` 转化决策配对差合计 0，虚拟牌提交配对差合计 0。
 
 ### `structured` → `recommended_authors`
 
-- 成功配对种子：[1, 2, 3, 4, 5, 6, 7, 8]；双方正常终局配对：[1, 2, 3, 4, 5, 6, 7, 8]；同终局胜者：5/8。
+- 成功配对种子：[1, 2, 3, 4, 5, 6, 7, 8]；双方正常终局配对：[1, 2, 3, 4, 5, 6, 7, 8]；同终局胜者：6/8。
 - 状态变化：无
-- 行动数差异：{'paired_differences': {'1': 10, '2': 37, '3': -26, '4': -6, '5': 4, '6': 11, '7': -1, '8': 2}, 'sum': 31, 'positive_seeds': 5, 'zero_seeds': 0, 'negative_seeds': 3}
-- 资源/行为配对差合计：牌移动 178，摸牌 43，伤害 10，治疗 -2，其他目标 28，接受响应 25（仅观察时域，不作因果或终局结论）。
-- `diy.user_design.cao_cao.mou_ci` 转化决策配对差合计 6，虚拟牌提交配对差合计 8。
+- 行动数差异：{'paired_differences': {'1': 10, '2': 3, '3': -6, '4': -6, '5': 4, '6': 5, '7': -1, '8': 2}, 'sum': 11, 'positive_seeds': 5, 'zero_seeds': 0, 'negative_seeds': 3}
+- 资源/行为配对差合计：牌移动 77，摸牌 38，伤害 6，治疗 -6，其他目标 6，接受响应 15（仅观察时域，不作因果或终局结论）。
+- `diy.user_design.cao_cao.mou_ci` 转化决策配对差合计 3，虚拟牌提交配对差合计 5。
+- `diy.user_design.dong_zhuo.bao_xi` 转化决策配对差合计 0，虚拟牌提交配对差合计 0。
+- `diy.user_design.dong_zhuo.beng_huai` 转化决策配对差合计 0，虚拟牌提交配对差合计 0。
 - `diy.user_design.dong_zhuo.jian_ji` 转化决策配对差合计 0，虚拟牌提交配对差合计 0。
+- `diy.user_design.dong_zhuo.ru_jing` 转化决策配对差合计 0，虚拟牌提交配对差合计 0。
 
 ## 指定消融配对汇总
 
 | 基线 | 对照 | 成功配对种子 | 双方终局配对 | 同终局胜者 | 行动数差合计 | 状态变化种子 |
 | --- | --- | --- | --- | --- | ---: | --- |
-| `structured` | `belief_with_cognition` | [1, 2, 3, 4, 5, 6, 7, 8] | [1, 2, 3, 4, 5, 6, 7, 8] | 5/8 | 31 | 无 |
-| `structured` | `recommended_authors` | [1, 2, 3, 4, 5, 6, 7, 8] | [1, 2, 3, 4, 5, 6, 7, 8] | 5/8 | 31 | 无 |
-| `recommended_authors_without_cognition` | `recommended_authors` | [1, 2, 3, 4, 5, 6, 7, 8] | [1, 2, 3, 4, 5, 6, 7, 8] | 7/8 | 7 | 无 |
+| `structured` | `belief_with_cognition` | [1, 2, 3, 4, 5, 6, 7, 8] | [1, 2, 3, 4, 5, 6, 7, 8] | 6/8 | 11 | 无 |
+| `structured` | `recommended_authors` | [1, 2, 3, 4, 5, 6, 7, 8] | [1, 2, 3, 4, 5, 6, 7, 8] | 6/8 | 11 | 无 |
+| `recommended_authors_without_cognition` | `recommended_authors` | [1, 2, 3, 4, 5, 6, 7, 8] | [1, 2, 3, 4, 5, 6, 7, 8] | 7/8 | 6 | 无 |
 | `belief_with_cognition` | `recommended_authors` | [1, 2, 3, 4, 5, 6, 7, 8] | [1, 2, 3, 4, 5, 6, 7, 8] | 8/8 | 0 | 无 |
 - 各配对仅在相同场景块/种子、内容、角色座次和预算下比较；状态变化和差异只作开发诊断，不把 capped/failed 当胜负，也不构成正式强度结论。
 

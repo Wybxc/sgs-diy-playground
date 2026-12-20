@@ -676,6 +676,10 @@ def _aggregate_skill_metrics(
                 ("cards_drawn", skill_diag.cards_drawn),
                 ("heal_events", skill_diag.heal_events),
                 ("health_recovered", skill_diag.health_recovered),
+                ("health_gained", skill_diag.health_gained),
+                ("health_lost", skill_diag.health_lost),
+                ("max_health_gained", skill_diag.max_health_gained),
+                ("max_health_lost", skill_diag.max_health_lost),
             ):
                 effects[name] += value
                 observed_runs[f"effect:{name}"] += 1

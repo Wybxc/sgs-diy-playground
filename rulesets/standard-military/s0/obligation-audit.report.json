@@ -9307,7 +9307,7 @@
             "src/sgs/rules/standard_military/play.py": "aa9eb0a8b56b9948ff06e16881005ad5be414544077c61bbea5df32e135c8328",
             "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e",
             "src/sgs/simulation/production.py": "683877f902c3d9381d523f86792087d2a4ae1b5141a571262a22e11c04ed2e09",
-            "src/sgs/simulation/trace_report.py": "a5f90e048f4044bb1e764e2cc257093498f8634656dfd7c8a5cbf3c7ebf185d1"
+            "src/sgs/simulation/trace_report.py": "de5cd561a35c40d6227d4c3ed398d16ab56a15fb1a974c80ebe365e810ec3c3c"
           },
           "test_sources": {
             "tests/test_draw_pile_refill.py": "ea0f33c4516997bd41326f3f40b3bfbd72b343966986947411a63c19ae902163",

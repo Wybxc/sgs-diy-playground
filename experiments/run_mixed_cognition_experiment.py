@@ -16,7 +16,7 @@ from typing import Any
 from experiments.original_designs.cao_cao import MOU_CI
 from experiments.original_designs.cao_cao_strategy import MOU_CI_COGNITION
 from experiments.original_designs.cao_cao_strategy import SGS_STRATEGY as CAO_STRATEGY
-from experiments.original_designs.dong_zhuo import JIAN_JI
+from experiments.original_designs.dong_zhuo import BAO_XI, BENG_HUAI, JIAN_JI, RU_JING
 from experiments.original_designs.dong_zhuo_strategy import (
     DONG_ZHUO_CROSS_SKILL_COGNITION,
     JIAN_JI_COGNITION,
@@ -152,7 +152,13 @@ def build_report(
         blocks=blocks,
         max_phases=max_phases,
         max_actions=max_actions,
-        expected_skills={MOU_CI: "other", JIAN_JI: "other"},
+        expected_skills={
+            MOU_CI: "other",
+            BAO_XI: "trigger",
+            RU_JING: "trigger",
+            BENG_HUAI: "trigger",
+            JIAN_JI: "trigger",
+        },
         research_question=question,
         bootstrap_seed=20261220,
         bootstrap_resamples=2000,
@@ -183,9 +189,9 @@ def build_report(
             for arm in ("baseline", "treatment"):
                 row[arm]["trace_path"] = _relative_trace_path(row[arm].get("trace_path"))
     report["reproduction"] = {
-        "full_experiment_command": "uv run python experiments/run_mixed_cognition_experiment.py",
+        "full_experiment_command": "uv run python -m experiments.run_mixed_cognition_experiment",
         "small_check_command": (
-            "uv run python experiments/run_mixed_cognition_experiment.py "
+            "uv run python -m experiments.run_mixed_cognition_experiment "
             "--seeds 1 2 --output-dir /tmp/mixed-cognition-check"
         ),
         "rule_content_sources": [

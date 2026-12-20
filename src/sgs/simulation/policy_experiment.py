@@ -1302,8 +1302,8 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
                 f"### `{skill}`",
                 "",
                 "| 变体 | 机会 | 提供决策 | 转化决策 | 转化用牌 | 虚拟提交 | "
-                "规则效果(应用/撤销/终存) |",
-                "| --- | ---: | ---: | ---: | ---: | ---: | --- |",
+                "规则效果(应用/撤销/终存) | 当前体力增/减 | 体力上限增/减 |",
+                "| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |",
             ]
         )
         for name, variant in report["variants"].items():
@@ -1312,13 +1312,25 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
                 continue
             funnel = skill_data["funnel"]
             effects = skill_data["rule_effects"]
+            direct = skill_data["direct_effects"]
+            health_pair = (
+                f"{direct['health_gained']}/{direct['health_lost']}"
+                if "health_gained" in direct and "health_lost" in direct
+                else "不可用"
+            )
+            max_health_pair = (
+                f"{direct['max_health_gained']}/{direct['max_health_lost']}"
+                if "max_health_gained" in direct and "max_health_lost" in direct
+                else "不可用"
+            )
             lines.append(
                 f"| {name} | {funnel['opportunities']['value']} | "
                 f"{funnel['offer_decisions']['value']} | "
                 f"{funnel['conversion_offer_decisions']['value']} | "
                 f"{funnel['conversion_actions_offered']['value']} | "
                 f"{funnel['virtual_card_commits']['value']} | "
-                f"{effects['applied']}/{effects['revoked']}/{effects['active_at_end']} |"
+                f"{effects['applied']}/{effects['revoked']}/{effects['active_at_end']} | "
+                f"{health_pair} | {max_health_pair} |"
             )
     lines.extend(
         [

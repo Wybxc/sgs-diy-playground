@@ -77,7 +77,7 @@ uv run python -m sgs.simulation.development_cli compare \
 ```sh
 uv run python experiments/run_cao_cao_experiment.py
 uv run python experiments/run_strategy_comparison.py
-uv run python experiments/run_mixed_cognition_experiment.py
+uv run python -m experiments.run_mixed_cognition_experiment
 ```
 
 对应的可复核报告：

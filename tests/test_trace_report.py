@@ -755,6 +755,32 @@ def test_trace_report_binds_trigger_funnel_rates_to_explicit_denominators() -> N
             invocation(9, 3, "opportunity"),
             invocation(10, 3, "started"),
             invocation(11, 3, "failed"),
+            EventRecord(
+                seq=12,
+                id=EventId(12),
+                parent=None,
+                timing="health.changed",
+                actor=PlayerId(2),
+                targets=(PlayerId(2),),
+                source_card=None,
+                source_skill=SkillId(skill),
+                summary="grow",
+                payload={"health_delta": 0, "max_health_delta": 1},
+                status="completed",
+            ),
+            EventRecord(
+                seq=13,
+                id=EventId(13),
+                parent=None,
+                timing="health.changed",
+                actor=PlayerId(2),
+                targets=(PlayerId(2),),
+                source_card=None,
+                source_skill=SkillId(skill),
+                summary="cost",
+                payload={"health_delta": -2, "max_health_delta": -1},
+                status="completed",
+            ),
         ),
     )
 
@@ -784,11 +810,16 @@ def test_trace_report_binds_trigger_funnel_rates_to_explicit_denominators() -> N
     assert data["evidence"]["failed"][0]["seq"] == 11
     assert data["failed_invocations"][0]["locator"]["seq"] == 11
     assert data["failed_invocations"][0]["locator"]["invocation_id"] == 3
+    assert data["direct_effects"]["max_health_gained"] == 1
+    assert data["direct_effects"]["max_health_lost"] == 1
+    assert data["direct_effects"]["health_lost"] == 2
+    assert data["direct_effects"]["health_gained"] == 0
     markdown = render_trace_report_markdown(report)
     assert "触发提交 1/3=0.333（committed/opportunities）" in markdown
     assert "处理完成 2/3=0.667（completed/started）" in markdown
     assert "机会 seed=12 seq=1 invocation=1" in markdown
     assert "失败 seed=12 seq=11 invocation=3" in markdown
+    assert "'max_health_gained': 1" in markdown
 
 
 def test_cli_analyze_writes_reports_from_saved_traces_without_resimulation(

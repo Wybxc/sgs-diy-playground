@@ -1,11 +1,12 @@
 """Fixed-seed development comparison of two authored designs in one roster.
 
 Usage:
-    uv run python experiments/run_mixed_strategy_comparison.py
+    uv run python -m experiments.run_mixed_strategy_comparison
 
-All outputs are development-not-admitted. The public designs are partial
-user-draft implementations; differences validate strategy composition and
-reporting, not formal balance or complete-character strength.
+All outputs are development-not-admitted. Cao Cao is a partial public draft;
+Dong Zhuo implements all four clauses of the user snapshot but still carries
+one recorded interpretation boundary. Differences validate strategy
+composition and reporting, not formal balance or complete-character strength.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from typing import Any
 
 from experiments.original_designs.cao_cao import MOU_CI
 from experiments.original_designs.cao_cao_strategy import SGS_STRATEGY as CAO_STRATEGY
-from experiments.original_designs.dong_zhuo import JIAN_JI
+from experiments.original_designs.dong_zhuo import BAO_XI, BENG_HUAI, JIAN_JI, RU_JING
 from experiments.original_designs.dong_zhuo_strategy import SGS_STRATEGY as DONG_STRATEGY
 from sgs.contracts.ids import PlayerId
 from sgs.rules.identity import Role
@@ -146,7 +147,13 @@ def build_report(
         roles=ROSTER,
         max_phases=max_phases,
         max_actions=max_actions,
-        expected_skills={MOU_CI: "other", JIAN_JI: "other"},
+        expected_skills={
+            MOU_CI: "other",
+            BAO_XI: "trigger",
+            RU_JING: "trigger",
+            BENG_HUAI: "trigger",
+            JIAN_JI: "trigger",
+        },
     )
     report = run_policy_experiment(
         spec,
@@ -166,9 +173,9 @@ def build_report(
                         Path(raw_path).resolve().relative_to(ROOT.resolve()).as_posix()
                     )
     report["reproduction"] = {
-        "full_experiment_command": "uv run python experiments/run_mixed_strategy_comparison.py",
+        "full_experiment_command": "uv run python -m experiments.run_mixed_strategy_comparison",
         "single_seed_command_pattern": (
-            "uv run python experiments/run_mixed_strategy_comparison.py "
+            "uv run python -m experiments.run_mixed_strategy_comparison "
             "--seeds <seed> --output-dir /tmp/mixed-strategy-check"
         ),
         "rule_content_sources": [
@@ -185,8 +192,8 @@ def build_report(
             for baseline, treatment in COMPARISON_PAIRS
         ],
         "content_scope": (
-            "partial user-authored Cao Cao and Dong Zhuo draft implementations; "
-            "development-not-admitted"
+            "partial user-authored Cao Cao draft and complete-snapshot user-authored "
+            "Dong Zhuo development implementation; development-not-admitted"
         ),
     }
     return report

@@ -29,7 +29,7 @@ from sgs.contracts.trace import (
     TraceDocument,
 )
 
-DIAGNOSTIC_SCHEMA = "sgs.development-diagnostics/2"
+DIAGNOSTIC_SCHEMA = "sgs.development-diagnostics/3"
 _SUCCESS_STATUSES = frozenset({"capped", "development-terminal"})
 type SkillMode = Literal["active", "trigger", "other", "unknown"]
 
@@ -86,6 +86,10 @@ class SkillDiagnostic:
     cards_drawn: int
     heal_events: int
     health_recovered: int
+    health_gained: int
+    health_lost: int
+    max_health_gained: int
+    max_health_lost: int
     invocations: tuple[InvocationDiagnostic, ...]
     missing_observations: tuple[str, ...]
 
@@ -121,6 +125,10 @@ class SkillDiagnostic:
                 "cards_drawn": self.cards_drawn,
                 "heal_events": self.heal_events,
                 "health_recovered": self.health_recovered,
+                "health_gained": self.health_gained,
+                "health_lost": self.health_lost,
+                "max_health_gained": self.max_health_gained,
+                "max_health_lost": self.max_health_lost,
             },
             "invocations": [item.to_dict() for item in self.invocations],
             "missing_observations": list(self.missing_observations),
@@ -550,6 +558,21 @@ def analyze_trace(
             if isinstance(record.payload.get("recovered"), int)
             and not isinstance(record.payload.get("recovered"), bool)
         )
+        health_gained = 0
+        health_lost = 0
+        max_health_gained = 0
+        max_health_lost = 0
+        for record in attributed_events:
+            if record.timing != "health.changed":
+                continue
+            health_delta = record.payload.get("health_delta")
+            max_health_delta = record.payload.get("max_health_delta")
+            if isinstance(health_delta, int) and not isinstance(health_delta, bool):
+                health_gained += max(health_delta, 0)
+                health_lost += max(-health_delta, 0)
+            if isinstance(max_health_delta, int) and not isinstance(max_health_delta, bool):
+                max_health_gained += max(max_health_delta, 0)
+                max_health_lost += max(-max_health_delta, 0)
         virtual_card_commits = sum(
             1
             for record in attributed_events
@@ -677,6 +700,10 @@ def analyze_trace(
                 cards_drawn=cards_drawn,
                 heal_events=len(heal_events),
                 health_recovered=health_recovered,
+                health_gained=health_gained,
+                health_lost=health_lost,
+                max_health_gained=max_health_gained,
+                max_health_lost=max_health_lost,
                 invocations=tuple(invocation_views),
                 missing_observations=tuple(missing),
             )

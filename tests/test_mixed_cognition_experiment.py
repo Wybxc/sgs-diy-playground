@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from experiments.original_designs.dong_zhuo import BAO_XI, BENG_HUAI, JIAN_JI, RU_JING
 from experiments.run_mixed_cognition_experiment import build_report
 
 
@@ -20,6 +21,14 @@ def test_mixed_roster_cognition_experiment_changes_only_other_seat_cognition(
 
     assert report["mode"] == "development-not-admitted"
     assert report["admitted"] is False
+    assert "snapshot-2026-12-19-complete.1#" in report["content"]["version"]
+    assert report["config"]["expected_skills"] == {
+        "diy.user_design.cao_cao.mou_ci": "other",
+        str(BAO_XI): "trigger",
+        str(BENG_HUAI): "trigger",
+        str(JIAN_JI): "trigger",
+        str(RU_JING): "trigger",
+    }
     assert report["design"]["kind"] == "paired_scenario_blocks"
     assert report["status_totals"] == {"development-terminal": 4}
     assert all(
@@ -28,6 +37,11 @@ def test_mixed_roster_cognition_experiment_changes_only_other_seat_cognition(
     )
     control = report["variants"]["other_seats_without_authored_cognition"]
     treatment = report["variants"]["other_seats_full_authored_cognition"]
+    for variant in (control, treatment):
+        skills = variant["trace_analysis"]["skills"]
+        assert skills[str(BAO_XI)]["direct_effects"]["max_health_gained"] >= 0
+        assert skills[str(JIAN_JI)]["direct_effects"]["cards_drawn"] >= 0
+        assert skills[str(BENG_HUAI)]["funnel"]["committed"]["value"] >= 0
     assert control["strategy_manifest"]["composition"] == "per_seat_block"
     assert control["strategy_manifest"]["other_seats_environment"]["contributions"] == []
     assert treatment["strategy_manifest"]["other_seats_environment"]["contributions"]
@@ -60,3 +74,7 @@ def test_mixed_roster_cognition_experiment_changes_only_other_seat_cognition(
     assert replay is not None
     assert replay["block_id"] == report["config"]["blocks"][0]["block_id"]
     assert all(item["consistent"] is True for item in replay["variants"].values())
+    assert (
+        report["reproduction"]["full_experiment_command"]
+        == "uv run python -m experiments.run_mixed_cognition_experiment"
+    )
