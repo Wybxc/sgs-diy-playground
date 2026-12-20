@@ -7,6 +7,7 @@ from typing import Any, cast
 import pytest
 
 from sgs.contracts.action import (
+    ActionView,
     CardFaceView,
     CommitCardActionView,
     MaterialView,
@@ -77,6 +78,8 @@ def _observation(
     p2_hand_count: int = 4,
     p3_hand_count: int = 0,
     p1_skills: tuple[str, ...] = (),
+    p1_health: int = 4,
+    p1_max_health: int = 4,
 ) -> Observation:
     return Observation(
         observer=P1,
@@ -88,8 +91,8 @@ def _observation(
             PlayerView(
                 P1,
                 "one",
-                4,
-                4,
+                p1_health,
+                p1_max_health,
                 True,
                 len(p1_hand),
                 p1_hand,
@@ -160,7 +163,7 @@ def test_public_resource_model_uses_only_visible_faces_or_public_hand_counts() -
     assert model.target_pressure_applies("过河拆桥")
     assert not model.target_pressure_applies("无中生有")
     assert model.manifest()["model_id"] == "sgs.public-resources"
-    assert model.manifest()["version"] == "1"
+    assert model.manifest()["version"] == "2"
 
     with pytest.raises(ValueError, match="version"):
         PublicResourceModel(version=" ")
@@ -170,6 +173,116 @@ def test_public_resource_model_uses_only_visible_faces_or_public_hand_counts() -
         PublicResourceModel(nullify_hostility_threshold=-0.1)
     with pytest.raises(ValueError, match="numeric"):
         PublicResourceModel(target_pressure_weight=True)
+    with pytest.raises(ValueError, match="numeric"):
+        PublicResourceModel(health_loss_weight=True)
+    with pytest.raises(ValueError, match="within"):
+        PublicResourceModel(max_health_loss_weight=500.1)
+
+
+def _self_resource_actions() -> tuple[ActionView, ActionView]:
+    """Use opaque labels and typed action parameters only: no skill-name lookup."""
+
+    return (
+        ActionView(
+            "lose_health",
+            (
+                ("target", int(P1)),
+                ("amount", 1),
+                ("source_skill", None),
+            ),
+        ),
+        ActionView(
+            "change_max_health",
+            (
+                ("target", int(P1)),
+                ("delta", -1),
+                ("source_skill", None),
+            ),
+        ),
+    )
+
+
+def _self_resource_choice() -> ChoiceView:
+    lose_health, change_max_health = _self_resource_actions()
+    return ChoiceView(
+        "options",
+        "任意提示文字：不要根据标签解析",
+        options=(
+            OptionView("arbitrary-a", "任意标签甲", action=lose_health),
+            OptionView("arbitrary-b", "任意标签乙", action=change_max_health),
+        ),
+    )
+
+
+def test_public_resource_model_values_typed_self_directed_health_and_max_health_actions() -> None:
+    model = DEFAULT_PUBLIC_RESOURCE_MODEL
+    lose_health, change_max_health = _self_resource_actions()
+    healthy = _observation()
+    exposed = _observation(p1_health=1)
+
+    assert model.self_resource_action_score(healthy, lose_health) == -50
+    assert model.self_resource_action_score(healthy, change_max_health) == -60
+    assert model.self_resource_action_score(exposed, lose_health) == -150
+    assert model.self_resource_action_score(exposed, change_max_health) == -60
+
+    gain = ActionView("change_max_health", (("target", int(P1)), ("delta", 1)))
+    other_target = ActionView("lose_health", (("target", int(P2)), ("amount", 1)))
+    malformed = ActionView("lose_health", (("target", True), ("amount", 1)))
+    assert model.self_resource_action_score(exposed, gain) == 70
+    assert model.self_resource_action_score(exposed, other_target) == 0
+    assert model.self_resource_action_score(exposed, malformed) == 0
+
+    tuned = PublicResourceModel(health_loss_weight=40.0)
+    assert tuned.self_resource_action_score(healthy, lose_health) == -40
+    assert tuned.self_resource_action_score(exposed, lose_health) == -140
+    assert tuned.source != model.source
+
+
+def test_resource_policy_values_voluntary_costs_contextually_without_reading_labels() -> None:
+    choice = _self_resource_choice()
+    baseline = CognitiveStructuredPolicy(resource_model=None)
+    healthy_policy = CognitiveStructuredPolicy(resource_model=DEFAULT_PUBLIC_RESOURCE_MODEL)
+    exposed_policy = CognitiveStructuredPolicy(resource_model=DEFAULT_PUBLIC_RESOURCE_MODEL)
+
+    assert run_policy(baseline, _observation(), _request(1), choice) == pick("arbitrary-a")
+    assert run_policy(healthy_policy, _observation(), _request(2), choice) == pick("arbitrary-a")
+    assert run_policy(exposed_policy, _observation(p1_health=1), _request(3), choice) == pick(
+        "arbitrary-b"
+    )
+
+    healthy_rationale = healthy_policy.telemetry.decisions[-1]
+    assert healthy_rationale.covered
+    assert healthy_rationale.fallback is None
+    assert healthy_rationale.sources == (DEFAULT_PUBLIC_RESOURCE_MODEL.source,)
+    assert healthy_rationale.score_snapshot is not None
+    assert healthy_rationale.score_snapshot.selected_score == -20
+    assert healthy_rationale.score_snapshot.runner_up_score == -30
+    assert healthy_rationale.score_snapshot.score_margin == 10
+
+    exposed_rationale = exposed_policy.telemetry.decisions[-1]
+    assert exposed_rationale.covered
+    assert exposed_rationale.fallback is None
+    assert exposed_rationale.sources == (DEFAULT_PUBLIC_RESOURCE_MODEL.source,)
+    assert exposed_rationale.score_snapshot is not None
+    assert exposed_rationale.score_snapshot.selected_score == -30
+    assert exposed_rationale.score_snapshot.runner_up_score == -120
+    assert exposed_rationale.score_snapshot.score_margin == 90
+
+    zero_weights = PublicResourceModel(
+        version="zero-cost-test",
+        health_loss_weight=0.0,
+        lethal_health_loss_weight=0.0,
+        exposed_health_loss_weight=0.0,
+        max_health_loss_weight=0.0,
+        critical_max_health_loss_weight=0.0,
+        max_health_gain_weight=0.0,
+    )
+    zero_policy = CognitiveStructuredPolicy(resource_model=zero_weights)
+    assert run_policy(zero_policy, _observation(p1_health=1), _request(4), choice) == pick(
+        "arbitrary-a"
+    )
+    assert not zero_policy.telemetry.decisions[-1].covered
+    assert zero_policy.version != exposed_policy.version
 
 
 def test_resource_model_changes_attack_target_and_discard_retention_without_labels() -> None:
@@ -208,19 +321,19 @@ def test_resource_model_changes_attack_target_and_discard_retention_without_labe
     assert with_resource.telemetry.decisions[-2].sources == (DEFAULT_PUBLIC_RESOURCE_MODEL.source,)
     assert with_resource.telemetry.decisions[-1].sources == (DEFAULT_PUBLIC_RESOURCE_MODEL.source,)
     assert without_resource.version != with_resource.version
-    custom = CognitiveStructuredPolicy(resource_model=PublicResourceModel(version="2"))
+    custom = CognitiveStructuredPolicy(resource_model=PublicResourceModel(version="3"))
     assert custom.version != with_resource.version
-    assert "resource:sgs.public-resources@2#" in custom.version
+    assert "resource:sgs.public-resources@3#" in custom.version
     assert custom.version.endswith("+survival:30+response_gate:0.35")
 
 
 def test_policy_versions_track_effective_resource_and_response_configuration() -> None:
     base_model = PublicResourceModel()
     tuned_model = PublicResourceModel(target_pressure_weight=4.0)
-    assert base_model.version == tuned_model.version == "1"
+    assert base_model.version == tuned_model.version == "2"
     assert base_model.manifest() != tuned_model.manifest()
     assert base_model.source != tuned_model.source
-    assert base_model.source.startswith("sgs.public-resources@1#")
+    assert base_model.source.startswith("sgs.public-resources@2#")
     assert len(base_model.source.rsplit("#", 1)[1]) == 12
 
     base = CognitiveStructuredPolicy(resource_model=base_model)
@@ -231,7 +344,7 @@ def test_policy_versions_track_effective_resource_and_response_configuration() -
     )
 
     assert len({base.version, tuned.version, stricter_gate.version}) == 3
-    assert "+resource:sgs.public-resources@1" in base.version
+    assert "+resource:sgs.public-resources@2" in base.version
     assert "+response_gate:0.35" in base.version
     assert "+response_gate:0.6" in stricter_gate.version
 

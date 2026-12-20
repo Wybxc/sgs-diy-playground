@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from sgs.contracts.action import SelectCardActionView
+from sgs.contracts.action import ActionView, SelectCardActionView
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import Observation, PlayerView, VisibleCard
 
@@ -64,13 +64,21 @@ class PublicResourceModel:
 
     ``version`` is part of the policy version and experiment manifest. The
     rescue/Nullify thresholds compare estimated aligned versus opposed
-    probabilities; they never alter legal action availability.
+    probabilities; they never alter legal action availability. The resource
+    action weights value self-directed health and maximum-health costs from
+    stable typed action semantics rather than skill names or localized labels.
     """
 
-    version: str = "1"
+    version: str = "2"
     rescue_hostility_threshold: float = 0.10
     nullify_hostility_threshold: float = 0.10
     target_pressure_weight: float = 3.0
+    health_loss_weight: float = 50.0
+    lethal_health_loss_weight: float = 100.0
+    exposed_health_loss_weight: float = 35.0
+    max_health_loss_weight: float = 60.0
+    critical_max_health_loss_weight: float = 60.0
+    max_health_gain_weight: float = 70.0
 
     def __post_init__(self) -> None:
         if not isinstance(self.version, str) or not self.version.strip():
@@ -89,6 +97,18 @@ class PublicResourceModel:
             raise ValueError("target_pressure_weight must be numeric")
         if not 0.0 <= float(self.target_pressure_weight) <= 10.0:
             raise ValueError("target_pressure_weight must be within [0, 10]")
+        for label, value in (
+            ("health_loss_weight", self.health_loss_weight),
+            ("lethal_health_loss_weight", self.lethal_health_loss_weight),
+            ("exposed_health_loss_weight", self.exposed_health_loss_weight),
+            ("max_health_loss_weight", self.max_health_loss_weight),
+            ("critical_max_health_loss_weight", self.critical_max_health_loss_weight),
+            ("max_health_gain_weight", self.max_health_gain_weight),
+        ):
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(f"{label} must be numeric")
+            if not 0.0 <= float(value) <= 500.0:
+                raise ValueError(f"{label} must be within [0, 500]")
 
     @property
     def source(self) -> str:
@@ -101,6 +121,12 @@ class PublicResourceModel:
             "rescue_hostility_threshold": float(self.rescue_hostility_threshold),
             "nullify_hostility_threshold": float(self.nullify_hostility_threshold),
             "target_pressure_weight": float(self.target_pressure_weight),
+            "health_loss_weight": float(self.health_loss_weight),
+            "lethal_health_loss_weight": float(self.lethal_health_loss_weight),
+            "exposed_health_loss_weight": float(self.exposed_health_loss_weight),
+            "max_health_loss_weight": float(self.max_health_loss_weight),
+            "critical_max_health_loss_weight": float(self.critical_max_health_loss_weight),
+            "max_health_gain_weight": float(self.max_health_gain_weight),
             "harmful_tricks": sorted(HARMFUL_TRICKS),
             "beneficial_tricks": sorted(BENEFICIAL_TRICKS),
             "target_pressure_cards": sorted(TARGET_PRESSURE_CARDS),
@@ -162,6 +188,51 @@ class PublicResourceModel:
             return 8 + min(4, missing)
         # The generic baseline otherwise undervalues 无懈可击 relative to 杀.
         return 28
+
+    def self_resource_action_score(self, observation: Observation, action: ActionView) -> int:
+        """Value generic self-only health/max-health actions from public state.
+
+        ``lose_health`` loses recoverable current health, which becomes riskier
+        near zero; negative ``change_max_health`` permanently reduces capacity
+        and becomes more costly near the last maximum-health point. Positive
+        maximum-health changes are beneficial. Actions targeting another role
+        are neutral here because this public resource model has no identity
+        relationship input; identity-aware policies may add target valuation.
+        """
+
+        raw_target = action.get("target")
+        if (
+            action.kind not in {"lose_health", "change_max_health"}
+            or isinstance(raw_target, bool)
+            or not isinstance(raw_target, int)
+            or raw_target != int(observation.observer)
+        ):
+            return 0
+        owner = _view(observation, observation.observer)
+        if owner is None or not owner.alive:
+            return 0
+        if action.kind == "lose_health":
+            raw_amount = action.get("amount")
+            if isinstance(raw_amount, bool) or not isinstance(raw_amount, int) or raw_amount <= 0:
+                return 0
+            remaining = owner.health - raw_amount
+            cost = self.health_loss_weight * raw_amount
+            if remaining <= 0:
+                cost += self.lethal_health_loss_weight
+            elif remaining == 1:
+                cost += self.exposed_health_loss_weight
+            return -round(cost)
+        raw_delta = action.get("delta")
+        if isinstance(raw_delta, bool) or not isinstance(raw_delta, int) or raw_delta == 0:
+            return 0
+        if raw_delta > 0:
+            return round(self.max_health_gain_weight * raw_delta)
+        points = -raw_delta
+        remaining_max = owner.max_health - points
+        cost = self.max_health_loss_weight * points
+        if remaining_max <= 1:
+            cost += self.critical_max_health_loss_weight
+        return -round(cost)
 
     def rescue_decision(
         self,

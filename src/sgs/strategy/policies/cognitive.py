@@ -382,10 +382,16 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
 
     def _action_score(self, observation: Observation, action: ActionView) -> int:
         base = super()._action_score(observation, action)
+        resource_delta = 0
+        model = self._resource_model
+        if model is not None:
+            resource_delta = model.self_resource_action_score(observation, action)
+            if resource_delta:
+                self._used_sources.add(model.source)
         context = self._active_context
         if context is None:
-            return base
-        delta = self._assess_score(
+            return round(base + resource_delta)
+        delta = float(resource_delta) + self._assess_score(
             ActionValueQuery(
                 actor=PlayerId(observation.observer),
                 action=action,

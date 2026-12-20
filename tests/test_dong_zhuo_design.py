@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -13,6 +13,7 @@ from experiments.original_designs.dong_zhuo import (
     JIAN_JI,
     RU_JING,
 )
+from sgs.contracts.action import ActionView
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
@@ -22,6 +23,8 @@ from sgs.rules.domain import RuleViolation
 from sgs.rules.sdk import RuleBook
 from sgs.rules.sdk.loader import ExtensionLoader
 from sgs.rules.standard_military.basic import EVADE, SLASH, BasicUseStatus
+from sgs.strategy.policies import CognitiveStructuredPolicy
+from sgs.strategy.valuation import DEFAULT_PUBLIC_RESOURCE_MODEL
 from tests.helpers import ScriptedPolicy, drive, enter_play
 from tests.test_standard_military_basic_rules import _accept_first, _runtime
 
@@ -195,6 +198,74 @@ def test_beng_huai_mandatory_choice_loses_health_or_reduces_max_health() -> None
     assert second_state.players[P1].health == 4
     assert second_state.players[P1].max_health == 3
     assert second_state.invariant_violations() == []
+
+
+def test_beng_huai_production_choice_uses_generic_resource_values_and_ablation() -> None:
+    cases = (
+        (4, 3, 4, "lose_health"),
+        (1, 1, 3, "change_max_health"),
+    )
+    for health, expected_health, expected_max_health, expected_kind in cases:
+        policy = CognitiveStructuredPolicy()
+        runtime, _rules, recorder, _ids = _runtime(
+            {1: (), 2: ()},
+            seats=(1, 2),
+            policies={P1: cast(Any, policy)},
+            triggers=_book(),
+        )
+        state = runtime.state
+        state.players[P1].health = health
+        state.players[P1].skills.append(SkillGrant(1, BENG_HUAI))
+        runtime.set_phase_context(1, P1, "end")
+
+        _dispatch_phase(runtime, P1, "end")
+
+        assert state.players[P1].alive
+        assert state.players[P1].health == expected_health
+        assert state.players[P1].max_health == expected_max_health
+        assert state.invariant_violations() == []
+        rationale = policy.telemetry.decisions[-1]
+        assert rationale.covered
+        assert rationale.fallback is None
+        assert rationale.sources == (DEFAULT_PUBLIC_RESOURCE_MODEL.source,)
+        [decision] = [
+            record
+            for record in recorder.records
+            if isinstance(record, DecisionRecord) and record.source_skill == BENG_HUAI
+        ]
+        assert decision.selected is not None
+        actions: dict[str, str] = {}
+        for option in decision.view.options:
+            assert option.action is not None
+            actions[option.handle] = option.action.kind
+        assert set(actions.values()) == {"lose_health", "change_max_health"}
+        selected_kind = next(
+            kind for handle, kind in actions.items() if decision.selected.handle == handle
+        )
+        assert selected_kind == expected_kind
+        selected = next(
+            option.action
+            for option in decision.view.options
+            if option.handle == decision.selected.handle
+        )
+        assert isinstance(selected, ActionView)
+        assert selected.kind == expected_kind
+
+    ablated = CognitiveStructuredPolicy(resource_model=None)
+    runtime, _rules, _recorder, _ids = _runtime(
+        {1: (), 2: ()},
+        seats=(1, 2),
+        policies={P1: cast(Any, ablated)},
+        triggers=_book(),
+    )
+    state = runtime.state
+    state.players[P1].health = 1
+    state.players[P1].skills.append(SkillGrant(1, BENG_HUAI))
+    runtime.set_phase_context(1, P1, "end")
+    _dispatch_phase(runtime, P1, "end")
+    assert state.players[P1].health == 0
+    assert not state.players[P1].alive
+    assert not ablated.telemetry.decisions[-1].covered
 
 
 def test_jian_ji_forbids_response_at_or_below_owner_max_health_only_for_owner_cards() -> None:
