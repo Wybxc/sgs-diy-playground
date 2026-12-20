@@ -9,7 +9,6 @@ from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
 from sgs.engine.state import GameState
 from sgs.rules.domain.carduserequest import UsePermission, UseRuleEffect
-from sgs.rules.domain.cards import CardFace
 from sgs.rules.domain.patterns import EventPattern
 from sgs.rules.domain.responsequery import ResponseQuery, ResponseRuleOp
 
@@ -166,10 +165,6 @@ class ModifierSpec:
 class VirtualCard:
     """A proposed logical card; the runtime attaches skill/instance attribution.
 
-    A conversion may supply ``effective_face`` when its rules define the
-    logical suit/rank. Without it, one material retains that physical face;
-    multiple materials leave those attributes unresolved.
-
     ``permission`` and ``rule_effects`` are optional typed declarations for the
     resulting proactive use. They are copied to the generated UseCardRequest
     and bound to that concrete CardUseId by the selected rule packet.
@@ -180,7 +175,6 @@ class VirtualCard:
     use: str = "play"
     source_skill: SkillId | None = None
     source_instance: int | None = None
-    effective_face: CardFace | None = None
     permission: UsePermission = field(default_factory=UsePermission)
     rule_effects: tuple[UseRuleEffect, ...] = ()
 
