@@ -406,6 +406,123 @@ def test_confirmed_interpretation_cannot_retain_open_ambiguity(tmp_path: Path) -
         build_obligation_audit_report(s0)
 
 
+def test_ready_requires_source_fidelity_cross_check_not_only_production_conformance(
+    tmp_path: Path,
+) -> None:
+    s0 = _copy_s0(tmp_path)
+    policy_path = s0 / "obligation-audit.json"
+    original = _read(policy_path)
+
+    policy = json.loads(json.dumps(original))
+    interpretation = policy["interpretations"]["interp.reference-metadata"]
+    interpretation["cross_checks"] = []
+    interpretation["conformance_checks"] = [
+        "A production trace and a test that passes against the current implementation."
+    ]
+    _write(policy_path, policy)
+    with pytest.raises(ObligationAuditError, match="source-fidelity cross_check"):
+        build_obligation_audit_report(s0)
+
+    policy = json.loads(json.dumps(original))
+    interpretation = policy["interpretations"]["interp.reference-metadata"]
+    interpretation["cross_checks"][0]["kind"] = "logical_consequence"
+    _write(policy_path, policy)
+    with pytest.raises(ObligationAuditError, match="source-fidelity cross_check"):
+        build_obligation_audit_report(s0)
+
+
+def test_confirmed_interpretation_needs_distinguishing_case_and_resolved_cross_check(
+    tmp_path: Path,
+) -> None:
+    s0 = _copy_s0(tmp_path)
+    policy_path = s0 / "obligation-audit.json"
+    original = _read(policy_path)
+
+    policy = json.loads(json.dumps(original))
+    policy["interpretations"]["interp.reference-metadata"]["distinguishing_cases"] = []
+    _write(policy_path, policy)
+    with pytest.raises(ObligationAuditError, match="needs distinguishing_cases"):
+        build_obligation_audit_report(s0)
+
+    policy = json.loads(json.dumps(original))
+    policy["interpretations"]["interp.reference-metadata"]["cross_checks"][0]["result"] = (
+        "contradicts"
+    )
+    _write(policy_path, policy)
+    with pytest.raises(ObligationAuditError, match="contradicting cross_check"):
+        build_obligation_audit_report(s0)
+
+
+def test_interpretation_sources_must_be_versioned_and_independent_source_distinct(
+    tmp_path: Path,
+) -> None:
+    s0 = _copy_s0(tmp_path)
+    policy_path = s0 / "obligation-audit.json"
+    original = _read(policy_path)
+
+    policy = json.loads(json.dumps(original))
+    del policy["sources"]
+    _write(policy_path, policy)
+    with pytest.raises(ObligationAuditError, match="non-empty sources object"):
+        build_obligation_audit_report(s0)
+
+    policy = json.loads(json.dumps(original))
+    policy["sources"]["bahamut-2018.3-16"]["version"] = ""
+    _write(policy_path, policy)
+    with pytest.raises(ObligationAuditError, match="needs non-empty version"):
+        build_obligation_audit_report(s0)
+
+    policy = json.loads(json.dumps(original))
+    policy["sources"]["gltjk-3.0-2014"]["role"] = "selected-historical-baseline"
+    _write(policy_path, policy)
+    with pytest.raises(ObligationAuditError, match="only source with role"):
+        build_obligation_audit_report(s0)
+
+    policy = json.loads(json.dumps(original))
+    policy["interpretations"]["interp.reference-metadata"]["cross_checks"][0]["source"] = (
+        "undeclared-source"
+    )
+    _write(policy_path, policy)
+    with pytest.raises(ObligationAuditError, match="cross_check cites unknown source"):
+        build_obligation_audit_report(s0)
+
+    policy = json.loads(json.dumps(original))
+    cross_check = policy["interpretations"]["interp.peach-garden-all-targets"]["cross_checks"][0]
+    cross_check["kind"] = "independent_source"
+    cross_check["source"] = "bahamut-2018.3-16"
+    _write(policy_path, policy)
+    with pytest.raises(ObligationAuditError, match="must name a non-baseline source"):
+        build_obligation_audit_report(s0)
+
+
+def test_report_separates_source_fidelity_from_conformance_without_changing_gate() -> None:
+    report = build_obligation_audit_report(S0)
+
+    assert report["sources"]["bahamut-2018.3-16"]["role"] == "selected-historical-baseline"
+    assert report["sources"]["gltjk-3.0-2014"]["version"] == "GLTJK 3.0 (2014-04-11)"
+    assert report["summary"]["interpretation_records"] == {"confirmed": 14, "provisional": 1}
+    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 14
+    assert report["summary"]["interpretations_with_independent_source_cross_check"] == 3
+    assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0
+
+    for interpretation_id, details in report["interpretations"].items():
+        if details["status"] == "confirmed":
+            assert details["source_fidelity_anchor_count"] >= 1, interpretation_id
+            assert details["distinguishing_cases"], interpretation_id
+        assert all(item["kind"] != "implementation_trace" for item in details["cross_checks"])
+
+    provisional = report["interpretations"]["interp.once-per-game-active-reacquisition"]
+    assert provisional["status"] == "provisional"
+    assert provisional["cross_checks"] == []
+    assert provisional["source_fidelity_anchor_count"] == 0
+    assert provisional["conformance_checks"]
+    assert provisional["competing_interpretations"]
+    assert provisional["distinguishing_cases"]
+    assert report["formal_admission"]["status"] == "blocked"
+    assert report["formal_admission"]["required"] == 130
+    assert report["formal_admission"]["covered"] == 0
+
+
 def test_review_map_links_statuses_and_unmapped_framework_reviews_are_checked(
     tmp_path: Path,
 ) -> None:

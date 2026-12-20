@@ -2,13 +2,13 @@
 
 实现：`src/sgs/experiment/admission.py`；CLI：`uv run sgs-gate`；测试：`tests/test_admission.py`。
 
-配套的[义务审阅映射](../rulesets/standard-military/s0/obligation-audit.md)由 `src/sgs/experiment/obligation_audit.py` 生成，CLI：`uv run sgs-rules-audit --check`，测试：`tests/test_s0_obligation_audit.py`。它把全部 130 项映射到分组依赖、来源定位、独立条件、共享规范解释、候选证据、生产符号与全责测试，并绑定相关源码摘要。规范解释的 `confirmed`／`provisional`／`ambiguous` 状态记录来源依据、例外、交叉核对、竞争解释与最小区分场景，用来区分“忠实抽取规范”与“实现通过按该规范编写的测试”；`ready_for_freeze` 要求解释已确认且生产证据完整，但只表示单项可提交冻结审阅，**不写入覆盖台账，也不改变正式门禁**。
+配套的[义务审阅映射](../rulesets/standard-military/s0/obligation-audit.md)由 `src/sgs/experiment/obligation_audit.py` 生成，CLI：`uv run sgs-rules-audit --check`，测试：`tests/test_s0_obligation_audit.py`。它把全部 130 项映射到分组依赖、来源定位、独立条件、共享规范解释、候选证据、生产符号与全责测试，并绑定相关源码摘要。规范解释的 `confirmed`／`provisional`／`ambiguous` 状态记录声明版本的来源依据、例外、结构化来源交叉核对（跨章节、原文示例、独立来源或版本差异）、竞争解释与最小区分场景；生产观察放在单独的 `conformance_checks` 中，不能充当来源忠实度的核对。`confirmed` 至少要有一条非“实现符合性”的来源核对锚点和一个区分不同解释的关键案例，且不得保留未决歧义或矛盾核对；`ready_for_freeze` 还要求生产证据完整，但只表示单项可提交冻结审阅，**不写入覆盖台账，也不改变正式门禁**。该机制约束抽取规范和验证证据是否分离，不把人工语义审阅或模型共识变成正确性证明。
 
 ## 当前事实
 
 - 从候选 manifest 派生 **130 条义务**：43 个按牌名归并的卡牌规则（其来源仍列出全部 160 张实体牌 ID）、25 名武将、40 个技能、6 条八人身份局模式义务，以及 16 条结算／修正器／计数义务（12 timing、2 modifier、2 counter）。状态是 `candidate-not-locked`，不是冻结规则。
 - 候选台账 `rulesets/standard-military/s0/coverage.candidate.json` 有 0 条覆盖声明。夹具中的四个真实武将类、57 张真实牌面副本和可重放对局都不计入正式覆盖。
-- 当前审阅映射逐项覆盖 130/130：33 条义务引用已确认解释（含 31 条 `ready_for_freeze`、1 条仍有参考武将实现缺口及 `counter:turn-phase-lifecycle` 的完整边界缺口），`counter:grant-instance-scope` 同时引用 1 条暂行解释，其余 96 条尚未建立解释记录。31 条就绪项包括 5 条身份模式义务、`timing:draw-and-deck-recycle`、`timing:attribute-and-linked-chain` 与标准/標参考池 24 条；其余 99 条受来源未确认或歧义、规范未完整、解释未确认、生产部分/缺失或缺少全责证据阻塞。选将步骤仍不在 130 项候选 ID 中，整体模式与参考池完整性保持阻塞；单项就绪不等于整包冻结，未特指数量时以生成报告和实际 gate 为准。
+- 当前审阅映射逐项覆盖 130/130：36 条义务引用已确认解释（其中 34 条 `ready_for_freeze`，1 条仍有参考武将实现缺口，`counter:turn-phase-lifecycle` 仍缺完整边界），`counter:grant-instance-scope` 同时引用 1 条暂行解释，其余 93 条尚未建立解释记录。14 条已确认规范解释均具来源忠实度锚点与最小区分场景，3 条还含独立来源或显式版本对照（合计 15 条链向佐证与 2 条版本差异排除记录）；暂行的非触发主动限定技重获解释只记录生产契约，仍保留竞争解释与区分案例。34 条就绪项包括 6 条身份模式义务、两张基础锦囊牌（无中生有、桃园结义）、`timing:draw-and-deck-recycle`、`timing:attribute-and-linked-chain` 与标准/標参考池 24 条；其余 96 条受来源未确认或歧义、规范未完整、解释未确认、生产部分/缺失或缺少全责证据阻塞。选将步骤仍不在 130 项候选 ID 中，整体模式与参考池完整性保持阻塞；单项就绪不等于整包冻结，未特指数量时以生成报告和实际 gate 为准。
 - `uv run sgs-gate` 当前输出 `status: blocked`、退出码 1：130 个 `MISSING_COVERAGE` 与 `RULESET_NOT_FROZEN`。`mode`、`timing`、`modifier`、`counter` 的**候选义务清单**已经存在，所以不再报告类别缺失；但候选文本与当前切片机制没有正式运行时实现证据，仍全部未覆盖。
 - 因此 S0.6 是“门禁机制已落地、真实规则尚未通过”，不是 S0.6 或 MVP 完成。
 - 2026-12-19 的 `review.draw-refill` 候选证据试点（独立约束检查、反事实变异见证与真实摸牌路径测试）只记录为可复核候选证据，仍不加入台账；门禁保持 `blocked`、`required=130`、`covered=0`。

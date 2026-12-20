@@ -14,6 +14,7 @@
 - Spec complete `35`; production complete `34`; full-duty evidence entries `34`.
 - Normative interpretation status: `confirmed=36`, `not_reviewed=93`, `provisional=1`; implementation conformance tests do not by themselves establish fidelity to the source. Ready-for-freeze requires confirmed shared interpretation records with cross-checks and no open ambiguity.
 - Shared interpretation records: `confirmed=14`, `provisional=1`.
+- Source-fidelity cross-check kinds: `independent_source=1`, `section_cross_reference=10`, `version_comparison=2`, `worked_example=4`; results: `corroborates=15`, `version_difference_excluded=2`. 14 interpretation record(s) carry a non-conformance fidelity anchor; 3 include an independent source or explicit version comparison. Production conformance observations are kept separate and never satisfy the source-fidelity check.
 - Readiness counts: `blocked_implementation=1`, `blocked_source=95`, `ready_for_freeze=34`.
 - Ready-for-freeze IDs: `card-rule:无中生有, card-rule:桃园结义, general:std-general-03, general:std-general-07, general:std-general-09, general:std-general-10, general:std-general-12, general:std-general-15, general:std-general-18, general:std-general-19, general:std-general-23, general:std-general-24, mode:eight-player:death-consequences, mode:eight-player:identity-visibility, mode:eight-player:initial-setup, mode:eight-player:lord-health, mode:eight-player:role-roster, mode:eight-player:terminal-victory, skill:std-general-03:刚烈, skill:std-general-07:倾国, skill:std-general-07:洛神, skill:std-general-09:武圣, skill:std-general-10:咆哮, skill:std-general-12:龙胆, skill:std-general-15:制衡, skill:std-general-15:救援, skill:std-general-18:苦肉, skill:std-general-19:反间, skill:std-general-19:英姿, skill:std-general-23:急救, skill:std-general-23:青囊, skill:std-general-25:闭月, timing:attribute-and-linked-chain, timing:draw-and-deck-recycle`.
 - Candidate review map: `62` reviews `deviation_open=1`, `evidence_insufficient=3`, `fixed_deviation=38`, `implementation_missing=1`, `pass_narrow=19`; candidate reviews never promote a partially audited obligation by themselves.
@@ -84,132 +85,148 @@
 | `shared-damage-dying-death` | blocked_source=4 | evidence:no_full_duty_tests=4, evidence:no_independent_oracle=4, interpretation:not_reviewed=4, production:partial=4, source:partial=4, spec_incomplete=4 |
 | `shared-modifiers-counters` | blocked_source=4 | evidence:no_full_duty_tests=4, evidence:no_independent_oracle=4, interpretation:interp.once-per-game-active-reacquisition:provisional=1, interpretation:not_reviewed=2, production:partial=4, source:partial=4, spec_incomplete=4 |
 
+## Declared source versions
+
+- `bahamut-2018.3-16` — selected-historical-baseline; version 2018.3-16 historical compilation (main text posted 2018-04-22) — Selected by ADR-0005; sn=110–128 main text and footnotes are primary evidence, while later supplementary posts are only structural leads.
+- `gltjk-3.0-2014` — independent-historical-cross-check; version GLTJK 3.0 (2014-04-11) — Earlier independently retrieved historical text used for bounded cross-checks and explicit version differences; never substituted for the selected baseline.
+
 ## Shared normative interpretations
 
 ### `interp.reference-metadata` — `confirmed`
 
 - Basis: `bahamut-2018.3-16` sn=124、sn=125、sn=127 标准/標武将条目及技能标签定义 — Named 標準/標 general entries supply faction, maximum health, ordered skills and printed locked/awakening/limited labels; matching a different edition's skill text is not permitted.
+- Source cross-check [section_cross_reference; `bahamut-2018.3-16`; corroborates]: sn=110、sn=113 技能与标签定义；sn=124–127 标准/標武将条目 — Compared every ready general against the exact labeled entry plus shared skill and tag definitions; the candidate roster was used only to locate possible omissions, never as a higher authority.
 - Exception: A one-versus-one or other labeled variant is excluded unless that variant is the selected obligation.
-- Cross-check: Compared every ready general against the exact labeled entry plus sn=110/sn=113 skill and tag definitions; the candidate roster was used only to locate possible omissions, never as a higher authority.
 - Distinguishing case: A general with a changed faction, maximum health, missing declared skill or inherited variant tag is rejected even if its implemented abilities pass gameplay tests.
+- Conformance observation: Production tests bind each ready general's compiled metadata to an independent expected definition rather than reading labels back from the implementation.
 
 ### `interp.identity-mode` — `confirmed`
 
 - Basis: `bahamut-2018.3-16` sn=118 O；sn=120 身份牌与胜负章节；sn=110 座次、回合与可見資訊定义 — Eight-player identity setup fixes one lord, role counts, lord maximum-health bonus, lord-first turn order, public/private visibility and immediate victory checks before later death-flow steps.
+- Source cross-check [section_cross_reference; `bahamut-2018.3-16`; corroborates]: sn=110 座次、回合與可見資訊；sn=118 O；sn=120 身份牌與勝負章節 — Checked role arithmetic, lord bonus and visibility against separate definition clauses, and checked terminal timing against the death-flow order in sn=118 O.
 - Exception: Rebel and renegade victory conditions differ; death confirmation stops before cleanup or rewards when immediate victory is reached.
-- Cross-check: Checked role arithmetic, lord bonus and visibility against separate definition clauses, and checked terminal timing against the death-flow order in sn=118 O.
 - Distinguishing case: A dead lord with surviving rebels is a rebel victory, while a dead lord with only a surviving renegade is not a rebel victory; public identity must not reveal unrevealed roles.
+- Conformance observation: Production identity scenarios cover role counts, lord bonus, public/private projection and immediate victory before later death steps.
 
 ### `interp.identity-death-consequences` — `confirmed`
 
 - Basis: `bahamut-2018.3-16` sn=115 A.7 身份模式獎懲；sn=110「角色的區域」；sn=114「棄置」；sn=113「棄置」的君主殺忠臣例證 — The identity penalty is read with the shared definitions: a character's areas are hand, equipment and judgment; to discard moves cards from that character's area to the discard pile; therefore a lord who kills a loyalist discards all cards in those three areas in one operation.
 - Basis: `bahamut-2018.3-16` sn=118 O(1)、(3)II — Identity confirmation checks immediate victory first; only a nonterminal death proceeds through leave-field cleanup and then a non-self killer's reward or penalty.
+- Source cross-check [worked_example; `bahamut-2018.3-16`; corroborates]: sn=113「棄置」例證；sn=114「棄置」；sn=110「角色的區域」；sn=115 A.7 — Cross-read the area definition, discard definition and identity penalty with the worked example of a lord killing a loyalist: all cards are discarded in one batch, followed by equipment-loss triggers.
 - Exception: Self-kill creates no killer reward or penalty; immediate terminal victory stops before leave-field cleanup and before any reward or penalty.
 - Exception: Only the lord who kills a loyalist receives the forced discard; other killers of a loyalist and the lord killing any other role receive neither that penalty nor a rebel-kill draw.
-- Cross-check: Cross-read sn=110's area definition and sn=114's discard definition with sn=115's 'all cards'; sn=113 independently describes a lord killing a loyalist performing the consequence by discarding all cards in one batch, followed by the equipment-loss triggers.
-- Cross-check: Checked both the production identity path and the candidate prototype with a real delayed trick in the lord's judgment area: the forced discard clears hand, equipment and judgment, still runs Silver Lion recovery, and a non-lord killer leaves the lord's judgment card untouched.
 - Distinguishing case: A lord with a hand card, equipped 白银狮子 and a delayed trick in the judgment area kills a loyalist: all three cards are discarded in one consequence batch, Silver Lion recovers health, and no judgment card remains; a non-lord killer leaves all of the lord's areas unchanged.
 - Distinguishing case: If the loyalist was the final threat, identity confirmation announces lord-side victory before either leave-field cleanup or the lord's penalty.
+- Conformance observation: Checked both the production identity path and the candidate prototype with a real delayed trick in the lord's judgment area: the forced discard clears hand, equipment and judgment, still runs Silver Lion recovery, and a non-lord killer leaves the lord's judgment card untouched.
 
 ### `interp.normal-trick-nullification-window` — `confirmed`
 
 - Basis: `bahamut-2018.3-16` sn=117 角色使用牌的流程（對當前目標生效前／生效時／生效後／被抵消後）；sn=112 第二章插入結算；sn=122 普通【無懈可擊】 — A committed normal trick has one pending effect per selected target; before a target effect takes effect, ordinary 无懈可击 may counter that pending effect and its own use may itself be countered, with nested settlement determining whether the immediately enclosing effect is effective and whether the base target effect proceeds.
 - Basis: `bahamut-2018.3-16` sn=110「使用/打出者」「區域」；sn=118 O（死亡角色不再參與後續結算；即時終局終止一切結算） — The used physical trick card is in processing and settles to discard after its use flow; a nonterminal-dead participant has no later target effect, while immediate terminal closure absorbs remaining settlement.
+- Source cross-check [section_cross_reference; `bahamut-2018.3-16`; corroborates]: sn=117 角色使用牌的流程（對當前目標生效前／生效時／生效後／被抵消後）；sn=122 普通【無懈可擊】；sn=112 第二章插入結算 — Cross-read the per-target before/effect/after sequence with ordinary Nullify and inserted-settlement priority: an effective counter alters only its enclosing nullification decision.
+- Source cross-check [version_comparison; `gltjk-3.0-2014`; version_difference_excluded]: card/scroll 錦囊牌；flow/use 角色的使用流程 — The earlier page confirms the shared per-target counter-chain core but uses an earlier window vocabulary; ADR-0005 excludes that listing from the selected 2018 baseline.
 - Exception: The older 2014 GLTJK 3.0 page uses an earlier use-window vocabulary and is not substituted for the selected 2018 baseline's per-target order.
 - Exception: National-war 无懈可击, target-list modification skills and non-card nullification effects are outside this ordinary identity-mode slice.
-- Cross-check: Cross-read sn=117's per-target before/effect/after sequence with sn=122's ordinary Nullify clause and sn=112's inserted-settlement priority; the 2014 GLTJK 3.0 use page confirms the shared per-target counter-chain core while its different window listing is excluded by baseline choice.
-- Cross-check: Checked real production traces for zero-, one- and two-level chains and for a participant dying inside a chain: material settlement, per-target participation and terminal/nonterminal continuation agree with the clauses rather than with implementation-only labels.
 - Distinguishing case: One effective 无懈可击 cancels the base target effect; an effective counter-无懈可击 restores it, and the nullification cards settle innermost-first before the base card.
 - Distinguishing case: A target killed during its own before-effect window performs no later draw or recovery when play continues, while a multi-target trick still settles for other living targets and its card still reaches discard.
+- Conformance observation: Checked real production traces for zero-, one- and two-level chains and for a participant dying inside a chain: material settlement, per-target participation and terminal/nonterminal continuation agree with the clauses rather than with implementation-only labels.
 
 ### `interp.insight-identity-target` — `confirmed`
 
 - Basis: `bahamut-2018.3-16` sn=122「無中生有」（界限突破/1V1/國-標） — In the selected identity-mode text, 无中生有 is a normal trick used during the play phase with the user themself as the sole target; its effect makes that target character draw two cards.
 - Basis: `bahamut-2018.3-16` sn=129 身份牌堆所列四张无中生有（紅桃 7、8、9、J）；sn=110「牌堆」「棄牌堆」 — The four physical copies and their suit/rank multiset agree with the candidate and selected target structural deck; drawing obtains the real top cards from the shared draw/discard supply.
+- Source cross-check [version_comparison; `gltjk-3.0-2014`; version_difference_excluded]: card/scroll 錦囊牌：無中生有 — The selected sn=122 entry and the earlier page agree on play phase, normal trick and draw two, while the target wording differs. ADR-0005 fixes the 2018 text, so the difference is recorded rather than merged and other-player targeting is excluded.
+- Source cross-check [section_cross_reference; `bahamut-2018.3-16`; corroborates]: sn=129 身分牌堆；manifest/cards.candidate.json；manifest/cards.target.json — Compared the four heart 7/8/9/J copies against both the candidate table and the selected-target structural deck; they match without claiming the global 160-vs-161 deck freeze.
 - Exception: The 3V3 method drawing X cards (2 or 3 by team count) is excluded; the identity-mode method always requests two.
 - Exception: The older GLTJK 3.0 wording allows one target including the user; the selected 2018 baseline instead says the target is the user alone, so another-player targeting is rejected.
-- Cross-check: Compared the selected sn=122 identity entry with the independently retrieved GLTJK 3.0 锦囊牌 page: both agree on play phase, normal trick and draw two, while target wording differs. ADR-0005 fixes the 2018 baseline, so the difference is recorded rather than merged.
-- Cross-check: Compared the four heart 7/8/9/J copies against both cards.candidate.json and the selected-target structural deck; they match. The global 160-vs-161 deck freeze is not implied.
-- Cross-check: Exercised self-target draw, one/two-level nullification parity and user death inside a nonterminal chain against source-derived expectations; the older other-player target shape is rejected before movement.
 - Distinguishing case: Targeting another character is permitted by the older 2014 wording but rejected under the selected 2018 identity text; targeting the user is the only accepted shape.
 - Distinguishing case: A single effective Nullify prevents the two-card draw, two levels restore it, and a user killed during the nested window does not draw even when the outer Nullify was countered.
+- Conformance observation: Exercised self-target draw, one/two-level nullification parity and user death inside a nonterminal chain against source-derived expectations; the older other-player target shape is rejected before movement.
 
 ### `interp.peach-garden-all-targets` — `confirmed`
 
 - Basis: `bahamut-2018.3-16` sn=122「桃園結義」（界限突破/國-標）；sn=117 對當前目標生效前及桃園結義對未受傷目標的判定说明 — 桃园结义 is a normal trick used in the play phase with all characters as targets; each uncanceled target effect makes that target recover one health, while an uninjured target is unaffected.
 - Basis: `bahamut-2018.3-16` sn=112 一.2(2) 多角色结算顺序；sn=118 O 死者不再參與後續結算 — Targets settle in action order from the current-turn anchor and a target already dead when its turn arrives no longer participates; each target's before-effect nullification window is independent.
+- Source cross-check [independent_source; `gltjk-3.0-2014`; corroborates]: card/scroll 錦囊牌：桃園結義 — An independently retrieved historical page states all characters as targets, recover one health and no effect on uninjured targets; its extra 3V3 direction action is excluded by the selected identity baseline.
+- Source cross-check [section_cross_reference; `bahamut-2018.3-16`; corroborates]: sn=129 身分牌堆；manifest/cards.candidate.json；manifest/cards.target.json — Compared the single heart-A copy against the candidate table and selected-target structural deck; they match without claiming the whole deck is frozen.
 - Exception: The 3V3 direction-choice action and its 1V1-vs-team variants are excluded from the eight-player identity-mode obligation.
 - Exception: A full-health target remains in the target list and receives its own before-effect window, but the recovery operation produces no healing; an effective Nullify cancels only that target's effect.
-- Cross-check: Compared selected sn=122 with the independent GLTJK 3.0 锦囊牌 page: both state all characters as targets, recover one health and no effect on uninjured targets; GLTJK additionally lists only a 3V3 direction action, which is excluded by the selected identity baseline.
-- Cross-check: Compared the single heart-A copy against cards.candidate.json and the selected-target structural deck; they match without claiming the whole deck is frozen.
-- Cross-check: Exercised full-health/wounded mixtures, target-order wrap, per-target cancellation, nested counter-restoration, declined Nullify, and nonterminal death before/inside a target window against source-derived expectations.
 - Distinguishing case: All living characters are targets starting with the user and wrapping by seat, but a full-health target heals zero and remains distinct from a canceled target.
 - Distinguishing case: Canceling the first target does not cancel later targets; a counter-Nullify restores only the target window it negates; a target killed before its turn or during its own window is not healed afterward.
+- Conformance observation: Exercised full-health/wounded mixtures, target-order wrap, per-target cancellation, nested counter-restoration, declined Nullify and nonterminal death before/inside a target window against source-derived expectations.
 
 ### `interp.view-as-consuming-context` — `confirmed`
 
 - Basis: `bahamut-2018.3-16` sn=117 指定使用/打出时改变实体牌选择标准；sn=122 借刀杀人；sn=124 倾国；sn=125 武圣/龙胆；sn=127 急救 — A view-as skill changes the physical material standard only while a specific USE or PLAY request consumes a matching logical card, and the material-zone wording belongs to that labeled skill entry.
+- Source cross-check [section_cross_reference; `bahamut-2018.3-16`; corroborates]: sn=117 指定使用/打出時改變實體牌選擇標準；sn=122 借刀殺人；sn=124 傾國；sn=125 武聖/龍膽；sn=127 急救 — Cross-read formal USE, direct response PLAY and forced-use contexts across the four skill entries and the borrow-sword clause; compared red/black and hand/equipment wording separately instead of generalizing from one skill.
 - Exception: 武圣 and 急救 may use red cards from hand or equipment under their selected wording; standard/標倾国 restricts material to a black hand card.
-- Cross-check: Cross-read formal USE, direct response PLAY and forced-use contexts across the four skill entries and the borrow-sword clause; compared red/black and hand/equipment wording separately instead of generalizing from one skill.
 - Distinguishing case: 武圣 cannot convert while no request consumes a Slash; 倾国 rejects a black equipment card; 急救 conversion is unavailable in the owner's own turn even with a red card.
+- Conformance observation: Production view-as requests revalidate the consuming request context, operation and exact material zone before and after commitment.
 
 ### `interp.skill-invocation-and-execution` — `confirmed`
 
 - Basis: `bahamut-2018.3-16` sn=110「技能」；sn=112 第一章技能要素与专题一/二；sn=113 技能标签定义 — Optionality belongs to the concrete activation clause, while mandatory clauses commit without asking; executable effects proceed in order and an inexecutable step is skipped without cancelling later independently executable steps.
+- Source cross-check [worked_example; `bahamut-2018.3-16`; corroborates]: sn=110「技能」；sn=112 第一章技能要素與專題一/二；sn=113 技能標籤定義 — Checked the mandatory/optional text rule against the source's explicit counterexamples, including a locked skill with an optional clause, a non-locked mandatory trigger, and an execution where loss of the source skill does not erase an already-effective independent effect.
 - Exception: LOCKED classifies the skill and does not itself set activation policy or priority; 觉醒技 additionally carries limited once-per-game mandatory semantics.
-- Cross-check: Checked the mandatory/optional text rule against the source's explicit counterexamples, including a locked skill with an optional clause, a non-locked mandatory trigger, and an execution where loss of the source skill does not erase an already-effective independent effect.
 - Distinguishing case: A source-less damage event can still pass the executable judgment in 刚烈 but must skip the later source-choice/damage steps; a missing source does not skip the whole invocation.
+- Conformance observation: Production mandatory triggers commit without an activation question, awakening is once per game, and source-less Ganglie still performs its executable judgment before skipping source-dependent steps.
 
 ### `interp.phase-and-draw-quota` — `confirmed`
 
 - Basis: `bahamut-2018.3-16` sn=115 回合时机表与青囊例证；sn=126 孙权/周瑜条目；sn=110「額定摸牌數」及牌堆定义；sn=112 专题二 — A phase-limited clause is scoped to the concrete phase instance, rated draw count starts from 2 and composes changes before drawing, and a draw request uses only live draw/discard supply with refill/empty-pile shortage boundaries.
+- Source cross-check [worked_example; `bahamut-2018.3-16`; corroborates]: sn=115 回合時機表與青囊例證；sn=126 孫權/周瑜條目；sn=110「額定摸牌數」及牌堆定義；sn=112 專題二 — Cross-read phase timing examples with draw-count wording and separate refill/shortage examples; a repeated play-phase instance is distinguishable from a new turn.
 - Exception: A non-zero direct SET of draw count is outside the source-op vocabulary and is rejected; a zero-card request does not refill.
-- Cross-check: Cross-read phase timing examples with draw-count wording and separate refill/shortage examples; checked that a repeated play-phase instance is distinguishable from a new turn.
 - Distinguishing case: OncePerPhase permits another use in a new play-phase instance of the same turn, while OncePerTurn does not; a positive additive draw modifier cannot override a SET-0 result.
+- Conformance observation: Production phase and draw tests verify phase-instance counting, zero-priority draw modifiers and live draw/discard refill boundaries.
 
 ### `interp.hidden-hand-and-fanjian` — `confirmed`
 
 - Basis: `bahamut-2018.3-16` sn=126 周瑜...反间；sn=120 脚注[116]；sn=114 展示与操作牌定义 — The target chooses a suit and a hidden hand card, the card is revealed and transferred before its suit is compared in the target's hand, and a mismatch causes the owner's one normal damage.
+- Source cross-check [section_cross_reference; `bahamut-2018.3-16`; corroborates]: sn=126 周瑜...反間；sn=120 腳註[116]；sn=114 展示與操作牌定義 — Cross-read the printed synonym 'Ingenuity' target text with footnote[116] and the general reveal/obtain definitions; hidden card identity is kept rule-side while the choice view exposes opaque handles.
 - Exception: An external suit-rewriting skill could affect the comparison only through the post-transfer hand-card suit; none is assumed in the selected standard reference slice.
-- Cross-check: Cross-read the printed synonym 'Ingenuity' target text with footnote[116] and the general reveal/obtain definitions; hidden card identity is kept rule-side while the choice view exposes opaque handles.
 - Distinguishing case: A policy must not see the hidden suit/card ID; a declined activation consumes no usage, and a suit comparison made before transfer would differ from the source's post-hand-entry check.
+- Conformance observation: Production Fanjian tests compare the suit after transfer into the target's hand and keep hidden card identities out of policy-visible choices.
 
 ### `interp.rescue-recovery` — `confirmed`
 
 - Basis: `bahamut-2018.3-16` sn=126 吳勢力武將【孫權】...（標）救援；sn=113「主公技」标签定义 — 救援 is a printed lord skill: another Wu-faction character using a Peach on the lord recovers one additional health; a non-lord does not own the printed general-card lord skill at setup, while an independently acquired lord skill follows its own grant.
+- Source cross-check [section_cross_reference; `bahamut-2018.3-16`; corroborates]: sn=126 標準/標孫權...救援；sn=113「主公技」標籤定義 — Cross-read the exact recovery wording against lord-skill ownership and the printed standard/標 entry; non-lord setup does not own the printed lord skill.
 - Exception: The clause does not increase recovery when the Peach user is the lord themself, another faction, or the owner no longer holds the granted skill.
-- Cross-check: Cross-read the exact recovery wording against sn=113 lord-skill ownership and the production dying card-use path; checked that the real Peach is still consumed and the lord survives at the actual bounded recovery.
 - Distinguishing case: A Wu rescuer's Peach on the Sun Quan lord changes recovery from 1 to 2, while a Wei rescuer or a Sun Quan without the grant recovers only 1; identity setup removes the printed lord skill from non-lord seats.
+- Conformance observation: Checked the production dying card-use path: a real Peach is still consumed, an eligible Wu rescuer recovers two, and other factions, self-rescue and missing grants recover only one.
 
 ### `interp.judgment-card-retention` — `confirmed`
 
 - Basis: `bahamut-2018.3-16` sn=124 标准/標甄姬...洛神；sn=114「判定」；sn=118 H 一般死亡后不再参与结算 — After an accepted optional 洛神 judgment, a black result is acquired and the owner may repeat or stop; a red result is discarded and ends the flow, while a dead owner cannot acquire or make an internal repeat choice.
+- Source cross-check [section_cross_reference; `bahamut-2018.3-16`; corroborates]: sn=124 標準/標甄姬...洛神；sn=114「判定」；sn=118 H 一般死亡後不再參與結算 — Cross-read 洛神's black/red clauses with the general judgment definition and the death-participation rule.
 - Exception: If nested settlement kills the owner during judgment, only the still-public judgment card is closed to discard; no obtain, repeat decision or further judgment occurs.
-- Cross-check: Cross-read 洛神's black/red clauses with the general judgment definition and the death-participation rule; tested both an ordinary black-red loop and a nested judgment death.
 - Distinguishing case: Stopping after a black judgment keeps that obtained card and leaves the next deck card untouched; a red result must be discarded rather than obtained.
+- Conformance observation: Tested both an ordinary black-red loop and a nested judgment death: a dead owner acquires no card and makes no further repeat choice.
 
 ### `interp.damage-and-chain` — `confirmed`
 
 - Basis: `bahamut-2018.3-16` sn=118 H/I/J；sn=120 脚注31；sn=112 一.2(2) 多角色结算顺序 — Elemental damage triggers chain propagation from the post-damage capture of living chained roles, in living seat order from the current-turn anchor, with actual health reduction propagated as nonrecursive chain damage.
+- Source cross-check [section_cross_reference; `bahamut-2018.3-16`; corroborates]: sn=118 H/I/J；sn=120 腳註31；sn=112 一.2(2) 多角色結算順序 — Cross-read the before/after damage windows with the health-floor and chain-damage definitions: propagation uses captured living chained roles and actual health reduction.
 - Exception: Normal, zero, prevented or already chain-propagated damage does not start another propagation; a role chained only during a later reaction is outside the captured sequence.
-- Cross-check: Cross-read the before/after damage windows with the health-floor and chain-damage definitions, and checked that captured membership is distinct from late reactions and nonterminal source death.
 - Distinguishing case: A target made chained in the before-window joins propagation, while one unchained there does not; an overkill firewall cannot propagate its nominal value instead of actual health loss.
+- Conformance observation: Checked that captured membership is distinct from late reactions, overkill cannot propagate the nominal amount, and nonterminal source death does not erase the chain follow-up.
 
 ### `interp.once-per-game-trigger-grant` — `confirmed`
 
 - Basis: `bahamut-2018.3-16` sn=110「技能」（同名技能同时或先后获得、不同角色独立）；sn=113「限定技」「覺醒技」；sn=112 专题二 — For trigger-class skills, a concrete grant is the count identity: simultaneous grants and a later reacquired same-name trigger are distinct skills, each character is independent, and a limited skill's one-per-game quota is shared by activation entries on that concrete grant rather than stored by name alone.
+- Source cross-check [worked_example; `bahamut-2018.3-16`; corroborates]: sn=110「技能」同名技能例證；sn=113「限定技」「覺醒技」；sn=112 專題二 — The 木牛流马 reacquisition example was read with the rule that successive same-name trigger skills are different skills; label definitions separately say limited skills allow at most one activation per game and awakening is limited.
 - Exception: Already-independent effects remain governed by their own category after the source grant disappears.
-- Cross-check: The 木牛流马 reacquisition example was read together with the rule that a character successively possessing two same-name trigger skills treats them as different skills; label definitions separately say limited skills allow at most one activation per game and awakening is limited.
 - Distinguishing case: Two grants on one character each receive their own quota; revoking one leaves the other; a new grant may activate once even after the old instance used its quota; two different activation entries on the same grant cannot both spend the same game-wide quota.
+- Conformance observation: Production counter scenarios verify independent quotas across two grants and characters, shared quota across activation entries of one grant, and distinct limits after trigger-skill loss and reacquisition.
 
 ### `interp.once-per-game-active-reacquisition` — `provisional`
 
 - Basis: `bahamut-2018.3-16` sn=110「技能」仅明确同名触发类技能；sn=113「限定技」标签允许任何技能 — The source explicitly separates successive same-name trigger grants, but does not state an equally explicit active-skill lost/reacquired quota rule for this project.
-- Cross-check: Production keeps the explicit engine contract 'one committed use per concrete grant' for active OncePerGame as well; tests document that behavior but do not claim it is a frozen official rule for active limited skills.
 - Open question: When a non-trigger limited active skill is lost and later reacquired, does the official count follow the new concrete skill instance or a persistent character/skill-name usage record?
 - Competing interpretation: Grant-scoped reading: a newly acquired active skill starts with an unused once-per-game quota.
 - Competing interpretation: Persistent-capability reading: the character's earlier use of the same named limited active skill prevents a second game-wide use even after loss and reacquisition.
 - Distinguishing case: Use an active OncePerGame skill, revoke that grant, grant the same SkillId again, and offer the active action again: grant-scoped allows one new use, persistent-capability suppresses it.
+- Conformance observation: Production keeps the explicit engine contract 'one committed use per concrete grant' for active OncePerGame as well; tests document that behavior but do not claim it is a frozen official rule for active limited skills.
 
 ## Declared catalog scope gaps
 
@@ -226,7 +243,7 @@
 ## Machine-checked bindings
 
 - Catalog digest `3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4`.
-- Audit policy digest `96869a89e73986ec189700f5dbad6e2da5eb9783d6c464baef509f84bfff265a`.
+- Audit policy digest `c39cd3ef7099de65d9b4ab223b5dcec7a64245bbbbafbd1a1ff92bf2bc2bb5e7`.
 - Review-map digest `60048b54ee1f3e2132b343369145a84a28ba365850681b3c60dc5b85bd39a2a3`.
-- `sgs-rules-audit --check` verifies every catalog obligation expands once, group dependencies are acyclic, overrides are known, production symbols and test nodes exist, full-duty evidence includes an independent oracle and confirmed normative interpretation, and all referenced review-map links resolve. Shared interpretation records separate source-fidelity assumptions from production conformance evidence.
+- `sgs-rules-audit --check` verifies every catalog obligation expands once, group dependencies are acyclic, overrides are known, production symbols and test nodes exist, full-duty evidence includes an independent oracle and confirmed normative interpretation, and all referenced review-map links resolve. Shared interpretation records separate versioned source-fidelity cross-checks from production conformance observations; a confirmed interpretation needs a source-level anchor and an explicit distinguishing case, and unresolved contradictions block confirmation.
 - Each entry records SHA-256 digests of its referenced production and full-duty test source files. A semantic code or test change therefore makes the checked-in report stale until it is explicitly regenerated and reviewed.

@@ -27,8 +27,8 @@ from .admission import (
     load_candidate_catalog,
 )
 
-AUDIT_POLICY_SCHEMA = "sgs.s0.obligation-audit-policy/2"
-AUDIT_REPORT_SCHEMA = "sgs.s0.obligation-audit-report/2"
+AUDIT_POLICY_SCHEMA = "sgs.s0.obligation-audit-policy/3"
+AUDIT_REPORT_SCHEMA = "sgs.s0.obligation-audit-report/3"
 BASELINE = "bahamut-2018.3-16"
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _READINESS_ORDER = (
@@ -41,6 +41,32 @@ _READINESS_ORDER = (
 _SOURCE_STATUSES = frozenset({"confirmed", "partial", "ambiguous", "not_reviewed"})
 _PRODUCTION_STATUSES = frozenset({"complete", "partial", "missing", "not_audited"})
 _INTERPRETATION_STATUSES = frozenset({"confirmed", "provisional", "ambiguous", "not_reviewed"})
+_INTERPRETATION_CROSS_CHECK_KINDS = frozenset(
+    {
+        "section_cross_reference",
+        "worked_example",
+        "independent_source",
+        "version_comparison",
+        "logical_consequence",
+    }
+)
+_INTERPRETATION_SOURCE_FIDELITY_ANCHORS = frozenset(
+    {
+        "section_cross_reference",
+        "worked_example",
+        "independent_source",
+        "version_comparison",
+    }
+)
+_INTERPRETATION_CROSS_CHECK_RESULTS = frozenset(
+    {
+        "corroborates",
+        "clarifies",
+        "version_difference_excluded",
+        "resolves_conflict",
+        "contradicts",
+    }
+)
 _REVIEW_STATUSES = frozenset(
     {
         "pass_narrow",
@@ -393,7 +419,44 @@ def _validate_review_binding(
     )
 
 
-def _validate_interpretations(policy: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+def _validate_sources(policy: Mapping[str, Any]) -> dict[str, dict[str, str]]:
+    raw = policy.get("sources")
+    if not isinstance(raw, Mapping) or not raw:
+        raise ObligationAuditError("audit policy needs a non-empty sources object")
+    validated: dict[str, dict[str, str]] = {}
+    for source_id, details in raw.items():
+        if not isinstance(source_id, str) or not source_id.strip():
+            raise ObligationAuditError("source id must be a non-empty string")
+        if not isinstance(details, Mapping):
+            raise ObligationAuditError(f"source {source_id!r} needs an object")
+        fields: dict[str, str] = {}
+        for field in ("version", "role"):
+            value = details.get(field)
+            if not isinstance(value, str) or not value.strip():
+                raise ObligationAuditError(f"source {source_id!r} needs non-empty {field}")
+            fields[field] = value
+        note = details.get("note", "")
+        if not isinstance(note, str):
+            raise ObligationAuditError(f"source {source_id!r} note must be a string")
+        fields["note"] = note
+        validated[source_id] = fields
+    baseline = policy.get("baseline")
+    selected = [
+        source_id
+        for source_id, details in validated.items()
+        if details["role"] == "selected-historical-baseline"
+    ]
+    if not isinstance(baseline, str) or selected != [baseline]:
+        raise ObligationAuditError(
+            "audit policy baseline must name the only source with role selected-historical-baseline"
+        )
+    return validated
+
+
+def _validate_interpretations(
+    policy: Mapping[str, Any],
+    sources: Mapping[str, Mapping[str, str]],
+) -> dict[str, dict[str, Any]]:
     raw = policy.get("interpretations")
     if not isinstance(raw, Mapping):
         raise ObligationAuditError("audit policy needs an interpretations object")
@@ -425,11 +488,58 @@ def _validate_interpretations(policy: Mapping[str, Any]) -> dict[str, dict[str, 
                         f"interpretation {interpretation_id!r} basis needs non-empty {field}"
                     )
                 fields[field] = value
+            if fields["source"] not in sources:
+                raise ObligationAuditError(
+                    f"interpretation {interpretation_id!r} cites unknown source "
+                    f"{fields['source']!r}"
+                )
             basis.append(fields)
+        raw_cross_checks = details.get("cross_checks", [])
+        if not isinstance(raw_cross_checks, list):
+            raise ObligationAuditError(
+                f"interpretation {interpretation_id!r} cross_checks must be a list"
+            )
+        cross_checks: list[dict[str, str]] = []
+        for item in raw_cross_checks:
+            if not isinstance(item, Mapping):
+                raise ObligationAuditError(
+                    f"interpretation {interpretation_id!r} cross_checks entries must be objects"
+                )
+            fields = {}
+            for field in ("kind", "source", "locator", "result", "detail"):
+                value = item.get(field)
+                if not isinstance(value, str) or not value.strip():
+                    raise ObligationAuditError(
+                        f"interpretation {interpretation_id!r} cross_check needs non-empty {field}"
+                    )
+                fields[field] = value
+            if fields["kind"] not in _INTERPRETATION_CROSS_CHECK_KINDS:
+                raise ObligationAuditError(
+                    f"interpretation {interpretation_id!r} has unknown cross_check kind "
+                    f"{fields['kind']!r}"
+                )
+            if fields["result"] not in _INTERPRETATION_CROSS_CHECK_RESULTS:
+                raise ObligationAuditError(
+                    f"interpretation {interpretation_id!r} has unknown cross_check result "
+                    f"{fields['result']!r}"
+                )
+            if fields["source"] not in sources:
+                raise ObligationAuditError(
+                    f"interpretation {interpretation_id!r} cross_check cites unknown source "
+                    f"{fields['source']!r}"
+                )
+            if fields["kind"] == "independent_source" and fields["source"] == policy.get(
+                "baseline"
+            ):
+                raise ObligationAuditError(
+                    f"interpretation {interpretation_id!r} independent_source cross_check "
+                    "must name a non-baseline source"
+                )
+            cross_checks.append(fields)
         list_fields: dict[str, list[str]] = {}
         for field in (
             "exceptions",
-            "cross_checks",
+            "conformance_checks",
             "open_questions",
             "competing_interpretations",
             "distinguishing_cases",
@@ -442,10 +552,29 @@ def _validate_interpretations(policy: Mapping[str, Any]) -> dict[str, dict[str, 
                     f"interpretation {interpretation_id!r} {field} must be string list"
                 )
             list_fields[field] = list(values)
+        source_fidelity_anchors = [
+            item
+            for item in cross_checks
+            if item["kind"] in _INTERPRETATION_SOURCE_FIDELITY_ANCHORS
+            and item["result"] != "contradicts"
+        ]
+        has_contradiction = any(item["result"] == "contradicts" for item in cross_checks)
         if status == "confirmed":
-            if not list_fields["cross_checks"]:
+            if has_contradiction:
                 raise ObligationAuditError(
-                    f"interpretation {interpretation_id!r} confirmed status needs cross_checks"
+                    f"interpretation {interpretation_id!r} confirmed status still has a "
+                    "contradicting cross_check"
+                )
+            if not source_fidelity_anchors:
+                raise ObligationAuditError(
+                    f"interpretation {interpretation_id!r} confirmed status needs at least one "
+                    "source-fidelity cross_check (section, example, independent source or "
+                    "version comparison); production conformance does not count"
+                )
+            if not list_fields["distinguishing_cases"]:
+                raise ObligationAuditError(
+                    f"interpretation {interpretation_id!r} confirmed status needs "
+                    "distinguishing_cases"
                 )
             if list_fields["open_questions"] or list_fields["competing_interpretations"]:
                 raise ObligationAuditError(
@@ -462,6 +591,8 @@ def _validate_interpretations(policy: Mapping[str, Any]) -> dict[str, dict[str, 
         validated[interpretation_id] = {
             "status": str(status),
             "basis": basis,
+            "cross_checks": cross_checks,
+            "source_fidelity_anchor_count": len(source_fidelity_anchors),
             **list_fields,
         }
     return validated
@@ -525,7 +656,8 @@ def build_obligation_audit_report(s0_dir: Path) -> dict[str, Any]:
         raise ObligationAuditError("unexpected obligation audit policy schema")
     if policy.get("baseline") != BASELINE:
         raise ObligationAuditError("obligation audit baseline mismatch")
-    interpretations = _validate_interpretations(policy)
+    sources = _validate_sources(policy)
+    interpretations = _validate_interpretations(policy, sources)
     catalog = load_candidate_catalog(s0_dir / "manifest")
     if catalog.status != "candidate-not-locked":
         raise ObligationAuditError("obligation audit input catalog changed status unexpectedly")
@@ -772,6 +904,7 @@ def build_obligation_audit_report(s0_dir: Path) -> dict[str, Any]:
         "policy_digest": _file_digest(policy_path),
         "review_map_digest": _file_digest(review_path),
         "scope_gaps": list(scope_gaps),
+        "sources": sources,
         "interpretations": interpretations,
         "summary": {
             "total": len(entries),
@@ -788,6 +921,35 @@ def build_obligation_audit_report(s0_dir: Path) -> dict[str, Any]:
             ),
             "interpretation_records": dict(
                 sorted(Counter(item["status"] for item in interpretations.values()).items())
+            ),
+            "interpretation_cross_check_kinds": dict(
+                sorted(
+                    Counter(
+                        item["kind"]
+                        for record in interpretations.values()
+                        for item in record["cross_checks"]
+                    ).items()
+                )
+            ),
+            "interpretation_cross_check_results": dict(
+                sorted(
+                    Counter(
+                        item["result"]
+                        for record in interpretations.values()
+                        for item in record["cross_checks"]
+                    ).items()
+                )
+            ),
+            "interpretations_with_source_fidelity_anchor": sum(
+                bool(record["source_fidelity_anchor_count"]) for record in interpretations.values()
+            ),
+            "interpretations_with_independent_source_cross_check": sum(
+                any(
+                    item["kind"] in {"independent_source", "version_comparison"}
+                    and item["result"] != "contradicts"
+                    for item in record["cross_checks"]
+                )
+                for record in interpretations.values()
             ),
             "production_complete": sum(
                 entry["production"]["status"] == "complete" for entry in entries
@@ -858,6 +1020,20 @@ def render_obligation_audit_markdown(report: Mapping[str, Any]) -> str:
         "- Shared interpretation records: "
         + ", ".join(f"`{key}={value}`" for key, value in summary["interpretation_records"].items())
         + ".",
+        "- Source-fidelity cross-check kinds: "
+        + ", ".join(
+            f"`{key}={value}`" for key, value in summary["interpretation_cross_check_kinds"].items()
+        )
+        + "; results: "
+        + ", ".join(
+            f"`{key}={value}`"
+            for key, value in summary["interpretation_cross_check_results"].items()
+        )
+        + f". {summary['interpretations_with_source_fidelity_anchor']} interpretation record(s) "
+        "carry a non-conformance fidelity anchor; "
+        f"{summary['interpretations_with_independent_source_cross_check']} include an independent "
+        "source or explicit version comparison. Production conformance observations are kept "
+        "separate and never satisfy the source-fidelity check.",
         "- Readiness counts: "
         + ", ".join(f"`{key}={value}`" for key, value in summary["readiness"].items())
         + ".",
@@ -927,18 +1103,27 @@ def render_obligation_audit_markdown(report: Mapping[str, Any]) -> str:
         if group_id in {"reference-generals", "reference-skills"}:
             note = note or "baseline roster and full reference content remain unfrozen"
         lines.append(f"| `{group_id}` | {blocked} | {note or '—'} |")
+    lines.extend(["", "## Declared source versions", ""])
+    for source_id, details in report["sources"].items():
+        note = f" — {details['note']}" if details["note"] else ""
+        lines.append(f"- `{source_id}` — {details['role']}; version {details['version']}{note}")
     lines.extend(["", "## Shared normative interpretations", ""])
     for interpretation_id, details in report["interpretations"].items():
         lines.append(f"### `{interpretation_id}` — `{details['status']}`")
         lines.append("")
         for basis in details["basis"]:
             lines.append(f"- Basis: `{basis['source']}` {basis['locator']} — {basis['claim']}")
+        for item in details["cross_checks"]:
+            lines.append(
+                f"- Source cross-check [{item['kind']}; `{item['source']}`; {item['result']}]: "
+                f"{item['locator']} — {item['detail']}"
+            )
         for label, key in (
             ("Exception", "exceptions"),
-            ("Cross-check", "cross_checks"),
             ("Open question", "open_questions"),
             ("Competing interpretation", "competing_interpretations"),
             ("Distinguishing case", "distinguishing_cases"),
+            ("Conformance observation", "conformance_checks"),
         ):
             for value in details[key]:
                 lines.append(f"- {label}: {value}")
@@ -962,7 +1147,9 @@ def render_obligation_audit_markdown(report: Mapping[str, Any]) -> str:
             "dependencies are acyclic, overrides are known, production symbols and test nodes "
             "exist, full-duty evidence includes an independent oracle and confirmed normative "
             "interpretation, and all referenced review-map links resolve. Shared interpretation "
-            "records separate source-fidelity assumptions from production conformance evidence.",
+            "records separate versioned source-fidelity cross-checks from production conformance "
+            "observations; a confirmed interpretation needs a source-level anchor and an explicit "
+            "distinguishing case, and unresolved contradictions block confirmation.",
             "- Each entry records SHA-256 digests of its referenced production and full-duty "
             "test source files. A semantic code or test change therefore makes the checked-in "
             "report stale until it is explicitly regenerated and reviewed.",
