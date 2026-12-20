@@ -34,7 +34,8 @@ class TriggerInvocation:
 
     ``instance`` set to ``None`` marks a mode or rule-level listener that is not
     tied to a skill grant. A granted listener is skipped if its grant was
-    removed before its turn in the window.
+    removed before its turn in the window. ``max_activations`` is the positive
+    per-event opportunity cap for this declaration; it defaults to one.
     """
 
     skill: SkillId
@@ -44,6 +45,7 @@ class TriggerInvocation:
     handler: TriggerHandler
     declaration_id: str = ""
     trusted_infrastructure: bool = True
+    max_activations: int = 1
 
 
 class TriggerSource(Protocol):

@@ -16,6 +16,7 @@ from sgs.rules.domain import (
     CARD_COMMITTED_EVENT,
     CARD_TARGET,
     CARD_TARGET_EVENT,
+    CARDS_MOVED,
     DAMAGE_AFTER,
     DAMAGE_BEFORE,
     PHASE_END,
@@ -104,6 +105,7 @@ from sgs.rules.sdk import (
 )
 
 __all__ = [
+    "CARDS_MOVED",
     "CARD_COMMITTED_EVENT",
     "CARD_TARGET",
     "CARD_TARGET_EVENT",

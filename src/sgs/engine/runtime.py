@@ -1333,15 +1333,23 @@ class GameRuntime:
                 )
 
         try:
-            executed: set[tuple[PlayerId, SkillId, int | None, str]] = set()
+            executed: dict[tuple[PlayerId, SkillId, int | None, str], int] = {}
+            stopped: set[tuple[PlayerId, SkillId, int | None, str]] = set()
             while True:
                 invocation = self._next_unexecuted_invocation(
                     timing,
                     event,
                     executed,
+                    stopped,
                 )
                 if invocation is None:
                     break
+                identity = (
+                    invocation.player,
+                    invocation.skill,
+                    invocation.instance,
+                    invocation.declaration_id,
+                )
                 if invocation.instance is not None and (
                     self.state.grant_of(invocation.player, invocation.instance) is None
                 ):
@@ -1355,6 +1363,7 @@ class GameRuntime:
                         trusted_infrastructure=invocation.trusted_infrastructure,
                         _origin=self._effect_origin,
                     )
+                    stopped.add(identity)
                     continue
                 invocation_parent = self.current_invocation_id
                 self._next_invocation += 1
@@ -1383,6 +1392,8 @@ class GameRuntime:
                         trusted_infrastructure=invocation.trusted_infrastructure,
                         _origin=self._effect_origin,
                     )
+                    if self._invocation_decisions.get(invocation_id) != "committed":
+                        stopped.add(identity)
             if request.during is not None:
                 # The event stays on the stack so nested responses, damage,
                 # and dying windows keep it as their parent.
@@ -1415,7 +1426,8 @@ class GameRuntime:
         self,
         timing: str,
         event: GameEvent,
-        executed: set[tuple[PlayerId, SkillId, int | None, str]],
+        executed: dict[tuple[PlayerId, SkillId, int | None, str], int],
+        stopped: set[tuple[PlayerId, SkillId, int | None, str]],
     ) -> TriggerInvocation | None:
         collected = self.triggers.collect(timing, event, self.state)
         seen: set[tuple[PlayerId, SkillId, int | None, str]] = set()
@@ -1436,15 +1448,24 @@ class GameRuntime:
                 msg = f"duplicate trigger declaration identity {key!r} in one collection"
                 raise TriggerIdentityError(msg)
             seen.add(key)
+            limit = candidate.max_activations
+            if isinstance(limit, bool) or not isinstance(limit, int):
+                msg = f"trigger {candidate.skill} has non-integer max_activations {limit!r}"
+                raise TriggerIdentityError(msg)
+            if limit <= 0:
+                continue
             owner_state = self.state.players.get(candidate.player)
             if owner_state is None or not owner_state.alive:
                 # A departed character no longer participates in subsequent
                 # settlement. Enforce this at the executor boundary so custom
                 # TriggerSources cannot reopen a dead character's opportunity.
                 continue
-            if key in executed:
+            if key in stopped:
                 continue
-            executed.add(key)
+            used = executed.get(key, 0)
+            if used >= limit:
+                continue
+            executed[key] = used + 1
             return candidate
         return None
 

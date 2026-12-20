@@ -43,6 +43,9 @@ class EventPattern[T]:
     _predicate: Callable[[BoundPlayer, T], bool] | None = field(
         default=None, repr=False, compare=False
     )
+    _activation_limit: Callable[[BoundPlayer, T], int] | None = field(
+        default=None, repr=False, compare=False
+    )
 
     def __post_init__(self) -> None:
         if not isinstance(self.timing, str) or not self.timing.strip():
@@ -51,6 +54,8 @@ class EventPattern[T]:
             raise ValueError("EventPattern needs an event decoder")
         if self._predicate is not None and not callable(self._predicate):
             raise ValueError("EventPattern predicate must be callable")
+        if self._activation_limit is not None and not callable(self._activation_limit):
+            raise ValueError("EventPattern activation limit must be callable")
 
     def where(self, predicate: Callable[[BoundPlayer, T], bool]) -> EventPattern[T]:
         """Return a narrowed pattern without changing this value or its timing."""
@@ -66,6 +71,55 @@ class EventPattern[T]:
             return bool(previous(owner, event)) and bool(predicate(owner, event))
 
         return replace(self, _predicate=both)
+
+    def up_to(self, count: Callable[[BoundPlayer, T], int]) -> EventPattern[T]:
+        """Allow up to ``count(owner, event)`` opportunities for this event.
+
+        The count is evaluated from the same read-only owner binding and typed
+        event as :meth:`where`. Zero suppresses the opportunity entirely. If
+        multiple limits are composed, the smallest upper bound applies.
+        """
+
+        if not callable(count):
+            msg = "up_to needs a callable activation limit"
+            raise ValueError(msg)
+        previous = self._activation_limit
+        if previous is None:
+            return replace(self, _activation_limit=count)
+
+        def minimum(owner: BoundPlayer, event: T) -> int:
+            return min(int(previous(owner, event)), int(count(owner, event)))
+
+        return replace(self, _activation_limit=minimum)
+
+    def activation_count(
+        self,
+        state: GameState,
+        *,
+        owner: PlayerId,
+        skill: SkillId,
+        instance: int,
+        event: GameEvent,
+    ) -> int:
+        """Evaluate eligibility and the positive per-event opportunity cap."""
+
+        if event.timing != self.timing:
+            msg = f"pattern for {self.timing!r} cannot inspect {event.timing!r}"
+            raise ValueError(msg)
+        binding = ReadOnlySkillContext(state, owner=owner, skill=skill, instance=instance)
+        if not binding.open:
+            return 0
+        typed = self._decode(event)
+        owner_view = BoundPlayer(PlayerRef(owner), binding)
+        if self._predicate is not None and not bool(self._predicate(owner_view, typed)):
+            return 0
+        if self._activation_limit is None:
+            return 1
+        value = self._activation_limit(owner_view, typed)
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            msg = f"activation limit for {self.timing!r} must be a non-negative integer"
+            raise ValueError(msg)
+        return value
 
     def matches(
         self,
@@ -84,17 +138,16 @@ class EventPattern[T]:
         is closed.
         """
 
-        if event.timing != self.timing:
-            msg = f"pattern for {self.timing!r} cannot inspect {event.timing!r}"
-            raise ValueError(msg)
-        binding = ReadOnlySkillContext(state, owner=owner, skill=skill, instance=instance)
-        if not binding.open:
-            return False
-        if self._predicate is None:
-            return True
-        typed = self._decode(event)
-        owner_view = BoundPlayer(PlayerRef(owner), binding)
-        return bool(self._predicate(owner_view, typed))
+        return (
+            self.activation_count(
+                state,
+                owner=owner,
+                skill=skill,
+                instance=instance,
+                event=event,
+            )
+            > 0
+        )
 
 
 def _decode_before(event: GameEvent) -> DamageProposal:
@@ -132,11 +185,14 @@ HEALTH_CHANGED: EventPattern[HealthChange] = EventPattern(
 CARD_TARGET_EVENT = "card.target"
 # One living target has been designated by a committed logical card use.
 CARD_TARGET: EventPattern[GameEvent] = EventPattern(CARD_TARGET_EVENT, _decode_event)
+# One completed atomic card move fact, with all physical moves in its payload.
+CARDS_MOVED: EventPattern[GameEvent] = EventPattern("cards_moved", _decode_event)
 # The per-target settlement of one committed Slash use has reached a terminal
 # outcome (including armor invalidation and ordinary settlement).
 SLASH_TARGET_EFFECT_SETTLED = "slash.target_effect_settled"
 
 __all__ = [
+    "CARDS_MOVED",
     "CARD_TARGET",
     "CARD_TARGET_EVENT",
     "DAMAGE_AFTER",

@@ -108,14 +108,17 @@ class RuleBook:
                         and state.counters.get((player.id, grant.instance, spec.counter), 0) != 0
                     ):
                         continue
-                    if spec.pattern is not None and not spec.pattern.matches(
-                        state,
-                        owner=player.id,
-                        skill=grant.skill,
-                        instance=grant.instance,
-                        event=event,
-                    ):
-                        continue
+                    max_activations = 1
+                    if spec.pattern is not None:
+                        max_activations = spec.pattern.activation_count(
+                            state,
+                            owner=player.id,
+                            skill=grant.skill,
+                            instance=grant.instance,
+                            event=event,
+                        )
+                        if max_activations <= 0:
+                            continue
                     position = positions[player.id]
                     key = (position, -spec.priority, grant.instance, str(grant.skill))
                     found.append(
@@ -131,6 +134,7 @@ class RuleBook:
                                 trusted_infrastructure=not bool(
                                     getattr(spec.handler, "__sgs_bound_author_handler__", False)
                                 ),
+                                max_activations=max_activations,
                             ),
                         )
                     )

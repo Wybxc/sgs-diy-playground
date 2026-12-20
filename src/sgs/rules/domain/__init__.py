@@ -78,6 +78,7 @@ from .errors import InvocationClosedError, RuleViolation
 from .patterns import (
     CARD_TARGET,
     CARD_TARGET_EVENT,
+    CARDS_MOVED,
     DAMAGE_AFTER,
     DAMAGE_BEFORE,
     HEALTH_CHANGED,
@@ -138,6 +139,7 @@ __all__ = [
     "BASE_ATTACK_RANGE",
     "BASE_DRAW_COUNT",
     "BASE_USE_LIMITS",
+    "CARDS_MOVED",
     "CARD_COMMITTED_EVENT",
     "CARD_TARGET",
     "CARD_TARGET_EVENT",
