@@ -1082,6 +1082,175 @@
         "tests/test_s0_reference_general_evidence.py::test_paoxiao_oracle_rejects_counterfactual_mutations"
       ],
       "oracle": "Test-local PaoxiaoObservation oracle checks real production runs: three uses of normal/fire/thunder Slash succeed in one play phase and reduce the target from health 4 to 1, the 酒 limit remains 1, an otherwise identical ungranted control rejects its second Slash under the ordinary limit, revoking 咆哮 restores rejection of the next Slash, and state invariants stay clean. Counterfactual usage count, victim health, wine-limit leak, missing control limit, stale grant and invariant mutations are rejected by the same oracle."
+    },
+    "general:std-general-12": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【趙雲】——少年將軍（標）",
+        "conditions": [
+          "The selected standard/標 Zhao Yun general is named 赵云, belongs to the Shu faction (蜀), has maximum health 4, and declares only the skill 龙胆.",
+          "The compiled general identity is standard.zhao_yun and its sole skill identity is standard.longdan; 龙胆 is not classified as a locked skill and no other version variant is merged into this definition."
+        ],
+        "exceptions": [],
+        "notes": [
+          "Independent entries in sn=125 for 界限突破, 3V3, 臺灣, 1V1, 舊 3V3 and 國-標 are separate variants and are excluded from this standard/標 obligation."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.zhao_yun:ZhaoYun",
+          "generals.zhao_yun:ZhaoYun.compile",
+          "generals.zhao_yun:LONGDAN"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_general_evidence.py::test_reference_general_metadata_and_locked_classification_match_source",
+        "tests/test_s0_reference_general_evidence.py::test_reference_general_oracle_rejects_counterfactual_mutations"
+      ],
+      "oracle": "The test-local source table independently binds the sn=125 standard/標 Zhao Yun metadata to the real extension bundle: name, Shu faction, maximum health 4, sole 龙胆 membership, stable general/skill identities and empty tag set. Faction, health, missing-skill and incorrect-lock mutations are rejected by the same table."
+    },
+    "skill:std-general-12:龙胆": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【趙雲】——少年將軍（標）龍膽；sn=117 專題四（宣告使用或打出時改變實體牌選擇標準）；sn=121 基本牌（普/火/雷杀牌名均为杀）；sn=122 借刀殺人、決鬥",
+        "conditions": [
+          "When the owner declares a formal USE of normal Slash or PLAY of an Evade, the owner may optionally change the physical-card selection standard to one 【闪】 or 【杀】 respectively. A physical Slash material may have the normal, fire or thunder face because all three share the card name 杀; conversion never changes the logical card being used or played.",
+          "Proactive conversion to normal Slash is offered only in the owner's play phase, while a consuming formal USE context such as 借刀杀人 can request an off-turn converted Slash. A converted Evade may also answer a 决斗 Slash PLAY request, and each converted material is one owned card consumed through the shared commit and settlement path.",
+          "Every successful conversion carries source_skill 龙胆 and the concrete grant instance, records a virtual card_committed event with no physical source_card and the correct use/play operation, and creates no synthetic skill InvocationRecord.",
+          "Fire/thunder Slash USE requests do not accept an Evade conversion, non-Evade/non-Slash cards are not converted, declining an optional response leaves the material untouched, and a missing or revoked grant produces no conversion."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The 龙胆 text does not carry a locked tag or create a mandatory activation. Optionality is expressed as a view-as offer alongside ordinary play; accepting and declining are both legal."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.zhao_yun:ZhaoYun.longdan",
+          "sgs.rules.sdk.general:_view_provider",
+          "sgs.rules.sdk.registry:RuleBook.virtual_cards_with_context",
+          "sgs.rules.domain.cardplay:CommitCard",
+          "sgs.rules.domain.cardrequest:request_card",
+          "sgs.rules.standard_military.usage:use_card",
+          "sgs.rules.standard_military.tricks:TrickCardRules"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_general_evidence.py::test_longdan_full_duty_production_conversions_match_source_oracle",
+        "tests/test_s0_reference_general_evidence.py::test_longdan_scope_negatives_decline_and_revocation_stay_closed",
+        "tests/test_s0_reference_general_evidence.py::test_longdan_oracle_rejects_counterfactual_mutations"
+      ],
+      "oracle": "A test-local LongdanObservation oracle independently checks six real production scenarios derived from the source wording: proactive Evade-to-normal-Slash USE, Borrow Sword forced off-turn Evade-to-Slash USE, Duel Evade-to-Slash PLAY, and normal/fire/thunder physical Slash-to-Evade PLAY responses. It validates material face, logical name, USE/PLAY operation, one owned material consumed, resulting health, virtual commit provenance, absence of a synthetic invocation and clean invariants; separate production negatives cover wrong logical face, non-eligible card, optional decline, grant revocation and out-of-phase proactive offers, while counterfactual mutations hit each oracle failure code."
+    },
+    "general:std-general-23": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=127 群勢力武將【華佗】——神醫（標）",
+        "conditions": [
+          "The selected standard/標 Hua Tuo general is named 华佗, belongs to the Qun faction (群), has maximum health 3, and declares exactly the skills 急救 and 青囊 in the source order.",
+          "The compiled identities are standard.hua_tuo, standard.jijiu and standard.qingnang; neither 急救 nor 青囊 carries the locked tag and no other printed Hua Tuo variant is merged into this definition."
+        ],
+        "exceptions": [],
+        "notes": [
+          "Independent entries in sn=127 for 界限突破, 3V3, 臺灣, 1V1 and 國-標 use different skills or scope and are excluded from the standard/標 definition."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.hua_tuo:HuaTuo",
+          "generals.hua_tuo:HuaTuo.compile",
+          "generals.hua_tuo:JIJIU",
+          "generals.hua_tuo:QINGNANG"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_general_evidence.py::test_reference_general_metadata_and_locked_classification_match_source",
+        "tests/test_s0_reference_general_evidence.py::test_reference_general_oracle_rejects_counterfactual_mutations"
+      ],
+      "oracle": "The test-local source table independently checks the real standard/標 Hua Tuo bundle for name, Qun faction, maximum health 3, exact ordered skill membership 急救/青囊, stable general and skill identities, and empty tag sets. Missing-skill, wrong-health and incorrect-lock mutations are rejected by the same oracle."
+    },
+    "skill:std-general-23:急救": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=127 群勢力武將【華佗】——神醫（標）急救；sn=117 專題四（宣告使用時改變實體牌選擇標準）；sn=127 標準標記（你的一張紅色牌）",
+        "conditions": [
+          "Outside the owner's own turn, when the owner declares a formal USE of Peach, the owner may optionally change the physical-card selection standard to one red card they own. The standard/標 wording does not restrict that red card to the hand, so red hand and equipment materials are eligible.",
+          "Actual production dying rescues using a red hand card for self and a red equipment card for another living role recover one health, consume the red material, preserve the virtual Peach source skill 急救 and grant instance, and create no synthetic skill InvocationRecord.",
+          "Conversion is unavailable during the owner's own turn, for PLAY requests, or for a different logical card. Black cards and physical Peach are not emitted as 急救 conversions; declining the optional conversion leaves the material untouched, and a missing or revoked grant closes the conversion."
+        ],
+        "exceptions": [],
+        "notes": [
+          "An ordinary physical Peach remains a separate physical option rather than a redundant 急救 conversion of itself. The source wording uses 你的一张红色牌, unlike 傾國's explicit black-hand limitation."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.hua_tuo:HuaTuo.jijiu",
+          "sgs.rules.sdk.general:_view_provider",
+          "sgs.rules.sdk.registry:RuleBook.virtual_cards_with_context",
+          "sgs.rules.domain.cardplay:CommitCard",
+          "sgs.rules.domain.cardrequest:request_card",
+          "sgs.rules.standard_military.dying:resolve_basic_dying",
+          "sgs.rules.standard_military.usage:use_card"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_general_evidence.py::test_jijiu_full_duty_dying_rescues_match_source_oracle",
+        "tests/test_s0_reference_general_evidence.py::test_jijiu_scope_negatives_decline_and_revocation_stay_closed",
+        "tests/test_s0_reference_general_evidence.py::test_jijiu_oracle_rejects_counterfactual_mutations"
+      ],
+      "oracle": "A test-local JijiuObservation oracle checks production dying settlement for self-rescue with a red hand card and other-role rescue with red equipment: rescuer/victim identity, one red owned material consumed, one-health recovery, virtual USE attribution to 急救, virtual card_committed trace without synthetic invocation, and clean invariants. Separate production negatives cover own-turn use, black/physical-Peach/other-card filtering, PLAY exclusion, optional decline and revoked grants; counterfactual mutations exercise each oracle code."
+    },
+    "skill:std-general-23:青囊": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=127 群勢力武將【華佗】——神醫（標）青囊（出牌階段限一次，棄置一張手牌並選擇一名已受傷角色回復1點體力）；sn=115 出牌階段限一次的具體階段定義",
+        "conditions": [
+          "In the owner's entered play phase, while the owner is living with positive health, holds at least one hand card and at least one living role is wounded, the owner may optionally activate 青囊. The offer is read-only and creates no invocation or cost before commitment.",
+          "A committed activation is limited once per concrete play phase instance, not once per turn: the charge suppresses a second offer in the same phase, resets when a new phase instance is entered, and a repeated same-turn play phase restores the option.",
+          "The accepted activation requires discarding exactly one selected hand card, then choosing one living wounded role and recovering exactly one health without healing another wounded role. The selected card is actually removed and attributed to the committed invocation; multi-target choice is recorded as a decision inside that invocation, while a sole legal target executes without an extra target decision.",
+          "The committed, started and completed InvocationRecords are attributable and the healing event carries source skill 青囊; a target that ceases to satisfy the local prerequisite before commit is rejected with no cost or counter charge, and dying, zero-hand, no-wounded, dead-target or revoked-grant states provide no offer."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The selected baseline explicitly defines 出牌阶段限一次 as once in each concrete play phase and gives the example that Hua Tuo cannot activate 青囊 while dying during the play phase. The production framework therefore exposes OncePerPhase separately from OncePerTurn."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.hua_tuo:HuaTuo.qingnang",
+          "sgs.rules.sdk.general:_active_spec",
+          "sgs.rules.sdk.general:_usage_limit",
+          "sgs.engine.runtime:GameRuntime.set_phase_context",
+          "sgs.engine.runtime:GameRuntime.committed_invocation",
+          "sgs.rules.standard_military.actions:execute_play_action",
+          "sgs.rules.standard_military.actions:generate_play_actions"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_general_evidence.py::test_qingnang_full_duty_phase_scope_cost_and_recovery_match_source_oracle",
+        "tests/test_s0_reference_general_evidence.py::test_qingnang_availability_negatives_and_precommit_revalidation_stay_closed",
+        "tests/test_s0_reference_general_evidence.py::test_qingnang_oracle_rejects_counterfactual_mutations",
+        "tests/test_phase_usage_limits.py::test_once_per_phase_active_resets_for_a_repeated_phase_in_the_same_turn",
+        "tests/test_standard_military_huatuo_qingnang_rules.py::test_qingnang_single_wounded_target_executes_without_a_target_decision",
+        "tests/test_standard_military_huatuo_qingnang_rules.py::test_qingnang_resets_in_a_new_same_turn_play_phase_but_not_while_dying"
+      ],
+      "oracle": "A test-local QingnangObservation oracle checks a real two-wounded production activation: offer purity, committed/started/completed invocation records, pre-commit cost attribution, one exact hand discard, selected wounded target recovery by one without collateral healing, attributed state/heal events and source skill, one phase charge with same-phase suppression, reset in a repeated same-turn play phase, and clean invariants. Independent production negatives cover healthy/no-hand/dead/revoked availability, no offer at zero health, and stale target rejection without state or counter mutation; counterfactual mutations exercise every oracle code."
     }
   }
 }

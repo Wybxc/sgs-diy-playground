@@ -25,6 +25,8 @@ S0 = ROOT / "rulesets" / "standard-military" / "s0"
 READY_IDS = {
     "general:std-general-09",
     "general:std-general-10",
+    "general:std-general-12",
+    "general:std-general-23",
     "mode:eight-player:initial-setup",
     "mode:eight-player:identity-visibility",
     "mode:eight-player:lord-health",
@@ -32,6 +34,9 @@ READY_IDS = {
     "mode:eight-player:terminal-victory",
     "skill:std-general-09:武圣",
     "skill:std-general-10:咆哮",
+    "skill:std-general-12:龙胆",
+    "skill:std-general-23:急救",
+    "skill:std-general-23:青囊",
     "timing:attribute-and-linked-chain",
     "timing:draw-and-deck-recycle",
 }
@@ -138,6 +143,11 @@ def test_reference_general_evidence_binds_root_package_sources() -> None:
         ("skill:std-general-09:武圣", "generals/guan_yu.py"),
         ("general:std-general-10", "generals/zhang_fei.py"),
         ("skill:std-general-10:咆哮", "generals/zhang_fei.py"),
+        ("general:std-general-12", "generals/zhao_yun.py"),
+        ("skill:std-general-12:龙胆", "generals/zhao_yun.py"),
+        ("general:std-general-23", "generals/hua_tuo.py"),
+        ("skill:std-general-23:急救", "generals/hua_tuo.py"),
+        ("skill:std-general-23:青囊", "generals/hua_tuo.py"),
     ):
         entry = by_id[obligation_id]
         assert entry["readiness"] == "ready_for_freeze"

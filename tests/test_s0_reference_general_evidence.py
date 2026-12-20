@@ -1,25 +1,29 @@
-"""Full-duty evidence for standard/標 Guan Yu and Zhang Fei obligations.
+"""Full-duty evidence for standard/標 reference general obligations.
 
 The source table and observation oracles below are derived from
-bahamut-2018.3-16 sn=125 (the labeled 標 entries) without importing expected
-values from the production general classes. They bind real package
-compilation, card-use/response settlement and usage-limit queries while
-rejecting counterfactual mutations.
+bahamut-2018.3-16 sn=125/sn=127 (the labeled 標 entries) and sn=115/sn=117/
+sn=121 without importing expected values from the production general classes.
+They bind real package compilation, card-use/response settlement, dying rescue,
+active parameters and usage-limit queries while rejecting counterfactual
+mutations.
 """
 
 from __future__ import annotations
 
 from collections import defaultdict, deque
 from dataclasses import dataclass, replace
+from typing import Any
 
 import pytest
 
 from generals.guan_yu import WUSHENG, GuanYu
+from generals.hua_tuo import JIJIU, QINGNANG, HuaTuo
 from generals.zhang_fei import PAOXIAO, ZhangFei
+from generals.zhao_yun import LONGDAN, ZhaoYun
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
-from sgs.contracts.trace import EventRecord, InvocationRecord
+from sgs.contracts.trace import DecisionRecord, EventRecord, InvocationRecord, StateRecord
 from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
@@ -29,14 +33,26 @@ from sgs.rules.domain import (
     CardRequest,
     LogicalCard,
     RuleContext,
+    RuleViolation,
     is_red,
 )
 from sgs.rules.domain.cardrequest import request_card
 from sgs.rules.domain.responsequery import ResponsePurpose
-from sgs.rules.sdk import ContentRegistry, ExtensionPackage, RuleBook, SkillTag
+from sgs.rules.sdk import (
+    ONCE_PER_PHASE_COUNTER,
+    ContentRegistry,
+    ExtensionPackage,
+    RuleBook,
+    SkillTag,
+)
 from sgs.rules.standard_military import build_target_deck
-from sgs.rules.standard_military.actions import generate_play_actions
+from sgs.rules.standard_military.actions import (
+    UseActive,
+    execute_play_action,
+    generate_play_actions,
+)
 from sgs.rules.standard_military.basic import (
+    EVADE,
     FIRE_SLASH,
     PEACH,
     SLASH,
@@ -90,6 +106,7 @@ def _runtime(
     seats: tuple[int, ...] = (1, 2),
     book: RuleBook | None = None,
     seed: int = 43,
+    policy: ScriptedPolicy | None = None,
 ) -> tuple[GameRuntime, MemoryRecorder, dict[int, tuple[CardId, ...]]]:
     cards = build_target_deck()
     available: dict[str, deque[CardId]] = defaultdict(deque)
@@ -116,7 +133,7 @@ def _runtime(
     for raw_player, held in hand_ids.items():
         state.place_new_cards(held, ZoneRef(ZoneKind.HAND, PlayerId(raw_player)))
     recorder = MemoryRecorder()
-    policy = ScriptedPolicy(_accept_first)
+    selected_policy = ScriptedPolicy(_accept_first) if policy is None else policy
     rules = RuleBook(ContentRegistry().resolve()) if book is None else book
     runtime = GameRuntime(
         game_id="s0-reference-general-evidence",
@@ -129,7 +146,7 @@ def _runtime(
             lambda who: state.players[who].alive,
         ),
         triggers=rules,
-        decision_oracle=PolicyDecisionOracle({player.id: policy for player in players}),
+        decision_oracle=PolicyDecisionOracle({player.id: selected_policy for player in players}),
         chance_oracle=SeededChanceOracle(seed),
         recorder=recorder,
         observer=build_observation,
@@ -167,6 +184,13 @@ SOURCE_GENERALS: dict[str, GeneralSourceFact] = {
         4,
         (("咆哮", frozenset({SkillTag.LOCKED})),),
     ),
+    "赵云": GeneralSourceFact("赵云", "蜀", 4, (("龙胆", frozenset()),)),
+    "华佗": GeneralSourceFact(
+        "华佗",
+        "群",
+        3,
+        (("急救", frozenset()), ("青囊", frozenset())),
+    ),
 }
 
 
@@ -189,13 +213,13 @@ def test_reference_general_metadata_and_locked_classification_match_source() -> 
     package = ExtensionPackage.from_generals(
         name="test.s0-reference-general-metadata",
         version="1",
-        generals=(GuanYu, ZhangFei),
+        generals=(GuanYu, ZhangFei, ZhaoYun, HuaTuo),
     )
     registry.install(package, digest="9" * 64)
     bundle = registry.resolve()
 
     facts: list[GeneralSourceFact] = []
-    for name in ("关羽", "张飞"):
+    for name in ("关羽", "张飞", "赵云", "华佗"):
         definition = bundle.general(name)
         facts.append(
             GeneralSourceFact(
@@ -208,12 +232,21 @@ def test_reference_general_metadata_and_locked_classification_match_source() -> 
                 ),
             )
         )
-    assert facts == [SOURCE_GENERALS["关羽"], SOURCE_GENERALS["张飞"]]
+    assert facts == [
+        SOURCE_GENERALS["关羽"],
+        SOURCE_GENERALS["张飞"],
+        SOURCE_GENERALS["赵云"],
+        SOURCE_GENERALS["华佗"],
+    ]
     assert all(_general_violations(fact) == set() for fact in facts)
     assert bundle.general("关羽").id == "standard.guan_yu"
     assert bundle.general("张飞").id == "standard.zhang_fei"
+    assert bundle.general("赵云").id == "standard.zhao_yun"
+    assert bundle.general("华佗").id == "standard.hua_tuo"
     assert bundle.general("关羽").skills == (WUSHENG,)
     assert bundle.general("张飞").skills == (PAOXIAO,)
+    assert bundle.general("赵云").skills == (LONGDAN,)
+    assert bundle.general("华佗").skills == (JIJIU, QINGNANG)
 
 
 def test_reference_general_oracle_rejects_counterfactual_mutations() -> None:
@@ -221,6 +254,8 @@ def test_reference_general_oracle_rejects_counterfactual_mutations() -> None:
         assert _general_violations(fact) == set()
     zhang_fei = SOURCE_GENERALS["张飞"]
     guan_yu = SOURCE_GENERALS["关羽"]
+    zhao_yun = SOURCE_GENERALS["赵云"]
+    hua_tuo = SOURCE_GENERALS["华佗"]
     cases = [
         (replace(zhang_fei, faction="魏"), "G1_FACTION"),
         (replace(zhang_fei, max_health=3), "G2_MAX_HEALTH"),
@@ -230,6 +265,15 @@ def test_reference_general_oracle_rejects_counterfactual_mutations() -> None:
             replace(guan_yu, skills=(("武圣", frozenset({SkillTag.LOCKED})),)),
             "G3_SKILL_MEMBERSHIP_OR_LOCKED_TAG",
         ),
+        (
+            replace(zhao_yun, skills=(("龙胆", frozenset({SkillTag.LOCKED})),)),
+            "G3_SKILL_MEMBERSHIP_OR_LOCKED_TAG",
+        ),
+        (
+            replace(hua_tuo, skills=(("急救", frozenset()),)),
+            "G3_SKILL_MEMBERSHIP_OR_LOCKED_TAG",
+        ),
+        (replace(hua_tuo, max_health=4), "G2_MAX_HEALTH"),
     ]
     for mutated, code in cases:
         assert code in _general_violations(mutated)
@@ -659,3 +703,978 @@ def test_paoxiao_oracle_rejects_counterfactual_mutations() -> None:
     ]
     for mutated, code in cases:
         assert code in _paoxiao_violations(mutated)
+
+
+def _decline_optional(
+    _observation: Observation,
+    _request: DecisionRequest,
+    choice: ChoiceView,
+) -> Selection:
+    if choice.kind == "optional":
+        return Selection("none")
+    return first_option(choice)
+
+
+@dataclass(frozen=True, slots=True)
+class LongdanObservation:
+    scenario: str
+    source_skill: SkillId | None
+    source_instance: int | None
+    virtual: bool
+    material_name: str
+    logical_name: str
+    operation: CardOperation
+    material_count: int
+    material_owned_before: bool
+    material_consumed: bool
+    affected_health_after: int
+    trace_source_skill: SkillId | None
+    trace_virtual: bool
+    trace_source_card_none: bool
+    trace_operation: str | None
+    has_longdan_invocation: bool
+    invariants_clean: bool
+
+
+_EXPECTED_LONGDAN_SCENARIOS = {
+    "proactive_evade_as_normal_slash": ("闪", "杀", CardOperation.USE, 3),
+    "forced_off_turn_evade_as_normal_slash": ("闪", "杀", CardOperation.USE, 3),
+    "duel_evade_as_slash_play": ("闪", "杀", CardOperation.PLAY, 3),
+    "respond_normal_slash_as_evade": ("杀", "闪", CardOperation.PLAY, 4),
+    "respond_fire_slash_as_evade": ("火杀", "闪", CardOperation.PLAY, 4),
+    "respond_thunder_slash_as_evade": ("雷杀", "闪", CardOperation.PLAY, 4),
+}
+
+
+def _longdan_violations(observation: LongdanObservation) -> set[str]:
+    violations: set[str] = set()
+    expected = _EXPECTED_LONGDAN_SCENARIOS.get(observation.scenario)
+    if expected is None:
+        violations.add("L0_SCENARIO")
+    if (
+        observation.source_skill is not LONGDAN
+        or observation.source_instance != 1
+        or not observation.virtual
+    ):
+        violations.add("L1_PROVENANCE")
+    if expected is not None:
+        material_name, logical_name, operation, health_after = expected
+        if (
+            observation.material_name != material_name
+            or observation.logical_name != logical_name
+            or observation.operation is not operation
+        ):
+            violations.add("L2_SOURCE_FACE_OR_OPERATION")
+        if observation.affected_health_after != health_after:
+            violations.add("L4_EFFECT_HEALTH")
+    if (
+        observation.material_count != 1
+        or not observation.material_owned_before
+        or not observation.material_consumed
+    ):
+        violations.add("L3_SINGLE_OWNED_MATERIAL")
+    expected_operation = None if expected is None else expected[2].value
+    if (
+        observation.trace_source_skill is not LONGDAN
+        or not observation.trace_virtual
+        or not observation.trace_source_card_none
+        or observation.trace_operation != expected_operation
+    ):
+        violations.add("L5_COMMIT_TRACE")
+    if observation.has_longdan_invocation:
+        violations.add("L6_NO_SYNTHETIC_USE")
+    if not observation.invariants_clean:
+        violations.add("L7_INVARIANTS")
+    return violations
+
+
+def _longdan_observation(
+    *,
+    scenario: str,
+    logical: LogicalCard,
+    material_owned_before: bool,
+    affected_health_after: int,
+    recorder: MemoryRecorder,
+    state: GameState,
+) -> LongdanObservation:
+    events = [
+        record
+        for record in recorder.records
+        if isinstance(record, EventRecord)
+        and record.timing == "card_committed"
+        and record.source_skill == LONGDAN
+    ]
+    event = events[0] if len(events) == 1 else None
+    material = logical.materials[0]
+    return LongdanObservation(
+        scenario=scenario,
+        source_skill=logical.source_skill,
+        source_instance=logical.source_instance,
+        virtual=logical.virtual,
+        material_name=state.cards[material].name,
+        logical_name=logical.name,
+        operation=logical.operation,
+        material_count=len(logical.materials),
+        material_owned_before=material_owned_before,
+        material_consumed=material in state.cards_in(DISCARD),
+        affected_health_after=affected_health_after,
+        trace_source_skill=None if event is None else event.source_skill,
+        trace_virtual=False if event is None else bool(event.payload.get("virtual")),
+        trace_source_card_none=event is not None and event.source_card is None,
+        trace_operation=None if event is None else event.payload.get("operation"),
+        has_longdan_invocation=any(
+            isinstance(record, InvocationRecord) and record.skill == LONGDAN
+            for record in recorder.records
+        ),
+        invariants_clean=state.invariant_violations() == [],
+    )
+
+
+def _longdan_production_observations() -> list[LongdanObservation]:
+    observations: list[LongdanObservation] = []
+    book = _book(ZhaoYun)
+
+    runtime, recorder, ids = _runtime(
+        {1: (EVADE,), 2: ()},
+        book=book,
+    )
+    state = runtime.state
+    _grant(state, P1, LONGDAN)
+    material = ids[1][0]
+    enter_play(runtime, 1, 20)
+    rules = BasicCardRules(runtime)
+    offers = [
+        action
+        for action in generate_play_actions(rules, P1).iter_actions()
+        if isinstance(action, UseCardRequest)
+        and action.source_skill == LONGDAN
+        and action.name == SLASH
+    ]
+    assert len(offers) == 1 and offers[0].materials == (material,)
+    owned_before = material in state.hand(P1)
+    assert owned_before
+    assert not [
+        record for record in recorder.records if isinstance(record, (EventRecord, InvocationRecord))
+    ]
+    execution = drive(runtime, use_card(rules, offers[0]))
+    assert execution.outcome.status is BasicUseStatus.DAMAGED
+    observations.append(
+        _longdan_observation(
+            scenario="proactive_evade_as_normal_slash",
+            logical=execution.committed.logical,
+            material_owned_before=owned_before,
+            affected_health_after=state.players[P2].health,
+            recorder=recorder,
+            state=state,
+        )
+    )
+
+    runtime, recorder, ids = _runtime(
+        {1: (BORROW_SWORD,), 2: (EVADE,), 3: ()},
+        seats=(1, 2, 3),
+        book=book,
+    )
+    state = runtime.state
+    _grant(state, P2, LONGDAN)
+    _move_equipment(runtime, P2, "青釭剑")
+    material = ids[2][0]
+    owned_before = material in state.hand(P2)
+    enter_play(runtime, 1, 21)
+    forced = drive(
+        runtime,
+        TrickCardRules(runtime).use_borrow_sword(P1, ids[1][0], P2, P3),
+    )
+    assert forced.slash is not None
+    observations.append(
+        _longdan_observation(
+            scenario="forced_off_turn_evade_as_normal_slash",
+            logical=forced.slash.committed.logical,
+            material_owned_before=owned_before,
+            affected_health_after=state.players[P3].health,
+            recorder=recorder,
+            state=state,
+        )
+    )
+
+    runtime, recorder, ids = _runtime(
+        {1: (DUEL,), 2: (EVADE,)},
+        book=book,
+    )
+    state = runtime.state
+    _grant(state, P2, LONGDAN)
+    material = ids[2][0]
+    owned_before = material in state.hand(P2)
+    enter_play(runtime, 1, 22)
+    duel = drive(runtime, TrickCardRules(runtime).use_duel(P1, ids[1][0], P2))
+    assert duel.status is TrickUseStatus.DAMAGED and len(duel.duel_slashes) == 1
+    observations.append(
+        _longdan_observation(
+            scenario="duel_evade_as_slash_play",
+            logical=duel.duel_slashes[0].use.logical,
+            material_owned_before=owned_before,
+            affected_health_after=state.players[P1].health,
+            recorder=recorder,
+            state=state,
+        )
+    )
+
+    for turn, scenario, face in (
+        (23, "respond_normal_slash_as_evade", SLASH),
+        (24, "respond_fire_slash_as_evade", FIRE_SLASH),
+        (25, "respond_thunder_slash_as_evade", THUNDER_SLASH),
+    ):
+        runtime, recorder, ids = _runtime(
+            {1: (SLASH,), 2: (face,)},
+            book=book,
+        )
+        state = runtime.state
+        _grant(state, P2, LONGDAN)
+        material = ids[2][0]
+        owned_before = material in state.hand(P2)
+        enter_play(runtime, 1, turn)
+        outcome = drive(runtime, BasicCardRules(runtime).use_slash(P1, ids[1][0], P2))
+        assert outcome.status is BasicUseStatus.EVADED and outcome.response is not None
+        observations.append(
+            _longdan_observation(
+                scenario=scenario,
+                logical=outcome.response.logical,
+                material_owned_before=owned_before,
+                affected_health_after=state.players[P2].health,
+                recorder=recorder,
+                state=state,
+            )
+        )
+    return observations
+
+
+def test_longdan_full_duty_production_conversions_match_source_oracle() -> None:
+    observations = _longdan_production_observations()
+
+    assert len(observations) == 6
+    assert all(_longdan_violations(observation) == set() for observation in observations)
+
+
+def test_longdan_scope_negatives_decline_and_revocation_stay_closed() -> None:
+    book = _book(ZhaoYun)
+    runtime, recorder, ids = _runtime(
+        {1: (EVADE,), 2: ()},
+        book=book,
+    )
+    state = runtime.state
+    _grant(state, P1, LONGDAN)
+    material = ids[1][0]
+    assert book.virtual_cards(state, P1, "play") == ()
+    enter_play(runtime, 1, 26)
+    offers = book.virtual_cards(state, P1, "play")
+    assert [
+        (offer.name, offer.materials, offer.source_skill, offer.source_instance) for offer in offers
+    ] == [(SLASH, (material,), LONGDAN, 1)]
+    assert state.hand(P1) == (material,)
+    assert not [
+        record for record in recorder.records if isinstance(record, (EventRecord, InvocationRecord))
+    ]
+    wrong_face = CardRequest(
+        player=P1,
+        names=frozenset({FIRE_SLASH}),
+        operation=CardOperation.USE,
+        prompt="是否使用一张【火杀】？",
+        options_prompt="请选择要使用的【火杀】",
+        label_prefix="使用",
+        reason="test.longdan-fire-face",
+        purpose=ResponsePurpose.SLASH_USE,
+    )
+    assert drive(runtime, request_card(RuleContext.wrap(runtime), wrong_face)) is None
+    assert state.hand(P1) == (material,)
+
+    peach_runtime, _peach_recorder, _peach_ids = _runtime(
+        {1: (PEACH,), 2: ()},
+        book=book,
+    )
+    _grant(peach_runtime.state, P1, LONGDAN)
+    enter_play(peach_runtime, 1, 27)
+    assert book.virtual_cards(peach_runtime.state, P1, "play") == ()
+
+    declined_runtime, declined_recorder, declined_ids = _runtime(
+        {1: (SLASH,), 2: ()},
+        book=book,
+        policy=ScriptedPolicy(_decline_optional),
+    )
+    _grant(declined_runtime.state, P1, LONGDAN)
+    enter_play(declined_runtime, 1, 28)
+    response_request = CardRequest(
+        player=P1,
+        names=frozenset({EVADE}),
+        operation=CardOperation.PLAY,
+        prompt="是否打出一张【闪】？",
+        options_prompt="请选择要打出的【闪】",
+        label_prefix="打出",
+        reason="test.longdan-decline",
+        purpose=ResponsePurpose.OTHER,
+    )
+    assert (
+        drive(
+            declined_runtime,
+            request_card(RuleContext.wrap(declined_runtime), response_request),
+        )
+        is None
+    )
+    assert declined_runtime.state.hand(P1) == (declined_ids[1][0],)
+    assert not [
+        record
+        for record in declined_recorder.records
+        if isinstance(record, (EventRecord, InvocationRecord))
+    ]
+
+    revoked_runtime, revoked_recorder, revoked_ids = _runtime(
+        {1: (DUEL,), 2: (EVADE,)},
+        book=book,
+    )
+    revoked_state = revoked_runtime.state
+    instance = _grant(revoked_state, P2, LONGDAN)
+    revoked_runtime.revoke_skill(P2, instance, reason="test: lose 龙胆")
+    enter_play(revoked_runtime, 1, 29)
+    revoked = drive(
+        revoked_runtime,
+        TrickCardRules(revoked_runtime).use_duel(P1, revoked_ids[1][0], P2),
+    )
+    assert revoked.status is TrickUseStatus.DAMAGED and revoked.duel_slashes == ()
+    assert revoked_state.hand(P2) == (revoked_ids[2][0],)
+    assert not [
+        record
+        for record in revoked_recorder.records
+        if isinstance(record, EventRecord) and record.source_skill == LONGDAN
+    ]
+
+
+def test_longdan_oracle_rejects_counterfactual_mutations() -> None:
+    valid = LongdanObservation(
+        scenario="forced_off_turn_evade_as_normal_slash",
+        source_skill=LONGDAN,
+        source_instance=1,
+        virtual=True,
+        material_name="闪",
+        logical_name=SLASH,
+        operation=CardOperation.USE,
+        material_count=1,
+        material_owned_before=True,
+        material_consumed=True,
+        affected_health_after=3,
+        trace_source_skill=LONGDAN,
+        trace_virtual=True,
+        trace_source_card_none=True,
+        trace_operation="use",
+        has_longdan_invocation=False,
+        invariants_clean=True,
+    )
+    assert _longdan_violations(valid) == set()
+    cases = [
+        (replace(valid, scenario="unknown"), "L0_SCENARIO"),
+        (replace(valid, source_skill=WUSHENG), "L1_PROVENANCE"),
+        (replace(valid, virtual=False), "L1_PROVENANCE"),
+        (replace(valid, logical_name=FIRE_SLASH), "L2_SOURCE_FACE_OR_OPERATION"),
+        (replace(valid, operation=CardOperation.PLAY), "L2_SOURCE_FACE_OR_OPERATION"),
+        (replace(valid, material_count=2), "L3_SINGLE_OWNED_MATERIAL"),
+        (replace(valid, material_consumed=False), "L3_SINGLE_OWNED_MATERIAL"),
+        (replace(valid, affected_health_after=4), "L4_EFFECT_HEALTH"),
+        (replace(valid, trace_source_skill=WUSHENG), "L5_COMMIT_TRACE"),
+        (replace(valid, trace_virtual=False), "L5_COMMIT_TRACE"),
+        (replace(valid, trace_source_card_none=False), "L5_COMMIT_TRACE"),
+        (replace(valid, trace_operation="play"), "L5_COMMIT_TRACE"),
+        (replace(valid, has_longdan_invocation=True), "L6_NO_SYNTHETIC_USE"),
+        (replace(valid, invariants_clean=False), "L7_INVARIANTS"),
+    ]
+    for mutated, code in cases:
+        assert code in _longdan_violations(mutated)
+
+
+JIJIU_RED_CARD = "无中生有"
+
+
+@dataclass(frozen=True, slots=True)
+class JijiuObservation:
+    scenario: str
+    rescuer: PlayerId
+    victim: PlayerId
+    source_skill: SkillId | None
+    source_instance: int | None
+    virtual: bool
+    material_name: str
+    material_red: bool
+    material_owned_before: bool
+    material_consumed: bool
+    rescued: bool
+    victim_alive: bool
+    victim_health_after: int
+    trace_source_skill: SkillId | None
+    trace_virtual: bool
+    trace_source_card_none: bool
+    trace_operation: str | None
+    has_jijiu_invocation: bool
+    invariants_clean: bool
+
+
+_EXPECTED_JIJIU_SCENARIOS = {
+    "self_rescue_with_red_hand": (P1, P1, JIJIU_RED_CARD, 1),
+    "rescue_other_with_red_equipment": (P1, P3, "赤兔", 1),
+}
+
+
+def _jijiu_violations(observation: JijiuObservation) -> set[str]:
+    violations: set[str] = set()
+    expected = _EXPECTED_JIJIU_SCENARIOS.get(observation.scenario)
+    if expected is None:
+        violations.add("J0_SCENARIO")
+    if (
+        observation.source_skill is not JIJIU
+        or observation.source_instance != 1
+        or not observation.virtual
+    ):
+        violations.add("J1_PROVENANCE")
+    if expected is not None:
+        rescuer, victim, material_name, health_after = expected
+        if observation.rescuer != rescuer or observation.victim != victim:
+            violations.add("J2_RESCUER_OR_VICTIM")
+        if observation.material_name != material_name or not observation.material_red:
+            violations.add("J3_RED_MATERIAL")
+        if observation.victim_health_after != health_after:
+            violations.add("J4_RECOVERY")
+    if (
+        not observation.material_owned_before
+        or not observation.material_consumed
+        or not observation.rescued
+        or not observation.victim_alive
+    ):
+        violations.add("J5_OUTCOME_OR_CONSERVATION")
+    if (
+        observation.trace_source_skill is not JIJIU
+        or not observation.trace_virtual
+        or not observation.trace_source_card_none
+        or observation.trace_operation != CardOperation.USE.value
+    ):
+        violations.add("J6_COMMIT_TRACE")
+    if observation.has_jijiu_invocation:
+        violations.add("J7_NO_SYNTHETIC_USE")
+    if not observation.invariants_clean:
+        violations.add("J8_INVARIANTS")
+    return violations
+
+
+def _jijiu_observation(
+    *,
+    scenario: str,
+    rescue: Any,
+    victim: PlayerId,
+    material: CardId,
+    material_red: bool,
+    material_owned_before: bool,
+    recorder: MemoryRecorder,
+    state: GameState,
+) -> JijiuObservation:
+    events = [
+        record
+        for record in recorder.records
+        if isinstance(record, EventRecord)
+        and record.timing == "card_committed"
+        and record.source_skill == JIJIU
+    ]
+    event = events[0] if len(events) == 1 else None
+    logical = rescue.use.logical
+    return JijiuObservation(
+        scenario=scenario,
+        rescuer=rescue.rescuer,
+        victim=victim,
+        source_skill=logical.source_skill,
+        source_instance=logical.source_instance,
+        virtual=logical.virtual,
+        material_name=state.cards[material].name,
+        material_red=material_red,
+        material_owned_before=material_owned_before,
+        material_consumed=material in state.cards_in(DISCARD),
+        rescued=True,
+        victim_alive=state.players[victim].alive,
+        victim_health_after=state.players[victim].health,
+        trace_source_skill=None if event is None else event.source_skill,
+        trace_virtual=False if event is None else bool(event.payload.get("virtual")),
+        trace_source_card_none=event is not None and event.source_card is None,
+        trace_operation=None if event is None else event.payload.get("operation"),
+        has_jijiu_invocation=any(
+            isinstance(record, InvocationRecord) and record.skill == JIJIU
+            for record in recorder.records
+        ),
+        invariants_clean=state.invariant_violations() == [],
+    )
+
+
+def _jijiu_production_observations() -> list[JijiuObservation]:
+    observations: list[JijiuObservation] = []
+    book = _book(HuaTuo)
+
+    runtime, recorder, ids = _runtime(
+        {1: (JIJIU_RED_CARD,), 2: (SLASH,)},
+        book=book,
+    )
+    state = runtime.state
+    _grant(state, P1, JIJIU)
+    material = ids[1][0]
+    material_red, owned_before = _material_observation(state, P1, material)
+    state.players[P1].health = 1
+    enter_play(runtime, 2, 50)
+    self_hit = drive(runtime, BasicCardRules(runtime).use_slash(P2, ids[2][0], P1))
+    assert self_hit.status is BasicUseStatus.DAMAGED and self_hit.damage is not None
+    self_dying = self_hit.damage.dying
+    assert self_dying is not None and self_dying.rescued and len(self_dying.rescues) == 1
+    observations.append(
+        _jijiu_observation(
+            scenario="self_rescue_with_red_hand",
+            rescue=self_dying.rescues[0],
+            victim=self_dying.target,
+            material=material,
+            material_red=material_red,
+            material_owned_before=owned_before,
+            recorder=recorder,
+            state=state,
+        )
+    )
+
+    runtime, recorder, ids = _runtime(
+        {1: (), 2: (SLASH,), 3: ()},
+        seats=(1, 2, 3),
+        book=book,
+    )
+    state = runtime.state
+    _grant(state, P1, JIJIU)
+    material = _move_equipment(runtime, P1, "赤兔")
+    material_red, owned_before = _material_observation(state, P1, material)
+    state.players[P3].health = 1
+    enter_play(runtime, 2, 51)
+    other_hit = drive(runtime, BasicCardRules(runtime).use_slash(P2, ids[2][0], P3))
+    assert other_hit.status is BasicUseStatus.DAMAGED and other_hit.damage is not None
+    other_dying = other_hit.damage.dying
+    assert other_dying is not None and other_dying.rescued and len(other_dying.rescues) == 1
+    observations.append(
+        _jijiu_observation(
+            scenario="rescue_other_with_red_equipment",
+            rescue=other_dying.rescues[0],
+            victim=other_dying.target,
+            material=material,
+            material_red=material_red,
+            material_owned_before=owned_before,
+            recorder=recorder,
+            state=state,
+        )
+    )
+    return observations
+
+
+def test_jijiu_full_duty_dying_rescues_match_source_oracle() -> None:
+    observations = _jijiu_production_observations()
+
+    assert len(observations) == 2
+    assert all(_jijiu_violations(observation) == set() for observation in observations)
+
+
+def test_jijiu_scope_negatives_decline_and_revocation_stay_closed() -> None:
+    book = _book(HuaTuo)
+    owned_turn, owned_recorder, owned_ids = _runtime(
+        {1: (JIJIU_RED_CARD,), 2: ()},
+        book=book,
+    )
+    owned_state = owned_turn.state
+    _grant(owned_state, P1, JIJIU)
+    enter_play(owned_turn, 1, 52)
+    assert book.virtual_cards(owned_state, P1, "play") == ()
+    owned_request = CardRequest(
+        player=P1,
+        names=frozenset({PEACH}),
+        operation=CardOperation.USE,
+        prompt="是否使用一张【桃】？",
+        options_prompt="请选择要使用的【桃】",
+        label_prefix="使用",
+        reason="test.jijiu-own-turn",
+        purpose=ResponsePurpose.OTHER,
+    )
+    assert drive(owned_turn, request_card(RuleContext.wrap(owned_turn), owned_request)) is None
+    assert owned_state.hand(P1) == (owned_ids[1][0],)
+    assert not [
+        record
+        for record in owned_recorder.records
+        if isinstance(record, (EventRecord, InvocationRecord))
+    ]
+
+    invalid, _invalid_recorder, invalid_ids = _runtime(
+        {1: ("铁索连环", PEACH, JIJIU_RED_CARD), 2: ()},
+        book=book,
+    )
+    invalid_state = invalid.state
+    _grant(invalid_state, P1, JIJIU)
+    enter_play(invalid, 2, 53)
+    black_or_physical, physical_peach, red_card = invalid_ids[1]
+    offered = book.virtual_cards(invalid_state, P1, "play")
+    assert [
+        (offer.name, offer.materials, offer.use, offer.source_skill, offer.source_instance)
+        for offer in offered
+    ] == [(PEACH, (red_card,), "play", JIJIU, 1)]
+    assert black_or_physical in invalid_state.hand(P1)
+    assert physical_peach != red_card
+    assert book.virtual_cards(invalid_state, P1, "respond") == ()
+    wrong_card = CardRequest(
+        player=P1,
+        names=frozenset({SLASH}),
+        operation=CardOperation.USE,
+        prompt="是否使用一张【杀】？",
+        options_prompt="请选择要使用的【杀】",
+        label_prefix="使用",
+        reason="test.jijiu-wrong-card",
+        purpose=ResponsePurpose.OTHER,
+    )
+    assert drive(invalid, request_card(RuleContext.wrap(invalid), wrong_card)) is None
+    assert invalid_state.hand(P1) == invalid_ids[1]
+
+    declined, declined_recorder, declined_ids = _runtime(
+        {1: (JIJIU_RED_CARD,), 2: ()},
+        book=book,
+        policy=ScriptedPolicy(_decline_optional),
+    )
+    _grant(declined.state, P1, JIJIU)
+    enter_play(declined, 2, 54)
+    decline_request = CardRequest(
+        player=P1,
+        names=frozenset({PEACH}),
+        operation=CardOperation.USE,
+        prompt="是否使用一张【桃】？",
+        options_prompt="请选择要使用的【桃】",
+        label_prefix="使用",
+        reason="test.jijiu-decline",
+        purpose=ResponsePurpose.OTHER,
+    )
+    assert drive(declined, request_card(RuleContext.wrap(declined), decline_request)) is None
+    assert declined.state.hand(P1) == (declined_ids[1][0],)
+    assert not [
+        record
+        for record in declined_recorder.records
+        if isinstance(record, (EventRecord, InvocationRecord))
+    ]
+
+    revoked, revoked_recorder, revoked_ids = _runtime(
+        {1: (JIJIU_RED_CARD,), 2: ()},
+        book=book,
+    )
+    instance = _grant(revoked.state, P1, JIJIU)
+    revoked.revoke_skill(P1, instance, reason="test: lose 急救")
+    enter_play(revoked, 2, 55)
+    assert book.virtual_cards(revoked.state, P1, "play") == ()
+    assert drive(revoked, request_card(RuleContext.wrap(revoked), decline_request)) is None
+    assert revoked.state.hand(P1) == (revoked_ids[1][0],)
+    assert not [
+        record
+        for record in revoked_recorder.records
+        if isinstance(record, EventRecord) and record.source_skill == JIJIU
+    ]
+
+
+def test_jijiu_oracle_rejects_counterfactual_mutations() -> None:
+    valid = JijiuObservation(
+        scenario="rescue_other_with_red_equipment",
+        rescuer=P1,
+        victim=P3,
+        source_skill=JIJIU,
+        source_instance=1,
+        virtual=True,
+        material_name="赤兔",
+        material_red=True,
+        material_owned_before=True,
+        material_consumed=True,
+        rescued=True,
+        victim_alive=True,
+        victim_health_after=1,
+        trace_source_skill=JIJIU,
+        trace_virtual=True,
+        trace_source_card_none=True,
+        trace_operation="use",
+        has_jijiu_invocation=False,
+        invariants_clean=True,
+    )
+    assert _jijiu_violations(valid) == set()
+    cases = [
+        (replace(valid, scenario="unknown"), "J0_SCENARIO"),
+        (replace(valid, source_skill=QINGNANG), "J1_PROVENANCE"),
+        (replace(valid, virtual=False), "J1_PROVENANCE"),
+        (replace(valid, rescuer=P2), "J2_RESCUER_OR_VICTIM"),
+        (replace(valid, material_name="青釭剑"), "J3_RED_MATERIAL"),
+        (replace(valid, material_red=False), "J3_RED_MATERIAL"),
+        (replace(valid, victim_health_after=2), "J4_RECOVERY"),
+        (replace(valid, material_consumed=False), "J5_OUTCOME_OR_CONSERVATION"),
+        (replace(valid, rescued=False), "J5_OUTCOME_OR_CONSERVATION"),
+        (replace(valid, trace_source_skill=QINGNANG), "J6_COMMIT_TRACE"),
+        (replace(valid, trace_virtual=False), "J6_COMMIT_TRACE"),
+        (replace(valid, trace_source_card_none=False), "J6_COMMIT_TRACE"),
+        (replace(valid, trace_operation="play"), "J6_COMMIT_TRACE"),
+        (replace(valid, has_jijiu_invocation=True), "J7_NO_SYNTHETIC_USE"),
+        (replace(valid, invariants_clean=False), "J8_INVARIANTS"),
+    ]
+    for mutated, code in cases:
+        assert code in _jijiu_violations(mutated)
+
+
+@dataclass(frozen=True, slots=True)
+class QingnangObservation:
+    scenario: str
+    offer_available: bool
+    offer_read_only: bool
+    invocation_statuses: tuple[str, ...]
+    cost_decision_unattributed: bool
+    target_decision_attributed: bool
+    attributed_state_records: int
+    source_skill_on_heal: SkillId | None
+    discarded_expected_material: bool
+    hand_delta: int
+    healed_target: PlayerId | None
+    target_health_delta: int
+    other_wounded_health_delta: int
+    recovered_amount: int | None
+    phase_counter_after_use: int
+    same_phase_suppressed: bool
+    repeated_play_phase_resets: bool
+    invariants_clean: bool
+
+
+def _qingnang_violations(observation: QingnangObservation) -> set[str]:
+    violations: set[str] = set()
+    if observation.scenario != "discard_then_choose_one_wounded_target":
+        violations.add("Q0_SCENARIO")
+    if not observation.offer_available or not observation.offer_read_only:
+        violations.add("Q1_OFFER_NOT_PURE")
+    if observation.invocation_statuses != ("committed", "started", "completed"):
+        violations.add("Q2_INVOCATION")
+    if not observation.cost_decision_unattributed or not observation.target_decision_attributed:
+        violations.add("Q3_DECISION_ATTRIBUTION")
+    if observation.attributed_state_records < 2:
+        violations.add("Q4_EFFECT_ATTRIBUTION")
+    if observation.source_skill_on_heal is not QINGNANG:
+        violations.add("Q5_SOURCE_SKILL")
+    if not observation.discarded_expected_material or observation.hand_delta != -1:
+        violations.add("Q6_DISCARD_COST")
+    if (
+        observation.healed_target != P2
+        or observation.target_health_delta != 1
+        or observation.other_wounded_health_delta != 0
+        or observation.recovered_amount != 1
+    ):
+        violations.add("Q7_RECOVERY_TARGET_AND_AMOUNT")
+    if observation.phase_counter_after_use != 1 or not observation.same_phase_suppressed:
+        violations.add("Q8_PHASE_LIMIT")
+    if not observation.repeated_play_phase_resets:
+        violations.add("Q9_REPEATED_PLAY_PHASE_RESET")
+    if not observation.invariants_clean:
+        violations.add("Q10_INVARIANTS")
+    return violations
+
+
+def _qingnang_offers(rules: BasicCardRules, player: PlayerId) -> list[UseActive]:
+    return [
+        action
+        for action in generate_play_actions(rules, player).iter_actions()
+        if isinstance(action, UseActive) and action.skill == QINGNANG
+    ]
+
+
+def test_qingnang_full_duty_phase_scope_cost_and_recovery_match_source_oracle() -> None:
+    decisions_seen: list[tuple[str, Any]] = []
+
+    def choose(observation: Observation, request: DecisionRequest, choice: ChoiceView) -> Selection:
+        if request.context.reason == f"{QINGNANG}/discard":
+            decisions_seen.append(("discard", request.context.invocation_id))
+            assert choice.kind == "subset" and len(choice.options) == 2
+            return Selection("list", items=(pick(choice.options[1].handle),))
+        if request.context.reason == f"{QINGNANG}/choose_one":
+            decisions_seen.append(("choose_one", request.context.invocation_id))
+            assert len(choice.options) == 2
+            return pick(choice.options[1].handle)
+        return _accept_first(observation, request, choice)
+
+    runtime, recorder, ids = _runtime(
+        {1: (SLASH, PEACH), 2: ()},
+        book=_book(HuaTuo),
+        policy=ScriptedPolicy(choose),
+    )
+    state = runtime.state
+    _grant(state, P1, QINGNANG)
+    kept_material, discard_material = ids[1]
+    state.players[P1].health = 3
+    state.players[P2].health = 2
+    enter_play(runtime, P1, 60)
+    rules = BasicCardRules(runtime)
+    hand_before = state.hand(P1)
+    [offer] = _qingnang_offers(rules, P1)
+    assert offer.skill == QINGNANG and offer.instance == 1
+    invocations_before = [
+        record for record in recorder.records if isinstance(record, InvocationRecord)
+    ]
+    offer_read_only = state.hand(P1) == hand_before and not invocations_before
+
+    drive(runtime, execute_play_action(rules, P1, offer))
+
+    invocations = [
+        record
+        for record in recorder.records
+        if isinstance(record, InvocationRecord) and record.skill == QINGNANG
+    ]
+    statuses = tuple(record.status for record in invocations)
+    invocation_id = invocations[0].invocation_id if invocations else None
+    decisions = [
+        record
+        for record in recorder.records
+        if isinstance(record, DecisionRecord) and record.source_skill == QINGNANG
+    ]
+    discard_decisions = [record for record in decisions if record.context.endswith("/discard")]
+    target_decisions = [record for record in decisions if record.context.endswith("/choose_one")]
+    cost_decision_unattributed = (
+        len(discard_decisions) == 1 and discard_decisions[0].invocation_id is None
+    )
+    target_decision_attributed = (
+        len(target_decisions) == 1
+        and invocation_id is not None
+        and target_decisions[0].invocation_id == invocation_id
+    )
+    attributed_states = [
+        record
+        for record in recorder.records
+        if isinstance(record, StateRecord)
+        and invocation_id is not None
+        and record.invocation_id == invocation_id
+    ]
+    healed = [
+        record
+        for record in recorder.records
+        if isinstance(record, EventRecord)
+        and record.timing == "healed"
+        and record.source_skill == QINGNANG
+    ]
+    heal_event = healed[0] if len(healed) == 1 else None
+    phase_counter = runtime.counter(P1, offer.instance, ONCE_PER_PHASE_COUNTER)
+    same_phase_suppressed = _qingnang_offers(rules, P1) == []
+    runtime.set_phase_context(1, P1, "end")
+    runtime.set_phase_context(1, P1, "play")
+    repeated_reset = (
+        runtime.counter(P1, offer.instance, ONCE_PER_PHASE_COUNTER) == 0
+        and len(_qingnang_offers(rules, P1)) == 1
+    )
+
+    observation = QingnangObservation(
+        scenario="discard_then_choose_one_wounded_target",
+        offer_available=True,
+        offer_read_only=offer_read_only,
+        invocation_statuses=statuses,
+        cost_decision_unattributed=cost_decision_unattributed,
+        target_decision_attributed=target_decision_attributed,
+        attributed_state_records=len(attributed_states),
+        source_skill_on_heal=None if heal_event is None else heal_event.source_skill,
+        discarded_expected_material=(
+            discard_material in state.cards_in(DISCARD) and state.hand(P1) == (kept_material,)
+        ),
+        hand_delta=len(state.hand(P1)) - len(hand_before),
+        healed_target=(
+            None if heal_event is None or not heal_event.targets else heal_event.targets[0]
+        ),
+        target_health_delta=state.players[P2].health - 2,
+        other_wounded_health_delta=state.players[P1].health - 3,
+        recovered_amount=(None if heal_event is None else heal_event.payload.get("recovered")),
+        phase_counter_after_use=phase_counter,
+        same_phase_suppressed=same_phase_suppressed,
+        repeated_play_phase_resets=repeated_reset,
+        invariants_clean=state.invariant_violations() == [],
+    )
+    assert [kind for kind, _ in decisions_seen] == ["discard", "choose_one"]
+    assert _qingnang_violations(observation) == set()
+
+
+def test_qingnang_availability_negatives_and_precommit_revalidation_stay_closed() -> None:
+    def fresh(
+        hands: dict[int, tuple[str, ...]],
+    ) -> tuple[GameRuntime, BasicCardRules, MemoryRecorder, dict[int, tuple[CardId, ...]]]:
+        book = _book(HuaTuo)
+        runtime, recorder, ids = _runtime(hands, book=book, policy=ScriptedPolicy(_accept_first))
+        _grant(runtime.state, P1, QINGNANG)
+        return runtime, BasicCardRules(runtime), recorder, ids
+
+    healthy, healthy_rules, _healthy_recorder, _ = fresh({1: (SLASH,), 2: ()})
+    enter_play(healthy, P1, 61)
+    assert _qingnang_offers(healthy_rules, P1) == []
+
+    no_hand, no_hand_rules, _no_hand_recorder, _ = fresh({1: (), 2: ()})
+    no_hand.state.players[P2].health = 2
+    enter_play(no_hand, P1, 62)
+    assert _qingnang_offers(no_hand_rules, P1) == []
+
+    dead_target, dead_rules, _dead_recorder, _ = fresh({1: (SLASH,), 2: ()})
+    dead_target.state.players[P2].health = 2
+    dead_target.state.players[P2].alive = False
+    enter_play(dead_target, P1, 63)
+    assert _qingnang_offers(dead_rules, P1) == []
+
+    dying_context, _dying_rules, _dying_recorder, _ = fresh({1: (SLASH,), 2: ()})
+    dying_context.state.players[P1].health = 0
+    enter_play(dying_context, P1, 64)
+    assert _book(HuaTuo).active_requests(dying_context, dying_context.state, P1) == ()
+
+    invalidated, rules, recorder, ids = fresh({1: (SLASH,), 2: ()})
+    invalidated.state.players[P2].health = 2
+    enter_play(invalidated, P1, 65)
+    [offer] = _qingnang_offers(rules, P1)
+    invalidated.state.players[P2].health = 4
+    before = invalidated.state.snapshot()
+    with pytest.raises(RuleViolation, match="no longer legal"):
+        drive(invalidated, execute_play_action(rules, P1, offer))
+    assert invalidated.state.snapshot() == before
+    assert invalidated.state.hand(P1) == (ids[1][0],)
+    assert invalidated.counter(P1, offer.instance, ONCE_PER_PHASE_COUNTER) == 0
+    assert not [record for record in recorder.records if isinstance(record, InvocationRecord)]
+
+    revoked, revoked_rules, _revoked_recorder, _ = fresh({1: (SLASH,), 2: ()})
+    revoked.state.players[P2].health = 2
+    revoked.revoke_skill(P1, 1, reason="test: lose 青囊")
+    enter_play(revoked, P1, 66)
+    assert _qingnang_offers(revoked_rules, P1) == []
+
+
+def test_qingnang_oracle_rejects_counterfactual_mutations() -> None:
+    valid = QingnangObservation(
+        scenario="discard_then_choose_one_wounded_target",
+        offer_available=True,
+        offer_read_only=True,
+        invocation_statuses=("committed", "started", "completed"),
+        cost_decision_unattributed=True,
+        target_decision_attributed=True,
+        attributed_state_records=2,
+        source_skill_on_heal=QINGNANG,
+        discarded_expected_material=True,
+        hand_delta=-1,
+        healed_target=P2,
+        target_health_delta=1,
+        other_wounded_health_delta=0,
+        recovered_amount=1,
+        phase_counter_after_use=1,
+        same_phase_suppressed=True,
+        repeated_play_phase_resets=True,
+        invariants_clean=True,
+    )
+    assert _qingnang_violations(valid) == set()
+    cases = [
+        (replace(valid, scenario="unknown"), "Q0_SCENARIO"),
+        (replace(valid, offer_read_only=False), "Q1_OFFER_NOT_PURE"),
+        (replace(valid, invocation_statuses=("started", "completed")), "Q2_INVOCATION"),
+        (replace(valid, cost_decision_unattributed=False), "Q3_DECISION_ATTRIBUTION"),
+        (replace(valid, attributed_state_records=1), "Q4_EFFECT_ATTRIBUTION"),
+        (replace(valid, source_skill_on_heal=JIJIU), "Q5_SOURCE_SKILL"),
+        (replace(valid, hand_delta=0), "Q6_DISCARD_COST"),
+        (replace(valid, healed_target=P1), "Q7_RECOVERY_TARGET_AND_AMOUNT"),
+        (replace(valid, target_health_delta=0), "Q7_RECOVERY_TARGET_AND_AMOUNT"),
+        (replace(valid, other_wounded_health_delta=1), "Q7_RECOVERY_TARGET_AND_AMOUNT"),
+        (replace(valid, recovered_amount=2), "Q7_RECOVERY_TARGET_AND_AMOUNT"),
+        (replace(valid, phase_counter_after_use=0), "Q8_PHASE_LIMIT"),
+        (replace(valid, same_phase_suppressed=False), "Q8_PHASE_LIMIT"),
+        (replace(valid, repeated_play_phase_resets=False), "Q9_REPEATED_PLAY_PHASE_RESET"),
+        (replace(valid, invariants_clean=False), "Q10_INVARIANTS"),
+    ]
+    for mutated, code in cases:
+        assert code in _qingnang_violations(mutated)
