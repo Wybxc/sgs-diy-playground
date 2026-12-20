@@ -182,6 +182,19 @@
               "max_resolution_depth": 7,
               "invocations": 8,
               "rule_effect_records": 10
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 7,
+              "unattributed": 249
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 85
+            },
+            "damage_by_source_skill": {
+              "unattributed": 20
+            },
+            "healing_by_source_skill": {
+              "unattributed": 3
             }
           },
           "outcome": {
@@ -294,6 +307,19 @@
               "max_resolution_depth": 7,
               "invocations": 4,
               "rule_effect_records": 14
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 8,
+              "unattributed": 162
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 62
+            },
+            "damage_by_source_skill": {
+              "unattributed": 18
+            },
+            "healing_by_source_skill": {
+              "unattributed": 6
             }
           },
           "outcome": {
@@ -411,6 +437,19 @@
               "max_resolution_depth": 7,
               "invocations": 8,
               "rule_effect_records": 18
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 9,
+              "unattributed": 325
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 115
+            },
+            "damage_by_source_skill": {
+              "unattributed": 35
+            },
+            "healing_by_source_skill": {
+              "unattributed": 11
             }
           },
           "outcome": {
@@ -521,6 +560,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 8
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 4,
+              "unattributed": 128
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 49
+            },
+            "damage_by_source_skill": {
+              "unattributed": 11
+            },
+            "healing_by_source_skill": {
+              "unattributed": 1
             }
           },
           "outcome": {
@@ -637,6 +689,19 @@
               "max_resolution_depth": 4,
               "invocations": 8,
               "rule_effect_records": 10
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 190
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 64
+            },
+            "damage_by_source_skill": {
+              "unattributed": 17
+            },
+            "healing_by_source_skill": {
+              "unattributed": 2
             }
           },
           "outcome": {
@@ -750,6 +815,19 @@
               "max_resolution_depth": 7,
               "invocations": 8,
               "rule_effect_records": 10
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 186
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 68
+            },
+            "damage_by_source_skill": {
+              "unattributed": 26
+            },
+            "healing_by_source_skill": {
+              "unattributed": 3
             }
           },
           "outcome": {
@@ -863,6 +941,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 14
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 7,
+              "unattributed": 193
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 64
+            },
+            "damage_by_source_skill": {
+              "unattributed": 16
+            },
+            "healing_by_source_skill": {
+              "unattributed": 2
             }
           },
           "outcome": {
@@ -979,6 +1070,19 @@
               "max_resolution_depth": 7,
               "invocations": 8,
               "rule_effect_records": 13
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 9,
+              "unattributed": 190
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 70
+            },
+            "damage_by_source_skill": {
+              "unattributed": 22
+            },
+            "healing_by_source_skill": {
+              "unattributed": 6
             }
           },
           "outcome": {
@@ -6404,6 +6508,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 23
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 12,
+              "unattributed": 259
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 82
+            },
+            "damage_by_source_skill": {
+              "unattributed": 27
+            },
+            "healing_by_source_skill": {
+              "unattributed": 7
             }
           },
           "outcome": {
@@ -6514,6 +6631,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 26
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 13,
+              "unattributed": 294
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 85
+            },
+            "damage_by_source_skill": {
+              "unattributed": 31
+            },
+            "healing_by_source_skill": {
+              "unattributed": 10
             }
           },
           "outcome": {
@@ -6625,6 +6755,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 29
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 15,
+              "unattributed": 348
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 110
+            },
+            "damage_by_source_skill": {
+              "unattributed": 35
+            },
+            "healing_by_source_skill": {
+              "unattributed": 12
             }
           },
           "outcome": {
@@ -6735,6 +6878,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 34
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 17,
+              "unattributed": 387
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 123
+            },
+            "damage_by_source_skill": {
+              "unattributed": 32
+            },
+            "healing_by_source_skill": {
+              "unattributed": 11
             }
           },
           "outcome": {
@@ -6845,6 +7001,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 23
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 12,
+              "unattributed": 233
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 64
+            },
+            "damage_by_source_skill": {
+              "unattributed": 26
+            },
+            "healing_by_source_skill": {
+              "unattributed": 3
             }
           },
           "outcome": {
@@ -6953,6 +7122,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 18
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 9,
+              "unattributed": 235
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 78
+            },
+            "damage_by_source_skill": {
+              "unattributed": 25
+            },
+            "healing_by_source_skill": {
+              "unattributed": 3
             }
           },
           "outcome": {
@@ -7063,6 +7245,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 13
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 7,
+              "unattributed": 147
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 54
+            },
+            "damage_by_source_skill": {
+              "unattributed": 17
+            },
+            "healing_by_source_skill": {
+              "unattributed": 2
             }
           },
           "outcome": {
@@ -7176,6 +7371,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 26
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 13,
+              "unattributed": 236
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 81
+            },
+            "damage_by_source_skill": {
+              "unattributed": 28
+            },
+            "healing_by_source_skill": {
+              "unattributed": 8
             }
           },
           "outcome": {
@@ -13882,6 +14090,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 23
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 12,
+              "unattributed": 259
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 82
+            },
+            "damage_by_source_skill": {
+              "unattributed": 27
+            },
+            "healing_by_source_skill": {
+              "unattributed": 7
             }
           },
           "outcome": {
@@ -14571,6 +14792,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 26
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 13,
+              "unattributed": 294
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 85
+            },
+            "damage_by_source_skill": {
+              "unattributed": 31
+            },
+            "healing_by_source_skill": {
+              "unattributed": 10
             }
           },
           "outcome": {
@@ -15289,6 +15523,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 29
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 15,
+              "unattributed": 348
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 110
+            },
+            "damage_by_source_skill": {
+              "unattributed": 35
+            },
+            "healing_by_source_skill": {
+              "unattributed": 12
             }
           },
           "outcome": {
@@ -16042,6 +16289,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 34
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 17,
+              "unattributed": 387
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 123
+            },
+            "damage_by_source_skill": {
+              "unattributed": 32
+            },
+            "healing_by_source_skill": {
+              "unattributed": 11
             }
           },
           "outcome": {
@@ -16591,6 +16851,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 23
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 12,
+              "unattributed": 233
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 64
+            },
+            "damage_by_source_skill": {
+              "unattributed": 26
+            },
+            "healing_by_source_skill": {
+              "unattributed": 3
             }
           },
           "outcome": {
@@ -17190,6 +17463,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 18
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 9,
+              "unattributed": 235
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 78
+            },
+            "damage_by_source_skill": {
+              "unattributed": 25
+            },
+            "healing_by_source_skill": {
+              "unattributed": 3
             }
           },
           "outcome": {
@@ -17615,6 +17901,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 13
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 7,
+              "unattributed": 147
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 54
+            },
+            "damage_by_source_skill": {
+              "unattributed": 17
+            },
+            "healing_by_source_skill": {
+              "unattributed": 2
             }
           },
           "outcome": {
@@ -18171,6 +18470,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 26
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 13,
+              "unattributed": 236
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 81
+            },
+            "damage_by_source_skill": {
+              "unattributed": 28
+            },
+            "healing_by_source_skill": {
+              "unattributed": 8
             }
           },
           "outcome": {
@@ -25488,6 +25800,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 23
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 12,
+              "unattributed": 259
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 82
+            },
+            "damage_by_source_skill": {
+              "unattributed": 27
+            },
+            "healing_by_source_skill": {
+              "unattributed": 7
             }
           },
           "outcome": {
@@ -26193,6 +26518,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 26
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 13,
+              "unattributed": 294
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 85
+            },
+            "damage_by_source_skill": {
+              "unattributed": 31
+            },
+            "healing_by_source_skill": {
+              "unattributed": 10
             }
           },
           "outcome": {
@@ -26927,6 +27265,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 29
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 15,
+              "unattributed": 348
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 110
+            },
+            "damage_by_source_skill": {
+              "unattributed": 35
+            },
+            "healing_by_source_skill": {
+              "unattributed": 12
             }
           },
           "outcome": {
@@ -27712,6 +28063,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 32
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 16,
+              "unattributed": 352
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 106
+            },
+            "damage_by_source_skill": {
+              "unattributed": 31
+            },
+            "healing_by_source_skill": {
+              "unattributed": 10
             }
           },
           "outcome": {
@@ -28277,6 +28641,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 23
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 12,
+              "unattributed": 233
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 64
+            },
+            "damage_by_source_skill": {
+              "unattributed": 26
+            },
+            "healing_by_source_skill": {
+              "unattributed": 3
             }
           },
           "outcome": {
@@ -28892,6 +29269,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 18
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 9,
+              "unattributed": 235
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 78
+            },
+            "damage_by_source_skill": {
+              "unattributed": 25
+            },
+            "healing_by_source_skill": {
+              "unattributed": 3
             }
           },
           "outcome": {
@@ -29465,6 +29855,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 21
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 11,
+              "unattributed": 209
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 69
+            },
+            "damage_by_source_skill": {
+              "unattributed": 22
+            },
+            "healing_by_source_skill": {
+              "unattributed": 3
             }
           },
           "outcome": {
@@ -30036,6 +30439,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 26
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 13,
+              "unattributed": 236
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 81
+            },
+            "damage_by_source_skill": {
+              "unattributed": 28
+            },
+            "healing_by_source_skill": {
+              "unattributed": 8
             }
           },
           "outcome": {
@@ -37722,6 +38138,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 26
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 13,
+              "unattributed": 309
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 94
+            },
+            "damage_by_source_skill": {
+              "unattributed": 25
+            },
+            "healing_by_source_skill": {
+              "unattributed": 8
             }
           },
           "outcome": {
@@ -38420,6 +38849,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 29
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 15,
+              "unattributed": 287
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 81
+            },
+            "damage_by_source_skill": {
+              "unattributed": 31
+            },
+            "healing_by_source_skill": {
+              "unattributed": 10
             }
           },
           "outcome": {
@@ -39212,6 +39654,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 26
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 13,
+              "unattributed": 333
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 112
+            },
+            "damage_by_source_skill": {
+              "unattributed": 31
+            },
+            "healing_by_source_skill": {
+              "unattributed": 11
             }
           },
           "outcome": {
@@ -40033,6 +40488,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 32
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 16,
+              "unattributed": 364
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 110
+            },
+            "damage_by_source_skill": {
+              "unattributed": 32
+            },
+            "healing_by_source_skill": {
+              "unattributed": 11
             }
           },
           "outcome": {
@@ -40538,6 +41006,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 13
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 7,
+              "unattributed": 144
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 46
+            },
+            "damage_by_source_skill": {
+              "unattributed": 18
+            },
+            "healing_by_source_skill": {
+              "unattributed": 1
             }
           },
           "outcome": {
@@ -41242,6 +41723,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 20
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 10,
+              "unattributed": 241
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 78
+            },
+            "damage_by_source_skill": {
+              "unattributed": 25
+            },
+            "healing_by_source_skill": {
+              "unattributed": 3
             }
           },
           "outcome": {
@@ -42023,6 +42517,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 31
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 16,
+              "unattributed": 350
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 99
+            },
+            "damage_by_source_skill": {
+              "unattributed": 33
+            },
+            "healing_by_source_skill": {
+              "unattributed": 10
             }
           },
           "outcome": {
@@ -42550,6 +43057,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 22
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 11,
+              "unattributed": 193
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 68
+            },
+            "damage_by_source_skill": {
+              "unattributed": 22
+            },
+            "healing_by_source_skill": {
+              "unattributed": 6
             }
           },
           "outcome": {
@@ -50085,6 +50605,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 17
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 9,
+              "unattributed": 237
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 71
+            },
+            "damage_by_source_skill": {
+              "unattributed": 18
+            },
+            "healing_by_source_skill": {
+              "unattributed": 5
             }
           },
           "outcome": {
@@ -50490,6 +51023,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 12
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 116
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 13
+            },
+            "healing_by_source_skill": {
+              "unattributed": 2
             }
           },
           "outcome": {
@@ -51180,6 +51726,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 19
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 10,
+              "unattributed": 249
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 83
+            },
+            "damage_by_source_skill": {
+              "unattributed": 25
+            },
+            "healing_by_source_skill": {
+              "unattributed": 6
             }
           },
           "outcome": {
@@ -51623,6 +52182,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 11
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 120
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 48
+            },
+            "damage_by_source_skill": {
+              "unattributed": 8
+            },
+            "healing_by_source_skill": {
+              "unattributed": 1
             }
           },
           "outcome": {
@@ -52140,7 +52712,18 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 11
-            }
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 150
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 49
+            },
+            "damage_by_source_skill": {
+              "unattributed": 13
+            },
+            "healing_by_source_skill": {}
           },
           "outcome": {
             "status": "development-terminal",
@@ -52553,7 +53136,18 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
-            }
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 98
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 8
+            },
+            "healing_by_source_skill": {}
           },
           "outcome": {
             "status": "development-terminal",
@@ -53014,6 +53608,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 120
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 46
+            },
+            "damage_by_source_skill": {
+              "unattributed": 13
+            },
+            "healing_by_source_skill": {
+              "unattributed": 2
             }
           },
           "outcome": {
@@ -53413,6 +54020,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 101
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 6
+            },
+            "healing_by_source_skill": {
+              "unattributed": 1
             }
           },
           "outcome": {
@@ -60840,6 +61460,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 24
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 12,
+              "unattributed": 327
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 92
+            },
+            "damage_by_source_skill": {
+              "unattributed": 26
+            },
+            "healing_by_source_skill": {
+              "unattributed": 8
             }
           },
           "outcome": {
@@ -61295,6 +61928,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 12
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 116
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 14
+            },
+            "healing_by_source_skill": {
+              "unattributed": 3
             }
           },
           "outcome": {
@@ -62041,6 +62687,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 19
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 10,
+              "unattributed": 264
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 85
+            },
+            "damage_by_source_skill": {
+              "unattributed": 26
+            },
+            "healing_by_source_skill": {
+              "unattributed": 6
             }
           },
           "outcome": {
@@ -62505,6 +63164,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 11
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 117
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 46
+            },
+            "damage_by_source_skill": {
+              "unattributed": 7
+            },
+            "healing_by_source_skill": {
+              "unattributed": 1
             }
           },
           "outcome": {
@@ -63049,7 +63721,18 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 11
-            }
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 148
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 49
+            },
+            "damage_by_source_skill": {
+              "unattributed": 13
+            },
+            "healing_by_source_skill": {}
           },
           "outcome": {
             "status": "development-terminal",
@@ -63482,7 +64165,18 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
-            }
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 100
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 7
+            },
+            "healing_by_source_skill": {}
           },
           "outcome": {
             "status": "development-terminal",
@@ -63959,6 +64653,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 120
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 46
+            },
+            "damage_by_source_skill": {
+              "unattributed": 13
+            },
+            "healing_by_source_skill": {
+              "unattributed": 2
             }
           },
           "outcome": {
@@ -64371,7 +65078,18 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
-            }
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 99
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 6
+            },
+            "healing_by_source_skill": {}
           },
           "outcome": {
             "status": "development-terminal",
@@ -72181,6 +72899,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 17
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 9,
+              "unattributed": 237
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 71
+            },
+            "damage_by_source_skill": {
+              "unattributed": 18
+            },
+            "healing_by_source_skill": {
+              "unattributed": 5
             }
           },
           "outcome": {
@@ -72642,6 +73373,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 12
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 116
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 14
+            },
+            "healing_by_source_skill": {
+              "unattributed": 3
             }
           },
           "outcome": {
@@ -73409,6 +74153,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 19
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 10,
+              "unattributed": 264
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 85
+            },
+            "damage_by_source_skill": {
+              "unattributed": 26
+            },
+            "healing_by_source_skill": {
+              "unattributed": 6
             }
           },
           "outcome": {
@@ -73877,6 +74634,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 11
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 117
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 46
+            },
+            "damage_by_source_skill": {
+              "unattributed": 7
+            },
+            "healing_by_source_skill": {
+              "unattributed": 1
             }
           },
           "outcome": {
@@ -74426,7 +75196,18 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 11
-            }
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 148
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 49
+            },
+            "damage_by_source_skill": {
+              "unattributed": 13
+            },
+            "healing_by_source_skill": {}
           },
           "outcome": {
             "status": "development-terminal",
@@ -74864,7 +75645,18 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
-            }
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 100
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 7
+            },
+            "healing_by_source_skill": {}
           },
           "outcome": {
             "status": "development-terminal",
@@ -75345,6 +76137,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 120
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 46
+            },
+            "damage_by_source_skill": {
+              "unattributed": 13
+            },
+            "healing_by_source_skill": {
+              "unattributed": 2
             }
           },
           "outcome": {
@@ -75765,6 +76570,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 101
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 6
+            },
+            "healing_by_source_skill": {
+              "unattributed": 1
             }
           },
           "outcome": {
@@ -83480,6 +84298,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 17
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 9,
+              "unattributed": 237
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 71
+            },
+            "damage_by_source_skill": {
+              "unattributed": 18
+            },
+            "healing_by_source_skill": {
+              "unattributed": 5
             }
           },
           "outcome": {
@@ -83941,6 +84772,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 12
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 116
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 14
+            },
+            "healing_by_source_skill": {
+              "unattributed": 3
             }
           },
           "outcome": {
@@ -84694,6 +85538,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 19
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 10,
+              "unattributed": 264
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 85
+            },
+            "damage_by_source_skill": {
+              "unattributed": 26
+            },
+            "healing_by_source_skill": {
+              "unattributed": 6
             }
           },
           "outcome": {
@@ -85162,6 +86019,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 11
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 117
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 46
+            },
+            "damage_by_source_skill": {
+              "unattributed": 7
+            },
+            "healing_by_source_skill": {
+              "unattributed": 1
             }
           },
           "outcome": {
@@ -85711,7 +86581,18 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 11
-            }
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 148
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 49
+            },
+            "damage_by_source_skill": {
+              "unattributed": 13
+            },
+            "healing_by_source_skill": {}
           },
           "outcome": {
             "status": "development-terminal",
@@ -86149,7 +87030,18 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
-            }
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 100
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 7
+            },
+            "healing_by_source_skill": {}
           },
           "outcome": {
             "status": "development-terminal",
@@ -86630,6 +87522,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 120
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 46
+            },
+            "damage_by_source_skill": {
+              "unattributed": 13
+            },
+            "healing_by_source_skill": {
+              "unattributed": 2
             }
           },
           "outcome": {
@@ -87050,6 +87955,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 101
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 6
+            },
+            "healing_by_source_skill": {
+              "unattributed": 1
             }
           },
           "outcome": {
@@ -94617,6 +95535,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 17
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 9,
+              "unattributed": 237
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 71
+            },
+            "damage_by_source_skill": {
+              "unattributed": 18
+            },
+            "healing_by_source_skill": {
+              "unattributed": 5
             }
           },
           "outcome": {
@@ -95058,6 +95989,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 12
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 116
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 14
+            },
+            "healing_by_source_skill": {
+              "unattributed": 3
             }
           },
           "outcome": {
@@ -95806,6 +96750,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 19
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 10,
+              "unattributed": 264
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 85
+            },
+            "damage_by_source_skill": {
+              "unattributed": 26
+            },
+            "healing_by_source_skill": {
+              "unattributed": 6
             }
           },
           "outcome": {
@@ -96270,6 +97227,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 11
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 117
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 46
+            },
+            "damage_by_source_skill": {
+              "unattributed": 7
+            },
+            "healing_by_source_skill": {
+              "unattributed": 1
             }
           },
           "outcome": {
@@ -96799,7 +97769,18 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 11
-            }
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 148
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 49
+            },
+            "damage_by_source_skill": {
+              "unattributed": 13
+            },
+            "healing_by_source_skill": {}
           },
           "outcome": {
             "status": "development-terminal",
@@ -97233,7 +98214,18 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
-            }
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 100
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 7
+            },
+            "healing_by_source_skill": {}
           },
           "outcome": {
             "status": "development-terminal",
@@ -97710,6 +98702,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 120
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 46
+            },
+            "damage_by_source_skill": {
+              "unattributed": 13
+            },
+            "healing_by_source_skill": {
+              "unattributed": 2
             }
           },
           "outcome": {
@@ -98126,6 +99131,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 101
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 6
+            },
+            "healing_by_source_skill": {
+              "unattributed": 1
             }
           },
           "outcome": {
@@ -105643,6 +106661,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 17
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 9,
+              "unattributed": 237
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 71
+            },
+            "damage_by_source_skill": {
+              "unattributed": 18
+            },
+            "healing_by_source_skill": {
+              "unattributed": 5
             }
           },
           "outcome": {
@@ -106104,6 +107135,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 12
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 116
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 14
+            },
+            "healing_by_source_skill": {
+              "unattributed": 3
             }
           },
           "outcome": {
@@ -106857,6 +107901,19 @@
               "max_resolution_depth": 7,
               "invocations": 0,
               "rule_effect_records": 19
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 10,
+              "unattributed": 264
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 85
+            },
+            "damage_by_source_skill": {
+              "unattributed": 26
+            },
+            "healing_by_source_skill": {
+              "unattributed": 6
             }
           },
           "outcome": {
@@ -107325,6 +108382,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 11
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 117
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 46
+            },
+            "damage_by_source_skill": {
+              "unattributed": 7
+            },
+            "healing_by_source_skill": {
+              "unattributed": 1
             }
           },
           "outcome": {
@@ -107874,7 +108944,18 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 11
-            }
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 6,
+              "unattributed": 148
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 49
+            },
+            "damage_by_source_skill": {
+              "unattributed": 13
+            },
+            "healing_by_source_skill": {}
           },
           "outcome": {
             "status": "development-terminal",
@@ -108312,7 +109393,18 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
-            }
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 100
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 7
+            },
+            "healing_by_source_skill": {}
           },
           "outcome": {
             "status": "development-terminal",
@@ -108793,6 +109885,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 120
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 46
+            },
+            "damage_by_source_skill": {
+              "unattributed": 13
+            },
+            "healing_by_source_skill": {
+              "unattributed": 2
             }
           },
           "outcome": {
@@ -109213,6 +110318,19 @@
               "max_resolution_depth": 4,
               "invocations": 0,
               "rule_effect_records": 9
+            },
+            "cards_moved_by_source_skill": {
+              "diy.user_design.cao_cao.mou_ci": 5,
+              "unattributed": 101
+            },
+            "cards_drawn_by_source_skill": {
+              "unattributed": 44
+            },
+            "damage_by_source_skill": {
+              "unattributed": 6
+            },
+            "healing_by_source_skill": {
+              "unattributed": 1
             }
           },
           "outcome": {
@@ -114699,6 +115817,64 @@
         }
       },
       "trace_metric_differences": {
+        "cards_drawn_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 3,
+              "2": -23,
+              "3": 5,
+              "4": -74,
+              "5": 0,
+              "6": -10,
+              "7": 10,
+              "8": -11
+            },
+            "total_difference": -100,
+            "positive_seeds": 3,
+            "zero_seeds": 1,
+            "negative_seeds": 4,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "cards_moved_by_source_skill": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "paired_differences": {
+              "1": -5,
+              "2": -5,
+              "3": -6,
+              "4": -13,
+              "5": -6,
+              "6": -3,
+              "7": 0,
+              "8": -4
+            },
+            "total_difference": -42,
+            "positive_seeds": 0,
+            "zero_seeds": 1,
+            "negative_seeds": 7,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          },
+          "unattributed": {
+            "paired_differences": {
+              "1": -10,
+              "2": -132,
+              "3": -23,
+              "4": -259,
+              "5": -43,
+              "6": -49,
+              "7": 46,
+              "8": -46
+            },
+            "total_difference": -516,
+            "positive_seeds": 1,
+            "zero_seeds": 0,
+            "negative_seeds": 7,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "complexity": {
           "decisions": {
             "paired_differences": {
@@ -114827,6 +116003,26 @@
             "missing_seeds": []
           }
         },
+        "damage_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -7,
+              "2": -13,
+              "3": 0,
+              "4": -21,
+              "5": -9,
+              "6": 1,
+              "7": -1,
+              "8": -6
+            },
+            "total_difference": -56,
+            "positive_seeds": 1,
+            "zero_seeds": 1,
+            "negative_seeds": 6,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "decision_agency": {
           "decisions_rejected": {
             "paired_differences": {
@@ -114878,6 +116074,26 @@
             "total_difference": -834,
             "positive_seeds": 2,
             "zero_seeds": 0,
+            "negative_seeds": 6,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "healing_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -4,
+              "2": -4,
+              "3": -1,
+              "4": -10,
+              "5": -1,
+              "6": 0,
+              "7": 0,
+              "8": -2
+            },
+            "total_difference": -22,
+            "positive_seeds": 0,
+            "zero_seeds": 2,
             "negative_seeds": 6,
             "observed_for_all_pairs": true,
             "missing_seeds": []
@@ -115271,6 +116487,64 @@
         }
       },
       "trace_metric_differences": {
+        "cards_drawn_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 0,
+            "zero_seeds": 8,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "cards_moved_by_source_skill": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 0,
+            "zero_seeds": 8,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          },
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 0,
+            "zero_seeds": 8,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "complexity": {
           "decisions": {
             "paired_differences": {
@@ -115399,6 +116673,26 @@
             "missing_seeds": []
           }
         },
+        "damage_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 0,
+            "zero_seeds": 8,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "decision_agency": {
           "decisions_rejected": {
             "paired_differences": {
@@ -115437,6 +116731,26 @@
             "missing_seeds": []
           },
           "visible_options_total": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 0,
+            "zero_seeds": 8,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "healing_by_source_skill": {
+          "unattributed": {
             "paired_differences": {
               "1": 0,
               "2": 0,
@@ -115843,6 +117157,64 @@
         }
       },
       "trace_metric_differences": {
+        "cards_drawn_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": -17,
+              "5": 0,
+              "6": 0,
+              "7": 15,
+              "8": 0
+            },
+            "total_difference": -2,
+            "positive_seeds": 1,
+            "zero_seeds": 6,
+            "negative_seeds": 1,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "cards_moved_by_source_skill": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": -1,
+              "5": 0,
+              "6": 0,
+              "7": 4,
+              "8": 0
+            },
+            "total_difference": 3,
+            "positive_seeds": 1,
+            "zero_seeds": 6,
+            "negative_seeds": 1,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          },
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": -35,
+              "5": 0,
+              "6": 0,
+              "7": 62,
+              "8": 0
+            },
+            "total_difference": 27,
+            "positive_seeds": 1,
+            "zero_seeds": 6,
+            "negative_seeds": 1,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "complexity": {
           "decisions": {
             "paired_differences": {
@@ -115971,6 +117343,26 @@
             "missing_seeds": []
           }
         },
+        "damage_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": -1,
+              "5": 0,
+              "6": 0,
+              "7": 5,
+              "8": 0
+            },
+            "total_difference": 4,
+            "positive_seeds": 1,
+            "zero_seeds": 6,
+            "negative_seeds": 1,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "decision_agency": {
           "decisions_rejected": {
             "paired_differences": {
@@ -116023,6 +117415,26 @@
             "positive_seeds": 3,
             "zero_seeds": 5,
             "negative_seeds": 0,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "healing_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": -1,
+              "5": 0,
+              "6": 0,
+              "7": 1,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 1,
+            "zero_seeds": 6,
+            "negative_seeds": 1,
             "observed_for_all_pairs": true,
             "missing_seeds": []
           }
@@ -116415,6 +117827,64 @@
         }
       },
       "trace_metric_differences": {
+        "cards_drawn_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 12,
+              "2": -4,
+              "3": 2,
+              "4": -13,
+              "5": -18,
+              "6": 0,
+              "7": 45,
+              "8": -13
+            },
+            "total_difference": 11,
+            "positive_seeds": 3,
+            "zero_seeds": 1,
+            "negative_seeds": 4,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "cards_moved_by_source_skill": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "paired_differences": {
+              "1": 1,
+              "2": 2,
+              "3": -2,
+              "4": -1,
+              "5": -5,
+              "6": 1,
+              "7": 9,
+              "8": -2
+            },
+            "total_difference": 3,
+            "positive_seeds": 4,
+            "zero_seeds": 0,
+            "negative_seeds": 4,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          },
+          "unattributed": {
+            "paired_differences": {
+              "1": 50,
+              "2": -7,
+              "3": -15,
+              "4": -23,
+              "5": -89,
+              "6": 6,
+              "7": 203,
+              "8": -43
+            },
+            "total_difference": 82,
+            "positive_seeds": 3,
+            "zero_seeds": 0,
+            "negative_seeds": 5,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "complexity": {
           "decisions": {
             "paired_differences": {
@@ -116543,6 +118013,26 @@
             "missing_seeds": []
           }
         },
+        "damage_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -2,
+              "2": 0,
+              "3": -4,
+              "4": 0,
+              "5": -8,
+              "6": 0,
+              "7": 16,
+              "8": -6
+            },
+            "total_difference": -4,
+            "positive_seeds": 1,
+            "zero_seeds": 3,
+            "negative_seeds": 4,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "decision_agency": {
           "decisions_rejected": {
             "paired_differences": {
@@ -116595,6 +118085,26 @@
             "positive_seeds": 3,
             "zero_seeds": 0,
             "negative_seeds": 5,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "healing_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 1,
+              "2": 0,
+              "3": -1,
+              "4": 0,
+              "5": -2,
+              "6": 0,
+              "7": 8,
+              "8": -2
+            },
+            "total_difference": 4,
+            "positive_seeds": 2,
+            "zero_seeds": 3,
+            "negative_seeds": 3,
             "observed_for_all_pairs": true,
             "missing_seeds": []
           }
@@ -116987,6 +118497,64 @@
         }
       },
       "trace_metric_differences": {
+        "cards_drawn_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -11,
+              "2": -41,
+              "3": -27,
+              "4": -75,
+              "5": -15,
+              "6": -34,
+              "7": -8,
+              "8": -37
+            },
+            "total_difference": -248,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "cards_moved_by_source_skill": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "paired_differences": {
+              "1": -3,
+              "2": -7,
+              "3": -5,
+              "4": -11,
+              "5": -6,
+              "6": -4,
+              "7": -2,
+              "8": -8
+            },
+            "total_difference": -46,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          },
+          "unattributed": {
+            "paired_differences": {
+              "1": -22,
+              "2": -178,
+              "3": -99,
+              "4": -267,
+              "5": -83,
+              "6": -137,
+              "7": -27,
+              "8": -135
+            },
+            "total_difference": -948,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "complexity": {
           "decisions": {
             "paired_differences": {
@@ -117115,6 +118683,26 @@
             "missing_seeds": []
           }
         },
+        "damage_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -9,
+              "2": -18,
+              "3": -10,
+              "4": -24,
+              "5": -13,
+              "6": -17,
+              "7": -4,
+              "8": -22
+            },
+            "total_difference": -117,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "decision_agency": {
           "decisions_rejected": {
             "paired_differences": {
@@ -117169,6 +118757,20 @@
             "negative_seeds": 8,
             "observed_for_all_pairs": true,
             "missing_seeds": []
+          }
+        },
+        "healing_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {},
+            "total_difference": null,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": false,
+            "missing_seeds": [
+              "5",
+              "6"
+            ]
           }
         },
         "resources": {
@@ -117559,6 +119161,64 @@
         }
       },
       "trace_metric_differences": {
+        "cards_drawn_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 10,
+              "2": -41,
+              "3": -25,
+              "4": -77,
+              "5": -15,
+              "6": -34,
+              "7": -8,
+              "8": -37
+            },
+            "total_difference": -227,
+            "positive_seeds": 1,
+            "zero_seeds": 0,
+            "negative_seeds": 7,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "cards_moved_by_source_skill": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "paired_differences": {
+              "1": 0,
+              "2": -7,
+              "3": -5,
+              "4": -11,
+              "5": -6,
+              "6": -4,
+              "7": -2,
+              "8": -8
+            },
+            "total_difference": -43,
+            "positive_seeds": 0,
+            "zero_seeds": 1,
+            "negative_seeds": 7,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          },
+          "unattributed": {
+            "paired_differences": {
+              "1": 68,
+              "2": -178,
+              "3": -84,
+              "4": -270,
+              "5": -85,
+              "6": -135,
+              "7": -27,
+              "8": -137
+            },
+            "total_difference": -848,
+            "positive_seeds": 1,
+            "zero_seeds": 0,
+            "negative_seeds": 7,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "complexity": {
           "decisions": {
             "paired_differences": {
@@ -117687,6 +119347,26 @@
             "missing_seeds": []
           }
         },
+        "damage_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -1,
+              "2": -17,
+              "3": -9,
+              "4": -25,
+              "5": -13,
+              "6": -18,
+              "7": -4,
+              "8": -22
+            },
+            "total_difference": -109,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "decision_agency": {
           "decisions_rejected": {
             "paired_differences": {
@@ -117741,6 +119421,21 @@
             "negative_seeds": 7,
             "observed_for_all_pairs": true,
             "missing_seeds": []
+          }
+        },
+        "healing_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {},
+            "total_difference": null,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": false,
+            "missing_seeds": [
+              "5",
+              "6",
+              "8"
+            ]
           }
         },
         "resources": {
@@ -118131,6 +119826,64 @@
         }
       },
       "trace_metric_differences": {
+        "cards_drawn_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -11,
+              "2": -41,
+              "3": -25,
+              "4": -77,
+              "5": -15,
+              "6": -34,
+              "7": -8,
+              "8": -37
+            },
+            "total_difference": -248,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "cards_moved_by_source_skill": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "paired_differences": {
+              "1": -3,
+              "2": -7,
+              "3": -5,
+              "4": -11,
+              "5": -6,
+              "6": -4,
+              "7": -2,
+              "8": -8
+            },
+            "total_difference": -46,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          },
+          "unattributed": {
+            "paired_differences": {
+              "1": -22,
+              "2": -178,
+              "3": -84,
+              "4": -270,
+              "5": -85,
+              "6": -135,
+              "7": -27,
+              "8": -135
+            },
+            "total_difference": -936,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "complexity": {
           "decisions": {
             "paired_differences": {
@@ -118259,6 +120012,26 @@
             "missing_seeds": []
           }
         },
+        "damage_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -9,
+              "2": -17,
+              "3": -9,
+              "4": -25,
+              "5": -13,
+              "6": -18,
+              "7": -4,
+              "8": -22
+            },
+            "total_difference": -117,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "decision_agency": {
           "decisions_rejected": {
             "paired_differences": {
@@ -118313,6 +120086,20 @@
             "negative_seeds": 8,
             "observed_for_all_pairs": true,
             "missing_seeds": []
+          }
+        },
+        "healing_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {},
+            "total_difference": null,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": false,
+            "missing_seeds": [
+              "5",
+              "6"
+            ]
           }
         },
         "resources": {
@@ -118703,6 +120490,64 @@
         }
       },
       "trace_metric_differences": {
+        "cards_drawn_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -11,
+              "2": -41,
+              "3": -25,
+              "4": -77,
+              "5": -15,
+              "6": -34,
+              "7": -8,
+              "8": -37
+            },
+            "total_difference": -248,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "cards_moved_by_source_skill": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "paired_differences": {
+              "1": -3,
+              "2": -7,
+              "3": -5,
+              "4": -11,
+              "5": -6,
+              "6": -4,
+              "7": -2,
+              "8": -8
+            },
+            "total_difference": -46,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          },
+          "unattributed": {
+            "paired_differences": {
+              "1": -22,
+              "2": -178,
+              "3": -84,
+              "4": -270,
+              "5": -85,
+              "6": -135,
+              "7": -27,
+              "8": -135
+            },
+            "total_difference": -936,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "complexity": {
           "decisions": {
             "paired_differences": {
@@ -118831,6 +120676,26 @@
             "missing_seeds": []
           }
         },
+        "damage_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -9,
+              "2": -17,
+              "3": -9,
+              "4": -25,
+              "5": -13,
+              "6": -18,
+              "7": -4,
+              "8": -22
+            },
+            "total_difference": -117,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "decision_agency": {
           "decisions_rejected": {
             "paired_differences": {
@@ -118885,6 +120750,20 @@
             "negative_seeds": 8,
             "observed_for_all_pairs": true,
             "missing_seeds": []
+          }
+        },
+        "healing_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {},
+            "total_difference": null,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": false,
+            "missing_seeds": [
+              "5",
+              "6"
+            ]
           }
         },
         "resources": {
@@ -119275,6 +121154,64 @@
         }
       },
       "trace_metric_differences": {
+        "cards_drawn_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -11,
+              "2": -41,
+              "3": -25,
+              "4": -77,
+              "5": -15,
+              "6": -34,
+              "7": -8,
+              "8": -37
+            },
+            "total_difference": -248,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "cards_moved_by_source_skill": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "paired_differences": {
+              "1": -3,
+              "2": -7,
+              "3": -5,
+              "4": -11,
+              "5": -6,
+              "6": -4,
+              "7": -2,
+              "8": -8
+            },
+            "total_difference": -46,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          },
+          "unattributed": {
+            "paired_differences": {
+              "1": -22,
+              "2": -178,
+              "3": -84,
+              "4": -270,
+              "5": -85,
+              "6": -135,
+              "7": -27,
+              "8": -135
+            },
+            "total_difference": -936,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "complexity": {
           "decisions": {
             "paired_differences": {
@@ -119403,6 +121340,26 @@
             "missing_seeds": []
           }
         },
+        "damage_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -9,
+              "2": -17,
+              "3": -9,
+              "4": -25,
+              "5": -13,
+              "6": -18,
+              "7": -4,
+              "8": -22
+            },
+            "total_difference": -117,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "decision_agency": {
           "decisions_rejected": {
             "paired_differences": {
@@ -119457,6 +121414,20 @@
             "negative_seeds": 8,
             "observed_for_all_pairs": true,
             "missing_seeds": []
+          }
+        },
+        "healing_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {},
+            "total_difference": null,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": false,
+            "missing_seeds": [
+              "5",
+              "6"
+            ]
           }
         },
         "resources": {
@@ -119847,6 +121818,64 @@
         }
       },
       "trace_metric_differences": {
+        "cards_drawn_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -11,
+              "2": -41,
+              "3": -25,
+              "4": -77,
+              "5": -15,
+              "6": -34,
+              "7": -8,
+              "8": -37
+            },
+            "total_difference": -248,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "cards_moved_by_source_skill": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "paired_differences": {
+              "1": -3,
+              "2": -7,
+              "3": -5,
+              "4": -11,
+              "5": -6,
+              "6": -4,
+              "7": -2,
+              "8": -8
+            },
+            "total_difference": -46,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          },
+          "unattributed": {
+            "paired_differences": {
+              "1": -22,
+              "2": -178,
+              "3": -84,
+              "4": -270,
+              "5": -85,
+              "6": -135,
+              "7": -27,
+              "8": -135
+            },
+            "total_difference": -936,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "complexity": {
           "decisions": {
             "paired_differences": {
@@ -119975,6 +122004,26 @@
             "missing_seeds": []
           }
         },
+        "damage_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -9,
+              "2": -17,
+              "3": -9,
+              "4": -25,
+              "5": -13,
+              "6": -18,
+              "7": -4,
+              "8": -22
+            },
+            "total_difference": -117,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 8,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "decision_agency": {
           "decisions_rejected": {
             "paired_differences": {
@@ -120029,6 +122078,20 @@
             "negative_seeds": 8,
             "observed_for_all_pairs": true,
             "missing_seeds": []
+          }
+        },
+        "healing_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {},
+            "total_difference": null,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": false,
+            "missing_seeds": [
+              "5",
+              "6"
+            ]
           }
         },
         "resources": {
@@ -120421,6 +122484,64 @@
         }
       },
       "trace_metric_differences": {
+        "cards_drawn_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": -17,
+              "5": 0,
+              "6": 0,
+              "7": 15,
+              "8": 0
+            },
+            "total_difference": -2,
+            "positive_seeds": 1,
+            "zero_seeds": 6,
+            "negative_seeds": 1,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "cards_moved_by_source_skill": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": -1,
+              "5": 0,
+              "6": 0,
+              "7": 4,
+              "8": 0
+            },
+            "total_difference": 3,
+            "positive_seeds": 1,
+            "zero_seeds": 6,
+            "negative_seeds": 1,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          },
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": -35,
+              "5": 0,
+              "6": 0,
+              "7": 62,
+              "8": 0
+            },
+            "total_difference": 27,
+            "positive_seeds": 1,
+            "zero_seeds": 6,
+            "negative_seeds": 1,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "complexity": {
           "decisions": {
             "paired_differences": {
@@ -120549,6 +122670,26 @@
             "missing_seeds": []
           }
         },
+        "damage_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": -1,
+              "5": 0,
+              "6": 0,
+              "7": 5,
+              "8": 0
+            },
+            "total_difference": 4,
+            "positive_seeds": 1,
+            "zero_seeds": 6,
+            "negative_seeds": 1,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "decision_agency": {
           "decisions_rejected": {
             "paired_differences": {
@@ -120601,6 +122742,26 @@
             "positive_seeds": 3,
             "zero_seeds": 5,
             "negative_seeds": 0,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "healing_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": -1,
+              "5": 0,
+              "6": 0,
+              "7": 1,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 1,
+            "zero_seeds": 6,
+            "negative_seeds": 1,
             "observed_for_all_pairs": true,
             "missing_seeds": []
           }
@@ -120993,6 +123154,64 @@
         }
       },
       "trace_metric_differences": {
+        "cards_drawn_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 12,
+              "2": -4,
+              "3": 2,
+              "4": 4,
+              "5": -18,
+              "6": 0,
+              "7": 30,
+              "8": -13
+            },
+            "total_difference": 13,
+            "positive_seeds": 4,
+            "zero_seeds": 1,
+            "negative_seeds": 3,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "cards_moved_by_source_skill": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "paired_differences": {
+              "1": 1,
+              "2": 2,
+              "3": -2,
+              "4": 0,
+              "5": -5,
+              "6": 1,
+              "7": 5,
+              "8": -2
+            },
+            "total_difference": 0,
+            "positive_seeds": 4,
+            "zero_seeds": 1,
+            "negative_seeds": 3,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          },
+          "unattributed": {
+            "paired_differences": {
+              "1": 50,
+              "2": -7,
+              "3": -15,
+              "4": 12,
+              "5": -89,
+              "6": 6,
+              "7": 141,
+              "8": -43
+            },
+            "total_difference": 55,
+            "positive_seeds": 4,
+            "zero_seeds": 0,
+            "negative_seeds": 4,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "complexity": {
           "decisions": {
             "paired_differences": {
@@ -121121,6 +123340,26 @@
             "missing_seeds": []
           }
         },
+        "damage_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -2,
+              "2": 0,
+              "3": -4,
+              "4": 1,
+              "5": -8,
+              "6": 0,
+              "7": 11,
+              "8": -6
+            },
+            "total_difference": -8,
+            "positive_seeds": 2,
+            "zero_seeds": 2,
+            "negative_seeds": 4,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "decision_agency": {
           "decisions_rejected": {
             "paired_differences": {
@@ -121173,6 +123412,26 @@
             "positive_seeds": 2,
             "zero_seeds": 0,
             "negative_seeds": 6,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "healing_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 1,
+              "2": 0,
+              "3": -1,
+              "4": 1,
+              "5": -2,
+              "6": 0,
+              "7": 7,
+              "8": -2
+            },
+            "total_difference": 4,
+            "positive_seeds": 3,
+            "zero_seeds": 2,
+            "negative_seeds": 3,
             "observed_for_all_pairs": true,
             "missing_seeds": []
           }
@@ -121565,6 +123824,64 @@
         }
       },
       "trace_metric_differences": {
+        "cards_drawn_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -21,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": -21,
+            "positive_seeds": 0,
+            "zero_seeds": 7,
+            "negative_seeds": 1,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "cards_moved_by_source_skill": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "paired_differences": {
+              "1": -3,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": -3,
+            "positive_seeds": 0,
+            "zero_seeds": 7,
+            "negative_seeds": 1,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          },
+          "unattributed": {
+            "paired_differences": {
+              "1": -90,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 2
+            },
+            "total_difference": -88,
+            "positive_seeds": 1,
+            "zero_seeds": 6,
+            "negative_seeds": 1,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "complexity": {
           "decisions": {
             "paired_differences": {
@@ -121693,6 +124010,26 @@
             "missing_seeds": []
           }
         },
+        "damage_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": -8,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": -8,
+            "positive_seeds": 0,
+            "zero_seeds": 7,
+            "negative_seeds": 1,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "decision_agency": {
           "decisions_rejected": {
             "paired_differences": {
@@ -121747,6 +124084,21 @@
             "negative_seeds": 3,
             "observed_for_all_pairs": true,
             "missing_seeds": []
+          }
+        },
+        "healing_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {},
+            "total_difference": null,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": false,
+            "missing_seeds": [
+              "5",
+              "6",
+              "8"
+            ]
           }
         },
         "resources": {
@@ -122137,6 +124489,64 @@
         }
       },
       "trace_metric_differences": {
+        "cards_drawn_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 0,
+            "zero_seeds": 8,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "cards_moved_by_source_skill": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 0,
+            "zero_seeds": 8,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          },
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 0,
+            "zero_seeds": 8,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "complexity": {
           "decisions": {
             "paired_differences": {
@@ -122265,6 +124675,26 @@
             "missing_seeds": []
           }
         },
+        "damage_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 0,
+            "zero_seeds": 8,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "decision_agency": {
           "decisions_rejected": {
             "paired_differences": {
@@ -122319,6 +124749,20 @@
             "negative_seeds": 0,
             "observed_for_all_pairs": true,
             "missing_seeds": []
+          }
+        },
+        "healing_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {},
+            "total_difference": null,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": false,
+            "missing_seeds": [
+              "5",
+              "6"
+            ]
           }
         },
         "resources": {
@@ -122709,6 +125153,64 @@
         }
       },
       "trace_metric_differences": {
+        "cards_drawn_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 2,
+              "4": -2,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 1,
+            "zero_seeds": 6,
+            "negative_seeds": 1,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "cards_moved_by_source_skill": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 0,
+            "zero_seeds": 8,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          },
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 15,
+              "4": -3,
+              "5": -2,
+              "6": 2,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 12,
+            "positive_seeds": 2,
+            "zero_seeds": 4,
+            "negative_seeds": 2,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "complexity": {
           "decisions": {
             "paired_differences": {
@@ -122837,6 +125339,26 @@
             "missing_seeds": []
           }
         },
+        "damage_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 1,
+              "3": 1,
+              "4": -1,
+              "5": 0,
+              "6": -1,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 2,
+            "zero_seeds": 4,
+            "negative_seeds": 2,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "decision_agency": {
           "decisions_rejected": {
             "paired_differences": {
@@ -122891,6 +125413,20 @@
             "negative_seeds": 2,
             "observed_for_all_pairs": true,
             "missing_seeds": []
+          }
+        },
+        "healing_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {},
+            "total_difference": null,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": false,
+            "missing_seeds": [
+              "5",
+              "6"
+            ]
           }
         },
         "resources": {
@@ -123281,6 +125817,64 @@
         }
       },
       "trace_metric_differences": {
+        "cards_drawn_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 0,
+            "zero_seeds": 8,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
+        "cards_moved_by_source_skill": {
+          "diy.user_design.cao_cao.mou_ci": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 0,
+            "zero_seeds": 8,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          },
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 0,
+            "zero_seeds": 8,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "complexity": {
           "decisions": {
             "paired_differences": {
@@ -123409,6 +126003,26 @@
             "missing_seeds": []
           }
         },
+        "damage_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0
+            },
+            "total_difference": 0,
+            "positive_seeds": 0,
+            "zero_seeds": 8,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": true,
+            "missing_seeds": []
+          }
+        },
         "decision_agency": {
           "decisions_rejected": {
             "paired_differences": {
@@ -123463,6 +126077,20 @@
             "negative_seeds": 0,
             "observed_for_all_pairs": true,
             "missing_seeds": []
+          }
+        },
+        "healing_by_source_skill": {
+          "unattributed": {
+            "paired_differences": {},
+            "total_difference": null,
+            "positive_seeds": 0,
+            "zero_seeds": 0,
+            "negative_seeds": 0,
+            "observed_for_all_pairs": false,
+            "missing_seeds": [
+              "5",
+              "6"
+            ]
           }
         },
         "resources": {

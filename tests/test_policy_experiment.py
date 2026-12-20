@@ -329,6 +329,10 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         "targeting_and_responses",
         "decision_agency",
         "complexity",
+        "cards_moved_by_source_skill",
+        "cards_drawn_by_source_skill",
+        "damage_by_source_skill",
+        "healing_by_source_skill",
     }
     assert comparison_scalars["resources"]["card_moves_total"]["paired_differences"] == {
         "1": (
@@ -351,6 +355,10 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     invalid_scalars = report["comparisons"]["invalid"]["trace_metric_differences"]
     assert invalid_scalars["resources"]["card_moves_total"]["observed_for_all_pairs"] is False
     assert invalid_scalars["resources"]["card_moves_total"]["total_difference"] is None
+    assert (
+        comparison_scalars["damage_by_source_skill"]["unattributed"]["observed_for_all_pairs"]
+        is True
+    )
     paired_comparisons = report["paired_comparisons"]
     assert [(item["baseline"], item["treatment"]) for item in paired_comparisons] == [
         ("ablated", "cognitive"),

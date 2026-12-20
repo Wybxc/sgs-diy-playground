@@ -32,6 +32,12 @@ _SKILL_METRICS = (
     "rule_effects_revoked",
     "rule_effects_active_at_end",
 )
+_SUMMARY_SCALAR_GROUPS = (
+    "resources",
+    "targeting_and_responses",
+    "decision_agency",
+    "complexity",
+)
 
 
 def _by_seed(documents: Sequence[TraceDocument], label: str) -> dict[int, TraceDocument]:
@@ -435,6 +441,8 @@ def render_trace_comparison_markdown(report: Mapping[str, Any]) -> str:
         ]
     )
     for group, metrics in paired["trace_metric_differences"].items():
+        if group not in _SUMMARY_SCALAR_GROUPS:
+            continue
         for metric, data in metrics.items():
             lines.append(
                 f"| `{group}` | `{metric}` | {data['observed_for_all_pairs']} | "
@@ -442,6 +450,7 @@ def render_trace_comparison_markdown(report: Mapping[str, Any]) -> str:
                 f"{data['positive_seeds']}/{data['zero_seeds']}/{data['negative_seeds']} | "
                 f"{data['paired_differences'] or '不可用'} |"
             )
+    lines.append("- 按来源技能的牌移动、摸牌、伤害与治疗配对差保留在 JSON 明细。")
 
     agreement = paired["terminal_outcome_agreement"]
     lines.extend(

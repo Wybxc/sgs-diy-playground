@@ -203,6 +203,9 @@ def trace_scalar_metrics(document: TraceDocument) -> dict[str, dict[str, int]]:
     targeting = _targeting_and_response_metrics((document,))
     agency = _decision_agency_metrics((document,))
     complexity = _complexity_metrics((document,))["per_run"][0]
+    moved_by_skill: Counter[str] = Counter()
+    for transition in resources["card_moves"]["by_transition"]:
+        moved_by_skill.update(transition["by_source_skill"])
     return {
         "resources": {
             "card_moves_total": int(resources["card_moves"]["total_moves"]),
@@ -233,6 +236,19 @@ def trace_scalar_metrics(document: TraceDocument) -> dict[str, dict[str, int]]:
             "max_resolution_depth": int(complexity["max_resolution_depth"]),
             "invocations": int(complexity["invocations"]),
             "rule_effect_records": int(complexity["rule_effect_records"]),
+        },
+        "cards_moved_by_source_skill": dict(sorted(moved_by_skill.items())),
+        "cards_drawn_by_source_skill": {
+            str(skill): int(count)
+            for skill, count in sorted(resources["draws"]["by_source_skill"].items())
+        },
+        "damage_by_source_skill": {
+            str(skill): int(amount)
+            for skill, amount in sorted(resources["health"]["damage_dealt_by_source_skill"].items())
+        },
+        "healing_by_source_skill": {
+            str(skill): int(amount)
+            for skill, amount in sorted(resources["health"]["healed_by_source_skill"].items())
         },
     }
 

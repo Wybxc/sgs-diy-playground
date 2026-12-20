@@ -327,6 +327,10 @@ def test_trace_comparison_pairs_resource_and_complexity_scalars_without_resimula
         "targeting_and_responses",
         "decision_agency",
         "complexity",
+        "cards_moved_by_source_skill",
+        "cards_drawn_by_source_skill",
+        "damage_by_source_skill",
+        "healing_by_source_skill",
     }
     resources = differences["resources"]
     assert resources["card_moves_total"]["paired_differences"] == {"1": 1}
@@ -345,10 +349,16 @@ def test_trace_comparison_pairs_resource_and_complexity_scalars_without_resimula
     }
     assert differences["complexity"]["events"]["total_difference"] == 1
     assert differences["complexity"]["decisions"]["total_difference"] == 0
+    assert differences["cards_moved_by_source_skill"]["test.compare.move"][
+        "paired_differences"
+    ] == {"1": 1}
+    assert differences["cards_drawn_by_source_skill"]["unattributed"]["total_difference"] == 2
 
     markdown = render_trace_comparison_markdown(report)
     assert "资源、响应、决策与复杂度差异" in markdown
     assert "| `resources` | `card_moves_total` | True | 1 | 1/0/0 |" in markdown
+    assert "cards_moved_by_source_skill" not in markdown
+    assert "按来源技能的牌移动、摸牌、伤害与治疗配对差保留在 JSON 明细" in markdown
     assert "resource and complexity differences" in " ".join(report["limitations"])
 
 
