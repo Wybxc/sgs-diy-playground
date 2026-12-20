@@ -6,6 +6,8 @@ and is never imported by the rule executor or ``RuleBook``.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from experiments.original_designs.cao_cao import MOU_CI, CaoCao
 from sgs.contracts.action import ActionView, SelectCardActionView, UseCardActionView
 from sgs.contracts.observation import Observation
@@ -18,7 +20,7 @@ from sgs.strategy.cognition import (
     PlayerAssessmentQuery,
     TargetValueQuery,
 )
-from sgs.strategy.content import RecommendedPolicy, StrategyPackage
+from sgs.strategy.content import RecommendedPolicy, StrategyBundle, StrategyPackage
 from sgs.strategy.policies.belief import BeliefStructuredPolicy
 from sgs.strategy.valuation import DEFAULT_PUBLIC_RESOURCE_MODEL
 
@@ -92,11 +94,20 @@ class CaoCaoRecommendedPolicy(BeliefStructuredPolicy):
 
     policy_id = "diy.user-design.cao-cao.recommended"
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        *,
+        contributions: Iterable[CognitionContribution] | None = None,
+    ) -> None:
+        selected = (MOU_CI_COGNITION,) if contributions is None else tuple(contributions)
         super().__init__(
-            contributions=(MOU_CI_COGNITION,),
+            contributions=selected,
             resource_model=DEFAULT_PUBLIC_RESOURCE_MODEL,
         )
+
+    @classmethod
+    def from_bundle(cls, bundle: StrategyBundle) -> CaoCaoRecommendedPolicy:
+        return cls(contributions=bundle.cognition_for(MOU_CI))
 
     @property
     def version(self) -> str:
@@ -136,6 +147,7 @@ SGS_STRATEGY = StrategyPackage(
             policy_id=CaoCaoRecommendedPolicy.policy_id,
             version="3",
             factory=CaoCaoRecommendedPolicy,
+            bundle_factory=CaoCaoRecommendedPolicy.from_bundle,
         ),
     ),
 )

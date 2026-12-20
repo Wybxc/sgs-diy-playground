@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import pytest
 
-from experiments.original_designs.cao_cao import MOU_CI
+from experiments.original_designs.cao_cao import MOU_CI, CaoCao
 from experiments.original_designs.cao_cao_strategy import (
     SGS_STRATEGY,
     CaoCaoRecommendedPolicy,
@@ -244,6 +245,68 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
     )("bound-recommendation", P1, 1)
     assert other_bound.version != bound.version
     assert SGS_STRATEGY.name == "diy.user-design.cao-cao.strategy" and SGS_STRATEGY.version == "3"
+
+
+def test_recommended_policy_consumes_and_can_ablate_cognition_from_bundle() -> None:
+    content = ExtensionLoader().load_paths([CAO_SOURCE])
+    bundle = StrategyLoader().load_paths([CAO_STRATEGY_SOURCE])
+    ablated = StrategyBundle(
+        packages=bundle.packages,
+        contributions=(),
+        recommendations=bundle.recommendations,
+    )
+    recommendation = bundle.recommended_policy(CaoCao.id)
+    assert recommendation is not None
+    active: Any = recommendation.create(bundle)
+    removed: Any = recommendation.create(ablated)
+    assert type(active).__name__ == type(removed).__name__ == "CaoCaoRecommendedPolicy"
+    assert [item.source for item in active.contributions] == [
+        "diy.user_design.cao_cao.mou_ci.cognition@1"
+    ]
+    assert removed.contributions == ()
+    assert active.version != removed.version
+
+    general_ids = {PlayerId(seat): CaoCao.id for seat in range(1, 9)}
+    bound_factory = seat_policy_factory(
+        ablated,
+        general_ids_by_seat=general_ids,
+        fallback=structured_policy_factory,
+    )
+    created: dict[PlayerId, Any] = {}
+
+    def factory(game_id: str, player: PlayerId, seed: int) -> Any:
+        policy = bound_factory(game_id, player, seed)
+        created[player] = policy
+        return policy
+
+    run = run_development_game(
+        DevelopmentConfig(
+            seed=3,
+            game_id="strategy-recommended-cognition-ablation",
+            max_phases=24,
+            max_actions=120,
+            roles=ROSTER,
+            policy="structured",
+            generals=("曹操",) * 8,
+        ),
+        factory,
+        content=content,
+    )
+
+    assert run.status in {"capped", "development-terminal"}
+    assert all(record.accepted for record in run.trace.decisions)
+    assert all(policy.contributions == () for policy in created.values())
+    assert all(
+        not source.startswith("diy.user_design.cao_cao.mou_ci.cognition@1")
+        for policy in created.values()
+        for rationale in policy.telemetry.decisions
+        for source in rationale.sources
+    )
+    assert all(
+        version.startswith("diy.user-design.cao-cao.recommended@3+8+7@")
+        and f"+bundle:{ablated.fingerprint[:12]}" in version
+        for version in run.trace.policies.values()
+    )
 
 
 def test_generic_policy_uses_authored_active_skill_action_cognition() -> None:

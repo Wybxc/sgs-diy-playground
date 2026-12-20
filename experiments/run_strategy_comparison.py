@@ -53,6 +53,7 @@ COMPARISON_PAIRS: tuple[tuple[str, str], ...] = (
     ("cognitive_without_resource", "cognitive_with_cognition"),
     ("belief_no_threat", "belief_with_cognition"),
     ("belief_no_behavior", "belief_with_cognition"),
+    ("recommended_cao_cao_without_cognition", "recommended_cao_cao"),
 )
 
 
@@ -175,6 +176,20 @@ def build_report(
                 "public_resource_model": DEFAULT_PUBLIC_RESOURCE_MODEL.manifest(),
                 "public_threat_model": DEFAULT_PUBLIC_THREAT_MODEL.manifest(),
             },
+        ),
+        PolicyVariant(
+            "recommended_cao_cao_without_cognition",
+            seat_policy_factory(
+                ablated,
+                general_ids_by_seat=general_ids_by_seat,
+                fallback=structured_policy_factory,
+            ),
+            description=(
+                "author-recommended general policy with authored cognition removed from "
+                "the resolved strategy bundle"
+            ),
+            strategy_bundle=ablated,
+            strategy_manifest={"public_resource_model": DEFAULT_PUBLIC_RESOURCE_MODEL.manifest()},
         ),
         PolicyVariant(
             "recommended_cao_cao",

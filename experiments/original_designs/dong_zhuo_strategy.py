@@ -7,6 +7,8 @@ the rule executor never imports this strategy-side package.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from experiments.original_designs.dong_zhuo import JIAN_JI, DongZhuo
 from sgs.contracts.action import ActionView, UseCardActionView
 from sgs.contracts.observation import Observation, PlayerView
@@ -18,7 +20,7 @@ from sgs.strategy.cognition import (
     PlayerAssessmentQuery,
     TargetValueQuery,
 )
-from sgs.strategy.content import RecommendedPolicy, StrategyPackage
+from sgs.strategy.content import RecommendedPolicy, StrategyBundle, StrategyPackage
 from sgs.strategy.policies.belief import BeliefStructuredPolicy
 from sgs.strategy.threat import target_relation_direction
 from sgs.strategy.valuation import DEFAULT_PUBLIC_RESOURCE_MODEL
@@ -99,11 +101,20 @@ class DongZhuoRecommendedPolicy(BeliefStructuredPolicy):
 
     policy_id = "diy.user-design.dong-zhuo.recommended"
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        *,
+        contributions: Iterable[CognitionContribution] | None = None,
+    ) -> None:
+        selected = (JIAN_JI_COGNITION,) if contributions is None else tuple(contributions)
         super().__init__(
-            contributions=(JIAN_JI_COGNITION,),
+            contributions=selected,
             resource_model=DEFAULT_PUBLIC_RESOURCE_MODEL,
         )
+
+    @classmethod
+    def from_bundle(cls, bundle: StrategyBundle) -> DongZhuoRecommendedPolicy:
+        return cls(contributions=bundle.cognition_for(JIAN_JI))
 
     @property
     def version(self) -> str:
@@ -138,6 +149,7 @@ SGS_STRATEGY = StrategyPackage(
             policy_id=DongZhuoRecommendedPolicy.policy_id,
             version="1",
             factory=DongZhuoRecommendedPolicy,
+            bundle_factory=DongZhuoRecommendedPolicy.from_bundle,
         ),
     ),
 )

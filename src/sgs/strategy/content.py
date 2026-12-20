@@ -76,6 +76,7 @@ class RecommendedPolicy:
     policy_id: str
     version: str
     factory: Callable[[], Policy]
+    bundle_factory: Callable[[StrategyBundle], Policy] | None = None
 
     def __post_init__(self) -> None:
         for label, value in (
@@ -87,9 +88,14 @@ class RecommendedPolicy:
                 raise ValueError(f"recommended policy needs a non-empty {label}")
         if not callable(self.factory):
             raise ValueError("recommended policy factory must be callable")
+        if self.bundle_factory is not None and not callable(self.bundle_factory):
+            raise ValueError("recommended policy bundle factory must be callable")
 
-    def create(self) -> Policy:
-        policy = self.factory()
+    def create(self, bundle: StrategyBundle | None = None) -> Policy:
+        if bundle is not None and self.bundle_factory is not None:
+            policy = self.bundle_factory(bundle)
+        else:
+            policy = self.factory()
         if not callable(getattr(policy, "decide", None)):
             msg = f"recommended policy {self.policy_id} factory returned an invalid policy"
             raise TypeError(msg)
@@ -356,7 +362,7 @@ def seat_policy_factory(
             else None
         )
         if recommendation is not None:
-            policy = recommendation.create()
+            policy = recommendation.create(bundle)
             return _BoundRecommendedPolicy(
                 policy,
                 bundle_fingerprint=bundle.fingerprint,
