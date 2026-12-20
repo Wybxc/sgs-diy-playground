@@ -290,8 +290,11 @@ class SkillDef:
 class GeneralDef:
     """Versioned, data-only general definition.
 
-    Behaviour lives in skills referenced by stable ``SkillId``. A general can
-    therefore be validated against a content snapshot before any game starts.
+    Behaviour lives in skills referenced by stable ``SkillId``. ``skills`` is
+    the complete set of compiled/registered skills that may be granted or
+    referenced for this general; ``initial_skills`` is the ordered subset the
+    general owns when a game starts. Derived, awakening-only or transferable
+    skills therefore need not be active before their actual grant.
     """
 
     id: str
@@ -299,6 +302,7 @@ class GeneralDef:
     faction: str
     max_health: int
     skills: tuple[SkillId, ...]
+    initial_skills: tuple[SkillId, ...]
     gender: str | None = None
 
 

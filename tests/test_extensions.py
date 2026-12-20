@@ -195,13 +195,20 @@ def test_exact_dependency_pins_and_cross_package_collisions_are_checked() -> Non
 
 
 def test_package_validation_rejects_broken_generals_duplicate_ids_and_bad_digests() -> None:
-    missing_skill = GeneralDef("test.x", "测试武将", "群", 4, (SkillId("test.missing"),))
+    missing_skill = GeneralDef(
+        "test.x",
+        "测试武将",
+        "群",
+        4,
+        (SkillId("test.missing"),),
+        (),
+    )
     with pytest.raises(ContentError, match="missing skills"):
         ContentRegistry().install(
             package("bad.general", generals=(missing_skill,)), digest="d" * 64
         )
 
-    duplicate_general = GeneralDef("test.dup", "同名", "群", 4, ())
+    duplicate_general = GeneralDef("test.dup", "同名", "群", 4, (), ())
     with pytest.raises(ContentError, match="duplicate general"):
         ContentRegistry().install(
             package("bad.dup", generals=(duplicate_general, duplicate_general)), digest="d" * 64

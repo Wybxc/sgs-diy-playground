@@ -27,8 +27,8 @@ from .admission import (
     load_candidate_catalog,
 )
 
-AUDIT_POLICY_SCHEMA = "sgs.s0.obligation-audit-policy/1"
-AUDIT_REPORT_SCHEMA = "sgs.s0.obligation-audit-report/1"
+AUDIT_POLICY_SCHEMA = "sgs.s0.obligation-audit-policy/2"
+AUDIT_REPORT_SCHEMA = "sgs.s0.obligation-audit-report/2"
 BASELINE = "bahamut-2018.3-16"
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _READINESS_ORDER = (
@@ -40,6 +40,7 @@ _READINESS_ORDER = (
 )
 _SOURCE_STATUSES = frozenset({"confirmed", "partial", "ambiguous", "not_reviewed"})
 _PRODUCTION_STATUSES = frozenset({"complete", "partial", "missing", "not_audited"})
+_INTERPRETATION_STATUSES = frozenset({"confirmed", "provisional", "ambiguous", "not_reviewed"})
 _REVIEW_STATUSES = frozenset(
     {
         "pass_narrow",
@@ -392,9 +393,85 @@ def _validate_review_binding(
     )
 
 
+def _validate_interpretations(policy: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    raw = policy.get("interpretations")
+    if not isinstance(raw, Mapping):
+        raise ObligationAuditError("audit policy needs an interpretations object")
+    validated: dict[str, dict[str, Any]] = {}
+    for interpretation_id, details in raw.items():
+        if not isinstance(interpretation_id, str) or not interpretation_id.strip():
+            raise ObligationAuditError("interpretation id must be a non-empty string")
+        if not isinstance(details, Mapping):
+            raise ObligationAuditError(f"interpretation {interpretation_id!r} needs an object")
+        status = details.get("status")
+        if status not in _INTERPRETATION_STATUSES:
+            raise ObligationAuditError(
+                f"interpretation {interpretation_id!r} has unknown status {status!r}"
+            )
+        raw_basis = details.get("basis")
+        if not isinstance(raw_basis, list) or not raw_basis:
+            raise ObligationAuditError(f"interpretation {interpretation_id!r} needs basis entries")
+        basis: list[dict[str, str]] = []
+        for item in raw_basis:
+            if not isinstance(item, Mapping):
+                raise ObligationAuditError(
+                    f"interpretation {interpretation_id!r} basis entries must be objects"
+                )
+            fields: dict[str, str] = {}
+            for field in ("source", "locator", "claim"):
+                value = item.get(field)
+                if not isinstance(value, str) or not value.strip():
+                    raise ObligationAuditError(
+                        f"interpretation {interpretation_id!r} basis needs non-empty {field}"
+                    )
+                fields[field] = value
+            basis.append(fields)
+        list_fields: dict[str, list[str]] = {}
+        for field in (
+            "exceptions",
+            "cross_checks",
+            "open_questions",
+            "competing_interpretations",
+            "distinguishing_cases",
+        ):
+            values = details.get(field, [])
+            if not isinstance(values, list) or not all(
+                isinstance(value, str) and value.strip() for value in values
+            ):
+                raise ObligationAuditError(
+                    f"interpretation {interpretation_id!r} {field} must be string list"
+                )
+            list_fields[field] = list(values)
+        if status == "confirmed":
+            if not list_fields["cross_checks"]:
+                raise ObligationAuditError(
+                    f"interpretation {interpretation_id!r} confirmed status needs cross_checks"
+                )
+            if list_fields["open_questions"] or list_fields["competing_interpretations"]:
+                raise ObligationAuditError(
+                    f"interpretation {interpretation_id!r} still has open/competing readings"
+                )
+        elif (
+            not (list_fields["open_questions"] or list_fields["competing_interpretations"])
+            or not list_fields["distinguishing_cases"]
+        ):
+            raise ObligationAuditError(
+                f"interpretation {interpretation_id!r} unconfirmed status needs open/competing "
+                "readings and distinguishing_cases"
+            )
+        validated[interpretation_id] = {
+            "status": str(status),
+            "basis": basis,
+            **list_fields,
+        }
+    return validated
+
+
 def _readiness(
     baseline: Mapping[str, Any],
     spec_complete: bool,
+    interpretation_refs: Sequence[str],
+    interpretations: Mapping[str, Mapping[str, Any]],
     production: Mapping[str, Any],
     full_duty_tests: Sequence[str],
     oracle: Any,
@@ -403,6 +480,17 @@ def _readiness(
     source_status = str(baseline.get("status"))
     if source_status != "confirmed":
         blockers.append(f"source:{source_status}")
+    if not interpretation_refs:
+        blockers.append("interpretation:not_reviewed")
+    else:
+        for interpretation_id in interpretation_refs:
+            status = str(interpretations[interpretation_id]["status"])
+            if status != "confirmed":
+                blockers.append(f"interpretation:{interpretation_id}:{status}")
+    interpretation_confirmed = bool(interpretation_refs) and all(
+        interpretations[interpretation_id]["status"] == "confirmed"
+        for interpretation_id in interpretation_refs
+    )
     if not spec_complete:
         blockers.append("spec_incomplete")
     production_status = str(production.get("status"))
@@ -414,7 +502,7 @@ def _readiness(
         blockers.append("evidence:no_independent_oracle")
     if source_status != "confirmed":
         readiness = "blocked_source"
-    elif not spec_complete:
+    elif not spec_complete or not interpretation_confirmed:
         readiness = "blocked_spec"
     elif production_status != "complete":
         blockers.append("implementation_incomplete")
@@ -437,6 +525,7 @@ def build_obligation_audit_report(s0_dir: Path) -> dict[str, Any]:
         raise ObligationAuditError("unexpected obligation audit policy schema")
     if policy.get("baseline") != BASELINE:
         raise ObligationAuditError("obligation audit baseline mismatch")
+    interpretations = _validate_interpretations(policy)
     catalog = load_candidate_catalog(s0_dir / "manifest")
     if catalog.status != "candidate-not-locked":
         raise ObligationAuditError("obligation audit input catalog changed status unexpectedly")
@@ -559,6 +648,35 @@ def build_obligation_audit_report(s0_dir: Path) -> dict[str, Any]:
         spec_complete = raw_entry.get("spec_complete") is True
         if spec_complete and not baseline["conditions"]:
             errors.append(f"{requirement.id}: complete spec needs independent conditions")
+        raw_interpretation_refs = raw_entry.get("interpretation_refs", [])
+        if not isinstance(raw_interpretation_refs, list) or not all(
+            isinstance(item, str) for item in raw_interpretation_refs
+        ):
+            errors.append(f"{requirement.id}: interpretation_refs must be a string list")
+            raw_interpretation_refs = []
+        interpretation_refs = list(raw_interpretation_refs)
+        if len(set(interpretation_refs)) != len(interpretation_refs):
+            errors.append(f"{requirement.id}: duplicate interpretation reference")
+        unknown_interpretations = [
+            item for item in interpretation_refs if item not in interpretations
+        ]
+        if unknown_interpretations:
+            errors.append(f"{requirement.id}: unknown interpretations {unknown_interpretations!r}")
+        interpretation_statuses = [
+            str(interpretations[item]["status"])
+            for item in interpretation_refs
+            if item in interpretations
+        ]
+        if not interpretation_statuses:
+            interpretation_status = "not_reviewed"
+        elif all(status == "confirmed" for status in interpretation_statuses):
+            interpretation_status = "confirmed"
+        else:
+            interpretation_status = next(
+                status
+                for status in ("not_reviewed", "ambiguous", "provisional")
+                if status in interpretation_statuses
+            )
         oracle = raw_entry.get("oracle")
         if oracle is not None and (not isinstance(oracle, str) or not oracle.strip()):
             errors.append(f"{requirement.id}: oracle must be null or non-empty string")
@@ -576,6 +694,8 @@ def build_obligation_audit_report(s0_dir: Path) -> dict[str, Any]:
         readiness, blockers = _readiness(
             baseline,
             spec_complete,
+            interpretation_refs,
+            interpretations,
             production,
             [node for node in full_tests if isinstance(node, str)],
             oracle,
@@ -595,6 +715,8 @@ def build_obligation_audit_report(s0_dir: Path) -> dict[str, Any]:
                 "dependencies": list(group.get("dependencies", [])),
                 "baseline": baseline,
                 "spec_complete": spec_complete,
+                "interpretation_refs": interpretation_refs,
+                "interpretation_status": interpretation_status,
                 "production": production,
                 "candidate_reviews": sorted(
                     reviews_by_obligation.get(requirement.id, []),
@@ -650,6 +772,7 @@ def build_obligation_audit_report(s0_dir: Path) -> dict[str, Any]:
         "policy_digest": _file_digest(policy_path),
         "review_map_digest": _file_digest(review_path),
         "scope_gaps": list(scope_gaps),
+        "interpretations": interpretations,
         "summary": {
             "total": len(entries),
             "readiness": dict(sorted(readiness_counts.items())),
@@ -660,6 +783,12 @@ def build_obligation_audit_report(s0_dir: Path) -> dict[str, Any]:
                 sorted(Counter(entry["production"]["status"] for entry in entries).items())
             ),
             "spec_complete": sum(entry["spec_complete"] for entry in entries),
+            "interpretation_status": dict(
+                sorted(Counter(entry["interpretation_status"] for entry in entries).items())
+            ),
+            "interpretation_records": dict(
+                sorted(Counter(item["status"] for item in interpretations.values()).items())
+            ),
             "production_complete": sum(
                 entry["production"]["status"] == "complete" for entry in entries
             ),
@@ -721,6 +850,14 @@ def render_obligation_audit_markdown(report: Mapping[str, Any]) -> str:
         f"- Spec complete `{summary['spec_complete']}`; production complete "
         f"`{summary['production_complete']}`; full-duty evidence entries "
         f"`{summary['full_duty_evidence_entries']}`.",
+        "- Normative interpretation status: "
+        + ", ".join(f"`{key}={value}`" for key, value in summary["interpretation_status"].items())
+        + "; implementation conformance tests do not by themselves establish fidelity to the "
+        "source. Ready-for-freeze requires confirmed shared interpretation records with "
+        "cross-checks and no open ambiguity.",
+        "- Shared interpretation records: "
+        + ", ".join(f"`{key}={value}`" for key, value in summary["interpretation_records"].items())
+        + ".",
         "- Readiness counts: "
         + ", ".join(f"`{key}={value}`" for key, value in summary["readiness"].items())
         + ".",
@@ -751,8 +888,9 @@ def render_obligation_audit_markdown(report: Mapping[str, Any]) -> str:
             "",
             "## Ready-for-freeze obligations",
             "",
-            "| Obligation | Source locator | Production paths | Full-duty tests |",
-            "| --- | --- | --- | --- |",
+            "| Obligation | Source locator | Normative interpretation | Production paths | "
+            "Full-duty tests |",
+            "| --- | --- | --- | --- | --- |",
         ]
     )
     for entry in report["obligations"]:
@@ -760,8 +898,10 @@ def render_obligation_audit_markdown(report: Mapping[str, Any]) -> str:
             continue
         paths = "<br>".join(f"`{path}`" for path in entry["production"]["paths"])
         tests = "<br>".join(f"`{node}`" for node in entry["evidence"]["full_duty_tests"])
+        interpretation = "<br>".join(f"`{item}`" for item in entry["interpretation_refs"])
         lines.append(
-            f"| `{entry['obligation_id']}` | {entry['baseline']['locator']} | {paths} | {tests} |"
+            f"| `{entry['obligation_id']}` | {entry['baseline']['locator']} | {interpretation} | "
+            f"{paths} | {tests} |"
         )
     lines.extend(
         [
@@ -787,7 +927,23 @@ def render_obligation_audit_markdown(report: Mapping[str, Any]) -> str:
         if group_id in {"reference-generals", "reference-skills"}:
             note = note or "baseline roster and full reference content remain unfrozen"
         lines.append(f"| `{group_id}` | {blocked} | {note or '—'} |")
-    lines.extend(["", "## Declared catalog scope gaps", ""])
+    lines.extend(["", "## Shared normative interpretations", ""])
+    for interpretation_id, details in report["interpretations"].items():
+        lines.append(f"### `{interpretation_id}` — `{details['status']}`")
+        lines.append("")
+        for basis in details["basis"]:
+            lines.append(f"- Basis: `{basis['source']}` {basis['locator']} — {basis['claim']}")
+        for label, key in (
+            ("Exception", "exceptions"),
+            ("Cross-check", "cross_checks"),
+            ("Open question", "open_questions"),
+            ("Competing interpretation", "competing_interpretations"),
+            ("Distinguishing case", "distinguishing_cases"),
+        ):
+            for value in details[key]:
+                lines.append(f"- {label}: {value}")
+        lines.append("")
+    lines.extend(["## Declared catalog scope gaps", ""])
     lines.extend(f"- {gap}" for gap in report["scope_gaps"])
     lines.extend(["", "## Cross-cutting candidate reviews", ""])
     for review_id, details in report["cross_cutting_reviews"].items():
@@ -804,8 +960,9 @@ def render_obligation_audit_markdown(report: Mapping[str, Any]) -> str:
             f"- Review-map digest `{report['review_map_digest']}`.",
             "- `sgs-rules-audit --check` verifies every catalog obligation expands once, group "
             "dependencies are acyclic, overrides are known, production symbols and test nodes "
-            "exist, full-duty evidence includes an independent oracle, and all referenced "
-            "review-map links resolve.",
+            "exist, full-duty evidence includes an independent oracle and confirmed normative "
+            "interpretation, and all referenced review-map links resolve. Shared interpretation "
+            "records separate source-fidelity assumptions from production conformance evidence.",
             "- Each entry records SHA-256 digests of its referenced production and full-duty "
             "test source files. A semantic code or test change therefore makes the checked-in "
             "report stale until it is explicitly regenerated and reviewed.",

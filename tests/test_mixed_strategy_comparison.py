@@ -41,16 +41,19 @@ def test_mixed_original_design_experiment_composes_authored_strategies(tmp_path:
     cross_skill = "diy.user_design.dong_zhuo.cross_skill.cognition@1"
     generic = report["variants"]["belief_with_cognition"]["aggregate"]["policy_telemetry"]
     assert generic["source_counts"][possible] > 0
-    assert generic["source_counts"][jian_ji] > 0
-    assert generic["source_counts"][cross_skill] > 0
+    # In this fixed layout the lord is Cao Cao (max health 5), while every
+    # Dong Zhuo remains at 4, so the corrected production initialization never
+    # grants the awakening-only skills and their cognition must stay inactive.
+    assert generic["source_counts"].get(jian_ji, 0) == 0
+    assert generic["source_counts"].get(cross_skill, 0) == 0
 
     recommended = report["variants"]["recommended_authors"]
     versions = recommended["policy_versions_observed"]
     assert any(version.startswith("diy.user-design.cao-cao.recommended@") for version in versions)
     assert any(version.startswith("diy.user-design.dong-zhuo.recommended@") for version in versions)
     assert recommended["aggregate"]["policy_telemetry"]["source_counts"][possible] > 0
-    assert recommended["aggregate"]["policy_telemetry"]["source_counts"][jian_ji] > 0
-    assert recommended["aggregate"]["policy_telemetry"]["source_counts"][cross_skill] > 0
+    assert recommended["aggregate"]["policy_telemetry"]["source_counts"].get(jian_ji, 0) == 0
+    assert recommended["aggregate"]["policy_telemetry"]["source_counts"].get(cross_skill, 0) == 0
 
     ablated = report["variants"]["recommended_authors_without_cognition"]
     assert ablated["policy_versions_observed"] != versions

@@ -1,6 +1,221 @@
 {
-  "schema": "sgs.s0.obligation-audit-policy/1",
+  "schema": "sgs.s0.obligation-audit-policy/2",
   "baseline": "bahamut-2018.3-16",
+  "interpretations": {
+    "interp.reference-metadata": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124、sn=125、sn=127 标准/標武将条目及技能标签定义",
+          "claim": "Named 標準/標 general entries supply faction, maximum health, ordered skills and printed locked/awakening/limited labels; matching a different edition's skill text is not permitted."
+        }
+      ],
+      "exceptions": [
+        "A one-versus-one or other labeled variant is excluded unless that variant is the selected obligation."
+      ],
+      "cross_checks": [
+        "Compared every ready general against the exact labeled entry plus sn=110/sn=113 skill and tag definitions; the candidate roster was used only to locate possible omissions, never as a higher authority."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A general with a changed faction, maximum health, missing declared skill or inherited variant tag is rejected even if its implemented abilities pass gameplay tests."
+      ]
+    },
+    "interp.identity-mode": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 O；sn=120 身份牌与胜负章节；sn=110 座次、回合与可見資訊定义",
+          "claim": "Eight-player identity setup fixes one lord, role counts, lord maximum-health bonus, lord-first turn order, public/private visibility and immediate victory checks before later death-flow steps."
+        }
+      ],
+      "exceptions": [
+        "Rebel and renegade victory conditions differ; death confirmation stops before cleanup or rewards when immediate victory is reached."
+      ],
+      "cross_checks": [
+        "Checked role arithmetic, lord bonus and visibility against separate definition clauses, and checked terminal timing against the death-flow order in sn=118 O."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A dead lord with surviving rebels is a rebel victory, while a dead lord with only a surviving renegade is not a rebel victory; public identity must not reveal unrevealed roles."
+      ]
+    },
+    "interp.view-as-consuming-context": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 指定使用/打出时改变实体牌选择标准；sn=122 借刀杀人；sn=124 倾国；sn=125 武圣/龙胆；sn=127 急救",
+          "claim": "A view-as skill changes the physical material standard only while a specific USE or PLAY request consumes a matching logical card, and the material-zone wording belongs to that labeled skill entry."
+        }
+      ],
+      "exceptions": [
+        "武圣 and 急救 may use red cards from hand or equipment under their selected wording; standard/標倾国 restricts material to a black hand card."
+      ],
+      "cross_checks": [
+        "Cross-read formal USE, direct response PLAY and forced-use contexts across the four skill entries and the borrow-sword clause; compared red/black and hand/equipment wording separately instead of generalizing from one skill."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "武圣 cannot convert while no request consumes a Slash; 倾国 rejects a black equipment card; 急救 conversion is unavailable in the owner's own turn even with a red card."
+      ]
+    },
+    "interp.skill-invocation-and-execution": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110「技能」；sn=112 第一章技能要素与专题一/二；sn=113 技能标签定义",
+          "claim": "Optionality belongs to the concrete activation clause, while mandatory clauses commit without asking; executable effects proceed in order and an inexecutable step is skipped without cancelling later independently executable steps."
+        }
+      ],
+      "exceptions": [
+        "LOCKED classifies the skill and does not itself set activation policy or priority; 觉醒技 additionally carries limited once-per-game mandatory semantics."
+      ],
+      "cross_checks": [
+        "Checked the mandatory/optional text rule against the source's explicit counterexamples, including a locked skill with an optional clause, a non-locked mandatory trigger, and an execution where loss of the source skill does not erase an already-effective independent effect."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A source-less damage event can still pass the executable judgment in 刚烈 but must skip the later source-choice/damage steps; a missing source does not skip the whole invocation."
+      ]
+    },
+    "interp.phase-and-draw-quota": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=115 回合时机表与青囊例证；sn=126 孙权/周瑜条目；sn=110「額定摸牌數」及牌堆定义；sn=112 专题二",
+          "claim": "A phase-limited clause is scoped to the concrete phase instance, rated draw count starts from 2 and composes changes before drawing, and a draw request uses only live draw/discard supply with refill/empty-pile shortage boundaries."
+        }
+      ],
+      "exceptions": [
+        "A non-zero direct SET of draw count is outside the source-op vocabulary and is rejected; a zero-card request does not refill."
+      ],
+      "cross_checks": [
+        "Cross-read phase timing examples with draw-count wording and separate refill/shortage examples; checked that a repeated play-phase instance is distinguishable from a new turn."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "OncePerPhase permits another use in a new play-phase instance of the same turn, while OncePerTurn does not; a positive additive draw modifier cannot override a SET-0 result."
+      ]
+    },
+    "interp.hidden-hand-and-fanjian": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126 周瑜...反间；sn=120 脚注[116]；sn=114 展示与操作牌定义",
+          "claim": "The target chooses a suit and a hidden hand card, the card is revealed and transferred before its suit is compared in the target's hand, and a mismatch causes the owner's one normal damage."
+        }
+      ],
+      "exceptions": [
+        "An external suit-rewriting skill could affect the comparison only through the post-transfer hand-card suit; none is assumed in the selected standard reference slice."
+      ],
+      "cross_checks": [
+        "Cross-read the printed synonym 'Ingenuity' target text with footnote[116] and the general reveal/obtain definitions; hidden card identity is kept rule-side while the choice view exposes opaque handles."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A policy must not see the hidden suit/card ID; a declined activation consumes no usage, and a suit comparison made before transfer would differ from the source's post-hand-entry check."
+      ]
+    },
+    "interp.judgment-card-retention": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 标准/標甄姬...洛神；sn=114「判定」；sn=118 H 一般死亡后不再参与结算",
+          "claim": "After an accepted optional 洛神 judgment, a black result is acquired and the owner may repeat or stop; a red result is discarded and ends the flow, while a dead owner cannot acquire or make an internal repeat choice."
+        }
+      ],
+      "exceptions": [
+        "If nested settlement kills the owner during judgment, only the still-public judgment card is closed to discard; no obtain, repeat decision or further judgment occurs."
+      ],
+      "cross_checks": [
+        "Cross-read 洛神's black/red clauses with the general judgment definition and the death-participation rule; tested both an ordinary black-red loop and a nested judgment death."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "Stopping after a black judgment keeps that obtained card and leaves the next deck card untouched; a red result must be discarded rather than obtained."
+      ]
+    },
+    "interp.damage-and-chain": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 H/I/J；sn=120 脚注31；sn=112 一.2(2) 多角色结算顺序",
+          "claim": "Elemental damage triggers chain propagation from the post-damage capture of living chained roles, in living seat order from the current-turn anchor, with actual health reduction propagated as nonrecursive chain damage."
+        }
+      ],
+      "exceptions": [
+        "Normal, zero, prevented or already chain-propagated damage does not start another propagation; a role chained only during a later reaction is outside the captured sequence."
+      ],
+      "cross_checks": [
+        "Cross-read the before/after damage windows with the health-floor and chain-damage definitions, and checked that captured membership is distinct from late reactions and nonterminal source death."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A target made chained in the before-window joins propagation, while one unchained there does not; an overkill firewall cannot propagate its nominal value instead of actual health loss."
+      ]
+    },
+    "interp.once-per-game-trigger-grant": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110「技能」（同名技能同时或先后获得、不同角色独立）；sn=113「限定技」「覺醒技」；sn=112 专题二",
+          "claim": "For trigger-class skills, a concrete grant is the count identity: simultaneous grants and a later reacquired same-name trigger are distinct skills, each character is independent, and a limited skill's one-per-game quota is shared by activation entries on that concrete grant rather than stored by name alone."
+        }
+      ],
+      "exceptions": [
+        "Already-independent effects remain governed by their own category after the source grant disappears."
+      ],
+      "cross_checks": [
+        "The 木牛流马 reacquisition example was read together with the rule that a character successively possessing two same-name trigger skills treats them as different skills; label definitions separately say limited skills allow at most one activation per game and awakening is limited."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "Two grants on one character each receive their own quota; revoking one leaves the other; a new grant may activate once even after the old instance used its quota; two different activation entries on the same grant cannot both spend the same game-wide quota."
+      ]
+    },
+    "interp.once-per-game-active-reacquisition": {
+      "status": "provisional",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110「技能」仅明确同名触发类技能；sn=113「限定技」标签允许任何技能",
+          "claim": "The source explicitly separates successive same-name trigger grants, but does not state an equally explicit active-skill lost/reacquired quota rule for this project."
+        }
+      ],
+      "exceptions": [],
+      "cross_checks": [
+        "Production keeps the explicit engine contract 'one committed use per concrete grant' for active OncePerGame as well; tests document that behavior but do not claim it is a frozen official rule for active limited skills."
+      ],
+      "open_questions": [
+        "When a non-trigger limited active skill is lost and later reacquired, does the official count follow the new concrete skill instance or a persistent character/skill-name usage record?"
+      ],
+      "competing_interpretations": [
+        "Grant-scoped reading: a newly acquired active skill starts with an unused once-per-game quota.",
+        "Persistent-capability reading: the character's earlier use of the same named limited active skill prevents a second game-wide use even after loss and reacquisition."
+      ],
+      "distinguishing_cases": [
+        "Use an active OncePerGame skill, revoke that grant, grant the same SkillId again, and offer the active action again: grant-scoped allows one new use, persistent-capability suppresses it."
+      ]
+    }
+  },
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
     "The candidate card catalog still derives 43 card-name obligations from the 2025 160-card candidate list, while the selected-baseline structural target deck contains 161 physical cards including 木牛流马; formal card scope is therefore not frozen.",
@@ -249,6 +464,7 @@
   },
   "obligations": {
     "mode:eight-player:role-roster": {
+      "interpretation_refs": ["interp.identity-mode"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=115 A.2（八人身份牌数量表、随机发放身份与座次）",
@@ -278,6 +494,7 @@
       "oracle": "Independent literal eight-seat role multiset and seat-one lord facts checked against real setup output; counterfactual mutation rejects a wrong multiset."
     },
     "mode:eight-player:initial-setup": {
+      "interpretation_refs": ["interp.identity-mode"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=115 A.2（随机身份与一号位主公）、A.5（四张起始手牌）、A.6（主公先行动）",
@@ -313,6 +530,7 @@
       "oracle": "Independent combinatorial oracle enumerates all 8! Fisher-Yates choice vectors through the real production role dealer and checks exact coverage and multiplicity of the 105 source-derived legal assignments (each 384 times, probability 1/105), plus independent setup facts for 4-card hands, conservation, lord-first order, and counterfactual bias/missing-assignment rejections."
     },
     "mode:eight-player:lord-health": {
+      "interpretation_refs": ["interp.identity-mode"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=115 A.4（玩家数大于4时主公体力牌为武将体力+1）",
@@ -343,6 +561,7 @@
       "oracle": "Independent base-health-plus-one arithmetic checked with a three-health production table and counterfactual missing-bonus mutation."
     },
     "mode:eight-player:identity-visibility": {
+      "interpretation_refs": ["interp.identity-mode"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=115 A.2（主公明置、其余身份扣置）；sn=118 O(1)（确认身份前翻明身份牌）",
@@ -407,6 +626,7 @@
       "oracle": null
     },
     "mode:eight-player:terminal-victory": {
+      "interpretation_refs": ["interp.identity-mode"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=115 A.1（身份模式游戏结束条件与获胜角色）；sn=118 O(1)（确认身份后若满足结束条件立即终止一切结算与流程）",
@@ -499,6 +719,7 @@
       "oracle": null
     },
     "timing:draw-and-deck-recycle": {
+      "interpretation_refs": ["interp.phase-and-draw-quota"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=112 第二章专题二（操作牌堆不足时置底/洗牌/平局）；sn=110「額定摸牌數」；sn=115 A.6 摸牌阶段；sn=110「牌堆」「棄牌堆」「角色的區域」",
@@ -803,6 +1024,7 @@
       "oracle": null
     },
     "timing:attribute-and-linked-chain": {
+      "interpretation_refs": ["interp.damage-and-chain"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=118 H/J（伤害六要素、连环传导伤害、扣减体力前重置与伤害流程结束后触发连环）；sn=120 脚注31（实际扣减体力）；sn=112 一.2(2)（多角色结算自当前回合角色起按座序）",
@@ -901,9 +1123,10 @@
       "oracle": null
     },
     "counter:grant-instance-scope": {
+      "interpretation_refs": ["interp.once-per-game-trigger-grant", "interp.once-per-game-active-reacquisition"],
       "baseline": {
         "status": "partial",
-        "locator": "bahamut-2018.3-16 sn=112/sn=118（技能实例与同名技能独立性、失去技能/死亡时的标记和延时效果类别）",
+        "locator": "bahamut-2018.3-16 sn=110「技能」、sn=112 专题二、sn=113「限定技／覺醒技」、sn=118（同名技能实例、整局限次、失去技能/死亡时的效果类别）",
         "conditions": [
           "Same-name skill grants are distinct by player and concrete grant instance; revoking one does not consume or reset another.",
           "Counters, marks and modifier contributions bind to their concrete grant instance and survive until their own declared scope/reset."
@@ -931,6 +1154,7 @@
       "oracle": null
     },
     "counter:turn-phase-lifecycle": {
+      "interpretation_refs": ["interp.phase-and-draw-quota"],
       "baseline": {
         "status": "partial",
         "locator": "bahamut-2018.3-16 sn=115 回合时机表；sn=118 O；sn=112 脚注1（同机时新技能参与）",
@@ -959,6 +1183,7 @@
       "oracle": null
     },
     "general:std-general-09": {
+      "interpretation_refs": ["interp.reference-metadata"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【關羽】——美髯公（標）",
@@ -988,6 +1213,7 @@
       "oracle": "Independent test-local source table derived from sn=125 standard/標 entries checks real ExtensionPackage/ContentBundle output: name, Shu faction, maximum health 4, sole skill membership, stable production identities and exact tag sets (武圣 unlocked; 张飞's 咆哮 locked). Counterfactual faction, health, missing-skill and wrong-tag mutations are rejected by the same table-driven oracle."
     },
     "skill:std-general-09:武圣": {
+      "interpretation_refs": ["interp.view-as-consuming-context"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【關羽】——美髯公（標）武聖；sn=117 專題四（宣告使用或打出時改變實體牌選擇標準）；sn=122 借刀殺人",
@@ -1024,6 +1250,7 @@
       "oracle": "Test-local WushengObservation oracle independently enforces the sn=125/117 constraints over real production runs: proactive red hand and red equipment conversions in the play-phase action space, Borrow Sword forced formal USE off-turn, Duel response PLAY, single-owned-red material, normal Slash only/one normal damage, material conservation, card_committed attribution without synthetic InvocationRecord, clean state invariants, black-material/wrong-face negatives and grant revocation. Counterfactual source, face, operation, material, trace, synthetic-use and invariant mutations each trigger a distinct oracle violation."
     },
     "general:std-general-10": {
+      "interpretation_refs": ["interp.reference-metadata"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【張飛】——萬夫不當（標）",
@@ -1053,6 +1280,7 @@
       "oracle": "Independent test-local source table derived from sn=125 standard/標 entries checks real ExtensionPackage/ContentBundle output: name, Shu faction, maximum health 4, sole skill membership, stable production identities and exact tag sets (张飞's 咆哮 carries SkillTag.LOCKED; 关羽's 武圣 does not). Counterfactual faction, health, missing-skill and wrong-lock-tag mutations are rejected by the same table-driven oracle."
     },
     "skill:std-general-10:咆哮": {
+      "interpretation_refs": ["interp.reference-metadata"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【張飛】——萬夫不當（標）咆哮；sn=121 基本牌（普/火/雷杀牌名均为杀）",
@@ -1084,6 +1312,7 @@
       "oracle": "Test-local PaoxiaoObservation oracle checks real production runs: three uses of normal/fire/thunder Slash succeed in one play phase and reduce the target from health 4 to 1, the 酒 limit remains 1, an otherwise identical ungranted control rejects its second Slash under the ordinary limit, revoking 咆哮 restores rejection of the next Slash, and state invariants stay clean. Counterfactual usage count, victim health, wine-limit leak, missing control limit, stale grant and invariant mutations are rejected by the same oracle."
     },
     "general:std-general-12": {
+      "interpretation_refs": ["interp.reference-metadata"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【趙雲】——少年將軍（標）",
@@ -1113,6 +1342,7 @@
       "oracle": "The test-local source table independently binds the sn=125 standard/標 Zhao Yun metadata to the real extension bundle: name, Shu faction, maximum health 4, sole 龙胆 membership, stable general/skill identities and empty tag set. Faction, health, missing-skill and incorrect-lock mutations are rejected by the same table."
     },
     "skill:std-general-12:龙胆": {
+      "interpretation_refs": ["interp.view-as-consuming-context"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【趙雲】——少年將軍（標）龍膽；sn=117 專題四（宣告使用或打出時改變實體牌選擇標準）；sn=121 基本牌（普/火/雷杀牌名均为杀）；sn=122 借刀殺人、決鬥",
@@ -1149,6 +1379,7 @@
       "oracle": "A test-local LongdanObservation oracle independently checks six real production scenarios derived from the source wording: proactive Evade-to-normal-Slash USE, Borrow Sword forced off-turn Evade-to-Slash USE, Duel Evade-to-Slash PLAY, and normal/fire/thunder physical Slash-to-Evade PLAY responses. It validates material face, logical name, USE/PLAY operation, one owned material consumed, resulting health, virtual commit provenance, absence of a synthetic invocation and clean invariants; separate production negatives cover wrong logical face, non-eligible card, optional decline, grant revocation and out-of-phase proactive offers, while counterfactual mutations hit each oracle failure code."
     },
     "general:std-general-23": {
+      "interpretation_refs": ["interp.reference-metadata"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=127 群勢力武將【華佗】——神醫（標）",
@@ -1179,6 +1410,7 @@
       "oracle": "The test-local source table independently checks the real standard/標 Hua Tuo bundle for name, Qun faction, maximum health 3, exact ordered skill membership 急救/青囊, stable general and skill identities, and empty tag sets. Missing-skill, wrong-health and incorrect-lock mutations are rejected by the same oracle."
     },
     "skill:std-general-23:急救": {
+      "interpretation_refs": ["interp.view-as-consuming-context"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=127 群勢力武將【華佗】——神醫（標）急救；sn=117 專題四（宣告使用時改變實體牌選擇標準）；sn=127 標準標記（你的一張紅色牌）",
@@ -1214,6 +1446,7 @@
       "oracle": "A test-local JijiuObservation oracle checks production dying settlement for self-rescue with a red hand card and other-role rescue with red equipment: rescuer/victim identity, one red owned material consumed, one-health recovery, virtual USE attribution to 急救, virtual card_committed trace without synthetic invocation, and clean invariants. Separate production negatives cover own-turn use, black/physical-Peach/other-card filtering, PLAY exclusion, optional decline and revoked grants; counterfactual mutations exercise each oracle code."
     },
     "skill:std-general-23:青囊": {
+      "interpretation_refs": ["interp.phase-and-draw-quota"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=127 群勢力武將【華佗】——神醫（標）青囊（出牌階段限一次，棄置一張手牌並選擇一名已受傷角色回復1點體力）；sn=115 出牌階段限一次的具體階段定義",
@@ -1253,6 +1486,7 @@
       "oracle": "A test-local QingnangObservation oracle checks a real two-wounded production activation: offer purity, committed/started/completed invocation records, pre-commit cost attribution, one exact hand discard, selected wounded target recovery by one without collateral healing, attributed state/heal events and source skill, one phase charge with same-phase suppression, reset in a repeated same-turn play phase, and clean invariants. Independent production negatives cover healthy/no-hand/dead/revoked availability, no offer at zero health, and stale target rejection without state or counter mutation; counterfactual mutations exercise every oracle code."
     },
     "general:std-general-24": {
+      "interpretation_refs": ["interp.reference-metadata"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=127 群勢力武將【呂布】——武的化身（標）",
@@ -1324,6 +1558,7 @@
       "oracle": null
     },
     "general:std-general-18": {
+      "interpretation_refs": ["interp.reference-metadata"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【黃蓋】——輕身為國（標）",
@@ -1353,6 +1588,7 @@
       "oracle": "The test-local source table independently binds the sn=126 standard/標 Huang Gai metadata to the real extension bundle: name, Wu faction, maximum health 4, sole 苦肉 membership, stable general/skill identities and empty tag set. Faction and wrong-lock mutations are rejected by the same table."
     },
     "skill:std-general-18:苦肉": {
+      "interpretation_refs": ["interp.skill-invocation-and-execution"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【黃蓋】——輕身為國（標）苦肉；sn=118 體力變化、瀕死與死亡流程",
@@ -1391,6 +1627,7 @@
       "oracle": "A test-local KurouObservation oracle independently checks three real production runs against sn=126 and the shared dying order: two committed activations in one play phase (six lifecycle records, health 4→2, exactly the top four cards collected, no damage, attributed loss/draws), loss at one health rescued by Peach (dying before draw, rescue consumed, health restored, top two cards then drawn under the same invocation), and unrescued lethal loss (dying/death, no draw, dead owner). Read-only offer snapshots and separate production negatives cover absent grant, wrong phase/current player, revocation and zero-health availability; counterfactual mutations exercise each oracle failure code."
     },
     "general:std-general-19": {
+      "interpretation_refs": ["interp.reference-metadata"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【周瑜】——大都督（標）",
@@ -1421,6 +1658,7 @@
       "oracle": "The test-local source table independently binds the sn=126 standard/標 Zhou Yu metadata to the real extension bundle: name, Wu faction, maximum health 3, ordered 英姿/反间 membership without locked tags, stable general/skill identities and exact skill tuple. Missing skills, wrong lock tags and incorrect health are rejected by the same table."
     },
     "skill:std-general-19:反间": {
+      "interpretation_refs": ["interp.hidden-hand-and-fanjian"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【周瑜】——大都督（標）反間；sn=120 腳註[116]",
@@ -1469,6 +1707,7 @@
       "oracle": "A test-local FanjianObservation oracle independently checks three real production play paths derived from sn=126 and footnote [116]: mismatch (target chooses heart, selects the second hidden club card, gets reveal-before-move, target holds the card, owner retains the other card, one normal damage with source skill and invocation attribution, phase counter consumed and same-phase offer suppressed), match (same flow without damage), and pre-commit decline (declined record only, unchanged state, no counter, offer still available). It separately checks four suit options, hidden ActionView with no face or physical id, reveal actor/holder facts, hand conservation, read-only offer generation and missing grant, empty hand, dead target, wrong phase and stale-offer rejection. Counterfactual mutations exercise each oracle failure code."
     },
     "skill:std-general-19:英姿": {
+      "interpretation_refs": ["interp.phase-and-draw-quota"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【周瑜】——大都督（標）英姿；sn=110「額定摸牌數」；sn=115 A.6 摸牌階段",
@@ -1509,6 +1748,7 @@
       "oracle": "A test-local YingziObservation oracle checks three real production draw phases: accepted (opportunity/started/committed/completed, one decision, numeric_modifier applied then revoked, rated count 3 before draw, actual top three cards drawn, count back to 2 after phase.end), declined (opportunity/started/declined/completed, no numeric effect, count and draw 2), and accepted alongside a static SET-0 effect (count and draw remain 0 while the independent +1 effect still applies/revokes correctly). A separate production scope check proves no trigger in non-draw or another player's draw phase and that a later own draw phase offers and commits again. Counterfactual mutations exercise each oracle failure code."
     },
     "general:std-general-07": {
+      "interpretation_refs": ["interp.reference-metadata"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【甄姬】——薄幸的美人 體力上限 3（標）",
@@ -1541,6 +1781,7 @@
       "oracle": "Independent package compilation checks the selected standard/標 Zhen Ji identity: name 甄姬, Wei faction, maximum health 3, ordered skill IDs standard.qingguo and standard.luoshen, exact metadata, no locked tag, and complete behavior for both declared skills. Counterfactual package metadata mutations are rejected separately."
     },
     "skill:std-general-07:倾国": {
+      "interpretation_refs": ["interp.view-as-consuming-context"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【甄姬】——薄幸的美人（標）傾國",
@@ -1582,6 +1823,7 @@
       "oracle": "A test-local QingguoObservation oracle independently checks four real production scenarios derived from sn=124: a black hand card answering a Slash PLAY as virtual 【闪】 (evaded, logical name/PLAY/material provenance, red hand retained, material discarded, no health loss), a red hand card remaining unconverted (damage taken), a black equipment card remaining unconverted (damage taken, equipment preserved), and a formal USE request committing a black hand card as virtual 【闪】 into processing. It verifies card_committed attribution, one material, source instance, absence of synthetic invocations and clean invariants; counterfactual mutations exercise every oracle failure code."
     },
     "skill:std-general-07:洛神": {
+      "interpretation_refs": ["interp.judgment-card-retention"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【甄姬】——薄幸的美人（標）洛神",
@@ -1622,6 +1864,7 @@
       "oracle": "A test-local LuoshenObservation oracle independently checks real production execution derived from sn=124 across four deck/choice scenarios: black-black-red with obtained spades and red discard, black-then-stop with the obtained card retained and the next deck card untouched, declined activation with no judgment, and red-first ending after one judgment. It checks one invocation lifecycle, internal decision contexts, judgment attribution and suits, physical black-card possession, red discard, pending processing closure, and state invariants; counterfactual mutations exercise every oracle failure code. Separate scope and definition checks reject wrong phases, missing grants, dead owners, wrong metadata/tags, and missing skills."
     },
     "general:std-general-15": {
+      "interpretation_refs": ["interp.reference-metadata"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【孫權】——年輕的賢君 體力上限 4（標）",
@@ -1650,6 +1893,7 @@
       "oracle": null
     },
     "skill:std-general-15:制衡": {
+      "interpretation_refs": ["interp.phase-and-draw-quota"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【孫權】——年輕的賢君（標）制衡；sn=115 出牌階段限一次",
@@ -1687,6 +1931,7 @@
       "oracle": "A test-local ZhihengObservation oracle checks two real production play-action executions: discarding one hand card (one selected/discarded, one drawn, retained hand plus real deck-top card) and discarding two hand cards plus one equipment card (three selected/discarded, three drawn, equipment cleared). It verifies pure offers, pre-commit attribution, committed/started/completed lifecycle, equally sized discard/draw, actual top cards, phase-only counter, suppression in the same phase, availability in a new phase instance, and clean invariants. Separate production scope checks cover missing grant, no owned cards, wrong phase, stale offer and no side effects; counterfactual mutations exercise each oracle failure code."
     },
     "general:std-general-25": {
+      "interpretation_refs": ["interp.reference-metadata"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=127 群勢力武將【貂蟬】——絕世的舞姬 體力上限 3（標）",
@@ -1715,6 +1960,7 @@
       "oracle": null
     },
     "skill:std-general-25:闭月": {
+      "interpretation_refs": ["interp.skill-invocation-and-execution"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=127 群勢力武將【貂蟬】——絕世的舞姬（標）閉月",
@@ -1750,6 +1996,7 @@
       "oracle": "A test-local BiyueObservation oracle checks accepted and declined real end-phase trigger paths: accepted records opportunity/started/committed/completed on one decision-attributed invocation, draws the actual top card and attributes cards_drawn to 闭月; declined records opportunity/started/declined/completed without draw or state change. Separate production scope checks cover own play phase, another player's end phase and repeated invocations in later turns. Counterfactual mutations exercise every oracle failure code."
     },
     "general:std-general-03": {
+      "interpretation_refs": ["interp.reference-metadata"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【夏侯惇】——獨眼的羅刹 體力上限 4（標）",
@@ -1779,6 +2026,7 @@
       "oracle": "The test-local definition oracle independently checks the standard/標 sn=124 Xiahou Dun identity: exact name, Wei faction, maximum health 4, sole 刚烈 membership and empty tag set. Name, faction, health, missing/additional skill and false locked-tag mutations are rejected."
     },
     "skill:std-general-03:刚烈": {
+      "interpretation_refs": ["interp.skill-invocation-and-execution"],
       "baseline": {
         "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【夏侯惇】——獨眼的羅刹（標）剛烈；sn=118 H 受到傷害後；sn=112 專題二逐步執行",

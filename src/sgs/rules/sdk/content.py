@@ -116,7 +116,19 @@ class ContentRegistry:
             msg = f"{package.name}: duplicate general id inside package"
             raise ContentError(msg)
         for general in package.generals:
-            missing = [skill for skill in general.skills if skill not in skill_ids]
+            registered = general.skills
+            initial = general.initial_skills
+            if len(initial) != len(set(initial)):
+                msg = f"{package.name}: general {general.name} repeats an initial skill"
+                raise ContentError(msg)
+            undeclared = [skill for skill in initial if skill not in registered]
+            if undeclared:
+                msg = (
+                    f"{package.name}: general {general.name} initially owns "
+                    f"undeclared skills {undeclared}"
+                )
+                raise ContentError(msg)
+            missing = [skill for skill in registered if skill not in skill_ids]
             if missing:
                 msg = f"{package.name}: general {general.name} needs missing skills {missing}"
                 raise ContentError(msg)

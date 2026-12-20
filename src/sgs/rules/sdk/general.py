@@ -663,6 +663,7 @@ class General:
             faction=faction,
             max_health=cls.max_health,
             skills=tuple(skill.id for skill in skills),
+            initial_skills=tuple(skill.id for skill in skills),
             gender=gender,
         )
         return CompiledGeneral(definition=definition, skills=skills)

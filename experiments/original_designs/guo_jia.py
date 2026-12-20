@@ -149,12 +149,13 @@ _SHENG_LUN_DEFINITION = SkillDef(
 )
 SGS_EXTENSION = ExtensionPackage(
     name="diy.user-design.guo-jia",
-    version="snapshot-2026-12-19-partial.2",
+    version="snapshot-2026-12-19-partial.3",
     skills=(_SHENG_LUN_DEFINITION, *_COMPILED.skills),
     generals=(
         replace(
             _COMPILED.definition,
             skills=(SHENG_LUN, *_COMPILED.definition.skills),
+            initial_skills=(YI_JI,),
         ),
     ),
 )

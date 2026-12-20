@@ -166,7 +166,9 @@ def _cognition_sources(policy: Any) -> set[str]:
 def test_mixed_recommended_policies_share_one_complete_public_environment() -> None:
     content = ExtensionLoader().load_paths([CAO_SOURCE, DONG_SOURCE])
     bundle = StrategyLoader().load_paths([CAO_STRATEGY_SOURCE, DONG_STRATEGY_SOURCE])
-    generals = ("曹操", "曹操", "曹操", "曹操", "董卓", "董卓", "董卓", "董卓")
+    # Make Dong Zhuo the lord so the corrected production initialization
+    # uniquely awakens him and publicly grants 僭极 before strategy decisions.
+    generals = ("董卓", "曹操", "曹操", "曹操", "董卓", "董卓", "董卓", "曹操")
     general_ids = {
         PlayerId(seat): content.general(name).id for seat, name in enumerate(generals, start=1)
     }
@@ -197,8 +199,8 @@ def test_mixed_recommended_policies_share_one_complete_public_environment() -> N
 
     assert run.status == "development-terminal"
     assert all(record.accepted for record in run.trace.decisions)
-    assert created[P1].policy_id == CaoCaoRecommendedPolicy.policy_id
-    assert created[PlayerId(5)].policy_id == DongZhuoRecommendedPolicy.policy_id
+    assert created[P1].policy_id == DongZhuoRecommendedPolicy.policy_id
+    assert created[P2].policy_id == CaoCaoRecommendedPolicy.policy_id
     shared = bundle.cognition_engine()
     assert len({id(policy.cognition_engine) for policy in created.values()}) == 1
     assert all(policy.contributions == shared.contributions for policy in created.values())
@@ -206,10 +208,12 @@ def test_mixed_recommended_policies_share_one_complete_public_environment() -> N
         policy.cognition_engine.fingerprint == shared.fingerprint for policy in created.values()
     )
     assert {
+        MOU_CI_COGNITION.source,
+    } <= _cognition_sources(created[P1])
+    assert {
         JIAN_JI_COGNITION.source,
         DONG_ZHUO_CROSS_SKILL_COGNITION.source,
-    } <= _cognition_sources(created[P1])
-    assert MOU_CI_COGNITION.source in _cognition_sources(created[PlayerId(5)])
+    } <= _cognition_sources(created[P2])
     assert all(
         version.endswith(f"+bundle:{bundle.fingerprint[:12]}")
         for version in run.trace.policies.values()

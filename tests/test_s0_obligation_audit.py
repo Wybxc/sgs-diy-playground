@@ -105,6 +105,12 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
             assert entry["baseline"]["conditions"]
             assert not entry["blockers"]
             assert entry["spec_complete"] is True
+            assert entry["interpretation_status"] == "confirmed"
+            assert entry["interpretation_refs"]
+            assert all(
+                report["interpretations"][reference]["status"] == "confirmed"
+                for reference in entry["interpretation_refs"]
+            )
             assert entry["production"]["status"] == "complete"
             assert entry["production"]["paths"]
             assert entry["production"]["remaining"] == []
@@ -344,6 +350,53 @@ def test_removing_full_duty_evidence_downgrades_readiness_without_changing_gate(
     assert report["formal_admission"]["status"] == "blocked"
     assert report["formal_admission"]["covered"] == 0
     assert report["formal_admission"]["required"] == 130
+
+
+def test_ready_requires_confirmed_source_interpretation_separate_from_implementation(
+    tmp_path: Path,
+) -> None:
+    s0 = _copy_s0(tmp_path)
+    policy_path = s0 / "obligation-audit.json"
+    original = _read(policy_path)
+
+    policy = json.loads(json.dumps(original))
+    policy["obligations"]["general:std-general-09"]["interpretation_refs"] = []
+    _write(policy_path, policy)
+    report = build_obligation_audit_report(s0)
+    entry = next(
+        item for item in report["obligations"] if item["obligation_id"] == "general:std-general-09"
+    )
+    assert entry["production"]["status"] == "complete"
+    assert entry["evidence"]["full_duty_tests"]
+    assert entry["interpretation_status"] == "not_reviewed"
+    assert entry["readiness"] == "blocked_spec"
+    assert "interpretation:not_reviewed" in entry["blockers"]
+    assert report["formal_admission"]["status"] == "blocked"
+
+    policy = json.loads(json.dumps(original))
+    policy["interpretations"]["interp.reference-metadata"]["status"] = "provisional"
+    policy["interpretations"]["interp.reference-metadata"]["open_questions"] = [
+        "A competing reading of general metadata remains under review."
+    ]
+    _write(policy_path, policy)
+    report = build_obligation_audit_report(s0)
+    affected = next(
+        item for item in report["obligations"] if item["obligation_id"] == "general:std-general-09"
+    )
+    assert affected["readiness"] == "blocked_spec"
+    assert "interpretation:interp.reference-metadata:provisional" in affected["blockers"]
+    assert report["formal_admission"]["covered"] == 0
+
+
+def test_confirmed_interpretation_cannot_retain_open_ambiguity(tmp_path: Path) -> None:
+    s0 = _copy_s0(tmp_path)
+    policy_path = s0 / "obligation-audit.json"
+    policy = _read(policy_path)
+    interpretation = policy["interpretations"]["interp.reference-metadata"]
+    interpretation["open_questions"] = ["Unresolved alternative reading."]
+    _write(policy_path, policy)
+    with pytest.raises(ObligationAuditError, match="still has open/competing readings"):
+        build_obligation_audit_report(s0)
 
 
 def test_review_map_links_statuses_and_unmapped_framework_reviews_are_checked(

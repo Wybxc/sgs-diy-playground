@@ -12,6 +12,8 @@
 
 次数范围由声明决定：`OncePerTurn()` 按具体回合、`OncePerPhase()` 按进入的具体阶段、`OncePerGame()` 按整局计。拒绝发动不扣次，提交后失败不退款；同一回合内插入的新出牌阶段是新的阶段实例，可重置 `OncePerPhase()`，不会重置 `OncePerTurn()`。
 
+`GeneralDef.skills` 是该武将的全部已编译／可引用技能，`GeneralDef.initial_skills` 才是开局实际授予的初始技能；`General.compile()` 默认令二者相同，扩展可显式排除觉醒后或他人授予才获得的衍生技能。`OncePerGame()` 的计数按具体技能授予实例保存，同一实例的多个发动入口共享整局额度，不同角色或新授予实例互相独立；这一失去后重新获得的口径目前已由触发类限定技的历史依据支持，非触发主动技的同类裁定仍列为待确认，不应把测试通过当作该裁定已冻结。
+
 需要让其他角色选择隐藏手牌时，使用绑定的 `select_hidden_hand_card(source, prompt=...)`；它返回规则侧实体 `CardId`，策略只见不含牌面、花色或 ID 的隐藏选项。随后可用 `reveal_hand_card(card, from_player=source, ...)` 和 `obtain_hand_card(card, from_player=source, ...)` 分别展示、获得该牌；两者都经统一解释器复验牌仍在来源手牌、参与者可继续结算后再执行，前一个事件或终局不会被视为后一步已成功。
 
 判定牌默认在 `await self.judge(...)` 的公开 `judgment` 窗口后自动置入弃牌堆。若条款要求判定牌留在公开处理区继续决定归属（如黑色判定牌取得、红色判定牌弃置），可传 `discard_result=False`，再按实时位置通过 `obtain_card(..., from_zone=PublicSourceZone.PROCESSING)` 或 `discard_processing_card(...)` 经统一解释器处理；这些操作仍会复验牌是否尚在处理区，不能把构造时的存在当成执行权限。

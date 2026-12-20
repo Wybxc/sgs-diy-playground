@@ -137,7 +137,7 @@ def make_state(
     state.place_new_cards(tuple(card.id for card in deck), DECK)
     next_instance = 1
     for player, definition in zip(state.players.values(), definitions, strict=True):
-        for skill in definition.skills:
+        for skill in definition.initial_skills:
             player.skills.append(SkillGrant(next_instance, skill))
             next_instance += 1
     return state

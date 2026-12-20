@@ -1,8 +1,8 @@
 {
-  "schema": "sgs.s0.obligation-audit-report/1",
+  "schema": "sgs.s0.obligation-audit-report/2",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "fb86c5516c49808448494c81395f809d6f370ba279b2f0b89884fd7167cb5733",
-  "policy_digest": "0342ac80a2601c49367f4b1e04875f45f2d5736d00d8284a590b96b3ec781936",
+  "policy_digest": "9701fbf52c8a4e17699756d765cecdb10b52bb8b80df9cedd6871309ef81937a",
   "review_map_digest": "48adf4b2a01a6e0e0babbabe654a84d2bc00d01f3acf64196b5338929dcb1bac",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
@@ -10,6 +10,221 @@
     "The candidate general roster comes from a community summary; faction, health, lord-skill applicability and full per-skill texts still require baseline alignment.",
     "General selection and lord-skill selection are not represented as standalone obligation IDs in the 130-item candidate catalog; mode completeness remains blocked even where individual identity obligations are ready."
   ],
+  "interpretations": {
+    "interp.reference-metadata": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124、sn=125、sn=127 标准/標武将条目及技能标签定义",
+          "claim": "Named 標準/標 general entries supply faction, maximum health, ordered skills and printed locked/awakening/limited labels; matching a different edition's skill text is not permitted."
+        }
+      ],
+      "exceptions": [
+        "A one-versus-one or other labeled variant is excluded unless that variant is the selected obligation."
+      ],
+      "cross_checks": [
+        "Compared every ready general against the exact labeled entry plus sn=110/sn=113 skill and tag definitions; the candidate roster was used only to locate possible omissions, never as a higher authority."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A general with a changed faction, maximum health, missing declared skill or inherited variant tag is rejected even if its implemented abilities pass gameplay tests."
+      ]
+    },
+    "interp.identity-mode": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 O；sn=120 身份牌与胜负章节；sn=110 座次、回合与可見資訊定义",
+          "claim": "Eight-player identity setup fixes one lord, role counts, lord maximum-health bonus, lord-first turn order, public/private visibility and immediate victory checks before later death-flow steps."
+        }
+      ],
+      "exceptions": [
+        "Rebel and renegade victory conditions differ; death confirmation stops before cleanup or rewards when immediate victory is reached."
+      ],
+      "cross_checks": [
+        "Checked role arithmetic, lord bonus and visibility against separate definition clauses, and checked terminal timing against the death-flow order in sn=118 O."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A dead lord with surviving rebels is a rebel victory, while a dead lord with only a surviving renegade is not a rebel victory; public identity must not reveal unrevealed roles."
+      ]
+    },
+    "interp.view-as-consuming-context": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 指定使用/打出时改变实体牌选择标准；sn=122 借刀杀人；sn=124 倾国；sn=125 武圣/龙胆；sn=127 急救",
+          "claim": "A view-as skill changes the physical material standard only while a specific USE or PLAY request consumes a matching logical card, and the material-zone wording belongs to that labeled skill entry."
+        }
+      ],
+      "exceptions": [
+        "武圣 and 急救 may use red cards from hand or equipment under their selected wording; standard/標倾国 restricts material to a black hand card."
+      ],
+      "cross_checks": [
+        "Cross-read formal USE, direct response PLAY and forced-use contexts across the four skill entries and the borrow-sword clause; compared red/black and hand/equipment wording separately instead of generalizing from one skill."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "武圣 cannot convert while no request consumes a Slash; 倾国 rejects a black equipment card; 急救 conversion is unavailable in the owner's own turn even with a red card."
+      ]
+    },
+    "interp.skill-invocation-and-execution": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110「技能」；sn=112 第一章技能要素与专题一/二；sn=113 技能标签定义",
+          "claim": "Optionality belongs to the concrete activation clause, while mandatory clauses commit without asking; executable effects proceed in order and an inexecutable step is skipped without cancelling later independently executable steps."
+        }
+      ],
+      "exceptions": [
+        "LOCKED classifies the skill and does not itself set activation policy or priority; 觉醒技 additionally carries limited once-per-game mandatory semantics."
+      ],
+      "cross_checks": [
+        "Checked the mandatory/optional text rule against the source's explicit counterexamples, including a locked skill with an optional clause, a non-locked mandatory trigger, and an execution where loss of the source skill does not erase an already-effective independent effect."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A source-less damage event can still pass the executable judgment in 刚烈 but must skip the later source-choice/damage steps; a missing source does not skip the whole invocation."
+      ]
+    },
+    "interp.phase-and-draw-quota": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=115 回合时机表与青囊例证；sn=126 孙权/周瑜条目；sn=110「額定摸牌數」及牌堆定义；sn=112 专题二",
+          "claim": "A phase-limited clause is scoped to the concrete phase instance, rated draw count starts from 2 and composes changes before drawing, and a draw request uses only live draw/discard supply with refill/empty-pile shortage boundaries."
+        }
+      ],
+      "exceptions": [
+        "A non-zero direct SET of draw count is outside the source-op vocabulary and is rejected; a zero-card request does not refill."
+      ],
+      "cross_checks": [
+        "Cross-read phase timing examples with draw-count wording and separate refill/shortage examples; checked that a repeated play-phase instance is distinguishable from a new turn."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "OncePerPhase permits another use in a new play-phase instance of the same turn, while OncePerTurn does not; a positive additive draw modifier cannot override a SET-0 result."
+      ]
+    },
+    "interp.hidden-hand-and-fanjian": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126 周瑜...反间；sn=120 脚注[116]；sn=114 展示与操作牌定义",
+          "claim": "The target chooses a suit and a hidden hand card, the card is revealed and transferred before its suit is compared in the target's hand, and a mismatch causes the owner's one normal damage."
+        }
+      ],
+      "exceptions": [
+        "An external suit-rewriting skill could affect the comparison only through the post-transfer hand-card suit; none is assumed in the selected standard reference slice."
+      ],
+      "cross_checks": [
+        "Cross-read the printed synonym 'Ingenuity' target text with footnote[116] and the general reveal/obtain definitions; hidden card identity is kept rule-side while the choice view exposes opaque handles."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A policy must not see the hidden suit/card ID; a declined activation consumes no usage, and a suit comparison made before transfer would differ from the source's post-hand-entry check."
+      ]
+    },
+    "interp.judgment-card-retention": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 标准/標甄姬...洛神；sn=114「判定」；sn=118 H 一般死亡后不再参与结算",
+          "claim": "After an accepted optional 洛神 judgment, a black result is acquired and the owner may repeat or stop; a red result is discarded and ends the flow, while a dead owner cannot acquire or make an internal repeat choice."
+        }
+      ],
+      "exceptions": [
+        "If nested settlement kills the owner during judgment, only the still-public judgment card is closed to discard; no obtain, repeat decision or further judgment occurs."
+      ],
+      "cross_checks": [
+        "Cross-read 洛神's black/red clauses with the general judgment definition and the death-participation rule; tested both an ordinary black-red loop and a nested judgment death."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "Stopping after a black judgment keeps that obtained card and leaves the next deck card untouched; a red result must be discarded rather than obtained."
+      ]
+    },
+    "interp.damage-and-chain": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 H/I/J；sn=120 脚注31；sn=112 一.2(2) 多角色结算顺序",
+          "claim": "Elemental damage triggers chain propagation from the post-damage capture of living chained roles, in living seat order from the current-turn anchor, with actual health reduction propagated as nonrecursive chain damage."
+        }
+      ],
+      "exceptions": [
+        "Normal, zero, prevented or already chain-propagated damage does not start another propagation; a role chained only during a later reaction is outside the captured sequence."
+      ],
+      "cross_checks": [
+        "Cross-read the before/after damage windows with the health-floor and chain-damage definitions, and checked that captured membership is distinct from late reactions and nonterminal source death."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A target made chained in the before-window joins propagation, while one unchained there does not; an overkill firewall cannot propagate its nominal value instead of actual health loss."
+      ]
+    },
+    "interp.once-per-game-trigger-grant": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110「技能」（同名技能同时或先后获得、不同角色独立）；sn=113「限定技」「覺醒技」；sn=112 专题二",
+          "claim": "For trigger-class skills, a concrete grant is the count identity: simultaneous grants and a later reacquired same-name trigger are distinct skills, each character is independent, and a limited skill's one-per-game quota is shared by activation entries on that concrete grant rather than stored by name alone."
+        }
+      ],
+      "exceptions": [
+        "Already-independent effects remain governed by their own category after the source grant disappears."
+      ],
+      "cross_checks": [
+        "The 木牛流马 reacquisition example was read together with the rule that a character successively possessing two same-name trigger skills treats them as different skills; label definitions separately say limited skills allow at most one activation per game and awakening is limited."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "Two grants on one character each receive their own quota; revoking one leaves the other; a new grant may activate once even after the old instance used its quota; two different activation entries on the same grant cannot both spend the same game-wide quota."
+      ]
+    },
+    "interp.once-per-game-active-reacquisition": {
+      "status": "provisional",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110「技能」仅明确同名触发类技能；sn=113「限定技」标签允许任何技能",
+          "claim": "The source explicitly separates successive same-name trigger grants, but does not state an equally explicit active-skill lost/reacquired quota rule for this project."
+        }
+      ],
+      "exceptions": [],
+      "cross_checks": [
+        "Production keeps the explicit engine contract 'one committed use per concrete grant' for active OncePerGame as well; tests document that behavior but do not claim it is a frozen official rule for active limited skills."
+      ],
+      "open_questions": [
+        "When a non-trigger limited active skill is lost and later reacquired, does the official count follow the new concrete skill instance or a persistent character/skill-name usage record?"
+      ],
+      "competing_interpretations": [
+        "Grant-scoped reading: a newly acquired active skill starts with an unused once-per-game quota.",
+        "Persistent-capability reading: the character's earlier use of the same named limited active skill prevents a second game-wide use even after loss and reacquisition."
+      ],
+      "distinguishing_cases": [
+        "Use an active OncePerGame skill, revoke that grant, grant the same SkillId again, and offer the active action again: grant-scoped allows one new use, persistent-capability suppresses it."
+      ]
+    }
+  },
   "summary": {
     "total": 130,
     "readiness": {
@@ -30,6 +245,15 @@
       "partial": 18
     },
     "spec_complete": 31,
+    "interpretation_status": {
+      "confirmed": 32,
+      "not_reviewed": 97,
+      "provisional": 1
+    },
+    "interpretation_records": {
+      "confirmed": 9,
+      "provisional": 1
+    },
     "production_complete": 29,
     "full_duty_evidence_entries": 29,
     "ready_for_freeze_ids": [
@@ -77,6 +301,8 @@
       "evidence:no_full_duty_tests": 101,
       "evidence:no_independent_oracle": 101,
       "implementation_incomplete": 2,
+      "interpretation:interp.once-per-game-active-reacquisition:provisional": 1,
+      "interpretation:not_reviewed": 97,
       "production:missing": 40,
       "production:not_audited": 43,
       "production:partial": 18,
@@ -333,6 +559,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -362,6 +590,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -393,6 +622,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -422,6 +653,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -476,6 +708,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -505,6 +739,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -547,6 +782,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -576,6 +813,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -608,6 +846,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -637,6 +877,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -668,6 +909,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -705,6 +948,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -736,6 +980,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -765,6 +1011,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -798,6 +1045,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -827,6 +1076,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -861,6 +1111,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -900,6 +1152,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -960,6 +1213,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -989,6 +1244,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -1025,6 +1281,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -1066,6 +1324,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -1098,6 +1357,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -1127,6 +1388,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -1158,6 +1420,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -1187,6 +1451,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -1220,6 +1485,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -1259,6 +1526,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -1290,6 +1558,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -1319,6 +1589,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -1351,6 +1622,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -1390,6 +1663,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -1421,6 +1695,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -1460,6 +1736,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -1495,6 +1772,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -1524,6 +1803,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -1555,6 +1835,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -1584,6 +1866,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -1615,6 +1898,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -1644,6 +1929,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -1675,6 +1961,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -1704,6 +1992,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -1737,6 +2026,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -1766,6 +2057,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -1803,6 +2095,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -1832,6 +2126,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -1863,6 +2158,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -1892,6 +2189,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -1923,6 +2221,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -1952,6 +2252,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -1984,6 +2285,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -2013,6 +2316,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -2044,6 +2348,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -2083,6 +2389,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -2114,6 +2421,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -2143,6 +2452,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -2174,6 +2484,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -2203,6 +2515,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -2234,6 +2547,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -2263,6 +2578,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -2294,6 +2610,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -2323,6 +2641,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -2355,6 +2674,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -2394,6 +2715,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -2427,6 +2749,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -2468,6 +2792,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -2503,6 +2828,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -2532,6 +2859,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -2563,6 +2891,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -2603,6 +2933,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -2635,6 +2966,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -2664,6 +2997,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -2699,6 +3033,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -2728,6 +3064,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -2760,6 +3097,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -2789,6 +3128,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -2828,6 +3168,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -2857,6 +3199,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -2893,6 +3236,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -2933,6 +3278,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -2964,6 +3310,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -2993,6 +3341,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -3024,6 +3373,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -3053,6 +3404,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -3084,6 +3436,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "not_audited",
         "paths": [
@@ -3113,6 +3467,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:not_audited",
         "evidence:no_full_duty_tests",
@@ -3143,6 +3498,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -3162,6 +3519,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -3193,6 +3551,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -3212,6 +3572,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -3243,6 +3604,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -3262,6 +3625,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -3292,6 +3656,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -3311,6 +3677,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -3342,6 +3709,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -3361,6 +3730,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -3392,6 +3762,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -3411,6 +3783,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -3444,6 +3817,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -3502,6 +3879,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.skill-invocation-and-execution"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -3537,7 +3918,7 @@
             "src/sgs/rules/domain/actions.py": "d5ef780205add6a83e0f90ac4cbfd600f0e903cb1de86b0539276c687a43e508",
             "src/sgs/rules/domain/context.py": "de1a1b11be73c083940a80fb22c3be7ba22e88b3d85ded434168d828f53e8a06",
             "src/sgs/rules/domain/interpreter.py": "df25b16d91729997906db1780489a3d4bb8b895773b93a9c931e0ffa0e33b97a",
-            "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
+            "src/sgs/rules/sdk/general.py": "71907933e9cecf5e39d27cac7d99656d939db217fc027d087a538f129681ab7e",
             "src/sgs/rules/standard_military/basic.py": "92652c21774312cc72e7f36b847bbd3f7d551028a0e444c66c6577800082a523"
           },
           "test_sources": {
@@ -3574,6 +3955,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -3593,6 +3976,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -3624,6 +4008,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -3643,6 +4029,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -3673,6 +4060,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -3692,6 +4081,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -3723,6 +4113,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -3742,6 +4134,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -3772,6 +4165,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -3791,6 +4186,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -3822,6 +4218,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -3841,6 +4239,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -3872,6 +4271,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -3891,6 +4292,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -3924,6 +4326,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -3985,6 +4391,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.view-as-consuming-context"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -4016,7 +4426,7 @@
             "generals/zhen_ji.py": "bae4f4158dc382529c2b7399be7809d8467deef992e6df2157e0a3b269f4cdb7",
             "src/sgs/rules/domain/cardplay.py": "27863299edc311caf75a18ed31ef2b5b8d620683aab826ff041b0346f48f6044",
             "src/sgs/rules/domain/cardrequest.py": "e54b2e1f4b6cec272152d154f58e58b411421b1fe275bed4ccd6e510cdb17880",
-            "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
+            "src/sgs/rules/sdk/general.py": "71907933e9cecf5e39d27cac7d99656d939db217fc027d087a538f129681ab7e",
             "src/sgs/rules/sdk/registry.py": "6f14bbe715115fe4ad0b30a6b0cfcfd10a014bf61a65a88e2cf39a3e8bebca1d",
             "src/sgs/rules/standard_military/basic.py": "92652c21774312cc72e7f36b847bbd3f7d551028a0e444c66c6577800082a523",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656",
@@ -4063,6 +4473,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.judgment-card-retention"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -4127,6 +4541,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -4146,6 +4562,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -4177,6 +4594,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -4196,6 +4615,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -4227,6 +4647,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -4246,6 +4668,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -4279,6 +4702,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -4338,6 +4765,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.view-as-consuming-context"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -4378,7 +4809,7 @@
             "generals/guan_yu.py": "0fdc3ab94c8c32afd4f76848d9e0bfba6e170c49fb8138d2600195ea0cd044af",
             "src/sgs/rules/domain/cardplay.py": "27863299edc311caf75a18ed31ef2b5b8d620683aab826ff041b0346f48f6044",
             "src/sgs/rules/domain/cardrequest.py": "e54b2e1f4b6cec272152d154f58e58b411421b1fe275bed4ccd6e510cdb17880",
-            "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
+            "src/sgs/rules/sdk/general.py": "71907933e9cecf5e39d27cac7d99656d939db217fc027d087a538f129681ab7e",
             "src/sgs/rules/sdk/registry.py": "6f14bbe715115fe4ad0b30a6b0cfcfd10a014bf61a65a88e2cf39a3e8bebca1d",
             "src/sgs/rules/standard_military/usage.py": "f720b89d078e9e909ea35d0ffef2168e5bbdaecc625d27bf00e1c6bf48fa02d6"
           },
@@ -4417,6 +4848,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -4474,6 +4909,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -4530,6 +4969,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -4549,6 +4990,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -4580,6 +5022,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -4599,6 +5043,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -4630,6 +5075,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -4649,6 +5096,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -4682,6 +5130,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -4740,6 +5192,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.view-as-consuming-context"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -4766,7 +5222,7 @@
             "generals/zhao_yun.py": "f4dc2a1d78d8060ba49a7a80b4a305beef86f8acd363127544e8fd5d7f05cea4",
             "src/sgs/rules/domain/cardplay.py": "27863299edc311caf75a18ed31ef2b5b8d620683aab826ff041b0346f48f6044",
             "src/sgs/rules/domain/cardrequest.py": "e54b2e1f4b6cec272152d154f58e58b411421b1fe275bed4ccd6e510cdb17880",
-            "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
+            "src/sgs/rules/sdk/general.py": "71907933e9cecf5e39d27cac7d99656d939db217fc027d087a538f129681ab7e",
             "src/sgs/rules/sdk/registry.py": "6f14bbe715115fe4ad0b30a6b0cfcfd10a014bf61a65a88e2cf39a3e8bebca1d",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656",
             "src/sgs/rules/standard_military/usage.py": "f720b89d078e9e909ea35d0ffef2168e5bbdaecc625d27bf00e1c6bf48fa02d6"
@@ -4803,6 +5259,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -4822,6 +5280,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -4853,6 +5312,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -4872,6 +5333,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -4903,6 +5365,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -4922,6 +5386,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -4952,6 +5417,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -4971,6 +5438,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -5002,6 +5470,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -5021,6 +5491,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -5052,6 +5523,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -5071,6 +5544,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -5104,6 +5578,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "partial",
         "paths": [
@@ -5164,6 +5642,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.phase-and-draw-quota"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -5190,7 +5672,7 @@
           "production_sources": {
             "generals/sun_quan.py": "d4412a51faf721e4df33ca77a51a75843b1c453653781460545ff07fbdb04f91",
             "src/sgs/rules/domain/actions.py": "d5ef780205add6a83e0f90ac4cbfd600f0e903cb1de86b0539276c687a43e508",
-            "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
+            "src/sgs/rules/sdk/general.py": "71907933e9cecf5e39d27cac7d99656d939db217fc027d087a538f129681ab7e",
             "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
           },
           "test_sources": {
@@ -5227,6 +5709,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -5246,6 +5730,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -5276,6 +5761,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -5295,6 +5782,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -5326,6 +5814,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -5345,6 +5835,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -5375,6 +5866,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -5394,6 +5887,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -5425,6 +5919,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -5444,6 +5940,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -5477,6 +5974,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -5535,6 +6036,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.skill-invocation-and-execution"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -5563,7 +6068,7 @@
             "generals/huang_gai.py": "d9b0ce1925a019478e1f1e41ec8fe3cd6dd8cc2e52e1a554ded74106374992b1",
             "src/sgs/rules/domain/actions.py": "d5ef780205add6a83e0f90ac4cbfd600f0e903cb1de86b0539276c687a43e508",
             "src/sgs/rules/domain/dying.py": "334b764166a22f060e178874f31c8ecf512d695ece9fb4feb5f38108d58866fb",
-            "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
+            "src/sgs/rules/sdk/general.py": "71907933e9cecf5e39d27cac7d99656d939db217fc027d087a538f129681ab7e",
             "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
           },
           "test_sources": {
@@ -5602,6 +6107,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -5661,6 +6170,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.phase-and-draw-quota"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -5690,7 +6203,7 @@
           "production_sources": {
             "generals/zhou_yu.py": "b9280e766fc244aee7be507728bccd144947f6a968672808ccb773724e4c1113",
             "src/sgs/rules/domain/ruleeffects.py": "9cf1ca2ff1ea8f9c1b5919821eb8626230247eb1f970ca09941209ff637837a9",
-            "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
+            "src/sgs/rules/sdk/general.py": "71907933e9cecf5e39d27cac7d99656d939db217fc027d087a538f129681ab7e",
             "src/sgs/rules/standard_military/loop.py": "3ca8695c06916d8bf2767bdbc5b7900e13dab01edfed9a1677d6301f9ae08d46",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/play.py": "29ccde6d7a4bbbfd9cacea11689ea264de4dd2f6c09e3c805713b56f455d8f4b"
@@ -5737,6 +6250,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.hidden-hand-and-fanjian"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -5775,7 +6292,7 @@
             "src/sgs/rules/domain/interpreter.py": "df25b16d91729997906db1780489a3d4bb8b895773b93a9c931e0ffa0e33b97a",
             "src/sgs/rules/domain/player.py": "9a7a6ed78128bbdd43615b033f5afcb2f220a4de97f9945f9957170746b88126",
             "src/sgs/rules/domain/reveal.py": "aa57d7162f1c4dd13dca6e4ae23499a6cb616b15ee7932d07b18adc364b83741",
-            "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
+            "src/sgs/rules/sdk/general.py": "71907933e9cecf5e39d27cac7d99656d939db217fc027d087a538f129681ab7e",
             "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
           },
           "test_sources": {
@@ -5811,6 +6328,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -5830,6 +6349,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -5861,6 +6381,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -5880,6 +6402,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -5911,6 +6434,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -5930,6 +6455,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -5960,6 +6486,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -5979,6 +6507,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -6010,6 +6539,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -6029,6 +6560,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -6060,6 +6592,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -6079,6 +6613,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -6109,6 +6644,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -6128,6 +6665,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -6159,6 +6697,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -6178,6 +6718,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -6209,6 +6750,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -6228,6 +6771,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -6261,6 +6805,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -6319,6 +6867,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.view-as-consuming-context"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -6345,7 +6897,7 @@
             "generals/hua_tuo.py": "7277ee06e3cae9c99bc191960a1a4b10bd7d21013f79e25dd6295a242682942c",
             "src/sgs/rules/domain/cardplay.py": "27863299edc311caf75a18ed31ef2b5b8d620683aab826ff041b0346f48f6044",
             "src/sgs/rules/domain/cardrequest.py": "e54b2e1f4b6cec272152d154f58e58b411421b1fe275bed4ccd6e510cdb17880",
-            "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
+            "src/sgs/rules/sdk/general.py": "71907933e9cecf5e39d27cac7d99656d939db217fc027d087a538f129681ab7e",
             "src/sgs/rules/sdk/registry.py": "6f14bbe715115fe4ad0b30a6b0cfcfd10a014bf61a65a88e2cf39a3e8bebca1d",
             "src/sgs/rules/standard_military/dying.py": "9a2066879706f239bccd636c2a46ac84f3d661f3cd0d6e85b3b01ed0071fa4d3",
             "src/sgs/rules/standard_military/usage.py": "f720b89d078e9e909ea35d0ffef2168e5bbdaecc625d27bf00e1c6bf48fa02d6"
@@ -6388,6 +6940,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.phase-and-draw-quota"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -6416,7 +6972,7 @@
           "production_sources": {
             "generals/hua_tuo.py": "7277ee06e3cae9c99bc191960a1a4b10bd7d21013f79e25dd6295a242682942c",
             "src/sgs/engine/runtime.py": "40f53de4ab3de8c176efded69d223e0ad77a1a8a194e65eb3304eee0f67523eb",
-            "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
+            "src/sgs/rules/sdk/general.py": "71907933e9cecf5e39d27cac7d99656d939db217fc027d087a538f129681ab7e",
             "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
           },
           "test_sources": {
@@ -6456,6 +7012,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -6518,6 +7078,8 @@
         ]
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "partial",
         "paths": [
@@ -6556,6 +7118,7 @@
         "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.",
         "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.",
         "source:partial",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:partial",
         "evidence:no_full_duty_tests",
@@ -6589,6 +7152,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "partial",
         "paths": [
@@ -6644,6 +7211,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "missing",
         "paths": [],
@@ -6663,6 +7232,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:not_reviewed",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:missing",
         "evidence:no_full_duty_tests",
@@ -6698,6 +7268,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.skill-invocation-and-execution"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -6723,7 +7297,7 @@
           "production_sources": {
             "generals/diao_chan.py": "fdaa58b48c42bf72e428aa652738893faa1f7f83d619e582da8adf4315f54c10",
             "src/sgs/rules/domain/actions.py": "d5ef780205add6a83e0f90ac4cbfd600f0e903cb1de86b0539276c687a43e508",
-            "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
+            "src/sgs/rules/sdk/general.py": "71907933e9cecf5e39d27cac7d99656d939db217fc027d087a538f129681ab7e",
             "src/sgs/rules/standard_military/loop.py": "3ca8695c06916d8bf2767bdbc5b7900e13dab01edfed9a1677d6301f9ae08d46"
           },
           "test_sources": {
@@ -6760,6 +7334,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.identity-mode"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -6822,6 +7400,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.identity-mode"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -6896,6 +7478,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.identity-mode"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -6954,6 +7540,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.identity-mode"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -7021,6 +7611,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "partial",
         "paths": [
@@ -7062,6 +7654,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:ambiguous",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:partial",
         "evidence:no_full_duty_tests",
@@ -7096,6 +7689,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.identity-mode"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -7168,6 +7765,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "partial",
         "paths": [
@@ -7213,6 +7812,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:partial",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:partial",
         "evidence:no_full_duty_tests",
@@ -7245,6 +7845,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "partial",
         "paths": [
@@ -7312,6 +7914,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:partial",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:partial",
         "evidence:no_full_duty_tests",
@@ -7351,6 +7954,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.phase-and-draw-quota"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -7431,7 +8038,7 @@
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/play.py": "29ccde6d7a4bbbfd9cacea11689ea264de4dd2f6c09e3c805713b56f455d8f4b",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656",
-            "src/sgs/simulation/production.py": "6f788e7f5238a3aa47d4695c73709134128164f22baba7754f367cc7c3b2f4e0",
+            "src/sgs/simulation/production.py": "683877f902c3d9381d523f86792087d2a4ae1b5141a571262a22e11c04ed2e09",
             "src/sgs/simulation/trace_report.py": "a5f90e048f4044bb1e764e2cc257093498f8634656dfd7c8a5cbf3c7ebf185d1"
           },
           "test_sources": {
@@ -7473,6 +8080,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "partial",
         "paths": [
@@ -7571,6 +8180,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:partial",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:partial",
         "evidence:no_full_duty_tests",
@@ -7603,6 +8213,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "partial",
         "paths": [
@@ -7666,6 +8278,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:partial",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:partial",
         "evidence:no_full_duty_tests",
@@ -7698,6 +8311,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "partial",
         "paths": [
@@ -7745,6 +8360,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:ambiguous",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:partial",
         "evidence:no_full_duty_tests",
@@ -7777,6 +8393,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "partial",
         "paths": [
@@ -7835,6 +8453,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:partial",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:partial",
         "evidence:no_full_duty_tests",
@@ -7869,6 +8488,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "partial",
         "paths": [
@@ -7927,6 +8548,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:partial",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:partial",
         "evidence:no_full_duty_tests",
@@ -7961,6 +8583,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "partial",
         "paths": [
@@ -8037,6 +8661,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:partial",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:partial",
         "evidence:no_full_duty_tests",
@@ -8069,6 +8694,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "partial",
         "paths": [
@@ -8172,6 +8799,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:partial",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:partial",
         "evidence:no_full_duty_tests",
@@ -8206,6 +8834,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "partial",
         "paths": [
@@ -8256,6 +8886,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:partial",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:partial",
         "evidence:no_full_duty_tests",
@@ -8290,6 +8921,10 @@
         "blockers": []
       },
       "spec_complete": true,
+      "interpretation_refs": [
+        "interp.damage-and-chain"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "complete",
         "paths": [
@@ -8382,6 +9017,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "partial",
         "paths": [
@@ -8438,6 +9075,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:partial",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:partial",
         "evidence:no_full_duty_tests",
@@ -8472,6 +9110,8 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [],
+      "interpretation_status": "not_reviewed",
       "production": {
         "status": "partial",
         "paths": [
@@ -8527,6 +9167,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:partial",
+        "interpretation:not_reviewed",
         "spec_incomplete",
         "production:partial",
         "evidence:no_full_duty_tests",
@@ -8547,7 +9188,7 @@
       "baseline": {
         "version": "bahamut-2018.3-16",
         "status": "partial",
-        "locator": "bahamut-2018.3-16 sn=112/sn=118（技能实例与同名技能独立性、失去技能/死亡时的标记和延时效果类别）",
+        "locator": "bahamut-2018.3-16 sn=110「技能」、sn=112 专题二、sn=113「限定技／覺醒技」、sn=118（同名技能实例、整局限次、失去技能/死亡时的效果类别）",
         "conditions": [
           "Same-name skill grants are distinct by player and concrete grant instance; revoking one does not consume or reset another.",
           "Counters, marks and modifier contributions bind to their concrete grant instance and survive until their own declared scope/reset."
@@ -8561,6 +9202,11 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [
+        "interp.once-per-game-trigger-grant",
+        "interp.once-per-game-active-reacquisition"
+      ],
+      "interpretation_status": "provisional",
       "production": {
         "status": "partial",
         "paths": [
@@ -8600,6 +9246,7 @@
       "readiness": "blocked_source",
       "blockers": [
         "source:partial",
+        "interpretation:interp.once-per-game-active-reacquisition:provisional",
         "spec_incomplete",
         "production:partial",
         "evidence:no_full_duty_tests",
@@ -8632,6 +9279,10 @@
         "blockers": []
       },
       "spec_complete": false,
+      "interpretation_refs": [
+        "interp.phase-and-draw-quota"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
         "status": "partial",
         "paths": [
@@ -8681,7 +9332,7 @@
           "production_sources": {
             "src/sgs/engine/runtime.py": "40f53de4ab3de8c176efded69d223e0ad77a1a8a194e65eb3304eee0f67523eb",
             "src/sgs/engine/scheduler.py": "afeb9d1ded3d5544ea7428ed04be85f559a1d9051af6b94f045fbcd43faba779",
-            "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1"
+            "src/sgs/rules/sdk/general.py": "71907933e9cecf5e39d27cac7d99656d939db217fc027d087a538f129681ab7e"
           },
           "test_sources": {}
         }

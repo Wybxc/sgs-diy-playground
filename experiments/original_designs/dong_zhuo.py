@@ -166,12 +166,13 @@ _BAO_XI_DEFINITION = SkillDef(
 )
 SGS_EXTENSION = ExtensionPackage(
     name="diy.user-design.dong-zhuo",
-    version="snapshot-2026-12-19-partial.3",
+    version="snapshot-2026-12-19-partial.4",
     skills=(_BAO_XI_DEFINITION, *_COMPILED.skills),
     generals=(
         replace(
             _COMPILED.definition,
             skills=(BAO_XI, *_COMPILED.definition.skills),
+            initial_skills=(BAO_XI, RU_JING),
         ),
     ),
 )

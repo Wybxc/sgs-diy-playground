@@ -216,7 +216,7 @@ def _runtime(
         for seat, name in enumerate(config.generals, start=1):
             general = content.general(name)
             skills = []
-            for skill in general.skills:
+            for skill in general.initial_skills:
                 skills.append(SkillGrant(next_instance, skill))
                 next_instance += 1
             assigned.append(

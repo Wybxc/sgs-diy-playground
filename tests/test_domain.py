@@ -193,8 +193,8 @@ def _probe_bundle(handler: TriggerHandler) -> ContentBundle:
         version="1",
         skills=(skill,),
         generals=(
-            GeneralDef("test.probe.owner", "probe-owner", "test", 4, (skill_id,)),
-            GeneralDef("test.probe.other", "probe-other", "test", 4, ()),
+            GeneralDef("test.probe.owner", "probe-owner", "test", 4, (skill_id,), (skill_id,)),
+            GeneralDef("test.probe.other", "probe-other", "test", 4, (), ()),
         ),
     )
     registry = ContentRegistry()
@@ -448,8 +448,8 @@ def test_damage_outcome_separates_application_from_later_resolution_effects() ->
         version="1",
         skills=(skill,),
         generals=(
-            GeneralDef("test.after.owner", "after-owner", "test", 4, (skill.id,)),
-            GeneralDef("test.after.other", "after-other", "test", 4, ()),
+            GeneralDef("test.after.owner", "after-owner", "test", 4, (skill.id,), (skill.id,)),
+            GeneralDef("test.after.other", "after-other", "test", 4, (), ()),
         ),
     )
     registry = ContentRegistry()
