@@ -19,11 +19,11 @@ from sgs.rules.sdk import General, Skill
 GANGLIE = SkillId("standard.ganglie")
 
 # Eligibility, not handler control flow: no opportunity is recorded for other
-# players, a source-less/zero damage event, or a dead owner.
+# players, zero damage, or a dead owner. A source-less damage event still opens
+# the optional judgment; after a non-heart result the missing source choice is
+# locally unexecutable and is skipped (sn=112 topic 2 step-wise execution).
 GANG_LIE_TRIGGER = DAMAGE_AFTER.where(
-    lambda self, event: bool(
-        self.alive and event.target == self.id and event.source is not None and event.amount > 0
-    )
+    lambda self, event: bool(self.alive and event.target == self.id and event.amount > 0)
 )
 
 
@@ -42,10 +42,6 @@ class XiahouDun(General):
         # the same window could still have killed the owner before our turn.
         if not self.alive:
             return
-        if event.source is None:
-            # Excluded by GANG_LIE_TRIGGER; keeps the optional source narrowed.
-            return
-        source = self.player(event.source)
 
         activate = await self.invoke(
             "是否发动【刚烈】？",
@@ -58,7 +54,10 @@ class XiahouDun(General):
         judgment = await self.judge(reason="刚烈")
         if judgment.suit == Suit.HEART.value:
             return
-        if not self.alive or not source.alive:
+        if not self.alive or event.source is None:
+            return
+        source = self.player(event.source)
+        if not source.alive:
             return
 
         await source.choose_one(

@@ -1704,6 +1704,79 @@
         "tests/test_standard_military_diaochan_biyue_rules.py::test_biyue_does_not_open_on_another_players_end_phase_start"
       ],
       "oracle": "A test-local BiyueObservation oracle checks accepted and declined real end-phase trigger paths: accepted records opportunity/started/committed/completed on one decision-attributed invocation, draws the actual top card and attributes cards_drawn to 闭月; declined records opportunity/started/declined/completed without draw or state change. Separate production scope checks cover own play phase, another player's end phase and repeated invocations in later turns. Counterfactual mutations exercise every oracle failure code."
+    },
+    "general:std-general-03": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【夏侯惇】——獨眼的羅刹 體力上限 4（標）",
+        "conditions": [
+          "The selected standard/標 Xiahou Dun general is named 夏侯惇, belongs to the Wei faction (魏), has maximum health 4, and declares only the non-locked skill 刚烈.",
+          "The compiled general identity is standard.xia_hou_dun and its sole skill identity is standard.ganglie without a locked tag; the 界限突破, 1V1, old 3V3, national and other printed variants are not merged into this definition."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The sn=124 界限突破 刚烈 is marked once per 1-health damage and paired with different 清俭 text; it is a separate variant. The selected standard/標 skill is checked once per actual damage event even when the damage amount exceeds one."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.xia_hou_dun:XiahouDun",
+          "generals.xia_hou_dun:XiahouDun.compile",
+          "generals.xia_hou_dun:GANGLIE"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_ganglie_evidence.py::test_xiahou_dun_standard_definition_matches_source",
+        "tests/test_s0_reference_ganglie_evidence.py::test_xiahou_dun_definition_oracle_rejects_wrong_variant_mutations"
+      ],
+      "oracle": "The test-local definition oracle independently checks the standard/標 sn=124 Xiahou Dun identity: exact name, Wei faction, maximum health 4, sole 刚烈 membership and empty tag set. Name, faction, health, missing/additional skill and false locked-tag mutations are rejected."
+    },
+    "skill:std-general-03:刚烈": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【夏侯惇】——獨眼的羅刹（標）剛烈；sn=118 H 受到傷害後；sn=112 專題二逐步執行",
+        "conditions": [
+          "After each actual damage event targeting a living skill owner, 刚烈 is an optional trigger regardless of damage amount: two damage in one event opens one opportunity, not two. The owner may explicitly invoke/commit or decline; declining creates no judgment or follow-up and consumes no usage limit.",
+          "Accepting commits and performs one judgment. A heart result ends the effect after the judgment card is resolved; any non-heart result proceeds step-wise, so a living source who can pay may choose discard two hand cards or take one normal damage from the owner. When that source holds fewer than two hand cards, the discard option is unexecutable and only the 1 damage option remains.",
+          "When the damage has no source, the optional activation and judgment still occur because the judgment is executable; after the result, the missing source-choice step and its dependent damage are skipped without treating the skill as failed or inventing a source.",
+          "The owner receives no opportunity when dead, when not the damage target, or without a held grant. Real source discard, nested normal damage and judgment records carry the concrete 刚烈 invocation/source attribution; nested damage does not create a second opportunity for the same owner."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The selected standard/標 wording is shared with the displayed 臺灣 entry at sn=124 and differs from 界限突破 which checks once per 1 health damage and changes its branches. The production trigger predicate was corrected to include source-less damage so the missing source step is skipped rather than suppressing the executable judgment."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.xia_hou_dun:XiahouDun.ganglie",
+          "generals.xia_hou_dun:GANG_LIE_TRIGGER",
+          "sgs.rules.sdk.general:_trigger_handler",
+          "sgs.rules.domain.actions:Judge",
+          "sgs.rules.domain.actions:DiscardHandCards",
+          "sgs.rules.domain.actions:DealDamage",
+          "sgs.rules.domain.context:RuleContext.choose_one",
+          "sgs.rules.standard_military.basic:BasicCardRules",
+          "sgs.rules.domain.interpreter:RuleInterpreter"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_ganglie_evidence.py::test_ganglie_full_duty_judgment_source_choice_and_source_less_paths_match_source_oracle",
+        "tests/test_s0_reference_ganglie_evidence.py::test_ganglie_requires_owner_target_survival_and_held_grant",
+        "tests/test_s0_reference_ganglie_evidence.py::test_ganglie_oracle_rejects_counterfactual_mutations",
+        "tests/test_standard_military_skill_table.py::test_production_slash_triggers_defined_ganglie_skill_and_nested_damage",
+        "tests/test_skills.py::test_ganglie_non_heart_lets_damage_source_choose_to_discard_two_cards",
+        "tests/test_skills.py::test_ganglie_damage_option_deals_nested_damage_from_xiahou_dun",
+        "tests/test_skills.py::test_ganglie_heart_judgment_ends_effect_without_asking_damage_source",
+        "tests/test_skills.py::test_ganglie_can_be_declined_and_without_two_cards_only_damage_is_automatic",
+        "tests/test_skills.py::test_dead_xiahou_dun_cannot_activate_ganglie_after_lethal_damage"
+      ],
+      "oracle": "A test-local GanglieObservation oracle independently checks seven real production scenarios derived from sn=124/sn=118/sn=112: source discards two hand cards after a non-heart judgment, source chooses nested 1 normal damage from the owner, heart judgment ends after judgment, declined activation performs no judgment, one-card source automatically takes damage because discard-two is unavailable, source-less damage still permits activation and judgment but skips source choice/dependent damage, and one two-point damage event opens only one opportunity/judgment. It verifies lifecycle records, decisions, judgment attribution/discard, nested damage attribution, health/hand outcomes and clean invariants; separate scope checks cover non-target, dead owner and missing grant. Counterfactual mutations exercise every oracle failure code."
     }
   }
 }
