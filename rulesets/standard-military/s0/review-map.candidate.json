@@ -852,7 +852,7 @@
       "evidence_tests": [
         "tests/test_standard_military_iron_chain.py::test_iron_chain_action_space_emits_each_subset_in_action_order_once",
         "tests/test_standard_military_iron_chain.py::test_iron_chain_rejects_reversed_target_order_before_commit",
-        "tests/test_standard_military_iron_chain.py::test_iron_chain_targets_choose_chain_and_unchain_with_identity_and_frames",
+        "tests/test_standard_military_iron_chain.py::test_iron_chain_targets_toggle_chain_and_unchain_without_fake_choice",
         "tests/test_standard_military_trick_use.py::test_iron_chain_action_proposes_single_and_ordered_pairs_and_settles_through_use_card"
       ],
       "status": "fixed_deviation",
@@ -1030,7 +1030,7 @@
       "evidence_tests": [
         "tests/test_standard_military_tricks.py::test_two_level_chain_restores_draw_and_resolves_innermost_first",
         "tests/test_standard_military_tricks.py::test_three_level_chain_alternates_effectiveness_and_discard_order",
-        "tests/test_standard_military_iron_chain.py::test_iron_chain_per_target_nullification_cancels_choice_and_leaves_status",
+        "tests/test_standard_military_iron_chain.py::test_iron_chain_per_target_nullification_cancels_effect_and_leaves_status",
         "tests/test_rule_response_anchor.py::test_nullification_anchor_moves_to_next_living_seat_after_current_player_left",
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_nullification_stops_chain_and_outer_cleanup"
       ],

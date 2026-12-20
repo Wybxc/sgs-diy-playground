@@ -2,8 +2,8 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4",
-  "policy_digest": "235d17e2c9d38134f0eca2d8ae1cf076b591052832d4f46327fa28e41dd85f62",
-  "review_map_digest": "60048b54ee1f3e2132b343369145a84a28ba365850681b3c60dc5b85bd39a2a3",
+  "policy_digest": "36faccde9a8dc2c3bd7097d62fa892eff228aab20fbeef342b158998af75243c",
+  "review_map_digest": "c7fa12cac6f9964f10628377839a0838e13400a6058b479b399429d93c1ac7d9",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
     "The candidate card catalog still derives 43 card-name obligations from the 2025 160-card candidate list, while the selected-baseline structural target deck contains 161 physical cards including 木牛流马; formal card scope is therefore not frozen.",
@@ -317,6 +317,66 @@
         "An effective nullification cancels only one target's effect; a counter-nullification restores that window without canceling later targets. A later target killed during an earlier target's damage performs no response or damage when its turn arrives."
       ]
     },
+    "interp.iron-chain-toggle-and-recast": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122「鐵索連環」（軍爭/3V3/國-標）",
+          "claim": "铁索连环 is an ordinary trick usable in the play phase in two methods: method ① targets one character and method ② targets two characters. Each target character chooses between 横置 and 重置. The card may also be recast."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=113「選擇：1.……2.……」定義與 A/B/C 鐵索連環例證；sn=114「橫置」「重置」",
+          "claim": "A choice cannot include an option whose unconditional operation cannot execute. Since 横置 requires a vertical general card and 重置 requires a horizontal one, an unchained target must chain and a chained target must unchain. The worked A/B/C example confirms that after A and B are chained, a later Iron Chain on B and C forces B to reset and C to chain."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 角色重鑄牌的流程；sn=117 合法使用牌目標排序",
+          "claim": "Recast is its own event: the character declares the card name, puts one matching physical card into discard and draws one card. It is not a use or play and opens no use settlement. A two-target use follows the shared action-order target-list sorting."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=113「選擇」定義之 A、B、C 鐵索連環例證；sn=114「橫置」「重置」",
+          "result": "corroborates",
+          "detail": "The source's own A/B/C sequence requires A and B to chain, then B to reset and C to chain on a second use. This excludes offering or accepting a no-op choice of the inexecutable alternative when a target is already chained or already unchained."
+        },
+        {
+          "kind": "version_comparison",
+          "source": "gltjk-3.0-2014",
+          "locator": "card/scroll：鐵索連環",
+          "result": "version_difference_excluded",
+          "detail": "The earlier page corroborates the play phase, chain/reset effect and recast clause, but combines the target wording as 'one to two characters'; ADR-0005 adopts the selected 2018 one-target/two-target methods."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 重鑄事件與目標排序；sn=114 橫置／重置操作定義；sn=113 選擇規則",
+          "result": "corroborates",
+          "detail": "Cross-read operation preconditions with the choice rule and target-order/recast flow clauses, treating recast as a separate discard-then-draw event outside card use."
+        }
+      ],
+      "source_fidelity_anchor_count": 3,
+      "exceptions": [
+        "The earlier GLTJK 3.0 entry describes targets as 'one to two characters' in one line; the selected 2018 entry separates method ① one target and method ② two targets. Both allow one or two, and this project follows the selected two-method structure.",
+        "An effective nullification cancels that target's effect and leaves its chain state unchanged; other targets still apply their single executable operation.",
+        "Recast requires the owner's entered play phase and a physical Iron Chain in hand; it opens no CardUse/CardEffect, no nullification window and no response decision."
+      ],
+      "conformance_checks": [
+        "Independent production scenarios verify the A/B/C forced toggle sequence, per-target nullification leaving one target unchanged while another toggles, recast discard-then-draw without CardUse/decision, and counterfactual mutations of toggle, prompt, chain, material or ledger facts.",
+        "Earlier production always offered both 横置/重置 options and requested a policy choice for every uncanceled target, allowing a no-op alternative in conflict with sn=113/sn=114. That old conformance behavior and its old test expectation were replaced by live-state forced transitions with no chain-choice decision."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "After A and B are chained, a second 铁索连环 on B and C must leave A chained, turn B unchained and turn C chained. Offering B a free no-op '横置' choice or C a no-op '重置' choice violates the source's choice restriction.",
+        "An effective nullification on B leaves B's chain state unchanged while C still applies its single executable toggle; the nullification card and trick settle to discard.",
+        "Recast moves Iron Chain to discard and then draws one card with no decision, no CardUse/CardEffect, no nullification window and no committed-use event."
+      ]
+    },
     "interp.view-as-consuming-context": {
       "status": "confirmed",
       "basis": [
@@ -596,50 +656,51 @@
     "total": 130,
     "readiness": {
       "blocked_implementation": 1,
-      "blocked_source": 93,
-      "ready_for_freeze": 36
+      "blocked_source": 92,
+      "ready_for_freeze": 37
     },
     "source_status": {
       "ambiguous": 1,
-      "confirmed": 37,
-      "not_reviewed": 78,
+      "confirmed": 38,
+      "not_reviewed": 77,
       "partial": 14
     },
     "production_status": {
-      "complete": 36,
+      "complete": 37,
       "missing": 39,
-      "not_audited": 39,
+      "not_audited": 38,
       "partial": 16
     },
-    "spec_complete": 37,
+    "spec_complete": 38,
     "interpretation_status": {
-      "confirmed": 38,
-      "not_reviewed": 91,
+      "confirmed": 39,
+      "not_reviewed": 90,
       "provisional": 1
     },
     "interpretation_records": {
-      "confirmed": 15,
+      "confirmed": 16,
       "provisional": 1
     },
     "interpretation_cross_check_kinds": {
       "independent_source": 1,
-      "section_cross_reference": 12,
-      "version_comparison": 3,
-      "worked_example": 4
+      "section_cross_reference": 13,
+      "version_comparison": 4,
+      "worked_example": 5
     },
     "interpretation_cross_check_results": {
-      "corroborates": 17,
-      "version_difference_excluded": 3
+      "corroborates": 19,
+      "version_difference_excluded": 4
     },
-    "interpretations_with_source_fidelity_anchor": 15,
-    "interpretations_with_independent_source_cross_check": 4,
-    "production_complete": 36,
-    "full_duty_evidence_entries": 36,
+    "interpretations_with_source_fidelity_anchor": 16,
+    "interpretations_with_independent_source_cross_check": 5,
+    "production_complete": 37,
+    "full_duty_evidence_entries": 37,
     "ready_for_freeze_ids": [
       "card-rule:万箭齐发",
       "card-rule:南蛮入侵",
       "card-rule:无中生有",
       "card-rule:桃园结义",
+      "card-rule:铁索连环",
       "general:std-general-03",
       "general:std-general-07",
       "general:std-general-09",
@@ -684,26 +745,26 @@
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 94,
-      "evidence:no_independent_oracle": 94,
+      "evidence:no_full_duty_tests": 93,
+      "evidence:no_independent_oracle": 93,
       "implementation_incomplete": 1,
       "interpretation:interp.once-per-game-active-reacquisition:provisional": 1,
-      "interpretation:not_reviewed": 91,
+      "interpretation:not_reviewed": 90,
       "production:missing": 39,
-      "production:not_audited": 39,
+      "production:not_audited": 38,
       "production:partial": 16,
       "source:ambiguous": 1,
-      "source:not_reviewed": 78,
+      "source:not_reviewed": 77,
       "source:partial": 14,
-      "spec_incomplete": 93
+      "spec_incomplete": 92
     }
   },
   "by_kind": {
     "card": {
       "total": 43,
       "readiness": {
-        "blocked_source": 39,
-        "ready_for_freeze": 4
+        "blocked_source": 38,
+        "ready_for_freeze": 5
       }
     },
     "counter": {
@@ -777,14 +838,15 @@
       ],
       "total": 21,
       "readiness": {
-        "blocked_source": 17,
-        "ready_for_freeze": 4
+        "blocked_source": 16,
+        "ready_for_freeze": 5
       },
       "ready_obligations": [
         "card-rule:万箭齐发",
         "card-rule:南蛮入侵",
         "card-rule:无中生有",
-        "card-rule:桃园结义"
+        "card-rule:桃园结义",
+        "card-rule:铁索连环"
       ],
       "candidate_review_count": 6
     },
@@ -990,11 +1052,11 @@
         "oracle": "Test-local source oracle checks target/effect/result order, full-health no-op, independent per-target cancellation and nested parity, bounded +1 recovery, skipped dead targets, heal-event facts and physical discard order across seven production scenarios plus counterfactual mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3",
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f",
             "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {
-            "tests/test_rule_multi_target_death.py": "6459d45c100e4193c4ee1599f994538c2e5b10b0e5d3c19f00cd418f41c3b236",
+            "tests/test_rule_multi_target_death.py": "c9fe7b9296c897c4747f3406d2660e1a50547e19655224c4103c16e601fd1e8b",
             "tests/test_rule_terminal_multi_target_status.py": "7234cc36b04497b55c298e1df7784ddf846b724b48507712b378c6c7470bae49",
             "tests/test_s0_card_insight_peach_garden_evidence.py": "fffc9cab688e9159b4504bc5f184ecf89c1d9cd429641d74fe39382e16ccc4e7",
             "tests/test_standard_military_tricks.py": "49e5a8e907efd6b2be094f722b30dc3e0b2577271d97f6198a7db9646f9cb097"
@@ -1073,7 +1135,7 @@
         "oracle": "Test-local source oracle derives every-other-target seat order, per-target nullification parity, 闪-only response facts, 1 normal damage from the user, 藤甲-before-nullify invalidation, deaths skipping later frames, commit attribution, final discard order and result status across five production scenarios, and rejects fourteen counterfactual observation mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3",
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f",
             "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {
@@ -1159,7 +1221,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -1233,7 +1295,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -1297,7 +1359,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -1496,7 +1558,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -1585,7 +1647,7 @@
         "oracle": "Test-local source oracle fixes self-only target, draw-two effect, nested nullification parity, physical card settlement order and nonterminal death behavior; real production scenarios and counterfactual observation mutations check the same invariants, while a wrong-target request is rejected before commit.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3",
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f",
             "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {
@@ -1674,7 +1736,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -1754,7 +1816,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -1818,7 +1880,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -1956,7 +2018,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -2233,7 +2295,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -2509,11 +2571,11 @@
         "oracle": "Test-local source oracle derives every-other-target seat order, per-target nullification parity, any Slash face response without elemental damage, 1 normal damage from the user, 藤甲-before-nullify invalidation, deaths skipping later frames, commit attribution, final discard order and result status across five production scenarios, and rejects fourteen counterfactual observation mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3",
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f",
             "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {
-            "tests/test_rule_multi_target_death.py": "6459d45c100e4193c4ee1599f994538c2e5b10b0e5d3c19f00cd418f41c3b236",
+            "tests/test_rule_multi_target_death.py": "c9fe7b9296c897c4747f3406d2660e1a50547e19655224c4103c16e601fd1e8b",
             "tests/test_s0_area_response_tricks_evidence.py": "2209eff7ac6eaf18363bdd4c011bd569ea2ed16b0f96d61a945c6f2632e5a0ab",
             "tests/test_s0_multi_target_insertion_evidence.py": "62b8a0046b8a74101725120f46b212cbee4f16936dcd372984b2ac90be18790b",
             "tests/test_standard_military_armor_effects_rules.py": "93540a4686defc8a51f13cf56e99b1a954c91979f75b8afd322cecfd746329e4",
@@ -2578,7 +2640,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -3167,7 +3229,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -3244,7 +3306,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -3311,7 +3373,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -3516,7 +3578,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -3580,7 +3642,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -3651,7 +3713,7 @@
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -3686,29 +3748,43 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=122「鐵索連環」（軍爭/3V3/國-標）；sn=113 選擇定義與 A/B/C 例證；sn=114 橫置／重置；sn=117 重鑄與目標排序；sn=129 身分牌堆",
+        "conditions": [
+          "铁索连环是出牌阶段使用的普通锦囊，使用方法①选择一名角色，使用方法②选择两名角色；多目标使用按当前回合角色起座次动作顺序形成目标清单。",
+          "每个未被抵消的目标只执行其实时状态下唯一可执行的横置或重置操作：未进入连环状态者横置，已进入者重置；不得提供或选择无法执行的无条件选项，不发出无策略含义的连环选项决策。",
+          "各目标独立经历生效前普通【无懈可击】窗口及其嵌套反制；被抵消的目标效果不发生、连环状态不变，其他目标继续。非终局中在轮到其效果前已死亡的目标不再参与后续结算；即时终局吸收未完成目标与收尾。",
+          "铁索连环可于拥有者自己的出牌阶段重铸：声明牌名后把一张同名实体手牌置入弃牌堆，再按共享牌堆规则摸一张。重铸不建立 CardUse/CardEffect、不进入无懈或响应窗口、不产生决策或使用提交事件；弃牌已发生后若重铸者死亡或结算终止则不再摸牌。"
+        ],
+        "exceptions": [
+          "选定 2018 条目将使用方法分为一名目标和两名目标；GLTJK 3.0 的合并措辞只作早期版本对照，不改变本项的两方法结构。",
+          "被无懈抵消的目标不是执行“保持原状”这一选项，而是效果不生效；其他目标仍按其唯一可执行操作改变连环状态。",
+          "重铸是独立事件而非使用/打出，故不触发无懈可击、使用次数、响应或技能视为牌上下文。"
+        ],
         "notes": [
-          "The full printed text, applicable identity-mode label and interaction scope for this card have not been independently frozen against the selected historical baseline."
+          "候选表与选定目标结构牌堆均有六张铁索连环（梅花 10、J、Q、K，黑桃 J、Q），本项只确认该牌效果、重铸与这六张实体副本，不冻结整体牌堆。",
+          "独立生产证据覆盖来源 A/B/C 强制转换例、逐目标无懈、重铸弃置后摸牌、无 CardUse/决策事实、多层插入与终局参考测试，以及反事实观测变异；旧生产允许对已横置/未横置目标选择无效的另一选项，现已按 sn=113/sn=114 修正。"
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.iron-chain-toggle-and-recast",
+        "interp.normal-trick-nullification-window"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "not_audited",
+        "status": "complete",
         "paths": [
-          "sgs.rules.standard_military.basic",
-          "sgs.rules.standard_military.tricks",
-          "sgs.rules.standard_military.delayed",
-          "sgs.rules.standard_military.play"
+          "sgs.rules.standard_military.tricks:IronChainCardRule",
+          "sgs.rules.standard_military.tricks:IronChainUsePlan",
+          "sgs.rules.standard_military.tricks:IronChainRecastRule",
+          "sgs.rules.standard_military.tricks:IronChainRecastPlan",
+          "sgs.rules.standard_military.tricks:resolve_nullification",
+          "sgs.rules.standard_military.usage:use_card",
+          "sgs.rules.standard_military.usage:recast_card"
         ],
-        "remaining": [
-          "Complete the baseline card-face/version adjudication, independent full acceptance conditions and a production-path audit; existing candidate reviews remain narrow."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [
         {
@@ -3717,33 +3793,45 @@
           "evidence_tests": [
             "tests/test_standard_military_iron_chain.py::test_iron_chain_action_space_emits_each_subset_in_action_order_once",
             "tests/test_standard_military_iron_chain.py::test_iron_chain_rejects_reversed_target_order_before_commit",
-            "tests/test_standard_military_iron_chain.py::test_iron_chain_targets_choose_chain_and_unchain_with_identity_and_frames",
+            "tests/test_standard_military_iron_chain.py::test_iron_chain_targets_toggle_chain_and_unchain_without_fake_choice",
             "tests/test_standard_military_trick_use.py::test_iron_chain_action_proposes_single_and_ordered_pairs_and_settles_through_use_card"
           ]
         }
       ],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_iron_chain_evidence.py::test_iron_chain_abc_example_forces_only_the_executable_toggle",
+          "tests/test_s0_iron_chain_evidence.py::test_iron_chain_nullification_leaves_one_target_unchanged_and_toggles_the_other",
+          "tests/test_s0_iron_chain_evidence.py::test_iron_chain_recast_moves_then_draws_without_card_use_or_decision",
+          "tests/test_s0_iron_chain_evidence.py::test_iron_chain_counterfactual_mutations_are_rejected_by_same_oracle",
+          "tests/test_standard_military_iron_chain.py::test_iron_chain_targets_toggle_chain_and_unchain_without_fake_choice",
+          "tests/test_standard_military_iron_chain.py::test_iron_chain_per_target_nullification_cancels_effect_and_leaves_status",
+          "tests/test_standard_military_iron_chain.py::test_iron_chain_action_space_emits_each_subset_in_action_order_once",
+          "tests/test_standard_military_iron_chain.py::test_iron_chain_rejects_reversed_target_order_before_commit",
+          "tests/test_standard_military_iron_chain.py::test_recast_iron_chain_discards_it_then_draws_top_without_card_use",
+          "tests/test_standard_military_iron_chain.py::test_recast_iron_chain_can_repeat_and_never_asks_nullify_holders",
+          "tests/test_standard_military_trick_use.py::test_iron_chain_action_proposes_single_and_ordered_pairs_and_settles_through_use_card",
+          "tests/test_rule_multi_target_death.py::test_iron_chain_skips_target_killed_during_prior_target_nullification_window",
+          "tests/test_rule_multi_target_death.py::test_iron_chain_skips_target_killed_during_its_own_nullification_window",
+          "tests/test_rule_terminal_multi_target_status.py::test_iron_chain_terminal_during_target_nullification_returns_unavailable"
+        ],
+        "oracle": "Test-local source oracle derives the A/B/C forced chain/reset transitions from the choice-operation precondition rather than from production, checks real production targets/effects/results with no chain-choice decisions, per-target nullification unchanged-state behavior, recast discard-then-draw without CardUse or committed-use events, and rejects counterfactual target/order/toggle/prompt/nullification/chain/material/ledger mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
-            "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f",
+            "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_rule_multi_target_death.py": "c9fe7b9296c897c4747f3406d2660e1a50547e19655224c4103c16e601fd1e8b",
+            "tests/test_rule_terminal_multi_target_status.py": "7234cc36b04497b55c298e1df7784ddf846b724b48507712b378c6c7470bae49",
+            "tests/test_s0_iron_chain_evidence.py": "b1641a781586fa227ef2cbe6741deca8853ab7e420d7fadec88129b6546a2262",
+            "tests/test_standard_military_iron_chain.py": "6f015cdc93d92f8a5af21e7913cd08c98fefa511572bc579decf919aa81ca8d8",
+            "tests/test_standard_military_trick_use.py": "18beec3074ca368e4092b5244f3da58eed5167864c6d9d4ccc71aa86bc50f7af"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:not_audited",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "card-rule:古锭刀",
@@ -4889,7 +4977,7 @@
             "src/sgs/rules/sdk/general.py": "7bcfc5245f73c90f98734cf352e2c58c01718be4e84bb1cf2b28ab0a331ed7dd",
             "src/sgs/rules/sdk/registry.py": "ad98667a4c77a8850679b2db40dc1dd7fc5b3441a4a0f70c4d2030696cfc6ebf",
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3",
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f",
             "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {
@@ -5684,7 +5772,7 @@
             "src/sgs/rules/domain/cardrequest.py": "e54b2e1f4b6cec272152d154f58e58b411421b1fe275bed4ccd6e510cdb17880",
             "src/sgs/rules/sdk/general.py": "7bcfc5245f73c90f98734cf352e2c58c01718be4e84bb1cf2b28ab0a331ed7dd",
             "src/sgs/rules/sdk/registry.py": "ad98667a4c77a8850679b2db40dc1dd7fc5b3441a4a0f70c4d2030696cfc6ebf",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3",
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f",
             "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {
@@ -7588,7 +7676,7 @@
             "src/sgs/rules/domain/rulequery.py": "1df95e21ec5ed25cf5111a7e17ae78cc68a4099a101e18fea893f734c00afdd4",
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -8518,7 +8606,7 @@
             "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3",
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f",
             "src/sgs/simulation/production.py": "683877f902c3d9381d523f86792087d2a4ae1b5141a571262a22e11c04ed2e09",
             "src/sgs/simulation/trace_report.py": "a5f90e048f4044bb1e764e2cc257093498f8634656dfd7c8a5cbf3c7ebf185d1"
           },
@@ -8528,7 +8616,7 @@
             "tests/test_s0_draw_refill_evidence.py": "545e0f2f992267939567b73e021aac803f9657a9208ddf14aa401a1e843929de",
             "tests/test_standard_military_armor_rules.py": "07e424e00eeda0139c64e9b15ac7605ce4755810d468ded0172fc9c9d34a243f",
             "tests/test_standard_military_identity_rules.py": "43e8bee4838983582e9f2ed92e1b6f8448b03dabd4d432bf968a36f693e107b3",
-            "tests/test_standard_military_iron_chain.py": "11afeca569d0e819267c7c23bbd3028c372d3e993d74acb2eec4e59e6290522f"
+            "tests/test_standard_military_iron_chain.py": "6f015cdc93d92f8a5af21e7913cd08c98fefa511572bc579decf919aa81ca8d8"
           }
         }
       },
@@ -8652,7 +8740,7 @@
           "production_sources": {
             "src/sgs/rules/domain/carduse.py": "88121590f5f80309e30073e8bbe32a893d9597e763a543ec80dab935b9f3a001",
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3",
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f",
             "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
           "test_sources": {}
@@ -8751,7 +8839,7 @@
           "production_sources": {
             "src/sgs/rules/domain/carduse.py": "88121590f5f80309e30073e8bbe32a893d9597e763a543ec80dab935b9f3a001",
             "src/sgs/rules/domain/damage.py": "f7d12391fe9e1deb96fd52e64b9a35a3f8d31fdc0c3a8fcbb983020fa48ffd31",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }
@@ -9335,7 +9423,7 @@
           "evidence_tests": [
             "tests/test_standard_military_tricks.py::test_two_level_chain_restores_draw_and_resolves_innermost_first",
             "tests/test_standard_military_tricks.py::test_three_level_chain_alternates_effectiveness_and_discard_order",
-            "tests/test_standard_military_iron_chain.py::test_iron_chain_per_target_nullification_cancels_choice_and_leaves_status",
+            "tests/test_standard_military_iron_chain.py::test_iron_chain_per_target_nullification_cancels_effect_and_leaves_status",
             "tests/test_rule_response_anchor.py::test_nullification_anchor_moves_to_next_living_seat_after_current_player_left",
             "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_nullification_stops_chain_and_outer_cleanup"
           ]
@@ -9359,7 +9447,7 @@
           "production_sources": {
             "src/sgs/rules/domain/cardrequest.py": "e54b2e1f4b6cec272152d154f58e58b411421b1fe275bed4ccd6e510cdb17880",
             "src/sgs/rules/domain/carduse.py": "88121590f5f80309e30073e8bbe32a893d9597e763a543ec80dab935b9f3a001",
-            "src/sgs/rules/standard_military/tricks.py": "a32faf729bd4422d08ee1c98bdb98be917ad019bd6fbf30e01135ff64a71b8e3"
+            "src/sgs/rules/standard_military/tricks.py": "e5d1ba5080cd1d923a6eca354c39a2a064fd5e6a946247c1e49984789f94762f"
           },
           "test_sources": {}
         }

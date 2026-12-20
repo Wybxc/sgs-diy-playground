@@ -1191,15 +1191,11 @@ def test_iron_chain_plan_rejects_invalid_targets_and_operations_before_commit() 
 def test_run_game_can_select_iron_chain_action_and_finish_play_phase() -> None:
     selected = False
     play_labels: list[tuple[str, ...]] = []
-    chain_choices: list[PlayerId] = []
 
     def chooser(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
         nonlocal selected
         assert observation.observer == request.context.player
         reason = request.context.reason
-        if reason == "standard_military.tricks/iron_chain_choice":
-            chain_choices.append(request.context.player)
-            return pick(view.options[0].handle)
         assert reason == PLAY_ACTION_REASON
         labels = tuple(option.label for option in view.options)
         play_labels.append(labels)
@@ -1229,7 +1225,6 @@ def test_run_game_can_select_iron_chain_action_and_finish_play_phase() -> None:
     assert result.stop_reason == "max_phases"
     assert result.phases_played == 3 and result.actions_taken == 1
     assert selected and play_labels[1][0] == "结束出牌"
-    assert chain_choices == [P1, P2]
     assert is_chained(state, P1) and is_chained(state, P2)
     assert state.invariant_violations() == []
 

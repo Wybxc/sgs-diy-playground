@@ -38,17 +38,15 @@ from tests.test_standard_military_tricks import _runtime as _tricks_runtime
 
 P1, P2, P3 = PlayerId(1), PlayerId(2), PlayerId(3)
 NULLIFY_REASON = "standard_military.tricks/nullify"
-IRON_CHAIN_REASON = "standard_military.tricks/iron_chain_choice"
 FORGED = "forged"
 
 
 class ChainResponder:
-    """Script 无懈可击 and 铁索连环 chain/unchain target choices."""
+    """Script 无懈可击 answers for Iron Chain tests."""
 
     def __init__(self, state: GameState) -> None:
         self._state = state
         self.nullify_script: list[tuple[PlayerId, CardId | str | None]] = []
-        self.chain_script: list[tuple[PlayerId, bool | str]] = []
         self.asked: list[tuple[PlayerId, str]] = []
         self.views: list[ChoiceView] = []
 
@@ -59,18 +57,6 @@ class ChainResponder:
         reason = request.context.reason
         self.asked.append((observation.observer, reason))
         self.views.append(choice)
-        if reason == IRON_CHAIN_REASON:
-            assert choice.kind == "options"
-            assert [option.label for option in choice.options] == [
-                "横置（进入连环状态）",
-                "重置（解除连环状态）",
-            ]
-            expected, action = self.chain_script.pop(0)
-            assert observation.observer == expected
-            if action == FORGED:
-                return Selection("option", handle="d1:forged")
-            assert isinstance(action, bool)
-            return pick(choice.options[0 if action else 1].handle)
         assert reason == NULLIFY_REASON
         assert choice.kind == "optional"
         expected, action = self.nullify_script.pop(0)
@@ -116,11 +102,10 @@ def _events(recorder: MemoryRecorder) -> list[EventRecord]:
     return [record for record in recorder.records if isinstance(record, EventRecord)]
 
 
-def test_iron_chain_targets_choose_chain_and_unchain_with_identity_and_frames() -> None:
+def test_iron_chain_targets_toggle_chain_and_unchain_without_fake_choice() -> None:
     runtime, rules, _basic, recorder, ids, responder = _runtime({1: (IRON_CHAIN, IRON_CHAIN)})
     state = runtime.state
     first, second = ids[1]
-    responder.chain_script.extend([(P1, True), (P2, True), (P2, False)])
     enter_play(runtime, 1, 1)
 
     first_outcome = drive(runtime, rules.use_iron_chain(P1, first, (P1, P2)))
@@ -161,16 +146,12 @@ def test_iron_chain_targets_choose_chain_and_unchain_with_identity_and_frames() 
     assert is_chained(state, P1) and not is_chained(state, P2)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (first, second)
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
-    assert [record.context for record in _decisions(recorder)] == [IRON_CHAIN_REASON] * 3
-    assert responder.asked == [
-        (P1, IRON_CHAIN_REASON),
-        (P2, IRON_CHAIN_REASON),
-        (P2, IRON_CHAIN_REASON),
-    ]
+    assert [record.context for record in _decisions(recorder)] == []
+    assert responder.asked == []
     assert rules.context.resolutions.stack == ()
 
 
-def test_iron_chain_per_target_nullification_cancels_choice_and_leaves_status() -> None:
+def test_iron_chain_per_target_nullification_cancels_effect_and_leaves_status() -> None:
     runtime, rules, _basic, recorder, ids, responder = _runtime({1: (IRON_CHAIN,), 2: (NULLIFY,)})
     state = runtime.state
     iron = ids[1][0]
@@ -242,10 +223,9 @@ def test_iron_chain_rejects_reversed_target_order_before_commit(
 def test_chained_elemental_slash_propagates_same_damage_and_unchains_everyone(
     slash_face: str, nature: DamageNature
 ) -> None:
-    runtime, rules, basic, _recorder, ids, responder = _runtime({1: (IRON_CHAIN, slash_face)})
+    runtime, rules, basic, _recorder, ids, _responder = _runtime({1: (IRON_CHAIN, slash_face)})
     state = runtime.state
     iron, slash = ids[1]
-    responder.chain_script.extend([(P1, True), (P2, True)])
     enter_play(runtime, 1, 1)
     drive(runtime, rules.use_iron_chain(P1, iron, (P1, P2)))
     assert is_chained(state, P1) and is_chained(state, P2)
@@ -270,10 +250,9 @@ def test_chained_elemental_slash_propagates_same_damage_and_unchains_everyone(
 
 
 def test_normal_slash_on_chained_target_does_not_propagate_or_unchain() -> None:
-    runtime, rules, basic, _recorder, ids, responder = _runtime({1: (IRON_CHAIN, SLASH)})
+    runtime, rules, basic, _recorder, ids, _responder = _runtime({1: (IRON_CHAIN, SLASH)})
     state = runtime.state
     iron, slash = ids[1]
-    responder.chain_script.extend([(P1, True), (P2, True)])
     enter_play(runtime, 1, 1)
     drive(runtime, rules.use_iron_chain(P1, iron, (P1, P2)))
 
@@ -287,11 +266,10 @@ def test_normal_slash_on_chained_target_does_not_propagate_or_unchain() -> None:
 
 
 def test_lethal_elemental_chain_damage_still_propagates_before_unchaining() -> None:
-    runtime, rules, basic, _recorder, ids, responder = _runtime({1: (IRON_CHAIN, FIRE_SLASH)})
+    runtime, rules, basic, _recorder, ids, _responder = _runtime({1: (IRON_CHAIN, FIRE_SLASH)})
     state = runtime.state
     iron, slash = ids[1]
     state.players[P2].health = 1
-    responder.chain_script.extend([(P1, True), (P2, True)])
     enter_play(runtime, 1, 1)
     drive(runtime, rules.use_iron_chain(P1, iron, (P1, P2)))
 

@@ -86,9 +86,11 @@ claim. It implements only the following closed behavior:
   positive health (including the user) as targets in the given order. The
   trick opens one pending effect per target and runs the nested 无懈可击
   window; an effective nullification cancels only that target's choice and
-  leaves its chained status unchanged. Each uncanceled target chooses either
-  to enter the chained status or to leave it; the choice is stored as the
-  production chained mark in engine marks. Chained players later receiving
+  leaves its chained status unchanged. For each uncanceled target only the
+  executable operation of 横置/重置 applies: an unchained target becomes
+  chained and a chained target becomes unchained, without offering an
+  inexecutable alternative. The state is stored as the production chained
+  mark in engine marks. Chained players later receiving
   positive fire or thunder damage propagate that same dealt amount and nature
   once to every other living chained player in living-seat order after the
   damaged player, then all chained marks are cleared;
@@ -169,8 +171,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
-from sgs.contracts.action import ActionView
-from sgs.contracts.choice import ChoiceOption, Optional, Options
+from sgs.contracts.choice import Optional, Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import (
@@ -472,9 +473,10 @@ class IronChainTargetOutcome:
     """One target's settlement inside a 铁索连环 use.
 
     ``effect`` is that target's own pending effect. ``canceled`` is true when
-    an effective 无懈可击 canceled this target's choice, leaving its chained
-    status unchanged. Otherwise the target chose enter/leave and
-    ``chained_after`` reports the resulting production chained status.
+    an effective 无懈可击 canceled this target's effect, leaving its chained
+    status unchanged. Otherwise only the executable horizontal/vertical
+    operation applies and ``chained_after`` reports the resulting production
+    chained status.
     """
 
     target: PlayerId
@@ -1932,35 +1934,10 @@ class IronChainUsePlan:
                 if canceled:
                     results.append(IronChainTargetOutcome(target, effect, True, before, before))
                     continue
-                chosen: bool = await rules.context.choose(
-                    target,
-                    Options(
-                        "请选择横置或重置该角色的连环状态",
-                        (
-                            ChoiceOption(
-                                "横置（进入连环状态）",
-                                True,
-                                action=ActionView(
-                                    "set_chain",
-                                    (("player", int(target)), ("chained", True)),
-                                ),
-                            ),
-                            ChoiceOption(
-                                "重置（解除连环状态）",
-                                False,
-                                action=ActionView(
-                                    "set_chain",
-                                    (("player", int(target)), ("chained", False)),
-                                ),
-                            ),
-                        ),
-                    ),
-                    reason="standard_military.tricks/iron_chain_choice",
-                )
-                if not isinstance(chosen, bool):
-                    msg = "Iron Chain choice must be a chain/unchain boolean"
-                    raise rules.violation(msg)
-                await rules._set_chained(target, chosen)
+                # sn=113's choice rule forbids selecting an option whose
+                # unconditional operation cannot execute; with 横置/重置 only
+                # one operation is executable for a target's live chain state.
+                await rules._set_chained(target, not before)
                 results.append(
                     IronChainTargetOutcome(target, effect, False, before, is_chained(state, target))
                 )

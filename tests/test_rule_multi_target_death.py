@@ -28,7 +28,6 @@ from tests.test_standard_military_tricks import _runtime
 
 P1, P2, P3, P4, P5 = PlayerId(1), PlayerId(2), PlayerId(3), PlayerId(4), PlayerId(5)
 NULLIFY_REASON = "standard_military.tricks/nullify"
-IRON_CHAIN_CHOICE_REASON = "standard_military.tricks/iron_chain_choice"
 HARVEST_REASON = "standard_military.tricks/harvest"
 DYING_RESCUE_REASON = "standard_military.basic/dying_rescue"
 
@@ -52,7 +51,7 @@ class CounterChoicePolicy:
             if not use:
                 return Selection("none")
             return Selection("some", items=(pick(view.children[0].options[0].handle),))
-        if reason in (HARVEST_REASON, IRON_CHAIN_CHOICE_REASON):
+        if reason == HARVEST_REASON:
             assert view.kind == "options" and view.options
             return pick(view.options[0].handle)
         if reason == DYING_RESCUE_REASON:
@@ -213,14 +212,10 @@ def test_harvest_skips_target_killed_after_reveal_and_discards_leftover() -> Non
 
 def test_iron_chain_skips_target_killed_during_prior_target_nullification_window() -> None:
     def respond(observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
-        if request.context.reason == NULLIFY_REASON:
-            assert observation.observer in (P4, P5)
-            assert view.kind == "optional"
-            return Selection("some", items=(pick(view.children[0].options[0].handle),))
-        assert request.context.reason == IRON_CHAIN_CHOICE_REASON
-        assert observation.observer == P2
-        assert view.kind == "options"
-        return pick(view.options[0].handle)
+        assert request.context.reason == NULLIFY_REASON
+        assert observation.observer in (P4, P5)
+        assert view.kind == "optional"
+        return Selection("some", items=(pick(view.children[0].options[0].handle),))
 
     runtime, rules, _recorder, ids = _runtime(
         {1: (IRON_CHAIN,), 2: (), 3: (), 4: (NULLIFY,), 5: (NULLIFY,)},
