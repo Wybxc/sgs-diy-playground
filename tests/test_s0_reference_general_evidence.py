@@ -18,6 +18,7 @@ import pytest
 
 from generals.guan_yu import WUSHENG, GuanYu
 from generals.hua_tuo import JIJIU, QINGNANG, HuaTuo
+from generals.lv_bu import WUSHUANG, LvBu
 from generals.zhang_fei import PAOXIAO, ZhangFei
 from generals.zhao_yun import LONGDAN, ZhaoYun
 from sgs.contracts.choice import ChoiceView, Selection, pick
@@ -191,6 +192,12 @@ SOURCE_GENERALS: dict[str, GeneralSourceFact] = {
         3,
         (("急救", frozenset()), ("青囊", frozenset())),
     ),
+    "吕布": GeneralSourceFact(
+        "吕布",
+        "群",
+        4,
+        (("无双", frozenset({SkillTag.LOCKED})),),
+    ),
 }
 
 
@@ -213,13 +220,13 @@ def test_reference_general_metadata_and_locked_classification_match_source() -> 
     package = ExtensionPackage.from_generals(
         name="test.s0-reference-general-metadata",
         version="1",
-        generals=(GuanYu, ZhangFei, ZhaoYun, HuaTuo),
+        generals=(GuanYu, ZhangFei, ZhaoYun, HuaTuo, LvBu),
     )
     registry.install(package, digest="9" * 64)
     bundle = registry.resolve()
 
     facts: list[GeneralSourceFact] = []
-    for name in ("关羽", "张飞", "赵云", "华佗"):
+    for name in ("关羽", "张飞", "赵云", "华佗", "吕布"):
         definition = bundle.general(name)
         facts.append(
             GeneralSourceFact(
@@ -237,16 +244,19 @@ def test_reference_general_metadata_and_locked_classification_match_source() -> 
         SOURCE_GENERALS["张飞"],
         SOURCE_GENERALS["赵云"],
         SOURCE_GENERALS["华佗"],
+        SOURCE_GENERALS["吕布"],
     ]
     assert all(_general_violations(fact) == set() for fact in facts)
     assert bundle.general("关羽").id == "standard.guan_yu"
     assert bundle.general("张飞").id == "standard.zhang_fei"
     assert bundle.general("赵云").id == "standard.zhao_yun"
     assert bundle.general("华佗").id == "standard.hua_tuo"
+    assert bundle.general("吕布").id == "standard.lv_bu"
     assert bundle.general("关羽").skills == (WUSHENG,)
     assert bundle.general("张飞").skills == (PAOXIAO,)
     assert bundle.general("赵云").skills == (LONGDAN,)
     assert bundle.general("华佗").skills == (JIJIU, QINGNANG)
+    assert bundle.general("吕布").skills == (WUSHUANG,)
 
 
 def test_reference_general_oracle_rejects_counterfactual_mutations() -> None:
@@ -256,6 +266,7 @@ def test_reference_general_oracle_rejects_counterfactual_mutations() -> None:
     guan_yu = SOURCE_GENERALS["关羽"]
     zhao_yun = SOURCE_GENERALS["赵云"]
     hua_tuo = SOURCE_GENERALS["华佗"]
+    lv_bu = SOURCE_GENERALS["吕布"]
     cases = [
         (replace(zhang_fei, faction="魏"), "G1_FACTION"),
         (replace(zhang_fei, max_health=3), "G2_MAX_HEALTH"),
@@ -274,6 +285,11 @@ def test_reference_general_oracle_rejects_counterfactual_mutations() -> None:
             "G3_SKILL_MEMBERSHIP_OR_LOCKED_TAG",
         ),
         (replace(hua_tuo, max_health=4), "G2_MAX_HEALTH"),
+        (
+            replace(lv_bu, skills=(("无双", frozenset()),)),
+            "G3_SKILL_MEMBERSHIP_OR_LOCKED_TAG",
+        ),
+        (replace(lv_bu, faction="魏"), "G1_FACTION"),
     ]
     for mutated, code in cases:
         assert code in _general_violations(mutated)

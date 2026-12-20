@@ -1251,6 +1251,77 @@
         "tests/test_standard_military_huatuo_qingnang_rules.py::test_qingnang_resets_in_a_new_same_turn_play_phase_but_not_while_dying"
       ],
       "oracle": "A test-local QingnangObservation oracle checks a real two-wounded production activation: offer purity, committed/started/completed invocation records, pre-commit cost attribution, one exact hand discard, selected wounded target recovery by one without collateral healing, attributed state/heal events and source skill, one phase charge with same-phase suppression, reset in a repeated same-turn play phase, and clean invariants. Independent production negatives cover healthy/no-hand/dead/revoked availability, no offer at zero health, and stale target rejection without state or counter mutation; counterfactual mutations exercise every oracle code."
+    },
+    "general:std-general-24": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=127 群勢力武將【呂布】——武的化身（標）",
+        "conditions": [
+          "The selected standard/標 Lü Bu general is named 吕布, belongs to the Qun faction (群), has maximum health 4, and declares only the skill 无双.",
+          "The compiled general identity is standard.lv_bu and its sole skill identity is standard.wushuang; 无双 is classified as a locked skill and no other version variant is merged into this definition."
+        ],
+        "exceptions": [],
+        "notes": [
+          "Independent entries in sn=127 for 界限突破, 臺灣 and 1V1, and other printed variants, are excluded from this standard/標 definition. Skill behavior and its open composition questions are tracked separately by skill:std-general-24:无双."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.lv_bu:LvBu",
+          "generals.lv_bu:LvBu.compile",
+          "generals.lv_bu:WUSHUANG"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_general_evidence.py::test_reference_general_metadata_and_locked_classification_match_source",
+        "tests/test_s0_reference_general_evidence.py::test_reference_general_oracle_rejects_counterfactual_mutations"
+      ],
+      "oracle": "The test-local source table independently binds the sn=127 standard/標 Lü Bu metadata to the real extension bundle: name, Qun faction, maximum health 4, sole 无双 membership, stable general/skill identities and the locked tag. Faction, health and incorrect-lock mutations are rejected by the same table."
+    },
+    "skill:std-general-24:无双": {
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=127 群勢力武將【呂布】——武的化身（標）無雙①②③；sn=112 第二章（失去技能不撤销已生效的即时效果；呂布因〖斷腸〗失去技能后〖無雙①〗仍继续结算余下目标）",
+        "conditions": [
+          "无双 is a locked three-clause skill. Clause ① applies when a Slash has specified its target and the Slash user is this holder: that target's ordinary one-Evade cancellation is changed to sequentially using two Evades. Stopping before the second Evade does not cancel the Slash.",
+          "Clause ② applies when the holder uses a Duel on a target: starting with the target, the response order is target,target,holder repeated, so the target faces two Slashes and the holder faces one in each round until one side fails to play.",
+          "Clause ③ applies when the holder is the Duel target. If the Duel is not already affected by another participant's clause ②, the order is holder one, opponent two repeated; if clause ② also affects the Duel, the order is two Slashes for each participant repeated.",
+          "Clause ① is an immediate effect fixed for each Slash target at target specification. Revoking the holder's 无双 after an earlier target causes damage or skill loss does not rewrite the Evade requirement for remaining targets; clauses ② and ③ likewise determine the exchange sequence when the Duel target is specified and do not live-query a lost grant mid-exchange. Without a qualifying grant at target specification, baseline one-Slash/one-Evade requirements apply."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The production shared path now snapshots Slash Evade requirements for all targets before the first target effect and freezes Duel per-responder Slash counts before the nested nullification window. Production regressions: tests/test_standard_military_wushuang_rules.py covers two-Evade success/failure, user/target/both Duel orders, mid-use grant revocation for Slash and Duel, and revocation before target specification.",
+          "Open adjudication: the selected text says each clause changes the procedure to two Evades or the quoted two-one/two-two Slash sequence, while sn=110 states that same-name status skills have independent effects. It does not explicitly settle whether two distinct 无双 grants on one role should recompute two as an idempotent replacement or cumulatively require three. The existing production query test asserts additive three; that composition is not frozen here."
+        ],
+        "blockers": [
+          "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.",
+          "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "generals.lv_bu:LvBu.wushuang",
+          "sgs.rules.domain.rulequery:RuleQuery.slash_evade_count",
+          "sgs.rules.domain.rulequery:RuleQuery.duel_slash_count",
+          "sgs.rules.standard_military.basic:SlashUsePlan.resolve",
+          "sgs.rules.standard_military.basic:MultiTargetSlashUsePlan.resolve",
+          "sgs.rules.standard_military.tricks:DuelUsePlan.resolve",
+          "sgs.rules.standard_military.tricks:resolve_duel_slashes",
+          "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.slash_evade_count",
+          "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.duel_slash_count"
+        ],
+        "remaining": [
+          "Do not freeze duplicate same-name 无双 composition until the additive-versus-replacement clarification is recorded.",
+          "Verify the exact target-specification order relative to commit/use trigger windows before claiming complete duty."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
     }
   }
 }

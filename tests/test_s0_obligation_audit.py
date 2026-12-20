@@ -27,6 +27,7 @@ READY_IDS = {
     "general:std-general-10",
     "general:std-general-12",
     "general:std-general-23",
+    "general:std-general-24",
     "mode:eight-player:initial-setup",
     "mode:eight-player:identity-visibility",
     "mode:eight-player:lord-health",
@@ -148,6 +149,7 @@ def test_reference_general_evidence_binds_root_package_sources() -> None:
         ("general:std-general-23", "generals/hua_tuo.py"),
         ("skill:std-general-23:急救", "generals/hua_tuo.py"),
         ("skill:std-general-23:青囊", "generals/hua_tuo.py"),
+        ("general:std-general-24", "generals/lv_bu.py"),
     ):
         entry = by_id[obligation_id]
         assert entry["readiness"] == "ready_for_freeze"
