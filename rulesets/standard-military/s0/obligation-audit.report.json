@@ -2,7 +2,7 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4",
-  "policy_digest": "9db738e2f6d44c76bae9e3cc26981f1eea08bc1b1da681f5acfeaa2127cf2f2b",
+  "policy_digest": "a69ccbbc3d702713fd872a371dccc8ee317e7cf9a7ce08de19e841eecce7172a",
   "review_map_digest": "b7985d62f8aebc9d436066b6b528870b0873509f3cac8301e0eb9f6ee2bc2223",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
@@ -1092,6 +1092,88 @@
         "Declining preserves the ordinary two-card draw and records declined; a non-owner in another player's draw phase gets no opportunity, and with no other hand-holding character no opportunity is recorded."
       ]
     },
+    "interp.sun-shangxiang-jieyin": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126 吳勢力武將【孫尚香】——弓腰姬（標）結姻",
+          "claim": "During the owner's play phase, at most once per play phase, the owner may discard two hand cards and choose a wounded male character so that the owner and that character each recover 1 health."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=115 第四章一.A.6 出牌階段及「出牌階段限一次」注；sn=118 K 回復體力事件",
+          "claim": "The phase wording fixes an optional active use in play-phase idle timing with a concrete-phase limit; recovery is bounded by missing health, so a full-health character has no actual health increase."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126【孫尚香】結姻；sn=115 出牌階段／出牌階段限一次注；sn=118 K 回復體力事件",
+          "result": "corroborates",
+          "detail": "Cross-read the printed active-skill wording with the play-phase limit and the bounded recovery definition: a concrete play instance resets usage, the two-card cost is paid during active execution, both living wounded endpoints receive at most one recovery, and full health creates no health increase."
+        }
+      ],
+      "source_fidelity_anchor_count": 1,
+      "exceptions": [
+        "Only the selected standard/標 entry is covered; the 1V1, 國-標, 界限突破 and other labeled Sun Shangxiang variants are separate entries and excluded.",
+        "The owner need not be wounded; choosing the skill remains legal when the owner is at full health, and only the wounded male target's recovery produces a health change.",
+        "Discarding exactly two hand cards and choosing a legal wounded male target are required parts of the activation; there is no separate publishable accept/decline decision after selecting this active action."
+      ],
+      "conformance_checks": [
+        "Compiled metadata is checked against an independent source snapshot. Real production offers and execution tests cover play-phase/grant requirements, exactly two discarded hand cards, selected-target and self recovery, full-health self, gender/dead/full-target negatives, single-target auto-resolution, concrete-phase limit reset, stale-offer rejection before discard or charge, and unchanged invariants."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "At full health, a two-card hand with a living wounded male target still yields the offer; executing discards the two cards and heals only the target.",
+        "Healing the only wounded male after an offer was generated makes that stored offer stale; re-execution is rejected with no discard and no usage charge.",
+        "After one completed activation in a concrete play phase, a second offer is suppressed until a new concrete play phase is entered; choosing another play action instead of the skill consumes no use."
+      ]
+    },
+    "interp.xiaoji-equipment-loss-repetition": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126 吳勢力武將【孫尚香】——弓腰姬（標）梟姬",
+          "claim": "After the owner loses a card from their equipment zone, the owner may draw two cards; this is an optional trigger with no printed per-turn or per-phase limit."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=113 「依次」注及孫尚香主公殺忠臣例證；sn=114 「失去」定義；sn=117 多張牌一次移動的失去牌後❷",
+          "claim": "With no 依次 keyword, moving a batch of cards is one simultaneous operation, yet the sn=113 Sun Shangxiang example allows 枭姬 up to X times when X equipment cards leave the equipment zone together. Each physical card leaving that owner's equipment zone counts once; a hand-card move or another character's loss is not this owner's equipment loss."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=113 孫尚香主公殺忠臣棄置全部牌例證；sn=123 腳註72 孫尚香失去白銀獅子計時",
+          "result": "corroborates",
+          "detail": "The loyalist-kill example fixes the count as the number of equipment cards lost in one simultaneous discard, not one per batch, and shows cards just drawn by 枭姬 are not re-discarded by the already completed reward. Footnote 72 independently fixes that the 枭姬 choice is offered before the lost Silver Lion recovery."
+        }
+      ],
+      "source_fidelity_anchor_count": 1,
+      "exceptions": [
+        "Only the standard/標 wording 'you may draw two cards' is covered; the 1V1 variant offering draw two or recover one and the 國-標/界限突破 variants are separate entries and excluded.",
+        "The shared cards_moved event represents one atomic move operation. X of the owner's equipment cards in that one batch supply X opportunities; separate atomic operations supply their own event counts.",
+        "One opportunity is optional and draws exactly two cards when committed. Declining ends that owner's remaining opportunities for the same event; an accepted commitment does not add extra opportunities beyond the owner's equipment cards lost in the original batch.",
+        "The source distinguishes equipment-loss triggers from later equipment recovery effects: in the sn=123 Silver Lion note, a wounded Sun Shangxiang decides 枭姬 before the Silver Lion recovery happens, and declining 枭姬 does not suppress that recovery."
+      ],
+      "conformance_checks": [
+        "Real production scenarios cover accept and decline of one equipment loss; one batch losing two equipment cards producing two opportunities under accept/accept, accept/decline and decline/stop policies; real Zhiheng play-phase batch discard plus its own draw; non-equipment hand move, other-owner loss and revoked-grant negatives; a cross-owner atomic batch counting only each owner's cards; and real Silver Lion replacement where cards_moved precedes 枭姬 draw and Silver Lion recovery, with decline still allowing recovery. Trace checks verify invocation statuses, decision labels/reasons, exact draw counts and top-deck order, batch moves, hand/equipment conservation and counterfactual oracle mutations."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A single cards_moved batch containing two of the owner's equipment cards yields two separate opportunity/commit lifecycles; accepting both draws four cards, while declining the first yields no draws and no third prompt.",
+        "A batch of two of the owner's equipment cards where the owner accepts once then declines draws only two; the declined branch does not fabricate a cards_drawn event or committed record.",
+        "Moving the owner's hand card, another character's equipment, or an equipment card after the 枭姬 grant is revoked yields no 枭姬 opportunity; when both characters own the skill and their equipment cards move together, each owner has opportunities equal only to their own lost equipment cards.",
+        "When a wounded Sun Shangxiang replaces equipped 白银狮子, cards_moved is followed by 枭姬's optional decision/draw and only then by 白银狮子 recovery; declining 枭姬 still recovers one health."
+      ]
+    },
     "interp.hidden-hand-and-fanjian": {
       "status": "confirmed",
       "basis": [
@@ -1319,46 +1401,46 @@
     "total": 130,
     "readiness": {
       "blocked_implementation": 1,
-      "blocked_source": 68,
-      "ready_for_freeze": 61
+      "blocked_source": 65,
+      "ready_for_freeze": 64
     },
     "source_status": {
       "ambiguous": 1,
-      "confirmed": 62,
-      "not_reviewed": 53,
+      "confirmed": 65,
+      "not_reviewed": 50,
       "partial": 14
     },
     "production_status": {
-      "complete": 61,
-      "missing": 34,
+      "complete": 64,
+      "missing": 31,
       "not_audited": 19,
       "partial": 16
     },
-    "spec_complete": 62,
+    "spec_complete": 65,
     "interpretation_status": {
-      "confirmed": 64,
-      "not_reviewed": 65,
+      "confirmed": 67,
+      "not_reviewed": 62,
       "provisional": 1
     },
     "interpretation_records": {
-      "confirmed": 31,
+      "confirmed": 33,
       "provisional": 1
     },
     "interpretation_cross_check_kinds": {
       "independent_source": 1,
-      "section_cross_reference": 26,
+      "section_cross_reference": 27,
       "version_comparison": 8,
-      "worked_example": 11
+      "worked_example": 12
     },
     "interpretation_cross_check_results": {
       "clarifies": 1,
-      "corroborates": 38,
+      "corroborates": 40,
       "version_difference_excluded": 7
     },
-    "interpretations_with_source_fidelity_anchor": 31,
+    "interpretations_with_source_fidelity_anchor": 33,
     "interpretations_with_independent_source_cross_check": 9,
-    "production_complete": 61,
-    "full_duty_evidence_entries": 61,
+    "production_complete": 64,
+    "full_duty_evidence_entries": 64,
     "ready_for_freeze_ids": [
       "card-rule:万箭齐发",
       "card-rule:乐不思蜀",
@@ -1394,6 +1476,7 @@
       "general:std-general-15",
       "general:std-general-18",
       "general:std-general-19",
+      "general:std-general-22",
       "general:std-general-23",
       "general:std-general-24",
       "mode:eight-player:death-consequences",
@@ -1416,6 +1499,8 @@
       "skill:std-general-18:苦肉",
       "skill:std-general-19:反间",
       "skill:std-general-19:英姿",
+      "skill:std-general-22:枭姬",
+      "skill:std-general-22:结姻",
       "skill:std-general-23:急救",
       "skill:std-general-23:青囊",
       "skill:std-general-25:闭月",
@@ -1432,18 +1517,18 @@
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 69,
-      "evidence:no_independent_oracle": 69,
+      "evidence:no_full_duty_tests": 66,
+      "evidence:no_independent_oracle": 66,
       "implementation_incomplete": 1,
       "interpretation:interp.once-per-game-active-reacquisition:provisional": 1,
-      "interpretation:not_reviewed": 65,
-      "production:missing": 34,
+      "interpretation:not_reviewed": 62,
+      "production:missing": 31,
       "production:not_audited": 19,
       "production:partial": 16,
       "source:ambiguous": 1,
-      "source:not_reviewed": 53,
+      "source:not_reviewed": 50,
       "source:partial": 14,
-      "spec_incomplete": 68
+      "spec_incomplete": 65
     }
   },
   "by_kind": {
@@ -1465,8 +1550,8 @@
       "total": 25,
       "readiness": {
         "blocked_implementation": 1,
-        "blocked_source": 12,
-        "ready_for_freeze": 12
+        "blocked_source": 11,
+        "ready_for_freeze": 13
       }
     },
     "mode": {
@@ -1484,8 +1569,8 @@
     "skill": {
       "total": 40,
       "readiness": {
-        "blocked_source": 23,
-        "ready_for_freeze": 17
+        "blocked_source": 21,
+        "ready_for_freeze": 19
       }
     },
     "timing": {
@@ -1581,8 +1666,8 @@
       "total": 25,
       "readiness": {
         "blocked_implementation": 1,
-        "blocked_source": 12,
-        "ready_for_freeze": 12
+        "blocked_source": 11,
+        "ready_for_freeze": 13
       },
       "ready_obligations": [
         "general:std-general-03",
@@ -1595,6 +1680,7 @@
         "general:std-general-15",
         "general:std-general-18",
         "general:std-general-19",
+        "general:std-general-22",
         "general:std-general-23",
         "general:std-general-24"
       ],
@@ -1609,8 +1695,8 @@
       ],
       "total": 40,
       "readiness": {
-        "blocked_source": 23,
-        "ready_for_freeze": 17
+        "blocked_source": 21,
+        "ready_for_freeze": 19
       },
       "ready_obligations": [
         "skill:std-general-03:刚烈",
@@ -1627,6 +1713,8 @@
         "skill:std-general-18:苦肉",
         "skill:std-general-19:反间",
         "skill:std-general-19:英姿",
+        "skill:std-general-22:枭姬",
+        "skill:std-general-22:结姻",
         "skill:std-general-23:急救",
         "skill:std-general-23:青囊",
         "skill:std-general-25:闭月"
@@ -8297,43 +8385,51 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【孫尚香】——弓腰姬（標）及共用結姻／梟姬條款",
+        "conditions": [
+          "The selected standard/標 Sun Shangxiang general is named 孙尚香, belongs to the Wu faction (吴), is female, has maximum health 3, and declares 结姻 and 枭姬 in source order.",
+          "The compiled identities are standard.sun_shang_xiang, standard.jieyin and standard.xiaoji; both skills are initial and registered, neither carries a printed locked/awakening/limited tag, and other labeled variants are excluded."
+        ],
         "exceptions": [],
         "notes": [
-          "The candidate roster is a community summary; faction, health, lord-skill eligibility and complete skill membership still need baseline alignment."
+          "Independent entries in sn=126 for 臺灣, 3V3, 1V1, 國-標 and other printed versions are separate entries and are not merged into this standard/標 definition."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete production reference-general package or source-frozen definition exists for this entry."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.sun_shang_xiang:SunShangXiang",
+          "generals.sun_shang_xiang:SunShangXiang.compile",
+          "generals.sun_shang_xiang:JIEYIN",
+          "generals.sun_shang_xiang:XIAOJI"
+        ],
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_sun_shangxiang_evidence.py::test_sun_shangxiang_metadata_matches_source_snapshot",
+          "tests/test_s0_reference_sun_shangxiang_evidence.py::test_sun_shangxiang_metadata_oracle_rejects_counterfactual_mutations"
+        ],
+        "oracle": "A test-local SunShangXiangSourceObservation oracle derived from the labeled sn=126 entry checks real compiled content for general ID standard.sun_shang_xiang, name 孙尚香, Wu faction, female gender, maximum health 3, ordered initial/registered skills 结姻/枭姬, and empty tags for both skills; mutated identity, name, faction, gender, health, initial skills, skill order or tag are rejected.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/sun_shang_xiang.py": "a696fb736e3f8dbbb75a16bf1c7d955122e7b1b37f42962adf95ad93a1660dd5"
+          },
+          "test_sources": {
+            "tests/test_s0_reference_sun_shangxiang_evidence.py": "f144cac529dc8b9d9b2037891dcb74d1b031925f77d9561316a0e06dbe237a1c"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "skill:std-general-22:结姻",
@@ -8350,43 +8446,67 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【孫尚香】——弓腰姬（標）結姻；sn=115 出牌階段及「出牌階段限一次」注；sn=118 K 回復體力事件",
+        "conditions": [
+          "结姻 is an optional active skill usable only in the owner's own play phase, once per concrete play-phase instance, when the living owner holds a live 结姻 grant, at least two hand cards, and there is a living wounded male character other than the owner.",
+          "On a legal commitment the owner discards exactly two currently held hand cards and chooses one living wounded male character from the current legal candidates; the selected character and the owner each recover 1 health subject to their maximum health, so a full-health endpoint receives no actual increase.",
+          "The pre-commit discard selection and post-commit target selection are revalidated against live state. An off-phase, ungranted, dead-owner, healed-target, revoked-grant or otherwise stale offer is rejected without discarding cards, healing, emitting a public invocation or consuming the play-phase charge.",
+          "The usage limit belongs to the concrete play-phase instance: a completed use suppresses another 结姻 offer in that same play phase but a later entered play phase can offer it again; declining by not selecting the active use spends no charge."
+        ],
+        "exceptions": [
+          "Only the selected standard/標 wording is covered; the 國-標 wording that explicitly says another male character and other labeled Sun Shangxiang variants are separate entries and excluded.",
+          "Recovery is bounded by the target's current missing health, so no health change is invented for a full-health owner."
+        ],
         "notes": [
-          "The complete selected-baseline skill text, version label, applicability and interaction clauses have not been independently frozen."
+          "The production tests use the real compiled general, active offer enumeration/execution, pre-commit card selection, shared discard and recovery actions, decision trace, invocation trace and concrete play-phase counters.",
+          "Existing production tests in tests/test_standard_military_sunshangxiang_jieyin_rules.py and the scope/revalidation test in tests/test_s0_reference_sun_shangxiang_evidence.py jointly cover the clause; they do not claim formal admission."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.sun-shangxiang-jieyin"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete formal production implementation and full-duty evidence cover this reference skill; fixture or SDK examples do not count."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.sun_shang_xiang:SunShangXiang.jieyin",
+          "sgs.rules.sdk.general:_active_spec",
+          "sgs.rules.sdk.registry:RuleBook.active_requests",
+          "sgs.rules.standard_military.actions:execute_play_action",
+          "sgs.rules.domain.actions:DiscardSelectedCards",
+          "sgs.rules.domain.actions:RecoverHealth"
+        ],
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_standard_military_sunshangxiang_jieyin_rules.py::test_jieyin_offer_requires_play_phase_two_cards_and_wounded_male_target",
+          "tests/test_standard_military_sunshangxiang_jieyin_rules.py::test_jieyin_discards_two_cards_and_heals_chosen_male_and_self",
+          "tests/test_standard_military_sunshangxiang_jieyin_rules.py::test_jieyin_skips_self_recovery_when_activator_is_full_health",
+          "tests/test_standard_military_sunshangxiang_jieyin_rules.py::test_jieyin_single_wounded_male_target_auto_executes_without_target_decision",
+          "tests/test_s0_reference_sun_shangxiang_evidence.py::test_jieyin_requires_live_grant_owner_and_stale_offer_cannot_commit"
+        ],
+        "oracle": "Independent source expectations derived from sn=126, sn=115 and sn=118 K are checked through real production offers, selection, discard and recovery runs: eligibility requires a live grant, play phase, two hand cards and a wounded living male target; a legal use discards exactly two chosen hand cards and performs target-first then bounded self recovery; full-health self skips only self recovery; one living candidate resolves without a target decision; the concrete-phase counter blocks same-phase reuse and resets on a new phase; the live-state test rejects missing/revoked grants, dead owner and an offer made stale by healing before execution with no discard, heal, invocation or counter charge.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/sun_shang_xiang.py": "a696fb736e3f8dbbb75a16bf1c7d955122e7b1b37f42962adf95ad93a1660dd5",
+            "src/sgs/rules/domain/actions.py": "ff58723a30a3b00006de18390c1a7d97a3e1c53577ad1b348303620f3486ffd2",
+            "src/sgs/rules/sdk/general.py": "5d7372d8cefe5d94015711bbfb26a531f2d54f0f61e77c29c0782406dc36fcf9",
+            "src/sgs/rules/sdk/registry.py": "12dab9b5b01b7ce8ced4fee7f2c76e87d0d7ac9e6f234d981e3cf50908d9063e",
+            "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
+          },
+          "test_sources": {
+            "tests/test_s0_reference_sun_shangxiang_evidence.py": "f144cac529dc8b9d9b2037891dcb74d1b031925f77d9561316a0e06dbe237a1c",
+            "tests/test_standard_military_sunshangxiang_jieyin_rules.py": "5c362917455baefd55128d63c8a27fa10990f7668ff9cab60c3ff5247a5b4a1e"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "skill:std-general-22:枭姬",
@@ -8403,43 +8523,73 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【孫尚香】——弓腰姬（標）梟姬；sn=113 「依次」注及孫尚香主公殺忠臣例證；sn=114 「失去」定義；sn=117 多張牌一次移動；sn=123 腳註72",
+        "conditions": [
+          "枭姬 is an optional trigger owned by the character losing their own equipment-zone cards. For each atomic cards_moved event, the owner receives up to one opportunity for each physical card whose move starts in that owner's equipment zone, independent of destination, and no opportunity for hand-card moves or another character's equipment loss.",
+          "Each opportunity is asked through the shared trigger/invocation lifecycle. Accepting records a committed invocation and draws exactly two cards from the shared deck; declining records a declined invocation with no draw. Declining one opportunity stops further 枭姬 opportunities for that same event, while accepting can continue with remaining uncaptured opportunities up to the event's count.",
+          "A batch losing X of the owner's equipment cards therefore supports up to X real activations and up to 2X drawn cards; new cards drawn by 枭姬 are not counted again and are not included in the already completed discard operation. A missing or revoked grant produces no opportunity, and in a cross-owner batch each owner counts only their own lost equipment cards.",
+          "When losing 白银狮子 triggers a later equipment-loss recovery, the cards_moved trigger window and the optional 枭姬 choice occur first; accepting draws before that recovery and declining still lets the independent recovery resolve."
+        ],
+        "exceptions": [
+          "Only the selected standard/標 wording that draws two cards after losing an equipment-zone card is covered. The 1V1 variant choosing draw two or recover one, the 國-標 and 界限突破/other labeled variants, are separate entries and excluded.",
+          "The project models one atomic batch move through a single cards_moved event with individual move facts; no official card-selection random algorithm is claimed beyond the shared deck top order.",
+          "The printed wording has no per-turn or per-phase usage limit, so repeated opportunities are bounded only by actual qualifying losses for each event in this evidence."
+        ],
         "notes": [
-          "The complete selected-baseline skill text, version label, applicability and interaction clauses have not been independently frozen."
+          "Production tests use the real compiled Sun Shangxiang trigger, shared RuleBook.collect/EventPattern.up_to and per-event trigger repetition, unified discard execution, real Zhiheng active play action, shared equipment replacement and Silver Lion capability hook.",
+          "Source example sn=113 fixes repeated activations per simultaneous multi-card discard; sn=123 footnote 72 fixes the trigger-before-recovery ordering. These are explicit historical examples, not assumptions inferred from current code."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.xiaoji-equipment-loss-repetition"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete formal production implementation and full-duty evidence cover this reference skill; fixture or SDK examples do not count."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.sun_shang_xiang:SunShangXiang.xiaoji",
+          "generals.sun_shang_xiang:_lost_equipment_count",
+          "generals.sun_shang_xiang:_XIAOJI_WINDOW",
+          "sgs.rules.domain.patterns:EventPattern.up_to",
+          "sgs.rules.domain.patterns:EventPattern.activation_count",
+          "sgs.rules.sdk.registry:RuleBook.collect",
+          "sgs.engine.runtime:GameRuntime._next_unexecuted_invocation",
+          "sgs.engine.runtime:GameRuntime.dispatch",
+          "sgs.rules.domain.actions:DiscardSelectedCards",
+          "sgs.rules.standard_military.actions:execute_play_action",
+          "sgs.rules.standard_military.equipment:EquipUsePlan.resolve"
+        ],
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_sun_shangxiang_evidence.py::test_xiaoji_full_duty_production_scenarios_match_independent_source_oracle",
+          "tests/test_s0_reference_sun_shangxiang_evidence.py::test_xiaoji_oracle_rejects_counterfactual_mutations",
+          "tests/test_s0_reference_sun_shangxiang_evidence.py::test_xiaoji_cross_owner_batch_counts_only_each_owners_lost_equipment",
+          "tests/test_s0_reference_sun_shangxiang_evidence.py::test_xiaoji_replacement_is_offered_before_lost_silver_lion_recovery"
+        ],
+        "oracle": "A test-local XiaojiObservation oracle derived from sn=126, sn=113, sn=114, sn=117 and sn=123 checks real production compiled-trigger/discard/Zhiheng/equipment-replacement runs: exact invocation statuses and decision contexts/labels, accept/decline choices, one batch move fact containing the owner's equipment cards, drawn card counts and top-deck order, hand/equipment conservation, Zhiheng's separate draw and lifecycle, revoked/other-owner/hand-move negatives, cross-owner per-owner counting, Silver Lion recovery after optional 枭姬 draw, and clean invariants. Counterfactual mutations of each observation field and batch/repetition mistakes are rejected by the same oracle.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/sun_shang_xiang.py": "a696fb736e3f8dbbb75a16bf1c7d955122e7b1b37f42962adf95ad93a1660dd5",
+            "src/sgs/engine/runtime.py": "d656dd6c1feed780b9124046dde3731d0483496dd297861ce94087615f83bd67",
+            "src/sgs/rules/domain/actions.py": "ff58723a30a3b00006de18390c1a7d97a3e1c53577ad1b348303620f3486ffd2",
+            "src/sgs/rules/domain/patterns.py": "bbff11202dcea90109ad05cffa6ad65936f5dd672db26b7ce793567a42c39fd5",
+            "src/sgs/rules/sdk/registry.py": "12dab9b5b01b7ce8ced4fee7f2c76e87d0d7ac9e6f234d981e3cf50908d9063e",
+            "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9",
+            "src/sgs/rules/standard_military/equipment.py": "8b30837a917d9502ceaf98a53e3955edcceb382ff763897fa0879a39f3d97b3f"
+          },
+          "test_sources": {
+            "tests/test_s0_reference_sun_shangxiang_evidence.py": "f144cac529dc8b9d9b2037891dcb74d1b031925f77d9561316a0e06dbe237a1c"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "general:std-general-23",

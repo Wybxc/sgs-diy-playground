@@ -58,6 +58,7 @@ READY_IDS = {
     "general:std-general-19",
     "general:std-general-23",
     "general:std-general-24",
+    "general:std-general-22",
     "mode:eight-player:initial-setup",
     "mode:eight-player:identity-visibility",
     "mode:eight-player:lord-health",
@@ -81,6 +82,8 @@ READY_IDS = {
     "skill:std-general-23:急救",
     "skill:std-general-23:青囊",
     "skill:std-general-25:闭月",
+    "skill:std-general-22:结姻",
+    "skill:std-general-22:枭姬",
     "timing:attribute-and-linked-chain",
     "timing:draw-and-deck-recycle",
     "counter:turn-phase-lifecycle",
@@ -223,6 +226,9 @@ def test_reference_general_evidence_binds_root_package_sources() -> None:
         ("skill:std-general-23:青囊", "generals/hua_tuo.py"),
         ("general:std-general-24", "generals/lv_bu.py"),
         ("skill:std-general-25:闭月", "generals/diao_chan.py"),
+        ("general:std-general-22", "generals/sun_shang_xiang.py"),
+        ("skill:std-general-22:结姻", "generals/sun_shang_xiang.py"),
+        ("skill:std-general-22:枭姬", "generals/sun_shang_xiang.py"),
     ):
         entry = by_id[obligation_id]
         assert entry["readiness"] == "ready_for_freeze"
@@ -532,8 +538,8 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
 
     assert report["sources"]["bahamut-2018.3-16"]["role"] == "selected-historical-baseline"
     assert report["sources"]["gltjk-3.0-2014"]["version"] == "GLTJK 3.0 (2014-04-11)"
-    assert report["summary"]["interpretation_records"] == {"confirmed": 31, "provisional": 1}
-    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 31
+    assert report["summary"]["interpretation_records"] == {"confirmed": 33, "provisional": 1}
+    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 33
     assert report["summary"]["interpretations_with_independent_source_cross_check"] == 9
     assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0
 
