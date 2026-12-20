@@ -99,6 +99,7 @@ def build_production_observation(runtime: GameRuntime, observer: PlayerId) -> Ob
                 faction=player.faction,
                 own_role=player.role if own else None,
                 skills=tuple(str(grant.skill) for grant in player.skills),
+                general_id=player.general_id,
             )
         )
     return Observation(

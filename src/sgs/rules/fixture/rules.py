@@ -183,6 +183,7 @@ def build_observation(runtime: GameRuntime, observer: PlayerId) -> Observation:
                 ),
                 revealed_role=player.role if not player.alive else None,
                 faction=player.faction,
+                general_id=player.general_id,
             )
         )
     return Observation(

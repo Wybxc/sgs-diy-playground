@@ -81,20 +81,25 @@ def _slash(*, user: PlayerId, target: PlayerId) -> UseCardActionView:
 def test_strategy_loader_binds_dong_zhuo_cognition_and_recommendation() -> None:
     bundle = StrategyLoader().load_paths([DONG_STRATEGY_SOURCE])
 
-    assert "diy.user-design.dong-zhuo.strategy==1#" in bundle.version
+    assert "diy.user-design.dong-zhuo.strategy==2#" in bundle.version
     manifest = bundle.manifest()
     assert manifest["contributions"] == [
+        {
+            "id": "diy.user_design.dong_zhuo.cross_skill.cognition",
+            "version": "1",
+            "general_id": DongZhuo.id,
+        },
         {
             "id": "diy.user_design.dong_zhuo.jian_ji.cognition",
             "version": "1",
             "skill_id": str(JIAN_JI),
-        }
+        },
     ]
     assert manifest["recommended_policies"] == [
         {
             "general_id": DongZhuo.id,
             "policy_id": DongZhuoRecommendedPolicy.policy_id,
-            "version": "1",
+            "version": "2",
         }
     ]
     recommendation = bundle.recommended_policy(DongZhuo.id)
@@ -102,7 +107,7 @@ def test_strategy_loader_binds_dong_zhuo_cognition_and_recommendation() -> None:
     policy = recommendation.create()
     assert type(policy).__name__ == "DongZhuoRecommendedPolicy"
     assert policy.policy_id == DongZhuoRecommendedPolicy.policy_id
-    assert policy.version.startswith("1+8+7@")
+    assert policy.version.startswith("2+8+7@")
     assert "+resource:sgs.public-resources@1#" in policy.version
     assert "+response_gate:0.35" in policy.version
     assert SGS_STRATEGY.name == "diy.user-design.dong-zhuo.strategy"
@@ -221,12 +226,20 @@ def test_dong_zhuo_recommended_strategy_runs_natural_production_game_and_replays
     assert run.status in {"capped", "development-terminal"}
     assert all(record.accepted for record in run.trace.decisions)
     assert all(
-        version.startswith("diy.user-design.dong-zhuo.recommended@1+8+7@")
+        version.startswith("diy.user-design.dong-zhuo.recommended@2+8+7@")
         and version.endswith(f"+bundle:{bundle.fingerprint[:12]}")
         for version in run.trace.policies.values()
     )
     assert any(
         item.source == "diy.user_design.dong_zhuo.jian_ji.cognition@1"
+        for policy in created.values()
+        for rationale in policy.telemetry.decisions
+        for item in rationale.cognition_evidence
+    )
+    assert any(
+        item.source == "diy.user_design.dong_zhuo.cross_skill.cognition@1"
+        and item.skill_id is None
+        and item.general_id == DongZhuo.id
         for policy in created.values()
         for rationale in policy.telemetry.decisions
         for item in rationale.cognition_evidence

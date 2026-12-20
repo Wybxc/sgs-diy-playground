@@ -9,7 +9,13 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from experiments.original_designs.dong_zhuo import JIAN_JI, DongZhuo
+from experiments.original_designs.dong_zhuo import (
+    BAO_XI,
+    BENG_HUAI,
+    JIAN_JI,
+    RU_JING,
+    DongZhuo,
+)
 from sgs.contracts.action import ActionView, UseCardActionView
 from sgs.contracts.observation import Observation, PlayerView
 from sgs.strategy.cognition import (
@@ -81,6 +87,49 @@ JIAN_JI_COGNITION = CognitionContribution(
 )
 
 
+def _dong_zhuo_cross_skill_cognition(
+    context: CognitionContext, query: CognitionQuery
+) -> CognitionEstimate | None:
+    """Read visible skill composition without turning rule assumptions into facts."""
+
+    if not isinstance(query, PlayerAssessmentQuery) or query.dimension != "growth":
+        return None
+    if not context.has_general(query.player, DongZhuo.id):
+        return None
+    view = context.player(query.player)
+    if view is None or not view.alive:
+        return None
+    skills = context.visible_skills(query.player)
+    if BAO_XI in skills and RU_JING in skills and BENG_HUAI not in skills:
+        rivals = tuple(
+            other
+            for other in context.living_players()
+            if other.id != view.id and other.max_health >= view.max_health
+        )
+        if not rivals:
+            return CognitionEstimate(
+                4.0,
+                0.65,
+                "入京条件已由公开体力上限满足且尚未觉醒：跨技能更替带来较高成长估计",
+            )
+        return None
+    if BENG_HUAI in skills and JIAN_JI in skills:
+        return CognitionEstimate(
+            -0.8,
+            0.55,
+            "崩坏与僭极同时公开：觉醒后的持续体力消耗降低后续成长估计",
+        )
+    return None
+
+
+DONG_ZHUO_CROSS_SKILL_COGNITION = CognitionContribution.for_general(
+    contribution_id="diy.user_design.dong_zhuo.cross_skill.cognition",
+    version="1",
+    general_id=DongZhuo.id,
+    evaluate=_dong_zhuo_cross_skill_cognition,
+)
+
+
 def _has_target_within_cap_budget(
     observation: Observation,
     observer: PlayerView,
@@ -106,7 +155,11 @@ class DongZhuoRecommendedPolicy(BeliefStructuredPolicy):
         *,
         contributions: Iterable[CognitionContribution] | None = None,
     ) -> None:
-        selected = (JIAN_JI_COGNITION,) if contributions is None else tuple(contributions)
+        selected = (
+            (JIAN_JI_COGNITION, DONG_ZHUO_CROSS_SKILL_COGNITION)
+            if contributions is None
+            else tuple(contributions)
+        )
         super().__init__(
             contributions=selected,
             resource_model=DEFAULT_PUBLIC_RESOURCE_MODEL,
@@ -114,11 +167,16 @@ class DongZhuoRecommendedPolicy(BeliefStructuredPolicy):
 
     @classmethod
     def from_bundle(cls, bundle: StrategyBundle) -> DongZhuoRecommendedPolicy:
-        return cls(contributions=bundle.cognition_for(JIAN_JI))
+        return cls(
+            contributions=(
+                *bundle.cognition_for(JIAN_JI),
+                *bundle.cognition_for_general(DongZhuo.id),
+            )
+        )
 
     @property
     def version(self) -> str:
-        return f"1+{super().version}"
+        return f"2+{super().version}"
 
     def _action_score(self, observation: Observation, action: ActionView) -> int:
         base = super()._action_score(observation, action)
@@ -141,13 +199,13 @@ class DongZhuoRecommendedPolicy(BeliefStructuredPolicy):
 
 SGS_STRATEGY = StrategyPackage(
     name="diy.user-design.dong-zhuo.strategy",
-    version="1",
-    cognition=(JIAN_JI_COGNITION,),
+    version="2",
+    cognition=(JIAN_JI_COGNITION, DONG_ZHUO_CROSS_SKILL_COGNITION),
     recommended_policies=(
         RecommendedPolicy(
             general_id=DongZhuo.id,
             policy_id=DongZhuoRecommendedPolicy.policy_id,
-            version="1",
+            version="2",
             factory=DongZhuoRecommendedPolicy,
             bundle_factory=DongZhuoRecommendedPolicy.from_bundle,
         ),
@@ -155,6 +213,7 @@ SGS_STRATEGY = StrategyPackage(
 )
 
 __all__ = [
+    "DONG_ZHUO_CROSS_SKILL_COGNITION",
     "JIAN_JI_COGNITION",
     "SGS_STRATEGY",
     "DongZhuoRecommendedPolicy",

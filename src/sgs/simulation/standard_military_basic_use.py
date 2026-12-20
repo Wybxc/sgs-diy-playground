@@ -409,6 +409,7 @@ def _observe(runtime: GameRuntime, observer: PlayerId) -> Observation:
                 ),
                 faction=player.faction,
                 own_role=player.role if own else None,
+                general_id=player.general_id,
             )
         )
     processing = tuple(

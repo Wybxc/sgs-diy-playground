@@ -38,9 +38,11 @@ def test_mixed_original_design_experiment_composes_authored_strategies(tmp_path:
 
     possible = "diy.user_design.cao_cao.mou_ci.cognition@1"
     jian_ji = "diy.user_design.dong_zhuo.jian_ji.cognition@1"
+    cross_skill = "diy.user_design.dong_zhuo.cross_skill.cognition@1"
     generic = report["variants"]["belief_with_cognition"]["aggregate"]["policy_telemetry"]
     assert generic["source_counts"][possible] > 0
     assert generic["source_counts"][jian_ji] > 0
+    assert generic["source_counts"][cross_skill] > 0
 
     recommended = report["variants"]["recommended_authors"]
     versions = recommended["policy_versions_observed"]
@@ -48,11 +50,13 @@ def test_mixed_original_design_experiment_composes_authored_strategies(tmp_path:
     assert any(version.startswith("diy.user-design.dong-zhuo.recommended@") for version in versions)
     assert recommended["aggregate"]["policy_telemetry"]["source_counts"][possible] > 0
     assert recommended["aggregate"]["policy_telemetry"]["source_counts"][jian_ji] > 0
+    assert recommended["aggregate"]["policy_telemetry"]["source_counts"][cross_skill] > 0
 
     ablated = report["variants"]["recommended_authors_without_cognition"]
     assert ablated["policy_versions_observed"] != versions
     assert ablated["aggregate"]["policy_telemetry"]["source_counts"].get(possible, 0) == 0
     assert ablated["aggregate"]["policy_telemetry"]["source_counts"].get(jian_ji, 0) == 0
+    assert ablated["aggregate"]["policy_telemetry"]["source_counts"].get(cross_skill, 0) == 0
     assert any(
         pair["baseline"] == "recommended_authors_without_cognition"
         and pair["treatment"] == "recommended_authors"

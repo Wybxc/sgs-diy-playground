@@ -157,7 +157,11 @@ class StrategyBundle:
         digest.update(self.version.encode("utf-8"))
         for contribution in sorted(self.contributions, key=lambda item: item.source):
             digest.update(b"\0cognition\0")
-            digest.update(str(contribution.skill_id).encode("utf-8"))
+            if contribution.skill_id is not None:
+                digest.update(str(contribution.skill_id).encode("utf-8"))
+            else:
+                digest.update(b"general:")
+                digest.update(str(contribution.general_id).encode("utf-8"))
             digest.update(b"\0")
             digest.update(contribution.source.encode("utf-8"))
         for recommendation in sorted(self.recommendations, key=lambda item: item.general_id):
@@ -171,7 +175,25 @@ class StrategyBundle:
         normalized = SkillId(skill)
         return tuple(
             sorted(
-                (item for item in self.contributions if item.skill == normalized),
+                (
+                    item
+                    for item in self.contributions
+                    if item.skill_id is not None and item.skill == normalized
+                ),
+                key=lambda item: item.source,
+            )
+        )
+
+    def cognition_for_general(self, general_id: str) -> tuple[CognitionContribution, ...]:
+        """Return only contributions explicitly scoped to one stable general id."""
+
+        return tuple(
+            sorted(
+                (
+                    item
+                    for item in self.contributions
+                    if item.general_id is not None and item.general_id == general_id
+                ),
                 key=lambda item: item.source,
             )
         )
@@ -191,11 +213,19 @@ class StrategyBundle:
                 for pin in self.packages
             ],
             "contributions": [
-                {
-                    "id": item.contribution_id,
-                    "version": item.version,
-                    "skill_id": str(item.skill_id),
-                }
+                (
+                    {
+                        "id": item.contribution_id,
+                        "version": item.version,
+                        "skill_id": str(item.skill_id),
+                    }
+                    if item.skill_id is not None
+                    else {
+                        "id": item.contribution_id,
+                        "version": item.version,
+                        "general_id": str(item.general_id),
+                    }
+                )
                 for item in sorted(self.contributions, key=lambda value: value.source)
             ],
             "recommended_policies": [

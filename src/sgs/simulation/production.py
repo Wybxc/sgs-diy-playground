@@ -229,6 +229,7 @@ def _runtime(
                     skills=skills,
                     faction=general.faction,
                     gender=general.gender,
+                    general_id=general.id,
                 )
             )
         players = tuple(assigned)

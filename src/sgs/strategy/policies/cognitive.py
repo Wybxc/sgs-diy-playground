@@ -64,13 +64,14 @@ class PolicyCognitionEvidence:
 
     query_kind: str
     source: str
-    skill_id: str
+    skill_id: str | None
     score: float
     confidence: float
     reason: str
+    general_id: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "query_kind": self.query_kind,
             "source": self.source,
             "skill_id": self.skill_id,
@@ -78,6 +79,9 @@ class PolicyCognitionEvidence:
             "confidence": self.confidence,
             "reason": self.reason,
         }
+        if self.general_id is not None:
+            payload["general_id"] = self.general_id
+        return payload
 
 
 @dataclass(frozen=True, slots=True)
@@ -236,7 +240,8 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             self._engine = CognitionEngine(items)
             seed = hashlib.sha256()
             for item in sorted(items, key=lambda value: value.source):
-                seed.update(f"{item.skill_id}:{item.source}".encode())
+                scope = item.skill_id if item.skill_id is not None else f"general:{item.general_id}"
+                seed.update(f"{scope}:{item.source}".encode())
             self._version = (
                 f"7@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
                 f"+survival:{self._survival_retention_weight:g}"
@@ -307,6 +312,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 evidence.query_kind,
                 evidence.source,
                 evidence.skill_id,
+                evidence.general_id,
                 evidence.score,
                 evidence.confidence,
                 evidence.reason,
@@ -325,6 +331,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             score=estimate.score,
             confidence=estimate.confidence,
             reason=estimate.reason,
+            general_id=estimate.general_id,
         )
 
     def _assess_score(self, query: Any) -> float:

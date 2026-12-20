@@ -66,6 +66,8 @@ class PlayerState:
     role: str | None = None
     faction: str | None = None
     gender: str | None = None
+    general_id: str | None = None
+    """Immutable content assignment exposed publicly; omitted from state diffs."""
 
 
 @dataclass(frozen=True)

@@ -30,6 +30,12 @@ class PlayerView:
     """Private role shown only on the observer's own ``PlayerView``."""
     skills: tuple[str, ...] = ()
     """Publicly visible granted skill ids in stable app-defined form."""
+    general_id: str | None = None
+    """Public stable ``GeneralDef.id`` assigned to this seat, when one exists.
+
+    This is an opaque app-defined identifier, never a localized general name.
+    Unassigned seats and generic test fixtures leave it as ``None``.
+    """
 
 
 @dataclass(frozen=True)

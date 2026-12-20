@@ -50,6 +50,15 @@ class CognitionContext:
     def has_visible_skill(self, player: PlayerId, skill: SkillId | str) -> bool:
         return SkillId(skill) in self.visible_skills(player)
 
+    def public_general_id(self, player: PlayerId) -> str | None:
+        view = self.player(player)
+        return None if view is None else view.general_id
+
+    def has_general(self, player: PlayerId, general_id: str) -> bool:
+        """Match a public stable ``GeneralDef.id``, never a localized name."""
+
+        return self.public_general_id(player) == general_id
+
     def living_players(self) -> tuple[PlayerView, ...]:
         return tuple(view for view in self.observation.players if view.alive)
 
@@ -215,22 +224,26 @@ class BehaviorEvidenceEstimate:
 
 @dataclass(frozen=True, slots=True)
 class AppliedCognitionEstimate:
-    """One contribution estimate with stable source attribution."""
+    """One contribution estimate with stable source and scope attribution."""
 
     source: str
-    skill_id: str
+    skill_id: str | None
     score: float
     confidence: float
     reason: str
+    general_id: str | None = None
 
     def to_dict(self) -> dict[str, object]:
-        return {
+        payload: dict[str, object] = {
             "source": self.source,
             "skill_id": self.skill_id,
             "score": self.score,
             "confidence": self.confidence,
             "reason": self.reason,
         }
+        if self.general_id is not None:
+            payload["general_id"] = self.general_id
+        return payload
 
 
 @dataclass(frozen=True, slots=True)
@@ -266,26 +279,70 @@ Evaluator = Callable[[CognitionContext, CognitionQuery], CognitionEvaluation]
 
 @dataclass(frozen=True, slots=True)
 class CognitionContribution:
-    """A versioned heuristic activated only when its public skill is visible."""
+    """A versioned heuristic scoped to one public skill or general identity.
+
+    Skill-scoped contributions are portable: they follow the public ``skills``
+    tuple when another role gains or loses that skill. General-scoped
+    contributions express cross-skill reasoning and activate only for a seat
+    whose public stable ``general_id`` matches, even if its skill list changes.
+    """
 
     contribution_id: str
     version: str
-    skill_id: SkillId | str
+    skill_id: SkillId | str | None
     evaluate: Evaluator
+    general_id: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.contribution_id, str) or not self.contribution_id.strip():
             raise ValueError("cognition contribution needs a non-empty id")
         if not isinstance(self.version, str) or not self.version.strip():
             raise ValueError("cognition contribution needs a non-empty version")
-        if not isinstance(self.skill_id, str) or not self.skill_id.strip():
+        if (self.skill_id is None) == (self.general_id is None):
+            raise ValueError(
+                "cognition contribution needs exactly one non-empty skill_id or general_id"
+            )
+        if self.skill_id is not None and (
+            not isinstance(self.skill_id, str) or not self.skill_id.strip()
+        ):
             raise ValueError("cognition contribution needs a non-empty skill_id")
+        if self.general_id is not None and (
+            not isinstance(self.general_id, str) or not self.general_id.strip()
+        ):
+            raise ValueError("cognition contribution needs a non-empty general_id")
         if not callable(self.evaluate):
             raise ValueError("cognition contribution evaluate must be callable")
 
+    @classmethod
+    def for_general(
+        cls,
+        *,
+        contribution_id: str,
+        version: str,
+        general_id: str,
+        evaluate: Evaluator,
+    ) -> CognitionContribution:
+        """Declare one general-scoped contribution without a dummy skill id."""
+
+        return cls(
+            contribution_id=contribution_id,
+            version=version,
+            skill_id=None,
+            evaluate=evaluate,
+            general_id=general_id,
+        )
+
     @property
     def skill(self) -> SkillId:
+        if self.skill_id is None:
+            raise ValueError("general-scoped cognition contribution has no skill id")
         return SkillId(self.skill_id)
+
+    @property
+    def scope_key(self) -> str:
+        if self.skill_id is not None:
+            return f"skill:{self.skill_id}"
+        return f"general:{self.general_id}"
 
     @property
     def source(self) -> str:
@@ -297,6 +354,7 @@ class CognitionEngine:
 
     def __init__(self, contributions: Iterable[CognitionContribution]) -> None:
         by_skill: dict[SkillId, list[CognitionContribution]] = defaultdict(list)
+        by_general: dict[str, list[CognitionContribution]] = defaultdict(list)
         seen: set[str] = set()
         for contribution in contributions:
             if not isinstance(contribution, CognitionContribution):
@@ -306,10 +364,18 @@ class CognitionEngine:
                     f"duplicate cognition contribution {contribution.contribution_id!r}"
                 )
             seen.add(contribution.contribution_id)
-            by_skill[contribution.skill].append(contribution)
+            if contribution.skill_id is not None:
+                by_skill[contribution.skill].append(contribution)
+            else:
+                assert contribution.general_id is not None
+                by_general[contribution.general_id].append(contribution)
         self._by_skill = {
             skill: tuple(sorted(items, key=lambda item: item.source))
             for skill, items in by_skill.items()
+        }
+        self._by_general = {
+            general_id: tuple(sorted(items, key=lambda item: item.source))
+            for general_id, items in by_general.items()
         }
 
     @classmethod
@@ -320,54 +386,92 @@ class CognitionEngine:
 
     @property
     def contributions(self) -> tuple[CognitionContribution, ...]:
-        return tuple(item for skill in sorted(self._by_skill) for item in self._by_skill[skill])
+        skill_items = tuple(
+            item for skill in sorted(self._by_skill) for item in self._by_skill[skill]
+        )
+        general_items = tuple(
+            item for general_id in sorted(self._by_general) for item in self._by_general[general_id]
+        )
+        return (*skill_items, *general_items)
+
+    @staticmethod
+    def _apply_estimate(
+        contribution: CognitionContribution,
+        query: CognitionQuery,
+        estimate: CognitionEvaluation,
+        *,
+        skill_id: str | None,
+        general_id: str | None,
+    ) -> AppliedCognitionEstimate | None:
+        if estimate is None:
+            return None
+        if not isinstance(estimate, CognitionEstimate):
+            msg = (
+                f"cognition contribution {contribution.source} returned "
+                "a non-CognitionEstimate value for a scalar cognition query"
+            )
+            raise TypeError(msg)
+        if isinstance(query, ResponseLikelihoodQuery) and not (0.0 <= float(estimate.score) <= 1.0):
+            msg = (
+                f"response likelihood contribution {contribution.source} "
+                "must return a score within [0, 1]"
+            )
+            raise ValueError(msg)
+        if (
+            isinstance(query, PlayerAssessmentQuery)
+            and query.dimension == "survival"
+            and not 0.0 <= float(estimate.score) <= 1.0
+        ):
+            msg = (
+                f"survival assessment contribution {contribution.source} "
+                "must return a score within [0, 1]"
+            )
+            raise ValueError(msg)
+        return AppliedCognitionEstimate(
+            source=contribution.source,
+            skill_id=skill_id,
+            score=float(estimate.score),
+            confidence=float(estimate.confidence),
+            reason=estimate.reason,
+            general_id=general_id,
+        )
 
     def assess(self, context: CognitionContext, query: CognitionQuery) -> CognitionAssessment:
         if isinstance(query, BehaviorSignalQuery):
             msg = "BehaviorSignalQuery must be evaluated with CognitionEngine.behavior_evidence"
             raise ValueError(msg)
         visible: set[SkillId] = set()
+        visible_generals: set[str] = set()
         for player in query.involved_players():
             visible.update(context.visible_skills(player))
+            general_id = context.public_general_id(player)
+            if general_id is not None:
+                visible_generals.add(general_id)
         applied: list[AppliedCognitionEstimate] = []
         for skill in sorted(visible):
             for contribution in self._by_skill.get(skill, ()):
                 estimate = contribution.evaluate(context, query)
-                if estimate is None:
-                    continue
-                if not isinstance(estimate, CognitionEstimate):
-                    msg = (
-                        f"cognition contribution {contribution.source} returned "
-                        "a non-CognitionEstimate value for a scalar cognition query"
-                    )
-                    raise TypeError(msg)
-                if isinstance(query, ResponseLikelihoodQuery) and not (
-                    0.0 <= float(estimate.score) <= 1.0
-                ):
-                    msg = (
-                        f"response likelihood contribution {contribution.source} "
-                        "must return a score within [0, 1]"
-                    )
-                    raise ValueError(msg)
-                if (
-                    isinstance(query, PlayerAssessmentQuery)
-                    and query.dimension == "survival"
-                    and not 0.0 <= float(estimate.score) <= 1.0
-                ):
-                    msg = (
-                        f"survival assessment contribution {contribution.source} "
-                        "must return a score within [0, 1]"
-                    )
-                    raise ValueError(msg)
-                applied.append(
-                    AppliedCognitionEstimate(
-                        source=contribution.source,
-                        skill_id=str(skill),
-                        score=float(estimate.score),
-                        confidence=float(estimate.confidence),
-                        reason=estimate.reason,
-                    )
+                result = self._apply_estimate(
+                    contribution,
+                    query,
+                    estimate,
+                    skill_id=str(skill),
+                    general_id=None,
                 )
+                if result is not None:
+                    applied.append(result)
+        for general_id in sorted(visible_generals):
+            for contribution in self._by_general.get(general_id, ()):
+                estimate = contribution.evaluate(context, query)
+                result = self._apply_estimate(
+                    contribution,
+                    query,
+                    estimate,
+                    skill_id=None,
+                    general_id=general_id,
+                )
+                if result is not None:
+                    applied.append(result)
         kind = type(query).__name__
         if not applied:
             return CognitionAssessment(kind, None, 0.0, ())
@@ -408,29 +512,36 @@ class CognitionEngine:
             return ()
         query = BehaviorSignalQuery(event.actor, event)
         produced: list[IdentityEvidence] = []
-        for skill in sorted(context.visible_skills(event.actor)):
-            for contribution in self._by_skill.get(skill, ()):
-                estimate = contribution.evaluate(context, query)
-                if estimate is None:
-                    continue
-                if not isinstance(estimate, BehaviorEvidenceEstimate):
-                    msg = (
-                        f"behavior cognition contribution {contribution.source} returned "
-                        "a non-BehaviorEvidenceEstimate value"
-                    )
-                    raise TypeError(msg)
-                produced.append(
-                    IdentityEvidence.calibrated(
-                        evidence_id=f"{contribution.contribution_id}:event:{event.sequence}",
-                        source=contribution.source,
-                        actor=event.actor,
-                        role_rates=estimate.role_rates,
-                        peer_baseline=estimate.peer_baseline,
-                        smoothing=estimate.smoothing,
-                        public_event_sequence=event.sequence,
-                        reason=estimate.reason,
-                    )
+        active: list[CognitionContribution] = [
+            contribution
+            for skill in sorted(context.visible_skills(event.actor))
+            for contribution in self._by_skill.get(skill, ())
+        ]
+        actor_general_id = context.public_general_id(event.actor)
+        if actor_general_id is not None:
+            active.extend(self._by_general.get(actor_general_id, ()))
+        for contribution in active:
+            estimate = contribution.evaluate(context, query)
+            if estimate is None:
+                continue
+            if not isinstance(estimate, BehaviorEvidenceEstimate):
+                msg = (
+                    f"behavior cognition contribution {contribution.source} returned "
+                    "a non-BehaviorEvidenceEstimate value"
                 )
+                raise TypeError(msg)
+            produced.append(
+                IdentityEvidence.calibrated(
+                    evidence_id=f"{contribution.contribution_id}:event:{event.sequence}",
+                    source=contribution.source,
+                    actor=event.actor,
+                    role_rates=estimate.role_rates,
+                    peer_baseline=estimate.peer_baseline,
+                    smoothing=estimate.smoothing,
+                    public_event_sequence=event.sequence,
+                    reason=estimate.reason,
+                )
+            )
         return tuple(produced)
 
 
