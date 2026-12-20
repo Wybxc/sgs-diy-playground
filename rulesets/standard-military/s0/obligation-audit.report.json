@@ -2414,7 +2414,7 @@
           },
           "test_sources": {
             "tests/test_rule_post_nullification_revalidation.py": "60a6bc4d44f38872d85f4c48bff7c400f1b989034b594aab6c18256f5a26edf3",
-            "tests/test_s0_duel_borrow_fire_evidence.py": "e50e2180496709e831aed96ec41f5c4084eecf76826336c18af60874ab6d3177",
+            "tests/test_s0_duel_borrow_fire_evidence.py": "a2c10ffb58a0946a24780f2b7e5d8e445f891fe8327ea0c92bfc11bc147b9849",
             "tests/test_standard_military_tricks.py": "49e5a8e907efd6b2be094f722b30dc3e0b2577271d97f6198a7db9646f9cb097"
           }
         }
@@ -3733,7 +3733,7 @@
           },
           "test_sources": {
             "tests/test_rule_borrow_sword_revalidation.py": "73f332cf5fe687effa986ba1d00ae86a838d090b51d3a911bfd86ca2beece745",
-            "tests/test_s0_duel_borrow_fire_evidence.py": "e50e2180496709e831aed96ec41f5c4084eecf76826336c18af60874ab6d3177",
+            "tests/test_s0_duel_borrow_fire_evidence.py": "a2c10ffb58a0946a24780f2b7e5d8e445f891fe8327ea0c92bfc11bc147b9849",
             "tests/test_standard_military_borrow_sword.py": "0e2757364c2d3bd7453b7cbed2eab7ff9d7a7dfeedb4737f69272b6ade150e83"
           }
         }
@@ -3830,7 +3830,7 @@
           },
           "test_sources": {
             "tests/test_rule_post_nullification_revalidation.py": "60a6bc4d44f38872d85f4c48bff7c400f1b989034b594aab6c18256f5a26edf3",
-            "tests/test_s0_duel_borrow_fire_evidence.py": "e50e2180496709e831aed96ec41f5c4084eecf76826336c18af60874ab6d3177",
+            "tests/test_s0_duel_borrow_fire_evidence.py": "a2c10ffb58a0946a24780f2b7e5d8e445f891fe8327ea0c92bfc11bc147b9849",
             "tests/test_standard_military_tricks.py": "49e5a8e907efd6b2be094f722b30dc3e0b2577271d97f6198a7db9646f9cb097"
           }
         }
