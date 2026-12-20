@@ -2,7 +2,7 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4",
-  "policy_digest": "24d277e5b208b9ad8d481adb3aee28b5e6c0be54889e55cc2689d2b0e494ba8a",
+  "policy_digest": "8db8eb27ffde7363bb899eba359f7330b82fd0315f9f32188100fe1d4e3b6a79",
   "review_map_digest": "c7fa12cac6f9964f10628377839a0838e13400a6058b479b399429d93c1ac7d9",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
@@ -546,6 +546,129 @@
         "With the mount physically equipped, an offensive P1 may Snatch a base-distance-two P3 while P3's reverse Slash is out of range; a defensive P1 blocks P2's incoming Snatch at base distance one while P1 can still Slash P2."
       ]
     },
+    "interp.duel-alternating-plays": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122【決鬥】（界限突破/3V3/國-標）及整理者註 43",
+          "claim": "Duel is used during the play phase against one other character; the target starts and alternates actual Slash plays with the user until one participant does not play. That participant takes one point of normal damage caused by the other. The note makes successive played Slashes sequential play settlements rather than nested uses: one physical Slash finishes settling before the other participant decides whether to play."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=121【殺】三種實體牌面；sn=122 決鬥作用效果與註 43",
+          "claim": "Normal, fire and thunder Slash faces all have card name Slash and can be played in the Duel exchange; the face's elemental property does not change the Duel loser's one point of normal damage. Playing during Duel is not an ordinary Slash use and does not by itself consume an armed Wine or a use-limit charge."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122 決鬥條目、註 43（打出結算按順序而非嵌套）；sn=121 普／火／雷殺牌名均為殺",
+          "result": "corroborates",
+          "detail": "Cross-read the Duel target-first alternation with the same-page note's sequential-play rule and the basic-card entry identifying all three printed Slash faces by the single name 杀. This supports real sequential PLAY commitments and normal Duel damage independent of the physical Slash face's nature."
+        }
+      ],
+      "source_fidelity_anchor_count": 1,
+      "exceptions": [
+        "The separate 1V1 listing is excluded; this obligation uses the selected identity-mode entry with a target other than the user.",
+        "The printed exchange is implemented with one Slash play per ordinary turn for each participant; skills that modify required Slash counts compose as separate rule contributions rather than as printed Duel text.",
+        "The Duel card itself settles to discard after the exchange or nullification; Slash plays settle sequentially and are not nested card uses."
+      ],
+      "conformance_checks": [
+        "Independent production evidence runs a real three-play exchange using normal, fire and thunder Slash faces: target P2 starts, user P1 answers, P2 answers again, then P1 cannot answer and takes one normal damage from P2. It checks decision order, PLAY versus USE commitments, immediate sequential discard, the missing fourth decision, HP, damage attribution/nature, and ledger closure for both the live observation and counterfactual mutations.",
+        "Bound production tests additionally cover immediate target failure, declining while retaining a Slash, nullification and two-level restoration, forged responses, lethal dying continuation, avoiding Wine/use-limit consumption, lack of a base range limit, and revalidation when a participant dies in the nested nullification window."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "With P2 holding one Slash and P1 unable to answer, P1 takes one normal damage from P2 even though the card P2 played might be a fire or thunder Slash face.",
+        "A normal Slash played by P1 in answer is a PLAY commitment that immediately reaches discard before P2's second choice; it neither consumes P1's Wine nor counts as an ordinary Slash use.",
+        "An effective Nullify cancels Duel before any Slash request or damage; a nested counter-Nullify restores the exchange, while a participant killed during the nested window receives no later request or damage."
+      ]
+    },
+    "interp.borrow-sword-forced-slash": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122【借刀殺人】（界限突破/3V3/國-標）及兩次合法性檢測註",
+          "claim": "Borrow Sword is used during the play phase against another character A who has a weapon and a legal in-range target B for using Slash; the user chooses B together with A. A must use a Slash on B, or else gives the weapon card in A's equipment zone to the user. Legality is checked first when B is chosen and again when A decides whether to use the Slash."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=112 專題二 逐步檢查可執行操作及借刀殺人例；sn=118 O",
+          "claim": "If an intervening nested nullification settlement removes the original weapon, the later Slash operation is no longer executable and the dependent weapon transfer cannot use stale information or move a card that already left the equipment zone. A living participant's death likewise removes later participation."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122 借刀殺人兩次合法性檢測；sn=112 專題二逐步可執行與失去原武器例；sn=118 O",
+          "result": "corroborates",
+          "detail": "The entry's second legality check at A's Slash decision, the general instruction to skip an operation that became unexecutable, and the worked loss-of-weapon example all agree: revalidate the original weapon, living target and victim rather than trusting selection-time data or moving a stale weapon."
+        }
+      ],
+      "source_fidelity_anchor_count": 1,
+      "exceptions": [
+        "The target must be a living other character with a supported equipped weapon, and the chosen victim must be another living character within the target's live attack range at selection.",
+        "The forced Slash is a real Slash use by the equipped target against the victim, not a damage event caused directly by Borrow Sword's user; its defenses and damage use the normal Slash path.",
+        "After an effective outermost Nullify, no Slash is requested and no weapon is transferred. If the original equipped weapon has already left the target's equipment during the nested chain, the effect reports unavailable without requesting a Slash or transferring another card."
+      ],
+      "conformance_checks": [
+        "Independent production evidence exercises both printed outcomes: armed target P2 actually uses a physical Slash as a new USE against P3, whose physical Evade settles and keeps the weapon; alternatively P2 declines and the original weapon moves into P1's hand while P2 keeps its Slash. It checks real actor/operation, event and discard order, target/equipment/hand facts, decisions, and ledger closure, plus mutations.",
+        "Bound tests cover nullification without transfer, two-level revalidation when nested nullification removes the original weapon, range loss with a remaining weapon (skip Slash and still transfer), forced Slash effects/evasion, absence of Wine/limit consumption, and illegal target/victim requests before movement."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "If P2 uses a real Slash against P3 and P3 plays Evade, the recorded Slash USE belongs to P2, the Evade is a PLAY by P3, the weapon remains equipped on P2, and Borrow Sword settles after the Slash and Evade.",
+        "If P2 declines rather than using a Slash, the physical weapon originally in P2's equipment zone moves to P1's hand, P2 keeps the unplayed Slash, and no Slash operation occurs.",
+        "If a nested counter-Nullify restores Borrow Sword after the original weapon was removed, no Slash request and no second/stale transfer occur; if only the victim's range becomes invalid while the original weapon remains, the Slash request is skipped and the still-equipped weapon transfers."
+      ]
+    },
+    "interp.fire-attack-reveal-payment": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122【火攻】（軍爭/3V3/國-標）",
+          "claim": "Fire Attack is used during the play phase against a character with a hand card. Its target reveals one hand card; the user may discard one own hand card of the same suit, and if doing so the target takes one point of fire damage caused by the user."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 對當前目標生效前；sn=118 O；sn=112 專題二；sn=123 火攻／藤甲相關時點",
+          "claim": "An effective Nullify cancels the target effect before its reveal and later payment. Death removes a participant from later operations, so a target who cannot still reveal or a user/target who cannot continue does not create stale payment or damage; operations are checked at their actual execution point."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122 火攻（一名有手牌的角色、展示、同花色棄置、1 點火焰傷害）；sn=117 對當前目標生效前；sn=112 逐步可執行；sn=118 O",
+          "result": "corroborates",
+          "detail": "Cross-read Fire Attack's reveal/payment/damage effect with the before-target-effect Nullify window, step-by-step executable-operation rule and dead-participant rule. Together they require rechecking target hand, user identity and living participants before each later cost and damage step rather than returning a fabricated damage or movement result."
+        }
+      ],
+      "source_fidelity_anchor_count": 1,
+      "exceptions": [
+        "A target with at least one hand card may be the user themself; self-targeting still follows the same reveal, matching-suit payment and fire-damage steps.",
+        "The revealed physical card is shown and remains in the target's hand; only the user optionally discards a matching-suit card from their own hand. Having no matching card, declining, or losing the target before damage prevents that damage without moving the revealed card.",
+        "If an effective Nullify removes the target's only hand card during the nested chain and the target survives, the later reveal operation is skipped and no payment or damage occurs."
+      ],
+      "conformance_checks": [
+        "Independent production evidence selects a real target hand card of heart suit, lets P2 reveal it while retaining it, lets P1 pay a different heart card from their initial hand, and checks one fire damage from P1 to P2, decision order, discard order, card retention and ledger closure, plus counterfactual mutations for suit, ownership, revealed-card movement, damage, decisions, discard and status.",
+        "Bound production tests cover declining payment, no matching suit, self-target fire damage, ordinary Nullify before any reveal, empty target hand after nested Nullify with NO_CARD, forged reveal rejection, illegal requests before movement, and target death/revalidation during Nullify, reveal and discard."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A target revealing a heart card keeps that physical card even when the user discards a different heart card; the payment is the user's hand card, and the target loses one health to fire damage from the user.",
+        "When the user has no matching-suit hand card or declines, the reveal remains a public fact but no card is discarded and no damage occurs; the Fire Attack card still settles to discard.",
+        "When an effective Nullify prevents the effect, no reveal or discard decision occurs; when nested Nullify consumption empties the surviving target's hand, the result is NO_CARD with no reveal, payment or damage."
+      ]
+    },
     "interp.view-as-consuming-context": {
       "status": "confirmed",
       "basis": [
@@ -825,53 +948,56 @@
     "total": 130,
     "readiness": {
       "blocked_implementation": 1,
-      "blocked_source": 83,
-      "ready_for_freeze": 46
+      "blocked_source": 80,
+      "ready_for_freeze": 49
     },
     "source_status": {
       "ambiguous": 1,
-      "confirmed": 47,
-      "not_reviewed": 68,
+      "confirmed": 50,
+      "not_reviewed": 65,
       "partial": 14
     },
     "production_status": {
-      "complete": 46,
+      "complete": 49,
       "missing": 39,
-      "not_audited": 29,
+      "not_audited": 26,
       "partial": 16
     },
-    "spec_complete": 47,
+    "spec_complete": 50,
     "interpretation_status": {
-      "confirmed": 48,
-      "not_reviewed": 81,
+      "confirmed": 51,
+      "not_reviewed": 78,
       "provisional": 1
     },
     "interpretation_records": {
-      "confirmed": 19,
+      "confirmed": 22,
       "provisional": 1
     },
     "interpretation_cross_check_kinds": {
       "independent_source": 1,
-      "section_cross_reference": 16,
+      "section_cross_reference": 19,
       "version_comparison": 6,
       "worked_example": 8
     },
     "interpretation_cross_check_results": {
-      "corroborates": 25,
+      "corroborates": 28,
       "version_difference_excluded": 6
     },
-    "interpretations_with_source_fidelity_anchor": 19,
+    "interpretations_with_source_fidelity_anchor": 22,
     "interpretations_with_independent_source_cross_check": 7,
-    "production_complete": 46,
-    "full_duty_evidence_entries": 46,
+    "production_complete": 49,
+    "full_duty_evidence_entries": 49,
     "ready_for_freeze_ids": [
       "card-rule:万箭齐发",
       "card-rule:五谷丰登",
+      "card-rule:借刀杀人",
+      "card-rule:决斗",
       "card-rule:南蛮入侵",
       "card-rule:大宛",
       "card-rule:无中生有",
       "card-rule:无懈可击",
       "card-rule:桃园结义",
+      "card-rule:火攻",
       "card-rule:爪黄飞电",
       "card-rule:的卢",
       "card-rule:紫骍",
@@ -923,26 +1049,26 @@
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 84,
-      "evidence:no_independent_oracle": 84,
+      "evidence:no_full_duty_tests": 81,
+      "evidence:no_independent_oracle": 81,
       "implementation_incomplete": 1,
       "interpretation:interp.once-per-game-active-reacquisition:provisional": 1,
-      "interpretation:not_reviewed": 81,
+      "interpretation:not_reviewed": 78,
       "production:missing": 39,
-      "production:not_audited": 29,
+      "production:not_audited": 26,
       "production:partial": 16,
       "source:ambiguous": 1,
-      "source:not_reviewed": 68,
+      "source:not_reviewed": 65,
       "source:partial": 14,
-      "spec_incomplete": 83
+      "spec_incomplete": 80
     }
   },
   "by_kind": {
     "card": {
       "total": 43,
       "readiness": {
-        "blocked_source": 29,
-        "ready_for_freeze": 14
+        "blocked_source": 26,
+        "ready_for_freeze": 17
       }
     },
     "counter": {
@@ -1016,16 +1142,19 @@
       ],
       "total": 21,
       "readiness": {
-        "blocked_source": 14,
-        "ready_for_freeze": 7
+        "blocked_source": 11,
+        "ready_for_freeze": 10
       },
       "ready_obligations": [
         "card-rule:万箭齐发",
         "card-rule:五谷丰登",
+        "card-rule:借刀杀人",
+        "card-rule:决斗",
         "card-rule:南蛮入侵",
         "card-rule:无中生有",
         "card-rule:无懈可击",
         "card-rule:桃园结义",
+        "card-rule:火攻",
         "card-rule:铁索连环"
       ],
       "candidate_review_count": 6
@@ -2214,29 +2343,40 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=122【決鬥】（界限突破/3V3/國-標）及整理者註 43；sn=121【殺】三實體面；sn=112 插入結算；sn=118 O",
+        "conditions": [
+          "决斗是出牌阶段使用的普通锦囊，选择一个其他存活且体力为正的角色为目标；不设基础距离限制，1V1 对手版本和国战/其他模式变体不并入该身份模式义务。",
+          "目标先得到实际打出一张【杀】的机会，随后使用者与目标轮流打出；当一名角色无法或选择不打出时，该角色受到另一名角色造成的 1 点普通伤害。普通、火焰、雷杀实体面均以其牌名【杀】参与交换，实体面性质不改变决斗伤害的普通性质。",
+          "每次实际打出的杀作为独立的顺序 PLAY 提交，进入处理区后立即进入弃牌堆，下一名角色再决定是否继续；这些杀不是嵌套的普通使用，不消耗本回合【杀】次数或【酒】加成，也不触发【杀】造成的伤害。卡片的实际归属和打出顺序在轨迹中保留。",
+          "决斗的目标效果在生效前可被普通【无懈可击】链抵消；有效抵消不询问任何杀、不造成伤害。偶数层恢复后才进入交换；非终局中若参与者在嵌套窗口死亡、被杀耗尽或终止，未执行步骤按共享逐步检查机制跳过并保留已发生事实，终局吸收剩余交换。决斗在效果结束后进入弃牌堆。"
+        ],
+        "exceptions": [
+          "The separately printed 1V1 target-opponent variant is excluded from the selected identity-mode obligation.",
+          "Skills that alter the printed required Slash counts are shared modifier contributions, not base Duel rules; the printed obligation here is the ordinary one-for-one exchange.",
+          "The card does not require a range check against its target; the Slash faces are played for Duel rather than ordinary uses and do not trigger generic Slash-use or Slash-damage weapon effects."
+        ],
         "notes": [
-          "The full printed text, applicable identity-mode label and interaction scope for this card have not been independently frozen against the selected historical baseline."
+          "The normalized target deck contains three physical 决斗 cards; this obligation binds the card effect to those copies without freezing the global deck.",
+          "Independent production evidence checks the complete three-play normal/fire/thunder exchange and all relevant state/trace distinctions; existing tests additionally cover no-Slash target, decline retention, nullification parity, forged inputs, lethal dying continuation and limit/Wine isolation."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.duel-alternating-plays"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "not_audited",
+        "status": "complete",
         "paths": [
-          "sgs.rules.standard_military.basic",
-          "sgs.rules.standard_military.tricks",
-          "sgs.rules.standard_military.delayed",
-          "sgs.rules.standard_military.play"
+          "sgs.rules.standard_military.tricks:DuelCardRule",
+          "sgs.rules.standard_military.tricks:DuelUsePlan",
+          "sgs.rules.standard_military.tricks:resolve_duel_slashes",
+          "sgs.rules.standard_military.usage:use_card",
+          "sgs.rules.domain.carduse:open_committed_use"
         ],
-        "remaining": [
-          "Complete the baseline card-face/version adjudication, independent full acceptance conditions and a production-path audit; existing candidate reviews remain narrow."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [
         {
@@ -2250,27 +2390,37 @@
         }
       ],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_duel_borrow_fire_evidence.py::test_duel_production_matches_source_alternation_and_damage_oracle",
+          "tests/test_s0_duel_borrow_fire_evidence.py::test_duel_source_oracle_rejects_counterfactual_mutations",
+          "tests/test_standard_military_tricks.py::test_duel_target_without_slash_face_takes_one_normal_damage_and_duel_discards",
+          "tests/test_standard_military_tricks.py::test_duel_user_plays_slash_after_target_and_target_fails_on_second_round",
+          "tests/test_standard_military_tricks.py::test_duel_accepts_every_slash_face_as_a_play_but_damage_stays_normal",
+          "tests/test_standard_military_tricks.py::test_duel_target_options_offer_only_own_held_slash_faces_and_decline_keeps_hand",
+          "tests/test_standard_military_tricks.py::test_nullify_cancels_duel_before_any_slash_request_or_damage",
+          "tests/test_standard_military_tricks.py::test_two_level_nullification_restores_duel_before_its_slash_prompts",
+          "tests/test_standard_military_tricks.py::test_duel_plays_and_damage_do_not_consume_slash_limit_or_wine",
+          "tests/test_standard_military_tricks.py::test_duel_lethal_damage_enters_production_dying_and_still_discards_duel",
+          "tests/test_rule_post_nullification_revalidation.py::test_duel_does_not_damage_target_killed_during_nested_nullification",
+          "tests/test_standard_military_tricks.py::test_duel_has_no_base_distance_limit",
+          "tests/test_standard_military_tricks.py::test_illegal_duel_requests_are_rejected_before_movement_and_leave_no_records"
+        ],
+        "oracle": "Independent production scenarios check target-first alternation across normal/fire/thunder Slash faces, the first unable player losing one normal health to the other, sequential PLAY commitments and immediate discard rather than nested uses, decision order with no fabricated empty decision, nullification cancellation, ledger closure and counterfactual mutations; existing production tests cover decline retention, restoration, forged responses, lethal dying and illegal requests.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
-            "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e"
+            "src/sgs/rules/domain/carduse.py": "88121590f5f80309e30073e8bbe32a893d9597e763a543ec80dab935b9f3a001",
+            "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e",
+            "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_rule_post_nullification_revalidation.py": "60a6bc4d44f38872d85f4c48bff7c400f1b989034b594aab6c18256f5a26edf3",
+            "tests/test_s0_duel_borrow_fire_evidence.py": "e50e2180496709e831aed96ec41f5c4084eecf76826336c18af60874ab6d3177",
+            "tests/test_standard_military_tricks.py": "49e5a8e907efd6b2be094f722b30dc3e0b2577271d97f6198a7db9646f9cb097"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:not_audited",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "card-rule:雌雄双股剑",
@@ -3513,29 +3663,40 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=122【借刀殺人】（界限突破/3V3/國-標）及兩次合法性檢測；sn=112 專題二逐步檢查與武器離場例；sn=118 O；sn=110 裝備牌技能",
+        "conditions": [
+          "借刀杀人是出牌阶段使用的普通锦囊，目标为一名其他存活且体力为正的角色；该目标装备区必须有武器牌，且在其攻击范围内至少有一名可作为其使用【杀】合法目标的角色。使用者同时选择该目标与一名受害者。",
+          "目标被要求对受害者使用一张【杀】，这是一笔归属于目标的独立真实 USE，不是使用者直接造成的伤害，也不继承使用者的【酒】、次数或装备加成；被杀正常响应、防具和伤害路径处理和归属。若目标实际使用杀，原武器保留在目标装备区；若使用者未使用（没有可打出的杀或选择不打出），目标将其实时装备的原武器交给借刀杀人的使用者。",
+          "使用过程中复验两次合法性：选择受害者时必须存在当前合法杀目标；在目标是否使用杀的执行点再次确认目标存活、原武器仍在目标装备区、受害者存活且仍在该目标当前攻击范围内。不能以旧目标信息强制使用杀，也不能把已离开装备区的原武器或替换物当成原武器转移。",
+          "普通【无懈可击】链先于执行动作结算；有效抵消不要求目标使用杀且不转移武器。目标失去原武器时结果为不可用，不继续使用杀或转移旧武器；仅有受害者离场/超出范围时，跳过不能执行的用杀步骤，并在目标仍有原武器且使用者可接收时继续可执行的转交分支。终局与死亡按共享规则中断剩余操作，借刀杀人在收尾时进入弃牌堆。"
+        ],
+        "exceptions": [
+          "Only the selected identity-mode Borrow Sword entry is in scope; adjacent other-mode variants and arbitrary target-list modification skills are not additional printed clauses.",
+          "The transferred card is the original physical weapon in target's equipment zone; a replacement weapon or a card already discarded during nested nullification cannot be substituted for it.",
+          "The forced Slash uses the normal shared Slash path, including legal target/range, response, defense and damage rules; it is not an artificial direct damage caused by the Borrow Sword user."
+        ],
         "notes": [
-          "The full printed text, applicable identity-mode label and interaction scope for this card have not been independently frozen against the selected historical baseline."
+          "The target equipment must be one of the selected target deck's supported weapons; unsupported equipment does not make a request legal.",
+          "Independent production evidence checks both printed outcomes with real physical cards and operations, plus counterfactual wrong weapon, damage, attribution, decision, discard, hand/equipment and closure mutations. Existing production tests cover nullification, both sequential revalidation failures, forced Slash effects, and illegal selections."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.borrow-sword-forced-slash"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "not_audited",
+        "status": "complete",
         "paths": [
-          "sgs.rules.standard_military.basic",
-          "sgs.rules.standard_military.tricks",
-          "sgs.rules.standard_military.delayed",
-          "sgs.rules.standard_military.play"
+          "sgs.rules.standard_military.tricks:BorrowSwordCardRule",
+          "sgs.rules.standard_military.tricks:BorrowSwordUsePlan",
+          "sgs.rules.standard_military.tricks:resolve_forced_slash",
+          "sgs.rules.standard_military.usage:use_card",
+          "sgs.rules.domain.carduse:open_committed_use"
         ],
-        "remaining": [
-          "Complete the baseline card-face/version adjudication, independent full acceptance conditions and a production-path audit; existing candidate reviews remain narrow."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [
         {
@@ -3549,27 +3710,36 @@
         }
       ],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_duel_borrow_fire_evidence.py::test_borrow_sword_production_matches_source_slash_and_yield_oracles",
+          "tests/test_s0_duel_borrow_fire_evidence.py::test_borrow_sword_source_oracle_rejects_counterfactual_mutations",
+          "tests/test_standard_military_borrow_sword.py::test_borrow_sword_forces_target_slash_and_victim_evades_with_card_identities",
+          "tests/test_standard_military_borrow_sword.py::test_borrow_sword_target_declines_and_weapon_moves_to_user_hand",
+          "tests/test_standard_military_borrow_sword.py::test_borrow_sword_without_target_slash_transfers_weapon_without_asking",
+          "tests/test_standard_military_borrow_sword.py::test_borrow_sword_forced_fire_slash_uses_gudingdao_bonus_on_handless_victim",
+          "tests/test_standard_military_borrow_sword.py::test_borrow_sword_nullification_cancels_without_slash_or_weapon_transfer",
+          "tests/test_standard_military_borrow_sword.py::test_borrow_sword_forced_slash_ignores_target_wine_limit_and_off_turn_phase",
+          "tests/test_standard_military_borrow_sword.py::test_illegal_borrow_sword_requests_are_rejected_before_movement_and_leave_no_records",
+          "tests/test_rule_borrow_sword_revalidation.py::test_borrow_sword_revalidates_weapon_after_nested_nullification_before_target_slash",
+          "tests/test_rule_borrow_sword_revalidation.py::test_borrow_sword_skips_out_of_range_slash_but_transfers_remaining_weapon",
+          "tests/test_rule_borrow_sword_revalidation.py::test_borrow_sword_does_not_transfer_weapon_already_discarded_during_nullification"
+        ],
+        "oracle": "Independent production evidence checks two real branches: armed target uses a physical Slash as its own USE and the Evade keeps the weapon; target declines and the original weapon moves to the user's hand while the Slash remains. It verifies physical operations, decision contexts, attribution, damage absence, cards and ledger closure and rejects counterfactual mutations; bound production tests cover sequential weapon/range revalidation, nullification and illegal selection.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
-            "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e"
+            "src/sgs/rules/domain/carduse.py": "88121590f5f80309e30073e8bbe32a893d9597e763a543ec80dab935b9f3a001",
+            "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e",
+            "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_rule_borrow_sword_revalidation.py": "73f332cf5fe687effa986ba1d00ae86a838d090b51d3a911bfd86ca2beece745",
+            "tests/test_s0_duel_borrow_fire_evidence.py": "e50e2180496709e831aed96ec41f5c4084eecf76826336c18af60874ab6d3177",
+            "tests/test_standard_military_borrow_sword.py": "0e2757364c2d3bd7453b7cbed2eab7ff9d7a7dfeedb4737f69272b6ade150e83"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:not_audited",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "card-rule:火攻",
@@ -3588,29 +3758,39 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=122【火攻】（軍爭/3V3/國-標）；sn=117 對當前目標生效前；sn=112 逐步檢查可執行操作；sn=118 O；sn=123 火攻／藤甲相關傷害時點",
+        "conditions": [
+          "火攻是出牌阶段使用的普通锦囊，目标为一名有手牌且存活、体力为正的角色；使用者可以以自己为合法目标，只要使用者此时有手牌。目标在提交时无手牌、已死亡、已终结或选择时机不合法时不能进入正常使用结算。",
+          "目标效果生效前经历普通【无懈可击】链；有效抵消不要求或制造揭示、弃牌或伤害。未抵消且目标仍存活且仍有手牌时，目标选择并公开展示一张自己的手牌，展示牌保留在目标手牌区，不在展示时被移除或转移。",
+          "若使用者在揭示后仍存活、体力为正且目标仍存活，则仅在目标仍存活且本次揭示事实保留时检查使用者当前手牌中与揭示牌花色相同的实体牌：有则询问使用者是否弃置其中一张，没有则跳过不可执行的选择。选择拒绝、无匹配牌或非公开可验证选择不能伪造已完成弃牌。",
+          "使用者实际弃置自己的一张匹配花色手牌后，若目标仍未离场，则目标受到使用者造成的 1 点火焰伤害并进入共享伤害/濒死路径；该火焰性质不因牌面实体来源而变成普通伤害。目标在揭示或支付过程中死亡、参与者在嵌套窗口死亡、牌耗竭或终局吸收时，未执行的后续步骤不制造旧支付/伤害，已发生的揭示、支付与伤害等事实保留；火攻牌在效果收尾后进入弃牌堆。"
+        ],
+        "exceptions": [
+          "The selected identity-mode entry is the military/3V3/national ordinary Fire Attack; other modes' unique target or damage clauses are not mixed into it.",
+          "Revealing is not taking the card: the target's revealed physical card remains in their hand. The user's same-suit discard is optional and must be a currently held user hand card.",
+          "If an effective Nullify consumes the target's only hand card while the target survives, the result is NO_CARD rather than a fabricated reveal or payment; if the target dies in the nested window, reveal/payment/damage are skipped with the use already committed."
+        ],
         "notes": [
-          "The full printed text, applicable identity-mode label and interaction scope for this card have not been independently frozen against the selected historical baseline."
+          "The effect requires a same-suit match only for the user's optional discard; the target does not choose whether to reveal when the effect reaches that step, and does not lose the revealed card.",
+          "Independent production evidence checks a real heart reveal and matching-suit discard with physical card retention, the 1-point fire source, decision order, discard order and closure, plus counterfactual mutations. Bound production tests cover decline/no-match, self-target, cancellation, NO_CARD and death during each later step."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.fire-attack-reveal-payment"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "not_audited",
+        "status": "complete",
         "paths": [
-          "sgs.rules.standard_military.basic",
-          "sgs.rules.standard_military.tricks",
-          "sgs.rules.standard_military.delayed",
-          "sgs.rules.standard_military.play"
+          "sgs.rules.standard_military.tricks:FireAttackCardRule",
+          "sgs.rules.standard_military.tricks:FireAttackUsePlan",
+          "sgs.rules.domain.reveal:reveal_hand_card",
+          "sgs.rules.standard_military.usage:use_card"
         ],
-        "remaining": [
-          "Complete the baseline card-face/version adjudication, independent full acceptance conditions and a production-path audit; existing candidate reviews remain narrow."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [
         {
@@ -3626,27 +3806,37 @@
         }
       ],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_duel_borrow_fire_evidence.py::test_fire_attack_production_matches_source_reveal_payment_and_fire_oracle",
+          "tests/test_s0_duel_borrow_fire_evidence.py::test_fire_attack_source_oracle_rejects_counterfactual_mutations",
+          "tests/test_standard_military_tricks.py::test_fire_attack_reveals_target_card_and_discards_same_suit_for_fire_damage",
+          "tests/test_standard_military_tricks.py::test_fire_attack_user_may_decline_matching_suit_discard_and_deal_no_damage",
+          "tests/test_standard_military_tricks.py::test_fire_attack_without_matching_suit_skips_discard_decision",
+          "tests/test_standard_military_tricks.py::test_fire_attack_may_target_self_with_hand_and_deal_self_fire_damage",
+          "tests/test_standard_military_tricks.py::test_fire_attack_nullification_cancels_before_any_reveal_or_discard",
+          "tests/test_standard_military_tricks.py::test_fire_attack_reports_no_card_when_failed_nullification_emptied_target_hand",
+          "tests/test_standard_military_tricks.py::test_fire_attack_forged_reveal_choice_is_rejected_after_commit",
+          "tests/test_rule_post_nullification_revalidation.py::test_fire_attack_reports_unavailable_when_target_dies_during_nullification",
+          "tests/test_rule_post_nullification_revalidation.py::test_fire_attack_does_not_ask_discard_or_damage_after_target_dies_on_reveal",
+          "tests/test_rule_post_nullification_revalidation.py::test_fire_attack_skips_damage_if_target_dies_while_discard_settles",
+          "tests/test_standard_military_tricks.py::test_illegal_fire_attack_requests_are_rejected_before_movement_and_leave_no_records"
+        ],
+        "oracle": "Independent production scenarios check target reveal retention, a matching-suit user payment from the user's initial hand, decision and discard order, one fire damage attributed from user to target, ledger closure and counterfactual mutations. Bound production tests cover decline/no-match, self-target, cancellation, NO_CARD, forged reveal and target death at each later execution step.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
-            "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
-            "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e"
+            "src/sgs/rules/domain/reveal.py": "aa57d7162f1c4dd13dca6e4ae23499a6cb616b15ee7932d07b18adc364b83741",
+            "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e",
+            "src/sgs/rules/standard_military/usage.py": "1dc2c4c11e881f3962ae1047ebe5d47e095737366876cad0b971289fc08a8883"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_rule_post_nullification_revalidation.py": "60a6bc4d44f38872d85f4c48bff7c400f1b989034b594aab6c18256f5a26edf3",
+            "tests/test_s0_duel_borrow_fire_evidence.py": "e50e2180496709e831aed96ec41f5c4084eecf76826336c18af60874ab6d3177",
+            "tests/test_standard_military_tricks.py": "49e5a8e907efd6b2be094f722b30dc3e0b2577271d97f6198a7db9646f9cb097"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:not_audited",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "card-rule:火杀",
