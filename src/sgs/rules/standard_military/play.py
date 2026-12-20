@@ -56,6 +56,7 @@ from sgs.rules.domain.context_profiles import (
 )
 from sgs.rules.domain.damage import DamageProposal, deal_damage
 from sgs.rules.domain.session import RuleSession, ensure_session
+from sgs.rules.sdk.types import ModifierOp
 
 from .armor import BaguaJudgment
 from .capabilities import (
@@ -259,7 +260,38 @@ class StandardMilitaryQueryProvider:
         return limit
 
     def draw_count(self, state: GameState, player: PlayerId) -> int:
-        return self._modifier(DRAW_COUNT_KEY, 2, state, player)
+        """Resolve the historical rated draw count, including its 0-override.
+
+        ``sn=110`` defines two distinct effect categories: one that changes the
+        rated count to 0, and additive ``+X/-X`` deltas. Any active change-to-0
+        makes the final count 0 regardless of additions or layer priority;
+        otherwise the count is ``max(2 + sum(deltas), 0)``. Prohibitions remain
+        fail-closed, and non-zero ``SET`` is rejected instead of inventing a
+        historical effect category.
+        """
+
+        query_modifier = getattr(self._rule_source(), "query_modifier", None)
+        if not callable(query_modifier):
+            return 2
+        result = query_modifier(DRAW_COUNT_KEY, 2, state, subject=player)
+        if result.forbidden:
+            return 0
+        set_to_zero = False
+        total = 2
+        for contribution in result.contributions:
+            if contribution.op is ModifierOp.ADD:
+                total += contribution.value
+            elif contribution.op is ModifierOp.SET:
+                if contribution.value != 0:
+                    msg = (
+                        "draw_count supports only the historical SET 0 override and additive deltas"
+                    )
+                    raise RuleViolation(msg)
+                set_to_zero = True
+            else:
+                msg = f"unsupported draw_count modifier operation {contribution.op!r}"
+                raise RuleViolation(msg)
+        return 0 if set_to_zero else max(0, total)
 
     def hand_limit(self, state: GameState, player: PlayerId) -> int:
         return self._modifier(HAND_LIMIT_KEY, max(0, state.players[player].health), state, player)

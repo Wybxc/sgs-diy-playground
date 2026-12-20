@@ -226,8 +226,8 @@
     {
       "id": "review.draw-refill",
       "obligation": "timing:draw-and-deck-recycle",
-      "constraint": "A short nonempty draw pile keeps existing top cards and receives a shuffled discard pile at the bottom; an empty draw pile is refilled by shuffling discard. When draw+discard together cannot supply the requested operation, the game immediately enters one absorbing draw terminal without moving/shuffling cards, inventing a winner, or continuing outer settlement. Draw-phase, trick draws, recast and identity reward share this rule.",
-      "source_locator": "bahamut-2018.3-16 sn=112 專題二（操作牌堆不足）",
+      "constraint": "The rated draw count begins at 2; any active effect that sets it to 0 makes the final count 0 regardless of additive deltas, otherwise additions/subtractions sum and floor at 0, and the draw phase draws that final count. A short nonempty draw pile keeps existing top cards and receives a shuffled discard pile at the bottom; an empty draw pile is refilled by shuffling discard. When draw+discard together cannot supply the requested operation, the game immediately enters one absorbing draw terminal without moving/shuffling cards, inventing a winner, or continuing outer settlement. There is no hidden maximum refill count: repeated operations each apply the same live-supply rule. Draw-phase, trick draws/reveals, recast, judgment and identity reward share this rule; a zero-card request neither draws nor refills. Non-zero direct SET for draw_count is not a historical effect category and fails closed.",
+      "source_locator": "bahamut-2018.3-16 sn=112 專題二（操作牌堆不足）；sn=110「額定摸牌數」；sn=115 A.6 摸牌階段",
       "implementation": [
         "sgs.rules.outcome:GameDraw",
         "sgs.rules.domain.deck:ensure_draw_pile",
@@ -235,6 +235,9 @@
         "sgs.rules.domain.deck:declare_match_draw",
         "sgs.rules.domain.actions:DrawCards",
         "sgs.rules.domain.actions:Judge",
+        "sgs.rules.domain.judgment:perform_judgment_result",
+        "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.draw_count",
+        "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_draw_phase",
         "sgs.simulation.production:run_development_game",
         "sgs.simulation.trace_report:analyze_traces",
         "sgs.rules.standard_military.capabilities:BaguaResponseOffer.available",
@@ -254,10 +257,18 @@
         "tests/test_standard_military_armor_rules.py::test_bagua_recycles_nonempty_discard_when_draw_pile_is_empty",
         "tests/test_standard_military_identity_rules.py::test_rebel_reward_uses_shared_refill_and_preserves_existing_top_cards",
         "tests/test_standard_military_identity_rules.py::test_exhausted_draw_and_discard_piles_end_rebel_reward_in_draw_and_close_table",
-        "tests/test_standard_military_iron_chain.py::test_recast_iron_chain_refills_empty_draw_pile_from_discard"
+        "tests/test_standard_military_iron_chain.py::test_recast_iron_chain_refills_empty_draw_pile_from_discard",
+        "tests/test_s0_draw_refill_evidence.py::test_draw_refill_production_matches_independent_constraints",
+        "tests/test_s0_draw_refill_evidence.py::test_repeated_refills_have_no_hidden_cap_and_zero_request_does_not_refill",
+        "tests/test_s0_draw_refill_evidence.py::test_shortage_ends_game_in_draw_and_counterfactual_partial_move_is_rejected",
+        "tests/test_s0_draw_refill_evidence.py::test_counterfactual_refill_mutations_are_rejected_by_the_same_oracle",
+        "tests/test_s0_draw_refill_evidence.py::test_production_draw_phase_uses_shared_refill_when_deck_is_empty",
+        "tests/test_s0_draw_refill_evidence.py::test_rated_draw_count_obeys_confirmed_source_set_zero_and_additive_floor",
+        "tests/test_s0_draw_refill_evidence.py::test_production_draw_phase_uses_rated_formula_and_rejects_nonzero_set",
+        "tests/test_s0_draw_refill_evidence.py::test_draw_count_counterfactual_mutations_are_rejected_by_the_same_oracle"
       ],
       "status": "fixed_deviation",
-      "note": "Previously the draw phase recycled, identity reward used raw draw_cards, insight/harvest/recast rejected short piles, short nonempty piles shuffled the existing top, and two-pile shortage failed closed with RuleViolation. All production entries now use the shared refill operation, preserving existing top cards and seed-deterministic order; both the shared draw operation and draw action reject dead players without mutating state. When the two piles together cannot supply the requested count, DrawCards, Judgment and all shared consumers publish one completed game.draw event, return a GameDraw terminal via the absorbing interpreter path, leave all cards unmoved, and stop outer settlement. Production analysis records the draw separately and excludes it from decisive win-rate denominators and capped censoring; replay reproduces the decision stream and outcome exactly. Bagua's optional judgment offer also uses whether either pile can supply one judgment card through the same availability rule.",
+      "note": "Previously the draw phase recycled, identity reward used raw draw_cards, insight/harvest/recast rejected short piles, short nonempty piles shuffled the existing top, and two-pile shortage failed closed with RuleViolation. All production entries now use the shared refill operation, preserving existing top cards and seed-deterministic order; both the shared draw operation and draw action reject dead players without mutating state. When the two piles together cannot supply the requested count, DrawCards, Judgment and all shared consumers publish one completed game.draw event, return a GameDraw terminal via the absorbing interpreter path, leave all cards unmoved, and stop outer settlement. Production analysis records the draw separately and excludes it from decisive win-rate denominators and capped censoring; replay reproduces the decision stream and outcome exactly. Bagua's optional judgment offer also uses whether either pile can supply one judgment card through the same availability rule. A subsequent sn=110 source audit found the draw-count query applied low-priority SET 0 and higher-priority ADD sequentially (base+ADD could remain above 0), contradicting the defined zero-override category. StandardMilitaryQueryProvider.draw_count now gives any active SET 0 precedence over all deltas, otherwise sums deltas from base 2 with floor 0, keeps prohibitions at 0 and rejects non-zero SET instead of inventing an unsupported category. The resolved count is what the real draw phase draws (including zero draws with no refill), repeated refills have no hidden cap, and zero-card requests do not touch piles.",
       "remaining": [
         "The historical baseline and candidate manifest remain unfrozen; this narrow evidence does not admit the full timing obligation or authorize formal strength runs.",
         "The non-admitted simulation prototype still has its own draw helpers and is outside this production audit."
@@ -278,6 +289,10 @@
         {
           "id": "E4",
           "statement": "Every production refill consumer shares this operation; cards are conserved across draw pile, discard, and hand, dead players cannot draw or obtain a draw action, and a draw terminal is never counted as a win or capped sample in reports."
+        },
+        {
+          "id": "E5",
+          "statement": "Rated draw count starts at 2; any active set-to-zero effect makes the final count 0 regardless of additive deltas, otherwise additions/subtractions sum and floor at 0; the production draw phase draws exactly the final count, draws zero cards without refilling when it is 0, repeated refills have no hidden cap, and non-zero direct SET fails closed."
         }
       ],
       "counterfactual_mutations": [
@@ -295,12 +310,17 @@
           "id": "M3",
           "mutation": "partially move available cards before reporting an insufficient pile, or invent a winner instead of the absorbing GameDraw terminal",
           "violates": ["E3"]
+        },
+        {
+          "id": "M4",
+          "mutation": "apply SET 0 as an ordinary layer-ordered assignment so a later additive modifier restores cards, permit a negative rated draw count, stop refilling after an undocumented cap, or refill/draw for a zero-card request",
+          "violates": ["E5"]
         }
       ],
       "evidence_verification": {
         "test_module": "tests/test_s0_draw_refill_evidence.py",
-        "oracle": "test-local source-constraint checker using set/order conservation, recorded shuffle streams, and exact GameDraw/public event facts, independent of production refill code",
-        "counterfactual_witnesses": ["shuffle_combined", "no_recycle", "partial_then_fail", "wrong_winner", "missing_draw_event"],
+        "oracle": "test-local source-constraint checkers using set/order conservation, recorded shuffle streams, exact GameDraw/public event facts, and the literal sn=110 rated-draw formula, independent of production refill and modifier code",
+        "counterfactual_witnesses": ["shuffle_combined", "no_recycle", "partial_then_fail", "wrong_winner", "missing_draw_event", "generic_priority_order", "negative_draw_count", "omission_zero"],
         "admission": {
           "status": "blocked",
           "formal_covered": false,

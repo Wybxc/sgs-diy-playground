@@ -25,6 +25,7 @@ READY_IDS = {
     "mode:eight-player:lord-health",
     "mode:eight-player:role-roster",
     "mode:eight-player:terminal-victory",
+    "timing:draw-and-deck-recycle",
 }
 
 
@@ -108,7 +109,7 @@ def test_ready_evidence_binds_the_actual_source_file_digests() -> None:
     ready_entries = [
         entry for entry in report["obligations"] if entry["readiness"] == "ready_for_freeze"
     ]
-    assert len(ready_entries) == 4
+    assert len(ready_entries) == len(READY_IDS)
     for entry in ready_entries:
         binding = entry["evidence"]["binding"]
         assert binding["production_sources"]
