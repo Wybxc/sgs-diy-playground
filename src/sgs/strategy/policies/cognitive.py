@@ -37,7 +37,7 @@ from ..valuation import (
     DEFENSIVE_CARDS,
     PublicResourceModel,
 )
-from .structured import StructuredDevelopmentPolicy
+from .structured import KNOWN_STRUCTURED_ACTION_KINDS, StructuredDevelopmentPolicy
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,6 +116,7 @@ class PolicyDecisionRationale:
     score_snapshot: PolicyScoreSnapshot | None = None
     cognition_evidence: tuple[PolicyCognitionEvidence, ...] = ()
     response_gate: PolicyResponseGate | None = None
+    unknown_action_kinds: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -133,6 +134,7 @@ class PolicyDecisionRationale:
             ),
             "cognition_evidence": [item.to_dict() for item in self.cognition_evidence],
             "response_gate": (None if self.response_gate is None else self.response_gate.to_dict()),
+            "unknown_action_kinds": list(self.unknown_action_kinds),
         }
 
 
@@ -161,12 +163,30 @@ class PolicyTelemetry:
         counts = Counter(item.fallback for item in self.decisions if item.fallback is not None)
         return dict(sorted(counts.items()))
 
+    @property
+    def unknown_selected_decisions(self) -> int:
+        return sum(1 for item in self.decisions if item.unknown_action_kinds)
+
+    @property
+    def unknown_selected_rate(self) -> float | None:
+        if not self.decisions:
+            return None
+        return self.unknown_selected_decisions / len(self.decisions)
+
+    @property
+    def unknown_action_kind_counts(self) -> dict[str, int]:
+        counts = Counter(kind for item in self.decisions for kind in item.unknown_action_kinds)
+        return dict(sorted(counts.items()))
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "total_decisions": self.total_decisions,
             "covered_decisions": self.covered_decisions,
             "uncovered_rate": self.uncovered_rate,
             "fallback_counts": self.fallback_counts,
+            "unknown_selected_decisions": self.unknown_selected_decisions,
+            "unknown_selected_rate": self.unknown_selected_rate,
+            "unknown_action_kind_counts": self.unknown_action_kind_counts,
             "decisions": [item.to_dict() for item in self.decisions],
         }
 
@@ -512,6 +532,32 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                     return Selection("some", items=(inner,))
         return super()._select(observation, request, choice)
 
+    @staticmethod
+    def _unknown_selected_action_kinds(
+        choice: ChoiceView,
+        selection: Selection,
+    ) -> tuple[str, ...]:
+        kinds: dict[str, str] = {}
+
+        def collect(view: ChoiceView) -> None:
+            for option in view.options:
+                if option.action is not None:
+                    kinds[option.handle] = option.action.kind
+            for child in view.children:
+                collect(child)
+
+        collect(choice)
+        selected: set[str] = set()
+
+        def visit(part: Selection) -> None:
+            if part.handle is not None and part.handle in kinds:
+                selected.add(kinds[part.handle])
+            for item in part.items:
+                visit(item)
+
+        visit(selection)
+        return tuple(sorted(kind for kind in selected if kind not in KNOWN_STRUCTURED_ACTION_KINDS))
+
     def _select_option(self, observation: Observation, choice: ChoiceView) -> Selection:
         if not self._capture_option_scores or not choice.options or choice.opaque_constraints:
             return super()._select_option(observation, choice)
@@ -555,6 +601,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             score_snapshot = self._current_score_snapshot
             cognition_evidence = tuple(self._current_cognition_evidence.values())
             response_gate = self._current_response_gate
+            unknown_action_kinds = self._unknown_selected_action_kinds(choice, selection)
         finally:
             self._capture_option_scores = False
             self._current_score_snapshot = None
@@ -588,6 +635,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 score_snapshot=score_snapshot,
                 cognition_evidence=cognition_evidence,
                 response_gate=response_gate,
+                unknown_action_kinds=unknown_action_kinds,
             )
         )
         return selection

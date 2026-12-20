@@ -11,18 +11,18 @@
 
 ## 策略版本、合法性与覆盖率
 
-| 变体 | 实际策略版本 | 正常终局 | capped | 失败 | 接受/拒绝决策 | 认知覆盖 | 未覆盖 | fallback |
-| --- | --- | ---: | ---: | ---: | --- | ---: | ---: | --- |
-| uniform | uniform@1 | 8 | 0 | 0 | 795/0 | 不可用 | 不可用 | {} |
-| structured | structured-development@1 | 8 | 0 | 0 | 1367/0 | 不可用 | 不可用 | {} |
-| cognitive_no_cognition | cognitive-structured@7@7f32703b95b373d0+resource:none+survival:30+response_gate:0.35 | 8 | 0 | 0 | 1367/0 | 0.000 | 1.000 | {'baseline_nullify_decline': 440, 'no_cognitive_contribution': 927} |
-| cognitive_without_resource | cognitive-structured@7@d575977ebb37b348+resource:none+survival:30+response_gate:0.35 | 8 | 0 | 0 | 1408/0 | 0.243 | 0.757 | {'baseline_nullify_decline': 463, 'no_cognitive_contribution': 603} |
-| cognitive_with_cognition | cognitive-structured@7@d575977ebb37b348+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35 | 8 | 0 | 0 | 1203/0 | 0.336 | 0.664 | {'baseline_nullify_decline': 212, 'no_cognitive_contribution': 587} |
-| belief_no_behavior | belief-structured@8+7@d575977ebb37b348+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@1#db1be0ba93a1+identity_weight:18 | 8 | 0 | 0 | 563/0 | 0.465 | 0.535 | {'baseline_nullify_decline': 36, 'no_cognitive_contribution': 265} |
-| belief_no_threat | belief-structured@8+7@d575977ebb37b348+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18 | 8 | 0 | 0 | 609/0 | 0.458 | 0.542 | {'baseline_nullify_decline': 39, 'no_cognitive_contribution': 291} |
-| belief_with_cognition | belief-structured@8+7@d575977ebb37b348+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@1#db1be0ba93a1+identity_weight:18 | 8 | 0 | 0 | 574/0 | 0.462 | 0.538 | {'baseline_nullify_decline': 39, 'no_cognitive_contribution': 270} |
-| recommended_cao_cao_without_cognition | diy.user-design.cao-cao.recommended@3+8+7@e3b0c44298fc1c14+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@1#db1be0ba93a1+identity_weight:18+bundle:7f32703b95b3 | 8 | 0 | 0 | 574/0 | 0.462 | 0.538 | {'baseline_nullify_decline': 39, 'no_cognitive_contribution': 270} |
-| recommended_cao_cao | diy.user-design.cao-cao.recommended@3+8+7@1781f24b9bc88cca+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@1#db1be0ba93a1+identity_weight:18+bundle:d575977ebb37 | 8 | 0 | 0 | 574/0 | 0.462 | 0.538 | {'baseline_nullify_decline': 39, 'no_cognitive_contribution': 270} |
+| 变体 | 实际策略版本 | 正常终局 | capped | 失败 | 接受/拒绝决策 | 认知覆盖 | 未覆盖 | fallback | 未知动作选择 | 未知动作类型 |
+| --- | --- | ---: | ---: | ---: | --- | ---: | ---: | --- | ---: | --- |
+| uniform | uniform@1 | 8 | 0 | 0 | 795/0 | 不可用 | 不可用 | {} | 不可用 | {} |
+| structured | structured-development@1 | 8 | 0 | 0 | 1367/0 | 不可用 | 不可用 | {} | 不可用 | {} |
+| cognitive_no_cognition | cognitive-structured@7@7f32703b95b373d0+resource:none+survival:30+response_gate:0.35 | 8 | 0 | 0 | 1367/0 | 0.000 | 1.000 | {'baseline_nullify_decline': 440, 'no_cognitive_contribution': 927} | 0.000 | {} |
+| cognitive_without_resource | cognitive-structured@7@d575977ebb37b348+resource:none+survival:30+response_gate:0.35 | 8 | 0 | 0 | 1408/0 | 0.243 | 0.757 | {'baseline_nullify_decline': 463, 'no_cognitive_contribution': 603} | 0.000 | {} |
+| cognitive_with_cognition | cognitive-structured@7@d575977ebb37b348+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35 | 8 | 0 | 0 | 1203/0 | 0.336 | 0.664 | {'baseline_nullify_decline': 212, 'no_cognitive_contribution': 587} | 0.000 | {} |
+| belief_no_behavior | belief-structured@8+7@d575977ebb37b348+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@1#db1be0ba93a1+identity_weight:18 | 8 | 0 | 0 | 563/0 | 0.465 | 0.535 | {'baseline_nullify_decline': 36, 'no_cognitive_contribution': 265} | 0.000 | {} |
+| belief_no_threat | belief-structured@8+7@d575977ebb37b348+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18 | 8 | 0 | 0 | 609/0 | 0.458 | 0.542 | {'baseline_nullify_decline': 39, 'no_cognitive_contribution': 291} | 0.000 | {} |
+| belief_with_cognition | belief-structured@8+7@d575977ebb37b348+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@1#db1be0ba93a1+identity_weight:18 | 8 | 0 | 0 | 574/0 | 0.462 | 0.538 | {'baseline_nullify_decline': 39, 'no_cognitive_contribution': 270} | 0.000 | {} |
+| recommended_cao_cao_without_cognition | diy.user-design.cao-cao.recommended@3+8+7@e3b0c44298fc1c14+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@1#db1be0ba93a1+identity_weight:18+bundle:7f32703b95b3 | 8 | 0 | 0 | 574/0 | 0.462 | 0.538 | {'baseline_nullify_decline': 39, 'no_cognitive_contribution': 270} | 0.000 | {} |
+| recommended_cao_cao | diy.user-design.cao-cao.recommended@3+8+7@1781f24b9bc88cca+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@1#db1be0ba93a1+identity_weight:18+bundle:d575977ebb37 | 8 | 0 | 0 | 574/0 | 0.462 | 0.538 | {'baseline_nullify_decline': 39, 'no_cognitive_contribution': 270} | 0.000 | {} |
 
 ## 策略决策理由与证据定位
 

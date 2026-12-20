@@ -175,6 +175,9 @@ def summarize_policy_telemetry(
             "covered_decisions": None,
             "uncovered_rate": None,
             "fallback_counts": {},
+            "unknown_selected_decisions": None,
+            "unknown_selected_rate": None,
+            "unknown_action_kind_counts": {},
             "source_counts": {},
             "rationale_groups": [],
             "trace_decision_links": {
@@ -189,10 +192,13 @@ def summarize_policy_telemetry(
         }
     total = sum(item.total_decisions for _player, item in observations)
     covered = sum(item.covered_decisions for _player, item in observations)
+    unknown_selected = sum(item.unknown_selected_decisions for _player, item in observations)
     fallbacks: Counter[str] = Counter()
     sources: Counter[str] = Counter()
+    unknown_kinds: Counter[str] = Counter()
     for _player, item in observations:
         fallbacks.update(item.fallback_counts)
+        unknown_kinds.update(item.unknown_action_kind_counts)
         for decision in item.decisions:
             sources.update(decision.sources)
     trace_records = () if document is None else document.decisions
@@ -311,6 +317,9 @@ def summarize_policy_telemetry(
         "covered_decisions": covered,
         "uncovered_rate": (total - covered) / total if total else None,
         "fallback_counts": dict(sorted(fallbacks.items())),
+        "unknown_selected_decisions": unknown_selected,
+        "unknown_selected_rate": unknown_selected / total if total else None,
+        "unknown_action_kind_counts": dict(sorted(unknown_kinds.items())),
         "source_counts": dict(sorted(sources.items())),
         "rationale_groups": rationale_groups,
         "trace_decision_links": {
@@ -336,6 +345,7 @@ def _aggregate_entries(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     telemetry_totals: Counter[str] = Counter()
     telemetry_sources: Counter[str] = Counter()
     telemetry_fallbacks: Counter[str] = Counter()
+    telemetry_unknown_kinds: Counter[str] = Counter()
     telemetry_links: Counter[str] = Counter()
     telemetry_groups: dict[
         tuple[str, bool, tuple[str, ...], str | None],
@@ -349,8 +359,13 @@ def _aggregate_entries(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             if telemetry["total_decisions"] is not None:
                 telemetry_totals["total_decisions"] += telemetry["total_decisions"]
                 telemetry_totals["covered_decisions"] += telemetry["covered_decisions"]
+            if telemetry.get("unknown_selected_decisions") is not None:
+                telemetry_totals["unknown_selected_decisions"] += telemetry[
+                    "unknown_selected_decisions"
+                ]
             telemetry_sources.update(telemetry["source_counts"])
             telemetry_fallbacks.update(telemetry["fallback_counts"])
+            telemetry_unknown_kinds.update(telemetry.get("unknown_action_kind_counts", {}))
             telemetry_links.update(telemetry.get("trace_decision_links", {}))
             for group in telemetry.get("rationale_groups", []):
                 key = (
@@ -377,6 +392,7 @@ def _aggregate_entries(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                 )
     total_decisions = telemetry_totals.get("total_decisions", 0)
     covered_decisions = telemetry_totals.get("covered_decisions", 0)
+    unknown_selected_decisions = telemetry_totals.get("unknown_selected_decisions", 0)
     progress = {
         key: (
             sum(
@@ -436,6 +452,15 @@ def _aggregate_entries(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                 else None
             ),
             "fallback_counts": dict(sorted(telemetry_fallbacks.items())),
+            "unknown_selected_decisions": (
+                unknown_selected_decisions if telemetry_instances else None
+            ),
+            "unknown_selected_rate": (
+                unknown_selected_decisions / total_decisions
+                if telemetry_instances and total_decisions
+                else None
+            ),
+            "unknown_action_kind_counts": dict(sorted(telemetry_unknown_kinds.items())),
             "source_counts": dict(sorted(telemetry_sources.items())),
             "rationale_groups": rationale_groups,
             "trace_decision_links": dict(sorted(telemetry_links.items())),
@@ -852,8 +877,8 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
         "## 策略版本、合法性与覆盖率",
         "",
         "| 变体 | 实际策略版本 | 正常终局 | capped | 失败 | 接受/拒绝决策 | "
-        "认知覆盖 | 未覆盖 | fallback |",
-        "| --- | --- | ---: | ---: | ---: | --- | ---: | ---: | --- |",
+        "认知覆盖 | 未覆盖 | fallback | 未知动作选择 | 未知动作类型 |",
+        "| --- | --- | ---: | ---: | ---: | --- | ---: | ---: | --- | ---: | --- |",
     ]
     for name, variant in report["variants"].items():
         aggregate = variant["aggregate"]
@@ -866,7 +891,9 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
             f"{aggregate['failed_runs']} | "
             f"{legality['accepted_decisions']}/{legality['rejected_decisions']} | "
             f"{_fmt(coverage)} | "
-            f"{_fmt(telemetry['uncovered_rate'])} | {telemetry['fallback_counts']} |"
+            f"{_fmt(telemetry['uncovered_rate'])} | {telemetry['fallback_counts']} | "
+            f"{_fmt(telemetry['unknown_selected_rate'])} | "
+            f"{telemetry['unknown_action_kind_counts']} |"
         )
     lines.extend(
         [

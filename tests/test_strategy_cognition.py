@@ -368,6 +368,71 @@ def test_generic_policy_uses_authored_active_skill_action_cognition() -> None:
     )
 
 
+def test_policy_telemetry_separates_selected_unknown_action_kinds_from_fallback() -> None:
+    observation = _observation()
+    policy = CognitiveStructuredPolicy(resource_model=None)
+    custom_choice = ChoiceView(
+        "options",
+        "选择行动",
+        options=(
+            OptionView(
+                "end",
+                "结束出牌",
+                action=ActionView("end_play", (("player", int(P1)),)),
+            ),
+            OptionView(
+                "ritual",
+                "原创仪式",
+                action=ActionView("diy_ritual", (("player", int(P1)),)),
+            ),
+        ),
+    )
+    assert run_policy(
+        policy,
+        observation,
+        _request(decision_id=21),
+        custom_choice,
+    ) == pick("ritual")
+    first = policy.telemetry.decisions[-1]
+    assert first.unknown_action_kinds == ("diy_ritual",)
+    assert not first.covered
+    assert first.fallback == "no_cognitive_contribution"
+
+    mixed_choice = ChoiceView(
+        "options",
+        "选择行动",
+        options=(
+            OptionView(
+                "slash",
+                "使用杀",
+                action=_use_card("杀", targets=(P2,)),
+            ),
+            OptionView(
+                "ritual",
+                "原创仪式",
+                action=ActionView("diy_ritual", (("player", int(P1)),)),
+            ),
+        ),
+    )
+    assert run_policy(
+        policy,
+        observation,
+        _request(decision_id=22),
+        mixed_choice,
+    ) == pick("slash")
+    assert policy.telemetry.decisions[-1].unknown_action_kinds == ()
+    telemetry = policy.telemetry
+    assert telemetry.unknown_selected_decisions == 1
+    assert telemetry.unknown_selected_rate == 0.5
+    assert telemetry.unknown_action_kind_counts == {"diy_ritual": 1}
+    serialized = telemetry.to_dict()
+    assert serialized["unknown_selected_decisions"] == 1
+    assert serialized["unknown_selected_rate"] == 0.5
+    assert serialized["unknown_action_kind_counts"] == {"diy_ritual": 1}
+    assert serialized["decisions"][0]["unknown_action_kinds"] == ["diy_ritual"]
+    assert serialized["decisions"][1]["unknown_action_kinds"] == []
+
+
 def test_author_survival_cognition_increases_own_defensive_card_retention() -> None:
     skill = SkillId("test.author-survival.skill")
 

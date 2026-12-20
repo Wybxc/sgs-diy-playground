@@ -483,7 +483,9 @@ def _run_command(args: argparse.Namespace) -> int:
                     f" telemetry={telemetry['covered_decisions']}/"
                     f"{telemetry['total_decisions']} "
                     f"links={links['linked_decisions']}/{telemetry['total_decisions']} "
-                    f"fallback={fallback}"
+                    f"fallback={fallback} "
+                    f"unknown_action={telemetry['unknown_selected_decisions']}/"
+                    f"{telemetry['total_decisions']}"
                 )
             print(
                 f"  {item['game_id']} seed={item['seed']}: {item['status']}{suffix} "

@@ -44,6 +44,25 @@ _EQUIPMENT_NAMES = frozenset(
         "骅骝",
     }
 )
+KNOWN_STRUCTURED_ACTION_KINDS = frozenset(
+    {
+        "change_max_health",
+        "commit_card",
+        "deal_damage",
+        "discard_cards",
+        "draw_cards",
+        "end_play",
+        "judge",
+        "lose_health",
+        "obtain_public_card",
+        "recast_card",
+        "recover_health",
+        "select_card",
+        "set_chain",
+        "use_active",
+        "use_card",
+    }
+)
 
 
 def _player(observation: Observation, player: int) -> PlayerView | None:
@@ -317,4 +336,4 @@ class StructuredDevelopmentPolicy:
         return 40
 
 
-__all__ = ["StructuredDevelopmentPolicy"]
+__all__ = ["KNOWN_STRUCTURED_ACTION_KINDS", "StructuredDevelopmentPolicy"]

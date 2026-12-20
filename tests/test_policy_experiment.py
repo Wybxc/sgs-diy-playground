@@ -192,6 +192,8 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     assert cognitive["aggregate"]["policy_telemetry"]["source_counts"]
     assert ablated_report["aggregate"]["policy_telemetry"]["covered_decisions"] == 0
     assert ablated_report["aggregate"]["policy_telemetry"]["uncovered_rate"] == 1.0
+    assert ablated_report["aggregate"]["policy_telemetry"]["unknown_selected_decisions"] == 0
+    assert ablated_report["aggregate"]["policy_telemetry"]["unknown_action_kind_counts"] == {}
     ablated_telemetry = ablated_report["aggregate"]["policy_telemetry"]
     assert ablated_telemetry["fallback_counts"]["no_cognitive_contribution"] > 0
     assert (
