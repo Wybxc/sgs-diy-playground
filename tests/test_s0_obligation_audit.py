@@ -75,6 +75,7 @@ READY_IDS = {
     "skill:std-general-25:闭月",
     "timing:attribute-and-linked-chain",
     "timing:draw-and-deck-recycle",
+    "counter:turn-phase-lifecycle",
 }
 
 
@@ -518,8 +519,8 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
 
     assert report["sources"]["bahamut-2018.3-16"]["role"] == "selected-historical-baseline"
     assert report["sources"]["gltjk-3.0-2014"]["version"] == "GLTJK 3.0 (2014-04-11)"
-    assert report["summary"]["interpretation_records"] == {"confirmed": 24, "provisional": 1}
-    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 24
+    assert report["summary"]["interpretation_records"] == {"confirmed": 25, "provisional": 1}
+    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 25
     assert report["summary"]["interpretations_with_independent_source_cross_check"] == 9
     assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0
 

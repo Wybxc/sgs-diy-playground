@@ -1488,21 +1488,98 @@
     {
       "id": "review.counter-turn-lifecycle",
       "obligation": "counter:turn-phase-lifecycle",
-      "constraint": "Turn/phase limits expire at the correct turn/phase boundary; death or loss of a grant clears the relevant state; gained skills follow the baseline's same-turn usability rule.",
-      "source_locator": "bahamut-2018.3-16 (acquired-skill/counter lifecycle clause not located in this pass)",
+      "constraint": "A skill acquired during an active timing can participate later in that same timing with its own concrete grant state and usage limit. Explicit commitment consumes a turn/phase allotment while declines, read-only offer queries and uncommitted confirmations do not; later failure does not refund a committed charge. OncePerPhase follows each concrete phase instance, including a repeated play phase in the same turn; OncePerTurn survives phase changes and expires for every player when a new turn is entered. A dead owner or revoked grant receives no new opportunity, and another same-name grant or new grant instance retains its own state.",
+      "source_locator": "bahamut-2018.3-16 sn=115 A.6 出牌阶段內閒置時間點與青囊例证；sn=120 脚注[36]【酒】每回合而非每阶段；sn=112 二.1、二.2(2)b、脚注1（显式发动消耗、同技能每时机一次、同机时新获得技能参与）；sn=118 O（死亡后不再参与）",
       "implementation": [
-        "sgs.engine.runtime:GameRuntime",
+        "sgs.engine.runtime:GameRuntime.set_phase_context",
+        "sgs.engine.runtime:GameRuntime._expire_usages",
+        "sgs.engine.runtime:GameRuntime._consume_usage_counter",
+        "sgs.engine.runtime:GameRuntime._next_unexecuted_invocation",
+        "sgs.rules.sdk.types:OncePerTurn",
+        "sgs.rules.sdk.types:OncePerPhase",
         "sgs.rules.standard_military.loop:run_game"
       ],
       "evidence_tests": [
+        "tests/test_s0_turn_phase_lifecycle_evidence.py::test_production_turn_and_phase_limits_match_independent_lifecycle_oracle",
+        "tests/test_s0_turn_phase_lifecycle_evidence.py::test_turn_phase_lifecycle_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_s0_acquired_skill_timing_evidence.py::test_production_same_timing_acquired_skill_runs_and_keeps_its_own_limit",
+        "tests/test_phase_usage_limits.py::test_once_per_phase_active_resets_for_a_repeated_phase_in_the_same_turn",
+        "tests/test_phase_usage_limits.py::test_once_per_phase_mandatory_trigger_charges_and_expires_at_phase_boundary",
+        "tests/test_trigger_limits.py::test_limited_trigger_commit_charges_once_then_suppresses_until_turn_reset",
+        "tests/test_trigger_limits.py::test_limited_trigger_invoke_decline_does_not_charge_and_can_ask_again",
+        "tests/test_trigger_limits.py::test_limited_trigger_failure_after_invoke_commit_keeps_charge_and_blocks_reentry",
         "tests/test_trigger_limits.py::test_new_turn_expires_trigger_usage_for_every_player_without_fixture_reset",
-        "tests/test_trigger_limits.py::test_new_turn_expires_once_per_turn_active_without_manual_reset"
+        "tests/test_rule_dead_trigger_scope.py::test_lethal_damage_does_not_grant_dead_owner_a_damage_after_opportunity",
+        "tests/test_rule_dead_trigger_scope.py::test_runtime_executor_rejects_dead_owner_from_custom_trigger_source"
       ],
-      "status": "evidence_insufficient",
-      "note": "Turn-reset mechanics are tested, but same-turn gained-skill usability and phase-scoped official counters remain unfrozen.",
-      "remaining": [
-        "Map official turn/phase boundary rules and acquired-skill timings to the counter implementation."
-      ]
+      "status": "pass_narrow",
+      "note": "The baseline's phase and turn wording was mapped to explicit scope markers: sn=115 ties 出牌阶段限一次 to each concrete play phase while sn=120 footnote[36] explicitly distinguishes Wine as turn-scoped; sn=112 supplies activation-at-commit and same-timing new-skill eligibility, and sn=118 O excludes a departed owner. Production stores each charge under the concrete grant instance and a semantic scope marker; every concrete phase entry expires phase-scoped charges, a new turn id expires turn-scoped charges for every player independent of incoming actor, and runtime collection/execution skips dead or revoked owners. A new independent oracle observed real RuleBook dispatch and runtime scope transitions across repeated same-turn windows, same-turn phase changes, a new same-turn owner, a repeated phase and a new turn, and rejected counterfactual early reset, repeated use, uncharged release, missing phase reset, incoming-actor-only reset, wrong order and duplicate new-turn use. Existing production tests separately verify active and trigger forms, optional decline, failure after commit and dead-owner exclusion.",
+      "remaining": [],
+      "independent_expectations": [
+        {
+          "id": "TPL1",
+          "statement": "A OncePerTurn mandatory declaration commits once in a turn, remains suppressed across another window and across phase changes in that turn, and expires for every player when a new turn is entered."
+        },
+        {
+          "id": "TPL2",
+          "statement": "A OncePerPhase declaration commits once in a concrete phase instance, remains suppressed on another window in that same instance, and becomes available again when a new phase instance is entered even if the same phase label repeats in the same turn."
+        },
+        {
+          "id": "TPL3",
+          "statement": "A skill granted during the same turn owns a distinct instance with fresh turn and phase usage state; the new grant can participate in the active timing while an older spent grant remains suppressed."
+        },
+        {
+          "id": "TPL4",
+          "statement": "Within one event, eligible actors receive opportunities in current-turn-player seat order, each committed declaration is charged only once, and a declined or read-only offer does not charge."
+        },
+        {
+          "id": "TPL5",
+          "statement": "A dead owner or revoked grant receives no new opportunity, while another living or same-name grant continues according to its own scope and charge."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "TPLM1",
+          "mutation": "reset a turn-scoped charge on entering another phase or on another player's phase in the same turn",
+          "violates": ["TPL1"]
+        },
+        {
+          "id": "TPLM2",
+          "mutation": "permit repeated same-turn use of a charged turn limit or expire only the incoming actor's turn charge",
+          "violates": ["TPL1"]
+        },
+        {
+          "id": "TPLM3",
+          "mutation": "bind a phase charge to the turn only, release it without a committed charge, or fail to reset it for a new concrete phase instance",
+          "violates": ["TPL2", "TPL4"]
+        },
+        {
+          "id": "TPLM4",
+          "mutation": "reuse the grantor's limit for a new same-timing skill, delay it to a later turn, or charge an offer/decline",
+          "violates": ["TPL3", "TPL4"]
+        },
+        {
+          "id": "TPLM5",
+          "mutation": "offer a dead or revoked owner, suppress a distinct surviving grant, duplicate a committed charge, or use non-turn-seat order",
+          "violates": ["TPL4", "TPL5"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_turn_phase_lifecycle_evidence.py",
+        "oracle": "test-local lifecycle model over turn/phase labels, concrete scope transitions and seat order, checked against real RuleBook dispatch and GameRuntime scope/commit behavior",
+        "counterfactual_witnesses": [
+          "phase_change_resets_turn_limit",
+          "same_turn_repeat_or_incoming_actor_only_reset",
+          "uncharged_phase_release_or_stale_phase",
+          "new_grant_reuses_spent_limit_or_decline_charges",
+          "dead_or_wrong_instance_participation_or_wrong_order"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     },
     {
       "id": "review.acquired-skill-same-timing-evidence",
