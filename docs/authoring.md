@@ -14,6 +14,8 @@
 
 需要让其他角色选择隐藏手牌时，使用绑定的 `select_hidden_hand_card(source, prompt=...)`；它返回规则侧实体 `CardId`，策略只见不含牌面、花色或 ID 的隐藏选项。随后可用 `reveal_hand_card(card, from_player=source, ...)` 和 `obtain_hand_card(card, from_player=source, ...)` 分别展示、获得该牌；两者都经统一解释器复验牌仍在来源手牌、参与者可继续结算后再执行，前一个事件或终局不会被视为后一步已成功。
 
+判定牌默认在 `await self.judge(...)` 的公开 `judgment` 窗口后自动置入弃牌堆。若条款要求判定牌留在公开处理区继续决定归属（如黑色判定牌取得、红色判定牌弃置），可传 `discard_result=False`，再按实时位置通过 `obtain_card(..., from_zone=PublicSourceZone.PROCESSING)` 或 `discard_processing_card(...)` 经统一解释器处理；这些操作仍会复验牌是否尚在处理区，不能把构造时的存在当成执行权限。
+
 `ModifierSpec` 既可由静态 `@modifier` 在编译时冻结，也可在已提交技能中通过 `await self.apply_rule_effect(modifier, until=RuleEffectUntil(...))` 应用为有独立身份和撤销时机的临时规则效果。例如摸牌阶段可选 +1 应改变额定摸牌数而不是绕过修正直接多摸牌，使“改为 0”与加法修正继续按统一查询合成。
 
 `@view_as` 保持同步只读提供者 `(self: BoundPlayer, use)`，运行时按实际授予自动附加来源技能和实例。普通出牌阶段的主动提案仍限于当前角色的出牌阶段；被其他牌或效果要求正式使用/打出时，消费方提供类型化 `ViewAsContext`，作者可从 `self.view_as_context` 只读取得其操作、目的、强制性与因果身份。没有上下文的一次性只读查询保留旧语义；提供者不能凭上下文直接提交牌，转换仍由共享 `CardRequest` / `UseCardRequest` / `CommitCard` 在实际提交点复验。

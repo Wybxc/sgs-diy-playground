@@ -57,6 +57,7 @@ from .actions import (
     ChangeMaxHealth,
     DealDamage,
     DiscardHandCards,
+    DiscardProcessingCard,
     DiscardSelectedCards,
     DrawCards,
     Judge,
@@ -77,6 +78,7 @@ from .ruleeffects import rule_effect_ledger
 _TRUSTED_ACTION_TYPES = frozenset(
     {
         DealDamage,
+        DiscardProcessingCard,
         DiscardHandCards,
         DiscardSelectedCards,
         DrawCards,

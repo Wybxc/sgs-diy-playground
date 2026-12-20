@@ -2,7 +2,7 @@
   "schema": "sgs.s0.obligation-audit-report/1",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "fb86c5516c49808448494c81395f809d6f370ba279b2f0b89884fd7167cb5733",
-  "policy_digest": "067489157e91220ab122f8c9fff6ec1754d81f33f2ab73f96a70f28c617ac14f",
+  "policy_digest": "0342ac80a2601c49367f4b1e04875f45f2d5736d00d8284a590b96b3ec781936",
   "review_map_digest": "48adf4b2a01a6e0e0babbabe654a84d2bc00d01f3acf64196b5338929dcb1bac",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
@@ -13,27 +13,28 @@
   "summary": {
     "total": 130,
     "readiness": {
-      "blocked_implementation": 3,
-      "blocked_source": 100,
-      "ready_for_freeze": 27
+      "blocked_implementation": 2,
+      "blocked_source": 99,
+      "ready_for_freeze": 29
     },
     "source_status": {
       "ambiguous": 2,
-      "confirmed": 30,
-      "not_reviewed": 84,
+      "confirmed": 31,
+      "not_reviewed": 83,
       "partial": 14
     },
     "production_status": {
-      "complete": 27,
-      "missing": 41,
+      "complete": 29,
+      "missing": 40,
       "not_audited": 43,
-      "partial": 19
+      "partial": 18
     },
-    "spec_complete": 30,
-    "production_complete": 27,
-    "full_duty_evidence_entries": 27,
+    "spec_complete": 31,
+    "production_complete": 29,
+    "full_duty_evidence_entries": 29,
     "ready_for_freeze_ids": [
       "general:std-general-03",
+      "general:std-general-07",
       "general:std-general-09",
       "general:std-general-10",
       "general:std-general-12",
@@ -48,6 +49,7 @@
       "mode:eight-player:terminal-victory",
       "skill:std-general-03:刚烈",
       "skill:std-general-07:倾国",
+      "skill:std-general-07:洛神",
       "skill:std-general-09:武圣",
       "skill:std-general-10:咆哮",
       "skill:std-general-12:龙胆",
@@ -72,16 +74,16 @@
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 103,
-      "evidence:no_independent_oracle": 103,
-      "implementation_incomplete": 3,
-      "production:missing": 41,
+      "evidence:no_full_duty_tests": 101,
+      "evidence:no_independent_oracle": 101,
+      "implementation_incomplete": 2,
+      "production:missing": 40,
       "production:not_audited": 43,
-      "production:partial": 19,
+      "production:partial": 18,
       "source:ambiguous": 2,
-      "source:not_reviewed": 84,
+      "source:not_reviewed": 83,
       "source:partial": 14,
-      "spec_incomplete": 100
+      "spec_incomplete": 99
     }
   },
   "by_kind": {
@@ -100,9 +102,9 @@
     "general": {
       "total": 25,
       "readiness": {
-        "blocked_implementation": 3,
+        "blocked_implementation": 2,
         "blocked_source": 14,
-        "ready_for_freeze": 8
+        "ready_for_freeze": 9
       }
     },
     "mode": {
@@ -121,8 +123,8 @@
     "skill": {
       "total": 40,
       "readiness": {
-        "blocked_source": 28,
-        "ready_for_freeze": 12
+        "blocked_source": 27,
+        "ready_for_freeze": 13
       }
     },
     "timing": {
@@ -190,12 +192,13 @@
       ],
       "total": 25,
       "readiness": {
-        "blocked_implementation": 3,
+        "blocked_implementation": 2,
         "blocked_source": 14,
-        "ready_for_freeze": 8
+        "ready_for_freeze": 9
       },
       "ready_obligations": [
         "general:std-general-03",
+        "general:std-general-07",
         "general:std-general-09",
         "general:std-general-10",
         "general:std-general-12",
@@ -215,12 +218,13 @@
       ],
       "total": 40,
       "readiness": {
-        "blocked_source": 28,
-        "ready_for_freeze": 12
+        "blocked_source": 27,
+        "ready_for_freeze": 13
       },
       "ready_obligations": [
         "skill:std-general-03:刚烈",
         "skill:std-general-07:倾国",
+        "skill:std-general-07:洛神",
         "skill:std-general-09:武圣",
         "skill:std-general-10:咆哮",
         "skill:std-general-12:龙胆",
@@ -3530,9 +3534,9 @@
         "binding": {
           "production_sources": {
             "generals/xia_hou_dun.py": "ae2b6bb58b76cba76160bdbaa12ce7cff5bc2336caae88766aea1fd3c979daf4",
-            "src/sgs/rules/domain/actions.py": "ac25ca6a5579458f9e2ab91445fe9b385eccda7c6a8f48628be54070b695462b",
-            "src/sgs/rules/domain/context.py": "e9067c0a97aa411ccb415ae82c68de0140b017d8e60e161e1b1a4521e23da8a4",
-            "src/sgs/rules/domain/interpreter.py": "715a8d8aa04a788c56336a234a24dbf48e393a71277c8314131472cbcc3054a2",
+            "src/sgs/rules/domain/actions.py": "d5ef780205add6a83e0f90ac4cbfd600f0e903cb1de86b0539276c687a43e508",
+            "src/sgs/rules/domain/context.py": "de1a1b11be73c083940a80fb22c3be7ba22e88b3d85ded434168d828f53e8a06",
+            "src/sgs/rules/domain/interpreter.py": "df25b16d91729997906db1780489a3d4bb8b895773b93a9c931e0ffa0e33b97a",
             "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
             "src/sgs/rules/standard_military/basic.py": "92652c21774312cc72e7f36b847bbd3f7d551028a0e444c66c6577800082a523"
           },
@@ -3915,40 +3919,41 @@
         ],
         "exceptions": [],
         "notes": [
-          "The source metadata is confirmed and 倾国 has complete production evidence. 洛神 is still missing, so the general-definition obligation remains blocked by implementation."
+          "The source metadata is confirmed and both 倾国 and 洛神 have complete production evidence in the selected standard/標 definition."
         ],
         "blockers": []
       },
       "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "generals.zhen_ji:ZhenJi",
           "generals.zhen_ji:ZhenJi.compile",
-          "generals.zhen_ji:QINGGUO"
+          "generals.zhen_ji:QINGGUO",
+          "generals.zhen_ji:LUOSHEN"
         ],
-        "remaining": [
-          "Declare and implement 洛神 on the standard/標 Zhen Ji definition with judgment/obtain/repeat evidence before freezing the general definition."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_luoshen_evidence.py::test_luoshen_definition_and_skill_bindings_match_source",
+          "tests/test_s0_reference_luoshen_evidence.py::test_luoshen_full_duty_black_obtain_repeat_stop_and_red_discard_match_source_oracle",
+          "tests/test_s0_reference_luoshen_evidence.py::test_luoshen_scope_requires_owner_prepare_phase_survival_and_grant",
+          "tests/test_s0_reference_luoshen_evidence.py::test_luoshen_oracle_rejects_counterfactual_mutations"
+        ],
+        "oracle": "Independent package compilation checks the selected standard/標 Zhen Ji identity: name 甄姬, Wei faction, maximum health 3, ordered skill IDs standard.qingguo and standard.luoshen, exact metadata, no locked tag, and complete behavior for both declared skills. Counterfactual package metadata mutations are rejected separately.",
         "binding": {
           "production_sources": {
-            "generals/zhen_ji.py": "6ffffa6879f36c6493713852f7d0accb2eb908e3bcab2682303e413f373cf86b"
+            "generals/zhen_ji.py": "bae4f4158dc382529c2b7399be7809d8467deef992e6df2157e0a3b269f4cdb7"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_s0_reference_luoshen_evidence.py": "16306fc9de82ceafa5995607e444bc60859110fbca1522a7a21298f86082bf3f"
+          }
         }
       },
-      "readiness": "blocked_implementation",
-      "blockers": [
-        "production:partial",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle",
-        "implementation_incomplete"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "skill:std-general-07:倾国",
@@ -4008,7 +4013,7 @@
         "oracle": "A test-local QingguoObservation oracle independently checks four real production scenarios derived from sn=124: a black hand card answering a Slash PLAY as virtual 【闪】 (evaded, logical name/PLAY/material provenance, red hand retained, material discarded, no health loss), a red hand card remaining unconverted (damage taken), a black equipment card remaining unconverted (damage taken, equipment preserved), and a formal USE request committing a black hand card as virtual 【闪】 into processing. It verifies card_committed attribution, one material, source instance, absence of synthetic invocations and clean invariants; counterfactual mutations exercise every oracle failure code.",
         "binding": {
           "production_sources": {
-            "generals/zhen_ji.py": "6ffffa6879f36c6493713852f7d0accb2eb908e3bcab2682303e413f373cf86b",
+            "generals/zhen_ji.py": "bae4f4158dc382529c2b7399be7809d8467deef992e6df2157e0a3b269f4cdb7",
             "src/sgs/rules/domain/cardplay.py": "27863299edc311caf75a18ed31ef2b5b8d620683aab826ff041b0346f48f6044",
             "src/sgs/rules/domain/cardrequest.py": "e54b2e1f4b6cec272152d154f58e58b411421b1fe275bed4ccd6e510cdb17880",
             "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
@@ -4042,40 +4047,61 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【甄姬】——薄幸的美人（標）洛神",
+        "conditions": [
+          "Only the owner of the concrete 洛神 grant, while alive and at the start of their own prepare phase, receives one optional activation opportunity. Declining ends the clause without a judgment or repeat decision.",
+          "On an accepted activation, reveal the top card of the draw pile as a judgment. A spade or club result is obtained by the owner as the same physical card, after which the owner may choose to continue the judgment loop or stop with the obtained card retained in hand.",
+          "A heart or diamond result ends the loop and places the physical judgment card into the discard pile. The repeat choice is an internal step of the accepted invocation, not a second invocation or a fresh usage decision; no judgment is made when activation is declined.",
+          "The judgment card remains in public processing until the black result is obtained or the red result is discarded. New nested effects may kill the owner during judgment; the pending judgment card must then be closed to discard without resuming an obtain/repeat decision, and terminal control must prevent any later domain operation.",
+          "The skill declaration carries no LOCKED tag because the optional activation and the internal repeat choice are declared by the capability and rule flow, not inferred from tag metadata."
+        ],
         "exceptions": [],
         "notes": [
-          "The complete selected-baseline skill text, version label, applicability and interaction clauses have not been independently frozen."
+          "This evidence covers the standard/標 printed 洛神 entry at sn=124; other editions and variants are not merged into this obligation."
         ],
         "blockers": []
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete formal production implementation and full-duty evidence cover this reference skill; fixture or SDK examples do not count."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.zhen_ji:ZhenJi.luoshen",
+          "generals.zhen_ji:LUOSHEN",
+          "sgs.rules.domain.actions:Judge",
+          "sgs.rules.domain.actions:ObtainPublicCard",
+          "sgs.rules.domain.actions:DiscardProcessingCard",
+          "sgs.rules.domain.judgment:perform_judgment_result",
+          "sgs.rules.domain.skill:SkillContext.judge",
+          "sgs.rules.domain.player:BoundPlayer.discard_processing_card"
+        ],
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_luoshen_evidence.py::test_luoshen_full_duty_black_obtain_repeat_stop_and_red_discard_match_source_oracle",
+          "tests/test_s0_reference_luoshen_evidence.py::test_luoshen_scope_requires_owner_prepare_phase_survival_and_grant",
+          "tests/test_s0_reference_luoshen_evidence.py::test_luoshen_nested_death_closes_judgment_card_without_obtain_or_repeat",
+          "tests/test_s0_reference_luoshen_evidence.py::test_luoshen_oracle_rejects_counterfactual_mutations",
+          "tests/test_s0_reference_luoshen_evidence.py::test_luoshen_definition_and_skill_bindings_match_source"
+        ],
+        "oracle": "A test-local LuoshenObservation oracle independently checks real production execution derived from sn=124 across four deck/choice scenarios: black-black-red with obtained spades and red discard, black-then-stop with the obtained card retained and the next deck card untouched, declined activation with no judgment, and red-first ending after one judgment. It checks one invocation lifecycle, internal decision contexts, judgment attribution and suits, physical black-card possession, red discard, pending processing closure, and state invariants; counterfactual mutations exercise every oracle failure code. Separate scope and definition checks reject wrong phases, missing grants, dead owners, wrong metadata/tags, and missing skills.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/zhen_ji.py": "bae4f4158dc382529c2b7399be7809d8467deef992e6df2157e0a3b269f4cdb7",
+            "src/sgs/rules/domain/actions.py": "d5ef780205add6a83e0f90ac4cbfd600f0e903cb1de86b0539276c687a43e508",
+            "src/sgs/rules/domain/judgment.py": "1f71f644328c8ebe9a8a59f486ba599731237e183125e7886db102c02b7deb3d",
+            "src/sgs/rules/domain/player.py": "9a7a6ed78128bbdd43615b033f5afcb2f220a4de97f9945f9957170746b88126",
+            "src/sgs/rules/domain/skill.py": "56ae1d75600dce06a888e78e3a27edec492defdc3490832122131463e3439873"
+          },
+          "test_sources": {
+            "tests/test_s0_reference_luoshen_evidence.py": "16306fc9de82ceafa5995607e444bc60859110fbca1522a7a21298f86082bf3f"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "general:std-general-08",
@@ -5163,7 +5189,7 @@
         "binding": {
           "production_sources": {
             "generals/sun_quan.py": "d4412a51faf721e4df33ca77a51a75843b1c453653781460545ff07fbdb04f91",
-            "src/sgs/rules/domain/actions.py": "ac25ca6a5579458f9e2ab91445fe9b385eccda7c6a8f48628be54070b695462b",
+            "src/sgs/rules/domain/actions.py": "d5ef780205add6a83e0f90ac4cbfd600f0e903cb1de86b0539276c687a43e508",
             "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
             "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
           },
@@ -5535,7 +5561,7 @@
         "binding": {
           "production_sources": {
             "generals/huang_gai.py": "d9b0ce1925a019478e1f1e41ec8fe3cd6dd8cc2e52e1a554ded74106374992b1",
-            "src/sgs/rules/domain/actions.py": "ac25ca6a5579458f9e2ab91445fe9b385eccda7c6a8f48628be54070b695462b",
+            "src/sgs/rules/domain/actions.py": "d5ef780205add6a83e0f90ac4cbfd600f0e903cb1de86b0539276c687a43e508",
             "src/sgs/rules/domain/dying.py": "334b764166a22f060e178874f31c8ecf512d695ece9fb4feb5f38108d58866fb",
             "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
             "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
@@ -5745,9 +5771,9 @@
         "binding": {
           "production_sources": {
             "generals/zhou_yu.py": "b9280e766fc244aee7be507728bccd144947f6a968672808ccb773724e4c1113",
-            "src/sgs/rules/domain/actions.py": "ac25ca6a5579458f9e2ab91445fe9b385eccda7c6a8f48628be54070b695462b",
-            "src/sgs/rules/domain/interpreter.py": "715a8d8aa04a788c56336a234a24dbf48e393a71277c8314131472cbcc3054a2",
-            "src/sgs/rules/domain/player.py": "e8ce58fafbfd8a2bb22724c773d2610224d8f0a318f0d79fb61f1bd8cf9f2516",
+            "src/sgs/rules/domain/actions.py": "d5ef780205add6a83e0f90ac4cbfd600f0e903cb1de86b0539276c687a43e508",
+            "src/sgs/rules/domain/interpreter.py": "df25b16d91729997906db1780489a3d4bb8b895773b93a9c931e0ffa0e33b97a",
+            "src/sgs/rules/domain/player.py": "9a7a6ed78128bbdd43615b033f5afcb2f220a4de97f9945f9957170746b88126",
             "src/sgs/rules/domain/reveal.py": "aa57d7162f1c4dd13dca6e4ae23499a6cb616b15ee7932d07b18adc364b83741",
             "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
             "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
@@ -6696,7 +6722,7 @@
         "binding": {
           "production_sources": {
             "generals/diao_chan.py": "fdaa58b48c42bf72e428aa652738893faa1f7f83d619e582da8adf4315f54c10",
-            "src/sgs/rules/domain/actions.py": "ac25ca6a5579458f9e2ab91445fe9b385eccda7c6a8f48628be54070b695462b",
+            "src/sgs/rules/domain/actions.py": "d5ef780205add6a83e0f90ac4cbfd600f0e903cb1de86b0539276c687a43e508",
             "src/sgs/rules/sdk/general.py": "160645969b2a30b7af7bd96707142d25161ac094147c437b888730f348a1bad1",
             "src/sgs/rules/standard_military/loop.py": "3ca8695c06916d8bf2767bdbc5b7900e13dab01edfed9a1677d6301f9ae08d46"
           },
@@ -7276,7 +7302,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/judgment.py": "d941e5803a3e50fffe5fa2894e970ad020e944d9d22825e9a56096c599870409",
+            "src/sgs/rules/domain/judgment.py": "1f71f644328c8ebe9a8a59f486ba599731237e183125e7886db102c02b7deb3d",
             "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0"
           },
@@ -7396,9 +7422,9 @@
         "oracle": "Test-local source formula for rated draw count (SET 0 override, additive sum with floor 0) checked through the real query and draw phase, plus independent conservation/order/shuffle/GameDraw event oracles for refill and repeated-supply boundaries; counterfactual mutations reject generic-priority leakage, negative counts, missing refills, combined shuffles, partial moves and invented winners.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/actions.py": "ac25ca6a5579458f9e2ab91445fe9b385eccda7c6a8f48628be54070b695462b",
+            "src/sgs/rules/domain/actions.py": "d5ef780205add6a83e0f90ac4cbfd600f0e903cb1de86b0539276c687a43e508",
             "src/sgs/rules/domain/deck.py": "07c86368963fce65e20c0422aa8b2c4a80c3083560269fb6355e5c0fbfe487a6",
-            "src/sgs/rules/domain/judgment.py": "d941e5803a3e50fffe5fa2894e970ad020e944d9d22825e9a56096c599870409",
+            "src/sgs/rules/domain/judgment.py": "1f71f644328c8ebe9a8a59f486ba599731237e183125e7886db102c02b7deb3d",
             "src/sgs/rules/outcome.py": "1c0f946831d328dbaa58e71af0712bf4f0e1a99e1715faa882b09a259d49157b",
             "src/sgs/rules/standard_military/capabilities.py": "cc99e28aa495d4fab7f1a1e1217d7e67789f86d6751a681d77c22ae659604ae1",
             "src/sgs/rules/standard_military/identity.py": "40fc01987a64b46700fd8bfa7e707690a5b9903064efa7bf73bbf5b92e3433c1",
@@ -7891,7 +7917,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/context.py": "e9067c0a97aa411ccb415ae82c68de0140b017d8e60e161e1b1a4521e23da8a4",
+            "src/sgs/rules/domain/context.py": "de1a1b11be73c083940a80fb22c3be7ba22e88b3d85ded434168d828f53e8a06",
             "src/sgs/rules/domain/damage.py": "f7d12391fe9e1deb96fd52e64b9a35a3f8d31fdc0c3a8fcbb983020fa48ffd31",
             "src/sgs/rules/standard_military/capabilities.py": "cc99e28aa495d4fab7f1a1e1217d7e67789f86d6751a681d77c22ae659604ae1"
           },
@@ -8137,7 +8163,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/dying.py": "334b764166a22f060e178874f31c8ecf512d695ece9fb4feb5f38108d58866fb",
-            "src/sgs/rules/domain/interpreter.py": "715a8d8aa04a788c56336a234a24dbf48e393a71277c8314131472cbcc3054a2",
+            "src/sgs/rules/domain/interpreter.py": "df25b16d91729997906db1780489a3d4bb8b895773b93a9c931e0ffa0e33b97a",
             "src/sgs/rules/standard_military/identity.py": "40fc01987a64b46700fd8bfa7e707690a5b9903064efa7bf73bbf5b92e3433c1"
           },
           "test_sources": {}
@@ -8315,7 +8341,7 @@
         "oracle": "Independent test-local derivation from seats, current-turn anchor, trigger-time chain membership, observed damage-window order, damage values and causal fields (source/nature/card/skill/source_effect). It never calls production chain helpers. It covers eligibility changes in the before-window, lethal primary deduction, captured and late-added participants, pre-deduction marks, nonrecursive actual-reduction propagation, unchanged source attribution after nonterminal source death, fixed captured-target resolution after a later mark loss, and normal/prevented non-propagation; counterfactual observations reject each inverted ordering, stale mark, overkill value, lost causal identity, aborted follow-up, early propagation and spurious trigger.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/context.py": "e9067c0a97aa411ccb415ae82c68de0140b017d8e60e161e1b1a4521e23da8a4",
+            "src/sgs/rules/domain/context.py": "de1a1b11be73c083940a80fb22c3be7ba22e88b3d85ded434168d828f53e8a06",
             "src/sgs/rules/domain/damage.py": "f7d12391fe9e1deb96fd52e64b9a35a3f8d31fdc0c3a8fcbb983020fa48ffd31",
             "src/sgs/rules/standard_military/play.py": "29ccde6d7a4bbbfd9cacea11689ea264de4dd2f6c09e3c805713b56f455d8f4b"
           },

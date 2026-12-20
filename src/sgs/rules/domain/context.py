@@ -551,11 +551,21 @@ class RuleContext:
         return UseCardEffect(request, None, _origin=self._engine._effect_origin)
 
     def judge(
-        self, player: PlayerId, *, reason: str, source_skill: SkillId | None = None
+        self,
+        player: PlayerId,
+        *,
+        reason: str,
+        source_skill: SkillId | None = None,
+        discard_result: bool = True,
     ) -> BoundAction[Card]:
         from .actions import Judge
 
-        return Judge(player=player, reason=reason, source_skill=source_skill).bind(self)
+        return Judge(
+            player=player,
+            reason=reason,
+            source_skill=source_skill,
+            discard_result=discard_result,
+        ).bind(self)
 
     async def reveal_hand_card(
         self,

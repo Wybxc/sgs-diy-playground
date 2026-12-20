@@ -364,7 +364,7 @@ class BoundPlayer:
         from_zone: PublicSourceZone | None = None,
         message: str = "获得牌",
     ) -> BoundAction[tuple[CardId, ...]]:
-        """Lazily obtain one face-up equipment/judge/discard card into this hand."""
+        """Lazily obtain one face-up equipment/judge/discard/processing card."""
 
         from .actions import ObtainPublicCard, PublicSourceZone
 
@@ -628,10 +628,29 @@ class BoundPlayer:
         )
         return context.use_card(request)
 
-    def judge(self, *, reason: str = "判定") -> BoundAction[Card]:
+    def judge(self, *, reason: str = "判定", discard_result: bool = True) -> BoundAction[Card]:
         """Return a lazy judgment action attributed to this invocation."""
 
-        return self._action_context().judge(self.id, reason=reason)
+        return self._action_context().judge(
+            self.id,
+            reason=reason,
+            discard_result=discard_result,
+        )
+
+    def discard_processing_card(
+        self, card: CardId, *, message: str = "将处理区的牌置入弃牌堆"
+    ) -> BoundAction[CardId]:
+        """Lazily discard one public card still in the processing zone."""
+
+        from .actions import DiscardProcessingCard
+
+        context = self._action_context()
+        return DiscardProcessingCard(
+            actor=self.id,
+            card=card,
+            reason=message,
+            source_skill=self.skill,
+        ).bind(context)
 
     async def confirm(
         self,

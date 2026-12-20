@@ -158,6 +158,7 @@ class PublicSourceZone(StrEnum):
     EQUIPMENT = "equipment"
     JUDGE = "judge"
     DISCARD = "discard"
+    PROCESSING = "processing"
 
 
 @dataclass(frozen=True, slots=True)
@@ -175,11 +176,17 @@ class ObtainPublicCard(Action[tuple[CardId, ...]]):
         if not isinstance(self.source_zone, PublicSourceZone):
             msg = f"unknown public source zone {self.source_zone!r}"
             raise ValueError(msg)
-        if self.source_zone is not PublicSourceZone.DISCARD and self.source_owner is None:
+        if (
+            self.source_zone in {PublicSourceZone.EQUIPMENT, PublicSourceZone.JUDGE}
+            and self.source_owner is None
+        ):
             msg = f"{self.source_zone.value} source needs an owner"
             raise ValueError(msg)
-        if self.source_zone is PublicSourceZone.DISCARD and self.source_owner is not None:
-            msg = "discard source must not name an owner"
+        if (
+            self.source_zone in {PublicSourceZone.DISCARD, PublicSourceZone.PROCESSING}
+            and self.source_owner is not None
+        ):
+            msg = f"{self.source_zone.value} source must not name an owner"
             raise ValueError(msg)
         if not isinstance(self.reason, str) or not self.reason.strip():
             msg = "obtain card needs a non-empty reason"
@@ -732,11 +739,22 @@ class DrawCards(Action[tuple[CardId, ...]]):
 
 @dataclass(frozen=True, slots=True)
 class Judge(Action["Card"]):
-    """Reveal a judgment card, publish its public fact, then discard it."""
+    """Reveal a judgment card and publish its public fact.
+
+    By default the card settles to discard after the judgment window. With
+    ``discard_result=False`` the caller retains responsibility for moving the
+    still-public judgment card from processing after deciding whether to claim
+    or otherwise use it.
+    """
 
     player: PlayerId
     reason: str
     source_skill: SkillId | None = None
+    discard_result: bool = True
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.discard_result, bool):
+            raise ValueError("judge discard_result must be a bool")
 
     def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
         if self.source_skill is not None:
@@ -751,13 +769,13 @@ class Judge(Action["Card"]):
 
     def describe(self, ctx: RuleContext | None = None) -> ActionView:
         skill = self._effective_skill(ctx)
-        return ActionView(
-            "judge",
-            (
-                ("player", int(self.player)),
-                ("source_skill", None if skill is None else str(skill)),
-            ),
-        )
+        parameters: list[tuple[str, object]] = [
+            ("player", int(self.player)),
+            ("source_skill", None if skill is None else str(skill)),
+        ]
+        if not self.discard_result:
+            parameters.append(("discard_result", False))
+        return ActionView("judge", tuple(parameters))
 
     async def _execute(self, ctx: RuleContext) -> Card:
         from .judgment import perform_judgment
@@ -769,7 +787,65 @@ class Judge(Action["Card"]):
             self.player,
             reason=self.reason,
             source_skill=self._effective_skill(ctx),
+            discard_result=self.discard_result,
         )
+
+
+@dataclass(frozen=True, slots=True)
+class DiscardProcessingCard(Action[CardId]):
+    """Move one currently public processing-zone card to discard."""
+
+    actor: PlayerId | None
+    card: CardId
+    reason: str
+    source_skill: SkillId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("discard_processing_card needs a non-empty reason")
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        state = ctx._engine.state
+        if self.actor is not None and self.actor not in state.players:
+            msg = f"unknown actor {self.actor!r} for processing-card discard"
+            raise RuleViolation(msg)
+        if (
+            isinstance(self.card, bool)
+            or not isinstance(self.card, int)
+            or self.card not in state.cards
+        ):
+            msg = f"unknown card {self.card!r}"
+            raise RuleViolation(msg)
+        if self.card not in state.cards_in(ZoneRef(ZoneKind.PROCESSING)):
+            msg = "card is no longer in the public processing zone"
+            raise RuleViolation(msg)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "discard_processing_card",
+            (
+                ("actor", None if self.actor is None else int(self.actor)),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> CardId:
+        self._is_available(ctx)
+        await ctx._engine.move_cards(
+            (self.card,),
+            ZoneRef(ZoneKind.DISCARD),
+            reason=self.reason,
+            actor=self.actor,
+            source_skill=self._effective_skill(ctx),
+            placement="append",
+        )
+        return self.card
 
 
 def _validate_selected_discard(
@@ -875,6 +951,7 @@ __all__ = [
     "ChangeMaxHealth",
     "DealDamage",
     "DiscardHandCards",
+    "DiscardProcessingCard",
     "DiscardSelectedCards",
     "DrawCards",
     "Judge",

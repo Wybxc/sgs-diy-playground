@@ -33,6 +33,7 @@ async def perform_judgment_result(
     *,
     reason: str,
     source_skill: SkillId | None = None,
+    discard_result: bool = True,
 ) -> JudgmentResult:
     """Run the judgment operation and distinguish refill closure from reveal."""
 
@@ -77,14 +78,15 @@ async def perform_judgment_result(
                 "heart": card.suit == "heart",
             },
         )
-        await engine.move_cards(
-            (card_id,),
-            DISCARD,
-            reason="判定牌进入弃牌堆",
-            actor=None,
-            source_skill=source_skill,
-            placement="append",
-        )
+        if discard_result and state.location_of(card_id) == PROCESSING:
+            await engine.move_cards(
+                (card_id,),
+                DISCARD,
+                reason="判定牌进入弃牌堆",
+                actor=None,
+                source_skill=source_skill,
+                placement="append",
+            )
         return JudgmentResult(card, True)
 
 
@@ -94,6 +96,7 @@ async def perform_judgment(
     *,
     reason: str,
     source_skill: SkillId | None = None,
+    discard_result: bool = True,
 ) -> Card:
     """Reveal the top card as a judgment, announce it, then discard it."""
 
@@ -102,6 +105,7 @@ async def perform_judgment(
         player,
         reason=reason,
         source_skill=source_skill,
+        discard_result=discard_result,
     )
     if result.card is None:
         msg = "judgment ended before a card could be determined"
