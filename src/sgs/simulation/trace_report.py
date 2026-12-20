@@ -482,6 +482,45 @@ def _state_totals(
     return health_delta, max_delta, deaths, role_changes
 
 
+def _funnel_rate(
+    values: Mapping[str, int],
+    modes: Mapping[str, int],
+    numerator_name: str,
+    denominator_name: str,
+    *,
+    mode_requirement: str | None = None,
+) -> dict[str, Any]:
+    numerator = values.get(numerator_name, 0)
+    denominator = values.get(denominator_name, 0)
+    single_mode = next(iter(modes)) if len(modes) == 1 else None
+    unavailable_reason: str | None = None
+    if not modes:
+        unavailable_reason = "skill_observations_unavailable"
+    elif mode_requirement is not None and single_mode != mode_requirement:
+        unavailable_reason = (
+            "mixed_skill_modes" if len(modes) > 1 else f"requires_uniform_{mode_requirement}_mode"
+        )
+    elif denominator <= 0:
+        unavailable_reason = f"zero_{denominator_name}"
+    return {
+        "numerator": numerator_name,
+        "denominator": denominator_name,
+        "numerator_value": numerator,
+        "denominator_value": denominator,
+        "value": None if unavailable_reason is not None else numerator / denominator,
+        "unavailable_reason": unavailable_reason,
+    }
+
+
+def _format_funnel_rate(item: Mapping[str, Any]) -> str:
+    if item["value"] is None:
+        return f"不可用（{item['unavailable_reason']}）"
+    return (
+        f"{item['numerator_value']}/{item['denominator_value']}"
+        f"={item['value']:.3f}（{item['numerator']}/{item['denominator']}）"
+    )
+
+
 def _aggregate_skill_metrics(
     documents: Sequence[TraceDocument],
     diagnostics: Mapping[str, TraceDiagnostic],
@@ -522,6 +561,7 @@ def _aggregate_skill_metrics(
                 "virtual_card_commits": skill_diag.virtual_card_commits,
                 "committed": skill_diag.committed,
                 "declined": skill_diag.declined,
+                "started": skill_diag.started,
                 "completed": skill_diag.completed,
                 "failed": skill_diag.failed,
                 "decision_rejections": skill_diag.decision_rejections,
@@ -577,6 +617,7 @@ def _aggregate_skill_metrics(
                     "virtual_card_commits",
                     "committed",
                     "declined",
+                    "started",
                     "completed",
                     "failed",
                     "decision_rejections",
@@ -586,6 +627,35 @@ def _aggregate_skill_metrics(
                 "applied": funnel_values.get("rule_effects_applied", 0),
                 "revoked": funnel_values.get("rule_effects_revoked", 0),
                 "active_at_end": funnel_values.get("rule_effects_active_at_end", 0),
+            },
+            "funnel_rates": {
+                "definition": (
+                    "descriptive trace-count ratios with explicit numerators and denominators; "
+                    "not causal effect estimates or design judgments"
+                ),
+                "trigger_decision_commit": _funnel_rate(
+                    funnel_values,
+                    modes,
+                    "committed",
+                    "opportunities",
+                    mode_requirement="trigger",
+                ),
+                "trigger_decision_decline": _funnel_rate(
+                    funnel_values,
+                    modes,
+                    "declined",
+                    "opportunities",
+                    mode_requirement="trigger",
+                ),
+                "active_offer_selection": _funnel_rate(
+                    funnel_values,
+                    modes,
+                    "committed",
+                    "offer_decisions",
+                    mode_requirement="active",
+                ),
+                "handler_completion": _funnel_rate(funnel_values, modes, "completed", "started"),
+                "handler_failure": _funnel_rate(funnel_values, modes, "failed", "started"),
             },
             "direct_effects": dict(sorted(effects.items())),
             "missing_observations": dict(sorted(missing.items())),
@@ -1648,6 +1718,8 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
         lines.append("- 未发现技能记录。")
     for skill, data in report["skills"].items():
         funnel = data["funnel"]
+        rates = data["funnel_rates"]
+
         lines.extend(
             [
                 f"### `{skill}`",
@@ -1661,6 +1733,11 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
                 f"- committed/completed/failed/declined："
                 f"{funnel['committed']['value']}/{funnel['completed']['value']}/"
                 f"{funnel['failed']['value']}/{funnel['declined']['value']}",
+                "- 派生比率（描述性，非因果）：触发提交 "
+                f"{_format_funnel_rate(rates['trigger_decision_commit'])}；主动技被选 "
+                f"{_format_funnel_rate(rates['active_offer_selection'])}；处理完成 "
+                f"{_format_funnel_rate(rates['handler_completion'])}；处理失败 "
+                f"{_format_funnel_rate(rates['handler_failure'])}",
                 f"- 直接效果：{data['direct_effects']}；规则效果：{data['rule_effects']}",
                 f"- 缺失观测：{data['missing_observations'] or '无'}",
                 "",

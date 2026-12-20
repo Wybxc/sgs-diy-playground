@@ -12,8 +12,15 @@ import pytest
 from generals.sun_quan import ZHIHENG, SunQuan
 from sgs.contracts.action import CommitCardActionView, MaterialView
 from sgs.contracts.choice import ChoiceView, OptionView, Selection, pick
-from sgs.contracts.ids import DecisionId, EventId, PlayerId
-from sgs.contracts.trace import DecisionRecord, EventRecord, ResolutionRecord, TraceDocument
+from sgs.contracts.ids import DecisionId, EventId, InvocationId, PlayerId, SkillId
+from sgs.contracts.trace import (
+    DecisionRecord,
+    EventRecord,
+    InvocationRecord,
+    InvocationStatus,
+    ResolutionRecord,
+    TraceDocument,
+)
 from sgs.rules.identity import Role
 from sgs.rules.sdk import ContentBundle, ContentRegistry, ExtensionPackage
 from sgs.simulation.development_cli import main
@@ -595,6 +602,19 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
     assert skill["mode_observations"] == {"active": 2}
     assert skill["funnel"]["opportunities"]["observed_runs"] == 2
     assert skill["funnel"]["offer_decisions"]["value"] >= skill["funnel"]["committed"]["value"]
+    rates = skill["funnel_rates"]
+    assert rates["active_offer_selection"]["numerator"] == "committed"
+    assert rates["active_offer_selection"]["denominator"] == "offer_decisions"
+    assert rates["active_offer_selection"]["value"] == pytest.approx(
+        skill["funnel"]["committed"]["value"] / skill["funnel"]["offer_decisions"]["value"]
+    )
+    assert rates["handler_completion"]["value"] == pytest.approx(
+        skill["funnel"]["completed"]["value"] / skill["funnel"]["started"]["value"]
+    )
+    assert rates["trigger_decision_commit"]["value"] is None
+    assert rates["trigger_decision_commit"]["unavailable_reason"] == (
+        "requires_uniform_trigger_mode"
+    )
     expected_moves = sum(
         1
         for document in documents
@@ -658,6 +678,7 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
     assert "身份与座次胜率" in markdown
     assert "预算与截断诊断" in markdown
     assert "技能漏斗" in markdown
+    assert "派生比率" in markdown
     assert "资源流与生存代理" in markdown
     assert "目标选择、响应与嘲讽代理" in markdown
     assert "决策参与与拒绝定位" in markdown
@@ -667,6 +688,69 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
     assert "单位 events" in markdown
     assert "证据" in markdown
     assert json.loads(json.dumps(report, ensure_ascii=False)) == report
+
+
+def test_trace_report_binds_trigger_funnel_rates_to_explicit_denominators() -> None:
+    skill = "test.trace-report.trigger"
+
+    def invocation(
+        seq: int,
+        invocation_id: int,
+        status: InvocationStatus,
+    ) -> InvocationRecord:
+        return InvocationRecord(
+            seq=seq,
+            invocation_id=InvocationId(invocation_id),
+            skill=SkillId(skill),
+            owner=PlayerId(2),
+            instance=1,
+            status=status,
+        )
+
+    document = _minimal_document(
+        "trigger-funnel-rates",
+        12,
+        "development-terminal",
+        winners=[1, 2, 3],
+        alive=[1, 2, 3],
+        records=(
+            invocation(1, 1, "opportunity"),
+            invocation(2, 1, "started"),
+            invocation(3, 1, "committed"),
+            invocation(4, 1, "completed"),
+            invocation(5, 2, "opportunity"),
+            invocation(6, 2, "started"),
+            invocation(7, 2, "declined"),
+            invocation(8, 2, "completed"),
+            invocation(9, 3, "opportunity"),
+            invocation(10, 3, "started"),
+            invocation(11, 3, "failed"),
+        ),
+    )
+
+    report = analyze_traces((document,), expected_skills={skill: "trigger"})
+    data = report["skills"][skill]
+    rates = data["funnel_rates"]
+
+    assert data["funnel"]["opportunities"] == {"value": 3, "observed_runs": 1}
+    assert rates["trigger_decision_commit"] == {
+        "numerator": "committed",
+        "denominator": "opportunities",
+        "numerator_value": 1,
+        "denominator_value": 3,
+        "value": pytest.approx(1 / 3),
+        "unavailable_reason": None,
+    }
+    assert rates["trigger_decision_decline"]["value"] == pytest.approx(1 / 3)
+    assert rates["active_offer_selection"]["value"] is None
+    assert rates["active_offer_selection"]["unavailable_reason"] == ("requires_uniform_active_mode")
+    assert rates["handler_completion"]["numerator_value"] == 2
+    assert rates["handler_completion"]["denominator_value"] == 3
+    assert rates["handler_completion"]["value"] == pytest.approx(2 / 3)
+    assert rates["handler_failure"]["value"] == pytest.approx(1 / 3)
+    markdown = render_trace_report_markdown(report)
+    assert "触发提交 1/3=0.333（committed/opportunities）" in markdown
+    assert "处理完成 2/3=0.667（completed/started）" in markdown
 
 
 def test_cli_analyze_writes_reports_from_saved_traces_without_resimulation(

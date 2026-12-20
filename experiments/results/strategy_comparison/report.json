@@ -1187,6 +1187,10 @@
                 "value": 4,
                 "observed_runs": 8
               },
+              "started": {
+                "value": 11,
+                "observed_runs": 8
+              },
               "completed": {
                 "value": 11,
                 "observed_runs": 8
@@ -1204,6 +1208,49 @@
               "applied": 49,
               "revoked": 48,
               "active_at_end": 1
+            },
+            "funnel_rates": {
+              "definition": "descriptive trace-count ratios with explicit numerators and denominators; not causal effect estimates or design judgments",
+              "trigger_decision_commit": {
+                "numerator": "committed",
+                "denominator": "opportunities",
+                "numerator_value": 7,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "trigger_decision_decline": {
+                "numerator": "declined",
+                "denominator": "opportunities",
+                "numerator_value": 4,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "active_offer_selection": {
+                "numerator": "committed",
+                "denominator": "offer_decisions",
+                "numerator_value": 7,
+                "denominator_value": 81,
+                "value": null,
+                "unavailable_reason": "requires_uniform_active_mode"
+              },
+              "handler_completion": {
+                "numerator": "completed",
+                "denominator": "started",
+                "numerator_value": 11,
+                "denominator_value": 11,
+                "value": 1.0,
+                "unavailable_reason": null
+              },
+              "handler_failure": {
+                "numerator": "failed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 11,
+                "value": 0.0,
+                "unavailable_reason": null
+              }
             },
             "direct_effects": {
               "cards_drawn": 0,
@@ -5654,6 +5701,10 @@
                 "value": 0,
                 "observed_runs": 8
               },
+              "started": {
+                "value": 0,
+                "observed_runs": 8
+              },
               "completed": {
                 "value": 0,
                 "observed_runs": 8
@@ -5671,6 +5722,49 @@
               "applied": 98,
               "revoked": 94,
               "active_at_end": 4
+            },
+            "funnel_rates": {
+              "definition": "descriptive trace-count ratios with explicit numerators and denominators; not causal effect estimates or design judgments",
+              "trigger_decision_commit": {
+                "numerator": "committed",
+                "denominator": "opportunities",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "trigger_decision_decline": {
+                "numerator": "declined",
+                "denominator": "opportunities",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "active_offer_selection": {
+                "numerator": "committed",
+                "denominator": "offer_decisions",
+                "numerator_value": 0,
+                "denominator_value": 101,
+                "value": null,
+                "unavailable_reason": "requires_uniform_active_mode"
+              },
+              "handler_completion": {
+                "numerator": "completed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "zero_started"
+              },
+              "handler_failure": {
+                "numerator": "failed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "zero_started"
+              }
             },
             "direct_effects": {
               "cards_drawn": 0,
@@ -15516,6 +15610,10 @@
                 "value": 0,
                 "observed_runs": 8
               },
+              "started": {
+                "value": 0,
+                "observed_runs": 8
+              },
               "completed": {
                 "value": 0,
                 "observed_runs": 8
@@ -15533,6 +15631,49 @@
               "applied": 98,
               "revoked": 94,
               "active_at_end": 4
+            },
+            "funnel_rates": {
+              "definition": "descriptive trace-count ratios with explicit numerators and denominators; not causal effect estimates or design judgments",
+              "trigger_decision_commit": {
+                "numerator": "committed",
+                "denominator": "opportunities",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "trigger_decision_decline": {
+                "numerator": "declined",
+                "denominator": "opportunities",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "active_offer_selection": {
+                "numerator": "committed",
+                "denominator": "offer_decisions",
+                "numerator_value": 0,
+                "denominator_value": 101,
+                "value": null,
+                "unavailable_reason": "requires_uniform_active_mode"
+              },
+              "handler_completion": {
+                "numerator": "completed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "zero_started"
+              },
+              "handler_failure": {
+                "numerator": "failed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "zero_started"
+              }
             },
             "direct_effects": {
               "cards_drawn": 0,
@@ -26248,6 +26389,10 @@
                 "value": 0,
                 "observed_runs": 8
               },
+              "started": {
+                "value": 0,
+                "observed_runs": 8
+              },
               "completed": {
                 "value": 0,
                 "observed_runs": 8
@@ -26265,6 +26410,49 @@
               "applied": 101,
               "revoked": 97,
               "active_at_end": 4
+            },
+            "funnel_rates": {
+              "definition": "descriptive trace-count ratios with explicit numerators and denominators; not causal effect estimates or design judgments",
+              "trigger_decision_commit": {
+                "numerator": "committed",
+                "denominator": "opportunities",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "trigger_decision_decline": {
+                "numerator": "declined",
+                "denominator": "opportunities",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "active_offer_selection": {
+                "numerator": "committed",
+                "denominator": "offer_decisions",
+                "numerator_value": 0,
+                "denominator_value": 101,
+                "value": null,
+                "unavailable_reason": "requires_uniform_active_mode"
+              },
+              "handler_completion": {
+                "numerator": "completed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "zero_started"
+              },
+              "handler_failure": {
+                "numerator": "failed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "zero_started"
+              }
             },
             "direct_effects": {
               "cards_drawn": 0,
@@ -37633,6 +37821,10 @@
                 "value": 0,
                 "observed_runs": 8
               },
+              "started": {
+                "value": 0,
+                "observed_runs": 8
+              },
               "completed": {
                 "value": 0,
                 "observed_runs": 8
@@ -37650,6 +37842,49 @@
               "applied": 101,
               "revoked": 98,
               "active_at_end": 3
+            },
+            "funnel_rates": {
+              "definition": "descriptive trace-count ratios with explicit numerators and denominators; not causal effect estimates or design judgments",
+              "trigger_decision_commit": {
+                "numerator": "committed",
+                "denominator": "opportunities",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "trigger_decision_decline": {
+                "numerator": "declined",
+                "denominator": "opportunities",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "active_offer_selection": {
+                "numerator": "committed",
+                "denominator": "offer_decisions",
+                "numerator_value": 0,
+                "denominator_value": 101,
+                "value": null,
+                "unavailable_reason": "requires_uniform_active_mode"
+              },
+              "handler_completion": {
+                "numerator": "completed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "zero_started"
+              },
+              "handler_failure": {
+                "numerator": "failed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "zero_started"
+              }
             },
             "direct_effects": {
               "cards_drawn": 0,
@@ -47372,6 +47607,10 @@
                 "value": 0,
                 "observed_runs": 8
               },
+              "started": {
+                "value": 0,
+                "observed_runs": 8
+              },
               "completed": {
                 "value": 0,
                 "observed_runs": 8
@@ -47389,6 +47628,49 @@
               "applied": 52,
               "revoked": 45,
               "active_at_end": 7
+            },
+            "funnel_rates": {
+              "definition": "descriptive trace-count ratios with explicit numerators and denominators; not causal effect estimates or design judgments",
+              "trigger_decision_commit": {
+                "numerator": "committed",
+                "denominator": "opportunities",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "trigger_decision_decline": {
+                "numerator": "declined",
+                "denominator": "opportunities",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "active_offer_selection": {
+                "numerator": "committed",
+                "denominator": "offer_decisions",
+                "numerator_value": 0,
+                "denominator_value": 52,
+                "value": null,
+                "unavailable_reason": "requires_uniform_active_mode"
+              },
+              "handler_completion": {
+                "numerator": "completed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "zero_started"
+              },
+              "handler_failure": {
+                "numerator": "failed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "zero_started"
+              }
             },
             "direct_effects": {
               "cards_drawn": 0,
@@ -57237,6 +57519,10 @@
                 "value": 0,
                 "observed_runs": 8
               },
+              "started": {
+                "value": 0,
+                "observed_runs": 8
+              },
               "completed": {
                 "value": 0,
                 "observed_runs": 8
@@ -57254,6 +57540,49 @@
               "applied": 55,
               "revoked": 49,
               "active_at_end": 6
+            },
+            "funnel_rates": {
+              "definition": "descriptive trace-count ratios with explicit numerators and denominators; not causal effect estimates or design judgments",
+              "trigger_decision_commit": {
+                "numerator": "committed",
+                "denominator": "opportunities",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "trigger_decision_decline": {
+                "numerator": "declined",
+                "denominator": "opportunities",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "active_offer_selection": {
+                "numerator": "committed",
+                "denominator": "offer_decisions",
+                "numerator_value": 0,
+                "denominator_value": 55,
+                "value": null,
+                "unavailable_reason": "requires_uniform_active_mode"
+              },
+              "handler_completion": {
+                "numerator": "completed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "zero_started"
+              },
+              "handler_failure": {
+                "numerator": "failed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "zero_started"
+              }
             },
             "direct_effects": {
               "cards_drawn": 0,
@@ -67486,6 +67815,10 @@
                 "value": 0,
                 "observed_runs": 8
               },
+              "started": {
+                "value": 0,
+                "observed_runs": 8
+              },
               "completed": {
                 "value": 0,
                 "observed_runs": 8
@@ -67503,6 +67836,49 @@
               "applied": 52,
               "revoked": 45,
               "active_at_end": 7
+            },
+            "funnel_rates": {
+              "definition": "descriptive trace-count ratios with explicit numerators and denominators; not causal effect estimates or design judgments",
+              "trigger_decision_commit": {
+                "numerator": "committed",
+                "denominator": "opportunities",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "trigger_decision_decline": {
+                "numerator": "declined",
+                "denominator": "opportunities",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "active_offer_selection": {
+                "numerator": "committed",
+                "denominator": "offer_decisions",
+                "numerator_value": 0,
+                "denominator_value": 52,
+                "value": null,
+                "unavailable_reason": "requires_uniform_active_mode"
+              },
+              "handler_completion": {
+                "numerator": "completed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "zero_started"
+              },
+              "handler_failure": {
+                "numerator": "failed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "zero_started"
+              }
             },
             "direct_effects": {
               "cards_drawn": 0,
@@ -77600,6 +77976,10 @@
                 "value": 0,
                 "observed_runs": 8
               },
+              "started": {
+                "value": 0,
+                "observed_runs": 8
+              },
               "completed": {
                 "value": 0,
                 "observed_runs": 8
@@ -77617,6 +77997,49 @@
               "applied": 52,
               "revoked": 45,
               "active_at_end": 7
+            },
+            "funnel_rates": {
+              "definition": "descriptive trace-count ratios with explicit numerators and denominators; not causal effect estimates or design judgments",
+              "trigger_decision_commit": {
+                "numerator": "committed",
+                "denominator": "opportunities",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "trigger_decision_decline": {
+                "numerator": "declined",
+                "denominator": "opportunities",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "requires_uniform_trigger_mode"
+              },
+              "active_offer_selection": {
+                "numerator": "committed",
+                "denominator": "offer_decisions",
+                "numerator_value": 0,
+                "denominator_value": 52,
+                "value": null,
+                "unavailable_reason": "requires_uniform_active_mode"
+              },
+              "handler_completion": {
+                "numerator": "completed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "zero_started"
+              },
+              "handler_failure": {
+                "numerator": "failed",
+                "denominator": "started",
+                "numerator_value": 0,
+                "denominator_value": 0,
+                "value": null,
+                "unavailable_reason": "zero_started"
+              }
             },
             "direct_effects": {
               "cards_drawn": 0,
