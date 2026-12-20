@@ -478,6 +478,54 @@
         "A direct play-phase UseCardRequest naming ordinary 无懈可击 is rejected as having no production proactive card-use rule and leaves all cards and trace records untouched."
       ]
     },
+    "interp.mount-distance-modifiers": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110「裝備牌」「距離」及赤兔／的盧示例",
+          "claim": "Equipment cards are used at an idle timing in the play phase. Offensive and defensive mounts are distinct types. Base distance is the shortest living-seat ring distance; dead characters are excluded from that ring. A character's distance to self is zero; additive distance modifiers apply to distinct characters, sum for the directed query and clamp the result to at least one. The worked examples state that 赤兔 changes only its owner's outgoing distance, while 的卢 changes only other characters' incoming distance to its owner."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=123 坐騎條目：赤兔／大宛／紫騂進攻坐騎；的盧／絕影／爪黃飛電／驊騮防禦坐騎及兩組共用技能文字",
+          "claim": "The target equipment list places 赤兔, 大宛 and 紫骍 in the offensive-mount group and 的卢, 绝影, 爪黄飞电 and 骅骝 in the defensive-mount group. The offensive group's printed skill is that you reduce your distance to other characters by one; the defensive group's printed skill is that other characters increase their distance to you by one. The target names also appear in the selected identity deck."
+        }
+      ],
+      "exceptions": [
+        "Neighboring non-target variants and other-mode entries in the historical compilation, including 驚帆 and extra labels not present in the selected identity deck, are excluded from these seven card obligations.",
+        "This interpretation covers only the printed additive ±1 mount modifier. Set-distance effects, dynamic skills and other attack-range rules are separate rules and compose outside the mount card itself.",
+        "The modifier is directional and exists only while the physical card is equipped by its living owner. Removing, replacing or discarding the card removes its contribution before later distance queries."
+      ],
+      "cross_checks": [
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110「距離」赤兔／的盧示例及 D 至 C／E 的距離下限示意",
+          "result": "corroborates",
+          "detail": "The examples make 赤兔 affect only D's outgoing distances (including floor-one examples) and make 的卢 affect only other characters' distances toward its owner; they do not make mounts symmetric. They also distinguish distance values to self from those between two characters."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110 裝備牌類型、使用時機與距離公式；sn=123 七個目標坐騎分組及共用技能文字；sn=129 身分牌堆逐牌 ±1 標注",
+          "result": "corroborates",
+          "detail": "Cross-read the living-ring additive formula, the two directional examples, the grouped printed skill text for all seven names and the identity-deck listing. All agree on offensive/owner-outgoing -1 versus defensive/incoming-to-owner +1; the later deck list serves only as corroboration of scope and sign, not as the sole authority for a rule."
+        }
+      ],
+      "conformance_checks": [
+        "Independent production scenarios equip each of the seven physical target cards through EquipmentCardRules, check real CardUse/commitment and no extra decision, compare all ordered living-seat distance pairs, exercise an actual legal Slash or Snatch boundary and its opposite-direction rejection, replace the mount in its same slot, and discard it through shared death cleanup.",
+        "Separate modifier-scope and equipment regression tests already cover owner-scoped query behavior, illegal or non-hand requests before movement, and slot replacement; the new evidence binds those shared paths to every mount card rather than treating the prototype-only tests as admission evidence."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "On a six-seat living ring, P1 to P4 has base distance 3. An offensive mount at P1 gives P1→P4 = 2 and P4→P1 = 3; a defensive mount at P1 gives P1→P4 = 3 and P4→P1 = 4.",
+        "For adjacent P1 and P2 at base distance 1, an offensive mount at P1 leaves P1→P2 at 1 rather than 0, while a defensive mount at P1 makes P2→P1 = 2 without increasing P1→P2.",
+        "Replacing the mounted card with another of the same category discards the old physical card and leaves one contribution rather than stacking two; when the owner dies, the mount is discarded and the shortened living ring no longer counts that seat.",
+        "With the mount physically equipped, an offensive P1 may Snatch a base-distance-two P3 while P3's reverse Slash is out of range; a defensive P1 blocks P2's incoming Snatch at base distance one while P1 can still Slash P2."
+      ]
+    },
     "interp.view-as-consuming-context": {
       "status": "confirmed",
       "basis": [
@@ -1334,6 +1382,307 @@
         "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_nullification_stops_chain_and_outer_cleanup"
       ],
       "oracle": "Two independent source-derived oracles cover ordinary Nullify: a test-local chain/effect-link/parity/LIFO material checker and a real production seat-order scenario with two cards, outer decline, nested acceptance, remaining-card reoffer and decline, plus proactive-request zero-side-effect rejection and counterfactual mutations. Existing production chain/decline/anchor/own-card/terminal tests complete the full-duty set."
+    },
+    "card-rule:赤兔": {
+      "interpretation_refs": ["interp.mount-distance-modifiers"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【赤兔】進攻坐騎及共用技能文字；sn=110「裝備牌」「距離」與赤兔示例；sn=129 身分牌堆 -1 標注",
+        "conditions": [
+          "赤兔是进攻坐骑，其持续装备技能使装备者至其他角色的距离 -1。它不缩短其他角色至装备者的距离，且在装备者为来源的有向距离查询之外不产生修正。",
+          "实体赤兔只能在拥有者自己的已进入出牌阶段使用时，由该拥有者从手牌提交；提交的牌保持同一实体身份经处理区进入其装备区，结果无额外策略选择且痕迹保留真实卡牌使用事实。非法时机、错误使用者或非手牌请求在提交前拒绝且不改变牌区、体力或轨迹。",
+          "基础距离按当前存活角色的座次环取最短方向并排除死者；不同角色之间的最终距离为 max(初值 + 修正之和, 1)。赤兔只应向每个来源为装备者的有序角色对贡献 -1，使其对距离 2 的目标进入距离 1，而反向距离不变且相邻目标不会降为 0。实际【杀】攻击范围与【顺手牵羊】距离限制读取同一终值。",
+          "同一进攻坐骑槽换装备时，旧实体牌被弃置而新牌单独提供一次 -1 修正，不能叠加两次；装备者死亡后赤兔与装备区其他牌一并弃置，不参与之后的有向距离计算。用牌效果与资源生命周期收束在共享解释器中完成。"
+        ],
+        "exceptions": [
+          "The later listed 驚帆 and other non-target mode entries are excluded; only the identity-deck target physical 赤兔 is in scope.",
+          "The printed effect is an additive distance modifier, not a symmetric speed bonus, an attack-range change or an unconditional prohibition on targeting.",
+          "Only one current physical offensive mount contributes in a legal table; the implementation fails closed on duplicate same-slot cards instead of inventing stacking rules."
+        ],
+        "notes": [
+          "The selected target structure deck has exactly one physical 赤兔, and it is bound to this card obligation rather than to all offensive mount copies collectively.",
+          "The new independent oracle uses a source-derived mapping table, checks all ordered living pairs across six seats, actual Snatch/Slash boundaries, replacement and death cleanup, and counterfactual mutations; existing modifier-scope tests bind the shared query and illegal-use paths."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.equipment:EquipmentCardRules",
+          "sgs.rules.standard_military.geometry:candidate_distance",
+          "sgs.rules.standard_military.geometry:equipped_mounts",
+          "sgs.rules.standard_military.basic:BasicCardRules",
+          "sgs.rules.standard_military.tricks:TrickCardRules"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_mount_cards_evidence.py::test_chitu_matches_source_mount_lifecycle_and_directed_distance",
+        "tests/test_s0_mount_cards_evidence.py::test_mount_source_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_modifier_scope_evidence.py::test_production_distance_uses_living_ring_directionality_and_floor",
+        "tests/test_s0_modifier_scope_evidence.py::test_counterfactual_modifier_scope_mutations_are_rejected_by_same_oracles",
+        "tests/test_standard_military_mount_rules.py::test_equip_replaces_offensive_mount_in_occupied_slot",
+        "tests/test_standard_military_equipment.py::test_illegal_use_equip_requests_are_rejected_before_movement_and_leave_no_records"
+      ],
+      "oracle": "Test-local source constants map 赤兔 to the offensive -1 owner-outgoing modifier and independently compute expected living-ring distances without calling production geometry helpers. The shared mount oracle checks physical commitment, real use and replacement, death cleanup, ledger closure, actual Snatch/Slash boundaries and rejects counterfactual direction, duplicate, replacement, gameplay, death and closure mutations."
+    },
+    "card-rule:大宛": {
+      "interpretation_refs": ["interp.mount-distance-modifiers"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【大宛】進攻坐騎及共用技能文字；sn=110「裝備牌」「距離」有向公式；sn=129 身分牌堆 -1 標注",
+        "conditions": [
+          "大宛是进攻坐骑，其持续装备技能使装备者至其他角色的距离 -1。它不缩短其他角色至装备者的距离，且在装备者为来源的有向距离查询之外不产生修正。",
+          "实体大宛只能在拥有者自己的已进入出牌阶段使用时，由该拥有者从手牌提交；提交的牌保持同一实体身份经处理区进入其装备区，结果无额外策略选择且痕迹保留真实卡牌使用事实。非法时机、错误使用者或非手牌请求在提交前拒绝且不改变牌区、体力或轨迹。",
+          "基础距离按当前存活角色的座次环取最短方向并排除死者；不同角色之间的最终距离为 max(初值 + 修正之和, 1)。大宛只应向每个来源为装备者的有序角色对贡献 -1，使其对距离 2 的目标进入距离 1，而反向距离不变且相邻目标不会降为 0。实际【杀】攻击范围与【顺手牵羊】距离限制读取同一终值。",
+          "同一进攻坐骑槽换装备时，旧实体牌被弃置而新牌单独提供一次 -1 修正，不能叠加两次；装备者死亡后大宛与装备区其他牌一并弃置，不参与之后的有向距离计算。用牌效果与资源生命周期收束在共享解释器中完成。"
+        ],
+        "exceptions": [
+          "Only the identity-deck target physical 大宛 is in scope; other listed mounts and non-target mode entries are not merged into this obligation.",
+          "The printed effect is an additive distance modifier, not a symmetric speed bonus, an attack-range change or an unconditional prohibition on targeting.",
+          "Only one current physical offensive mount contributes in a legal table; the implementation fails closed on duplicate same-slot cards instead of inventing stacking rules."
+        ],
+        "notes": [
+          "The selected target structure deck has exactly one physical 大宛, and it is bound to this card obligation rather than to all offensive mount copies collectively.",
+          "The new independent oracle uses a source-derived mapping table, checks all ordered living pairs across six seats, actual Snatch/Slash boundaries, replacement and death cleanup, and counterfactual mutations; existing modifier-scope tests bind the shared query and illegal-use paths."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.equipment:EquipmentCardRules",
+          "sgs.rules.standard_military.geometry:candidate_distance",
+          "sgs.rules.standard_military.geometry:equipped_mounts",
+          "sgs.rules.standard_military.basic:BasicCardRules",
+          "sgs.rules.standard_military.tricks:TrickCardRules"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_mount_cards_evidence.py::test_dawan_matches_source_mount_lifecycle_and_directed_distance",
+        "tests/test_s0_mount_cards_evidence.py::test_mount_source_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_modifier_scope_evidence.py::test_production_distance_uses_living_ring_directionality_and_floor",
+        "tests/test_s0_modifier_scope_evidence.py::test_counterfactual_modifier_scope_mutations_are_rejected_by_same_oracles",
+        "tests/test_standard_military_mount_rules.py::test_equip_replaces_offensive_mount_in_occupied_slot",
+        "tests/test_standard_military_equipment.py::test_illegal_use_equip_requests_are_rejected_before_movement_and_leave_no_records"
+      ],
+      "oracle": "Test-local source constants map 大宛 to the offensive -1 owner-outgoing modifier and independently compute expected living-ring distances without calling production geometry helpers. The shared mount oracle checks physical commitment, real use and replacement, death cleanup, ledger closure, actual Snatch/Slash boundaries and rejects counterfactual direction, duplicate, replacement, gameplay, death and closure mutations."
+    },
+    "card-rule:紫骍": {
+      "interpretation_refs": ["interp.mount-distance-modifiers"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【紫騂】進攻坐騎條目及共用技能文字（排除相鄰驚帆條目）；sn=110「裝備牌」「距離」有向公式；sn=129 身分牌堆 -1 標注",
+        "conditions": [
+          "紫骍是进攻坐骑，其持续装备技能使装备者至其他角色的距离 -1。它不缩短其他角色至装备者的距离，且在装备者为来源的有向距离查询之外不产生修正。",
+          "实体紫骍只能在拥有者自己的已进入出牌阶段使用时，由该拥有者从手牌提交；提交的牌保持同一实体身份经处理区进入其装备区，结果无额外策略选择且痕迹保留真实卡牌使用事实。非法时机、错误使用者或非手牌请求在提交前拒绝且不改变牌区、体力或轨迹。",
+          "基础距离按当前存活角色的座次环取最短方向并排除死者；不同角色之间的最终距离为 max(初值 + 修正之和, 1)。紫骍只应向每个来源为装备者的有序角色对贡献 -1，使其对距离 2 的目标进入距离 1，而反向距离不变且相邻目标不会降为 0。实际【杀】攻击范围与【顺手牵羊】距离限制读取同一终值。",
+          "同一进攻坐骑槽换装备时，旧实体牌被弃置而新牌单独提供一次 -1 修正，不能叠加两次；装备者死亡后紫骍与装备区其他牌一并弃置，不参与之后的有向距离计算。用牌效果与资源生命周期收束在共享解释器中完成。"
+        ],
+        "exceptions": [
+          "The neighboring 驚帆 entry with its other-mode label is excluded; only the identity-deck target physical 紫骍 is in scope.",
+          "The printed effect is an additive distance modifier, not a symmetric speed bonus, an attack-range change or an unconditional prohibition on targeting.",
+          "Only one current physical offensive mount contributes in a legal table; the implementation fails closed on duplicate same-slot cards instead of inventing stacking rules."
+        ],
+        "notes": [
+          "The selected target structure deck has exactly one physical 紫骍, and it is bound to this card obligation rather than to all offensive mount copies collectively.",
+          "The new independent oracle uses a source-derived mapping table, checks all ordered living pairs across six seats, actual Snatch/Slash boundaries, replacement and death cleanup, and counterfactual mutations; existing modifier-scope tests bind the shared query and illegal-use paths."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.equipment:EquipmentCardRules",
+          "sgs.rules.standard_military.geometry:candidate_distance",
+          "sgs.rules.standard_military.geometry:equipped_mounts",
+          "sgs.rules.standard_military.basic:BasicCardRules",
+          "sgs.rules.standard_military.tricks:TrickCardRules"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_mount_cards_evidence.py::test_zixing_matches_source_mount_lifecycle_and_directed_distance",
+        "tests/test_s0_mount_cards_evidence.py::test_mount_source_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_modifier_scope_evidence.py::test_production_distance_uses_living_ring_directionality_and_floor",
+        "tests/test_s0_modifier_scope_evidence.py::test_counterfactual_modifier_scope_mutations_are_rejected_by_same_oracles",
+        "tests/test_standard_military_mount_rules.py::test_equip_replaces_offensive_mount_in_occupied_slot",
+        "tests/test_standard_military_equipment.py::test_illegal_use_equip_requests_are_rejected_before_movement_and_leave_no_records"
+      ],
+      "oracle": "Test-local source constants map 紫骍 to the offensive -1 owner-outgoing modifier and independently compute expected living-ring distances without calling production geometry helpers. The shared mount oracle checks physical commitment, real use and replacement, death cleanup, ledger closure, actual Snatch/Slash boundaries and rejects counterfactual direction, duplicate, replacement, gameplay, death and closure mutations."
+    },
+    "card-rule:的卢": {
+      "interpretation_refs": ["interp.mount-distance-modifiers"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【的盧】防禦坐騎及共用技能文字；sn=110「裝備牌」「距離」與的盧示例；sn=129 身分牌堆 +1 標注",
+        "conditions": [
+          "的卢是防御坐骑，其持续装备技能使其他角色至装备者的距离 +1。它不增加装备者至其他角色的距离，且在目标为装备者的有向距离查询之外不产生修正。",
+          "实体的卢只能在拥有者自己的已进入出牌阶段使用时，由该拥有者从手牌提交；提交的牌保持同一实体身份经处理区进入其装备区，结果无额外策略选择且痕迹保留真实卡牌使用事实。非法时机、错误使用者或非手牌请求在提交前拒绝且不改变牌区、体力或轨迹。",
+          "基础距离按当前存活角色的座次环取最短方向并排除死者；不同角色之间的最终距离为 max(初值 + 修正之和, 1)。的卢只应向每个目标为装备者的有序角色对贡献 +1，使相邻其他角色至装备者的距离由 1 变为 2，而装备者至该角色的出向距离不变。实际【杀】攻击范围与【顺手牵羊】距离限制读取同一终值。",
+          "同一防御坐骑槽换装备时，旧实体牌被弃置而新牌单独提供一次 +1 修正，不能叠加两次；装备者死亡后其与装备区其他牌一并弃置，不参与之后的有向距离计算。用牌效果与资源生命周期收束在共享解释器中完成。"
+        ],
+        "exceptions": [
+          "Only the identity-deck target physical 的卢 is in scope; other listed mounts and non-target mode entries are not merged into this obligation.",
+          "The printed effect is an additive distance modifier, not a symmetric distance increase, an attack-range change or absolute immunity to targeting.",
+          "Only one current physical defensive mount contributes in a legal table; the implementation fails closed on duplicate same-slot cards instead of inventing stacking rules."
+        ],
+        "notes": [
+          "The selected target structure deck has exactly one physical 的卢, and it is bound to this card obligation rather than to all defensive mount copies collectively.",
+          "The new independent oracle uses a source-derived mapping table, checks all ordered living pairs across six seats, actual Snatch/Slash boundaries, replacement and death cleanup, and counterfactual mutations; existing modifier-scope tests bind the shared query and illegal-use paths."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.equipment:EquipmentCardRules",
+          "sgs.rules.standard_military.geometry:candidate_distance",
+          "sgs.rules.standard_military.geometry:equipped_mounts",
+          "sgs.rules.standard_military.basic:BasicCardRules",
+          "sgs.rules.standard_military.tricks:TrickCardRules"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_mount_cards_evidence.py::test_dilu_matches_source_mount_lifecycle_and_directed_distance",
+        "tests/test_s0_mount_cards_evidence.py::test_mount_source_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_modifier_scope_evidence.py::test_production_distance_uses_living_ring_directionality_and_floor",
+        "tests/test_s0_modifier_scope_evidence.py::test_counterfactual_modifier_scope_mutations_are_rejected_by_same_oracles",
+        "tests/test_standard_military_mount_rules.py::test_defensive_mount_increases_incoming_distance_across_slash_and_snatch",
+        "tests/test_standard_military_equipment.py::test_illegal_use_equip_requests_are_rejected_before_movement_and_leave_no_records"
+      ],
+      "oracle": "Test-local source constants map 的卢 to the defensive +1 incoming modifier and independently compute expected living-ring distances without calling production geometry helpers. The shared mount oracle checks physical commitment, real use and replacement, death cleanup, ledger closure, actual Snatch/Slash boundaries and rejects counterfactual direction, duplicate, replacement, gameplay, death and closure mutations."
+    },
+    "card-rule:绝影": {
+      "interpretation_refs": ["interp.mount-distance-modifiers"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【絕影】防禦坐騎及共用技能文字；sn=110「裝備牌」「距離」有向公式；sn=129 身分牌堆 +1 標注",
+        "conditions": [
+          "绝影是防御坐骑，其持续装备技能使其他角色至装备者的距离 +1。它不增加装备者至其他角色的距离，且在目标为装备者的有向距离查询之外不产生修正。",
+          "实体绝影只能在拥有者自己的已进入出牌阶段使用时，由该拥有者从手牌提交；提交的牌保持同一实体身份经处理区进入其装备区，结果无额外策略选择且痕迹保留真实卡牌使用事实。非法时机、错误使用者或非手牌请求在提交前拒绝且不改变牌区、体力或轨迹。",
+          "基础距离按当前存活角色的座次环取最短方向并排除死者；不同角色之间的最终距离为 max(初值 + 修正之和, 1)。绝影只应向每个目标为装备者的有序角色对贡献 +1，使相邻其他角色至装备者的距离由 1 变为 2，而装备者至该角色的出向距离不变。实际【杀】攻击范围与【顺手牵羊】距离限制读取同一终值。",
+          "同一防御坐骑槽换装备时，旧实体牌被弃置而新牌单独提供一次 +1 修正，不能叠加两次；装备者死亡后绝影与装备区其他牌一并弃置，不参与之后的有向距离计算。用牌效果与资源生命周期收束在共享解释器中完成。"
+        ],
+        "exceptions": [
+          "Only the identity-deck target physical 绝影 is in scope; other listed mounts and non-target mode entries are not merged into this obligation.",
+          "The printed effect is an additive distance modifier, not a symmetric distance increase, an attack-range change or absolute immunity to targeting.",
+          "Only one current physical defensive mount contributes in a legal table; the implementation fails closed on duplicate same-slot cards instead of inventing stacking rules."
+        ],
+        "notes": [
+          "The selected target structure deck has exactly one physical 绝影, and it is bound to this card obligation rather than to all defensive mount copies collectively.",
+          "The new independent oracle uses a source-derived mapping table, checks all ordered living pairs across six seats, actual Snatch/Slash boundaries, replacement and death cleanup, and counterfactual mutations; existing modifier-scope tests bind the shared query and illegal-use paths."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.equipment:EquipmentCardRules",
+          "sgs.rules.standard_military.geometry:candidate_distance",
+          "sgs.rules.standard_military.geometry:equipped_mounts",
+          "sgs.rules.standard_military.basic:BasicCardRules",
+          "sgs.rules.standard_military.tricks:TrickCardRules"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_mount_cards_evidence.py::test_jueying_matches_source_mount_lifecycle_and_directed_distance",
+        "tests/test_s0_mount_cards_evidence.py::test_mount_source_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_modifier_scope_evidence.py::test_production_distance_uses_living_ring_directionality_and_floor",
+        "tests/test_s0_modifier_scope_evidence.py::test_counterfactual_modifier_scope_mutations_are_rejected_by_same_oracles",
+        "tests/test_standard_military_mount_rules.py::test_defensive_mount_increases_incoming_distance_across_slash_and_snatch",
+        "tests/test_standard_military_equipment.py::test_illegal_use_equip_requests_are_rejected_before_movement_and_leave_no_records"
+      ],
+      "oracle": "Test-local source constants map 绝影 to the defensive +1 incoming modifier and independently compute expected living-ring distances without calling production geometry helpers. The shared mount oracle checks physical commitment, real use and replacement, death cleanup, ledger closure, actual Snatch/Slash boundaries and rejects counterfactual direction, duplicate, replacement, gameplay, death and closure mutations."
+    },
+    "card-rule:爪黄飞电": {
+      "interpretation_refs": ["interp.mount-distance-modifiers"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【爪黃飛電】防禦坐騎及共用技能文字；sn=110「裝備牌」「距離」有向公式；sn=129 身分牌堆 +1 標注",
+        "conditions": [
+          "爪黄飞电是防御坐骑，其持续装备技能使其他角色至装备者的距离 +1。它不增加装备者至其他角色的距离，且在目标为装备者的有向距离查询之外不产生修正。",
+          "实体爪黄飞电只能在拥有者自己的已进入出牌阶段使用时，由该拥有者从手牌提交；提交的牌保持同一实体身份经处理区进入其装备区，结果无额外策略选择且痕迹保留真实卡牌使用事实。非法时机、错误使用者或非手牌请求在提交前拒绝且不改变牌区、体力或轨迹。",
+          "基础距离按当前存活角色的座次环取最短方向并排除死者；不同角色之间的最终距离为 max(初值 + 修正之和, 1)。爪黄飞电只应向每个目标为装备者的有序角色对贡献 +1，使相邻其他角色至装备者的距离由 1 变为 2，而装备者至该角色的出向距离不变。实际【杀】攻击范围与【顺手牵羊】距离限制读取同一终值。",
+          "同一防御坐骑槽换装备时，旧实体牌被弃置而新牌单独提供一次 +1 修正，不能叠加两次；装备者死亡后其与装备区其他牌一并弃置，不参与之后的有向距离计算。用牌效果与资源生命周期收束在共享解释器中完成。"
+        ],
+        "exceptions": [
+          "Only the identity-deck target physical 爪黄飞电 is in scope; adjacent non-target names and other-mode entries are not merged into this obligation.",
+          "The printed effect is an additive distance modifier, not a symmetric distance increase, an attack-range change or absolute immunity to targeting.",
+          "Only one current physical defensive mount contributes in a legal table; the implementation fails closed on duplicate same-slot cards instead of inventing stacking rules."
+        ],
+        "notes": [
+          "The selected target structure deck has exactly one physical 爪黄飞电, and it is bound to this card obligation rather than to all defensive mount copies collectively.",
+          "The new independent oracle uses a source-derived mapping table, checks all ordered living pairs across six seats, actual Snatch/Slash boundaries, replacement and death cleanup, and counterfactual mutations; existing modifier-scope tests bind the shared query and illegal-use paths."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.equipment:EquipmentCardRules",
+          "sgs.rules.standard_military.geometry:candidate_distance",
+          "sgs.rules.standard_military.geometry:equipped_mounts",
+          "sgs.rules.standard_military.basic:BasicCardRules",
+          "sgs.rules.standard_military.tricks:TrickCardRules"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_mount_cards_evidence.py::test_zhuahuangfeidian_matches_source_mount_lifecycle_and_directed_distance",
+        "tests/test_s0_mount_cards_evidence.py::test_mount_source_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_modifier_scope_evidence.py::test_production_distance_uses_living_ring_directionality_and_floor",
+        "tests/test_s0_modifier_scope_evidence.py::test_counterfactual_modifier_scope_mutations_are_rejected_by_same_oracles",
+        "tests/test_standard_military_mount_rules.py::test_defensive_mount_increases_incoming_distance_across_slash_and_snatch",
+        "tests/test_standard_military_equipment.py::test_illegal_use_equip_requests_are_rejected_before_movement_and_leave_no_records"
+      ],
+      "oracle": "Test-local source constants map 爪黄飞电 to the defensive +1 incoming modifier and independently compute expected living-ring distances without calling production geometry helpers. The shared mount oracle checks physical commitment, real use and replacement, death cleanup, ledger closure, actual Snatch/Slash boundaries and rejects counterfactual direction, duplicate, replacement, gameplay, death and closure mutations."
+    },
+    "card-rule:骅骝": {
+      "interpretation_refs": ["interp.mount-distance-modifiers"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【驊騮】防禦坐騎及共用技能文字；sn=110「裝備牌」「距離」有向公式；sn=129 身分牌堆 +1 標注",
+        "conditions": [
+          "骅骝是防御坐骑，其持续装备技能使其他角色至装备者的距离 +1。它不增加装备者至其他角色的距离，且在目标为装备者的有向距离查询之外不产生修正。",
+          "实体骅骝只能在拥有者自己的已进入出牌阶段使用时，由该拥有者从手牌提交；提交的牌保持同一实体身份经处理区进入其装备区，结果无额外策略选择且痕迹保留真实卡牌使用事实。非法时机、错误使用者或非手牌请求在提交前拒绝且不改变牌区、体力或轨迹。",
+          "基础距离按当前存活角色的座次环取最短方向并排除死者；不同角色之间的最终距离为 max(初值 + 修正之和, 1)。骅骝只应向每个目标为装备者的有序角色对贡献 +1，使相邻其他角色至装备者的距离由 1 变为 2，而装备者至该角色的出向距离不变。实际【杀】攻击范围与【顺手牵羊】距离限制读取同一终值。",
+          "同一防御坐骑槽换装备时，旧实体牌被弃置而新牌单独提供一次 +1 修正，不能叠加两次；装备者死亡后其与装备区其他牌一并弃置，不参与之后的有向距离计算。用牌效果与资源生命周期收束在共享解释器中完成。"
+        ],
+        "exceptions": [
+          "The military-mode label on the printed group is not broadened to a different mode; only the identity-deck target physical 骅骝 is in scope.",
+          "The printed effect is an additive distance modifier, not a symmetric distance increase, an attack-range change or absolute immunity to targeting.",
+          "Only one current physical defensive mount contributes in a legal table; the implementation fails closed on duplicate same-slot cards instead of inventing stacking rules."
+        ],
+        "notes": [
+          "The selected target structure deck has exactly one physical 骅骝, and it is bound to this card obligation rather than to all defensive mount copies collectively.",
+          "The new independent oracle uses a source-derived mapping table, checks all ordered living pairs across six seats, actual Snatch/Slash boundaries, replacement and death cleanup, and counterfactual mutations; existing modifier-scope tests bind the shared query and illegal-use paths."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.equipment:EquipmentCardRules",
+          "sgs.rules.standard_military.geometry:candidate_distance",
+          "sgs.rules.standard_military.geometry:equipped_mounts",
+          "sgs.rules.standard_military.basic:BasicCardRules",
+          "sgs.rules.standard_military.tricks:TrickCardRules"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_mount_cards_evidence.py::test_hualiu_matches_source_mount_lifecycle_and_directed_distance",
+        "tests/test_s0_mount_cards_evidence.py::test_mount_source_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_modifier_scope_evidence.py::test_production_distance_uses_living_ring_directionality_and_floor",
+        "tests/test_s0_modifier_scope_evidence.py::test_counterfactual_modifier_scope_mutations_are_rejected_by_same_oracles",
+        "tests/test_standard_military_mount_rules.py::test_defensive_mount_increases_incoming_distance_across_slash_and_snatch",
+        "tests/test_standard_military_equipment.py::test_illegal_use_equip_requests_are_rejected_before_movement_and_leave_no_records"
+      ],
+      "oracle": "Test-local source constants map 骅骝 to the defensive +1 incoming modifier and independently compute expected living-ring distances without calling production geometry helpers. The shared mount oracle checks physical commitment, real use and replacement, death cleanup, ledger closure, actual Snatch/Slash boundaries and rejects counterfactual direction, duplicate, replacement, gameplay, death and closure mutations."
     },
     "mode:eight-player:role-roster": {
       "interpretation_refs": ["interp.identity-mode"],
