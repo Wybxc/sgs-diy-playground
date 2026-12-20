@@ -18,7 +18,7 @@ from sgs.contracts.action import ActionView
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
-from sgs.contracts.trace import DecisionRecord, InvocationRecord
+from sgs.contracts.trace import DecisionRecord, EventRecord, InvocationRecord
 from sgs.engine.state import SkillGrant
 from sgs.rules.authoring import (
     PHASE_START,
@@ -28,6 +28,7 @@ from sgs.rules.authoring import (
     TriggerActivation,
 )
 from sgs.rules.domain import RuleViolation
+from sgs.rules.identity import Role
 from sgs.rules.sdk import (
     ONCE_PER_GAME_COUNTER,
     ContentRegistry,
@@ -36,12 +37,19 @@ from sgs.rules.sdk import (
 )
 from sgs.rules.sdk.loader import ExtensionLoader
 from sgs.rules.standard_military.basic import EVADE, SLASH, BasicUseStatus
+from sgs.rules.standard_military.identity import (
+    IDENTITY_DEATH_EVENT,
+    IDENTITY_VICTORY_EVENT,
+    assign_identity_roles,
+    identity_victory,
+)
 from sgs.strategy.policies import CognitiveStructuredPolicy
 from sgs.strategy.valuation import DEFAULT_PUBLIC_RESOURCE_MODEL
 from tests.helpers import ScriptedPolicy, drive, enter_play
 from tests.test_standard_military_basic_rules import _accept_first, _runtime
 
 P1, P2, P3 = PlayerId(1), PlayerId(2), PlayerId(3)
+P4, P5, P6, P7, P8 = (PlayerId(index) for index in range(4, 9))
 ROOT = Path(__file__).resolve().parents[1]
 DONG_ZHUO_SOURCE = ROOT / "experiments" / "original_designs" / "dong_zhuo.py"
 
@@ -416,6 +424,75 @@ def test_beng_huai_production_choice_uses_generic_resource_values_and_ablation()
     assert not ablated.telemetry.decisions[-1].covered
 
 
+def test_beng_huai_can_reduce_maximum_to_zero_for_unrescuable_death() -> None:
+    runtime, _rules, recorder, _ids = _runtime(
+        {1: ("桃",), 2: ()},
+        seats=(1, 2),
+        policies={P1: ScriptedPolicy(_choose_second), P2: ScriptedPolicy(_accept_first)},
+        triggers=_book(),
+    )
+    state = runtime.state
+    state.players[P1].max_health = 1
+    state.players[P1].health = 1
+    state.players[P1].skills.extend((SkillGrant(1, BENG_HUAI), SkillGrant(2, JIAN_JI)))
+    runtime.set_phase_context(1, P1, "end")
+
+    _dispatch_phase(runtime, P1, "end")
+
+    assert not state.players[P1].alive
+    assert (state.players[P1].health, state.players[P1].max_health) == (0, 0)
+    assert state.hand(P1) == ()
+    events = [record for record in recorder.records if isinstance(record, EventRecord)]
+    changed = [event for event in events if event.timing == "health.changed"]
+    assert len(changed) == 1
+    assert changed[0].payload["health_delta"] == -1
+    assert changed[0].payload["max_health_delta"] == -1
+    assert len([event for event in events if event.timing == "cards_drawn"]) == 1
+    assert len([event for event in events if event.timing == "dying.enter"]) == 0
+    assert len([event for event in events if event.timing == "death"]) == 1
+    decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
+    assert len(decisions) == 1 and decisions[0].source_skill == BENG_HUAI
+    assert state.invariant_violations() == []
+
+
+def test_beng_huai_direct_death_reaches_identity_terminal_before_cleanup() -> None:
+    roster = {
+        P1: Role.LORD,
+        P2: Role.LOYALIST,
+        P3: Role.LOYALIST,
+        P4: Role.REBEL,
+        P5: Role.REBEL,
+        P6: Role.REBEL,
+        P7: Role.REBEL,
+        P8: Role.RENEGADE,
+    }
+    runtime, _rules, recorder, _ids = _runtime(
+        {},
+        seats=tuple(range(1, 9)),
+        policies={P4: ScriptedPolicy(_choose_second)},
+        triggers=_book(),
+    )
+    state = runtime.state
+    assign_identity_roles(state, roster)
+    state.players[P4].max_health = 1
+    state.players[P4].health = 1
+    state.players[P4].skills.append(SkillGrant(1, BENG_HUAI))
+    for eliminated in (P2, P3, P5, P6, P7, P8):
+        state.players[eliminated].alive = False
+    runtime.set_phase_context(1, P4, "end")
+
+    _dispatch_phase(runtime, P4, "end")
+
+    assert runtime.terminal is not None
+    assert identity_victory(runtime) is not None
+    assert not state.players[P4].alive
+    events = [record for record in recorder.records if isinstance(record, EventRecord)]
+    death = next(event for event in events if event.timing == IDENTITY_DEATH_EVENT)
+    victory_event = next(event for event in events if event.timing == IDENTITY_VICTORY_EVENT)
+    assert death.seq < victory_event.seq
+    assert not any(event.timing == "death" for event in events)
+
+
 def test_jian_ji_forbids_response_at_or_below_owner_max_health_only_for_owner_cards() -> None:
     runtime, rules, recorder, ids = _runtime(
         {1: (SLASH,), 2: (EVADE,), 3: (EVADE,)},
@@ -498,10 +575,10 @@ def test_jian_ji_forbids_response_at_or_below_owner_max_health_only_for_owner_ca
     assert unrelated_state.invariant_violations() == []
 
 
-def test_change_max_health_action_revalidates_dead_target_and_floor() -> None:
+def test_change_max_health_action_revalidates_dead_target_and_zero_direct_death() -> None:
     from sgs.rules.domain import ChangeMaxHealth
 
-    runtime, rules, _recorder, _ids = _runtime({1: (), 2: ()}, seats=(1, 2))
+    runtime, rules, recorder, _ids = _runtime({1: (), 2: ()}, seats=(1, 2))
     state = runtime.state
     action = ChangeMaxHealth(target=P1, delta=-3, reason="test: reduce max health").bind(
         rules.context
@@ -510,12 +587,20 @@ def test_change_max_health_action_revalidates_dead_target_and_floor() -> None:
     assert drive(runtime, action) == 1
     assert state.players[P1].max_health == 1
 
-    too_low = ChangeMaxHealth(target=P1, delta=-1, reason="test: below floor").bind(rules.context)
+    too_low = ChangeMaxHealth(target=P1, delta=-2, reason="test: below zero").bind(rules.context)
     assert not too_low.available()
-    with pytest.raises(RuleViolation, match="below 1"):
+    with pytest.raises(RuleViolation, match="below 0"):
         drive(runtime, too_low)
 
-    state.players[P1].alive = False
+    zero = ChangeMaxHealth(target=P1, delta=-1, reason="test: max health zero").bind(rules.context)
+    assert zero.available()
+    assert drive(runtime, zero) == 0
+    assert not state.players[P1].alive
+    assert (state.players[P1].health, state.players[P1].max_health) == (0, 0)
+    events = [record for record in recorder.records if isinstance(record, EventRecord)]
+    assert any(event.timing == "death" and event.payload.get("source") is None for event in events)
+    assert not any(event.timing == "dying.enter" for event in events)
+
     with pytest.raises(RuleViolation, match="dead player"):
         drive(
             runtime,

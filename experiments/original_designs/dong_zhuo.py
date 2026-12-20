@@ -1,8 +1,9 @@
 """User-authored DIY draft snapshot: 董卓（群，4/4，董卓霸京师）.
 
 Source: user-provided Notion design snapshot, read 2026-12-19 17:45 UTC and
-recorded in ``docs/references/user-diy-designs.md``. This module is a partial
-development implementation, not formal rule coverage.
+recorded in ``docs/references/user-diy-designs.md``. This module implements
+all four authored clauses as a development snapshot; it is not formal rule
+coverage or an admitted content package.
 
 Implemented from the snapshot:
 
@@ -18,12 +19,15 @@ Implemented from the snapshot:
   respond to cards the owner uses; after the owner's health or maximum health
   actually changes, the owner draws one card per atomic change operation.
 
-Partial boundary:
+Interpretation boundary:
 
 * The selected user text does not separately spell out simultaneous
   health-and-maximum adjustments. This implementation treats one atomic
   maximum-health change that also clamps current health as one change event
   and one draw; that interpretation is recorded as a draft verification case.
+* Reducing maximum health to zero clamps current health to zero and enters
+  the shared unrescuable direct-death path rather than a dying rescue window
+  (`bahamut-2018.3-16 sn=118 L`), so 〖崩坏〗 remains selectable even at 1/1.
 """
 
 from __future__ import annotations
@@ -234,7 +238,7 @@ class DongZhuo(General):
 _COMPILED = DongZhuo.compile()
 SGS_EXTENSION = ExtensionPackage(
     name="diy.user-design.dong-zhuo",
-    version="snapshot-2026-12-19-partial.6",
+    version="snapshot-2026-12-19-complete.1",
     skills=_COMPILED.skills,
     generals=(
         replace(

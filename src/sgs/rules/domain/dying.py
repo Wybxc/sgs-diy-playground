@@ -111,6 +111,28 @@ class DyingResolver(Protocol):
     ) -> DyingOutcome: ...
 
 
+@dataclass(frozen=True, slots=True)
+class DirectDeathOutcome:
+    """Result of an unrescuable direct death such as maximum health reaching zero."""
+
+    target: PlayerId
+    reason: str
+    died: bool
+    aborted_by_terminal: bool = False
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("direct death needs a non-empty reason")
+
+
+class DirectDeathResolver(Protocol):
+    """Trusted profile hook for an unrescuable death without a dying window."""
+
+    async def __call__(
+        self, ctx: RuleContext, target: PlayerId, reason: str
+    ) -> DirectDeathOutcome: ...
+
+
 def _dying_choice(options: tuple[ChoiceOption[CardId], ...], name: str) -> Any:
     return Optional(
         DYING_PROMPT.format(name=name),
@@ -195,6 +217,36 @@ async def resolve_dying(
         health_after=state.players[target].health,
         aborted_by_terminal=(state.players[target].alive and state.players[target].health <= 0),
     )
+
+
+async def resolve_direct_death(
+    ctx: RuleContext, target: PlayerId, reason: str
+) -> DirectDeathOutcome:
+    """Resolve an unrescuable death through the shared low-level cleanup."""
+
+    engine = ctx._engine
+    state = engine.state
+    if target not in state.players:
+        msg = f"direct death needs a known target, got {target!r}"
+        raise RuleViolation(msg)
+    if not isinstance(reason, str) or not reason.strip():
+        msg = "direct death needs a non-empty reason"
+        raise RuleViolation(msg)
+    player = state.players[target]
+    if settlement_is_closed(engine):
+        return DirectDeathOutcome(
+            target,
+            reason,
+            died=not player.alive,
+            aborted_by_terminal=player.alive,
+        )
+    if not player.alive:
+        return DirectDeathOutcome(target, reason, died=True)
+    if player.max_health > 0 or player.health > 0:
+        msg = "direct death requires nonpositive current and maximum health"
+        raise RuleViolation(msg)
+    await die(ctx, target, None)
+    return DirectDeathOutcome(target, reason, died=not state.players[target].alive)
 
 
 async def die(

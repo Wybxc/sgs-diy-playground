@@ -34,7 +34,7 @@ if TYPE_CHECKING:
     from .carduse import CardUseLedger
     from .carduserequest import UseCardRequest
     from .damage import DamageNature, DamageOutcome, DamageResolver
-    from .dying import DyingOutcome
+    from .dying import DirectDeathOutcome, DyingOutcome
     from .effects import ApplyRuleEffect, RevokeRuleEffect, SignalRuleEventEffect, UseCardEffect
     from .recovery import RecoveryOutcome
     from .resolution import ResolutionLedger
@@ -351,6 +351,48 @@ class RuleContext:
                 raise RuleViolation(msg)
             if not outcome.died and outcome.health_after <= 0 and not outcome.aborted_by_terminal:
                 msg = "surviving dying outcome must end at positive health"
+                raise RuleViolation(msg)
+            return outcome
+
+    async def resolve_direct_death(self, target: PlayerId, reason: str) -> DirectDeathOutcome:
+        """Settle an unrescuable death using the session's explicit profile."""
+
+        from .context_profiles import current_profiles
+        from .dying import DirectDeathOutcome
+
+        profiles = current_profiles(self._engine)
+        profile = None if profiles is None else profiles.direct_death
+        if profile is None:
+            msg = "no direct-death resolver is configured for this game session"
+            raise RuleViolation(msg)
+        state = self._engine.state
+        with self._resolution_ledger().frame("death"):
+            outcome = await profile(self, target, reason)
+            if not isinstance(outcome, DirectDeathOutcome):
+                msg = "direct-death profile must return a DirectDeathOutcome"
+                raise RuleViolation(msg)
+            if (outcome.target, outcome.reason) != (target, reason):
+                msg = "direct-death outcome changed its target or reason"
+                raise RuleViolation(msg)
+            current = state.players.get(target)
+            if current is None:
+                msg = "direct-death outcome names an unknown target"
+                raise RuleViolation(msg)
+            if outcome.died == current.alive:
+                msg = "direct-death outcome died flag disagrees with final alive state"
+                raise RuleViolation(msg)
+            from .context_profiles import settlement_is_closed
+
+            if outcome.aborted_by_terminal and (
+                not settlement_is_closed(self._engine) or outcome.died or not current.alive
+            ):
+                msg = (
+                    "terminal-aborted direct-death outcome requires closed settlement "
+                    "and a living target"
+                )
+                raise RuleViolation(msg)
+            if not outcome.died and not outcome.aborted_by_terminal:
+                msg = "an unrescuable direct-death outcome cannot survive"
                 raise RuleViolation(msg)
             return outcome
 

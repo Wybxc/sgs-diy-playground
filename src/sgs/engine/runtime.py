@@ -1078,7 +1078,7 @@ class GameRuntime:
         target = self.player(player)
 
         def apply() -> int:
-            target.max_health += delta
+            target.max_health = max(0, target.max_health + delta)
             if target.health > target.max_health:
                 target.health = target.max_health
             return target.max_health

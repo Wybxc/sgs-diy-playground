@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
     from .carduserequest import CardUseExecution, CardUseInvocation, UseCardRequest
     from .damage import DamageResolver
-    from .dying import DyingResolver
+    from .dying import DirectDeathResolver, DyingResolver
     from .rulequery import RuleQueryProvider
 
 type SettlementClosed = Callable[[GameRuntime], bool]
@@ -42,6 +42,7 @@ class ContextProfiles:
     """One immutable per-game profile bundle stored by RuleSession."""
 
     dying: DyingResolver | None = None
+    direct_death: DirectDeathResolver | None = None
     damage_resolver: DamageResolver | None = None
     query_provider: RuleQueryProvider | None = None
     settlement_closed: SettlementClosed | None = None
@@ -50,6 +51,9 @@ class ContextProfiles:
     def merged(self, newer: ContextProfiles) -> ContextProfiles:
         return ContextProfiles(
             dying=newer.dying if newer.dying is not None else self.dying,
+            direct_death=(
+                newer.direct_death if newer.direct_death is not None else self.direct_death
+            ),
             damage_resolver=(
                 newer.damage_resolver if newer.damage_resolver is not None else self.damage_resolver
             ),
@@ -99,6 +103,7 @@ def register_settlement_boundary(runtime: Any, closed: SettlementClosed) -> Cont
     existing = current_profiles(runtime) or ContextProfiles()
     updated = ContextProfiles(
         dying=existing.dying,
+        direct_death=existing.direct_death,
         damage_resolver=existing.damage_resolver,
         query_provider=existing.query_provider,
         settlement_closed=closed,

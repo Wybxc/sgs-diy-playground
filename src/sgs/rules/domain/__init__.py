@@ -67,7 +67,13 @@ from .damage import (
     DamageTiming,
     DamageWindow,
 )
-from .dying import DyingOutcome, DyingRescue, DyingResolver
+from .dying import (
+    DirectDeathOutcome,
+    DirectDeathResolver,
+    DyingOutcome,
+    DyingRescue,
+    DyingResolver,
+)
 from .errors import InvocationClosedError, RuleViolation
 from .patterns import (
     CARD_TARGET,
@@ -174,6 +180,8 @@ __all__ = [
     "DamageTiming",
     "DamageWindow",
     "DealDamage",
+    "DirectDeathOutcome",
+    "DirectDeathResolver",
     "DisableCapabilities",
     "DiscardHandCards",
     "DiscardProcessingCard",

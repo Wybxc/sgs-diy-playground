@@ -506,8 +506,8 @@ class ChangeMaxHealth(Action[int]):
         if player is None or not player.alive:
             msg = f"dead player {self.target!r} cannot change max health"
             raise RuleViolation(msg)
-        if player.max_health + self.delta < 1:
-            msg = "max health cannot be reduced below 1"
+        if player.max_health + self.delta < 0:
+            msg = "max health cannot be reduced below 0"
             raise RuleViolation(msg)
 
     def describe(self, ctx: RuleContext | None = None) -> ActionView:
@@ -523,11 +523,14 @@ class ChangeMaxHealth(Action[int]):
 
     async def _execute(self, ctx: RuleContext) -> int:
         self._is_available(ctx)
-        return await ctx._engine.change_max_health_effect(
+        value = await ctx._engine.change_max_health_effect(
             self.target,
             self.delta,
             reason=self.reason,
         )
+        if ctx._engine.state.players[self.target].max_health <= 0:
+            await ctx.resolve_direct_death(self.target, self.reason)
+        return value
 
 
 @dataclass(frozen=True, slots=True)

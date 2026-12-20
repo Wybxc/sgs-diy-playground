@@ -266,6 +266,64 @@ def test_nested_damage_health_change_is_causal_before_damage_after() -> None:
     assert health_event.payload["health_delta"] == -1
 
 
+def test_max_health_zero_emits_change_then_unrescuable_direct_death() -> None:
+    runtime, rules, recorder, _ids = _runtime(
+        {1: (), 2: ()},
+        seats=(1, 2),
+        triggers=_probe_book(),
+    )
+    state = runtime.state
+    state.players[P1].max_health = 1
+    state.players[P1].health = 1
+    state.players[P1].skills.append(SkillGrant(1, PROBE))
+
+    drive(
+        runtime,
+        ChangeMaxHealth(target=P1, delta=-1, reason="probe max health zero").bind(rules.context),
+    )
+
+    assert not state.players[P1].alive
+    assert (state.players[P1].health, state.players[P1].max_health) == (0, 0)
+    assert state.hand(P1) == ()
+    events = [record for record in recorder.records if isinstance(record, EventRecord)]
+    health_event = next(record for record in events if record.timing == "health.changed")
+    drawn_event = next(record for record in events if record.timing == "cards_drawn")
+    death_event = next(record for record in events if record.timing == "death")
+    assert health_event.seq < drawn_event.seq < death_event.seq
+    assert health_event.payload["alive"] is True
+    assert health_event.payload["health_delta"] == -1
+    assert health_event.payload["max_health_delta"] == -1
+    assert death_event.payload["source"] is None
+    assert not any(record.timing == "dying.enter" for record in events)
+
+
+def test_terminal_during_max_zero_change_absorbed_before_direct_death() -> None:
+    runtime, rules, recorder, _ids = _runtime(
+        {1: (), 2: ()},
+        seats=(1, 2),
+        triggers=_probe_book(),
+    )
+    state = runtime.state
+    state.players[P1].max_health = 1
+    state.players[P1].health = 1
+    state.players[P1].skills.append(SkillGrant(1, PROBE))
+    exhausted = state.cards_in(ZoneRef(ZoneKind.DECK))
+    state.move_cards(exhausted, ZoneRef(ZoneKind.HAND, P2))
+
+    result = drive(
+        runtime,
+        ChangeMaxHealth(target=P1, delta=-1, reason="probe terminal max zero").bind(rules.context),
+    )
+
+    assert isinstance(result, GameDraw)
+    assert (state.players[P1].health, state.players[P1].max_health) == (0, 0)
+    assert state.players[P1].alive
+    events = [record for record in recorder.records if isinstance(record, EventRecord)]
+    assert len([record for record in events if record.timing == "health.changed"]) == 1
+    assert not any(record.timing == "death" for record in events)
+    assert not any(record.timing == "dying.enter" for record in events)
+
+
 def test_terminal_during_health_change_trigger_absorbs_parent_continuation() -> None:
     runtime, rules, recorder, _ids = _runtime(
         {1: (), 2: ()},

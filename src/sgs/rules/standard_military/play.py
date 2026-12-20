@@ -73,7 +73,7 @@ from .capabilities import (
     resolve_incoming_damage_cap,
     resolve_slash_invalidation,
 )
-from .dying import resolve_basic_dying
+from .dying import resolve_basic_dying, resolve_standard_military_direct_death
 from .geometry import (
     EquipmentGeometryError,
     EquippedWeapon,
@@ -362,6 +362,7 @@ def install_standard_military_session(runtime: GameRuntime) -> RuleSession:
         runtime,
         ContextProfiles(
             dying=resolve_basic_dying,
+            direct_death=resolve_standard_military_direct_death,
             damage_resolver=resolve_standard_military_damage,
             query_provider=StandardMilitaryQueryProvider(runtime),
             settlement_closed=identity_interrupted,

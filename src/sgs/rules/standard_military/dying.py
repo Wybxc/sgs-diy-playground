@@ -34,6 +34,7 @@ from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import (
     CardOperation,
     CardRequest,
+    DirectDeathOutcome,
     DyingOutcome,
     DyingRescue,
     ResponsePurpose,
@@ -187,33 +188,7 @@ async def resolve_basic_dying(
             continue
         break
     if state.players[target].alive and state.players[target].health <= 0:
-        confirmed: list[IdentityDeathConfirmation | None] = []
-
-        async def confirm_before_cleanup(
-            death_ctx: RuleContext,
-            deceased: PlayerId,
-            killer: PlayerId | None,
-        ) -> bool:
-            confirmation = await confirm_identity_death(death_ctx, deceased, killer)
-            confirmed.append(confirmation)
-            return confirmation is None or confirmation.victory is None
-
-        async def settle_after_cleanup(
-            death_ctx: RuleContext,
-            deceased: PlayerId,
-            killer: PlayerId | None,
-        ) -> None:
-            del deceased, killer
-            if confirmed and confirmed[0] is not None and confirmed[0].victory is None:
-                await settle_identity_death(death_ctx, confirmed[0])
-
-        await die(
-            ctx,
-            target,
-            source,
-            before_cleanup=confirm_before_cleanup,
-            after_cleanup=settle_after_cleanup,
-        )
+        await _die_with_identity(ctx, target, source)
     return DyingOutcome(
         target=target,
         source=source,
@@ -225,4 +200,71 @@ async def resolve_basic_dying(
     )
 
 
-__all__ = ["PEACH", "WINE", "resolve_basic_dying"]
+async def _die_with_identity(ctx: RuleContext, target: PlayerId, source: PlayerId | None) -> None:
+    state = ctx._engine.state
+    confirmed: list[IdentityDeathConfirmation | None] = []
+
+    async def confirm_before_cleanup(
+        death_ctx: RuleContext,
+        deceased: PlayerId,
+        killer: PlayerId | None,
+    ) -> bool:
+        confirmation = await confirm_identity_death(death_ctx, deceased, killer)
+        confirmed.append(confirmation)
+        return confirmation is None or confirmation.victory is None
+
+    async def settle_after_cleanup(
+        death_ctx: RuleContext,
+        deceased: PlayerId,
+        killer: PlayerId | None,
+    ) -> None:
+        del deceased, killer
+        if confirmed and confirmed[0] is not None and confirmed[0].victory is None:
+            await settle_identity_death(death_ctx, confirmed[0])
+
+    if state.players[target].alive:
+        await die(
+            ctx,
+            target,
+            source,
+            before_cleanup=confirm_before_cleanup,
+            after_cleanup=settle_after_cleanup,
+        )
+
+
+async def resolve_standard_military_direct_death(
+    ctx: RuleContext, target: PlayerId, reason: str
+) -> DirectDeathOutcome:
+    """Confirm identity, then settle an unrescuable maximum-health-zero death."""
+
+    engine = ctx._engine
+    state = engine.state
+    if target not in state.players:
+        msg = f"direct death needs a known target, got {target!r}"
+        raise RuleViolation(msg)
+    if not isinstance(reason, str) or not reason.strip():
+        msg = "direct death needs a non-empty reason"
+        raise RuleViolation(msg)
+    player = state.players[target]
+    if settlement_is_closed(engine):
+        return DirectDeathOutcome(
+            target,
+            reason,
+            died=not player.alive,
+            aborted_by_terminal=player.alive,
+        )
+    if not player.alive:
+        return DirectDeathOutcome(target, reason, died=True)
+    if player.max_health > 0 or player.health > 0:
+        msg = "direct death requires nonpositive current and maximum health"
+        raise RuleViolation(msg)
+    await _die_with_identity(ctx, target, None)
+    return DirectDeathOutcome(target, reason, died=not state.players[target].alive)
+
+
+__all__ = [
+    "PEACH",
+    "WINE",
+    "resolve_basic_dying",
+    "resolve_standard_military_direct_death",
+]

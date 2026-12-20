@@ -125,6 +125,7 @@ from sgs.engine.state import Card, GameState, PlayerState, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     DamageNature,
     DamageOutcome,
+    DirectDeathOutcome,
     DyingOutcome,
     DyingRescue,
     RecoveryOutcome,
@@ -693,6 +694,7 @@ class BasicUsePrototype:
             self.runtime,
             ContextProfiles(
                 dying=self._resolve_dying,
+                direct_death=self._resolve_direct_death,
                 damage_resolver=deal_damage,
                 settlement_closed=lambda _runtime: self._identity_interrupted,
             ),
@@ -711,6 +713,30 @@ class BasicUsePrototype:
         self, ctx: RuleContext, target: PlayerId, source: PlayerId | None
     ) -> DyingOutcome:
         return await resolve_basic_dying(ctx, target, source, on_death=self._settle_identity_death)
+
+    async def _resolve_direct_death(
+        self, ctx: RuleContext, target: PlayerId, reason: str
+    ) -> DirectDeathOutcome:
+        state = ctx._engine.state
+        if target not in state.players:
+            raise RuleViolation(f"direct death needs a known target, got {target!r}")
+        if not isinstance(reason, str) or not reason.strip():
+            raise RuleViolation("direct death needs a non-empty reason")
+        player = state.players[target]
+        if self.victory is not None or self._identity_interrupted:
+            return DirectDeathOutcome(
+                target,
+                reason,
+                died=not player.alive,
+                aborted_by_terminal=player.alive,
+            )
+        if not player.alive:
+            return DirectDeathOutcome(target, reason, died=True)
+        if player.max_health > 0 or player.health > 0:
+            raise RuleViolation("direct death requires nonpositive current and maximum health")
+        await die(ctx, target, None)
+        await self._settle_identity_death(target, None)
+        return DirectDeathOutcome(target, reason, died=not state.players[target].alive)
 
     async def _settle_identity_death(self, target: PlayerId, source: PlayerId | None) -> None:
         """Execute candidate identity death obligations after shared cleanup.
