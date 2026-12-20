@@ -960,12 +960,14 @@ def test_guo_jia_production_transfer_activates_stranger_cognition_for_other_gene
 
     run = run_development_game(
         DevelopmentConfig(
-            seed=1,
+            # One authored 郭嘉 starts with 胜论; a later seat in this fixed
+            # development scenario receives it from 遗计 and then acts.
+            seed=9,
             game_id="guo-cognition-transfer-production",
             max_phases=384,
             max_actions=1000,
             policy="structured",
-            generals=("郭嘉",) * 4 + ("董卓",) * 4,
+            generals=("郭嘉",) + ("董卓",) * 7,
         ),
         factory,
         content=content,
@@ -983,6 +985,8 @@ def test_guo_jia_production_transfer_activates_stranger_cognition_for_other_gene
         ]
         for player, policy in created.items()
     }
+    assert recipients_with_evidence[P1]
+    assert recipients_with_evidence[PlayerId(4)]
     assert sum(bool(items) for items in recipients_with_evidence.values()) >= 2
     for evidence in (item for items in recipients_with_evidence.values() for item in items):
         assert evidence.skill_id == str(SHENG_LUN)

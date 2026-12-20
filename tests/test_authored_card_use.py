@@ -22,6 +22,9 @@ from sgs.rules.authoring import (
     Skill,
 )
 from sgs.rules.domain import (
+    CARD_TARGET_EVENT,
+    CardColor,
+    CardFace,
     CardOperation,
     RuleContext,
     SkillContext,
@@ -43,7 +46,9 @@ P1, P2, P3 = PlayerId(1), PlayerId(2), PlayerId(3)
 MOU_CI = SkillId("test.authored.mou_ci")
 FAR_MOU_CI = SkillId("test.authored.far_mou_ci")
 FORGED = SkillId("test.authored.forged")
+REWRITES_FACE = SkillId("test.authored.rewrites_face")
 OTHER_SKILL = SkillId("test.authored.other")
+_REWRITE_FACE = CardFace(SLASH, suit=None, rank=None, color=CardColor.BLACK)
 
 
 def _book(*generals: type[General]) -> RuleBook:
@@ -140,6 +145,59 @@ class _MouCiGeneral(General):
             )
         finally:
             await self.revoke_rule_effect(effect)
+
+
+class _FaceRewriteGeneral(General):
+    id = "test.authored.face-rewrite"
+    name = "face-rewrite-general"
+    faction = "test"
+    max_health = 4
+
+    rewrite = Skill("改色转化", id=REWRITES_FACE)
+
+    @rewrite.view_as()
+    def convert_two_hand_cards(self: BoundPlayer, use: str) -> Iterable[VirtualCard]:
+        cards = tuple(self.hand)
+        if use != "play" or len(cards) != 2:
+            return ()
+        return (
+            VirtualCard(
+                name=SLASH,
+                materials=cards,
+                use=use,
+                effective_face=_REWRITE_FACE,
+            ),
+        )
+
+
+def test_authored_view_as_preserves_effective_face_into_production_card_target() -> None:
+    runtime, rules, recorder, ids = _runtime(
+        {1: (SLASH, "酒"), 2: ()},
+        triggers=_book(_FaceRewriteGeneral),
+    )
+    state = runtime.state
+    state.players[P1].skills.append(SkillGrant(1, REWRITES_FACE))
+    enter_play(runtime, 1, 1)
+    converted = next(
+        action
+        for action in generate_play_actions(rules, P1).iter_actions()
+        if isinstance(action, UseCardRequest)
+        and action.source_skill == REWRITES_FACE
+        and action.targets == (P2,)
+    )
+
+    drive(runtime, execute_play_action(rules, P1, converted))
+
+    assert converted.materials == tuple(ids[1])
+    assert state.players[P2].health == 3
+    [target] = [
+        record
+        for record in recorder.records
+        if isinstance(record, EventRecord) and record.timing == CARD_TARGET_EVENT
+    ]
+    assert target.payload["black"] is True
+    assert target.payload["color"] == "black"
+    assert target.payload["color_resolved"] is True
 
 
 def test_author_use_card_runs_full_converted_production_resolution_and_revokes_window() -> None:

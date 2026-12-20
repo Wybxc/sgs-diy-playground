@@ -113,8 +113,10 @@ def test_lethal_slash_uses_prototype_dying_and_self_peach_rescues_once() -> None
     assert _discard(table) == (first.id, slash.id) and _processing(table) == ()
     assert _timings(table) == [
         "cards_moved",
+        "health.changed",
         "dying.enter",
         "cards_moved",
+        "health.changed",
         "healed",
         "damage.after",
         "damage.before",
@@ -232,6 +234,7 @@ def test_lethal_slash_declined_by_every_rescuer_kills_and_discards_only_dead_han
     assert len(_discard(table)) == 3 and _processing(table) == ()
     assert _timings(table) == [
         "cards_moved",
+        "health.changed",
         "dying.enter",
         "cards_moved",
         "death",
@@ -300,7 +303,15 @@ def test_basic_dying_profile_restarts_window_at_committed_rescuer_for_negative_h
     assert table.state.hand(P2) == () and table.state.hand(P3) == (third.id,)
     assert _discard(table) == (first.id, second.id)
     assert table.state.snapshot() != snapshot_before
-    assert _timings(table) == ["dying.enter", "cards_moved", "healed", "cards_moved", "healed"]
+    assert _timings(table) == [
+        "dying.enter",
+        "cards_moved",
+        "health.changed",
+        "healed",
+        "cards_moved",
+        "health.changed",
+        "healed",
+    ]
     decisions = _decisions(table)
     selected_kinds = [
         None if record.selected is None else record.selected.kind for record in decisions

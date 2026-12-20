@@ -74,6 +74,7 @@ from .patterns import (
     CARD_TARGET_EVENT,
     DAMAGE_AFTER,
     DAMAGE_BEFORE,
+    HEALTH_CHANGED,
     PHASE_END,
     PHASE_START,
     EventPattern,
@@ -124,6 +125,7 @@ from .selection import (
     select_cards,
 )
 from .skill import ReadOnlySkillContext, SkillContext
+from .vitality import HEALTH_CHANGED_EVENT, HealthChange
 
 __all__ = [
     "BASE_ATTACK_RANGE",
@@ -134,6 +136,8 @@ __all__ = [
     "CARD_TARGET_EVENT",
     "DAMAGE_AFTER",
     "DAMAGE_BEFORE",
+    "HEALTH_CHANGED",
+    "HEALTH_CHANGED_EVENT",
     "PHASE_END",
     "PHASE_START",
     "RED_SUITS",
@@ -180,6 +184,7 @@ __all__ = [
     "DyingResolver",
     "EventPattern",
     "Exactly",
+    "HealthChange",
     "InvocationClosedError",
     "Judge",
     "LogicalCard",

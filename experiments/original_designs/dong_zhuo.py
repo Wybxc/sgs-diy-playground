@@ -14,15 +14,16 @@ Implemented from the snapshot:
   draw up to maximum health, lose 〖暴袭〗, and gain 〖崩坏〗 and 〖僭极〗.
 * 〖崩坏〗: mandatory end-phase activation followed by a real choice to lose
   one health or reduce maximum health by one.
-* 〖僭极〗 response clause: roles whose maximum health is not greater than the
-  owner's cannot respond to cards the owner uses.
+* 〖僭极〗: roles whose maximum health is not greater than the owner's cannot
+  respond to cards the owner uses; after the owner's health or maximum health
+  actually changes, the owner draws one card per atomic change operation.
 
-Partial/unimplemented boundary:
+Partial boundary:
 
-* 〖僭极〗's draw clause after a health or maximum-health change is not yet
-  attached. Its timing relative to dying, nested changes and simultaneous
-  health/maximum changes needs an explicit shared milestone and independent
-  verification before implementation.
+* The selected user text does not separately spell out simultaneous
+  health-and-maximum adjustments. This implementation treats one atomic
+  maximum-health change that also clamps current health as one change event
+  and one draw; that interpretation is recorded as a draft verification case.
 """
 
 from __future__ import annotations
@@ -33,11 +34,13 @@ from typing import Any
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.rules.authoring import (
     CARD_TARGET,
+    HEALTH_CHANGED,
     PHASE_END,
     PHASE_START,
     BoundPlayer,
     Exactly,
     General,
+    HealthChange,
     OncePerGame,
     OncePerTurn,
     ResponseQuery,
@@ -98,6 +101,10 @@ def _can_raid(owner: BoundPlayer, event: Any) -> bool:
     )
 
 
+def _owner_health_changed(owner: BoundPlayer, event: HealthChange) -> bool:
+    return bool(event.target == owner.id and (event.health_changed or event.max_health_changed))
+
+
 class DongZhuo(General):
     id = "diy.user_design.dong_zhuo"
     name = "董卓"
@@ -124,7 +131,10 @@ class DongZhuo(General):
     jian_ji = Skill(
         "僭极",
         id=JIAN_JI,
-        description="用户设计草案（部分实现）：体力上限不超过你的角色不可响应你使用的牌。",
+        description=(
+            "用户设计草案：体力上限不超过你的角色不可响应你使用的牌；"
+            "你的体力值或体力上限变化后摸一张牌。"
+        ),
         tags=(SkillTag.LOCKED,),
     )
 
@@ -210,11 +220,21 @@ class DongZhuo(General):
             and query.responder.max_health <= query.source.max_health
         )
 
+    @jian_ji.trigger(
+        HEALTH_CHANGED.where(_owner_health_changed),
+        activation=TriggerActivation.MANDATORY,
+    )
+    async def overbear_draw(self: BoundPlayer, event: HealthChange) -> None:
+        del event
+        if not self.alive:
+            return
+        await self.draw(1, message="僭极：体力值或体力上限变化后摸一张牌")
+
 
 _COMPILED = DongZhuo.compile()
 SGS_EXTENSION = ExtensionPackage(
     name="diy.user-design.dong-zhuo",
-    version="snapshot-2026-12-19-partial.5",
+    version="snapshot-2026-12-19-partial.6",
     skills=_COMPILED.skills,
     generals=(
         replace(

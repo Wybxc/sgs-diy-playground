@@ -13,6 +13,7 @@ from collections.abc import Coroutine
 from dataclasses import replace
 from typing import Any, cast
 
+from sgs.contracts.ids import PlayerId
 from sgs.effects import (
     Completed,
     Delegate,
@@ -74,6 +75,7 @@ from .context_profiles import current_profiles
 from .effects import ApplyRuleEffect, RevokeRuleEffect, SignalRuleEventEffect, UseCardEffect
 from .errors import RuleViolation
 from .ruleeffects import rule_effect_ledger
+from .vitality import HEALTH_CHANGED_EVENT
 
 _TRUSTED_ACTION_TYPES = frozenset(
     {
@@ -167,13 +169,9 @@ class RuleInterpreter:
                 raise TypeError(msg)
             return Delegate(program, untrusted, unwind)
         if isinstance(effect, ChangeHealthEffect):
-            return Immediate(
-                runtime.change_health(effect.player, effect.delta, reason=effect.reason)
-            )
+            return Delegate(self._change_health_program(effect), trusted, unwind)
         if isinstance(effect, ChangeMaxHealthEffect):
-            return Immediate(
-                runtime.change_max_health(effect.player, effect.delta, reason=effect.reason)
-            )
+            return Delegate(self._change_max_health_program(effect), trusted, unwind)
         if isinstance(effect, SetAliveEffect):
             runtime.set_alive(effect.player, effect.alive, reason=effect.reason)
             return Immediate(None)
@@ -350,6 +348,78 @@ class RuleInterpreter:
             )
             raise RuleViolation(msg)
         return self._execute_action(action, context)
+
+    async def _change_health_program(self, effect: ChangeHealthEffect) -> int:
+        runtime = self._runtime
+        target = runtime.state.players.get(effect.player)
+        if target is None:
+            msg = f"unknown health-change player {effect.player!r}"
+            raise RuleViolation(msg)
+        health_before = target.health
+        max_before = target.max_health
+        value = runtime.change_health(effect.player, effect.delta, reason=effect.reason)
+        target = runtime.state.players[effect.player]
+        if target.health != health_before or target.max_health != max_before:
+            await self._dispatch_health_change(
+                effect.player,
+                health_before=health_before,
+                max_before=max_before,
+                cause="health_change",
+                reason=effect.reason,
+            )
+        return value
+
+    async def _change_max_health_program(self, effect: ChangeMaxHealthEffect) -> int:
+        runtime = self._runtime
+        target = runtime.state.players.get(effect.player)
+        if target is None:
+            msg = f"unknown maximum-health-change player {effect.player!r}"
+            raise RuleViolation(msg)
+        health_before = target.health
+        max_before = target.max_health
+        value = runtime.change_max_health(effect.player, effect.delta, reason=effect.reason)
+        target = runtime.state.players[effect.player]
+        if target.health != health_before or target.max_health != max_before:
+            await self._dispatch_health_change(
+                effect.player,
+                health_before=health_before,
+                max_before=max_before,
+                cause="max_health_change",
+                reason=effect.reason,
+            )
+        return value
+
+    async def _dispatch_health_change(
+        self,
+        target: PlayerId,
+        *,
+        health_before: int,
+        max_before: int,
+        cause: str,
+        reason: str,
+    ) -> None:
+        runtime = self._runtime
+        player = runtime.state.players[target]
+        scope = runtime.current_invocation
+        await runtime.dispatch(
+            HEALTH_CHANGED_EVENT,
+            actor=target,
+            targets=(target,),
+            source_skill=None if scope is None else scope.skill,
+            summary=reason,
+            payload={
+                "target": int(target),
+                "health_before": health_before,
+                "health_after": player.health,
+                "health_delta": player.health - health_before,
+                "max_health_before": max_before,
+                "max_health_after": player.max_health,
+                "max_health_delta": player.max_health - max_before,
+                "cause": cause,
+                "reason": reason,
+                "alive": player.alive,
+            },
+        )
 
     async def _execute_action(self, action: Any, context: Any) -> Any:
         result = await action._execute(context)

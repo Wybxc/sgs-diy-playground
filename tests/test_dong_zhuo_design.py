@@ -341,7 +341,9 @@ def test_beng_huai_mandatory_choice_loses_health_or_reduces_max_health() -> None
 
     _dispatch_phase(second_runtime, P1, "end")
 
-    assert second_state.players[P1].health == 4
+    # Reducing maximum health below current health clamps current health to
+    # the new maximum (sn=118 L), so 4/4 choosing the second option is 3/3.
+    assert second_state.players[P1].health == 3
     assert second_state.players[P1].max_health == 3
     assert second_state.invariant_violations() == []
 

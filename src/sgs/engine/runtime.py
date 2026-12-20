@@ -1079,6 +1079,8 @@ class GameRuntime:
 
         def apply() -> int:
             target.max_health += delta
+            if target.health > target.max_health:
+                target.health = target.max_health
             return target.max_health
 
         return self._mutate(reason, apply)

@@ -124,7 +124,13 @@ def test_duel_target_without_slash_takes_one_normal_damage_from_user() -> None:
     assert _processing(table) == () and _discard(table) == (duel.id,)
     assert table.runtime.rules_version == PROTOTYPE_RULES_VERSION
     assert table.rules.skills == {} and table.state.players[P1].skills == []
-    assert _timings(table) == ["cards_moved", "damage.after", "damage.before", "cards_moved"]
+    assert _timings(table) == [
+        "cards_moved",
+        "health.changed",
+        "damage.after",
+        "damage.before",
+        "cards_moved",
+    ]
     assert _decisions(table) == []
     assert not any(isinstance(record, InvocationRecord) for record in table.recorder.records)
     event = _damage_before(table)
@@ -207,6 +213,7 @@ def test_duel_alternates_all_three_slash_faces_and_failure_damages_that_player()
         "cards_moved",
         "cards_moved",
         "cards_moved",
+        "health.changed",
         "damage.after",
         "damage.before",
         "cards_moved",

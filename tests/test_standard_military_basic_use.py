@@ -157,7 +157,13 @@ def test_slash_without_evade_resolves_on_actual_target_cards_and_trace() -> None
     assert table.state.hand(P2) == (other.id,) and _discard(table) == (physical.id,)
     assert table.runtime.rules_version == PROTOTYPE_RULES_VERSION
     assert table.rules.skills == {} and table.state.players[P1].skills == []
-    assert _timings(table) == ["cards_moved", "damage.after", "damage.before", "cards_moved"]
+    assert _timings(table) == [
+        "cards_moved",
+        "health.changed",
+        "damage.after",
+        "damage.before",
+        "cards_moved",
+    ]
     assert _decisions(table) == []
     assert not any(isinstance(record, InvocationRecord) for record in table.recorder.records)
 
@@ -436,7 +442,8 @@ def test_peach_recovers_one_per_use_up_to_maximum_and_rejects_unwounded_or_dying
     assert table.state.players[P1].health == 3 and table.state.hand(P1) == (second.id, third.id)
     assert _discard(table) == (first.id,)
     assert table.state.hand(P2) == (peach.id,) and table.state.players[P2].health == 4
-    assert _timings(table) == ["cards_moved", "healed"] and _decisions(table) == []
+    assert _timings(table) == ["cards_moved", "health.changed", "healed"]
+    assert _decisions(table) == []
 
     second_result = drive(table.runtime, table.use_peach(P1, second.id))
     assert second_result.recovery == RecoveryOutcome(P1, 1, 3, 4, 1)

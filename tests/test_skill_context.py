@@ -218,7 +218,15 @@ def test_skill_context_identity_nested_attribution_and_closing() -> None:
     events = [record for record in recorder.ordered() if isinstance(record, EventRecord)]
     # Nested damage windows are recorded while the outer invocation is still
     # active; the root damage windows finish after it unwinds and are unattributed.
-    assert len(events) == 4
+    assert len(events) == 6
+    health_events = [event for event in events if event.timing == "health.changed"]
+    assert len(health_events) == 2
+    assert any(
+        event.targets == (P1,)
+        and event.source_skill == skill
+        and event.invocation_id == InvocationId(1)
+        for event in health_events
+    )
     nested_before = next(
         event for event in events if event.timing == "damage.before" and event.targets == (P1,)
     )

@@ -26,6 +26,7 @@ from sgs.rules.domain import (
     CARD_TARGET_EVENT,
     RuleEffect,
     RuleViolation,
+    is_black,
     open_committed_use,
     settle_card_use,
 )
@@ -271,12 +272,11 @@ async def _dispatch_card_targets(rules: ClosedPlayRules, settlement: CardUseSett
     use = settlement.use
     logical = use.logical
     materials = logical.materials
-    suit = (
-        rules._state.cards[materials[0]].suit
-        if len(materials) == 1 and materials[0] in rules._state.cards
-        else None
-    )
-    black = suit in {"spade", "club"}
+    face = logical.face
+    suit = face.suit if face.suit_resolved else None
+    color = face.color
+    color_resolved = face.color_resolved is not False
+    black = is_black(face)
     for order, target in enumerate(use.targets):
         if not rules._state.players[target].alive:
             continue
@@ -293,6 +293,8 @@ async def _dispatch_card_targets(rules: ClosedPlayRules, settlement: CardUseSett
                 "name": logical.name,
                 "suit": suit,
                 "black": black,
+                "color": None if color is None or not color_resolved else color.value,
+                "color_resolved": color_resolved,
                 "virtual": logical.virtual,
                 "materials": [int(card) for card in materials],
                 "card_use": int(use.id),

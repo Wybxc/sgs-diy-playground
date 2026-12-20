@@ -89,7 +89,13 @@ def test_elemental_slash_deals_its_typed_base_damage_without_elemental_side_effe
     assert _processing(table) == () and _discard(table) == (slash.id,)
     assert table.runtime.rules_version == PROTOTYPE_RULES_VERSION
     assert table.rules.skills == {} and table.state.players[P1].skills == []
-    assert _timings(table) == ["cards_moved", "damage.after", "damage.before", "cards_moved"]
+    assert _timings(table) == [
+        "cards_moved",
+        "health.changed",
+        "damage.after",
+        "damage.before",
+        "cards_moved",
+    ]
     assert _decisions(table) == []
     assert not any(isinstance(record, InvocationRecord) for record in table.recorder.records)
     before = _damage_event(table, "damage.before")
@@ -138,6 +144,7 @@ def test_wine_boosts_armed_elemental_slash_damage_and_is_consumed(
     assert _timings(table) == [
         "cards_moved",
         "cards_moved",
+        "health.changed",
         "damage.after",
         "damage.before",
         "cards_moved",

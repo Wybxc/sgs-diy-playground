@@ -26,6 +26,7 @@ from sgs.engine.state import GameState
 from .damage import Damage, DamageProposal, DamageTiming
 from .player import BoundPlayer, PlayerRef
 from .skill import ReadOnlySkillContext
+from .vitality import HEALTH_CHANGED_EVENT, HealthChange
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,6 +109,10 @@ def _decode_event(event: GameEvent) -> GameEvent:
     return event
 
 
+def _decode_health_change(event: GameEvent) -> HealthChange:
+    return HealthChange.from_event(event)
+
+
 # Qualify the opening damage.before window from its initial immutable proposal.
 DAMAGE_BEFORE: EventPattern[DamageProposal] = EventPattern(
     DamageTiming.BEFORE.value, _decode_before
@@ -120,6 +125,10 @@ PHASE_END: EventPattern[GameEvent] = EventPattern("phase.end", _decode_event)
 # The final public boundary after a character's turn has finished (including a
 # nonterminal departed current character's turn-end window).
 TURN_END: EventPattern[GameEvent] = EventPattern("turn.end", _decode_event)
+# One committed atomic change to current health and/or maximum health.
+HEALTH_CHANGED: EventPattern[HealthChange] = EventPattern(
+    HEALTH_CHANGED_EVENT, _decode_health_change
+)
 CARD_TARGET_EVENT = "card.target"
 # One living target has been designated by a committed logical card use.
 CARD_TARGET: EventPattern[GameEvent] = EventPattern(CARD_TARGET_EVENT, _decode_event)
@@ -129,6 +138,7 @@ __all__ = [
     "CARD_TARGET_EVENT",
     "DAMAGE_AFTER",
     "DAMAGE_BEFORE",
+    "HEALTH_CHANGED",
     "PHASE_END",
     "PHASE_START",
     "TURN_END",

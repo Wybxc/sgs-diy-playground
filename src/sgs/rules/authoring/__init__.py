@@ -49,6 +49,7 @@ from sgs.rules.domain import (
     DyingRescue,
     EventPattern,
     Exactly,
+    HealthChange,
     InvocationClosedError,
     Judge,
     LogicalCard,
@@ -79,7 +80,7 @@ from sgs.rules.domain import (
     select_cards,
 )
 from sgs.rules.domain.marks import SKILL_MARK_NAMESPACE, mark, set_mark
-from sgs.rules.domain.patterns import TURN_END
+from sgs.rules.domain.patterns import HEALTH_CHANGED, TURN_END
 from sgs.rules.sdk import (
     CardZone,
     General,
@@ -107,6 +108,7 @@ __all__ = [
     "CARD_TARGET_EVENT",
     "DAMAGE_AFTER",
     "DAMAGE_BEFORE",
+    "HEALTH_CHANGED",
     "PHASE_END",
     "PHASE_START",
     "SKILL_MARK_NAMESPACE",
@@ -142,6 +144,7 @@ __all__ = [
     "EventPattern",
     "Exactly",
     "General",
+    "HealthChange",
     "InvocationClosedError",
     "Judge",
     "LogicalCard",
