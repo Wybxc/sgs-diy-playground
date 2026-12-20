@@ -117,5 +117,15 @@ DAMAGE_AFTER: EventPattern[Damage] = EventPattern(DamageTiming.AFTER.value, _dec
 # Phase lifecycle windows carry the public phase event itself for predicates.
 PHASE_START: EventPattern[GameEvent] = EventPattern("phase.start", _decode_event)
 PHASE_END: EventPattern[GameEvent] = EventPattern("phase.end", _decode_event)
+# The final public boundary after a character's turn has finished (including a
+# nonterminal departed current character's turn-end window).
+TURN_END: EventPattern[GameEvent] = EventPattern("turn.end", _decode_event)
 
-__all__ = ["DAMAGE_AFTER", "DAMAGE_BEFORE", "PHASE_END", "PHASE_START", "EventPattern"]
+__all__ = [
+    "DAMAGE_AFTER",
+    "DAMAGE_BEFORE",
+    "PHASE_END",
+    "PHASE_START",
+    "TURN_END",
+    "EventPattern",
+]

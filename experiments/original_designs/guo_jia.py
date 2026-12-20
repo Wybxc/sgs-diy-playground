@@ -28,7 +28,7 @@ from typing import Any
 
 from sgs.contracts.ids import SkillId
 from sgs.rules.authoring import (
-    PHASE_END,
+    TURN_END,
     BoundPlayer,
     Exactly,
     General,
@@ -64,7 +64,6 @@ def _can_offer_extra_turn(owner: BoundPlayer, event: Any) -> bool:
     return bool(
         owner.alive
         and isinstance(payload, dict)
-        and payload.get("phase") == "end"
         and token is not None
         and owner.counter(_EXTRA_TURN_ROUND_COUNTER) != token
         and _sheng_lun_holders(owner)
@@ -119,7 +118,7 @@ class GuoJia(General):
             },
         )
 
-    @yi_ji.trigger(PHASE_END.where(_can_offer_extra_turn))
+    @yi_ji.trigger(TURN_END.where(_can_offer_extra_turn))
     async def grant_extra_turn(self: BoundPlayer, event: Any) -> None:
         if not self.alive or not _can_offer_extra_turn(self, event):
             return

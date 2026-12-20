@@ -6,12 +6,16 @@ each returned phase through ``set_phase_context``, dispatches public
 ``phase.start`` / ``phase.end`` events, resolves the production phases with
 ``TurnPhaseRules`` (including delayed-trick judgments and scheduled phase
 skips), and repeatedly offers the current player's legal play-action space
-until ``EndPlay`` or terminal state. It is an executable integration driver
-for the production slice (not an admission claim and not a complete official
-turn/timing contract). When the table carries a validated complete identity
-roster, a recorded terminal identity victory stops the loop immediately with
-``identity_victory`` (including during a play action or phase resolution);
-full card action coverage is not implied.
+until ``EndPlay`` or terminal state. A turn has one final public ``turn.end``
+boundary after its last live phase or after a nonterminal departed current
+player's unfinished phase returns: historical rules jump to the turn-end
+windows rather than silently starting the next character's turn. The separate
+turn-end-before sub-windows are not modeled yet. It is an executable
+integration driver for the production slice (not an admission claim and not a
+complete official turn/timing contract). When the table carries a validated
+complete identity roster, a recorded terminal identity victory stops the loop
+immediately with ``identity_victory`` (including during a play action or phase
+resolution); full card action coverage is not implied.
 """
 
 from __future__ import annotations
@@ -53,6 +57,7 @@ PRODUCTION_PHASES = (DRAW_PHASE, PLAY_PHASE, DISCARD_PHASE)
 PHASE_START_EVENT = "phase.start"
 PHASE_END_EVENT = "phase.end"
 PHASE_SKIPPED_EVENT = "phase.skipped"
+TURN_END_EVENT = "turn.end"
 PLAY_ACTION_REASON = "standard_military.play_action"
 
 
@@ -111,9 +116,40 @@ async def run_game(
     turns_started = 0
     actions_taken = 0
     last_turn: int | None = None
+    started_turns: set[int] = set()
+    ended_turns: set[int] = set()
 
     def alive_players() -> tuple[PlayerId, ...]:
         return tuple(player for player, member in state.players.items() if member.alive)
+
+    async def finish_turn(
+        *,
+        turn_id: int,
+        player: PlayerId,
+        round_number: int,
+        phase: str,
+        early: bool,
+    ) -> None:
+        if turn_id in ended_turns:
+            return
+        ended_turns.add(turn_id)
+        player_name = state.players[player].name if player in state.players else str(player)
+        await runtime.dispatch(
+            TURN_END_EVENT,
+            actor=player,
+            targets=(player,),
+            summary=f"{player_name} finishes turn {turn_id}",
+            payload={
+                "player": int(player),
+                "turn": turn_id,
+                "round": round_number,
+                "phase": phase,
+                "ended_early": early,
+            },
+        )
+        await wrap_runtime_context(runtime).signal_rule_event(
+            RuleEffectEvent(TURN_END_EVENT, subject=player)
+        )
 
     while True:
         alive = alive_players()
@@ -133,6 +169,7 @@ async def run_game(
             return GameLoopResult("max_phases", phases_played, turns_started, actions_taken, alive)
         skipped_before = len(scheduler.skipped)
         job = scheduler.next_phase()
+        skipped_batch = scheduler.skipped[skipped_before:]
         for skipped in scheduler.skipped[skipped_before:]:
             member = state.players.get(skipped.player)
             if member is None or not member.alive or member.health <= 0:
@@ -154,6 +191,8 @@ async def run_game(
                     "phase": skipped.phase,
                     "phase_id": skipped.phase_id,
                     "reason": skipped.reason,
+                    "turn": skipped.turn_id,
+                    "round": skipped.round_number,
                 },
             )
             victory = identity_victory(runtime)
@@ -165,6 +204,39 @@ async def run_game(
                     actions_taken,
                     alive_players(),
                     victory,
+                )
+            member = state.players.get(skipped.player)
+            if (
+                member is None or not member.alive or member.health <= 0
+            ) and skipped.turn_id in started_turns:
+                await finish_turn(
+                    turn_id=skipped.turn_id,
+                    player=skipped.player,
+                    round_number=skipped.round_number,
+                    phase=skipped.phase,
+                    early=True,
+                )
+        for skipped in skipped_batch:
+            member = state.players.get(skipped.player)
+            if skipped.turn_id not in started_turns or skipped.turn_id in ended_turns:
+                continue
+            if member is None or not member.alive or member.health <= 0:
+                await finish_turn(
+                    turn_id=skipped.turn_id,
+                    player=skipped.player,
+                    round_number=skipped.round_number,
+                    phase=skipped.phase,
+                    early=True,
+                )
+            elif (job is None or job.turn_id != skipped.turn_id) and not (
+                scheduler.has_pending_phase_for_turn(skipped.turn_id)
+            ):
+                await finish_turn(
+                    turn_id=skipped.turn_id,
+                    player=skipped.player,
+                    round_number=skipped.round_number,
+                    phase=skipped.phase,
+                    early=False,
                 )
         if job is None:
             return GameLoopResult(
@@ -182,6 +254,7 @@ async def run_game(
             last_turn = job.turn_id
             turns_started += 1
             progress.turns_started = turns_started
+        started_turns.add(job.turn_id)
         await runtime.set_phase_context_effect(job.turn_id, job.player, job.phase)
         phases_played += 1
         progress.phases_played = phases_played
@@ -212,6 +285,13 @@ async def run_game(
                     victory,
                 )
             if not (state.players[job.player].alive and state.players[job.player].health > 0):
+                await finish_turn(
+                    turn_id=job.turn_id,
+                    player=job.player,
+                    round_number=job.round_number,
+                    phase=job.phase,
+                    early=True,
+                )
                 continue
             if job.phase == PREPARE_PHASE:
                 await rules.resolve_prepare_phase(job.player)
@@ -285,6 +365,13 @@ async def run_game(
                     victory,
                 )
             if not (state.players[job.player].alive and state.players[job.player].health > 0):
+                await finish_turn(
+                    turn_id=job.turn_id,
+                    player=job.player,
+                    round_number=job.round_number,
+                    phase=job.phase,
+                    early=True,
+                )
                 continue
             await runtime.dispatch(
                 PHASE_END_EVENT,
@@ -296,6 +383,23 @@ async def run_game(
             await wrap_runtime_context(runtime).signal_rule_event(
                 RuleEffectEvent(PHASE_END_EVENT, subject=job.player)
             )
+            member = state.players.get(job.player)
+            if member is None or not member.alive or member.health <= 0:
+                await finish_turn(
+                    turn_id=job.turn_id,
+                    player=job.player,
+                    round_number=job.round_number,
+                    phase=job.phase,
+                    early=True,
+                )
+            elif not scheduler.has_pending_phase_for_turn(job.turn_id):
+                await finish_turn(
+                    turn_id=job.turn_id,
+                    player=job.player,
+                    round_number=job.round_number,
+                    phase=job.phase,
+                    early=False,
+                )
 
 
 __all__ = [
@@ -304,6 +408,7 @@ __all__ = [
     "PHASE_START_EVENT",
     "PLAY_ACTION_REASON",
     "PRODUCTION_PHASES",
+    "TURN_END_EVENT",
     "GameLoopResult",
     "run_game",
 ]

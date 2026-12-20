@@ -23,6 +23,8 @@ class SkippedPhase:
     player: PlayerId
     phase: str
     reason: str
+    turn_id: int
+    round_number: int
 
 
 class TurnScheduler:
@@ -132,10 +134,27 @@ class TurnScheduler:
             job = self._queue.popleft()
             reason = self._skip_reasons.pop(job.phase_id, None)
             if reason is not None:
-                self.skipped.append(SkippedPhase(job.phase_id, job.player, job.phase, reason))
+                self.skipped.append(
+                    SkippedPhase(
+                        job.phase_id,
+                        job.player,
+                        job.phase,
+                        reason,
+                        job.turn_id,
+                        job.round_number,
+                    )
+                )
                 continue
             self.current = job
             return job
+
+    def has_pending_phase_for_turn(self, turn_id: int) -> bool:
+        """Whether an unconsumed queued phase still belongs to ``turn_id``."""
+
+        if isinstance(turn_id, bool) or not isinstance(turn_id, int) or turn_id <= 0:
+            msg = "turn id must be a positive integer"
+            raise ValueError(msg)
+        return any(job.turn_id == turn_id for job in self._queue)
 
     def schedule_skip(self, phase_id: int, reason: str) -> None:
         if phase_id in self._skip_reasons:

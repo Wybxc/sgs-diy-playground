@@ -71,6 +71,7 @@ from sgs.rules.domain import (
     select,
     select_cards,
 )
+from sgs.rules.domain.patterns import TURN_END
 from sgs.rules.sdk import (
     CardZone,
     General,
@@ -94,6 +95,7 @@ __all__ = [
     "DAMAGE_BEFORE",
     "PHASE_END",
     "PHASE_START",
+    "TURN_END",
     "ActionOption",
     "AtLeast",
     "AtMost",

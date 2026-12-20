@@ -29,6 +29,7 @@ _PUBLIC_EVENT_TIMINGS = frozenset(
         "phase.start",
         "phase.end",
         "phase.skipped",
+        "turn.end",
         "card_committed",
         "card_used",
         "damage.prevented",

@@ -94,16 +94,17 @@ def _dispatch_end(
     return drive(
         runtime,
         runtime.dispatch(
-            "phase.end",
+            "turn.end",
             actor=actor,
             targets=(actor,),
-            summary="测试：结束阶段结束",
+            summary="测试：回合结束",
             payload={
                 "player": int(actor),
                 "phase": "end",
                 "turn": round_number,
                 "round": round_number,
                 "phase_id": phase_id,
+                "ended_early": False,
             },
         ),
     )

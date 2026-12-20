@@ -15,6 +15,15 @@
     "version_ambiguous": "Primary-layer or historical text leaves an ordering/version choice unresolved; no adjudication is invented."
   },
   "sources": {
+    "sn=115": {
+      "layer": "primary-historical-rule-text",
+      "locator": "第四章 遊戲流程：一、各模式的遊戲流程 A 身份模式 6「進行遊戲」回合時機表（準備階段至回合結束前❼）",
+      "distilled": [
+        "A character's turn orders prepare, judge, draw, play, discard and end; each phase lists distinct before-start/start/body/end windows, and the end phase is followed by separate turn-end-before windows before the turn ends and the next turn begins.",
+        "The six-phase table names phase-specific skill examples rather than making fixture order normative; the phase start/end distinctions are real trigger windows, not interchangeable labels.",
+        "Turn-end-before windows are part of the turn after the end phase and before the next turn's first window; this project currently models only the final turn.end boundary."
+      ]
+    },
     "sn=112": {
       "layer": "primary-historical-rule-text",
       "locator": "第二章 遊戲規則：一、結算的原則；專題二（操作牌堆不足）",
@@ -78,13 +87,19 @@
     {
       "id": "review.turn-phases",
       "obligation": "timing:turn-phases",
-      "constraint": "Phase order and distinct phase-entry/exit windows, skip behavior and no-role turn attribution must come from the selected baseline rather than fixture convenience. Queued phases and skip notices for a character that has died before the notice is consumed produce no phase body and no phase.skipped participation event.",
-      "source_locator": "bahamut-2018.3-16 sn=115/sn=116 phase flow (not re-audited line-by-line in this pass)",
+      "constraint": "Within the implemented turn boundary, prepare, judge, draw, play, discard and end retain the baseline order; each entered living phase exposes its entry before the body and exit after the body, and a skipped phase contributes no body or start/end boundaries. A living turn ends exactly once at turn.end even when its last phase was skipped. If the current turn character dies nonterminally during a turn before the separate turn-end-before windows, the already-running outer event flow finishes, the departed character receives no further phase boundaries, living characters still receive one turn.end opportunity for that turn (including authored turn-end skills such as Guo Jia's Yi Ji), and the next living character's turn begins only afterward. The baseline's separate before-start/start sub-windows and turn-end-before 1..7 windows are not claimed by this narrow constraint.",
+      "source_locator": "bahamut-2018.3-16 sn=115 第四章一.A.6「進行遊戲」回合六阶段与回合结束前窗口；sn=118 O 死亡事件后「於回合內死亡」注（回合内死亡先完成未结束事件流程，回到时点后直接进入回合结束前❶）",
       "implementation": [
+        "sgs.engine.scheduler:TurnScheduler",
         "sgs.rules.standard_military.loop:run_game",
-        "sgs.rules.standard_military.phases:TurnPhaseRules"
+        "sgs.rules.standard_military.phases:TurnPhaseRules",
+        "experiments.original_designs.guo_jia:GuoJia.grant_extra_turn"
       ],
       "evidence_tests": [
+        "tests/test_s0_turn_phase_evidence.py::test_living_turn_matches_independent_six_phase_and_turn_end_order",
+        "tests/test_s0_turn_phase_evidence.py::test_skipped_final_phase_still_closes_its_turn_once_without_phase_boundaries",
+        "tests/test_s0_turn_phase_evidence.py::test_departed_current_player_closes_turn_after_current_event_before_next_turn",
+        "tests/test_s0_turn_phase_evidence.py::test_guo_jia_yi_ji_observes_a_departed_current_players_turn_end_once",
         "tests/test_standard_military_turn_phases.py::test_run_game_full_turn_dispatches_phase_events_and_runs_phase_triggers",
         "tests/test_standard_military_delayed_tricks.py::test_run_game_skips_indulgence_play_phase_and_dispatches_phase_skipped",
         "tests/test_standard_military_identity_rules.py::test_run_game_stops_before_phase_resolution_when_phase_start_ends_game",
@@ -93,12 +108,76 @@
         "tests/test_rule_dead_judgment_resolution.py::test_automatic_loop_skips_dead_players_remaining_queued_phases_without_counting",
         "tests/test_rule_dead_phase_skip.py::test_automatic_loop_suppresses_phase_skipped_for_player_who_died_in_judge_phase"
       ],
-      "status": "evidence_insufficient",
-      "note": "Production tests verify the implemented six-phase scheduler and skip events, but this pass did not independently freeze every begin/end sub-window or no-role-turn rule. The automatic loop now ends immediately if a phase.skipped or phase.start trigger produces identity victory, before resolving that phase or opening further events. If phase.start instead kills only the current player nonterminally, the loop skips that phase's body and end event rather than resolving a phase for a dead actor. The same end-event exclusion now applies when the current player dies while its phase resolution is running, including a nonterminal death during judgment; remaining queued phases of that departed player are drained without incrementing phases_played or turns_started, so development budgets advance to the next living turn. A skip notice whose queued phase belonged to a player who died before the scheduler consumed it is also suppressed instead of dispatching phase.skipped for a departed actor. Formal turn-end truncation after the current character leaves remains within the unfrozen turn-phase obligation.",
+      "status": "pass_narrow",
+      "note": "The selected baseline's six-phase table and its death-in-turn continuation note were re-read independently. Before this change, a nonterminal current-player death discarded the remaining queued phases and silently moved to the next character's turn; there was no public turn-end boundary, and Guo Jia's once-per-round Yi Ji trigger attached only to the end phase's phase.end, so a departed current character's legal turn-end window disappeared. Production now emits one public turn.end boundary after the last live phase (including a skipped final phase) or immediately after an already-running outer event returns from a nonterminal departure; remaining departed phases are drained without phase events or budget charge, living roles can receive the turn.end trigger with the historical living anchor, and a scheduled next turn begins only after that boundary. Guo Jia's turn-end clause now binds to TURN_END, and phase.skipped carries its turn/round identifiers. The test oracle derives expected boundary order from the baseline's phase order and continuation rule, checks real production records plus an authored Guo Jia handler, and rejects missing/duplicate/reordered boundaries, premature next turns, resumed departed phases, missing living turn-end observers, and truncated outer flows. Terminal identity victory still absorbs the loop before any later boundary.",
       "remaining": [
-        "Line-by-line audit of phase sub-windows and skipped-phase begin/end timing.",
-        "No-role turn attribution and formal scheduler terminal rules remain candidate."
-      ]
+        "The baseline distinguishes before-start from start for each phase; production currently exposes coarse phase.start/phase.end events plus turn.end and does not yet model every before-start timing.",
+        "The separate turn-end-before 1..7 windows and their skill/modifier interactions are not modeled; turn.end is only the final boundary after that missing window sequence.",
+        "Failure/cancellation cleanup and nonstandard extra-phase insertion at the turn boundary still need broader production verification before the full timing:turn-phases obligation can be frozen."
+      ],
+      "independent_expectations": [
+        {
+          "id": "TP1",
+          "statement": "A living scheduled turn exposes each implemented phase's entry before its body and exit after its body in prepare, judge, draw, play, discard, end order, followed by exactly one normal turn.end boundary."
+        },
+        {
+          "id": "TP2",
+          "statement": "A nonterminal current-player death before the turn-end windows finishes the already-running outer event, emits exactly one early turn.end for that same turn, and prevents any later phase boundary for the departed actor before the next living player's turn starts."
+        },
+        {
+          "id": "TP3",
+          "statement": "Living characters still receive one turn-end trigger opportunity for a departed current actor's completed turn; authored Guo Jia Yi Ji can therefore schedule its legal extra turn exactly once."
+        },
+        {
+          "id": "TP4",
+          "statement": "A skipped final phase produces no phase.start/phase.end or body for that phase, but the living actor's turn still emits exactly one turn.end after the phase.skipped notice and before the next turn begins."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "TPM1",
+          "mutation": "omit, duplicate or reorder a living phase boundary or normal turn.end, or mark a normal turn end as early",
+          "violates": [
+            "TP1"
+          ]
+        },
+        {
+          "id": "TPM2",
+          "mutation": "start the next turn before the departed actor's turn.end, emit a departed phase boundary after death, omit or duplicate that turn's early boundary, or label it normal",
+          "violates": [
+            "TP2"
+          ]
+        },
+        {
+          "id": "TPM3",
+          "mutation": "cut off the outer event after nonterminal death or suppress living characters' turn-end opportunities for the departed actor's turn",
+          "violates": [
+            "TP3"
+          ]
+        },
+        {
+          "id": "TPM4",
+          "mutation": "omit or duplicate turn.end after a skipped final phase, or resume the skipped phase with start/end boundaries",
+          "violates": [
+            "TP4"
+          ]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_turn_phase_evidence.py",
+        "oracle": "test-local phase-order/turn-boundary expectation model derived from the selected six-phase flow and death-in-turn continuation rule, compared with real production scheduler, loop, trace events, authored Guo Jia trigger and independent counterfactual observations",
+        "counterfactual_witnesses": [
+          "missing_duplicate_reordered_or_misflagged_living_turn",
+          "premature_next_turn_or_resumed_departed_phase",
+          "suppressed_living_turn_end_or_truncated_outer_event",
+          "missing_duplicate_or_resumed_skipped_final_phase"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     },
     {
       "id": "review.delayed-tricks",
