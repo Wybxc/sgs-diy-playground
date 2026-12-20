@@ -16,6 +16,7 @@
 - 开发 CLI 的 `analyze --metric <path>` 可加载受信 Python 模块导出的 `SGS_METRICS: Sequence[TraceMetric]`，在不改引擎、不重新模拟的前提下追加只读轨迹指标与证据定位；报告汇总每项指标的可用/不可用局数、原因、单位一致性校验、全数值时的 sum/mean/min/max 与逐局首条证据定位，便于外部 Agent 复用公共报告。
 - 策略对照的固定种子预算探针显示：`96/300` 时 24/64 capped，`192/600` 时 3/64 capped，`384/1000` 时 64/64 正常终局且行动预算未成为瓶颈；当前开发样例默认采用 `384/1000`，原始探针范围记录在[预算敏感性报告](../../experiments/results/strategy_comparison/budget_probe.md)。共享环境修复后重新生成的 11 变体 × 8 种子报告为 88/88 正常开发终局、零非法决策且 seed 1 重放一致。推荐曹操策略的认知消融配对在 seed 1 与 seed 4 产生进度差异，8 个种子胜者一致；这只是开发工具证据，不是强度提升结论。
 - 两位作者草案同局的固定种子开发对照 `experiments/run_mixed_strategy_comparison.py`（4 曹操 + 4 董卓）已按共享完整认知环境重新生成：uniform、structured、通用联合信念认知、含两位作者策略的推荐组合与推荐组合显式认知消融 5 个变体 × 8 种子共 40/40 正常开发终局，全部零非法决策且 seed 1 真实重放一致。通用信念策略与推荐组合实际均消费公开〖谋刺〗认知 204 次、〖僭极〗认知 207 次与董卓跨技能认知 199 次，两种算法在 8 个种子上的动作与胜者一致；认知消融变体三类作者认知来源均为 0、总决策 778 对 776，且有 4 个种子胜者不同。该配对仍只是组合与归因工具的开发证据，不能当作正式强度或平衡结论；报告见[混合策略开发对照](../../experiments/results/mixed_strategy_comparison/summary.md)。
+- 实验 spec 现支持预定义独立场景块与块内单因子配对：`balanced_identity_blocks(...)` 固定一号位主公并按合法身份配额轮换焦点座位，同块两臂共享种子、身份、座次、阵容、预算且只改声明的处理因素；报告保存研究问题、处理因子、配对键、实际分配、内容/策略版本、随机机制（独立 seeded，不宣称共同随机数耦合）与预先纳入规则。主推断以每块一个焦点座位胜负为单位，给出正常终局概率、完整配对差及块级 bootstrap 区间、平局/capped/失败分开统计和全计划块最坏/最好界；池化座位胜率仅作描述。固定 64 个合法身份/座次块（4 曹操 + 4 董卓）的“其余七席补全作者公开认知”两臂实验共 128/128 正常开发终局、零非法决策、64/64 完整主指标配对：焦点座位基线宣胜 32、处理宣胜 35，平均配对差 +0.047，bootstrap 95% 区间 [−0.063, +0.156]，无 capped/失败/平局；按焦点身份/武将分层与 seed 1 真实重放均记录于[混合阵容认知补全配对报告](../../experiments/results/mixed_cognition_experiment/summary.md)。区间跨零，不足以声称补全认知带来稳定提升，仅验证开发实验工作流。
 - 已选定历史语义基线，候选义务共 130 项；规则集尚未冻结，正式覆盖 0/130，门禁 `blocked`。
 - 候选窄证据闭环已扩展至牌堆重洗、响应否定优先、受支持数值修正键的禁制优先／稳定贡献排序／只读恢复、动态授予生命周期、无懈链、终局吸收、伤害最终化／连环扣减、连环捕获与传播、修正器距离/范围/次数作用域、濒死救援窗口／桃酒材料、同时机多角色触发座序、多目标用牌窗口／材料生命周期、多目标嵌套死亡插入、八人身份开局与公开投影、身份死亡／即时终局／奖惩、判定阶段起始成员集合／嵌套移除与新增隔离、六阶段顺序／跳过末阶段／当前角色早亡的回合收束、轮次边界／额定回合游标、同名授予实例的独立计数／撤销隔离／重新获得、同机时获得新技能可立即参与与独立限次，以及作者标记来源与死者自身／技能授予标记的离场清理二十一项；均不计正式覆盖，开发实验尚不能产出正式强度结论。
 
@@ -33,7 +34,7 @@
 | S1 | 共享内核及稳定作者 SDK | 主体可用 | 递归 Driver、权限、终局、显式会话、一次性提交均已落地；补齐精确用牌范围、通用移动、声明式临时能力等实际需求 |
 | S2 | 目标规则包完整结算 | 进行中 | 核对现有执行路径，补齐缺失机制与组合，不能用候选切片代替正式覆盖 |
 | S3 | 完整模式、参考池、原创扩展 | 进行中 | 同一生产路径支持八人开发对局和三类原创机制；完成正式目标范围、完整原创多技能扩展及真实重放 |
-| S4 | 策略、批量实验与分析 | 进行中 | 已有可版本化技能级与武将级跨技能认知、共享完整不可变公共认知环境的通用/推荐策略、联合身份信念与公开行为证据、响应概率决策、归一化目标响应风险覆盖与资源 fallback、公开资源/威胁与生存估值、类型化响应上下文、固定种子对照/资源与威胁消融、预算探针与截断尾段诊断、逐决策轨迹定位/选项评分边际与 ID 分层 Trace-first 报告（含显式边际胜率基线）及真实重放；继续校准响应容量与行为模型、科学分块配对对照和认知补全的自然对局稳健收益，正式强度仍待规则准入 |
+| S4 | 策略、批量实验与分析 | 进行中 | 已有可版本化技能级与武将级跨技能认知、共享完整不可变公共认知环境的通用/推荐策略、联合身份信念与公开行为证据、响应概率决策、归一化目标响应风险覆盖与资源 fallback、公开资源/威胁与生存估值、类型化响应上下文、合法身份块预声明单因子配对、块级 bootstrap 区间与截断界、固定种子对照/认知消融、预算探针与截断尾段诊断、逐决策轨迹定位/选项评分边际与 ID 分层 Trace-first 报告及真实重放；继续校准响应容量与行为模型、完成选将/技能消融等其余处理因素与完整原创多技能验收样例，正式强度仍待规则准入 |
 
 ## MVP 冲刺关键路径
 
@@ -49,6 +50,7 @@
 
 - [候选证据台账](s0/review-map.candidate.json)：重点查看 `review.draw-refill`、`review.response-permission-conflict`、`review.modifier-denial-precedence`、`review.dynamic-grant-phase-lifecycle`、`review.nullification-chain-evidence`、`review.terminal-absorption-evidence`、`review.damage-finalization-evidence`、`review.dying-window-evidence`、`review.trigger-order-evidence`、`review.card-use-window-evidence`、`review.multi-target-insertion-evidence`、`review.chain-evidence`、`review.modifier-scope-evidence`、`review.identity-setup-evidence`、`review.identity-death-terminal-evidence`、`review.delayed-judge-membership-evidence`、`review.turn-phases`、`review.turn-round-boundary-evidence`、`review.counter-grant-scope`、`review.acquired-skill-same-timing-evidence`、`review.skill-mark-departure-cleanup`；明确各证据的窄范围。
 - [固定种子策略对照与认知消融](../../experiments/results/strategy_comparison/summary.md)；策略实现与注册见 `src/sgs/strategy/` 和 `experiments/original_designs/*_strategy.py`。
+- [混合阵容认知补全块级配对实验](../../experiments/results/mixed_cognition_experiment/summary.md)：64 个独立合法身份/座次块、两臂共 128 局开发对局、块级区间与重放。
 - [正式准入规则](../../docs/coverage-gate.md)。
 - [统一解释器及架构验收](../../docs/adr/0007-unified-effect-interpreter-cutover.md)。
 - [原创机制综合测试](../../tests/test_original_designs_mechanisms.py)（完整用牌、响应修正、技能动态生命周期与真实对局重放）。

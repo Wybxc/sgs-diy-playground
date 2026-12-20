@@ -50,6 +50,9 @@ uv run python experiments/run_cao_cao_experiment.py
 
 # 固定种子比较 uniform、structured、认知补全/消融与作者推荐策略
 uv run python experiments/run_strategy_comparison.py
+
+# 预定义合法身份/座次块内的混合阵容单因子配对实验（开发）
+uv run python experiments/run_mixed_cognition_experiment.py
 ```
 
 开发运行明确标记为 `development-not-admitted`。胜者终局、平局终局、预算截断、非法策略和运行失败分别记录；截断或失败不计为胜负，平局单独统计。
@@ -61,6 +64,8 @@ Trace-first 报告的按身份、座次与武将胜率同时给出相对“决�
 上述对照实验还会落盘 `experiments/results/strategy_comparison/report.json` 与 `summary.md`（含身份信念变体、资源估值与威胁/生存估值消融、同种子消融直接配对、技能漏斗、配对差异、逐决策策略来源/选项评分边际/认知评估理由/响应门槛判定与轨迹定位样例、预算/截断诊断及 seed 1 重放）。来源、覆盖、评分边际、评估理由与响应门槛均是策略侧估计，不是规则事实；结果只验证策略与实验工具，不代表正式强度结论。开发报告默认使用经固定种子探针校准的 `384` 阶段 / `1000` 行动预算；探针证据见 `experiments/results/strategy_comparison/budget_probe.md`，仍会用停止原因、预算利用率和截止尾段诊断暴露任何 capped 对局。
 可配置的响应门槛、身份权重以及公共资源、威胁与行为模型参数都会纳入来源标识或策略版本配置摘要，避免同一策略版本号对应不同算法配置。
 策略对照实验支持固定八席的同武将或混合阵容；每席实际策略版本、按身份/座次/武将的终局统计与重放都保留在报告中，混合阵容不会按单一武将名合并策略来源。
+
+`PolicyExperimentSpec(blocks=..., research_question=...)` 与 `PolicyVariant.block_policy_factory` 支持预定义合法身份/座次块的块内单因子配对：同一块的两臂共享种子、身份、座次、阵容、预算，只改变声明的处理因素；`balanced_identity_blocks(...)` 生成主公固定一号位且焦点座位按合法身份配额轮换的块。块级主分析以每块一个预声明焦点座位胜负为独立观测，报告正常终局概率、完整配对差与块级 bootstrap 区间、capped/失败/平局计数及全部计划块的最坏/最好界；同局其他座位的池化胜率仅列为描述统计。当前实跑样例见 [混合阵容认知补全配对报告](experiments/results/mixed_cognition_experiment/summary.md)（开发未准入）。
 
 ```sh
 # 查询正式实验准入状态：未冻结或缺乏覆盖证据时预期返回 blocked

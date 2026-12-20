@@ -8,9 +8,10 @@ trace-first metrics. Capped and failed runs are never reported as losses.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,12 @@ from sgs.contracts.trace import TraceDocument
 from sgs.rules.identity import Role
 from sgs.rules.sdk import ContentBundle
 from sgs.simulation.development_diagnostics import SkillMode, analyze_trace
+from sgs.simulation.experiment_design import (
+    ResearchQuestion,
+    ScenarioBlock,
+    analyze_paired_blocks,
+    balanced_identity_blocks,
+)
 from sgs.simulation.production import (
     BuiltinPolicy,
     DevelopmentConfig,
@@ -63,6 +70,8 @@ class PolicyVariant:
     scenario_policy: BuiltinPolicy = "structured"
     strategy_manifest: Mapping[str, Any] | None = None
     strategy_bundle: StrategyBundle | None = None
+    block_policy_factory: Callable[[ScenarioBlock], PolicyFactory] | None = None
+    content: ContentBundle | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.name, str) or not self.name.strip():
@@ -75,6 +84,21 @@ class PolicyVariant:
             self.strategy_bundle, StrategyBundle
         ):
             raise TypeError("strategy_bundle must be a StrategyBundle or None")
+        if self.block_policy_factory is not None and not callable(self.block_policy_factory):
+            raise ValueError("block_policy_factory must be callable or None")
+        if self.content is not None and not isinstance(self.content, ContentBundle):
+            raise TypeError("variant content must be a ContentBundle or None")
+
+    def policy_factory_for_block(self, block: ScenarioBlock) -> PolicyFactory:
+        if self.block_policy_factory is not None:
+            factory = self.block_policy_factory(block)
+            if not callable(factory):
+                raise TypeError("block_policy_factory must return a PolicyFactory")
+            return factory
+        return self.policy_factory
+
+    def resolved_content(self, shared: ContentBundle) -> ContentBundle:
+        return shared if self.content is None else self.content
 
     def resolved_strategy_manifest(self) -> dict[str, Any] | None:
         if self.strategy_bundle is None:
@@ -87,29 +111,55 @@ class PolicyVariant:
 
 @dataclass(frozen=True, slots=True)
 class PolicyExperimentSpec:
-    """Fixed seeds, content seat assignment, roles, budget and expected skills."""
+    """Fixed-layout or blocked comparisons with predeclared conditions."""
 
     experiment_id: str
-    seeds: tuple[int, ...]
-    generals: tuple[str, ...]
+    seeds: tuple[int, ...] = ()
+    generals: tuple[str, ...] = ()
     roles: Mapping[PlayerId, Role] | None = None
     max_phases: int = 96
     max_actions: int = 300
     expected_skills: Mapping[SkillId | str, SkillMode] = field(default_factory=dict)
+    blocks: tuple[ScenarioBlock, ...] = ()
+    research_question: ResearchQuestion | None = None
+    bootstrap_seed: int = 0
+    bootstrap_resamples: int = 2000
 
     def __post_init__(self) -> None:
         if not isinstance(self.experiment_id, str) or not self.experiment_id.strip():
             raise ValueError("policy experiment needs a non-empty experiment_id")
-        if not self.seeds or any(
-            isinstance(seed, bool) or not isinstance(seed, int) for seed in self.seeds
+        if not isinstance(self.bootstrap_seed, int) or isinstance(self.bootstrap_seed, bool):
+            raise ValueError("bootstrap_seed must be an integer")
+        if (
+            isinstance(self.bootstrap_resamples, bool)
+            or not isinstance(self.bootstrap_resamples, int)
+            or self.bootstrap_resamples <= 0
         ):
-            raise ValueError("policy experiment needs integer seeds")
-        if len(self.seeds) != len(set(self.seeds)):
-            raise ValueError("policy experiment seeds must be unique")
-        if len(self.generals) != 8 or any(
-            not isinstance(name, str) or not name.strip() for name in self.generals
-        ):
-            raise ValueError("policy experiment expects eight named general seats")
+            raise ValueError("bootstrap_resamples must be a positive integer")
+        if self.blocks:
+            if self.seeds or self.generals or self.roles is not None:
+                raise ValueError(
+                    "blocked spec must define blocks instead of fixed seeds, generals, or roles"
+                )
+            if any(not isinstance(block, ScenarioBlock) for block in self.blocks):
+                raise TypeError("blocks must contain ScenarioBlock values")
+            if len({block.block_id for block in self.blocks}) != len(self.blocks):
+                raise ValueError("scenario block ids must be unique")
+            if len({block.seed for block in self.blocks}) != len(self.blocks):
+                raise ValueError("scenario block seeds must be unique")
+            if self.research_question is None:
+                raise ValueError("blocked policy experiment needs a predeclared research_question")
+        else:
+            if not self.seeds or any(
+                isinstance(seed, bool) or not isinstance(seed, int) for seed in self.seeds
+            ):
+                raise ValueError("policy experiment needs integer seeds")
+            if len(self.seeds) != len(set(self.seeds)):
+                raise ValueError("policy experiment seeds must be unique")
+            if len(self.generals) != 8 or any(
+                not isinstance(name, str) or not name.strip() for name in self.generals
+            ):
+                raise ValueError("policy experiment expects eight named general seats")
         if self.max_phases <= 0 or self.max_actions <= 0:
             raise ValueError("policy experiment budgets must be positive")
 
@@ -590,9 +640,9 @@ def _paired_comparison(
     }
 
 
-def _capturing_factory(variant: PolicyVariant, created: dict[PlayerId, Any]) -> PolicyFactory:
+def _capturing_factory(factory: PolicyFactory, created: dict[PlayerId, Any]) -> PolicyFactory:
     def capturing(game_id: str, player: PlayerId, seed: int) -> Any:
-        policy = variant.policy_factory(game_id, player, seed)
+        policy = factory(game_id, player, seed)
         created[player] = policy
         return policy
 
@@ -638,8 +688,24 @@ def run_policy_experiment(
             raise ValueError(f"duplicate comparison pair {raw_pair!r}")
         seen_pairs.add(raw_pair)
         normalized_pairs.append(raw_pair)
-    if replay_seed is not None and replay_seed not in spec.seeds:
+    experiment_seeds = tuple(block.seed for block in spec.blocks) if spec.blocks else spec.seeds
+    if replay_seed is not None and replay_seed not in experiment_seeds:
         raise ValueError("replay_seed must be one of the experiment seeds")
+    if spec.blocks:
+        units: list[
+            tuple[
+                ScenarioBlock | None,
+                int,
+                Mapping[PlayerId, Role] | None,
+                tuple[str, ...] | None,
+                str,
+            ]
+        ] = [
+            (block, block.seed, block.roles, block.generals, block.block_id)
+            for block in spec.blocks
+        ]
+    else:
+        units = [(None, seed, spec.roles, spec.generals, str(seed)) for seed in spec.seeds]
     expected = {str(skill): mode for skill, mode in spec.expected_skills.items()}
     variant_reports: dict[str, Any] = {}
     entries_by_variant: dict[str, list[dict[str, Any]]] = {}
@@ -652,28 +718,34 @@ def run_policy_experiment(
             tuple[str, bool, tuple[str, ...], str | None],
             dict[str, Any],
         ] = {}
-        for seed in spec.seeds:
+        variant_content = variant.resolved_content(content)
+        for block, seed, roles, generals, unit_key in units:
             config = DevelopmentConfig(
                 seed=seed,
-                game_id=f"{spec.experiment_id}-{variant.name}-{seed}",
+                game_id=f"{spec.experiment_id}-{variant.name}-{unit_key}",
                 max_phases=spec.max_phases,
                 max_actions=spec.max_actions,
-                roles=spec.roles,
+                roles=roles,
                 policy=variant.scenario_policy,
-                generals=spec.generals,
+                generals=generals,
             )
             created: dict[PlayerId, Any] = {}
+            factory = (
+                variant.policy_factory_for_block(block)
+                if block is not None
+                else variant.policy_factory
+            )
 
             run = run_development_game(
                 config,
-                _capturing_factory(variant, created),
-                content=content,
+                _capturing_factory(factory, created),
+                content=variant_content,
             )
             all_versions.update(run.trace.policies.values())
             traces[seed] = run.trace
             trace_path: str | None = None
             if trace_dir is not None:
-                path = trace_dir / variant.name / f"{seed}.trace.json"
+                path = trace_dir / variant.name / f"{unit_key}.trace.json"
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(document_to_json(run.trace, indent=2), encoding="utf-8")
                 trace_path = str(path)
@@ -691,6 +763,7 @@ def run_policy_experiment(
                 variant_rationale_samples.setdefault(key, sample)
             entries.append(
                 {
+                    "block_id": None if block is None else block.block_id,
                     "seed": seed,
                     "game_id": run.trace.game_id,
                     "status": run.status,
@@ -711,7 +784,7 @@ def run_policy_experiment(
         entries_by_variant[variant.name] = entries
         traces_by_variant[variant.name] = traces
         trace_analysis = analyze_traces(
-            tuple(traces[seed] for seed in spec.seeds),
+            tuple(traces[seed] for _block, seed, _roles, _generals, _key in units),
             expected_skills=expected or None,
         )
         rationale_samples = sorted(
@@ -722,6 +795,13 @@ def run_policy_experiment(
             "description": variant.description,
             "policy_versions_observed": sorted(all_versions),
             "strategy_manifest": variant.resolved_strategy_manifest(),
+            "content": {
+                "version": variant_content.version,
+                "packages": [
+                    {"name": pin.name, "version": pin.version, "digest": pin.digest}
+                    for pin in variant_content.packages
+                ],
+            },
             "aggregate": _aggregate_entries(entries),
             "runs": entries,
             "trace_analysis": trace_analysis,
@@ -735,31 +815,65 @@ def run_policy_experiment(
                 - len(rationale_samples)
             ),
         }
+
+    def with_block_analysis(
+        comparison: dict[str, Any],
+        pair_baseline: str,
+        treatment: str,
+    ) -> dict[str, Any]:
+        if spec.blocks:
+            analysis_seed = int.from_bytes(
+                hashlib.sha256(
+                    f"{spec.bootstrap_seed}:{pair_baseline}:{treatment}".encode()
+                ).digest()[:8],
+                "big",
+            )
+            comparison["block_primary_analysis"] = analyze_paired_blocks(
+                spec.blocks,
+                entries_by_variant[pair_baseline],
+                entries_by_variant[treatment],
+                baseline=pair_baseline,
+                treatment=treatment,
+                bootstrap_seed=analysis_seed,
+                bootstrap_resamples=spec.bootstrap_resamples,
+            )
+        return comparison
+
     comparisons: dict[str, Any] = {}
     if baseline is not None:
         for variant in variants:
             if variant.name == baseline:
                 continue
-            comparisons[variant.name] = _paired_comparison(
+            comparisons[variant.name] = with_block_analysis(
+                _paired_comparison(
+                    baseline,
+                    variant.name,
+                    entries_by_variant[baseline],
+                    entries_by_variant[variant.name],
+                    tuple(sorted(expected)),
+                ),
                 baseline,
                 variant.name,
-                entries_by_variant[baseline],
-                entries_by_variant[variant.name],
-                tuple(sorted(expected)),
             )
     paired_comparisons = [
-        _paired_comparison(
+        with_block_analysis(
+            _paired_comparison(
+                pair_baseline,
+                treatment,
+                entries_by_variant[pair_baseline],
+                entries_by_variant[treatment],
+                tuple(sorted(expected)),
+            ),
             pair_baseline,
             treatment,
-            entries_by_variant[pair_baseline],
-            entries_by_variant[treatment],
-            tuple(sorted(expected)),
         )
         for pair_baseline, treatment in normalized_pairs
     ]
     replay: dict[str, Any] | None = None
     if replay_seed is not None:
         replay_variants: dict[str, Any] = {}
+        replay_unit = next(unit for unit in units if unit[1] == replay_seed)
+        replay_block, _seed, replay_roles, replay_generals, replay_key = replay_unit
         for variant in variants:
             original = traces_by_variant[variant.name][replay_seed]
             original_status = (
@@ -775,17 +889,22 @@ def run_policy_experiment(
                 continue
             config = DevelopmentConfig(
                 seed=replay_seed,
-                game_id=f"{spec.experiment_id}-{variant.name}-{replay_seed}",
+                game_id=f"{spec.experiment_id}-{variant.name}-{replay_key}",
                 max_phases=spec.max_phases,
                 max_actions=spec.max_actions,
-                roles=spec.roles,
+                roles=replay_roles,
                 policy=variant.scenario_policy,
-                generals=spec.generals,
+                generals=replay_generals,
+            )
+            replay_factory = (
+                variant.policy_factory_for_block(replay_block)
+                if replay_block is not None
+                else variant.policy_factory
             )
             replayed = run_development_game(
                 config,
-                variant.policy_factory,
-                content=content,
+                replay_factory,
+                content=variant.resolved_content(content),
                 replay=original,
             )
             if replayed.trace != original:
@@ -799,9 +918,49 @@ def run_policy_experiment(
                 "status": original_status,
             }
         replay = {"seed": replay_seed, "variants": replay_variants}
+        if replay_block is not None:
+            replay["block_id"] = replay_block.block_id
     status_totals = Counter(
         entry["status"] for entries in entries_by_variant.values() for entry in entries
     )
+    limitations = [
+        "development-only policy comparison; not admitted for formal strength conclusions",
+        "capped runs have censored endpoints and failed runs are excluded from win rates",
+        "policy fallback/coverage counts are policy telemetry, not rule correctness evidence",
+    ]
+    if spec.blocks:
+        limitations.extend(
+            [
+                "scenario blocks are deterministic legal allocations rather than a random sample "
+                "of all possible roles, seats, rosters and opponents",
+                "paired arms share block id, seed, roles, roster and budget, but the runtime has "
+                "no common-random-number coupling; a changed decision may alter subsequent draws",
+                "pooled seat/general win rates in trace analysis are descriptive; the primary "
+                "inference uses one focus-seat outcome per independent scenario block",
+            ]
+        )
+    else:
+        limitations.append(
+            "one fixed role/seat layout and bounded seeds cannot establish general game-theoretic "
+            "value"
+        )
+    randomness = {
+        "mechanism": "independent SeededChanceOracle per game seeded from its block seed",
+        "common_random_numbers": False,
+        "paired_arms_share_seed_roles_roster_and_budget": True,
+    }
+    design: dict[str, Any] = {
+        "kind": "paired_scenario_blocks" if spec.blocks else "fixed_layout",
+        "analysis_unit": (
+            "independent scenario block with one predeclared focus-seat outcome"
+            if spec.blocks
+            else "fixed-layout game seed"
+        ),
+        "pairing_key": "block_id+seed" if spec.blocks else "seed",
+        "randomness": randomness,
+    }
+    if spec.research_question is not None:
+        design["research_question"] = spec.research_question.to_dict()
     return {
         "schema": POLICY_EXPERIMENT_SCHEMA,
         "trace_report_schema": TRACE_REPORT_SCHEMA,
@@ -809,8 +968,14 @@ def run_policy_experiment(
         "mode": "development-not-admitted",
         "admitted": False,
         "config": {
-            "seeds": list(spec.seeds),
+            "seeds": list(experiment_seeds),
             "generals": list(spec.generals),
+            "blocks": [block.to_dict() for block in spec.blocks],
+            "research_question": (
+                None if spec.research_question is None else spec.research_question.to_dict()
+            ),
+            "bootstrap_seed": spec.bootstrap_seed,
+            "bootstrap_resamples": spec.bootstrap_resamples,
             "max_phases": spec.max_phases,
             "max_actions": spec.max_actions,
             "roles": None
@@ -833,6 +998,7 @@ def run_policy_experiment(
         "comparisons": comparisons,
         "paired_comparisons": paired_comparisons,
         "replay_verification": replay,
+        "design": design,
         "evidence_layers": {
             "rule_facts": "accepted decisions, rule trace records and settled outcomes",
             "policy_estimates": (
@@ -840,19 +1006,18 @@ def run_policy_experiment(
                 "policy-side annotations; trace locators, selected labels and legality "
                 "are rule-trace facts joined only by decision_id"
             ),
-            "descriptive_statistics": "trace-first metrics and paired fixed-seed differences",
+            "descriptive_statistics": (
+                "trace-first metrics, paired block-level primary estimates with block bootstrap "
+                "intervals, and descriptive pooled strata"
+                if spec.blocks
+                else "trace-first metrics and paired fixed-seed differences"
+            ),
             "hypotheses": (
                 "none generated automatically; development results do not establish "
                 "balance or strength"
             ),
         },
-        "limitations": [
-            "development-only policy comparison; not admitted for formal strength conclusions",
-            "capped runs have censored endpoints and failed runs are excluded from win rates",
-            "policy fallback/coverage counts are policy telemetry, not rule correctness evidence",
-            "one fixed role/seat layout and bounded seeds cannot establish general "
-            "game-theoretic value",
-        ],
+        "limitations": limitations,
     }
 
 
@@ -874,6 +1039,7 @@ def _fmt_marginal(value: Any) -> str:
 
 def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
     config = report["config"]
+    blocks = config.get("blocks") or []
     lines = [
         f"# 策略对照开发实验：{report['experiment_id']}",
         "",
@@ -881,17 +1047,51 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
         "",
         "## 固定配置",
         "",
-        f"- 种子：{', '.join(str(seed) for seed in config['seeds'])}",
-        f"- 预算：`max_phases={config['max_phases']}`，`max_actions={config['max_actions']}`",
-        f"- 内容版本：`{report['content']['version']}`",
-        f"- 八席：{', '.join(config['generals'])}",
-        "",
-        "## 策略版本、合法性与覆盖率",
-        "",
-        "| 变体 | 实际策略版本 | 正常终局 | capped | 失败 | 接受/拒绝决策 | "
-        "认知覆盖 | 未覆盖 | fallback | 未知动作选择 | 未知动作类型 |",
-        "| --- | --- | ---: | ---: | ---: | --- | ---: | ---: | --- | ---: | --- |",
     ]
+    if blocks:
+        question = config.get("research_question") or {}
+        design = report.get("design", {})
+        randomness = design.get("randomness", {})
+        lines.extend(
+            [
+                f"- 场景块：{len(blocks)} 个独立合法身份/座次/阵容块；"
+                f"种子：{', '.join(str(seed) for seed in config['seeds'])}",
+                f"- 预算：`max_phases={config['max_phases']}`，"
+                f"`max_actions={config['max_actions']}`",
+                f"- 内容版本：`{report['content']['version']}`",
+                f"- 研究问题：{question.get('question_id', '未声明')} — "
+                f"{question.get('description', '')}",
+                f"- 处理因子：`{question.get('factor', '未声明')}`；主指标："
+                f"`{question.get('primary_metric', '未声明')}`；"
+                f"配对键：`{design.get('pairing_key', 'block_id+seed')}`；"
+                f"分析单位：{design.get('analysis_unit', '独立场景块')}",
+                f"- 纳入规则：{question.get('inclusion_rule', '未声明')}",
+                f"- 随机机制：{randomness.get('mechanism', '独立 seeded 随机源')}；"
+                f"共同随机数耦合：{randomness.get('common_random_numbers', False)}；"
+                "同一块配对共享身份/座次/阵容/种子与预算，"
+                "但不保证不同决策后的随机路径一致。",
+            ]
+        )
+    else:
+        lines.extend(
+            [
+                f"- 种子：{', '.join(str(seed) for seed in config['seeds'])}",
+                f"- 预算：`max_phases={config['max_phases']}`，"
+                f"`max_actions={config['max_actions']}`",
+                f"- 内容版本：`{report['content']['version']}`",
+                f"- 八席：{', '.join(config['generals'])}",
+            ]
+        )
+    lines.extend(
+        [
+            "",
+            "## 策略版本、合法性与覆盖率",
+            "",
+            "| 变体 | 实际策略版本 | 正常终局 | capped | 失败 | 接受/拒绝决策 | "
+            "认知覆盖 | 未覆盖 | fallback | 未知动作选择 | 未知动作类型 |",
+            "| --- | --- | ---: | ---: | ---: | --- | ---: | ---: | --- | ---: | --- |",
+        ]
+    )
     for name, variant in report["variants"].items():
         aggregate = variant["aggregate"]
         legality = aggregate["legality"]
@@ -1046,7 +1246,7 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
     baseline_lines: list[str] = []
     win_rate_rows: list[str] = []
     win_rate_layers = [("role", "by_role"), ("seat", "by_seat")]
-    if len(set(config["generals"])) > 1:
+    if blocks or len(set(config["generals"])) > 1:
         win_rate_layers.append(("general", "by_general"))
     for name, variant in report["variants"].items():
         win_rates = variant["trace_analysis"]["win_rates"]
@@ -1075,6 +1275,15 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
             "",
             "## 身份与座次分层终局胜率（仅决胜终局；capped/平局/失败不计为输赢）",
             "",
+            *(
+                [
+                    "> 场景块实验的胜率表仅为轨迹描述的池化分层，不把同局多个座位当作独立样本；"
+                    "主指标推断见下方块级配对分析。",
+                    "",
+                ]
+                if blocks
+                else []
+            ),
             "边际胜率以每个变体在所有决胜终局中的座次级池化胜率为基线；"
             "每个决胜终局的每个座位贡献一胜或一负观测，capped、平局和失败均不纳入。",
             "",
@@ -1193,17 +1402,127 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
                 f"{list(comparison['status_changes']) or '无'} |"
             )
         lines.append(
-            "- 各配对仅在相同种子、内容、角色座次和预算下比较；状态变化和差异只作开发诊断，"
+            "- 各配对仅在相同场景块/种子、内容、角色座次和预算下比较；状态变化和差异只作开发诊断，"
             "不把 capped/failed 当胜负，也不构成正式强度结论。"
         )
+    primary_comparisons = [
+        comparison
+        for comparison in paired_comparisons
+        if isinstance(comparison.get("block_primary_analysis"), dict)
+    ]
+    if not primary_comparisons:
+        primary_comparisons = [
+            comparison
+            for comparison in report["comparisons"].values()
+            if isinstance(comparison.get("block_primary_analysis"), dict)
+        ]
+    if primary_comparisons:
+        lines.extend(
+            [
+                "",
+                "## 场景块主指标配对分析",
+                "",
+                "> 每个独立场景块只贡献一个焦点座位的主指标结果；区间为对完整配对块重采样的 "
+                "bootstrap 95% 区间。capped、失败、平局与未分类终局不计为赢输，"
+                "最坏/最好界覆盖全部计划块并只用于截断敏感性。",
+                "",
+            ]
+        )
+        for comparison in primary_comparisons:
+            analysis = comparison["block_primary_analysis"]
+            ci = analysis["paired_ci_95"]
+            ci_text = (
+                "不可用"
+                if not isinstance(ci, list) or len(ci) != 2
+                else f"{_fmt_marginal(ci[0])} 至 {_fmt_marginal(ci[1])}"
+            )
+            baseline_terminal = analysis["terminal_probability"]["baseline"]
+            treatment_terminal = analysis["terminal_probability"]["treatment"]
+            lines.extend(
+                [
+                    f"### `{analysis['baseline']}` → `{analysis['treatment']}`",
+                    "",
+                    f"- 计划块 {analysis['planned_blocks']}；完整主指标配对 "
+                    f"{analysis['complete_primary_pairs']}；平局块 {analysis['draw_pairs']}；"
+                    f"capped 块 {analysis['capped_pairs']}；失败块 {analysis['failed_pairs']}；"
+                    f"缺失/截断/失败敏感性块 {analysis['censored_pairs']}。",
+                    f"- 正常终局概率（以全部计划块为分母）：基线 "
+                    f"{baseline_terminal['terminal_blocks']}/{baseline_terminal['planned_blocks']}"
+                    f"={_fmt(baseline_terminal['probability'])}，处理 "
+                    f"{treatment_terminal['terminal_blocks']}/{treatment_terminal['planned_blocks']}"
+                    f"={_fmt(treatment_terminal['probability'])}；状态分布："
+                    f"基线 {analysis['status_counts']['baseline']}，"
+                    f"处理 {analysis['status_counts']['treatment']}。",
+                    f"- 完整配对中，基线焦点座位胜 {analysis['baseline_wins']}，处理胜 "
+                    f"{analysis['treatment_wins']}；处理独胜块 "
+                    f"{analysis['treatment_only_win_blocks']}，基线独胜块 "
+                    f"{analysis['control_only_win_blocks']}，同结果块 "
+                    f"{analysis['tied_complete_blocks']}。",
+                    f"- 平均配对差（处理 - 基线）："
+                    f"{_fmt_marginal(analysis['mean_paired_difference'])}；"
+                    f"块级 bootstrap 95% 区间 {ci_text}；"
+                    f"全部计划块最坏/最好界 "
+                    f"{_fmt_marginal(analysis['worst_case_mean_difference_all_planned'])} 至 "
+                    f"{_fmt_marginal(analysis['best_case_mean_difference_all_planned'])} "
+                    f"（bootstrap seed {analysis['bootstrap']['seed']}，"
+                    f"{analysis['bootstrap']['resamples']} 次）。",
+                    "",
+                    "| 分层 | 键 | 计划块 | 完整配对 | 基线胜 | 处理胜 | 平均配对差 | "
+                    "bootstrap 95% |",
+                    "| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |",
+                ]
+            )
+            for dimension, label in (
+                ("focus_role", "焦点身份"),
+                ("focus_general", "焦点武将"),
+            ):
+                for key, row in analysis["strata"][dimension].items():
+                    stratum_ci = row["paired_ci_95"]
+                    stratum_ci_text = (
+                        "不可用"
+                        if not isinstance(stratum_ci, list) or len(stratum_ci) != 2
+                        else f"{_fmt_marginal(stratum_ci[0])} 至 {_fmt_marginal(stratum_ci[1])}"
+                    )
+                    lines.append(
+                        f"| {label} | {key} | {row['planned_blocks']} | "
+                        f"{row['complete_primary_pairs']} | {row['baseline_wins']} | "
+                        f"{row['treatment_wins']} | "
+                        f"{_fmt_marginal(row['mean_paired_difference'])} | {stratum_ci_text} |"
+                    )
+            lines.extend(
+                [
+                    "",
+                    "| 场景块 | Seed | 焦点座位/身份/武将 | 基线状态/值 | 处理状态/值 | 配对差 |",
+                    "| --- | ---: | --- | --- | --- | ---: |",
+                ]
+            )
+            for row in analysis["blocks"]:
+                base = row["baseline"]
+                treat = row["treatment"]
+                lines.append(
+                    f"| `{row['block_id']}` | {row['seed']} | "
+                    f"{row['focus_seat']}/{row['focus_role']}/{row['focus_general']} | "
+                    f"{base['status']}/{_fmt(base['primary_value'])} | "
+                    f"{treat['status']}/{_fmt(treat['primary_value'])} | "
+                    f"{_fmt_marginal(row['difference'])} |"
+                )
+            lines.extend(
+                [
+                    "",
+                    "- 每块的 `game_id`、`trace_path`、实际策略版本、原始主指标理由与 allocation "
+                    "保留在 JSON 的 `block_primary_analysis.blocks` 中，"
+                    "可回查对应轨迹与 decision/event 定位符。",
+                ]
+            )
     replay = report.get("replay_verification")
     if isinstance(replay, dict):
+        replay_block = f"（场景块 `{replay['block_id']}`）" if "block_id" in replay else ""
         lines.extend(
             [
                 "",
                 "## 重放验证",
                 "",
-                f"- 种子 `{replay['seed']}`：每个变体均从开局真实重执行并逐记录一致："
+                f"- 种子 `{replay['seed']}`{replay_block}：每个变体均从开局真实重执行并逐记录一致："
                 + ", ".join(
                     f"{name}={data['consistent']}" for name, data in replay["variants"].items()
                 ),
@@ -1234,6 +1553,9 @@ __all__ = [
     "POLICY_EXPERIMENT_SCHEMA",
     "PolicyExperimentSpec",
     "PolicyVariant",
+    "ResearchQuestion",
+    "ScenarioBlock",
+    "balanced_identity_blocks",
     "render_policy_experiment_markdown",
     "run_policy_experiment",
     "summarize_policy_telemetry",
