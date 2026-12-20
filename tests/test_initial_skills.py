@@ -137,11 +137,11 @@ def test_loaded_dong_zhuo_starts_with_only_bao_xi_and_ru_jing_then_awakens_in_pr
     assert run_development_game(config, content=content, replay=run.trace) == run
 
 
-def test_loaded_guo_jia_does_not_start_with_grantable_sheng_lun() -> None:
+def test_loaded_guo_jia_starts_with_both_authored_initial_skills() -> None:
     content = ExtensionLoader().load_paths([GUO_JIA_SOURCE])
     definition = content.general("郭嘉")
     assert definition.skills == (SHENG_LUN, YI_JI)
-    assert definition.initial_skills == (YI_JI,)
+    assert definition.initial_skills == (SHENG_LUN, YI_JI)
     config = DevelopmentConfig(
         seed=2,
         game_id="guo-jia-real-initialization",
@@ -157,4 +157,4 @@ def test_loaded_guo_jia_does_not_start_with_grantable_sheng_lun() -> None:
     assert {
         tuple(skill for _instance, skill in initial_players[str(seat)]["skills"])
         for seat in range(1, 9)
-    } == {(YI_JI,)}
+    } == {(SHENG_LUN, YI_JI)}

@@ -14,11 +14,11 @@ Implemented from the snapshot:
 
 Partial/unimplemented boundary:
 
-* 〖胜论〗 is registered as a permanent, grantable data-only skill identity for
-  〖遗计〗 ownership checks. Its own executable clauses (per-card-name play-phase
-  limit and same-suit two-card conversion to ordinary tricks) are not yet
-  implemented, so granting it currently produces no use options or
-  modifications. It must not be presented as a complete skill.
+* 〖胜论〗 is both an initial skill owned by 郭嘉 and a permanent, grantable
+  data-only skill identity for 〖遗计〗 ownership checks. Its own executable
+  clauses (per-card-name play-phase limit and same-suit two-card conversion to
+  ordinary tricks) are not yet implemented, so owning it currently produces no
+  use options or modifications. It must not be presented as a complete skill.
 """
 
 from __future__ import annotations
@@ -149,13 +149,13 @@ _SHENG_LUN_DEFINITION = SkillDef(
 )
 SGS_EXTENSION = ExtensionPackage(
     name="diy.user-design.guo-jia",
-    version="snapshot-2026-12-19-partial.3",
+    version="snapshot-2026-12-19-partial.4",
     skills=(_SHENG_LUN_DEFINITION, *_COMPILED.skills),
     generals=(
         replace(
             _COMPILED.definition,
             skills=(SHENG_LUN, *_COMPILED.definition.skills),
-            initial_skills=(YI_JI,),
+            initial_skills=(SHENG_LUN, YI_JI),
         ),
     ),
 )
