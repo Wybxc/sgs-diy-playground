@@ -3973,7 +3973,7 @@
           "included_status_counts": {
             "development-terminal": 8
           },
-          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored",
+          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored. healed_by_player/heal_events_by_player remain target-received aliases; use healed_by_target_player/healed_by_source_player for explicit attribution.",
           "card_moves": {
             "total_moves": 2027,
             "by_transition": [
@@ -3983,6 +3983,23 @@
                 "count": 634,
                 "by_source_skill": {
                   "unattributed": 634
+                },
+                "by_source_actor": {
+                  "1": 101,
+                  "2": 85,
+                  "3": 71,
+                  "4": 80,
+                  "5": 73,
+                  "6": 80,
+                  "7": 73,
+                  "8": 71
+                },
+                "by_reason": {
+                  "standard_military.identity/rebel kill reward": 36,
+                  "standard_military.identity/setup initial hand": 256,
+                  "standard_military.phases/draw": 316,
+                  "standard_military.tricks/Insight draws two": 24,
+                  "standard_military.tricks/recast-Iron-Chain draw": 2
                 },
                 "evidence": [
                   {
@@ -4024,6 +4041,22 @@
                 "by_source_skill": {
                   "unattributed": 86
                 },
+                "by_source_actor": {
+                  "1": 28,
+                  "2": 6,
+                  "3": 3,
+                  "4": 7,
+                  "5": 8,
+                  "6": 12,
+                  "7": 9,
+                  "8": 13
+                },
+                "by_reason": {
+                  "standard_military.tricks/Harvest reveals top cards": 37,
+                  "判定：【乐不思蜀】判定": 9,
+                  "判定：【兵粮寸断】判定": 7,
+                  "判定：【闪电】判定": 33
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-uniform-1",
@@ -4063,6 +4096,19 @@
                 "count": 14,
                 "by_source_skill": {
                   "unattributed": 14
+                },
+                "by_source_actor": {
+                  "1": 1,
+                  "5": 1,
+                  "6": 1,
+                  "8": 1,
+                  "unattributed": 10
+                },
+                "by_reason": {
+                  "standard_military.equipment/replaced-weapon": 1,
+                  "standard_military.identity/lord killed a loyalist; discard hand and equipment": 1,
+                  "standard_military.phases/Dismantle discards chosen target equipment card": 2,
+                  "死亡角色弃置手牌、装备区与判定区牌": 10
                 },
                 "evidence": [
                   {
@@ -4105,6 +4151,17 @@
                   "diy.user_design.cao_cao.mou_ci": 19,
                   "unattributed": 1
                 },
+                "by_source_actor": {
+                  "1": 4,
+                  "2": 8,
+                  "3": 3,
+                  "4": 4,
+                  "6": 1
+                },
+                "by_reason": {
+                  "standard_military.tricks/Borrow-Sword weapon transferred": 1,
+                  "谋刺：获得一名角色装备区的牌": 19
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-uniform-1",
@@ -4144,6 +4201,15 @@
                 "count": 39,
                 "by_source_skill": {
                   "diy.user_design.cao_cao.mou_ci": 39
+                },
+                "by_source_actor": {
+                  "1": 11,
+                  "2": 14,
+                  "3": 6,
+                  "4": 8
+                },
+                "by_reason": {
+                  "standard_military.basic/use-Slash:杀": 39
                 },
                 "evidence": [
                   {
@@ -4185,6 +4251,25 @@
                 "by_source_skill": {
                   "unattributed": 235
                 },
+                "by_source_actor": {
+                  "1": 30,
+                  "2": 25,
+                  "3": 22,
+                  "4": 29,
+                  "5": 17,
+                  "6": 35,
+                  "7": 14,
+                  "8": 23,
+                  "unattributed": 40
+                },
+                "by_reason": {
+                  "standard_military.identity/lord killed a loyalist; discard hand and equipment": 8,
+                  "standard_military.phases/Dismantle discards chosen target hand card": 15,
+                  "standard_military.phases/Fire Attack discarded matching-suit card": 5,
+                  "standard_military.phases/discard": 165,
+                  "standard_military.tricks/recast-Iron-Chain": 2,
+                  "死亡角色弃置手牌、装备区与判定区牌": 40
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-uniform-1",
@@ -4224,6 +4309,19 @@
                 "count": 18,
                 "by_source_skill": {
                   "unattributed": 18
+                },
+                "by_source_actor": {
+                  "1": 3,
+                  "2": 2,
+                  "3": 1,
+                  "4": 3,
+                  "5": 3,
+                  "6": 3,
+                  "7": 1,
+                  "8": 2
+                },
+                "by_reason": {
+                  "standard_military.tricks/Snatch gains chosen target hand card": 18
                 },
                 "evidence": [
                   {
@@ -4265,6 +4363,58 @@
                 "by_source_skill": {
                   "unattributed": 405
                 },
+                "by_source_actor": {
+                  "1": 73,
+                  "2": 62,
+                  "3": 38,
+                  "4": 48,
+                  "5": 55,
+                  "6": 38,
+                  "7": 50,
+                  "8": 41
+                },
+                "by_reason": {
+                  "standard_military.basic/dying-rescue": 12,
+                  "standard_military.basic/play-Evade": 14,
+                  "standard_military.basic/use-Peach": 14,
+                  "standard_military.basic/use-Slash:杀": 61,
+                  "standard_military.basic/use-Slash:火杀": 15,
+                  "standard_military.basic/use-Slash:雷杀": 20,
+                  "standard_military.basic/use-Wine": 15,
+                  "standard_military.delayed/use-Indulgence": 11,
+                  "standard_military.delayed/use-Lightning": 7,
+                  "standard_military.delayed/use-Supply-Shortage": 7,
+                  "standard_military.equipment/use-Bagua": 6,
+                  "standard_military.equipment/use-CixiongSwords": 4,
+                  "standard_military.equipment/use-FangtianHalberd": 2,
+                  "standard_military.equipment/use-GuDingDao": 6,
+                  "standard_military.equipment/use-GuanShiAxe": 3,
+                  "standard_military.equipment/use-IceSword": 4,
+                  "standard_military.equipment/use-QilinBow": 3,
+                  "standard_military.equipment/use-QinggangSword": 1,
+                  "standard_military.equipment/use-QinglongBlade": 2,
+                  "standard_military.equipment/use-RenwangShield": 4,
+                  "standard_military.equipment/use-SilverLion": 4,
+                  "standard_military.equipment/use-VineArmor": 7,
+                  "standard_military.equipment/use-ZhugeCrossbow": 4,
+                  "standard_military.equipment/use-ZhuqueFan": 3,
+                  "standard_military.equipment/use-defensive_mount": 13,
+                  "standard_military.equipment/use-offensive_mount": 9,
+                  "standard_military.tricks/Dismantle-use": 19,
+                  "standard_military.tricks/Snatch-use": 18,
+                  "standard_military.tricks/archery-play-Evade": 2,
+                  "standard_military.tricks/savage-play-Slash": 11,
+                  "standard_military.tricks/use-Archery": 1,
+                  "standard_military.tricks/use-Borrow-Sword": 1,
+                  "standard_military.tricks/use-Duel": 9,
+                  "standard_military.tricks/use-Fire-Attack": 11,
+                  "standard_military.tricks/use-Harvest": 5,
+                  "standard_military.tricks/use-Insight": 13,
+                  "standard_military.tricks/use-Iron-Chain": 24,
+                  "standard_military.tricks/use-Nullify": 25,
+                  "standard_military.tricks/use-Peach-Garden": 4,
+                  "standard_military.tricks/use-Savage": 11
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-uniform-1",
@@ -4304,6 +4454,23 @@
                 "count": 22,
                 "by_source_skill": {
                   "unattributed": 22
+                },
+                "by_source_actor": {
+                  "1": 2,
+                  "2": 1,
+                  "3": 2,
+                  "4": 2,
+                  "5": 4,
+                  "6": 1,
+                  "7": 3,
+                  "8": 2,
+                  "unattributed": 5
+                },
+                "by_reason": {
+                  "standard_military.delayed/Indulgence settled to discard": 9,
+                  "standard_military.delayed/Lightning resolved to discard": 1,
+                  "standard_military.delayed/Supply-Shortage settled to discard": 7,
+                  "死亡角色弃置手牌、装备区与判定区牌": 5
                 },
                 "evidence": [
                   {
@@ -4345,6 +4512,20 @@
                 "by_source_skill": {
                   "unattributed": 32
                 },
+                "by_source_actor": {
+                  "1": 5,
+                  "2": 4,
+                  "3": 2,
+                  "4": 5,
+                  "5": 4,
+                  "6": 3,
+                  "7": 5,
+                  "8": 4
+                },
+                "by_reason": {
+                  "standard_military.delayed/Lightning moved to next legal judge zone": 30,
+                  "standard_military.delayed/Lightning nullified before judgment; moved to next legal judge zone": 2
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-uniform-2",
@@ -4384,6 +4565,44 @@
                 "count": 386,
                 "by_source_skill": {
                   "unattributed": 386
+                },
+                "by_source_actor": {
+                  "1": 65,
+                  "2": 57,
+                  "3": 33,
+                  "4": 42,
+                  "5": 43,
+                  "6": 29,
+                  "7": 34,
+                  "8": 34,
+                  "unattributed": 49
+                },
+                "by_reason": {
+                  "standard_military.basic/dying rescue settled": 12,
+                  "standard_military.phases/Archery Attack Evade played; settled to discard": 2,
+                  "standard_military.phases/Archery Attack resolved; settled to discard": 1,
+                  "standard_military.phases/Borrow Sword resolved; settled to discard": 1,
+                  "standard_military.phases/Dismantle resolved; settled to discard": 19,
+                  "standard_military.phases/Duel canceled; settled to discard": 2,
+                  "standard_military.phases/Duel resolved; settled to discard": 7,
+                  "standard_military.phases/Evade settled to discard": 14,
+                  "standard_military.phases/Fire Attack resolved; settled to discard": 10,
+                  "standard_military.phases/Harvest resolved; settled to discard": 5,
+                  "standard_military.phases/Insight canceled; settled to discard": 1,
+                  "standard_military.phases/Insight resolved; settled to discard": 12,
+                  "standard_military.phases/Iron Chain resolved; settled to discard": 24,
+                  "standard_military.phases/Nullify is canceled; settled to discard": 4,
+                  "standard_military.phases/Nullify takes effect; settled to discard": 21,
+                  "standard_military.phases/Peach Garden resolved; settled to discard": 4,
+                  "standard_military.phases/Peach recovery settled; card to discard": 14,
+                  "standard_military.phases/Savage Assault Slash played; settled to discard": 11,
+                  "standard_military.phases/Savage Assault resolved; settled to discard": 11,
+                  "standard_military.phases/Slash damage settled; card to discard": 114,
+                  "standard_military.phases/Slash evaded and settled to discard": 14,
+                  "standard_military.phases/Snatch resolved; settled to discard": 18,
+                  "standard_military.phases/Wine used; next Slash base damage +1": 15,
+                  "standard_military.tricks/Harvest leftovers to discard": 1,
+                  "判定牌进入弃牌堆": 49
                 },
                 "evidence": [
                   {
@@ -4425,6 +4644,34 @@
                 "by_source_skill": {
                   "unattributed": 75
                 },
+                "by_source_actor": {
+                  "1": 14,
+                  "2": 15,
+                  "3": 7,
+                  "4": 11,
+                  "5": 11,
+                  "6": 3,
+                  "7": 9,
+                  "8": 5
+                },
+                "by_reason": {
+                  "standard_military.equipment/Bagua equipped": 6,
+                  "standard_military.equipment/CixiongSwords equipped": 4,
+                  "standard_military.equipment/FangtianHalberd equipped": 2,
+                  "standard_military.equipment/GuDingDao equipped": 6,
+                  "standard_military.equipment/GuanShiAxe equipped": 3,
+                  "standard_military.equipment/IceSword equipped": 4,
+                  "standard_military.equipment/QilinBow equipped": 3,
+                  "standard_military.equipment/QinggangSword equipped": 1,
+                  "standard_military.equipment/QinglongBlade equipped": 2,
+                  "standard_military.equipment/RenwangShield equipped": 4,
+                  "standard_military.equipment/SilverLion equipped": 4,
+                  "standard_military.equipment/VineArmor equipped": 7,
+                  "standard_military.equipment/ZhugeCrossbow equipped": 4,
+                  "standard_military.equipment/ZhuqueFan equipped": 3,
+                  "standard_military.equipment/defensive_mount equipped": 13,
+                  "standard_military.equipment/offensive_mount equipped": 9
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-uniform-1",
@@ -4464,6 +4711,19 @@
                 "count": 36,
                 "by_source_skill": {
                   "unattributed": 36
+                },
+                "by_source_actor": {
+                  "1": 4,
+                  "2": 5,
+                  "3": 4,
+                  "4": 4,
+                  "5": 5,
+                  "6": 4,
+                  "7": 5,
+                  "8": 5
+                },
+                "by_reason": {
+                  "standard_military.tricks/Harvest gains chosen revealed card": 36
                 },
                 "evidence": [
                   {
@@ -4505,6 +4765,21 @@
                 "by_source_skill": {
                   "unattributed": 25
                 },
+                "by_source_actor": {
+                  "1": 4,
+                  "2": 2,
+                  "3": 2,
+                  "4": 3,
+                  "5": 1,
+                  "6": 6,
+                  "7": 5,
+                  "8": 2
+                },
+                "by_reason": {
+                  "standard_military.delayed/Indulgence placed in judge zone": 11,
+                  "standard_military.delayed/Lightning placed in judge zone": 7,
+                  "standard_military.delayed/Supply-Shortage placed in judge zone": 7
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-uniform-1",
@@ -4540,6 +4815,129 @@
               }
             ],
             "recycle_moves": 0,
+            "by_source_actor": {
+              "1": 345,
+              "2": 286,
+              "3": 194,
+              "4": 246,
+              "5": 225,
+              "6": 216,
+              "7": 208,
+              "8": 203,
+              "unattributed": 104
+            },
+            "by_reason": {
+              "standard_military.basic/dying rescue settled": 12,
+              "standard_military.basic/dying-rescue": 12,
+              "standard_military.basic/play-Evade": 14,
+              "standard_military.basic/use-Peach": 14,
+              "standard_military.basic/use-Slash:杀": 100,
+              "standard_military.basic/use-Slash:火杀": 15,
+              "standard_military.basic/use-Slash:雷杀": 20,
+              "standard_military.basic/use-Wine": 15,
+              "standard_military.delayed/Indulgence placed in judge zone": 11,
+              "standard_military.delayed/Indulgence settled to discard": 9,
+              "standard_military.delayed/Lightning moved to next legal judge zone": 30,
+              "standard_military.delayed/Lightning nullified before judgment; moved to next legal judge zone": 2,
+              "standard_military.delayed/Lightning placed in judge zone": 7,
+              "standard_military.delayed/Lightning resolved to discard": 1,
+              "standard_military.delayed/Supply-Shortage placed in judge zone": 7,
+              "standard_military.delayed/Supply-Shortage settled to discard": 7,
+              "standard_military.delayed/use-Indulgence": 11,
+              "standard_military.delayed/use-Lightning": 7,
+              "standard_military.delayed/use-Supply-Shortage": 7,
+              "standard_military.equipment/Bagua equipped": 6,
+              "standard_military.equipment/CixiongSwords equipped": 4,
+              "standard_military.equipment/FangtianHalberd equipped": 2,
+              "standard_military.equipment/GuDingDao equipped": 6,
+              "standard_military.equipment/GuanShiAxe equipped": 3,
+              "standard_military.equipment/IceSword equipped": 4,
+              "standard_military.equipment/QilinBow equipped": 3,
+              "standard_military.equipment/QinggangSword equipped": 1,
+              "standard_military.equipment/QinglongBlade equipped": 2,
+              "standard_military.equipment/RenwangShield equipped": 4,
+              "standard_military.equipment/SilverLion equipped": 4,
+              "standard_military.equipment/VineArmor equipped": 7,
+              "standard_military.equipment/ZhugeCrossbow equipped": 4,
+              "standard_military.equipment/ZhuqueFan equipped": 3,
+              "standard_military.equipment/defensive_mount equipped": 13,
+              "standard_military.equipment/offensive_mount equipped": 9,
+              "standard_military.equipment/replaced-weapon": 1,
+              "standard_military.equipment/use-Bagua": 6,
+              "standard_military.equipment/use-CixiongSwords": 4,
+              "standard_military.equipment/use-FangtianHalberd": 2,
+              "standard_military.equipment/use-GuDingDao": 6,
+              "standard_military.equipment/use-GuanShiAxe": 3,
+              "standard_military.equipment/use-IceSword": 4,
+              "standard_military.equipment/use-QilinBow": 3,
+              "standard_military.equipment/use-QinggangSword": 1,
+              "standard_military.equipment/use-QinglongBlade": 2,
+              "standard_military.equipment/use-RenwangShield": 4,
+              "standard_military.equipment/use-SilverLion": 4,
+              "standard_military.equipment/use-VineArmor": 7,
+              "standard_military.equipment/use-ZhugeCrossbow": 4,
+              "standard_military.equipment/use-ZhuqueFan": 3,
+              "standard_military.equipment/use-defensive_mount": 13,
+              "standard_military.equipment/use-offensive_mount": 9,
+              "standard_military.identity/lord killed a loyalist; discard hand and equipment": 9,
+              "standard_military.identity/rebel kill reward": 36,
+              "standard_military.identity/setup initial hand": 256,
+              "standard_military.phases/Archery Attack Evade played; settled to discard": 2,
+              "standard_military.phases/Archery Attack resolved; settled to discard": 1,
+              "standard_military.phases/Borrow Sword resolved; settled to discard": 1,
+              "standard_military.phases/Dismantle discards chosen target equipment card": 2,
+              "standard_military.phases/Dismantle discards chosen target hand card": 15,
+              "standard_military.phases/Dismantle resolved; settled to discard": 19,
+              "standard_military.phases/Duel canceled; settled to discard": 2,
+              "standard_military.phases/Duel resolved; settled to discard": 7,
+              "standard_military.phases/Evade settled to discard": 14,
+              "standard_military.phases/Fire Attack discarded matching-suit card": 5,
+              "standard_military.phases/Fire Attack resolved; settled to discard": 10,
+              "standard_military.phases/Harvest resolved; settled to discard": 5,
+              "standard_military.phases/Insight canceled; settled to discard": 1,
+              "standard_military.phases/Insight resolved; settled to discard": 12,
+              "standard_military.phases/Iron Chain resolved; settled to discard": 24,
+              "standard_military.phases/Nullify is canceled; settled to discard": 4,
+              "standard_military.phases/Nullify takes effect; settled to discard": 21,
+              "standard_military.phases/Peach Garden resolved; settled to discard": 4,
+              "standard_military.phases/Peach recovery settled; card to discard": 14,
+              "standard_military.phases/Savage Assault Slash played; settled to discard": 11,
+              "standard_military.phases/Savage Assault resolved; settled to discard": 11,
+              "standard_military.phases/Slash damage settled; card to discard": 114,
+              "standard_military.phases/Slash evaded and settled to discard": 14,
+              "standard_military.phases/Snatch resolved; settled to discard": 18,
+              "standard_military.phases/Wine used; next Slash base damage +1": 15,
+              "standard_military.phases/discard": 165,
+              "standard_military.phases/draw": 316,
+              "standard_military.tricks/Borrow-Sword weapon transferred": 1,
+              "standard_military.tricks/Dismantle-use": 19,
+              "standard_military.tricks/Harvest gains chosen revealed card": 36,
+              "standard_military.tricks/Harvest leftovers to discard": 1,
+              "standard_military.tricks/Harvest reveals top cards": 37,
+              "standard_military.tricks/Insight draws two": 24,
+              "standard_military.tricks/Snatch gains chosen target hand card": 18,
+              "standard_military.tricks/Snatch-use": 18,
+              "standard_military.tricks/archery-play-Evade": 2,
+              "standard_military.tricks/recast-Iron-Chain": 2,
+              "standard_military.tricks/recast-Iron-Chain draw": 2,
+              "standard_military.tricks/savage-play-Slash": 11,
+              "standard_military.tricks/use-Archery": 1,
+              "standard_military.tricks/use-Borrow-Sword": 1,
+              "standard_military.tricks/use-Duel": 9,
+              "standard_military.tricks/use-Fire-Attack": 11,
+              "standard_military.tricks/use-Harvest": 5,
+              "standard_military.tricks/use-Insight": 13,
+              "standard_military.tricks/use-Iron-Chain": 24,
+              "standard_military.tricks/use-Nullify": 25,
+              "standard_military.tricks/use-Peach-Garden": 4,
+              "standard_military.tricks/use-Savage": 11,
+              "判定牌进入弃牌堆": 49,
+              "判定：【乐不思蜀】判定": 9,
+              "判定：【兵粮寸断】判定": 7,
+              "判定：【闪电】判定": 33,
+              "死亡角色弃置手牌、装备区与判定区牌": 55,
+              "谋刺：获得一名角色装备区的牌": 19
+            },
             "by_player": {
               "1": {
                 "gained_equipment": 14,
@@ -4619,6 +5017,9 @@
               "6": 80,
               "7": 73,
               "8": 71
+            },
+            "by_source_skill": {
+              "unattributed": 634
             },
             "events_by_player": {
               "1": 42,
@@ -4703,6 +5104,54 @@
               "6": 23,
               "7": 22,
               "8": 35
+            },
+            "damage_dealt_by_source_skill": {
+              "unattributed": 207
+            },
+            "unattributed_damage_total": 9,
+            "healed_by_source_player": {
+              "1": 2,
+              "2": 15,
+              "3": 1,
+              "4": 5,
+              "5": 5,
+              "6": 2,
+              "7": 4,
+              "8": 6
+            },
+            "heal_events_by_source_player": {
+              "1": 2,
+              "2": 15,
+              "3": 1,
+              "4": 5,
+              "5": 5,
+              "6": 2,
+              "7": 4,
+              "8": 6
+            },
+            "healed_by_target_player": {
+              "1": 4,
+              "2": 3,
+              "3": 7,
+              "4": 4,
+              "5": 4,
+              "6": 3,
+              "7": 4,
+              "8": 11
+            },
+            "heal_events_by_target_player": {
+              "1": 4,
+              "2": 3,
+              "3": 7,
+              "4": 4,
+              "5": 4,
+              "6": 3,
+              "7": 4,
+              "8": 11
+            },
+            "healed_by_source_skill": {
+              "diy.user_design.dong_zhuo.beng_huai": 3,
+              "unattributed": 37
             },
             "healed_by_player": {
               "1": 4,
@@ -4807,6 +5256,58 @@
                 "seed": 1,
                 "seq": 587,
                 "event_id": 176,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              }
+            ],
+            "heal_evidence": [
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-uniform-1",
+                "seed": 1,
+                "seq": 388,
+                "event_id": 95,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-uniform-1",
+                "seed": 1,
+                "seq": 446,
+                "event_id": 120,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-uniform-1",
+                "seed": 1,
+                "seq": 1204,
+                "event_id": 406,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-uniform-1",
+                "seed": 1,
+                "seq": 1636,
+                "event_id": 590,
+                "decision_id": null,
+                "invocation_id": 13,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-uniform-1",
+                "seed": 1,
+                "seq": 1867,
+                "event_id": 678,
                 "decision_id": null,
                 "invocation_id": null,
                 "resolution_id": null,
@@ -11201,7 +11702,7 @@
           "included_status_counts": {
             "development-terminal": 8
           },
-          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored",
+          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored. healed_by_player/heal_events_by_player remain target-received aliases; use healed_by_target_player/healed_by_source_player for explicit attribution.",
           "card_moves": {
             "total_moves": 1760,
             "by_transition": [
@@ -11211,6 +11712,22 @@
                 "count": 534,
                 "by_source_skill": {
                   "unattributed": 534
+                },
+                "by_source_actor": {
+                  "1": 92,
+                  "2": 46,
+                  "3": 76,
+                  "4": 53,
+                  "5": 66,
+                  "6": 54,
+                  "7": 71,
+                  "8": 76
+                },
+                "by_reason": {
+                  "standard_military.identity/rebel kill reward": 60,
+                  "standard_military.identity/setup initial hand": 256,
+                  "standard_military.phases/draw": 196,
+                  "standard_military.tricks/Insight draws two": 22
                 },
                 "evidence": [
                   {
@@ -11252,6 +11769,21 @@
                 "by_source_skill": {
                   "unattributed": 43
                 },
+                "by_source_actor": {
+                  "1": 20,
+                  "2": 1,
+                  "3": 2,
+                  "5": 1,
+                  "6": 8,
+                  "7": 2,
+                  "8": 9
+                },
+                "by_reason": {
+                  "standard_military.tricks/Harvest reveals top cards": 31,
+                  "判定：【乐不思蜀】判定": 6,
+                  "判定：【兵粮寸断】判定": 3,
+                  "判定：【闪电】判定": 3
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-structured-1",
@@ -11291,6 +11823,21 @@
                 "count": 19,
                 "by_source_skill": {
                   "unattributed": 19
+                },
+                "by_source_actor": {
+                  "3": 1,
+                  "5": 2,
+                  "6": 1,
+                  "7": 3,
+                  "8": 4,
+                  "unattributed": 8
+                },
+                "by_reason": {
+                  "standard_military.equipment/replaced-armor": 1,
+                  "standard_military.equipment/replaced-offensive_mount": 1,
+                  "standard_military.equipment/replaced-weapon": 5,
+                  "standard_military.phases/Dismantle discards chosen target equipment card": 4,
+                  "死亡角色弃置手牌、装备区与判定区牌": 8
                 },
                 "evidence": [
                   {
@@ -11332,6 +11879,14 @@
                 "by_source_skill": {
                   "diy.user_design.cao_cao.mou_ci": 18
                 },
+                "by_source_actor": {
+                  "1": 14,
+                  "3": 3,
+                  "4": 1
+                },
+                "by_reason": {
+                  "谋刺：获得一名角色装备区的牌": 18
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-structured-1",
@@ -11371,6 +11926,15 @@
                 "count": 54,
                 "by_source_skill": {
                   "diy.user_design.cao_cao.mou_ci": 54
+                },
+                "by_source_actor": {
+                  "1": 26,
+                  "2": 2,
+                  "3": 17,
+                  "4": 9
+                },
+                "by_reason": {
+                  "standard_military.basic/use-Slash:杀": 54
                 },
                 "evidence": [
                   {
@@ -11412,6 +11976,24 @@
                 "by_source_skill": {
                   "unattributed": 128
                 },
+                "by_source_actor": {
+                  "1": 25,
+                  "2": 8,
+                  "3": 7,
+                  "4": 3,
+                  "5": 6,
+                  "6": 7,
+                  "7": 8,
+                  "8": 4,
+                  "unattributed": 60
+                },
+                "by_reason": {
+                  "standard_military.identity/lord killed a loyalist; discard hand and equipment": 13,
+                  "standard_military.phases/Dismantle discards chosen target hand card": 8,
+                  "standard_military.phases/Fire Attack discarded matching-suit card": 5,
+                  "standard_military.phases/discard": 42,
+                  "死亡角色弃置手牌、装备区与判定区牌": 60
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-structured-1",
@@ -11451,6 +12033,18 @@
                 "count": 14,
                 "by_source_skill": {
                   "unattributed": 14
+                },
+                "by_source_actor": {
+                  "1": 1,
+                  "2": 1,
+                  "3": 3,
+                  "4": 3,
+                  "5": 3,
+                  "7": 2,
+                  "8": 1
+                },
+                "by_reason": {
+                  "standard_military.tricks/Snatch gains chosen target hand card": 14
                 },
                 "evidence": [
                   {
@@ -11492,6 +12086,59 @@
                 "by_source_skill": {
                   "unattributed": 418
                 },
+                "by_source_actor": {
+                  "1": 80,
+                  "2": 28,
+                  "3": 62,
+                  "4": 41,
+                  "5": 54,
+                  "6": 30,
+                  "7": 63,
+                  "8": 60
+                },
+                "by_reason": {
+                  "standard_military.basic/dying-rescue": 9,
+                  "standard_military.basic/play-Evade": 22,
+                  "standard_military.basic/use-Peach": 22,
+                  "standard_military.basic/use-Slash:杀": 56,
+                  "standard_military.basic/use-Slash:火杀": 11,
+                  "standard_military.basic/use-Slash:雷杀": 13,
+                  "standard_military.basic/use-Wine": 16,
+                  "standard_military.delayed/use-Indulgence": 12,
+                  "standard_military.delayed/use-Lightning": 6,
+                  "standard_military.delayed/use-Supply-Shortage": 7,
+                  "standard_military.equipment/use-Bagua": 2,
+                  "standard_military.equipment/use-CixiongSwords": 6,
+                  "standard_military.equipment/use-FangtianHalberd": 3,
+                  "standard_military.equipment/use-GuDingDao": 4,
+                  "standard_military.equipment/use-GuanShiAxe": 5,
+                  "standard_military.equipment/use-IceSword": 5,
+                  "standard_military.equipment/use-QilinBow": 4,
+                  "standard_military.equipment/use-QinggangSword": 2,
+                  "standard_military.equipment/use-QinglongBlade": 3,
+                  "standard_military.equipment/use-RenwangShield": 5,
+                  "standard_military.equipment/use-SilverLion": 5,
+                  "standard_military.equipment/use-VineArmor": 6,
+                  "standard_military.equipment/use-ZhugeCrossbow": 9,
+                  "standard_military.equipment/use-ZhuqueFan": 5,
+                  "standard_military.equipment/use-defensive_mount": 17,
+                  "standard_military.equipment/use-offensive_mount": 15,
+                  "standard_military.tricks/Dismantle-use": 14,
+                  "standard_military.tricks/Snatch-use": 14,
+                  "standard_military.tricks/archery-play-Evade": 7,
+                  "standard_military.tricks/borrow_sword-use-Slash": 1,
+                  "standard_military.tricks/duel-play-Slash": 7,
+                  "standard_military.tricks/savage-play-Slash": 27,
+                  "standard_military.tricks/use-Archery": 5,
+                  "standard_military.tricks/use-Borrow-Sword": 1,
+                  "standard_military.tricks/use-Duel": 9,
+                  "standard_military.tricks/use-Fire-Attack": 8,
+                  "standard_military.tricks/use-Harvest": 5,
+                  "standard_military.tricks/use-Insight": 11,
+                  "standard_military.tricks/use-Iron-Chain": 21,
+                  "standard_military.tricks/use-Peach-Garden": 3,
+                  "standard_military.tricks/use-Savage": 15
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-structured-1",
@@ -11531,6 +12178,21 @@
                 "count": 21,
                 "by_source_skill": {
                   "unattributed": 21
+                },
+                "by_source_actor": {
+                  "1": 2,
+                  "2": 1,
+                  "3": 2,
+                  "6": 1,
+                  "7": 3,
+                  "8": 2,
+                  "unattributed": 10
+                },
+                "by_reason": {
+                  "standard_military.delayed/Indulgence settled to discard": 6,
+                  "standard_military.delayed/Supply-Shortage settled to discard": 3,
+                  "standard_military.phases/Dismantle discards chosen target judge card": 2,
+                  "死亡角色弃置手牌、装备区与判定区牌": 10
                 },
                 "evidence": [
                   {
@@ -11572,6 +12234,13 @@
                 "by_source_skill": {
                   "unattributed": 2
                 },
+                "by_source_actor": {
+                  "5": 1,
+                  "7": 1
+                },
+                "by_reason": {
+                  "standard_military.delayed/Lightning moved to next legal judge zone": 2
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
@@ -11601,6 +12270,41 @@
                 "count": 357,
                 "by_source_skill": {
                   "unattributed": 357
+                },
+                "by_source_actor": {
+                  "1": 73,
+                  "2": 27,
+                  "3": 59,
+                  "4": 39,
+                  "5": 39,
+                  "6": 21,
+                  "7": 42,
+                  "8": 45,
+                  "unattributed": 12
+                },
+                "by_reason": {
+                  "standard_military.basic/dying rescue settled": 9,
+                  "standard_military.phases/Archery Attack Evade played; settled to discard": 7,
+                  "standard_military.phases/Archery Attack resolved; settled to discard": 5,
+                  "standard_military.phases/Borrow Sword resolved; settled to discard": 1,
+                  "standard_military.phases/Dismantle resolved; settled to discard": 14,
+                  "standard_military.phases/Duel Slash played; settled to discard": 7,
+                  "standard_military.phases/Duel resolved; settled to discard": 9,
+                  "standard_military.phases/Evade settled to discard": 22,
+                  "standard_military.phases/Fire Attack resolved; settled to discard": 8,
+                  "standard_military.phases/Harvest resolved; settled to discard": 5,
+                  "standard_military.phases/Insight resolved; settled to discard": 11,
+                  "standard_military.phases/Iron Chain resolved; settled to discard": 21,
+                  "standard_military.phases/Peach Garden resolved; settled to discard": 3,
+                  "standard_military.phases/Peach recovery settled; card to discard": 22,
+                  "standard_military.phases/Savage Assault Slash played; settled to discard": 27,
+                  "standard_military.phases/Savage Assault resolved; settled to discard": 15,
+                  "standard_military.phases/Slash damage settled; card to discard": 102,
+                  "standard_military.phases/Slash evaded and settled to discard": 22,
+                  "standard_military.phases/Slash invalidated by armor and settled to discard": 5,
+                  "standard_military.phases/Snatch resolved; settled to discard": 14,
+                  "standard_military.phases/Wine used; next Slash base damage +1": 16,
+                  "判定牌进入弃牌堆": 12
                 },
                 "evidence": [
                   {
@@ -11642,6 +12346,34 @@
                 "by_source_skill": {
                   "unattributed": 96
                 },
+                "by_source_actor": {
+                  "1": 26,
+                  "2": 2,
+                  "3": 17,
+                  "4": 9,
+                  "5": 12,
+                  "6": 6,
+                  "7": 13,
+                  "8": 11
+                },
+                "by_reason": {
+                  "standard_military.equipment/Bagua equipped": 2,
+                  "standard_military.equipment/CixiongSwords equipped": 6,
+                  "standard_military.equipment/FangtianHalberd equipped": 3,
+                  "standard_military.equipment/GuDingDao equipped": 4,
+                  "standard_military.equipment/GuanShiAxe equipped": 5,
+                  "standard_military.equipment/IceSword equipped": 5,
+                  "standard_military.equipment/QilinBow equipped": 4,
+                  "standard_military.equipment/QinggangSword equipped": 2,
+                  "standard_military.equipment/QinglongBlade equipped": 3,
+                  "standard_military.equipment/RenwangShield equipped": 5,
+                  "standard_military.equipment/SilverLion equipped": 5,
+                  "standard_military.equipment/VineArmor equipped": 6,
+                  "standard_military.equipment/ZhugeCrossbow equipped": 9,
+                  "standard_military.equipment/ZhuqueFan equipped": 5,
+                  "standard_military.equipment/defensive_mount equipped": 17,
+                  "standard_military.equipment/offensive_mount equipped": 15
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-structured-1",
@@ -11681,6 +12413,19 @@
                 "count": 31,
                 "by_source_skill": {
                   "unattributed": 31
+                },
+                "by_source_actor": {
+                  "1": 5,
+                  "2": 2,
+                  "3": 3,
+                  "4": 3,
+                  "5": 4,
+                  "6": 4,
+                  "7": 5,
+                  "8": 5
+                },
+                "by_reason": {
+                  "standard_military.tricks/Harvest gains chosen revealed card": 31
                 },
                 "evidence": [
                   {
@@ -11722,6 +12467,21 @@
                 "by_source_skill": {
                   "unattributed": 25
                 },
+                "by_source_actor": {
+                  "1": 6,
+                  "2": 1,
+                  "3": 2,
+                  "4": 1,
+                  "5": 3,
+                  "6": 3,
+                  "7": 8,
+                  "8": 1
+                },
+                "by_reason": {
+                  "standard_military.delayed/Indulgence placed in judge zone": 12,
+                  "standard_military.delayed/Lightning placed in judge zone": 6,
+                  "standard_military.delayed/Supply-Shortage placed in judge zone": 7
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-structured-1",
@@ -11757,6 +12517,125 @@
               }
             ],
             "recycle_moves": 0,
+            "by_source_actor": {
+              "1": 370,
+              "2": 119,
+              "3": 254,
+              "4": 162,
+              "5": 191,
+              "6": 135,
+              "7": 221,
+              "8": 218,
+              "unattributed": 90
+            },
+            "by_reason": {
+              "standard_military.basic/dying rescue settled": 9,
+              "standard_military.basic/dying-rescue": 9,
+              "standard_military.basic/play-Evade": 22,
+              "standard_military.basic/use-Peach": 22,
+              "standard_military.basic/use-Slash:杀": 110,
+              "standard_military.basic/use-Slash:火杀": 11,
+              "standard_military.basic/use-Slash:雷杀": 13,
+              "standard_military.basic/use-Wine": 16,
+              "standard_military.delayed/Indulgence placed in judge zone": 12,
+              "standard_military.delayed/Indulgence settled to discard": 6,
+              "standard_military.delayed/Lightning moved to next legal judge zone": 2,
+              "standard_military.delayed/Lightning placed in judge zone": 6,
+              "standard_military.delayed/Supply-Shortage placed in judge zone": 7,
+              "standard_military.delayed/Supply-Shortage settled to discard": 3,
+              "standard_military.delayed/use-Indulgence": 12,
+              "standard_military.delayed/use-Lightning": 6,
+              "standard_military.delayed/use-Supply-Shortage": 7,
+              "standard_military.equipment/Bagua equipped": 2,
+              "standard_military.equipment/CixiongSwords equipped": 6,
+              "standard_military.equipment/FangtianHalberd equipped": 3,
+              "standard_military.equipment/GuDingDao equipped": 4,
+              "standard_military.equipment/GuanShiAxe equipped": 5,
+              "standard_military.equipment/IceSword equipped": 5,
+              "standard_military.equipment/QilinBow equipped": 4,
+              "standard_military.equipment/QinggangSword equipped": 2,
+              "standard_military.equipment/QinglongBlade equipped": 3,
+              "standard_military.equipment/RenwangShield equipped": 5,
+              "standard_military.equipment/SilverLion equipped": 5,
+              "standard_military.equipment/VineArmor equipped": 6,
+              "standard_military.equipment/ZhugeCrossbow equipped": 9,
+              "standard_military.equipment/ZhuqueFan equipped": 5,
+              "standard_military.equipment/defensive_mount equipped": 17,
+              "standard_military.equipment/offensive_mount equipped": 15,
+              "standard_military.equipment/replaced-armor": 1,
+              "standard_military.equipment/replaced-offensive_mount": 1,
+              "standard_military.equipment/replaced-weapon": 5,
+              "standard_military.equipment/use-Bagua": 2,
+              "standard_military.equipment/use-CixiongSwords": 6,
+              "standard_military.equipment/use-FangtianHalberd": 3,
+              "standard_military.equipment/use-GuDingDao": 4,
+              "standard_military.equipment/use-GuanShiAxe": 5,
+              "standard_military.equipment/use-IceSword": 5,
+              "standard_military.equipment/use-QilinBow": 4,
+              "standard_military.equipment/use-QinggangSword": 2,
+              "standard_military.equipment/use-QinglongBlade": 3,
+              "standard_military.equipment/use-RenwangShield": 5,
+              "standard_military.equipment/use-SilverLion": 5,
+              "standard_military.equipment/use-VineArmor": 6,
+              "standard_military.equipment/use-ZhugeCrossbow": 9,
+              "standard_military.equipment/use-ZhuqueFan": 5,
+              "standard_military.equipment/use-defensive_mount": 17,
+              "standard_military.equipment/use-offensive_mount": 15,
+              "standard_military.identity/lord killed a loyalist; discard hand and equipment": 13,
+              "standard_military.identity/rebel kill reward": 60,
+              "standard_military.identity/setup initial hand": 256,
+              "standard_military.phases/Archery Attack Evade played; settled to discard": 7,
+              "standard_military.phases/Archery Attack resolved; settled to discard": 5,
+              "standard_military.phases/Borrow Sword resolved; settled to discard": 1,
+              "standard_military.phases/Dismantle discards chosen target equipment card": 4,
+              "standard_military.phases/Dismantle discards chosen target hand card": 8,
+              "standard_military.phases/Dismantle discards chosen target judge card": 2,
+              "standard_military.phases/Dismantle resolved; settled to discard": 14,
+              "standard_military.phases/Duel Slash played; settled to discard": 7,
+              "standard_military.phases/Duel resolved; settled to discard": 9,
+              "standard_military.phases/Evade settled to discard": 22,
+              "standard_military.phases/Fire Attack discarded matching-suit card": 5,
+              "standard_military.phases/Fire Attack resolved; settled to discard": 8,
+              "standard_military.phases/Harvest resolved; settled to discard": 5,
+              "standard_military.phases/Insight resolved; settled to discard": 11,
+              "standard_military.phases/Iron Chain resolved; settled to discard": 21,
+              "standard_military.phases/Peach Garden resolved; settled to discard": 3,
+              "standard_military.phases/Peach recovery settled; card to discard": 22,
+              "standard_military.phases/Savage Assault Slash played; settled to discard": 27,
+              "standard_military.phases/Savage Assault resolved; settled to discard": 15,
+              "standard_military.phases/Slash damage settled; card to discard": 102,
+              "standard_military.phases/Slash evaded and settled to discard": 22,
+              "standard_military.phases/Slash invalidated by armor and settled to discard": 5,
+              "standard_military.phases/Snatch resolved; settled to discard": 14,
+              "standard_military.phases/Wine used; next Slash base damage +1": 16,
+              "standard_military.phases/discard": 42,
+              "standard_military.phases/draw": 196,
+              "standard_military.tricks/Dismantle-use": 14,
+              "standard_military.tricks/Harvest gains chosen revealed card": 31,
+              "standard_military.tricks/Harvest reveals top cards": 31,
+              "standard_military.tricks/Insight draws two": 22,
+              "standard_military.tricks/Snatch gains chosen target hand card": 14,
+              "standard_military.tricks/Snatch-use": 14,
+              "standard_military.tricks/archery-play-Evade": 7,
+              "standard_military.tricks/borrow_sword-use-Slash": 1,
+              "standard_military.tricks/duel-play-Slash": 7,
+              "standard_military.tricks/savage-play-Slash": 27,
+              "standard_military.tricks/use-Archery": 5,
+              "standard_military.tricks/use-Borrow-Sword": 1,
+              "standard_military.tricks/use-Duel": 9,
+              "standard_military.tricks/use-Fire-Attack": 8,
+              "standard_military.tricks/use-Harvest": 5,
+              "standard_military.tricks/use-Insight": 11,
+              "standard_military.tricks/use-Iron-Chain": 21,
+              "standard_military.tricks/use-Peach-Garden": 3,
+              "standard_military.tricks/use-Savage": 15,
+              "判定牌进入弃牌堆": 12,
+              "判定：【乐不思蜀】判定": 6,
+              "判定：【兵粮寸断】判定": 3,
+              "判定：【闪电】判定": 3,
+              "死亡角色弃置手牌、装备区与判定区牌": 78,
+              "谋刺：获得一名角色装备区的牌": 18
+            },
             "by_player": {
               "1": {
                 "gained_equipment": 26,
@@ -11836,6 +12715,9 @@
               "6": 54,
               "7": 71,
               "8": 76
+            },
+            "by_source_skill": {
+              "unattributed": 534
             },
             "events_by_player": {
               "1": 36,
@@ -11920,6 +12802,53 @@
               "6": 27,
               "7": 18,
               "8": 18
+            },
+            "damage_dealt_by_source_skill": {
+              "unattributed": 194
+            },
+            "unattributed_damage_total": 3,
+            "healed_by_source_player": {
+              "1": 6,
+              "2": 4,
+              "3": 3,
+              "4": 7,
+              "5": 4,
+              "6": 9,
+              "7": 6,
+              "8": 3
+            },
+            "heal_events_by_source_player": {
+              "1": 6,
+              "2": 4,
+              "3": 3,
+              "4": 7,
+              "5": 4,
+              "6": 9,
+              "7": 6,
+              "8": 3
+            },
+            "healed_by_target_player": {
+              "1": 8,
+              "2": 6,
+              "3": 8,
+              "4": 5,
+              "5": 3,
+              "6": 4,
+              "7": 6,
+              "8": 2
+            },
+            "heal_events_by_target_player": {
+              "1": 8,
+              "2": 6,
+              "3": 8,
+              "4": 5,
+              "5": 3,
+              "6": 4,
+              "7": 6,
+              "8": 2
+            },
+            "healed_by_source_skill": {
+              "unattributed": 42
             },
             "healed_by_player": {
               "1": 8,
@@ -12020,6 +12949,58 @@
                 "seed": 1,
                 "seq": 483,
                 "event_id": 121,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              }
+            ],
+            "heal_evidence": [
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-structured-1",
+                "seed": 1,
+                "seq": 387,
+                "event_id": 95,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-structured-1",
+                "seed": 1,
+                "seq": 563,
+                "event_id": 153,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-structured-1",
+                "seed": 1,
+                "seq": 599,
+                "event_id": 157,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-structured-1",
+                "seed": 1,
+                "seq": 607,
+                "event_id": 158,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-structured-1",
+                "seed": 1,
+                "seq": 1080,
+                "event_id": 333,
                 "decision_id": null,
                 "invocation_id": null,
                 "resolution_id": null,
@@ -25021,7 +26002,7 @@
           "included_status_counts": {
             "development-terminal": 8
           },
-          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored",
+          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored. healed_by_player/heal_events_by_player remain target-received aliases; use healed_by_target_player/healed_by_source_player for explicit attribution.",
           "card_moves": {
             "total_moves": 1545,
             "by_transition": [
@@ -25031,6 +26012,22 @@
                 "count": 485,
                 "by_source_skill": {
                   "unattributed": 485
+                },
+                "by_source_actor": {
+                  "1": 81,
+                  "2": 46,
+                  "3": 70,
+                  "4": 54,
+                  "5": 54,
+                  "6": 64,
+                  "7": 54,
+                  "8": 62
+                },
+                "by_reason": {
+                  "standard_military.identity/rebel kill reward": 39,
+                  "standard_military.identity/setup initial hand": 256,
+                  "standard_military.phases/draw": 170,
+                  "standard_military.tricks/Insight draws two": 20
                 },
                 "evidence": [
                   {
@@ -25072,6 +26069,22 @@
                 "by_source_skill": {
                   "unattributed": 43
                 },
+                "by_source_actor": {
+                  "1": 10,
+                  "2": 1,
+                  "3": 7,
+                  "4": 1,
+                  "5": 6,
+                  "6": 10,
+                  "7": 6,
+                  "8": 2
+                },
+                "by_reason": {
+                  "standard_military.tricks/Harvest reveals top cards": 33,
+                  "判定：【乐不思蜀】判定": 4,
+                  "判定：【兵粮寸断】判定": 1,
+                  "判定：【闪电】判定": 5
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-1",
@@ -25111,6 +26124,17 @@
                 "count": 11,
                 "by_source_skill": {
                   "unattributed": 11
+                },
+                "by_source_actor": {
+                  "5": 2,
+                  "6": 3,
+                  "unattributed": 6
+                },
+                "by_reason": {
+                  "standard_military.equipment/replaced-armor": 1,
+                  "standard_military.equipment/replaced-defensive_mount": 1,
+                  "standard_military.equipment/replaced-weapon": 3,
+                  "死亡角色弃置手牌、装备区与判定区牌": 6
                 },
                 "evidence": [
                   {
@@ -25153,6 +26177,16 @@
                   "diy.user_design.cao_cao.mou_ci": 11,
                   "unattributed": 1
                 },
+                "by_source_actor": {
+                  "1": 6,
+                  "3": 3,
+                  "4": 2,
+                  "6": 1
+                },
+                "by_reason": {
+                  "standard_military.tricks/Snatch gains chosen target equipment card": 1,
+                  "谋刺：获得一名角色装备区的牌": 11
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-1",
@@ -25192,6 +26226,15 @@
                 "count": 46,
                 "by_source_skill": {
                   "diy.user_design.cao_cao.mou_ci": 46
+                },
+                "by_source_actor": {
+                  "1": 21,
+                  "2": 2,
+                  "3": 12,
+                  "4": 11
+                },
+                "by_reason": {
+                  "standard_military.basic/use-Slash:杀": 46
                 },
                 "evidence": [
                   {
@@ -25233,6 +26276,24 @@
                 "by_source_skill": {
                   "unattributed": 77
                 },
+                "by_source_actor": {
+                  "1": 11,
+                  "2": 8,
+                  "3": 6,
+                  "4": 3,
+                  "5": 2,
+                  "6": 2,
+                  "7": 4,
+                  "8": 5,
+                  "unattributed": 36
+                },
+                "by_reason": {
+                  "standard_military.identity/lord killed a loyalist; discard hand and equipment": 4,
+                  "standard_military.phases/Dismantle discards chosen target hand card": 8,
+                  "standard_military.phases/Fire Attack discarded matching-suit card": 5,
+                  "standard_military.phases/discard": 24,
+                  "死亡角色弃置手牌、装备区与判定区牌": 36
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-1",
@@ -25272,6 +26333,17 @@
                 "count": 11,
                 "by_source_skill": {
                   "unattributed": 11
+                },
+                "by_source_actor": {
+                  "1": 1,
+                  "2": 1,
+                  "3": 2,
+                  "4": 3,
+                  "5": 2,
+                  "7": 2
+                },
+                "by_reason": {
+                  "standard_military.tricks/Snatch gains chosen target hand card": 11
                 },
                 "evidence": [
                   {
@@ -25313,6 +26385,60 @@
                 "by_source_skill": {
                   "unattributed": 379
                 },
+                "by_source_actor": {
+                  "1": 64,
+                  "2": 29,
+                  "3": 55,
+                  "4": 45,
+                  "5": 44,
+                  "6": 52,
+                  "7": 47,
+                  "8": 43
+                },
+                "by_reason": {
+                  "standard_military.basic/dying-rescue": 7,
+                  "standard_military.basic/play-Evade": 16,
+                  "standard_military.basic/use-Peach": 19,
+                  "standard_military.basic/use-Slash:杀": 37,
+                  "standard_military.basic/use-Slash:火杀": 9,
+                  "standard_military.basic/use-Slash:雷杀": 16,
+                  "standard_military.basic/use-Wine": 14,
+                  "standard_military.delayed/use-Indulgence": 9,
+                  "standard_military.delayed/use-Lightning": 7,
+                  "standard_military.delayed/use-Supply-Shortage": 6,
+                  "standard_military.equipment/use-Bagua": 3,
+                  "standard_military.equipment/use-CixiongSwords": 5,
+                  "standard_military.equipment/use-FangtianHalberd": 2,
+                  "standard_military.equipment/use-GuDingDao": 6,
+                  "standard_military.equipment/use-GuanShiAxe": 5,
+                  "standard_military.equipment/use-IceSword": 6,
+                  "standard_military.equipment/use-QilinBow": 3,
+                  "standard_military.equipment/use-QinggangSword": 1,
+                  "standard_military.equipment/use-QinglongBlade": 3,
+                  "standard_military.equipment/use-RenwangShield": 3,
+                  "standard_military.equipment/use-SilverLion": 4,
+                  "standard_military.equipment/use-VineArmor": 6,
+                  "standard_military.equipment/use-ZhugeCrossbow": 5,
+                  "standard_military.equipment/use-ZhuqueFan": 5,
+                  "standard_military.equipment/use-defensive_mount": 14,
+                  "standard_military.equipment/use-offensive_mount": 9,
+                  "standard_military.tricks/Dismantle-use": 13,
+                  "standard_military.tricks/Snatch-use": 13,
+                  "standard_military.tricks/archery-play-Evade": 7,
+                  "standard_military.tricks/borrow_sword-use-Slash": 1,
+                  "standard_military.tricks/duel-play-Slash": 3,
+                  "standard_military.tricks/savage-play-Slash": 31,
+                  "standard_military.tricks/use-Archery": 4,
+                  "standard_military.tricks/use-Borrow-Sword": 1,
+                  "standard_military.tricks/use-Duel": 7,
+                  "standard_military.tricks/use-Fire-Attack": 8,
+                  "standard_military.tricks/use-Harvest": 5,
+                  "standard_military.tricks/use-Insight": 12,
+                  "standard_military.tricks/use-Iron-Chain": 17,
+                  "standard_military.tricks/use-Nullify": 18,
+                  "standard_military.tricks/use-Peach-Garden": 3,
+                  "standard_military.tricks/use-Savage": 16
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-1",
@@ -25352,6 +26478,21 @@
                 "count": 16,
                 "by_source_skill": {
                   "unattributed": 16
+                },
+                "by_source_actor": {
+                  "1": 1,
+                  "2": 1,
+                  "3": 1,
+                  "6": 2,
+                  "7": 1,
+                  "8": 1,
+                  "unattributed": 9
+                },
+                "by_reason": {
+                  "standard_military.delayed/Indulgence settled to discard": 4,
+                  "standard_military.delayed/Supply-Shortage settled to discard": 1,
+                  "standard_military.phases/Dismantle discards chosen target judge card": 2,
+                  "死亡角色弃置手牌、装备区与判定区牌": 9
                 },
                 "evidence": [
                   {
@@ -25393,6 +26534,14 @@
                 "by_source_skill": {
                   "unattributed": 4
                 },
+                "by_source_actor": {
+                  "1": 1,
+                  "6": 2,
+                  "8": 1
+                },
+                "by_reason": {
+                  "standard_military.delayed/Lightning moved to next legal judge zone": 4
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-3",
@@ -25432,6 +26581,44 @@
                 "count": 326,
                 "by_source_skill": {
                   "unattributed": 326
+                },
+                "by_source_actor": {
+                  "1": 59,
+                  "2": 28,
+                  "3": 52,
+                  "4": 42,
+                  "5": 33,
+                  "6": 32,
+                  "7": 35,
+                  "8": 35,
+                  "unattributed": 10
+                },
+                "by_reason": {
+                  "standard_military.basic/dying rescue settled": 7,
+                  "standard_military.phases/Archery Attack Evade played; settled to discard": 7,
+                  "standard_military.phases/Archery Attack resolved; settled to discard": 3,
+                  "standard_military.phases/Borrow Sword resolved; settled to discard": 1,
+                  "standard_military.phases/Dismantle resolved; settled to discard": 13,
+                  "standard_military.phases/Duel Slash played; settled to discard": 3,
+                  "standard_military.phases/Duel canceled; settled to discard": 2,
+                  "standard_military.phases/Duel resolved; settled to discard": 5,
+                  "standard_military.phases/Evade settled to discard": 16,
+                  "standard_military.phases/Fire Attack resolved; settled to discard": 8,
+                  "standard_military.phases/Harvest resolved; settled to discard": 5,
+                  "standard_military.phases/Insight canceled; settled to discard": 2,
+                  "standard_military.phases/Insight resolved; settled to discard": 10,
+                  "standard_military.phases/Iron Chain resolved; settled to discard": 17,
+                  "standard_military.phases/Nullify takes effect; settled to discard": 18,
+                  "standard_military.phases/Peach Garden resolved; settled to discard": 3,
+                  "standard_military.phases/Peach recovery settled; card to discard": 19,
+                  "standard_military.phases/Savage Assault Slash played; settled to discard": 31,
+                  "standard_military.phases/Savage Assault resolved; settled to discard": 15,
+                  "standard_military.phases/Slash damage settled; card to discard": 87,
+                  "standard_military.phases/Slash evaded and settled to discard": 16,
+                  "standard_military.phases/Slash invalidated by armor and settled to discard": 1,
+                  "standard_military.phases/Snatch resolved; settled to discard": 13,
+                  "standard_military.phases/Wine used; next Slash base damage +1": 14,
+                  "判定牌进入弃牌堆": 10
                 },
                 "evidence": [
                   {
@@ -25473,6 +26660,34 @@
                 "by_source_skill": {
                   "unattributed": 80
                 },
+                "by_source_actor": {
+                  "1": 21,
+                  "2": 2,
+                  "3": 12,
+                  "4": 11,
+                  "5": 9,
+                  "6": 13,
+                  "7": 8,
+                  "8": 4
+                },
+                "by_reason": {
+                  "standard_military.equipment/Bagua equipped": 3,
+                  "standard_military.equipment/CixiongSwords equipped": 5,
+                  "standard_military.equipment/FangtianHalberd equipped": 2,
+                  "standard_military.equipment/GuDingDao equipped": 6,
+                  "standard_military.equipment/GuanShiAxe equipped": 5,
+                  "standard_military.equipment/IceSword equipped": 6,
+                  "standard_military.equipment/QilinBow equipped": 3,
+                  "standard_military.equipment/QinggangSword equipped": 1,
+                  "standard_military.equipment/QinglongBlade equipped": 3,
+                  "standard_military.equipment/RenwangShield equipped": 3,
+                  "standard_military.equipment/SilverLion equipped": 4,
+                  "standard_military.equipment/VineArmor equipped": 6,
+                  "standard_military.equipment/ZhugeCrossbow equipped": 5,
+                  "standard_military.equipment/ZhuqueFan equipped": 5,
+                  "standard_military.equipment/defensive_mount equipped": 14,
+                  "standard_military.equipment/offensive_mount equipped": 9
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-1",
@@ -25512,6 +26727,19 @@
                 "count": 33,
                 "by_source_skill": {
                   "unattributed": 33
+                },
+                "by_source_actor": {
+                  "1": 5,
+                  "2": 1,
+                  "3": 3,
+                  "4": 4,
+                  "5": 5,
+                  "6": 5,
+                  "7": 5,
+                  "8": 5
+                },
+                "by_reason": {
+                  "standard_military.tricks/Harvest gains chosen revealed card": 33
                 },
                 "evidence": [
                   {
@@ -25553,6 +26781,22 @@
                 "by_source_skill": {
                   "unattributed": 22
                 },
+                "by_source_actor": {
+                  "1": 4,
+                  "2": 1,
+                  "3": 3,
+                  "4": 1,
+                  "5": 2,
+                  "6": 6,
+                  "7": 4,
+                  "8": 1
+                },
+                "by_reason": {
+                  "standard_military.delayed/Indulgence placed in judge zone": 9,
+                  "standard_military.delayed/Lightning canceled; moved to next legal judge zone": 1,
+                  "standard_military.delayed/Lightning placed in judge zone": 6,
+                  "standard_military.delayed/Supply-Shortage placed in judge zone": 6
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-1",
@@ -25588,6 +26832,130 @@
               }
             ],
             "recycle_moves": 0,
+            "by_source_actor": {
+              "1": 285,
+              "2": 120,
+              "3": 226,
+              "4": 177,
+              "5": 159,
+              "6": 192,
+              "7": 166,
+              "8": 159,
+              "unattributed": 61
+            },
+            "by_reason": {
+              "standard_military.basic/dying rescue settled": 7,
+              "standard_military.basic/dying-rescue": 7,
+              "standard_military.basic/play-Evade": 16,
+              "standard_military.basic/use-Peach": 19,
+              "standard_military.basic/use-Slash:杀": 83,
+              "standard_military.basic/use-Slash:火杀": 9,
+              "standard_military.basic/use-Slash:雷杀": 16,
+              "standard_military.basic/use-Wine": 14,
+              "standard_military.delayed/Indulgence placed in judge zone": 9,
+              "standard_military.delayed/Indulgence settled to discard": 4,
+              "standard_military.delayed/Lightning canceled; moved to next legal judge zone": 1,
+              "standard_military.delayed/Lightning moved to next legal judge zone": 4,
+              "standard_military.delayed/Lightning placed in judge zone": 6,
+              "standard_military.delayed/Supply-Shortage placed in judge zone": 6,
+              "standard_military.delayed/Supply-Shortage settled to discard": 1,
+              "standard_military.delayed/use-Indulgence": 9,
+              "standard_military.delayed/use-Lightning": 7,
+              "standard_military.delayed/use-Supply-Shortage": 6,
+              "standard_military.equipment/Bagua equipped": 3,
+              "standard_military.equipment/CixiongSwords equipped": 5,
+              "standard_military.equipment/FangtianHalberd equipped": 2,
+              "standard_military.equipment/GuDingDao equipped": 6,
+              "standard_military.equipment/GuanShiAxe equipped": 5,
+              "standard_military.equipment/IceSword equipped": 6,
+              "standard_military.equipment/QilinBow equipped": 3,
+              "standard_military.equipment/QinggangSword equipped": 1,
+              "standard_military.equipment/QinglongBlade equipped": 3,
+              "standard_military.equipment/RenwangShield equipped": 3,
+              "standard_military.equipment/SilverLion equipped": 4,
+              "standard_military.equipment/VineArmor equipped": 6,
+              "standard_military.equipment/ZhugeCrossbow equipped": 5,
+              "standard_military.equipment/ZhuqueFan equipped": 5,
+              "standard_military.equipment/defensive_mount equipped": 14,
+              "standard_military.equipment/offensive_mount equipped": 9,
+              "standard_military.equipment/replaced-armor": 1,
+              "standard_military.equipment/replaced-defensive_mount": 1,
+              "standard_military.equipment/replaced-weapon": 3,
+              "standard_military.equipment/use-Bagua": 3,
+              "standard_military.equipment/use-CixiongSwords": 5,
+              "standard_military.equipment/use-FangtianHalberd": 2,
+              "standard_military.equipment/use-GuDingDao": 6,
+              "standard_military.equipment/use-GuanShiAxe": 5,
+              "standard_military.equipment/use-IceSword": 6,
+              "standard_military.equipment/use-QilinBow": 3,
+              "standard_military.equipment/use-QinggangSword": 1,
+              "standard_military.equipment/use-QinglongBlade": 3,
+              "standard_military.equipment/use-RenwangShield": 3,
+              "standard_military.equipment/use-SilverLion": 4,
+              "standard_military.equipment/use-VineArmor": 6,
+              "standard_military.equipment/use-ZhugeCrossbow": 5,
+              "standard_military.equipment/use-ZhuqueFan": 5,
+              "standard_military.equipment/use-defensive_mount": 14,
+              "standard_military.equipment/use-offensive_mount": 9,
+              "standard_military.identity/lord killed a loyalist; discard hand and equipment": 4,
+              "standard_military.identity/rebel kill reward": 39,
+              "standard_military.identity/setup initial hand": 256,
+              "standard_military.phases/Archery Attack Evade played; settled to discard": 7,
+              "standard_military.phases/Archery Attack resolved; settled to discard": 3,
+              "standard_military.phases/Borrow Sword resolved; settled to discard": 1,
+              "standard_military.phases/Dismantle discards chosen target hand card": 8,
+              "standard_military.phases/Dismantle discards chosen target judge card": 2,
+              "standard_military.phases/Dismantle resolved; settled to discard": 13,
+              "standard_military.phases/Duel Slash played; settled to discard": 3,
+              "standard_military.phases/Duel canceled; settled to discard": 2,
+              "standard_military.phases/Duel resolved; settled to discard": 5,
+              "standard_military.phases/Evade settled to discard": 16,
+              "standard_military.phases/Fire Attack discarded matching-suit card": 5,
+              "standard_military.phases/Fire Attack resolved; settled to discard": 8,
+              "standard_military.phases/Harvest resolved; settled to discard": 5,
+              "standard_military.phases/Insight canceled; settled to discard": 2,
+              "standard_military.phases/Insight resolved; settled to discard": 10,
+              "standard_military.phases/Iron Chain resolved; settled to discard": 17,
+              "standard_military.phases/Nullify takes effect; settled to discard": 18,
+              "standard_military.phases/Peach Garden resolved; settled to discard": 3,
+              "standard_military.phases/Peach recovery settled; card to discard": 19,
+              "standard_military.phases/Savage Assault Slash played; settled to discard": 31,
+              "standard_military.phases/Savage Assault resolved; settled to discard": 15,
+              "standard_military.phases/Slash damage settled; card to discard": 87,
+              "standard_military.phases/Slash evaded and settled to discard": 16,
+              "standard_military.phases/Slash invalidated by armor and settled to discard": 1,
+              "standard_military.phases/Snatch resolved; settled to discard": 13,
+              "standard_military.phases/Wine used; next Slash base damage +1": 14,
+              "standard_military.phases/discard": 24,
+              "standard_military.phases/draw": 170,
+              "standard_military.tricks/Dismantle-use": 13,
+              "standard_military.tricks/Harvest gains chosen revealed card": 33,
+              "standard_military.tricks/Harvest reveals top cards": 33,
+              "standard_military.tricks/Insight draws two": 20,
+              "standard_military.tricks/Snatch gains chosen target equipment card": 1,
+              "standard_military.tricks/Snatch gains chosen target hand card": 11,
+              "standard_military.tricks/Snatch-use": 13,
+              "standard_military.tricks/archery-play-Evade": 7,
+              "standard_military.tricks/borrow_sword-use-Slash": 1,
+              "standard_military.tricks/duel-play-Slash": 3,
+              "standard_military.tricks/savage-play-Slash": 31,
+              "standard_military.tricks/use-Archery": 4,
+              "standard_military.tricks/use-Borrow-Sword": 1,
+              "standard_military.tricks/use-Duel": 7,
+              "standard_military.tricks/use-Fire-Attack": 8,
+              "standard_military.tricks/use-Harvest": 5,
+              "standard_military.tricks/use-Insight": 12,
+              "standard_military.tricks/use-Iron-Chain": 17,
+              "standard_military.tricks/use-Nullify": 18,
+              "standard_military.tricks/use-Peach-Garden": 3,
+              "standard_military.tricks/use-Savage": 16,
+              "判定牌进入弃牌堆": 10,
+              "判定：【乐不思蜀】判定": 4,
+              "判定：【兵粮寸断】判定": 1,
+              "判定：【闪电】判定": 5,
+              "死亡角色弃置手牌、装备区与判定区牌": 51,
+              "谋刺：获得一名角色装备区的牌": 11
+            },
             "by_player": {
               "1": {
                 "gained_equipment": 21,
@@ -25666,6 +27034,9 @@
               "6": 64,
               "7": 54,
               "8": 62
+            },
+            "by_source_skill": {
+              "unattributed": 485
             },
             "events_by_player": {
               "1": 30,
@@ -25750,6 +27121,53 @@
               "6": 18,
               "7": 16,
               "8": 18
+            },
+            "damage_dealt_by_source_skill": {
+              "unattributed": 170
+            },
+            "unattributed_damage_total": 3,
+            "healed_by_source_player": {
+              "1": 4,
+              "2": 1,
+              "3": 5,
+              "4": 5,
+              "5": 10,
+              "6": 3,
+              "7": 2,
+              "8": 7
+            },
+            "heal_events_by_source_player": {
+              "1": 4,
+              "2": 1,
+              "3": 5,
+              "4": 5,
+              "5": 10,
+              "6": 3,
+              "7": 2,
+              "8": 7
+            },
+            "healed_by_target_player": {
+              "1": 6,
+              "2": 3,
+              "3": 9,
+              "4": 4,
+              "5": 4,
+              "6": 4,
+              "7": 2,
+              "8": 5
+            },
+            "heal_events_by_target_player": {
+              "1": 6,
+              "2": 3,
+              "3": 9,
+              "4": 4,
+              "5": 4,
+              "6": 4,
+              "7": 2,
+              "8": 5
+            },
+            "healed_by_source_skill": {
+              "unattributed": 37
             },
             "healed_by_player": {
               "1": 6,
@@ -25850,6 +27268,58 @@
                 "seed": 1,
                 "seq": 395,
                 "event_id": 90,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              }
+            ],
+            "heal_evidence": [
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 388,
+                "event_id": 88,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 599,
+                "event_id": 167,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 625,
+                "event_id": 171,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 1059,
+                "event_id": 335,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-1",
+                "seed": 1,
+                "seq": 1227,
+                "event_id": 392,
                 "decision_id": null,
                 "invocation_id": null,
                 "resolution_id": null,
@@ -40267,7 +41737,7 @@
           "included_status_counts": {
             "development-terminal": 8
           },
-          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored",
+          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored. healed_by_player/heal_events_by_player remain target-received aliases; use healed_by_target_player/healed_by_source_player for explicit attribution.",
           "card_moves": {
             "total_moves": 1615,
             "by_transition": [
@@ -40277,6 +41747,22 @@
                 "count": 484,
                 "by_source_skill": {
                   "unattributed": 484
+                },
+                "by_source_actor": {
+                  "1": 85,
+                  "2": 46,
+                  "3": 61,
+                  "4": 54,
+                  "5": 54,
+                  "6": 63,
+                  "7": 56,
+                  "8": 65
+                },
+                "by_reason": {
+                  "standard_military.identity/rebel kill reward": 30,
+                  "standard_military.identity/setup initial hand": 256,
+                  "standard_military.phases/draw": 178,
+                  "standard_military.tricks/Insight draws two": 20
                 },
                 "evidence": [
                   {
@@ -40318,6 +41804,22 @@
                 "by_source_skill": {
                   "unattributed": 50
                 },
+                "by_source_actor": {
+                  "1": 21,
+                  "2": 1,
+                  "3": 1,
+                  "4": 2,
+                  "5": 6,
+                  "6": 10,
+                  "7": 7,
+                  "8": 2
+                },
+                "by_reason": {
+                  "standard_military.tricks/Harvest reveals top cards": 37,
+                  "判定：【乐不思蜀】判定": 6,
+                  "判定：【兵粮寸断】判定": 2,
+                  "判定：【闪电】判定": 5
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-1",
@@ -40357,6 +41859,20 @@
                 "count": 16,
                 "by_source_skill": {
                   "unattributed": 16
+                },
+                "by_source_actor": {
+                  "1": 1,
+                  "5": 2,
+                  "6": 3,
+                  "7": 1,
+                  "unattributed": 9
+                },
+                "by_reason": {
+                  "standard_military.equipment/replaced-armor": 1,
+                  "standard_military.equipment/replaced-defensive_mount": 1,
+                  "standard_military.equipment/replaced-weapon": 4,
+                  "standard_military.phases/Dismantle discards chosen target equipment card": 1,
+                  "死亡角色弃置手牌、装备区与判定区牌": 9
                 },
                 "evidence": [
                   {
@@ -40399,6 +41915,16 @@
                   "diy.user_design.cao_cao.mou_ci": 14,
                   "unattributed": 1
                 },
+                "by_source_actor": {
+                  "1": 10,
+                  "3": 3,
+                  "4": 1,
+                  "6": 1
+                },
+                "by_reason": {
+                  "standard_military.tricks/Snatch gains chosen target equipment card": 1,
+                  "谋刺：获得一名角色装备区的牌": 14
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-1",
@@ -40438,6 +41964,15 @@
                 "count": 47,
                 "by_source_skill": {
                   "diy.user_design.cao_cao.mou_ci": 47
+                },
+                "by_source_actor": {
+                  "1": 23,
+                  "2": 2,
+                  "3": 11,
+                  "4": 11
+                },
+                "by_reason": {
+                  "standard_military.basic/use-Slash:杀": 47
                 },
                 "evidence": [
                   {
@@ -40479,6 +42014,24 @@
                 "by_source_skill": {
                   "unattributed": 76
                 },
+                "by_source_actor": {
+                  "1": 11,
+                  "2": 8,
+                  "3": 6,
+                  "4": 3,
+                  "5": 1,
+                  "6": 2,
+                  "7": 3,
+                  "8": 4,
+                  "unattributed": 38
+                },
+                "by_reason": {
+                  "standard_military.identity/lord killed a loyalist; discard hand and equipment": 4,
+                  "standard_military.phases/Dismantle discards chosen target hand card": 7,
+                  "standard_military.phases/Fire Attack discarded matching-suit card": 4,
+                  "standard_military.phases/discard": 23,
+                  "死亡角色弃置手牌、装备区与判定区牌": 38
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-1",
@@ -40518,6 +42071,17 @@
                 "count": 11,
                 "by_source_skill": {
                   "unattributed": 11
+                },
+                "by_source_actor": {
+                  "1": 1,
+                  "2": 1,
+                  "3": 2,
+                  "4": 3,
+                  "5": 2,
+                  "7": 2
+                },
+                "by_reason": {
+                  "standard_military.tricks/Snatch gains chosen target hand card": 11
                 },
                 "evidence": [
                   {
@@ -40559,6 +42123,60 @@
                 "by_source_skill": {
                   "unattributed": 401
                 },
+                "by_source_actor": {
+                  "1": 78,
+                  "2": 29,
+                  "3": 50,
+                  "4": 45,
+                  "5": 47,
+                  "6": 56,
+                  "7": 48,
+                  "8": 48
+                },
+                "by_reason": {
+                  "standard_military.basic/dying-rescue": 5,
+                  "standard_military.basic/play-Evade": 20,
+                  "standard_military.basic/use-Peach": 21,
+                  "standard_military.basic/use-Slash:杀": 40,
+                  "standard_military.basic/use-Slash:火杀": 9,
+                  "standard_military.basic/use-Slash:雷杀": 18,
+                  "standard_military.basic/use-Wine": 13,
+                  "standard_military.delayed/use-Indulgence": 11,
+                  "standard_military.delayed/use-Lightning": 6,
+                  "standard_military.delayed/use-Supply-Shortage": 6,
+                  "standard_military.equipment/use-Bagua": 4,
+                  "standard_military.equipment/use-CixiongSwords": 6,
+                  "standard_military.equipment/use-FangtianHalberd": 4,
+                  "standard_military.equipment/use-GuDingDao": 5,
+                  "standard_military.equipment/use-GuanShiAxe": 5,
+                  "standard_military.equipment/use-IceSword": 6,
+                  "standard_military.equipment/use-QilinBow": 3,
+                  "standard_military.equipment/use-QinggangSword": 1,
+                  "standard_military.equipment/use-QinglongBlade": 3,
+                  "standard_military.equipment/use-RenwangShield": 4,
+                  "standard_military.equipment/use-SilverLion": 4,
+                  "standard_military.equipment/use-VineArmor": 8,
+                  "standard_military.equipment/use-ZhugeCrossbow": 6,
+                  "standard_military.equipment/use-ZhuqueFan": 5,
+                  "standard_military.equipment/use-defensive_mount": 17,
+                  "standard_military.equipment/use-offensive_mount": 8,
+                  "standard_military.tricks/Dismantle-use": 14,
+                  "standard_military.tricks/Snatch-use": 13,
+                  "standard_military.tricks/archery-play-Evade": 7,
+                  "standard_military.tricks/borrow_sword-use-Slash": 1,
+                  "standard_military.tricks/duel-play-Slash": 3,
+                  "standard_military.tricks/savage-play-Slash": 31,
+                  "standard_military.tricks/use-Archery": 4,
+                  "standard_military.tricks/use-Borrow-Sword": 1,
+                  "standard_military.tricks/use-Duel": 7,
+                  "standard_military.tricks/use-Fire-Attack": 8,
+                  "standard_military.tricks/use-Harvest": 6,
+                  "standard_military.tricks/use-Insight": 12,
+                  "standard_military.tricks/use-Iron-Chain": 17,
+                  "standard_military.tricks/use-Nullify": 20,
+                  "standard_military.tricks/use-Peach-Garden": 3,
+                  "standard_military.tricks/use-Savage": 16
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-1",
@@ -40598,6 +42216,22 @@
                 "count": 20,
                 "by_source_skill": {
                   "unattributed": 20
+                },
+                "by_source_actor": {
+                  "1": 2,
+                  "2": 1,
+                  "3": 1,
+                  "4": 1,
+                  "6": 2,
+                  "7": 2,
+                  "8": 1,
+                  "unattributed": 10
+                },
+                "by_reason": {
+                  "standard_military.delayed/Indulgence settled to discard": 6,
+                  "standard_military.delayed/Supply-Shortage settled to discard": 2,
+                  "standard_military.phases/Dismantle discards chosen target judge card": 2,
+                  "死亡角色弃置手牌、装备区与判定区牌": 10
                 },
                 "evidence": [
                   {
@@ -40639,6 +42273,14 @@
                 "by_source_skill": {
                   "unattributed": 4
                 },
+                "by_source_actor": {
+                  "1": 1,
+                  "6": 2,
+                  "8": 1
+                },
+                "by_reason": {
+                  "standard_military.delayed/Lightning moved to next legal judge zone": 4
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
@@ -40678,6 +42320,44 @@
                 "count": 342,
                 "by_source_skill": {
                   "unattributed": 342
+                },
+                "by_source_actor": {
+                  "1": 72,
+                  "2": 28,
+                  "3": 48,
+                  "4": 42,
+                  "5": 35,
+                  "6": 33,
+                  "7": 34,
+                  "8": 37,
+                  "unattributed": 13
+                },
+                "by_reason": {
+                  "standard_military.basic/dying rescue settled": 5,
+                  "standard_military.phases/Archery Attack Evade played; settled to discard": 7,
+                  "standard_military.phases/Archery Attack resolved; settled to discard": 4,
+                  "standard_military.phases/Borrow Sword resolved; settled to discard": 1,
+                  "standard_military.phases/Dismantle resolved; settled to discard": 14,
+                  "standard_military.phases/Duel Slash played; settled to discard": 3,
+                  "standard_military.phases/Duel canceled; settled to discard": 2,
+                  "standard_military.phases/Duel resolved; settled to discard": 5,
+                  "standard_military.phases/Evade settled to discard": 20,
+                  "standard_military.phases/Fire Attack resolved; settled to discard": 8,
+                  "standard_military.phases/Harvest resolved; settled to discard": 6,
+                  "standard_military.phases/Insight canceled; settled to discard": 2,
+                  "standard_military.phases/Insight resolved; settled to discard": 10,
+                  "standard_military.phases/Iron Chain resolved; settled to discard": 17,
+                  "standard_military.phases/Nullify takes effect; settled to discard": 20,
+                  "standard_military.phases/Peach Garden resolved; settled to discard": 3,
+                  "standard_military.phases/Peach recovery settled; card to discard": 21,
+                  "standard_military.phases/Savage Assault Slash played; settled to discard": 31,
+                  "standard_military.phases/Savage Assault resolved; settled to discard": 14,
+                  "standard_military.phases/Slash damage settled; card to discard": 88,
+                  "standard_military.phases/Slash evaded and settled to discard": 20,
+                  "standard_military.phases/Slash invalidated by armor and settled to discard": 2,
+                  "standard_military.phases/Snatch resolved; settled to discard": 13,
+                  "standard_military.phases/Wine used; next Slash base damage +1": 13,
+                  "判定牌进入弃牌堆": 13
                 },
                 "evidence": [
                   {
@@ -40719,6 +42399,34 @@
                 "by_source_skill": {
                   "unattributed": 89
                 },
+                "by_source_actor": {
+                  "1": 23,
+                  "2": 2,
+                  "3": 11,
+                  "4": 11,
+                  "5": 10,
+                  "6": 15,
+                  "7": 10,
+                  "8": 7
+                },
+                "by_reason": {
+                  "standard_military.equipment/Bagua equipped": 4,
+                  "standard_military.equipment/CixiongSwords equipped": 6,
+                  "standard_military.equipment/FangtianHalberd equipped": 4,
+                  "standard_military.equipment/GuDingDao equipped": 5,
+                  "standard_military.equipment/GuanShiAxe equipped": 5,
+                  "standard_military.equipment/IceSword equipped": 6,
+                  "standard_military.equipment/QilinBow equipped": 3,
+                  "standard_military.equipment/QinggangSword equipped": 1,
+                  "standard_military.equipment/QinglongBlade equipped": 3,
+                  "standard_military.equipment/RenwangShield equipped": 4,
+                  "standard_military.equipment/SilverLion equipped": 4,
+                  "standard_military.equipment/VineArmor equipped": 8,
+                  "standard_military.equipment/ZhugeCrossbow equipped": 6,
+                  "standard_military.equipment/ZhuqueFan equipped": 5,
+                  "standard_military.equipment/defensive_mount equipped": 17,
+                  "standard_military.equipment/offensive_mount equipped": 8
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-1",
@@ -40758,6 +42466,19 @@
                 "count": 37,
                 "by_source_skill": {
                   "unattributed": 37
+                },
+                "by_source_actor": {
+                  "1": 6,
+                  "2": 1,
+                  "3": 4,
+                  "4": 4,
+                  "5": 6,
+                  "6": 6,
+                  "7": 5,
+                  "8": 5
+                },
+                "by_reason": {
+                  "standard_military.tricks/Harvest gains chosen revealed card": 37
                 },
                 "evidence": [
                   {
@@ -40799,6 +42520,22 @@
                 "by_source_skill": {
                   "unattributed": 23
                 },
+                "by_source_actor": {
+                  "1": 5,
+                  "2": 1,
+                  "3": 2,
+                  "4": 1,
+                  "5": 2,
+                  "6": 7,
+                  "7": 4,
+                  "8": 1
+                },
+                "by_reason": {
+                  "standard_military.delayed/Indulgence placed in judge zone": 11,
+                  "standard_military.delayed/Lightning canceled; moved to next legal judge zone": 1,
+                  "standard_military.delayed/Lightning placed in judge zone": 5,
+                  "standard_military.delayed/Supply-Shortage placed in judge zone": 6
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-1",
@@ -40834,6 +42571,131 @@
               }
             ],
             "recycle_moves": 0,
+            "by_source_actor": {
+              "1": 339,
+              "2": 120,
+              "3": 200,
+              "4": 178,
+              "5": 165,
+              "6": 200,
+              "7": 172,
+              "8": 171,
+              "unattributed": 70
+            },
+            "by_reason": {
+              "standard_military.basic/dying rescue settled": 5,
+              "standard_military.basic/dying-rescue": 5,
+              "standard_military.basic/play-Evade": 20,
+              "standard_military.basic/use-Peach": 21,
+              "standard_military.basic/use-Slash:杀": 87,
+              "standard_military.basic/use-Slash:火杀": 9,
+              "standard_military.basic/use-Slash:雷杀": 18,
+              "standard_military.basic/use-Wine": 13,
+              "standard_military.delayed/Indulgence placed in judge zone": 11,
+              "standard_military.delayed/Indulgence settled to discard": 6,
+              "standard_military.delayed/Lightning canceled; moved to next legal judge zone": 1,
+              "standard_military.delayed/Lightning moved to next legal judge zone": 4,
+              "standard_military.delayed/Lightning placed in judge zone": 5,
+              "standard_military.delayed/Supply-Shortage placed in judge zone": 6,
+              "standard_military.delayed/Supply-Shortage settled to discard": 2,
+              "standard_military.delayed/use-Indulgence": 11,
+              "standard_military.delayed/use-Lightning": 6,
+              "standard_military.delayed/use-Supply-Shortage": 6,
+              "standard_military.equipment/Bagua equipped": 4,
+              "standard_military.equipment/CixiongSwords equipped": 6,
+              "standard_military.equipment/FangtianHalberd equipped": 4,
+              "standard_military.equipment/GuDingDao equipped": 5,
+              "standard_military.equipment/GuanShiAxe equipped": 5,
+              "standard_military.equipment/IceSword equipped": 6,
+              "standard_military.equipment/QilinBow equipped": 3,
+              "standard_military.equipment/QinggangSword equipped": 1,
+              "standard_military.equipment/QinglongBlade equipped": 3,
+              "standard_military.equipment/RenwangShield equipped": 4,
+              "standard_military.equipment/SilverLion equipped": 4,
+              "standard_military.equipment/VineArmor equipped": 8,
+              "standard_military.equipment/ZhugeCrossbow equipped": 6,
+              "standard_military.equipment/ZhuqueFan equipped": 5,
+              "standard_military.equipment/defensive_mount equipped": 17,
+              "standard_military.equipment/offensive_mount equipped": 8,
+              "standard_military.equipment/replaced-armor": 1,
+              "standard_military.equipment/replaced-defensive_mount": 1,
+              "standard_military.equipment/replaced-weapon": 4,
+              "standard_military.equipment/use-Bagua": 4,
+              "standard_military.equipment/use-CixiongSwords": 6,
+              "standard_military.equipment/use-FangtianHalberd": 4,
+              "standard_military.equipment/use-GuDingDao": 5,
+              "standard_military.equipment/use-GuanShiAxe": 5,
+              "standard_military.equipment/use-IceSword": 6,
+              "standard_military.equipment/use-QilinBow": 3,
+              "standard_military.equipment/use-QinggangSword": 1,
+              "standard_military.equipment/use-QinglongBlade": 3,
+              "standard_military.equipment/use-RenwangShield": 4,
+              "standard_military.equipment/use-SilverLion": 4,
+              "standard_military.equipment/use-VineArmor": 8,
+              "standard_military.equipment/use-ZhugeCrossbow": 6,
+              "standard_military.equipment/use-ZhuqueFan": 5,
+              "standard_military.equipment/use-defensive_mount": 17,
+              "standard_military.equipment/use-offensive_mount": 8,
+              "standard_military.identity/lord killed a loyalist; discard hand and equipment": 4,
+              "standard_military.identity/rebel kill reward": 30,
+              "standard_military.identity/setup initial hand": 256,
+              "standard_military.phases/Archery Attack Evade played; settled to discard": 7,
+              "standard_military.phases/Archery Attack resolved; settled to discard": 4,
+              "standard_military.phases/Borrow Sword resolved; settled to discard": 1,
+              "standard_military.phases/Dismantle discards chosen target equipment card": 1,
+              "standard_military.phases/Dismantle discards chosen target hand card": 7,
+              "standard_military.phases/Dismantle discards chosen target judge card": 2,
+              "standard_military.phases/Dismantle resolved; settled to discard": 14,
+              "standard_military.phases/Duel Slash played; settled to discard": 3,
+              "standard_military.phases/Duel canceled; settled to discard": 2,
+              "standard_military.phases/Duel resolved; settled to discard": 5,
+              "standard_military.phases/Evade settled to discard": 20,
+              "standard_military.phases/Fire Attack discarded matching-suit card": 4,
+              "standard_military.phases/Fire Attack resolved; settled to discard": 8,
+              "standard_military.phases/Harvest resolved; settled to discard": 6,
+              "standard_military.phases/Insight canceled; settled to discard": 2,
+              "standard_military.phases/Insight resolved; settled to discard": 10,
+              "standard_military.phases/Iron Chain resolved; settled to discard": 17,
+              "standard_military.phases/Nullify takes effect; settled to discard": 20,
+              "standard_military.phases/Peach Garden resolved; settled to discard": 3,
+              "standard_military.phases/Peach recovery settled; card to discard": 21,
+              "standard_military.phases/Savage Assault Slash played; settled to discard": 31,
+              "standard_military.phases/Savage Assault resolved; settled to discard": 14,
+              "standard_military.phases/Slash damage settled; card to discard": 88,
+              "standard_military.phases/Slash evaded and settled to discard": 20,
+              "standard_military.phases/Slash invalidated by armor and settled to discard": 2,
+              "standard_military.phases/Snatch resolved; settled to discard": 13,
+              "standard_military.phases/Wine used; next Slash base damage +1": 13,
+              "standard_military.phases/discard": 23,
+              "standard_military.phases/draw": 178,
+              "standard_military.tricks/Dismantle-use": 14,
+              "standard_military.tricks/Harvest gains chosen revealed card": 37,
+              "standard_military.tricks/Harvest reveals top cards": 37,
+              "standard_military.tricks/Insight draws two": 20,
+              "standard_military.tricks/Snatch gains chosen target equipment card": 1,
+              "standard_military.tricks/Snatch gains chosen target hand card": 11,
+              "standard_military.tricks/Snatch-use": 13,
+              "standard_military.tricks/archery-play-Evade": 7,
+              "standard_military.tricks/borrow_sword-use-Slash": 1,
+              "standard_military.tricks/duel-play-Slash": 3,
+              "standard_military.tricks/savage-play-Slash": 31,
+              "standard_military.tricks/use-Archery": 4,
+              "standard_military.tricks/use-Borrow-Sword": 1,
+              "standard_military.tricks/use-Duel": 7,
+              "standard_military.tricks/use-Fire-Attack": 8,
+              "standard_military.tricks/use-Harvest": 6,
+              "standard_military.tricks/use-Insight": 12,
+              "standard_military.tricks/use-Iron-Chain": 17,
+              "standard_military.tricks/use-Nullify": 20,
+              "standard_military.tricks/use-Peach-Garden": 3,
+              "standard_military.tricks/use-Savage": 16,
+              "判定牌进入弃牌堆": 13,
+              "判定：【乐不思蜀】判定": 6,
+              "判定：【兵粮寸断】判定": 2,
+              "判定：【闪电】判定": 5,
+              "死亡角色弃置手牌、装备区与判定区牌": 57,
+              "谋刺：获得一名角色装备区的牌": 14
+            },
             "by_player": {
               "1": {
                 "gained_equipment": 23,
@@ -40913,6 +42775,9 @@
               "6": 63,
               "7": 56,
               "8": 65
+            },
+            "by_source_skill": {
+              "unattributed": 484
             },
             "events_by_player": {
               "1": 32,
@@ -40997,6 +42862,53 @@
               "6": 17,
               "7": 16,
               "8": 19
+            },
+            "damage_dealt_by_source_skill": {
+              "unattributed": 170
+            },
+            "unattributed_damage_total": 3,
+            "healed_by_source_player": {
+              "1": 5,
+              "2": 1,
+              "3": 4,
+              "4": 4,
+              "5": 5,
+              "6": 3,
+              "7": 2,
+              "8": 9
+            },
+            "heal_events_by_source_player": {
+              "1": 5,
+              "2": 1,
+              "3": 4,
+              "4": 4,
+              "5": 5,
+              "6": 3,
+              "7": 2,
+              "8": 9
+            },
+            "healed_by_target_player": {
+              "1": 6,
+              "2": 3,
+              "3": 7,
+              "4": 3,
+              "5": 2,
+              "6": 3,
+              "7": 2,
+              "8": 7
+            },
+            "heal_events_by_target_player": {
+              "1": 6,
+              "2": 3,
+              "3": 7,
+              "4": 3,
+              "5": 2,
+              "6": 3,
+              "7": 2,
+              "8": 7
+            },
+            "healed_by_source_skill": {
+              "unattributed": 33
             },
             "healed_by_player": {
               "1": 6,
@@ -41097,6 +43009,58 @@
                 "seed": 1,
                 "seq": 395,
                 "event_id": 90,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              }
+            ],
+            "heal_evidence": [
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-1",
+                "seed": 1,
+                "seq": 388,
+                "event_id": 88,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-1",
+                "seed": 1,
+                "seq": 599,
+                "event_id": 167,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-1",
+                "seed": 1,
+                "seq": 625,
+                "event_id": 171,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-1",
+                "seed": 1,
+                "seq": 1213,
+                "event_id": 388,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-1",
+                "seed": 1,
+                "seq": 1276,
+                "event_id": 407,
                 "decision_id": null,
                 "invocation_id": null,
                 "resolution_id": null,
@@ -55312,7 +57276,7 @@
           "included_status_counts": {
             "development-terminal": 8
           },
-          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored",
+          "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored. healed_by_player/heal_events_by_player remain target-received aliases; use healed_by_target_player/healed_by_source_player for explicit attribution.",
           "card_moves": {
             "total_moves": 1629,
             "by_transition": [
@@ -55322,6 +57286,22 @@
                 "count": 499,
                 "by_source_skill": {
                   "unattributed": 499
+                },
+                "by_source_actor": {
+                  "1": 88,
+                  "2": 46,
+                  "3": 73,
+                  "4": 52,
+                  "5": 54,
+                  "6": 66,
+                  "7": 58,
+                  "8": 62
+                },
+                "by_reason": {
+                  "standard_military.identity/rebel kill reward": 45,
+                  "standard_military.identity/setup initial hand": 256,
+                  "standard_military.phases/draw": 178,
+                  "standard_military.tricks/Insight draws two": 20
                 },
                 "evidence": [
                   {
@@ -55363,6 +57343,22 @@
                 "by_source_skill": {
                   "unattributed": 50
                 },
+                "by_source_actor": {
+                  "1": 16,
+                  "2": 1,
+                  "3": 7,
+                  "4": 2,
+                  "5": 6,
+                  "6": 9,
+                  "7": 7,
+                  "8": 2
+                },
+                "by_reason": {
+                  "standard_military.tricks/Harvest reveals top cards": 38,
+                  "判定：【乐不思蜀】判定": 6,
+                  "判定：【兵粮寸断】判定": 1,
+                  "判定：【闪电】判定": 5
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-1",
@@ -55402,6 +57398,20 @@
                 "count": 14,
                 "by_source_skill": {
                   "unattributed": 14
+                },
+                "by_source_actor": {
+                  "1": 1,
+                  "5": 2,
+                  "6": 3,
+                  "7": 1,
+                  "unattributed": 7
+                },
+                "by_reason": {
+                  "standard_military.equipment/replaced-armor": 1,
+                  "standard_military.equipment/replaced-defensive_mount": 1,
+                  "standard_military.equipment/replaced-weapon": 4,
+                  "standard_military.phases/Dismantle discards chosen target equipment card": 1,
+                  "死亡角色弃置手牌、装备区与判定区牌": 7
                 },
                 "evidence": [
                   {
@@ -55444,6 +57454,16 @@
                   "diy.user_design.cao_cao.mou_ci": 11,
                   "unattributed": 1
                 },
+                "by_source_actor": {
+                  "1": 7,
+                  "3": 3,
+                  "4": 1,
+                  "6": 1
+                },
+                "by_reason": {
+                  "standard_military.tricks/Snatch gains chosen target equipment card": 1,
+                  "谋刺：获得一名角色装备区的牌": 11
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-1",
@@ -55483,6 +57503,15 @@
                 "count": 48,
                 "by_source_skill": {
                   "diy.user_design.cao_cao.mou_ci": 48
+                },
+                "by_source_actor": {
+                  "1": 23,
+                  "2": 2,
+                  "3": 13,
+                  "4": 10
+                },
+                "by_reason": {
+                  "standard_military.basic/use-Slash:杀": 48
                 },
                 "evidence": [
                   {
@@ -55524,6 +57553,24 @@
                 "by_source_skill": {
                   "unattributed": 82
                 },
+                "by_source_actor": {
+                  "1": 11,
+                  "2": 8,
+                  "3": 6,
+                  "4": 3,
+                  "5": 2,
+                  "6": 2,
+                  "7": 5,
+                  "8": 4,
+                  "unattributed": 41
+                },
+                "by_reason": {
+                  "standard_military.identity/lord killed a loyalist; discard hand and equipment": 4,
+                  "standard_military.phases/Dismantle discards chosen target hand card": 8,
+                  "standard_military.phases/Fire Attack discarded matching-suit card": 5,
+                  "standard_military.phases/discard": 24,
+                  "死亡角色弃置手牌、装备区与判定区牌": 41
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-1",
@@ -55563,6 +57610,17 @@
                 "count": 11,
                 "by_source_skill": {
                   "unattributed": 11
+                },
+                "by_source_actor": {
+                  "1": 1,
+                  "2": 1,
+                  "3": 2,
+                  "4": 3,
+                  "5": 2,
+                  "7": 2
+                },
+                "by_reason": {
+                  "standard_military.tricks/Snatch gains chosen target hand card": 11
                 },
                 "evidence": [
                   {
@@ -55604,6 +57662,60 @@
                 "by_source_skill": {
                   "unattributed": 399
                 },
+                "by_source_actor": {
+                  "1": 73,
+                  "2": 29,
+                  "3": 58,
+                  "4": 43,
+                  "5": 45,
+                  "6": 57,
+                  "7": 50,
+                  "8": 44
+                },
+                "by_reason": {
+                  "standard_military.basic/dying-rescue": 7,
+                  "standard_military.basic/play-Evade": 18,
+                  "standard_military.basic/use-Peach": 19,
+                  "standard_military.basic/use-Slash:杀": 40,
+                  "standard_military.basic/use-Slash:火杀": 9,
+                  "standard_military.basic/use-Slash:雷杀": 18,
+                  "standard_military.basic/use-Wine": 14,
+                  "standard_military.delayed/use-Indulgence": 11,
+                  "standard_military.delayed/use-Lightning": 7,
+                  "standard_military.delayed/use-Supply-Shortage": 6,
+                  "standard_military.equipment/use-Bagua": 3,
+                  "standard_military.equipment/use-CixiongSwords": 6,
+                  "standard_military.equipment/use-FangtianHalberd": 2,
+                  "standard_military.equipment/use-GuDingDao": 6,
+                  "standard_military.equipment/use-GuanShiAxe": 5,
+                  "standard_military.equipment/use-IceSword": 6,
+                  "standard_military.equipment/use-QilinBow": 3,
+                  "standard_military.equipment/use-QinggangSword": 1,
+                  "standard_military.equipment/use-QinglongBlade": 3,
+                  "standard_military.equipment/use-RenwangShield": 4,
+                  "standard_military.equipment/use-SilverLion": 4,
+                  "standard_military.equipment/use-VineArmor": 6,
+                  "standard_military.equipment/use-ZhugeCrossbow": 6,
+                  "standard_military.equipment/use-ZhuqueFan": 5,
+                  "standard_military.equipment/use-defensive_mount": 16,
+                  "standard_military.equipment/use-offensive_mount": 9,
+                  "standard_military.tricks/Dismantle-use": 15,
+                  "standard_military.tricks/Snatch-use": 13,
+                  "standard_military.tricks/archery-play-Evade": 7,
+                  "standard_military.tricks/borrow_sword-use-Slash": 1,
+                  "standard_military.tricks/duel-play-Slash": 3,
+                  "standard_military.tricks/savage-play-Slash": 31,
+                  "standard_military.tricks/use-Archery": 4,
+                  "standard_military.tricks/use-Borrow-Sword": 1,
+                  "standard_military.tricks/use-Duel": 8,
+                  "standard_military.tricks/use-Fire-Attack": 8,
+                  "standard_military.tricks/use-Harvest": 6,
+                  "standard_military.tricks/use-Insight": 12,
+                  "standard_military.tricks/use-Iron-Chain": 18,
+                  "standard_military.tricks/use-Nullify": 19,
+                  "standard_military.tricks/use-Peach-Garden": 3,
+                  "standard_military.tricks/use-Savage": 16
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-1",
@@ -55643,6 +57755,22 @@
                 "count": 20,
                 "by_source_skill": {
                   "unattributed": 20
+                },
+                "by_source_actor": {
+                  "1": 2,
+                  "2": 1,
+                  "3": 1,
+                  "4": 1,
+                  "6": 1,
+                  "7": 2,
+                  "8": 1,
+                  "unattributed": 11
+                },
+                "by_reason": {
+                  "standard_military.delayed/Indulgence settled to discard": 6,
+                  "standard_military.delayed/Supply-Shortage settled to discard": 1,
+                  "standard_military.phases/Dismantle discards chosen target judge card": 2,
+                  "死亡角色弃置手牌、装备区与判定区牌": 11
                 },
                 "evidence": [
                   {
@@ -55684,6 +57812,14 @@
                 "by_source_skill": {
                   "unattributed": 4
                 },
+                "by_source_actor": {
+                  "1": 1,
+                  "6": 2,
+                  "8": 1
+                },
+                "by_reason": {
+                  "standard_military.delayed/Lightning moved to next legal judge zone": 4
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-3",
@@ -55723,6 +57859,44 @@
                 "count": 343,
                 "by_source_skill": {
                   "unattributed": 343
+                },
+                "by_source_actor": {
+                  "1": 66,
+                  "2": 28,
+                  "3": 55,
+                  "4": 41,
+                  "5": 34,
+                  "6": 35,
+                  "7": 36,
+                  "8": 36,
+                  "unattributed": 12
+                },
+                "by_reason": {
+                  "standard_military.basic/dying rescue settled": 7,
+                  "standard_military.phases/Archery Attack Evade played; settled to discard": 7,
+                  "standard_military.phases/Archery Attack resolved; settled to discard": 3,
+                  "standard_military.phases/Borrow Sword resolved; settled to discard": 1,
+                  "standard_military.phases/Dismantle resolved; settled to discard": 15,
+                  "standard_military.phases/Duel Slash played; settled to discard": 3,
+                  "standard_military.phases/Duel canceled; settled to discard": 2,
+                  "standard_military.phases/Duel resolved; settled to discard": 6,
+                  "standard_military.phases/Evade settled to discard": 18,
+                  "standard_military.phases/Fire Attack resolved; settled to discard": 8,
+                  "standard_military.phases/Harvest resolved; settled to discard": 6,
+                  "standard_military.phases/Insight canceled; settled to discard": 2,
+                  "standard_military.phases/Insight resolved; settled to discard": 10,
+                  "standard_military.phases/Iron Chain resolved; settled to discard": 18,
+                  "standard_military.phases/Nullify takes effect; settled to discard": 19,
+                  "standard_military.phases/Peach Garden resolved; settled to discard": 3,
+                  "standard_military.phases/Peach recovery settled; card to discard": 19,
+                  "standard_military.phases/Savage Assault Slash played; settled to discard": 31,
+                  "standard_military.phases/Savage Assault resolved; settled to discard": 15,
+                  "standard_military.phases/Slash damage settled; card to discard": 91,
+                  "standard_military.phases/Slash evaded and settled to discard": 18,
+                  "standard_military.phases/Slash invalidated by armor and settled to discard": 2,
+                  "standard_military.phases/Snatch resolved; settled to discard": 13,
+                  "standard_military.phases/Wine used; next Slash base damage +1": 14,
+                  "判定牌进入弃牌堆": 12
                 },
                 "evidence": [
                   {
@@ -55764,6 +57938,34 @@
                 "by_source_skill": {
                   "unattributed": 85
                 },
+                "by_source_actor": {
+                  "1": 23,
+                  "2": 2,
+                  "3": 13,
+                  "4": 10,
+                  "5": 9,
+                  "6": 14,
+                  "7": 10,
+                  "8": 4
+                },
+                "by_reason": {
+                  "standard_military.equipment/Bagua equipped": 3,
+                  "standard_military.equipment/CixiongSwords equipped": 6,
+                  "standard_military.equipment/FangtianHalberd equipped": 2,
+                  "standard_military.equipment/GuDingDao equipped": 6,
+                  "standard_military.equipment/GuanShiAxe equipped": 5,
+                  "standard_military.equipment/IceSword equipped": 6,
+                  "standard_military.equipment/QilinBow equipped": 3,
+                  "standard_military.equipment/QinggangSword equipped": 1,
+                  "standard_military.equipment/QinglongBlade equipped": 3,
+                  "standard_military.equipment/RenwangShield equipped": 4,
+                  "standard_military.equipment/SilverLion equipped": 4,
+                  "standard_military.equipment/VineArmor equipped": 6,
+                  "standard_military.equipment/ZhugeCrossbow equipped": 6,
+                  "standard_military.equipment/ZhuqueFan equipped": 5,
+                  "standard_military.equipment/defensive_mount equipped": 16,
+                  "standard_military.equipment/offensive_mount equipped": 9
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-1",
@@ -55803,6 +58005,19 @@
                 "count": 38,
                 "by_source_skill": {
                   "unattributed": 38
+                },
+                "by_source_actor": {
+                  "1": 6,
+                  "2": 1,
+                  "3": 4,
+                  "4": 4,
+                  "5": 6,
+                  "6": 6,
+                  "7": 6,
+                  "8": 5
+                },
+                "by_reason": {
+                  "standard_military.tricks/Harvest gains chosen revealed card": 38
                 },
                 "evidence": [
                   {
@@ -55844,6 +58059,22 @@
                 "by_source_skill": {
                   "unattributed": 24
                 },
+                "by_source_actor": {
+                  "1": 5,
+                  "2": 1,
+                  "3": 3,
+                  "4": 1,
+                  "5": 2,
+                  "6": 7,
+                  "7": 4,
+                  "8": 1
+                },
+                "by_reason": {
+                  "standard_military.delayed/Indulgence placed in judge zone": 11,
+                  "standard_military.delayed/Lightning canceled; moved to next legal judge zone": 1,
+                  "standard_military.delayed/Lightning placed in judge zone": 6,
+                  "standard_military.delayed/Supply-Shortage placed in judge zone": 6
+                },
                 "evidence": [
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-1",
@@ -55879,6 +58110,131 @@
               }
             ],
             "recycle_moves": 0,
+            "by_source_actor": {
+              "1": 323,
+              "2": 120,
+              "3": 238,
+              "4": 171,
+              "5": 162,
+              "6": 203,
+              "7": 181,
+              "8": 160,
+              "unattributed": 71
+            },
+            "by_reason": {
+              "standard_military.basic/dying rescue settled": 7,
+              "standard_military.basic/dying-rescue": 7,
+              "standard_military.basic/play-Evade": 18,
+              "standard_military.basic/use-Peach": 19,
+              "standard_military.basic/use-Slash:杀": 88,
+              "standard_military.basic/use-Slash:火杀": 9,
+              "standard_military.basic/use-Slash:雷杀": 18,
+              "standard_military.basic/use-Wine": 14,
+              "standard_military.delayed/Indulgence placed in judge zone": 11,
+              "standard_military.delayed/Indulgence settled to discard": 6,
+              "standard_military.delayed/Lightning canceled; moved to next legal judge zone": 1,
+              "standard_military.delayed/Lightning moved to next legal judge zone": 4,
+              "standard_military.delayed/Lightning placed in judge zone": 6,
+              "standard_military.delayed/Supply-Shortage placed in judge zone": 6,
+              "standard_military.delayed/Supply-Shortage settled to discard": 1,
+              "standard_military.delayed/use-Indulgence": 11,
+              "standard_military.delayed/use-Lightning": 7,
+              "standard_military.delayed/use-Supply-Shortage": 6,
+              "standard_military.equipment/Bagua equipped": 3,
+              "standard_military.equipment/CixiongSwords equipped": 6,
+              "standard_military.equipment/FangtianHalberd equipped": 2,
+              "standard_military.equipment/GuDingDao equipped": 6,
+              "standard_military.equipment/GuanShiAxe equipped": 5,
+              "standard_military.equipment/IceSword equipped": 6,
+              "standard_military.equipment/QilinBow equipped": 3,
+              "standard_military.equipment/QinggangSword equipped": 1,
+              "standard_military.equipment/QinglongBlade equipped": 3,
+              "standard_military.equipment/RenwangShield equipped": 4,
+              "standard_military.equipment/SilverLion equipped": 4,
+              "standard_military.equipment/VineArmor equipped": 6,
+              "standard_military.equipment/ZhugeCrossbow equipped": 6,
+              "standard_military.equipment/ZhuqueFan equipped": 5,
+              "standard_military.equipment/defensive_mount equipped": 16,
+              "standard_military.equipment/offensive_mount equipped": 9,
+              "standard_military.equipment/replaced-armor": 1,
+              "standard_military.equipment/replaced-defensive_mount": 1,
+              "standard_military.equipment/replaced-weapon": 4,
+              "standard_military.equipment/use-Bagua": 3,
+              "standard_military.equipment/use-CixiongSwords": 6,
+              "standard_military.equipment/use-FangtianHalberd": 2,
+              "standard_military.equipment/use-GuDingDao": 6,
+              "standard_military.equipment/use-GuanShiAxe": 5,
+              "standard_military.equipment/use-IceSword": 6,
+              "standard_military.equipment/use-QilinBow": 3,
+              "standard_military.equipment/use-QinggangSword": 1,
+              "standard_military.equipment/use-QinglongBlade": 3,
+              "standard_military.equipment/use-RenwangShield": 4,
+              "standard_military.equipment/use-SilverLion": 4,
+              "standard_military.equipment/use-VineArmor": 6,
+              "standard_military.equipment/use-ZhugeCrossbow": 6,
+              "standard_military.equipment/use-ZhuqueFan": 5,
+              "standard_military.equipment/use-defensive_mount": 16,
+              "standard_military.equipment/use-offensive_mount": 9,
+              "standard_military.identity/lord killed a loyalist; discard hand and equipment": 4,
+              "standard_military.identity/rebel kill reward": 45,
+              "standard_military.identity/setup initial hand": 256,
+              "standard_military.phases/Archery Attack Evade played; settled to discard": 7,
+              "standard_military.phases/Archery Attack resolved; settled to discard": 3,
+              "standard_military.phases/Borrow Sword resolved; settled to discard": 1,
+              "standard_military.phases/Dismantle discards chosen target equipment card": 1,
+              "standard_military.phases/Dismantle discards chosen target hand card": 8,
+              "standard_military.phases/Dismantle discards chosen target judge card": 2,
+              "standard_military.phases/Dismantle resolved; settled to discard": 15,
+              "standard_military.phases/Duel Slash played; settled to discard": 3,
+              "standard_military.phases/Duel canceled; settled to discard": 2,
+              "standard_military.phases/Duel resolved; settled to discard": 6,
+              "standard_military.phases/Evade settled to discard": 18,
+              "standard_military.phases/Fire Attack discarded matching-suit card": 5,
+              "standard_military.phases/Fire Attack resolved; settled to discard": 8,
+              "standard_military.phases/Harvest resolved; settled to discard": 6,
+              "standard_military.phases/Insight canceled; settled to discard": 2,
+              "standard_military.phases/Insight resolved; settled to discard": 10,
+              "standard_military.phases/Iron Chain resolved; settled to discard": 18,
+              "standard_military.phases/Nullify takes effect; settled to discard": 19,
+              "standard_military.phases/Peach Garden resolved; settled to discard": 3,
+              "standard_military.phases/Peach recovery settled; card to discard": 19,
+              "standard_military.phases/Savage Assault Slash played; settled to discard": 31,
+              "standard_military.phases/Savage Assault resolved; settled to discard": 15,
+              "standard_military.phases/Slash damage settled; card to discard": 91,
+              "standard_military.phases/Slash evaded and settled to discard": 18,
+              "standard_military.phases/Slash invalidated by armor and settled to discard": 2,
+              "standard_military.phases/Snatch resolved; settled to discard": 13,
+              "standard_military.phases/Wine used; next Slash base damage +1": 14,
+              "standard_military.phases/discard": 24,
+              "standard_military.phases/draw": 178,
+              "standard_military.tricks/Dismantle-use": 15,
+              "standard_military.tricks/Harvest gains chosen revealed card": 38,
+              "standard_military.tricks/Harvest reveals top cards": 38,
+              "standard_military.tricks/Insight draws two": 20,
+              "standard_military.tricks/Snatch gains chosen target equipment card": 1,
+              "standard_military.tricks/Snatch gains chosen target hand card": 11,
+              "standard_military.tricks/Snatch-use": 13,
+              "standard_military.tricks/archery-play-Evade": 7,
+              "standard_military.tricks/borrow_sword-use-Slash": 1,
+              "standard_military.tricks/duel-play-Slash": 3,
+              "standard_military.tricks/savage-play-Slash": 31,
+              "standard_military.tricks/use-Archery": 4,
+              "standard_military.tricks/use-Borrow-Sword": 1,
+              "standard_military.tricks/use-Duel": 8,
+              "standard_military.tricks/use-Fire-Attack": 8,
+              "standard_military.tricks/use-Harvest": 6,
+              "standard_military.tricks/use-Insight": 12,
+              "standard_military.tricks/use-Iron-Chain": 18,
+              "standard_military.tricks/use-Nullify": 19,
+              "standard_military.tricks/use-Peach-Garden": 3,
+              "standard_military.tricks/use-Savage": 16,
+              "判定牌进入弃牌堆": 12,
+              "判定：【乐不思蜀】判定": 6,
+              "判定：【兵粮寸断】判定": 1,
+              "判定：【闪电】判定": 5,
+              "死亡角色弃置手牌、装备区与判定区牌": 59,
+              "谋刺：获得一名角色装备区的牌": 11
+            },
             "by_player": {
               "1": {
                 "gained_equipment": 23,
@@ -55958,6 +58314,9 @@
               "6": 66,
               "7": 58,
               "8": 62
+            },
+            "by_source_skill": {
+              "unattributed": 499
             },
             "events_by_player": {
               "1": 33,
@@ -56042,6 +58401,53 @@
               "6": 19,
               "7": 17,
               "8": 17
+            },
+            "damage_dealt_by_source_skill": {
+              "unattributed": 176
+            },
+            "unattributed_damage_total": 3,
+            "healed_by_source_player": {
+              "1": 5,
+              "2": 1,
+              "3": 5,
+              "4": 4,
+              "5": 10,
+              "6": 3,
+              "7": 2,
+              "8": 7
+            },
+            "heal_events_by_source_player": {
+              "1": 5,
+              "2": 1,
+              "3": 5,
+              "4": 4,
+              "5": 10,
+              "6": 3,
+              "7": 2,
+              "8": 7
+            },
+            "healed_by_target_player": {
+              "1": 7,
+              "2": 3,
+              "3": 9,
+              "4": 3,
+              "5": 4,
+              "6": 4,
+              "7": 2,
+              "8": 5
+            },
+            "heal_events_by_target_player": {
+              "1": 7,
+              "2": 3,
+              "3": 9,
+              "4": 3,
+              "5": 4,
+              "6": 4,
+              "7": 2,
+              "8": 5
+            },
+            "healed_by_source_skill": {
+              "unattributed": 37
             },
             "healed_by_player": {
               "1": 7,
@@ -56142,6 +58548,58 @@
                 "seed": 1,
                 "seq": 395,
                 "event_id": 90,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              }
+            ],
+            "heal_evidence": [
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-1",
+                "seed": 1,
+                "seq": 388,
+                "event_id": 88,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-1",
+                "seed": 1,
+                "seq": 599,
+                "event_id": 167,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-1",
+                "seed": 1,
+                "seq": 625,
+                "event_id": 171,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-1",
+                "seed": 1,
+                "seq": 1059,
+                "event_id": 335,
+                "decision_id": null,
+                "invocation_id": null,
+                "resolution_id": null,
+                "rule_effect_id": null
+              },
+              {
+                "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-1",
+                "seed": 1,
+                "seq": 1227,
+                "event_id": 392,
                 "decision_id": null,
                 "invocation_id": null,
                 "resolution_id": null,

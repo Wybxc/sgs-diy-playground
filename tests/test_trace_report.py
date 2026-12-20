@@ -636,6 +636,31 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
     )
     assert report["resources"]["card_moves"]["total_moves"] == expected_moves
     assert report["resources"]["draws"]["total_cards"] == expected_draws
+    resources = report["resources"]
+    assert sum(resources["card_moves"]["by_source_actor"].values()) == expected_moves
+    assert sum(resources["card_moves"]["by_reason"].values()) == expected_moves
+    assert sum(resources["draws"]["by_source_skill"].values()) == expected_draws
+    expected_damage = sum(
+        int(record.payload.get("amount", 0))
+        for document in documents
+        for record in document.records
+        if isinstance(record, EventRecord) and record.timing == "damage.after"
+    )
+    assert (
+        sum(resources["health"]["damage_dealt_by_player"].values())
+        + resources["health"]["unattributed_damage_total"]
+        == expected_damage
+    )
+    assert sum(resources["health"]["damage_dealt_by_source_skill"].values()) == expected_damage
+    expected_healing = sum(
+        int(record.payload.get("recovered", 0))
+        for document in documents
+        for record in document.records
+        if isinstance(record, EventRecord) and record.timing == "healed"
+    )
+    assert sum(resources["health"]["healed_by_target_player"].values()) == expected_healing
+    assert sum(resources["health"]["healed_by_source_player"].values()) == expected_healing
+    assert sum(resources["health"]["healed_by_source_skill"].values()) == expected_healing
     assert "total_windows" in report["targeting_and_responses"]["responses"]["breakdown"] or (
         report["targeting_and_responses"]["responses"]["total_windows"] >= 0
     )

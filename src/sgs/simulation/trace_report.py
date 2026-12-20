@@ -752,16 +752,27 @@ def _resource_metrics(
     included = tuple(document for document in documents if _status(document) in _SUCCESS_STATUSES)
     transitions: Counter[tuple[str, str]] = Counter()
     by_skill: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
+    by_actor: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
+    by_reason: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
+    move_sources: Counter[str] = Counter()
+    move_reasons: Counter[str] = Counter()
     evidence: dict[tuple[str, str], list[TraceLocator]] = defaultdict(list)
     per_player: dict[int, Counter[str]] = defaultdict(Counter)
     draws: Counter[int] = Counter()
     draw_events: Counter[int] = Counter()
+    draws_by_skill: Counter[str] = Counter()
     draw_evidence: list[TraceLocator] = []
     damage_dealt: Counter[int] = Counter()
     damage_taken: Counter[int] = Counter()
-    heal_events: Counter[int] = Counter()
-    healed: Counter[int] = Counter()
+    damage_by_skill: Counter[str] = Counter()
+    unattributed_damage = 0
+    heal_events_by_source: Counter[int] = Counter()
+    heal_events_by_target: Counter[int] = Counter()
+    healed_by_source: Counter[int] = Counter()
+    healed_by_target: Counter[int] = Counter()
+    healed_by_skill: Counter[str] = Counter()
     damage_evidence: list[TraceLocator] = []
+    heal_evidence: list[TraceLocator] = []
     for document in included:
         for record in document.records:
             if isinstance(record, EventRecord):
@@ -782,6 +793,19 @@ def _resource_metrics(
                             if record.source_skill is None
                             else str(record.source_skill)
                         ] += 1
+                        actor_key = (
+                            "unattributed" if record.actor is None else str(int(record.actor))
+                        )
+                        by_actor[key][actor_key] += 1
+                        move_sources[actor_key] += 1
+                        raw_reason = payload.get("reason")
+                        reason_key = (
+                            str(raw_reason)
+                            if isinstance(raw_reason, str) and raw_reason.strip()
+                            else "unattributed"
+                        )
+                        by_reason[key][reason_key] += 1
+                        move_reasons[reason_key] += 1
                         if len(evidence[key]) < 3:
                             evidence[key].append(locate_event(document, record))
                         from_owner = move.get("from_owner")
@@ -801,6 +825,11 @@ def _resource_metrics(
                     ):
                         draws[player] += count
                         draw_events[player] += 1
+                        draws_by_skill[
+                            "unattributed"
+                            if record.source_skill is None
+                            else str(record.source_skill)
+                        ] += count
                         if len(draw_evidence) < 5:
                             draw_evidence.append(locate_event(document, record))
                 elif record.timing == "damage.after":
@@ -810,8 +839,15 @@ def _resource_metrics(
                     if isinstance(amount, int) and not isinstance(amount, bool):
                         if isinstance(source, int) and not isinstance(source, bool):
                             damage_dealt[source] += amount
+                        else:
+                            unattributed_damage += amount
                         if isinstance(target, int) and not isinstance(target, bool):
                             damage_taken[target] += amount
+                        damage_by_skill[
+                            "unattributed"
+                            if record.source_skill is None
+                            else str(record.source_skill)
+                        ] += amount
                         if len(damage_evidence) < 5:
                             damage_evidence.append(locate_event(document, record))
                 elif record.timing == "healed":
@@ -823,8 +859,19 @@ def _resource_metrics(
                         and isinstance(recovered, int)
                         and not isinstance(recovered, bool)
                     ):
-                        healed[target] += recovered
-                        heal_events[target] += 1
+                        healed_by_target[target] += recovered
+                        heal_events_by_target[target] += 1
+                        if record.actor is not None:
+                            source = int(record.actor)
+                            healed_by_source[source] += recovered
+                            heal_events_by_source[source] += 1
+                        healed_by_skill[
+                            "unattributed"
+                            if record.source_skill is None
+                            else str(record.source_skill)
+                        ] += recovered
+                        if len(heal_evidence) < 5:
+                            heal_evidence.append(locate_event(document, record))
     health_delta: Counter[int] = Counter()
     max_delta: Counter[int] = Counter()
     deaths: Counter[int] = Counter()
@@ -841,7 +888,9 @@ def _resource_metrics(
         ),
         "scope_note": (
             "observed event and resource facts across analyzed development-terminal and capped "
-            "runs; failed runs are excluded and capped endpoints remain censored"
+            "runs; failed runs are excluded and capped endpoints remain censored. "
+            "healed_by_player/heal_events_by_player remain target-received aliases; use "
+            "healed_by_target_player/healed_by_source_player for explicit attribution."
         ),
         "card_moves": {
             "total_moves": sum(transitions.values()),
@@ -851,11 +900,15 @@ def _resource_metrics(
                     "to_zone": key[1],
                     "count": count,
                     "by_source_skill": dict(sorted(by_skill[key].items())),
+                    "by_source_actor": dict(sorted(by_actor[key].items())),
+                    "by_reason": dict(sorted(by_reason[key].items())),
                     "evidence": [item.to_dict() for item in evidence[key]],
                 }
                 for key, count in sorted(transitions.items())
             ],
             "recycle_moves": transitions.get(("discard", "deck"), 0),
+            "by_source_actor": dict(sorted(move_sources.items())),
+            "by_reason": dict(sorted(move_reasons.items())),
             "by_player": {
                 str(player): dict(sorted(counts.items()))
                 for player, counts in sorted(per_player.items())
@@ -865,6 +918,7 @@ def _resource_metrics(
             "total_cards": sum(draws.values()),
             "total_events": sum(draw_events.values()),
             "by_player": {str(player): draws[player] for player in sorted(draws)},
+            "by_source_skill": dict(sorted(draws_by_skill.items())),
             "events_by_player": {
                 str(player): draw_events[player] for player in sorted(draw_events)
             },
@@ -877,9 +931,31 @@ def _resource_metrics(
             "damage_taken_by_player": {
                 str(player): damage_taken[player] for player in sorted(damage_taken)
             },
-            "healed_by_player": {str(player): healed[player] for player in sorted(healed)},
+            "damage_dealt_by_source_skill": dict(sorted(damage_by_skill.items())),
+            "unattributed_damage_total": unattributed_damage,
+            "healed_by_source_player": {
+                str(player): healed_by_source[player] for player in sorted(healed_by_source)
+            },
+            "heal_events_by_source_player": {
+                str(player): heal_events_by_source[player]
+                for player in sorted(heal_events_by_source)
+            },
+            "healed_by_target_player": {
+                str(player): healed_by_target[player] for player in sorted(healed_by_target)
+            },
+            "heal_events_by_target_player": {
+                str(player): heal_events_by_target[player]
+                for player in sorted(heal_events_by_target)
+            },
+            "healed_by_source_skill": dict(sorted(healed_by_skill.items())),
+            # Backward-compatible alias: historical reports named the target
+            # totals as "by_player". New readers should use the explicit fields.
+            "healed_by_player": {
+                str(player): healed_by_target[player] for player in sorted(healed_by_target)
+            },
             "heal_events_by_player": {
-                str(player): heal_events[player] for player in sorted(heal_events)
+                str(player): heal_events_by_target[player]
+                for player in sorted(heal_events_by_target)
             },
             "observed_health_delta_by_player": {
                 str(player): health_delta[player] for player in sorted(health_delta)
@@ -892,6 +968,7 @@ def _resource_metrics(
                 str(player): role_changes[player] for player in sorted(role_changes)
             },
             "evidence": [item.to_dict() for item in damage_evidence],
+            "heal_evidence": [item.to_dict() for item in heal_evidence],
         },
     }
 
@@ -1849,10 +1926,17 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
             "## 资源流与生存代理",
             "",
             f"- 牌移动总数：{moves['total_moves']}；洗牌回收移动：{moves['recycle_moves']}",
+            f"- 牌移动来源（按事件行为者）：{moves['by_source_actor']}；按原因："
+            f"{moves['by_reason']}",
             f"- 摸牌：{draws['total_cards']} 张 / {draws['total_events']} 次事件，各座次："
-            f"{draws['by_player']}",
-            f"- 伤害制造：{health['damage_dealt_by_player']}；承受："
-            f"{health['damage_taken_by_player']}；治疗：{health['healed_by_player']}",
+            f"{draws['by_player']}；按来源技能：{draws['by_source_skill']}",
+            f"- 伤害制造（按来源角色）：{health['damage_dealt_by_player']}；承受（按目标角色）："
+            f"{health['damage_taken_by_player']}；按来源技能："
+            f"{health['damage_dealt_by_source_skill']}；无来源伤害："
+            f"{health['unattributed_damage_total']}",
+            f"- 治疗恢复（按受益目标）：{health['healed_by_target_player']}；治疗来源（按行为者）："
+            f"{health['healed_by_source_player']}；按来源技能："
+            f"{health['healed_by_source_skill']}",
             f"- 体力/上限净变化：{health['observed_health_delta_by_player']} / "
             f"{health['observed_max_health_delta_by_player']}",
             "",
