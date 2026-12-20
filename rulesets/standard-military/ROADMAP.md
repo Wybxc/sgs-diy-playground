@@ -6,7 +6,7 @@
 
 - 已完成统一领域效果解释器与单一生产执行路径；支持复杂原创技能开发、八人开发对局、批量种子及确定性重放。
 - 两堆牌合计不足已接入统一吸收性平局终局：不挪牌、不虚构胜者、停止外层结算，生产模拟可确定性重放，分析报告将平局从胜负分母与 capped 中单独排除。
-- 策略侧已有 uniform/structured 基线、技能级公开认知包、合法观察上的精确联合身份信念与关系估计、公开行为证据自动更新、响应概率决策，以及可替换/版本化的公开资源估值（只看己方可见手牌面或他人公开手牌数，用于目标压力、弃牌保留和按公开身份关系判断救援/无懈）。技能认知、默认推荐策略与通用策略分离，按稳定 `SkillId`/武将 ID 绑定并可替换或消融；推荐策略工厂结果须与 manifest 中的策略 ID/版本一致，动态授予/失去公开技能会改变认知激活；作者可通过 `ActionValueQuery` 为主动技/自定义结构化动作提供评分，`PlayerAssessmentQuery(..., "survival")` 以 `[0,1]` 风险估计影响通用策略保留己方防御牌，并通过 `BehaviorSignalQuery` 为基线之后的合法公开事件提供带角色似然、基线校准和来源的 `BehaviorEvidenceEstimate`。公开威胁/生存估值按公开体力、手牌数与装备估算能力压力和自身暴露，修正有害/有益目标牌的敌我方向，并在公开风险升高时提高防守牌保留。响应选项通过类型化字段携带来源、公开原牌名与受益者；响应门槛、身份权重以及公共资源/威胁/行为模型的有效参数均进入策略版本或来源配置摘要，避免同一版本号对应不同算法。固定种子报告包含资源模型、威胁/生存模型与行为证据消融及同种子直接配对，把逐决策策略来源/fallback（含身份关系驱动的救援/无懈归因）、选中/次优选项评分与边际、实际应用的认知查询/评分/置信/理由、响应门槛判定（认知阈值或资源偏好）与真实轨迹的 decision ID、seq、event/invocation 定位符关联并核对所选标签一致，全部成功变体合法决策无拒绝；评分、边际、评估理由与响应门槛明确标为策略侧估计而非规则事实。校准预算后的当前样例 72/72 正常开发终局，capped 尾段诊断由独立合成轨迹测试约束，仍只是开发工具证据。
+- 策略侧已有 uniform/structured 基线、技能级公开认知包、合法观察上的精确联合身份信念与关系估计、公开行为证据自动更新、响应概率决策，以及可替换/版本化的公开资源估值（只看己方可见手牌面或他人公开手牌数，用于目标压力、弃牌保留和按公开身份关系判断救援/无懈）。技能认知、默认推荐策略与通用策略分离，按稳定 `SkillId`/武将 ID 绑定并可替换或消融；推荐策略工厂结果须与 manifest 中的策略 ID/版本一致，动态授予/失去公开技能会改变认知激活；作者可通过 `ActionValueQuery` 为主动技/自定义结构化动作提供评分，`PlayerAssessmentQuery(..., "survival")` 以 `[0,1]` 风险估计影响通用策略保留己方防御牌，并通过 `BehaviorSignalQuery` 为基线之后的合法公开事件提供带角色似然、基线校准和来源的 `BehaviorEvidenceEstimate`。公开威胁/生存估值按公开体力、手牌数与装备估算能力压力和自身暴露，修正有害/有益目标牌的敌我方向，并在公开风险升高时提高防守牌保留。响应选项通过类型化字段携带来源、公开原牌名与受益者；响应门槛、身份权重以及公共资源/威胁/行为模型的有效参数均进入策略版本或来源配置摘要，避免同一版本号对应不同算法。固定种子报告包含资源模型、威胁/生存模型与行为证据消融及同种子直接配对，把逐决策策略来源/fallback（含身份关系驱动的救援/无懈归因）、选中/次优选项评分与边际、实际应用的认知查询/评分/置信/理由、响应门槛判定（认知阈值或资源偏好）与真实轨迹的 decision ID、seq、event/invocation 定位符关联并核对所选标签一致，全部成功变体合法决策无拒绝；评分、边际、评估理由与响应门槛明确标为策略侧估计而非规则事实。校准预算后的当前样例 80/80 正常开发终局，capped 尾段诊断由独立合成轨迹测试约束，仍只是开发工具证据。
 - 开发 CLI 已支持 `--strategy` 显式加载原创策略包与 `--strategy-policy recommended|cognitive|belief` 选择应用方式；默认推荐策略按稳定武将 ID 生效、未匹配座位回退到 `--policy`，也可由通用认知或联合信念策略消费策略包认知贡献。曹操推荐策略现以联合身份信念、关系与公开威胁层为底座，再叠加作者谋刺使用/保留优先级；董卓策略包按公开可见〖僭极〗为通用策略提供威胁与目标净效果估计，并由推荐策略组合，均按稳定 ID 与实际可见技能激活。推荐策略通过可选 Bundle 工厂读取已解析策略包中的公开技能认知；显式移除 Bundle 贡献后推荐策略真实消融对应认知而非回退启用。策略包内容指纹绑定到推荐策略版本，`replay` 要求相同的扩展、策略包与应用方式。
 - 开发 CLI `run` 在加载策略包时为每局批次摘要附带策略侧遥测：覆盖/fallback、已选未知自定义 `ActionView.kind` 比例与类型计数、来源计数、评分与认知证据样例、响应门槛及与规则轨迹 decision/event 的定位核对；这些信息不写入规则轨迹，原始 capped/失败状态保持不变。
 - 策略对照 spec 接受任意固定八席名单，可用每席稳定武将 ID 组合不同作者推荐策略；报告逐席保存实际策略版本，并按身份、座次与武将分别汇总终局统计，已由曹操/董卓混合阵容自然开发局与重放测试验证。
@@ -16,7 +16,7 @@
 - 开发 CLI 的 `analyze --metric <path>` 可加载受信 Python 模块导出的 `SGS_METRICS: Sequence[TraceMetric]`，在不改引擎、不重新模拟的前提下追加只读轨迹指标与证据定位；报告汇总每项指标的可用/不可用局数、原因、单位一致性校验、全数值时的 sum/mean/min/max 与逐局首条证据定位，便于外部 Agent 复用公共报告。
 - 策略对照的固定种子预算探针显示：`96/300` 时 24/64 capped，`192/600` 时 3/64 capped，`384/1000` 时 64/64 正常终局且行动预算未成为瓶颈；当前开发样例默认采用 `384/1000`，原始探针范围记录在[预算敏感性报告](../../experiments/results/strategy_comparison/budget_probe.md)。含作者推荐策略 Bundle 认知消融的当前报告 80/80 正常开发终局；这 8 个种子上推荐策略去掉认知后的动作/阶段/回合进度与胜负一致，变化仅在策略来源归因，因此不能据此声称该认知带来行为收益。
 - 已选定历史语义基线，候选义务共 130 项；规则集尚未冻结，正式覆盖 0/130，门禁 `blocked`。
-- 候选窄证据闭环已扩展至牌堆重洗、响应否定优先、动态授予生命周期、无懈链、终局吸收、伤害最终化／连环扣减、连环捕获与传播、修正器距离/范围/次数作用域、濒死救援窗口／桃酒材料、同时机多角色触发座序、多目标用牌窗口／材料生命周期、多目标嵌套死亡插入、八人身份开局与公开投影、身份死亡／即时终局／奖惩、判定阶段起始成员集合／嵌套移除与新增隔离、轮次边界／额定回合游标，以及同名授予实例的独立计数／撤销隔离／重新获得十七项；均不计正式覆盖，开发实验尚不能产出正式强度结论。
+- 候选窄证据闭环已扩展至牌堆重洗、响应否定优先、动态授予生命周期、无懈链、终局吸收、伤害最终化／连环扣减、连环捕获与传播、修正器距离/范围/次数作用域、濒死救援窗口／桃酒材料、同时机多角色触发座序、多目标用牌窗口／材料生命周期、多目标嵌套死亡插入、八人身份开局与公开投影、身份死亡／即时终局／奖惩、判定阶段起始成员集合／嵌套移除与新增隔离、轮次边界／额定回合游标、同名授予实例的独立计数／撤销隔离／重新获得，以及同机时获得新技能可立即参与与独立限次十八项；均不计正式覆盖，开发实验尚不能产出正式强度结论。
 
 ## 工作项
 
@@ -27,7 +27,7 @@
 | S0.2 | 目标牌表、规则语义冻结 | 进行中 | 现有目标结构含 161 个物理值，当前候选义务口径须复核；完整效果、来源和例外锁定 |
 | S0.3 | 八人身份模式契约 | 进行中 | 开发运行已可用；正式设置、死亡相关流程、胜负及例外的契约和证据完整 |
 | S0.4 | 参考池能力规范冻结 | 进行中 | 确认候选内容范围、能力语义与来源，逐项对照实现 |
-| S0.5 | 结算、修正器、次数契约 | 进行中 | 十七项含独立约束/反事实见证的窄证据均已扩展；牌堆耗尽平局进入生产终局与报告；正式死亡窗口、官方修正器顺序、角色内官方类别优先级、完整次数生命周期及来源冻结仍未完成 |
+| S0.5 | 结算、修正器、次数契约 | 进行中 | 十八项含独立约束/反事实见证的窄证据均已扩展；牌堆耗尽平局进入生产终局与报告；正式死亡窗口、官方修正器顺序、角色内官方类别优先级、完整次数生命周期及来源冻结仍未完成 |
 | S0.6 | 正式实验准入 | 门禁已实现，未准入 | 按冻结 manifest 核对全部义务，绑定有效实现/测试证据与版本，真实 gate 为 admitted |
 | S1 | 共享内核及稳定作者 SDK | 主体可用 | 递归 Driver、权限、终局、显式会话、一次性提交均已落地；补齐精确用牌范围、通用移动、声明式临时能力等实际需求 |
 | S2 | 目标规则包完整结算 | 进行中 | 核对现有执行路径，补齐缺失机制与组合，不能用候选切片代替正式覆盖 |
@@ -46,7 +46,7 @@
 
 ## 证据入口
 
-- [候选证据台账](s0/review-map.candidate.json)：重点查看 `review.draw-refill`、`review.response-permission-conflict`、`review.dynamic-grant-phase-lifecycle`、`review.nullification-chain-evidence`、`review.terminal-absorption-evidence`、`review.damage-finalization-evidence`、`review.dying-window-evidence`、`review.trigger-order-evidence`、`review.card-use-window-evidence`、`review.multi-target-insertion-evidence`、`review.chain-evidence`、`review.modifier-scope-evidence`、`review.identity-setup-evidence`、`review.identity-death-terminal-evidence`、`review.delayed-judge-membership-evidence`、`review.turn-round-boundary-evidence`、`review.counter-grant-scope`；明确各证据的窄范围。
+- [候选证据台账](s0/review-map.candidate.json)：重点查看 `review.draw-refill`、`review.response-permission-conflict`、`review.dynamic-grant-phase-lifecycle`、`review.nullification-chain-evidence`、`review.terminal-absorption-evidence`、`review.damage-finalization-evidence`、`review.dying-window-evidence`、`review.trigger-order-evidence`、`review.card-use-window-evidence`、`review.multi-target-insertion-evidence`、`review.chain-evidence`、`review.modifier-scope-evidence`、`review.identity-setup-evidence`、`review.identity-death-terminal-evidence`、`review.delayed-judge-membership-evidence`、`review.turn-round-boundary-evidence`、`review.counter-grant-scope`、`review.acquired-skill-same-timing-evidence`；明确各证据的窄范围。
 - [固定种子策略对照与认知消融](../../experiments/results/strategy_comparison/summary.md)；策略实现与注册见 `src/sgs/strategy/` 和 `experiments/original_designs/*_strategy.py`。
 - [正式准入规则](../../docs/coverage-gate.md)。
 - [统一解释器及架构验收](../../docs/adr/0007-unified-effect-interpreter-cutover.md)。

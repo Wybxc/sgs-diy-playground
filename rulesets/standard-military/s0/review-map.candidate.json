@@ -1260,6 +1260,95 @@
       ]
     },
     {
+      "id": "review.acquired-skill-same-timing-evidence",
+      "obligation": "counter:turn-phase-lifecycle",
+      "constraint": "When a character gains a new skill during an activation whose trigger timing is that same timing, the character remains in that timing and the newly held skill can activate in the same dispatch window. In the author-API evidence scenario the newly granted skill receives its own grant instance and zero-initialized turn-limit counter, activates once after the grant state record in the same event and turn, is suppressed on another dispatch of that timing later in the same turn, and becomes eligible again on a new turn without sharing the grantor's counter.",
+      "source_locator": "bahamut-2018.3-16 sn=112 技能要素／即時生效（角色在某時機發動技能獲得或擁有一個發動時機也是該時機的新技能時，依然處於該時機並能發動新技能；姜維〖志繼〗獲得〖觀星〗示例）；回合內限次的 OncePerTurn 记数为项目已声明机制",
+      "implementation": [
+        "sgs.rules.domain.player:BoundPlayer.grant_skill",
+        "sgs.rules.sdk.registry:RuleBook.collect",
+        "sgs.engine.runtime:GameRuntime._next_unexecuted_invocation",
+        "sgs.engine.runtime:GameRuntime._consume_usage_counter"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_acquired_skill_timing_evidence.py::test_production_same_timing_acquired_skill_runs_and_keeps_its_own_limit",
+        "tests/test_s0_acquired_skill_timing_evidence.py::test_acquired_skill_timing_counterfactuals_are_rejected_by_same_oracle",
+        "tests/test_rule_trigger_membership.py::test_same_timing_grant_joins_window_and_runs_once"
+      ],
+      "status": "pass_narrow",
+      "note": "The selected baseline explicitly states that a new skill acquired during a timing for which that skill also has an activation timing can still activate in the current timing, illustrated by Jiang Wei acquiring Guanxing during the start of prepare phase. A production author-API test defines a grantor trigger at a custom timing and a separate content-defined limited trigger; the grantor explicitly commits and grants the second skill during the dispatch. The independent oracle checks state-record order, all four invocation stages sharing the same event, the unchanged turn id, independent per-instance turn-limit charge, same-turn suppression, and new-turn expiry. Production already satisfies this narrow case without code change.",
+      "remaining": [
+        "Other acquisition routes (temporary grants, equipment skills, copied skills), active-skill use after acquisition, and timings that have already passed remain outside this witness.",
+        "The baseline establishes same-timing availability; it does not by itself define every per-turn/per-phase limit, delayed reset, death cleanup or counter scope. Those broader clauses remain unfrozen.",
+        "The historical baseline and candidate manifests remain unfrozen; this narrow verification is candidate evidence, not formal coverage or admission of counter:turn-phase-lifecycle."
+      ],
+      "independent_expectations": [
+        {
+          "id": "A1",
+          "statement": "A skill newly granted during the grantor's invocation at timing T is collected later in the same T dispatch; its grant state record precedes its opportunity and commit, and its opportunity/started/committed/completed records all reference that same event id."
+        },
+        {
+          "id": "A2",
+          "statement": "The new grant owns a distinct instance and fresh turn-limit counter independent of the grantor, runs exactly once, and its own author counter increments once."
+        },
+        {
+          "id": "A3",
+          "statement": "The acquisition and activation occur without advancing the turn id, so same-timing availability is not implemented as deferred next-turn availability."
+        },
+        {
+          "id": "A4",
+          "statement": "Dispatching timing T again in the same turn produces no new opportunity or execution for the consumed new-skill limit and leaves its charged value intact."
+        },
+        {
+          "id": "A5",
+          "statement": "Entering a new turn expires the new instance's turn-scoped limit; it activates exactly once again and increments only its own author counter."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "ACM1",
+          "mutation": "use a stale participant snapshot that omits the skill granted during the current timing, or record its opportunity before the grant",
+          "violates": ["A1"]
+        },
+        {
+          "id": "ACM2",
+          "mutation": "share or precharge the grantor's limit counter, skip the fresh instance counter, or execute the new skill twice",
+          "violates": ["A2"]
+        },
+        {
+          "id": "ACM3",
+          "mutation": "defer the acquired skill until a new turn id is entered",
+          "violates": ["A3"]
+        },
+        {
+          "id": "ACM4",
+          "mutation": "omit the turn-limit charge or clear it prematurely so a second same-turn dispatch executes again",
+          "violates": ["A4"]
+        },
+        {
+          "id": "ACM5",
+          "mutation": "fail to expire the acquired instance's turn limit on a new turn, or reset the wrong instance's author counter",
+          "violates": ["A5"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_acquired_skill_timing_evidence.py",
+        "oracle": "test-local same-timing grant ordering, turn identity, per-instance limit and author-counter model checked against real author grant/trigger handlers, RuleBook.collect, recursive runtime dispatch and trace records",
+        "counterfactual_witnesses": [
+          "omit_new_same_timing_participant_or_order",
+          "shared_precharged_or_duplicate_execution",
+          "defer_to_next_turn",
+          "missed_same_turn_limit_charge",
+          "missed_new_turn_expiry"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
+    },
+    {
       "id": "review.selection-public-private",
       "obligation": null,
       "category": "framework-invariant",
