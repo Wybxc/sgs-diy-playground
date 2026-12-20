@@ -73,6 +73,95 @@
         "If the loyalist was the final threat, identity confirmation announces lord-side victory before either leave-field cleanup or the lord's penalty."
       ]
     },
+    "interp.normal-trick-nullification-window": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 角色使用牌的流程（對當前目標生效前／生效時／生效後／被抵消後）；sn=112 第二章插入結算；sn=122 普通【無懈可擊】",
+          "claim": "A committed normal trick has one pending effect per selected target; before a target effect takes effect, ordinary 无懈可击 may counter that pending effect and its own use may itself be countered, with nested settlement determining whether the immediately enclosing effect is effective and whether the base target effect proceeds."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110「使用/打出者」「區域」；sn=118 O（死亡角色不再參與後續結算；即時終局終止一切結算）",
+          "claim": "The used physical trick card is in processing and settles to discard after its use flow; a nonterminal-dead participant has no later target effect, while immediate terminal closure absorbs remaining settlement."
+        }
+      ],
+      "exceptions": [
+        "The older 2014 GLTJK 3.0 page uses an earlier use-window vocabulary and is not substituted for the selected 2018 baseline's per-target order.",
+        "National-war 无懈可击, target-list modification skills and non-card nullification effects are outside this ordinary identity-mode slice."
+      ],
+      "cross_checks": [
+        "Cross-read sn=117's per-target before/effect/after sequence with sn=122's ordinary Nullify clause and sn=112's inserted-settlement priority; the 2014 GLTJK 3.0 use page confirms the shared per-target counter-chain core while its different window listing is excluded by baseline choice.",
+        "Checked real production traces for zero-, one- and two-level chains and for a participant dying inside a chain: material settlement, per-target participation and terminal/nonterminal continuation agree with the clauses rather than with implementation-only labels."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "One effective 无懈可击 cancels the base target effect; an effective counter-无懈可击 restores it, and the nullification cards settle innermost-first before the base card.",
+        "A target killed during its own before-effect window performs no later draw or recovery when play continues, while a multi-target trick still settles for other living targets and its card still reaches discard."
+      ]
+    },
+    "interp.insight-identity-target": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122「無中生有」（界限突破/1V1/國-標）",
+          "claim": "In the selected identity-mode text, 无中生有 is a normal trick used during the play phase with the user themself as the sole target; its effect makes that target character draw two cards."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=129 身份牌堆所列四张无中生有（紅桃 7、8、9、J）；sn=110「牌堆」「棄牌堆」",
+          "claim": "The four physical copies and their suit/rank multiset agree with the candidate and selected target structural deck; drawing obtains the real top cards from the shared draw/discard supply."
+        }
+      ],
+      "exceptions": [
+        "The 3V3 method drawing X cards (2 or 3 by team count) is excluded; the identity-mode method always requests two.",
+        "The older GLTJK 3.0 wording allows one target including the user; the selected 2018 baseline instead says the target is the user alone, so another-player targeting is rejected."
+      ],
+      "cross_checks": [
+        "Compared the selected sn=122 identity entry with the independently retrieved GLTJK 3.0 锦囊牌 page: both agree on play phase, normal trick and draw two, while target wording differs. ADR-0005 fixes the 2018 baseline, so the difference is recorded rather than merged.",
+        "Compared the four heart 7/8/9/J copies against both cards.candidate.json and the selected-target structural deck; they match. The global 160-vs-161 deck freeze is not implied.",
+        "Exercised self-target draw, one/two-level nullification parity and user death inside a nonterminal chain against source-derived expectations; the older other-player target shape is rejected before movement."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "Targeting another character is permitted by the older 2014 wording but rejected under the selected 2018 identity text; targeting the user is the only accepted shape.",
+        "A single effective Nullify prevents the two-card draw, two levels restore it, and a user killed during the nested window does not draw even when the outer Nullify was countered."
+      ]
+    },
+    "interp.peach-garden-all-targets": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122「桃園結義」（界限突破/國-標）；sn=117 對當前目標生效前及桃園結義對未受傷目標的判定说明",
+          "claim": "桃园结义 is a normal trick used in the play phase with all characters as targets; each uncanceled target effect makes that target recover one health, while an uninjured target is unaffected."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=112 一.2(2) 多角色结算顺序；sn=118 O 死者不再參與後續結算",
+          "claim": "Targets settle in action order from the current-turn anchor and a target already dead when its turn arrives no longer participates; each target's before-effect nullification window is independent."
+        }
+      ],
+      "exceptions": [
+        "The 3V3 direction-choice action and its 1V1-vs-team variants are excluded from the eight-player identity-mode obligation.",
+        "A full-health target remains in the target list and receives its own before-effect window, but the recovery operation produces no healing; an effective Nullify cancels only that target's effect."
+      ],
+      "cross_checks": [
+        "Compared selected sn=122 with the independent GLTJK 3.0 锦囊牌 page: both state all characters as targets, recover one health and no effect on uninjured targets; GLTJK additionally lists only a 3V3 direction action, which is excluded by the selected identity baseline.",
+        "Compared the single heart-A copy against cards.candidate.json and the selected-target structural deck; they match without claiming the whole deck is frozen.",
+        "Exercised full-health/wounded mixtures, target-order wrap, per-target cancellation, nested counter-restoration, declined Nullify, and nonterminal death before/inside a target window against source-derived expectations."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "All living characters are targets starting with the user and wrapping by seat, but a full-health target heals zero and remains distinct from a canceled target.",
+        "Canceling the first target does not cancel later targets; a counter-Nullify restores only the target window it negates; a target killed before its turn or during its own window is not healed afterward."
+      ]
+    },
     "interp.view-as-consuming-context": {
       "status": "confirmed",
       "basis": [
@@ -513,6 +602,90 @@
     }
   },
   "obligations": {
+    "card-rule:无中生有": {
+      "interpretation_refs": [
+        "interp.normal-trick-nullification-window",
+        "interp.insight-identity-target"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=122「無中生有」（界限突破/1V1/國-標）；sn=117 角色使用牌的流程；sn=112 第二章；sn=129 身分牌堆",
+        "conditions": [
+          "在选定的 2018 身份模式文本中，无中生有是出牌阶段使用的普通锦囊，唯一使用目标是使用者本人；生效时目标角色摸两张牌。",
+          "实体牌提交后进入处理区，普通【无懈可击】及其嵌套反制在该目标生效前结算；仅当最外层有效抵消不存在时目标效果执行，否则不摸牌。",
+          "无懈链后若使用者仍存活且体力为正，则按共享牌堆供给规则实际取得牌堆顶两张；若使用者在非终局嵌套结算中死亡，则不摸牌，已提交的牌仍正常进入弃牌堆。",
+          "即时终局在摸牌供给不足或嵌套事件中触发时吸收剩余结算，不伪造摸牌、弃牌或胜负。"
+        ],
+        "exceptions": [
+          "3V3 版本按双方人数摸 X 张（2 或 3）不适用；身份模式固定摸两张。",
+          "2014 GLTJK 3.0 的旧文本允许选择包括自己在内的一名角色；选定 2018 基线改为仅以自己为目标，因此选择其他角色应被拒绝。"
+        ],
+        "notes": [
+          "候选表与选定目标结构牌堆均有四张无中生有（红桃 7、8、9、J），本项仅确认该牌效果与这四张副本，不冻结整体 160/161 牌堆范围。",
+          "独立生产证据覆盖零层、一层、两层无懈链，使用者在反制链中死亡、错误目标零副作用拒绝及反事实观测变异。"
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.tricks:InsightCardRule",
+          "sgs.rules.standard_military.tricks:InsightUsePlan",
+          "sgs.rules.standard_military.tricks:resolve_nullification",
+          "sgs.rules.standard_military.usage:use_card"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_card_insight_peach_garden_evidence.py::test_insight_production_cases_match_independent_source_oracle",
+        "tests/test_s0_card_insight_peach_garden_evidence.py::test_insight_self_target_and_counterfactual_mutations_are_rejected",
+        "tests/test_standard_military_tricks.py::test_insight_without_nullification_holders_draws_real_top_two_and_discards",
+        "tests/test_standard_military_tricks.py::test_single_physical_nullify_cancels_insight_and_records_private_choice",
+        "tests/test_standard_military_tricks.py::test_insight_short_draw_pile_recycles_discard_below_existing_top"
+      ],
+      "oracle": "Test-local source oracle fixes self-only target, draw-two effect, nested nullification parity, physical card settlement order and nonterminal death behavior; real production scenarios and counterfactual observation mutations check the same invariants, while a wrong-target request is rejected before commit."
+    },
+    "card-rule:桃园结义": {
+      "interpretation_refs": ["interp.peach-garden-all-targets", "interp.normal-trick-nullification-window"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=122「桃園結義」（界限突破/國-標）；sn=117 對當前目標生效前；sn=112 多角色结算顺序；sn=118 O；sn=129 身分牌堆",
+        "conditions": [
+          "桃园结义是出牌阶段使用的普通锦囊，目标为全部角色；在选定八人身份模式中不含 3V3 的方向选择。",
+          "各目标按座次动作顺序分别经历自己的生效前窗口；普通【无懈可击】与其嵌套反制仅决定当前目标是否被抵消，不影响其他目标的窗口与恢复。",
+          "未被抵消且已受伤的目标回复 1 点体力并受体力上限约束；满体力目标仍为合法目标并具有自己的无懈窗口，但恢复效果不产生体力变化。",
+          "非终局中已经死亡的目标不再参与其后续效果；即时终局吸收余下目标与收尾。非终局全部目标处理完后，实体锦囊才进入弃牌堆。"
+        ],
+        "exceptions": [
+          "3V3 版本在选择目标时另选结算方向，不适用于八人身份模式。",
+          "已死亡目标、被抵消目标的窗口与效果分别处理：死者不参与后续结算，被抵消者的牌仍作为无懈链使用事实保留。"
+        ],
+        "notes": [
+          "候选表与选定目标结构牌堆均有唯一一张桃园结义（红桃 A），本项仅确认该牌效果与该实体副本，不冻结整体牌堆。",
+          "独立生产证据覆盖满体力/已受伤混合、目标顺序环绕及死者跳过、单目标抵消、嵌套反制恢复、拒绝无懈、目标在自身窗口死亡以及反事实观测变异。"
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.tricks:PeachGardenCardRule",
+          "sgs.rules.standard_military.tricks:PeachGardenUsePlan",
+          "sgs.rules.standard_military.tricks:resolve_nullification",
+          "sgs.rules.standard_military.usage:use_card"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_production_cases_match_independent_source_oracle",
+        "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_standard_military_tricks.py::test_peach_garden_heals_living_players_from_user_and_skips_full_health",
+        "tests/test_standard_military_tricks.py::test_peach_garden_per_target_nullification_cancels_only_that_targets_healing",
+        "tests/test_rule_multi_target_death.py::test_peach_garden_skips_target_killed_during_its_own_nullification_window",
+        "tests/test_rule_terminal_multi_target_status.py::test_peach_garden_terminal_during_recovery_returns_unavailable_with_partial_results"
+      ],
+      "oracle": "Test-local source oracle checks target/effect/result order, full-health no-op, independent per-target cancellation and nested parity, bounded +1 recovery, skipped dead targets, heal-event facts and physical discard order across seven production scenarios plus counterfactual mutations."
+    },
     "mode:eight-player:role-roster": {
       "interpretation_refs": ["interp.identity-mode"],
       "baseline": {
