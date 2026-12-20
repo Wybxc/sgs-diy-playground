@@ -57,7 +57,7 @@ class Example(General):
 | 类／模块 | 真实武将技能 | 夹具内已实现 | 明确未实现或边界 |
 | --- | --- | --- | --- |
 | `GuanYu`／`guan_yu.py` | 关羽「武圣」 | `@view_as` 同步 `(self: BoundPlayer, use)`：普通主动提案限于出牌阶段，把手牌或装备区红色非【杀】实体牌视为【杀】使用；正式响应或其他牌强制的回合外使用结合 `view_as_context` 处理，运行时附加来源技能与授予实例 | 官方完整牌名/版本范围；仅只读 provider，不自行行动 |
-| `ZhangFei`／`zhang_fei.py` | 张飞「咆哮」 | 零参数静态 `@modifier` 返回冻结 `ModifierSpec`，修正拥有者的【杀】次数上限 | 正式规则完整次数与卡牌交互 |
+| `ZhangFei`／`zhang_fei.py` | 张飞「咆哮」 | `SkillTag.LOCKED` 静态 `@modifier` 返回冻结 `ModifierSpec`，令拥有者使用【杀】无次数限制，不改变【酒】或其他牌的限制 | 其他版本与未来非锁定技失效交互 |
 | `SunQuan`／`sun_quan.py` | 孙权「制衡」「救援」 | 单一 `@active`：出牌阶段限一次；提交前从手牌/装备区选至少一张，接受后扣次数并记 `committed`，handler 以 `discard_selected` 弃置、摸等量并记录使用 | 「救援」；非官方交互，不是完整官方文本或历史时序冻结 |
 | `XiahouDun`／`xia_hou_dun.py` | 夏侯惇「刚烈」 | `@trigger` 接收 `DAMAGE_AFTER.where(...)`：只有仍存活、为本次伤害目标且来源存在、伤害大于0的实际拥有者获得机会；进入后 `(self: BoundPlayer, event: Damage)` 以 `await self.invoke(...)` 显式询问并提交/拒绝，惰性判定、非红桃来源在弃两张手牌或受1点伤害中择优；仅手牌≥2时可弃牌 | 装备区弃牌、普通确认不等于提交、无自动扣次/正式时机与收益 |
 | `HuangGai`／`huang_gai.py` | 黄盖「苦肉」 | 单一无参数 `@active`：出牌阶段可重复选择，框架检查后写 `committed`→`started`；handler 失去1点体力（非伤害），濒死获救后继续摸两张，死亡则停止 | 夹具语义；无提交前参数、无正式重复限制规则或完整濒死时序 |

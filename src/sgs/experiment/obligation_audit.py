@@ -71,12 +71,18 @@ def _file_digest(path: Path) -> str:
 
 
 def _module_source_path(module: str) -> Path | None:
-    relative = Path(*module.split("."))
-    source = _REPO_ROOT / "src" / relative
-    if source.with_suffix(".py").is_file():
-        return source.with_suffix(".py")
-    package = source / "__init__.py"
-    return package if package.is_file() else None
+    parts = module.split(".")
+    if not parts or any(not part.isidentifier() for part in parts):
+        return None
+    relative = Path(*parts)
+    for root in (_REPO_ROOT / "src", _REPO_ROOT):
+        source = root / relative
+        if source.with_suffix(".py").is_file():
+            return source.with_suffix(".py")
+        package = source / "__init__.py"
+        if package.is_file():
+            return package
+    return None
 
 
 def _resolve_production_symbol(spec: str) -> Path:

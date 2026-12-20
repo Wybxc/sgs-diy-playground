@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from sgs.contracts.ids import SkillId
-from sgs.rules.sdk import General, ModifierOp, ModifierSpec, Skill
+from sgs.rules.sdk import General, ModifierOp, ModifierSpec, Skill, SkillTag
 
 PAOXIAO = SkillId("standard.paoxiao")
 STRIKE_LIMIT_KEY = "strike_limit"
@@ -17,7 +17,7 @@ class ZhangFei(General):
     gender = "male"
     max_health = 4
 
-    paoxiao_skill = Skill("咆哮", id=PAOXIAO)
+    paoxiao_skill = Skill("咆哮", id=PAOXIAO, tags=(SkillTag.LOCKED,))
 
     @paoxiao_skill.modifier()
     def paoxiao() -> ModifierSpec:

@@ -10,12 +10,12 @@
 
 ## Readiness by obligation
 
-- Total `130`; source status `{'ambiguous': 2, 'confirmed': 7, 'not_reviewed': 108, 'partial': 13}`; production status `{'complete': 7, 'missing': 65, 'not_audited': 43, 'partial': 15}`.
-- Spec complete `7`; production complete `7`; full-duty evidence entries `7`.
-- Readiness counts: `blocked_source=123`, `ready_for_freeze=7`.
-- Ready-for-freeze IDs: `mode:eight-player:identity-visibility, mode:eight-player:initial-setup, mode:eight-player:lord-health, mode:eight-player:role-roster, mode:eight-player:terminal-victory, timing:attribute-and-linked-chain, timing:draw-and-deck-recycle`.
+- Total `130`; source status `{'ambiguous': 2, 'confirmed': 11, 'not_reviewed': 104, 'partial': 13}`; production status `{'complete': 11, 'missing': 61, 'not_audited': 43, 'partial': 15}`.
+- Spec complete `11`; production complete `11`; full-duty evidence entries `11`.
+- Readiness counts: `blocked_source=119`, `ready_for_freeze=11`.
+- Ready-for-freeze IDs: `general:std-general-09, general:std-general-10, mode:eight-player:identity-visibility, mode:eight-player:initial-setup, mode:eight-player:lord-health, mode:eight-player:role-roster, mode:eight-player:terminal-victory, skill:std-general-09:武圣, skill:std-general-10:咆哮, timing:attribute-and-linked-chain, timing:draw-and-deck-recycle`.
 - Candidate review map: `62` reviews `deviation_open=1`, `evidence_insufficient=3`, `fixed_deviation=38`, `implementation_missing=1`, `pass_narrow=19`; candidate reviews never promote a partially audited obligation by themselves.
-- Cross-obligation blockers: `evidence:no_full_duty_tests=123`, `evidence:no_independent_oracle=123`, `production:missing=65`, `production:not_audited=43`, `production:partial=15`, `source:ambiguous=2`, `source:not_reviewed=108`, `source:partial=13`, `spec_incomplete=123`.
+- Cross-obligation blockers: `evidence:no_full_duty_tests=119`, `evidence:no_independent_oracle=119`, `production:missing=61`, `production:not_audited=43`, `production:partial=15`, `source:ambiguous=2`, `source:not_reviewed=104`, `source:partial=13`, `spec_incomplete=119`.
 
 ## Groups
 
@@ -24,8 +24,8 @@
 | `identity-mode` | 6 | blocked_source=1, ready_for_freeze=5 | mode:eight-player:identity-visibility, mode:eight-player:initial-setup, mode:eight-player:lord-health, mode:eight-player:role-roster, mode:eight-player:terminal-victory | 3 |
 | `cards-basic-and-tricks` | 21 | blocked_source=21 | — | 6 |
 | `cards-equipment` | 22 | blocked_source=22 | — | 5 |
-| `reference-generals` | 25 | blocked_source=25 | — | 0 |
-| `reference-skills` | 40 | blocked_source=40 | — | 1 |
+| `reference-generals` | 25 | blocked_source=23, ready_for_freeze=2 | general:std-general-09, general:std-general-10 | 0 |
+| `reference-skills` | 40 | blocked_source=38, ready_for_freeze=2 | skill:std-general-09:武圣, skill:std-general-10:咆哮 | 1 |
 | `shared-turn-trigger` | 7 | blocked_source=6, ready_for_freeze=1 | timing:draw-and-deck-recycle | 18 |
 | `shared-damage-dying-death` | 5 | blocked_source=4, ready_for_freeze=1 | timing:attribute-and-linked-chain | 17 |
 | `shared-modifiers-counters` | 4 | blocked_source=4 | — | 10 |
@@ -34,6 +34,10 @@
 
 | Obligation | Source locator | Production paths | Full-duty tests |
 | --- | --- | --- | --- |
+| `general:std-general-09` | bahamut-2018.3-16 sn=125 蜀勢力武將【關羽】——美髯公（標） | `generals.guan_yu:GuanYu`<br>`generals.guan_yu:GuanYu.compile`<br>`generals.guan_yu:WUSHENG` | `tests/test_s0_reference_general_evidence.py::test_reference_general_metadata_and_locked_classification_match_source`<br>`tests/test_s0_reference_general_evidence.py::test_reference_general_oracle_rejects_counterfactual_mutations` |
+| `skill:std-general-09:武圣` | bahamut-2018.3-16 sn=125 蜀勢力武將【關羽】——美髯公（標）武聖；sn=117 專題四（宣告使用或打出時改變實體牌選擇標準）；sn=122 借刀殺人 | `generals.guan_yu:GuanYu.wusheng`<br>`sgs.rules.sdk.general:_view_provider`<br>`sgs.rules.sdk.registry:RuleBook.virtual_cards_with_context`<br>`sgs.rules.domain.cardplay:CommitCard`<br>`sgs.rules.domain.cardrequest:request_card`<br>`sgs.rules.standard_military.usage:use_card` | `tests/test_s0_reference_general_evidence.py::test_wusheng_full_duty_production_paths_match_source_oracle`<br>`tests/test_s0_reference_general_evidence.py::test_wusheng_scope_negatives_and_grant_revocation_stay_closed`<br>`tests/test_s0_reference_general_evidence.py::test_wusheng_oracle_rejects_counterfactual_mutations` |
+| `general:std-general-10` | bahamut-2018.3-16 sn=125 蜀勢力武將【張飛】——萬夫不當（標） | `generals.zhang_fei:ZhangFei`<br>`generals.zhang_fei:ZhangFei.compile`<br>`generals.zhang_fei:PAOXIAO` | `tests/test_s0_reference_general_evidence.py::test_reference_general_metadata_and_locked_classification_match_source`<br>`tests/test_s0_reference_general_evidence.py::test_reference_general_oracle_rejects_counterfactual_mutations` |
+| `skill:std-general-10:咆哮` | bahamut-2018.3-16 sn=125 蜀勢力武將【張飛】——萬夫不當（標）咆哮；sn=121 基本牌（普/火/雷杀牌名均为杀） | `generals.zhang_fei:ZhangFei.paoxiao`<br>`sgs.rules.sdk.registry:RuleBook.query_modifier`<br>`sgs.rules.standard_military.play:StandardMilitaryQueryProvider.use_limit`<br>`sgs.rules.standard_military.basic:SlashCardRule.plan` | `tests/test_s0_reference_general_evidence.py::test_paoxiao_full_duty_usage_limit_matches_independent_source_oracle`<br>`tests/test_s0_reference_general_evidence.py::test_paoxiao_oracle_rejects_counterfactual_mutations` |
 | `mode:eight-player:role-roster` | bahamut-2018.3-16 sn=115 A.2（八人身份牌数量表、随机发放身份与座次） | `sgs.rules.identity:validate_role_assignment`<br>`sgs.rules.standard_military.identity:assign_identity_roles`<br>`sgs.rules.standard_military.identity:setup_identity_game` | `tests/test_s0_identity_freeze_evidence.py::test_role_roster_and_lord_health_follow_confirmed_identity_source`<br>`tests/test_s0_identity_mode_evidence.py::test_production_identity_setup_matches_independent_source_constraints`<br>`tests/test_s0_identity_mode_evidence.py::test_identity_setup_counterfactual_mutations_are_rejected_by_same_oracle`<br>`tests/test_identity.py::test_role_assignment_requires_exact_multiset_and_finds_unique_lord` |
 | `mode:eight-player:initial-setup` | bahamut-2018.3-16 sn=115 A.2（随机身份与一号位主公）、A.5（四张起始手牌）、A.6（主公先行动） | `sgs.rules.standard_military.identity:setup_identity_game`<br>`sgs.rules.standard_military.identity:_draw_identity_roles`<br>`sgs.rules.identity:validate_role_assignment` | `tests/test_s0_identity_freeze_evidence.py::test_role_assignment_uniform_over_all_40320_choice_sequences_and_rejects_bias`<br>`tests/test_s0_identity_mode_evidence.py::test_production_identity_setup_matches_independent_source_constraints`<br>`tests/test_s0_identity_mode_evidence.py::test_identity_setup_counterfactual_mutations_are_rejected_by_same_oracle`<br>`tests/test_standard_military_identity_setup.py::test_setup_identity_game_deals_roles_shuffles_and_deals_four_cards`<br>`tests/test_standard_military_identity_setup.py::test_setup_identity_random_roles_and_hands_are_seed_deterministic`<br>`tests/test_standard_military_identity_setup.py::test_setup_identity_runs_game_starting_with_lord` |
 | `mode:eight-player:lord-health` | bahamut-2018.3-16 sn=115 A.4（玩家数大于4时主公体力牌为武将体力+1） | `sgs.rules.identity:lord_max_health`<br>`sgs.rules.standard_military.identity:assign_identity_roles`<br>`sgs.rules.standard_military.identity:setup_identity_game` | `tests/test_s0_identity_freeze_evidence.py::test_role_roster_and_lord_health_follow_confirmed_identity_source`<br>`tests/test_s0_identity_mode_evidence.py::test_production_identity_setup_matches_independent_source_constraints`<br>`tests/test_identity.py::test_eight_player_lord_adds_one_maximum_health` |
@@ -49,8 +53,8 @@
 | `identity-mode` | blocked_source=1 | evidence:no_full_duty_tests=1, evidence:no_independent_oracle=1, production:partial=1, source:ambiguous=1, spec_incomplete=1 |
 | `cards-basic-and-tricks` | blocked_source=21 | evidence:no_full_duty_tests=21, evidence:no_independent_oracle=21, production:not_audited=21, source:not_reviewed=21, spec_incomplete=21 |
 | `cards-equipment` | blocked_source=22 | evidence:no_full_duty_tests=22, evidence:no_independent_oracle=22, production:not_audited=22, source:not_reviewed=22, spec_incomplete=22 |
-| `reference-generals` | blocked_source=25 | evidence:no_full_duty_tests=25, evidence:no_independent_oracle=25, production:missing=25, source:not_reviewed=25, spec_incomplete=25 |
-| `reference-skills` | blocked_source=40 | evidence:no_full_duty_tests=40, evidence:no_independent_oracle=40, production:missing=40, source:not_reviewed=40, spec_incomplete=40 |
+| `reference-generals` | blocked_source=23 | evidence:no_full_duty_tests=23, evidence:no_independent_oracle=23, production:missing=23, source:not_reviewed=23, spec_incomplete=23 |
+| `reference-skills` | blocked_source=38 | evidence:no_full_duty_tests=38, evidence:no_independent_oracle=38, production:missing=38, source:not_reviewed=38, spec_incomplete=38 |
 | `shared-turn-trigger` | blocked_source=6 | evidence:no_full_duty_tests=6, evidence:no_independent_oracle=6, production:partial=6, source:ambiguous=1, source:partial=5, spec_incomplete=6 |
 | `shared-damage-dying-death` | blocked_source=4 | evidence:no_full_duty_tests=4, evidence:no_independent_oracle=4, production:partial=4, source:partial=4, spec_incomplete=4 |
 | `shared-modifiers-counters` | blocked_source=4 | evidence:no_full_duty_tests=4, evidence:no_independent_oracle=4, production:partial=4, source:partial=4, spec_incomplete=4 |
@@ -70,7 +74,7 @@
 ## Machine-checked bindings
 
 - Catalog digest `fb86c5516c49808448494c81395f809d6f370ba279b2f0b89884fd7167cb5733`.
-- Audit policy digest `e9a9b25105339fc69102b2957e9c30cc0ca0be429637b0ad48c532df1529b3a1`.
+- Audit policy digest `241373a410ba805d85a72440aedf9ccd712fa43b0a2a642297379b3c455ad0ba`.
 - Review-map digest `48adf4b2a01a6e0e0babbabe654a84d2bc00d01f3acf64196b5338929dcb1bac`.
 - `sgs-rules-audit --check` verifies every catalog obligation expands once, group dependencies are acyclic, overrides are known, production symbols and test nodes exist, full-duty evidence includes an independent oracle, and all referenced review-map links resolve.
 - Each entry records SHA-256 digests of its referenced production and full-duty test source files. A semantic code or test change therefore makes the checked-in report stale until it is explicitly regenerated and reviewed.

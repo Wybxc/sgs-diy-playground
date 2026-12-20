@@ -957,6 +957,131 @@
       },
       "full_duty_tests": [],
       "oracle": null
+    },
+    "general:std-general-09": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【關羽】——美髯公（標）",
+        "conditions": [
+          "The selected standard/標 Guan Yu general is named 关羽, belongs to the Shu faction (蜀), has maximum health 4, and declares only the skill 武圣.",
+          "The compiled general identity is standard.guan_yu and its sole skill identity is standard.wusheng; other version variants and their skills or lord-skill rules are not merged into this definition."
+        ],
+        "exceptions": [],
+        "notes": [
+          "Independent entries in sn=125 for 界限突破, 臺灣, 1V1, 3V3 and 國-標 are separate variants and are excluded from this standard/標 obligation."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.guan_yu:GuanYu",
+          "generals.guan_yu:GuanYu.compile",
+          "generals.guan_yu:WUSHENG"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_general_evidence.py::test_reference_general_metadata_and_locked_classification_match_source",
+        "tests/test_s0_reference_general_evidence.py::test_reference_general_oracle_rejects_counterfactual_mutations"
+      ],
+      "oracle": "Independent test-local source table derived from sn=125 standard/標 entries checks real ExtensionPackage/ContentBundle output: name, Shu faction, maximum health 4, sole skill membership, stable production identities and exact tag sets (武圣 unlocked; 张飞's 咆哮 locked). Counterfactual faction, health, missing-skill and wrong-tag mutations are rejected by the same table-driven oracle."
+    },
+    "skill:std-general-09:武圣": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【關羽】——美髯公（標）武聖；sn=117 專題四（宣告使用或打出時改變實體牌選擇標準）；sn=122 借刀殺人",
+        "conditions": [
+          "When the owner declares a formal USE or PLAY of a normal Slash (普【杀】), the owner may change the corresponding physical-card selection standard to one red card of theirs. It is an optional view-as conversion, not an activation that consumes an additional usage counter.",
+          "The committed converted logical card is normal Slash with operation USE or PLAY, consumes exactly one owned red hand or equipment card, carries source_skill 武圣 and the concrete grant instance, and uses the shared Slash target, range, usage-limit, response and damage settlement paths.",
+          "Ordinary proactive use remains restricted to the owner's available play-phase action space. A consuming effect that requests formal USE or PLAY supplies typed context (for example 借刀杀人 forcing an off-turn Slash USE or 决斗 requesting a Slash PLAY), and all legality and material movement are revalidated at the shared commit boundary.",
+          "A black material, a request limited to fire/thunder Slash rather than normal Slash, or a missing/revoked grant creates no 武圣 conversion offer; conversion creates no synthetic skill invocation or separate skill-used record."
+        ],
+        "exceptions": [],
+        "notes": [
+          "Optionality is represented by offering the converted action alongside ordinary legal actions; declining it leaves the red material unchanged.",
+          "Other printed Guan Yu variants in sn=125 are separate versions and are not folded into the standard/標 skill."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.guan_yu:GuanYu.wusheng",
+          "sgs.rules.sdk.general:_view_provider",
+          "sgs.rules.sdk.registry:RuleBook.virtual_cards_with_context",
+          "sgs.rules.domain.cardplay:CommitCard",
+          "sgs.rules.domain.cardrequest:request_card",
+          "sgs.rules.standard_military.usage:use_card"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_general_evidence.py::test_wusheng_full_duty_production_paths_match_source_oracle",
+        "tests/test_s0_reference_general_evidence.py::test_wusheng_scope_negatives_and_grant_revocation_stay_closed",
+        "tests/test_s0_reference_general_evidence.py::test_wusheng_oracle_rejects_counterfactual_mutations"
+      ],
+      "oracle": "Test-local WushengObservation oracle independently enforces the sn=125/117 constraints over real production runs: proactive red hand and red equipment conversions in the play-phase action space, Borrow Sword forced formal USE off-turn, Duel response PLAY, single-owned-red material, normal Slash only/one normal damage, material conservation, card_committed attribution without synthetic InvocationRecord, clean state invariants, black-material/wrong-face negatives and grant revocation. Counterfactual source, face, operation, material, trace, synthetic-use and invariant mutations each trigger a distinct oracle violation."
+    },
+    "general:std-general-10": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【張飛】——萬夫不當（標）",
+        "conditions": [
+          "The selected standard/標 Zhang Fei general is named 张飞, belongs to the Shu faction (蜀), has maximum health 4, and declares only the skill 咆哮.",
+          "The compiled general identity is standard.zhang_fei and its sole skill identity is standard.paoxiao; the skill is classified as a locked skill and no other version variant is merged into this definition."
+        ],
+        "exceptions": [],
+        "notes": [
+          "Independent entries in sn=125 for 界限突破, 臺灣, 1V1 and 國-標 are separate variants and are excluded from this standard/標 obligation."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.zhang_fei:ZhangFei",
+          "generals.zhang_fei:ZhangFei.compile",
+          "generals.zhang_fei:PAOXIAO"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_general_evidence.py::test_reference_general_metadata_and_locked_classification_match_source",
+        "tests/test_s0_reference_general_evidence.py::test_reference_general_oracle_rejects_counterfactual_mutations"
+      ],
+      "oracle": "Independent test-local source table derived from sn=125 standard/標 entries checks real ExtensionPackage/ContentBundle output: name, Shu faction, maximum health 4, sole skill membership, stable production identities and exact tag sets (张飞's 咆哮 carries SkillTag.LOCKED; 关羽's 武圣 does not). Counterfactual faction, health, missing-skill and wrong-lock-tag mutations are rejected by the same table-driven oracle."
+    },
+    "skill:std-general-10:咆哮": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【張飛】——萬夫不當（標）咆哮；sn=121 基本牌（普/火/雷杀牌名均为杀）",
+        "conditions": [
+          "咆哮 is a locked static skill of standard/標 Zhang Fei; while the concrete skill grant is held, its owner's uses of Slash (normal, fire and thunder Slash faces) are not capped by the ordinary once-per-play-phase Slash usage limit.",
+          "Actual repeated Slash uses in one play phase succeed and deal their normal card effects with usage marks advancing; removing the grant restores the ordinary cap so a further Slash in the same phase is rejected.",
+          "The skill changes only the owner's Slash usage-limit query. The 酒 usage limit remains 1, and no material, target, range, response or card-effect restriction is waived."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The LOCKED tag is rules classification metadata; it does not convert this static modifier into a mandatory trigger or assign same-timing priority."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.zhang_fei:ZhangFei.paoxiao",
+          "sgs.rules.sdk.registry:RuleBook.query_modifier",
+          "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.use_limit",
+          "sgs.rules.standard_military.basic:SlashCardRule.plan"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_general_evidence.py::test_paoxiao_full_duty_usage_limit_matches_independent_source_oracle",
+        "tests/test_s0_reference_general_evidence.py::test_paoxiao_oracle_rejects_counterfactual_mutations"
+      ],
+      "oracle": "Test-local PaoxiaoObservation oracle checks real production runs: three uses of normal/fire/thunder Slash succeed in one play phase and reduce the target from health 4 to 1, the 酒 limit remains 1, an otherwise identical ungranted control rejects its second Slash under the ordinary limit, revoking 咆哮 restores rejection of the next Slash, and state invariants stay clean. Counterfactual usage count, victim health, wine-limit leak, missing control limit, stale grant and invariant mutations are rejected by the same oracle."
     }
   }
 }

@@ -21,11 +21,15 @@ from sgs.experiment.obligation_audit import (
 ROOT = Path(__file__).resolve().parents[1]
 S0 = ROOT / "rulesets" / "standard-military" / "s0"
 READY_IDS = {
+    "general:std-general-09",
+    "general:std-general-10",
     "mode:eight-player:initial-setup",
     "mode:eight-player:identity-visibility",
     "mode:eight-player:lord-health",
     "mode:eight-player:role-roster",
     "mode:eight-player:terminal-victory",
+    "skill:std-general-09:武圣",
+    "skill:std-general-10:咆哮",
     "timing:attribute-and-linked-chain",
     "timing:draw-and-deck-recycle",
 }
@@ -117,11 +121,26 @@ def test_ready_evidence_binds_the_actual_source_file_digests() -> None:
         assert binding["production_sources"]
         assert binding["test_sources"]
         for relative, digest in binding["production_sources"].items():
-            assert relative.startswith("src/")
+            assert relative.startswith(("src/", "generals/"))
             assert digest == _sha256(ROOT / relative)
         for relative, digest in binding["test_sources"].items():
             assert relative.startswith("tests/test_")
             assert digest == _sha256(ROOT / relative)
+
+
+def test_reference_general_evidence_binds_root_package_sources() -> None:
+    report = build_obligation_audit_report(S0)
+    by_id = {entry["obligation_id"]: entry for entry in report["obligations"]}
+    for obligation_id, source in (
+        ("general:std-general-09", "generals/guan_yu.py"),
+        ("skill:std-general-09:武圣", "generals/guan_yu.py"),
+        ("general:std-general-10", "generals/zhang_fei.py"),
+        ("skill:std-general-10:咆哮", "generals/zhang_fei.py"),
+    ):
+        entry = by_id[obligation_id]
+        assert entry["readiness"] == "ready_for_freeze"
+        binding = entry["evidence"]["binding"]
+        assert binding["production_sources"][source] == _sha256(ROOT / source)
 
 
 def test_checked_in_reports_are_current_and_check_detects_tampering(
