@@ -804,32 +804,41 @@
     },
     "timing:attribute-and-linked-chain": {
       "baseline": {
-        "status": "partial",
-        "locator": "bahamut-2018.3-16 sn=118 H/J（属性伤害、连环捕获与同值传递）；sn=120 脚注31；sn=112 一.2(2)",
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=118 H/J（伤害六要素、连环传导伤害、扣减体力前重置与伤害流程结束后触发连环）；sn=120 脚注31（实际扣减体力）；sn=112 一.2(2)（多角色结算自当前回合角色起按座序）",
         "conditions": [
-          "Eligibility for a chained target is read at HP deduction after the before-window; a chained victim resets before deduction.",
-          "After the primary damage flow completes, other eligible chained characters resolve sequentially from the current-turn anchor, receive the primary actual HP reduction, retain source/nature/card/skill attribution and do not recursively propagate."
+          "For fire or thunder damage that is not itself chain-propagated damage, chain eligibility is read when HP deduction is about to occur after the damage before-window and finalization. A chained primary victim leaves the chained state before HP deduction; a victim that is chained only during that before-window joins eligibility, while one that loses the state there does not trigger propagation or clear unrelated marks.",
+          "Only after the complete primary damage settlement, including its dying and after windows, are the other characters that are living and chained at that trigger point captured. Each captured character receives one follow-up in living seat order from the current-turn anchor, excluding the primary target, and one follow-up completes before the next begins.",
+          "Each chain follow-up has chain-damage provenance, carries the triggering source, fire/thunder nature, card, skill and causal CardEffectId with the primary's actual HP reduction rather than its potentially larger finalized amount, clears that victim's own chain mark before its HP deduction if still chained, and creates no recursive chain follow-up. A character becoming chained only during a follow-up reaction keeps that new mark and is outside the already-captured event.",
+          "Once the chain event is triggered, its captured target sequence remains in force: a captured target losing its mark before its own turn still resolves in that sequence, while nonterminal death of the damage source does not erase source attribution or stop later captured targets. Normal damage and elemental damage prevented in the before-window neither propagate nor clear chain marks."
         ],
         "exceptions": [
-          "Normal damage and prevented elemental damage do not propagate or clear existing chain marks."
+          "Chain-propagated damage is marked as chain damage and never starts another chain event; zero, normal, prevented, or non-elemental damage creates no follow-up."
         ],
-        "notes": [
-          "Per-target effect identity and arbitrary nested dynamic changes remain open."
-        ]
+        "notes": []
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.domain.context:RuleContext.resolve_damage",
-          "sgs.rules.domain.damage:deal_damage"
+          "sgs.rules.domain.damage:deal_damage",
+          "sgs.rules.domain.damage:DamageProposal",
+          "sgs.rules.standard_military.play:resolve_standard_military_damage",
+          "sgs.rules.standard_military.play:_chained_follow_up_order",
+          "sgs.rules.standard_military.play:_leave_chain_before_elemental_deduction"
         ],
-        "remaining": [
-          "Complete per-target causal identity and nested chain-participant interaction evidence."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_chain_evidence.py::test_production_chain_semantics_match_independent_source_constraints",
+        "tests/test_s0_chain_evidence.py::test_counterfactual_chain_mutations_are_rejected_by_same_oracles",
+        "tests/test_rule_chain_semantics.py::test_chain_uses_turn_order_and_resets_before_dying_or_after_windows",
+        "tests/test_rule_chain_semantics.py::test_chain_does_not_clear_a_player_chained_by_a_later_triggered_effect",
+        "tests/test_rule_chain_semantics.py::test_chain_uses_target_state_changed_to_chained_during_before_window",
+        "tests/test_rule_chain_semantics.py::test_chain_does_not_trigger_if_target_is_unchained_during_before_window"
+      ],
+      "oracle": "Independent test-local derivation from seats, current-turn anchor, trigger-time chain membership, observed damage-window order, damage values and causal fields (source/nature/card/skill/source_effect). It never calls production chain helpers. It covers eligibility changes in the before-window, lethal primary deduction, captured and late-added participants, pre-deduction marks, nonrecursive actual-reduction propagation, unchanged source attribution after nonterminal source death, fixed captured-target resolution after a later mark loss, and normal/prevented non-propagation; counterfactual observations reject each inverted ordering, stale mark, overkill value, lost causal identity, aborted follow-up, early propagation and spurious trigger."
     },
     "modifier:composition-and-conflict": {
       "baseline": {

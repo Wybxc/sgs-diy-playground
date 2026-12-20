@@ -10,7 +10,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.contracts.ids import CardEffectId, CardId, PlayerId, SkillId
 from sgs.engine.events import GameEvent
 from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
@@ -137,9 +137,11 @@ class ChainResolutionObservation:
     late_target_mark_at_end: bool
     primary_hp_reduced: int
     primary_signature: tuple[Any, ...]
+    primary_source_effect: int | None
     follow_up_amounts: tuple[int, ...]
     follow_up_reductions: tuple[int, ...]
     follow_up_signatures: tuple[tuple[Any, ...], ...]
+    follow_up_source_effects: tuple[int | None, ...]
     follow_up_recursion_counts: tuple[int, ...]
 
 
@@ -201,8 +203,54 @@ def _chain_resolution_violations(observation: ChainResolutionObservation) -> set
         signature != observation.primary_signature for signature in observation.follow_up_signatures
     ):
         violations.add("CE3")
+    if observation.primary_source_effect is None or any(
+        source_effect != observation.primary_source_effect
+        for source_effect in observation.follow_up_source_effects
+    ):
+        violations.add("CE3")
     if any(observation.follow_up_recursion_counts):
         violations.add("CE3")
+    return violations
+
+
+@dataclass(frozen=True, slots=True)
+class NestedFollowUpObservation:
+    targets: tuple[PlayerId, ...]
+    signatures: tuple[tuple[Any, ...], ...]
+    before_chained: tuple[bool, ...]
+    after_chained: tuple[bool, ...]
+    reductions: tuple[int, ...]
+    recursion_counts: tuple[int, ...]
+    source_alive_at_end: bool
+    expected_source: PlayerId
+    expected_card: CardId
+    expected_skill: SkillId
+    expected_effect: CardEffectId
+
+
+def _nested_follow_up_violations(observation: NestedFollowUpObservation) -> set[str]:
+    violations: set[str] = set()
+    expected = (
+        observation.expected_source,
+        DamageNature.FIRE.value,
+        observation.expected_card,
+        observation.expected_skill,
+        int(observation.expected_effect),
+    )
+    if observation.targets != (P3, P4, P5):
+        violations.add("NE1")
+    if observation.signatures != (expected,) * 3:
+        violations.add("NE2")
+    if observation.before_chained != (True, True, False) or observation.after_chained != (
+        False,
+        False,
+        False,
+    ):
+        violations.add("NE3")
+    if observation.reductions != (1, 1, 1) or any(observation.recursion_counts):
+        violations.add("NE4")
+    if observation.source_alive_at_end:
+        violations.add("NE5")
     return violations
 
 
@@ -292,6 +340,7 @@ def _main_chain_observation() -> ChainResolutionObservation:
             nature=DamageNature.FIRE,
             card=cards[0],
             source_skill=source_skill,
+            source_effect=CardEffectId(41),
         ),
     )
 
@@ -333,6 +382,7 @@ def _main_chain_observation() -> ChainResolutionObservation:
         late_target_mark_at_end=is_chained(state, P6),
         primary_hp_reduced=outcome.hp_reduced,
         primary_signature=primary_signature,
+        primary_source_effect=primary_event.payload.get("source_effect"),
         follow_up_amounts=tuple(item.dealt for item in outcome.follow_up),
         follow_up_reductions=tuple(item.hp_reduced for item in outcome.follow_up),
         follow_up_signatures=tuple(
@@ -344,7 +394,84 @@ def _main_chain_observation() -> ChainResolutionObservation:
             )
             for item in follow_up_before
         ),
+        follow_up_source_effects=tuple(
+            item[1][3].payload.get("source_effect") for item in follow_up_before
+        ),
         follow_up_recursion_counts=tuple(len(item.follow_up) for item in outcome.follow_up),
+    )
+
+
+def _nested_follow_up_observation() -> NestedFollowUpObservation:
+    expected_card = CardId(10)
+    expected_skill = SkillId("test.s0-chain/nested-source")
+    expected_effect = CardEffectId(43)
+
+    def change_during_follow_up(event: GameEvent, state: GameState) -> None:
+        if event.targets != (P4,):
+            return
+        # The source dies nonterminally and a later captured target loses its
+        # chain mark before its own turn in the already-triggered chain event.
+        state.players[P6].alive = False
+        state.players[P6].health = 0
+        state.marks[(P5, *KEY)] = 0
+
+    probe = _SceneProbe(before=change_during_follow_up)
+    runtime, rules, _recorder, _cards = _runtime((P1, P2, P3, P4, P5, P6), probe=probe)
+    runtime.set_phase_context(1, P1, "play")
+    for player in (P2, P3, P4, P5):
+        runtime.set_mark(player, CHAIN_NAMESPACE, CHAIN_KEY, 1)
+    outcome = drive(
+        runtime,
+        rules.context.resolve_damage(
+            P6,
+            P2,
+            1,
+            nature=DamageNature.FIRE,
+            card=expected_card,
+            source_skill=expected_skill,
+            source_effect=expected_effect,
+        ),
+    )
+    follow_up_before = [
+        event
+        for timing, _target, _marks, event in probe.windows
+        if timing == "damage.before" and event.targets != (P2,)
+    ]
+    follow_up_before_records = [
+        (marks, event)
+        for timing, _target, marks, event in probe.windows
+        if timing == "damage.before" and event.targets != (P2,)
+    ]
+    follow_up_after_records = [
+        (marks, event)
+        for timing, _target, marks, event in probe.windows
+        if timing == "damage.after" and event.targets != (P2,)
+    ]
+    return NestedFollowUpObservation(
+        targets=tuple(event.targets[0] for event in follow_up_before),
+        signatures=tuple(
+            (
+                event.actor,
+                event.payload.get("nature"),
+                event.source_card,
+                event.source_skill,
+                event.payload.get("source_effect"),
+            )
+            for event in follow_up_before
+        ),
+        before_chained=tuple(
+            _chained(marks, event.targets[0]) for marks, event in follow_up_before_records
+        ),
+        after_chained=tuple(
+            _chained(marks, event.targets[0]) for marks, event in follow_up_after_records
+        ),
+        reductions=tuple(item.hp_reduced for item in outcome.follow_up),
+        recursion_counts=tuple(len(item.follow_up) for item in outcome.follow_up),
+        source_alive_at_end=runtime.state.players[P6].alive,
+        expected_source=P6,
+        expected_card=expected_card,
+        expected_skill=expected_skill,
+        expected_effect=expected_effect,
     )
 
 
@@ -449,8 +576,14 @@ def test_production_chain_semantics_match_independent_source_constraints() -> No
     assert observation.primary_hp_reduced == 1
     assert observation.follow_up_amounts == (1, 1, 1, 1)
     assert observation.follow_up_reductions == (1, 1, 1, 1)
+    assert observation.primary_source_effect == 41
+    assert observation.follow_up_source_effects == (41, 41, 41, 41)
     assert observation.late_target_mark_at_end
     assert _chain_resolution_violations(observation) == set()
+
+    nested = _nested_follow_up_observation()
+    assert nested.targets == (P3, P4, P5)
+    assert _nested_follow_up_violations(nested) == set()
 
     eligibility = _eligibility_observation()
     assert eligibility.gained_in_before_follow_up_targets == (P3,)
@@ -479,9 +612,11 @@ def test_counterfactual_chain_mutations_are_rejected_by_same_oracles() -> None:
         late_target_mark_at_end=True,
         primary_hp_reduced=1,
         primary_signature=(P1, "fire", 10, "test.s0-chain/source"),
+        primary_source_effect=41,
         follow_up_amounts=(1, 1, 1, 1),
         follow_up_reductions=(1, 1, 1, 1),
         follow_up_signatures=((P1, "fire", 10, "test.s0-chain/source"),) * 4,
+        follow_up_source_effects=(41, 41, 41, 41),
         follow_up_recursion_counts=(0, 0, 0, 0),
     )
     assert _chain_resolution_violations(correct) == set()
@@ -497,7 +632,41 @@ def test_counterfactual_chain_mutations_are_rejected_by_same_oracles() -> None:
     assert "CE3" in _chain_resolution_violations(
         replace(correct, follow_up_recursion_counts=(1, 0, 0, 0))
     )
+    assert "CE3" in _chain_resolution_violations(
+        replace(correct, follow_up_source_effects=(41, None, 41, 41))
+    )
     assert "CE3" in _chain_resolution_violations(replace(correct, late_target_mark_at_end=False))
+
+    nested = NestedFollowUpObservation(
+        targets=(P3, P4, P5),
+        signatures=(
+            (
+                P6,
+                "fire",
+                CardId(10),
+                SkillId("test.s0-chain/nested-source"),
+                43,
+            ),
+        )
+        * 3,
+        before_chained=(True, True, False),
+        after_chained=(False, False, False),
+        reductions=(1, 1, 1),
+        recursion_counts=(0, 0, 0),
+        source_alive_at_end=False,
+        expected_source=P6,
+        expected_card=CardId(10),
+        expected_skill=SkillId("test.s0-chain/nested-source"),
+        expected_effect=CardEffectId(43),
+    )
+    assert _nested_follow_up_violations(nested) == set()
+    assert "NE1" in _nested_follow_up_violations(replace(nested, targets=(P3, P5)))
+    assert "NE2" in _nested_follow_up_violations(
+        replace(nested, signatures=((*nested.signatures[0][:-1], 44),) * 3)
+    )
+    assert "NE3" in _nested_follow_up_violations(replace(nested, before_chained=(True, True, True)))
+    assert "NE4" in _nested_follow_up_violations(replace(nested, reductions=(1, 0, 1)))
+    assert "NE5" in _nested_follow_up_violations(replace(nested, source_alive_at_end=True))
 
     eligibility = EligibilityObservation(
         gained_in_before_follow_up_targets=(P3,),
@@ -551,12 +720,14 @@ def test_chain_evidence_is_linked_and_admission_stays_blocked() -> None:
         "CE2",
         "CE3",
         "CE4",
+        "CE5",
     }
     assert {item["id"] for item in review["counterfactual_mutations"]} == {
         "CEM1",
         "CEM2",
         "CEM3",
         "CEM4",
+        "CEM5",
     }
     known_tests = _test_nodes()
     for node_id in review["evidence_tests"]:

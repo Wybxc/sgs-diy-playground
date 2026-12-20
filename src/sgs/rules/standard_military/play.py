@@ -426,6 +426,7 @@ async def resolve_standard_military_damage(
                 nature=primary.nature,
                 card=card,
                 source_skill=source_skill,
+                source_effect=source_effect,
                 before_health_deduction=_leave_chain_before_elemental_deduction,
                 finalize_damage=_finalize_incoming_damage,
             )

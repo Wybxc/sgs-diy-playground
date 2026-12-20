@@ -26,6 +26,7 @@ READY_IDS = {
     "mode:eight-player:lord-health",
     "mode:eight-player:role-roster",
     "mode:eight-player:terminal-victory",
+    "timing:attribute-and-linked-chain",
     "timing:draw-and-deck-recycle",
 }
 

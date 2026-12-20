@@ -85,6 +85,16 @@ def _payload_source(payload: dict[str, Any]) -> PlayerId | None:
     return PlayerId(raw)
 
 
+def _payload_source_effect(payload: dict[str, Any]) -> CardEffectId | None:
+    raw = payload.get("source_effect")
+    if raw is None:
+        return None
+    if isinstance(raw, bool) or not isinstance(raw, int) or raw <= 0:
+        msg = f"damage window has invalid source_effect: {raw!r}"
+        raise RuleViolation(msg)
+    return CardEffectId(raw)
+
+
 def _payload_suffix(
     payload: dict[str, Any],
 ) -> tuple[DamageNature, CardId | None, SkillId | None]:
@@ -111,6 +121,7 @@ class DamageProposal:
     nature: DamageNature = DamageNature.NORMAL
     card: CardId | None = None
     source_skill: SkillId | None = None
+    source_effect: CardEffectId | None = None
     prevented: bool = False
 
     @classmethod
@@ -127,6 +138,7 @@ class DamageProposal:
             nature=nature,
             card=card,
             source_skill=skill,
+            source_effect=_payload_source_effect(payload),
         )
 
 
@@ -186,6 +198,7 @@ class Damage:
     nature: DamageNature
     card: CardId | None = None
     source_skill: SkillId | None = None
+    source_effect: CardEffectId | None = None
     health_after: int | None = None
     target_alive: bool = True
 
@@ -202,6 +215,7 @@ class Damage:
             nature=nature,
             card=card,
             source_skill=skill,
+            source_effect=_payload_source_effect(payload),
             health_after=health if isinstance(health, int) else None,
             target_alive=bool(payload.get("alive", True)),
         )
@@ -401,6 +415,21 @@ async def deal_damage(
         event.payload["health_after"] = applied["hp_after_application"]
         if engine.player(target).alive and engine.player(target).health <= 0:
             dying_outcome = await ctx.resolve_dying(target, source)
+        after_payload: dict[str, Any] = {
+            "source": None if source is None else int(source),
+            "target": int(target),
+            "amount": actual,
+            "nature": current.nature.value,
+            "card": None if card is None else int(card),
+            "source_skill": None if source_skill is None else str(source_skill),
+            # This timing is after HP deduction and dying resolution, so
+            # the observed health is the post-dying state, not the
+            # intermediate zero before a rescue.
+            "health_after": engine.player(target).health,
+            "alive": engine.player(target).alive,
+        }
+        if source_effect is not None:
+            after_payload["source_effect"] = int(source_effect)
         await engine.dispatch(
             DamageTiming.AFTER,
             actor=source,
@@ -408,19 +437,7 @@ async def deal_damage(
             source_card=card,
             source_skill=source_skill,
             summary=f"{ctx.player_name(target)} 受到 {actual} 点伤害",
-            payload={
-                "source": None if source is None else int(source),
-                "target": int(target),
-                "amount": actual,
-                "nature": current.nature.value,
-                "card": None if card is None else int(card),
-                "source_skill": None if source_skill is None else str(source_skill),
-                # This timing is after HP deduction and dying resolution, so
-                # the observed health is the post-dying state, not the
-                # intermediate zero before a rescue.
-                "health_after": engine.player(target).health,
-                "alive": engine.player(target).alive,
-            },
+            payload=after_payload,
         )
 
     with ctx._resolution_ledger().frame("damage"):

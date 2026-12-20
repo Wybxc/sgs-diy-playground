@@ -6,7 +6,7 @@
 
 ## 已核对的范围
 
-- [义务审阅映射](obligation-audit.md)（`uv run sgs-rules-audit --check`）将现有候选清单全部 130 项唯一映射到范围组、依赖、来源定位、独立规范、生产符号、全责测试及相关源码摘要。目前 5 条身份模式义务（新增初始发牌的均匀随机性、四张起始手牌与主公先手）和 `timing:draw-and-deck-recycle` 达到 `ready_for_freeze`，其余 124 条仍有来源、规范、实现或证据阻塞；选将仍属未映射范围缺口，不能据此宣称身份模式完整。全部 manifest 仍为候选，正式 gate 保持 `blocked`、`required=130`、`covered=0`，就绪项不是正式覆盖声明。
+- [义务审阅映射](obligation-audit.md)（`uv run sgs-rules-audit --check`）将现有候选清单全部 130 项唯一映射到范围组、依赖、来源定位、独立规范、生产符号、全责测试及相关源码摘要。目前 5 条身份模式义务（新增初始发牌的均匀随机性、四张起始手牌与主公先手）、`timing:draw-and-deck-recycle` 和 `timing:attribute-and-linked-chain` 达到 `ready_for_freeze`，其余 123 条仍有来源、规范、实现或证据阻塞；选将仍属未映射范围缺口，不能据此宣称身份模式完整。全部 manifest 仍为候选，正式 gate 保持 `blocked`、`required=130`、`covered=0`，就绪项不是正式覆盖声明。
 - S0.2 目标牌堆**结构**已落为 `manifest/cards.target.json`（`structure-locked-effects-pending`）：`sn=129` 身份列表规范化后为 161 张，与现代候选 160 张恰多方块5「木牛流马」；逐张花色点数与总数均由 `tests/test_s0_manifest.py` 校验。这里只锁物理牌名/花色/点数多重集，不冻结效果文本、木牛详细适用、EX 入局规则或正式覆盖。
 - S0.1 目标已选为巴哈姆特 2018.3-16 历史稿；以下候选旁证及尚未消除的差异记录在 [sources.md](sources.md)：已取得标准包 108 张和军争篇 52 张的候选牌表。另对本地无名杀 `b43bf309…` 做第二实现来源结构核对：其标准 108 项与候选花色点数完全一致，其 `extra` 53 项含额外「木牛流马」，移除后与候选军争 52 项一致；详见 [参考记录](../../../docs/references/noname.md)。牌面结构得到旁证，但现代整理包不是官方权威版本，尚未据此宣告版本、效果文本或时序锁定。
 
