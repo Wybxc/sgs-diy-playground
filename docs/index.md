@@ -5,11 +5,13 @@
 ## 开始使用
 
 - [README](../README.md)：项目简介、快速运行、重放和原创能力示例。
+- [实验使用指南](experiments.md)：运行、策略加载、轨迹分析、配对实验和自定义指标。
 - [完整目标与 MVP 验收](goals.md)：长期产品要求、MVP 必须交付的能力和明确可延后项。
 - [MVP 推进表](../rulesets/standard-military/ROADMAP.md)：可核查的当前状态与关键路径。
 
 ## 开发规则与原创扩展
 
+- [规则与策略作者指南](authoring.md)：内容注册、作者 SDK、专属策略和公共认知的使用入口。
 - [统一领域效果解释器](adr/0007-unified-effect-interpreter-cutover.md)：当前计算模型、可信执行边界、终局/中断及会话。
 - [一名武将一个类](adr/0002-general-as-a-class.md)：内容定义与作者接口的基本组织。
 - [领域操作与类型化结算](adr/0003-domain-operations-and-typed-settlement.md)；[技能绑定与发动作用域](adr/0004-skill-context-invocation-and-authoring-direction.md)：领域及 SDK 设计演进。
@@ -32,7 +34,7 @@
 
 ## 文档维护
 
-- README 面向新使用者，只讲现在能做什么、怎样运行、去哪里了解详情。
+- README 面向新使用者，只讲现在能做什么、怎样运行、去哪里了解详情。不要把实验结果、策略参数、API 增量或逐次开发记录追加到 README；具体用法维护在作者/实验指南，当前进展维护在 ROADMAP，实验证据放在相应报告和测试中。
 - ROADMAP 记录当前有效的状态与验收缺口，不追加逐提交流水账；详细证据放在对应规则台账、测试、ADR 和 Git 提交中。
 - goals.md 与 ADR-0001 定义验收边界，不随实现进度而放宽。
 - ADR 记录关键、稳定的设计决定；草案和候选规则明确标记未实现或未冻结。

@@ -1,0 +1,47 @@
+# 规则与策略作者指南
+
+一个 DIY 扩展可以共同发布规则、推荐策略及公共策略认知。三者各自独立版本化、可替换；规则解释器不调用策略包。
+
+## 定义规则
+
+武将以 `General` 类定义元数据与命名的 `Skill`。触发技、主动技、视为牌和规则修正由作者 SDK 表达；结算逻辑通过普通 Python 与 `async def`，借助角色绑定的 `BoundPlayer` 请求类型化领域效果。
+
+`ExtensionPackage.from_generals` 可导出规则内容。阅读以下真实示例：
+
+- [曹操](../experiments/original_designs/cao_cao.py)：获得装备、装备转化、用牌实例绑定效果。
+- [董卓](../experiments/original_designs/dong_zhuo.py)：觉醒、技能授予与撤销、体力上限与响应规则。
+- [郭嘉](../experiments/original_designs/guo_jia.py)：永久技能授予与额外回合。
+
+用户原始文本及当前实现范围见[设计快照](references/user-diy-designs.md)；部分实现不应当作完整设计。最小合成机制反例置于 [tests/fixtures/diy](../tests/fixtures/diy/)。
+
+标记可以通过 `sgs.rules.authoring` 的 `mark` / `set_mark` 在活动技能上下文内读写，并记录当前发动的技能来源，供离场清理区分来源；当前单值标记的来源表示最近一次作者更新，不代表多来源叠加所有权。
+
+设计背景见 [一名武将一个类](adr/0002-general-as-a-class.md)、[领域操作](adr/0003-domain-operations-and-typed-settlement.md)、[技能上下文](adr/0004-skill-context-invocation-and-authoring-direction.md)和[统一 Effect 解释器](adr/0007-unified-effect-interpreter-cutover.md)。
+
+## 定义策略
+
+策略扩展导出 `SGS_STRATEGY: StrategyPackage`：
+
+- `recommended_policies`：按稳定武将 ID 提供可替换的推荐决策算法。
+- `cognition`：供通用及推荐策略使用的认知贡献。技能级贡献绑定稳定 `SkillId`，可以随公开授予/失去生效或失效；武将级贡献使用 `CognitionContribution.for_general(...)` 绑定公开稳定武将 ID，表达跨技能联动。
+
+所有采用认知的推荐策略和通用策略共享实验配置的完整公共认知环境；推荐算法不能在工厂中静默裁剪其他武将的认知。需要对照时，用 `StrategyBundle.without_cognition(...)` 显式消融贡献，而非改动规则或替换算法。
+
+认知通过 `CognitionContext` 获得当前决策者合法观察和类型化查询，而不是规则运行时或隐藏状态。部分查询如下：
+
+| 查询 | 示例用途 |
+| --- | --- |
+| `ActionValueQuery` | 主动技或自定义动作的估值 |
+| `TargetResponseQuery` | 估计目标对提议用牌的响应风险，范围为 [0,1] |
+| `PlayerAssessmentQuery` | 威胁或生存风险估计 |
+| `BehaviorSignalQuery` | 基于公开事件提出带角色似然及来源的身份行为证据 |
+
+通用策略可基于结构化动作与公开状态处理资源价值。例如 `PublicResourceModel` 会区分主动失去体力和减少体力上限的代价，而非为崩坏写特例。可配置权重、来源与认知贡献应体现于策略版本和实验 manifest。
+
+源码示例：[曹操策略](../experiments/original_designs/cao_cao_strategy.py)、[董卓策略](../experiments/original_designs/dong_zhuo_strategy.py)、[郭嘉策略](../experiments/original_designs/guo_jia_strategy.py)。如何加载扩展、运行、消融与重放，见 [实验使用指南](experiments.md)。
+
+## 边界与验证
+
+规则定义合法性，策略仅决定合法选项的偏好。扩展在同一进程运行，不是不可信 Python 代码的安全沙箱。
+
+新增机制应走统一生产解释器，并验证真实结算、非法选择、作用域、动态技能生命周期、隐藏信息边界及适用的轨迹重放。正式规则覆盖的要求见[规则符合性与准入](coverage-gate.md)。

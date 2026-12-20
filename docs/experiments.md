@@ -1,0 +1,89 @@
+# 实验使用指南
+
+本项目采用 Trace-first 实验工作流：先运行自然对局并保存语义轨迹，再从同一批数据提取多个指标。只有需要对照、消融或反事实时，才追加相应模拟。
+
+当前命令运行的是开发模式（`development-not-admitted`）；正式强度实验必须通过[准入门禁](coverage-gate.md)。
+
+## 命令入口
+
+在仓库根目录运行：
+
+```sh
+uv run python -m sgs.simulation.development_cli --help
+```
+
+| 子命令 | 用途 |
+| --- | --- |
+| `run` | 批量运行固定种子的开发对局，保存轨迹与摘要 |
+| `replay` | 从初始设置确定性重执行一局 |
+| `analyze` | 只读分析已有轨迹，可追加自定义指标 |
+| `compare` | 按 seed 对照两组已有轨迹 |
+| `decision` | 按决策 ID 检查公开选项、实际选择、拒绝原因和事件定位 |
+
+各子命令支持 `--help`。最小运行、分析和重放示例见 [README](../README.md#快速开始)。
+
+### 批量运行与扩展加载
+
+`run` 支持重复提供 `--seed`、指定 `--max-phases` 和 `--max-actions`、`--trace-dir`、`--summary`。不要重复使用同一批次中的 seed，避免冲突。内置基线为 `uniform` 和 `structured`，通过 `--policy` 选择。
+
+通过 `--extension <path>` 加载受信规则模块，使用 `--general` 指定八席武将。通过 `--strategy <path>` 加载策略包，`--strategy-policy` 控制应用方式：
+
+- `recommended`：使用匹配武将的作者推荐策略；未匹配座位使用 `--policy`。
+- `cognitive`：通用结构化认知策略。
+- `belief`：组合身份联合信念和公共认知的通用策略。
+
+重放必须使用相同的规则扩展、策略包与策略应用方式。策略来源和配置进入版本指纹；规则或轨迹 schema 不兼容时，不应把旧轨迹当作当前版本的有效重放证据。
+
+### 从轨迹检查决策与比较
+
+```sh
+uv run python -m sgs.simulation.development_cli decision \
+  traces/standard-military-development-7.trace.json 1
+
+uv run python -m sgs.simulation.development_cli compare \
+  baseline-traces treatment-traces \
+  --expected-skill diy.user_design.cao_cao.mou_ci=other \
+  --json-out traces/comparison.json --markdown-out traces/comparison.md
+```
+
+`compare` 不会重新模拟对局；只有符合比较契约的同 seed 轨迹才参与配对，不兼容场景与失败样本会单独报告。允许按对照设计改变内容版本与策略标签，而不能任意混合其他不同场景。更严格的场景分块实验通过下面的程序接口构造。
+
+## 指标和报告
+
+内置 Trace-first 报告包括：
+
+- 身份、座次和武将分层胜负与显式基线；
+- 技能漏斗（发动机会、提供、提交、失败）、分母及不可用原因；
+- 资源流、伤害、治疗、目标与响应行为及技能来源；
+- 决策参与、可见选项规模、结算复杂度和预算截断诊断；
+- 原始轨迹中的事件、技能发动与决策定位。
+
+`analyze --metric <path>` 加载受信 Python 模块导出的 `SGS_METRICS: Sequence[TraceMetric]`，对已有轨迹追加只读指标。报告记录逐局值、可用性原因、有限数值摘要、单位及证据定位，不要求重新运行模拟。
+
+加载策略包的开发批次另附策略侧遥测：认知贡献、覆盖、fallback、未知动作、评分/理由与决策定位。这些是策略侧估计，并非规则事实，不应混同。
+
+区分胜者终局、平局终局、预算截断、非法策略和其他运行失败；平局单列，截断/失败不计为胜负。分层描述中的池化座次胜率及相对座次基线的边际胜率，不是控制身份和阵容后的因果强度，也不意味着同局座位独立。
+
+## 配对实验与科学性
+
+选择明确的处理因素，例如是否启用某项技能、是否采用专属策略、其他座位是否获得某项认知。保持可控制的其余分配和版本一致。
+
+`PolicyExperimentSpec(blocks=..., research_question=...)`、`PolicyVariant.block_policy_factory` 与 `balanced_identity_blocks(...)` 支持预声明合法身份/座次/阵容块，并在块内改变指定因素。主分析以每块一个预声明焦点座位胜负为单位，报告完整配对差、块级 bootstrap 区间、正常终局概率、平局/截断/失败数以及所有计划块的最坏/最好界。同 seed 不保证改变行动后的随机事件路径一致。
+
+固定实验结果应记录代码、规则、策略与内容版本、分配、seed、预算、实际处理因素、纳入规则和重放证据。实验设计及实现仍有边界，不能据少量对局、单一策略的表现或认知调用次数直接宣布强度变化。
+
+## 可运行示例
+
+```sh
+uv run python experiments/run_cao_cao_experiment.py
+uv run python experiments/run_strategy_comparison.py
+uv run python experiments/run_mixed_cognition_experiment.py
+```
+
+对应的可复核报告：
+
+- [曹操开发消融](../experiments/results/cao_cao_comparison/summary.md)
+- [策略对照](../experiments/results/strategy_comparison/summary.md)及[预算敏感性探针](../experiments/results/strategy_comparison/budget_probe.md)
+- [混合阵容认知补全配对](../experiments/results/mixed_cognition_experiment/summary.md)
+
+当前实验样例是工具验证，并非正式平衡性结论。实际进展及剩余验收查看 [ROADMAP](../rulesets/standard-military/ROADMAP.md)。
