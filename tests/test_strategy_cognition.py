@@ -189,7 +189,7 @@ def _select_card(name: str, *, zone: str, intent: str = "discard") -> ActionView
 def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None:
     bundle = StrategyLoader().load_paths([CAO_STRATEGY_SOURCE])
 
-    assert "diy.user-design.cao-cao.strategy==4#" in bundle.version
+    assert "diy.user-design.cao-cao.strategy==5#" in bundle.version
     assert len(bundle.fingerprint) == 64
     manifest = bundle.manifest()
     assert manifest["contributions"] == [
@@ -203,7 +203,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
         {
             "general_id": "diy.user_design.cao_cao",
             "policy_id": "diy.user-design.cao-cao.recommended",
-            "version": "4",
+            "version": "5",
         }
     ]
     recommendation = bundle.recommended_policy("diy.user_design.cao_cao")
@@ -214,7 +214,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
     assert type(second).__name__ == "CaoCaoRecommendedPolicy"
     assert first is not second
     assert first.policy_id == "diy.user-design.cao-cao.recommended"
-    assert first.version.startswith("4+8+8@")
+    assert first.version.startswith("5+8+8@")
     assert "+resource:sgs.public-resources@1#" in first.version
     assert "+survival:30+response_gate:0.35+" in first.version
     assert "+behavior:" in first.version
@@ -231,8 +231,9 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
         fallback=structured_policy_factory,
     )
     bound = factory("bound-recommendation", P1, 1)
+    bound_source: Any = recommendation.create(bundle)
     assert bound.policy_id == first.policy_id
-    assert bound.version == f"{first.version}+bundle:{bundle.fingerprint[:12]}"
+    assert bound.version == f"{bound_source.version}+bundle:{bundle.fingerprint[:12]}"
     other_bundle = StrategyBundle(
         packages=(StrategyPackagePin("diy.user-design.cao-cao.strategy", "4", "0" * 64),),
         contributions=bundle.contributions,
@@ -244,7 +245,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
         fallback=structured_policy_factory,
     )("bound-recommendation", P1, 1)
     assert other_bound.version != bound.version
-    assert SGS_STRATEGY.name == "diy.user-design.cao-cao.strategy" and SGS_STRATEGY.version == "4"
+    assert SGS_STRATEGY.name == "diy.user-design.cao-cao.strategy" and SGS_STRATEGY.version == "5"
 
 
 def test_recommended_policy_consumes_and_can_ablate_cognition_from_bundle() -> None:
@@ -303,7 +304,7 @@ def test_recommended_policy_consumes_and_can_ablate_cognition_from_bundle() -> N
         for source in rationale.sources
     )
     assert all(
-        version.startswith("diy.user-design.cao-cao.recommended@4+8+8@")
+        version.startswith("diy.user-design.cao-cao.recommended@5+8+8@")
         and f"+bundle:{ablated.fingerprint[:12]}" in version
         for version in run.trace.policies.values()
     )
@@ -1040,7 +1041,7 @@ def test_same_general_can_swap_policies_and_cognition_never_changes_rule_legalit
     policy_versions = {tuple(sorted(set(run.trace.policies.values()))) for run in runs}
     assert len(policy_versions) == 5
     assert all(
-        version.startswith("diy.user-design.cao-cao.recommended@4+8+8@")
+        version.startswith("diy.user-design.cao-cao.recommended@5+8+8@")
         for version in recommended.trace.policies.values()
     )
     assert all(

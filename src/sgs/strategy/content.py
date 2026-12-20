@@ -20,7 +20,7 @@ from sgs.contracts.choice import ChoiceView, Selection
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
 
-from .cognition import CognitionContribution
+from .cognition import CognitionContribution, CognitionEngine
 from .sdk.policy import Policy
 
 STRATEGY_ENTRYPOINT_ATTRIBUTE = "SGS_STRATEGY"
@@ -70,13 +70,20 @@ class StrategyPackagePin:
 
 @dataclass(frozen=True, slots=True)
 class RecommendedPolicy:
-    """A default policy authored for one stable ``GeneralDef.id``."""
+    """A default policy algorithm authored for one stable ``GeneralDef.id``.
+
+    The experiment composition root supplies the same complete, already
+    resolved public cognition environment to every policy that consumes it.
+    A recommended strategy may replace the decision algorithm, but cannot
+    silently narrow that shared environment; experiments ablate cognition in
+    the resolved ``StrategyBundle`` instead.
+    """
 
     general_id: str
     policy_id: str
     version: str
     factory: Callable[[], Policy]
-    bundle_factory: Callable[[StrategyBundle], Policy] | None = None
+    bundle_factory: Callable[[StrategyBundle, CognitionEngine], Policy] | None = None
 
     def __post_init__(self) -> None:
         for label, value in (
@@ -91,9 +98,27 @@ class RecommendedPolicy:
         if self.bundle_factory is not None and not callable(self.bundle_factory):
             raise ValueError("recommended policy bundle factory must be callable")
 
-    def create(self, bundle: StrategyBundle | None = None) -> Policy:
+    def create(
+        self,
+        bundle: StrategyBundle | None = None,
+        *,
+        cognition: CognitionEngine | None = None,
+    ) -> Policy:
+        if cognition is not None and not isinstance(cognition, CognitionEngine):
+            raise TypeError("recommended policy cognition must be a CognitionEngine")
+        if cognition is not None and bundle is None:
+            raise ValueError("shared cognition injection requires its resolved strategy bundle")
+        shared = None if bundle is None else bundle.cognition_engine()
+        if (
+            cognition is not None
+            and shared is not None
+            and cognition.contributions != shared.contributions
+        ):
+            msg = "shared cognition does not match the resolved strategy bundle"
+            raise StrategyContentError(msg)
         if bundle is not None and self.bundle_factory is not None:
-            policy = self.bundle_factory(bundle)
+            assert shared is not None
+            policy = self.bundle_factory(bundle, shared if cognition is None else cognition)
         else:
             policy = self.factory()
         if not callable(getattr(policy, "decide", None)):
@@ -112,6 +137,19 @@ class RecommendedPolicy:
                 f"does not match factory version {version!r}"
             )
             raise StrategyContentError(msg)
+        policy_contributions = getattr(policy, "contributions", None)
+        if (
+            bundle is not None
+            and self.bundle_factory is not None
+            and policy_contributions is not None
+        ):
+            expected = shared.contributions if shared is not None else ()
+            if tuple(policy_contributions) != expected:
+                msg = (
+                    f"recommended policy {self.policy_id!r} narrowed the resolved cognition "
+                    "environment; replace or ablate contributions at the bundle level"
+                )
+                raise StrategyContentError(msg)
         return policy
 
 
@@ -202,6 +240,35 @@ class StrategyBundle:
         return next(
             (item for item in self.recommendations if item.general_id == general_id),
             None,
+        )
+
+    def cognition_engine(self) -> CognitionEngine:
+        """Build one immutable, deterministically indexed cognition environment."""
+
+        return CognitionEngine(self.contributions)
+
+    def without_cognition(self, *contribution_ids: str) -> StrategyBundle:
+        """Return a bundle with named public contributions explicitly ablated.
+
+        Packages and recommended policy algorithms stay intact. Only the
+        cognitive environment changes, so experiment manifests can attribute a
+        paired difference to knowledge removal rather than a policy swap.
+        """
+
+        requested = tuple(contribution_ids)
+        if any(not isinstance(item, str) or not item.strip() for item in requested):
+            raise ValueError("cognition ablation requires non-empty contribution ids")
+        known = {item.contribution_id for item in self.contributions}
+        unknown = tuple(item for item in requested if item not in known)
+        if unknown:
+            raise ValueError(f"unknown cognition contribution(s): {', '.join(unknown)}")
+        removed = set(requested)
+        return StrategyBundle(
+            packages=self.packages,
+            contributions=tuple(
+                item for item in self.contributions if item.contribution_id not in removed
+            ),
+            recommendations=self.recommendations,
         )
 
     def manifest(self) -> dict[str, Any]:
@@ -384,6 +451,8 @@ def seat_policy_factory(
 ) -> Callable[[str, PlayerId, int], Policy]:
     """Create a fresh policy per seat, preferring the stable general-id recommendation."""
 
+    shared_cognition = bundle.cognition_engine()
+
     def factory(game_id: str, player: PlayerId, seed: int) -> Policy:
         general_id = general_ids_by_seat.get(player)
         recommendation = (
@@ -392,7 +461,7 @@ def seat_policy_factory(
             else None
         )
         if recommendation is not None:
-            policy = recommendation.create(bundle)
+            policy = recommendation.create(bundle, cognition=shared_cognition)
             return _BoundRecommendedPolicy(
                 policy,
                 bundle_fingerprint=bundle.fingerprint,

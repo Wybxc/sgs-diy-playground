@@ -212,12 +212,19 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
         bundle: StrategyBundle | None = None,
         *,
         contributions: Iterable[CognitionContribution] | None = None,
+        cognition: CognitionEngine | None = None,
         response_accept_threshold: float = 0.35,
         survival_retention_weight: float = 30.0,
         resource_model: PublicResourceModel | None = DEFAULT_PUBLIC_RESOURCE_MODEL,
     ) -> None:
         if bundle is not None and contributions is not None:
             raise ValueError("pass either a strategy bundle or explicit contributions")
+        if cognition is not None and contributions is not None:
+            raise ValueError("pass either a shared cognition engine or explicit contributions")
+        if cognition is not None and not isinstance(cognition, CognitionEngine):
+            raise TypeError("cognition must be a CognitionEngine or None")
+        if bundle is not None and not isinstance(bundle, StrategyBundle):
+            raise TypeError("bundle must be a StrategyBundle or None")
         if isinstance(response_accept_threshold, bool) or not isinstance(
             response_accept_threshold, (int, float)
         ):
@@ -249,10 +256,28 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 f"+response_gate:{self._response_accept_threshold:g}"
             )
         else:
-            active = StrategyBundle() if bundle is None else bundle
-            self._engine = CognitionEngine(active.contributions)
+            shared_bundle = None if bundle is None else bundle.cognition_engine()
+            if cognition is not None:
+                if (
+                    shared_bundle is not None
+                    and cognition.contributions != shared_bundle.contributions
+                ):
+                    raise ValueError("shared cognition does not match the strategy bundle")
+                self._engine = cognition
+                environment = (
+                    shared_bundle.fingerprint
+                    if shared_bundle is not None
+                    else cognition.fingerprint
+                )
+            else:
+                if shared_bundle is not None:
+                    self._engine = shared_bundle
+                    environment = bundle.fingerprint if bundle is not None else ""
+                else:
+                    self._engine = StrategyBundle().cognition_engine()
+                    environment = StrategyBundle().fingerprint
             self._version = (
-                f"8@{active.fingerprint[:16]}+resource:{self._resource_source()}"
+                f"8@{environment[:16]}+resource:{self._resource_source()}"
                 f"+survival:{self._survival_retention_weight:g}"
                 f"+response_gate:{self._response_accept_threshold:g}"
             )
@@ -275,6 +300,12 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
     @property
     def contributions(self) -> tuple[CognitionContribution, ...]:
         return self._engine.contributions
+
+    @property
+    def cognition_engine(self) -> CognitionEngine:
+        """The immutable public cognition index shared by this policy instance."""
+
+        return self._engine
 
     @property
     def resource_model(self) -> PublicResourceModel | None:

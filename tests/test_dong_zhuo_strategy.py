@@ -100,7 +100,7 @@ def _slash(*, user: PlayerId, target: PlayerId) -> UseCardActionView:
 def test_strategy_loader_binds_dong_zhuo_cognition_and_recommendation() -> None:
     bundle = StrategyLoader().load_paths([DONG_STRATEGY_SOURCE])
 
-    assert "diy.user-design.dong-zhuo.strategy==3#" in bundle.version
+    assert "diy.user-design.dong-zhuo.strategy==4#" in bundle.version
     manifest = bundle.manifest()
     assert manifest["contributions"] == [
         {
@@ -118,7 +118,7 @@ def test_strategy_loader_binds_dong_zhuo_cognition_and_recommendation() -> None:
         {
             "general_id": DongZhuo.id,
             "policy_id": DongZhuoRecommendedPolicy.policy_id,
-            "version": "3",
+            "version": "4",
         }
     ]
     recommendation = bundle.recommended_policy(DongZhuo.id)
@@ -126,7 +126,7 @@ def test_strategy_loader_binds_dong_zhuo_cognition_and_recommendation() -> None:
     policy = recommendation.create()
     assert type(policy).__name__ == "DongZhuoRecommendedPolicy"
     assert policy.policy_id == DongZhuoRecommendedPolicy.policy_id
-    assert policy.version.startswith("3+8+8@")
+    assert policy.version.startswith("4+8+8@")
     assert "+resource:sgs.public-resources@1#" in policy.version
     assert "+response_gate:0.35" in policy.version
     assert SGS_STRATEGY.name == "diy.user-design.dong-zhuo.strategy"
@@ -135,7 +135,8 @@ def test_strategy_loader_binds_dong_zhuo_cognition_and_recommendation() -> None:
         general_ids_by_seat={P1: DongZhuo.id},
         fallback=structured_policy_factory,
     )("dong-recommendation", P1, 1)
-    assert bound.version == f"{policy.version}+bundle:{bundle.fingerprint[:12]}"
+    bound_source: Any = recommendation.create(bundle)
+    assert bound.version == f"{bound_source.version}+bundle:{bundle.fingerprint[:12]}"
 
 
 def test_generic_policy_uses_jian_ji_cognition_for_target_choice_and_ablation() -> None:
@@ -245,7 +246,7 @@ def test_dong_zhuo_recommended_strategy_runs_natural_production_game_and_replays
     assert run.status in {"capped", "development-terminal"}
     assert all(record.accepted for record in run.trace.decisions)
     assert all(
-        version.startswith("diy.user-design.dong-zhuo.recommended@3+8+8@")
+        version.startswith("diy.user-design.dong-zhuo.recommended@4+8+8@")
         and version.endswith(f"+bundle:{bundle.fingerprint[:12]}")
         for version in run.trace.policies.values()
     )

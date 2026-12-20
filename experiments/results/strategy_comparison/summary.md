@@ -15,15 +15,15 @@
 | --- | --- | ---: | ---: | ---: | --- | ---: | ---: | --- | ---: | --- |
 | uniform | uniform@1 | 8 | 0 | 0 | 795/0 | 不可用 | 不可用 | {} | 不可用 | {} |
 | structured | structured-development@1 | 8 | 0 | 0 | 1367/0 | 不可用 | 不可用 | {} | 不可用 | {} |
-| cognitive_no_cognition | cognitive-structured@8@2fce175f64ea3ded+resource:none+survival:30+response_gate:0.35 | 8 | 0 | 0 | 1367/0 | 0.000 | 1.000 | {'baseline_nullify_decline': 440, 'no_cognitive_contribution': 927} | 0.000 | {} |
-| cognitive_without_resource | cognitive-structured@8@5a6d31944ff2e62d+resource:none+survival:30+response_gate:0.35 | 8 | 0 | 0 | 1408/0 | 0.243 | 0.757 | {'baseline_nullify_decline': 463, 'no_cognitive_contribution': 603} | 0.000 | {} |
-| cognitive_with_cognition | cognitive-structured@8@5a6d31944ff2e62d+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35 | 8 | 0 | 0 | 1336/0 | 0.344 | 0.656 | {'baseline_nullify_decline': 212, 'no_cognitive_contribution': 665} | 0.000 | {} |
-| belief_no_behavior | belief-structured@8+8@5a6d31944ff2e62d+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18 | 8 | 0 | 0 | 532/0 | 0.489 | 0.511 | {'baseline_nullify_decline': 27, 'no_cognitive_contribution': 245} | 0.000 | {} |
-| belief_no_threat | belief-structured@8+8@5a6d31944ff2e62d+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18 | 8 | 0 | 0 | 544/0 | 0.483 | 0.517 | {'baseline_nullify_decline': 30, 'no_cognitive_contribution': 251} | 0.000 | {} |
-| belief_no_pressure_floor | belief-structured@8+8@5a6d31944ff2e62d+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18 | 8 | 0 | 0 | 559/0 | 0.476 | 0.524 | {'baseline_nullify_decline': 30, 'no_cognitive_contribution': 263} | 0.000 | {} |
-| belief_with_cognition | belief-structured@8+8@5a6d31944ff2e62d+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18 | 8 | 0 | 0 | 559/0 | 0.476 | 0.524 | {'baseline_nullify_decline': 30, 'no_cognitive_contribution': 263} | 0.000 | {} |
-| recommended_cao_cao_without_cognition | diy.user-design.cao-cao.recommended@4+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2fce175f64ea | 8 | 0 | 0 | 574/0 | 0.462 | 0.538 | {'baseline_nullify_decline': 39, 'no_cognitive_contribution': 270} | 0.000 | {} |
-| recommended_cao_cao | diy.user-design.cao-cao.recommended@4+8+8@31b6ddc001bd2434+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:5a6d31944ff2 | 8 | 0 | 0 | 559/0 | 0.476 | 0.524 | {'baseline_nullify_decline': 30, 'no_cognitive_contribution': 263} | 0.000 | {} |
+| cognitive_no_cognition | cognitive-structured@8@e8a25a325c7e287d+resource:none+survival:30+response_gate:0.35 | 8 | 0 | 0 | 1367/0 | 0.000 | 1.000 | {'baseline_nullify_decline': 440, 'no_cognitive_contribution': 927} | 0.000 | {} |
+| cognitive_without_resource | cognitive-structured@8@13c6f3d7d37030dd+resource:none+survival:30+response_gate:0.35 | 8 | 0 | 0 | 1408/0 | 0.243 | 0.757 | {'baseline_nullify_decline': 463, 'no_cognitive_contribution': 603} | 0.000 | {} |
+| cognitive_with_cognition | cognitive-structured@8@13c6f3d7d37030dd+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35 | 8 | 0 | 0 | 1336/0 | 0.344 | 0.656 | {'baseline_nullify_decline': 212, 'no_cognitive_contribution': 665} | 0.000 | {} |
+| belief_no_behavior | belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:e3b0c44298fc+threat:sgs.public-threat@2#48be502191ee+identity_weight:18 | 8 | 0 | 0 | 532/0 | 0.489 | 0.511 | {'baseline_nullify_decline': 27, 'no_cognitive_contribution': 245} | 0.000 | {} |
+| belief_no_threat | belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:none+identity_weight:18 | 8 | 0 | 0 | 544/0 | 0.483 | 0.517 | {'baseline_nullify_decline': 30, 'no_cognitive_contribution': 251} | 0.000 | {} |
+| belief_no_pressure_floor | belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#378c038999e5+identity_weight:18 | 8 | 0 | 0 | 559/0 | 0.476 | 0.524 | {'baseline_nullify_decline': 30, 'no_cognitive_contribution': 263} | 0.000 | {} |
+| belief_with_cognition | belief-structured@8+8@13c6f3d7d37030dd+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18 | 8 | 0 | 0 | 559/0 | 0.476 | 0.524 | {'baseline_nullify_decline': 30, 'no_cognitive_contribution': 263} | 0.000 | {} |
+| recommended_cao_cao_without_cognition | diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:e8a25a325c7e | 8 | 0 | 0 | 558/0 | 0.470 | 0.530 | {'baseline_nullify_decline': 36, 'no_cognitive_contribution': 260} | 0.000 | {} |
+| recommended_cao_cao | diy.user-design.cao-cao.recommended@5+8+8@44efc2c2bcc7794a+resource:sgs.public-resources@1#e806806ac439+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:13c6f3d7d370 | 8 | 0 | 0 | 559/0 | 0.476 | 0.524 | {'baseline_nullify_decline': 30, 'no_cognitive_contribution': 263} | 0.000 | {} |
 
 ## 策略决策理由与证据定位
 
@@ -191,17 +191,17 @@
 
 ### `recommended_cao_cao_without_cognition`
 
-- 已关联 telemetry/轨迹决策：574/574；缺失轨迹记录 0，轨迹决策无理由 0，选择标签不一致 0。
+- 已关联 telemetry/轨迹决策：558/558；缺失轨迹记录 0，轨迹决策无理由 0，选择标签不一致 0。
 
 | 上下文 | 覆盖 | 策略来源 | fallback | 次数 | 有评分边际 / 平均边际 | 常见实际选择（标签×次数） |
 | --- | --- | --- | --- | ---: | --- | --- |
-| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 138 | 80/30.062 | 结束出牌×58；使用「寒冰剑」♠2×5；使用「酒」♣9×5 |
-| `standard_military.play_action` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@2#48be502191ee` | 无 | 96 | 96/10.677 | 使用「杀」♠8 → 曹操×4；谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×4；使用「杀」♣9 → 曹操×3 |
-| `standard_military.play_action` | True | `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@2#48be502191ee` | 无 | 51 | 51/14.118 | 使用「兵粮寸断」♠10 → 曹操×3；谋刺：将「古锭刀」♠A当【杀】使用 → 曹操×3；使用「乐不思蜀」♠6 → 曹操×2 |
+| `standard_military.play_action` | False | 无 | no_cognitive_contribution | 133 | 77/29.805 | 结束出牌×56；使用「寒冰剑」♠2×5；使用「酒」♣9×5 |
+| `standard_military.play_action` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@2#48be502191ee` | 无 | 94 | 94/10.532 | 谋刺：将「寒冰剑」♠2当【杀】使用 → 曹操×4；使用「杀」♠8 → 曹操×3；使用「杀」♣9 → 曹操×3 |
 | `standard_military.tricks/nullify` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439` | 无 | 51 | 0/不可用 | 使用「无懈可击」♠K×4；使用「无懈可击」♣K×3；使用「无懈可击」♣Q×3 |
-| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 39 | 0/不可用 | — |
-| `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 34 | 13/0.000 | 打出「杀」♣7×3；打出「杀」♣J×3；打出「杀」♣5×2 |
-| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 26 | 9/0.000 | 打出「闪」♦J×5；打出「闪」♦7×4；打出「闪」♥8×3 |
+| `standard_military.play_action` | True | `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@2#48be502191ee` | 无 | 50 | 50/14.200 | 谋刺：将「古锭刀」♠A当【杀】使用 → 曹操×3；使用「乐不思蜀」♠6 → 曹操×2；使用「兵粮寸断」♠10 → 曹操×2 |
+| `standard_military.tricks/nullify` | False | 无 | baseline_nullify_decline | 36 | 0/不可用 | — |
+| `standard_military.tricks/savage_slash` | False | 无 | no_cognitive_contribution | 33 | 12/0.000 | 打出「杀」♣7×3；打出「杀」♣J×3；打出「杀」♣5×2 |
+| `standard_military.basic/evade` | False | 无 | no_cognitive_contribution | 26 | 9/0.000 | 打出「闪」♦J×5；打出「闪」♦7×4；打出「闪」♥K×3 |
 | `standard_military.play_action` | True | `identity-belief@1`, `identity-evidence:sgs.public-behavior.opposes-lord@1#698141ef928d`, `identity-evidence:sgs.public-behavior.supports-lord@1#1362c8a53adb`, `identity-relations@1`, `sgs.public-resources@1#e806806ac439`, `sgs.public-threat@2#48be502191ee` | 无 | 20 | 20/15.650 | 使用「决斗」♠A → 曹操×2；谋刺：将「的卢」♣5当【杀】使用 → 曹操×2；使用「乐不思蜀」♠6 → 曹操×1 |
 | `standard_military.play_action` | True | `identity-belief@1`, `identity-relations@1`, `sgs.public-threat@2#48be502191ee` | 无 | 18 | 18/24.444 | 使用「顺手牵羊」♦4 → 曹操×2；使用「万箭齐发」♥A → 曹操、曹操、曹操、曹操、曹操、曹操、曹操×1；使用「五谷丰登」♥4 → 曹操、曹操、曹操、曹操、曹操、曹操、曹操×1 |
 | `standard_military.tricks/harvest` | False | 无 | no_cognitive_contribution | 15 | 13/5.385 | 「万箭齐发」♥A×1；「仁王盾」♣2×1；「兵粮寸断」♣4×1 |
@@ -420,7 +420,7 @@
 | belief_no_threat | 0 | 50 | 50 | 303 | 50 | 50/44/6 |
 | belief_no_pressure_floor | 0 | 52 | 52 | 313 | 52 | 52/46/6 |
 | belief_with_cognition | 0 | 52 | 52 | 313 | 52 | 52/46/6 |
-| recommended_cao_cao_without_cognition | 0 | 52 | 52 | 310 | 52 | 52/45/7 |
+| recommended_cao_cao_without_cognition | 0 | 54 | 54 | 320 | 52 | 52/45/7 |
 | recommended_cao_cao | 0 | 52 | 52 | 313 | 52 | 52/46/6 |
 
 ## Trace-first 摘要与配对差异
@@ -434,7 +434,7 @@
 - `belief_no_threat`：平均阶段/回合/行动 47.000/8.375/31.875；牌移动 1209，摸牌 416，其他目标选择 250，响应接受率 0.520，平均决策 68.000，平均嵌套 resolution 深度 4.750。
 - `belief_no_pressure_floor`：平均阶段/回合/行动 47.000/8.375/33.250；牌移动 1244，摸牌 425，其他目标选择 255，响应接受率 0.529，平均决策 69.875，平均嵌套 resolution 深度 4.750。
 - `belief_with_cognition`：平均阶段/回合/行动 47.000/8.375/33.250；牌移动 1244，摸牌 425，其他目标选择 255，响应接受率 0.529，平均决策 69.875，平均嵌套 resolution 深度 4.750。
-- `recommended_cao_cao_without_cognition`：平均阶段/回合/行动 51.500/9.125/33.500；牌移动 1255，摸牌 429，其他目标选择 250，响应接受率 0.506，平均决策 71.750，平均嵌套 resolution 深度 4.750。
+- `recommended_cao_cao_without_cognition`：平均阶段/回合/行动 50.000/8.875/32.750；牌移动 1240，摸牌 423，其他目标选择 247，响应接受率 0.517，平均决策 69.750，平均嵌套 resolution 深度 5.125。
 - `recommended_cao_cao`：平均阶段/回合/行动 47.000/8.375/33.250；牌移动 1244，摸牌 425，其他目标选择 255，响应接受率 0.529，平均决策 69.875，平均嵌套 resolution 深度 4.750。
 
 ### `structured` → `uniform`
@@ -505,9 +505,9 @@
 
 - 成功配对种子：[1, 2, 3, 4, 5, 6, 7, 8]；双方正常终局配对：[1, 2, 3, 4, 5, 6, 7, 8]；同终局胜者：2/8。
 - 状态变化：无
-- 行动数差异：{'paired_differences': {'1': -9, '2': -41, '3': -19, '4': -69, '5': -22, '6': -35, '7': -9, '8': -38}, 'sum': -242, 'positive_seeds': 0, 'zero_seeds': 0, 'negative_seeds': 8}
-- 资源/行为配对差合计：牌移动 -982，摸牌 -248，伤害 -117，治疗 -38，其他目标 -181，接受响应 -33（仅观察时域，不作因果或终局结论）。
-- `diy.user_design.cao_cao.mou_ci` 转化决策配对差合计 -49，虚拟牌提交配对差合计 -46。
+- 行动数差异：{'paired_differences': {'1': -9, '2': -41, '3': -19, '4': -75, '5': -22, '6': -35, '7': -9, '8': -38}, 'sum': -248, 'positive_seeds': 0, 'zero_seeds': 0, 'negative_seeds': 8}
+- 资源/行为配对差合计：牌移动 -997，摸牌 -254，伤害 -116，治疗 -38，其他目标 -184，接受响应 -33（仅观察时域，不作因果或终局结论）。
+- `diy.user_design.cao_cao.mou_ci` 转化决策配对差合计 -47，虚拟牌提交配对差合计 -46。
 
 ### `structured` → `recommended_cao_cao`
 
@@ -526,7 +526,7 @@
 | `belief_no_threat` | `belief_with_cognition` | [1, 2, 3, 4, 5, 6, 7, 8] | [1, 2, 3, 4, 5, 6, 7, 8] | 8/8 | 11 | 无 |
 | `belief_no_pressure_floor` | `belief_with_cognition` | [1, 2, 3, 4, 5, 6, 7, 8] | [1, 2, 3, 4, 5, 6, 7, 8] | 8/8 | 0 | 无 |
 | `belief_no_behavior` | `belief_with_cognition` | [1, 2, 3, 4, 5, 6, 7, 8] | [1, 2, 3, 4, 5, 6, 7, 8] | 8/8 | 17 | 无 |
-| `recommended_cao_cao_without_cognition` | `recommended_cao_cao` | [1, 2, 3, 4, 5, 6, 7, 8] | [1, 2, 3, 4, 5, 6, 7, 8] | 8/8 | -2 | 无 |
+| `recommended_cao_cao_without_cognition` | `recommended_cao_cao` | [1, 2, 3, 4, 5, 6, 7, 8] | [1, 2, 3, 4, 5, 6, 7, 8] | 8/8 | 4 | 无 |
 - 各配对仅在相同种子、内容、角色座次和预算下比较；状态变化和差异只作开发诊断，不把 capped/failed 当胜负，也不构成正式强度结论。
 
 ## 重放验证

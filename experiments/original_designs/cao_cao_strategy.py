@@ -9,12 +9,12 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 from experiments.original_designs.cao_cao import MOU_CI, CaoCao
-from sgs.contracts.action import ActionView, SelectCardActionView, UseCardActionView
-from sgs.contracts.observation import Observation
+from sgs.contracts.action import UseCardActionView
 from sgs.strategy.cognition import (
     CardValueQuery,
     CognitionContext,
     CognitionContribution,
+    CognitionEngine,
     CognitionEstimate,
     CognitionQuery,
     PlayerAssessmentQuery,
@@ -114,55 +114,44 @@ class CaoCaoRecommendedPolicy(BeliefStructuredPolicy):
     def __init__(
         self,
         *,
+        bundle: StrategyBundle | None = None,
         contributions: Iterable[CognitionContribution] | None = None,
+        cognition: CognitionEngine | None = None,
     ) -> None:
-        selected = (MOU_CI_COGNITION,) if contributions is None else tuple(contributions)
+        selected = (
+            (MOU_CI_COGNITION,)
+            if bundle is None and contributions is None and cognition is None
+            else contributions
+        )
         super().__init__(
+            bundle,
             contributions=selected,
+            cognition=cognition,
             resource_model=DEFAULT_PUBLIC_RESOURCE_MODEL,
         )
 
     @classmethod
-    def from_bundle(cls, bundle: StrategyBundle) -> CaoCaoRecommendedPolicy:
-        return cls(contributions=bundle.cognition_for(MOU_CI))
+    def from_bundle(
+        cls,
+        bundle: StrategyBundle,
+        cognition: CognitionEngine | None = None,
+    ) -> CaoCaoRecommendedPolicy:
+        return cls(bundle=bundle, cognition=cognition)
 
     @property
     def version(self) -> str:
-        return f"4+{super().version}"
-
-    def _action_score(self, observation: Observation, action: ActionView) -> int:
-        base = super()._action_score(observation, action)
-        observer = next(
-            (view for view in observation.players if view.id == observation.observer),
-            None,
-        )
-        if observer is None or str(MOU_CI) not in observer.skills:
-            return base
-        if (
-            isinstance(action, UseCardActionView)
-            and action.source_skill == str(MOU_CI)
-            and any(target != int(observation.observer) for target in action.targets)
-        ):
-            return base + 18
-        if (
-            isinstance(action, SelectCardActionView)
-            and action.zone == "equipment"
-            and action.card is not None
-            and action.intent in {"discard", "select"}
-        ):
-            return base + 12
-        return base
+        return f"5+{super().version}"
 
 
 SGS_STRATEGY = StrategyPackage(
     name="diy.user-design.cao-cao.strategy",
-    version="4",
+    version="5",
     cognition=(MOU_CI_COGNITION,),
     recommended_policies=(
         RecommendedPolicy(
             general_id=CaoCao.id,
             policy_id=CaoCaoRecommendedPolicy.policy_id,
-            version="4",
+            version="5",
             factory=CaoCaoRecommendedPolicy,
             bundle_factory=CaoCaoRecommendedPolicy.from_bundle,
         ),

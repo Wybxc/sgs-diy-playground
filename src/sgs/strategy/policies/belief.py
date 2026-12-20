@@ -14,7 +14,12 @@ from ..behavior import (
     DEFAULT_PUBLIC_BEHAVIOR_MODELS,
     PublicBehaviorModel,
 )
-from ..cognition import CognitionContext, CognitionContribution, ResponseLikelihoodQuery
+from ..cognition import (
+    CognitionContext,
+    CognitionContribution,
+    CognitionEngine,
+    ResponseLikelihoodQuery,
+)
 from ..content import StrategyBundle
 from ..identity import IdentityBelief, IdentityEvidence
 from ..relations import RelationshipAssessment, assess_relationships
@@ -43,6 +48,7 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
         bundle: StrategyBundle | None = None,
         *,
         contributions: Iterable[CognitionContribution] | None = None,
+        cognition: CognitionEngine | None = None,
         identity_weight: float = 18.0,
         behavior_models: Iterable[PublicBehaviorModel] | None = None,
         resource_model: PublicResourceModel | None = DEFAULT_PUBLIC_RESOURCE_MODEL,
@@ -51,6 +57,7 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
         super().__init__(
             bundle,
             contributions=contributions,
+            cognition=cognition,
             resource_model=resource_model,
         )
         if threat_model is not None and not isinstance(threat_model, PublicThreatModel):

@@ -16,11 +16,11 @@ from experiments.original_designs.dong_zhuo import (
     RU_JING,
     DongZhuo,
 )
-from sgs.contracts.action import ActionView, UseCardActionView
-from sgs.contracts.observation import Observation, PlayerView
+from sgs.contracts.action import UseCardActionView
 from sgs.strategy.cognition import (
     CognitionContext,
     CognitionContribution,
+    CognitionEngine,
     CognitionEstimate,
     CognitionQuery,
     PlayerAssessmentQuery,
@@ -128,21 +128,6 @@ DONG_ZHUO_CROSS_SKILL_COGNITION = CognitionContribution.for_general(
 )
 
 
-def _has_target_within_cap_budget(
-    observation: Observation,
-    observer: PlayerView,
-    targets: tuple[int, ...],
-) -> bool:
-    players = {view.id: view for view in observation.players}
-    return any(
-        target != observer.id
-        and (view := players.get(target)) is not None
-        and view.alive
-        and view.max_health <= observer.max_health
-        for target in targets
-    )
-
-
 class DongZhuoRecommendedPolicy(BeliefStructuredPolicy):
     """Author-recommended policy composing public beliefs with 〖僭极〗 priorities."""
 
@@ -151,59 +136,44 @@ class DongZhuoRecommendedPolicy(BeliefStructuredPolicy):
     def __init__(
         self,
         *,
+        bundle: StrategyBundle | None = None,
         contributions: Iterable[CognitionContribution] | None = None,
+        cognition: CognitionEngine | None = None,
     ) -> None:
         selected = (
             (JIAN_JI_COGNITION, DONG_ZHUO_CROSS_SKILL_COGNITION)
-            if contributions is None
-            else tuple(contributions)
+            if bundle is None and contributions is None and cognition is None
+            else contributions
         )
         super().__init__(
+            bundle,
             contributions=selected,
+            cognition=cognition,
             resource_model=DEFAULT_PUBLIC_RESOURCE_MODEL,
         )
 
     @classmethod
-    def from_bundle(cls, bundle: StrategyBundle) -> DongZhuoRecommendedPolicy:
-        return cls(
-            contributions=(
-                *bundle.cognition_for(JIAN_JI),
-                *bundle.cognition_for_general(DongZhuo.id),
-            )
-        )
+    def from_bundle(
+        cls,
+        bundle: StrategyBundle,
+        cognition: CognitionEngine | None = None,
+    ) -> DongZhuoRecommendedPolicy:
+        return cls(bundle=bundle, cognition=cognition)
 
     @property
     def version(self) -> str:
-        return f"3+{super().version}"
-
-    def _action_score(self, observation: Observation, action: ActionView) -> int:
-        base = super()._action_score(observation, action)
-        if not isinstance(action, UseCardActionView):
-            return base
-        observer = next(
-            (view for view in observation.players if view.id == observation.observer),
-            None,
-        )
-        if observer is None or str(JIAN_JI) not in observer.skills:
-            return base
-        if action.user != int(observer.id) or target_relation_direction(action.name) <= 0:
-            return base
-        return (
-            base + 12
-            if _has_target_within_cap_budget(observation, observer, action.targets)
-            else base
-        )
+        return f"4+{super().version}"
 
 
 SGS_STRATEGY = StrategyPackage(
     name="diy.user-design.dong-zhuo.strategy",
-    version="3",
+    version="4",
     cognition=(JIAN_JI_COGNITION, DONG_ZHUO_CROSS_SKILL_COGNITION),
     recommended_policies=(
         RecommendedPolicy(
             general_id=DongZhuo.id,
             policy_id=DongZhuoRecommendedPolicy.policy_id,
-            version="3",
+            version="4",
             factory=DongZhuoRecommendedPolicy,
             bundle_factory=DongZhuoRecommendedPolicy.from_bundle,
         ),

@@ -9,6 +9,7 @@ objective card values or hidden-state projections.
 
 from __future__ import annotations
 
+import hashlib
 import math
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Mapping
@@ -412,6 +413,18 @@ class CognitionEngine:
             item for general_id in sorted(self._by_general) for item in self._by_general[general_id]
         )
         return (*skill_items, *general_items)
+
+    @property
+    def fingerprint(self) -> str:
+        """Stable content identity for the resolved contribution environment."""
+
+        digest = hashlib.sha256()
+        for contribution in self.contributions:
+            digest.update(b"\0cognition\0")
+            digest.update(contribution.scope_key.encode("utf-8"))
+            digest.update(b"\0")
+            digest.update(contribution.source.encode("utf-8"))
+        return digest.hexdigest()
 
     @staticmethod
     def _apply_estimate(
