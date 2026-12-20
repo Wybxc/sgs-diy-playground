@@ -24,7 +24,7 @@ from sgs.strategy.cognition import (
     CognitionEstimate,
     CognitionQuery,
     PlayerAssessmentQuery,
-    TargetValueQuery,
+    TargetResponseQuery,
 )
 from sgs.strategy.content import RecommendedPolicy, StrategyBundle, StrategyPackage
 from sgs.strategy.policies.belief import BeliefStructuredPolicy
@@ -54,10 +54,8 @@ def _jian_ji_cognition(
             f"僭极可见：{suppressed} 名存活对手体力上限不超过持有者，"
             "其用牌时的响应压制提高威胁估计",
         )
-    if isinstance(query, TargetValueQuery):
-        if query.target == query.actor:
-            return None
-        if not isinstance(query.action, UseCardActionView):
+    if isinstance(query, TargetResponseQuery):
+        if query.target == query.actor or not isinstance(query.action, UseCardActionView):
             return None
         if query.action.user != int(query.actor):
             return None
@@ -72,16 +70,16 @@ def _jian_ji_cognition(
         if target.max_health > actor.max_health:
             return None
         return CognitionEstimate(
-            3.0,
+            0.0,
             0.7,
-            "僭极可见且目标体力上限不超过使用者：目标不可响应此牌，攻击目标净效果估值上调",
+            "僭极可见且目标体力上限不超过使用者：目标不可响应此牌，预期响应风险为零",
         )
     return None
 
 
 JIAN_JI_COGNITION = CognitionContribution(
     contribution_id="diy.user_design.dong_zhuo.jian_ji.cognition",
-    version="1",
+    version="2",
     skill_id=JIAN_JI,
     evaluate=_jian_ji_cognition,
 )
@@ -176,7 +174,7 @@ class DongZhuoRecommendedPolicy(BeliefStructuredPolicy):
 
     @property
     def version(self) -> str:
-        return f"2+{super().version}"
+        return f"3+{super().version}"
 
     def _action_score(self, observation: Observation, action: ActionView) -> int:
         base = super()._action_score(observation, action)
@@ -199,13 +197,13 @@ class DongZhuoRecommendedPolicy(BeliefStructuredPolicy):
 
 SGS_STRATEGY = StrategyPackage(
     name="diy.user-design.dong-zhuo.strategy",
-    version="2",
+    version="3",
     cognition=(JIAN_JI_COGNITION, DONG_ZHUO_CROSS_SKILL_COGNITION),
     recommended_policies=(
         RecommendedPolicy(
             general_id=DongZhuo.id,
             policy_id=DongZhuoRecommendedPolicy.policy_id,
-            version="2",
+            version="3",
             factory=DongZhuoRecommendedPolicy,
             bundle_factory=DongZhuoRecommendedPolicy.from_bundle,
         ),

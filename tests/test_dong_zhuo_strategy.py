@@ -48,7 +48,9 @@ def _observation(
     p1_skills: tuple[str, ...] = (),
     p2_skills: tuple[str, ...] = (),
     p2_max_health: int = 4,
+    p2_hand_count: int = 4,
     p3_max_health: int = 4,
+    p3_hand_count: int = 4,
 ) -> Observation:
     return Observation(
         observer=P1,
@@ -58,8 +60,25 @@ def _observation(
         alive=(P1, P2, P3),
         players=(
             PlayerView(P1, "seat-1", 2, 4, True, 0, (), skills=p1_skills),
-            PlayerView(P2, "seat-2", 2, p2_max_health, True, 0, None, skills=p2_skills),
-            PlayerView(P3, "seat-3", 2, p3_max_health, True, 0, None),
+            PlayerView(
+                P2,
+                "seat-2",
+                2,
+                p2_max_health,
+                True,
+                p2_hand_count,
+                None,
+                skills=p2_skills,
+            ),
+            PlayerView(
+                P3,
+                "seat-3",
+                2,
+                p3_max_health,
+                True,
+                p3_hand_count,
+                None,
+            ),
         ),
     )
 
@@ -81,7 +100,7 @@ def _slash(*, user: PlayerId, target: PlayerId) -> UseCardActionView:
 def test_strategy_loader_binds_dong_zhuo_cognition_and_recommendation() -> None:
     bundle = StrategyLoader().load_paths([DONG_STRATEGY_SOURCE])
 
-    assert "diy.user-design.dong-zhuo.strategy==2#" in bundle.version
+    assert "diy.user-design.dong-zhuo.strategy==3#" in bundle.version
     manifest = bundle.manifest()
     assert manifest["contributions"] == [
         {
@@ -91,7 +110,7 @@ def test_strategy_loader_binds_dong_zhuo_cognition_and_recommendation() -> None:
         },
         {
             "id": "diy.user_design.dong_zhuo.jian_ji.cognition",
-            "version": "1",
+            "version": "2",
             "skill_id": str(JIAN_JI),
         },
     ]
@@ -99,7 +118,7 @@ def test_strategy_loader_binds_dong_zhuo_cognition_and_recommendation() -> None:
         {
             "general_id": DongZhuo.id,
             "policy_id": DongZhuoRecommendedPolicy.policy_id,
-            "version": "2",
+            "version": "3",
         }
     ]
     recommendation = bundle.recommended_policy(DongZhuo.id)
@@ -107,7 +126,7 @@ def test_strategy_loader_binds_dong_zhuo_cognition_and_recommendation() -> None:
     policy = recommendation.create()
     assert type(policy).__name__ == "DongZhuoRecommendedPolicy"
     assert policy.policy_id == DongZhuoRecommendedPolicy.policy_id
-    assert policy.version.startswith("2+8+7@")
+    assert policy.version.startswith("3+8+8@")
     assert "+resource:sgs.public-resources@1#" in policy.version
     assert "+response_gate:0.35" in policy.version
     assert SGS_STRATEGY.name == "diy.user-design.dong-zhuo.strategy"
@@ -143,9 +162,9 @@ def test_generic_policy_uses_jian_ji_cognition_for_target_choice_and_ablation() 
         ),
     )
     observation = _observation(p1_skills=(str(JIAN_JI),), p2_max_health=5, p3_max_health=3)
-    base = CognitiveStructuredPolicy(resource_model=None)
-    cognitive = CognitiveStructuredPolicy(bundle, resource_model=None)
-    removed = CognitiveStructuredPolicy(ablated, resource_model=None)
+    base = CognitiveStructuredPolicy()
+    cognitive = CognitiveStructuredPolicy(bundle)
+    removed = CognitiveStructuredPolicy(ablated)
 
     assert run_policy(base, observation, _request(), choice) == pick("higher")
     assert run_policy(cognitive, observation, _request(), choice) == pick("within")
@@ -153,12 +172,12 @@ def test_generic_policy_uses_jian_ji_cognition_for_target_choice_and_ablation() 
 
     rationale = cognitive.telemetry.decisions[-1]
     assert rationale.covered
-    assert "diy.user_design.dong_zhuo.jian_ji.cognition@1" in rationale.sources
+    assert "diy.user_design.dong_zhuo.jian_ji.cognition@2" in rationale.sources
     assert any(
-        item.query_kind == "TargetValueQuery"
+        item.query_kind == "TargetResponseQuery"
         and item.skill_id == str(JIAN_JI)
-        and item.score == 3.0
-        and "目标不可响应此牌" in item.reason
+        and item.score == 0.0
+        and "预期响应风险为零" in item.reason
         for item in rationale.cognition_evidence
     )
 
@@ -191,7 +210,7 @@ def test_generic_policy_recognizes_jian_ji_threat_on_another_player() -> None:
         item
         for item in evidence
         if item.query_kind == "PlayerAssessmentQuery"
-        and item.source == "diy.user_design.dong_zhuo.jian_ji.cognition@1"
+        and item.source == "diy.user_design.dong_zhuo.jian_ji.cognition@2"
     )
     assert threat.skill_id == str(JIAN_JI)
     assert threat.score == 2.7
@@ -226,12 +245,12 @@ def test_dong_zhuo_recommended_strategy_runs_natural_production_game_and_replays
     assert run.status in {"capped", "development-terminal"}
     assert all(record.accepted for record in run.trace.decisions)
     assert all(
-        version.startswith("diy.user-design.dong-zhuo.recommended@2+8+7@")
+        version.startswith("diy.user-design.dong-zhuo.recommended@3+8+8@")
         and version.endswith(f"+bundle:{bundle.fingerprint[:12]}")
         for version in run.trace.policies.values()
     )
     assert any(
-        item.source == "diy.user_design.dong_zhuo.jian_ji.cognition@1"
+        item.source == "diy.user_design.dong_zhuo.jian_ji.cognition@2"
         for policy in created.values()
         for rationale in policy.telemetry.decisions
         for item in rationale.cognition_evidence

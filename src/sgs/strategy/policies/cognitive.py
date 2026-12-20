@@ -28,6 +28,7 @@ from ..cognition import (
     CognitionEngine,
     PlayerAssessmentQuery,
     ResponseLikelihoodQuery,
+    TargetResponseQuery,
     TargetValueQuery,
 )
 from ..content import StrategyBundle
@@ -243,7 +244,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 scope = item.skill_id if item.skill_id is not None else f"general:{item.general_id}"
                 seed.update(f"{scope}:{item.source}".encode())
             self._version = (
-                f"7@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
+                f"8@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
                 f"+survival:{self._survival_retention_weight:g}"
                 f"+response_gate:{self._response_accept_threshold:g}"
             )
@@ -251,7 +252,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             active = StrategyBundle() if bundle is None else bundle
             self._engine = CognitionEngine(active.contributions)
             self._version = (
-                f"7@{active.fingerprint[:16]}+resource:{self._resource_source()}"
+                f"8@{active.fingerprint[:16]}+resource:{self._resource_source()}"
                 f"+survival:{self._survival_retention_weight:g}"
                 f"+response_gate:{self._response_accept_threshold:g}"
             )
@@ -334,15 +335,19 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             general_id=estimate.general_id,
         )
 
-    def _assess_score(self, query: Any) -> float:
+    def _assess_covered_score(self, query: Any) -> float | None:
         context = self._active_context
         if context is None:
-            return 0.0
+            return None
         assessment = self._engine.assess(context, query)
         if not assessment.covered or assessment.score is None:
-            return 0.0
+            return None
         self._record_assessment(assessment)
         return assessment.score
+
+    def _assess_score(self, query: Any) -> float:
+        score = self._assess_covered_score(query)
+        return 0.0 if score is None else score
 
     def _action_score(self, observation: Observation, action: ActionView) -> int:
         base = super()._action_score(observation, action)
@@ -390,7 +395,20 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                 for target in action.targets:
                     if target == action.user:
                         continue
-                    bonus = model.target_pressure_bonus(observation, PlayerId(target))
+                    target_id = PlayerId(target)
+                    response_risk = self._assess_covered_score(
+                        TargetResponseQuery(
+                            actor=PlayerId(action.user),
+                            target=target_id,
+                            action=action,
+                        )
+                    )
+                    if response_risk is not None:
+                        bonus = round(
+                            model.target_pressure_weight * (1.0 - min(1.0, max(0.0, response_risk)))
+                        )
+                    else:
+                        bonus = model.target_pressure_bonus(observation, target_id)
                     if bonus:
                         delta += bonus
                         self._used_sources.add(model.source)

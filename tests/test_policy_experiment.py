@@ -152,7 +152,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         "structured-development@1"
     ]
     assert report["variants"]["cognitive"]["policy_versions_observed"][0].startswith(
-        "cognitive-structured@7@"
+        "cognitive-structured@8@"
     )
     assert report["variants"]["cognitive"]["strategy_manifest"]["contributions"]
     assert report["variants"]["ablated"]["strategy_manifest"]["contributions"] == []
@@ -165,7 +165,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         != report["variants"]["ablated"]["policy_versions_observed"]
     )
     assert report["variants"]["belief"]["policy_versions_observed"][0].startswith(
-        "belief-structured@8+7@"
+        "belief-structured@8+8@"
     )
     belief_version = report["variants"]["belief"]["policy_versions_observed"][0]
     no_threat_version = report["variants"]["belief_no_threat"]["policy_versions_observed"][0]
@@ -263,7 +263,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         assert evidence
         assert all(
             item["query_kind"]
-            and item["source"].endswith("@1")
+            and item["source"].endswith("@2")
             and item["skill_id"].startswith("diy.user_design.cao_cao")
             and isinstance(item["score"], (int, float))
             and isinstance(item["confidence"], (int, float))

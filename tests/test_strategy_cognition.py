@@ -189,13 +189,13 @@ def _select_card(name: str, *, zone: str, intent: str = "discard") -> ActionView
 def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None:
     bundle = StrategyLoader().load_paths([CAO_STRATEGY_SOURCE])
 
-    assert "diy.user-design.cao-cao.strategy==3#" in bundle.version
+    assert "diy.user-design.cao-cao.strategy==4#" in bundle.version
     assert len(bundle.fingerprint) == 64
     manifest = bundle.manifest()
     assert manifest["contributions"] == [
         {
             "id": "diy.user_design.cao_cao.mou_ci.cognition",
-            "version": "1",
+            "version": "2",
             "skill_id": str(MOU_CI),
         }
     ]
@@ -203,7 +203,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
         {
             "general_id": "diy.user_design.cao_cao",
             "policy_id": "diy.user-design.cao-cao.recommended",
-            "version": "3",
+            "version": "4",
         }
     ]
     recommendation = bundle.recommended_policy("diy.user_design.cao_cao")
@@ -214,7 +214,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
     assert type(second).__name__ == "CaoCaoRecommendedPolicy"
     assert first is not second
     assert first.policy_id == "diy.user-design.cao-cao.recommended"
-    assert first.version.startswith("3+8+7@")
+    assert first.version.startswith("4+8+8@")
     assert "+resource:sgs.public-resources@1#" in first.version
     assert "+survival:30+response_gate:0.35+" in first.version
     assert "+behavior:" in first.version
@@ -234,7 +234,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
     assert bound.policy_id == first.policy_id
     assert bound.version == f"{first.version}+bundle:{bundle.fingerprint[:12]}"
     other_bundle = StrategyBundle(
-        packages=(StrategyPackagePin("diy.user-design.cao-cao.strategy", "3", "0" * 64),),
+        packages=(StrategyPackagePin("diy.user-design.cao-cao.strategy", "4", "0" * 64),),
         contributions=bundle.contributions,
         recommendations=bundle.recommendations,
     )
@@ -244,7 +244,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
         fallback=structured_policy_factory,
     )("bound-recommendation", P1, 1)
     assert other_bound.version != bound.version
-    assert SGS_STRATEGY.name == "diy.user-design.cao-cao.strategy" and SGS_STRATEGY.version == "3"
+    assert SGS_STRATEGY.name == "diy.user-design.cao-cao.strategy" and SGS_STRATEGY.version == "4"
 
 
 def test_recommended_policy_consumes_and_can_ablate_cognition_from_bundle() -> None:
@@ -261,7 +261,7 @@ def test_recommended_policy_consumes_and_can_ablate_cognition_from_bundle() -> N
     removed: Any = recommendation.create(ablated)
     assert type(active).__name__ == type(removed).__name__ == "CaoCaoRecommendedPolicy"
     assert [item.source for item in active.contributions] == [
-        "diy.user_design.cao_cao.mou_ci.cognition@1"
+        "diy.user_design.cao_cao.mou_ci.cognition@2"
     ]
     assert removed.contributions == ()
     assert active.version != removed.version
@@ -297,13 +297,13 @@ def test_recommended_policy_consumes_and_can_ablate_cognition_from_bundle() -> N
     assert all(record.accepted for record in run.trace.decisions)
     assert all(policy.contributions == () for policy in created.values())
     assert all(
-        not source.startswith("diy.user_design.cao_cao.mou_ci.cognition@1")
+        not source.startswith("diy.user_design.cao_cao.mou_ci.cognition@2")
         for policy in created.values()
         for rationale in policy.telemetry.decisions
         for source in rationale.sources
     )
     assert all(
-        version.startswith("diy.user-design.cao-cao.recommended@3+8+7@")
+        version.startswith("diy.user-design.cao-cao.recommended@4+8+8@")
         and f"+bundle:{ablated.fingerprint[:12]}" in version
         for version in run.trace.policies.values()
     )
@@ -710,12 +710,12 @@ def test_generic_policy_uses_mou_ci_cognition_for_targets_materials_and_conversi
     assert telemetry.uncovered_rate == 0.0
     assert telemetry.fallback_counts == {}
     assert all(
-        "diy.user_design.cao_cao.mou_ci.cognition@1" in item.sources for item in telemetry.decisions
+        "diy.user_design.cao_cao.mou_ci.cognition@2" in item.sources for item in telemetry.decisions
     )
     target_evidence = telemetry.decisions[0].cognition_evidence
     assert any(
         item.query_kind == "TargetValueQuery"
-        and item.source == "diy.user_design.cao_cao.mou_ci.cognition@1"
+        and item.source == "diy.user_design.cao_cao.mou_ci.cognition@2"
         and item.skill_id == str(MOU_CI)
         and item.score == 1.5
         and item.confidence == 0.6
@@ -743,7 +743,7 @@ def test_generic_policy_uses_mou_ci_cognition_for_targets_materials_and_conversi
     json_like = telemetry.to_dict()
     assert json_like["total_decisions"] == 3
     assert json_like["decisions"][0]["cognition_evidence"][0]["source"].endswith(
-        "mou_ci.cognition@1"
+        "mou_ci.cognition@2"
     )
 
 
@@ -1040,7 +1040,7 @@ def test_same_general_can_swap_policies_and_cognition_never_changes_rule_legalit
     policy_versions = {tuple(sorted(set(run.trace.policies.values()))) for run in runs}
     assert len(policy_versions) == 5
     assert all(
-        version.startswith("diy.user-design.cao-cao.recommended@3+8+7@")
+        version.startswith("diy.user-design.cao-cao.recommended@4+8+8@")
         for version in recommended.trace.policies.values()
     )
     assert all(
@@ -1048,11 +1048,11 @@ def test_same_general_can_swap_policies_and_cognition_never_changes_rule_legalit
         for version in recommended.trace.policies.values()
     )
     assert all(
-        version.startswith("cognitive-structured@7@")
+        version.startswith("cognitive-structured@8@")
         for version in generic_active.trace.policies.values()
     )
     assert all(
-        version.startswith("cognitive-structured@7@")
+        version.startswith("cognitive-structured@8@")
         for version in generic_ablated.trace.policies.values()
     )
     assert generic_active.trace.policies != generic_ablated.trace.policies
@@ -1090,7 +1090,7 @@ def test_recommended_cao_policy_composes_identity_beliefs_and_authored_cognition
     ]
     assert any("identity-belief@1" in item.sources for item in rationales)
     assert any("identity-relations@1" in item.sources for item in rationales)
-    assert any("diy.user_design.cao_cao.mou_ci.cognition@1" in item.sources for item in rationales)
+    assert any("diy.user_design.cao_cao.mou_ci.cognition@2" in item.sources for item in rationales)
 
 
 def test_strategy_registry_rejects_duplicates_and_missing_entrypoint(tmp_path: Path) -> None:

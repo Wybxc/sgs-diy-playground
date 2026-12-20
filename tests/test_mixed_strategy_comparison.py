@@ -36,8 +36,8 @@ def test_mixed_original_design_experiment_composes_authored_strategies(tmp_path:
         assert variant["aggregate"]["failed_runs"] == 0
         assert variant["aggregate"]["legality"]["rejected_decisions"] == 0
 
-    possible = "diy.user_design.cao_cao.mou_ci.cognition@1"
-    jian_ji = "diy.user_design.dong_zhuo.jian_ji.cognition@1"
+    possible = "diy.user_design.cao_cao.mou_ci.cognition@2"
+    jian_ji = "diy.user_design.dong_zhuo.jian_ji.cognition@2"
     cross_skill = "diy.user_design.dong_zhuo.cross_skill.cognition@1"
     generic = report["variants"]["belief_with_cognition"]["aggregate"]["policy_telemetry"]
     assert generic["source_counts"][possible] > 0

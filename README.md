@@ -12,7 +12,7 @@
 | --- | --- |
 | 规则 SDK | 声明技能、触发条件、主动技、视为牌、规则修正及动态技能；使用类型化领域效果描述完整结算 |
 | 规则解释器 | 统一的 one-shot Effect Driver；处理嵌套结算、授权、材料提交、作用域及终局控制 |
-| 策略 | uniform/structured 对照基线；仅消费合法 Observation 的联合身份信念与阵营关系估计、默认推荐策略、可随技能转授移植的技能级认知与按公开稳定武将 ID 激活的跨技能认知、可替换公开资源估值（响应容量、目标压力、保留与救援/无懈关系判断）、可替换公开威胁/生存暴露与敌我方向估值及覆盖率/理由记录 |
+| 策略 | uniform/structured 对照基线；仅消费合法 Observation 的联合身份信念与阵营关系估计、默认推荐策略、可随技能转授移植的技能级认知与按公开稳定武将 ID 激活的跨技能认知、可替换公开资源估值（响应容量、目标响应风险、目标压力、保留与救援/无懈关系判断）、可替换公开威胁/生存暴露与敌我方向估值及覆盖率/理由记录 |
 | 模拟与轨迹 | 固定种子和内容版本的开发对局、批量运行、状态与事件记录、确定性重放 |
 | 实验与诊断 | 已保存语义轨迹的只读 Trace-first 报告：身份/座次胜率及相对决胜终局座次池化基线的边际胜率、技能漏斗、资源流、目标/响应代理、复杂度及原始事件定位；支持外部追加指标 |
 
@@ -86,7 +86,7 @@ uv run ruff format --check .
 
 使用 `ExtensionPackage.from_generals` 导出内容，开发 CLI 支持 `--extension` 加载受信 Python 扩展和 `--general` 指定八个座位；重放扩展对局时应使用相同内容。更多用法见 `development_cli run --help` 和 [作者接口设计](docs/adr/0004-skill-context-invocation-and-authoring-direction.md)。
 
-原创扩展还可以通过独立的 `SGS_STRATEGY: StrategyPackage` 同版发布策略知识：`recommended_policies` 按稳定武将 ID 提供可选默认策略；`cognition` 中的技能级贡献按稳定 `SkillId` 发布、可随公开授予/失去移植，武将级贡献用 `CognitionContribution.for_general(...)` 绑定公开稳定 `GeneralDef.id`，表达跨技能联动。两类贡献共用同一只读、版本化评估引擎，供 `CognitiveStructuredPolicy` / `BeliefStructuredPolicy` 组合、替换或消融；`CognitionContext` 只包含当前决策者的合法 `Observation` 与类型化查询上下文。`ActionValueQuery` 可评估完整的主动技/自定义动作，`PlayerAssessmentQuery(..., "survival")` 以 `[0,1]` 风险估计影响通用策略保留己方防御牌，`BehaviorSignalQuery` 可基于基线之后的公开事件发布带角色似然和公开来源的 `BehaviorEvidenceEstimate`。推荐策略只决定合法选项的偏好，规则执行器不会导入或调用策略包。示例见 [cao_cao_strategy.py](experiments/original_designs/cao_cao_strategy.py)、[dong_zhuo_strategy.py](experiments/original_designs/dong_zhuo_strategy.py) 与 [guo_jia_strategy.py](experiments/original_designs/guo_jia_strategy.py)。
+原创扩展还可以通过独立的 `SGS_STRATEGY: StrategyPackage` 同版发布策略知识：`recommended_policies` 按稳定武将 ID 提供可选默认策略；`cognition` 中的技能级贡献按稳定 `SkillId` 发布、可随公开授予/失去移植，武将级贡献用 `CognitionContribution.for_general(...)` 绑定公开稳定 `GeneralDef.id`，表达跨技能联动。两类贡献共用同一只读、版本化评估引擎，供 `CognitiveStructuredPolicy` / `BeliefStructuredPolicy` 组合、替换或消融；`CognitionContext` 只包含当前决策者的合法 `Observation` 与类型化查询上下文。`ActionValueQuery` 可评估完整的主动技/自定义动作，`TargetResponseQuery` 以 `[0,1]` 估计目标对一次提议用牌的响应风险并在覆盖时替换通用公开手牌数代理，`PlayerAssessmentQuery(..., "survival")` 以 `[0,1]` 风险估计影响通用策略保留己方防御牌，`BehaviorSignalQuery` 可基于基线之后的公开事件发布带角色似然和公开来源的 `BehaviorEvidenceEstimate`。推荐策略只决定合法选项的偏好，规则执行器不会导入或调用策略包。示例见 [cao_cao_strategy.py](experiments/original_designs/cao_cao_strategy.py)、[dong_zhuo_strategy.py](experiments/original_designs/dong_zhuo_strategy.py) 与 [guo_jia_strategy.py](experiments/original_designs/guo_jia_strategy.py)。
 
 扩展在同一进程内运行，**不是不可信 Python 代码的安全沙箱**。
 

@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 
+from experiments.original_designs.cao_cao import MOU_CI
 from experiments.original_designs.dong_zhuo import (
     BAO_XI,
     BENG_HUAI,
@@ -41,10 +42,12 @@ from sgs.strategy.cognition import (
     CognitionEstimate,
     CognitionQuery,
     PlayerAssessmentQuery,
+    TargetResponseQuery,
 )
 from sgs.strategy.content import StrategyBundle, StrategyLoader
 from sgs.strategy.policies import CognitiveStructuredPolicy
 from sgs.strategy.sdk.policy import run_policy
+from sgs.strategy.valuation import DEFAULT_PUBLIC_RESOURCE_MODEL
 from tests.helpers import ScriptedPolicy, drive
 from tests.test_standard_military_basic_rules import _runtime
 from tests.test_trace_report import ROSTER
@@ -73,7 +76,9 @@ def _observation(
     p2_health: int = 2,
     p2_max_health: int = 4,
     p2_name: str = "seat-2",
+    p2_hand_count: int = 2,
     p3_max_health: int = 4,
+    p3_hand_count: int = 2,
 ) -> Observation:
     return Observation(
         observer=P1,
@@ -99,7 +104,7 @@ def _observation(
                 p2_health,
                 p2_max_health,
                 True,
-                2,
+                p2_hand_count,
                 None,
                 skills=p2_skills,
                 general_id=p2_general_id,
@@ -110,25 +115,42 @@ def _observation(
                 2,
                 p3_max_health,
                 True,
-                2,
+                p3_hand_count,
                 None,
             ),
         ),
     )
 
 
-def _slash(target: PlayerId) -> ActionView:
+def _slash(
+    target: PlayerId,
+    *,
+    user: PlayerId = P1,
+    source_skill: str | None = None,
+    zone: str = "hand",
+) -> ActionView:
     return ActionView(
         "use_card",
         (
-            ("user", int(P1)),
+            ("user", int(user)),
             ("name", "杀"),
             ("operation", "use"),
-            ("materials", []),
+            (
+                "materials",
+                [
+                    {
+                        "id": 1,
+                        "name": "杀" if source_skill is None else "八卦阵",
+                        "suit": "club",
+                        "rank": 2,
+                        "zone": zone,
+                    }
+                ],
+            ),
             ("targets", [int(target)]),
             ("selections", []),
-            ("source_skill", None),
-            ("source_instance", None),
+            ("source_skill", source_skill),
+            ("source_instance", 1 if source_skill is not None else None),
             ("waivers", []),
         ),
     )
@@ -282,9 +304,122 @@ def test_generic_policy_uses_general_cognition_by_id_and_can_ablate_or_replace_i
     assert replaced.version not in {active.version, ablated.version}
 
 
+def test_target_response_risk_overrides_public_capacity_and_falls_back_when_uncovered() -> None:
+    bundle = StrategyLoader().load_paths([CAO_STRATEGY_SOURCE])
+    observation = _observation(
+        p1_skills=(str(MOU_CI),),
+        p2_hand_count=0,
+        p3_hand_count=4,
+    )
+    converted_choice = ChoiceView(
+        "options",
+        "选择谋刺转化杀的目标",
+        options=(
+            OptionView(
+                "public_hard",
+                "公开手牌较多的目标",
+                action=_slash(P3, source_skill=str(MOU_CI), zone="equipment"),
+            ),
+            OptionView(
+                "public_easy",
+                "公开手牌较少的目标",
+                action=_slash(P2, source_skill=str(MOU_CI), zone="equipment"),
+            ),
+        ),
+    )
+    fallback = CognitiveStructuredPolicy(resource_model=DEFAULT_PUBLIC_RESOURCE_MODEL)
+    cognitive = CognitiveStructuredPolicy(bundle)
+    ablated = CognitiveStructuredPolicy(
+        StrategyBundle(
+            packages=bundle.packages,
+            contributions=(),
+            recommendations=bundle.recommendations,
+        )
+    )
+    assert run_policy(fallback, observation, _request(1), converted_choice) == pick("public_easy")
+    assert run_policy(ablated, observation, _request(2), converted_choice) == pick("public_easy")
+    assert run_policy(cognitive, observation, _request(3), converted_choice) == pick("public_hard")
+
+    rationale = cognitive.telemetry.decisions[-1]
+    response_evidence = [
+        item for item in rationale.cognition_evidence if item.query_kind == "TargetResponseQuery"
+    ]
+    assert response_evidence
+    assert all(
+        item.source == "diy.user_design.cao_cao.mou_ci.cognition@2"
+        and item.skill_id == str(MOU_CI)
+        and item.score == 0.05
+        and item.confidence == 0.9
+        and "预期响应风险显著降低" in item.reason
+        for item in response_evidence
+    )
+    assert "diy.user_design.cao_cao.mou_ci.cognition@2" in rationale.sources
+    assert DEFAULT_PUBLIC_RESOURCE_MODEL.source in rationale.sources
+
+    normal_choice = ChoiceView(
+        "options",
+        "选择普通杀的目标",
+        options=(
+            OptionView("public_hard", "公开手牌较多", action=_slash(P3)),
+            OptionView("public_easy", "公开手牌较少", action=_slash(P2)),
+        ),
+    )
+    assert run_policy(cognitive, observation, _request(4), normal_choice) == pick("public_easy")
+    assert not any(
+        item.query_kind == "TargetResponseQuery"
+        for item in cognitive.telemetry.decisions[-1].cognition_evidence
+    )
+
+
+def test_target_response_risk_is_bounded_and_composes_as_weighted_probability() -> None:
+    first = SkillId("test.target-response.first")
+    second = SkillId("test.target-response.second")
+    observation = _observation(p1_skills=(str(first), str(second)))
+
+    def contribution(skill: SkillId, score: float, confidence: float) -> CognitionContribution:
+        return CognitionContribution(
+            contribution_id=str(skill),
+            version="1",
+            skill_id=skill,
+            evaluate=lambda _context, query: (
+                CognitionEstimate(score, confidence)
+                if isinstance(query, TargetResponseQuery)
+                else None
+            ),
+        )
+
+    engine = CognitionEngine(
+        (
+            contribution(first, 0.2, 0.2),
+            contribution(second, 0.8, 0.8),
+        )
+    )
+    assessment = engine.assess(
+        CognitionContext(observation, _request().context),
+        TargetResponseQuery(actor=P1, target=P2, action=_slash(P2)),
+    )
+    assert assessment.score == pytest.approx(0.68)
+    score = assessment.score
+    assert score is not None and 0.0 <= score <= 1.0
+    assert assessment.sources == (
+        "test.target-response.first@1",
+        "test.target-response.second@1",
+    )
+
+    bad = contribution(SkillId("test.target-response.bad"), 1.2, 0.8)
+    with pytest.raises(ValueError, match=r"target response risk.*within \[0, 1\]"):
+        CognitionEngine((bad,)).assess(
+            CognitionContext(
+                _observation(p1_skills=("test.target-response.bad",)),
+                _request().context,
+            ),
+            TargetResponseQuery(actor=P1, target=P2, action=_slash(P2)),
+        )
+
+
 def test_portable_skill_cognition_and_general_cognition_update_on_real_grants() -> None:
     runtime, _rules, _recorder, _ids = _runtime(
-        {1: (), 2: (), 3: ()},
+        {1: (), 2: ("闪", "闪", "闪", "闪"), 3: ("闪", "闪", "闪", "闪")},
         seats=(1, 2, 3),
         policies={P1: ScriptedPolicy(lambda *_args: pick("unused"))},
     )
@@ -362,24 +497,24 @@ def test_portable_skill_cognition_and_general_cognition_update_on_real_grants() 
         ).covered
         is False
     )
-    portable_policy = CognitiveStructuredPolicy(bundle, resource_model=None)
+    portable_policy = CognitiveStructuredPolicy(bundle)
     assert run_policy(portable_policy, portable, request, _target_choice()) == pick("p2")
     portable_evidence = portable_policy.telemetry.decisions[-1].cognition_evidence
     assert any(
-        item.source == "diy.user_design.dong_zhuo.jian_ji.cognition@1"
+        item.source == "diy.user_design.dong_zhuo.jian_ji.cognition@2"
         and item.skill_id == str(JIAN_JI)
         and item.general_id is None
-        and item.query_kind == "TargetValueQuery"
+        and item.query_kind == "TargetResponseQuery"
         for item in portable_evidence
     )
 
     drive(runtime, runtime.revoke_skill_effect(P1, skill_instance, reason="test revoke"))
     revoked = build_production_observation(runtime, P1)
-    revoked_policy = CognitiveStructuredPolicy(bundle, resource_model=None)
+    revoked_policy = CognitiveStructuredPolicy(bundle)
     run_policy(revoked_policy, revoked, request, _target_choice())
     assert not any(
-        item.source == "diy.user_design.dong_zhuo.jian_ji.cognition@1"
-        and item.query_kind == "TargetValueQuery"
+        item.source == "diy.user_design.dong_zhuo.jian_ji.cognition@2"
+        and item.query_kind == "TargetResponseQuery"
         for item in revoked_policy.telemetry.decisions[-1].cognition_evidence
     )
 

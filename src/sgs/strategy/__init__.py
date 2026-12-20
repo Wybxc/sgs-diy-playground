@@ -20,6 +20,7 @@ from .cognition import (
     CognitionQuery,
     PlayerAssessmentQuery,
     ResponseLikelihoodQuery,
+    TargetResponseQuery,
     TargetValueQuery,
 )
 from .content import (
@@ -104,6 +105,7 @@ __all__ = [
     "StrategyPackage",
     "StrategyPackagePin",
     "StrategyRegistry",
+    "TargetResponseQuery",
     "TargetValueQuery",
     "assess_relationships",
     "identity_target_relation_score",

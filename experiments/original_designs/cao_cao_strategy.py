@@ -18,6 +18,7 @@ from sgs.strategy.cognition import (
     CognitionEstimate,
     CognitionQuery,
     PlayerAssessmentQuery,
+    TargetResponseQuery,
     TargetValueQuery,
 )
 from sgs.strategy.content import RecommendedPolicy, StrategyBundle, StrategyPackage
@@ -62,6 +63,22 @@ def _mou_ci_cognition(context: CognitionContext, query: CognitionQuery) -> Cogni
             0.55,
             "谋刺可见但当前没有公开装备材料，保留较低的潜在威胁估计",
         )
+    if isinstance(query, TargetResponseQuery):
+        if query.actor == query.target or not context.has_visible_skill(query.actor, MOU_CI):
+            return None
+        action = query.action
+        if (
+            isinstance(action, UseCardActionView)
+            and action.user == int(query.actor)
+            and action.source_skill == str(MOU_CI)
+            and action.name == _SLASH
+        ):
+            return CognitionEstimate(
+                0.05,
+                0.9,
+                "谋刺可见且本次【杀】由谋刺转化：公开装备攻击的预期响应风险显著降低",
+            )
+        return None
     if (
         isinstance(query, TargetValueQuery)
         and query.target != query.actor
@@ -83,7 +100,7 @@ def _mou_ci_cognition(context: CognitionContext, query: CognitionQuery) -> Cogni
 
 MOU_CI_COGNITION = CognitionContribution(
     contribution_id="diy.user_design.cao_cao.mou_ci.cognition",
-    version="1",
+    version="2",
     skill_id=MOU_CI,
     evaluate=_mou_ci_cognition,
 )
@@ -111,7 +128,7 @@ class CaoCaoRecommendedPolicy(BeliefStructuredPolicy):
 
     @property
     def version(self) -> str:
-        return f"3+{super().version}"
+        return f"4+{super().version}"
 
     def _action_score(self, observation: Observation, action: ActionView) -> int:
         base = super()._action_score(observation, action)
@@ -139,13 +156,13 @@ class CaoCaoRecommendedPolicy(BeliefStructuredPolicy):
 
 SGS_STRATEGY = StrategyPackage(
     name="diy.user-design.cao-cao.strategy",
-    version="3",
+    version="4",
     cognition=(MOU_CI_COGNITION,),
     recommended_policies=(
         RecommendedPolicy(
             general_id=CaoCao.id,
             policy_id=CaoCaoRecommendedPolicy.policy_id,
-            version="3",
+            version="4",
             factory=CaoCaoRecommendedPolicy,
             bundle_factory=CaoCaoRecommendedPolicy.from_bundle,
         ),

@@ -101,6 +101,24 @@ class TargetValueQuery:
 
 
 @dataclass(frozen=True, slots=True)
+class TargetResponseQuery:
+    """Estimate a target's defensive response risk for one proposed card use.
+
+    The score is a normalized heuristic in ``[0, 1]``: higher means the target
+    is more likely or better able to answer the action. It is policy-side
+    estimation, never a legality decision. When covered, resource-aware generic
+    policies use it in place of their public hand-count response proxy.
+    """
+
+    actor: PlayerId
+    target: PlayerId
+    action: ActionView
+
+    def involved_players(self) -> tuple[PlayerId, ...]:
+        return tuple(dict.fromkeys((self.actor, self.target)))
+
+
+@dataclass(frozen=True, slots=True)
 class PlayerAssessmentQuery:
     """Estimate a heuristic public dimension for one player.
 
@@ -161,6 +179,7 @@ type CognitionQuery = (
     ActionValueQuery
     | CardValueQuery
     | TargetValueQuery
+    | TargetResponseQuery
     | PlayerAssessmentQuery
     | ResponseLikelihoodQuery
     | BehaviorSignalQuery
@@ -411,21 +430,19 @@ class CognitionEngine:
                 "a non-CognitionEstimate value for a scalar cognition query"
             )
             raise TypeError(msg)
-        if isinstance(query, ResponseLikelihoodQuery) and not (0.0 <= float(estimate.score) <= 1.0):
-            msg = (
-                f"response likelihood contribution {contribution.source} "
-                "must return a score within [0, 1]"
+        normalized_probability = isinstance(
+            query,
+            (ResponseLikelihoodQuery, TargetResponseQuery),
+        ) or (isinstance(query, PlayerAssessmentQuery) and query.dimension == "survival")
+        if normalized_probability and not (0.0 <= float(estimate.score) <= 1.0):
+            label = (
+                "response likelihood"
+                if isinstance(query, ResponseLikelihoodQuery)
+                else "target response risk"
+                if isinstance(query, TargetResponseQuery)
+                else "survival assessment"
             )
-            raise ValueError(msg)
-        if (
-            isinstance(query, PlayerAssessmentQuery)
-            and query.dimension == "survival"
-            and not 0.0 <= float(estimate.score) <= 1.0
-        ):
-            msg = (
-                f"survival assessment contribution {contribution.source} "
-                "must return a score within [0, 1]"
-            )
+            msg = f"{label} contribution {contribution.source} must return a score within [0, 1]"
             raise ValueError(msg)
         return AppliedCognitionEstimate(
             source=contribution.source,
@@ -476,9 +493,10 @@ class CognitionEngine:
         if not applied:
             return CognitionAssessment(kind, None, 0.0, ())
         coverage = sum(item.confidence for item in applied) / len(applied)
-        normalized_probability = isinstance(query, ResponseLikelihoodQuery) or (
-            isinstance(query, PlayerAssessmentQuery) and query.dimension == "survival"
-        )
+        normalized_probability = isinstance(
+            query,
+            (ResponseLikelihoodQuery, TargetResponseQuery),
+        ) or (isinstance(query, PlayerAssessmentQuery) and query.dimension == "survival")
         if normalized_probability:
             weight = sum(item.confidence for item in applied)
             if weight > 0:
@@ -561,5 +579,6 @@ __all__ = [
     "Evaluator",
     "PlayerAssessmentQuery",
     "ResponseLikelihoodQuery",
+    "TargetResponseQuery",
     "TargetValueQuery",
 ]
