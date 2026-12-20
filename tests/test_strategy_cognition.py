@@ -411,6 +411,85 @@ def test_survival_cognition_rejects_out_of_range_risk_and_weight() -> None:
         CognitiveStructuredPolicy(survival_retention_weight=101)
 
 
+def test_multiple_survival_cognitions_compose_as_weighted_probability() -> None:
+    first_skill = SkillId("test.author-survival.first")
+    second_skill = SkillId("test.author-survival.second")
+
+    def contribution(
+        contribution_id: str,
+        skill: SkillId,
+        *,
+        risk: float,
+        confidence: float,
+    ) -> CognitionContribution:
+        def evaluate(
+            context: CognitionContext,
+            query: CognitionQuery,
+        ) -> CognitionEstimate | None:
+            if (
+                isinstance(query, PlayerAssessmentQuery)
+                and query.dimension == "survival"
+                and context.has_visible_skill(query.player, skill)
+            ):
+                return CognitionEstimate(risk, confidence, contribution_id)
+            return None
+
+        return CognitionContribution(
+            contribution_id=contribution_id,
+            version="1",
+            skill_id=skill,
+            evaluate=evaluate,
+        )
+
+    observation = _observation(p1_skills=(str(first_skill), str(second_skill)))
+    request = _request(decision_id=7)
+    engine = CognitionEngine(
+        (
+            contribution("test.survival.first", first_skill, risk=1.0, confidence=0.75),
+            contribution("test.survival.second", second_skill, risk=0.8, confidence=0.25),
+        )
+    )
+    assessment = engine.assess(
+        CognitionContext(observation, request.context),
+        PlayerAssessmentQuery(P1, "survival"),
+    )
+
+    assert assessment.covered
+    score = assessment.score
+    assert score is not None
+    assert score == pytest.approx(0.95)
+    assert 0.0 <= score <= 1.0
+    assert assessment.sources == ("test.survival.first@1", "test.survival.second@1")
+
+    policy = CognitiveStructuredPolicy(
+        contributions=engine.contributions,
+        resource_model=None,
+    )
+    choice = ChoiceView(
+        "subset",
+        "选择弃置牌",
+        options=(
+            OptionView("nullify", "无懈可击", action=_select_card("无懈可击", zone="hand")),
+            OptionView("slash", "杀", action=_select_card("杀", zone="hand")),
+        ),
+        minimum=1,
+        maximum=1,
+    )
+    selected = run_policy(policy, observation, request, choice)
+    assert selected == Selection("list", items=(pick("slash"),))
+    telemetry = policy.telemetry.decisions[-1]
+    assert telemetry.sources == (
+        "test.survival.first@1",
+        "test.survival.second@1",
+    )
+    assert [
+        (item.source, item.score, item.confidence) for item in telemetry.cognition_evidence
+    ] == [
+        ("test.survival.first@1", 1.0, 0.75),
+        ("test.survival.second@1", 0.8, 0.25),
+    ]
+
+
 def test_generic_policy_uses_mou_ci_cognition_for_targets_materials_and_conversion() -> None:
     bundle = StrategyLoader().load_paths([CAO_STRATEGY_SOURCE])
     base = CognitiveStructuredPolicy()

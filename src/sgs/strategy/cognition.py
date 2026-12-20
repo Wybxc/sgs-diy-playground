@@ -372,7 +372,10 @@ class CognitionEngine:
         if not applied:
             return CognitionAssessment(kind, None, 0.0, ())
         coverage = sum(item.confidence for item in applied) / len(applied)
-        if isinstance(query, ResponseLikelihoodQuery):
+        normalized_probability = isinstance(query, ResponseLikelihoodQuery) or (
+            isinstance(query, PlayerAssessmentQuery) and query.dimension == "survival"
+        )
+        if normalized_probability:
             weight = sum(item.confidence for item in applied)
             if weight > 0:
                 score = sum(item.score * item.confidence for item in applied) / weight
