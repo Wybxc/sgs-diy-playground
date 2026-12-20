@@ -2,7 +2,7 @@
   "schema": "sgs.s0.obligation-audit-report/1",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "fb86c5516c49808448494c81395f809d6f370ba279b2f0b89884fd7167cb5733",
-  "policy_digest": "e262f397c1a5f0f7dfba885ec4b0eff40557f245b7d753ba2bfdcc617967471e",
+  "policy_digest": "52165a9d5653702ec70b5369b2b92107fccd64631875a869cc9daf02bb437799",
   "review_map_digest": "566f6bcab260f9c7812d4991d08a318d75e7c81cb9caa361a6e272d8aeea577a",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
@@ -13,26 +13,27 @@
   "summary": {
     "total": 130,
     "readiness": {
-      "blocked_source": 125,
-      "ready_for_freeze": 5
+      "blocked_source": 124,
+      "ready_for_freeze": 6
     },
     "source_status": {
       "ambiguous": 2,
-      "confirmed": 5,
+      "confirmed": 6,
       "not_reviewed": 108,
-      "partial": 15
+      "partial": 14
     },
     "production_status": {
-      "complete": 5,
+      "complete": 6,
       "missing": 65,
       "not_audited": 43,
-      "partial": 17
+      "partial": 16
     },
-    "spec_complete": 5,
-    "production_complete": 5,
-    "full_duty_evidence_entries": 5,
+    "spec_complete": 6,
+    "production_complete": 6,
+    "full_duty_evidence_entries": 6,
     "ready_for_freeze_ids": [
       "mode:eight-player:identity-visibility",
+      "mode:eight-player:initial-setup",
       "mode:eight-player:lord-health",
       "mode:eight-player:role-roster",
       "mode:eight-player:terminal-victory",
@@ -47,15 +48,15 @@
       "pass_narrow": 20
     },
     "blocker_counts": {
-      "evidence:no_full_duty_tests": 125,
-      "evidence:no_independent_oracle": 125,
+      "evidence:no_full_duty_tests": 124,
+      "evidence:no_independent_oracle": 124,
       "production:missing": 65,
       "production:not_audited": 43,
-      "production:partial": 17,
+      "production:partial": 16,
       "source:ambiguous": 2,
       "source:not_reviewed": 108,
-      "source:partial": 15,
-      "spec_incomplete": 125
+      "source:partial": 14,
+      "spec_incomplete": 124
     }
   },
   "by_kind": {
@@ -80,8 +81,8 @@
     "mode": {
       "total": 6,
       "readiness": {
-        "blocked_source": 2,
-        "ready_for_freeze": 4
+        "blocked_source": 1,
+        "ready_for_freeze": 5
       }
     },
     "modifier": {
@@ -113,11 +114,12 @@
       ],
       "total": 6,
       "readiness": {
-        "blocked_source": 2,
-        "ready_for_freeze": 4
+        "blocked_source": 1,
+        "ready_for_freeze": 5
       },
       "ready_obligations": [
         "mode:eight-player:identity-visibility",
+        "mode:eight-player:initial-setup",
         "mode:eight-player:lord-health",
         "mode:eight-player:role-roster",
         "mode:eight-player:terminal-victory"
@@ -6341,7 +6343,7 @@
           },
           "test_sources": {
             "tests/test_identity.py": "afdd3f2662e2aa7b372120258e1598d46a6dc5de20c27aad62923eb2fe4355c8",
-            "tests/test_s0_identity_freeze_evidence.py": "e14396e26c3bb3091ccd1a9cff0717645158c5455d58c0851e39babadc186a20",
+            "tests/test_s0_identity_freeze_evidence.py": "24dfed33593eb874d732667e0d9f476dab7950be797c686eaf439df4a5763ce5",
             "tests/test_s0_identity_mode_evidence.py": "7adcfc08de57ffec630efba6af9402b9b64ed36549c0385fd30313419a3f88e3"
           }
         }
@@ -6363,31 +6365,29 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "partial",
-        "locator": "bahamut-2018.3-16 sn=115 A.2（随机身份与一号位主公）、A.3（选将）、A.5（四张起始手牌）、A.6（主公先行动）",
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=115 A.2（随机身份与一号位主公）、A.5（四张起始手牌）、A.6（主公先行动）",
         "conditions": [
-          "Role cards are dealt uniformly at random; one lord takes seat 1.",
-          "Each player receives four top-deck cards after formation/shuffle of the deck.",
-          "The lord acts first and play proceeds around the table in the stated seat order."
+          "The eight identity cards (one lord, two loyalists, four rebels, one renegade) are dealt uniformly at random without replacement; after seat numbering from the lord, seat 1 is the lord and each of the 105 legal seat-to-role assignments with lord first has probability 1/105.",
+          "After the deck is formed and shuffled, each player receives four distinct cards from the top as the initial hand; 32 physical cards are conserved in hands, the remaining deck has 129 cards, and the deal order begins with the lord and continues in seat order.",
+          "The lord's turn is the first turn and subsequent turns proceed around the table in seat order."
         ],
         "exceptions": [],
         "notes": [
-          "The candidate obligation omits the general-selection step explicitly present in A.3; full mode setup cannot freeze until that scope gap is resolved.",
-          "The existing independent oracle checks the number of role chance draws but does not prove statistical uniformity across all legal role assignments."
+          "General selection in A.3 is not part of this candidate obligation's stated clauses. It remains an explicit catalog scope gap, so freezing this obligation does not complete the whole identity mode.",
+          "Uniformity is now verified over all 8!=40320 Fisher-Yates choice sequences: each of the 105 legal assignments occurs 384 times, exactly probability 1/105."
         ],
         "blockers": []
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.standard_military.identity:setup_identity_game",
-          "sgs.rules.standard_military.identity:_draw_identity_roles"
+          "sgs.rules.standard_military.identity:_draw_identity_roles",
+          "sgs.rules.identity:validate_role_assignment"
         ],
-        "remaining": [
-          "Resolve and implement the historical general-selection/lord-skill setup scope.",
-          "Provide independently derived uniformity evidence for the role deal before the full initial-setup obligation is frozen."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [
         {
@@ -6403,23 +6403,29 @@
         }
       ],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_identity_freeze_evidence.py::test_role_assignment_uniform_over_all_40320_choice_sequences_and_rejects_bias",
+          "tests/test_s0_identity_mode_evidence.py::test_production_identity_setup_matches_independent_source_constraints",
+          "tests/test_s0_identity_mode_evidence.py::test_identity_setup_counterfactual_mutations_are_rejected_by_same_oracle",
+          "tests/test_standard_military_identity_setup.py::test_setup_identity_game_deals_roles_shuffles_and_deals_four_cards",
+          "tests/test_standard_military_identity_setup.py::test_setup_identity_random_roles_and_hands_are_seed_deterministic",
+          "tests/test_standard_military_identity_setup.py::test_setup_identity_runs_game_starting_with_lord"
+        ],
+        "oracle": "Independent combinatorial oracle enumerates all 8! Fisher-Yates choice vectors through the real production role dealer and checks exact coverage and multiplicity of the 105 source-derived legal assignments (each 384 times, probability 1/105), plus independent setup facts for 4-card hands, conservation, lord-first order, and counterfactual bias/missing-assignment rejections.",
         "binding": {
           "production_sources": {
+            "src/sgs/rules/identity.py": "02a2519baba41050d14d4bca7cc9d76b6f33b1617c27ef84e731b369ce4a7591",
             "src/sgs/rules/standard_military/identity.py": "40fc01987a64b46700fd8bfa7e707690a5b9903064efa7bf73bbf5b92e3433c1"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_s0_identity_freeze_evidence.py": "24dfed33593eb874d732667e0d9f476dab7950be797c686eaf439df4a5763ce5",
+            "tests/test_s0_identity_mode_evidence.py": "7adcfc08de57ffec630efba6af9402b9b64ed36549c0385fd30313419a3f88e3",
+            "tests/test_standard_military_identity_setup.py": "0b6bfc7165526b7ba21be167d65d7e9b09da0bc157c9b1e652a6b197c11c1c7c"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:partial",
-        "spec_incomplete",
-        "production:partial",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "mode:eight-player:lord-health",
@@ -6472,7 +6478,7 @@
           },
           "test_sources": {
             "tests/test_identity.py": "afdd3f2662e2aa7b372120258e1598d46a6dc5de20c27aad62923eb2fe4355c8",
-            "tests/test_s0_identity_freeze_evidence.py": "e14396e26c3bb3091ccd1a9cff0717645158c5455d58c0851e39babadc186a20",
+            "tests/test_s0_identity_freeze_evidence.py": "24dfed33593eb874d732667e0d9f476dab7950be797c686eaf439df4a5763ce5",
             "tests/test_s0_identity_mode_evidence.py": "7adcfc08de57ffec630efba6af9402b9b64ed36549c0385fd30313419a3f88e3"
           }
         }
@@ -6533,7 +6539,7 @@
           },
           "test_sources": {
             "tests/test_identity.py": "afdd3f2662e2aa7b372120258e1598d46a6dc5de20c27aad62923eb2fe4355c8",
-            "tests/test_s0_identity_freeze_evidence.py": "e14396e26c3bb3091ccd1a9cff0717645158c5455d58c0851e39babadc186a20",
+            "tests/test_s0_identity_freeze_evidence.py": "24dfed33593eb874d732667e0d9f476dab7950be797c686eaf439df4a5763ce5",
             "tests/test_s0_identity_mode_evidence.py": "7adcfc08de57ffec630efba6af9402b9b64ed36549c0385fd30313419a3f88e3",
             "tests/test_standard_military_identity_rules.py": "bef2c2be09889960818773a6a8271105a931224ebb510eab71b3cf12aa650fb3"
           }
@@ -6685,7 +6691,7 @@
           },
           "test_sources": {
             "tests/test_identity.py": "afdd3f2662e2aa7b372120258e1598d46a6dc5de20c27aad62923eb2fe4355c8",
-            "tests/test_s0_identity_freeze_evidence.py": "e14396e26c3bb3091ccd1a9cff0717645158c5455d58c0851e39babadc186a20",
+            "tests/test_s0_identity_freeze_evidence.py": "24dfed33593eb874d732667e0d9f476dab7950be797c686eaf439df4a5763ce5",
             "tests/test_s0_identity_mode_evidence.py": "7adcfc08de57ffec630efba6af9402b9b64ed36549c0385fd30313419a3f88e3",
             "tests/test_standard_military_identity_rules.py": "bef2c2be09889960818773a6a8271105a931224ebb510eab71b3cf12aa650fb3"
           }

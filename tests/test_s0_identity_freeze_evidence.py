@@ -7,15 +7,19 @@ calling production identity contract helpers to derive expected values.
 
 from __future__ import annotations
 
+import asyncio
 from collections import Counter
 from dataclasses import dataclass, replace
+from itertools import combinations, product
 from typing import Any
 
 from sgs.contracts.ids import PlayerId
-from sgs.engine.state import ZoneKind, ZoneRef
+from sgs.engine.state import PlayerState, ZoneKind, ZoneRef
 from sgs.rules.identity import Role, victory
 from sgs.rules.standard_military.identity import (
+    IDENTITY_ROLE_STREAM,
     IDENTITY_SETUP_EVENT,
+    _draw_identity_roles,
     setup_identity_game,
 )
 from sgs.rules.standard_military.observation import build_production_observation
@@ -244,3 +248,113 @@ def test_identity_obligation_oracle_rejects_counterfactual_mutations() -> None:
     alive = frozenset({2, 3})
     assert _terminal_violations(roles, alive, ("rebels", (4, 5, 6, 7))) == set()
     assert "T1_TERMINAL_TRUTH_TABLE" in _terminal_violations(roles, alive, ("lord_side", (1, 2, 3)))
+
+
+def _independent_role_assignment_distribution() -> dict[tuple[str, ...], int]:
+    """All legal seat-ordered role assignments and exact uniform multiplicity."""
+
+    non_lord = list(range(1, 8))
+    total_choice_sequences = 1
+    for count in range(8, 1, -1):
+        total_choice_sequences *= count
+    outcomes: set[tuple[str, ...]] = set()
+    for loyalists in combinations(non_lord, 2):
+        loyalist_set = set(loyalists)
+        remaining = [seat for seat in non_lord if seat not in loyalist_set]
+        for renegade in remaining:
+            rebels = frozenset(remaining) - {renegade}
+            seats = ["lord", *("rebel" for _ in range(7))]
+            for seat in loyalist_set:
+                seats[seat] = "loyalist"
+            seats[renegade] = "renegade"
+            for seat in rebels:
+                seats[seat] = "rebel"
+            outcomes.add(tuple(seats))
+    assert len(outcomes) == 105
+    assert total_choice_sequences % len(outcomes) == 0
+    multiplicity = total_choice_sequences // len(outcomes)
+    return {outcome: multiplicity for outcome in sorted(outcomes)}
+
+
+@dataclass(frozen=True, slots=True)
+class RoleDealObservation:
+    total_sequences: int
+    counts: tuple[tuple[tuple[str, ...], int], ...]
+
+
+def _role_deal_violations(observation: RoleDealObservation) -> set[str]:
+    expected = _independent_role_assignment_distribution()
+    actual = dict(observation.counts)
+    violations: set[str] = set()
+    if observation.total_sequences != sum(actual.values()):
+        violations.add("D1_CHOICE_SEQUENCE_TOTAL")
+    if any(assignment[0] != "lord" for assignment in actual):
+        violations.add("D2_LORD_SEAT")
+    if any(Counter(assignment) != Counter(EXPECTED_ROLE_MULTISET) for assignment in actual):
+        violations.add("D3_ROLE_MULTISET")
+    if set(actual) != set(expected):
+        violations.add("D4_LEGAL_ASSIGNMENT_COVERAGE")
+    if any(actual.get(assignment) != multiplicity for assignment, multiplicity in expected.items()):
+        violations.add("D5_UNIFORM_MULTIPLICITY")
+    return violations
+
+
+class _ScriptedRoleChance:
+    """Supply one complete Fisher-Yates choice vector while checking request shape."""
+
+    def __init__(self, choices: tuple[int, ...]) -> None:
+        self._choices = iter(choices)
+        self._expected_upper = 7
+
+    async def random_int(self, stream: str, lower: int, upper: int, purpose: str) -> int:
+        assert stream == IDENTITY_ROLE_STREAM
+        assert lower == 0 and upper == self._expected_upper
+        assert purpose
+        self._expected_upper -= 1
+        return next(self._choices)
+
+
+async def _enumerate_production_role_deals() -> RoleDealObservation:
+    players = tuple(
+        PlayerState(PlayerId(seat), f"seat-{seat}", seat, health=4, max_health=4)
+        for seat in range(1, 9)
+    )
+    counts: Counter[tuple[str, ...]] = Counter()
+    total = 0
+    for choices in product(*(range(index + 1) for index in range(7, 0, -1))):
+        runtime: Any = _ScriptedRoleChance(choices)
+        roles = await _draw_identity_roles(runtime, players)
+        counts[tuple(roles[player.id].value for player in players)] += 1
+        total += 1
+    return RoleDealObservation(total, tuple(sorted(counts.items())))
+
+
+def test_role_assignment_uniform_over_all_40320_choice_sequences_and_rejects_bias() -> None:
+    observation = asyncio.run(_enumerate_production_role_deals())
+    assert _role_deal_violations(observation) == set()
+    assert observation.total_sequences == 40320
+    assert len(observation.counts) == 105
+    assert {count for _assignment, count in observation.counts} == {384}
+
+    counts = dict(observation.counts)
+    first, second = list(counts)[:2]
+    biased = dict(counts)
+    biased[first] += 1
+    biased[second] -= 1
+    assert "D5_UNIFORM_MULTIPLICITY" in _role_deal_violations(
+        RoleDealObservation(observation.total_sequences, tuple(sorted(biased.items())))
+    )
+    bad_lord = tuple(
+        ((("rebel", *assignment[1:]), count) if assignment[0] == "lord" else (assignment, count))
+        for assignment, count in observation.counts
+    )
+    assert {"D2_LORD_SEAT", "D4_LEGAL_ASSIGNMENT_COVERAGE"} <= _role_deal_violations(
+        RoleDealObservation(observation.total_sequences, bad_lord)
+    )
+    truncated = RoleDealObservation(
+        observation.total_sequences - 1,
+        observation.counts[:-1],
+    )
+    assert {"D4_LEGAL_ASSIGNMENT_COVERAGE", "D5_UNIFORM_MULTIPLICITY"} <= _role_deal_violations(
+        truncated
+    )

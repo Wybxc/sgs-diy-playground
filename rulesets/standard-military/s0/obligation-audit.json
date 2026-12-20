@@ -279,33 +279,38 @@
     },
     "mode:eight-player:initial-setup": {
       "baseline": {
-        "status": "partial",
-        "locator": "bahamut-2018.3-16 sn=115 A.2（随机身份与一号位主公）、A.3（选将）、A.5（四张起始手牌）、A.6（主公先行动）",
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=115 A.2（随机身份与一号位主公）、A.5（四张起始手牌）、A.6（主公先行动）",
         "conditions": [
-          "Role cards are dealt uniformly at random; one lord takes seat 1.",
-          "Each player receives four top-deck cards after formation/shuffle of the deck.",
-          "The lord acts first and play proceeds around the table in the stated seat order."
+          "The eight identity cards (one lord, two loyalists, four rebels, one renegade) are dealt uniformly at random without replacement; after seat numbering from the lord, seat 1 is the lord and each of the 105 legal seat-to-role assignments with lord first has probability 1/105.",
+          "After the deck is formed and shuffled, each player receives four distinct cards from the top as the initial hand; 32 physical cards are conserved in hands, the remaining deck has 129 cards, and the deal order begins with the lord and continues in seat order.",
+          "The lord's turn is the first turn and subsequent turns proceed around the table in seat order."
         ],
         "exceptions": [],
         "notes": [
-          "The candidate obligation omits the general-selection step explicitly present in A.3; full mode setup cannot freeze until that scope gap is resolved.",
-          "The existing independent oracle checks the number of role chance draws but does not prove statistical uniformity across all legal role assignments."
+          "General selection in A.3 is not part of this candidate obligation's stated clauses. It remains an explicit catalog scope gap, so freezing this obligation does not complete the whole identity mode.",
+          "Uniformity is now verified over all 8!=40320 Fisher-Yates choice sequences: each of the 105 legal assignments occurs 384 times, exactly probability 1/105."
         ]
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.standard_military.identity:setup_identity_game",
-          "sgs.rules.standard_military.identity:_draw_identity_roles"
+          "sgs.rules.standard_military.identity:_draw_identity_roles",
+          "sgs.rules.identity:validate_role_assignment"
         ],
-        "remaining": [
-          "Resolve and implement the historical general-selection/lord-skill setup scope.",
-          "Provide independently derived uniformity evidence for the role deal before the full initial-setup obligation is frozen."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_identity_freeze_evidence.py::test_role_assignment_uniform_over_all_40320_choice_sequences_and_rejects_bias",
+        "tests/test_s0_identity_mode_evidence.py::test_production_identity_setup_matches_independent_source_constraints",
+        "tests/test_s0_identity_mode_evidence.py::test_identity_setup_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_standard_military_identity_setup.py::test_setup_identity_game_deals_roles_shuffles_and_deals_four_cards",
+        "tests/test_standard_military_identity_setup.py::test_setup_identity_random_roles_and_hands_are_seed_deterministic",
+        "tests/test_standard_military_identity_setup.py::test_setup_identity_runs_game_starting_with_lord"
+      ],
+      "oracle": "Independent combinatorial oracle enumerates all 8! Fisher-Yates choice vectors through the real production role dealer and checks exact coverage and multiplicity of the 105 source-derived legal assignments (each 384 times, probability 1/105), plus independent setup facts for 4-card hands, conservation, lord-first order, and counterfactual bias/missing-assignment rejections."
     },
     "mode:eight-player:lord-health": {
       "baseline": {

@@ -21,6 +21,7 @@ from sgs.experiment.obligation_audit import (
 ROOT = Path(__file__).resolve().parents[1]
 S0 = ROOT / "rulesets" / "standard-military" / "s0"
 READY_IDS = {
+    "mode:eight-player:initial-setup",
     "mode:eight-player:identity-visibility",
     "mode:eight-player:lord-health",
     "mode:eight-player:role-roster",

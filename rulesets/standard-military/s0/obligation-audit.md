@@ -10,18 +10,18 @@
 
 ## Readiness by obligation
 
-- Total `130`; source status `{'ambiguous': 2, 'confirmed': 5, 'not_reviewed': 108, 'partial': 15}`; production status `{'complete': 5, 'missing': 65, 'not_audited': 43, 'partial': 17}`.
-- Spec complete `5`; production complete `5`; full-duty evidence entries `5`.
-- Readiness counts: `blocked_source=125`, `ready_for_freeze=5`.
-- Ready-for-freeze IDs: `mode:eight-player:identity-visibility, mode:eight-player:lord-health, mode:eight-player:role-roster, mode:eight-player:terminal-victory, timing:draw-and-deck-recycle`.
+- Total `130`; source status `{'ambiguous': 2, 'confirmed': 6, 'not_reviewed': 108, 'partial': 14}`; production status `{'complete': 6, 'missing': 65, 'not_audited': 43, 'partial': 16}`.
+- Spec complete `6`; production complete `6`; full-duty evidence entries `6`.
+- Readiness counts: `blocked_source=124`, `ready_for_freeze=6`.
+- Ready-for-freeze IDs: `mode:eight-player:identity-visibility, mode:eight-player:initial-setup, mode:eight-player:lord-health, mode:eight-player:role-roster, mode:eight-player:terminal-victory, timing:draw-and-deck-recycle`.
 - Candidate review map: `62` reviews `deviation_open=2`, `evidence_insufficient=3`, `fixed_deviation=36`, `implementation_missing=1`, `pass_narrow=20`; candidate reviews never promote a partially audited obligation by themselves.
-- Cross-obligation blockers: `evidence:no_full_duty_tests=125`, `evidence:no_independent_oracle=125`, `production:missing=65`, `production:not_audited=43`, `production:partial=17`, `source:ambiguous=2`, `source:not_reviewed=108`, `source:partial=15`, `spec_incomplete=125`.
+- Cross-obligation blockers: `evidence:no_full_duty_tests=124`, `evidence:no_independent_oracle=124`, `production:missing=65`, `production:not_audited=43`, `production:partial=16`, `source:ambiguous=2`, `source:not_reviewed=108`, `source:partial=14`, `spec_incomplete=124`.
 
 ## Groups
 
 | Group | Total | Readiness | Ready IDs | Candidate reviews |
 | --- | ---: | --- | --- | ---: |
-| `identity-mode` | 6 | blocked_source=2, ready_for_freeze=4 | mode:eight-player:identity-visibility, mode:eight-player:lord-health, mode:eight-player:role-roster, mode:eight-player:terminal-victory | 3 |
+| `identity-mode` | 6 | blocked_source=1, ready_for_freeze=5 | mode:eight-player:identity-visibility, mode:eight-player:initial-setup, mode:eight-player:lord-health, mode:eight-player:role-roster, mode:eight-player:terminal-victory | 3 |
 | `cards-basic-and-tricks` | 21 | blocked_source=21 | — | 6 |
 | `cards-equipment` | 22 | blocked_source=22 | — | 5 |
 | `reference-generals` | 25 | blocked_source=25 | — | 0 |
@@ -35,6 +35,7 @@
 | Obligation | Source locator | Production paths | Full-duty tests |
 | --- | --- | --- | --- |
 | `mode:eight-player:role-roster` | bahamut-2018.3-16 sn=115 A.2（八人身份牌数量表、随机发放身份与座次） | `sgs.rules.identity:validate_role_assignment`<br>`sgs.rules.standard_military.identity:assign_identity_roles`<br>`sgs.rules.standard_military.identity:setup_identity_game` | `tests/test_s0_identity_freeze_evidence.py::test_role_roster_and_lord_health_follow_confirmed_identity_source`<br>`tests/test_s0_identity_mode_evidence.py::test_production_identity_setup_matches_independent_source_constraints`<br>`tests/test_s0_identity_mode_evidence.py::test_identity_setup_counterfactual_mutations_are_rejected_by_same_oracle`<br>`tests/test_identity.py::test_role_assignment_requires_exact_multiset_and_finds_unique_lord` |
+| `mode:eight-player:initial-setup` | bahamut-2018.3-16 sn=115 A.2（随机身份与一号位主公）、A.5（四张起始手牌）、A.6（主公先行动） | `sgs.rules.standard_military.identity:setup_identity_game`<br>`sgs.rules.standard_military.identity:_draw_identity_roles`<br>`sgs.rules.identity:validate_role_assignment` | `tests/test_s0_identity_freeze_evidence.py::test_role_assignment_uniform_over_all_40320_choice_sequences_and_rejects_bias`<br>`tests/test_s0_identity_mode_evidence.py::test_production_identity_setup_matches_independent_source_constraints`<br>`tests/test_s0_identity_mode_evidence.py::test_identity_setup_counterfactual_mutations_are_rejected_by_same_oracle`<br>`tests/test_standard_military_identity_setup.py::test_setup_identity_game_deals_roles_shuffles_and_deals_four_cards`<br>`tests/test_standard_military_identity_setup.py::test_setup_identity_random_roles_and_hands_are_seed_deterministic`<br>`tests/test_standard_military_identity_setup.py::test_setup_identity_runs_game_starting_with_lord` |
 | `mode:eight-player:lord-health` | bahamut-2018.3-16 sn=115 A.4（玩家数大于4时主公体力牌为武将体力+1） | `sgs.rules.identity:lord_max_health`<br>`sgs.rules.standard_military.identity:assign_identity_roles`<br>`sgs.rules.standard_military.identity:setup_identity_game` | `tests/test_s0_identity_freeze_evidence.py::test_role_roster_and_lord_health_follow_confirmed_identity_source`<br>`tests/test_s0_identity_mode_evidence.py::test_production_identity_setup_matches_independent_source_constraints`<br>`tests/test_identity.py::test_eight_player_lord_adds_one_maximum_health` |
 | `mode:eight-player:identity-visibility` | bahamut-2018.3-16 sn=115 A.2（主公明置、其余身份扣置）；sn=118 O(1)（确认身份前翻明身份牌） | `sgs.rules.identity:revealed_roles`<br>`sgs.rules.standard_military.identity:setup_identity_game`<br>`sgs.rules.standard_military.identity:confirm_identity_death`<br>`sgs.rules.standard_military.observation:build_production_observation` | `tests/test_s0_identity_freeze_evidence.py::test_identity_visibility_projection_follows_confirmed_identity_source`<br>`tests/test_s0_identity_mode_evidence.py::test_production_identity_setup_matches_independent_source_constraints`<br>`tests/test_standard_military_identity_rules.py::test_production_observation_hides_living_roles_and_reveals_lord_and_dead`<br>`tests/test_identity.py::test_only_lord_and_dead_players_are_in_the_public_identity_projection` |
 | `mode:eight-player:terminal-victory` | bahamut-2018.3-16 sn=115 A.1（身份模式游戏结束条件与获胜角色）；sn=118 O(1)（确认身份后若满足结束条件立即终止一切结算与流程） | `sgs.rules.identity:victory`<br>`sgs.rules.standard_military.identity:confirm_identity_death`<br>`sgs.rules.standard_military.loop:run_game` | `tests/test_s0_identity_freeze_evidence.py::test_terminal_victory_truth_table_matches_confirmed_source_all_subsets`<br>`tests/test_s0_identity_mode_evidence.py::test_production_identity_death_cases_match_independent_source_constraints`<br>`tests/test_standard_military_identity_rules.py::test_lord_killing_last_threat_ends_before_reward_or_leave_cleanup`<br>`tests/test_identity.py::test_all_256_alive_subsets_obey_the_terminal_partition` |
@@ -44,7 +45,7 @@
 
 | Group | Blocked counts | Blockers or scope notes |
 | --- | --- | --- |
-| `identity-mode` | blocked_source=2 | evidence:no_full_duty_tests=2, evidence:no_independent_oracle=2, production:partial=2, source:ambiguous=1, source:partial=1, spec_incomplete=2 |
+| `identity-mode` | blocked_source=1 | evidence:no_full_duty_tests=1, evidence:no_independent_oracle=1, production:partial=1, source:ambiguous=1, spec_incomplete=1 |
 | `cards-basic-and-tricks` | blocked_source=21 | evidence:no_full_duty_tests=21, evidence:no_independent_oracle=21, production:not_audited=21, source:not_reviewed=21, spec_incomplete=21 |
 | `cards-equipment` | blocked_source=22 | evidence:no_full_duty_tests=22, evidence:no_independent_oracle=22, production:not_audited=22, source:not_reviewed=22, spec_incomplete=22 |
 | `reference-generals` | blocked_source=25 | evidence:no_full_duty_tests=25, evidence:no_independent_oracle=25, production:missing=25, source:not_reviewed=25, spec_incomplete=25 |
@@ -68,7 +69,7 @@
 ## Machine-checked bindings
 
 - Catalog digest `fb86c5516c49808448494c81395f809d6f370ba279b2f0b89884fd7167cb5733`.
-- Audit policy digest `e262f397c1a5f0f7dfba885ec4b0eff40557f245b7d753ba2bfdcc617967471e`.
+- Audit policy digest `52165a9d5653702ec70b5369b2b92107fccd64631875a869cc9daf02bb437799`.
 - Review-map digest `566f6bcab260f9c7812d4991d08a318d75e7c81cb9caa361a6e272d8aeea577a`.
 - `sgs-rules-audit --check` verifies every catalog obligation expands once, group dependencies are acyclic, overrides are known, production symbols and test nodes exist, full-duty evidence includes an independent oracle, and all referenced review-map links resolve.
 - Each entry records SHA-256 digests of its referenced production and full-duty test source files. A semantic code or test change therefore makes the checked-in report stale until it is explicitly regenerated and reviewed.
