@@ -154,6 +154,7 @@ class GameRuntime:
         # top of the invocation stack.
         self._invocation_decisions: dict[InvocationId, Literal["committed", "declined"]] = {}
         self._invocation_meta: dict[InvocationId, tuple[InvocationId | None, EventId | None]] = {}
+        self._phase_marker = 0
 
     # -- identifiers and recording --------------------------------------
 
@@ -347,14 +348,15 @@ class GameRuntime:
         owner: PlayerId,
         instance: int,
         counter: str | None = None,
-        counter_scope: Literal["turn", "game"] = "turn",
+        counter_scope: Literal["turn", "phase", "game"] = "turn",
     ) -> AsyncGenerator[InvocationScope]:
         """Enter the handler only after pre-commit parameters were accepted.
 
         With ``counter`` the declared usage limit is consumed before the commit
-        record is emitted, using ``counter_scope`` to decide whether turns may
-        expire it. The subsequent ``started/completed/failed`` records share
-        this invocation id. A failed handler does not refund the limit.
+        record is emitted, using ``counter_scope`` to decide whether new turns
+        or phases may expire it. The subsequent
+        ``started/completed/failed`` records share this invocation id. A failed
+        handler does not refund the limit.
         """
 
         self.require_mutation("committed_invocation")
@@ -453,7 +455,7 @@ class GameRuntime:
         instance: int,
         counter: str,
         *,
-        scope: Literal["turn", "game"] = "turn",
+        scope: Literal["turn", "phase", "game"] = "turn",
         invocation_id: InvocationId | None,
     ) -> None:
         """Charge a framework usage counter and remember its expiry scope."""
@@ -464,7 +466,12 @@ class GameRuntime:
             raise ValueError(msg)
         before = self.state.snapshot()
         self.state.counters[key] = 1
-        marker = self.state.turn_number if scope == "turn" else 0
+        if scope == "turn":
+            marker = self.state.turn_number
+        elif scope == "phase":
+            marker = self._phase_marker
+        else:
+            marker = 0
         self.state.usage_scopes[key] = (scope, marker)
         changes = diff_snapshots(before, self.state.snapshot())
         if changes:
@@ -477,14 +484,16 @@ class GameRuntime:
                 )
             )
 
-    def _expire_turn_usages(self) -> None:
-        """Clear framework counters from earlier turns, whoever owned them."""
+    def _expire_usages(self) -> None:
+        """Clear framework counters from earlier turns/phases, for every owner."""
 
-        current = self.state.turn_number
+        current_turn = self.state.turn_number
+        current_phase = self._phase_marker
         expired = [
             key
             for key, (scope, marker) in self.state.usage_scopes.items()
-            if scope == "turn" and marker != current
+            if (scope == "turn" and marker != current_turn)
+            or (scope == "phase" and marker != current_phase)
         ]
         for owner, instance, name in expired:
             self.set_counter(owner, instance, name, 0)
@@ -498,7 +507,7 @@ class GameRuntime:
         instance: int,
         status: Literal["committed", "declined"],
         counter: str | None = None,
-        counter_scope: Literal["turn", "game"] = "turn",
+        counter_scope: Literal["turn", "phase", "game"] = "turn",
     ) -> None:
         """Record an author's explicit in-handler decision on its own invocation.
 
@@ -550,7 +559,7 @@ class GameRuntime:
         instance: int,
         status: Literal["committed", "declined"],
         counter: str | None = None,
-        counter_scope: Literal["turn", "game"] = "turn",
+        counter_scope: Literal["turn", "phase", "game"] = "turn",
     ) -> RecordInvocationDecisionEffect:
         return RecordInvocationDecisionEffect(
             invocation_id,
@@ -580,7 +589,7 @@ class GameRuntime:
         owner: PlayerId,
         instance: int,
         counter: str | None,
-        counter_scope: Literal["turn", "game"],
+        counter_scope: Literal["turn", "phase", "game"],
         run_handler: Callable[[Any], Awaitable[None]],
     ) -> RunCommittedInvocationEffect:
         return RunCommittedInvocationEffect(
@@ -981,16 +990,18 @@ class GameRuntime:
         return cards
 
     def set_phase_context(self, turn_number: int, player: PlayerId, phase: str) -> None:
-        """Publish scheduler turn/phase and expire prior-turn framework usages.
+        """Publish scheduler turn/phase and expire prior-scope framework usages.
 
         A turn id is a distinct turn instance. Starting one clears the declared
         turn-scoped counters of every player, not only the incoming actor: a
-        trigger may have been committed during somebody else's turn. Expiry is
-        recorded as state changes and is independent of the fixture's helper.
+        trigger may have been committed during somebody else's turn. Each
+        entered phase is likewise a distinct phase instance, so phase-scoped
+        charges expire even when a repeated phase keeps the same turn id.
+        Expiry is recorded as state changes and is independent of the fixture's
+        helper.
         """
 
         self.require_mutation("set_phase_context")
-        new_turn = turn_number != self.state.turn_number
 
         def apply() -> None:
             self.state.turn_number = turn_number
@@ -998,8 +1009,8 @@ class GameRuntime:
             self.state.current_phase = phase
 
         self._mutate(f"enter phase {phase}", apply)
-        if new_turn:
-            self._expire_turn_usages()
+        self._phase_marker += 1
+        self._expire_usages()
 
     def set_phase_context_effect(
         self, turn_number: int, player: PlayerId, phase: str

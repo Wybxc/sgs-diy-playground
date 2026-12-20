@@ -342,7 +342,9 @@ def test_trigger_activation_and_limit_declarations_are_typed(invalid: Any) -> No
             DAMAGE_AFTER,
             activation=invalid,
         )
-    with pytest.raises(ContentError, match="limit must be an OncePerTurn or OncePerGame"):
+    with pytest.raises(
+        ContentError, match="limit must be OncePerTurn, OncePerPhase, or OncePerGame"
+    ):
         trigger(
             SkillId("test.mandatory_triggers.bad_limit"),
             "bad limit",

@@ -129,7 +129,7 @@ def test_qingnang_discards_selected_card_and_recovers_chosen_wounded_player() ->
     assert state.hand(P1) == (slash,)
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (peach,)
     assert (state.players[P1].health, state.players[P2].health) == (3, 3)
-    assert runtime.counter(P1, offer.instance, "used_this_turn") == 1
+    assert runtime.counter(P1, offer.instance, "used_this_phase") == 1
     assert _qingnang_offers(rules, P1) == []
 
     decisions = [record for record in recorder.records if isinstance(record, DecisionRecord)]
@@ -167,6 +167,39 @@ def test_qingnang_discards_selected_card_and_recovers_chosen_wounded_player() ->
 
     enter_play(runtime, P1, 2)
     assert len(_qingnang_offers(rules, P1)) == 1
+
+
+def test_qingnang_resets_in_a_new_same_turn_play_phase_but_not_while_dying() -> None:
+    def chooser(_observation: Observation, request: DecisionRequest, view: ChoiceView) -> Selection:
+        if view.kind == "subset":
+            return Selection("list", items=(pick(view.options[0].handle),))
+        return pick(view.options[0].handle)
+
+    book = _book(HuaTuo)
+    runtime, rules, _recorder, _ids = _runtime(
+        {1: (SLASH, PEACH), 2: ()},
+        seats=(1, 2),
+        policies={P1: ScriptedPolicy(chooser)},
+        triggers=book,
+    )
+    state = runtime.state
+    _grant(state, P1, QINGNANG)
+    state.players[P2].health = 3
+    enter_play(runtime, P1, 1)
+    [offer] = _qingnang_offers(rules, P1)
+    drive(runtime, execute_play_action(rules, P1, offer))
+    assert runtime.counter(P1, offer.instance, "used_this_phase") == 1
+    assert _qingnang_offers(rules, P1) == []
+
+    runtime.set_phase_context(1, P1, "end")
+    runtime.set_phase_context(1, P1, "play")
+    assert runtime.counter(P1, offer.instance, "used_this_phase") == 0
+    state.players[P2].health = 3
+    [again] = _qingnang_offers(rules, P1)
+    assert again.instance == offer.instance
+
+    state.players[P1].health = 0
+    assert book.active_requests(runtime, state, P1) == ()
 
 
 def test_qingnang_single_wounded_target_executes_without_a_target_decision() -> None:

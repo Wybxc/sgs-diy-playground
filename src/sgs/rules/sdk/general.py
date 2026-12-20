@@ -57,6 +57,7 @@ from sgs.rules.domain.skill import ReadOnlySkillContext, SkillContext
 from .content import ContentError
 from .types import (
     ONCE_PER_GAME_COUNTER,
+    ONCE_PER_PHASE_COUNTER,
     ONCE_PER_TURN_COUNTER,
     ActiveRequest,
     ActiveSpec,
@@ -64,6 +65,7 @@ from .types import (
     GeneralDef,
     ModifierSpec,
     OncePerGame,
+    OncePerPhase,
     OncePerTurn,
     ResponseRuleProvider,
     ResponseRuleSpec,
@@ -94,7 +96,7 @@ class _Capability:
     offer: str = ""
     when: Callable[[BoundPlayer], bool] | None = None
     parameters: SelectOwnCards | SelectionSpec[Any] | None = None
-    limit: OncePerTurn | OncePerGame | None = None
+    limit: OncePerTurn | OncePerPhase | OncePerGame | None = None
     activation: TriggerActivation = TriggerActivation.OPTIONAL
     layer: int = 0
     response_op: ResponseRuleOp | None = None
@@ -147,7 +149,7 @@ def _trigger_capability(
     timing: str | EventPattern[Any],
     *,
     priority: int,
-    limit: OncePerTurn | OncePerGame | None,
+    limit: OncePerTurn | OncePerPhase | OncePerGame | None,
     activation: TriggerActivation,
 ) -> _Capability:
     if isinstance(timing, EventPattern):
@@ -159,8 +161,8 @@ def _trigger_capability(
     if isinstance(priority, bool) or not isinstance(priority, int):
         msg = f"trigger {name}: priority must be an integer"
         raise ContentError(msg)
-    if limit is not None and not isinstance(limit, (OncePerTurn, OncePerGame)):
-        msg = f"trigger {name}: limit must be an OncePerTurn or OncePerGame declaration"
+    if limit is not None and not isinstance(limit, (OncePerTurn, OncePerPhase, OncePerGame)):
+        msg = f"trigger {name}: limit must be OncePerTurn, OncePerPhase, or OncePerGame"
         raise ContentError(msg)
     if not isinstance(activation, TriggerActivation):
         msg = f"trigger {name}: activation must be a TriggerActivation declaration"
@@ -183,7 +185,7 @@ def trigger(
     timing: str | EventPattern[Any],
     *,
     priority: int = 0,
-    limit: OncePerTurn | OncePerGame | None = None,
+    limit: OncePerTurn | OncePerPhase | OncePerGame | None = None,
     activation: TriggerActivation = TriggerActivation.OPTIONAL,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Shorthand for a single-capability skill: mark an async trigger handler.
@@ -195,12 +197,12 @@ def trigger(
     immutable typed event; the handler still receives a full invocation binding
     only after eligibility succeeds.
 
-    With ``limit=OncePerTurn()`` or ``limit=OncePerGame()`` a consumed commit
-    counter suppresses later opportunities for that grant (until the turn loop
-    resets a turn counter, or for the rest of the game for a game counter). The
-    handler must declare an accepted invocation through ``invoke`` or
-    ``commit_skill`` for the counter to be charged; declines and plain confirm
-    do not charge.
+    With ``limit=OncePerTurn()``, ``limit=OncePerPhase()`` or
+    ``limit=OncePerGame()`` a consumed commit counter suppresses later
+    opportunities for that grant until its declared turn, phase or game scope
+    expires. The handler must declare an accepted invocation through ``invoke``
+    or ``commit_skill`` for the counter to be charged; declines and plain
+    confirm do not charge.
 
     ``activation=TriggerActivation.MANDATORY`` commits the invocation before
     the handler body runs, without asking whether to activate. The handler may
@@ -274,7 +276,7 @@ def _active_capability(
     offer: str,
     when: Callable[[BoundPlayer], bool],
     parameters: SelectOwnCards | SelectionSpec[Any] | None,
-    limit: OncePerTurn | OncePerGame | None,
+    limit: OncePerTurn | OncePerPhase | OncePerGame | None,
 ) -> _Capability:
     label = _text(offer, "active offer label")
     if not callable(when):
@@ -283,8 +285,8 @@ def _active_capability(
     if parameters is not None and not isinstance(parameters, (SelectOwnCards, SelectionSpec)):
         msg = f"active {name}: parameters must be a SelectOwnCards or SelectionSpec declaration"
         raise ContentError(msg)
-    if limit is not None and not isinstance(limit, (OncePerTurn, OncePerGame)):
-        msg = f"active {name}: limit must be an OncePerTurn or OncePerGame declaration"
+    if limit is not None and not isinstance(limit, (OncePerTurn, OncePerPhase, OncePerGame)):
+        msg = f"active {name}: limit must be OncePerTurn, OncePerPhase, or OncePerGame"
         raise ContentError(msg)
     return _Capability(
         "active", stable_id, name, offer=label, when=when, parameters=parameters, limit=limit
@@ -298,7 +300,7 @@ def active(
     offer: str,
     when: Callable[[BoundPlayer], bool],
     parameters: SelectOwnCards | SelectionSpec[Any] | None = None,
-    limit: OncePerTurn | OncePerGame | None = None,
+    limit: OncePerTurn | OncePerPhase | OncePerGame | None = None,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Shorthand for a single active capability with an explicit commit point.
 
@@ -475,7 +477,7 @@ class Skill:
         timing: str | EventPattern[Any],
         *,
         priority: int = 0,
-        limit: OncePerTurn | OncePerGame | None = None,
+        limit: OncePerTurn | OncePerPhase | OncePerGame | None = None,
         activation: TriggerActivation = TriggerActivation.OPTIONAL,
     ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
         capability = _trigger_capability(
@@ -536,7 +538,7 @@ class Skill:
         offer: str,
         when: Callable[[BoundPlayer], bool],
         parameters: SelectOwnCards | SelectionSpec[Any] | None = None,
-        limit: OncePerTurn | OncePerGame | None = None,
+        limit: OncePerTurn | OncePerPhase | OncePerGame | None = None,
     ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
         capability = _active_capability(
             None,
@@ -673,10 +675,12 @@ def _bound_self(raw: Callable[..., Any], fail: Callable[[str], ContentError]) ->
 
 
 def _usage_limit(
-    limit: OncePerTurn | OncePerGame | None,
-) -> tuple[str | None, Literal["turn", "game"]]:
+    limit: OncePerTurn | OncePerPhase | OncePerGame | None,
+) -> tuple[str | None, Literal["turn", "phase", "game"]]:
     if isinstance(limit, OncePerTurn):
         return ONCE_PER_TURN_COUNTER, "turn"
+    if isinstance(limit, OncePerPhase):
+        return ONCE_PER_PHASE_COUNTER, "phase"
     if isinstance(limit, OncePerGame):
         return ONCE_PER_GAME_COUNTER, "game"
     return None, "turn"
@@ -685,7 +689,7 @@ def _usage_limit(
 def _trigger_handler(
     raw: Callable[..., Any],
     skill: SkillId,
-    limit: OncePerTurn | OncePerGame | None = None,
+    limit: OncePerTurn | OncePerPhase | OncePerGame | None = None,
     activation: TriggerActivation = TriggerActivation.OPTIONAL,
 ) -> TriggerHandler:
     usage_counter, usage_scope = _usage_limit(limit)
@@ -864,14 +868,18 @@ def _active_spec(
     offer: str,
     when: Callable[[BoundPlayer], bool],
     parameters: SelectOwnCards | SelectionSpec[Any] | None,
-    limit: OncePerTurn | OncePerGame | None,
+    limit: OncePerTurn | OncePerPhase | OncePerGame | None,
 ) -> ActiveSpec:
     key = str(getattr(raw, "__name__", "activate"))
     counter, counter_scope = _usage_limit(limit)
 
     def available(runtime: Any, player: PlayerId, instance: int) -> bool:
         binding = ReadOnlySkillContext(runtime.state, owner=player, skill=skill, instance=instance)
-        if not binding.open or not runtime.state.players[player].alive:
+        if (
+            not binding.open
+            or not runtime.state.players[player].alive
+            or runtime.state.players[player].health <= 0
+        ):
             return False
         if counter is not None and runtime.counter(player, instance, counter) != 0:
             return False

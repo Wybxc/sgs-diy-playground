@@ -225,7 +225,7 @@ class RecordInvocationDecisionEffect(Effect[None]):
     instance: int
     status: Literal["committed", "declined"]
     counter: str | None
-    counter_scope: Literal["turn", "game"] = "turn"
+    counter_scope: Literal["turn", "phase", "game"] = "turn"
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
@@ -247,7 +247,7 @@ class RunCommittedInvocationEffect(Effect[None]):
     owner: PlayerId
     instance: int
     counter: str | None
-    counter_scope: Literal["turn", "game"]
+    counter_scope: Literal["turn", "phase", "game"]
     run_handler: Callable[[Any], Awaitable[None]]
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 

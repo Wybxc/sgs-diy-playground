@@ -14,6 +14,7 @@ from sgs.rules.domain.patterns import EventPattern
 from sgs.rules.domain.responsequery import ResponseQuery, ResponseRuleOp
 
 ONCE_PER_TURN_COUNTER = "used_this_turn"
+ONCE_PER_PHASE_COUNTER = "used_this_phase"
 ONCE_PER_GAME_COUNTER = "used_this_game"
 
 
@@ -117,6 +118,16 @@ class OncePerGame:
     """
 
 
+@dataclass(frozen=True, slots=True)
+class OncePerPhase:
+    """Declare at most one committed use per concrete phase instance.
+
+    Entering any new turn or phase expires these charges. A repeated play phase
+    in the same turn, such as a framework-inserted extra play phase, therefore
+    grants a fresh use while an earlier phase's charge cannot leak into it.
+    """
+
+
 class TriggerActivation(StrEnum):
     """How a trigger capability obtains activation before its handler runs."""
 
@@ -134,7 +145,7 @@ class TriggerSpec:
     # Optional per-grant turn counter checked before opportunity/charged on commit.
     counter: str | None = None
     # Optional counter expiry scope; game-scoped counters survive every turn.
-    counter_scope: Literal["turn", "game"] = "turn"
+    counter_scope: Literal["turn", "phase", "game"] = "turn"
     # Mandatory triggers are committed by the framework before their body runs.
     activation: TriggerActivation = TriggerActivation.OPTIONAL
 

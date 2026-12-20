@@ -9,7 +9,7 @@ from sgs.rules.domain import BoundPlayer, is_red, option
 from sgs.rules.sdk import (
     CardZone,
     General,
-    OncePerTurn,
+    OncePerPhase,
     SelectedCards,
     SelectOwnCards,
     Skill,
@@ -55,7 +55,7 @@ class HuaTuo(General):
             key="discard",
             options_prompt="青囊：请选择要弃置的手牌",
         ),
-        limit=OncePerTurn(),
+        limit=OncePerPhase(),
     )
     async def qingnang(self: BoundPlayer, selected: SelectedCards) -> None:
         await self.discard_selected(selected, message="青囊：弃置一张手牌")

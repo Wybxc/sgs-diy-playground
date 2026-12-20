@@ -20,6 +20,7 @@ from .general import (
 from .registry import ModifierContribution, ModifierResult, RuleBook, RuleDefinitionError
 from .types import (
     ONCE_PER_GAME_COUNTER,
+    ONCE_PER_PHASE_COUNTER,
     ONCE_PER_TURN_COUNTER,
     ActiveSpec,
     CardZone,
@@ -27,6 +28,7 @@ from .types import (
     ModifierOp,
     ModifierSpec,
     OncePerGame,
+    OncePerPhase,
     OncePerTurn,
     ResponseRuleProvider,
     ResponseRuleSpec,
@@ -43,6 +45,7 @@ from .types import (
 
 __all__ = [
     "ONCE_PER_GAME_COUNTER",
+    "ONCE_PER_PHASE_COUNTER",
     "ONCE_PER_TURN_COUNTER",
     "ActiveSpec",
     "CardZone",
@@ -58,6 +61,7 @@ __all__ = [
     "ModifierResult",
     "ModifierSpec",
     "OncePerGame",
+    "OncePerPhase",
     "OncePerTurn",
     "PackagePin",
     "PackageRequirement",

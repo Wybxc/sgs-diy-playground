@@ -49,7 +49,7 @@ class SkillContext(RuleContext):
         instance: int,
         invocation: InvocationId,
         usage_counter: str | None = None,
-        usage_scope: Literal["turn", "game"] = "turn",
+        usage_scope: Literal["turn", "phase", "game"] = "turn",
     ) -> None:
         super().__init__(runtime._engine)
         self._owner = owner
@@ -185,11 +185,11 @@ class SkillContext(RuleContext):
         """Explicitly commit this already-entered invocation once.
 
         This is distinct from ordinary ``confirm`` and from returning normally.
-        It charges a declared ``OncePerTurn`` or ``OncePerGame`` trigger counter
-        (if any) and then records ``committed`` after the handler's ``started``
-        record. The framework does not infer effects, success, or a charge
-        without a declaration. Mandatory trigger declarations commit through
-        this path before the handler body runs.
+        It charges a declared ``OncePerTurn``, ``OncePerPhase`` or
+        ``OncePerGame`` trigger counter (if any) and then records ``committed``
+        after the handler's ``started`` record. The framework does not infer
+        effects, success, or a charge without a declaration. Mandatory trigger
+        declarations commit through this path before the handler body runs.
         """
 
         return self._decision_effect("committed")
