@@ -603,6 +603,11 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
     assert skill["funnel"]["opportunities"]["observed_runs"] == 2
     assert skill["funnel"]["offer_decisions"]["value"] >= skill["funnel"]["committed"]["value"]
     rates = skill["funnel_rates"]
+    assert skill["evidence"]["offers"]
+    assert skill["evidence"]["committed"]
+    assert all(
+        0 < locator["seq"] <= len(documents[0].records) for locator in skill["evidence"]["offers"]
+    )
     assert rates["active_offer_selection"]["numerator"] == "committed"
     assert rates["active_offer_selection"]["denominator"] == "offer_decisions"
     assert rates["active_offer_selection"]["value"] == pytest.approx(
@@ -748,9 +753,17 @@ def test_trace_report_binds_trigger_funnel_rates_to_explicit_denominators() -> N
     assert rates["handler_completion"]["denominator_value"] == 3
     assert rates["handler_completion"]["value"] == pytest.approx(2 / 3)
     assert rates["handler_failure"]["value"] == pytest.approx(1 / 3)
+    assert data["evidence"]["opportunities"][0]["seq"] == 1
+    assert data["evidence"]["opportunities"][0]["invocation_id"] == 1
+    assert data["evidence"]["committed"][0]["seq"] == 3
+    assert data["evidence"]["failed"][0]["seq"] == 11
+    assert data["failed_invocations"][0]["locator"]["seq"] == 11
+    assert data["failed_invocations"][0]["locator"]["invocation_id"] == 3
     markdown = render_trace_report_markdown(report)
     assert "触发提交 1/3=0.333（committed/opportunities）" in markdown
     assert "处理完成 2/3=0.667（completed/started）" in markdown
+    assert "机会 seed=12 seq=1 invocation=1" in markdown
+    assert "失败 seed=12 seq=11 invocation=3" in markdown
 
 
 def test_cli_analyze_writes_reports_from_saved_traces_without_resimulation(

@@ -1291,7 +1291,948 @@
             "unavailable_observations": {
               "opportunities:unavailable": 8
             },
-            "failed_invocations": []
+            "failed_invocations": [],
+            "evidence": {
+              "opportunities": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1385,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1429,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-2",
+                  "seed": 2,
+                  "seq": 302,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-3",
+                  "seed": 3,
+                  "seq": 2187,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-3",
+                  "seed": 3,
+                  "seq": 2244,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-5",
+                  "seed": 5,
+                  "seq": 788,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-5",
+                  "seed": 5,
+                  "seq": 842,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-6",
+                  "seed": 6,
+                  "seq": 1212,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-6",
+                  "seed": 6,
+                  "seq": 1258,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-8",
+                  "seed": 8,
+                  "seq": 1112,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-8",
+                  "seed": 8,
+                  "seq": 1345,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "offers": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 243,
+                  "event_id": null,
+                  "decision_id": 6,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 356,
+                  "event_id": null,
+                  "decision_id": 16,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 695,
+                  "event_id": null,
+                  "decision_id": 54,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 715,
+                  "event_id": null,
+                  "decision_id": 56,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 732,
+                  "event_id": null,
+                  "decision_id": 58,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 948,
+                  "event_id": null,
+                  "decision_id": 77,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 975,
+                  "event_id": null,
+                  "decision_id": 79,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1330,
+                  "event_id": null,
+                  "decision_id": 100,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1347,
+                  "event_id": null,
+                  "decision_id": 102,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1360,
+                  "event_id": null,
+                  "decision_id": 104,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1404,
+                  "event_id": null,
+                  "decision_id": 109,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-2",
+                  "seed": 2,
+                  "seq": 253,
+                  "event_id": null,
+                  "decision_id": 7,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "started": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1386,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1430,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-2",
+                  "seed": 2,
+                  "seq": 303,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-3",
+                  "seed": 3,
+                  "seq": 2188,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-3",
+                  "seed": 3,
+                  "seq": 2245,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-5",
+                  "seed": 5,
+                  "seq": 789,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-5",
+                  "seed": 5,
+                  "seq": 843,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-6",
+                  "seed": 6,
+                  "seq": 1213,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-6",
+                  "seed": 6,
+                  "seq": 1259,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-8",
+                  "seed": 8,
+                  "seq": 1113,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-8",
+                  "seed": 8,
+                  "seq": 1346,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "committed": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1388,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1432,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-2",
+                  "seed": 2,
+                  "seq": 305,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-5",
+                  "seed": 5,
+                  "seq": 845,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-6",
+                  "seed": 6,
+                  "seq": 1261,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-8",
+                  "seed": 8,
+                  "seq": 1115,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-8",
+                  "seed": 8,
+                  "seq": 1348,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "declined": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-3",
+                  "seed": 3,
+                  "seq": 2190,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-3",
+                  "seed": 3,
+                  "seq": 2247,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-5",
+                  "seed": 5,
+                  "seq": 791,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-6",
+                  "seed": 6,
+                  "seq": 1215,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "completed": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1393,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1437,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-2",
+                  "seed": 2,
+                  "seq": 310,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-3",
+                  "seed": 3,
+                  "seq": 2191,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-3",
+                  "seed": 3,
+                  "seq": 2248,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-5",
+                  "seed": 5,
+                  "seq": 792,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-5",
+                  "seed": 5,
+                  "seq": 850,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-6",
+                  "seed": 6,
+                  "seq": 1216,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-6",
+                  "seed": 6,
+                  "seq": 1266,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-8",
+                  "seed": 8,
+                  "seq": 1120,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-8",
+                  "seed": 8,
+                  "seq": 1353,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "failed": [],
+              "decisions": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1387,
+                  "event_id": 499,
+                  "decision_id": 106,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1389,
+                  "event_id": 499,
+                  "decision_id": 107,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1431,
+                  "event_id": 519,
+                  "decision_id": 111,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1433,
+                  "event_id": 519,
+                  "decision_id": 112,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-2",
+                  "seed": 2,
+                  "seq": 304,
+                  "event_id": 61,
+                  "decision_id": 10,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-2",
+                  "seed": 2,
+                  "seq": 306,
+                  "event_id": 61,
+                  "decision_id": 11,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-3",
+                  "seed": 3,
+                  "seq": 2189,
+                  "event_id": 869,
+                  "decision_id": 149,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-3",
+                  "seed": 3,
+                  "seq": 2246,
+                  "event_id": 892,
+                  "decision_id": 154,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-5",
+                  "seed": 5,
+                  "seq": 790,
+                  "event_id": 247,
+                  "decision_id": 57,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-5",
+                  "seed": 5,
+                  "seq": 844,
+                  "event_id": 271,
+                  "decision_id": 60,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-5",
+                  "seed": 5,
+                  "seq": 846,
+                  "event_id": 271,
+                  "decision_id": 61,
+                  "invocation_id": 2,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-6",
+                  "seed": 6,
+                  "seq": 1214,
+                  "event_id": 436,
+                  "decision_id": 81,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "events": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 246,
+                  "event_id": 36,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 247,
+                  "event_id": 37,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 359,
+                  "event_id": 76,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 360,
+                  "event_id": 77,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 735,
+                  "event_id": 224,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 736,
+                  "event_id": 225,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 951,
+                  "event_id": 317,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 952,
+                  "event_id": 318,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 978,
+                  "event_id": 325,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 979,
+                  "event_id": 326,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1391,
+                  "event_id": 500,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 1392,
+                  "event_id": 501,
+                  "decision_id": null,
+                  "invocation_id": 1,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "rule_effects": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 248,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 258,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 361,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 371,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 737,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 747,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 953,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 963,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 980,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-1",
+                  "seed": 1,
+                  "seq": 990,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-2",
+                  "seed": 2,
+                  "seq": 258,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-uniform-2",
+                  "seed": 2,
+                  "seq": 268,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                }
+              ]
+            }
           }
         },
         "resources": {
@@ -5832,7 +6773,382 @@
             "unavailable_observations": {
               "opportunities:unavailable": 8
             },
-            "failed_invocations": []
+            "failed_invocations": [],
+            "evidence": {
+              "opportunities": [],
+              "offers": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 236,
+                  "event_id": null,
+                  "decision_id": 6,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 263,
+                  "event_id": null,
+                  "decision_id": 8,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 513,
+                  "event_id": null,
+                  "decision_id": 43,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 688,
+                  "event_id": null,
+                  "decision_id": 71,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 997,
+                  "event_id": null,
+                  "decision_id": 128,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 1174,
+                  "event_id": null,
+                  "decision_id": 156,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 1284,
+                  "event_id": null,
+                  "decision_id": 176,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 1328,
+                  "event_id": null,
+                  "decision_id": 179,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 1580,
+                  "event_id": null,
+                  "decision_id": 202,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 1663,
+                  "event_id": null,
+                  "decision_id": 207,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 1726,
+                  "event_id": null,
+                  "decision_id": 213,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 1786,
+                  "event_id": null,
+                  "decision_id": 217,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "started": [],
+              "committed": [],
+              "declined": [],
+              "completed": [],
+              "failed": [],
+              "decisions": [],
+              "events": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 239,
+                  "event_id": 34,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 240,
+                  "event_id": 35,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 266,
+                  "event_id": 42,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 267,
+                  "event_id": 43,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 516,
+                  "event_id": 129,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 517,
+                  "event_id": 130,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 691,
+                  "event_id": 188,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 692,
+                  "event_id": 189,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 1000,
+                  "event_id": 295,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 1001,
+                  "event_id": 296,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 1177,
+                  "event_id": 353,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 1178,
+                  "event_id": 354,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "rule_effects": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 241,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 251,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 268,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 278,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 518,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 528,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 693,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 703,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 1002,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 1029,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 1179,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-structured-1",
+                  "seed": 1,
+                  "seq": 1189,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                }
+              ]
+            }
           }
         },
         "resources": {
@@ -15768,7 +17084,382 @@
             "unavailable_observations": {
               "opportunities:unavailable": 8
             },
-            "failed_invocations": []
+            "failed_invocations": [],
+            "evidence": {
+              "opportunities": [],
+              "offers": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 236,
+                  "event_id": null,
+                  "decision_id": 6,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 263,
+                  "event_id": null,
+                  "decision_id": 8,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 513,
+                  "event_id": null,
+                  "decision_id": 43,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 688,
+                  "event_id": null,
+                  "decision_id": 71,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 997,
+                  "event_id": null,
+                  "decision_id": 128,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 1174,
+                  "event_id": null,
+                  "decision_id": 156,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 1284,
+                  "event_id": null,
+                  "decision_id": 176,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 1328,
+                  "event_id": null,
+                  "decision_id": 179,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 1580,
+                  "event_id": null,
+                  "decision_id": 202,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 1663,
+                  "event_id": null,
+                  "decision_id": 207,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 1726,
+                  "event_id": null,
+                  "decision_id": 213,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 1786,
+                  "event_id": null,
+                  "decision_id": 217,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "started": [],
+              "committed": [],
+              "declined": [],
+              "completed": [],
+              "failed": [],
+              "decisions": [],
+              "events": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 239,
+                  "event_id": 34,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 240,
+                  "event_id": 35,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 266,
+                  "event_id": 42,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 267,
+                  "event_id": 43,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 516,
+                  "event_id": 129,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 517,
+                  "event_id": 130,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 691,
+                  "event_id": 188,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 692,
+                  "event_id": 189,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 1000,
+                  "event_id": 295,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 1001,
+                  "event_id": 296,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 1177,
+                  "event_id": 353,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 1178,
+                  "event_id": 354,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "rule_effects": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 241,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 251,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 268,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 278,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 518,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 528,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 693,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 703,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 1002,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 1029,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 1179,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
+                  "seed": 1,
+                  "seq": 1189,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                }
+              ]
+            }
           }
         },
         "resources": {
@@ -26574,7 +28265,382 @@
             "unavailable_observations": {
               "opportunities:unavailable": 8
             },
-            "failed_invocations": []
+            "failed_invocations": [],
+            "evidence": {
+              "opportunities": [],
+              "offers": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 236,
+                  "event_id": null,
+                  "decision_id": 6,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 263,
+                  "event_id": null,
+                  "decision_id": 8,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 513,
+                  "event_id": null,
+                  "decision_id": 43,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 688,
+                  "event_id": null,
+                  "decision_id": 71,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 997,
+                  "event_id": null,
+                  "decision_id": 128,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 1174,
+                  "event_id": null,
+                  "decision_id": 156,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 1284,
+                  "event_id": null,
+                  "decision_id": 176,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 1328,
+                  "event_id": null,
+                  "decision_id": 179,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 1580,
+                  "event_id": null,
+                  "decision_id": 202,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 1663,
+                  "event_id": null,
+                  "decision_id": 207,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 1726,
+                  "event_id": null,
+                  "decision_id": 213,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 1786,
+                  "event_id": null,
+                  "decision_id": 217,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "started": [],
+              "committed": [],
+              "declined": [],
+              "completed": [],
+              "failed": [],
+              "decisions": [],
+              "events": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 239,
+                  "event_id": 34,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 240,
+                  "event_id": 35,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 266,
+                  "event_id": 42,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 267,
+                  "event_id": 43,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 516,
+                  "event_id": 129,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 517,
+                  "event_id": 130,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 691,
+                  "event_id": 188,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 692,
+                  "event_id": 189,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 1000,
+                  "event_id": 295,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 1001,
+                  "event_id": 296,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 1177,
+                  "event_id": 353,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 1178,
+                  "event_id": 354,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "rule_effects": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 241,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 251,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 268,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 278,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 518,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 528,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 693,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 703,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 1002,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 1029,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 1179,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
+                  "seed": 1,
+                  "seq": 1189,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                }
+              ]
+            }
           }
         },
         "resources": {
@@ -38033,7 +40099,382 @@
             "unavailable_observations": {
               "opportunities:unavailable": 8
             },
-            "failed_invocations": []
+            "failed_invocations": [],
+            "evidence": {
+              "opportunities": [],
+              "offers": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 236,
+                  "event_id": null,
+                  "decision_id": 6,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 263,
+                  "event_id": null,
+                  "decision_id": 8,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 512,
+                  "event_id": null,
+                  "decision_id": 36,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 665,
+                  "event_id": null,
+                  "decision_id": 46,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 960,
+                  "event_id": null,
+                  "decision_id": 89,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1134,
+                  "event_id": null,
+                  "decision_id": 106,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1246,
+                  "event_id": null,
+                  "decision_id": 112,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1298,
+                  "event_id": null,
+                  "decision_id": 115,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1541,
+                  "event_id": null,
+                  "decision_id": 135,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1617,
+                  "event_id": null,
+                  "decision_id": 140,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1723,
+                  "event_id": null,
+                  "decision_id": 149,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1759,
+                  "event_id": null,
+                  "decision_id": 151,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "started": [],
+              "committed": [],
+              "declined": [],
+              "completed": [],
+              "failed": [],
+              "decisions": [],
+              "events": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 239,
+                  "event_id": 34,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 240,
+                  "event_id": 35,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 266,
+                  "event_id": 42,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 267,
+                  "event_id": 43,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 515,
+                  "event_id": 130,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 516,
+                  "event_id": 131,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 668,
+                  "event_id": 188,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 669,
+                  "event_id": 189,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 963,
+                  "event_id": 295,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 964,
+                  "event_id": 296,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1137,
+                  "event_id": 355,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1138,
+                  "event_id": 356,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "rule_effects": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 241,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 251,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 268,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 278,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 517,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 527,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 670,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 680,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 965,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 992,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1139,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1149,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                }
+              ]
+            }
           }
         },
         "resources": {
@@ -47846,7 +50287,382 @@
             "unavailable_observations": {
               "opportunities:unavailable": 8
             },
-            "failed_invocations": []
+            "failed_invocations": [],
+            "evidence": {
+              "opportunities": [],
+              "offers": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 243,
+                  "event_id": null,
+                  "decision_id": 6,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 270,
+                  "event_id": null,
+                  "decision_id": 8,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 360,
+                  "event_id": null,
+                  "decision_id": 16,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 544,
+                  "event_id": null,
+                  "decision_id": 38,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 885,
+                  "event_id": null,
+                  "decision_id": 82,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 1115,
+                  "event_id": null,
+                  "decision_id": 102,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 1159,
+                  "event_id": null,
+                  "decision_id": 105,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 1265,
+                  "event_id": null,
+                  "decision_id": 111,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 1545,
+                  "event_id": null,
+                  "decision_id": 130,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-2",
+                  "seed": 2,
+                  "seq": 261,
+                  "event_id": null,
+                  "decision_id": 9,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-2",
+                  "seed": 2,
+                  "seq": 288,
+                  "event_id": null,
+                  "decision_id": 11,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-2",
+                  "seed": 2,
+                  "seq": 378,
+                  "event_id": null,
+                  "decision_id": 19,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "started": [],
+              "committed": [],
+              "declined": [],
+              "completed": [],
+              "failed": [],
+              "decisions": [],
+              "events": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 246,
+                  "event_id": 36,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 247,
+                  "event_id": 37,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 273,
+                  "event_id": 44,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 274,
+                  "event_id": 45,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 363,
+                  "event_id": 78,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 364,
+                  "event_id": 79,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 547,
+                  "event_id": 141,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 548,
+                  "event_id": 142,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 888,
+                  "event_id": 271,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 889,
+                  "event_id": 272,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 1118,
+                  "event_id": 361,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 1119,
+                  "event_id": 362,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "rule_effects": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 248,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 258,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 275,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 285,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 365,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 387,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 549,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 559,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 890,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 900,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 1120,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-1",
+                  "seed": 1,
+                  "seq": 1147,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                }
+              ]
+            }
           }
         },
         "resources": {
@@ -57785,7 +60601,382 @@
             "unavailable_observations": {
               "opportunities:unavailable": 8
             },
-            "failed_invocations": []
+            "failed_invocations": [],
+            "evidence": {
+              "opportunities": [],
+              "offers": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 243,
+                  "event_id": null,
+                  "decision_id": 6,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 270,
+                  "event_id": null,
+                  "decision_id": 8,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 360,
+                  "event_id": null,
+                  "decision_id": 16,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 544,
+                  "event_id": null,
+                  "decision_id": 38,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 897,
+                  "event_id": null,
+                  "decision_id": 82,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 1127,
+                  "event_id": null,
+                  "decision_id": 102,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 1171,
+                  "event_id": null,
+                  "decision_id": 105,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 1312,
+                  "event_id": null,
+                  "decision_id": 113,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 1566,
+                  "event_id": null,
+                  "decision_id": 132,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 1661,
+                  "event_id": null,
+                  "decision_id": 136,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 1730,
+                  "event_id": null,
+                  "decision_id": 139,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 1757,
+                  "event_id": null,
+                  "decision_id": 141,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "started": [],
+              "committed": [],
+              "declined": [],
+              "completed": [],
+              "failed": [],
+              "decisions": [],
+              "events": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 246,
+                  "event_id": 36,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 247,
+                  "event_id": 37,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 273,
+                  "event_id": 44,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 274,
+                  "event_id": 45,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 363,
+                  "event_id": 78,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 364,
+                  "event_id": 79,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 547,
+                  "event_id": 141,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 548,
+                  "event_id": 142,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 900,
+                  "event_id": 271,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 901,
+                  "event_id": 272,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 1130,
+                  "event_id": 361,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 1131,
+                  "event_id": 362,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "rule_effects": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 248,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 258,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 275,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 285,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 365,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 387,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 549,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 559,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 902,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 912,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 1132,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-1",
+                  "seed": 1,
+                  "seq": 1159,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                }
+              ]
+            }
           }
         },
         "resources": {
@@ -68108,7 +71299,382 @@
             "unavailable_observations": {
               "opportunities:unavailable": 8
             },
-            "failed_invocations": []
+            "failed_invocations": [],
+            "evidence": {
+              "opportunities": [],
+              "offers": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 243,
+                  "event_id": null,
+                  "decision_id": 6,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 270,
+                  "event_id": null,
+                  "decision_id": 8,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 360,
+                  "event_id": null,
+                  "decision_id": 16,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 544,
+                  "event_id": null,
+                  "decision_id": 38,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 885,
+                  "event_id": null,
+                  "decision_id": 82,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1115,
+                  "event_id": null,
+                  "decision_id": 102,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1159,
+                  "event_id": null,
+                  "decision_id": 105,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1265,
+                  "event_id": null,
+                  "decision_id": 111,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1545,
+                  "event_id": null,
+                  "decision_id": 130,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+                  "seed": 2,
+                  "seq": 261,
+                  "event_id": null,
+                  "decision_id": 9,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+                  "seed": 2,
+                  "seq": 288,
+                  "event_id": null,
+                  "decision_id": 11,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-2",
+                  "seed": 2,
+                  "seq": 378,
+                  "event_id": null,
+                  "decision_id": 19,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "started": [],
+              "committed": [],
+              "declined": [],
+              "completed": [],
+              "failed": [],
+              "decisions": [],
+              "events": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 246,
+                  "event_id": 36,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 247,
+                  "event_id": 37,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 273,
+                  "event_id": 44,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 274,
+                  "event_id": 45,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 363,
+                  "event_id": 78,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 364,
+                  "event_id": 79,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 547,
+                  "event_id": 141,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 548,
+                  "event_id": 142,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 888,
+                  "event_id": 271,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 889,
+                  "event_id": 272,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1118,
+                  "event_id": 361,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1119,
+                  "event_id": 362,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "rule_effects": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 248,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 258,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 275,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 285,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 365,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 387,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 549,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 559,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 890,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 900,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1120,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-1",
+                  "seed": 1,
+                  "seq": 1147,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                }
+              ]
+            }
           }
         },
         "resources": {
@@ -78186,7 +81752,382 @@
             "unavailable_observations": {
               "opportunities:unavailable": 8
             },
-            "failed_invocations": []
+            "failed_invocations": [],
+            "evidence": {
+              "opportunities": [],
+              "offers": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 243,
+                  "event_id": null,
+                  "decision_id": 6,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 270,
+                  "event_id": null,
+                  "decision_id": 8,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 360,
+                  "event_id": null,
+                  "decision_id": 16,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 544,
+                  "event_id": null,
+                  "decision_id": 38,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 885,
+                  "event_id": null,
+                  "decision_id": 82,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 1115,
+                  "event_id": null,
+                  "decision_id": 102,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 1159,
+                  "event_id": null,
+                  "decision_id": 105,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 1265,
+                  "event_id": null,
+                  "decision_id": 111,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 1545,
+                  "event_id": null,
+                  "decision_id": 130,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-2",
+                  "seed": 2,
+                  "seq": 261,
+                  "event_id": null,
+                  "decision_id": 9,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-2",
+                  "seed": 2,
+                  "seq": 288,
+                  "event_id": null,
+                  "decision_id": 11,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-2",
+                  "seed": 2,
+                  "seq": 378,
+                  "event_id": null,
+                  "decision_id": 19,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "started": [],
+              "committed": [],
+              "declined": [],
+              "completed": [],
+              "failed": [],
+              "decisions": [],
+              "events": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 246,
+                  "event_id": 36,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 247,
+                  "event_id": 37,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 273,
+                  "event_id": 44,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 274,
+                  "event_id": 45,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 363,
+                  "event_id": 78,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 364,
+                  "event_id": 79,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 547,
+                  "event_id": 141,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 548,
+                  "event_id": 142,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 888,
+                  "event_id": 271,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 889,
+                  "event_id": 272,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 1118,
+                  "event_id": 361,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 1119,
+                  "event_id": 362,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "rule_effects": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 248,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 258,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 275,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 285,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 365,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 387,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 549,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 559,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 890,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 900,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 1120,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-1",
+                  "seed": 1,
+                  "seq": 1147,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                }
+              ]
+            }
           }
         },
         "resources": {
@@ -88275,7 +92216,382 @@
             "unavailable_observations": {
               "opportunities:unavailable": 8
             },
-            "failed_invocations": []
+            "failed_invocations": [],
+            "evidence": {
+              "opportunities": [],
+              "offers": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 243,
+                  "event_id": null,
+                  "decision_id": 6,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 270,
+                  "event_id": null,
+                  "decision_id": 8,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 360,
+                  "event_id": null,
+                  "decision_id": 16,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 544,
+                  "event_id": null,
+                  "decision_id": 38,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 885,
+                  "event_id": null,
+                  "decision_id": 82,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 1115,
+                  "event_id": null,
+                  "decision_id": 102,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 1159,
+                  "event_id": null,
+                  "decision_id": 105,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 1265,
+                  "event_id": null,
+                  "decision_id": 111,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 1545,
+                  "event_id": null,
+                  "decision_id": 130,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-2",
+                  "seed": 2,
+                  "seq": 261,
+                  "event_id": null,
+                  "decision_id": 9,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-2",
+                  "seed": 2,
+                  "seq": 288,
+                  "event_id": null,
+                  "decision_id": 11,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-2",
+                  "seed": 2,
+                  "seq": 378,
+                  "event_id": null,
+                  "decision_id": 19,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "started": [],
+              "committed": [],
+              "declined": [],
+              "completed": [],
+              "failed": [],
+              "decisions": [],
+              "events": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 246,
+                  "event_id": 36,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 247,
+                  "event_id": 37,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 273,
+                  "event_id": 44,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 274,
+                  "event_id": 45,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 363,
+                  "event_id": 78,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 364,
+                  "event_id": 79,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 547,
+                  "event_id": 141,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 548,
+                  "event_id": 142,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 888,
+                  "event_id": 271,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 889,
+                  "event_id": 272,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 1118,
+                  "event_id": 361,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 1119,
+                  "event_id": 362,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": null
+                }
+              ],
+              "rule_effects": [
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 248,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 258,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 1
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 275,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 285,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 2
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 365,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 387,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 3
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 549,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 559,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 4
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 890,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 900,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 5
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 1120,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                },
+                {
+                  "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-1",
+                  "seed": 1,
+                  "seq": 1147,
+                  "event_id": null,
+                  "decision_id": null,
+                  "invocation_id": null,
+                  "resolution_id": null,
+                  "rule_effect_id": 6
+                }
+              ]
+            }
           }
         },
         "resources": {

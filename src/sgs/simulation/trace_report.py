@@ -19,7 +19,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from sgs.contracts.action import CommitCardActionView, UseCardActionView
+from sgs.contracts.action import CommitCardActionView, UseActiveActionView, UseCardActionView
 from sgs.contracts.choice import ChoiceView, Selection
 from sgs.contracts.ids import ResolutionId
 from sgs.contracts.trace import (
@@ -33,7 +33,12 @@ from sgs.contracts.trace import (
     TraceDocument,
 )
 
-from .development_diagnostics import SkillMode, TraceDiagnostic, analyze_trace
+from .development_diagnostics import (
+    SkillMode,
+    TraceDiagnostic,
+    _rule_effect_belongs_to_skill,
+    analyze_trace,
+)
 
 TRACE_REPORT_SCHEMA = "sgs.trace-report/1"
 _SUCCESS_STATUSES = frozenset({"development-terminal", "capped"})
@@ -346,6 +351,22 @@ def _typed_action(option: Any) -> Any | None:
         return None
 
 
+def _decision_offers_skill(record: DecisionRecord, skill: str) -> bool:
+    for option in record.view.options:
+        action = _typed_action(option)
+        if isinstance(action, UseActiveActionView) and action.skill == skill:
+            return True
+        if isinstance(action, UseCardActionView) and action.source_skill == skill:
+            return True
+        if (
+            isinstance(action, CommitCardActionView)
+            and action.virtual
+            and action.source_skill == skill
+        ):
+            return True
+    return False
+
+
 def _card_targets(
     document: TraceDocument,
 ) -> tuple[Counter[tuple[int, int, str]], list[TraceLocator]]:
@@ -540,7 +561,16 @@ def _aggregate_skill_metrics(
         statuses: Counter[str] = Counter()
         effects: dict[str, int] = defaultdict(int)
         anomalies: list[dict[str, Any]] = []
+        evidence: dict[str, list[TraceLocator]] = defaultdict(list)
         opportunity_definition: str | None = None
+        stage_categories = {
+            "opportunity": "opportunities",
+            "started": "started",
+            "committed": "committed",
+            "declined": "declined",
+            "completed": "completed",
+            "failed": "failed",
+        }
         for document in documents:
             diagnostic = diagnostics[document.game_id]
             if diagnostic.metrics_status != "observed":
@@ -587,9 +617,44 @@ def _aggregate_skill_metrics(
                 opportunity_definition = skill_diag.opportunity_definition
             for item in skill_diag.missing_observations:
                 missing[item] += 1
+            failed_locators: dict[int, TraceLocator] = {}
+            for record in document.records:
+                if isinstance(record, InvocationRecord) and str(record.skill) == skill:
+                    category = stage_categories.get(record.status)
+                    if category is not None:
+                        locator = locate_record(document, record)
+                        if record.status == "failed":
+                            failed_locators[int(record.invocation_id)] = locator
+                        if len(evidence[category]) < 12:
+                            evidence[category].append(locator)
+                elif isinstance(record, DecisionRecord):
+                    locator = locate_decision(document, record)
+                    if (
+                        record.source_skill is not None
+                        and str(record.source_skill) == skill
+                        and len(evidence["decisions"]) < 12
+                    ):
+                        evidence["decisions"].append(locator)
+                    if _decision_offers_skill(record, skill) and len(evidence["offers"]) < 12:
+                        evidence["offers"].append(locator)
+                elif (
+                    isinstance(record, EventRecord)
+                    and record.source_skill is not None
+                    and str(record.source_skill) == skill
+                ):
+                    locator = locate_event(document, record)
+                    if len(evidence["events"]) < 12:
+                        evidence["events"].append(locator)
+                elif isinstance(record, RuleEffectRecord) and _rule_effect_belongs_to_skill(
+                    record.source, skill
+                ):
+                    locator = locate_record(document, record)
+                    if len(evidence["rule_effects"]) < 12:
+                        evidence["rule_effects"].append(locator)
             for invocation in skill_diag.invocations:
                 for status in invocation.statuses:
                     if status == "failed":
+                        locator = failed_locators.get(int(invocation.invocation_id))
                         anomalies.append(
                             {
                                 "game_id": document.game_id,
@@ -598,6 +663,7 @@ def _aggregate_skill_metrics(
                                 "invocation_id": invocation.invocation_id,
                                 "owner": invocation.owner,
                                 "statuses": list(invocation.statuses),
+                                "locator": None if locator is None else locator.to_dict(),
                             }
                         )
         result[skill] = {
@@ -661,6 +727,21 @@ def _aggregate_skill_metrics(
             "missing_observations": dict(sorted(missing.items())),
             "unavailable_observations": dict(sorted(unavailable_modes.items())),
             "failed_invocations": anomalies,
+            "evidence": {
+                category: [locator.to_dict() for locator in evidence.get(category, ())]
+                for category in (
+                    "opportunities",
+                    "offers",
+                    "started",
+                    "committed",
+                    "declined",
+                    "completed",
+                    "failed",
+                    "decisions",
+                    "events",
+                    "rule_effects",
+                )
+            },
         }
     return result
 
@@ -1739,6 +1820,23 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
                 f"{_format_funnel_rate(rates['handler_completion'])}；处理失败 "
                 f"{_format_funnel_rate(rates['handler_failure'])}",
                 f"- 直接效果：{data['direct_effects']}；规则效果：{data['rule_effects']}",
+                "- 证据定位："
+                + (
+                    "；".join(
+                        f"{label} seed={data['evidence'][category][0]['seed']} "
+                        f"seq={data['evidence'][category][0]['seq']} "
+                        f"invocation={data['evidence'][category][0]['invocation_id']}"
+                        for label, category in (
+                            ("机会", "opportunities"),
+                            ("提供", "offers"),
+                            ("提交", "committed"),
+                            ("失败", "failed"),
+                            ("规则效果", "rule_effects"),
+                        )
+                        if data["evidence"][category]
+                    )
+                    or "无"
+                ),
                 f"- 缺失观测：{data['missing_observations'] or '无'}",
                 "",
             ]
