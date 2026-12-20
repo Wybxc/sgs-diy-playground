@@ -485,3 +485,12 @@ def test_policy_experiment_supports_mixed_roster_and_per_general_recommendations
         == 8
     )
     assert report["replay_verification"]["variants"]["recommended_mixed"]["consistent"] is True
+
+
+def test_policy_experiment_rejects_duplicate_seeds() -> None:
+    with pytest.raises(ValueError, match="seeds must be unique"):
+        PolicyExperimentSpec(
+            experiment_id="duplicate-seeds",
+            seeds=(1, 1),
+            generals=("曹操",) * 8,
+        )

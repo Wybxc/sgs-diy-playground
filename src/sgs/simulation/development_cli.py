@@ -358,6 +358,9 @@ def _load_trace_metrics(paths: Sequence[Path]) -> tuple[TraceMetric, ...]:
 def _run_command(args: argparse.Namespace) -> int:
     seeds = [7] if args.seeds is None else args.seeds
     try:
+        if len(seeds) != len(set(seeds)):
+            msg = "development run seeds must be unique"
+            raise ValueError(msg)
         content = _load_content(args.extensions)
         generals = None if args.generals is None else tuple(args.generals)
         strategy_bundle, policy_factory = _strategy_policy_factory(

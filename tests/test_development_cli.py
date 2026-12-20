@@ -403,3 +403,24 @@ def test_cli_inspects_one_saved_decision_and_locator_without_resimulating(
     assert record.context in text
     assert main(["decision", str(trace_path), "999999"]) == 1
     assert "was not found" in capsys.readouterr().err
+
+
+def test_cli_run_rejects_duplicate_seeds_before_creating_batch(tmp_path: Path, capsys) -> None:
+    assert (
+        main(
+            [
+                "run",
+                "--seed",
+                "7",
+                "--seed",
+                "7",
+                "--max-phases",
+                "1",
+                "--trace-dir",
+                str(tmp_path / "traces"),
+            ]
+        )
+        == 1
+    )
+    assert "seeds must be unique" in capsys.readouterr().err
+    assert not (tmp_path / "traces").exists()

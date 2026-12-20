@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from sgs.contracts.ids import PlayerId
 from sgs.rules.identity import Role
 from sgs.rules.sdk import source_digest
@@ -156,3 +158,13 @@ def test_checked_in_lantern_report_matches_original_sources_and_discloses_limits
     assert "capped" in summary
     assert "### 失败运行" not in summary
     assert "端点截断" in summary
+
+
+def test_development_experiment_rejects_duplicate_seeds() -> None:
+    with pytest.raises(ValueError, match="seeds must be unique"):
+        ExperimentSpec(
+            experiment_id="duplicate-seeds",
+            seeds=(1, 1),
+            generals=("灯契师",) * 8,
+            skill_modes={SKILL_ID: "active"},
+        )

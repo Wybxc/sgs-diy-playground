@@ -102,6 +102,8 @@ class PolicyExperimentSpec:
             isinstance(seed, bool) or not isinstance(seed, int) for seed in self.seeds
         ):
             raise ValueError("policy experiment needs integer seeds")
+        if len(self.seeds) != len(set(self.seeds)):
+            raise ValueError("policy experiment seeds must be unique")
         if len(self.generals) != 8 or any(
             not isinstance(name, str) or not name.strip() for name in self.generals
         ):

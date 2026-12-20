@@ -85,6 +85,8 @@ class ExperimentSpec:
             raise ValueError("an experiment needs at least one seed")
         if not all(isinstance(seed, int) and not isinstance(seed, bool) for seed in self.seeds):
             raise ValueError("experiment seeds must be integers")
+        if len(self.seeds) != len(set(self.seeds)):
+            raise ValueError("experiment seeds must be unique")
 
 
 def _metric_value(skill_diag: Mapping[str, Any], metric: str) -> int | None:
