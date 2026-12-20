@@ -67,6 +67,4 @@ class HuaTuo(General):
             for member in self.players
             if member.alive and member.hp < member.max_hp
         )
-        await self.choose_one(
-            "青囊：选择回复体力的角色", *options, auto_single=True
-        )
+        await self.choose_one("青囊：选择回复体力的角色", *options, auto_single=True)
