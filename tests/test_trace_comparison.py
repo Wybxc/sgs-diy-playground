@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from sgs.contracts.ids import InvocationId, PlayerId, SkillId
-from sgs.contracts.trace import InvocationRecord, InvocationStatus, TraceDocument
+from sgs.contracts.ids import EventId, InvocationId, PlayerId, SkillId
+from sgs.contracts.trace import EventRecord, InvocationRecord, InvocationStatus, TraceDocument
 from sgs.simulation.development_cli import main
 from sgs.simulation.trace_comparison import (
     TRACE_COMPARISON_SCHEMA,
@@ -213,6 +213,143 @@ def test_trace_comparison_requires_unique_seeds_and_nonempty_groups() -> None:
         compare_trace_groups((), treatment)
     with pytest.raises(ValueError, match="at least one treatment"):
         compare_trace_groups(baseline, ())
+
+
+def test_trace_comparison_pairs_resource_and_complexity_scalars_without_resimulation() -> None:
+    def event(
+        seq: int,
+        timing: str,
+        *,
+        actor: PlayerId,
+        payload: dict[str, Any],
+        source_skill: SkillId | None = None,
+    ) -> EventRecord:
+        return EventRecord(
+            seq=seq,
+            id=EventId(seq),
+            parent=None,
+            timing=timing,
+            actor=actor,
+            targets=(actor,),
+            source_card=None,
+            source_skill=source_skill,
+            summary=timing,
+            payload=payload,
+        )
+
+    p1 = PlayerId(1)
+    move_skill = SkillId("test.compare.move")
+    baseline = _trace(
+        "base-resource-1",
+        1,
+        "development-terminal",
+        winners=[1],
+        records=(
+            event(
+                1,
+                "cards_moved",
+                actor=p1,
+                source_skill=move_skill,
+                payload={
+                    "reason": "baseline move",
+                    "moves": [
+                        {
+                            "card": 1,
+                            "from_kind": "equipment",
+                            "from_owner": 2,
+                            "to_kind": "hand",
+                            "to_owner": 1,
+                        }
+                    ],
+                },
+            ),
+            event(2, "cards_drawn", actor=p1, payload={"player": 1, "count": 1}),
+            event(
+                3,
+                "damage.after",
+                actor=p1,
+                payload={"source": 1, "target": 2, "amount": 2},
+            ),
+        ),
+    )
+    treatment = _trace(
+        "treat-resource-1",
+        1,
+        "development-terminal",
+        winners=[1],
+        records=(
+            event(
+                1,
+                "cards_moved",
+                actor=p1,
+                source_skill=move_skill,
+                payload={
+                    "reason": "treatment move",
+                    "moves": [
+                        {
+                            "card": 1,
+                            "from_kind": "equipment",
+                            "from_owner": 2,
+                            "to_kind": "hand",
+                            "to_owner": 1,
+                        },
+                        {
+                            "card": 2,
+                            "from_kind": "deck",
+                            "to_kind": "hand",
+                            "to_owner": 1,
+                        },
+                    ],
+                },
+            ),
+            event(2, "cards_drawn", actor=p1, payload={"player": 1, "count": 3}),
+            event(
+                3,
+                "damage.after",
+                actor=p1,
+                payload={"source": 1, "target": 2, "amount": 3},
+            ),
+            event(
+                4,
+                "healed",
+                actor=p1,
+                payload={"target": 2, "recovered": 2},
+            ),
+        ),
+        scenario_updates={"content": {"version": "b"}, "policy": "uniform"},
+    )
+
+    report = compare_trace_groups((baseline,), (treatment,))
+
+    differences = report["paired"]["trace_metric_differences"]
+    assert set(differences) == {
+        "resources",
+        "targeting_and_responses",
+        "decision_agency",
+        "complexity",
+    }
+    resources = differences["resources"]
+    assert resources["card_moves_total"]["paired_differences"] == {"1": 1}
+    assert resources["cards_drawn_total"]["total_difference"] == 2
+    assert resources["damage_total"]["total_difference"] == 1
+    assert resources["damage_unattributed_total"]["total_difference"] == 0
+    assert resources["healing_total"]["total_difference"] == 2
+    assert differences["targeting_and_responses"]["other_targets_total"] == {
+        "paired_differences": {"1": 0},
+        "total_difference": 0,
+        "positive_seeds": 0,
+        "zero_seeds": 1,
+        "negative_seeds": 0,
+        "observed_for_all_pairs": True,
+        "missing_seeds": [],
+    }
+    assert differences["complexity"]["events"]["total_difference"] == 1
+    assert differences["complexity"]["decisions"]["total_difference"] == 0
+
+    markdown = render_trace_comparison_markdown(report)
+    assert "资源、响应、决策与复杂度差异" in markdown
+    assert "| `resources` | `card_moves_total` | True | 1 | 1/0/0 |" in markdown
+    assert "resource and complexity differences" in " ".join(report["limitations"])
 
 
 def test_trace_comparison_classifies_draw_terminal_and_unclassified_terminal_separately() -> None:

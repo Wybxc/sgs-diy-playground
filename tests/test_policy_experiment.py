@@ -323,6 +323,34 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     assert comparison["paired_seeds"] == [1, 2]
     assert "status_changes" in comparison
     assert str(MOU_CI) in comparison["skill_metric_differences"]
+    comparison_scalars = comparison["trace_metric_differences"]
+    assert set(comparison_scalars) == {
+        "resources",
+        "targeting_and_responses",
+        "decision_agency",
+        "complexity",
+    }
+    assert comparison_scalars["resources"]["card_moves_total"]["paired_differences"] == {
+        "1": (
+            next(run for run in report["variants"]["cognitive"]["runs"] if run["seed"] == 1)[
+                "trace_scalars"
+            ]["resources"]["card_moves_total"]
+            - next(run for run in report["variants"]["structured"]["runs"] if run["seed"] == 1)[
+                "trace_scalars"
+            ]["resources"]["card_moves_total"]
+        ),
+        "2": (
+            next(run for run in report["variants"]["cognitive"]["runs"] if run["seed"] == 2)[
+                "trace_scalars"
+            ]["resources"]["card_moves_total"]
+            - next(run for run in report["variants"]["structured"]["runs"] if run["seed"] == 2)[
+                "trace_scalars"
+            ]["resources"]["card_moves_total"]
+        ),
+    }
+    invalid_scalars = report["comparisons"]["invalid"]["trace_metric_differences"]
+    assert invalid_scalars["resources"]["card_moves_total"]["observed_for_all_pairs"] is False
+    assert invalid_scalars["resources"]["card_moves_total"]["total_difference"] is None
     paired_comparisons = report["paired_comparisons"]
     assert [(item["baseline"], item["treatment"]) for item in paired_comparisons] == [
         ("ablated", "cognitive"),
@@ -416,6 +444,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
     assert "已关联 telemetry/轨迹决策" in markdown
     assert "定位样例" in markdown
     assert "指定消融配对汇总" in markdown
+    assert "资源/行为配对差合计" in markdown
     assert "| `belief_no_threat` | `belief` |" in markdown
     assert "capped" in markdown
     assert "重放验证" in markdown

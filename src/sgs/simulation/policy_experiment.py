@@ -27,10 +27,12 @@ from sgs.simulation.production import (
     PolicyFactory,
     run_development_game,
 )
+from sgs.simulation.trace_comparison import paired_scalar_metric_differences
 from sgs.simulation.trace_report import (
     TRACE_REPORT_SCHEMA,
     analyze_traces,
     locate_decision,
+    trace_scalar_metrics,
 )
 from sgs.strategy.content import StrategyBundle
 from sgs.trace.serde import document_to_json
@@ -551,6 +553,8 @@ def _paired_comparison(
         treat_victory = treat[seed]["outcome"].get("victory")
         if isinstance(base_victory, dict) and base_victory == treat_victory:
             winner_agreement += 1
+    base_scalars = {seed: entry["trace_scalars"] for seed, entry in base.items()}
+    treat_scalars = {seed: entry["trace_scalars"] for seed, entry in treat.items()}
     return {
         "baseline": baseline,
         "treatment": treatment,
@@ -569,6 +573,11 @@ def _paired_comparison(
             key: outcome_diff(key) for key in ("phases_played", "turns_started", "actions_taken")
         },
         "skill_metric_differences": skill_differences,
+        "trace_metric_differences": paired_scalar_metric_differences(
+            base_scalars,
+            treat_scalars,
+            successful,
+        ),
         "terminal_winner_agreement": {
             "paired_terminal_runs": len(terminal),
             "same_winner_runs": winner_agreement,
@@ -694,6 +703,7 @@ def run_policy_experiment(
                         "rejected_decisions": rejected,
                     },
                     "skill_summary": _skill_summary(run.trace, expected),
+                    "trace_scalars": trace_scalar_metrics(run.trace),
                     "outcome": run.trace.outcome,
                     "trace_path": trace_path,
                 }
@@ -1138,6 +1148,18 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
                 f"- 状态变化：{comparison['status_changes'] or '无'}",
                 f"- 行动数差异：{comparison['progress_metric_differences']['actions_taken']}",
             ]
+        )
+        resources = comparison["trace_metric_differences"]["resources"]
+        targeting = comparison["trace_metric_differences"]["targeting_and_responses"]
+        lines.append(
+            "- 资源/行为配对差合计："
+            f"牌移动 {_fmt(resources['card_moves_total']['total_difference'])}，"
+            f"摸牌 {_fmt(resources['cards_drawn_total']['total_difference'])}，"
+            f"伤害 {_fmt(resources['damage_total']['total_difference'])}，"
+            f"治疗 {_fmt(resources['healing_total']['total_difference'])}，"
+            f"其他目标 {_fmt(targeting['other_targets_total']['total_difference'])}，"
+            f"接受响应 {_fmt(targeting['responses_accepted']['total_difference'])}"
+            "（仅观察时域，不作因果或终局结论）。"
         )
         for skill, metrics in comparison["skill_metric_differences"].items():
             conversion = metrics["conversion_offer_decisions"]

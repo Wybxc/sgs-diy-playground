@@ -13,7 +13,7 @@ from typing import Any
 
 from sgs.contracts.trace import TraceDocument
 from sgs.simulation.development_diagnostics import SkillMode, analyze_trace
-from sgs.simulation.trace_report import analyze_traces, trace_status
+from sgs.simulation.trace_report import analyze_traces, trace_scalar_metrics, trace_status
 
 TRACE_COMPARISON_SCHEMA = "sgs.trace-comparison/1"
 _SUCCESS_STATUSES = frozenset({"capped", "development-terminal"})
@@ -119,6 +119,43 @@ def _paired_difference_report(
         "observed_for_all_pairs": True,
         "missing_seeds": [],
     }
+
+
+def paired_scalar_metric_differences(
+    baseline: Mapping[int, Mapping[str, Mapping[str, int]]],
+    treatment: Mapping[int, Mapping[str, Mapping[str, int]]],
+    successful_seeds: Sequence[int],
+) -> dict[str, dict[str, dict[str, Any]]]:
+    """Pair flat trace scalar metric groups by seed (treatment minus baseline)."""
+
+    groups = sorted(
+        {group for values in (*baseline.values(), *treatment.values()) for group in values}
+    )
+    result: dict[str, dict[str, dict[str, Any]]] = {}
+    for group in groups:
+        metrics = sorted(
+            {
+                metric
+                for values in (*baseline.values(), *treatment.values())
+                for metric in values.get(group, {})
+            }
+        )
+        result[group] = {}
+        for metric in metrics:
+            values: dict[str, tuple[int | None, int | None]] = {}
+            for seed in successful_seeds:
+                raw_baseline = baseline.get(seed, {}).get(group, {}).get(metric)
+                raw_treatment = treatment.get(seed, {}).get(group, {}).get(metric)
+                values[str(seed)] = (
+                    raw_baseline
+                    if isinstance(raw_baseline, int) and not isinstance(raw_baseline, bool)
+                    else None,
+                    raw_treatment
+                    if isinstance(raw_treatment, int) and not isinstance(raw_treatment, bool)
+                    else None,
+                )
+            result[group][metric] = _paired_difference_report(values, successful_seeds)
+    return result
 
 
 def _terminal_outcome(document: TraceDocument) -> tuple[bool, dict[str, Any]]:
@@ -247,6 +284,17 @@ def compare_trace_groups(
 
     baseline_report = analyze_traces(baseline_docs, expected_skills=expected or None)
     treatment_report = analyze_traces(treatment_docs, expected_skills=expected or None)
+    baseline_scalars = {
+        seed: trace_scalar_metrics(baseline_by_seed[seed]) for seed in successful_seeds
+    }
+    treatment_scalars = {
+        seed: trace_scalar_metrics(treatment_by_seed[seed]) for seed in successful_seeds
+    }
+    trace_metric_differences = paired_scalar_metric_differences(
+        baseline_scalars,
+        treatment_scalars,
+        successful_seeds,
+    )
     per_seed = [
         {
             "seed": seed,
@@ -281,6 +329,7 @@ def compare_trace_groups(
             "status_changes": status_changes,
             "progress_metric_differences": progress,
             "skill_metric_differences": skill_differences,
+            "trace_metric_differences": trace_metric_differences,
             "terminal_outcome_agreement": {
                 "paired_terminal_runs": len(terminal_seeds),
                 "classified_terminal_runs": classified_terminal,
@@ -307,6 +356,9 @@ def compare_trace_groups(
             "must match for pairing",
             "capped endpoints remain censored, failed runs are excluded from successful "
             "differences, and incompatible pairs are excluded",
+            "resource and complexity differences count facts observed within each simulation "
+            "horizon; capped pairs may contain fewer events and these differences are not "
+            "terminal effects or causal estimates",
             "development-not-admitted output cannot establish formal strength or rules coverage",
         ],
     }
@@ -373,6 +425,24 @@ def render_trace_comparison_markdown(report: Mapping[str, Any]) -> str:
             f"{data['paired_differences'] or '不可用'} |"
         )
 
+    lines.extend(
+        [
+            "",
+            "## 资源、响应、决策与复杂度差异（处理 - 基线；仅兼容且双方未失败配对）",
+            "",
+            "| 分组 | 指标 | 观测完整 | 合计差 | 正/零/负 seed 数 | 各 seed 差 |",
+            "| --- | --- | --- | ---: | --- | --- |",
+        ]
+    )
+    for group, metrics in paired["trace_metric_differences"].items():
+        for metric, data in metrics.items():
+            lines.append(
+                f"| `{group}` | `{metric}` | {data['observed_for_all_pairs']} | "
+                f"{'不可用' if data['total_difference'] is None else data['total_difference']} | "
+                f"{data['positive_seeds']}/{data['zero_seeds']}/{data['negative_seeds']} | "
+                f"{data['paired_differences'] or '不可用'} |"
+            )
+
     agreement = paired["terminal_outcome_agreement"]
     lines.extend(
         [
@@ -434,5 +504,6 @@ def render_trace_comparison_markdown(report: Mapping[str, Any]) -> str:
 __all__ = [
     "TRACE_COMPARISON_SCHEMA",
     "compare_trace_groups",
+    "paired_scalar_metric_differences",
     "render_trace_comparison_markdown",
 ]

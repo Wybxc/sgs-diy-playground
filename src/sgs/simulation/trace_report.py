@@ -187,6 +187,56 @@ def trace_status(document: TraceDocument) -> str:
     return _status(document)
 
 
+def trace_scalar_metrics(document: TraceDocument) -> dict[str, dict[str, int]]:
+    """Return flat, paired-comparable scalar facts for one saved trace.
+
+    These counts are observed within the simulation horizon, not censored
+    terminal endpoints or causal estimates. Failed traces produce zero resource
+    facts through the same exclusion rules as the full report and must remain
+    excluded by comparison callers.
+    """
+
+    if not isinstance(document, TraceDocument):
+        msg = "trace scalar metrics need a TraceDocument"
+        raise TypeError(msg)
+    resources = _resource_metrics((document,))
+    targeting = _targeting_and_response_metrics((document,))
+    agency = _decision_agency_metrics((document,))
+    complexity = _complexity_metrics((document,))["per_run"][0]
+    return {
+        "resources": {
+            "card_moves_total": int(resources["card_moves"]["total_moves"]),
+            "cards_drawn_total": int(resources["draws"]["total_cards"]),
+            "damage_total": int(
+                sum(resources["health"]["damage_dealt_by_player"].values())
+                + resources["health"]["unattributed_damage_total"]
+            ),
+            "damage_unattributed_total": int(resources["health"]["unattributed_damage_total"]),
+            "healing_total": int(sum(resources["health"]["healed_by_target_player"].values())),
+        },
+        "targeting_and_responses": {
+            "other_targets_total": int(targeting["target_selections"]["total_other_targets"]),
+            "response_windows_total": int(targeting["responses"]["total_windows"]),
+            "responses_accepted": int(targeting["responses"]["accepted"]),
+            "responses_declined_or_not_taken": int(targeting["responses"]["declined_or_not_taken"]),
+        },
+        "decision_agency": {
+            "decisions_total": int(agency["total_decisions"]),
+            "decisions_rejected": int(agency["rejected"]),
+            "visible_options_total": int(agency["option_space"]["total_visible_options"]),
+        },
+        "complexity": {
+            "events": int(complexity["events"]),
+            "decisions": int(complexity["decisions"]),
+            "resolutions": int(complexity["resolutions"]),
+            "nested_resolutions": int(complexity["nested_resolutions"]),
+            "max_resolution_depth": int(complexity["max_resolution_depth"]),
+            "invocations": int(complexity["invocations"]),
+            "rule_effect_records": int(complexity["rule_effect_records"]),
+        },
+    }
+
+
 def _outcome(document: TraceDocument) -> Mapping[str, Any]:
     return document.outcome if isinstance(document.outcome, dict) else {}
 
@@ -2048,5 +2098,6 @@ __all__ = [
     "locate_event",
     "locate_record",
     "render_trace_report_markdown",
+    "trace_scalar_metrics",
     "trace_status",
 ]
