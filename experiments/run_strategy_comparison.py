@@ -31,7 +31,7 @@ from sgs.simulation.production import (
 )
 from sgs.strategy.content import StrategyBundle, StrategyLoader, seat_policy_factory
 from sgs.strategy.policies import BeliefStructuredPolicy, CognitiveStructuredPolicy
-from sgs.strategy.threat import DEFAULT_PUBLIC_THREAT_MODEL
+from sgs.strategy.threat import DEFAULT_PUBLIC_THREAT_MODEL, PublicThreatModel
 from sgs.strategy.valuation import DEFAULT_PUBLIC_RESOURCE_MODEL
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,6 +52,7 @@ COMPARISON_PAIRS: tuple[tuple[str, str], ...] = (
     ("cognitive_no_cognition", "cognitive_without_resource"),
     ("cognitive_without_resource", "cognitive_with_cognition"),
     ("belief_no_threat", "belief_with_cognition"),
+    ("belief_no_pressure_floor", "belief_with_cognition"),
     ("belief_no_behavior", "belief_with_cognition"),
     ("recommended_cao_cao_without_cognition", "recommended_cao_cao"),
 )
@@ -74,6 +75,7 @@ def build_report(
     )
     general_id = content.general("曹操").id
     general_ids_by_seat = {PlayerId(seat): general_id for seat in range(1, 9)}
+    no_pressure_floor_threat = PublicThreatModel(version="2", pressure_floor_weight=0.0)
 
     variants = (
         PolicyVariant(
@@ -157,6 +159,27 @@ def build_report(
                 ],
                 "public_resource_model": DEFAULT_PUBLIC_RESOURCE_MODEL.manifest(),
                 "public_threat_model": None,
+            },
+        ),
+        PolicyVariant(
+            "belief_no_pressure_floor",
+            lambda _game_id, _player, _seed: BeliefStructuredPolicy(
+                bundle,
+                threat_model=no_pressure_floor_threat,
+            ),
+            description=(
+                "joint identity and behavior beliefs with public threat targeting but "
+                "no hostile-pressure floor on survival risk"
+            ),
+            strategy_bundle=bundle,
+            strategy_manifest={
+                "identity_model": "exact-joint-beliefs@1",
+                "relationship_model": "standard-victory-side@1",
+                "behavior_models": [
+                    model.manifest() for model in BeliefStructuredPolicy().behavior_models
+                ],
+                "public_resource_model": DEFAULT_PUBLIC_RESOURCE_MODEL.manifest(),
+                "public_threat_model": no_pressure_floor_threat.manifest(),
             },
         ),
         PolicyVariant(
