@@ -84,7 +84,7 @@ uv run ruff format --check .
 - [郭嘉（部分草案）](experiments/original_designs/guo_jia.py)：〖遗计〗授予永久〖胜论〗并减体力上限，以及每轮一次安排真实额外回合；〖胜论〗自身条款仍未实现。
 - 刘备及其他用户设计已保存原文快照，尚未实现的技能不会伪装成完整角色；用于保障底层机制的最小合成反例保留在 `tests/fixtures/diy/`。
 
-使用 `ExtensionPackage.from_generals` 导出内容，开发 CLI 支持 `--extension` 加载受信 Python 扩展和 `--general` 指定八个座位；重放扩展对局时应使用相同内容。更多用法见 `development_cli run --help` 和 [作者接口设计](docs/adr/0004-skill-context-invocation-and-authoring-direction.md)。
+使用 `ExtensionPackage.from_generals` 导出内容，开发 CLI 支持 `--extension` 加载受信 Python 扩展和 `--general` 指定八个座位；重放扩展对局时应使用相同内容。作者标记可通过 `sgs.rules.authoring` 的 `mark` / `set_mark` 在同一技能上下文内读写，并记录当前发动的技能授予来源，供非终局离场清理区分死者自身、死者技能授予他人和无关存活状态；来源仅表示单值标记最近一次作者更新。更多用法见 `development_cli run --help` 和 [作者接口设计](docs/adr/0004-skill-context-invocation-and-authoring-direction.md)。
 
 原创扩展还可以通过独立的 `SGS_STRATEGY: StrategyPackage` 同版发布策略知识：`recommended_policies` 按稳定武将 ID 提供可选默认策略；`cognition` 中的技能级贡献按稳定 `SkillId` 发布、可随公开授予/失去移植，武将级贡献用 `CognitionContribution.for_general(...)` 绑定公开稳定 `GeneralDef.id`，表达跨技能联动。两类贡献共用同一只读、版本化评估引擎，供 `CognitiveStructuredPolicy` / `BeliefStructuredPolicy` 组合、替换或消融；`CognitionContext` 只包含当前决策者的合法 `Observation` 与类型化查询上下文。`ActionValueQuery` 可评估完整的主动技/自定义动作，`TargetResponseQuery` 以 `[0,1]` 估计目标对一次提议用牌的响应风险并在覆盖时替换通用公开手牌数代理，`PlayerAssessmentQuery(..., "survival")` 以 `[0,1]` 风险估计影响通用策略保留己方防御牌，`BehaviorSignalQuery` 可基于基线之后的公开事件发布带角色似然和公开来源的 `BehaviorEvidenceEstimate`。推荐策略只决定合法选项的偏好，规则执行器不会导入或调用策略包。示例见 [cao_cao_strategy.py](experiments/original_designs/cao_cao_strategy.py)、[dong_zhuo_strategy.py](experiments/original_designs/dong_zhuo_strategy.py) 与 [guo_jia_strategy.py](experiments/original_designs/guo_jia_strategy.py)。
 

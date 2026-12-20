@@ -71,6 +71,7 @@ from sgs.rules.domain import (
     select,
     select_cards,
 )
+from sgs.rules.domain.marks import SKILL_MARK_NAMESPACE, mark, set_mark
 from sgs.rules.domain.patterns import TURN_END
 from sgs.rules.sdk import (
     CardZone,
@@ -95,6 +96,7 @@ __all__ = [
     "DAMAGE_BEFORE",
     "PHASE_END",
     "PHASE_START",
+    "SKILL_MARK_NAMESPACE",
     "TURN_END",
     "ActionOption",
     "AtLeast",
@@ -155,11 +157,13 @@ __all__ = [
     "UseRuleEffect",
     "UseWaiver",
     "active",
+    "mark",
     "modifier",
     "option",
     "response_rule",
     "select",
     "select_cards",
+    "set_mark",
     "trigger",
     "view_as",
 ]

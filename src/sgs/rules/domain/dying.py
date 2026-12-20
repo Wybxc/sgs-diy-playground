@@ -212,11 +212,12 @@ async def die(
     """Shared low-level cleanup: mark dead, discard held zones, publish ``death``.
 
     Hand, equipment and judgment-area cards leave in one batch (the production
-    delayed-trick slice keeps its judge-zone cards here), and marks owned by
-    the dead player are cleared at the same leave-field step. Marks granted to
-    other players by the dead player's skills and formal death-window skills
-    are not distinguished here. This does not decide when death is confirmed
-    or apply identity rewards or victory. A production mode may pass
+    delayed-trick slice keeps its judge-zone cards here). At the same
+    leave-field step, marks owned by the dead player and marks other players
+    received from activating that dead player's skills are cleared. Core
+    status marks without an author-provided source remain untouched unless
+    owned by the dead player. This does not decide when death is confirmed or
+    apply identity rewards or victory. A production mode may pass
     ``before_cleanup`` after the player is marked dead; returning ``False``
     means that flow terminated (for example immediate identity victory), so
     leave-field cleanup and the ``death`` event do not run. ``after_cleanup``
@@ -254,7 +255,9 @@ async def die(
             placement="append",
         )
     for (owner, namespace, name), value in tuple(state.marks.items()):
-        if owner == target and value:
+        mark_source = state.mark_sources.get((owner, namespace, name))
+        from_dead_skill = mark_source is not None and mark_source.actor == target
+        if value and (owner == target or from_dead_skill):
             await engine.set_mark_effect(owner, namespace, name, 0)
     if after_cleanup is not None:
         await after_cleanup(ctx, target, source)

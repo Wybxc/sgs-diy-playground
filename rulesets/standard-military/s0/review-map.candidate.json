@@ -833,21 +833,84 @@
     {
       "id": "review.skill-mark-departure-cleanup",
       "obligation": "timing:death-and-terminal",
-      "constraint": "At leave-field cleanup, after death-time windows and before non-self rewards/penalties, the system clears both the dead character's own marks and every mark other characters gained from activating that dead character's skills; marks unrelated to the dead character (for example living players' chained status) are not wholesale cleared.",
+      "constraint": "At leave-field cleanup, after death-time windows and before non-self rewards/penalties, the system clears both the dead character's own marks and every mark other characters gained from activating that dead character's skills; marks unrelated to the dead character (for example living players' chained status or a living character's own skill marks) are not wholesale cleared. For this narrow scalar-cell model, an authored mark update records its active skill actor, skill id and grant instance as the cell's current provenance; additive ownership by multiple simultaneous sources is outside this claim.",
       "source_locator": "bahamut-2018.3-16 sn=118 O 離場前Ⅰc（弃其所有标记和所有角色因发动其技能获得的所有标记）",
       "implementation": [
         "sgs.rules.domain.dying:die",
-        "sgs.engine.runtime:GameRuntime.set_mark"
+        "sgs.rules.domain.marks:set_mark",
+        "sgs.rules.domain.marks:mark",
+        "sgs.engine.runtime:GameRuntime.set_mark",
+        "sgs.engine.state:MarkSource",
+        "sgs.engine.state:GameState.snapshot"
       ],
       "evidence_tests": [
+        "tests/test_s0_mark_departure_evidence.py::test_skill_mark_departure_clears_own_and_dead_skill_marks_only",
+        "tests/test_s0_mark_departure_evidence.py::test_mark_departure_counterfactuals_are_rejected",
+        "tests/test_s0_mark_departure_evidence.py::test_mark_provenance_rejects_forgery_and_readonly_binding",
         "tests/test_rule_chain_semantics.py::test_nonterminal_death_clears_dead_players_marks_but_keeps_living_marks"
       ],
-      "status": "implementation_missing",
-      "note": "The baseline locator now establishes that leave-field mark cleanup covers two sets: the dead character's own marks and marks on other characters granted by activating that dead character's skills. Production die cleanup currently clears only marks owned by the dead player. Engine marks carry no grant source/owner attribution, and the author mark API is not present outside concurrent WIP, so the second set cannot be identified or safely removed; existing chain tests intentionally keep unrelated living marks. This is recorded as an implementation gap rather than silently treating own-mark cleanup as complete.",
+      "status": "pass_narrow",
+      "note": "sn=118 O leave-field I.c names two clear sets. The implementation now exposes author mark helpers through sgs.rules.authoring without modifying concurrent-WIP player/skill files: set_mark requests a typed SetMarkEffect whose MarkSource is bound to the open SkillContext owner/skill/instance, and the interpreter/runtime revalidate that provenance against the active invocation. Raw core marks such as chain or card-usage state remain source-less. GameState retains scalar-cell provenance in snapshots; die cleanup clears marks whose holder is the deceased and marks whose current authored source actor is the deceased, leaving unrelated living marks and a living actor's own authored marks intact. The independent evidence checker derives these constraints from recorded values, provenance rows, author readback, closed-scope rejection and state-record ordering before death; counterfactual observations are rejected. It does not claim additive multi-source mark stacks, stored grant/counter cleanup, or formal death-time/death-after skill windows.",
       "remaining": [
-        "Add generic mark provenance (source player/skill or grant instance) through the domain author API before implementing source-attributed leave-field cleanup, without conflating chain/card-usage state with skill-granted marks.",
-        "Formal death-time/death-after skill windows that receive the same attribution remain unimplemented."
-      ]
+        "Scalar mark provenance records the most recent authored update source; additive contributions from multiple simultaneous sources are not represented.",
+        "Stored grants and counters are not removed at leave-field cleanup; only mark cells are covered here.",
+        "Formal death-time/death-after skill windows and official skill-specific mark scope remain unfrozen."
+      ],
+      "independent_expectations": [
+        {
+          "id": "MD1",
+          "statement": "Nonterminal leave-field cleanup clears every mark held by the deceased, including both skill-authored and raw core marks."
+        },
+        {
+          "id": "MD2",
+          "statement": "A mark held by a living player whose recorded update source is an invocation owned by the deceased is cleared during the same leave-field cleanup."
+        },
+        {
+          "id": "MD3",
+          "statement": "Marks unrelated to the deceased remain unchanged, including source-less core status on a living holder and an authored mark whose source actor is another living player."
+        },
+        {
+          "id": "MD4",
+          "statement": "An authored mark update records exact actor/skill/grant-instance provenance visible in state snapshots; raw core marks have no authored source, closed or read-only bindings cannot mutate marks, forged provenance is rejected without state change, and cleanup is recorded before the shared death event."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "MDM1",
+          "mutation": "leave an authored or raw mark on the deceased after leave-field cleanup",
+          "violates": ["MD1"]
+        },
+        {
+          "id": "MDM2",
+          "mutation": "clear only marks owned by the deceased and keep the mark granted to a living holder by the deceased's skill",
+          "violates": ["MD2"]
+        },
+        {
+          "id": "MDM3",
+          "mutation": "clear all living marks or clear the mark assigned by another living actor's skill",
+          "violates": ["MD3"]
+        },
+        {
+          "id": "MDM4",
+          "mutation": "emit cleanup after the death event, omit snapshot provenance, accept a closed binding, or let raw core state inherit a fake authored source",
+          "violates": ["MD4"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_mark_departure_evidence.py",
+        "oracle": "test-local mark-departure checker deriving cleared own/source sets, preserved unrelated values, exact provenance rows and cleanup-before-death ordering from public trace records and state values without calling production cleanup helpers",
+        "counterfactual_witnesses": [
+          "own_mark_not_cleared",
+          "dead_skill_mark_retained",
+          "unrelated_living_mark_cleared",
+          "cleanup_order_or_provenance_violation"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     },
     {
       "id": "review.death-terminal",
@@ -875,7 +938,6 @@
       "note": "Previously rewards/penalties ran before victory, dead cards were discarded before terminal detection, damage.after could follow a terminal identity victory, and nonterminal identity consequences ran only after the shared death event. The death gate marks the target dead and checks identity/victory before cleanup, skips cleanup/rewards/death/damage.after on terminal victory, and on the continuing path performs card/mark cleanup, identity consequences and identity.death_settled before the shared death event and resumed damage.after. Nested events during cleanup or identity consequences are rechecked for terminal closure, stopping remaining marks/records/death events and outer damage resumption. As required by sn=118 O, a death flow entered with positive health first records a change to zero health before departure cleanup.",
       "remaining": [
         "Death-time and death-after skill windows are still represented only by the low-level death event after cleanup; formal skill windows are unimplemented.",
-        "Marks granted to other players by a dead player's skills are not yet source-attributed for cleanup; see review.skill-mark-departure-cleanup for the exact sn=118 O 離場前Ⅰc obligation.",
         "Official draw terminal for an exhausted draw+discard pool remains unimplemented."
       ]
     },
@@ -2847,7 +2909,7 @@
   ],
   "open_issues": [
     "Formal death-time and death-after skill windows are not modeled; the low-level death event currently follows shared cleanup.",
-    "Dead owners are excluded from shared triggers, and sn=118 O leave-field I.c locates both own-mark and skill-granted-mark cleanup, but marks have no source attribution yet; stored grants/counters remain stored rather than being removed at leave-field cleanup.",
+    "Dead owners are excluded from shared triggers; scalar mark cells now support authored update provenance and own/source-actor leave-field cleanup, but stored grants/counters remain stored and additive multi-source mark ownership is not represented.",
     "Concrete ResponseOffer implementations, including concurrent-WIP Bagua generation after judgment, still require per-offer post-terminal audits.",
     "Dying rescue skills, separated dying timings and nested dying skill interactions are not implemented.",
     "The full historical damage-stage model and same-timing skill/card/equipment priority are not frozen or mapped one-to-one.",

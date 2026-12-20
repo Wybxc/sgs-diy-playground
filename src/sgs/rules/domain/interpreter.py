@@ -188,9 +188,18 @@ class RuleInterpreter:
                 runtime.add_counter(effect.player, effect.instance, effect.name, effect.delta)
             )
         if isinstance(effect, SetMarkEffect):
-            return Immediate(
-                runtime.set_mark(effect.player, effect.namespace, effect.name, effect.value)
-            )
+            try:
+                return Immediate(
+                    runtime.set_mark(
+                        effect.player,
+                        effect.namespace,
+                        effect.name,
+                        effect.value,
+                        source=effect.source,
+                    )
+                )
+            except ValueError as error:
+                raise RuleViolation(str(error)) from error
         if isinstance(effect, SetPhaseContextEffect):
             runtime.set_phase_context(effect.turn_number, effect.player, effect.phase)
             return Immediate(None)

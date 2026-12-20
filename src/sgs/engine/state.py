@@ -54,6 +54,33 @@ class SkillGrant:
     skill: SkillId
 
 
+@dataclass(frozen=True, slots=True)
+class MarkSource:
+    """Active skill invocation that most recently assigned one mark value.
+
+    This is update provenance for one scalar mark cell, not an additive
+    ownership stack. Marks without an author-provided source (core usage and
+    chain state) leave provenance unset and remain subject only to own-owner
+    leave-field cleanup.
+    """
+
+    actor: PlayerId
+    skill: SkillId
+    instance: int
+
+    def __post_init__(self) -> None:
+        if isinstance(self.actor, bool) or not isinstance(self.actor, int) or self.actor <= 0:
+            raise ValueError(f"invalid mark source actor {self.actor!r}")
+        if not isinstance(self.skill, str) or not self.skill.strip():
+            raise ValueError("mark source needs a non-empty skill id")
+        if (
+            isinstance(self.instance, bool)
+            or not isinstance(self.instance, int)
+            or self.instance <= 0
+        ):
+            raise ValueError(f"invalid mark source instance {self.instance!r}")
+
+
 @dataclass
 class PlayerState:
     id: PlayerId
@@ -119,6 +146,7 @@ class GameState:
         # A "turn" entry expires when ``turn_number`` advances to a new marker.
         self.usage_scopes: dict[tuple[PlayerId, int, str], tuple[str, int]] = {}
         self.marks: dict[tuple[PlayerId, str, str], int] = {}
+        self.mark_sources: dict[tuple[PlayerId, str, str], MarkSource] = {}
 
     # -- queries ---------------------------------------------------------
 
@@ -255,6 +283,11 @@ class GameState:
         for player in self.players.values():
             if player.alive and player.seat < 0:
                 problems.append(f"living player {player.id} has a negative seat")
+        for key, source in self.mark_sources.items():
+            if not self.marks.get(key, 0):
+                problems.append(f"mark source {source!r} is attached to an absent mark {key!r}")
+            if source.actor not in self.players:
+                problems.append(f"mark source {source!r} names unknown player {source.actor!r}")
         return problems
 
     def snapshot(self) -> dict[str, Any]:
@@ -295,5 +328,17 @@ class GameState:
                 [player, namespace, name, value]
                 for (player, namespace, name), value in self.marks.items()
                 if value
+            ],
+            "mark_sources": [
+                [
+                    player,
+                    namespace,
+                    name,
+                    source.actor,
+                    str(source.skill),
+                    source.instance,
+                ]
+                for (player, namespace, name), source in sorted(self.mark_sources.items())
+                if self.marks.get((player, namespace, name), 0)
             ],
         }

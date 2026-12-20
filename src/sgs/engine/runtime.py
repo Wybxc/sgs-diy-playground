@@ -80,6 +80,7 @@ from .scheduler import TurnScheduler
 from .state import (
     CardMove,
     GameState,
+    MarkSource,
     Placement,
     PlayerState,
     SkillGrant,
@@ -1165,24 +1166,53 @@ class GameRuntime:
     def mark(self, player: PlayerId, namespace: str, name: str) -> int:
         return self.state.marks.get((player, namespace, name), 0)
 
-    def set_mark(self, player: PlayerId, namespace: str, name: str, value: int) -> int:
+    def set_mark(
+        self,
+        player: PlayerId,
+        namespace: str,
+        name: str,
+        value: int,
+        *,
+        source: MarkSource | None = None,
+    ) -> int:
         self.require_mutation("set_mark")
+        if source is not None:
+            if not isinstance(source, MarkSource):
+                raise TypeError("mark source must be a MarkSource or None")
+            current = self.current_invocation
+            if current is None or (
+                current.owner,
+                current.skill,
+                current.instance,
+            ) != (source.actor, source.skill, source.instance):
+                raise ValueError("mark provenance must match the active skill invocation")
         key = (player, namespace, name)
 
         def apply() -> int:
             self.state.marks[key] = value
+            if value == 0:
+                self.state.mark_sources.pop(key, None)
+            elif source is not None:
+                self.state.mark_sources[key] = source
             return value
 
         return self._mutate(f"set mark {name}", apply)
 
     def set_mark_effect(
-        self, player: PlayerId, namespace: str, name: str, value: int
+        self,
+        player: PlayerId,
+        namespace: str,
+        name: str,
+        value: int,
+        *,
+        source: MarkSource | None = None,
     ) -> SetMarkEffect:
         return SetMarkEffect(
             player=player,
             namespace=namespace,
             name=name,
             value=value,
+            source=source,
             _origin=self._effect_origin,
         )
 

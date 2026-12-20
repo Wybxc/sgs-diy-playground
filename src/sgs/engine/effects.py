@@ -16,7 +16,7 @@ from sgs.contracts.ids import CardId, EventId, InvocationId, PlayerId, SkillId
 from sgs.effects import Effect
 
 from .events import GameEvent, TriggerHandler
-from .state import Placement, ZoneRef
+from .state import MarkSource, Placement, ZoneRef
 
 
 def _new_origin() -> object:
@@ -194,6 +194,7 @@ class SetMarkEffect(Effect[int]):
     namespace: str
     name: str
     value: int
+    source: MarkSource | None = None
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
