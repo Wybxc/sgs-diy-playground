@@ -20,11 +20,12 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
 from sgs.contracts.action import ActionView
-from sgs.contracts.ids import CardId, EventId, PlayerId, SkillId
+from sgs.contracts.ids import CardEffectId, CardId, CardUseId, EventId, PlayerId, SkillId
 from sgs.engine.state import CardMove, SkillGrant, ZoneKind, ZoneRef
 
 from .actions import Action
 from .errors import RuleViolation
+from .responsequery import ResponsePurpose
 
 if TYPE_CHECKING:
     from .context import RuleContext
@@ -52,6 +53,103 @@ _PROVIDER_ARGUMENT = {
 _OWNED_MATERIAL_ZONES = frozenset({ZoneKind.HAND, ZoneKind.EQUIPMENT})
 _UNISSUED_COMMIT_AUTHORIZATION = object()
 _TRUSTED_COMMIT_HOOK_TOKEN = object()
+
+
+class ViewAsOrigin(StrEnum):
+    """Why a view-as provider is being consulted.
+
+    ``PROACTIVE`` is an ordinary play-phase proposal or legacy inspection.
+    ``REQUESTED`` is a consuming effect asking for a formal USE.
+    ``FORCED`` is a consuming effect that explicitly overrides the user's own
+    play-phase requirement (for example 借刀杀人 requiring a Slash).
+    ``RESPONSE`` is a formal PLAY/response request.
+    """
+
+    PROACTIVE = "proactive"
+    REQUESTED = "requested"
+    FORCED = "forced"
+    RESPONSE = "response"
+
+
+@dataclass(frozen=True, slots=True)
+class ViewAsContext:
+    """Immutable read-only context for one view-as offer/revalidation.
+
+    Providers may inspect it through ``BoundPlayer.view_as_context``. It never
+    grants execution authority: the consuming rule still validates and commits
+    the request through the unified domain path.
+    """
+
+    operation: CardOperation
+    origin: ViewAsOrigin = ViewAsOrigin.PROACTIVE
+    purpose: ResponsePurpose = ResponsePurpose.OTHER
+    source_card: CardId | None = None
+    source_use: CardUseId | None = None
+    source_effect: CardEffectId | None = None
+    beneficiary: PlayerId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.operation, CardOperation):
+            msg = f"unknown view-as operation {self.operation!r}"
+            raise ValueError(msg)
+        if not isinstance(self.origin, ViewAsOrigin):
+            msg = f"unknown view-as origin {self.origin!r}"
+            raise ValueError(msg)
+        if not isinstance(self.purpose, ResponsePurpose):
+            msg = f"unknown view-as purpose {self.purpose!r}"
+            raise ValueError(msg)
+        for label, value in (
+            ("source card", self.source_card),
+            ("source use", self.source_use),
+            ("source effect", self.source_effect),
+            ("beneficiary", self.beneficiary),
+        ):
+            if value is not None and (
+                isinstance(value, bool) or not isinstance(value, int) or value <= 0
+            ):
+                msg = f"view-as {label} must be a positive integer or None"
+                raise ValueError(msg)
+
+    @classmethod
+    def proactive(cls, operation: CardOperation = CardOperation.USE) -> ViewAsContext:
+        return cls(operation=operation, origin=ViewAsOrigin.PROACTIVE)
+
+    @property
+    def requested(self) -> bool:
+        """Whether a consuming rule requested this card rather than ordinary play."""
+
+        return self.origin is not ViewAsOrigin.PROACTIVE
+
+    @property
+    def forced(self) -> bool:
+        """Whether the consumer explicitly overrides ordinary play-phase timing."""
+
+        return self.origin is ViewAsOrigin.FORCED
+
+
+def virtual_card_offers(
+    source: Any,
+    state: Any,
+    player: PlayerId,
+    use: str,
+    *,
+    view_as: ViewAsContext | None = None,
+) -> tuple[Any, ...]:
+    """Query a trigger source's view-as offers with optional typed context.
+
+    Production rule books implement ``virtual_cards_with_context``. Test and
+    fixture sources that implement only the original three-argument method are
+    still inspected with their legacy semantics.
+    """
+
+    contextual = getattr(source, "virtual_cards_with_context", None)
+    if view_as is not None and callable(contextual):
+        return tuple(contextual(state, player, use, view_as))
+    legacy = getattr(source, "virtual_cards", None)
+    if not callable(legacy):
+        msg = "selected trigger source cannot validate converted card offers"
+        raise RuleViolation(msg)
+    return tuple(legacy(state, player, use))
 
 
 class TrustedCommitHook:
@@ -182,12 +280,20 @@ def _validate_material_owner(ctx: RuleContext, action: CommitCard) -> SkillGrant
             )
             raise RuleViolation(msg)
 
-    providers: Any = getattr(engine.triggers, "virtual_cards", None)
-    if not callable(providers):
+    source = engine.triggers
+    if not callable(getattr(source, "virtual_cards", None)) and not callable(
+        getattr(source, "virtual_cards_with_context", None)
+    ):
         msg = "selected trigger source cannot validate converted card offers"
         raise RuleViolation(msg)
     provider_argument = _PROVIDER_ARGUMENT[action.operation]
-    offered = tuple(providers(state, action.player, provider_argument))
+    offered = virtual_card_offers(
+        source,
+        state,
+        action.player,
+        provider_argument,
+        view_as=action._view_as_context,
+    )
     accepted = any(
         getattr(candidate, "name", None) == action.name
         and getattr(candidate, "materials", None) == action.materials
@@ -232,6 +338,7 @@ class CommitCard(Action["CommittedCard"]):
     source_instance: int | None = None
     reason: str = "commit logical card"
     on_commit: Callable[[], None] | None = field(default=None, compare=False, repr=False)
+    _view_as_context: ViewAsContext | None = field(default=None, compare=False, repr=False)
 
     def __post_init__(self) -> None:
         if isinstance(self.player, bool) or not isinstance(self.player, int):
@@ -272,6 +379,11 @@ class CommitCard(Action["CommittedCard"]):
             raise ValueError(msg)
         if self.on_commit is not None and not callable(self.on_commit):
             msg = "CommitCard on_commit must be callable or None"
+            raise ValueError(msg)
+        if self._view_as_context is not None and not isinstance(
+            self._view_as_context, ViewAsContext
+        ):
+            msg = "CommitCard view-as context must be a ViewAsContext or None"
             raise ValueError(msg)
 
     def _is_available(self, ctx: RuleContext) -> None:
@@ -354,4 +466,7 @@ __all__ = [
     "CommitCard",
     "CommittedCard",
     "LogicalCard",
+    "ViewAsContext",
+    "ViewAsOrigin",
+    "virtual_card_offers",
 ]

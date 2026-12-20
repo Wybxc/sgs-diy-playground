@@ -21,6 +21,9 @@ from .cardplay import (
     CommitCard,
     CommittedCard,
     LogicalCard,
+    ViewAsContext,
+    ViewAsOrigin,
+    virtual_card_offers,
 )
 from .cardrequest import (
     CardRequest,
@@ -201,6 +204,8 @@ __all__ = [
     "UsePermission",
     "UseRuleEffect",
     "UseWaiver",
+    "ViewAsContext",
+    "ViewAsOrigin",
     "describe",
     "evaluate_response_rules",
     "is_red",
@@ -215,4 +220,5 @@ __all__ = [
     "select",
     "select_cards",
     "settle_card_use",
+    "virtual_card_offers",
 ]

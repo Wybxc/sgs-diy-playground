@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     from sgs.engine.runtime import GameRuntime
 
     from .actions import ActionOption, BoundAction
-    from .cardplay import CardOperation, CommittedCard
+    from .cardplay import CardOperation, CommittedCard, ViewAsContext
     from .cardrequest import CardRequest
     from .carduse import CardUseLedger
     from .carduserequest import UseCardRequest
@@ -505,6 +505,7 @@ class RuleContext:
         source_instance: int | None = None,
         reason: str = "commit logical card",
         on_commit: Callable[[], None] | None = None,
+        view_as_context: ViewAsContext | None = None,
     ) -> BoundAction[CommittedCard]:
         """Return a lazy atomic commitment of physical or converted cards.
 
@@ -527,6 +528,7 @@ class RuleContext:
             source_instance=source_instance,
             reason=reason,
             on_commit=on_commit,
+            _view_as_context=view_as_context,
         ).bind(self)
 
     def use_card(self, request: UseCardRequest) -> UseCardEffect:

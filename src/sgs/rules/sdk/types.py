@@ -8,6 +8,7 @@ from typing import Any, Literal
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
 from sgs.engine.state import GameState
+from sgs.rules.domain.cardplay import ViewAsContext
 from sgs.rules.domain.carduserequest import UsePermission, UseRuleEffect
 from sgs.rules.domain.patterns import EventPattern
 from sgs.rules.domain.responsequery import ResponseQuery, ResponseRuleOp
@@ -187,7 +188,10 @@ class VirtualCard:
             raise ValueError("virtual card rule_effects must be a tuple of UseRuleEffect values")
 
 
-ViewAsProvider = Callable[[GameState, PlayerId, int, str], Iterable[VirtualCard]]
+ViewAsProvider = Callable[
+    [GameState, PlayerId, int, str, ViewAsContext | None],
+    Iterable[VirtualCard],
+]
 type ResponseRuleProvider = Callable[[GameState, PlayerId, int, ResponseQuery], bool]
 
 

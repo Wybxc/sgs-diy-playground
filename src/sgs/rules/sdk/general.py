@@ -43,6 +43,7 @@ from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain.cardoptions import select_card_option
+from sgs.rules.domain.cardplay import ViewAsContext
 from sgs.rules.domain.cards import describe
 from sgs.rules.domain.context_profiles import wrap_runtime_context
 from sgs.rules.domain.damage import typed_window
@@ -732,8 +733,20 @@ def _trigger_handler(
 
 
 def _view_provider(raw: Callable[..., Any], skill: SkillId) -> ViewAsProvider:
-    def provider(state: Any, player: PlayerId, instance: int, use: str) -> Iterable[VirtualCard]:
-        binding = ReadOnlySkillContext(state, owner=player, skill=skill, instance=instance)
+    def provider(
+        state: Any,
+        player: PlayerId,
+        instance: int,
+        use: str,
+        view_as_context: ViewAsContext | None = None,
+    ) -> Iterable[VirtualCard]:
+        binding = ReadOnlySkillContext(
+            state,
+            owner=player,
+            skill=skill,
+            instance=instance,
+            view_as_context=view_as_context,
+        )
         actor = BoundPlayer(PlayerRef(player), binding)
         for proposed in raw(actor, use):
             if not isinstance(proposed, VirtualCard):

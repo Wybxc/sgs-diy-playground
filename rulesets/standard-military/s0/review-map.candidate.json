@@ -768,22 +768,34 @@
     {
       "id": "review.general-view-as-context-scope",
       "obligation": "skill:std-general-09:武圣",
-      "constraint": "Historical 武圣 and 龙胆 are view-as skills for use or play; their conversion eligibility must follow the consuming use/response context rather than a blanket 'owner is not in own play phase' exclusion. In particular, another card forcing a target to use 【杀】 outside that target's turn invokes formal USE and should receive eligible converted Slash proposals, while ordinary proactive play remains restricted to the actor's play phase.",
-      "source_locator": "bahamut-2018.3-16 sn=117 專題四（武聖／龍膽列為改變使用或打出實體牌的技能）；sn=122 借刀殺人；sn=124–128 武將牌原文措辭待逐字核對",
+      "constraint": "Historical 武圣, 龙胆, 急救 and 倾国 alter the physical material standard when a formal USE or PLAY is declared; the consuming use/response context governs conversion rather than a blanket own-play-phase exclusion. Another card forcing a target to USE 【杀】 outside that target's turn receives eligible converted Slash proposals, while ordinary proactive play remains restricted to the actor's play phase. Standard/標 武圣 and 急救 accept one red card of the owner (hand or equipment), whereas standard/標 倾国 explicitly accepts one black hand card and does not extend to equipment.",
+      "source_locator": "bahamut-2018.3-16 sn=117 專題四（宣告使用或打出時改變實體牌選擇標準及武聖／龍膽／傾國／急救）；sn=124 甄姬（標）；sn=125 關羽、趙雲（標）；sn=127 華佗（標）；sn=122 借刀殺人",
       "implementation": [
         "generals.guan_yu:GuanYu.wusheng",
         "generals.zhao_yun:ZhaoYun.longdan",
-        "sgs.rules.sdk.registry:RuleBook.virtual_cards"
+        "generals.hua_tuo:HuaTuo.jijiu",
+        "generals.zhen_ji:ZhenJi.qingguo",
+        "sgs.rules.domain.cardplay:ViewAsContext",
+        "sgs.rules.domain.cardplay:virtual_card_offers",
+        "sgs.rules.domain.cardrequest:CardRequest.view_as_context",
+        "sgs.rules.domain.carduserequest:UseCardRequest.view_as_context",
+        "sgs.rules.sdk.registry:RuleBook.virtual_cards_with_context"
       ],
       "evidence_tests": [
         "tests/test_skills.py::test_wusheng_treats_red_non_slash_cards_as_slash_and_keeps_material_provenance",
-        "tests/test_standard_military_longdan_rules.py::test_longdan_not_offered_for_play_phase_conversion_outside_play_phase"
+        "tests/test_standard_military_longdan_rules.py::test_longdan_not_offered_for_play_phase_conversion_outside_play_phase",
+        "tests/test_view_as_request_context.py::test_borrow_sword_accepts_off_turn_wusheng_converted_slash",
+        "tests/test_view_as_request_context.py::test_wusheng_allows_a_red_equipment_card_as_conversion_material",
+        "tests/test_view_as_request_context.py::test_fresh_forced_converted_slash_uses_explicit_play_phase_waiver",
+        "tests/test_view_as_request_context.py::test_jijiu_rescues_with_a_red_equipped_card_outside_owner_turn",
+        "tests/test_view_as_request_context.py::test_qingguo_does_not_extend_black_hand_requirement_to_equipment",
+        "tests/test_view_as_request_context.py::test_qingguo_supports_formal_use_of_evade_from_black_hand_card"
       ],
-      "status": "deviation_open",
-      "note": "Both providers currently reject every use='play' proposal unless BoundPlayer.is_play_phase() is true. A synthetic Borrow Sword forced-use scenario outside the target's own turn receives no converted Slash offer because CardRequest maps formal USE to provider argument 'play'. The cited tests currently certify that restricted provider behavior; they are implementation expectations rather than an independent historical rule result. A trial change was reverted because two parallel-WIP tests explicitly assert that same phase-bound proposal contract.",
+      "status": "fixed_deviation",
+      "note": "Production view-as offers now carry an immutable typed ViewAsContext through CardRequest, UseCardRequest, commit revalidation and RuleBook.virtual_cards_with_context. Ordinary action-space proposals remain proactive and play-phase gated, whereas 借刀杀人 marks a forced formal USE so 武圣 can convert off-turn; dying rescue and formal USE retain their own consuming context. 武圣 and 急救 now inspect hand and equipment cards for one red card, while standard/標 倾国 explicitly remains limited to black hand cards. A fresh converted Slash with an explicit play-phase waiver also reaches the shared settlement path.",
       "remaining": [
-        "Add a typed view-as request context for forced/response use instead of globally removing the play-phase guard, then update the WIP-owned direct proposal tests and add a Borrow Sword forced-use regression.",
-        "Re-audit whether historical 武圣/龙胆/急救/倾国 card wording includes equipment-zone materials; current implementations scan hand only and the repository README records that gap."
+        "This closes only the recorded view-as context/zone deviation; full source confirmation, all version variants and complete obligation evidence for each referenced general/skill remain outside this review.",
+        "Generic untyped CardRequest calls with purpose OTHER do not grant off-turn forced use; a future forced conversion must provide a real typed purpose or waiver context."
       ]
     },
     {

@@ -559,12 +559,12 @@ def _forged_runtime(case: str) -> tuple[Any, Any, Any, Any]:
             source_skill=WUSHENG,
             source_instance=instance,
         )
-    elif case == "equipment-not-offered":
-        state.move_cards((CardId(1),), ZoneRef(ZoneKind.EQUIPMENT, P1))
+    elif case == "black-equipment-not-offered":
+        state.move_cards((CardId(3),), ZoneRef(ZoneKind.EQUIPMENT, P1))
         action = ctx.commit_card(
             P1,
             "杀",
-            (CardId(1),),
+            (CardId(3),),
             source_skill=WUSHENG,
             source_instance=instance,
         )
@@ -582,7 +582,7 @@ def _forged_runtime(case: str) -> tuple[Any, Any, Any, Any]:
         ("wrong-skill", "does not hold skill"),
         ("wrong-instance", "does not hold skill"),
         ("foreign-material", "must be in player 1's hand or equipment zone"),
-        ("equipment-not-offered", "not currently offered"),
+        ("black-equipment-not-offered", "not currently offered"),
     ],
 )
 def test_forged_conversion_cannot_bypass_exact_grant_material_and_offer_checks(

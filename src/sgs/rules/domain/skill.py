@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from sgs.engine.state import Card
 
     from .actions import ActionOption, BoundAction
+    from .cardplay import ViewAsContext
     from .damage import DamageNature, DamageOutcome
     from .player import BoundPlayer
     from .readviews import ReadOnlyCardUseView, ReadOnlyResolutionView
@@ -77,6 +78,12 @@ class SkillContext(RuleContext):
     @property
     def open(self) -> bool:
         return self._engine.invocation_is_active(self._invocation)
+
+    @property
+    def view_as_context(self) -> ViewAsContext | None:
+        """Active invocations are not conversion offers."""
+
+        return None
 
     @property
     def card_uses(self) -> ReadOnlyCardUseView:  # ty: ignore[incompatible-property-override]
@@ -356,13 +363,22 @@ class ReadOnlySkillContext:
     :class:`SkillContext` opened for an actual invocation.
     """
 
-    __slots__ = ("_instance", "_owner", "_skill", "_state")
+    __slots__ = ("_instance", "_owner", "_skill", "_state", "_view_as_context")
 
-    def __init__(self, state: Any, *, owner: PlayerId, skill: SkillId, instance: int) -> None:
+    def __init__(
+        self,
+        state: Any,
+        *,
+        owner: PlayerId,
+        skill: SkillId,
+        instance: int,
+        view_as_context: ViewAsContext | None = None,
+    ) -> None:
         self._state = state
         self._owner = owner
         self._skill = skill
         self._instance = instance
+        self._view_as_context = view_as_context
 
     @property
     def owner(self) -> PlayerId:
@@ -375,6 +391,12 @@ class ReadOnlySkillContext:
     @property
     def instance(self) -> int:
         return self._instance
+
+    @property
+    def view_as_context(self) -> ViewAsContext | None:
+        """The current immutable conversion request, or legacy inspection."""
+
+        return self._view_as_context
 
     @property
     def open(self) -> bool:

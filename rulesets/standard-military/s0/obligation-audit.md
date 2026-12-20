@@ -14,7 +14,7 @@
 - Spec complete `7`; production complete `7`; full-duty evidence entries `7`.
 - Readiness counts: `blocked_source=123`, `ready_for_freeze=7`.
 - Ready-for-freeze IDs: `mode:eight-player:identity-visibility, mode:eight-player:initial-setup, mode:eight-player:lord-health, mode:eight-player:role-roster, mode:eight-player:terminal-victory, timing:attribute-and-linked-chain, timing:draw-and-deck-recycle`.
-- Candidate review map: `62` reviews `deviation_open=2`, `evidence_insufficient=3`, `fixed_deviation=37`, `implementation_missing=1`, `pass_narrow=19`; candidate reviews never promote a partially audited obligation by themselves.
+- Candidate review map: `62` reviews `deviation_open=1`, `evidence_insufficient=3`, `fixed_deviation=38`, `implementation_missing=1`, `pass_narrow=19`; candidate reviews never promote a partially audited obligation by themselves.
 - Cross-obligation blockers: `evidence:no_full_duty_tests=123`, `evidence:no_independent_oracle=123`, `production:missing=65`, `production:not_audited=43`, `production:partial=15`, `source:ambiguous=2`, `source:not_reviewed=108`, `source:partial=13`, `spec_incomplete=123`.
 
 ## Groups
@@ -71,6 +71,6 @@
 
 - Catalog digest `fb86c5516c49808448494c81395f809d6f370ba279b2f0b89884fd7167cb5733`.
 - Audit policy digest `e9a9b25105339fc69102b2957e9c30cc0ca0be429637b0ad48c532df1529b3a1`.
-- Review-map digest `5b85837d63e907ab2a06bc3189dd504b8bf515bd83726ccadd219a403b56cd22`.
+- Review-map digest `48adf4b2a01a6e0e0babbabe654a84d2bc00d01f3acf64196b5338929dcb1bac`.
 - `sgs-rules-audit --check` verifies every catalog obligation expands once, group dependencies are acyclic, overrides are known, production symbols and test nodes exist, full-duty evidence includes an independent oracle, and all referenced review-map links resolve.
 - Each entry records SHA-256 digests of its referenced production and full-duty test source files. A semantic code or test change therefore makes the checked-in report stale until it is explicitly regenerated and reviewed.

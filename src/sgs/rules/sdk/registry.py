@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.engine.events import GameEvent, TriggerInvocation
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
+from sgs.rules.domain.cardplay import ViewAsContext
 from sgs.rules.domain.responsequery import ResponseContribution, ResponseQuery
 
 from .content import ContentBundle
@@ -191,6 +192,28 @@ class RuleBook:
     def virtual_cards(
         self, state: GameState, player: PlayerId, use: str
     ) -> tuple[VirtualCard, ...]:
+        """Return legacy/uncontextual view-as offers for inspection and tests."""
+
+        return self._virtual_cards(state, player, use, None)
+
+    def virtual_cards_with_context(
+        self,
+        state: GameState,
+        player: PlayerId,
+        use: str,
+        view_as: ViewAsContext,
+    ) -> tuple[VirtualCard, ...]:
+        """Return offers under one typed consuming view-as context."""
+
+        return self._virtual_cards(state, player, use, view_as)
+
+    def _virtual_cards(
+        self,
+        state: GameState,
+        player: PlayerId,
+        use: str,
+        view_as: ViewAsContext | None,
+    ) -> tuple[VirtualCard, ...]:
         cards: list[VirtualCard] = []
         hand = set(state.hand(player))
         equipment = set(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player)))
@@ -198,7 +221,7 @@ class RuleBook:
         for instance, definition in self.grants(state, player):
             if definition.view_as is None:
                 continue
-            for card in definition.view_as(state, player, instance, use):
+            for card in definition.view_as(state, player, instance, use, view_as):
                 if card.use != use or card.source_skill != definition.id:
                     msg = f"view-as provider for {definition.id} returned an invalid card"
                     raise RuleDefinitionError(msg)

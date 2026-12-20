@@ -23,15 +23,16 @@ class ZhaoYun(General):
 
     @longdan_skill.view_as()
     def longdan(self: BoundPlayer, use: str) -> Iterable[VirtualCard]:
+        context = self.view_as_context
         proposed: list[VirtualCard] = []
         if use == "play":
-            if not self.is_play_phase():
+            if not (self.is_play_phase() or (context is not None and context.forced)):
                 return ()
-            for card in self.hand:
+            for card in (*self.hand, *self.equipment):
                 if self.card(card).name == "闪":
                     proposed.append(VirtualCard(name="杀", materials=(card,), use=use))
         elif use == "respond":
-            for card in self.hand:
+            for card in (*self.hand, *self.equipment):
                 name = self.card(card).name
                 if name in SLASH_FACES:
                     proposed.append(VirtualCard(name="闪", materials=(card,), use=use))

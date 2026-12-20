@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from sgs.rules.sdk.types import SelectedCards
 
     from .actions import ActionOption, BoundAction, PublicSourceZone
-    from .cardplay import CardOperation, CommittedCard
+    from .cardplay import CardOperation, CommittedCard, ViewAsContext
     from .carduserequest import UsePermission, UseRuleEffect
     from .damage import DamageNature, DamageOutcome
     from .effects import ApplyRuleEffect, RevokeRuleEffect, UseCardEffect
@@ -85,6 +85,13 @@ class BoundPlayer:
     def skill(self) -> SkillId:
         self._context._ensure_open()
         return self._context.skill
+
+    @property
+    def view_as_context(self) -> ViewAsContext | None:
+        """Read-only consuming context while a view-as provider is evaluated."""
+
+        self._context._ensure_open()
+        return self._context.view_as_context
 
     def card(self, card: CardId) -> Card:
         """Read one physical card face through this trusted author view."""

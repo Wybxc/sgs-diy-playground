@@ -35,7 +35,7 @@ class HuaTuo(General):
         if use != "play" or self.is_current_player():
             return ()
         proposed: list[VirtualCard] = []
-        for card in self.hand:
+        for card in (*self.hand, *self.equipment):
             physical = self.card(card)
             if is_red(physical) and physical.name != "桃":
                 proposed.append(VirtualCard(name="桃", materials=(card,), use=use))

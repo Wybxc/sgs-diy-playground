@@ -301,6 +301,7 @@ async def use_card(
             reason=request.reason,
             commit_reason=request.commit_reason,
             on_commit=plan.on_commit,
+            view_as_context=request.view_as_context,
         ) as settlement:
             outcome = await _resolve_plan_with_use_effects(
                 rules, request, settlement, plan, invocation

@@ -34,7 +34,7 @@ from sgs.contracts.ids import (
 from sgs.effects import StopExecution
 from sgs.engine.state import ZoneKind, ZoneRef
 
-from .cardplay import CardOperation, CommitCard, CommittedCard, LogicalCard
+from .cardplay import CardOperation, CommitCard, CommittedCard, LogicalCard, ViewAsContext
 from .errors import RuleViolation
 
 if TYPE_CHECKING:
@@ -599,6 +599,7 @@ async def settle_card_use(
     reason: str,
     commit_reason: str | None = None,
     on_commit: Callable[[], None] | None = None,
+    view_as_context: ViewAsContext | None = None,
 ) -> AsyncGenerator[CardUseSettlement]:
     """Commit one logical card inside an already-open ``card_use`` frame.
 
@@ -619,6 +620,7 @@ async def settle_card_use(
         source_skill=source_skill,
         source_instance=source_instance,
         reason=reason if commit_reason is None else commit_reason,
+        _view_as_context=view_as_context,
     )
     action._is_available(ctx)
     logical = LogicalCard(
@@ -640,6 +642,7 @@ async def settle_card_use(
             source_instance=source_instance,
             reason=reason if commit_reason is None else commit_reason,
             on_commit=on_commit,
+            view_as_context=view_as_context,
         )
         if committed.logical != logical:
             msg = "card commitment produced a different logical card"

@@ -15,7 +15,7 @@ from enum import StrEnum
 
 from sgs.contracts.ids import CardId, InvocationId, PlayerId, SkillId
 
-from .cardplay import CardOperation, CommittedCard
+from .cardplay import CardOperation, CommittedCard, ViewAsContext, ViewAsOrigin
 from .carduse import CardEffect, CardUse
 from .ruleeffects import DisableCapabilities, ResponseRuleModifier, RuleModifier
 
@@ -195,6 +195,23 @@ class UseCardRequest:
             if any(move.from_zone.owner != self.user for move in self.committed.moves):
                 msg = "card-use user must own every committed material"
                 raise ValueError(msg)
+
+    @property
+    def view_as_context(self) -> ViewAsContext:
+        """Typed scope for validating a converted fresh request.
+
+        Ordinary play proposals are proactive. A trusted rule that waives the
+        user's play-phase requirement marks an explicit forced use; response
+        PLAY requests are already consumed in their own response window.
+        """
+
+        if self.operation is CardOperation.PLAY:
+            origin = ViewAsOrigin.RESPONSE
+        elif self.permission.waives(UseWaiver.PLAY_PHASE):
+            origin = ViewAsOrigin.FORCED
+        else:
+            origin = ViewAsOrigin.PROACTIVE
+        return ViewAsContext(operation=self.operation, origin=origin)
 
     @classmethod
     def for_committed(

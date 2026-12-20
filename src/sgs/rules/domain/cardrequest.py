@@ -34,7 +34,14 @@ from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.engine.state import ZoneKind, ZoneRef
 
 from .cardoptions import material_view
-from .cardplay import _PROVIDER_ARGUMENT, CardOperation, CommittedCard
+from .cardplay import (
+    _PROVIDER_ARGUMENT,
+    CardOperation,
+    CommittedCard,
+    ViewAsContext,
+    ViewAsOrigin,
+    virtual_card_offers,
+)
 from .cards import describe
 from .carduserequest import UsePermission
 from .context_profiles import settlement_is_closed
@@ -130,6 +137,26 @@ class CardRequest:
                 msg = f"a card request {field_name} must be a positive integer or None"
                 raise ValueError(msg)
 
+    @property
+    def view_as_context(self) -> ViewAsContext:
+        """Typed consuming context used for offers and commit revalidation."""
+
+        if self.operation is CardOperation.PLAY:
+            origin = ViewAsOrigin.RESPONSE
+        elif self.purpose is ResponsePurpose.SLASH_USE:
+            origin = ViewAsOrigin.FORCED
+        else:
+            origin = ViewAsOrigin.REQUESTED
+        return ViewAsContext(
+            operation=self.operation,
+            origin=origin,
+            purpose=self.purpose,
+            source_card=self.source_card,
+            source_use=self.source_use,
+            source_effect=self.source_effect,
+            beneficiary=self.beneficiary,
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class _Offer:
@@ -146,7 +173,13 @@ def _converted_offers(state: GameState, request: CardRequest, providers: Any) ->
     )
     offers: list[_Offer] = []
     seen: set[_Offer] = set()
-    for candidate in providers(state, request.player, use):
+    for candidate in virtual_card_offers(
+        providers,
+        state,
+        request.player,
+        use,
+        view_as=request.view_as_context,
+    ):
         name = getattr(candidate, "name", None)
         materials = getattr(candidate, "materials", None)
         source_skill = getattr(candidate, "source_skill", None)
@@ -199,9 +232,11 @@ def _offers(ctx: RuleContext, request: CardRequest) -> tuple[_Offer, ...]:
         for card in state.hand(request.player)
         if state.cards[card].name in request.names
     ]
-    providers: Any = getattr(ctx._engine.triggers, "virtual_cards", None)
-    if callable(providers):
-        offers.extend(_converted_offers(state, request, providers))
+    triggers = ctx._engine.triggers
+    if callable(getattr(triggers, "virtual_cards", None)) or callable(
+        getattr(triggers, "virtual_cards_with_context", None)
+    ):
+        offers.extend(_converted_offers(state, request, triggers))
     return tuple(offers)
 
 
@@ -380,6 +415,7 @@ async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard 
         source_skill=chosen.source_skill,
         source_instance=chosen.source_instance,
         reason=request.reason if request.commit_reason is None else request.commit_reason,
+        view_as_context=request.view_as_context,
     )
 
 

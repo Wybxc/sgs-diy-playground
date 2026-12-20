@@ -98,8 +98,10 @@ from sgs.rules.domain import (
     RecoveryOutcome,
     ResponsePurpose,
     RuleViolation,
+    ViewAsContext,
     describe,
     open_committed_use,
+    virtual_card_offers,
 )
 from sgs.rules.domain.cardplay import _trusted_commit_hook
 from sgs.rules.domain.rulequery import RuleQuery
@@ -902,9 +904,17 @@ class SlashCardRule:
                         reason=f"standard_military.basic/use-Slash:{face}",
                     )
                 )
-        virtual_cards = getattr(rules.runtime.triggers, "virtual_cards", None)
-        if callable(virtual_cards):
-            for virtual in virtual_cards(state, player, "play"):
+        triggers = rules.runtime.triggers
+        if callable(getattr(triggers, "virtual_cards", None)) or callable(
+            getattr(triggers, "virtual_cards_with_context", None)
+        ):
+            for virtual in virtual_card_offers(
+                triggers,
+                state,
+                player,
+                "play",
+                view_as=ViewAsContext.proactive(),
+            ):
                 if (
                     virtual.name not in SLASH_FACES
                     or virtual.source_skill is None
@@ -948,7 +958,13 @@ class SlashCardRule:
                 if request.source_instance is None:
                     msg = "converted card needs both source_skill and source_instance"
                     raise rules.violation(msg)
-                rules._require_play_actor(user)
+                if not request.permission.waives(UseWaiver.PLAY_PHASE):
+                    rules._require_play_actor(user)
+                else:
+                    actor = state.players.get(user)
+                    if actor is None or not actor.alive or actor.health <= 0:
+                        msg = "only a living player with positive health may use a card"
+                        raise rules.violation(msg)
                 try:
                     commit = CommitCard(
                         player=user,
@@ -958,6 +974,7 @@ class SlashCardRule:
                         source_skill=request.source_skill,
                         source_instance=request.source_instance,
                         reason=request.reason,
+                        _view_as_context=request.view_as_context,
                     )
                     available = commit.available(rules.context)
                 except ValueError as error:

@@ -56,17 +56,17 @@ class Example(General):
 
 | 类／模块 | 真实武将技能 | 夹具内已实现 | 明确未实现或边界 |
 | --- | --- | --- | --- |
-| `GuanYu`／`guan_yu.py` | 关羽「武圣」 | `@view_as` 同步 `(self: BoundPlayer, use)`：出牌阶段把手牌中红色非【杀】实体牌视为【杀】使用，响应阶段视为【杀】打出；运行时附加来源技能与授予实例 | 装备区材料、官方完整可用时机/牌名范围；仅只读 provider，不自行行动 |
+| `GuanYu`／`guan_yu.py` | 关羽「武圣」 | `@view_as` 同步 `(self: BoundPlayer, use)`：普通主动提案限于出牌阶段，把手牌或装备区红色非【杀】实体牌视为【杀】使用；正式响应或其他牌强制的回合外使用结合 `view_as_context` 处理，运行时附加来源技能与授予实例 | 官方完整牌名/版本范围；仅只读 provider，不自行行动 |
 | `ZhangFei`／`zhang_fei.py` | 张飞「咆哮」 | 零参数静态 `@modifier` 返回冻结 `ModifierSpec`，修正拥有者的【杀】次数上限 | 正式规则完整次数与卡牌交互 |
 | `SunQuan`／`sun_quan.py` | 孙权「制衡」「救援」 | 单一 `@active`：出牌阶段限一次；提交前从手牌/装备区选至少一张，接受后扣次数并记 `committed`，handler 以 `discard_selected` 弃置、摸等量并记录使用 | 「救援」；非官方交互，不是完整官方文本或历史时序冻结 |
 | `XiahouDun`／`xia_hou_dun.py` | 夏侯惇「刚烈」 | `@trigger` 接收 `DAMAGE_AFTER.where(...)`：只有仍存活、为本次伤害目标且来源存在、伤害大于0的实际拥有者获得机会；进入后 `(self: BoundPlayer, event: Damage)` 以 `await self.invoke(...)` 显式询问并提交/拒绝，惰性判定、非红桃来源在弃两张手牌或受1点伤害中择优；仅手牌≥2时可弃牌 | 装备区弃牌、普通确认不等于提交、无自动扣次/正式时机与收益 |
 | `HuangGai`／`huang_gai.py` | 黄盖「苦肉」 | 单一无参数 `@active`：出牌阶段可重复选择，框架检查后写 `committed`→`started`；handler 失去1点体力（非伤害），濒死获救后继续摸两张，死亡则停止 | 夹具语义；无提交前参数、无正式重复限制规则或完整濒死时序 |
 | `ZhouYu`／`zhou_yu.py` | 周瑜「英姿」 | 零参数静态 `@modifier` 为摸牌阶段贡献通用 `draw_count` 修正 +1，夹具摸牌阶段查询后摸三张；桃园等另计 | 正式摸牌阶段/完整技能交互；自身是静态修正，不是 `BoundPlayer` 方法 |
-| `ZhenJi`／`zhen_ji.py` | 甄姬「倾国」 | `@view_as` 响应阶段把手牌中黑色且非【闪】的实体牌视为【闪】打出，经共享 `CardRequest` 进入生产【杀】与【万箭齐发】等响应窗口 | 「洛神」、装备区材料与完整官方时机/牌名范围 |
-| `HuaTuo`／`hua_tuo.py` | 华佗「急救」「青囊」 | 「急救」以 `@view_as` 在拥有者非当前回合角色时（`BoundPlayer.is_current_player()` 为假）把手牌中红色且非【桃】的实体牌视为【桃】用于 `USE`，经共享 `CardRequest` 参与生产濒死救援；「青囊」以 `@active` 在出牌阶段限一次，经 `SelectOwnCards` 预选一张手牌、`discard_selected` 支付弃牌后从 `BoundPlayer.players` 枚举存活受伤角色，并以绑定恢复行动择一回复 1 点体力（单目标自动执行） | 装备区材料、回合外完整时机、正史/界修订与完整青囊时机 |
+| `ZhenJi`／`zhen_ji.py` | 甄姬「倾国」 | `@view_as` 对正式使用或打出【闪】的请求，把标准/標版本限定的黑色手牌视为【闪】，经共享 `CardRequest` 进入生产响应窗口；装备区黑色牌不参与该版本转化 | 「洛神」与完整官方时机/牌名范围 |
+| `HuaTuo`／`hua_tuo.py` | 华佗「急救」「青囊」 | 「急救」以 `@view_as` 在拥有者非当前回合角色时（`BoundPlayer.is_current_player()` 为假）把手牌或装备区红色且非【桃】的实体牌视为【桃】用于 `USE`，经共享 `CardRequest` 参与生产濒死救援；「青囊」以 `@active` 在出牌阶段限一次，经 `SelectOwnCards` 预选一张手牌、`discard_selected` 支付弃牌后从 `BoundPlayer.players` 枚举存活受伤角色，并以绑定恢复行动择一回复 1 点体力（单目标自动执行） | 回合外完整时机、正史/界修订与完整青囊时机 |
 | `DiaoChan`／`diao_chan.py` | 貂蝉「闭月」 | `@trigger(PHASE_START.where(...))` 仅在拥有者自己的结束阶段 `phase.start` 事件获得机会（机会前资格过滤其他角色阶段），以 `self.invoke` 显式询问并提交/拒绝，接受后摸一张牌并 `record_use` | 「离间」、其他结束阶段时机/技能与正式规则文本 |
 | `LvBu`／`lv_bu.py` | 吕布「无双」 | 单一锁定技 `@modifier` 返回两个 `ModifierOp.ADD +1` 的冻结修正：`slash_evade_count` 使拥有者使用的生产【杀】要求目标连续成功使用多张【闪】；`duel_slash_count` 使与拥有者决斗的角色每次需连续打出多张【杀】，两者均按对手修正在共享查询与生产响应循环中消耗 | 其他技能与武器、转化/技能【杀】响应、正式规则文本 |
-| `ZhaoYun`／`zhao_yun.py` | 赵云「龙胆」 | `@view_as` 出牌阶段把手牌【闪】视为普通【杀】使用，响应阶段把实体【杀】/【火杀】/【雷杀】视为【闪】打出并把【闪】视为普通【杀】打出；复用共享 `SlashCardRule`、`CardRequest` 与 `CommitCard` 归因 | 装备区材料、其他技能与正式规则文本 |
+| `ZhaoYun`／`zhao_yun.py` | 赵云「龙胆」 | `@view_as` 在主动或受限请求上下文中把【闪】视为普通【杀】使用，并把实体【杀】/【火杀】/【雷杀】视为【闪】打出；复用共享 `SlashCardRule`、`CardRequest` 与 `CommitCard` 归因 | 其他技能、跨版本措辞与正式规则文本 |
 
 已实现的行为只依赖 `sgs.rules.sdk`、`sgs.rules.domain` 与公共 contracts，不直接访问 `GameRuntime`、牌区或事件 payload。编译后的触发与主动 handler 在运行时收到 `BoundPlayer`（实际角色身份 + 当前 `SkillContext` 权限），作者不接收或转发 `SkillContext`。触发与只读绑定可读 `id/name/hp/max_hp/alive/hand/equipment/counter/card/skill`、`is_play_phase()`／`is_current_player()` 与按座次排列的全部角色只读代理 `players`，触发谓词可使用类型化 `DAMAGE_BEFORE`／`DAMAGE_AFTER`／`PHASE_START`／`PHASE_END` 事件模式，行动包括 `damage/recover/draw/discard_hand/discard_selected/judge/confirm/choose_one/record_use` 等；`PlayerRef` 是稳定引用，代理不能重绑，Invocation 关闭后读与行动均抛 `InvocationClosedError`。`@view_as` 与 `when` 收到的绑定没有行动权限，只用于同步读查询。
 

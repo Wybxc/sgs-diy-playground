@@ -48,6 +48,14 @@ resolver 时失败关闭，不回退到夹具。类型化 `UsePermission`/`UseWa
 只由规则内容声明，策略不能注入；`SkillContext.use_card` 与解释器在提交
 前复验调用归属、活动授予和具体用牌实例。
 
+`@view_as` 提供者也在同一提交边界内复验：`CardRequest` 与
+`UseCardRequest` 将操作、正式用途、强制上下文及因果标识封装为不可变
+`ViewAsContext`，经只读 `BoundPlayer.view_as_context` 暴露给同步提供者，
+并由 `CommitCard` 使用同一上下文重新查询规则来源。普通出牌提案只传递
+主动上下文；明确豁免出牌阶段的外部请求传递强制上下文，因而不会靠删除
+阶段检查把普通出牌一并放开。缺少上下文的旧只读查询保留原语义，伪造或
+陈旧的提供结果仍在解释器授权下拒绝。
+
 响应资格与数值次数分离：`RuleQuery.can_respond` 只读组合静态技能、启用
 装备与临时 `ResponseRuleModifier` 的带来源贡献，返回类型化
 `FORBID`/`PERMIT` 结果。否定优先于肯定，贡献排序只提供稳定归因；被禁

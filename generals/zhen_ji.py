@@ -22,7 +22,13 @@ class ZhenJi(General):
 
     @qingguo_skill.view_as()
     def qingguo(self: BoundPlayer, use: str) -> Iterable[VirtualCard]:
-        if use != "respond":
+        context = self.view_as_context
+        if use == "respond":
+            pass
+        elif use == "play":
+            if context is None or not context.requested:
+                return ()
+        else:
             return ()
         proposed: list[VirtualCard] = []
         for card in self.hand:
