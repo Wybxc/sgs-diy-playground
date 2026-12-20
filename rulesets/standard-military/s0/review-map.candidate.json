@@ -2455,6 +2455,86 @@
           "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
         }
       }
+    },
+    {
+      "id": "review.turn-round-boundary-evidence",
+      "obligation": "counter:turn-phase-lifecycle",
+      "constraint": "The selected baseline starts the game at round 0 and increments the round when the seat-order-minimum character's rated normal turn starts a new cycle. Production identity setup designates the seat-one lord as that round leader: the first rated cycle has round 1 for every living normal turn; after wrapping past the round leader the next normal turn is round 2, and later normal turns in that cycle remain round 2. A framework extra turn without an explicit new-round request keeps the current round and does not advance the rated-turn cursor; an explicit new-round extra turn bumps only its own round and leaves subsequent normal turns governed by the last rated-turn position.",
+      "source_locator": "bahamut-2018.3-16 sn=110「輪數」术語（初始輪數為0；座次數最小的角色的額定回合開始即新一輪，輪數+1）；额外回合的 new_round 行为为项目框架扩展而非历史裁定",
+      "implementation": [
+        "sgs.engine.scheduler:TurnScheduler",
+        "sgs.rules.standard_military.identity:setup_identity_game"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_round_boundary_evidence.py::test_production_identity_rounds_advance_once_per_rated_cycle",
+        "tests/test_s0_round_boundary_evidence.py::test_round_boundary_counterfactuals_are_rejected_by_same_oracle",
+        "tests/test_state.py::test_normal_rounds_advance_once_per_living_cycle_not_per_turn",
+        "tests/test_state.py::test_round_boundary_survives_dead_leader_and_respects_explicit_round_leader",
+        "tests/test_state.py::test_extra_turns_run_after_the_current_turn_before_normal_rotation",
+        "tests/test_guo_jia_design.py::test_yi_ji_extra_turn_is_once_per_round_and_queues_a_real_scheduler_turn"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously TurnScheduler incremented its round counter for every normal turn and for explicit extra turns without distinguishing the rated normal-turn cursor. That made a `每轮限一次` skill reset every turn instead of once per complete rated cycle and gave phase payloads the wrong round number. TurnScheduler now accepts the seat-minimum round leader, records the last rated normal position cyclically relative to that leader, starts round 1 on the first normal turn, and increments only when the next normal turn crosses the leader boundary; production identity setup passes the seat-one lord. Extra turns keep the current round by default and do not update the rated cursor; new_round=True remains an explicit opt-in for bespoke extra-turn rules. The independent evidence module drives real setup_identity_game schedulers for a plain eight-seat cycle and an interleaved non-rated extra turn, and an authored Guo Jia test now verifies that another player's end phase in the same round does not reset 〖遗计〗 while the next rated round does.",
+      "remaining": [
+        "Same-turn skill acquisition usability, per-phase official counters and death/loss cleanup of counters remain separate unfrozen counter-lifecycle clauses.",
+        "The explicit extra-turn new_round=True behavior is a project framework option for original designs, not a claim about the selected historical baseline's standard modes.",
+        "The historical baseline and candidate manifests remain unfrozen; this fixed deviation is candidate evidence, not formal admission of the whole counter obligation."
+      ],
+      "independent_expectations": [
+        {
+          "id": "RB1",
+          "statement": "A scheduler starts at round 0 and production identity setup designates the seat-one lord as the round leader."
+        },
+        {
+          "id": "RB2",
+          "statement": "For eight living seats, the first rated normal cycle has round 1 for all eight turns, the next leader turn is round 2, and the following seat remains round 2."
+        },
+        {
+          "id": "RB3",
+          "statement": "A non-rated extra turn inserted after the leader's turn with new_round false stays in round 1."
+        },
+        {
+          "id": "RB4",
+          "statement": "The interleaved extra turn does not move the rated cursor: the following normal turns proceed from the next seat through the round-1 cycle and then the round-2 leader and following seat."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "RBM1",
+          "mutation": "start at round 1 or choose a non-minimum seat as the production identity round leader",
+          "violates": ["RB1"]
+        },
+        {
+          "id": "RBM2",
+          "mutation": "increment the round on every normal turn so the second player begins round 2",
+          "violates": ["RB2"]
+        },
+        {
+          "id": "RBM3",
+          "mutation": "advance the round for a default non-rated extra turn",
+          "violates": ["RB3"]
+        },
+        {
+          "id": "RBM4",
+          "mutation": "let an extra turn advance the rated cursor so the following normal turn skips the next seat or changes cycle position",
+          "violates": ["RB4"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_round_boundary_evidence.py",
+        "oracle": "test-local initial-round and rated-cycle wrap calculation over seat order, checked against real setup_identity_game TurnScheduler output for plain and interleaved-extra-turn runs",
+        "counterfactual_witnesses": [
+          "wrong_initial_round_or_leader",
+          "increment_every_normal_turn",
+          "extra_turn_advances_round",
+          "extra_turn_moves_rated_cursor"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     }
   ],
   "open_issues": [

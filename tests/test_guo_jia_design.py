@@ -231,6 +231,26 @@ def test_yi_ji_extra_turn_is_once_per_round_and_queues_a_real_scheduler_turn() -
     )
 
     for _ in range(24):
+        job = runtime.scheduler.next_phase()
+        assert job is not None
+        if not job.extra and job.player == P2:
+            break
+    else:
+        raise AssertionError("P2's normal turn did not start")
+    assert job.round_number == round_number
+    _dispatch_end(runtime, actor=P2, round_number=round_number, phase_id=2)
+    assert (
+        len(
+            [
+                record
+                for record in recorder.records
+                if isinstance(record, InvocationRecord) and record.skill == YI_JI
+            ]
+        )
+        == 4
+    )
+
+    for _ in range(24):
         assert runtime.scheduler.next_phase() is not None
         if runtime.scheduler.round_number > round_number:
             break

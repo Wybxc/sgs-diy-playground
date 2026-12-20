@@ -213,4 +213,92 @@ def test_extra_turns_run_after_the_current_turn_before_normal_rotation() -> None
     assert all(entry[1] for entry in seen[2:5])
     assert not seen[5][1]
     assert all(entry[2] == first.round_number + 1 for entry in seen[2:5])
-    assert seen[5][2] == first.round_number + 2
+    # Player 2's normal rated turn follows player 1 in the same cycle, so the
+    # explicit extra-turn round bump does not make the round advance again.
+    assert seen[5][2] == first.round_number + 1
+
+
+def test_normal_rounds_advance_once_per_living_cycle_not_per_turn() -> None:
+    scheduler, _alive = make_scheduler()
+    starts: list[tuple[PlayerId, int]] = []
+    for _ in range(6):
+        first = scheduler.next_phase()
+        assert first is not None
+        starts.append((first.player, first.round_number))
+        for _ in range(len(scheduler.phases) - 1):
+            assert scheduler.next_phase() is not None
+
+    assert starts == [
+        (PlayerId(1), 1),
+        (PlayerId(2), 1),
+        (PlayerId(3), 1),
+        (PlayerId(1), 2),
+        (PlayerId(2), 2),
+        (PlayerId(3), 2),
+    ]
+    assert [
+        (player, round_number, extra)
+        for _turn, player, round_number, extra in scheduler.turns_started
+    ] == [
+        (PlayerId(1), 1, False),
+        (PlayerId(2), 1, False),
+        (PlayerId(3), 1, False),
+        (PlayerId(1), 2, False),
+        (PlayerId(2), 2, False),
+        (PlayerId(3), 2, False),
+    ]
+
+
+def test_round_boundary_survives_dead_leader_and_respects_explicit_round_leader() -> None:
+    scheduler, alive = make_scheduler()
+    alive.remove(PlayerId(1))
+    starts: list[tuple[PlayerId, int]] = []
+    for _ in range(4):
+        first = scheduler.next_phase()
+        assert first is not None
+        starts.append((first.player, first.round_number))
+        for _ in range(len(scheduler.phases) - 1):
+            assert scheduler.next_phase() is not None
+    assert starts == [
+        (PlayerId(2), 1),
+        (PlayerId(3), 1),
+        (PlayerId(2), 2),
+        (PlayerId(3), 2),
+    ]
+
+    reordered_alive = {PlayerId(1), PlayerId(2), PlayerId(3)}
+    reordered = TurnScheduler(
+        ("prepare", "play", "end"),
+        (PlayerId(2), PlayerId(3), PlayerId(1)),
+        lambda player: player in reordered_alive,
+        round_leader=PlayerId(1),
+    )
+    reordered_starts: list[tuple[PlayerId, int]] = []
+    for _ in range(4):
+        first = reordered.next_phase()
+        assert first is not None
+        reordered_starts.append((first.player, first.round_number))
+        for _ in range(2):
+            assert reordered.next_phase() is not None
+    assert reordered_starts == [
+        (PlayerId(2), 1),
+        (PlayerId(3), 1),
+        (PlayerId(1), 2),
+        (PlayerId(2), 2),
+    ]
+
+
+def test_scheduler_rejects_duplicate_turn_order_and_unknown_round_leader() -> None:
+    with pytest.raises(ValueError, match="duplicate players"):
+        TurnScheduler(
+            ("prepare",),
+            (PlayerId(1), PlayerId(1)),
+            lambda _player: True,
+        )
+    with pytest.raises(ValueError, match="round leader"):
+        TurnScheduler(
+            ("prepare",),
+            (PlayerId(1),),
+            lambda _player: True,
+            round_leader=PlayerId(2),
+        )

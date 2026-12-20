@@ -33,6 +33,8 @@ class TurnScheduler:
         phases: Sequence[str],
         order: Sequence[PlayerId],
         is_alive: Callable[[PlayerId], bool],
+        *,
+        round_leader: PlayerId | None = None,
     ) -> None:
         if not phases:
             msg = "a turn needs at least one phase"
@@ -42,6 +44,16 @@ class TurnScheduler:
             raise ValueError(msg)
         self.phases = tuple(phases)
         self.order = tuple(order)
+        if len(set(self.order)) != len(self.order):
+            msg = "turn order cannot contain duplicate players"
+            raise ValueError(msg)
+        leader = self.order[0] if round_leader is None else round_leader
+        if leader not in self.order:
+            msg = f"round leader {leader!r} is not in the turn order"
+            raise ValueError(msg)
+        self.round_leader = leader
+        self._round_leader_position = self.order.index(leader)
+        self._last_normal_position: int | None = None
         self._is_alive = is_alive
         self._queue: deque[ScheduledPhase] = deque()
         self._extra_turns: deque[tuple[PlayerId, bool]] = deque()
@@ -86,10 +98,25 @@ class TurnScheduler:
             return True
         # Find the next living player in seat order.
         for _ in range(len(self.order)):
-            player = self.order[self._seat_index % len(self.order)]
+            position = self._seat_index % len(self.order)
+            player = self.order[position]
             self._seat_index = (self._seat_index + 1) % len(self.order)
             if self._is_alive(player):
-                self._round += 1
+                # sn=110 "#輪數": round 0 initially; a new round begins when
+                # the round leader's rated normal turn starts. Normal turns
+                # between that turn and the next cycle remain in the same
+                # round, even when earlier seats have died; extra turns never
+                # move the rated-turn cursor.
+                cycled = (position - self._round_leader_position) % len(self.order)
+                if self._last_normal_position is None:
+                    self._round += 1
+                else:
+                    previous = (self._last_normal_position - self._round_leader_position) % len(
+                        self.order
+                    )
+                    if cycled <= previous:
+                        self._round += 1
+                self._last_normal_position = position
                 self._queue_turn(player, extra=False)
                 return True
         return False

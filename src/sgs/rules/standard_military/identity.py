@@ -345,6 +345,7 @@ async def setup_identity_game(
         TURN_PHASES,
         turn_order,
         lambda player: state.players[player].alive,
+        round_leader=lord,
     )
     runtime.observer = build_production_observation
     await runtime.dispatch(
