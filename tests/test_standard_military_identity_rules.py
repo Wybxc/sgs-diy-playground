@@ -291,7 +291,7 @@ def test_nonterminal_death_cleans_then_rewards_before_death_after_event() -> Non
     ]
 
 
-def test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_recovery() -> None:
+def test_lord_killing_loyalist_discards_all_areas_with_silver_lion_recovery() -> None:
     runtime, _rules, recorder, ids = _identity_runtime({1: (DUEL, INSIGHT)})
     state = runtime.state
     duel, insight = ids[1]
@@ -300,7 +300,13 @@ def test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_reco
         for card in state.cards_in(ZoneRef(ZoneKind.DECK))
         if state.cards[card].name == SILVER_LION
     )
+    indulgence = next(
+        card
+        for card in state.cards_in(ZoneRef(ZoneKind.DECK))
+        if state.cards[card].name == INDULGENCE
+    )
     state.move_cards((silver,), ZoneRef(ZoneKind.EQUIPMENT, P1))
+    state.move_cards((indulgence,), ZoneRef(ZoneKind.JUDGE, P1))
     runtime.change_health(P1, -1, reason="test setup")
     runtime.change_health(P2, -3, reason="test setup")
     assert state.players[P1].health == 4
@@ -312,14 +318,15 @@ def test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_reco
     assert state.players[P1].health == 5
     assert state.hand(P1) == ()
     assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == ()
-    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (insight, silver, duel)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (insight, silver, indulgence, duel)
     settlement = IdentityDeathSettlement(
         DeathConsequences(
             deceased=P2,
             revealed_role=Role.LOYALIST,
-            forced_discard=ForcedDiscard(P1, ("hand", "equipment")),
+            forced_discard=ForcedDiscard(P1, ("hand", "equipment", "judge")),
         ),
-        discarded=(insight, silver),
+        discarded=(insight, silver, indulgence),
         recoveries=(RecoveryOutcome(P1, 1, 4, 5, 1),),
     )
     assert identity_deaths(runtime) == (settlement,)
@@ -327,9 +334,9 @@ def test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_reco
     settled = next(event for event in _events(recorder) if event.timing == IDENTITY_DEATH_EVENT)
     assert settled.payload["forced_discard"] == {
         "player": int(P1),
-        "zones": ["hand", "equipment"],
+        "zones": ["hand", "equipment", "judge"],
     }
-    assert settled.payload["discarded"] == [int(insight), int(silver)]
+    assert settled.payload["discarded"] == [int(insight), int(silver), int(indulgence)]
     assert settled.payload["recoveries"] == [{"target": int(P1), "recovered": 1, "health_after": 5}]
 
 
@@ -337,6 +344,12 @@ def test_nonlord_killing_loyalist_has_no_identity_reward_or_penalty() -> None:
     runtime, _rules, _recorder, ids = _identity_runtime({3: (DUEL, INSIGHT)})
     state = runtime.state
     duel, insight = ids[3]
+    indulgence = next(
+        card
+        for card in state.cards_in(ZoneRef(ZoneKind.DECK))
+        if state.cards[card].name == INDULGENCE
+    )
+    state.move_cards((indulgence,), ZoneRef(ZoneKind.JUDGE, P1))
     runtime.change_health(P2, -3, reason="test setup")
     enter_play(runtime, P3, 1)
 
@@ -344,6 +357,7 @@ def test_nonlord_killing_loyalist_has_no_identity_reward_or_penalty() -> None:
 
     assert not state.players[P2].alive
     assert state.hand(P3) == (insight,)
+    assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == (indulgence,)
     assert identity_deaths(runtime) == (
         IdentityDeathSettlement(DeathConsequences(P2, Role.LOYALIST)),
     )
@@ -999,7 +1013,7 @@ def test_terminal_victory_during_identity_penalty_stops_outer_death_and_record()
         lambda event: (
             event.timing == "cards_moved"
             and event.payload.get("reason")
-            == "standard_military.identity/lord killed a loyalist; discard hand and equipment"
+            == "standard_military.identity/lord killed a loyalist; discard all character-area cards"
         ),
         P1,
     )

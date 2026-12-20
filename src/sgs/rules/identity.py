@@ -73,7 +73,9 @@ STANDARD_EIGHT_PLAYER_IDENTITY = IdentityModeContract(
     lord_public_at_start=True,
     hidden_roles_reveal_on_death=True,
     rebel_kill_draw_count=3,
-    lord_kills_loyalist_discard_zones=("hand", "equipment"),
+    # "Discard all cards" uses the defined discard operation over the
+    # character's areas: hand, equipment and judgment (sn=110, sn=114, sn=115).
+    lord_kills_loyalist_discard_zones=("hand", "equipment", "judge"),
 )
 
 

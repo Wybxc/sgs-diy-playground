@@ -1,9 +1,9 @@
 {
   "schema": "sgs.s0.obligation-audit-report/2",
   "baseline": "bahamut-2018.3-16",
-  "catalog_digest": "fb86c5516c49808448494c81395f809d6f370ba279b2f0b89884fd7167cb5733",
-  "policy_digest": "5ef2b94cfa3539db01e48cdb140566cfe3d81fb270fc45b6ece55068d42997cb",
-  "review_map_digest": "48adf4b2a01a6e0e0babbabe654a84d2bc00d01f3acf64196b5338929dcb1bac",
+  "catalog_digest": "3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4",
+  "policy_digest": "4234987843779da667ff55a25483fddafb05a2abeadcb1ee27ba101a0ec4c087",
+  "review_map_digest": "60048b54ee1f3e2132b343369145a84a28ba365850681b3c60dc5b85bd39a2a3",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
     "The candidate card catalog still derives 43 card-name obligations from the 2025 160-card candidate list, while the selected-baseline structural target deck contains 161 physical cards including 木牛流马; formal card scope is therefore not frozen.",
@@ -51,6 +51,35 @@
       "competing_interpretations": [],
       "distinguishing_cases": [
         "A dead lord with surviving rebels is a rebel victory, while a dead lord with only a surviving renegade is not a rebel victory; public identity must not reveal unrevealed roles."
+      ]
+    },
+    "interp.identity-death-consequences": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=115 A.7 身份模式獎懲；sn=110「角色的區域」；sn=114「棄置」；sn=113「棄置」的君主殺忠臣例證",
+          "claim": "The identity penalty is read with the shared definitions: a character's areas are hand, equipment and judgment; to discard moves cards from that character's area to the discard pile; therefore a lord who kills a loyalist discards all cards in those three areas in one operation."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 O(1)、(3)II",
+          "claim": "Identity confirmation checks immediate victory first; only a nonterminal death proceeds through leave-field cleanup and then a non-self killer's reward or penalty."
+        }
+      ],
+      "exceptions": [
+        "Self-kill creates no killer reward or penalty; immediate terminal victory stops before leave-field cleanup and before any reward or penalty.",
+        "Only the lord who kills a loyalist receives the forced discard; other killers of a loyalist and the lord killing any other role receive neither that penalty nor a rebel-kill draw."
+      ],
+      "cross_checks": [
+        "Cross-read sn=110's area definition and sn=114's discard definition with sn=115's 'all cards'; sn=113 independently describes a lord killing a loyalist performing the consequence by discarding all cards in one batch, followed by the equipment-loss triggers.",
+        "Checked both the production identity path and the candidate prototype with a real delayed trick in the lord's judgment area: the forced discard clears hand, equipment and judgment, still runs Silver Lion recovery, and a non-lord killer leaves the lord's judgment card untouched."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A lord with a hand card, equipped 白银狮子 and a delayed trick in the judgment area kills a loyalist: all three cards are discarded in one consequence batch, Silver Lion recovers health, and no judgment card remains; a non-lord killer leaves all of the lord's areas unchanged.",
+        "If the loyalist was the final threat, identity confirmation announces lord-side victory before either leave-field cleanup or the lord's penalty."
       ]
     },
     "interp.view-as-consuming-context": {
@@ -250,33 +279,33 @@
     "total": 130,
     "readiness": {
       "blocked_implementation": 1,
-      "blocked_source": 98,
-      "ready_for_freeze": 31
+      "blocked_source": 97,
+      "ready_for_freeze": 32
     },
     "source_status": {
-      "ambiguous": 2,
-      "confirmed": 32,
+      "ambiguous": 1,
+      "confirmed": 33,
       "not_reviewed": 82,
       "partial": 14
     },
     "production_status": {
-      "complete": 31,
+      "complete": 32,
       "missing": 39,
       "not_audited": 43,
-      "partial": 17
+      "partial": 16
     },
-    "spec_complete": 32,
+    "spec_complete": 33,
     "interpretation_status": {
-      "confirmed": 33,
-      "not_reviewed": 96,
+      "confirmed": 34,
+      "not_reviewed": 95,
       "provisional": 1
     },
     "interpretation_records": {
-      "confirmed": 10,
+      "confirmed": 11,
       "provisional": 1
     },
-    "production_complete": 31,
-    "full_duty_evidence_entries": 31,
+    "production_complete": 32,
+    "full_duty_evidence_entries": 32,
     "ready_for_freeze_ids": [
       "general:std-general-03",
       "general:std-general-07",
@@ -288,6 +317,7 @@
       "general:std-general-19",
       "general:std-general-23",
       "general:std-general-24",
+      "mode:eight-player:death-consequences",
       "mode:eight-player:identity-visibility",
       "mode:eight-player:initial-setup",
       "mode:eight-player:lord-health",
@@ -321,18 +351,18 @@
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 99,
-      "evidence:no_independent_oracle": 99,
+      "evidence:no_full_duty_tests": 98,
+      "evidence:no_independent_oracle": 98,
       "implementation_incomplete": 1,
       "interpretation:interp.once-per-game-active-reacquisition:provisional": 1,
-      "interpretation:not_reviewed": 96,
+      "interpretation:not_reviewed": 95,
       "production:missing": 39,
       "production:not_audited": 43,
-      "production:partial": 17,
-      "source:ambiguous": 2,
+      "production:partial": 16,
+      "source:ambiguous": 1,
       "source:not_reviewed": 82,
       "source:partial": 14,
-      "spec_incomplete": 98
+      "spec_incomplete": 97
     }
   },
   "by_kind": {
@@ -359,8 +389,7 @@
     "mode": {
       "total": 6,
       "readiness": {
-        "blocked_source": 1,
-        "ready_for_freeze": 5
+        "ready_for_freeze": 6
       }
     },
     "modifier": {
@@ -393,10 +422,10 @@
       ],
       "total": 6,
       "readiness": {
-        "blocked_source": 1,
-        "ready_for_freeze": 5
+        "ready_for_freeze": 6
       },
       "ready_obligations": [
+        "mode:eight-player:death-consequences",
         "mode:eight-player:identity-visibility",
         "mode:eight-player:initial-setup",
         "mode:eight-player:lord-health",
@@ -2938,7 +2967,7 @@
             "tests/test_rule_equipment_loss_moves.py::test_zhiheng_discarding_equipped_silver_lion_runs_loss_recovery",
             "tests/test_rule_equipment_loss_moves.py::test_commit_converted_equipment_runs_loss_recovery_before_commit_fact",
             "tests/test_standard_military_silver_lion_rules.py::test_replacing_silver_lion_recovers_wounded_owner",
-            "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_recovery"
+            "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_all_areas_with_silver_lion_recovery"
           ]
         }
       ],
@@ -5628,7 +5657,7 @@
         "binding": {
           "production_sources": {
             "generals/sun_quan.py": "c7d5b5c87baea194ffd715f556d1c5a9734b7aebd85a8232d5180a24d7d22fe0",
-            "src/sgs/rules/standard_military/identity.py": "cb861f2620d5e7cecaa1772b804de8f0c078555d17fa7f0969c7a27746f66f4e"
+            "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911"
           },
           "test_sources": {
             "tests/test_s0_reference_jiuyuan_evidence.py": "6fb9be2c9d0524070be960487283a441e852783daf75bf2a0e371b0872884df9"
@@ -5772,7 +5801,7 @@
             "src/sgs/rules/sdk/general.py": "7bcfc5245f73c90f98734cf352e2c58c01718be4e84bb1cf2b28ab0a331ed7dd",
             "src/sgs/rules/sdk/registry.py": "ad98667a4c77a8850679b2db40dc1dd7fc5b3441a4a0f70c4d2030696cfc6ebf",
             "src/sgs/rules/standard_military/dying.py": "0e89e761e9e40a2033f1d115196f98e3ffbdb15e46a93b747e171861be56ea03",
-            "src/sgs/rules/standard_military/identity.py": "cb861f2620d5e7cecaa1772b804de8f0c078555d17fa7f0969c7a27746f66f4e"
+            "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911"
           },
           "test_sources": {
             "tests/test_s0_reference_jiuyuan_evidence.py": "6fb9be2c9d0524070be960487283a441e852783daf75bf2a0e371b0872884df9"
@@ -7403,13 +7432,13 @@
         "oracle": "Independent literal eight-seat role multiset and seat-one lord facts checked against real setup output; counterfactual mutation rejects a wrong multiset.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/identity.py": "02a2519baba41050d14d4bca7cc9d76b6f33b1617c27ef84e731b369ce4a7591",
-            "src/sgs/rules/standard_military/identity.py": "cb861f2620d5e7cecaa1772b804de8f0c078555d17fa7f0969c7a27746f66f4e"
+            "src/sgs/rules/identity.py": "f8b51342c4ea32a82117a130b5c95cc41005b9f949411ac6e8d03a35b52e6efb",
+            "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911"
           },
           "test_sources": {
-            "tests/test_identity.py": "afdd3f2662e2aa7b372120258e1598d46a6dc5de20c27aad62923eb2fe4355c8",
+            "tests/test_identity.py": "08f66e2b27a2e92a3b2f1fd53af0fd188388df1af39d687def8257010c4ed149",
             "tests/test_s0_identity_freeze_evidence.py": "24dfed33593eb874d732667e0d9f476dab7950be797c686eaf439df4a5763ce5",
-            "tests/test_s0_identity_mode_evidence.py": "7adcfc08de57ffec630efba6af9402b9b64ed36549c0385fd30313419a3f88e3"
+            "tests/test_s0_identity_mode_evidence.py": "485179e161bac2deb3c50551d0fe3ef6113c08ac28dd2737979e8b619a5b8df4"
           }
         }
       },
@@ -7483,12 +7512,12 @@
         "oracle": "Independent combinatorial oracle enumerates all 8! Fisher-Yates choice vectors through the real production role dealer and checks exact coverage and multiplicity of the 105 source-derived legal assignments (each 384 times, probability 1/105), plus independent setup facts for 4-card hands, conservation, lord-first order, and counterfactual bias/missing-assignment rejections.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/identity.py": "02a2519baba41050d14d4bca7cc9d76b6f33b1617c27ef84e731b369ce4a7591",
-            "src/sgs/rules/standard_military/identity.py": "cb861f2620d5e7cecaa1772b804de8f0c078555d17fa7f0969c7a27746f66f4e"
+            "src/sgs/rules/identity.py": "f8b51342c4ea32a82117a130b5c95cc41005b9f949411ac6e8d03a35b52e6efb",
+            "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911"
           },
           "test_sources": {
             "tests/test_s0_identity_freeze_evidence.py": "24dfed33593eb874d732667e0d9f476dab7950be797c686eaf439df4a5763ce5",
-            "tests/test_s0_identity_mode_evidence.py": "7adcfc08de57ffec630efba6af9402b9b64ed36549c0385fd30313419a3f88e3",
+            "tests/test_s0_identity_mode_evidence.py": "485179e161bac2deb3c50551d0fe3ef6113c08ac28dd2737979e8b619a5b8df4",
             "tests/test_standard_military_identity_setup.py": "0b6bfc7165526b7ba21be167d65d7e9b09da0bc157c9b1e652a6b197c11c1c7c"
           }
         }
@@ -7546,13 +7575,13 @@
         "oracle": "Independent base-health-plus-one arithmetic checked with a three-health production table and counterfactual missing-bonus mutation.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/identity.py": "02a2519baba41050d14d4bca7cc9d76b6f33b1617c27ef84e731b369ce4a7591",
-            "src/sgs/rules/standard_military/identity.py": "cb861f2620d5e7cecaa1772b804de8f0c078555d17fa7f0969c7a27746f66f4e"
+            "src/sgs/rules/identity.py": "f8b51342c4ea32a82117a130b5c95cc41005b9f949411ac6e8d03a35b52e6efb",
+            "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911"
           },
           "test_sources": {
-            "tests/test_identity.py": "afdd3f2662e2aa7b372120258e1598d46a6dc5de20c27aad62923eb2fe4355c8",
+            "tests/test_identity.py": "08f66e2b27a2e92a3b2f1fd53af0fd188388df1af39d687def8257010c4ed149",
             "tests/test_s0_identity_freeze_evidence.py": "24dfed33593eb874d732667e0d9f476dab7950be797c686eaf439df4a5763ce5",
-            "tests/test_s0_identity_mode_evidence.py": "7adcfc08de57ffec630efba6af9402b9b64ed36549c0385fd30313419a3f88e3"
+            "tests/test_s0_identity_mode_evidence.py": "485179e161bac2deb3c50551d0fe3ef6113c08ac28dd2737979e8b619a5b8df4"
           }
         }
       },
@@ -7610,15 +7639,15 @@
         "oracle": "Independent per-observer projection oracle checks public lord, revealed dead role, private own role/hand and absence of other living roles/hands; mutations reject leakage.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/identity.py": "02a2519baba41050d14d4bca7cc9d76b6f33b1617c27ef84e731b369ce4a7591",
-            "src/sgs/rules/standard_military/identity.py": "cb861f2620d5e7cecaa1772b804de8f0c078555d17fa7f0969c7a27746f66f4e",
+            "src/sgs/rules/identity.py": "f8b51342c4ea32a82117a130b5c95cc41005b9f949411ac6e8d03a35b52e6efb",
+            "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911",
             "src/sgs/rules/standard_military/observation.py": "54c2b05edd372d15b0c0f5007b4763ae632e90fe27534ece5209470ba802c151"
           },
           "test_sources": {
-            "tests/test_identity.py": "afdd3f2662e2aa7b372120258e1598d46a6dc5de20c27aad62923eb2fe4355c8",
+            "tests/test_identity.py": "08f66e2b27a2e92a3b2f1fd53af0fd188388df1af39d687def8257010c4ed149",
             "tests/test_s0_identity_freeze_evidence.py": "24dfed33593eb874d732667e0d9f476dab7950be797c686eaf439df4a5763ce5",
-            "tests/test_s0_identity_mode_evidence.py": "7adcfc08de57ffec630efba6af9402b9b64ed36549c0385fd30313419a3f88e3",
-            "tests/test_standard_military_identity_rules.py": "bef2c2be09889960818773a6a8271105a931224ebb510eab71b3cf12aa650fb3"
+            "tests/test_s0_identity_mode_evidence.py": "485179e161bac2deb3c50551d0fe3ef6113c08ac28dd2737979e8b619a5b8df4",
+            "tests/test_standard_military_identity_rules.py": "43e8bee4838983582e9f2ed92e1b6f8448b03dabd4d432bf968a36f693e107b3"
           }
         }
       },
@@ -7628,7 +7657,7 @@
     {
       "obligation_id": "mode:eight-player:death-consequences",
       "kind": "mode",
-      "title": "击杀反贼摸三张；主公击杀忠臣弃置手牌与装备；死亡公开身份",
+      "title": "击杀反贼摸三张；主公击杀忠臣弃置其角色区域内所有手牌、装备与判定牌；死亡公开身份",
       "candidate_sources": [
         "identity.candidate.json#mode:eight-player:death-consequences"
       ],
@@ -7639,11 +7668,11 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "ambiguous",
-        "locator": "bahamut-2018.3-16 sn=115 A.7（杀死反贼者摸三张；主公杀死忠臣者弃置所有牌）；sn=118 O(3)II（非自杀凶手执行奖惩）",
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=115 A.7（杀死反贼者摸三张；主公杀死忠臣者弃置所有牌）；sn=110「角色的區域」；sn=113「棄置」例證；sn=114「棄置」定義；sn=118 O(1)、(3)II",
         "conditions": [
           "A non-self killer of a rebel draws three cards after the nonterminal death cleanup.",
-          "A lord who kills a loyalist executes the lord's penalty after leave-field cleanup.",
+          "A lord who kills a loyalist discards all cards in the lord's character areas—hand, equipment and judgment—in one forced-discard operation after leave-field cleanup; no other role pair receives that penalty.",
           "Death reveals the deceased's identity."
         ],
         "exceptions": [
@@ -7651,24 +7680,24 @@
           "A terminal victory at identity confirmation stops before cleanup or consequences."
         ],
         "notes": [
-          "sn=115 A.7 says '弃置所有牌'; the candidate manifest and production implement hand plus equipment. The baseline clauses available here do not explicitly resolve whether judgment-area cards are excluded, so the exact penalty zone set requires explicit adjudication."
+          "sn=115 A.7 says '弃置所有牌'; sn=110 defines a character's areas as hand, equipment and judgment, sn=114 defines discard as moving cards from a character's area to discard, and sn=113's example describes the lord's loyalist-kill consequence discarding all cards in one operation with equipment-loss triggers afterward. These cross-clause constraints determine all three areas without guessing from the implementation."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.identity-mode",
+        "interp.identity-death-consequences"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.identity:death_consequences",
           "sgs.rules.standard_military.identity:confirm_identity_death",
           "sgs.rules.standard_military.identity:settle_identity_death"
         ],
-        "remaining": [
-          "Adjudicate the forced-discard zone wording against the selected baseline before freezing.",
-          "Formal death-time/death-after windows and simultaneous death consequences remain outside the current production evidence."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [
         {
@@ -7676,7 +7705,7 @@
           "status": "fixed_deviation",
           "evidence_tests": [
             "tests/test_standard_military_identity_rules.py::test_killing_a_rebel_draws_top_three_after_death_and_records_settlement",
-            "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_recovery",
+            "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_all_areas_with_silver_lion_recovery",
             "tests/test_standard_military_identity_rules.py::test_rebel_reward_uses_shared_refill_and_preserves_existing_top_cards",
             "tests/test_standard_military_identity_rules.py::test_nonterminal_rebel_self_kill_gives_no_reward_and_closes_cleanly",
             "tests/test_standard_military_identity_rules.py::test_nonterminal_death_cleans_then_rewards_before_death_after_event",
@@ -7686,25 +7715,26 @@
         }
       ],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_identity_mode_evidence.py::test_production_identity_death_cases_match_independent_source_constraints",
+          "tests/test_s0_identity_mode_evidence.py::test_identity_death_counterfactual_mutations_are_rejected_by_same_oracle",
+          "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_all_areas_with_silver_lion_recovery",
+          "tests/test_standard_military_identity_rules.py::test_nonlord_killing_loyalist_has_no_identity_reward_or_penalty"
+        ],
+        "oracle": "Test-local identity truth table and consequence oracle derive terminal results, killer reward and lord penalty without production helpers; real duel deaths check reveal, cleanup/reward ordering, terminal suppression, lord all-area forced discard including a judgment-zone delayed trick, Silver Lion recovery, non-lord exclusion and self-kill exclusion, with counterfactual observation mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/identity.py": "02a2519baba41050d14d4bca7cc9d76b6f33b1617c27ef84e731b369ce4a7591",
-            "src/sgs/rules/standard_military/identity.py": "cb861f2620d5e7cecaa1772b804de8f0c078555d17fa7f0969c7a27746f66f4e"
+            "src/sgs/rules/identity.py": "f8b51342c4ea32a82117a130b5c95cc41005b9f949411ac6e8d03a35b52e6efb",
+            "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_s0_identity_mode_evidence.py": "485179e161bac2deb3c50551d0fe3ef6113c08ac28dd2737979e8b619a5b8df4",
+            "tests/test_standard_military_identity_rules.py": "43e8bee4838983582e9f2ed92e1b6f8448b03dabd4d432bf968a36f693e107b3"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:ambiguous",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:partial",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "mode:eight-player:terminal-victory",
@@ -7755,7 +7785,7 @@
             "tests/test_s0_identity_mode_evidence.py::test_production_identity_death_cases_match_independent_source_constraints",
             "tests/test_s0_identity_mode_evidence.py::test_identity_death_counterfactual_mutations_are_rejected_by_same_oracle",
             "tests/test_standard_military_identity_rules.py::test_lord_killing_last_threat_ends_before_reward_or_leave_cleanup",
-            "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_recovery"
+            "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_all_areas_with_silver_lion_recovery"
           ]
         }
       ],
@@ -7769,15 +7799,15 @@
         "oracle": "Test-local source truth table checked against production victory for all 256 alive subsets, plus independent production death cases and counterfactual winner mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/identity.py": "02a2519baba41050d14d4bca7cc9d76b6f33b1617c27ef84e731b369ce4a7591",
-            "src/sgs/rules/standard_military/identity.py": "cb861f2620d5e7cecaa1772b804de8f0c078555d17fa7f0969c7a27746f66f4e",
+            "src/sgs/rules/identity.py": "f8b51342c4ea32a82117a130b5c95cc41005b9f949411ac6e8d03a35b52e6efb",
+            "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911",
             "src/sgs/rules/standard_military/loop.py": "3ca8695c06916d8bf2767bdbc5b7900e13dab01edfed9a1677d6301f9ae08d46"
           },
           "test_sources": {
-            "tests/test_identity.py": "afdd3f2662e2aa7b372120258e1598d46a6dc5de20c27aad62923eb2fe4355c8",
+            "tests/test_identity.py": "08f66e2b27a2e92a3b2f1fd53af0fd188388df1af39d687def8257010c4ed149",
             "tests/test_s0_identity_freeze_evidence.py": "24dfed33593eb874d732667e0d9f476dab7950be797c686eaf439df4a5763ce5",
-            "tests/test_s0_identity_mode_evidence.py": "7adcfc08de57ffec630efba6af9402b9b64ed36549c0385fd30313419a3f88e3",
-            "tests/test_standard_military_identity_rules.py": "bef2c2be09889960818773a6a8271105a931224ebb510eab71b3cf12aa650fb3"
+            "tests/test_s0_identity_mode_evidence.py": "485179e161bac2deb3c50551d0fe3ef6113c08ac28dd2737979e8b619a5b8df4",
+            "tests/test_standard_military_identity_rules.py": "43e8bee4838983582e9f2ed92e1b6f8448b03dabd4d432bf968a36f693e107b3"
           }
         }
       },
@@ -8079,7 +8109,7 @@
             "src/sgs/rules/domain/judgment.py": "1f71f644328c8ebe9a8a59f486ba599731237e183125e7886db102c02b7deb3d",
             "src/sgs/rules/outcome.py": "1c0f946831d328dbaa58e71af0712bf4f0e1a99e1715faa882b09a259d49157b",
             "src/sgs/rules/standard_military/capabilities.py": "cc99e28aa495d4fab7f1a1e1217d7e67789f86d6751a681d77c22ae659604ae1",
-            "src/sgs/rules/standard_military/identity.py": "cb861f2620d5e7cecaa1772b804de8f0c078555d17fa7f0969c7a27746f66f4e",
+            "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "c3a80cdb982226ab09f0e9be9c844dd8325e47c4e33a3596dc2e202e1e07e656",
@@ -8091,7 +8121,7 @@
             "tests/test_game_draw_terminal.py": "02242e64dc2b3ef9d512c1fc85ffa7aa9da2414cf6ce387818a61469b64da03b",
             "tests/test_s0_draw_refill_evidence.py": "545e0f2f992267939567b73e021aac803f9657a9208ddf14aa401a1e843929de",
             "tests/test_standard_military_armor_rules.py": "07e424e00eeda0139c64e9b15ac7605ce4755810d468ded0172fc9c9d34a243f",
-            "tests/test_standard_military_identity_rules.py": "bef2c2be09889960818773a6a8271105a931224ebb510eab71b3cf12aa650fb3",
+            "tests/test_standard_military_identity_rules.py": "43e8bee4838983582e9f2ed92e1b6f8448b03dabd4d432bf968a36f693e107b3",
             "tests/test_standard_military_iron_chain.py": "11afeca569d0e819267c7c23bbd3028c372d3e993d74acb2eec4e59e6290522f"
           }
         }
@@ -8836,7 +8866,7 @@
           "production_sources": {
             "src/sgs/rules/domain/dying.py": "334b764166a22f060e178874f31c8ecf512d695ece9fb4feb5f38108d58866fb",
             "src/sgs/rules/domain/interpreter.py": "df25b16d91729997906db1780489a3d4bb8b895773b93a9c931e0ffa0e33b97a",
-            "src/sgs/rules/standard_military/identity.py": "cb861f2620d5e7cecaa1772b804de8f0c078555d17fa7f0969c7a27746f66f4e"
+            "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911"
           },
           "test_sources": {}
         }

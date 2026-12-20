@@ -245,8 +245,9 @@ class IdentityDeathSettlement:
 
     ``consequences`` is the pure contract's decision. ``drawn`` contains the
     actual top cards drawn by a rebel's killer; ``discarded`` contains the
-    actual cards moved from the lord's hand/equipment after killing a
-    loyalist. Either movement is empty when the contract does not require it.
+    actual cards moved from the lord's hand, equipment and judgment area after
+    killing a loyalist. Either movement is empty when the contract does not
+    require it.
     This is a prototype observation, not a formal death-event payload.
     """
 
@@ -718,8 +719,8 @@ class BasicUsePrototype:
         cards through the engine. A killer of a rebel draws the top three real
         cards (no recycling; a short deck fails after death and closes the
         table). A lord who killed a loyalist discards every card in the
-        contract's hand/equipment zones as one batch, in that zone order, with
-        no player choice. Victory is then evaluated from the post-consequence
+        contract's hand/equipment/judgment zones as one batch, in that zone
+        order, with no player choice. Victory is then evaluated from the post-consequence
         living set and stored immediately. The already committed use finishes
         its engine event and physical-card bookkeeping, but no further policy
         decision or new prototype action is accepted. A failed consequence
@@ -749,6 +750,8 @@ class BasicUsePrototype:
                         cards.extend(
                             self.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, penalty.player))
                         )
+                    elif area == "judge":
+                        cards.extend(self.state.cards_in(ZoneRef(ZoneKind.JUDGE, penalty.player)))
                     else:
                         raise RuleViolation(f"unsupported identity penalty zone {area!r}")
                 discarded = tuple(cards)
@@ -756,7 +759,10 @@ class BasicUsePrototype:
                     await self.runtime.move_cards(
                         discarded,
                         ZoneRef(ZoneKind.DISCARD),
-                        reason="identity prototype: lord killed a loyalist; discard hand/equipment",
+                        reason=(
+                            "identity prototype: lord killed a loyalist; "
+                            "discard all character-area cards"
+                        ),
                         actor=penalty.player,
                     )
             self.identity_deaths.append(IdentityDeathSettlement(consequences, drawn, discarded))

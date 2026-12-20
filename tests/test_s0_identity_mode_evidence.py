@@ -15,6 +15,7 @@ from typing import Any
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.trace import ChanceRecord
 from sgs.engine.state import ZoneKind, ZoneRef
+from sgs.rules.standard_military.delayed import INDULGENCE
 from sgs.rules.standard_military.identity import (
     IDENTITY_DEATH_EVENT,
     IDENTITY_ROLE_STREAM,
@@ -388,6 +389,8 @@ class IdentityDeathObservation:
     deceased_held_after: int
     forced_discard_player: int | None
     forced_discard_count: int
+    forced_discard_zones: tuple[str, ...] = ()
+    forced_target_remaining: tuple[tuple[str, int], ...] = ()
 
 
 def _death_violations(observation: IdentityDeathObservation) -> set[str]:
@@ -449,11 +452,17 @@ def _death_violations(observation: IdentityDeathObservation) -> set[str]:
     ):
         violations.add("D5")
     if expected.forced_discard_for is None:
-        if observation.forced_discard_player is not None or observation.forced_discard_count:
+        if (
+            observation.forced_discard_player is not None
+            or observation.forced_discard_count
+            or observation.forced_discard_zones
+        ):
             violations.add("D5")
     elif (
         observation.forced_discard_player != expected.forced_discard_for
         or observation.forced_discard_count <= 0
+        or observation.forced_discard_zones != ("hand", "equipment", "judge")
+        or any(count for _area, count in observation.forced_target_remaining)
     ):
         violations.add("D5")
     return violations
@@ -485,7 +494,13 @@ def _run_death_case(
             for card in state.cards_in(ZoneRef(ZoneKind.DECK))
             if state.cards[card].name == SILVER_LION
         )
+        indulgence = next(
+            card
+            for card in state.cards_in(ZoneRef(ZoneKind.DECK))
+            if state.cards[card].name == INDULGENCE
+        )
         state.move_cards((silver,), ZoneRef(ZoneKind.EQUIPMENT, P1))
+        state.move_cards((indulgence,), ZoneRef(ZoneKind.JUDGE, P1))
         runtime.change_health(P1, -1, reason="证据：白银狮子恢复样本")
     if state.players[deceased].alive:
         runtime.change_health(
@@ -524,6 +539,18 @@ def _run_death_case(
         if isinstance(forced, dict) and isinstance(forced.get("player"), int)
         else None
     )
+    forced_zones = (
+        tuple(str(zone) for zone in forced.get("zones", [])) if isinstance(forced, dict) else ()
+    )
+    forced_target = forced_player if forced_player is not None else int(killer)
+    forced_remaining = (
+        ("hand", len(state.hand(PlayerId(forced_target)))),
+        (
+            "equipment",
+            len(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, PlayerId(forced_target)))),
+        ),
+        ("judge", len(state.cards_in(ZoneRef(ZoneKind.JUDGE, PlayerId(forced_target))))),
+    )
     last_settlement = settlements[-1] if settlements else None
     return (
         IdentityDeathObservation(
@@ -558,6 +585,8 @@ def _run_death_case(
             ),
             forced_discard_player=forced_player,
             forced_discard_count=0 if last_settlement is None else len(last_settlement.discarded),
+            forced_discard_zones=forced_zones,
+            forced_target_remaining=forced_remaining,
         ),
         runtime,
         state,
@@ -623,7 +652,9 @@ def test_production_identity_death_cases_match_independent_source_constraints() 
             assert state.players[P1].health == 5
             assert state.hand(P1) == ()
             assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == ()
-            assert observation.forced_discard_count == 2
+            assert state.cards_in(ZoneRef(ZoneKind.JUDGE, P1)) == ()
+            assert observation.forced_discard_zones == ("hand", "equipment", "judge")
+            assert observation.forced_discard_count == 3
 
 
 def test_identity_death_counterfactual_mutations_are_rejected_by_same_oracle() -> None:

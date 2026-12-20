@@ -37,6 +37,7 @@ READY_IDS = {
     "mode:eight-player:identity-visibility",
     "mode:eight-player:lord-health",
     "mode:eight-player:role-roster",
+    "mode:eight-player:death-consequences",
     "mode:eight-player:terminal-victory",
     "skill:std-general-09:武圣",
     "skill:std-general-10:咆哮",

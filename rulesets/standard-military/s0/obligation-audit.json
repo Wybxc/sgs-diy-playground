@@ -44,6 +44,35 @@
         "A dead lord with surviving rebels is a rebel victory, while a dead lord with only a surviving renegade is not a rebel victory; public identity must not reveal unrevealed roles."
       ]
     },
+    "interp.identity-death-consequences": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=115 A.7 身份模式獎懲；sn=110「角色的區域」；sn=114「棄置」；sn=113「棄置」的君主殺忠臣例證",
+          "claim": "The identity penalty is read with the shared definitions: a character's areas are hand, equipment and judgment; to discard moves cards from that character's area to the discard pile; therefore a lord who kills a loyalist discards all cards in those three areas in one operation."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 O(1)、(3)II",
+          "claim": "Identity confirmation checks immediate victory first; only a nonterminal death proceeds through leave-field cleanup and then a non-self killer's reward or penalty."
+        }
+      ],
+      "exceptions": [
+        "Self-kill creates no killer reward or penalty; immediate terminal victory stops before leave-field cleanup and before any reward or penalty.",
+        "Only the lord who kills a loyalist receives the forced discard; other killers of a loyalist and the lord killing any other role receive neither that penalty nor a rebel-kill draw."
+      ],
+      "cross_checks": [
+        "Cross-read sn=110's area definition and sn=114's discard definition with sn=115's 'all cards'; sn=113 independently describes a lord killing a loyalist performing the consequence by discarding all cards in one batch, followed by the equipment-loss triggers.",
+        "Checked both the production identity path and the candidate prototype with a real delayed trick in the lord's judgment area: the forced discard clears hand, equipment and judgment, still runs Silver Lion recovery, and a non-lord killer leaves the lord's judgment card untouched."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A lord with a hand card, equipped 白银狮子 and a delayed trick in the judgment area kills a loyalist: all three cards are discarded in one consequence batch, Silver Lion recovers health, and no judgment card remains; a non-lord killer leaves all of the lord's areas unchanged.",
+        "If the loyalist was the final threat, identity confirmation announces lord-side victory before either leave-field cleanup or the lord's penalty."
+      ]
+    },
     "interp.view-as-consuming-context": {
       "status": "confirmed",
       "basis": [
@@ -614,12 +643,13 @@
       "oracle": "Independent per-observer projection oracle checks public lord, revealed dead role, private own role/hand and absence of other living roles/hands; mutations reject leakage."
     },
     "mode:eight-player:death-consequences": {
+      "interpretation_refs": ["interp.identity-mode", "interp.identity-death-consequences"],
       "baseline": {
-        "status": "ambiguous",
-        "locator": "bahamut-2018.3-16 sn=115 A.7（杀死反贼者摸三张；主公杀死忠臣者弃置所有牌）；sn=118 O(3)II（非自杀凶手执行奖惩）",
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=115 A.7（杀死反贼者摸三张；主公杀死忠臣者弃置所有牌）；sn=110「角色的區域」；sn=113「棄置」例證；sn=114「棄置」定義；sn=118 O(1)、(3)II",
         "conditions": [
           "A non-self killer of a rebel draws three cards after the nonterminal death cleanup.",
-          "A lord who kills a loyalist executes the lord's penalty after leave-field cleanup.",
+          "A lord who kills a loyalist discards all cards in the lord's character areas—hand, equipment and judgment—in one forced-discard operation after leave-field cleanup; no other role pair receives that penalty.",
           "Death reveals the deceased's identity."
         ],
         "exceptions": [
@@ -627,24 +657,26 @@
           "A terminal victory at identity confirmation stops before cleanup or consequences."
         ],
         "notes": [
-          "sn=115 A.7 says '弃置所有牌'; the candidate manifest and production implement hand plus equipment. The baseline clauses available here do not explicitly resolve whether judgment-area cards are excluded, so the exact penalty zone set requires explicit adjudication."
+          "sn=115 A.7 says '弃置所有牌'; sn=110 defines a character's areas as hand, equipment and judgment, sn=114 defines discard as moving cards from a character's area to discard, and sn=113's example describes the lord's loyalist-kill consequence discarding all cards in one operation with equipment-loss triggers afterward. These cross-clause constraints determine all three areas without guessing from the implementation."
         ]
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.identity:death_consequences",
           "sgs.rules.standard_military.identity:confirm_identity_death",
           "sgs.rules.standard_military.identity:settle_identity_death"
         ],
-        "remaining": [
-          "Adjudicate the forced-discard zone wording against the selected baseline before freezing.",
-          "Formal death-time/death-after windows and simultaneous death consequences remain outside the current production evidence."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_identity_mode_evidence.py::test_production_identity_death_cases_match_independent_source_constraints",
+        "tests/test_s0_identity_mode_evidence.py::test_identity_death_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_all_areas_with_silver_lion_recovery",
+        "tests/test_standard_military_identity_rules.py::test_nonlord_killing_loyalist_has_no_identity_reward_or_penalty"
+      ],
+      "oracle": "Test-local identity truth table and consequence oracle derive terminal results, killer reward and lord penalty without production helpers; real duel deaths check reveal, cleanup/reward ordering, terminal suppression, lord all-area forced discard including a judgment-zone delayed trick, Silver Lion recovery, non-lord exclusion and self-kill exclusion, with counterfactual observation mutations."
     },
     "mode:eight-player:terminal-victory": {
       "interpretation_refs": ["interp.identity-mode"],

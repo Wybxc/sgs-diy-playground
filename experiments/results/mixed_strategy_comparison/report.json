@@ -5155,7 +5155,7 @@
                   "unattributed": 52
                 },
                 "by_reason": {
-                  "standard_military.identity/lord killed a loyalist; discard hand and equipment": 3,
+                  "standard_military.identity/lord killed a loyalist; discard all character-area cards": 3,
                   "standard_military.phases/Dismantle discards chosen target hand card": 5,
                   "standard_military.phases/Fire Attack discarded matching-suit card": 4,
                   "standard_military.phases/discard": 68,
@@ -5684,7 +5684,7 @@
               "standard_military.equipment/use-ZhuqueFan": 1,
               "standard_military.equipment/use-defensive_mount": 4,
               "standard_military.equipment/use-offensive_mount": 8,
-              "standard_military.identity/lord killed a loyalist; discard hand and equipment": 3,
+              "standard_military.identity/lord killed a loyalist; discard all character-area cards": 3,
               "standard_military.identity/rebel kill reward": 27,
               "standard_military.identity/setup initial hand": 256,
               "standard_military.phases/Archery Attack resolved; settled to discard": 3,
@@ -12260,7 +12260,7 @@
                 "by_reason": {
                   "standard_military.equipment/replaced-armor": 1,
                   "standard_military.equipment/replaced-weapon": 1,
-                  "standard_military.identity/lord killed a loyalist; discard hand and equipment": 1
+                  "standard_military.identity/lord killed a loyalist; discard all character-area cards": 1
                 },
                 "evidence": [
                   {
@@ -12408,7 +12408,7 @@
                   "unattributed": 56
                 },
                 "by_reason": {
-                  "standard_military.identity/lord killed a loyalist; discard hand and equipment": 15,
+                  "standard_military.identity/lord killed a loyalist; discard all character-area cards": 15,
                   "standard_military.phases/Dismantle discards chosen target hand card": 2,
                   "standard_military.phases/Fire Attack discarded matching-suit card": 3,
                   "standard_military.phases/discard": 11,
@@ -12925,7 +12925,7 @@
               "standard_military.equipment/use-ZhuqueFan": 1,
               "standard_military.equipment/use-defensive_mount": 9,
               "standard_military.equipment/use-offensive_mount": 3,
-              "standard_military.identity/lord killed a loyalist; discard hand and equipment": 16,
+              "standard_military.identity/lord killed a loyalist; discard all character-area cards": 16,
               "standard_military.identity/rebel kill reward": 39,
               "standard_military.identity/setup initial hand": 256,
               "standard_military.phases/Archery Attack Evade played; settled to discard": 4,

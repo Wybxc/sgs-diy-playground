@@ -272,7 +272,7 @@ def test_identity_lord_kills_loyalist_and_forced_discard_includes_real_equipped_
     consequence = DeathConsequences(
         deceased=P2,
         revealed_role=Role.LOYALIST,
-        forced_discard=ForcedDiscard(P1, ("hand", "equipment")),
+        forced_discard=ForcedDiscard(P1, ("hand", "equipment", "judge")),
     )
     assert table.identity_deaths == [
         IdentityDeathSettlement(consequence, discarded=(leftover.id, mount.id))

@@ -90,7 +90,7 @@ def test_contract_matches_candidate_manifest_and_marks_selection_unresolved() ->
     assert tuple(data["death_consequences"]["lord_kills_loyalist_discard_zones"]) == (
         contract.lord_kills_loyalist_discard_zones
     )
-    assert contract.lord_kills_loyalist_discard_zones == ("hand", "equipment")
+    assert contract.lord_kills_loyalist_discard_zones == ("hand", "equipment", "judge")
     assert data["victory"]["otherwise"] == "game_continues"
 
     # The manifest must not pretend that version-specific general selection
@@ -221,13 +221,13 @@ def test_self_kill_does_not_create_killer_rewards_or_penalties() -> None:
     assert loyalist_suicide.forced_discard is None
 
 
-def test_only_the_lord_losing_lives_for_a_loyalist_suffers_the_penalty() -> None:
+def test_only_the_lord_killing_a_loyalist_discards_all_character_area_cards() -> None:
     lord_kills = death_consequences(roster(), deceased=PlayerId(1), killer=LORD_PLAYER)
     assert lord_kills == DeathConsequences(
         deceased=PlayerId(1),
         revealed_role=Role.LOYALIST,
         draw_reward=None,
-        forced_discard=ForcedDiscard(LORD_PLAYER, ("hand", "equipment")),
+        forced_discard=ForcedDiscard(LORD_PLAYER, ("hand", "equipment", "judge")),
     )
     for other_killer in (PlayerId(2), PlayerId(5), RENEGADE):
         consequence = death_consequences(roster(), deceased=PlayerId(1), killer=other_killer)

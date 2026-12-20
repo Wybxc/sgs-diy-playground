@@ -37,7 +37,7 @@
   },
   "death_consequences": {
     "killer_of_rebel_draws": 3,
-    "lord_kills_loyalist_discard_zones": ["hand", "equipment"],
+    "lord_kills_loyalist_discard_zones": ["hand", "equipment", "judge"],
     "killer_of_renegade_or_loyalist_other_than_lord": "none"
   },
   "victory": {
@@ -55,7 +55,7 @@
     {"id": "mode:eight-player:initial-setup", "title": "每名角色四张起始手牌、主公先行动及均匀随机的身份分配义务"},
     {"id": "mode:eight-player:lord-health", "title": "八人局主公体力上限在武将基础值上加一"},
     {"id": "mode:eight-player:identity-visibility", "title": "主公初始公开；其余存活身份隐藏，死亡时公开"},
-    {"id": "mode:eight-player:death-consequences", "title": "击杀反贼摸三张；主公击杀忠臣弃置手牌与装备；死亡公开身份"},
+    {"id": "mode:eight-player:death-consequences", "title": "击杀反贼摸三张；主公击杀忠臣弃置其角色区域内所有手牌、装备与判定牌；死亡公开身份"},
     {"id": "mode:eight-player:terminal-victory", "title": "主公即死分支、唯一存活内奸例外、反贼全员名义获胜与主忠胜利边界"}
   ]
 }

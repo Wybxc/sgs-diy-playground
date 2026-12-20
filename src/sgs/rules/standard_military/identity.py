@@ -15,9 +15,9 @@ the lord and hand counts. When a living table has a complete valid role
 roster, confirmed death first reveals identity and performs the historical
 immediate-victory check: a terminal result ends all settlement before
 leave-field cleanup or rewards. If play continues, a rebel's killer draws
-three cards, and a lord who killed a loyalist discards their hand and
-equipment as one batch with ordinary equipment-loss recovery (for example
-白银狮子).
+    three cards, and a lord who killed a loyalist discards all cards in their
+    character areas (hand, equipment and judgment) as one batch with ordinary
+    equipment-loss recovery (for example 白银狮子).
 
 Role-aware observations live in :mod:`sgs.rules.standard_military.observation`.
 An ordinary role-free table never enters this slice. General selection,
@@ -83,11 +83,11 @@ class IdentityDeathSettlement:
 
     ``consequences`` is the pure contract's decision. ``drawn`` lists the
     physical top cards actually drawn by a rebel's killer. ``discarded`` lists
-    the actual cards moved from the lord's hand and equipment after killing a
-    loyalist, in contract zone order. ``recoveries`` records any bounded
-    recovery produced by loss of an equipped card in that forced discard
-    (such as 白银狮子). Either movement is empty when the contract does not
-    require it.
+    the actual cards moved from the lord's hand, equipment and judgment area
+    after killing a loyalist, in contract zone order. ``recoveries`` records
+    any bounded recovery produced by loss of an equipped card in that forced
+    discard (such as 白银狮子). Either movement is empty when the contract
+    does not require it.
     """
 
     consequences: DeathConsequences
@@ -525,9 +525,10 @@ async def settle_identity_death(
     A confirmation carrying an immediate victory has already ended the game;
     calling this function for it is an invalid settlement path. On a
     nonterminal identity death the pure contract decides the killer's draw
-    reward and the lord's forced discard; this function moves real cards, runs
-    ordinary equipment-loss recovery for equipment discarded from the lord,
-    records and publishes the completed death settlement. If a reward draw
+    reward and the lord's forced discard of all character-area cards; this
+    function moves real cards, runs ordinary equipment-loss recovery for
+    equipment discarded from the lord, records and publishes the completed
+    death settlement. If a reward draw
     finds both piles insufficient, the shared draw terminal absorbs the
     settlement before the identity death record is finalized. An unexpected
     consequence error marks the runtime interrupted and re-raises rather than
@@ -568,6 +569,8 @@ async def settle_identity_death(
                     cards.extend(state.hand(penalty.player))
                 elif area == "equipment":
                     cards.extend(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, penalty.player)))
+                elif area == "judge":
+                    cards.extend(state.cards_in(ZoneRef(ZoneKind.JUDGE, penalty.player)))
                 else:
                     msg = f"unsupported identity penalty zone {area!r}"
                     raise RuleViolation(msg)
@@ -587,7 +590,7 @@ async def settle_identity_death(
                     _DISCARD,
                     reason=(
                         "standard_military.identity/lord killed a loyalist; "
-                        "discard hand and equipment"
+                        "discard all character-area cards"
                     ),
                     actor=penalty.player,
                     placement="append",

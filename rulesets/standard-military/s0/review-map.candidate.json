@@ -391,7 +391,7 @@
         "tests/test_rule_equipment_loss_moves.py::test_zhiheng_discarding_equipped_silver_lion_runs_loss_recovery",
         "tests/test_rule_equipment_loss_moves.py::test_commit_converted_equipment_runs_loss_recovery_before_commit_fact",
         "tests/test_standard_military_silver_lion_rules.py::test_replacing_silver_lion_recovers_wounded_owner",
-        "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_recovery"
+        "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_all_areas_with_silver_lion_recovery"
       ],
       "status": "fixed_deviation",
       "note": "Previously only ClosedPlayRules._move_cards invoked equipment-loss capabilities. A Sun Quan Zhiheng discard through generic DiscardSelectedCards and a converted logical card moving an equipped Silver Lion into processing through CommitCard both lost the equipment without the required recovery. The runtime now owns a rule-configurable post-move hook list, invoked after cards_moved dispatch for both regular moves and pre-applied commit moves. The production hook discovers equipment departures from the actual CardMove batch, skips terminal-closed settlements, and resolves each loss capability. The two existing explicit-outcome paths opt out and keep collecting typed recoveries as before.",
@@ -976,15 +976,15 @@
     {
       "id": "review.death-consequences-mode",
       "obligation": "mode:eight-player:death-consequences",
-      "constraint": "After nonterminal identity death, leave-field cleanup finishes before a killer of a rebel draws three cards through the shared refill rule or a lord killing a loyalist discards hand/equipment with normal equipment-loss recovery, and those consequences settle before the shared post-cleanup death event; a terminal victory reaches neither cleanup nor consequence.",
-      "source_locator": "bahamut-2018.3-16 sn=118 O 離場前Ⅱ；sn=112 牌堆操作規則",
+      "constraint": "After nonterminal identity death, leave-field cleanup finishes before a killer of a rebel draws three cards through the shared refill rule or a lord killing a loyalist discards every card in the killer's character areas (hand, equipment and judgment) with normal equipment-loss recovery, and those consequences settle before the shared post-cleanup death event; a terminal victory reaches neither cleanup nor consequence.",
+      "source_locator": "bahamut-2018.3-16 sn=110「角色的區域」；sn=113「棄置」例證；sn=114「棄置」定義；sn=115 A.7 身份模式獎懲；sn=118 O 離場前Ⅱ；sn=112 牌堆操作規則",
       "implementation": [
         "sgs.rules.standard_military.identity:settle_identity_death",
         "sgs.rules.domain.deck:draw_with_recycle"
       ],
       "evidence_tests": [
         "tests/test_standard_military_identity_rules.py::test_killing_a_rebel_draws_top_three_after_death_and_records_settlement",
-        "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_recovery",
+        "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_all_areas_with_silver_lion_recovery",
         "tests/test_standard_military_identity_rules.py::test_rebel_reward_uses_shared_refill_and_preserves_existing_top_cards",
         "tests/test_standard_military_identity_rules.py::test_nonterminal_rebel_self_kill_gives_no_reward_and_closes_cleanly",
         "tests/test_standard_military_identity_rules.py::test_nonterminal_death_cleans_then_rewards_before_death_after_event",
@@ -992,7 +992,7 @@
         "tests/test_identity.py::test_self_kill_does_not_create_killer_rewards_or_penalties"
       ],
       "status": "fixed_deviation",
-      "note": "The eight-seat production death path applies consequences only for nonterminal deaths, after leave-field cleanup and before the shared post-cleanup death event, and uses the shared draw refill for the rebel reward; terminal death stops before cleanup, the reward or penalty. If a nested reward/discard/loss event itself causes immediate terminal victory, remaining consequence work, the settlement record and the outer death event stop. A killer equal to the deceased no longer produces a self-reward or penalty, matching the historical non-self killer clause.",
+      "note": "The eight-seat production death path applies consequences only for nonterminal deaths, after leave-field cleanup and before the shared post-cleanup death event, and uses the shared draw refill for the rebel reward; terminal death stops before cleanup, the reward or penalty. If a nested reward/discard/loss event itself causes immediate terminal victory, remaining consequence work, the settlement record and the outer death event stop. A killer equal to the deceased no longer produces a self-reward or penalty, matching the historical non-self killer clause. The lord's loyalist-kill penalty previously omitted the judgment area because sn=115 only says 'all cards'; cross-reading sn=110's character-area definition (hand, equipment, judgment), sn=114's discard definition and sn=113's one-batch consequence example shows the forced discard covers all three zones. Production and the candidate prototype now include the judgment area while retaining equipment-loss recovery and the existing non-lord/self-kill exclusions.",
       "remaining": [
         "The mode contract is still candidate-not-locked; selection, complete death windows and all general-skill interactions are not admitted.",
         "The reward failure path when both draw and discard are insufficient closes the table as an explicit unsupported draw-terminal case."
@@ -2726,14 +2726,14 @@
         "tests/test_s0_identity_mode_evidence.py::test_production_identity_death_cases_match_independent_source_constraints",
         "tests/test_s0_identity_mode_evidence.py::test_identity_death_counterfactual_mutations_are_rejected_by_same_oracle",
         "tests/test_standard_military_identity_rules.py::test_lord_killing_last_threat_ends_before_reward_or_leave_cleanup",
-        "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_hand_and_equipment_with_silver_lion_recovery"
+        "tests/test_standard_military_identity_rules.py::test_lord_killing_loyalist_discards_all_areas_with_silver_lion_recovery"
       ],
       "status": "pass_narrow",
-      "note": "The independent evidence module computes terminal side/reason/winners, killer reward and lord penalty from the distilled role/alive truth table without calling victory or death_consequences. It drives real production duel/damage deaths for six cases: lord eliminating the last threat, lone renegade after lord death, multi-survivor rebel victory on lord death, nonterminal rebel killer reward, lord killing a loyalist with Silver Lion recovery, and rebel self-kill. It checks reveal once, terminal-before-cleanup/reward/damage.after suppression, nonterminal cleanup-before-settlement ordering, three shared reward cards, forced hand/equipment discard and recovery. Counterfactual observations reject wrong reveal, wrong terminal branch, leaked cleanup/reward after terminal, missing cleanup/reward or misattributed penalty.",
+      "note": "The independent evidence module computes terminal side/reason/winners, killer reward and lord penalty from the distilled role/alive truth table without calling victory or death_consequences. It drives real production duel/damage deaths for six cases: lord eliminating the last threat, lone renegade after lord death, multi-survivor rebel victory on lord death, nonterminal rebel killer reward, lord killing a loyalist with Silver Lion recovery and a judge-zone card, and rebel self-kill. It checks reveal once, terminal-before-cleanup/reward/damage.after suppression, nonterminal cleanup-before-settlement ordering, three shared reward cards, forced all-character-area discard and recovery. Counterfactual observations reject wrong reveal, wrong terminal branch, leaked cleanup/reward after terminal, missing cleanup/reward or misattributed penalty.",
       "remaining": [
         "Formal death-time/death-after skill windows and all nested simultaneous-death combinations remain outside this narrow oracle.",
         "The reward fixture uses an ample shared draw pile; the separate draw-refill evidence covers exhausted-pile terminal behavior.",
-        "The historical baseline and candidate manifests remain unfrozen; this pass does not formally cover the full terminal-victory/death-consequences obligations."
+        "The historical baseline and candidate manifests remain unfrozen; this pass does not formally cover the full terminal-victory obligation."
       ],
       "independent_expectations": [
         {
@@ -2750,7 +2750,7 @@
         },
         {
           "id": "IT4",
-          "statement": "On nonterminal death, held cards are cleaned before the completed reveal settlement; a non-self rebel killer draws exactly three reward cards, a lord killing a loyalist discards hand/equipment with loss recovery, and no other listed role pair receives that consequence."
+          "statement": "On nonterminal death, held cards are cleaned before the completed reveal settlement; a non-self rebel killer draws exactly three reward cards, a lord killing a loyalist discards all hand, equipment and judge-zone cards with loss recovery, and no other listed role pair receives that consequence."
         }
       ],
       "counterfactual_mutations": [
