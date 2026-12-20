@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,7 @@ from sgs.experiment.admission import evaluate_s0_workspace, load_candidate_catal
 from sgs.experiment.obligation_audit import (
     AUDIT_REPORT_SCHEMA,
     ObligationAuditError,
+    _resolve_production_symbol,
     build_obligation_audit_report,
     main,
 )
@@ -141,6 +143,23 @@ def test_reference_general_evidence_binds_root_package_sources() -> None:
         assert entry["readiness"] == "ready_for_freeze"
         binding = entry["evidence"]["binding"]
         assert binding["production_sources"][source] == _sha256(ROOT / source)
+
+
+def test_production_resolver_temporarily_exposes_repo_root_for_cli_imports(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sys.modules.pop("generals.guan_yu", None)
+    sys.modules.pop("generals", None)
+    monkeypatch.setattr(
+        sys,
+        "path",
+        [entry for entry in sys.path if Path(entry or ".").resolve() != ROOT],
+    )
+
+    source = _resolve_production_symbol("generals.guan_yu:GuanYu")
+
+    assert source == ROOT / "generals" / "guan_yu.py"
+    assert str(ROOT) not in sys.path
 
 
 def test_checked_in_reports_are_current_and_check_detects_tampering(

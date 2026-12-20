@@ -85,6 +85,18 @@ def _module_source_path(module: str) -> Path | None:
     return None
 
 
+def _import_production_module(module_name: str) -> Any:
+    repo_root = str(_REPO_ROOT)
+    added = repo_root not in sys.path
+    if added:
+        sys.path.insert(0, repo_root)
+    try:
+        return importlib.import_module(module_name)
+    finally:
+        if added and repo_root in sys.path:
+            sys.path.remove(repo_root)
+
+
 def _resolve_production_symbol(spec: str) -> Path:
     module_name, separator, attribute = spec.partition(":")
     if not module_name or (separator and (not attribute or ":" in attribute)):
@@ -93,7 +105,7 @@ def _resolve_production_symbol(spec: str) -> Path:
     if source_path is None:
         raise ObligationAuditError(f"unknown production module in {spec!r}")
     try:
-        target: Any = importlib.import_module(module_name)
+        target: Any = _import_production_module(module_name)
     except (ImportError, AttributeError) as error:
         raise ObligationAuditError(
             f"cannot import production reference {spec!r}: {error}"
