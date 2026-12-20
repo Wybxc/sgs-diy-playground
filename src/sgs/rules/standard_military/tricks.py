@@ -162,6 +162,7 @@ and two insufficient piles enter the historical immediate draw terminal.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING
@@ -782,6 +783,7 @@ async def resolve_duel_slashes(
     *,
     source_use: CardUseId,
     source_effect: CardEffectId,
+    required_slashes: Mapping[PlayerId, int] | None = None,
 ) -> tuple[tuple[DuelSlash, ...], DamageOutcome | None]:
     """Ask the two Duel participants in turn to actually play a Slash face.
 
@@ -789,15 +791,33 @@ async def resolve_duel_slashes(
     outcome dealt to the first participant who did not play. Each played
     Slash is committed as ``CardOperation.PLAY`` into processing and
     immediately settles to discard before the other participant decides.
+    ``required_slashes`` may carry the per-responder requirements frozen when
+    the Duel target was specified. Without it, callers get the live query for
+    backwards-compatible direct helper use; the production Duel plan always
+    passes its frozen mapping so later grant loss cannot rewrite the exchange.
     The damage is one point of normal nature regardless of which Slash
     face was played and ignores any armed Wine.
     """
 
+    if required_slashes is not None:
+        if set(required_slashes) != {user, target}:
+            msg = "Duel requirements must name both the user and the target"
+            raise TrickRuleViolation(msg)
+        if any(
+            isinstance(count, bool) or not isinstance(count, int) or count < 1
+            for count in required_slashes.values()
+        ):
+            msg = "Duel requirements must be positive integers for both participants"
+            raise TrickRuleViolation(msg)
     played: list[DuelSlash] = []
     responder, other = target, user
     state = rules._state
     while True:
-        required = rules.context.queries.duel_slash_count(other)
+        required = (
+            rules.context.queries.duel_slash_count(other)
+            if required_slashes is None
+            else required_slashes[responder]
+        )
         for _ in range(required):
             if not _is_living_positive(state, responder) or not _is_living_positive(state, other):
                 return tuple(played), None
@@ -2547,6 +2567,17 @@ class DuelUsePlan:
         target = self.target
         played: tuple[DuelSlash, ...] = ()
         damage: DamageOutcome | None = None
+        if _is_living_positive(rules._state, user) and _is_living_positive(rules._state, target):
+            # The Duel effect is fixed at target specification, before its
+            # nested nullification window. Each participant's response count
+            # depends on the other participant's Wushuang clauses ②/③ at this
+            # moment and persists even if that grant disappears mid-exchange.
+            required_slashes = {
+                target: rules.context.queries.duel_slash_count(user),
+                user: rules.context.queries.duel_slash_count(target),
+            }
+        else:
+            required_slashes = {target: 1, user: 1}
         rules._require_committed_materials_in_processing(settlement.committed, label="Duel card")
         with settlement.effect(target=target) as effect:
             canceled, nullifications = await resolve_nullification(rules, effect)
@@ -2562,6 +2593,7 @@ class DuelUsePlan:
                     target,
                     source_use=settlement.use.id,
                     source_effect=effect.id,
+                    required_slashes=required_slashes,
                 )
         if canceled:
             await rules._discard_committed(

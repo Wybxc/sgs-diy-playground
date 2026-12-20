@@ -427,6 +427,7 @@ async def _resolve_slash_effect(
     amount: int,
     nature: DamageNature,
     state: GameState,
+    evade_requirement: int,
 ) -> BasicUseOutcome:
     """Resolve one already-opened target effect of a Slash use."""
 
@@ -455,7 +456,6 @@ async def _resolve_slash_effect(
     invalidated_by = resolve_slash_invalidation(
         rules.context, target, effective_card, nature=nature
     )
-    evade_requirement = rules.context.queries.slash_evade_count(user)
     responses: list[CommittedCard] = []
     bagua_judgments: list[BaguaJudgment] = []
     response_uses: list[CardUse] = []
@@ -682,6 +682,7 @@ async def _settle_slash_target(
     amount: int,
     nature: DamageNature,
     state: GameState,
+    evade_requirement: int,
 ) -> BasicUseOutcome:
     user = request.user
     actor = state.players.get(user)
@@ -706,6 +707,7 @@ async def _settle_slash_target(
                 amount=amount,
                 nature=nature,
                 state=state,
+                evade_requirement=evade_requirement,
             )
         finally:
             await rules._signal_rule_event(
@@ -739,6 +741,7 @@ class SlashUsePlan:
         rules = self.rules
         user = self.request.user
         materials = self.materials
+        evade_requirement = rules.context.queries.slash_evade_count(user)
         outcome = await _settle_slash_target(
             rules,
             self.request,
@@ -751,6 +754,7 @@ class SlashUsePlan:
             amount=1 + self.wine_bonus,
             nature=slash_nature(self.face),
             state=rules._state,
+            evade_requirement=evade_requirement,
         )
         if outcome.status is BasicUseStatus.INVALIDATED:
             await rules._discard_cards(
@@ -804,6 +808,13 @@ class MultiTargetSlashUsePlan:
         request = self.request
         user = request.user
         materials = self.materials
+        # All targets are specified before the first effect settles. Wushuang
+        # and analogous future modifiers therefore contribute one immutable
+        # requirement per target; losing the source grant later in the same
+        # multi-target use does not rewrite already-applied requirements.
+        evade_requirements = {
+            target: rules.context.queries.slash_evade_count(user) for target in self.targets
+        }
         results: list[BasicUseOutcome] = []
         resolved: list[PlayerId] = []
         for order, target in enumerate(self.targets):
@@ -820,6 +831,7 @@ class MultiTargetSlashUsePlan:
                 amount=1 + self.wine_bonus,
                 nature=slash_nature(self.face),
                 state=rules._state,
+                evade_requirement=evade_requirements[target],
             )
             results.append(outcome)
             resolved.append(target)

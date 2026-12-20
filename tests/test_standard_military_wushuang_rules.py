@@ -5,9 +5,16 @@ from __future__ import annotations
 from typing import Any
 
 from generals.lv_bu import WUSHUANG, LvBu
-from sgs.contracts.ids import CardId, CardUseId, PlayerId
+from sgs.contracts.ids import CardId, CardUseId, PlayerId, SkillId
 from sgs.contracts.trace import DecisionRecord
 from sgs.engine.state import SkillGrant, ZoneKind, ZoneRef
+from sgs.rules.authoring import (
+    DAMAGE_AFTER,
+    BoundPlayer,
+    Damage,
+    General,
+    Skill,
+)
 from sgs.rules.domain import RuleQuery, RuleViolation
 from sgs.rules.sdk import ContentRegistry, ExtensionPackage, RuleBook
 from sgs.rules.standard_military.basic import (
@@ -44,8 +51,13 @@ def _runtime(
     *,
     owner: PlayerId = P1,
     seats: tuple[int, ...] = (1, 2),
+    extra_generals: tuple[type[General], ...] = (),
 ) -> tuple[Any, BasicCardRules, Any, dict[int, list[CardId]]]:
-    runtime, _basic, recorder, ids = _basic_runtime(hands, seats=seats, triggers=_book(LvBu))
+    runtime, _basic, recorder, ids = _basic_runtime(
+        hands,
+        seats=seats,
+        triggers=_book(LvBu, *extra_generals),
+    )
     runtime.state.players[owner].skills.append(SkillGrant(1, WUSHUANG))
     return runtime, BasicCardRules(runtime), recorder, ids
 
@@ -201,3 +213,127 @@ def test_wushuang_target_duel_user_needs_two_slashes_while_owner_needs_one() -> 
         duel,
     )
     assert state.invariant_violations() == []
+
+
+def test_wushuang_slash_requirement_stays_frozen_after_earlier_target_revokes_grant() -> None:
+    probe_skill = SkillId("test.wushuang.revoke_after_slash_target")
+    revoked: list[PlayerId] = []
+
+    class RevokeAfterFirstTarget(General):
+        id = "test.wushuang.revoke_after_slash_target_probe"
+        name = "wushuang-revoke-after-target"
+        faction = "test"
+        max_health = 4
+
+        marker = Skill("撤销探针", id=probe_skill)
+
+        @marker.trigger(
+            DAMAGE_AFTER.where(lambda self, event: event.source == P1 and event.amount > 0)
+        )
+        async def watch(self: BoundPlayer, event: Damage) -> None:
+            if revoked:
+                return
+            revoked.append(event.target)
+            await self.player(P1).revoke_skill(1, message="测试：首目标后失去无双")
+
+    runtime, rules, _recorder, ids = _runtime(
+        {1: (SLASH,), 2: (), 3: (EVADE, EVADE)},
+        seats=(1, 2, 3),
+        extra_generals=(RevokeAfterFirstTarget,),
+    )
+    state = runtime.state
+    state.players[P1].skills.append(SkillGrant(2, probe_skill))
+    weapon = next(
+        card
+        for card in state.cards_in(ZoneRef(ZoneKind.DECK))
+        if state.cards[card].name == "方天画戟"
+    )
+    state.move_cards((weapon,), ZoneRef(ZoneKind.EQUIPMENT, P1))
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_slash_targets(P1, ids[1][0], (P2, P3)))
+
+    assert revoked == [P2]
+    assert [result.status for result in outcome.results] == [
+        BasicUseStatus.DAMAGED,
+        BasicUseStatus.EVADED,
+    ]
+    assert [result.evade_requirement for result in outcome.results] == [2, 2]
+    assert state.players[P2].health == 3 and state.players[P3].health == 4
+    assert state.hand(P3) == ()
+    assert state.players[P1].skills == [SkillGrant(2, probe_skill)]
+    assert state.invariant_violations() == []
+
+
+def test_wushuang_duel_exchange_stays_frozen_after_grant_loss_mid_exchange() -> None:
+    probe_skill = SkillId("test.wushuang.revoke_during_duel")
+    revoked: list[str] = []
+
+    class RevokeDuringDuel(General):
+        id = "test.wushuang.revoke_during_duel_probe"
+        name = "wushuang-revoke-during-duel"
+        faction = "test"
+        max_health = 4
+
+        marker = Skill("决斗撤销探针", id=probe_skill)
+
+        @marker.trigger("card_committed")
+        async def watch(self: BoundPlayer, event: Any) -> None:
+            payload = event.payload
+            if (
+                payload.get("player") == int(P2)
+                and payload.get("name") == SLASH
+                and payload.get("operation") == "play"
+                and not revoked
+            ):
+                revoked.append(str(payload["name"]))
+                await self.player(P1).revoke_skill(1, message="测试：决斗中途失去无双")
+
+    runtime, _basic, _recorder, ids = _runtime(
+        {1: (DUEL, SLASH), 2: (SLASH, SLASH, SLASH, SLASH, SLASH)},
+        extra_generals=(RevokeDuringDuel,),
+    )
+    state = runtime.state
+    state.players[P1].skills.append(SkillGrant(2, probe_skill))
+    rules = TrickCardRules(runtime)
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_duel(P1, ids[1][0], P2))
+
+    assert revoked == [SLASH]
+    assert outcome.status is TrickUseStatus.DAMAGED
+    assert [item.player for item in outcome.duel_slashes] == [P2, P2, P1, P2, P2]
+    assert state.players[P1].skills == [SkillGrant(2, probe_skill)]
+    assert state.players[P1].health == 3 and state.players[P2].health == 4
+    assert len(state.hand(P2)) == 1
+    assert state.invariant_violations() == []
+
+
+def test_wushuang_revoked_before_target_specification_uses_base_requirements() -> None:
+    runtime, rules, _recorder, ids = _runtime({1: (SLASH,), 2: (EVADE, EVADE)})
+    state = runtime.state
+    runtime.revoke_skill(P1, 1, reason="测试：目标指定前失去无双")
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_slash(P1, ids[1][0], P2))
+
+    assert outcome.status is BasicUseStatus.EVADED
+    assert outcome.evade_requirement == 1
+    assert len(state.hand(P2)) == 1
+    assert state.invariant_violations() == []
+
+    duel_runtime, _duel_basic, _duel_recorder, duel_ids = _runtime(
+        {1: (DUEL, SLASH), 2: (SLASH, SLASH)}
+    )
+    duel_runtime.revoke_skill(P1, 1, reason="测试：决斗前失去无双")
+    enter_play(duel_runtime, 1, 2)
+
+    duel = drive(
+        duel_runtime,
+        TrickCardRules(duel_runtime).use_duel(P1, duel_ids[1][0], P2),
+    )
+
+    assert [item.player for item in duel.duel_slashes] == [P2, P1, P2]
+    assert duel.damage is not None and duel.damage.dealt == 1
+    assert duel_runtime.state.players[P1].health == 3
+    assert duel_runtime.state.players[P2].health == 4
