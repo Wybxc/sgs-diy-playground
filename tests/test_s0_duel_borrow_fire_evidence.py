@@ -47,6 +47,7 @@ def _committed_operations(recorder: MemoryRecorder) -> tuple[tuple[PlayerId, str
     for event in _events(recorder):
         if event.timing != "card_committed":
             continue
+        assert event.actor is not None
         operations.append(
             (event.actor, str(event.payload["name"]), str(event.payload["operation"]))
         )
