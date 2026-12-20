@@ -904,6 +904,46 @@
         "A target made chained in the before-window joins propagation, while one unchained there does not; an overkill firewall cannot propagate its nominal value instead of actual health loss."
       ]
     },
+    "interp.equipment-damage-trigger-stages": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 H（傷害事件：造成傷害時❶／❷、受到傷害時❷／❸）；sn=123（古錠刀、麒麟弓、寒冰劍、藤甲、白銀獅子、青釭劍）",
+          "claim": "The equipment trigger tables distinguish 古锭刀 at 造成伤害时❶, 麒麟弓 and 寒冰剑 at 造成伤害时❷, 藤甲 at 受到伤害时❷, and 白银狮子 damage reduction at 受到伤害时❸, all before HP deduction and dying. 麒麟弓 and 寒冰剑 therefore belong to the damage event's 造成伤害时 timing, not to a cleanup or 伤害后 window; 麒麟弓 can still be offered for lethal damage while the target and its mount remain present. 青釭剑 armor invalidation persists through prevention/final-value determination and ends at the listed milestones."
+        }
+      ],
+      "exceptions": [
+        "This interpretation fixes the source-level trigger stage and ordering; it does not assert that the closed production profile has implemented every official damage subwindow, transfer, prevention effect or same-timing priority category.",
+        "麒麟弓 is tied to the primary effect of a Slash use. Chain-propagated follow-up damage and a Duel's Slash-play exchange are not that primary Slash target effect."
+      ],
+      "cross_checks": [
+        {
+          "kind": "version_comparison",
+          "source": "gltjk-3.0-2014",
+          "locator": "flow/damage.html「造成伤害时」；card/equipment.html 麒麟弓、古锭刀、寒冰剑、青釭剑、白银狮子、藤甲",
+          "result": "corroborates",
+          "detail": "The earlier independent historical text also groups 麒麟弓, 寒冰剑 and 古锭刀 under 造成伤害时, before 受到伤害时 and HP deduction, and explicitly places 麒麟弓 at damage-causing rather than a post-damage trigger. The selected 2018 entry refines the single timing into ❶/❷; other edition wording changes (for example 青釭剑's condensed armor-ignore wording) are not merged into the selected baseline."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 H/J 傷害與扣減體力流程；sn=123 裝備條目與例證；sn=117 使用與移動時機",
+          "result": "corroborates",
+          "detail": "Cross-read the damage timing table, card entries and Qinggang/Silver-Lion examples: the listed equipment effects occur while damage is being caused or received, before HP is reduced; loss of Silver Lion has a before-loss trigger and after-loss recovery, while an already-fixed damage value ends Qinggang armor invalidation."
+        }
+      ],
+      "conformance_checks": [
+        "Production now offers 麒麟弓 from the primary damage profile's pre-HP hook, before dying/death cleanup: lethal Slash tests record the accept/decline decision before damage.after and preserve the accepted mount discard in the outcome; Duel damage and chained follow-up damage do not prompt. This corrects the former post-damage deviation but does not by itself complete timing:damage-windows because the full ten-stage model, same-timing priority and all prevention interactions remain partial."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A 1-health target with a mount hit by a lethal Slash from a 麒麟弓 owner must receive the optional discard decision before HP drops to zero; a post-HP implementation loses the opportunity and only appears to move the mount through death cleanup.",
+        "A target that dies from the primary Slash cannot later be offered 麒麟弓 after 伤害后, whereas a target still present at 造成伤害时❷ has the opportunity even though this damage will be lethal.",
+        "古锭刀's handless-target modifier is at 造成伤害时❶, before 麒麟弓/寒冰剑 at ❷ and before target-side armor stages; placing 麒麟弓 after HP deduction or collapsing ❶/❷ into 伤害后 changes the observable options."
+      ]
+    },
     "interp.once-per-game-trigger-grant": {
       "status": "confirmed",
       "basis": [
@@ -2146,6 +2186,41 @@
       ],
       "oracle": "Independent source-derived oracles distinguish four Lightning branches: an ordinary play-phase Nullify discards without relocation; a 2–9 spade judgment deals three unsourced thunder damage and discards; a failed judgment relocates to the next legal judge zone; and a judge-phase before-judgment Nullify consumes no deck judgment yet relocates. Production observations check status, damage source/amount/nature, HP, judge-zone ownership, judgment/resolved events, card zones, discard order, and closure, and reject counterfactual mutations including the excluded older broad-relocation behavior. Existing tests cover target legality, destination death revalidation, no legal target, lethal/chained damage and terminal/death stops."
     },
+    "card-rule:麒麟弓": {
+      "interpretation_refs": ["interp.equipment-damage-trigger-stages"],
+      "baseline": {
+        "status": "partial",
+        "locator": "bahamut-2018.3-16 sn=123【麒麟弓】（界限突破/3V3/國-標）；sn=118 H 傷害事件（造成傷害時❷）；另對照 GLTJK 3.0 傷害流程與裝備頁",
+        "conditions": [
+          "麒麟弓的装备技能在拥有者因执行其使用的【杀】效果而对一名角色造成伤害时❷触发；它不是伤害后或死亡清理触发器。",
+          "目标在扣减体力及进入濒死/死亡流程前仍存活且其装备区有坐骑牌时，拥有者可选择弃置其中一张；若无坐骑、已离开装备区、该伤害不是此【杀】主目标的牌效伤害（例如连环后续或【决斗】中的打出）或无有效麒麟弓，则不触发。",
+          "实际弃置的坐骑是实体牌移动，随本【杀】效果保留归因；即使该次伤害随后致命，也不得以“目标已死亡”为由省略该时机。"
+        ],
+        "exceptions": [
+          "The selected historical text refines 2018 timing into 造成伤害时❶/❷; the earlier GLTJK 3.0 page corroborates that 麒麟弓 belongs to 造成伤害时 before target-side 受到伤害时 and HP deduction, but does not replace the selected 2018 text.",
+          "This card obligation does not freeze the complete ten-stage damage model or same-timing weapon/skill ordering; those remain under timing:damage-windows."
+        ],
+        "notes": [
+          "The candidate target deck contains one physical 麒麟弓 card; this obligation binds the card-name effect without freezing the global deck.",
+          "The former production path asked only after HP deduction/dying and therefore lost the lethal-target opportunity; fixed before-HP evidence and counterfactual cases are recorded in review.card.qilin-bow-timing."
+        ]
+      },
+      "spec_complete": false,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "sgs.rules.standard_military.play:resolve_standard_military_damage",
+          "sgs.rules.standard_military.play:_offer_qilin_bow_mount_discard",
+          "sgs.rules.standard_military.play:ClosedPlayRules._resolve_qilin_bow_mount_discard",
+          "sgs.rules.standard_military.basic:_resolve_slash_effect"
+        ],
+        "remaining": [
+          "Complete the shared official damage-stage model and same-timing priority, then re-audit the compatibility caller after basic.py WIP integration."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
     "mode:eight-player:role-roster": {
       "interpretation_refs": ["interp.identity-mode"],
       "baseline": {
@@ -2592,6 +2667,7 @@
       "oracle": null
     },
     "timing:damage-windows": {
+      "interpretation_refs": ["interp.equipment-damage-trigger-stages"],
       "baseline": {
         "status": "partial",
         "locator": "bahamut-2018.3-16 sn=118 H/J（伤害流程与扣减体力）；sn=120 脚注31（最终伤害与实际扣减）；sn=123（防具相关条款）",
@@ -2612,10 +2688,11 @@
         "paths": [
           "sgs.rules.domain.damage:deal_damage",
           "sgs.rules.domain.context:RuleContext.resolve_damage",
-          "sgs.rules.standard_military.capabilities"
+          "sgs.rules.standard_military.capabilities",
+          "sgs.rules.standard_military.play:resolve_standard_military_damage"
         ],
         "remaining": [
-          "Freeze the complete stage/category order, prevention/transfer semantics and remaining armor and skill interactions."
+          "Freeze the complete stage/category order, prevention/transfer semantics and remaining armor and skill interactions; 麒麟弓's lethal pre-HP timing is corrected, while other equipment windows and same-timing priority remain only partially modeled."
         ]
       },
       "full_duty_tests": [],

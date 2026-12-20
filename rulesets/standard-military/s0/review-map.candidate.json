@@ -752,17 +752,23 @@
       "constraint": "The historical baseline lists 麒麟弓's optional mount discard at 造成傷害時❷, before the victim loses health. It therefore belongs to the damage-caused timing rather than a post-damage cleanup; a lethal Slash still presents the opportunity while the target is present, and a post-health checkpoint is not equivalent.",
       "source_locator": "bahamut-2018.3-16 sn=118 H 傷害事件（造成傷害時❷列出麒麟弓）；sn=123 裝備牌",
       "implementation": [
+        "sgs.rules.standard_military.play:resolve_standard_military_damage",
+        "sgs.rules.standard_military.play:_offer_qilin_bow_mount_discard",
         "sgs.rules.standard_military.basic:_resolve_slash_effect",
         "sgs.rules.standard_military.play:ClosedPlayRules._resolve_qilin_bow_mount_discard"
       ],
       "evidence_tests": [
+        "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_lethal_slash_offers_before_health_deduction_and_discards_mount",
+        "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_lethal_decline_is_an_effect_choice_not_a_missing_opportunity",
+        "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_does_not_trigger_on_duel_damage",
+        "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_does_not_trigger_for_chained_follow_up_damage",
         "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_offers_and_discards_single_target_mount_after_damage"
       ],
-      "status": "deviation_open",
-      "note": "The current production Slash path calls _resolve_qilin_bow_mount_discard after _deal_production_damage returns and the function declines once the target is dead. The cited test records this implementation's after-damage timing; it does not establish the historical timing and should not be treated as an independent expected result. A lethal Slash therefore loses the pre-deduction opportunity that sn=118 H assigns to 造成傷害時❷.",
+      "status": "fixed_deviation",
+      "note": "The old production Slash path called _resolve_qilin_bow_mount_discard only after _deal_production_damage returned and declined once the target was dead; a 1-health target with a mount therefore got no decision and the mount moved only through death cleanup. The independent 2018 sn=118 H timing table (and the earlier GLTJK 3.0 damage page as a bounded cross-check) places 麒麟弓 at 造成伤害时❷ before target-side windows and HP deduction. Production now offers the decision in the primary damage profile's pre-HP hook, returns the captured result to the existing Slash caller, and records lethal accept/decline before damage.after. Duel damage and chain follow-up damage do not prompt. The shared ten-stage model and same-timing priority are still not frozen.",
       "remaining": [
-        "Move the offer/mount discard into the typed pre-health damage timing with live mount and target revalidation, then revise the existing after-damage tests.",
-        "The owning basic/play files are under concurrent WIP, so this review pass recorded the deviation without editing those shared files."
+        "Complete the shared official damage-stage model, same-timing priority, terminal/death behavior inside the cross-cache decision, and remove the temporary compatibility return after all Slash callers share the typed milestone directly.",
+        "Continue independent cross-checks for the other equipment windows (古锭刀, 寒冰剑, 青釭剑, 白银狮子, 藤甲); this fix establishes only 麒麟弓's timing correction."
       ]
     },
     {

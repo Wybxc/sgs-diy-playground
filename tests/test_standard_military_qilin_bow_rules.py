@@ -5,17 +5,19 @@ from __future__ import annotations
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
-from sgs.contracts.trace import DecisionRecord
+from sgs.contracts.trace import DecisionRecord, EventRecord
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import describe
 from sgs.rules.standard_military.basic import (
     EVADE,
+    FIRE_SLASH,
     SLASH,
     BasicCardRules,
     BasicUseStatus,
 )
-from sgs.rules.standard_military.tricks import BORROW_SWORD
+from sgs.rules.standard_military.play import CHAIN_KEY, CHAIN_NAMESPACE
+from sgs.rules.standard_military.tricks import BORROW_SWORD, DUEL, TrickCardRules
 from sgs.trace.recorder import MemoryRecorder
 from tests.helpers import ScriptedPolicy, drive, enter_play
 from tests.test_standard_military_basic_rules import _runtime as _basic_runtime
@@ -219,3 +221,105 @@ def test_borrow_sword_forced_slash_triggers_attacker_qilin_bow_mount_discard() -
     assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P3)) == ()
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (mount, slash, borrow)
     assert (P2, QILIN_REASON) in responder.asked
+
+
+def test_qilin_bow_lethal_slash_offers_before_health_deduction_and_discards_mount() -> None:
+    """Historical 造成伤害时❷ precedes HP deduction and dying cleanup."""
+
+    responder = QilinResponder(accept=True)
+    runtime, rules, recorder, ids = _runtime({1: (SLASH,), 2: ()}, responder=responder)
+    state = runtime.state
+    slash = ids[1][0]
+    _equip_from_deck(state, P1, QILIN)
+    mount = _equip_from_deck(state, P2, OFFENSIVE)
+    state.players[P2].health = 1
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_slash(P1, slash, P2))
+
+    assert outcome.status is BasicUseStatus.DAMAGED
+    assert outcome.discarded_mount == mount
+    assert not state.players[P2].alive and state.players[P2].health == 0
+    assert state.locations[mount] == ZoneRef(ZoneKind.DISCARD)
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (mount, slash)
+    assert responder.asked == [(P1, QILIN_REASON)]
+    decisions = _decisions(recorder)
+    assert [(record.player, record.context) for record in decisions] == [(P1, QILIN_REASON)]
+    damage_after = next(
+        record
+        for record in recorder.records
+        if isinstance(record, EventRecord) and record.timing == "damage.after"
+    )
+    assert decisions[0].seq < damage_after.seq
+
+
+def test_qilin_bow_lethal_decline_is_an_effect_choice_not_a_missing_opportunity() -> None:
+    responder = QilinResponder(accept=False)
+    runtime, rules, recorder, ids = _runtime({1: (SLASH,), 2: ()}, responder=responder)
+    state = runtime.state
+    slash = ids[1][0]
+    _equip_from_deck(state, P1, QILIN)
+    mount = _equip_from_deck(state, P2, OFFENSIVE)
+    state.players[P2].health = 1
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_slash(P1, slash, P2))
+
+    assert outcome.status is BasicUseStatus.DAMAGED
+    assert outcome.discarded_mount is None
+    assert not state.players[P2].alive
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (mount, slash)
+    assert responder.asked == [(P1, QILIN_REASON)]
+    decisions = _decisions(recorder)
+    assert [(record.player, record.context) for record in decisions] == [(P1, QILIN_REASON)]
+    damage_after = next(
+        record
+        for record in recorder.records
+        if isinstance(record, EventRecord) and record.timing == "damage.after"
+    )
+    assert decisions[0].seq < damage_after.seq
+
+
+def test_qilin_bow_does_not_trigger_on_duel_damage() -> None:
+    responder = QilinResponder(accept=True)
+    runtime, _basic, recorder, ids = _runtime(
+        {1: (DUEL,), 2: ()}, responder=responder, seats=(1, 2)
+    )
+    state = runtime.state
+    duel = ids[1][0]
+    _equip_from_deck(state, P1, QILIN)
+    mount = _equip_from_deck(state, P2, OFFENSIVE)
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, TrickCardRules(runtime).use_duel(P1, duel, P2))
+
+    assert outcome.damage is not None and outcome.damage.dealt == 1
+    assert responder.asked == []
+    assert state.players[P2].health == 3
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P2)) == (mount,)
+    assert _decisions(recorder) == []
+
+
+def test_qilin_bow_does_not_trigger_for_chained_follow_up_damage() -> None:
+    responder = QilinResponder(accept=True)
+    runtime, rules, recorder, ids = _runtime(
+        {1: (FIRE_SLASH,), 2: (), 3: ()}, responder=responder, seats=(1, 2, 3)
+    )
+    state = runtime.state
+    fire_slash = ids[1][0]
+    _equip_from_deck(state, P1, QILIN)
+    mount = _equip_from_deck(state, P3, OFFENSIVE)
+    runtime.set_mark(P2, CHAIN_NAMESPACE, CHAIN_KEY, 1)
+    runtime.set_mark(P3, CHAIN_NAMESPACE, CHAIN_KEY, 1)
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_slash(P1, fire_slash, P2))
+
+    assert outcome.status is BasicUseStatus.DAMAGED
+    assert outcome.damage is not None
+    assert [item.hp_reduced for item in outcome.damage.follow_up] == [1]
+    assert responder.asked == []
+    assert state.players[P2].health == 3
+    assert state.players[P3].health == 3
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P3)) == (mount,)
+    assert _decisions(recorder) == []

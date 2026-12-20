@@ -85,6 +85,7 @@ from .geometry import (
     printed_mount_kind,
 )
 from .identity import identity_interrupted, identity_victory
+from .session_state import optional_standard_military_state
 
 CHAIN_NAMESPACE = "standard_military.chain"
 CHAIN_KEY = "chained"
@@ -94,6 +95,14 @@ HAND_LIMIT_KEY = "hand_limit"
 SLASH_EVADE_COUNT_KEY = "slash_evade_count"
 DUEL_SLASH_COUNT_KEY = "duel_slash_count"
 _EQUIPMENT_LOSS_HOOK_KEY = "standard_military.equipment-loss"
+
+
+@dataclass(slots=True)
+class _QilinDamageCollector:
+    """One live primary-damage callback's typed Qilin result."""
+
+    evaluated: bool = False
+    result: CardId | None = None
 
 
 async def _resolve_post_move_equipment_loss(
@@ -402,6 +411,8 @@ async def resolve_standard_military_damage(
 
     state = ctx._engine.state
     chain_triggered = False
+    mode_state = optional_standard_military_state(ctx._engine)
+    collector = None if mode_state is None else mode_state.qilin_damage_collector
 
     async def leave_chain_before_primary_deduction(
         damage_ctx: RuleContext,
@@ -410,6 +421,15 @@ async def resolve_standard_military_damage(
         amount: int,
     ) -> None:
         nonlocal chain_triggered
+        if collector is not None:
+            collector.evaluated = True
+            if _is_slash_effect_damage(
+                damage_ctx,
+                source=source,
+                target=target,
+                source_effect=source_effect,
+            ):
+                collector.result = await _offer_qilin_bow_mount_discard(damage_ctx, source, target)
         if damage_nature in (DamageNature.FIRE, DamageNature.THUNDER) and is_chained(
             state, damaged
         ):
@@ -486,6 +506,152 @@ async def _leave_chain_before_elemental_deduction(
         ctx._engine.state, target
     ):
         await ctx._engine.set_mark_effect(target, CHAIN_NAMESPACE, CHAIN_KEY, 0)
+
+
+def _is_slash_effect_damage(
+    ctx: RuleContext,
+    *,
+    source: PlayerId | None,
+    target: PlayerId,
+    source_effect: CardEffectId | None,
+) -> bool:
+    """Whether this primary damage came from the target effect of a Slash use."""
+
+    if source is None or source_effect is None:
+        return False
+    ledger = ctx.card_uses
+    try:
+        effect = ledger.effect(source_effect)
+        use = ledger.use(effect.use)
+    except RuleViolation:
+        return False
+    return (
+        effect.target == target
+        and use.user == source
+        and use.logical.name in {"杀", "火杀", "雷杀"}
+    )
+
+
+async def _offer_qilin_bow_mount_discard(
+    ctx: RuleContext, attacker: PlayerId | None, target: PlayerId
+) -> CardId | None:
+    """Offer one equipped 麒麟弓's optional target-mount discard.
+
+    The historical damage event places this at 造成伤害时❷: after the source
+    has started causing this damage but before HP deduction and dying. The
+    closed production damage profile calls this from its pre-HP hook, so a
+    lethal Slash still offers the choice while the target and their equipment
+    are present. It is only called for the primary effect of a Slash use, not
+    for chain follow-up damage or a Duel damage instance.
+    """
+
+    if attacker is None:
+        return None
+    state = ctx._engine.state
+    attacker_state = state.players.get(attacker)
+    target_state = state.players.get(target)
+    if (
+        attacker_state is None
+        or not attacker_state.alive
+        or attacker_state.health <= 0
+        or target_state is None
+        or not target_state.alive
+        or target_state.health <= 0
+    ):
+        return None
+    try:
+        weapon = equipped_production_weapon(state, attacker)
+    except EquipmentGeometryError:
+        return None
+    if weapon is None or not weapon.discards_mount_on_slash_damage:
+        return None
+    mounts = tuple(
+        card
+        for card in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target))
+        if printed_mount_kind(state.cards[card].name) is not None
+    )
+    if not mounts:
+        return None
+    accepted = await ctx.confirm(
+        attacker,
+        "是否发动【麒麟弓】弃置目标装备区里的一张坐骑牌？",
+        reason="standard_military.weapon/qilin_bow",
+        accept_label="发动麒麟弓",
+        decline_label="不发动",
+    )
+    if not accepted:
+        return None
+    if len(mounts) == 1:
+        chosen = mounts[0]
+    else:
+        options = tuple(
+            select_card_option(
+                f"坐骑：{describe(state.cards[card])}",
+                card,
+                state=state,
+                card=card,
+                observer=attacker,
+                visibility="public",
+                intent="choose",
+            )
+            for card in mounts
+        )
+        chosen: CardId = await ctx.choose(
+            attacker,
+            Options("请选择要弃置的一张坐骑牌", options),
+            reason="standard_military.weapon/qilin_bow_choice",
+        )
+        if chosen not in mounts or chosen not in state.cards_in(
+            ZoneRef(ZoneKind.EQUIPMENT, target)
+        ):
+            msg = "Qilin Bow choice no longer selects an equipped mount"
+            raise RuleViolation(msg)
+    await _move_cards_with_loss_outcomes(
+        ctx,
+        (chosen,),
+        ZoneRef(ZoneKind.DISCARD),
+        reason="standard_military.weapon/Qilin Bow discards mount",
+        actor=attacker,
+    )
+    return chosen
+
+
+async def _move_cards_with_loss_outcomes(
+    ctx: RuleContext,
+    cards: tuple[CardId, ...],
+    to: ZoneRef,
+    *,
+    reason: str,
+    actor: PlayerId | None = None,
+    source_skill: SkillId | None = None,
+    placement: Placement = "append",
+) -> tuple[RecoveryOutcome, ...]:
+    """Move cards with shared equipment-loss hook semantics and typed outcomes."""
+
+    state = ctx._engine.state
+    leaving: list[tuple[PlayerId, CardId]] = []
+    for card in cards:
+        location = state.locations.get(card)
+        if (
+            location is not None
+            and location.kind is ZoneKind.EQUIPMENT
+            and location.owner is not None
+            and location != to
+        ):
+            leaving.append((location.owner, card))
+    await ctx._engine.move_cards(
+        cards,
+        to,
+        reason=reason,
+        actor=actor,
+        source_skill=source_skill,
+        placement=placement,
+        run_hooks=False,
+    )
+    recoveries: list[RecoveryOutcome] = []
+    for owner, card in leaving:
+        recoveries.extend(await resolve_equipment_loss(ctx, owner, card))
+    return tuple(recoveries)
 
 
 def _chained_follow_up_order(state: GameState, target: PlayerId) -> tuple[PlayerId, ...]:
@@ -629,6 +795,7 @@ class ClosedPlayRules:
         self.context = wrap_runtime_context(runtime)
         del session
         self.table = TableValidator(runtime, self.violation)
+        self._qilin_damage_result: tuple[bool, CardId | None] | None = None
 
     @property
     def _state(self) -> GameState:
@@ -759,16 +926,33 @@ class ClosedPlayRules:
         card: CardId | None = None,
         source_effect: CardEffectId | None = None,
     ) -> DamageOutcome:
-        """Resolve damage through the shared production damage profile."""
+        """Resolve damage and capture any primary-Slash pre-HP weapon trigger."""
 
-        return await self.context.resolve_damage(
-            source,
-            target,
-            amount,
-            nature=nature,
-            card=card,
-            source_effect=source_effect,
-        )
+        self._qilin_damage_result = None
+        mode_state = optional_standard_military_state(self.runtime)
+        collector = _QilinDamageCollector()
+        previous = None
+        if mode_state is not None:
+            previous = mode_state.qilin_damage_collector
+            mode_state.qilin_damage_collector = collector
+        try:
+            outcome = await self.context.resolve_damage(
+                source,
+                target,
+                amount,
+                nature=nature,
+                card=card,
+                source_effect=source_effect,
+            )
+        except BaseException:
+            self._qilin_damage_result = None
+            raise
+        finally:
+            if mode_state is not None:
+                mode_state.qilin_damage_collector = previous
+        if collector.evaluated:
+            self._qilin_damage_result = (True, collector.result)
+        return outcome
 
     async def _signal_rule_event(
         self,
@@ -1001,7 +1185,21 @@ class ClosedPlayRules:
         weapon: EquippedWeapon | None,
         damage: DamageOutcome | None,
     ) -> CardId | None:
-        """Offer 麒麟弓's optional mount discard after Slash damage is dealt."""
+        """Return the primary-Slash 麒麟弓 result captured before HP deduction.
+
+        The production damage profile performs the actual optional decision in
+        its pre-HP hook at 造成伤害时❷. This compatibility entry returns that
+        already-validated result to existing Slash callers, including when the
+        lethal damage just killed the target. A direct caller outside that path
+        retains the narrow nonlethal behavior.
+        """
+
+        captured = self._qilin_damage_result
+        if captured is not None:
+            self._qilin_damage_result = None
+            evaluated, result = captured
+            if evaluated:
+                return result
 
         if (
             weapon is None
@@ -1010,57 +1208,7 @@ class ClosedPlayRules:
             or damage.dealt <= 0
         ):
             return None
-        state = self._state
-        if not state.players[target].alive:
-            return None
-        mounts = tuple(
-            card
-            for card in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target))
-            if printed_mount_kind(state.cards[card].name) is not None
-        )
-        if not mounts:
-            return None
-        accepted = await self.context.confirm(
-            attacker,
-            "是否发动【麒麟弓】弃置目标装备区里的一张坐骑牌？",
-            reason="standard_military.weapon/qilin_bow",
-            accept_label="发动麒麟弓",
-            decline_label="不发动",
-        )
-        if not accepted:
-            return None
-        if len(mounts) == 1:
-            chosen = mounts[0]
-        else:
-            options = tuple(
-                select_card_option(
-                    f"坐骑：{describe(state.cards[card])}",
-                    card,
-                    state=state,
-                    card=card,
-                    observer=attacker,
-                    visibility="public",
-                    intent="choose",
-                )
-                for card in mounts
-            )
-            chosen: CardId = await self.context.choose(
-                attacker,
-                Options("请选择要弃置的一张坐骑牌", options),
-                reason="standard_military.weapon/qilin_bow_choice",
-            )
-            if chosen not in mounts or chosen not in state.cards_in(
-                ZoneRef(ZoneKind.EQUIPMENT, target)
-            ):
-                msg = "Qilin Bow choice no longer selects an equipped mount"
-                raise self.violation(msg)
-        await self._move_cards(
-            (chosen,),
-            ZoneRef(ZoneKind.DISCARD),
-            reason="standard_military.weapon/Qilin Bow discards mount",
-            actor=attacker,
-        )
-        return chosen
+        return await _offer_qilin_bow_mount_discard(self.context, attacker, target)
 
     async def _move_cards(
         self,
@@ -1080,30 +1228,15 @@ class ClosedPlayRules:
         callers can report them in their own typed result.
         """
 
-        state = self._state
-        leaving: list[tuple[PlayerId, CardId]] = []
-        for card in cards:
-            location = state.locations.get(card)
-            if (
-                location is not None
-                and location.kind is ZoneKind.EQUIPMENT
-                and location.owner is not None
-                and location != to
-            ):
-                leaving.append((location.owner, card))
-        await self.runtime.move_cards(
+        return await _move_cards_with_loss_outcomes(
+            self.context,
             cards,
             to,
             reason=reason,
             actor=actor,
             source_skill=source_skill,
             placement=placement,
-            run_hooks=False,
         )
-        recoveries: list[RecoveryOutcome] = []
-        for owner, card in leaving:
-            recoveries.extend(await resolve_equipment_loss(self.context, owner, card))
-        return tuple(recoveries)
 
     async def _discard_cards(
         self, cards: tuple[CardId, ...], actor: PlayerId, *, summary: str
