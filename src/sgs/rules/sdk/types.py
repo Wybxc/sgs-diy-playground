@@ -12,6 +12,7 @@ from sgs.rules.domain.cardplay import ViewAsContext
 from sgs.rules.domain.carduserequest import UsePermission, UseRuleEffect
 from sgs.rules.domain.patterns import EventPattern
 from sgs.rules.domain.responsequery import ResponseQuery, ResponseRuleOp
+from sgs.rules.domain.ruleeffects import NumericRuleModifier
 
 ONCE_PER_TURN_COUNTER = "used_this_turn"
 ONCE_PER_PHASE_COUNTER = "used_this_phase"
@@ -157,20 +158,16 @@ class ModifierOp(StrEnum):
 
 
 @dataclass(frozen=True)
-class ModifierSpec:
+class ModifierSpec(NumericRuleModifier):
     """One rule correction contributed by a skill instance.
 
     Lower layers are applied first. Inside a layer higher priority applies
     later. Ties are broken by seat and then skill instance, never by module or
-    registration order.
+    registration order. The same typed value may be applied dynamically as an
+    independent persistent effect with a declared termination milestone.
     """
 
-    key: str
-    layer: int
-    priority: int
     op: ModifierOp
-    value: int
-    reason: str = ""
 
 
 @dataclass(frozen=True)

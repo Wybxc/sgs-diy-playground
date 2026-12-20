@@ -28,6 +28,7 @@ from sgs.rules.domain import (
     RuleViolation,
 )
 from sgs.rules.domain.damage import DamageEditor, typed_window
+from sgs.rules.sdk import ModifierOp, ModifierSpec
 from sgs.rules.standard_military.basic import EVADE, SLASH, BasicUseStatus
 from sgs.rules.standard_military.capabilities import (
     DAMAGE_FINALIZED,
@@ -196,6 +197,46 @@ def test_standalone_rule_effect_ledger_reports_unknown_and_revokes_on_signal() -
         assert "unknown rule effect" in str(error)
     else:
         raise AssertionError("unknown rule effect id must fail")
+
+
+def test_numeric_modifier_spec_is_an_independently_revocable_rule_effect() -> None:
+    runtime, _rules, recorder, _ids = _runtime({}, seats=(1, 2))
+    context = RuleContext.wrap(runtime)
+    modifier = ModifierSpec(
+        "draw_count",
+        1,
+        2,
+        ModifierOp.ADD,
+        1,
+        "temporary rated draw increment",
+    )
+    effect = drive(
+        runtime,
+        context.apply_rule_effect(
+            source="test.numeric-rule-effect",
+            subject=P2,
+            modifier=modifier,
+            until=RuleEffectUntil("probe.end", subject=P2),
+        ),
+    )
+
+    assert effect.modifier == modifier and effect.modifier.kind == "numeric_modifier"
+    assert context.rule_effects.numeric_modifiers("draw_count", subject=P2) == (modifier,)
+    assert context.rule_effects.numeric_modifiers("draw_count", subject=P1) == ()
+    assert context.rule_effects.numeric_modifiers("hand_limit", subject=P2) == ()
+    assert (
+        drive(runtime, context.signal_rule_event(RuleEffectEvent("probe.other", subject=P2))) == ()
+    )
+    assert drive(
+        runtime,
+        context.signal_rule_event(RuleEffectEvent("probe.end", subject=P2)),
+    ) == (effect,)
+    assert context.rule_effects.numeric_modifiers("draw_count", subject=P2) == ()
+    records = [record for record in recorder.records if isinstance(record, RuleEffectRecord)]
+    assert [(record.modifier_kind, record.action) for record in records] == [
+        ("numeric_modifier", "applied"),
+        ("numeric_modifier", "revoked"),
+    ]
 
 
 def test_disable_armor_is_subject_scoped_and_restored_after_revoke() -> None:

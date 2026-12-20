@@ -8,7 +8,11 @@ from generals.zhou_yu import YINGZI, ZhouYu
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
+from sgs.contracts.trace import InvocationRecord, RuleEffectRecord
+from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import SkillGrant, ZoneKind, ZoneRef
+from sgs.rules.domain import RuleEffectEvent
+from sgs.rules.domain.context_profiles import wrap_runtime_context
 from sgs.rules.sdk import (
     ContentRegistry,
     ExtensionPackage,
@@ -18,6 +22,7 @@ from sgs.rules.sdk import (
     RuleBook,
     Skill,
 )
+from sgs.rules.standard_military.loop import PHASE_END_EVENT, PHASE_START_EVENT
 from sgs.rules.standard_military.phases import (
     DISCARD_PHASE,
     DRAW_PHASE,
@@ -68,7 +73,43 @@ class LimitProbe(General):
         return ModifierSpec("hand_limit", 0, 0, ModifierOp.ADD, 1, "test hand limit +1")
 
 
-def test_draw_phase_draws_base_two_cards_and_zhou_yu_modifier_draws_three() -> None:
+ZERO_DRAW_SKILL = SkillId("test.production-phases.zero-draw")
+zero_draw_skill = Skill("额定摸牌归零", id=ZERO_DRAW_SKILL)
+
+
+class ZeroDrawProbe(General):
+    id = "test.production-phases.zero-draw-probe"
+    name = "zero-draw-probe"
+    faction = "test"
+    max_health = 4
+
+    zero = zero_draw_skill
+
+    @zero_draw_skill.modifier()
+    def draw_count() -> ModifierSpec:
+        return ModifierSpec("draw_count", 0, 0, ModifierOp.SET, 0, "test rated draw count 0")
+
+
+def _pick_last(
+    _observation: Observation, _request: DecisionRequest, choice: ChoiceView
+) -> Selection:
+    return pick(choice.options[-1].handle)
+
+
+def _dispatch_phase_start(runtime: GameRuntime, player: PlayerId, phase: str) -> None:
+    drive(
+        runtime,
+        runtime.dispatch(
+            PHASE_START_EVENT,
+            actor=player,
+            targets=(player,),
+            summary="test phase start",
+            payload={"player": int(player), "phase": phase, "turn": 1},
+        ),
+    )
+
+
+def test_draw_phase_draws_base_two_and_optional_zhou_yu_modifier_draws_three() -> None:
     runtime, _basic, _recorder, _ids = _runtime({}, seats=(1, 2))
     rules = TurnPhaseRules(runtime)
     runtime.set_phase_context(1, P1, DRAW_PHASE)
@@ -83,11 +124,64 @@ def test_draw_phase_draws_base_two_cards_and_zhou_yu_modifier_draws_three() -> N
     runtime.state.players[P1].skills.append(SkillGrant(1, YINGZI))
     rules = TurnPhaseRules(runtime)
     runtime.set_phase_context(1, P1, DRAW_PHASE)
+    _dispatch_phase_start(runtime, P1, DRAW_PHASE)
+    assert rules.context.queries.draw_count(P1) == 3
 
     boosted = drive(runtime, rules.resolve_draw_phase(P1))
 
     assert (boosted.count, len(boosted.drawn)) == (3, 3)
     assert len(runtime.state.hand(P1)) == 3
+    drive(
+        runtime,
+        wrap_runtime_context(runtime).signal_rule_event(
+            RuleEffectEvent(PHASE_END_EVENT, subject=P1)
+        ),
+    )
+    assert rules.context.queries.draw_count(P1) == 2
+
+    declined, _basic, dec_recorder, _ids = _runtime(
+        {},
+        policies={P1: ScriptedPolicy(_pick_last)},
+        seats=(1, 2),
+    )
+    declined.triggers = _book(ZhouYu)
+    declined.state.players[P1].skills.append(SkillGrant(1, YINGZI))
+    declined_rules = TurnPhaseRules(declined)
+    declined.set_phase_context(1, P1, DRAW_PHASE)
+    _dispatch_phase_start(declined, P1, DRAW_PHASE)
+
+    unboosted = drive(declined, declined_rules.resolve_draw_phase(P1))
+
+    assert (unboosted.count, len(unboosted.drawn)) == (2, 2)
+    assert not [record for record in dec_recorder.records if isinstance(record, RuleEffectRecord)]
+    invocations = [
+        record for record in dec_recorder.records if isinstance(record, InvocationRecord)
+    ]
+    assert [record.status for record in invocations] == [
+        "opportunity",
+        "started",
+        "declined",
+        "completed",
+    ]
+
+
+def test_zhou_yu_optional_add_still_obeys_rated_draw_count_zero_override() -> None:
+    runtime, _basic, recorder, _ids = _runtime({}, seats=(1, 2))
+    runtime.triggers = _book(ZhouYu, ZeroDrawProbe)
+    state = runtime.state
+    state.players[P1].skills.extend((SkillGrant(1, YINGZI), SkillGrant(2, ZERO_DRAW_SKILL)))
+    rules = TurnPhaseRules(runtime)
+    runtime.set_phase_context(1, P1, DRAW_PHASE)
+    _dispatch_phase_start(runtime, P1, DRAW_PHASE)
+
+    assert rules.context.queries.draw_count(P1) == 0
+    outcome = drive(runtime, rules.resolve_draw_phase(P1))
+
+    assert (outcome.count, outcome.drawn, state.hand(P1)) == (0, (), ())
+    effects = [record for record in recorder.records if isinstance(record, RuleEffectRecord)]
+    assert [(record.modifier_kind, record.action) for record in effects] == [
+        ("numeric_modifier", "applied")
+    ]
 
 
 def test_discard_phase_asks_for_exact_excess_and_moves_cards_to_discard() -> None:

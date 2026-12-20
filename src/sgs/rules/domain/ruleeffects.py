@@ -96,7 +96,44 @@ class ResponseRuleModifier:
             raise ValueError(msg)
 
 
-type RuleModifier = DisableCapabilities | ResponseRuleModifier
+@dataclass(frozen=True, slots=True)
+class NumericRuleModifier:
+    """One temporary owner-scoped numeric rule correction.
+
+    The concrete skill modifier type may subclass this domain record while
+    retaining its author-facing enum and declaration. Application creates an
+    independent :class:`RuleEffect` identity and lifetime instead of mutating
+    static content or a skill grant's compiled modifiers.
+    """
+
+    key: str
+    layer: int
+    priority: int
+    op: str
+    value: int
+    reason: str = ""
+    kind: ClassVar[str] = "numeric_modifier"
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.key, str) or not self.key.strip():
+            msg = "numeric rule modifier key must be a non-empty string"
+            raise ValueError(msg)
+        for label, value in (("layer", self.layer), ("priority", self.priority)):
+            if isinstance(value, bool) or not isinstance(value, int):
+                msg = f"numeric rule modifier {label} must be an integer"
+                raise ValueError(msg)
+        if self.op not in {"add", "set", "prohibit"}:
+            msg = f"unknown numeric rule modifier operation {self.op!r}"
+            raise ValueError(msg)
+        if isinstance(self.value, bool) or not isinstance(self.value, int):
+            msg = "numeric rule modifier value must be an integer"
+            raise ValueError(msg)
+        if not isinstance(self.reason, str):
+            msg = "numeric rule modifier reason must be a string"
+            raise ValueError(msg)
+
+
+type RuleModifier = DisableCapabilities | ResponseRuleModifier | NumericRuleModifier
 
 
 def _validate_optional_id(label: str, value: object) -> None:
@@ -206,7 +243,10 @@ class RuleEffectLedger:
         if isinstance(subject, bool) or not isinstance(subject, int) or subject <= 0:
             msg = f"invalid rule-effect subject {subject!r}"
             raise ValueError(msg)
-        if not isinstance(modifier, (DisableCapabilities, ResponseRuleModifier)):
+        if not isinstance(
+            modifier,
+            (DisableCapabilities, ResponseRuleModifier, NumericRuleModifier),
+        ):
             msg = f"unsupported rule modifier {modifier!r}"
             raise ValueError(msg)
         _validate_optional_id("rule-effect correlation use", correlation_use)
@@ -296,6 +336,17 @@ class RuleEffectLedger:
             for effect in self._active.values()
         )
 
+    def numeric_modifiers(self, key: str, *, subject: PlayerId) -> tuple[NumericRuleModifier, ...]:
+        """Return active temporary numeric corrections for ``subject`` and ``key``."""
+
+        return tuple(
+            effect.modifier
+            for effect in self._active.values()
+            if effect.subject == subject
+            and isinstance(effect.modifier, NumericRuleModifier)
+            and effect.modifier.key == key
+        )
+
     def response_contributions(
         self, state: GameState, query: ResponseQuery
     ) -> tuple[ResponseContribution, ...]:
@@ -342,6 +393,7 @@ def rule_effect_ledger(runtime: GameRuntime) -> RuleEffectLedger:
 __all__ = [
     "CapabilityCategory",
     "DisableCapabilities",
+    "NumericRuleModifier",
     "ResponseRuleModifier",
     "RuleEffect",
     "RuleEffectAction",

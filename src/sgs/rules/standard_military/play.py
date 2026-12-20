@@ -277,21 +277,35 @@ class StandardMilitaryQueryProvider:
         if result.forbidden:
             return 0
         set_to_zero = False
+        forbidden = False
         total = 2
-        for contribution in result.contributions:
-            if contribution.op is ModifierOp.ADD:
-                total += contribution.value
-            elif contribution.op is ModifierOp.SET:
-                if contribution.value != 0:
+
+        def accumulate(op: str, value: int) -> None:
+            nonlocal forbidden, set_to_zero, total
+            if op == ModifierOp.ADD:
+                total += value
+            elif op == ModifierOp.SET:
+                if value != 0:
                     msg = (
                         "draw_count supports only the historical SET 0 override and additive deltas"
                     )
                     raise RuleViolation(msg)
                 set_to_zero = True
+            elif op == ModifierOp.PROHIBIT:
+                forbidden = True
             else:
-                msg = f"unsupported draw_count modifier operation {contribution.op!r}"
+                msg = f"unsupported draw_count modifier operation {op!r}"
                 raise RuleViolation(msg)
-        return 0 if set_to_zero else max(0, total)
+
+        for contribution in result.contributions:
+            accumulate(contribution.op, contribution.value)
+        if self.runtime is not None:
+            for modifier in rule_effect_ledger(self.runtime).numeric_modifiers(
+                DRAW_COUNT_KEY,
+                subject=player,
+            ):
+                accumulate(modifier.op, modifier.value)
+        return 0 if set_to_zero or forbidden else max(0, total)
 
     def hand_limit(self, state: GameState, player: PlayerId) -> int:
         return self._modifier(HAND_LIMIT_KEY, max(0, state.players[player].health), state, player)
