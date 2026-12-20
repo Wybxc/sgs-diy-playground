@@ -360,6 +360,65 @@
         "Recast moves Iron Chain to discard and then draws one card with no decision, no CardUse/CardEffect, no nullification window and no committed-use event."
       ]
     },
+    "interp.harvest-system-reveal": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122「五穀豐登」（界限突破/國-標）",
+          "claim": "In the selected identity-mode text, 五谷丰登 is used in the play phase with all characters as targets. At the end of use pre-settlement the system reveals the top X draw-pile cards where X is the number of target characters; each target's effect lets that character obtain one of these cards, and after use settlement ends the user puts remaining revealed cards from processing into discard."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=120 腳註[41]；sn=117 角色使用牌的流程（預結算結束、最終目標清單、對當前目標生效前、使用結算結束後❶）；sn=118 O",
+          "claim": "A system reveal is not a character operation: if the user dies before the reveal, the system still reveals. Dead targets are removed from the target list before the end of pre-settlement, so in the footnote's example the dead user does not count in X. Each remaining target later has an independent before-effect nullification window; a character dying before its own effect is skipped, and immediate terminal closure absorbs later settlement."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=112 第二章專題二牌堆操作；sn=110「牌堆」「棄牌堆」",
+          "claim": "Revealing top cards draws from the live draw pile with the shared discard-refill boundary; if draw and discard together cannot supply the requested X cards, the game ends in a draw without inventing revealed cards."
+        }
+      ],
+      "exceptions": [
+        "The earlier GLTJK 3.0 entry says the character reveals after target designation and terminates if the action is incomplete; the selected 2018 text plus footnote[41] explicitly assigns the reveal to the system at the end of pre-settlement. ADR-0005 uses the selected wording and excludes the older character-reveal timing.",
+        "X is the number of targets still living when the reveal occurs, not the original target count before deaths during the commitment/pre-settlement windows. Deaths after the reveal skip that target's own later effect but do not remove already revealed cards.",
+        "The 3V3 direction-choice variant is excluded from the eight-player identity-mode obligation."
+      ],
+      "cross_checks": [
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=120 腳註[41]：呂布（神）因〖無謀〗死亡後系統仍亮牌，X 不包括呂布",
+          "result": "corroborates",
+          "detail": "The footnote contrasts system reveal with character reveal and gives a lethal-user example where the system still reveals while X excludes the dead user; therefore the reveal count must be computed from living targets at that point."
+        },
+        {
+          "kind": "version_comparison",
+          "source": "gltjk-3.0-2014",
+          "locator": "card/scroll：五穀豐登",
+          "result": "version_difference_excluded",
+          "detail": "The earlier page uses character-reveal wording after target designation and an incomplete-action termination clause; the selected 2018 text instead has a system reveal at pre-settlement end with footnote[41]. ADR-0005 keeps the selected interpretation."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 預結算結束、最終目標清單、對當前目標生效前、使用結算結束後❶；sn=118 O；sn=112 專題二",
+          "result": "corroborates",
+          "detail": "Cross-read the pre-settlement target list update and after-use discard timing with death participation, per-target nullification and the shared card-supply rule."
+        }
+      ],
+      "conformance_checks": [
+        "Independent production scenarios cover three living targets, a user killed during commitment before reveal, a target killed during the card-target window before reveal, a nullified target with leftover discard, and counterfactual mutations of reveal count, participation, gains, leftover, prompts, liveness, status and ledger closure.",
+        "Earlier production passed the static committed len(self.targets) as X, ignoring targets already dead at the reveal point and directly contradicting footnote[41] for a dead user. Production now counts only targets still living at the reveal point while retaining the system reveal and committed use target snapshot."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A user killed during commitment before the pre-settlement reveal still causes the system to reveal, but X excludes that user: with two other living targets exactly two cards are revealed and those two characters may obtain them.",
+        "A non-user target killed during an earlier card-target window before reveal is excluded from X and receives no obtain choice; remaining living targets still reveal and obtain from the fixed top prefix.",
+        "When one of two targets is nullified, the other still takes one revealed card and the unclaimed card enters discard before the physical trick; a target killed only after the reveal leaves its card as leftover for others or discard without changing the already revealed X."
+      ]
+    },
     "interp.view-as-consuming-context": {
       "status": "confirmed",
       "basis": [
@@ -1115,6 +1174,55 @@
         "tests/test_rule_terminal_multi_target_status.py::test_iron_chain_terminal_during_target_nullification_returns_unavailable"
       ],
       "oracle": "Test-local source oracle derives the A/B/C forced chain/reset transitions from the choice-operation precondition rather than from production, checks real production targets/effects/results with no chain-choice decisions, per-target nullification unchanged-state behavior, recast discard-then-draw without CardUse or committed-use events, and rejects counterfactual target/order/toggle/prompt/nullification/chain/material/ledger mutations."
+    },
+    "card-rule:五谷丰登": {
+      "interpretation_refs": [
+        "interp.harvest-system-reveal",
+        "interp.normal-trick-nullification-window"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=122「五穀豐登」（界限突破/國-標）；sn=120 腳註[41]；sn=117 預結算與使用結算結束後❶；sn=118 O；sn=112 專題二；sn=129 身分牌堆",
+        "conditions": [
+          "五谷丰登是出牌阶段使用的普通锦囊，目标为所有角色；在选定八人身份模式中不含 3V3 的方向选择。",
+          "使用结算准备工作结束时由系统亮出牌堆顶的 X 张牌并置入处理区，X 为此时仍在最终目标清单中的角色数，而不是提交时的目标数。即使使用者已在此前结算中死亡，系统仍执行亮牌；已死亡目标不参与本轮最终目标清单及其后的效果。",
+          "亮出的牌从实时牌堆顶取得，并按共享牌堆供给规则处理弃牌堆回填；若两堆合计不足 X 张，游戏以平局结束且不伪造已亮出的牌。各剩余目标依次经历独立生效前无懈窗口，未取消者从仍有剩余的亮出牌中选择一张获得；被取消或已死亡的目标不获得。",
+          "目标全部处理完后，处理区剩余的已亮出牌先进入弃牌堆，随后实体五谷丰登进入弃牌堆；即时终局吸收尚未完成的取牌、剩余弃牌与收尾，并保留已经发生的亮牌事实。"
+        ],
+        "exceptions": [
+          "GLTJK 3.0 的旧文把亮牌写成角色在指定目标后执行的动作并含未完成终止条款；选定 2018 文本明确为系统在使用结算准备工作结束时亮牌，附注[41]进一步说明角色死亡不阻止系统亮牌，本项采用后一解释。",
+          "X 在系统亮牌时按仍存活的目标数确定；离场目标不再获得牌，但亮牌后其他目标死亡不会减少已亮出的牌数。",
+          "3V3 结算方向选择不适用于八人身份模式义务。"
+        ],
+        "notes": [
+          "候选表与选定目标结构牌堆均有两张五谷丰登（红桃 3、红桃 4），本项只确认该牌效果与这两张实体副本，不冻结整体牌堆。",
+          "独立生产证据覆盖正常三目标、使用者在提交阶段死亡后系统仍亮两张、非使用者目标在首个目标窗口死亡后不计数、逐目标无懈与剩余牌弃置，以及反事实观测变异；旧生产用静态提交目标数作为 X 的偏差已修复。"
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.tricks:HarvestCardRule",
+          "sgs.rules.standard_military.tricks:HarvestUsePlan",
+          "sgs.rules.standard_military.tricks:resolve_nullification",
+          "sgs.rules.standard_military.usage:use_card"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_harvest_evidence.py::test_harvest_production_cases_match_independent_source_oracle",
+        "tests/test_s0_harvest_evidence.py::test_harvest_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_standard_military_tricks.py::test_harvest_reveals_one_card_per_living_player_and_each_gains_one_in_seat_order",
+        "tests/test_standard_military_tricks.py::test_harvest_recycles_discard_at_bottom_and_keeps_existing_top_card",
+        "tests/test_standard_military_tricks.py::test_harvest_skips_dead_players_when_revealing_and_targeting",
+        "tests/test_standard_military_tricks.py::test_harvest_nullification_cancels_one_target_and_discards_leftover_revealed_card",
+        "tests/test_standard_military_tricks.py::test_harvest_short_deck_commits_card_then_ends_game_in_draw",
+        "tests/test_rule_multi_target_death.py::test_harvest_skips_target_killed_after_reveal_and_discards_leftover",
+        "tests/test_rule_multi_target_death.py::test_harvest_skips_target_killed_during_its_own_nullification_window",
+        "tests/test_rule_terminal_multi_target_status.py::test_harvest_terminal_during_target_gain_returns_unavailable_with_partial_results"
+      ],
+      "oracle": "Test-local source oracle derives system reveal X from the still-living target count at the reveal point, fixed top-prefix reveal, per-target gain/cancellation, remaining-card then base-card discard, nullification parity and terminal/liveness facts, checks four real production scenarios and rejects thirteen counterfactual mutations of target snapshot, participation, results, revealed prefix, deck/hand/discard, prompts, nullification, liveness, status and ledger closure."
     },
     "mode:eight-player:role-roster": {
       "interpretation_refs": ["interp.identity-mode"],

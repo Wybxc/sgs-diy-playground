@@ -75,8 +75,11 @@ claim. It implements only the following closed behavior:
   discard after the effect (including any dying settlement) finishes;
 * a physical ``五谷丰登`` targets every living player including the user, in
   living-seat order starting from the user. The top cards of the draw pile
-  are revealed into the public processing zone, one per living player
-  (requiring the draw pile to already hold that many cards). Each target gets
+  are revealed by the system at the end of use pre-settlement into the public
+  processing zone, one per target still living at that point (requiring the
+  draw pile to already hold that many cards). Thus a user or target who dies
+  before the reveal reduces X but does not suppress the system reveal. Each
+  remaining target gets
   its own pending ``CardEffect`` and nested 无懈可击 window; an effective
   nullification cancels that target's obtaining. Each uncanceled target then
   chooses one of the remaining revealed cards (public labels, mandatory when
@@ -1757,9 +1760,13 @@ class HarvestUsePlan:
         user = self.request.user
         state = rules._state
         rules._require_committed_materials_in_processing(settlement.committed, label="Harvest card")
+        # sn=122 action 1 and footnote[41]: dead targets are removed from the
+        # target list at the end of pre-settlement, so X excludes them, while
+        # the system still performs the reveal even if the user died.
+        reveal_count = sum(1 for target in self.targets if _is_living_positive(state, target))
         revealed = await ensure_draw_pile(
             rules.context,
-            len(self.targets),
+            reveal_count,
             reason="standard_military.tricks/Harvest reveals top cards",
         )
         await rules._move_cards(
