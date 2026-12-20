@@ -61,7 +61,7 @@ class Example(General):
 | `SunQuan`／`sun_quan.py` | 孙权「制衡」「救援」 | 单一 `@active`：出牌阶段限一次；提交前从手牌/装备区选至少一张，接受后扣次数并记 `committed`，handler 以 `discard_selected` 弃置、摸等量并记录使用 | 「救援」；非官方交互，不是完整官方文本或历史时序冻结 |
 | `XiahouDun`／`xia_hou_dun.py` | 夏侯惇「刚烈」 | `@trigger` 接收 `DAMAGE_AFTER.where(...)`：只有仍存活、为本次伤害目标且来源存在、伤害大于0的实际拥有者获得机会；进入后 `(self: BoundPlayer, event: Damage)` 以 `await self.invoke(...)` 显式询问并提交/拒绝，惰性判定、非红桃来源在弃两张手牌或受1点伤害中择优；仅手牌≥2时可弃牌 | 装备区弃牌、普通确认不等于提交、无自动扣次/正式时机与收益 |
 | `HuangGai`／`huang_gai.py` | 黄盖「苦肉」 | 单一无参数 `@active`：出牌阶段可反复选择，无次数限制；框架写 `committed`→`started` 后失去 1 点体力（非伤害），濒死获救后在同次发动继续摸两张，确认死亡则停止 | 标准/標条款与生产正反例已建立 `ready_for_freeze` 证据；其他修订版本不合并 |
-| `ZhouYu`／`zhou_yu.py` | 周瑜「英姿」 | 零参数静态 `@modifier` 为摸牌阶段贡献通用 `draw_count` 修正 +1，夹具摸牌阶段查询后摸三张；桃园等另计 | 正式摸牌阶段/完整技能交互；自身是静态修正，不是 `BoundPlayer` 方法 |
+| `ZhouYu`／`zhou_yu.py` | 周瑜「英姿」 | 摸牌阶段开始的可选触发：接受后应用仅本阶段有效的临时 `draw_count +1` 数值 RuleEffect，阶段末撤销；拒绝不生效，定额改为 0 时仍为 0 | 「反间」、其他未来摸牌修正的完整交互与正式覆盖 |
 | `ZhenJi`／`zhen_ji.py` | 甄姬「倾国」 | `@view_as` 对正式使用或打出【闪】的请求，把标准/標版本限定的黑色手牌视为【闪】，经共享 `CardRequest` 进入生产响应窗口；装备区黑色牌不参与该版本转化 | 「洛神」与完整官方时机/牌名范围 |
 | `HuaTuo`／`hua_tuo.py` | 华佗「急救」「青囊」 | 「急救」以 `@view_as` 在拥有者非当前回合角色时（`BoundPlayer.is_current_player()` 为假）把手牌或装备区红色且非【桃】的实体牌视为【桃】用于 `USE`，经共享 `CardRequest` 参与生产濒死救援；「青囊」以 `@active` 在出牌阶段限一次，经 `SelectOwnCards` 预选一张手牌、`discard_selected` 支付弃牌后从 `BoundPlayer.players` 枚举存活受伤角色，并以绑定恢复行动择一回复 1 点体力（单目标自动执行） | 回合外完整时机、正史/界修订与完整青囊时机 |
 | `DiaoChan`／`diao_chan.py` | 貂蝉「闭月」 | `@trigger(PHASE_START.where(...))` 仅在拥有者自己的结束阶段 `phase.start` 事件获得机会（机会前资格过滤其他角色阶段），以 `self.invoke` 显式询问并提交/拒绝，接受后摸一张牌；发动与效果由自动 Invocation 和实际领域记录归因，无需手工写使用日志 | 「离间」、其他结束阶段时机/技能与正式规则文本 |

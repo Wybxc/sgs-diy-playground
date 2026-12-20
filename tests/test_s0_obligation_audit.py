@@ -38,6 +38,7 @@ READY_IDS = {
     "skill:std-general-10:咆哮",
     "skill:std-general-12:龙胆",
     "skill:std-general-18:苦肉",
+    "skill:std-general-19:英姿",
     "skill:std-general-23:急救",
     "skill:std-general-23:青囊",
     "timing:attribute-and-linked-chain",
@@ -78,7 +79,11 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
     assert {entry["obligation_id"] for entry in entries} == catalog_ids
     assert len({entry["obligation_id"] for entry in entries}) == 130
     assert sum(group["total"] for group in report["by_group"].values()) == 130
-    assert set(report["summary"]["readiness"]) == {"blocked_source", "ready_for_freeze"}
+    assert set(report["summary"]["readiness"]) == {
+        "blocked_implementation",
+        "blocked_source",
+        "ready_for_freeze",
+    }
 
     ready = {
         entry["obligation_id"] for entry in entries if entry["readiness"] == "ready_for_freeze"
@@ -150,6 +155,7 @@ def test_reference_general_evidence_binds_root_package_sources() -> None:
         ("skill:std-general-12:龙胆", "generals/zhao_yun.py"),
         ("general:std-general-18", "generals/huang_gai.py"),
         ("skill:std-general-18:苦肉", "generals/huang_gai.py"),
+        ("skill:std-general-19:英姿", "generals/zhou_yu.py"),
         ("general:std-general-23", "generals/hua_tuo.py"),
         ("skill:std-general-23:急救", "generals/hua_tuo.py"),
         ("skill:std-general-23:青囊", "generals/hua_tuo.py"),

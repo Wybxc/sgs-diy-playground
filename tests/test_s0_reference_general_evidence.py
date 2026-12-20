@@ -22,10 +22,17 @@ from generals.huang_gai import KUROU, HuangGai
 from generals.lv_bu import WUSHUANG, LvBu
 from generals.zhang_fei import PAOXIAO, ZhangFei
 from generals.zhao_yun import LONGDAN, ZhaoYun
+from generals.zhou_yu import YINGZI, ZhouYu
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
-from sgs.contracts.trace import DecisionRecord, EventRecord, InvocationRecord, StateRecord
+from sgs.contracts.trace import (
+    DecisionRecord,
+    EventRecord,
+    InvocationRecord,
+    RuleEffectRecord,
+    StateRecord,
+)
 from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
@@ -35,16 +42,22 @@ from sgs.rules.domain import (
     CardRequest,
     LogicalCard,
     RuleContext,
+    RuleEffectEvent,
     RuleViolation,
     is_red,
 )
 from sgs.rules.domain.cardrequest import request_card
+from sgs.rules.domain.context_profiles import wrap_runtime_context
 from sgs.rules.domain.responsequery import ResponsePurpose
 from sgs.rules.sdk import (
     ONCE_PER_PHASE_COUNTER,
     ContentRegistry,
     ExtensionPackage,
+    General,
+    ModifierOp,
+    ModifierSpec,
     RuleBook,
+    Skill,
     SkillTag,
 )
 from sgs.rules.standard_military import build_target_deck
@@ -64,6 +77,8 @@ from sgs.rules.standard_military.basic import (
     BasicRuleViolation,
     BasicUseStatus,
 )
+from sgs.rules.standard_military.loop import PHASE_END_EVENT, PHASE_START_EVENT
+from sgs.rules.standard_military.phases import DRAW_PHASE, TurnPhaseRules
 from sgs.rules.standard_military.tricks import (
     BORROW_SWORD,
     DUEL,
@@ -1998,3 +2013,317 @@ def test_kurou_oracle_rejects_counterfactual_mutations() -> None:
     ]
     for mutated, code in cases:
         assert code in _kurou_violations(mutated)
+
+
+YINGZI_ZERO_DRAW_SKILL = SkillId("test.s0-reference-general.yingzi-zero-draw")
+_yingzi_zero_draw = Skill("额定摸牌归零", id=YINGZI_ZERO_DRAW_SKILL)
+
+
+class YingziZeroDrawProbe(General):
+    id = "test.s0-reference-general.yingzi-zero-draw-probe"
+    name = "yingzi-zero-draw-probe"
+    faction = "test"
+    max_health = 4
+
+    zero = _yingzi_zero_draw
+
+    @_yingzi_zero_draw.modifier()
+    def draw_count() -> ModifierSpec:
+        return ModifierSpec("draw_count", 0, 0, ModifierOp.SET, 0, "test draw count zero")
+
+
+def _pick_last_option(
+    _observation: Observation,
+    _request: DecisionRequest,
+    choice: ChoiceView,
+) -> Selection:
+    return pick(choice.options[-1].handle)
+
+
+def _start_phase_event(
+    runtime: GameRuntime,
+    player: PlayerId,
+    phase: str,
+    *,
+    turn: int = 1,
+) -> None:
+    drive(
+        runtime,
+        runtime.dispatch(
+            PHASE_START_EVENT,
+            actor=player,
+            targets=(player,),
+            summary="test phase start",
+            payload={"player": int(player), "phase": phase, "turn": turn},
+        ),
+    )
+
+
+def _end_phase_rule_event(runtime: GameRuntime, player: PlayerId) -> None:
+    drive(
+        runtime,
+        wrap_runtime_context(runtime).signal_rule_event(
+            RuleEffectEvent(PHASE_END_EVENT, subject=player)
+        ),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class YingziObservation:
+    scenario: str
+    invocation_statuses: tuple[str, ...]
+    decisions: int
+    effect_actions: tuple[tuple[str, str], ...]
+    count_before_draw: int
+    count_after_phase_end: int
+    outcome_count: int
+    drawn_count: int
+    top_cards_collected: bool
+    invariants_clean: bool
+
+
+_EXPECTED_YINGZI_SCENARIOS = {
+    "accepted": (
+        ("opportunity", "started", "committed", "completed"),
+        (("numeric_modifier", "applied"), ("numeric_modifier", "revoked")),
+        3,
+        2,
+        3,
+    ),
+    "declined": (
+        ("opportunity", "started", "declined", "completed"),
+        (),
+        2,
+        2,
+        2,
+    ),
+    "accepted_with_zero_override": (
+        ("opportunity", "started", "committed", "completed"),
+        (("numeric_modifier", "applied"), ("numeric_modifier", "revoked")),
+        0,
+        0,
+        0,
+    ),
+}
+
+
+def _yingzi_violations(observation: YingziObservation) -> set[str]:
+    violations: set[str] = set()
+    expected = _EXPECTED_YINGZI_SCENARIOS.get(observation.scenario)
+    if expected is None:
+        violations.add("Y0_SCENARIO")
+    elif observation.invocation_statuses != expected[0]:
+        violations.add("Y1_INVOCATION")
+    if observation.decisions != 1:
+        violations.add("Y2_DECISION")
+    if expected is not None and observation.effect_actions != expected[1]:
+        violations.add("Y3_RULE_EFFECT_LIFECYCLE")
+    if expected is not None and observation.count_before_draw != expected[2]:
+        violations.add("Y4_RATED_COUNT_BEFORE_DRAW")
+    if expected is not None and observation.count_after_phase_end != expected[3]:
+        violations.add("Y5_PHASE_END_REVOCATION")
+    if expected is not None and observation.outcome_count != expected[4]:
+        violations.add("Y6_DRAW_COUNT")
+    if observation.drawn_count != observation.outcome_count:
+        violations.add("Y7_ACTUAL_DRAW_MISMATCH")
+    if not observation.top_cards_collected:
+        violations.add("Y8_TOP_CARDS")
+    if not observation.invariants_clean:
+        violations.add("Y9_INVARIANTS")
+    return violations
+
+
+def _yingzi_observation(
+    *,
+    scenario: str,
+    top_cards: tuple[CardId, ...],
+    count_before_draw: int,
+    count_after_phase_end: int,
+    outcome_count: int,
+    recorder: MemoryRecorder,
+    state: GameState,
+) -> YingziObservation:
+    invocations = [
+        record
+        for record in recorder.records
+        if isinstance(record, InvocationRecord) and record.skill == YINGZI
+    ]
+    decisions = [
+        record
+        for record in recorder.records
+        if isinstance(record, DecisionRecord) and record.source_skill == YINGZI
+    ]
+    effects = [
+        record
+        for record in recorder.records
+        if isinstance(record, RuleEffectRecord) and "skill:standard.yingzi" in record.source
+    ]
+    return YingziObservation(
+        scenario=scenario,
+        invocation_statuses=tuple(record.status for record in invocations),
+        decisions=len(decisions),
+        effect_actions=tuple((record.modifier_kind, record.action) for record in effects),
+        count_before_draw=count_before_draw,
+        count_after_phase_end=count_after_phase_end,
+        outcome_count=outcome_count,
+        drawn_count=len(top_cards) if state.hand(P1) == top_cards else -1,
+        top_cards_collected=state.hand(P1) == top_cards,
+        invariants_clean=state.invariant_violations() == [],
+    )
+
+
+def test_yingzi_full_duty_optional_draw_modifier_matches_source_oracle() -> None:
+    observations: list[YingziObservation] = []
+
+    accepted_runtime, accepted_recorder, _ids = _runtime({}, book=_book(ZhouYu))
+    accepted_state = accepted_runtime.state
+    _grant(accepted_state, P1, YINGZI)
+    accepted_rules = TurnPhaseRules(accepted_runtime)
+    accepted_runtime.set_phase_context(1, P1, DRAW_PHASE)
+    _start_phase_event(accepted_runtime, P1, DRAW_PHASE)
+    count_before = accepted_rules.context.queries.draw_count(P1)
+    top_cards = accepted_state.cards_in(ZoneRef(ZoneKind.DECK))[:3]
+    accepted = drive(accepted_runtime, accepted_rules.resolve_draw_phase(P1))
+    _end_phase_rule_event(accepted_runtime, P1)
+    observations.append(
+        _yingzi_observation(
+            scenario="accepted",
+            top_cards=top_cards,
+            count_before_draw=count_before,
+            count_after_phase_end=accepted_rules.context.queries.draw_count(P1),
+            outcome_count=accepted.count,
+            recorder=accepted_recorder,
+            state=accepted_state,
+        )
+    )
+
+    decline_runtime, decline_recorder, _ids = _runtime(
+        {},
+        book=_book(ZhouYu),
+        policy=ScriptedPolicy(_pick_last_option),
+    )
+    decline_state = decline_runtime.state
+    _grant(decline_state, P1, YINGZI)
+    decline_rules = TurnPhaseRules(decline_runtime)
+    decline_runtime.set_phase_context(1, P1, DRAW_PHASE)
+    _start_phase_event(decline_runtime, P1, DRAW_PHASE)
+    count_before = decline_rules.context.queries.draw_count(P1)
+    top_cards = decline_state.cards_in(ZoneRef(ZoneKind.DECK))[:2]
+    declined = drive(decline_runtime, decline_rules.resolve_draw_phase(P1))
+    _end_phase_rule_event(decline_runtime, P1)
+    observations.append(
+        _yingzi_observation(
+            scenario="declined",
+            top_cards=top_cards,
+            count_before_draw=count_before,
+            count_after_phase_end=decline_rules.context.queries.draw_count(P1),
+            outcome_count=declined.count,
+            recorder=decline_recorder,
+            state=decline_state,
+        )
+    )
+
+    zero_runtime, zero_recorder, _ids = _runtime({}, book=_book(ZhouYu, YingziZeroDrawProbe))
+    zero_state = zero_runtime.state
+    _grant(zero_state, P1, YINGZI)
+    zero_state.players[P1].skills.append(SkillGrant(2, YINGZI_ZERO_DRAW_SKILL))
+    zero_rules = TurnPhaseRules(zero_runtime)
+    zero_runtime.set_phase_context(1, P1, DRAW_PHASE)
+    _start_phase_event(zero_runtime, P1, DRAW_PHASE)
+    count_before = zero_rules.context.queries.draw_count(P1)
+    zero = drive(zero_runtime, zero_rules.resolve_draw_phase(P1))
+    _end_phase_rule_event(zero_runtime, P1)
+    observations.append(
+        _yingzi_observation(
+            scenario="accepted_with_zero_override",
+            top_cards=(),
+            count_before_draw=count_before,
+            count_after_phase_end=zero_rules.context.queries.draw_count(P1),
+            outcome_count=zero.count,
+            recorder=zero_recorder,
+            state=zero_state,
+        )
+    )
+
+    assert len(observations) == 3
+    assert all(_yingzi_violations(observation) == set() for observation in observations)
+
+
+def test_yingzi_only_offers_in_owner_draw_phase_and_repeats_in_a_later_draw_phase() -> None:
+    runtime, recorder, _ids = _runtime({}, book=_book(ZhouYu))
+    state = runtime.state
+    rules = TurnPhaseRules(runtime)
+    runtime.set_phase_context(1, P1, "play")
+    _start_phase_event(runtime, P1, "play")
+    assert not [
+        record
+        for record in recorder.records
+        if isinstance(record, InvocationRecord) and record.skill == YINGZI
+    ]
+    assert rules.context.queries.draw_count(P1) == 2
+
+    _grant(state, P1, YINGZI)
+    runtime.set_phase_context(1, P2, DRAW_PHASE)
+    _start_phase_event(runtime, P2, DRAW_PHASE)
+    assert not [
+        record
+        for record in recorder.records
+        if isinstance(record, InvocationRecord) and record.skill == YINGZI
+    ]
+    assert rules.context.queries.draw_count(P1) == 2
+    assert rules.context.queries.draw_count(P2) == 2
+
+    runtime.set_phase_context(2, P1, DRAW_PHASE)
+    _start_phase_event(runtime, P1, DRAW_PHASE, turn=2)
+    first = drive(runtime, rules.resolve_draw_phase(P1))
+    _end_phase_rule_event(runtime, P1)
+    assert first.count == 3 and rules.context.queries.draw_count(P1) == 2
+
+    runtime.set_phase_context(3, P1, DRAW_PHASE)
+    _start_phase_event(runtime, P1, DRAW_PHASE, turn=3)
+    assert rules.context.queries.draw_count(P1) == 3
+    second = drive(runtime, rules.resolve_draw_phase(P1))
+    _end_phase_rule_event(runtime, P1)
+    assert second.count == 3 and len(state.hand(P1)) == 6
+    committed = [
+        record
+        for record in recorder.records
+        if isinstance(record, InvocationRecord)
+        and record.skill == YINGZI
+        and record.status == "committed"
+    ]
+    assert len(committed) == 2
+    assert state.invariant_violations() == []
+
+
+def test_yingzi_oracle_rejects_counterfactual_mutations() -> None:
+    valid = YingziObservation(
+        scenario="accepted",
+        invocation_statuses=("opportunity", "started", "committed", "completed"),
+        decisions=1,
+        effect_actions=(("numeric_modifier", "applied"), ("numeric_modifier", "revoked")),
+        count_before_draw=3,
+        count_after_phase_end=2,
+        outcome_count=3,
+        drawn_count=3,
+        top_cards_collected=True,
+        invariants_clean=True,
+    )
+    assert _yingzi_violations(valid) == set()
+    cases = [
+        (replace(valid, scenario="unknown"), "Y0_SCENARIO"),
+        (
+            replace(valid, invocation_statuses=("opportunity", "started", "completed")),
+            "Y1_INVOCATION",
+        ),
+        (replace(valid, decisions=0), "Y2_DECISION"),
+        (replace(valid, effect_actions=()), "Y3_RULE_EFFECT_LIFECYCLE"),
+        (replace(valid, count_before_draw=2), "Y4_RATED_COUNT_BEFORE_DRAW"),
+        (replace(valid, count_after_phase_end=3), "Y5_PHASE_END_REVOCATION"),
+        (replace(valid, outcome_count=2), "Y6_DRAW_COUNT"),
+        (replace(valid, drawn_count=2), "Y7_ACTUAL_DRAW_MISMATCH"),
+        (replace(valid, top_cards_collected=False), "Y8_TOP_CARDS"),
+        (replace(valid, invariants_clean=False), "Y9_INVARIANTS"),
+    ]
+    for mutated, code in cases:
+        assert code in _yingzi_violations(mutated)

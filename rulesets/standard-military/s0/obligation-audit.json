@@ -1389,6 +1389,74 @@
         "tests/test_huang_gai.py::test_kurou_rescued_from_dying_continues_to_draw_two"
       ],
       "oracle": "A test-local KurouObservation oracle independently checks three real production runs against sn=126 and the shared dying order: two committed activations in one play phase (six lifecycle records, health 4→2, exactly the top four cards collected, no damage, attributed loss/draws), loss at one health rescued by Peach (dying before draw, rescue consumed, health restored, top two cards then drawn under the same invocation), and unrescued lethal loss (dying/death, no draw, dead owner). Read-only offer snapshots and separate production negatives cover absent grant, wrong phase/current player, revocation and zero-health availability; counterfactual mutations exercise each oracle failure code."
+    },
+    "general:std-general-19": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【周瑜】——大都督（標）",
+        "conditions": [
+          "The selected standard/標 Zhou Yu general is named 周瑜, belongs to the Wu faction (吴), has maximum health 3, and declares both 英姿 and 反间; neither clause is printed as a locked skill in this entry.",
+          "The target production definition must expose the 英姿 and 反间 members under stable identities without merging the different 界限突破, 3V3 or other printed variants."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The source metadata is confirmed, but the current production ZhouYu class only declares 英姿. 反间 remains missing, so this general-definition obligation is blocked by implementation rather than source or evidence uncertainty."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "partial",
+        "paths": [
+          "generals.zhou_yu:ZhouYu",
+          "generals.zhou_yu:ZhouYu.compile",
+          "generals.zhou_yu:YINGZI"
+        ],
+        "remaining": [
+          "Declare the 反间 skill member on standard/zhou_yu and implement its complete standard/標 behavior and evidence before freezing the general definition."
+        ]
+      },
+      "full_duty_tests": [],
+      "oracle": null
+    },
+    "skill:std-general-19:英姿": {
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【周瑜】——大都督（標）英姿；sn=110「額定摸牌數」；sn=115 A.6 摸牌階段",
+        "conditions": [
+          "At the owner's own draw-phase start, 英姿 is an optional trigger: the owner may declare that this draw phase's rated draw count increases by one. It has no locked tag or per-turn usage cap, so the option is offered again in a later draw phase; declining or not holding the grant leaves the rated count unchanged.",
+          "Acceptance records opportunity, started, committed and completed for the same 英姿 invocation and applies an independent temporary numeric rule effect, keyed as draw_count +1, whose declared lifetime ends at that draw phase's phase.end milestone. The draw phase queries the composed count before drawing, draws the actual top cards, and the +1 effect is revoked afterward so it cannot leak into another phase or player.",
+          "The temporary +1 participates in the same rated draw-count composition as static modifiers: with no override the normal count is 3; if an active effect changes the rated count to 0, the final count remains 0 despite 英姿's additive option. There is no unconditional static +1 while 英姿 is merely held, and declining creates no numeric RuleEffectRecord.",
+          "Trigger eligibility is owner-relative: another player's draw phase or the owner's non-draw phase creates no 英姿 opportunity. Accepted and declined paths preserve state invariants and attribute the decision, invocation and applied/revoked numeric effect to the concrete skill grant."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The selected standard/標 wording is optional (你可令额定摸牌数+1), unlike the 界限突破 locked draw-phase clause. Production therefore replaces the former unconditional static modifier declaration with a draw-phase-start trigger and a temporary domain numeric RuleEffect."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.zhou_yu:ZhouYu.yingzi",
+          "generals.zhou_yu:_is_owner_draw_phase",
+          "sgs.rules.domain.ruleeffects:NumericRuleModifier",
+          "sgs.rules.domain.ruleeffects:RuleEffectLedger.numeric_modifiers",
+          "sgs.rules.sdk.general:_trigger_handler",
+          "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.draw_count",
+          "sgs.rules.standard_military.loop:run_game",
+          "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_draw_phase"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_general_evidence.py::test_yingzi_full_duty_optional_draw_modifier_matches_source_oracle",
+        "tests/test_s0_reference_general_evidence.py::test_yingzi_only_offers_in_owner_draw_phase_and_repeats_in_a_later_draw_phase",
+        "tests/test_s0_reference_general_evidence.py::test_yingzi_oracle_rejects_counterfactual_mutations",
+        "tests/test_standard_military_phases.py::test_draw_phase_draws_base_two_and_optional_zhou_yu_modifier_draws_three",
+        "tests/test_standard_military_phases.py::test_zhou_yu_optional_add_still_obeys_rated_draw_count_zero_override",
+        "tests/test_rule_effects.py::test_numeric_modifier_spec_is_an_independently_revocable_rule_effect"
+      ],
+      "oracle": "A test-local YingziObservation oracle checks three real production draw phases: accepted (opportunity/started/committed/completed, one decision, numeric_modifier applied then revoked, rated count 3 before draw, actual top three cards drawn, count back to 2 after phase.end), declined (opportunity/started/declined/completed, no numeric effect, count and draw 2), and accepted alongside a static SET-0 effect (count and draw remain 0 while the independent +1 effect still applies/revokes correctly). A separate production scope check proves no trigger in non-draw or another player's draw phase and that a later own draw phase offers and commits again. Counterfactual mutations exercise each oracle failure code."
     }
   }
 }
