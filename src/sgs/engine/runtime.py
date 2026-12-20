@@ -347,12 +347,14 @@ class GameRuntime:
         owner: PlayerId,
         instance: int,
         counter: str | None = None,
+        counter_scope: Literal["turn", "game"] = "turn",
     ) -> AsyncGenerator[InvocationScope]:
         """Enter the handler only after pre-commit parameters were accepted.
 
-        With ``counter`` the one-per-turn limit is consumed before the commit
-        record is emitted. The subsequent ``started/completed/failed`` records
-        share this invocation id. A failed handler does not refund the limit.
+        With ``counter`` the declared usage limit is consumed before the commit
+        record is emitted, using ``counter_scope`` to decide whether turns may
+        expire it. The subsequent ``started/completed/failed`` records share
+        this invocation id. A failed handler does not refund the limit.
         """
 
         self.require_mutation("committed_invocation")
@@ -363,7 +365,13 @@ class GameRuntime:
         self._next_invocation += 1
         if counter is not None:
             # Pre-handler charge keeps its historical unattributed state record.
-            self._consume_usage_counter(owner, instance, counter, invocation_id=None)
+            self._consume_usage_counter(
+                owner,
+                instance,
+                counter,
+                scope=counter_scope,
+                invocation_id=None,
+            )
         parent = self.current_invocation_id
         cause = None if self.current_event is None else self.current_event.id
         self._invocation_decisions[invocation_id] = "committed"
@@ -445,9 +453,10 @@ class GameRuntime:
         instance: int,
         counter: str,
         *,
+        scope: Literal["turn", "game"] = "turn",
         invocation_id: InvocationId | None,
     ) -> None:
-        """Charge a turn-scoped framework counter and remember its expiry marker."""
+        """Charge a framework usage counter and remember its expiry scope."""
 
         key = (owner, instance, counter)
         if self.state.counters.get(key, 0) != 0:
@@ -455,7 +464,8 @@ class GameRuntime:
             raise ValueError(msg)
         before = self.state.snapshot()
         self.state.counters[key] = 1
-        self.state.usage_scopes[key] = ("turn", self.state.turn_number)
+        marker = self.state.turn_number if scope == "turn" else 0
+        self.state.usage_scopes[key] = (scope, marker)
         changes = diff_snapshots(before, self.state.snapshot())
         if changes:
             self._record(
@@ -488,6 +498,7 @@ class GameRuntime:
         instance: int,
         status: Literal["committed", "declined"],
         counter: str | None = None,
+        counter_scope: Literal["turn", "game"] = "turn",
     ) -> None:
         """Record an author's explicit in-handler decision on its own invocation.
 
@@ -511,7 +522,13 @@ class GameRuntime:
             invocation_id, skill=skill, owner=owner, instance=instance, counter=counter
         )
         if counter is not None:
-            self._consume_usage_counter(owner, instance, counter, invocation_id=invocation_id)
+            self._consume_usage_counter(
+                owner,
+                instance,
+                counter,
+                scope=counter_scope,
+                invocation_id=invocation_id,
+            )
         parent, event_id = self._invocation_meta[invocation_id]
         self._record_invocation(
             invocation_id,
@@ -533,6 +550,7 @@ class GameRuntime:
         instance: int,
         status: Literal["committed", "declined"],
         counter: str | None = None,
+        counter_scope: Literal["turn", "game"] = "turn",
     ) -> RecordInvocationDecisionEffect:
         return RecordInvocationDecisionEffect(
             invocation_id,
@@ -541,6 +559,7 @@ class GameRuntime:
             instance,
             status,
             counter,
+            counter_scope,
             _origin=self._effect_origin,
         )
 
@@ -561,6 +580,7 @@ class GameRuntime:
         owner: PlayerId,
         instance: int,
         counter: str | None,
+        counter_scope: Literal["turn", "game"],
         run_handler: Callable[[Any], Awaitable[None]],
     ) -> RunCommittedInvocationEffect:
         return RunCommittedInvocationEffect(
@@ -568,6 +588,7 @@ class GameRuntime:
             owner,
             instance,
             counter,
+            counter_scope,
             run_handler,
             _origin=self._effect_origin,
         )

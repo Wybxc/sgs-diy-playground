@@ -6,6 +6,8 @@
 
 武将以 `General` 类定义元数据与命名的 `Skill`。触发技、主动技、视为牌和规则修正由作者 SDK 表达；结算逻辑通过普通 Python 与 `async def`，借助角色绑定的 `BoundPlayer` 请求类型化领域效果。
 
+触发条款用 `activation=TriggerActivation.MANDATORY` 声明强制发动，可用 `limit=OncePerGame()` 声明每局限次；框架在 handler 执行前自动提交并计次，不询问是否发动，但 handler 内仍可进行合法选择。普通触发默认可选，作者以 `invoke` 询问接受或拒绝，拒绝不扣次。`SkillTag.LOCKED` 只分类规则内容，不把整个技能变成强制；觉醒技触发则须以 `TriggerActivation.MANDATORY` 和 `OncePerGame()` 编译。
+
 `ExtensionPackage.from_generals` 可导出规则内容。阅读以下真实示例：
 
 - [曹操](../experiments/original_designs/cao_cao.py)：获得装备、装备转化、用牌实例绑定效果。

@@ -47,7 +47,7 @@
     }
   },
   "content": {
-    "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1",
+    "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49",
     "packages": [
       {
         "name": "diy.user-design.cao-cao",
@@ -56,8 +56,8 @@
       },
       {
         "name": "diy.user-design.dong-zhuo",
-        "version": "snapshot-2026-12-19-partial",
-        "digest": "3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1"
+        "version": "snapshot-2026-12-19-partial.2",
+        "digest": "9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49"
       }
     ]
   },
@@ -72,7 +72,7 @@
       ],
       "strategy_manifest": null,
       "content": {
-        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1",
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49",
         "packages": [
           {
             "name": "diy.user-design.cao-cao",
@@ -81,8 +81,8 @@
           },
           {
             "name": "diy.user-design.dong-zhuo",
-            "version": "snapshot-2026-12-19-partial",
-            "digest": "3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1"
+            "version": "snapshot-2026-12-19-partial.2",
+            "digest": "9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49"
           }
         ]
       },
@@ -127,7 +127,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-uniform-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "uniform@1",
             "2": "uniform@1",
@@ -305,7 +305,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-uniform-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "uniform@1",
             "2": "uniform@1",
@@ -483,7 +483,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-uniform-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "uniform@1",
             "2": "uniform@1",
@@ -659,7 +659,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-uniform-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "uniform@1",
             "2": "uniform@1",
@@ -841,7 +841,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "uniform@1",
             "2": "uniform@1",
@@ -1019,7 +1019,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-uniform-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "uniform@1",
             "2": "uniform@1",
@@ -1196,7 +1196,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-uniform-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "uniform@1",
             "2": "uniform@1",
@@ -1375,7 +1375,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-uniform-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "uniform@1",
             "2": "uniform@1",
@@ -1580,7 +1580,7 @@
             8
           ],
           "rules_versions": [
-            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {
@@ -8328,7 +8328,7 @@
       ],
       "strategy_manifest": null,
       "content": {
-        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1",
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49",
         "packages": [
           {
             "name": "diy.user-design.cao-cao",
@@ -8337,8 +8337,8 @@
           },
           {
             "name": "diy.user-design.dong-zhuo",
-            "version": "snapshot-2026-12-19-partial",
-            "digest": "3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1"
+            "version": "snapshot-2026-12-19-partial.2",
+            "digest": "9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49"
           }
         ]
       },
@@ -8383,7 +8383,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-structured-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "structured-development@1",
             "2": "structured-development@1",
@@ -8561,7 +8561,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-structured-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "structured-development@1",
             "2": "structured-development@1",
@@ -8737,7 +8737,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "structured-development@1",
             "2": "structured-development@1",
@@ -8913,7 +8913,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-structured-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "structured-development@1",
             "2": "structured-development@1",
@@ -9091,7 +9091,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-structured-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "structured-development@1",
             "2": "structured-development@1",
@@ -9267,7 +9267,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-structured-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "structured-development@1",
             "2": "structured-development@1",
@@ -9441,7 +9441,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-structured-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "structured-development@1",
             "2": "structured-development@1",
@@ -9618,7 +9618,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-structured-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "structured-development@1",
             "2": "structured-development@1",
@@ -9820,7 +9820,7 @@
             8
           ],
           "rules_versions": [
-            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {
@@ -16220,7 +16220,7 @@
         }
       },
       "content": {
-        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1",
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49",
         "packages": [
           {
             "name": "diy.user-design.cao-cao",
@@ -16229,8 +16229,8 @@
           },
           {
             "name": "diy.user-design.dong-zhuo",
-            "version": "snapshot-2026-12-19-partial",
-            "digest": "3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1"
+            "version": "snapshot-2026-12-19-partial.2",
+            "digest": "9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49"
           }
         ]
       },
@@ -18503,7 +18503,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@1f274cf191149737+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@1f274cf191149737+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -19452,7 +19452,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@1f274cf191149737+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@1f274cf191149737+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -20250,7 +20250,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@1f274cf191149737+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@1f274cf191149737+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -21243,7 +21243,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@1f274cf191149737+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@1f274cf191149737+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -21991,7 +21991,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@1f274cf191149737+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@1f274cf191149737+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -22849,7 +22849,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@1f274cf191149737+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@1f274cf191149737+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -23525,7 +23525,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@1f274cf191149737+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@1f274cf191149737+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -24352,7 +24352,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@1f274cf191149737+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@1f274cf191149737+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -24957,7 +24957,7 @@
             8
           ],
           "rules_versions": [
-            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {
@@ -33180,7 +33180,7 @@
         }
       },
       "content": {
-        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1",
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49",
         "packages": [
           {
             "name": "diy.user-design.cao-cao",
@@ -33189,8 +33189,8 @@
           },
           {
             "name": "diy.user-design.dong-zhuo",
-            "version": "snapshot-2026-12-19-partial",
-            "digest": "3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1"
+            "version": "snapshot-2026-12-19-partial.2",
+            "digest": "9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49"
           }
         ]
       },
@@ -35261,7 +35261,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2c8af78ad2f9",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2c8af78ad2f9",
@@ -36070,7 +36070,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2c8af78ad2f9",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2c8af78ad2f9",
@@ -36798,7 +36798,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2c8af78ad2f9",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2c8af78ad2f9",
@@ -37716,7 +37716,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2c8af78ad2f9",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2c8af78ad2f9",
@@ -38591,7 +38591,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2c8af78ad2f9",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2c8af78ad2f9",
@@ -39383,7 +39383,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2c8af78ad2f9",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2c8af78ad2f9",
@@ -39935,7 +39935,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2c8af78ad2f9",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2c8af78ad2f9",
@@ -40715,7 +40715,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2c8af78ad2f9",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@e3b0c44298fc1c14+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:2c8af78ad2f9",
@@ -41290,7 +41290,7 @@
             8
           ],
           "rules_versions": [
-            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {
@@ -48918,7 +48918,7 @@
         }
       },
       "content": {
-        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1",
+        "version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49",
         "packages": [
           {
             "name": "diy.user-design.cao-cao",
@@ -48927,8 +48927,8 @@
           },
           {
             "name": "diy.user-design.dong-zhuo",
-            "version": "snapshot-2026-12-19-partial",
-            "digest": "3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1"
+            "version": "snapshot-2026-12-19-partial.2",
+            "digest": "9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49"
           }
         ]
       },
@@ -51201,7 +51201,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:1f274cf19114",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:1f274cf19114",
@@ -52150,7 +52150,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:1f274cf19114",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:1f274cf19114",
@@ -52948,7 +52948,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:1f274cf19114",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:1f274cf19114",
@@ -53941,7 +53941,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:1f274cf19114",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:1f274cf19114",
@@ -54689,7 +54689,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:1f274cf19114",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:1f274cf19114",
@@ -55547,7 +55547,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:1f274cf19114",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:1f274cf19114",
@@ -56223,7 +56223,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:1f274cf19114",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:1f274cf19114",
@@ -57050,7 +57050,7 @@
           "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:1f274cf19114",
             "2": "diy.user-design.cao-cao.recommended@5+8+8@17c9ace9716f7421+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18+bundle:1f274cf19114",
@@ -57655,7 +57655,7 @@
             8
           ],
           "rules_versions": [
-            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial#3e9928bea9150fccc56683dd3730e2b11e1dcfbb09a65179710cf1ca1ae082e1;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.cao-cao==snapshot-2026-12-19-partial#facf946cd4dc12e9cb560fd051e084766b89bfcc4f18faed8f54a6528863417d;diy.user-design.dong-zhuo==snapshot-2026-12-19-partial.2#9ba725396ed5efce29bd454b6ee366b53292b1b972bac1293f3ded7b9032dc49;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {

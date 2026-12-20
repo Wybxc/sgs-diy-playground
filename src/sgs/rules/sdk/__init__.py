@@ -19,12 +19,14 @@ from .general import (
 )
 from .registry import ModifierContribution, ModifierResult, RuleBook, RuleDefinitionError
 from .types import (
+    ONCE_PER_GAME_COUNTER,
     ONCE_PER_TURN_COUNTER,
     ActiveSpec,
     CardZone,
     ExtensionPackage,
     ModifierOp,
     ModifierSpec,
+    OncePerGame,
     OncePerTurn,
     ResponseRuleProvider,
     ResponseRuleSpec,
@@ -33,12 +35,14 @@ from .types import (
     SkillCapability,
     SkillDef,
     SkillTag,
+    TriggerActivation,
     TriggerSpec,
     ViewAsCapability,
     VirtualCard,
 )
 
 __all__ = [
+    "ONCE_PER_GAME_COUNTER",
     "ONCE_PER_TURN_COUNTER",
     "ActiveSpec",
     "CardZone",
@@ -53,6 +57,7 @@ __all__ = [
     "ModifierOp",
     "ModifierResult",
     "ModifierSpec",
+    "OncePerGame",
     "OncePerTurn",
     "PackagePin",
     "PackageRequirement",
@@ -66,6 +71,7 @@ __all__ = [
     "SkillCapability",
     "SkillDef",
     "SkillTag",
+    "TriggerActivation",
     "TriggerSpec",
     "ViewAsCapability",
     "VirtualCard",

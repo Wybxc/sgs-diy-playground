@@ -12,15 +12,28 @@ from experiments.original_designs.dong_zhuo import (
     BENG_HUAI,
     JIAN_JI,
     RU_JING,
+    SGS_EXTENSION,
 )
 from sgs.contracts.action import ActionView
 from sgs.contracts.choice import ChoiceView, Selection, pick
-from sgs.contracts.ids import PlayerId
+from sgs.contracts.ids import PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import DecisionRecord, InvocationRecord
 from sgs.engine.state import SkillGrant
+from sgs.rules.authoring import (
+    PHASE_START,
+    BoundPlayer,
+    General,
+    Skill,
+    TriggerActivation,
+)
 from sgs.rules.domain import RuleViolation
-from sgs.rules.sdk import RuleBook
+from sgs.rules.sdk import (
+    ONCE_PER_GAME_COUNTER,
+    ContentRegistry,
+    ExtensionPackage,
+    RuleBook,
+)
 from sgs.rules.sdk.loader import ExtensionLoader
 from sgs.rules.standard_military.basic import EVADE, SLASH, BasicUseStatus
 from sgs.strategy.policies import CognitiveStructuredPolicy
@@ -62,6 +75,49 @@ def _dispatch_phase(
     )
 
 
+def _book_with_prepare_shift(delta: int) -> RuleBook:
+    direction = "raise" if delta > 0 else "lower"
+    listener = Skill("准备阶段调整上限", id=f"test.dong_zhuo_shift.{direction}")
+
+    def owns_prepare(owner: BoundPlayer, event: Any) -> bool:
+        payload = getattr(event, "payload", {})
+        return bool(
+            isinstance(payload, dict)
+            and payload.get("phase") == "prepare"
+            and payload.get("player") == int(owner.id)
+        )
+
+    class PrepareShift(General):
+        id = f"test.dong_zhuo_shift.{direction}_general"
+        name = f"prepare-shift-{direction}"
+        faction = "test"
+        max_health = 4
+
+        declaration = listener
+
+        @listener.trigger(
+            PHASE_START.where(owns_prepare),
+            priority=10,
+            activation=TriggerActivation.MANDATORY,
+        )
+        async def shift(self: BoundPlayer, event: Any) -> None:
+            del event
+            rival = self.player(P2)
+            await rival.change_max_health(delta, message="测试：同窗口先调整体力上限")
+
+    registry = ContentRegistry()
+    registry.install(SGS_EXTENSION, digest="1" * 64)
+    registry.install(
+        ExtensionPackage.from_generals(
+            name=f"test.dong-zhuo-shift-{direction}",
+            version="1",
+            generals=(PrepareShift,),
+        ),
+        digest="2" * 64,
+    )
+    return RuleBook(registry.resolve())
+
+
 def _choose_second(
     _observation: Observation,
     _request: DecisionRequest,
@@ -84,7 +140,7 @@ def test_ru_jing_awakens_only_when_uniquely_highest_draws_to_max_and_gains_skill
     runtime, _rules, recorder, _ids = _runtime(
         {1: (SLASH,), 2: ()},
         seats=(1, 2),
-        policies={P1: ScriptedPolicy(_accept_first)},
+        policies={P1: ScriptedPolicy(_decline), P2: ScriptedPolicy(_decline)},
         triggers=_book(),
     )
     state = runtime.state
@@ -100,13 +156,15 @@ def test_ru_jing_awakens_only_when_uniquely_highest_draws_to_max_and_gains_skill
     skills = [grant.skill for grant in state.players[P1].skills]
     assert BAO_XI not in skills
     assert RU_JING in skills and BENG_HUAI in skills and JIAN_JI in skills
-    assert state.counters[(P1, 2, "awakened")] == 1
+    assert runtime.counter(P1, 2, ONCE_PER_GAME_COUNTER) == 1
+    assert state.usage_scopes[(P1, 2, ONCE_PER_GAME_COUNTER)] == ("game", 0)
     statuses_before = [
         record.status
         for record in recorder.records
         if isinstance(record, InvocationRecord) and record.skill == RU_JING
     ]
     assert statuses_before == ["opportunity", "started", "committed", "completed"]
+    assert not [record for record in recorder.records if isinstance(record, DecisionRecord)]
 
     _dispatch_phase(runtime, P1, "prepare", phase_id=2)
 
@@ -120,11 +178,11 @@ def test_ru_jing_awakens_only_when_uniquely_highest_draws_to_max_and_gains_skill
     assert state.invariant_violations() == []
 
 
-def test_ru_jing_does_not_offer_when_max_health_tied_or_declined() -> None:
+def test_ru_jing_does_not_offer_when_max_health_tied_then_awakens_when_true() -> None:
     runtime, _rules, recorder, _ids = _runtime(
         {1: (), 2: ()},
         seats=(1, 2),
-        policies={P1: ScriptedPolicy(_decline)},
+        policies={P1: ScriptedPolicy(_decline), P2: ScriptedPolicy(_decline)},
         triggers=_book(),
     )
     state = runtime.state
@@ -151,9 +209,96 @@ def test_ru_jing_does_not_offer_when_max_health_tied_or_declined() -> None:
         for record in recorder.records
         if isinstance(record, InvocationRecord) and record.skill == RU_JING
     ]
-    assert statuses == ["opportunity", "started", "declined", "completed"]
-    assert [grant.skill for grant in state.players[P1].skills] == [BAO_XI, RU_JING]
+    assert statuses == ["opportunity", "started", "committed", "completed"]
+    skills = [grant.skill for grant in state.players[P1].skills]
+    assert BAO_XI not in skills and RU_JING in skills
+    assert BENG_HUAI in skills and JIAN_JI in skills
+    assert len(state.hand(P1)) == 4
+    assert runtime.counter(P1, 2, ONCE_PER_GAME_COUNTER) == 1
+    assert not [record for record in recorder.records if isinstance(record, DecisionRecord)]
+    assert state.invariant_violations() == []
+
+
+def test_ru_jing_requires_held_grant() -> None:
+    runtime, _rules, recorder, _ids = _runtime(
+        {1: (), 2: ()},
+        seats=(1, 2),
+        policies={P1: ScriptedPolicy(_decline), P2: ScriptedPolicy(_decline)},
+        triggers=_book(),
+    )
+    state = runtime.state
+    state.players[P1].max_health = 4
+    state.players[P2].max_health = 3
+    state.players[P1].skills.append(SkillGrant(1, BAO_XI))
+
+    _dispatch_phase(runtime, P1, "prepare")
+
+    assert not [
+        record
+        for record in recorder.records
+        if isinstance(record, InvocationRecord) and record.skill == RU_JING
+    ]
+    assert [grant.skill for grant in state.players[P1].skills] == [BAO_XI]
     assert len(state.hand(P1)) == 0
+
+
+@pytest.mark.parametrize(
+    ("initial_rival_max", "delta", "awakens"),
+    [(4, -1, True), (3, 1, False)],
+)
+def test_ru_jing_revalidates_after_earlier_same_window_effect(
+    initial_rival_max: int,
+    delta: int,
+    awakens: bool,
+) -> None:
+    runtime, _rules, recorder, _ids = _runtime(
+        {1: (), 2: ()},
+        seats=(1, 2),
+        policies={P1: ScriptedPolicy(_decline), P2: ScriptedPolicy(_decline)},
+        triggers=_book_with_prepare_shift(delta),
+    )
+    state = runtime.state
+    state.players[P1].max_health = 4
+    state.players[P1].health = 4
+    state.players[P2].max_health = initial_rival_max
+    state.players[P2].health = initial_rival_max
+    direction = "raise" if delta > 0 else "lower"
+    state.players[P1].skills.extend(
+        (
+            SkillGrant(1, BAO_XI),
+            SkillGrant(2, RU_JING),
+            SkillGrant(3, SkillId(f"test.dong_zhuo_shift.{direction}")),
+        )
+    )
+    runtime.set_phase_context(1, P1, "prepare")
+
+    _dispatch_phase(runtime, P1, "prepare")
+
+    assert state.players[P2].max_health == initial_rival_max + delta
+    ru_jing_records = [
+        record
+        for record in recorder.records
+        if isinstance(record, InvocationRecord) and record.skill == RU_JING
+    ]
+    assert not [record for record in recorder.records if isinstance(record, DecisionRecord)]
+    skills = [grant.skill for grant in state.players[P1].skills]
+    if awakens:
+        assert [record.status for record in ru_jing_records] == [
+            "opportunity",
+            "started",
+            "committed",
+            "completed",
+        ]
+        assert BAO_XI not in skills and RU_JING in skills
+        assert BENG_HUAI in skills and JIAN_JI in skills
+        assert len(state.hand(P1)) == 4
+        assert runtime.counter(P1, 2, ONCE_PER_GAME_COUNTER) == 1
+    else:
+        assert ru_jing_records == []
+        assert BAO_XI in skills and RU_JING in skills
+        assert BENG_HUAI not in skills and JIAN_JI not in skills
+        assert len(state.hand(P1)) == 0
+    assert state.invariant_violations() == []
 
 
 def test_beng_huai_mandatory_choice_loses_health_or_reduces_max_health() -> None:
@@ -182,6 +327,7 @@ def test_beng_huai_mandatory_choice_loses_health_or_reduces_max_health() -> None
         if isinstance(record, DecisionRecord) and record.source_skill == BENG_HUAI
     ]
     assert len(decisions) == 1 and decisions[0].accepted
+    assert decisions[0].context == f"{BENG_HUAI}/choose_one"
 
     second_runtime, _rules, _recorder, _ids = _runtime(
         {1: (), 2: ()},

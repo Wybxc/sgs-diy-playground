@@ -3,24 +3,27 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
 from sgs.engine.state import GameState
 from sgs.rules.domain.carduserequest import UsePermission, UseRuleEffect
+from sgs.rules.domain.cards import CardFace
 from sgs.rules.domain.patterns import EventPattern
 from sgs.rules.domain.responsequery import ResponseQuery, ResponseRuleOp
 
 ONCE_PER_TURN_COUNTER = "used_this_turn"
+ONCE_PER_GAME_COUNTER = "used_this_game"
 
 
 class SkillTag(StrEnum):
     """Rule-facing skill classifications, separate from invocation policy.
 
-    Tags are frozen content metadata in this slice. In particular ``LOCKED``
-    does not force an invocation, make decisions for a player, or auto-commit;
-    those are separate policy/lifecycle declarations.
+    Tags classify content and never choose an activation policy or priority.
+    In particular ``LOCKED`` does not make every clause mandatory, while a
+    skill with locked clauses may still contain optional clauses. Mandatory
+    activation is declared on each trigger capability instead.
     """
 
     LOCKED = "locked"
@@ -92,7 +95,7 @@ class SelectedCards:
 
 @dataclass(frozen=True, slots=True)
 class OncePerTurn:
-    """Declare at most one committed use per turn for a skill capability.
+    """Declare at most one committed use per turn for a capability on a grant.
 
     Active skills check it before offering and charge it before ``committed``;
     triggers check it before allocating an opportunity and charge it only on an
@@ -101,6 +104,24 @@ class OncePerTurn:
     a new turn id. A decline, rejected parameters, or ordinary confirm does not
     consume it; a committed handler keeps it even if its later effect fails.
     """
+
+
+@dataclass(frozen=True, slots=True)
+class OncePerGame:
+    """Declare at most one committed use per game for a capability on a grant.
+
+    The charge never expires with turns. Like :class:`OncePerTurn`, optional
+    declines and plain confirmations do not consume it; an automatic mandatory
+    commit consumes it before the handler runs, and later failures do not refund
+    it.
+    """
+
+
+class TriggerActivation(StrEnum):
+    """How a trigger capability obtains activation before its handler runs."""
+
+    OPTIONAL = "optional"
+    MANDATORY = "mandatory"
 
 
 @dataclass(frozen=True)
@@ -112,6 +133,10 @@ class TriggerSpec:
     pattern: EventPattern[Any] | None = None
     # Optional per-grant turn counter checked before opportunity/charged on commit.
     counter: str | None = None
+    # Optional counter expiry scope; game-scoped counters survive every turn.
+    counter_scope: Literal["turn", "game"] = "turn"
+    # Mandatory triggers are committed by the framework before their body runs.
+    activation: TriggerActivation = TriggerActivation.OPTIONAL
 
 
 class ModifierOp(StrEnum):
@@ -141,6 +166,10 @@ class ModifierSpec:
 class VirtualCard:
     """A proposed logical card; the runtime attaches skill/instance attribution.
 
+    A conversion may supply ``effective_face`` when its rules define the
+    logical suit/rank. Without it, one material retains that physical face;
+    multiple materials leave those attributes unresolved.
+
     ``permission`` and ``rule_effects`` are optional typed declarations for the
     resulting proactive use. They are copied to the generated UseCardRequest
     and bound to that concrete CardUseId by the selected rule packet.
@@ -151,6 +180,7 @@ class VirtualCard:
     use: str = "play"
     source_skill: SkillId | None = None
     source_instance: int | None = None
+    effective_face: CardFace | None = None
     permission: UsePermission = field(default_factory=UsePermission)
     rule_effects: tuple[UseRuleEffect, ...] = ()
 

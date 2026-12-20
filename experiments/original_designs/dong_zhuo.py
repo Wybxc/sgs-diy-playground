@@ -6,11 +6,11 @@ development implementation, not formal rule coverage.
 
 Implemented from the snapshot:
 
-* 〖入京〗: at the owner's prepare phase, explicitly confirm and awaken only
+* 〖入京〗: mandatory once-per-game awakening at the owner's prepare phase
   while the owner's maximum health is uniquely highest among living roles;
   draw up to maximum health, lose 〖暴袭〗, and gain 〖崩坏〗 and 〖僭极〗.
-* 〖崩坏〗: mandatory end-phase choice to lose one health or reduce maximum
-  health by one.
+* 〖崩坏〗: mandatory end-phase activation followed by a real choice to lose
+  one health or reduce maximum health by one.
 * 〖僭极〗 response clause: roles whose maximum health is not greater than the
   owner's cannot respond to cards the owner uses.
 
@@ -36,10 +36,12 @@ from sgs.rules.authoring import (
     PHASE_START,
     BoundPlayer,
     General,
+    OncePerGame,
     ResponseQuery,
     ResponseRuleOp,
     Skill,
     SkillTag,
+    TriggerActivation,
     option,
 )
 from sgs.rules.sdk import ExtensionPackage, SkillDef
@@ -48,7 +50,6 @@ BAO_XI = SkillId("diy.user_design.dong_zhuo.bao_xi")
 RU_JING = SkillId("diy.user_design.dong_zhuo.ru_jing")
 BENG_HUAI = SkillId("diy.user_design.dong_zhuo.beng_huai")
 JIAN_JI = SkillId("diy.user_design.dong_zhuo.jian_ji")
-_AWAKENED_COUNTER = "awakened"
 
 
 def _is_unique_highest_max_health(owner: BoundPlayer) -> bool:
@@ -62,8 +63,7 @@ def _is_unique_highest_max_health(owner: BoundPlayer) -> bool:
 def _prepare_phase_of_owner(owner: BoundPlayer, event: Any) -> bool:
     payload = getattr(event, "payload", {})
     return bool(
-        owner.counter(_AWAKENED_COUNTER) == 0
-        and _is_unique_highest_max_health(owner)
+        _is_unique_highest_max_health(owner)
         and isinstance(payload, dict)
         and payload.get("phase") == "prepare"
         and payload.get("player") == int(owner.id)
@@ -105,20 +105,13 @@ class DongZhuo(General):
         tags=(SkillTag.LOCKED,),
     )
 
-    @ru_jing.trigger(PHASE_START.where(_prepare_phase_of_owner))
+    @ru_jing.trigger(
+        PHASE_START.where(_prepare_phase_of_owner),
+        activation=TriggerActivation.MANDATORY,
+        limit=OncePerGame(),
+    )
     async def awaken(self: BoundPlayer, event: Any) -> None:
         del event
-        # Recheck after same-window earlier listeners before committing a charge.
-        if self.counter(_AWAKENED_COUNTER) != 0 or not _is_unique_highest_max_health(self):
-            return
-        if not await self.invoke(
-            "是否发动【入京】觉醒？",
-            accept_label="发动入京",
-            decline_label="不发动",
-            key="awaken",
-        ):
-            return
-        await self.set_counter(_AWAKENED_COUNTER, 1)
         before_hand = len(self.hand)
         needed = max(0, self.max_hp - before_hand)
         drawn: tuple[int, ...] = ()
@@ -142,12 +135,14 @@ class DongZhuo(General):
             },
         )
 
-    @beng_huai.trigger(PHASE_END.where(_end_phase_of_owner))
+    @beng_huai.trigger(
+        PHASE_END.where(_end_phase_of_owner),
+        activation=TriggerActivation.MANDATORY,
+    )
     async def collapse(self: BoundPlayer, event: Any) -> None:
         del event
         if not self.alive:
             return
-        await self.commit_skill()
         await self.choose_one(
             "崩坏：选择一项",
             option(
@@ -184,7 +179,7 @@ _BAO_XI_DEFINITION = SkillDef(
 )
 SGS_EXTENSION = ExtensionPackage(
     name="diy.user-design.dong-zhuo",
-    version="snapshot-2026-12-19-partial",
+    version="snapshot-2026-12-19-partial.2",
     skills=(_BAO_XI_DEFINITION, *_COMPILED.skills),
     generals=(
         replace(

@@ -170,7 +170,7 @@ def test_standalone_decorator_remains_shorthand_and_may_merge_with_skill_metadat
         "迁移中的技能",
         id=stable_id,
         description="两种声明写法在一次编译中合并。",
-        tags=(SkillTag.AWAKENING,),
+        tags=(SkillTag.LOCKED,),
     )
 
     class MixedAuthoring(General):
@@ -198,7 +198,7 @@ def test_standalone_decorator_remains_shorthand_and_may_merge_with_skill_metadat
     assert skill.id == stable_id
     assert skill.name == "迁移中的技能"
     assert skill.description == "两种声明写法在一次编译中合并。"
-    assert skill.tags == frozenset({SkillTag.AWAKENING})
+    assert skill.tags == frozenset({SkillTag.LOCKED})
     # The Skill attribute appears first in the class body, so its methods are
     # expanded before the later standalone shorthand method.
     assert [type(capability) for capability in skill.capabilities] == [

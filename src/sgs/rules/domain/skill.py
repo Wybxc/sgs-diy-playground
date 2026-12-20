@@ -31,7 +31,14 @@ if TYPE_CHECKING:
 class SkillContext(RuleContext):
     """Domain operations bound to ``owner``'s ``skill`` grant and invocation."""
 
-    __slots__ = ("_instance", "_invocation", "_owner", "_skill", "_usage_counter")
+    __slots__ = (
+        "_instance",
+        "_invocation",
+        "_owner",
+        "_skill",
+        "_usage_counter",
+        "_usage_scope",
+    )
 
     def __init__(
         self,
@@ -42,6 +49,7 @@ class SkillContext(RuleContext):
         instance: int,
         invocation: InvocationId,
         usage_counter: str | None = None,
+        usage_scope: Literal["turn", "game"] = "turn",
     ) -> None:
         super().__init__(runtime._engine)
         self._owner = owner
@@ -49,6 +57,7 @@ class SkillContext(RuleContext):
         self._instance = instance
         self._invocation = invocation
         self._usage_counter = usage_counter
+        self._usage_scope = usage_scope
 
     @property
     def owner(self) -> PlayerId:
@@ -175,16 +184,18 @@ class SkillContext(RuleContext):
             instance=self._instance,
             status=status,
             counter=counter,
+            counter_scope=self._usage_scope,
         )
 
     def commit_skill(self) -> RecordInvocationDecisionEffect:
         """Explicitly commit this already-entered invocation once.
 
         This is distinct from ordinary ``confirm`` and from returning normally.
-        It charges a declared ``OncePerTurn`` trigger counter (if any) and then
-        records ``committed`` after the handler's ``started`` record. The
-        framework does not infer effects, success, or a charge without a
-        declaration.
+        It charges a declared ``OncePerTurn`` or ``OncePerGame`` trigger counter
+        (if any) and then records ``committed`` after the handler's ``started``
+        record. The framework does not infer effects, success, or a charge
+        without a declaration. Mandatory trigger declarations commit through
+        this path before the handler body runs.
         """
 
         return self._decision_effect("committed")
@@ -401,6 +412,11 @@ class ReadOnlySkillContext:
     def player_name(self, player: PlayerId) -> str:
         self._ensure_open()
         return str(self._state.players[player].name)
+
+    def gender(self, player: PlayerId) -> str | None:
+        self._ensure_open()
+        value = self._state.players[player].gender
+        return None if value is None else str(value)
 
     def player_ids(self) -> tuple[PlayerId, ...]:
         self._ensure_open()

@@ -217,6 +217,7 @@ class RuleInterpreter:
                 instance=effect.instance,
                 status=effect.status,
                 counter=effect.counter,
+                counter_scope=effect.counter_scope,
             )
             return Immediate(None)
         if isinstance(effect, RecordDeclinedInvocationEffect):
@@ -268,6 +269,7 @@ class RuleInterpreter:
             owner=effect.owner,
             instance=effect.instance,
             counter=effect.counter,
+            counter_scope=effect.counter_scope,
         ) as scope:
             await RunCallbackEffect(
                 callback=effect.run_handler,

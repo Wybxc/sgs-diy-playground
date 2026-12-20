@@ -413,7 +413,7 @@ def test_new_turn_expires_once_per_turn_active_without_manual_reset() -> None:
 
 
 def test_trigger_limit_declaration_is_validated_and_frozen_in_compiled_spec() -> None:
-    with pytest.raises(ContentError, match="limit must be an OncePerTurn declaration"):
+    with pytest.raises(ContentError, match="limit must be an OncePerTurn or OncePerGame"):
         trigger(
             SkillId("test.trigger_limits.bad"),
             "bad limit",
