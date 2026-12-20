@@ -83,7 +83,7 @@ class BeliefStructuredPolicy(CognitiveStructuredPolicy):
         digest = hashlib.sha256(seed.encode("utf-8")).hexdigest()[:12]
         threat = "none" if self._threat_model is None else self._threat_model.source
         return (
-            f"7+{super().version}+behavior:{digest}+threat:{threat}"
+            f"8+{super().version}+behavior:{digest}+threat:{threat}"
             f"+identity_weight:{self._identity_weight:g}"
         )
 

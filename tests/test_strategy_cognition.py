@@ -41,6 +41,7 @@ from sgs.strategy.cognition import (
     CognitionEstimate,
     CognitionQuery,
     PlayerAssessmentQuery,
+    TargetValueQuery,
 )
 from sgs.strategy.content import (
     RecommendedPolicy,
@@ -212,7 +213,7 @@ def test_strategy_loader_binds_cao_package_manifest_and_recommendation() -> None
     assert type(second).__name__ == "CaoCaoRecommendedPolicy"
     assert first is not second
     assert first.policy_id == "diy.user-design.cao-cao.recommended"
-    assert first.version.startswith("3+7+6@")
+    assert first.version.startswith("3+8+7@")
     assert "+resource:sgs.public-resources@1#" in first.version
     assert "+survival:30+response_gate:0.35+" in first.version
     assert "+behavior:" in first.version
@@ -618,6 +619,86 @@ def test_generic_policy_uses_mou_ci_cognition_for_targets_materials_and_conversi
     )
 
 
+def test_generic_target_threat_bias_respects_card_polarity_and_author_override() -> None:
+    skill = SkillId("test.target-polarity.skill")
+    observation = _observation(p2_skills=(str(skill),))
+
+    def evaluate(
+        context: CognitionContext,
+        query: CognitionQuery,
+    ) -> CognitionEstimate | None:
+        if not isinstance(query, PlayerAssessmentQuery):
+            return None
+        if not context.has_visible_skill(query.player, skill):
+            return None
+        if query.player != P2:
+            return None
+        return CognitionEstimate(5.0 if query.dimension == "threat" else 4.0, 0.9)
+
+    threat = CognitionContribution(
+        contribution_id="test.target-polarity.threat",
+        version="1",
+        skill_id=skill,
+        evaluate=evaluate,
+    )
+    explicit_target = CognitionContribution(
+        contribution_id="test.target-polarity.explicit",
+        version="1",
+        skill_id=skill,
+        evaluate=lambda context, query: (
+            CognitionEstimate(3.0, 0.9, "author-selected target value")
+            if isinstance(query, TargetValueQuery)
+            and query.target == P2
+            and context.has_visible_skill(P2, skill)
+            else None
+        ),
+    )
+
+    def choice_for(name: str) -> ChoiceView:
+        return ChoiceView(
+            "options",
+            "选择目标",
+            options=(
+                OptionView("p3", "默认目标", action=_use_card(name, targets=(P3,))),
+                OptionView("p2", "高威胁目标", action=_use_card(name, targets=(P2,))),
+            ),
+        )
+
+    threat_policy = CognitiveStructuredPolicy(
+        contributions=(threat,),
+        resource_model=None,
+    )
+    assert run_policy(
+        threat_policy,
+        observation,
+        _request(decision_id=11),
+        choice_for("杀"),
+    ) == pick("p2")
+    assert run_policy(
+        threat_policy,
+        observation,
+        _request(decision_id=12),
+        choice_for("桃"),
+    ) == pick("p3")
+    assert run_policy(
+        threat_policy,
+        observation,
+        _request(decision_id=13),
+        choice_for("原创秘牌"),
+    ) == pick("p3")
+
+    explicit_policy = CognitiveStructuredPolicy(
+        contributions=(explicit_target,),
+        resource_model=None,
+    )
+    assert run_policy(
+        explicit_policy,
+        observation,
+        _request(decision_id=14),
+        choice_for("原创秘牌"),
+    ) == pick("p2")
+
+
 def test_dynamic_visible_sheng_lun_grant_updates_cognition_not_general_name() -> None:
     rules = RuleBook(ExtensionLoader().load_paths([GUO_SOURCE]))
     runtime, _rules, _recorder, _ids = _runtime(
@@ -831,7 +912,7 @@ def test_same_general_can_swap_policies_and_cognition_never_changes_rule_legalit
     policy_versions = {tuple(sorted(set(run.trace.policies.values()))) for run in runs}
     assert len(policy_versions) == 5
     assert all(
-        version.startswith("diy.user-design.cao-cao.recommended@3+7+6@")
+        version.startswith("diy.user-design.cao-cao.recommended@3+8+7@")
         for version in recommended.trace.policies.values()
     )
     assert all(
@@ -839,11 +920,11 @@ def test_same_general_can_swap_policies_and_cognition_never_changes_rule_legalit
         for version in recommended.trace.policies.values()
     )
     assert all(
-        version.startswith("cognitive-structured@6@")
+        version.startswith("cognitive-structured@7@")
         for version in generic_active.trace.policies.values()
     )
     assert all(
-        version.startswith("cognitive-structured@6@")
+        version.startswith("cognitive-structured@7@")
         for version in generic_ablated.trace.policies.values()
     )
     assert generic_active.trace.policies != generic_ablated.trace.policies

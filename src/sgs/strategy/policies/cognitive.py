@@ -31,6 +31,7 @@ from ..cognition import (
     TargetValueQuery,
 )
 from ..content import StrategyBundle
+from ..threat import target_relation_direction
 from ..valuation import (
     DEFAULT_PUBLIC_RESOURCE_MODEL,
     DEFENSIVE_CARDS,
@@ -217,7 +218,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             for item in sorted(items, key=lambda value: value.source):
                 seed.update(f"{item.skill_id}:{item.source}".encode())
             self._version = (
-                f"6@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
+                f"7@{seed.hexdigest()[:16]}+resource:{self._resource_source()}"
                 f"+survival:{self._survival_retention_weight:g}"
                 f"+response_gate:{self._response_accept_threshold:g}"
             )
@@ -225,7 +226,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
             active = StrategyBundle() if bundle is None else bundle
             self._engine = CognitionEngine(active.contributions)
             self._version = (
-                f"6@{active.fingerprint[:16]}+resource:{self._resource_source()}"
+                f"7@{active.fingerprint[:16]}+resource:{self._resource_source()}"
                 f"+survival:{self._survival_retention_weight:g}"
                 f"+response_gate:{self._response_accept_threshold:g}"
             )
@@ -338,6 +339,7 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                     source_skill=action.source_skill,
                 )
             )
+            hostile_targets = target_relation_direction(action.name) > 0
             for target in action.targets:
                 if target == action.user:
                     continue
@@ -349,12 +351,13 @@ class CognitiveStructuredPolicy(StructuredDevelopmentPolicy):
                         action=action,
                     )
                 )
-                delta += 0.5 * self._assess_score(
-                    PlayerAssessmentQuery(player=target_id, dimension="threat")
-                )
-                delta += 0.35 * self._assess_score(
-                    PlayerAssessmentQuery(player=target_id, dimension="growth")
-                )
+                if hostile_targets:
+                    delta += 0.5 * self._assess_score(
+                        PlayerAssessmentQuery(player=target_id, dimension="threat")
+                    )
+                    delta += 0.35 * self._assess_score(
+                        PlayerAssessmentQuery(player=target_id, dimension="growth")
+                    )
             model = self._resource_model
             if model is not None and model.target_pressure_applies(action.name):
                 for target in action.targets:
