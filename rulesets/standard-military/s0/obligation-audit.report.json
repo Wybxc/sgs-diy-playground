@@ -2,8 +2,8 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4",
-  "policy_digest": "8db8eb27ffde7363bb899eba359f7330b82fd0315f9f32188100fe1d4e3b6a79",
-  "review_map_digest": "c7fa12cac6f9964f10628377839a0838e13400a6058b479b399429d93c1ac7d9",
+  "policy_digest": "850eb4d6fd4510040ea5f48597ebd4684f0b1a911540e90abb192cc6b66b4bb2",
+  "review_map_digest": "6107055ffa88cc667f37c122df7e7233113fa3d971a0d89ad1a44d07e9b71985",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
     "The candidate card catalog still derives 43 card-name obligations from the 2025 160-card candidate list, while the selected-baseline structural target deck contains 161 physical cards including 木牛流马; formal card scope is therefore not frozen.",
@@ -669,6 +669,55 @@
         "When an effective Nullify prevents the effect, no reveal or discard decision occurs; when nested Nullify consumption empties the surviving target's hand, the result is NO_CARD with no reveal, payment or damage."
       ]
     },
+    "interp.delayed-trick-use-and-judgment": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122【樂不思蜀】【兵糧寸斷】【閃電】及【閃電】判定階段特殊使用目的地註",
+          "claim": "The three target delayed tricks are 乐不思蜀 (play phase, another character; judgment non-heart skips that character's play phase), 兵粮寸断 (play phase, another character at distance one; judgment non-club skips that character's draw phase), and 闪电 (play phase, target self; judgment spade 2–9 deals three unsourced thunder damage). Lightning's note scopes the rewrite of its default discard destination to its special use during the judge phase: if that use's judgment fails or the special use is nullified before judgment, move the physical card to the next legal living target's judge zone in seat order after its owner; if no legal target exists or the judgment succeeds, the destination remains discard. The note does not rewrite the ordinary play-phase placement cancellation."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=115 第四章一.A.6 判定階段；sn=117 使用/移動與涅槃例；sn=118 G/O；sn=112 專題二逐步檢查",
+          "claim": "At judge-phase entry the pending physical delayed tricks and their newest-first order are fixed. A member removed by an earlier nested judgment is not judged from a stale snapshot; a delayed trick newly inserted during that judge phase waits for a later turn. Each delayed effect revalidates live participants and card locations at each executable step: a canceled placement or judgment is not fabricated as taking effect, death cleanup owns removed cards, and terminal closure stops remaining judgment, skip, damage and relocation work."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "version_comparison",
+          "source": "gltjk-3.0-2014",
+          "locator": "card/scroll：【閃電】【樂不思蜀】【兵糧寸斷】",
+          "result": "version_difference_excluded",
+          "detail": "The earlier page agrees on the play-phase use targets, the heart/club skip conditions and Lightning's spade 2–9 three thunder damage. Its Lightning note, however, describes relocation after use settlement/cancellation more broadly and places the card in the origin's judge zone when no legal target exists. The selected 2018 baseline scopes the destination rewrite to Lightning's judge-phase special use and keeps discard when no target is legal, so the earlier wording is explicitly excluded; a play-phase canceled Lightning settles to discard."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122 樂不思蜀／兵糧寸斷／閃電條目與特殊目的地註；sn=115 A.6 判定階段；sn=117；sn=118 O；sn=112 專題二",
+          "result": "corroborates",
+          "detail": "Cross-read the card entries' targets, suits, phases and Lightning source-less thunder damage with the fixed phase-entry newest-first membership rule, live presence revalidation, and death/terminal stop rules. They jointly require separate play-phase placement, judge-phase special Lightning relocation, per-step revalidation, and no stale or fabricated post-death effect."
+        }
+      ],
+      "source_fidelity_anchor_count": 2,
+      "exceptions": [
+        "The 1V1 target-opponent variants and non-target mode variants of the three cards are excluded; this shared interpretation covers only the selected identity-mode entries on the target deck.",
+        "The independently read GLTJK 3.0 (2014) Lightning page instead describes broader relocation after use/cancel and even the origin judge zone when no legal target exists. ADR-0005 selects the 2018 entry scoped to the judge-phase special use and its discard when no target is legal; the older wording is excluded, not merged.",
+        "Judgment-result modification and retrial skills are separate shared modifier/trigger interactions, not additional printed text of these three delayed-card obligations; within the selected closed slice the revealed judgment card's suit/rank determines the card effect."
+      ],
+      "conformance_checks": [
+        "The independent delayed-trick oracle drives real TrickCardRules placement and TurnPhaseRules judgment for Indulgence (heart versus spade) and Supply Shortage (club versus spade), checks target placement, exact judgment card/event, skip-phase polarity and scheduler consumption, discard order and closure, and rejects counterfactuals; existing production tests cover reverse ordering, nullification chains, fixed membership, nested removal/insertion and terminal/death stops.",
+        "Lightning evidence distinguishes play-phase nullified placement (discard only, with another holder and legal next target still present) from judge-phase success (3 unsourced thunder, discard), failure (next legal judge zone skipping dead and holders), and before-judgment nullification (no judgment or deck consumption, relocate to next legal target). Counterfactual mutations reject relocation after play cancellations, wrong damage/source/nature, wrong skip target, stale/nullified judgment, and open ledgers."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "For 乐不思蜀, a heart judgment consumes the judgment and delayed cards but does not skip play; a spade judgment additionally schedules the owner's play phase to be skipped. 兵粮寸断 has the parallel distinction with club avoiding and non-club skipping the draw phase.",
+        "A play-phase Lightning use canceled by ordinary Nullify discards both Nullify and Lightning and leaves every other judge zone untouched; for a Lightning card already in its owner's judge zone, an effective judge-phase Nullify consumes no deck judgment card yet relocates the Lightning to the next legal judge zone, or discards it if none exists.",
+        "Lightning's spade 2–9 judgment deals three thunder damage with no damaging source and discards the Lightning; a failed judgment deals no damage and sends the physical Lightning to the next legal living judge zone, skipping dead players and players already holding Lightning.",
+        "At judge phase entry, an initially pending delayed trick removed by an earlier nested judgment is skipped while a newly inserted delayed trick stays pending for a later turn; death or terminal closure stops any later judgment, skip, damage or relocation from stale state."
+      ]
+    },
     "interp.view-as-consuming-context": {
       "status": "confirmed",
       "basis": [
@@ -948,49 +997,51 @@
     "total": 130,
     "readiness": {
       "blocked_implementation": 1,
-      "blocked_source": 80,
-      "ready_for_freeze": 49
+      "blocked_source": 77,
+      "ready_for_freeze": 52
     },
     "source_status": {
       "ambiguous": 1,
-      "confirmed": 50,
-      "not_reviewed": 65,
+      "confirmed": 53,
+      "not_reviewed": 62,
       "partial": 14
     },
     "production_status": {
-      "complete": 49,
+      "complete": 52,
       "missing": 39,
-      "not_audited": 26,
+      "not_audited": 23,
       "partial": 16
     },
-    "spec_complete": 50,
+    "spec_complete": 53,
     "interpretation_status": {
-      "confirmed": 51,
-      "not_reviewed": 78,
+      "confirmed": 54,
+      "not_reviewed": 75,
       "provisional": 1
     },
     "interpretation_records": {
-      "confirmed": 22,
+      "confirmed": 23,
       "provisional": 1
     },
     "interpretation_cross_check_kinds": {
       "independent_source": 1,
-      "section_cross_reference": 19,
-      "version_comparison": 6,
+      "section_cross_reference": 20,
+      "version_comparison": 7,
       "worked_example": 8
     },
     "interpretation_cross_check_results": {
-      "corroborates": 28,
-      "version_difference_excluded": 6
+      "corroborates": 29,
+      "version_difference_excluded": 7
     },
-    "interpretations_with_source_fidelity_anchor": 22,
-    "interpretations_with_independent_source_cross_check": 7,
-    "production_complete": 49,
-    "full_duty_evidence_entries": 49,
+    "interpretations_with_source_fidelity_anchor": 23,
+    "interpretations_with_independent_source_cross_check": 8,
+    "production_complete": 52,
+    "full_duty_evidence_entries": 52,
     "ready_for_freeze_ids": [
       "card-rule:万箭齐发",
+      "card-rule:乐不思蜀",
       "card-rule:五谷丰登",
       "card-rule:借刀杀人",
+      "card-rule:兵粮寸断",
       "card-rule:决斗",
       "card-rule:南蛮入侵",
       "card-rule:大宛",
@@ -1004,6 +1055,7 @@
       "card-rule:绝影",
       "card-rule:赤兔",
       "card-rule:铁索连环",
+      "card-rule:闪电",
       "card-rule:骅骝",
       "general:std-general-03",
       "general:std-general-07",
@@ -1049,26 +1101,26 @@
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 81,
-      "evidence:no_independent_oracle": 81,
+      "evidence:no_full_duty_tests": 78,
+      "evidence:no_independent_oracle": 78,
       "implementation_incomplete": 1,
       "interpretation:interp.once-per-game-active-reacquisition:provisional": 1,
-      "interpretation:not_reviewed": 78,
+      "interpretation:not_reviewed": 75,
       "production:missing": 39,
-      "production:not_audited": 26,
+      "production:not_audited": 23,
       "production:partial": 16,
       "source:ambiguous": 1,
-      "source:not_reviewed": 65,
+      "source:not_reviewed": 62,
       "source:partial": 14,
-      "spec_incomplete": 80
+      "spec_incomplete": 77
     }
   },
   "by_kind": {
     "card": {
       "total": 43,
       "readiness": {
-        "blocked_source": 26,
-        "ready_for_freeze": 17
+        "blocked_source": 23,
+        "ready_for_freeze": 20
       }
     },
     "counter": {
@@ -1142,20 +1194,23 @@
       ],
       "total": 21,
       "readiness": {
-        "blocked_source": 11,
-        "ready_for_freeze": 10
+        "blocked_source": 8,
+        "ready_for_freeze": 13
       },
       "ready_obligations": [
         "card-rule:万箭齐发",
+        "card-rule:乐不思蜀",
         "card-rule:五谷丰登",
         "card-rule:借刀杀人",
+        "card-rule:兵粮寸断",
         "card-rule:决斗",
         "card-rule:南蛮入侵",
         "card-rule:无中生有",
         "card-rule:无懈可击",
         "card-rule:桃园结义",
         "card-rule:火攻",
-        "card-rule:铁索连环"
+        "card-rule:铁索连环",
+        "card-rule:闪电"
       ],
       "candidate_review_count": 6
     },
@@ -1537,7 +1592,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
+            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e"
           },
@@ -1611,7 +1666,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
+            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e"
           },
@@ -1877,53 +1932,72 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=122【樂不思蜀】（界限突破/3V3/國-標）；sn=115 A.6 判定階段；sn=117 使用／移動與涅槃例；sn=118 G/O；sn=112 專題二",
+        "conditions": [
+          "乐不思蜀是出牌阶段使用的延时锦囊，目标为另一名存活且体力为正的角色；目标判定区已有同名延时锦囊时不能作为新目标。实体牌须由使用者从手牌以 USE 提交，经处理区与生效前普通【无懈可击】链后置入目标判定区；非法时机、错误目标或同名重复在提交前拒绝。",
+          "置入判定区前被有效无懈可击抵消时，乐不思蜀不进入判定区、不判定且不跳过阶段，承诺牌进入弃牌堆；若目标在提交或嵌套无懈期间死亡或已经获得同名判定牌，置入步骤不能执行，已承诺牌进入弃牌堆并返回 UNAVAILABLE。若置入移牌事件使目标离场且清理移走该牌，结果不得声称已置入死者判定区。",
+          "进入目标自己的判定阶段时，先固定本阶段要判定的实体延时牌并按后置先判逆序处理；嵌套前序判定移除的成员不再处理，期间新置入的牌等待后续回合。每张仍在实时判定区的牌先结算自己的生效前无懈链；有效抵消不消耗牌堆判定牌且不安排阶段跳过，否则判定并弃置实时牌堆顶实体牌，再让乐不思蜀进入弃牌堆。",
+          "若实际揭示的判定牌为红桃，不跳过出牌阶段；若不为红桃，则安排目标本回合后续的出牌阶段跳过，后续调度必须按同一阶段标识消费且不伪造阶段执行。非终局中判定或移牌事件导致目标死亡时，离场清理拥有其判定区牌且不再安排跳过或重复移牌；即时终局吸收余下判定、跳过与收尾。"
+        ],
+        "exceptions": [
+          "The separate 1V1 target-opponent listing is excluded; the selected identity-mode entry targets another living character without a distance restriction.",
+          "A canceled play-phase placement and a canceled judge-phase judgment both avoid a new stage skip and do not consume a judgment card; they discard the delayed card through their respective active path.",
+          "Judgment-result modifying/retrial skills are separate shared interactions, not an extra printed clause of 乐不思蜀; this obligation uses the revealed physical judgment card's suit on the closed target slice."
+        ],
         "notes": [
-          "The full printed text, applicable identity-mode label and interaction scope for this card have not been independently frozen against the selected historical baseline."
+          "The normalized target deck contains the 乐不思蜀 physical copies; the obligation binds the identity-mode card effect and the target physical cards rather than entire deck freeze.",
+          "Independent evidence covers both heart and spade production judgments, placement, skip scheduling/consumption, discard order and closure, with counterfactual mutations. Existing production tests add nullification, reverse order, phase-entry membership, nested removal/insertion and terminal/death boundaries."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.delayed-trick-use-and-judgment"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "not_audited",
+        "status": "complete",
         "paths": [
-          "sgs.rules.standard_military.basic",
-          "sgs.rules.standard_military.tricks",
-          "sgs.rules.standard_military.delayed",
-          "sgs.rules.standard_military.play"
+          "sgs.rules.standard_military.delayed:DelayedTrickCardRule",
+          "sgs.rules.standard_military.delayed:DelayedTrickUsePlan",
+          "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
+          "sgs.rules.standard_military.phases:TurnPhaseRules",
+          "sgs.rules.standard_military.tricks:TrickCardRules"
         ],
-        "remaining": [
-          "Complete the baseline card-face/version adjudication, independent full acceptance conditions and a production-path audit; existing candidate reviews remain narrow."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_delayed_tricks_evidence.py::test_indulgence_production_matches_source_heart_and_spade_oracle",
+          "tests/test_s0_delayed_tricks_evidence.py::test_skip_trick_oracles_reject_counterfactual_mutations",
+          "tests/test_standard_military_delayed_tricks.py::test_indulgence_judge_phase_non_heart_skips_play_and_heart_does_not",
+          "tests/test_standard_military_delayed_tricks.py::test_multiple_delayed_tricks_judge_in_reverse_placement_order",
+          "tests/test_standard_military_delayed_tricks.py::test_nullification_cancels_delayed_trick_placement_and_discards_it",
+          "tests/test_standard_military_delayed_tricks.py::test_delayed_trick_plan_requires_entered_play_phase",
+          "tests/test_standard_military_delayed_tricks.py::test_run_game_skips_indulgence_play_phase_and_dispatches_phase_skipped",
+          "tests/test_standard_military_delayed_tricks.py::test_judge_phase_nullification_cancels_indulgence_without_judgment_or_skip",
+          "tests/test_s0_delayed_judge_membership_evidence.py::test_production_judge_phase_uses_phase_start_membership_and_skips_removed_member",
+          "tests/test_rule_delayed_revalidation.py::test_indulgence_occupied_during_commit_settles_to_discard_instead_of_duplicating"
+        ],
+        "oracle": "Independent production observation places Indulgence on another target, checks target judge placement and zero placement decisions, reveals a real deck judgment of heart and non-heart suits, verifies the exact judgment/resolved event identities, compares skip/no-skip polarity with the owner's play phase and scheduler consumption, checks delayed and judgment card discard, and rejects counterfactual placement, judgment, skip, material and closure mutations. Existing production tests cover cancellation, reverse ordering, phase-entry membership, removal/insertion and terminal/death stops.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
-            "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
+            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
+            "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_rule_delayed_revalidation.py": "d323281b6be01423167093250541b7c7c61281eba082bfbef38d9c682ec9c343",
+            "tests/test_s0_delayed_judge_membership_evidence.py": "44307b3072d27c9a8985c26df12e6082aa465899216507ab941431c9b22d8b9f",
+            "tests/test_s0_delayed_tricks_evidence.py": "1397b4c074ac314c9b176306616d62e48ddda0713cda266fb2d61260abe30cad",
+            "tests/test_standard_military_delayed_tricks.py": "6816213b9bfa7d8ebdab0e25a2c4057d0b05a19b383257690be3c46f8869aaf4"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:not_audited",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "card-rule:无中生有",
@@ -2086,7 +2160,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
+            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e"
           },
@@ -2166,7 +2240,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
+            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e"
           },
@@ -2199,53 +2273,76 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=122【閃電】（界限突破/EX/國-標）及判定階段特殊使用目的地註（另對照 GLTJK 3.0 版本差異）；sn=115 A.6 判定階段；sn=117；sn=118 G/O；sn=112 專題二",
+        "conditions": [
+          "闪电是出牌阶段使用的延时锦囊，使用目标只能是使用者自己，且其判定区不能已有同名闪电；手中实体牌以 USE 提交并经处理区与生效前普通【无懈可击】链。有效无懈取消本次出牌阶段置入时，牌按普通延时锦囊收尾进入弃牌堆，不转移给下家；错误目标、同名重复、非法时机或非手牌请求在提交前拒绝。",
+          "闪电在判定阶段的特殊使用流程才应用目的地改写：阶段开始时固定本阶段实体牌和逆序；轮到仍在实时判定区且存活的正体力拥有者时开放该牌的无懈链。此特殊使用被有效抵消时不判定、不消耗牌堆判定牌、不造成伤害，并将该实体闪电移往下家顺序中首个既存活正体力又未持有闪电的其他合法角色判定区；无此目标则弃牌。",
+          "未被抵消时实际揭示并弃置牌堆顶判定牌：若结果为黑桃 2–9，拥有者受到 3 点无来源雷电伤害，伤害经共享伤害、连环和濒死路径处理，随后闪电进入弃牌堆；其他结果不造成伤害并触发同一特殊目的地改写，将闪电移往下一合法角色判定区（无目标则弃牌）。此牌自身不安排阶段跳过。",
+          "所有转移与伤害步骤在实时状态上复验目标、牌区和参与者：若判定或抵消后的转移移牌事件使目的地离场且死亡清理移走闪电，结果不得报告死者为目的地或保留已转移身份；拥有者在判定/无懈/移牌中非终局死亡时离场清理拥有其判定区牌且不再执行后续伤害、转移或结果发布；即时终局终止余下描述，已发生物理移动保持事实。"
+        ],
+        "exceptions": [
+          "The earlier GLTJK 3.0 (2014) Lightning note describing broader relocation after use/cancel and an origin-judge-zone fallback when all targets are illegal is excluded by ADR-0005. The selected 2018 entry confines the destination rewrite to Lightning's judge-phase special use and retains discard when no legal target exists.",
+          "A play-phase Lightning placement canceled by ordinary Nullify is not the judge-phase special use: it settles to discard like other canceled delayed-trick placements and must not relocate or trigger destination death effects.",
+          "Other-mode Lightning entries and judgment-result modifying/retrial skills are not mixed into this selected identity-mode card obligation; the closed slice uses the actual revealed judgment card and shared chain/damage resolution."
+        ],
         "notes": [
-          "The full printed text, applicable identity-mode label and interaction scope for this card have not been independently frozen against the selected historical baseline."
+          "The selected target structure deck has two physical 闪电 cards; this obligation binds each target copy's effect without claiming global deck freeze.",
+          "Independent production evidence explicitly distinguishes (a) play-phase Nullify => discard without relocation even with a legal next target, (b) judge-phase success => 3 unsourced thunder damage then discard, (c) judge-phase failure => next legal judge zone skipping dead/holders, and (d) judge-phase before-judgment Nullify => no judgment/deck consumption and relocation; source and mutation checks reject swapped cases. Existing production tests cover destination-death revalidation, no-target discard, lethal/chain damage and terminal/death boundaries."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.delayed-trick-use-and-judgment"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "not_audited",
+        "status": "complete",
         "paths": [
-          "sgs.rules.standard_military.basic",
-          "sgs.rules.standard_military.tricks",
-          "sgs.rules.standard_military.delayed",
-          "sgs.rules.standard_military.play"
+          "sgs.rules.standard_military.delayed:DelayedTrickCardRule",
+          "sgs.rules.standard_military.delayed:DelayedTrickUsePlan",
+          "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
+          "sgs.rules.standard_military.phases:TurnPhaseRules",
+          "sgs.rules.standard_military.tricks:TrickCardRules"
         ],
-        "remaining": [
-          "Complete the baseline card-face/version adjudication, independent full acceptance conditions and a production-path audit; existing candidate reviews remain narrow."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_delayed_tricks_evidence.py::test_lightning_play_cancel_and_judgment_modes_match_source_oracles",
+          "tests/test_s0_delayed_tricks_evidence.py::test_lightning_source_oracles_reject_counterfactual_mutations",
+          "tests/test_standard_military_delayed_tricks.py::test_canceled_play_phase_lightning_discards_without_relocating",
+          "tests/test_rule_delayed_placement_death.py::test_nullified_play_phase_lightning_never_relocates_to_next_target",
+          "tests/test_standard_military_delayed_tricks.py::test_lightning_action_targets_self_places_in_own_judge_zone_and_rejects_invalid",
+          "tests/test_standard_military_delayed_tricks.py::test_lightning_judgment_success_deals_three_thunder_and_discards",
+          "tests/test_standard_military_delayed_tricks.py::test_lightning_judgment_failure_moves_to_next_legal_target_skipping_dead_and_held",
+          "tests/test_standard_military_delayed_tricks.py::test_lightning_judgment_failure_without_legal_next_target_discards",
+          "tests/test_standard_military_delayed_tricks.py::test_lethal_lightning_kills_owner_stops_judge_phase_and_clears_judge_zone",
+          "tests/test_standard_military_delayed_tricks.py::test_lightning_thunder_damage_propagates_through_chained_players",
+          "tests/test_standard_military_delayed_tricks.py::test_judge_phase_nullification_relocates_lightning_to_next_legal_target",
+          "tests/test_standard_military_delayed_tricks.py::test_judge_phase_nullified_lightning_discards_when_no_legal_target",
+          "tests/test_standard_military_delayed_tricks.py::test_judge_phase_failed_nullification_chain_judges_normally_and_records_chain",
+          "tests/test_rule_delayed_placement_death.py::test_judge_failure_lightning_transfer_destination_death_reports_discard",
+          "tests/test_rule_delayed_placement_death.py::test_canceled_judge_lightning_transfer_destination_death_reports_discard"
+        ],
+        "oracle": "Independent source-derived oracles distinguish four Lightning branches: an ordinary play-phase Nullify discards without relocation; a 2–9 spade judgment deals three unsourced thunder damage and discards; a failed judgment relocates to the next legal judge zone; and a judge-phase before-judgment Nullify consumes no deck judgment yet relocates. Production observations check status, damage source/amount/nature, HP, judge-zone ownership, judgment/resolved events, card zones, discard order, and closure, and reject counterfactual mutations including the excluded older broad-relocation behavior. Existing tests cover target legality, destination death revalidation, no legal target, lethal/chained damage and terminal/death stops.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
-            "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
+            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
+            "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_rule_delayed_placement_death.py": "6a8c4e2ba939d3ae2191caaeae8d336a504bbf66f211a52e04ff7f272cd83e11",
+            "tests/test_s0_delayed_tricks_evidence.py": "1397b4c074ac314c9b176306616d62e48ddda0713cda266fb2d61260abe30cad",
+            "tests/test_standard_military_delayed_tricks.py": "6816213b9bfa7d8ebdab0e25a2c4057d0b05a19b383257690be3c46f8869aaf4"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:not_audited",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "card-rule:爪黄飞电",
@@ -2682,7 +2779,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
+            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e"
           },
@@ -3888,7 +3985,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
+            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e"
           },
@@ -4093,7 +4190,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
+            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e"
           },
@@ -4126,53 +4223,71 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=122【兵糧寸斷】（軍爭/3V3/國-標）；sn=115 A.6 判定階段；sn=117 使用／移動；sn=118 G/O；sn=112 專題二",
+        "conditions": [
+          "兵粮寸断是出牌阶段使用的延时锦囊，目标为距离 1 的另一名存活且体力为正的角色，距离按包含已装备坐骑的有向终值计算；目标判定区已有同名牌时不合法。实体牌由使用者从手牌以 USE 提交，非法时机、目标距离、错误材料或同名重复在提交前拒绝。",
+          "实体牌经处理区与生效前普通【无懈可击】链后置入目标判定区；有效无懈可击取消置入，牌进入弃牌堆且不判定、不跳过阶段。若目标在提交或嵌套窗口死亡或已获得同名判定牌，置入步骤不能执行，已承诺牌进入弃牌堆并返回 UNAVAILABLE；置入移牌事件使目标离场时不得声称牌仍在死者判定区。",
+          "在目标自己的判定阶段，起始成员集合和逆序在阶段开始时固定；前序嵌套判定移除的后续成员不再执行，阶段中新置入的牌等待后续回合。仍在实时判定区的牌先经过自身生效前无懈链；有效抵消不消耗判定牌且不安排跳过，否则揭示并弃置实时牌堆顶判定牌，再让兵粮寸断进入弃牌堆。",
+          "若揭示的判定牌为梅花，不跳过摸牌阶段；若不为梅花，则安排目标本回合后续的摸牌阶段跳过，调度消费同一阶段标识且不得伪造跳过阶段执行。非终局死亡或即时终局在判定、移牌或后代效果中发生时，死亡清理拥有已离场牌、不再重复移牌或安排后续跳过，余下判定被终局吸收。"
+        ],
+        "exceptions": [
+          "The separate 1V1 opponent listing is excluded; selected identity-mode targets are other living positive characters at final directed distance one, including supported equippable mount effects.",
+          "The nuance that clubs avoid the skip and every other suit skips is preserved separately from the distance-one legality check; a canceled judgment consumes no judgment card and skips no phase.",
+          "Judgment-result modifying/retrial skills are separate shared interactions rather than printed 兵粮寸断 clauses; the closed evidence uses the actual revealed deck card."
+        ],
         "notes": [
-          "The full printed text, applicable identity-mode label and interaction scope for this card have not been independently frozen against the selected historical baseline."
+          "The normalized target deck contains two physical 兵粮寸断 cards; this obligation binds their card effect without freezing the global deck.",
+          "Independent evidence checks actual deterministic placements, both club/no-skip and spade/skip outcomes, exact judgment material order, scheduler phase skip and closure against source-derived expectations and mutations. Existing production tests add distance-one action space, nullification, reverse order, phase membership, terminal/death and full loop skip events."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.delayed-trick-use-and-judgment"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "not_audited",
+        "status": "complete",
         "paths": [
-          "sgs.rules.standard_military.basic",
-          "sgs.rules.standard_military.tricks",
-          "sgs.rules.standard_military.delayed",
-          "sgs.rules.standard_military.play"
+          "sgs.rules.standard_military.delayed:DelayedTrickCardRule",
+          "sgs.rules.standard_military.delayed:DelayedTrickUsePlan",
+          "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
+          "sgs.rules.standard_military.phases:TurnPhaseRules",
+          "sgs.rules.standard_military.tricks:TrickCardRules"
         ],
-        "remaining": [
-          "Complete the baseline card-face/version adjudication, independent full acceptance conditions and a production-path audit; existing candidate reviews remain narrow."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_delayed_tricks_evidence.py::test_supply_shortage_production_matches_source_club_and_spade_oracle",
+          "tests/test_s0_delayed_tricks_evidence.py::test_skip_trick_oracles_reject_counterfactual_mutations",
+          "tests/test_standard_military_delayed_tricks.py::test_supply_shortage_action_space_filters_distance_one_and_places_in_judge_zone",
+          "tests/test_standard_military_delayed_tricks.py::test_supply_shortage_judgment_skips_draw_only_when_not_club",
+          "tests/test_standard_military_delayed_tricks.py::test_multiple_delayed_tricks_judge_in_reverse_placement_order",
+          "tests/test_standard_military_delayed_tricks.py::test_delayed_trick_plan_rejects_invalid_requests_before_any_change",
+          "tests/test_standard_military_delayed_tricks.py::test_run_game_skips_supply_shortage_draw_phase_and_still_enters_play",
+          "tests/test_standard_military_delayed_tricks.py::test_judge_phase_skips_remaining_delayed_trick_removed_during_earlier_judgment",
+          "tests/test_standard_military_delayed_tricks.py::test_delayed_trick_added_during_judge_phase_waits_for_later_turn",
+          "tests/test_s0_delayed_judge_membership_evidence.py::test_production_judge_phase_uses_phase_start_membership_and_skips_removed_member"
+        ],
+        "oracle": "Independent production observation places Supply Shortage through the distance-one play entry, checks physical placement and real judgment for both club (no skip) and spade (skip), compares skip scheduling against the owner's draw phase, verifies exact judgment/resolved identities, judgment-then-card discard and ledger closure, and rejects mutations. Boundary production tests cover distance actions, nullification, reverse order, membership changes, loop skip events and terminal/death stops.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
-            "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
+            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
+            "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_s0_delayed_judge_membership_evidence.py": "44307b3072d27c9a8985c26df12e6082aa465899216507ab941431c9b22d8b9f",
+            "tests/test_s0_delayed_tricks_evidence.py": "1397b4c074ac314c9b176306616d62e48ddda0713cda266fb2d61260abe30cad",
+            "tests/test_standard_military_delayed_tricks.py": "6816213b9bfa7d8ebdab0e25a2c4057d0b05a19b383257690be3c46f8869aaf4"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:not_audited",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "card-rule:雷杀",
@@ -4228,7 +4343,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/standard_military/basic.py": "5ddeb74282790c3c19e0799cf4282d559eb01b9f00c1e4fb6e4da02b752b6f06",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
+            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
             "src/sgs/rules/standard_military/play.py": "c77b4fe7108c22593a988bfd7500f09706d5cb5b46b230adcdbb88bde029ac93",
             "src/sgs/rules/standard_military/tricks.py": "ac2d183432bc8d4daad8a51e40c261002118ce2035ae658410f778ae93ff7b0e"
           },
@@ -8978,7 +9093,7 @@
             "tests/test_rule_post_nullification_revalidation.py::test_delayed_trick_does_not_enter_dead_target_judge_zone",
             "tests/test_standard_military_delayed_tricks.py::test_multiple_delayed_tricks_judge_in_reverse_placement_order",
             "tests/test_standard_military_delayed_tricks.py::test_indulgence_judge_phase_non_heart_skips_play_and_heart_does_not",
-            "tests/test_standard_military_delayed_tricks.py::test_canceled_lightning_moves_to_next_legal_judge_zone_or_discards",
+            "tests/test_standard_military_delayed_tricks.py::test_canceled_play_phase_lightning_discards_without_relocating",
             "tests/test_standard_military_delayed_tricks.py::test_judge_phase_failed_nullification_chain_judges_normally_and_records_chain",
             "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_judgment_stops_card_and_skip_work",
             "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_judgment_reveal_move_stops_before_judgment_event",
@@ -8995,7 +9110,7 @@
             "tests/test_rule_dead_phase_skip.py::test_death_during_delayed_trick_discard_does_not_schedule_skip_or_publish_result",
             "tests/test_rule_dead_phase_skip.py::test_automatic_loop_suppresses_phase_skipped_for_player_who_died_in_judge_phase",
             "tests/test_rule_delayed_placement_death.py::test_target_killed_during_indulgence_placement_reports_unavailable",
-            "tests/test_rule_delayed_placement_death.py::test_destination_killed_during_canceled_lightning_transfer_reports_discard",
+            "tests/test_rule_delayed_placement_death.py::test_nullified_play_phase_lightning_never_relocates_to_next_target",
             "tests/test_rule_delayed_placement_death.py::test_judge_failure_lightning_transfer_destination_death_reports_discard",
             "tests/test_rule_delayed_placement_death.py::test_canceled_judge_lightning_transfer_destination_death_reports_discard"
           ]
@@ -9007,7 +9122,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/judgment.py": "1f71f644328c8ebe9a8a59f486ba599731237e183125e7886db102c02b7deb3d",
-            "src/sgs/rules/standard_military/delayed.py": "f0578d173acefa4571499754a32a19b9d1ae01ac93de7dbc7d3b53fde0b089f0",
+            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0"
           },
           "test_sources": {}
