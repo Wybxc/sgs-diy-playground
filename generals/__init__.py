@@ -13,6 +13,7 @@ from .hua_tuo import HuaTuo
 from .huang_gai import HuangGai
 from .lv_bu import LvBu
 from .sun_quan import SunQuan
+from .sun_shang_xiang import SunShangXiang
 from .xia_hou_dun import XiahouDun
 from .zhang_fei import ZhangFei
 from .zhao_yun import ZhaoYun
@@ -38,6 +39,7 @@ SGS_EXTENSION = ExtensionPackage.from_generals(
         DiaoChan,
         LvBu,
         ZhaoYun,
+        SunShangXiang,
     ),
     cards=DECLARED_CARDS,
 )
@@ -53,6 +55,7 @@ __all__ = [
     "HuangGai",
     "LvBu",
     "SunQuan",
+    "SunShangXiang",
     "XiahouDun",
     "ZhangFei",
     "ZhaoYun",

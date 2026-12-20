@@ -1,3 +1,5 @@
+from sgs.rules.domain.cards import CardColor, CardFace, is_black, is_red
+
 from .content import (
     ContentBundle,
     ContentError,
@@ -51,6 +53,8 @@ __all__ = [
     "ONCE_PER_PHASE_COUNTER",
     "ONCE_PER_TURN_COUNTER",
     "ActiveSpec",
+    "CardColor",
+    "CardFace",
     "CardZone",
     "CompiledGeneral",
     "ContentBundle",
@@ -85,6 +89,8 @@ __all__ = [
     "ViewAsCapability",
     "VirtualCard",
     "active",
+    "is_black",
+    "is_red",
     "modifier",
     "recovery_rule",
     "response_rule",

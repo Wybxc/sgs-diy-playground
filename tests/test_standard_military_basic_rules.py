@@ -21,12 +21,17 @@ from sgs.engine.events import GameEvent, TriggerInvocation, TriggerSource
 from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
-from sgs.engine.state import GameState, PlayerState, SkillGrant, ZoneKind, ZoneRef
+from sgs.engine.state import GameState, PlayerState, SkillGrant, Suit, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     CARD_COMMITTED_EVENT,
+    CardColor,
+    CardFace,
     CardOperation,
     DamageNature,
+    LogicalCard,
     RuleViolation,
+    is_black,
+    is_red,
 )
 from sgs.rules.sdk import ContentRegistry, RuleBook, SkillDef, VirtualCard
 from sgs.rules.standard_military import build_target_deck
@@ -42,7 +47,13 @@ from sgs.rules.standard_military.basic import (
     BasicUseStatus,
     seat_distance,
 )
-from sgs.rules.standard_military.usage import UseCardRequest, plan_card_use, use_card
+from sgs.rules.standard_military.usage import (
+    UseCardRequest,
+    UsePermission,
+    UseWaiver,
+    plan_card_use,
+    use_card,
+)
 from sgs.simulation.runner import build_observation
 from sgs.strategy.sdk.oracle import PolicyDecisionOracle
 from sgs.trace.recorder import MemoryRecorder
@@ -146,12 +157,19 @@ class _TwoMaterialConversionSource:
     """Synthetic conversion source for exercising production card-use paths."""
 
     def __init__(
-        self, materials: tuple[CardId, ...], skill: SkillId, *, name: str, use: str
+        self,
+        materials: tuple[CardId, ...],
+        skill: SkillId,
+        *,
+        name: str,
+        use: str,
+        effective_face: CardFace | None = None,
     ) -> None:
         self.materials = materials
         self.skill = skill
         self.name = name
         self.use = use
+        self.effective_face = effective_face
 
     def collect(
         self, timing: str, event: GameEvent, state: GameState
@@ -172,6 +190,7 @@ class _TwoMaterialConversionSource:
                 use=use,
                 source_skill=self.skill,
                 source_instance=1,
+                effective_face=self.effective_face,
             ),
         )
 
@@ -332,6 +351,227 @@ def test_two_material_converted_slash_plans_purely_and_uses_shared_executor() ->
     assert state.invariant_violations() == []
 
 
+def _converted_pair_runtime(
+    tag: str,
+    colors: tuple[CardColor, CardColor],
+    *,
+    effective_face: CardFace | None = None,
+) -> tuple[GameRuntime, BasicCardRules, MemoryRecorder, SkillId, tuple[CardId, CardId]]:
+    runtime, rules, recorder, _ids = _runtime({1: (), 2: ()})
+    state = runtime.state
+    materials: list[CardId] = []
+    for wanted in colors:
+        card = next(
+            card
+            for card in state.cards.values()
+            if card.id in state.cards_in(ZoneRef(ZoneKind.DECK))
+            and (CardColor.RED if is_red(card) else CardColor.BLACK) is wanted
+        )
+        state.move_cards((card.id,), ZoneRef(ZoneKind.HAND, P1))
+        materials.append(card.id)
+    pair = (materials[0], materials[1])
+    skill = SkillId(f"test.synthetic.multi-material-face.{tag}")
+    state.players[P1].skills.append(SkillGrant(1, skill))
+    rulebook = runtime.triggers
+    assert isinstance(rulebook, RuleBook)
+    rulebook.skills[skill] = SkillDef(skill, "合成多材料牌面")
+    runtime.triggers = _TwoMaterialConversionSource(
+        pair,
+        skill,
+        name=SLASH,
+        use="play",
+        effective_face=effective_face,
+    )
+    renwang = next(card for card in state.cards.values() if card.name == "仁王盾")
+    state.move_cards((renwang.id,), ZoneRef(ZoneKind.EQUIPMENT, P2))
+    enter_play(runtime, 1, 1)
+    return runtime, rules, recorder, skill, pair
+
+
+def _conversion_request(
+    materials: tuple[CardId, CardId], skill: SkillId, reason: str
+) -> UseCardRequest:
+    return UseCardRequest(
+        user=P1,
+        name=SLASH,
+        materials=materials,
+        targets=(P2,),
+        source_skill=skill,
+        source_instance=1,
+        reason=reason,
+    )
+
+
+def test_unresolved_effective_color_fails_closed_before_renwang_commit() -> None:
+    unresolved = CardFace(SLASH, suit_resolved=False, rank_resolved=False, color_resolved=False)
+    runtime, rules, recorder, skill, materials = _converted_pair_runtime(
+        "unresolved", (CardColor.BLACK, CardColor.BLACK), effective_face=unresolved
+    )
+    state = runtime.state
+    request = _conversion_request(materials, skill, "test/unresolved-multi-material-color")
+    before = state.snapshot()
+    records_before = len(recorder.records)
+
+    with pytest.raises(BasicRuleViolation, match="explicit effective color"):
+        drive(runtime, use_card(rules, request))
+
+    assert state.snapshot() == before
+    assert len(recorder.records) == records_before
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+
+
+def test_resolved_attribute_less_face_is_distinct_from_unresolved_color_and_suit() -> None:
+    no_attributes = CardFace(SLASH, None, None)
+    unresolved = CardFace(SLASH, None, None, suit_resolved=False)
+
+    assert no_attributes.color_resolved is True and no_attributes.color is None
+    assert is_red(no_attributes) is False and is_black(no_attributes) is False
+    assert unresolved.color_resolved is False
+    assert is_red(unresolved) is None and is_black(unresolved) is None
+
+
+@pytest.mark.parametrize(
+    ("colors", "expected_color", "expected_status"),
+    [
+        ((CardColor.BLACK, CardColor.BLACK), CardColor.BLACK, BasicUseStatus.INVALIDATED),
+        ((CardColor.RED, CardColor.RED), CardColor.RED, BasicUseStatus.DAMAGED),
+        ((CardColor.RED, CardColor.BLACK), None, BasicUseStatus.DAMAGED),
+    ],
+)
+def test_default_multimaterial_face_derives_only_agreeing_material_color(
+    colors: tuple[CardColor, CardColor],
+    expected_color: CardColor | None,
+    expected_status: BasicUseStatus,
+) -> None:
+    tag = f"{colors[0].value}-{colors[1].value}"
+    runtime, rules, _recorder, skill, materials = _converted_pair_runtime(tag, colors)
+    state = runtime.state
+
+    execution = drive(
+        runtime,
+        use_card(rules, _conversion_request(materials, skill, f"test/multi-material/{tag}")),
+    )
+
+    face = execution.committed.logical.face
+    assert face.color == expected_color and face.color_resolved is True
+    assert face.suit is None and face.suit_resolved is True
+    assert face.rank is None and face.rank_resolved is True
+    assert execution.outcome.status is expected_status
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+
+
+def test_zero_material_logical_face_has_no_color_suit_or_rank() -> None:
+    logical = LogicalCard(SLASH, CardOperation.USE, (), generated_by="synthetic")
+
+    face = logical.face
+
+    assert face == CardFace(SLASH, None, None)
+    assert face.color_resolved is True and face.color is None
+    assert face.suit_resolved is True and face.rank_resolved is True
+    assert is_red(face) is False and is_black(face) is False
+
+
+def test_card_face_rejects_conflicting_or_partially_unresolved_color() -> None:
+    with pytest.raises(ValueError, match="conflicts with its defined suit"):
+        CardFace(SLASH, "spade", 7, color=CardColor.RED)
+    with pytest.raises(ValueError, match="cannot carry a value"):
+        CardFace(SLASH, color=CardColor.BLACK, color_resolved=False)
+
+
+def test_explicit_effective_color_rewrite_drives_renwang_without_suit() -> None:
+    rewritten = CardFace(SLASH, suit=None, rank=None, color=CardColor.BLACK)
+    runtime, rules, _recorder, skill, materials = _converted_pair_runtime(
+        "rewritten-black",
+        (CardColor.RED, CardColor.RED),
+        effective_face=rewritten,
+    )
+    state = runtime.state
+
+    execution = drive(
+        runtime,
+        use_card(rules, _conversion_request(materials, skill, "test/color-rewrite")),
+    )
+
+    assert execution.committed.logical.face == rewritten
+    assert execution.outcome.status is BasicUseStatus.INVALIDATED
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+
+
+def test_synthetic_attribute_less_multimaterial_slash_reaches_renwang_capability() -> None:
+    skill = SkillId("test.synthetic.attribute-less-multi-material-face")
+    runtime, rules, _recorder, ids = _runtime({1: (SLASH, WINE), 2: ()})
+    state = runtime.state
+    materials = tuple(ids[1])
+    face = CardFace(SLASH, None, None)
+    state.players[P1].skills.append(SkillGrant(1, skill))
+    rulebook = runtime.triggers
+    assert isinstance(rulebook, RuleBook)
+    rulebook.skills[skill] = SkillDef(skill, "合成无牌面属性转换")
+    runtime.triggers = _TwoMaterialConversionSource(
+        materials, skill, name=SLASH, use="play", effective_face=face
+    )
+    renwang = next(card for card in state.cards.values() if card.name == "仁王盾")
+    state.move_cards((renwang.id,), ZoneRef(ZoneKind.EQUIPMENT, P2))
+    enter_play(runtime, 1, 1)
+    request = UseCardRequest(
+        user=P1,
+        name=SLASH,
+        materials=materials,
+        targets=(P2,),
+        source_skill=skill,
+        source_instance=1,
+        reason="test/attribute-less-multi-material-face",
+    )
+
+    execution = drive(runtime, use_card(rules, request))
+
+    assert execution.committed.logical.face == face
+    assert execution.outcome.status is BasicUseStatus.DAMAGED
+    assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == materials
+
+
+def test_explicit_multi_material_suit_drives_renwang_invalidation() -> None:
+    skill = SkillId("test.synthetic.explicit-multi-material-suit")
+    runtime, rules, _recorder, ids = _runtime({1: (SLASH, WINE), 2: ()})
+    state = runtime.state
+    first, second = ids[1]
+    first_suit = state.cards[first].suit
+    effective_suit: Suit = "spade" if first_suit in {"heart", "diamond"} else "heart"
+    effective_face = CardFace(SLASH, effective_suit, 8)
+    state.players[P1].skills.append(SkillGrant(1, skill))
+    rulebook = runtime.triggers
+    assert isinstance(rulebook, RuleBook)
+    rulebook.skills[skill] = SkillDef(skill, "显式逻辑花色转换")
+    runtime.triggers = _TwoMaterialConversionSource(
+        (first, second),
+        skill,
+        name=SLASH,
+        use="play",
+        effective_face=effective_face,
+    )
+    renwang = next(card for card in state.cards.values() if card.name == "仁王盾")
+    state.move_cards((renwang.id,), ZoneRef(ZoneKind.EQUIPMENT, P2))
+    enter_play(runtime, 1, 1)
+    request = UseCardRequest(
+        user=P1,
+        name=SLASH,
+        materials=(first, second),
+        targets=(P2,),
+        source_skill=skill,
+        source_instance=1,
+        reason="test/explicit-multi-material-suit",
+    )
+
+    execution = drive(runtime, use_card(rules, request))
+
+    assert execution.committed.logical.face == effective_face
+    if effective_suit in {"spade", "club"}:
+        assert execution.outcome.status is BasicUseStatus.INVALIDATED
+    else:
+        assert execution.outcome.status is BasicUseStatus.DAMAGED
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+
+
 def test_failed_two_material_slash_keeps_commit_cost_and_reports_failure() -> None:
     skill = SkillId("test.synthetic.failed-two-material-slash")
 
@@ -386,6 +626,8 @@ def test_precommitted_two_material_slash_uses_the_same_resolver() -> None:
     runtime.triggers = _TwoMaterialConversionSource((first, second), skill, name=SLASH, use="play")
     enter_play(runtime, 1, 1)
 
+    permission = UsePermission(frozenset((UseWaiver.USE_LIMIT, UseWaiver.WINE)))
+
     async def commit_then_use():
         committed = await rules.context.commit_card(
             P1,
@@ -396,21 +638,40 @@ def test_precommitted_two_material_slash_uses_the_same_resolver() -> None:
             source_instance=1,
             reason="test/precommit-two-material-slash",
         )
-        request = UseCardRequest.for_committed(
+        ordinary = UseCardRequest.for_committed(
             committed,
             user=P1,
             targets=(P2,),
             reason="test/resolve-precommitted-two-material-slash",
         )
-        return await use_card(rules, request)
+        with pytest.raises(BasicRuleViolation, match="unsettled rule costs"):
+            await use_card(rules, ordinary)
+        assert _mark_value(state.marks, P1, "slash_used") == 0
+        request = UseCardRequest.for_committed(
+            committed,
+            user=P1,
+            targets=(P2,),
+            reason="test/resolve-precommitted-two-material-slash-with-waiver",
+            permission=permission,
+        )
+        return await use_card(rules, request), request
 
-    execution = drive(runtime, commit_then_use())
+    execution, request = drive(runtime, commit_then_use())
 
     assert execution.committed.logical.materials == (first, second)
     assert execution.outcome.status is BasicUseStatus.DAMAGED
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == (first, second)
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert _mark_value(state.marks, P1, "slash_used") == 0
     assert state.invariant_violations() == []
+    before = state.snapshot()
+    records_before = len(_events(_recorder))
+
+    with pytest.raises(BasicRuleViolation, match="already has a CardUse"):
+        drive(runtime, use_card(rules, request))
+
+    assert state.snapshot() == before
+    assert len(_events(_recorder)) == records_before
 
 
 def test_two_material_converted_slash_opens_one_effect_per_target() -> None:

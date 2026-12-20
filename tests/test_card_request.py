@@ -15,6 +15,7 @@ from sgs.engine.errors import DecisionRejectedError
 from sgs.engine.state import Card, ZoneKind, ZoneRef
 from sgs.rules.authoring import BoundPlayer
 from sgs.rules.domain import (
+    CardFace,
     CardOperation,
     CardRequest,
     LogicalCard,
@@ -378,7 +379,14 @@ def test_request_card_offers_real_wusheng_converted_play_and_commits_with_attrib
     other = next(player for player in observation.players if player.id == P2)
     assert other.hand is None
     assert result is not None
-    assert result.logical == LogicalCard("杀", CardOperation.PLAY, (CardId(1),), WUSHENG, instance)
+    assert result.logical == LogicalCard(
+        "杀",
+        CardOperation.PLAY,
+        (CardId(1),),
+        WUSHENG,
+        instance,
+        effective_face=CardFace("杀", state.cards[CardId(1)].suit, state.cards[CardId(1)].rank),
+    )
     assert result.logical.virtual
     assert state.hand(P1) == (CardId(2), CardId(3), CardId(4))
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (CardId(1),)
@@ -448,7 +456,14 @@ def test_request_card_operation_selects_wusheng_use_or_respond_offer() -> None:
         ),
     )
     assert played is not None
-    assert played.logical == LogicalCard("杀", CardOperation.PLAY, (CardId(1),), WUSHENG, instance)
+    assert played.logical == LogicalCard(
+        "杀",
+        CardOperation.PLAY,
+        (CardId(1),),
+        WUSHENG,
+        instance,
+        effective_face=CardFace("杀", state.cards[CardId(1)].suit, state.cards[CardId(1)].rank),
+    )
 
     enter_play(runtime, 1, 1)
     used = drive(
@@ -466,7 +481,14 @@ def test_request_card_operation_selects_wusheng_use_or_respond_offer() -> None:
         ),
     )
     assert used is not None
-    assert used.logical == LogicalCard("杀", CardOperation.USE, (CardId(2),), WUSHENG, instance)
+    assert used.logical == LogicalCard(
+        "杀",
+        CardOperation.USE,
+        (CardId(2),),
+        WUSHENG,
+        instance,
+        effective_face=CardFace("杀", state.cards[CardId(2)].suit, state.cards[CardId(2)].rank),
+    )
     assert state.hand(P1) == ()
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (CardId(1), CardId(2))
 
@@ -522,7 +544,12 @@ def test_request_card_multi_material_converted_offer_uses_equipment_and_commits_
     ]
     assert result is not None
     assert result.logical == LogicalCard(
-        "桃", CardOperation.USE, (CardId(1), CardId(2)), FORGE_RESPONSE, instance
+        "桃",
+        CardOperation.USE,
+        (CardId(1), CardId(2)),
+        FORGE_RESPONSE,
+        instance,
+        effective_face=CardFace("桃", None, None),
     )
     assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == ()
     assert state.hand(P1) == (CardId(3),)

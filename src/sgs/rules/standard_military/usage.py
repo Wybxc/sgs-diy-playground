@@ -350,6 +350,11 @@ async def use_card(
             tuple(settlement.effects),
             outcome,
         )
+    if plan.on_commit is not None:
+        raise rules.violation(
+            "precommitted card use has unsettled rule costs; commit through use_card "
+            "or grant an explicit rule-side waiver"
+        )
     with open_committed_use(
         rules.context,
         request.committed,

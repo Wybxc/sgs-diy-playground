@@ -40,9 +40,10 @@ from sgs.rules.domain import (
     RuleContext,
     RuleEffect,
     RuleEffectUntil,
+    RuleViolation,
     open_virtual_use,
 )
-from sgs.rules.domain.cards import is_red
+from sgs.rules.domain.cards import CardFace, is_black, is_red
 from sgs.rules.domain.damage import DamageNature
 
 from .armor import BaguaJudgment, equipped_bagua_card, equipped_production_armor
@@ -82,7 +83,12 @@ class EquipmentCapability:
     category: ClassVar[CapabilityCategory] = CapabilityCategory.ARMOR
 
     def invalidates_slash(
-        self, state: GameState, owner: PlayerId, card: Card, *, nature: DamageNature | None
+        self,
+        state: GameState,
+        owner: PlayerId,
+        card: Card | CardFace,
+        *,
+        nature: DamageNature | None,
     ) -> bool:
         del state, owner, card, nature
         return False
@@ -226,10 +232,18 @@ class RenwangShieldCapability(EquipmentCapability):
     """仁王盾 invalidates black physical Slash responses."""
 
     def invalidates_slash(
-        self, state: GameState, owner: PlayerId, card: Card, *, nature: DamageNature | None
+        self,
+        state: GameState,
+        owner: PlayerId,
+        card: Card | CardFace,
+        *,
+        nature: DamageNature | None,
     ) -> bool:
         del state, owner, nature
-        return not is_red(card)
+        black = is_black(card)
+        if black is None:
+            raise RuleViolation("logical Slash color is unresolved for 仁王盾")
+        return black
 
 
 @dataclass(frozen=True, slots=True)
@@ -237,7 +251,12 @@ class VineArmorCapability(EquipmentCapability):
     """藤甲 invalidates normal Slash/area tricks and amplifies incoming fire."""
 
     def invalidates_slash(
-        self, state: GameState, owner: PlayerId, card: Card, *, nature: DamageNature | None
+        self,
+        state: GameState,
+        owner: PlayerId,
+        card: Card | CardFace,
+        *,
+        nature: DamageNature | None,
     ) -> bool:
         del state, owner
         if card.name != "杀":
@@ -328,7 +347,7 @@ def _enabled_equipment_capabilities(
 def resolve_slash_invalidation(
     ctx: RuleContext,
     owner: PlayerId,
-    card: Card,
+    card: Card | CardFace,
     *,
     nature: DamageNature | None = None,
 ) -> str | None:

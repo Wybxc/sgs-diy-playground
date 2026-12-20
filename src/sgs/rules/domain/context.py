@@ -101,6 +101,11 @@ class RuleContext:
     def player_name(self, player: PlayerId) -> str:
         return self._engine.state.players[player].name
 
+    def gender(self, player: PlayerId) -> str | None:
+        """Return one seated player's optional ``male``/``female`` metadata."""
+
+        return self._engine.state.players[player].gender
+
     def player_ids(self) -> tuple[PlayerId, ...]:
         """Return every seated player id in ascending seat order."""
 

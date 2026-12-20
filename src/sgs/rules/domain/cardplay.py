@@ -21,9 +21,10 @@ from typing import TYPE_CHECKING, Any
 
 from sgs.contracts.action import ActionView
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, EventId, PlayerId, SkillId
-from sgs.engine.state import CardMove, SkillGrant, ZoneKind, ZoneRef
+from sgs.engine.state import CardMove, ZoneKind, ZoneRef
 
 from .actions import Action
+from .cards import CardColor, CardFace
 from .errors import RuleViolation
 from .responsequery import ResponsePurpose
 
@@ -184,6 +185,11 @@ class LogicalCard:
     and an effective name equal to that physical card's printed name. A
     converted commitment comes from one existing skill grant's view-as offer;
     its materials can be physical cards in the owner's hand or equipment zone.
+    ``effective_face`` records the converted card's rule-defined face. When it
+    is absent, one material supplies suit/rank; multiple materials are red or
+    black only when all materials share that colour and have no suit/rank;
+    zero material has no colour, suit or rank. Material identities remain the
+    payment and movement facts.
     A generated virtual card (for example 八卦阵's red-judgment virtual 闪)
     carries ``generated_by`` and no materials; it is a ``CardUse`` identity
     without a ``CommitCard`` commitment. The value contains no mutable game
@@ -196,10 +202,25 @@ class LogicalCard:
     source_skill: SkillId | None = None
     source_instance: int | None = None
     generated_by: str | None = None
+    effective_face: CardFace | None = None
+
+    def __post_init__(self) -> None:
+        if self.effective_face is not None and self.effective_face.name != self.name:
+            raise ValueError("logical card face name must match the logical card name")
 
     @property
     def virtual(self) -> bool:
         return self.source_skill is not None or self.generated_by is not None
+
+    @property
+    def face(self) -> CardFace:
+        """Return this logical face, preserving unresolved attributes explicitly."""
+
+        if self.effective_face is not None:
+            return self.effective_face
+        if not self.materials:
+            return CardFace(self.name, suit=None, rank=None)
+        return CardFace(self.name, suit_resolved=False, rank_resolved=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -229,7 +250,7 @@ class CommittedCard:
     )
 
 
-def _validate_material_owner(ctx: RuleContext, action: CommitCard) -> SkillGrant | None:
+def _validate_material_owner(ctx: RuleContext, action: CommitCard) -> Any | None:
     engine = ctx._engine
     state = engine.state
     actor = state.players.get(action.player)
@@ -294,21 +315,30 @@ def _validate_material_owner(ctx: RuleContext, action: CommitCard) -> SkillGrant
         provider_argument,
         view_as=action._view_as_context,
     )
-    accepted = any(
-        getattr(candidate, "name", None) == action.name
-        and getattr(candidate, "materials", None) == action.materials
-        and getattr(candidate, "use", None) == provider_argument
-        and getattr(candidate, "source_skill", None) == action.source_skill
-        and getattr(candidate, "source_instance", None) == action.source_instance
-        for candidate in offered
+    accepted = next(
+        (
+            candidate
+            for candidate in offered
+            if getattr(candidate, "name", None) == action.name
+            and getattr(candidate, "materials", None) == action.materials
+            and getattr(candidate, "use", None) == provider_argument
+            and getattr(candidate, "source_skill", None) == action.source_skill
+            and getattr(candidate, "source_instance", None) == action.source_instance
+        ),
+        None,
     )
-    if not accepted:
+    if accepted is None:
         msg = (
             f"converted card {action.name!r} from materials {action.materials!r} "
             f"is not currently offered by {action.source_skill}"
         )
         raise RuleViolation(msg)
-    return grant
+    effective_face = getattr(accepted, "effective_face", None)
+    if effective_face is not None and (
+        not isinstance(effective_face, CardFace) or effective_face.name != action.name
+    ):
+        raise RuleViolation("converted card offer has an invalid effective face")
+    return accepted
 
 
 @dataclass(frozen=True, slots=True)
@@ -386,8 +416,42 @@ class CommitCard(Action["CommittedCard"]):
             msg = "CommitCard view-as context must be a ViewAsContext or None"
             raise ValueError(msg)
 
+    def preview(self, ctx: RuleContext) -> LogicalCard:
+        """Purely revalidate and return the logical face this offer currently means."""
+
+        offer = _validate_material_owner(ctx, self)
+        offered_face = None if offer is None else getattr(offer, "effective_face", None)
+        state = ctx._engine.state
+        effective_face = offered_face
+        if effective_face is None:
+            materials = tuple(state.cards[card] for card in self.materials)
+            if len(materials) == 1:
+                material = materials[0]
+                effective_face = CardFace(self.name, material.suit, material.rank)
+            elif len(materials) > 1:
+                colors = {
+                    CardColor.RED if material.suit in {"heart", "diamond"} else CardColor.BLACK
+                    for material in materials
+                }
+                effective_face = CardFace(
+                    self.name,
+                    suit=None,
+                    rank=None,
+                    color=next(iter(colors)) if len(colors) == 1 else None,
+                )
+            else:
+                effective_face = CardFace(self.name, suit=None, rank=None)
+        return LogicalCard(
+            name=self.name,
+            operation=self.operation,
+            materials=self.materials,
+            source_skill=self.source_skill,
+            source_instance=self.source_instance,
+            effective_face=effective_face,
+        )
+
     def _is_available(self, ctx: RuleContext) -> None:
-        _validate_material_owner(ctx, self)
+        self.preview(ctx)
 
     def describe(self, ctx: RuleContext | None = None) -> ActionView:
         del ctx
@@ -410,14 +474,7 @@ class CommitCard(Action["CommittedCard"]):
         )
 
     async def _execute(self, ctx: RuleContext) -> CommittedCard:
-        _validate_material_owner(ctx, self)
-        logical = LogicalCard(
-            name=self.name,
-            operation=self.operation,
-            materials=self.materials,
-            source_skill=self.source_skill,
-            source_instance=self.source_instance,
-        )
+        logical = self.preview(ctx)
         engine = ctx._engine
         destination = ZoneRef(ZoneKind.PROCESSING)
         moves = engine.apply_card_move(

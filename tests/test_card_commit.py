@@ -20,6 +20,7 @@ from sgs.engine.state import Card, ZoneKind, ZoneRef
 from sgs.rules.authoring import BoundPlayer
 from sgs.rules.domain import (
     CARD_COMMITTED_EVENT,
+    CardFace,
     CardOperation,
     CommitCard,
     LogicalCard,
@@ -176,7 +177,12 @@ def test_physical_commit_is_lazy_atomic_moves_only_declared_material_and_records
 
     committed = drive(runtime, action)
 
-    assert committed.logical == LogicalCard("杀", CardOperation.USE, (CardId(1),))
+    assert committed.logical == LogicalCard(
+        "杀",
+        CardOperation.USE,
+        (CardId(1),),
+        effective_face=CardFace("杀", state.cards[CardId(1)].suit, state.cards[CardId(1)].rank),
+    )
     assert not committed.logical.virtual
     assert [(move.card, move.from_zone, move.to_zone) for move in committed.moves] == [
         (CardId(1), ZoneRef(ZoneKind.HAND, P1), ZoneRef(ZoneKind.PROCESSING))
@@ -294,7 +300,12 @@ def test_commit_point_hook_runs_after_move_and_before_events_and_failed_commit_s
         on_commit=hook,
     )
     committed = drive(runtime, action)
-    assert committed.logical == LogicalCard("杀", CardOperation.USE, (CardId(1),))
+    assert committed.logical == LogicalCard(
+        "杀",
+        CardOperation.USE,
+        (CardId(1),),
+        effective_face=CardFace("杀", state.cards[CardId(1)].suit, state.cards[CardId(1)].rank),
+    )
     # The hook sees the material already moved, while no trigger window has
     # been dispatched yet.
     assert seen == [((CardId(2),), (CardId(1),), 0)]
@@ -417,7 +428,14 @@ def test_real_guan_yu_provider_commits_use_and_play_with_exact_attribution_and_s
 
     used = drive(runtime, use_action)
 
-    assert used.logical == LogicalCard("杀", CardOperation.USE, (CardId(1),), WUSHENG, instance)
+    assert used.logical == LogicalCard(
+        "杀",
+        CardOperation.USE,
+        (CardId(1),),
+        WUSHENG,
+        instance,
+        effective_face=CardFace("杀", state.cards[CardId(1)].suit, state.cards[CardId(1)].rank),
+    )
     assert used.logical.virtual
     assert state.hand(P1) == (CardId(2), CardId(3), CardId(4), CardId(5))
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (CardId(1),)
@@ -483,7 +501,14 @@ def test_real_guan_yu_provider_commits_use_and_play_with_exact_attribution_and_s
     assert play_action.available() is True
     played = drive(runtime, play_action)
 
-    assert played.logical == LogicalCard("杀", CardOperation.PLAY, (CardId(2),), WUSHENG, instance)
+    assert played.logical == LogicalCard(
+        "杀",
+        CardOperation.PLAY,
+        (CardId(2),),
+        WUSHENG,
+        instance,
+        effective_face=CardFace("杀", state.cards[CardId(2)].suit, state.cards[CardId(2)].rank),
+    )
     assert state.hand(P1) == (CardId(3), CardId(4), CardId(5))
     assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == (CardId(1), CardId(2))
     assert state.cards_in(ZoneRef(ZoneKind.DISCARD)) == ()
@@ -640,7 +665,12 @@ def test_multi_material_conversion_can_atomically_consume_equipment_and_hand() -
     result = drive(runtime, action)
 
     assert result.logical == LogicalCard(
-        "杀", CardOperation.USE, (CardId(3), CardId(1)), FORGE_SKILL, instance
+        "杀",
+        CardOperation.USE,
+        (CardId(3), CardId(1)),
+        FORGE_SKILL,
+        instance,
+        effective_face=CardFace("杀", None, None),
     )
     assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == ()
     assert state.hand(P1) == (CardId(2),)

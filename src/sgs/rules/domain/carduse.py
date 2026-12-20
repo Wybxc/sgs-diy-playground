@@ -622,14 +622,7 @@ async def settle_card_use(
         reason=reason if commit_reason is None else commit_reason,
         _view_as_context=view_as_context,
     )
-    action._is_available(ctx)
-    logical = LogicalCard(
-        name=name,
-        operation=operation,
-        materials=materials,
-        source_skill=source_skill,
-        source_instance=source_instance,
-    )
+    logical = action.preview(ctx)
     ledger = ctx._card_uses_ledger()
     with ctx._resolution_ledger().frame("card_use") as frame:
         use = ledger.open_use(logical, player, targets=targets, resolution=frame.id)
@@ -644,10 +637,10 @@ async def settle_card_use(
             on_commit=on_commit,
             view_as_context=view_as_context,
         )
+        ledger.bind_commit(committed, use)
         if committed.logical != logical:
             msg = "card commitment produced a different logical card"
             raise ValueError(msg)
-        ledger.bind_commit(committed, use)
         yield CardUseSettlement(ctx, committed, use)
 
 

@@ -84,9 +84,10 @@ from itertools import combinations
 
 from sgs.contracts.choice import ChoiceOption, Options
 from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId
-from sgs.engine.state import Card, GameState, ZoneKind, ZoneRef
+from sgs.engine.state import GameState, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     CardEffect,
+    CardFace,
     CardOperation,
     CardRequest,
     CardUse,
@@ -128,6 +129,7 @@ SLASH_FACES = frozenset((SLASH, FIRE_SLASH, THUNDER_SLASH))
 USAGE_NAMESPACE = "standard_military.basic.rules"
 SLASH_LIMIT = 1
 WINE_LIMIT = 1
+RENWANG_SHIELD = "仁王盾"
 
 _SLASH_NATURE = {
     SLASH: DamageNature.NORMAL,
@@ -286,7 +288,7 @@ async def _resolve_qinglong_blade_follow_up(
     user: PlayerId,
     target: PlayerId,
     weapon: EquippedWeapon | None,
-    source_card: CardId,
+    source_card: CardId | None,
     source_use: CardUseId,
     source_effect: CardEffectId,
 ) -> BasicUseOutcome | None:
@@ -420,8 +422,6 @@ async def _resolve_slash_effect(
     effect: CardEffect,
     *,
     target: PlayerId,
-    primary_material: CardId,
-    converted: bool,
     face: str,
     weapon: EquippedWeapon | None,
     wine_bonus: int,
@@ -433,11 +433,10 @@ async def _resolve_slash_effect(
     """Resolve one already-opened target effect of a Slash use."""
 
     user = request.user
-    material_card = state.cards[primary_material]
-    effective_card = (
-        Card(primary_material, face, material_card.suit, material_card.rank)
-        if converted
-        else material_card
+    logical = settlement.committed.logical
+    effective_card = logical.face
+    causal_source_card = (
+        logical.materials[0] if not logical.virtual and len(logical.materials) == 1 else None
     )
     cixiong: CixiongSwordsEffect | None = None
     cixiong = await _resolve_cixiong_swords(rules, user=user, target=target, weapon=weapon)
@@ -484,7 +483,7 @@ async def _resolve_slash_effect(
                 options_prompt="请选择要打出的【闪】",
                 reason="standard_military.basic/evade",
                 commit_reason="standard_military.basic/play-Evade",
-                source_card=primary_material,
+                source_card=causal_source_card,
                 source_use=settlement.use.id,
                 source_effect=effect.id,
             )
@@ -527,7 +526,7 @@ async def _resolve_slash_effect(
                 target,
                 amount + weapon_bonus,
                 nature=nature,
-                card=None if converted else primary_material,
+                card=causal_source_card,
                 source_effect=effect.id,
             )
             discarded_mount = await rules._resolve_qilin_bow_mount_discard(
@@ -565,7 +564,7 @@ async def _resolve_slash_effect(
                 user=user,
                 target=target,
                 weapon=weapon,
-                source_card=primary_material,
+                source_card=causal_source_card,
                 source_use=settlement.use.id,
                 source_effect=effect.id,
             )
@@ -638,7 +637,7 @@ async def _resolve_slash_effect(
                 target,
                 amount + weapon_bonus,
                 nature=nature,
-                card=None if converted else primary_material,
+                card=causal_source_card,
                 source_effect=effect.id,
             )
             discarded_mount = await rules._resolve_qilin_bow_mount_discard(
@@ -676,8 +675,6 @@ async def _settle_slash_target(
     *,
     target: PlayerId,
     order: int = 0,
-    primary_material: CardId,
-    converted: bool,
     face: str,
     wine_bonus: int,
     amount: int,
@@ -711,8 +708,6 @@ async def _settle_slash_target(
                 settlement,
                 effect,
                 target=target,
-                primary_material=primary_material,
-                converted=converted,
                 face=face,
                 weapon=weapon,
                 wine_bonus=wine_bonus,
@@ -739,7 +734,6 @@ class SlashUsePlan:
     face: str
     target: PlayerId
     materials: tuple[CardId, ...]
-    converted: bool
     wine_bonus: int
     charge_commit: Callable[[], None] | None
 
@@ -759,8 +753,6 @@ class SlashUsePlan:
             self.request,
             settlement,
             target=self.target,
-            primary_material=materials[0],
-            converted=self.converted,
             face=self.face,
             wine_bonus=self.wine_bonus,
             amount=1 + self.wine_bonus,
@@ -807,7 +799,6 @@ class MultiTargetSlashUsePlan:
     face: str
     targets: tuple[PlayerId, ...]
     materials: tuple[CardId, ...]
-    converted: bool
     wine_bonus: int
     charge_commit: Callable[[], None] | None
 
@@ -836,8 +827,6 @@ class MultiTargetSlashUsePlan:
                 settlement,
                 target=target,
                 order=order,
-                primary_material=materials[0],
-                converted=self.converted,
                 face=self.face,
                 wine_bonus=self.wine_bonus,
                 amount=1 + self.wine_bonus,
@@ -1000,12 +989,12 @@ class SlashCardRule:
                         reason=request.reason,
                         _view_as_context=request.view_as_context,
                     )
-                    available = commit.available(rules.context)
-                except ValueError as error:
+                    if not commit.available(rules.context):
+                        msg = "converted card is not a currently offered view-as use"
+                        raise rules.violation(msg)
+                    logical_face = commit.preview(rules.context).face
+                except (RuleViolation, ValueError) as error:
                     raise rules.violation(str(error)) from None
-                if not available:
-                    msg = "converted card is not a currently offered view-as use"
-                    raise rules.violation(msg)
                 materials = request.materials
             else:
                 if len(request.materials) != 1:
@@ -1029,6 +1018,11 @@ class SlashCardRule:
                         actual = state.cards[card].name
                         msg = f"this use does not accept the physical card face {actual!r}"
                         raise rules.violation(msg)
+                logical_face = CardFace(
+                    request.name,
+                    state.cards[card].suit,
+                    state.cards[card].rank,
+                )
                 materials = request.materials
             face = request.name
         else:
@@ -1048,6 +1042,7 @@ class SlashCardRule:
             if not converted and len(request.materials) != 1:
                 msg = "Slash use needs exactly one physical material"
                 raise rules.violation(msg)
+            logical_face = request.committed.logical.face
             materials = request.materials
             face = request.name
         if not request.targets:
@@ -1056,6 +1051,15 @@ class SlashCardRule:
         if len(set(request.targets)) != len(request.targets):
             msg = "Slash targets must be distinct"
             raise rules.violation(msg)
+        if logical_face.color_resolved is False:
+            for target in request.targets:
+                has_renwang = any(
+                    state.cards[card].name == RENWANG_SHIELD
+                    for card in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target))
+                )
+                if has_renwang:
+                    msg = "Slash needs an explicit effective color when the target has 仁王盾"
+                    raise rules.violation(msg)
         weapon = equipped_production_weapon(state, user)
         extra_targets = 0
         if request.committed is None:
@@ -1129,7 +1133,6 @@ class SlashCardRule:
                 face=face,
                 targets=request.targets,
                 materials=materials,
-                converted=converted,
                 wine_bonus=wine_bonus,
                 charge_commit=charge,
             )
@@ -1139,7 +1142,6 @@ class SlashCardRule:
             face=face,
             target=request.targets[0],
             materials=materials,
-            converted=converted,
             wine_bonus=wine_bonus,
             charge_commit=charge,
         )

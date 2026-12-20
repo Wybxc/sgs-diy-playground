@@ -37,7 +37,7 @@ from .cardrequest import (
     request_card,
     request_response,
 )
-from .cards import RED_SUITS, SUIT_SYMBOLS, Suit, describe, is_red
+from .cards import RED_SUITS, SUIT_SYMBOLS, CardColor, CardFace, Suit, describe, is_black, is_red
 from .carduse import (
     CardEffect,
     CardEffectStatus,
@@ -145,8 +145,10 @@ __all__ = [
     "BoundAction",
     "BoundPlayer",
     "CapabilityCategory",
+    "CardColor",
     "CardEffect",
     "CardEffectStatus",
+    "CardFace",
     "CardOperation",
     "CardRequest",
     "CardResponseOffer",
@@ -228,6 +230,7 @@ __all__ = [
     "ViewAsOrigin",
     "describe",
     "evaluate_response_rules",
+    "is_black",
     "is_red",
     "open_committed_use",
     "open_virtual_use",

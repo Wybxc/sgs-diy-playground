@@ -190,6 +190,13 @@ class BoundPlayer:
         return self._context.has_skill(self.id, SkillId(skill))
 
     @property
+    def gender(self) -> str | None:
+        """Read-only ``male``/``female`` metadata for this role, if known."""
+
+        self._context._ensure_open()
+        return self._context.gender(self.id)
+
+    @property
     def hand(self) -> tuple[CardId, ...]:
         """Trusted rule-author view; do not forward private IDs to policies."""
 

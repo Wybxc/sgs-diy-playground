@@ -48,7 +48,7 @@ P2 = PlayerId(2)
 def test_general_classes_depend_only_on_domain_sdk_and_public_contracts() -> None:
     allowed = ("sgs.rules.sdk", "sgs.rules.domain", "sgs.contracts")
     paths = sorted((ROOT / "generals").glob("*.py"))
-    assert len(paths) == 12
+    assert len(paths) == 13
     for path in paths:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
@@ -80,7 +80,7 @@ def test_read_only_skill_binding_exposes_reads_but_no_actions_or_decisions() -> 
     assert not actor.is_play_phase() and not actor.is_current_player()
     enter_play(runtime, 1)
     assert actor.is_play_phase() and actor.is_current_player()
-    assert actor.alive and actor.counter("probe") == 0
+    assert actor.alive and actor.gender == "male" and actor.counter("probe") == 0
     assert [member.id for member in actor.players] == [P1, P2]
     assert [member.alive for member in actor.players] == [True, True]
     assert actor.hand == (CardId(1), CardId(2)) and actor.equipment == ()

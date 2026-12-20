@@ -427,6 +427,11 @@ class ReadOnlySkillContext:
         self._ensure_open()
         return str(self._state.players[player].name)
 
+    def gender(self, player: PlayerId) -> str | None:
+        self._ensure_open()
+        value = self._state.players[player].gender
+        return None if value is None else str(value)
+
     def player_ids(self) -> tuple[PlayerId, ...]:
         self._ensure_open()
         return tuple(
