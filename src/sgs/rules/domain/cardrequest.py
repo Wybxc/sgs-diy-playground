@@ -751,6 +751,65 @@ async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard 
         request = replace(request, allow_assistance=False)
 
 
+async def request_response_assistance(
+    ctx: RuleContext, request: CardRequest
+) -> CommittedCard | None:
+    """Offers only response-assistance skills at the higher rule category.
+
+    A player may decline a skill-category offer and continue to lower
+    categories (equipment, then cards). If one assistance plan fails to find a
+    provider, remaining same-category plans are offered; once the skill
+    category is exhausted or declined, the caller must disable assistance
+    before offering lower categories. This prevents an equipment/card choice
+    from reopening a higher-category skill later in the same response.
+    """
+
+    if not request.allow_assistance or settlement_is_closed(ctx._engine):
+        return None
+    state = ctx._engine.state
+    owner = state.players.get(request.player)
+    if owner is None or not owner.alive:
+        return None
+    tried: set[tuple[SkillId, int, int]] = set()
+    while True:
+        if settlement_is_closed(ctx._engine):
+            return None
+        plans = tuple(
+            plan
+            for plan in _assistance_plans(ctx, request)
+            if (plan.skill, plan.instance, plan.spec_index) not in tried
+        )
+        if not plans:
+            return None
+        options = tuple(
+            ChoiceOption(
+                _assist_label(plan),
+                plan,
+                action=_assist_view(request, plan),
+            )
+            for plan in plans
+        )
+        chosen: _AssistPlan | None = await ctx.choose(
+            request.player,
+            Optional(
+                request.prompt,
+                Options(request.options_prompt, options),
+            ),
+            reason=request.reason,
+        )
+        if chosen is None:
+            return None
+        if not isinstance(chosen, _AssistPlan) or chosen not in plans:
+            msg = "card response selected an offer that is no longer available"
+            raise RuleViolation(msg)
+        committed = await _request_assisted_card(ctx, request, chosen)
+        if committed is not None:
+            return committed
+        if settlement_is_closed(ctx._engine):
+            return None
+        tried.add((chosen.skill, chosen.instance, chosen.spec_index))
+
+
 class ResponseStatus(StrEnum):
     """Outcome kind of one response offer or the full response pipeline."""
 
@@ -849,4 +908,5 @@ __all__ = [
     "ResponseStatus",
     "request_card",
     "request_response",
+    "request_response_assistance",
 ]

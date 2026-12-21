@@ -5835,16 +5835,17 @@
     "timing:trigger-order": {
       "baseline": {
         "status": "ambiguous",
-        "locator": "bahamut-2018.3-16 sn=112 第二章（同时机多角色从当前回合角色起逆时针、离场锚点移到下家；角色内类别优先级与版本注记）",
+        "locator": "bahamut-2018.3-16 sn=112 第二章（同时机多角色从当前回合角色起逆时针、离场锚点移到下家；角色内类别优先级 武將技能＞裝備技能＞使用牌＞流程操作、曹操護駕/八卦陣/閃例证与线上无懈询问注记）",
         "conditions": [
           "Eligible living actors receive opportunities from the current-turn player's seat around the table; a departed current player shifts the anchor to the next living seat.",
-          "A departed actor receives no new trigger opportunity; each eligible living actor gets one opportunity per declared trigger identity."
+          "A departed actor receives no new trigger opportunity; each eligible living actor gets one opportunity per declared trigger identity.",
+          "Within one character's timing the official category order is 武将技能/效果 > 装备技能/效果 > 使用牌/牌效果/操作 > 流程要求操作; reaching/choosing a lower category does not reopen a higher one, while a higher-category assistance/effect that succeeds short-circuits lower categories and a failed/declined one continues to the next category. A locked tag never grants priority."
         ],
         "exceptions": [
-          "Mandatory versus optional and official within-character skill/equipment/card category order need explicit adjudication."
+          "Same-category simultaneous choice among multiple authored capabilities and the explicitly online-only 无懈可击 query-order footnote still require adjudication; mandatory versus optional ordering must follow the chosen capability declarations rather than the LOCKED tag."
         ],
         "notes": [
-          "The general actor-order principle is clear, but the complete official category priority and online nullification caveat are not frozen."
+          "The actor-order and category examples are clear, but the complete same-category selection contract and online nullification caveat are not frozen. The Evade example (护驾 > 八卦阵 > 闪) has production evidence and a corrected deviation; trigger-order remains blocked_source until the remaining ambiguities are settled."
         ]
       },
       "spec_complete": false,
@@ -5853,10 +5854,13 @@
         "paths": [
           "sgs.rules.sdk.registry:RuleBook.collect",
           "sgs.engine.runtime:GameRuntime._next_unexecuted_invocation",
-          "sgs.rules.domain.responsequery:evaluate_response_rules"
+          "sgs.rules.domain.responsequery:evaluate_response_rules",
+          "sgs.rules.domain.cardrequest:request_response_assistance",
+          "sgs.rules.standard_military.play:ClosedPlayRules._request_evade"
         ],
         "remaining": [
-          "Adjudicate and implement official within-character category/mandatory ordering and online nullification exception boundaries; then verify the entire obligation."
+          "Adjudicate and implement same-category simultaneous player choice among multiple authored trigger capabilities and the online-only nullification query-order exception; then verify the full obligation.",
+          "The corrected Evade category order (skill assistance > armor > card; lower category never reopens higher) is covered by tests/test_s0_trigger_category_evidence.py and review.trigger-category-order, but is not a formal freeze of the whole obligation."
         ]
       },
       "full_duty_tests": [],

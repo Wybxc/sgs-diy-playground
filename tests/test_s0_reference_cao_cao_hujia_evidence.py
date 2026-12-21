@@ -402,7 +402,7 @@ EXPECTED: dict[str, HujiaObservation] = {
     "own_card_kept": HujiaObservation(
         "own_card_kept",
         (
-            (1, EVADE_REASON, ("commit_card", "assist_response")),
+            (1, EVADE_REASON, ("assist_response",)),
             (3, ASSIST_REASON, ("commit_card",)),
         ),
         True,
@@ -420,7 +420,7 @@ EXPECTED: dict[str, HujiaObservation] = {
     "fallback_to_own": HujiaObservation(
         "fallback_to_own",
         (
-            (1, EVADE_REASON, ("commit_card", "assist_response")),
+            (1, EVADE_REASON, ("assist_response",)),
             (1, EVADE_REASON, ("commit_card",)),
         ),
         True,

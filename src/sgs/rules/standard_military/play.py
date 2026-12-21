@@ -55,6 +55,7 @@ from sgs.rules.domain import (
     describe,
     public_actor,
     request_response,
+    request_response_assistance,
     rule_effect_ledger,
 )
 from sgs.rules.domain.cardoptions import select_card_option, select_hidden_card_option
@@ -1351,14 +1352,16 @@ class ClosedPlayRules:
         source_use: CardUseId | None = None,
         source_effect: CardEffectId | None = None,
     ) -> EvadeResponse:
-        """Ask one player for an Evade, offering enabled 八卦阵 first.
+        """Ask one player for an Evade in the official within-actor categories.
 
-        The player's equipped armor capabilities are queried through the shared
-        capability-validity ledger. When an enabled 八卦阵 exists and the draw
-        pile is non-empty, an explicit confirmation is asked first; red yields
-        a virtual Evade, black continues to the ordinary request. Declining,
-        not equipping 八卦阵, an empty draw pile, or another active rule effect
-        disabling armor also continues directly to the ordinary request.
+        The historical priority at one timing is martial skill/effect >
+        equipment skill/effect > card use/effect > flow operation. This path
+        therefore offers response-assistance skills (for example 护驾) before
+        enabled armor capabilities (八卦阵), and only after those fail or are
+        declined offers the player's own physical/converted Evades. Once a
+        lower category has been reached, the higher assistance category is not
+        reopened; a red armor judgment resolves immediately, while a black
+        judgment continues only to the lower card category.
         """
 
         request = CardRequest(
@@ -1376,9 +1379,11 @@ class ClosedPlayRules:
             source_effect=source_effect,
             beneficiary=player,
         )
+        assisted = await request_response_assistance(self.context, request)
+        if assisted is not None:
+            return EvadeResponse(assisted, None, True)
         equipment_offers = equipment_response_offers(self.context, request)
-        offers = (*equipment_offers, CardResponseOffer())
-        result = await request_response(self.context, request, offers)
+        result = await request_response(self.context, request, equipment_offers)
         bagua: BaguaJudgment | None = None
         for offer in equipment_offers:
             judgment = getattr(offer, "judgment", None)
@@ -1388,6 +1393,14 @@ class ClosedPlayRules:
             return EvadeResponse(bagua=bagua, evaded=True, virtual_use=result.virtual_use)
         if result.status is ResponseStatus.COMMITTED:
             return EvadeResponse(result.committed, bagua, True)
+        if settlement_is_closed(self.runtime):
+            return EvadeResponse(bagua=bagua, evaded=False)
+        card_request = replace(request, allow_assistance=False)
+        result = await request_response(self.context, card_request, (CardResponseOffer(),))
+        if result.status is ResponseStatus.COMMITTED:
+            return EvadeResponse(result.committed, bagua, True)
+        if result.status is ResponseStatus.GENERATED:
+            return EvadeResponse(bagua=bagua, evaded=True, virtual_use=result.virtual_use)
         return EvadeResponse(bagua=bagua, evaded=False)
 
     async def _set_chained(self, player: PlayerId, chained: bool) -> None:

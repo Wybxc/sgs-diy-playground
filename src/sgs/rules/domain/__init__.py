@@ -44,6 +44,7 @@ from .cardrequest import (
     ResponseStatus,
     request_card,
     request_response,
+    request_response_assistance,
 )
 from .cards import RED_SUITS, SUIT_SYMBOLS, CardColor, CardFace, Suit, describe, is_black, is_red
 from .carduse import (
@@ -414,6 +415,7 @@ __all__ = [
     "public_actor",
     "request_card",
     "request_response",
+    "request_response_assistance",
     "resolution_ledger",
     "reveal_hand_card",
     "rule_effect_ledger",
