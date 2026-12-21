@@ -1034,6 +1034,12 @@ class GameRuntime:
             _origin=self._effect_origin,
         )
 
+    def skip_current_phase(self, reason: str) -> None:
+        """Skip the current phase while its before-start decision window is open."""
+
+        self.require_mutation("skip_current_phase")
+        self.scheduler.skip_current(reason)
+
     def insert_extra_turn(self, player: PlayerId, *, new_round: bool = False) -> None:
         """Queue one living role's extra turn through the installed scheduler."""
 
@@ -1455,7 +1461,11 @@ class GameRuntime:
         executed: dict[tuple[PlayerId, SkillId, int | None, str], int],
         stopped: set[tuple[PlayerId, SkillId, int | None, str]],
     ) -> TriggerInvocation | None:
-        collected = self.triggers.collect(timing, event, self.state)
+        scoped_collect = getattr(self.triggers, "collect_with_runtime", None)
+        if callable(scoped_collect):
+            collected = scoped_collect(timing, event, self.state, runtime=self)
+        else:
+            collected = self.triggers.collect(timing, event, self.state)
         seen: set[tuple[PlayerId, SkillId, int | None, str]] = set()
         for candidate in collected:
             if (

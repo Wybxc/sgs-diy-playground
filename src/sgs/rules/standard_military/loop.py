@@ -55,6 +55,7 @@ from .usage import RecastRequest, UseCardRequest
 
 PRODUCTION_PHASES = (DRAW_PHASE, PLAY_PHASE, DISCARD_PHASE)
 PHASE_START_EVENT = "phase.start"
+PHASE_BEFORE_START_EVENT = "phase.before_start"
 PHASE_END_EVENT = "phase.end"
 PHASE_SKIPPED_EVENT = "phase.skipped"
 TURN_END_EVENT = "turn.end"
@@ -256,17 +257,84 @@ async def run_game(
             progress.turns_started = turns_started
         started_turns.add(job.turn_id)
         await runtime.set_phase_context_effect(job.turn_id, job.player, job.phase)
+        payload = {
+            "player": int(job.player),
+            "phase": job.phase,
+            "turn": job.turn_id,
+            "phase_id": job.phase_id,
+            "round": job.round_number,
+        }
+        scheduler.begin_before_start(job)
+        try:
+            await runtime.dispatch(
+                PHASE_BEFORE_START_EVENT,
+                actor=job.player,
+                targets=(job.player,),
+                summary=f"{state.players[job.player].name} is about to enter {job.phase} phase",
+                payload=dict(payload),
+            )
+        finally:
+            scheduler.end_before_start()
+        victory = identity_victory(runtime)
+        if victory is not None:
+            return GameLoopResult(
+                "identity_victory",
+                phases_played,
+                turns_started,
+                actions_taken,
+                alive_players(),
+                victory,
+            )
+        if not (state.players[job.player].alive and state.players[job.player].health > 0):
+            await finish_turn(
+                turn_id=job.turn_id,
+                player=job.player,
+                round_number=job.round_number,
+                phase=job.phase,
+                early=True,
+            )
+            continue
+        if scheduler.current is None:
+            skipped = scheduler.skipped[-1] if scheduler.skipped else None
+            if skipped is None or skipped.phase_id != job.phase_id:
+                msg = "before-start skip did not record the current phase"
+                raise RuntimeError(msg)
+            await runtime.dispatch(
+                PHASE_SKIPPED_EVENT,
+                actor=skipped.player,
+                targets=(skipped.player,),
+                summary=f"{state.players[skipped.player].name} skips {skipped.phase} phase",
+                payload={
+                    "player": int(skipped.player),
+                    "phase": skipped.phase,
+                    "phase_id": skipped.phase_id,
+                    "reason": skipped.reason,
+                    "turn": skipped.turn_id,
+                    "round": skipped.round_number,
+                },
+            )
+            victory = identity_victory(runtime)
+            if victory is not None:
+                return GameLoopResult(
+                    "identity_victory",
+                    phases_played,
+                    turns_started,
+                    actions_taken,
+                    alive_players(),
+                    victory,
+                )
+            if not scheduler.has_pending_phase_for_turn(job.turn_id):
+                await finish_turn(
+                    turn_id=job.turn_id,
+                    player=job.player,
+                    round_number=job.round_number,
+                    phase=job.phase,
+                    early=False,
+                )
+            continue
         phases_played += 1
         progress.phases_played = phases_played
         if state.players[job.player].alive and state.players[job.player].health > 0:
-            payload = {
-                "player": int(job.player),
-                "phase": job.phase,
-                "turn": job.turn_id,
-                "phase_id": job.phase_id,
-                "round": job.round_number,
-            }
-
             await runtime.dispatch(
                 PHASE_START_EVENT,
                 actor=job.player,
@@ -403,6 +471,7 @@ async def run_game(
 
 
 __all__ = [
+    "PHASE_BEFORE_START_EVENT",
     "PHASE_END_EVENT",
     "PHASE_SKIPPED_EVENT",
     "PHASE_START_EVENT",

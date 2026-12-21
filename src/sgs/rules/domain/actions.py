@@ -981,6 +981,56 @@ class ReplaceJudgmentCard(Action[Card]):
         return replacement
 
 
+@dataclass(frozen=True, slots=True)
+class SkipCurrentPhase(Action[None]):
+    """Skip the current turn phase during its open before-start window."""
+
+    actor: PlayerId
+    reason: str = "跳过当前阶段"
+    source_skill: SkillId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("skip_current_phase needs a non-empty reason")
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        if settlement_is_closed(ctx._engine):
+            msg = "phase skipping is closed after terminal settlement"
+            raise RuleViolation(msg)
+        _current_skill_invocation(ctx)
+        job = ctx._engine.scheduler.before_start_job
+        if job is None:
+            msg = "a phase can only be skipped during its before-start window"
+            raise RuleViolation(msg)
+        if job.player != self.actor:
+            msg = "only the phase owner may skip their own phase"
+            raise RuleViolation(msg)
+        actor = ctx._engine.state.players.get(self.actor)
+        if actor is None or not actor.alive or actor.health <= 0:
+            msg = "skipping a phase needs a living owner with positive health"
+            raise RuleViolation(msg)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "skip_current_phase",
+            (
+                ("player", int(self.actor)),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> None:
+        self._is_available(ctx)
+        ctx._engine.skip_current_phase(self.reason)
+        return None
+
+
 def _current_skill_invocation(ctx: RuleContext) -> InvocationId:
     from .skill import SkillContext
 
@@ -1410,6 +1460,7 @@ __all__ = [
     "RecoverHealth",
     "ReplaceJudgmentCard",
     "RevealHandCard",
+    "SkipCurrentPhase",
     "ViewDeckTop",
     "option",
     "validate_discard_request",

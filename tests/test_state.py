@@ -145,13 +145,25 @@ def test_scheduler_records_skip_reason_and_does_not_return_skipped_phase() -> No
 
 def test_skip_current_phase_and_invalid_skip_states() -> None:
     scheduler, _alive = make_scheduler()
-    with pytest.raises(RuntimeError):
+    with pytest.raises(RuntimeError, match="no current phase"):
         scheduler.skip_current("nothing")
     job = scheduler.next_phase()
     assert job is not None
+    with pytest.raises(RuntimeError, match="before-start window"):
+        scheduler.skip_current("outside window")
+    scheduler.begin_before_start(job)
+    with pytest.raises(RuntimeError, match="already open"):
+        scheduler.begin_before_start(job)
     scheduler.skip_current("already in progress")
+    assert scheduler.current is None
+    assert scheduler.before_start_job is None
+    assert scheduler.skipped[-1].phase_id == job.phase_id
+    assert scheduler.skipped[-1].reason == "already in progress"
+    next_job = scheduler.next_phase()
+    assert next_job is not None
+    scheduler.schedule_skip(next_job.phase_id, "first")
     with pytest.raises(ValueError, match="already marked"):
-        scheduler.schedule_skip(job.phase_id, "again")
+        scheduler.schedule_skip(next_job.phase_id, "again")
 
 
 def test_schedule_turn_phase_skip_targets_the_first_queued_matching_phase() -> None:

@@ -74,6 +74,18 @@ class RuleBook:
     def collect(
         self, timing: str, event: GameEvent, state: GameState
     ) -> tuple[TriggerInvocation, ...]:
+        return self.collect_with_runtime(timing, event, state, runtime=None)
+
+    def collect_with_runtime(
+        self,
+        timing: str,
+        event: GameEvent,
+        state: GameState,
+        *,
+        runtime: object | None,
+    ) -> tuple[TriggerInvocation, ...]:
+        """Collect triggers with a read-only runtime scope for pure predicates."""
+
         del timing
         players = tuple(sorted(state.players.values(), key=lambda player: player.seat))
         if not players:
@@ -117,6 +129,7 @@ class RuleBook:
                             skill=grant.skill,
                             instance=grant.instance,
                             event=event,
+                            runtime=runtime,
                         )
                         if max_activations <= 0:
                             continue

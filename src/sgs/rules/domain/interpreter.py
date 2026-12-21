@@ -70,6 +70,7 @@ from .actions import (
     RecoverHealth,
     ReplaceJudgmentCard,
     RevealHandCard,
+    SkipCurrentPhase,
     ViewDeckTop,
 )
 from .cardplay import CommitCard, CommittedCard
@@ -103,6 +104,7 @@ _TRUSTED_ACTION_TYPES = frozenset(
         RecoverHealth,
         ReplaceJudgmentCard,
         RevealHandCard,
+        SkipCurrentPhase,
         ViewDeckTop,
         CommitCard,
     }

@@ -272,6 +272,8 @@ def _delayed_effect_use(rules: ClosedPlayRules, card: CardId, player: PlayerId) 
         LogicalCard(face.name, CardOperation.USE, (card,)),
         player,
         targets=(player,),
+        turn_number=rules._state.turn_number,
+        phase=rules._state.current_phase,
     )
     _remember_delayed_use(rules.runtime, card, use.id, face.name)
     return use

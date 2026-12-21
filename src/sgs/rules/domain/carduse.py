@@ -63,6 +63,8 @@ class CardUse:
     user: PlayerId
     targets: tuple[PlayerId, ...] = ()
     resolution: ResolutionId | None = None
+    turn_number: int = 0
+    phase: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -387,6 +389,8 @@ class CardUseLedger:
         *,
         targets: tuple[PlayerId, ...] = (),
         resolution: ResolutionId | None = None,
+        turn_number: int = 0,
+        phase: str | None = None,
     ) -> CardUse:
         """Record one use of a committed logical card and return its identity."""
 
@@ -406,10 +410,43 @@ class CardUseLedger:
         ):
             msg = f"invalid card-use resolution {resolution!r}"
             raise ValueError(msg)
+        if isinstance(turn_number, bool) or not isinstance(turn_number, int) or turn_number < 0:
+            msg = f"invalid card-use turn number {turn_number!r}"
+            raise ValueError(msg)
+        if phase is not None and (not isinstance(phase, str) or not phase.strip()):
+            msg = f"invalid card-use phase {phase!r}"
+            raise ValueError(msg)
         self._next_use += 1
-        use = CardUse(CardUseId(self._next_use), logical, user, targets, resolution)
+        use = CardUse(
+            CardUseId(self._next_use),
+            logical,
+            user,
+            targets,
+            resolution,
+            turn_number,
+            phase,
+        )
         self._uses[use.id] = use
         return use
+
+    def uses_in_phase(
+        self,
+        *,
+        player: PlayerId,
+        turn_number: int,
+        phase: str,
+        names: tuple[str, ...] | None = None,
+    ) -> tuple[CardUse, ...]:
+        """Return recorded uses/plays by ``player`` in one concrete turn phase."""
+
+        return tuple(
+            use
+            for use in self._uses.values()
+            if use.user == player
+            and use.turn_number == turn_number
+            and use.phase == phase
+            and (names is None or use.logical.name in names)
+        )
 
     def open_effect(
         self,
@@ -714,7 +751,14 @@ def open_committed_use(
         runtime_token=runtime_token,
     )
     with ctx._resolution_ledger().frame("card_use") as frame:
-        use = ledger.open_use(committed.logical, user, targets=targets, resolution=frame.id)
+        use = ledger.open_use(
+            committed.logical,
+            user,
+            targets=targets,
+            resolution=frame.id,
+            turn_number=ctx._engine.state.turn_number,
+            phase=ctx._engine.state.current_phase,
+        )
         ledger.bind_commit(committed, use)
         yield CardUseSettlement(ctx, committed, use)
 
@@ -734,7 +778,14 @@ def open_virtual_use(
         raise ValueError(msg)
     ledger = ctx._card_uses_ledger()
     with ctx._resolution_ledger().frame("card_use") as frame:
-        use = ledger.open_use(logical, user, targets=targets, resolution=frame.id)
+        use = ledger.open_use(
+            logical,
+            user,
+            targets=targets,
+            resolution=frame.id,
+            turn_number=ctx._engine.state.turn_number,
+            phase=ctx._engine.state.current_phase,
+        )
         ledger.authorize_generated_use(
             use,
             runtime_token=ctx._engine._effect_origin,
@@ -796,7 +847,14 @@ async def settle_card_use(
     logical = action.preview(ctx)
     ledger = ctx._card_uses_ledger()
     with ctx._resolution_ledger().frame("card_use") as frame:
-        use = ledger.open_use(logical, player, targets=targets, resolution=frame.id)
+        use = ledger.open_use(
+            logical,
+            player,
+            targets=targets,
+            resolution=frame.id,
+            turn_number=ctx._engine.state.turn_number,
+            phase=ctx._engine.state.current_phase,
+        )
         committed = await ctx.commit_card(
             player,
             name,

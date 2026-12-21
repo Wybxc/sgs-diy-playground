@@ -27,6 +27,7 @@ from .identity import identity_roster
 
 _PUBLIC_EVENT_TIMINGS = frozenset(
     {
+        "phase.before_start",
         "phase.start",
         "phase.end",
         "phase.skipped",

@@ -64,6 +64,7 @@ class TurnScheduler:
         self._round = 0
         self._seat_index = 0
         self.current: ScheduledPhase | None = None
+        self._before_start_phase_id: int | None = None
         self._skip_reasons: dict[int, str] = {}
         self.skipped: list[SkippedPhase] = []
         self.turns_started: list[tuple[int, PlayerId, int, bool]] = []
@@ -162,11 +163,56 @@ class TurnScheduler:
             raise ValueError(msg)
         self._skip_reasons[phase_id] = reason
 
+    def begin_before_start(self, job: ScheduledPhase) -> None:
+        """Open the single decision window before ``job`` starts."""
+
+        if self.current != job:
+            msg = "before-start window must belong to the scheduler's current job"
+            raise ValueError(msg)
+        if self._before_start_phase_id is not None:
+            msg = "a before-start phase window is already open"
+            raise RuntimeError(msg)
+        self._before_start_phase_id = job.phase_id
+
+    def end_before_start(self) -> None:
+        """Close the current before-start decision window."""
+
+        self._before_start_phase_id = None
+
+    @property
+    def before_start_job(self) -> ScheduledPhase | None:
+        """The current job while its before-start window is open."""
+
+        job = self.current
+        if job is None or self._before_start_phase_id != job.phase_id:
+            return None
+        return job
+
     def skip_current(self, reason: str) -> None:
+        """Skip the current phase from inside its open before-start window."""
+
         if self.current is None:
             msg = "there is no current phase to skip"
             raise RuntimeError(msg)
-        self.schedule_skip(self.current.phase_id, reason)
+        if self._before_start_phase_id != self.current.phase_id:
+            msg = "the current phase can only be skipped during its before-start window"
+            raise RuntimeError(msg)
+        if not isinstance(reason, str) or not reason.strip():
+            msg = "skipping a phase needs a non-empty reason"
+            raise ValueError(msg)
+        job = self.current
+        self.current = None
+        self._before_start_phase_id = None
+        self.skipped.append(
+            SkippedPhase(
+                job.phase_id,
+                job.player,
+                job.phase,
+                reason,
+                job.turn_id,
+                job.round_number,
+            )
+        )
 
     def schedule_turn_phase_skip(self, player: PlayerId, phase: str, reason: str) -> int:
         """Mark the first queued phase for ``player`` matching ``phase`` to skip.

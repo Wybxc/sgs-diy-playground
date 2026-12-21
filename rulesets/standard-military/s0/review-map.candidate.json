@@ -4266,6 +4266,83 @@
           "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
         }
       }
+    },
+    {
+      "id": "review.lv-meng-keji",
+      "obligation": "skill:std-general-17:克己",
+      "constraint": "For standard/標 吕蒙, 克己 is offered in the discard phase's before-start window when the owner has not used or played a logical Slash during that turn's play phase. Accepting skips the discard phase without start/end boundaries; declining runs ordinary discard. The owner's used/played history is scoped to that turn and phase, includes normal/Fire/Thunder and converted Slash uses/plays, excludes opponent and prior-turn usage, and is independent of the current grant instance.",
+      "source_locator": "bahamut-2018.3-16 sn=126 吳勢力武將【呂蒙】——白衣渡江（標）克己；sn=115 A.6 棄牌階段開始前／出牌階段；sn=121【殺】三實體面；sn=120 腳註[35]",
+      "implementation": [
+        "generals.lv_meng:LvMeng.keji",
+        "generals.lv_meng:_can_activate_keji",
+        "sgs.rules.standard_military.loop:PHASE_BEFORE_START_EVENT",
+        "sgs.rules.domain.patterns:PHASE_BEFORE_START",
+        "sgs.rules.domain.carduse:CardUseLedger.uses_in_phase",
+        "sgs.rules.domain.player:BoundPlayer.used_or_played_in_phase",
+        "sgs.rules.domain.actions:SkipCurrentPhase",
+        "sgs.rules.sdk.registry:RuleBook.collect_with_runtime"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_reference_lv_meng_evidence.py::test_keji_production_scenarios_match_source_oracle",
+        "tests/test_s0_reference_lv_meng_evidence.py::test_keji_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_lv_meng_evidence.py::test_lv_meng_full_definition_matches_source_oracle",
+        "tests/test_phase_skip_actions.py::test_skip_current_phase_action_fails_closed_outside_skill_scope",
+        "tests/test_phase_skip_actions.py::test_non_owner_skill_cannot_skip_another_players_phase",
+        "tests/test_phase_skip_actions.py::test_phase_cannot_be_skipped_from_a_later_phase_start_window",
+        "tests/test_phase_skip_actions.py::test_card_use_history_query_is_scoped_read_only_and_grant_independent"
+      ],
+      "status": "pass_narrow",
+      "note": "Real full-turn runs with compiled LvMeng exercise the shared before-start dispatch, read-only card-use history query, automatic card-use records, and trusted skip action. The independent oracle checks accept/decline labels and invocation lifecycle, before-start/start/end/skip events, retained versus discarded hand counts, phase budget, end phase and turn closure, and rejects counterfactual mutations. Negative production cases cover root, non-owner, late phase-start, other-turn and absent-grant paths.",
+      "remaining": [
+        "Only standard/標 克己 is covered; 界限突破 勤學/攻心 and other labeled variants remain separate reference-pool content.",
+        "Other fine before-start/start categories and turn-end-before windows remain part of the blocked timing:turn-phases obligation.",
+        "The candidate general roster and full ruleset remain unfrozen; this narrow pass is not formal admission."
+      ],
+      "independent_expectations": [
+        {
+          "id": "KJ1",
+          "statement": "During the owner's discard before-start window with no owner Slash use/play in that turn's play phase, 克己 offers one optional decision; accepting skips the discard phase with a phase.skipped record and no discard start/end, preserving over-limit hand cards while still running the end phase and closing the turn once."
+        },
+        {
+          "id": "KJ2",
+          "statement": "Declining records declined and resolves ordinary discard to the hand limit. Missing/revoked grant and any non-discard-before-start window create no opportunity or change."
+        },
+        {
+          "id": "KJ3",
+          "statement": "Owner use/play of normal, Fire, Thunder or converted Slash during that play phase, or a Slash played during Duel in that phase, suppresses 克己. Opponent Slash play or a prior-turn Slash does not; the query is read-only, turn/phase scoped and independent of grant instance."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "KJM1",
+          "mutation": "omit the before-start decision or skip, report the wrong invocation status, create start/end boundaries, discard hand cards, or lose the single turn-end",
+          "violates": ["KJ1"]
+        },
+        {
+          "id": "KJM2",
+          "mutation": "skip after decline, omit the discard choice, or allow an out-of-window/root/non-owner skip to mutate the scheduler",
+          "violates": ["KJ1", "KJ2"]
+        },
+        {
+          "id": "KJM3",
+          "mutation": "ignore owner used/played Slash, count opponent or prior-turn Slash, leak wrong-phase history or bind the check to a grant instance",
+          "violates": ["KJ1", "KJ3"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_reference_lv_meng_evidence.py",
+        "oracle": "KejiObservation expectations are independently derived from source clauses and scenario inputs; real full-turn production runs, focused skip action negatives and counterfactual mutations verify every field",
+        "counterfactual_witnesses": [
+          "wrong_before_start_boundary_or_hand_and_phase_budget_claim",
+          "discard_start_end_or_discard_choice_fabricated_after_skip",
+          "missing_owner_slash_history_or_wrong_turn_phase_scope"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     }
   ],
   "open_issues": [

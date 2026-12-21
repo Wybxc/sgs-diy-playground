@@ -107,13 +107,20 @@ class EventPattern[T]:
         skill: SkillId,
         instance: int,
         event: GameEvent,
+        runtime: object | None = None,
     ) -> int:
         """Evaluate eligibility and the positive per-event opportunity cap."""
 
         if event.timing != self.timing:
             msg = f"pattern for {self.timing!r} cannot inspect {event.timing!r}"
             raise ValueError(msg)
-        binding = ReadOnlySkillContext(state, owner=owner, skill=skill, instance=instance)
+        binding = ReadOnlySkillContext(
+            state,
+            owner=owner,
+            skill=skill,
+            instance=instance,
+            runtime=runtime,
+        )
         if not binding.open:
             return 0
         typed = self._decode(event)
@@ -136,6 +143,7 @@ class EventPattern[T]:
         skill: SkillId,
         instance: int,
         event: GameEvent,
+        runtime: object | None = None,
     ) -> bool:
         """Evaluate eligibility for one granted skill before allocating a chance.
 
@@ -152,6 +160,7 @@ class EventPattern[T]:
                 skill=skill,
                 instance=instance,
                 event=event,
+                runtime=runtime,
             )
             > 0
         )
@@ -192,6 +201,7 @@ DAMAGE_BEFORE: EventPattern[DamageProposal] = EventPattern(
 # Qualify the final damage.after window from its immutable damage fact.
 DAMAGE_AFTER: EventPattern[Damage] = EventPattern(DamageTiming.AFTER.value, _decode_after)
 # Phase lifecycle windows carry the public phase event itself for predicates.
+PHASE_BEFORE_START: EventPattern[GameEvent] = EventPattern("phase.before_start", _decode_event)
 PHASE_START: EventPattern[GameEvent] = EventPattern("phase.start", _decode_event)
 PHASE_END: EventPattern[GameEvent] = EventPattern("phase.end", _decode_event)
 # The final public boundary after a character's turn has finished (including a
@@ -230,6 +240,7 @@ __all__ = [
     "HEALTH_CHANGED",
     "JUDGMENT_BEFORE_RESULT",
     "JUDGMENT_RESULT",
+    "PHASE_BEFORE_START",
     "PHASE_END",
     "PHASE_START",
     "SLASH_TARGET_EFFECT_SETTLED",

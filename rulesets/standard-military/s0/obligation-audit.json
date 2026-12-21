@@ -2306,6 +2306,45 @@
         "When the draw pile has one card and the discard pile has at least one, the existing top stays in place and a discard card is shuffled below it before the view is offered; when both piles together have fewer than X, the game enters draw terminal without moving any card or offering an ordering choice."
       ]
     },
+    "interp.lv-meng-keji": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126 吳勢力武將【呂蒙】——白衣渡江 體力上限 4（標）克己",
+          "claim": "In the selected standard/標 Lü Meng entry, before the discard phase starts, if the owner has not used or played a Slash during the play phase, the owner may skip that discard phase."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=115 A.6 棄牌階段開始前與出牌階段內的閒置時間點；sn=121【殺】三種實體面；sn=120 腳註[35]",
+          "claim": "The timing table places 克己 in the discard phase's before-start window, distinct from discard-phase start. The printed Slash, Fire Slash and Thunder Slash all share the logical card name Slash, so using or playing a converted logical Slash counts by its effective identity rather than its physical face."
+        }
+      ],
+      "exceptions": [
+        "Only the selected standard/標 克己 clause is interpreted. The 界限突破 克己/勤學/攻心 wording and 國-標 and other labeled entries are excluded.",
+        "The check concerns the owner's own committed use or play of logical Slash during the play phase of the current turn. All three printed Slash faces and converted Slashes count once committed; a rejected selection or declined response is not usage, while another role's Slash or a Slash from a different turn does not suppress the skill.",
+        "The discard phase's before-start window is distinct from discard-phase start. Declining leaves normal discard resolution, while accepting skips the phase without fabricating start/end boundaries and still reaches the end phase and turn-end boundary."
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126 標準/標吕蒙克己；sn=115 A.6 棄牌階段開始前；sn=121【殺】三實體面；sn=120 腳註[35]",
+          "result": "corroborates",
+          "detail": "The labeled general entry supplies the optional before-discard skip and its no-Slash condition; the phase timing table separates before-start from phase start; the Slash and converted-card terminology fixes all three faces as the same logical name for use/play history."
+        }
+      ],
+      "conformance_checks": [
+        "Real full-turn production runs with the compiled Lü Meng class exercise acceptance and decline, normal/Fire/Thunder/converted Slash use, a Slash played during a Duel in the owner's play phase, an opponent's Slash during Duel, prior-turn Slash resets, another turn and missing-grant negatives, exact before-start/start/end and phase.skipped events, retained versus discarded hand cards, end phase and single turn-end closure, phase budget excluding skipped phases, cleanup of invalid skip windows and invariants. Counterfactual mutations reject wrong opportunities, statuses, boundaries, hands, budgets, turns and invariants."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "With no Slash used or played, accepting 克己 during the discard phase's before-start window records the skip and leaves the hand above its limit; declining runs the ordinary discard choices and reduces the hand to its limit.",
+        "Using a normal, Fire or Thunder Slash, converting another card to Slash, or playing a Slash in response during a Duel in the owner's play phase suppresses 克己 and ordinary discard runs. Another player playing Slash in that same Duel, or a Slash used on a prior turn, does not suppress it.",
+        "克己 is only consulted during the owner's discard before-start window: a temporary grant created earlier in the turn still sees the same committed Slash history, while absent/revoked grants create no opportunity; an accepted skip emits no discard start/end boundaries yet still finishes the turn exactly once."
+      ]
+    },
     "interp.wine-two-methods": {
       "status": "confirmed",
       "basis": [
@@ -4722,7 +4761,7 @@
           "Phase-skipping and extra-turn cases require their own settled clauses."
         ],
         "notes": [
-          "The detailed before-start/start and turn-end-before windows are not all represented yet."
+          "The production loop now dispatches a public phase.before_start window before phase.start for each entered phase and permits one registered SkipCurrentPhase during that window without creating phase start/end boundaries; 克己 exercises this path. Other before-start effects and the full turn-end-before sub-windows are not all represented yet."
         ]
       },
       "spec_complete": false,
@@ -4731,10 +4770,12 @@
         "paths": [
           "sgs.rules.standard_military.phases:TurnPhaseRules",
           "sgs.rules.standard_military.loop:run_game",
+          "sgs.rules.standard_military.loop:PHASE_BEFORE_START_EVENT",
+          "sgs.rules.domain.actions:SkipCurrentPhase",
           "sgs.engine.scheduler:TurnScheduler"
         ],
         "remaining": [
-          "Model and independently verify the fine before-start/start phase windows and turn-end-before windows before freezing the full obligation."
+          "Model and independently verify the full per-phase before-start/start timing catalog, all skipped-phase categories and turn-end-before windows before freezing the full obligation."
         ]
       },
       "full_duty_tests": [],
@@ -7400,6 +7441,85 @@
         "tests/test_s0_judgment_modification_evidence.py::test_sequential_replacements_observe_updated_name_and_claim_final_card"
       ],
       "oracle": "A test-local GuicaiObservation oracle derives expected invocation statuses, decisions, final/original card colors, chain length, Bagua evade/damage, health and card zones for black-to-red same-name replacement, decline, wrong-name, equipment-only, another-character judgment and missing/revoked grant. It rejects counterfactual invocation, decision-attribution, result-face, chain, evade, health, zone and invariant mutations."
+    },
+    "general:std-general-17": {
+      "interpretation_refs": ["interp.reference-metadata"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【呂蒙】——白衣渡江 體力上限 4（標）",
+        "conditions": [
+          "The selected standard/標 Lü Meng general is named 吕蒙, belongs to the Wu faction (吳), is male, has maximum health 4, and declares only 克己.",
+          "The compiled general identity is standard.lv_meng; its sole skill identity is standard.ke_ji, initially granted, without locked/awakening/limited tags, and the 界限突破/1V1/國-標 entries are excluded."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The 界限突破 general adds 勤學 and 攻心 with different wording and is a separate printed variant; it is not merged into this standard/標 definition."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.lv_meng:LvMeng",
+          "generals.lv_meng:LvMeng.compile",
+          "generals.lv_meng:KE_JI"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_lv_meng_evidence.py::test_lv_meng_full_definition_matches_source_oracle",
+        "tests/test_s0_reference_lv_meng_evidence.py::test_lv_meng_compiled_definition_is_complete",
+        "tests/test_general_classes.py::test_builtin_generals_are_one_class_each_outside_the_simulator_package",
+        "tests/test_domain.py::test_general_classes_depend_only_on_domain_sdk_and_public_contracts"
+      ],
+      "oracle": "The independent definition oracle derives Lü Meng's name, Wu faction, male metadata, maximum health 4, sole ordered skill 克己, stable ids standard.lv_meng/standard.ke_ji, empty tags and initial grant from sn=126; it compiles the real class, checks the production bundle membership and rejects wrong name/faction/health, missing/reordered skills, false tags and missing initial grants."
+    },
+    "skill:std-general-17:克己": {
+      "interpretation_refs": ["interp.lv-meng-keji"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【呂蒙】——白衣渡江（標）克己；sn=115 A.6 棄牌階段開始前與出牌階段；sn=121【殺】三實體面；sn=120 腳註[35]",
+        "conditions": [
+          "At the owner's discard phase before-start window, when the living owner holds a live 克己 grant and has not used or played logical Slash during this turn's play phase, the skill offers one optional invocation with explicit accept/decline labels and no state side effect before commitment.",
+          "Accepting commits the invocation and invokes the typed phase-skip action during the open before-start window. The discard phase then has no phase.start, no discard choices and no phase.end; the player's hand is not reduced to its limit, the following end phase still runs and the turn reaches its single turn-end boundary.",
+          "Declining records a declined invocation and lets normal discard resolution run with the ordinary required subset discard. A missing or revoked grant, another player's discard phase or a phase-start (rather than before-start) window creates no legal skip opportunity.",
+          "Owner use or play of a physical 杀, 火杀 or 雷杀 during this turn's play phase suppresses 克己. A converted logical Slash counts by its effective name, as does a Slash played during a Duel in the owner's play phase; another player's Slash during that Duel and a Slash used on a previous turn do not suppress it."
+        ],
+        "exceptions": [
+          "Only the selected standard/標 克己 clause is covered; 界限突破/國-標 and future active or triggering variants are separate obligations.",
+          "The card-use history belongs to the concrete turn and phase, not to a particular skill grant instance: revoking and reacquiring 克己 after a Slash does not erase the recorded use. Declining or failing to commit a card offer is not a use or play.",
+          "The phase skip is valid only from the open before-start window; a later phase-start attempt, a root context or a non-owner skill is rejected without changing the phase or fabricating a skip."
+        ],
+        "notes": [
+          "Implementation uses the shared PHASE_BEFORE_START trigger, read-only BoundPlayer.used_or_played_in_phase query over CardUse identity data, and trusted SkipCurrentPhase action with scheduler before-start validation. No Lü Meng branch is added to the turn loop or discard resolver."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.lv_meng:LvMeng.keji",
+          "generals.lv_meng:_can_activate_keji",
+          "generals.lv_meng:KE_JI",
+          "sgs.rules.domain.patterns:PHASE_BEFORE_START",
+          "sgs.rules.domain.carduse:CardUseLedger.uses_in_phase",
+          "sgs.rules.domain.player:BoundPlayer.used_or_played_in_phase",
+          "sgs.rules.domain.actions:SkipCurrentPhase",
+          "sgs.rules.standard_military.loop:run_game",
+          "sgs.engine.scheduler:TurnScheduler.skip_current",
+          "sgs.rules.sdk.registry:RuleBook.collect_with_runtime"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_lv_meng_evidence.py::test_keji_production_scenarios_match_source_oracle",
+        "tests/test_s0_reference_lv_meng_evidence.py::test_keji_oracle_rejects_counterfactual_mutations",
+        "tests/test_phase_skip_actions.py::test_skip_current_phase_action_fails_closed_outside_skill_scope",
+        "tests/test_phase_skip_actions.py::test_non_owner_skill_cannot_skip_another_players_phase",
+        "tests/test_phase_skip_actions.py::test_phase_cannot_be_skipped_from_a_later_phase_start_window",
+        "tests/test_phase_skip_actions.py::test_card_use_history_query_is_scoped_read_only_and_grant_independent"
+      ],
+      "oracle": "A test-local KejiObservation oracle derives expected decisions and labels, invocation accept/decline lifecycle, before-start/start/end and phase.skipped records, discard-choice count, final hand, phase budget, turn count and turn-end count from the selected sn=126/sn=115/sn=121/sn=120 clauses and scenario inputs. Real full-turn runs with compiled LvMeng cover accept, decline, ordinary/Fire/Thunder/Wusheng-converted Slash use, Slash played in a Duel, opponent Slash, prior-turn Slash and missing grant; counterfactual mutations reject every field, and focused negatives reject root/out-of-window/non-owner skips with zero mutation."
     }
   }
 }

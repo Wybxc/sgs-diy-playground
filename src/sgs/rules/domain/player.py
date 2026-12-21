@@ -104,6 +104,51 @@ class BoundPlayer:
         self._context._ensure_open()
         return self._context.is_play_phase(self.id)
 
+    def used_or_played_in_phase(
+        self,
+        names: str | tuple[str, ...] | list[str],
+        *,
+        phase: str = "play",
+    ) -> bool:
+        """Whether this actor used or played one named logical card this turn's phase.
+
+        This is a scoped read-only query over recorded committed card uses and
+        plays, including converted and response cards. It requires a
+        runtime-backed binding and never mutates state or asks a decision.
+        """
+
+        context = self._context
+        context._ensure_open()
+        card_names = (names,) if isinstance(names, str) else tuple(names)
+        if not card_names or any(
+            not isinstance(name, str) or not name.strip() for name in card_names
+        ):
+            msg = "used_or_played_in_phase needs one or more non-empty card names"
+            raise RuleViolation(msg)
+        if not isinstance(phase, str) or not phase.strip():
+            msg = "used_or_played_in_phase needs a non-empty phase"
+            raise RuleViolation(msg)
+        runtime = getattr(context, "_engine", None)
+        if runtime is None:
+            runtime = getattr(context, "_runtime", None)
+        if runtime is None:
+            msg = "card-use history query requires a runtime-backed skill binding"
+            raise RuleViolation(msg)
+        from .session import get_session
+
+        state = getattr(context, "_state", None)
+        if state is None:
+            state = runtime.state
+        ledger = get_session(runtime).card_uses
+        return bool(
+            ledger.uses_in_phase(
+                player=self.id,
+                turn_number=state.turn_number,
+                phase=phase,
+                names=card_names,
+            )
+        )
+
     def is_current_player(self) -> bool:
         """Whether this actor is the current turn player, regardless of phase."""
 
@@ -130,6 +175,18 @@ class BoundPlayer:
         """Explicitly commit this entered invocation; does not imply effect or charge."""
 
         return self._action_context().commit_skill()
+
+    def skip_current_phase(self, *, message: str = "跳过当前阶段") -> BoundAction[None]:
+        """Skip the phase whose before-start decision window is open."""
+
+        from .actions import SkipCurrentPhase
+
+        context = self._action_context()
+        return SkipCurrentPhase(
+            actor=self.id,
+            reason=message,
+            source_skill=self.skill,
+        ).bind(context)
 
     async def invoke(
         self,

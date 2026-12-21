@@ -10,6 +10,8 @@
 
 触发条款用 `activation=TriggerActivation.MANDATORY` 声明强制发动，可用 `limit=OncePerGame()` 声明每局限次；框架在 handler 执行前自动提交并计次，不询问是否发动，但 handler 内仍可进行合法选择。普通触发默认可选，作者以 `invoke` 询问接受或拒绝，拒绝不扣次。`SkillTag.LOCKED` 只分类规则内容，不把整个技能变成强制；觉醒技触发则须以 `TriggerActivation.MANDATORY` 和 `OncePerGame()` 编译。
 
+需要响应阶段开始前窗口时，用 `@skill.trigger(PHASE_BEFORE_START.where(...))`；该公开窗口在对应阶段进入后、`PHASE_START` 之前触发，仅拥有者可在该窗口用 `await self.skip_current_phase(message=...)` 跳过本阶段（窗口外、非拥有者或根上下文均拒绝），跳过会发布 `phase.skipped` 且不生成该阶段 `phase.start`/`phase.end` 边界。需要按本回合具体阶段的历史判断时，可用只读 `self.used_or_played_in_phase(names, phase="play")` 查询正式记录的 `CardUse` 使用/打出历史；转换牌按有效逻辑牌名计数，结果不绑定某一技能授予实例。该查询可用于触发谓词，不请求选择或改变状态。标准/標吕蒙〖克己〗复用这些共享原语；回合结束前的全部细分子窗口仍不在当前契约内。
+
 次数范围由声明决定：`OncePerTurn()` 按具体回合、`OncePerPhase()` 按进入的具体阶段、`OncePerGame()` 按整局计。拒绝发动不扣次，提交后失败不退款；同一回合内插入的新出牌阶段是新的阶段实例，可重置 `OncePerPhase()`，不会重置 `OncePerTurn()`。
 
 `GeneralDef.skills` 是该武将的全部已编译／可引用技能，`GeneralDef.initial_skills` 才是开局实际授予的初始技能；`General.compile()` 默认令二者相同，扩展可显式排除觉醒后或他人授予才获得的衍生技能。`OncePerGame()` 的计数按具体技能授予实例保存，同一实例的多个发动入口共享整局额度，不同角色或新授予实例互相独立；这一失去后重新获得的口径目前已由触发类限定技的历史依据支持，非触发主动技的同类裁定仍列为待确认，不应把测试通过当作该裁定已冻结。
