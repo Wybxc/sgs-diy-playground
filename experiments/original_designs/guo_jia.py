@@ -8,7 +8,9 @@ Implemented from the snapshot:
 
 * 〖遗计〗 active clause: in the owner's play phase, optionally choose a living
   role that does not yet hold 〖胜论〗; on commit grant a permanent 〖胜论〗
-  grant and reduce the owner's maximum health by one.
+  grant and reduce the owner's maximum health by one. At maximum health 1 the
+  authored cost is still executable: it reaches 0 and enters the shared
+  unrescuable direct-death path after the grant has taken effect.
 * 〖遗计〗 end-phase clause: once per scheduler round, explicitly confirm and
   choose a living role holding 〖胜论〗 to receive a queued extra turn.
 * 〖胜论〗 locked clause: while a grant holder is in their own play phase,
@@ -151,7 +153,7 @@ class GuoJia(General):
 
     @yi_ji.active(
         offer="遗计：令一名未拥有胜论的角色获得胜论，然后减1点体力上限",
-        when=lambda self: self.is_play_phase() and self.max_hp > 1,
+        when=lambda self: self.is_play_phase(),
         parameters=select(
             lambda owner: tuple(
                 member
@@ -170,9 +172,6 @@ class GuoJia(General):
         target = self.player(selected[0].id)
         if not target.alive or target.has_skill(SHENG_LUN):
             msg = "遗计目标已死亡或已经拥有胜论"
-            raise RuleViolation(msg)
-        if self.max_hp <= 1:
-            msg = "遗计无法将体力上限降至1以下"
             raise RuleViolation(msg)
         await target.grant_skill(SHENG_LUN)
         await self.change_max_health(-1, message="遗计：减1点体力上限")
@@ -210,7 +209,7 @@ class GuoJia(General):
 _COMPILED = GuoJia.compile()
 SGS_EXTENSION = ExtensionPackage(
     name="diy.user-design.guo-jia",
-    version="snapshot-2026-12-19-complete.1",
+    version="snapshot-2026-12-19-complete.2",
     skills=_COMPILED.skills,
     generals=(_COMPILED.definition,),
 )

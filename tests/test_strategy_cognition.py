@@ -13,7 +13,7 @@ from experiments.original_designs.cao_cao_strategy import (
     SGS_STRATEGY,
     CaoCaoRecommendedPolicy,
 )
-from experiments.original_designs.guo_jia import SHENG_LUN
+from experiments.original_designs.guo_jia import SHENG_LUN, YI_JI
 from sgs.contracts.action import ActionView, UseActiveActionView
 from sgs.contracts.cards import CardKind
 from sgs.contracts.choice import ChoiceView, OptionView, Selection, pick
@@ -1003,16 +1003,31 @@ def test_guo_jia_production_transfer_activates_stranger_cognition_for_other_gene
     bundle = StrategyLoader().load_paths([GUO_STRATEGY_SOURCE])
     created: dict[PlayerId, CognitiveStructuredPolicy] = {}
 
+    class AvoidFatalYiJiPolicy(CognitiveStructuredPolicy):
+        """Generic policy avoids a known self-lethal active skill at max health 1."""
+
+        def _action_score(self, observation: Observation, action: ActionView) -> int:
+            score = super()._action_score(observation, action)
+            if isinstance(action, UseActiveActionView) and action.skill == str(YI_JI):
+                owner = next(
+                    player for player in observation.players if player.id == observation.observer
+                )
+                if owner.max_health <= 1:
+                    return score - 1000
+            return score
+
     def factory(game_id: str, player: PlayerId, seed: int) -> CognitiveStructuredPolicy:
         del game_id
-        policy = CognitiveStructuredPolicy(bundle)
+        policy = AvoidFatalYiJiPolicy(bundle)
         created[player] = policy
         return policy
 
     run = run_development_game(
         DevelopmentConfig(
             # One authored 郭嘉 starts with 胜论; a later seat in this fixed
-            # development scenario receives it from 遗计 and then acts.
+            # development scenario receives it from 遗计 and then acts. The
+            # policy avoids self-lethal use at 1 max health, which is now a
+            # rules-legal option rather than an unavailable action.
             seed=9,
             game_id="guo-cognition-transfer-production",
             max_phases=384,

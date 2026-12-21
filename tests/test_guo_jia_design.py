@@ -153,6 +153,44 @@ def test_yi_ji_bestows_permanent_sheng_lun_and_reduces_owner_max_health() -> Non
     assert len(decisions) == 2 and all(record.accepted for record in decisions)
 
 
+def test_yi_ji_at_one_max_health_grants_then_enters_direct_death() -> None:
+    runtime, rules, recorder, _ids = _runtime(
+        {1: (), 2: ()},
+        seats=(1, 2),
+        policies={P1: ScriptedPolicy(_accept_and_choose_first)},
+        triggers=_book(),
+    )
+    state = runtime.state
+    state.players[P1].skills.extend((SkillGrant(1, SHENG_LUN), SkillGrant(2, YI_JI)))
+    state.players[P1].max_health = 1
+    state.players[P1].health = 1
+    enter_play(runtime, 1, 1)
+
+    action = _yi_ji_action(rules, P1)
+    assert action is not None
+    drive(runtime, execute_play_action(rules, P1, action))
+
+    assert _has_skill(state, P2, SHENG_LUN)
+    assert not state.players[P1].alive
+    assert (state.players[P1].health, state.players[P1].max_health) == (0, 0)
+    assert not any(
+        record.kind == "event" and record.timing == "dying.enter" for record in recorder.records
+    )
+    deaths = [
+        record for record in recorder.records if record.kind == "event" and record.timing == "death"
+    ]
+    assert len(deaths) == 1
+    assert deaths[0].targets == (P1,)
+    statuses = [
+        record.status
+        for record in recorder.records
+        if isinstance(record, InvocationRecord) and record.skill == YI_JI
+    ]
+    assert statuses == ["committed", "started", "completed"]
+    with pytest.raises(RuleViolation, match="entered play phase"):
+        _yi_ji_action(rules, P1)
+
+
 def test_yi_ji_active_cancel_records_declined_without_grant_or_cost() -> None:
     runtime, rules, recorder, _ids = _runtime(
         {1: (), 2: ()},
