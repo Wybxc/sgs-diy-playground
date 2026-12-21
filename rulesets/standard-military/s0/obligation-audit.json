@@ -2207,11 +2207,11 @@
           "source": "bahamut-2018.3-16",
           "locator": "sn=112 呂布多目標【殺】與失去技能例證；sn=117 使用流程",
           "result": "corroborates",
-          "detail": "Once the target-specified immediate effect applies, later loss of the source grant during earlier target settlement does not rewrite remaining targets; boundary changes during the becoming-target-after window remain outside this narrow corroboration."
+          "detail": "Once the target-specified immediate effect applies, later loss of the source grant during earlier target settlement does not rewrite remaining targets. Clauses ① and ② sit at target-specified-after before becoming-target-after; only clause ③'s same-timing ordering with target-after changes remains outside this narrow corroboration."
         }
       ],
       "conformance_checks": [
-        "Existing production tests cover multi-target Slash loss after the first target, Duel grant loss after responses start, and loss before target specification. Further boundary tests must distinguish the becoming-target-time window from the later target-after window before claiming complete ordering."
+        "Production captures ①/② after becoming-target-time and before target-after triggers; tests cover revocation and grant during target-after without rewriting Slash ① or Duel ②, while becoming-target changes still affect the capture. Existing tests also cover multi-target Slash loss after the first target, Duel grant loss after responses start, and loss before target specification. Clause ③ remains evaluated after target-after and its same-timing ordering is still open."
       ],
       "open_questions": [
         "When a grant is gained or lost during the becoming-target-after window alongside 无双③ or another trigger, what same-timing order, if any, applies between that state change and clause ③?"
@@ -7255,7 +7255,7 @@
         ],
         "exceptions": [],
         "notes": [
-          "The production shared path snapshots Slash Evade requirements for all targets before the first target effect and freezes Duel per-responder Slash counts before the nested nullification window. Production regressions: tests/test_standard_military_wushuang_rules.py covers two-Evade success/failure, user/target/both Duel orders, mid-use grant revocation for Slash and Duel, revocation before target specification, and duplicate-grant replacement.",
+          "The production shared path captures Slash ① and Duel ② after becoming-target-time and before target-after triggers via the shared use hook; losing or gaining those grants during target-after no longer rewrites the specified requirement. Duel ③ is queried later after target-after, while all requirements remain frozen through nullification and exchange. Production regressions: tests/test_standard_military_wushuang_rules.py covers two-Evade success/failure, user/target/both Duel orders, mid-use grant revocation for Slash and Duel, revocation before target specification, target-after grant/revocation, and duplicate-grant replacement.",
           "The former additive-three expectation was an unsupported implementation bias: sn=127 says each clause changes the procedure to two responses and applies a fixed sequence, while sn=110 independence preserves both grants without turning that replacement into +1. The remaining source gap concerns same-timing grant/revocation relative to clause ③ and the becoming-target-after window."
         ],
         "blockers": [
@@ -7270,9 +7270,14 @@
           "sgs.rules.domain.rulequery:RuleQuery.slash_evade_count",
           "sgs.rules.domain.rulequery:RuleQuery.duel_slash_count",
           "sgs.rules.standard_military.basic:SlashUsePlan.resolve",
+          "sgs.rules.standard_military.basic:SlashUsePlan.capture_target_specification",
           "sgs.rules.standard_military.basic:MultiTargetSlashUsePlan.resolve",
+          "sgs.rules.standard_military.basic:MultiTargetSlashUsePlan.capture_target_specification",
           "sgs.rules.standard_military.tricks:DuelUsePlan.resolve",
+          "sgs.rules.standard_military.tricks:DuelUsePlan.capture_target_specification",
+          "sgs.rules.standard_military.tricks:GeneratedDuelUsePlan.capture_target_specification",
           "sgs.rules.standard_military.tricks:resolve_duel_slashes",
+          "sgs.rules.standard_military.usage:_dispatch_card_targets",
           "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.slash_evade_count",
           "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.duel_slash_count"
         ],

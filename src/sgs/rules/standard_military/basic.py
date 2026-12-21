@@ -766,10 +766,22 @@ class SlashUsePlan:
     materials: tuple[CardId, ...]
     wine_bonus: int
     charge_commit: Callable[[], None] | None
+    evade_requirement: int | None = None
 
     @property
     def on_commit(self) -> Callable[[], None] | None:
         return self.charge_commit
+
+    def capture_target_specification(self, settlement: CardUseSettlement) -> SlashUsePlan:
+        """Freeze 无双① and similar immediate requirements before target-after."""
+
+        del settlement
+        if self.evade_requirement is not None:
+            return self
+        return replace(
+            self,
+            evade_requirement=self.rules.context.queries.slash_evade_count(self.request.user),
+        )
 
     async def resolve(self, settlement: CardUseSettlement) -> BasicUseOutcome:
         """Settle the Slash inside the shared ``use_card`` settlement."""
@@ -781,7 +793,9 @@ class SlashUsePlan:
             msg = "a single-target Slash settlement must retain exactly one live target"
             raise rules.violation(msg)
         target = targets[0]
-        evade_requirement = rules.context.queries.slash_evade_count(user)
+        evade_requirement = self.evade_requirement
+        if evade_requirement is None:
+            evade_requirement = rules.context.queries.slash_evade_count(user)
         outcome = await _settle_slash_target(
             rules,
             self.request,
@@ -843,10 +857,24 @@ class MultiTargetSlashUsePlan:
     materials: tuple[CardId, ...]
     wine_bonus: int
     charge_commit: Callable[[], None] | None
+    evade_requirements: tuple[int, ...] | None = None
 
     @property
     def on_commit(self) -> Callable[[], None] | None:
         return self.charge_commit
+
+    def capture_target_specification(
+        self, settlement: CardUseSettlement
+    ) -> MultiTargetSlashUsePlan:
+        """Freeze one requirement per surviving target before target-after triggers."""
+
+        if self.evade_requirements is not None:
+            return self
+        requirement = self.rules.context.queries.slash_evade_count(self.request.user)
+        return replace(
+            self,
+            evade_requirements=tuple(requirement for _target in settlement.targets),
+        )
 
     async def resolve(self, settlement: CardUseSettlement) -> MultiTargetSlashOutcome:
         rules = self.rules
@@ -857,7 +885,11 @@ class MultiTargetSlashUsePlan:
         # requirement per target; losing the source grant later in the same
         # multi-target use does not rewrite already-applied requirements.
         targets = settlement.targets
-        evade_requirements = [rules.context.queries.slash_evade_count(user) for _target in targets]
+        captured = self.evade_requirements
+        if captured is None or len(captured) != len(targets):
+            requirement = rules.context.queries.slash_evade_count(user)
+            captured = tuple(requirement for _target in targets)
+        evade_requirements = list(captured)
         results: list[BasicUseOutcome] = []
         resolved: list[PlayerId] = []
         for order, target in enumerate(targets):

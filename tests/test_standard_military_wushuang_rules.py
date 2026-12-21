@@ -9,6 +9,7 @@ from sgs.contracts.ids import CardId, CardUseId, PlayerId, SkillId
 from sgs.contracts.trace import DecisionRecord
 from sgs.engine.state import SkillGrant, ZoneKind, ZoneRef
 from sgs.rules.authoring import (
+    CARD_TARGET,
     DAMAGE_AFTER,
     BoundPlayer,
     Damage,
@@ -121,6 +122,106 @@ def test_duplicate_wushuang_grants_keep_the_same_replacement_requirement() -> No
     assert duel_outcome.status is TrickUseStatus.DAMAGED
     assert [item.player for item in duel_outcome.duel_slashes] == [P2, P2]
     assert state.players[P1].health == 3 and state.players[P2].health == 4
+    assert state.invariant_violations() == []
+
+
+def _is_target_after_probe(owner: BoundPlayer, event: Any) -> bool:
+    payload = getattr(event, "payload", None)
+    return bool(
+        owner.id == P1
+        and event.targets == (P2,)
+        and isinstance(payload, dict)
+        and payload.get("name") in {SLASH, DUEL}
+    )
+
+
+def test_wushuang_slash_and_duel_immediate_requirements_ignore_target_after_revocation() -> None:
+    probe_skill = SkillId("test.wushuang.revoke_at_target_after")
+
+    class RevokeAtTargetAfter(General):
+        id = "test.wushuang.revoke_at_target_after.general"
+        name = "revoke-at-target-after"
+        faction = "test"
+        max_health = 4
+
+        probe = Skill("目标后撤销探针", id=probe_skill)
+
+        @probe.trigger(CARD_TARGET.where(_is_target_after_probe))
+        async def revoke(self: BoundPlayer, event: Any) -> None:
+            del event
+            await self.commit_skill()
+            await self.player(P1).revoke_skill(1, message="测试：成为目标后失去无双")
+
+    slash_runtime, slash_rules, _slash_recorder, slash_ids = _runtime(
+        {1: (SLASH,), 2: (EVADE, EVADE)},
+        extra_generals=(RevokeAtTargetAfter,),
+    )
+    slash_state = slash_runtime.state
+    slash_state.players[P1].skills.append(SkillGrant(2, probe_skill))
+    enter_play(slash_runtime, 1, 1)
+
+    slash_outcome = drive(
+        slash_runtime,
+        slash_rules.use_slash(P1, slash_ids[1][0], P2),
+    )
+
+    assert slash_outcome.status is BasicUseStatus.EVADED
+    assert slash_outcome.evade_requirement == 2
+    assert slash_state.players[P2].health == 4
+    assert slash_state.players[P1].skills == [SkillGrant(2, probe_skill)]
+
+    duel_runtime, _duel_rules, _duel_recorder, duel_ids = _runtime(
+        {1: (DUEL,), 2: (SLASH, SLASH, SLASH)},
+        extra_generals=(RevokeAtTargetAfter,),
+    )
+    duel_state = duel_runtime.state
+    duel_state.players[P1].skills.append(SkillGrant(2, probe_skill))
+    enter_play(duel_runtime, 1, 1)
+
+    duel_outcome = drive(
+        duel_runtime,
+        TrickCardRules(duel_runtime).use_duel(P1, duel_ids[1][0], P2),
+    )
+
+    assert duel_outcome.status is TrickUseStatus.DAMAGED
+    assert [item.player for item in duel_outcome.duel_slashes] == [P2, P2]
+    assert duel_state.players[P1].health == 3
+    assert duel_state.players[P2].health == 4
+    assert duel_state.invariant_violations() == []
+
+
+def test_wushuang_slash_requirement_ignores_target_after_grant() -> None:
+    probe_skill = SkillId("test.wushuang.grant_at_target_after")
+
+    class GrantAtTargetAfter(General):
+        id = "test.wushuang.grant_at_target_after.general"
+        name = "grant-at-target-after"
+        faction = "test"
+        max_health = 4
+
+        probe = Skill("目标后授予探针", id=probe_skill)
+
+        @probe.trigger(CARD_TARGET.where(_is_target_after_probe))
+        async def grant(self: BoundPlayer, event: Any) -> None:
+            del event
+            await self.commit_skill()
+            await self.grant_skill(WUSHUANG)
+
+    runtime, rules, _recorder, ids = _runtime(
+        {1: (SLASH,), 2: (EVADE,)},
+        extra_generals=(GrantAtTargetAfter,),
+    )
+    state = runtime.state
+    runtime.revoke_skill(P1, 1, reason="测试：目标后授予前没有无双")
+    state.players[P1].skills.append(SkillGrant(2, probe_skill))
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_slash(P1, ids[1][0], P2))
+
+    assert outcome.status is BasicUseStatus.EVADED
+    assert outcome.evade_requirement == 1
+    assert state.players[P2].health == 4
+    assert [grant.skill for grant in state.players[P1].skills] == [probe_skill, WUSHUANG]
     assert state.invariant_violations() == []
 
 

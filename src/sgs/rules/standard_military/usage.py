@@ -416,7 +416,7 @@ async def _resolve_plan_with_use_effects(
     await notify_card_use_opened(rules.context, settlement.use)
     effects = await _apply_use_rule_effects(rules, request, settlement, invocation)
     try:
-        await _dispatch_card_targets(rules, settlement)
+        plan = await _dispatch_card_targets(rules, settlement, plan)
         outcome = await plan.resolve(settlement)
     except Exception:
         await _revoke_use_rule_effects(rules, effects)
@@ -435,7 +435,7 @@ async def _resolve_generated_plan_with_use_effects(
     await notify_card_use_opened(rules.context, settlement.use)
     effects = await _apply_use_rule_effects(rules, request, settlement, invocation)
     try:
-        await _dispatch_card_targets(rules, settlement)
+        plan = await _dispatch_card_targets(rules, settlement, plan)
         outcome = await plan.resolve(settlement)
     except Exception:
         await _revoke_use_rule_effects(rules, effects)
@@ -444,10 +444,11 @@ async def _resolve_generated_plan_with_use_effects(
     return outcome
 
 
-async def _dispatch_card_targets(
+async def _dispatch_card_targets[Plan](
     rules: ClosedPlayRules,
     settlement: CardUseSettlement | GeneratedCardUseSettlement,
-) -> None:
+    plan: Plan,
+) -> Plan:
     """Publish target windows over the live, transferable target list."""
 
     use = settlement.use
@@ -511,6 +512,13 @@ async def _dispatch_card_targets(
                     payload=event_payload,
                 )
 
+    # The historical use flow orders 指定目标后 after 成为目标时 and before
+    # 成为目标后. Plans that freeze an immediate value at that boundary do so
+    # after all becoming-transfer windows and before target-after triggers.
+    capture = getattr(plan, "capture_target_specification", None)
+    if callable(capture):
+        plan = capture(settlement)
+
     for order, entry in enumerate(ledger.target_entries(use.id)):
         target = entry.target
         if target not in state.players or not state.players[target].alive:
@@ -524,6 +532,7 @@ async def _dispatch_card_targets(
             summary=f"{logical.name} targets {state.players[target].name}",
             payload=payload(entry, order),
         )
+    return plan
 
 
 async def use_card(

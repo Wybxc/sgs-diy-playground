@@ -5282,6 +5282,29 @@
       ]
     },
     {
+      "id": "review.wushuang-target-specification",
+      "obligation": "skill:std-general-24:无双",
+      "constraint": "The historical use flow places 指定目标后 after 成为目标时 and before 成为目标后. 无双① for a Slash and 无双② for a Duel user must be captured between those windows; a grant or revocation during target-after cannot rewrite the requirement, while changes during becoming-target-time are still respected. Clause ③ remains a separate target-after timing question.",
+      "source_locator": "bahamut-2018.3-16 sn=117 使用流程（成為目標時、指定目標後、成為目標後）；sn=127 無雙①②③；sn=112 呂布失去技能後已生效即時效果持續例證",
+      "implementation": [
+        "sgs.rules.standard_military.usage:_dispatch_card_targets",
+        "sgs.rules.standard_military.basic:SlashUsePlan.capture_target_specification",
+        "sgs.rules.standard_military.basic:MultiTargetSlashUsePlan.capture_target_specification",
+        "sgs.rules.standard_military.tricks:DuelUsePlan.capture_target_specification",
+        "sgs.rules.standard_military.tricks:GeneratedDuelUsePlan.capture_target_specification"
+      ],
+      "evidence_tests": [
+        "tests/test_standard_military_wushuang_rules.py::test_wushuang_slash_and_duel_immediate_requirements_ignore_target_after_revocation",
+        "tests/test_standard_military_wushuang_rules.py::test_wushuang_slash_requirement_ignores_target_after_grant"
+      ],
+      "status": "fixed_deviation",
+      "note": "Previously Slash and Duel plans queried both participants' 无双 requirements after all target-after triggers; a target-after grant could require an extra Evade and a target-after revocation could erase the fixed two-response requirement. Production now exposes a plan-local capture hook invoked by the shared target-window dispatcher between becoming and target-after. Regression tests exercise real Slash and Duel production paths and preserve the captured requirement despite target-after changes. Clause ③ same-timing ordering remains provisional.",
+      "remaining": [
+        "The exact same-timing ordering between clause ③ and a grant/revocation in the target-after window remains unconfirmed.",
+        "All manifests remain candidate-not-locked and formal coverage remains 0/130."
+      ]
+    },
+    {
       "id": "review.trigger-category-order",
       "obligation": "timing:trigger-order",
       "constraint": "Within one timing and one character, the historical priority is 武将技能/效果 > 装备技能/效果 > 使用牌/牌效果/操作 > 流程要求操作. In the source's 曹操 example, 护驾 is offered before 八卦阵, and after 八卦阵 is attempted (including a black judgment), only the lower card category may still be used; a higher-category skill must not be reopened. An accepted higher-category assistance that produces the response short-circuits armor/card offers; failure/decline continues to the next lower category; a red 八卦阵 judgment produces a virtual Evade without asking for a physical 闪. Multi-character seat order, departed-anchor fallback, locked-tag non-privilege and mandatory auto-commit remain preserved.",
