@@ -6,7 +6,7 @@
 
 - 场景块：64 个独立合法身份/座次/阵容块；种子：1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64
 - 预算：`max_phases=384`，`max_actions=1000`，`max_effects=50000`
-- 内容版本：`diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d`
+- 内容版本：`diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904`
 - 研究问题：focus-seat-user-cao-cao-vs-reference-general — 固定七席原创董卓、合法身份座次块、策略包与预算，仅将预声明焦点席位的曹操由标准参考曹操替换为作者原创曹操时，焦点座位正常终局宣胜概率是否变化？
 - 处理因子：`focus_seat_general_definition`；主指标：`focus_seat_win`；配对键：`block_id+seed`；分析单位：independent scenario block with one predeclared focus-seat outcome
 - 纳入规则：全部计划块纳入状态、终局概率及最坏/最好界；主配对仅使用两臂均为可分类非平局正常终局的块，不把同局八个座位当独立样本。

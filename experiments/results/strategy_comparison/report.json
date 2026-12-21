@@ -3,14 +3,14 @@
   "trace_report_schema": "sgs.trace-report/1",
   "provenance": {
     "schema": "sgs.implementation-provenance/1",
-    "engine_digest": "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b",
-    "standard_rules_digest": "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f",
+    "engine_digest": "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44",
+    "standard_rules_digest": "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714",
     "strategy_runtime_digest": "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3",
     "target_deck_digest": "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf",
-    "target_manifest_digest": "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79",
+    "target_manifest_digest": "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd",
     "target_manifest_status": "structure-locked-effects-pending",
     "schemas": {
-      "trace": 11,
+      "trace": 12,
       "observation": "sgs.observation/2"
     }
   },
@@ -1454,10 +1454,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 8
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 8
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
@@ -1466,13 +1466,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 8
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 8
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 8
             }
           },
           "scenario_modes": [
@@ -1901,7 +1901,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-3",
                   "seed": 3,
-                  "seq": 1632,
+                  "seq": 1630,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 1,
@@ -1911,7 +1911,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-3",
                   "seed": 3,
-                  "seq": 1770,
+                  "seq": 1767,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 2,
@@ -1961,7 +1961,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 992,
+                  "seq": 991,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 5,
@@ -2095,7 +2095,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-3",
                   "seed": 3,
-                  "seq": 1633,
+                  "seq": 1631,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 1,
@@ -2105,7 +2105,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-3",
                   "seed": 3,
-                  "seq": 1771,
+                  "seq": 1768,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 2,
@@ -2155,7 +2155,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 993,
+                  "seq": 992,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 5,
@@ -2167,7 +2167,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-3",
                   "seed": 3,
-                  "seq": 1773,
+                  "seq": 1770,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 2,
@@ -2179,7 +2179,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-3",
                   "seed": 3,
-                  "seq": 1635,
+                  "seq": 1633,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 1,
@@ -2229,7 +2229,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 995,
+                  "seq": 994,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 5,
@@ -2241,7 +2241,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-3",
                   "seed": 3,
-                  "seq": 1636,
+                  "seq": 1634,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 1,
@@ -2251,7 +2251,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-3",
                   "seed": 3,
-                  "seq": 1777,
+                  "seq": 1774,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 2,
@@ -2301,7 +2301,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 996,
+                  "seq": 995,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 5,
@@ -2314,7 +2314,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-3",
                   "seed": 3,
-                  "seq": 1634,
+                  "seq": 1632,
                   "event_id": 741,
                   "decision_id": 87,
                   "invocation_id": 1,
@@ -2324,7 +2324,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-3",
                   "seed": 3,
-                  "seq": 1772,
+                  "seq": 1769,
                   "event_id": 807,
                   "decision_id": 95,
                   "invocation_id": 2,
@@ -2334,7 +2334,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-3",
                   "seed": 3,
-                  "seq": 1774,
+                  "seq": 1771,
                   "event_id": 807,
                   "decision_id": 96,
                   "invocation_id": 2,
@@ -2384,7 +2384,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 994,
+                  "seq": 993,
                   "event_id": 402,
                   "decision_id": 51,
                   "invocation_id": 5,
@@ -2909,7 +2909,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-3",
                     "seed": 3,
-                    "seq": 1776,
+                    "seq": 1773,
                     "event_id": 808,
                     "decision_id": null,
                     "invocation_id": 2,
@@ -2951,7 +2951,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-3",
                     "seed": 3,
-                    "seq": 1469,
+                    "seq": 1467,
                     "event_id": 654,
                     "decision_id": null,
                     "invocation_id": null,
@@ -2961,7 +2961,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-3",
                     "seed": 3,
-                    "seq": 1652,
+                    "seq": 1650,
                     "event_id": 747,
                     "decision_id": null,
                     "invocation_id": null,
@@ -3069,7 +3069,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-2",
                     "seed": 2,
-                    "seq": 1528,
+                    "seq": 1526,
                     "event_id": 702,
                     "decision_id": null,
                     "invocation_id": null,
@@ -3192,7 +3192,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-1",
                     "seed": 1,
-                    "seq": 1865,
+                    "seq": 1863,
                     "event_id": 841,
                     "decision_id": null,
                     "invocation_id": null,
@@ -3202,7 +3202,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-2",
                     "seed": 2,
-                    "seq": 1029,
+                    "seq": 1028,
                     "event_id": 425,
                     "decision_id": null,
                     "invocation_id": null,
@@ -3212,7 +3212,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-2",
                     "seed": 2,
-                    "seq": 1175,
+                    "seq": 1174,
                     "event_id": 505,
                     "decision_id": null,
                     "invocation_id": null,
@@ -3243,7 +3243,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-1",
                     "seed": 1,
-                    "seq": 1784,
+                    "seq": 1782,
                     "event_id": 798,
                     "decision_id": null,
                     "invocation_id": null,
@@ -3253,7 +3253,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-2",
                     "seed": 2,
-                    "seq": 1579,
+                    "seq": 1577,
                     "event_id": 727,
                     "decision_id": null,
                     "invocation_id": null,
@@ -3263,7 +3263,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-2",
                     "seed": 2,
-                    "seq": 1654,
+                    "seq": 1652,
                     "event_id": 767,
                     "decision_id": null,
                     "invocation_id": null,
@@ -3392,7 +3392,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-3",
                     "seed": 3,
-                    "seq": 1443,
+                    "seq": 1441,
                     "event_id": 645,
                     "decision_id": null,
                     "invocation_id": null,
@@ -3402,7 +3402,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-3",
                     "seed": 3,
-                    "seq": 1587,
+                    "seq": 1585,
                     "event_id": 714,
                     "decision_id": null,
                     "invocation_id": null,
@@ -3489,7 +3489,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-uniform-1",
                     "seed": 1,
-                    "seq": 1574,
+                    "seq": 1572,
                     "event_id": 679,
                     "decision_id": null,
                     "invocation_id": null,
@@ -6176,11 +6176,11 @@
               "game_id": "cao-cao-strategy-comparison-development-uniform-1",
               "seed": 1,
               "status": "development-terminal",
-              "records": 1913,
+              "records": 1911,
               "events": 868,
               "decisions": 112,
               "chances": 160,
-              "state_records": 366,
+              "state_records": 364,
               "resolutions": 390,
               "resolution_nodes": 195,
               "resolution_node_kinds": {
@@ -6204,11 +6204,11 @@
               "game_id": "cao-cao-strategy-comparison-development-uniform-2",
               "seed": 2,
               "status": "development-terminal",
-              "records": 1883,
+              "records": 1881,
               "events": 894,
               "decisions": 104,
               "chances": 160,
-              "state_records": 368,
+              "state_records": 366,
               "resolutions": 330,
               "resolution_nodes": 165,
               "resolution_node_kinds": {
@@ -6232,11 +6232,11 @@
               "game_id": "cao-cao-strategy-comparison-development-uniform-3",
               "seed": 3,
               "status": "development-terminal",
-              "records": 1901,
+              "records": 1898,
               "events": 876,
               "decisions": 103,
               "chances": 160,
-              "state_records": 363,
+              "state_records": 360,
               "resolutions": 374,
               "resolution_nodes": 187,
               "resolution_node_kinds": {
@@ -6288,11 +6288,11 @@
               "game_id": "cao-cao-strategy-comparison-development-uniform-5",
               "seed": 5,
               "status": "development-terminal",
-              "records": 1019,
+              "records": 1018,
               "events": 411,
               "decisions": 53,
               "chances": 160,
-              "state_records": 175,
+              "state_records": 174,
               "resolutions": 190,
               "resolution_nodes": 95,
               "resolution_node_kinds": {
@@ -6426,8 +6426,8 @@
               "median": 91.0
             },
             "records": {
-              "mean": 1444.625,
-              "max": 1913.0,
+              "mean": 1443.625,
+              "max": 1911.0,
               "median": 1323.0
             },
             "resolution_nodes": {
@@ -6446,8 +6446,8 @@
               "median": 17.0
             },
             "state_records": {
-              "mean": 271.25,
-              "max": 368.0,
+              "mean": 270.25,
+              "max": 366.0,
               "median": 247.0
             }
           },
@@ -6484,8 +6484,8 @@
                 "median": 91.0
               },
               "records": {
-                "mean": 1444.625,
-                "max": 1913.0,
+                "mean": 1443.625,
+                "max": 1911.0,
                 "median": 1323.0
               },
               "resolution_nodes": {
@@ -6504,8 +6504,8 @@
                 "median": 17.0
               },
               "state_records": {
-                "mean": 271.25,
-                "max": 368.0,
+                "mean": 270.25,
+                "max": 366.0,
                 "median": 247.0
               }
             }
@@ -7927,10 +7927,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 8
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 8
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
@@ -7939,13 +7939,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 8
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 8
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 8
             }
           },
           "scenario_modes": [
@@ -9223,7 +9223,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-structured-1",
                     "seed": 1,
-                    "seq": 1604,
+                    "seq": 1603,
                     "event_id": 664,
                     "decision_id": null,
                     "invocation_id": null,
@@ -9233,7 +9233,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-structured-2",
                     "seed": 2,
-                    "seq": 943,
+                    "seq": 942,
                     "event_id": 353,
                     "decision_id": null,
                     "invocation_id": null,
@@ -9262,7 +9262,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-structured-2",
                     "seed": 2,
-                    "seq": 1814,
+                    "seq": 1811,
                     "event_id": 771,
                     "decision_id": null,
                     "invocation_id": null,
@@ -9314,7 +9314,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-structured-2",
                     "seed": 2,
-                    "seq": 1969,
+                    "seq": 1966,
                     "event_id": 855,
                     "decision_id": null,
                     "invocation_id": null,
@@ -9324,7 +9324,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-structured-2",
                     "seed": 2,
-                    "seq": 2010,
+                    "seq": 2007,
                     "event_id": 881,
                     "decision_id": null,
                     "invocation_id": null,
@@ -9334,7 +9334,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-structured-2",
                     "seed": 2,
-                    "seq": 2138,
+                    "seq": 2134,
                     "event_id": 944,
                     "decision_id": null,
                     "invocation_id": null,
@@ -9505,7 +9505,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-structured-1",
                     "seed": 1,
-                    "seq": 1550,
+                    "seq": 1549,
                     "event_id": 632,
                     "decision_id": null,
                     "invocation_id": null,
@@ -12216,11 +12216,11 @@
               "game_id": "cao-cao-strategy-comparison-development-structured-1",
               "seed": 1,
               "status": "development-terminal",
-              "records": 1870,
+              "records": 1866,
               "events": 798,
               "decisions": 186,
               "chances": 160,
-              "state_records": 343,
+              "state_records": 339,
               "resolutions": 360,
               "resolution_nodes": 180,
               "resolution_node_kinds": {
@@ -12243,11 +12243,11 @@
               "game_id": "cao-cao-strategy-comparison-development-structured-2",
               "seed": 2,
               "status": "development-terminal",
-              "records": 2353,
+              "records": 2349,
               "events": 1053,
               "decisions": 193,
               "chances": 160,
-              "state_records": 445,
+              "state_records": 441,
               "resolutions": 474,
               "resolution_nodes": 237,
               "resolution_node_kinds": {
@@ -12271,11 +12271,11 @@
               "game_id": "cao-cao-strategy-comparison-development-structured-3",
               "seed": 3,
               "status": "development-terminal",
-              "records": 2683,
+              "records": 2675,
               "events": 1266,
               "decisions": 204,
               "chances": 160,
-              "state_records": 535,
+              "state_records": 527,
               "resolutions": 496,
               "resolution_nodes": 248,
               "resolution_node_kinds": {
@@ -12299,11 +12299,11 @@
               "game_id": "cao-cao-strategy-comparison-development-structured-4",
               "seed": 4,
               "status": "development-terminal",
-              "records": 1787,
+              "records": 1786,
               "events": 812,
               "decisions": 95,
               "chances": 160,
-              "state_records": 348,
+              "state_records": 347,
               "resolutions": 344,
               "resolution_nodes": 172,
               "resolution_node_kinds": {
@@ -12327,11 +12327,11 @@
               "game_id": "cao-cao-strategy-comparison-development-structured-5",
               "seed": 5,
               "status": "development-terminal",
-              "records": 1340,
+              "records": 1337,
               "events": 540,
               "decisions": 126,
               "chances": 160,
-              "state_records": 238,
+              "state_records": 235,
               "resolutions": 258,
               "resolution_nodes": 129,
               "resolution_node_kinds": {
@@ -12355,11 +12355,11 @@
               "game_id": "cao-cao-strategy-comparison-development-structured-6",
               "seed": 6,
               "status": "development-terminal",
-              "records": 2038,
+              "records": 2035,
               "events": 959,
               "decisions": 118,
               "chances": 160,
-              "state_records": 410,
+              "state_records": 407,
               "resolutions": 368,
               "resolution_nodes": 184,
               "resolution_node_kinds": {
@@ -12383,11 +12383,11 @@
               "game_id": "cao-cao-strategy-comparison-development-structured-7",
               "seed": 7,
               "status": "development-terminal",
-              "records": 2711,
+              "records": 2704,
               "events": 1267,
               "decisions": 226,
               "chances": 160,
-              "state_records": 540,
+              "state_records": 533,
               "resolutions": 490,
               "resolution_nodes": 245,
               "resolution_node_kinds": {
@@ -12411,11 +12411,11 @@
               "game_id": "cao-cao-strategy-comparison-development-structured-8",
               "seed": 8,
               "status": "development-terminal",
-              "records": 2205,
+              "records": 2202,
               "events": 1021,
               "decisions": 172,
               "chances": 160,
-              "state_records": 429,
+              "state_records": 426,
               "resolutions": 394,
               "resolution_nodes": 197,
               "resolution_node_kinds": {
@@ -12468,9 +12468,9 @@
               "median": 139.0
             },
             "records": {
-              "mean": 2123.375,
-              "max": 2711.0,
-              "median": 2205.0
+              "mean": 2119.25,
+              "max": 2704.0,
+              "median": 2202.0
             },
             "resolution_nodes": {
               "mean": 199.0,
@@ -12488,9 +12488,9 @@
               "median": 28.0
             },
             "state_records": {
-              "mean": 411.0,
-              "max": 540.0,
-              "median": 429.0
+              "mean": 406.875,
+              "max": 533.0,
+              "median": 426.0
             }
           },
           "aggregate_by_status": {
@@ -12526,9 +12526,9 @@
                 "median": 139.0
               },
               "records": {
-                "mean": 2123.375,
-                "max": 2711.0,
-                "median": 2205.0
+                "mean": 2119.25,
+                "max": 2704.0,
+                "median": 2202.0
               },
               "resolution_nodes": {
                 "mean": 199.0,
@@ -12546,9 +12546,9 @@
                 "median": 28.0
               },
               "state_records": {
-                "mean": 411.0,
-                "max": 540.0,
-                "median": 429.0
+                "mean": 406.875,
+                "max": 533.0,
+                "median": 426.0
               }
             }
           },
@@ -19086,10 +19086,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 8
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 8
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
@@ -19098,13 +19098,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 8
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 8
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 8
             }
           },
           "scenario_modes": [
@@ -20382,7 +20382,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
                     "seed": 1,
-                    "seq": 1604,
+                    "seq": 1603,
                     "event_id": 664,
                     "decision_id": null,
                     "invocation_id": null,
@@ -20392,7 +20392,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-2",
                     "seed": 2,
-                    "seq": 943,
+                    "seq": 942,
                     "event_id": 353,
                     "decision_id": null,
                     "invocation_id": null,
@@ -20421,7 +20421,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-2",
                     "seed": 2,
-                    "seq": 1814,
+                    "seq": 1811,
                     "event_id": 771,
                     "decision_id": null,
                     "invocation_id": null,
@@ -20473,7 +20473,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-2",
                     "seed": 2,
-                    "seq": 1969,
+                    "seq": 1966,
                     "event_id": 855,
                     "decision_id": null,
                     "invocation_id": null,
@@ -20483,7 +20483,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-2",
                     "seed": 2,
-                    "seq": 2010,
+                    "seq": 2007,
                     "event_id": 881,
                     "decision_id": null,
                     "invocation_id": null,
@@ -20493,7 +20493,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-2",
                     "seed": 2,
-                    "seq": 2138,
+                    "seq": 2134,
                     "event_id": 944,
                     "decision_id": null,
                     "invocation_id": null,
@@ -20664,7 +20664,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
                     "seed": 1,
-                    "seq": 1550,
+                    "seq": 1549,
                     "event_id": 632,
                     "decision_id": null,
                     "invocation_id": null,
@@ -23375,11 +23375,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
               "seed": 1,
               "status": "development-terminal",
-              "records": 1870,
+              "records": 1866,
               "events": 798,
               "decisions": 186,
               "chances": 160,
-              "state_records": 343,
+              "state_records": 339,
               "resolutions": 360,
               "resolution_nodes": 180,
               "resolution_node_kinds": {
@@ -23402,11 +23402,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-2",
               "seed": 2,
               "status": "development-terminal",
-              "records": 2353,
+              "records": 2349,
               "events": 1053,
               "decisions": 193,
               "chances": 160,
-              "state_records": 445,
+              "state_records": 441,
               "resolutions": 474,
               "resolution_nodes": 237,
               "resolution_node_kinds": {
@@ -23430,11 +23430,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-3",
               "seed": 3,
               "status": "development-terminal",
-              "records": 2683,
+              "records": 2675,
               "events": 1266,
               "decisions": 204,
               "chances": 160,
-              "state_records": 535,
+              "state_records": 527,
               "resolutions": 496,
               "resolution_nodes": 248,
               "resolution_node_kinds": {
@@ -23458,11 +23458,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-4",
               "seed": 4,
               "status": "development-terminal",
-              "records": 1787,
+              "records": 1786,
               "events": 812,
               "decisions": 95,
               "chances": 160,
-              "state_records": 348,
+              "state_records": 347,
               "resolutions": 344,
               "resolution_nodes": 172,
               "resolution_node_kinds": {
@@ -23486,11 +23486,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-5",
               "seed": 5,
               "status": "development-terminal",
-              "records": 1340,
+              "records": 1337,
               "events": 540,
               "decisions": 126,
               "chances": 160,
-              "state_records": 238,
+              "state_records": 235,
               "resolutions": 258,
               "resolution_nodes": 129,
               "resolution_node_kinds": {
@@ -23514,11 +23514,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-6",
               "seed": 6,
               "status": "development-terminal",
-              "records": 2038,
+              "records": 2035,
               "events": 959,
               "decisions": 118,
               "chances": 160,
-              "state_records": 410,
+              "state_records": 407,
               "resolutions": 368,
               "resolution_nodes": 184,
               "resolution_node_kinds": {
@@ -23542,11 +23542,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-7",
               "seed": 7,
               "status": "development-terminal",
-              "records": 2711,
+              "records": 2704,
               "events": 1267,
               "decisions": 226,
               "chances": 160,
-              "state_records": 540,
+              "state_records": 533,
               "resolutions": 490,
               "resolution_nodes": 245,
               "resolution_node_kinds": {
@@ -23570,11 +23570,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-8",
               "seed": 8,
               "status": "development-terminal",
-              "records": 2205,
+              "records": 2202,
               "events": 1021,
               "decisions": 172,
               "chances": 160,
-              "state_records": 429,
+              "state_records": 426,
               "resolutions": 394,
               "resolution_nodes": 197,
               "resolution_node_kinds": {
@@ -23627,9 +23627,9 @@
               "median": 139.0
             },
             "records": {
-              "mean": 2123.375,
-              "max": 2711.0,
-              "median": 2205.0
+              "mean": 2119.25,
+              "max": 2704.0,
+              "median": 2202.0
             },
             "resolution_nodes": {
               "mean": 199.0,
@@ -23647,9 +23647,9 @@
               "median": 28.0
             },
             "state_records": {
-              "mean": 411.0,
-              "max": 540.0,
-              "median": 429.0
+              "mean": 406.875,
+              "max": 533.0,
+              "median": 426.0
             }
           },
           "aggregate_by_status": {
@@ -23685,9 +23685,9 @@
                 "median": 139.0
               },
               "records": {
-                "mean": 2123.375,
-                "max": 2711.0,
-                "median": 2205.0
+                "mean": 2119.25,
+                "max": 2704.0,
+                "median": 2202.0
               },
               "resolution_nodes": {
                 "mean": 199.0,
@@ -23705,9 +23705,9 @@
                 "median": 28.0
               },
               "state_records": {
-                "mean": 411.0,
-                "max": 540.0,
-                "median": 429.0
+                "mean": 406.875,
+                "max": 533.0,
+                "median": 426.0
               }
             }
           },
@@ -24141,7 +24141,7 @@
             "locator": {
               "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
               "seed": 1,
-              "seq": 1384,
+              "seq": 1383,
               "event_id": null,
               "decision_id": 140,
               "invocation_id": null,
@@ -24178,7 +24178,7 @@
             "locator": {
               "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-2",
               "seed": 2,
-              "seq": 1587,
+              "seq": 1586,
               "event_id": null,
               "decision_id": 143,
               "invocation_id": null,
@@ -24215,7 +24215,7 @@
             "locator": {
               "game_id": "cao-cao-strategy-comparison-development-cognitive_no_cognition-1",
               "seed": 1,
-              "seq": 1513,
+              "seq": 1512,
               "event_id": 617,
               "decision_id": 160,
               "invocation_id": null,
@@ -30550,10 +30550,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 8
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 8
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
@@ -30562,13 +30562,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 8
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 8
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 8
             }
           },
           "scenario_modes": [
@@ -31108,7 +31108,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
                   "seed": 1,
-                  "seq": 1497,
+                  "seq": 1496,
                   "event_id": null,
                   "decision_id": 158,
                   "invocation_id": null,
@@ -31846,7 +31846,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
                     "seed": 1,
-                    "seq": 1604,
+                    "seq": 1603,
                     "event_id": 664,
                     "decision_id": null,
                     "invocation_id": null,
@@ -31856,7 +31856,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-2",
                     "seed": 2,
-                    "seq": 943,
+                    "seq": 942,
                     "event_id": 353,
                     "decision_id": null,
                     "invocation_id": null,
@@ -31883,7 +31883,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-2",
                     "seed": 2,
-                    "seq": 1814,
+                    "seq": 1811,
                     "event_id": 771,
                     "decision_id": null,
                     "invocation_id": null,
@@ -31935,7 +31935,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-2",
                     "seed": 2,
-                    "seq": 1969,
+                    "seq": 1966,
                     "event_id": 855,
                     "decision_id": null,
                     "invocation_id": null,
@@ -31945,7 +31945,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-2",
                     "seed": 2,
-                    "seq": 2010,
+                    "seq": 2007,
                     "event_id": 881,
                     "decision_id": null,
                     "invocation_id": null,
@@ -31955,7 +31955,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-2",
                     "seed": 2,
-                    "seq": 2138,
+                    "seq": 2134,
                     "event_id": 944,
                     "decision_id": null,
                     "invocation_id": null,
@@ -32126,7 +32126,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
                     "seed": 1,
-                    "seq": 1549,
+                    "seq": 1548,
                     "event_id": 632,
                     "decision_id": null,
                     "invocation_id": null,
@@ -34824,11 +34824,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
               "seed": 1,
               "status": "development-terminal",
-              "records": 1870,
+              "records": 1866,
               "events": 799,
               "decisions": 185,
               "chances": 160,
-              "state_records": 343,
+              "state_records": 339,
               "resolutions": 360,
               "resolution_nodes": 180,
               "resolution_node_kinds": {
@@ -34851,11 +34851,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-2",
               "seed": 2,
               "status": "development-terminal",
-              "records": 2353,
+              "records": 2349,
               "events": 1053,
               "decisions": 193,
               "chances": 160,
-              "state_records": 445,
+              "state_records": 441,
               "resolutions": 474,
               "resolution_nodes": 237,
               "resolution_node_kinds": {
@@ -34879,11 +34879,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-3",
               "seed": 3,
               "status": "development-terminal",
-              "records": 2683,
+              "records": 2675,
               "events": 1266,
               "decisions": 204,
               "chances": 160,
-              "state_records": 535,
+              "state_records": 527,
               "resolutions": 496,
               "resolution_nodes": 248,
               "resolution_node_kinds": {
@@ -34907,11 +34907,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-4",
               "seed": 4,
               "status": "development-terminal",
-              "records": 1787,
+              "records": 1786,
               "events": 814,
               "decisions": 93,
               "chances": 160,
-              "state_records": 348,
+              "state_records": 347,
               "resolutions": 344,
               "resolution_nodes": 172,
               "resolution_node_kinds": {
@@ -34935,11 +34935,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-5",
               "seed": 5,
               "status": "development-terminal",
-              "records": 1340,
+              "records": 1337,
               "events": 540,
               "decisions": 126,
               "chances": 160,
-              "state_records": 238,
+              "state_records": 235,
               "resolutions": 258,
               "resolution_nodes": 129,
               "resolution_node_kinds": {
@@ -34963,11 +34963,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-6",
               "seed": 6,
               "status": "development-terminal",
-              "records": 2017,
+              "records": 2014,
               "events": 951,
               "decisions": 116,
               "chances": 160,
-              "state_records": 405,
+              "state_records": 402,
               "resolutions": 362,
               "resolution_nodes": 181,
               "resolution_node_kinds": {
@@ -34991,11 +34991,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-7",
               "seed": 7,
               "status": "development-terminal",
-              "records": 1241,
+              "records": 1238,
               "events": 503,
               "decisions": 116,
               "chances": 160,
-              "state_records": 225,
+              "state_records": 222,
               "resolutions": 220,
               "resolution_nodes": 110,
               "resolution_node_kinds": {
@@ -35018,11 +35018,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-8",
               "seed": 8,
               "status": "development-terminal",
-              "records": 1847,
+              "records": 1844,
               "events": 821,
               "decisions": 152,
               "chances": 160,
-              "state_records": 350,
+              "state_records": 347,
               "resolutions": 338,
               "resolution_nodes": 169,
               "resolution_node_kinds": {
@@ -35074,9 +35074,9 @@
               "median": 124.0
             },
             "records": {
-              "mean": 1892.25,
-              "max": 2683.0,
-              "median": 1870.0
+              "mean": 1888.625,
+              "max": 2675.0,
+              "median": 1866.0
             },
             "resolution_nodes": {
               "mean": 178.25,
@@ -35094,9 +35094,9 @@
               "median": 23.0
             },
             "state_records": {
-              "mean": 361.125,
-              "max": 535.0,
-              "median": 350.0
+              "mean": 357.5,
+              "max": 527.0,
+              "median": 347.0
             }
           },
           "aggregate_by_status": {
@@ -35132,9 +35132,9 @@
                 "median": 124.0
               },
               "records": {
-                "mean": 1892.25,
-                "max": 2683.0,
-                "median": 1870.0
+                "mean": 1888.625,
+                "max": 2675.0,
+                "median": 1866.0
               },
               "resolution_nodes": {
                 "mean": 178.25,
@@ -35152,9 +35152,9 @@
                 "median": 23.0
               },
               "state_records": {
-                "mean": 361.125,
-                "max": 535.0,
-                "median": 350.0
+                "mean": 357.5,
+                "max": 527.0,
+                "median": 347.0
               }
             }
           },
@@ -35650,7 +35650,7 @@
             "locator": {
               "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-2",
               "seed": 2,
-              "seq": 1202,
+              "seq": 1201,
               "event_id": null,
               "decision_id": 112,
               "invocation_id": null,
@@ -35687,7 +35687,7 @@
             "locator": {
               "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
               "seed": 1,
-              "seq": 1383,
+              "seq": 1382,
               "event_id": null,
               "decision_id": 139,
               "invocation_id": null,
@@ -35724,7 +35724,7 @@
             "locator": {
               "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-2",
               "seed": 2,
-              "seq": 1587,
+              "seq": 1586,
               "event_id": null,
               "decision_id": 143,
               "invocation_id": null,
@@ -35761,7 +35761,7 @@
             "locator": {
               "game_id": "cao-cao-strategy-comparison-development-cognitive_without_resource-1",
               "seed": 1,
-              "seq": 1512,
+              "seq": 1511,
               "event_id": 617,
               "decision_id": 159,
               "invocation_id": null,
@@ -43037,10 +43037,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 8
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 8
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
@@ -43049,13 +43049,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 8
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 8
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 8
             }
           },
           "scenario_modes": [
@@ -43595,7 +43595,7 @@
                 {
                   "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
                   "seed": 1,
-                  "seq": 1455,
+                  "seq": 1454,
                   "event_id": null,
                   "decision_id": 106,
                   "invocation_id": null,
@@ -44331,7 +44331,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
                     "seed": 1,
-                    "seq": 1661,
+                    "seq": 1660,
                     "event_id": 725,
                     "decision_id": null,
                     "invocation_id": null,
@@ -44341,7 +44341,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
                     "seed": 1,
-                    "seq": 2148,
+                    "seq": 2144,
                     "event_id": 984,
                     "decision_id": null,
                     "invocation_id": null,
@@ -44369,7 +44369,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-2",
                     "seed": 2,
-                    "seq": 1806,
+                    "seq": 1802,
                     "event_id": 784,
                     "decision_id": null,
                     "invocation_id": null,
@@ -44389,7 +44389,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-7",
                     "seed": 7,
-                    "seq": 2190,
+                    "seq": 2183,
                     "event_id": 1032,
                     "decision_id": null,
                     "invocation_id": null,
@@ -44421,7 +44421,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
                     "seed": 1,
-                    "seq": 2161,
+                    "seq": 2157,
                     "event_id": 990,
                     "decision_id": null,
                     "invocation_id": null,
@@ -44431,7 +44431,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
                     "seed": 1,
-                    "seq": 2202,
+                    "seq": 2198,
                     "event_id": 1016,
                     "decision_id": null,
                     "invocation_id": null,
@@ -44441,7 +44441,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
                     "seed": 1,
-                    "seq": 2257,
+                    "seq": 2253,
                     "event_id": 1048,
                     "decision_id": null,
                     "invocation_id": null,
@@ -44615,7 +44615,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
                     "seed": 1,
-                    "seq": 1485,
+                    "seq": 1484,
                     "event_id": 627,
                     "decision_id": null,
                     "invocation_id": null,
@@ -44625,7 +44625,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
                     "seed": 1,
-                    "seq": 1994,
+                    "seq": 1990,
                     "event_id": 898,
                     "decision_id": null,
                     "invocation_id": null,
@@ -47375,11 +47375,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
               "seed": 1,
               "status": "development-terminal",
-              "records": 2291,
+              "records": 2287,
               "events": 1066,
               "decisions": 148,
               "chances": 160,
-              "state_records": 450,
+              "state_records": 446,
               "resolutions": 438,
               "resolution_nodes": 219,
               "resolution_node_kinds": {
@@ -47403,11 +47403,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-2",
               "seed": 2,
               "status": "development-terminal",
-              "records": 2191,
+              "records": 2187,
               "events": 987,
               "decisions": 142,
               "chances": 160,
-              "state_records": 415,
+              "state_records": 411,
               "resolutions": 456,
               "resolution_nodes": 228,
               "resolution_node_kinds": {
@@ -47431,11 +47431,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-3",
               "seed": 3,
               "status": "development-terminal",
-              "records": 2998,
+              "records": 2995,
               "events": 1487,
               "decisions": 175,
               "chances": 160,
-              "state_records": 598,
+              "state_records": 595,
               "resolutions": 538,
               "resolution_nodes": 269,
               "resolution_node_kinds": {
@@ -47459,11 +47459,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-4",
               "seed": 4,
               "status": "development-terminal",
-              "records": 1786,
+              "records": 1785,
               "events": 814,
               "decisions": 92,
               "chances": 160,
-              "state_records": 348,
+              "state_records": 347,
               "resolutions": 344,
               "resolution_nodes": 172,
               "resolution_node_kinds": {
@@ -47487,11 +47487,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-5",
               "seed": 5,
               "status": "development-terminal",
-              "records": 1670,
+              "records": 1667,
               "events": 729,
               "decisions": 110,
               "chances": 160,
-              "state_records": 316,
+              "state_records": 313,
               "resolutions": 332,
               "resolution_nodes": 166,
               "resolution_node_kinds": {
@@ -47515,11 +47515,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-6",
               "seed": 6,
               "status": "development-terminal",
-              "records": 1560,
+              "records": 1557,
               "events": 696,
               "decisions": 80,
               "chances": 160,
-              "state_records": 300,
+              "state_records": 297,
               "resolutions": 302,
               "resolution_nodes": 151,
               "resolution_node_kinds": {
@@ -47543,11 +47543,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-7",
               "seed": 7,
               "status": "development-terminal",
-              "records": 2988,
+              "records": 2981,
               "events": 1458,
               "decisions": 197,
               "chances": 160,
-              "state_records": 609,
+              "state_records": 602,
               "resolutions": 532,
               "resolution_nodes": 266,
               "resolution_node_kinds": {
@@ -47571,11 +47571,11 @@
               "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-8",
               "seed": 8,
               "status": "development-terminal",
-              "records": 2337,
+              "records": 2328,
               "events": 1116,
               "decisions": 136,
               "chances": 160,
-              "state_records": 469,
+              "state_records": 460,
               "resolutions": 426,
               "resolution_nodes": 213,
               "resolution_node_kinds": {
@@ -47628,9 +47628,9 @@
               "median": 152.0
             },
             "records": {
-              "mean": 2227.625,
-              "max": 2998.0,
-              "median": 2291.0
+              "mean": 2223.375,
+              "max": 2995.0,
+              "median": 2287.0
             },
             "resolution_nodes": {
               "mean": 210.5,
@@ -47648,9 +47648,9 @@
               "median": 30.0
             },
             "state_records": {
-              "mean": 438.125,
-              "max": 609.0,
-              "median": 450.0
+              "mean": 433.875,
+              "max": 602.0,
+              "median": 446.0
             }
           },
           "aggregate_by_status": {
@@ -47686,9 +47686,9 @@
                 "median": 152.0
               },
               "records": {
-                "mean": 2227.625,
-                "max": 2998.0,
-                "median": 2291.0
+                "mean": 2223.375,
+                "max": 2995.0,
+                "median": 2287.0
               },
               "resolution_nodes": {
                 "mean": 210.5,
@@ -47706,9 +47706,9 @@
                 "median": 30.0
               },
               "state_records": {
-                "mean": 438.125,
-                "max": 609.0,
-                "median": 450.0
+                "mean": 433.875,
+                "max": 602.0,
+                "median": 446.0
               }
             }
           },
@@ -48343,7 +48343,7 @@
             "locator": {
               "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-2",
               "seed": 2,
-              "seq": 1199,
+              "seq": 1198,
               "event_id": null,
               "decision_id": 89,
               "invocation_id": null,
@@ -48380,7 +48380,7 @@
             "locator": {
               "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
               "seed": 1,
-              "seq": 1356,
+              "seq": 1355,
               "event_id": null,
               "decision_id": 102,
               "invocation_id": null,
@@ -48417,7 +48417,7 @@
             "locator": {
               "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-2",
               "seed": 2,
-              "seq": 1571,
+              "seq": 1570,
               "event_id": null,
               "decision_id": 112,
               "invocation_id": null,
@@ -48454,7 +48454,7 @@
             "locator": {
               "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
               "seed": 1,
-              "seq": 1710,
+              "seq": 1709,
               "event_id": 752,
               "decision_id": 122,
               "invocation_id": null,
@@ -48493,7 +48493,7 @@
             "locator": {
               "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-2",
               "seed": 2,
-              "seq": 1972,
+              "seq": 1968,
               "event_id": null,
               "decision_id": 133,
               "invocation_id": null,
@@ -48536,7 +48536,7 @@
             "locator": {
               "game_id": "cao-cao-strategy-comparison-development-cognitive_with_cognition-1",
               "seed": 1,
-              "seq": 2175,
+              "seq": 2171,
               "event_id": null,
               "decision_id": 145,
               "invocation_id": null,
@@ -53723,10 +53723,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 8
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 8
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
@@ -53735,13 +53735,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 8
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 8
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 8
             }
           },
           "scenario_modes": [
@@ -55018,7 +55018,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-3",
                     "seed": 3,
-                    "seq": 1344,
+                    "seq": 1341,
                     "event_id": 588,
                     "decision_id": null,
                     "invocation_id": null,
@@ -57250,11 +57250,11 @@
               "game_id": "cao-cao-strategy-comparison-development-belief_no_behavior-3",
               "seed": 3,
               "status": "development-terminal",
-              "records": 1707,
+              "records": 1701,
               "events": 784,
               "decisions": 101,
               "chances": 160,
-              "state_records": 334,
+              "state_records": 328,
               "resolutions": 312,
               "resolution_nodes": 156,
               "resolution_node_kinds": {
@@ -57441,8 +57441,8 @@
               "median": 55.0
             },
             "records": {
-              "mean": 943.5,
-              "max": 1707.0,
+              "mean": 942.75,
+              "max": 1701.0,
               "median": 808.0
             },
             "resolution_nodes": {
@@ -57461,8 +57461,8 @@
               "median": 11.0
             },
             "state_records": {
-              "mean": 167.5,
-              "max": 334.0,
+              "mean": 166.75,
+              "max": 328.0,
               "median": 140.0
             }
           },
@@ -57499,8 +57499,8 @@
                 "median": 55.0
               },
               "records": {
-                "mean": 943.5,
-                "max": 1707.0,
+                "mean": 942.75,
+                "max": 1701.0,
                 "median": 808.0
               },
               "resolution_nodes": {
@@ -57519,8 +57519,8 @@
                 "median": 11.0
               },
               "state_records": {
-                "mean": 167.5,
-                "max": 334.0,
+                "mean": 166.75,
+                "max": 328.0,
                 "median": 140.0
               }
             }
@@ -64347,10 +64347,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 8
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 8
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
@@ -64359,13 +64359,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 8
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 8
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 8
             }
           },
           "scenario_modes": [
@@ -67867,11 +67867,11 @@
               "game_id": "cao-cao-strategy-comparison-development-belief_no_threat-3",
               "seed": 3,
               "status": "development-terminal",
-              "records": 2190,
+              "records": 2186,
               "events": 1044,
               "decisions": 125,
               "chances": 160,
-              "state_records": 428,
+              "state_records": 424,
               "resolutions": 408,
               "resolution_nodes": 204,
               "resolution_node_kinds": {
@@ -68057,8 +68057,8 @@
               "median": 54.0
             },
             "records": {
-              "mean": 1067.625,
-              "max": 2190.0,
+              "mean": 1067.125,
+              "max": 2186.0,
               "median": 806.0
             },
             "resolution_nodes": {
@@ -68077,8 +68077,8 @@
               "median": 11.0
             },
             "state_records": {
-              "mean": 192.5,
-              "max": 428.0,
+              "mean": 192.0,
+              "max": 424.0,
               "median": 138.0
             }
           },
@@ -68115,8 +68115,8 @@
                 "median": 54.0
               },
               "records": {
-                "mean": 1067.625,
-                "max": 2190.0,
+                "mean": 1067.125,
+                "max": 2186.0,
                 "median": 806.0
               },
               "resolution_nodes": {
@@ -68135,8 +68135,8 @@
                 "median": 11.0
               },
               "state_records": {
-                "mean": 192.5,
-                "max": 428.0,
+                "mean": 192.0,
+                "max": 424.0,
                 "median": 138.0
               }
             }
@@ -75019,10 +75019,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 8
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 8
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
@@ -75031,13 +75031,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 8
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 8
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 8
             }
           },
           "scenario_modes": [
@@ -76314,7 +76314,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-belief_no_pressure_floor-3",
                     "seed": 3,
-                    "seq": 1344,
+                    "seq": 1341,
                     "event_id": 588,
                     "decision_id": null,
                     "invocation_id": null,
@@ -78552,11 +78552,11 @@
               "game_id": "cao-cao-strategy-comparison-development-belief_no_pressure_floor-3",
               "seed": 3,
               "status": "development-terminal",
-              "records": 1707,
+              "records": 1701,
               "events": 784,
               "decisions": 101,
               "chances": 160,
-              "state_records": 334,
+              "state_records": 328,
               "resolutions": 312,
               "resolution_nodes": 156,
               "resolution_node_kinds": {
@@ -78743,8 +78743,8 @@
               "median": 54.0
             },
             "records": {
-              "mean": 943.375,
-              "max": 1707.0,
+              "mean": 942.625,
+              "max": 1701.0,
               "median": 806.0
             },
             "resolution_nodes": {
@@ -78763,8 +78763,8 @@
               "median": 11.0
             },
             "state_records": {
-              "mean": 167.5,
-              "max": 334.0,
+              "mean": 166.75,
+              "max": 328.0,
               "median": 140.0
             }
           },
@@ -78801,8 +78801,8 @@
                 "median": 54.0
               },
               "records": {
-                "mean": 943.375,
-                "max": 1707.0,
+                "mean": 942.625,
+                "max": 1701.0,
                 "median": 806.0
               },
               "resolution_nodes": {
@@ -78821,8 +78821,8 @@
                 "median": 11.0
               },
               "state_records": {
-                "mean": 167.5,
-                "max": 334.0,
+                "mean": 166.75,
+                "max": 328.0,
                 "median": 140.0
               }
             }
@@ -85753,10 +85753,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 8
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 8
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
@@ -85765,13 +85765,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 8
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 8
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 8
             }
           },
           "scenario_modes": [
@@ -87048,7 +87048,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-3",
                     "seed": 3,
-                    "seq": 1344,
+                    "seq": 1341,
                     "event_id": 588,
                     "decision_id": null,
                     "invocation_id": null,
@@ -89286,11 +89286,11 @@
               "game_id": "cao-cao-strategy-comparison-development-belief_with_cognition-3",
               "seed": 3,
               "status": "development-terminal",
-              "records": 1707,
+              "records": 1701,
               "events": 784,
               "decisions": 101,
               "chances": 160,
-              "state_records": 334,
+              "state_records": 328,
               "resolutions": 312,
               "resolution_nodes": 156,
               "resolution_node_kinds": {
@@ -89477,8 +89477,8 @@
               "median": 54.0
             },
             "records": {
-              "mean": 943.375,
-              "max": 1707.0,
+              "mean": 942.625,
+              "max": 1701.0,
               "median": 806.0
             },
             "resolution_nodes": {
@@ -89497,8 +89497,8 @@
               "median": 11.0
             },
             "state_records": {
-              "mean": 167.5,
-              "max": 334.0,
+              "mean": 166.75,
+              "max": 328.0,
               "median": 140.0
             }
           },
@@ -89535,8 +89535,8 @@
                 "median": 54.0
               },
               "records": {
-                "mean": 943.375,
-                "max": 1707.0,
+                "mean": 942.625,
+                "max": 1701.0,
                 "median": 806.0
               },
               "resolution_nodes": {
@@ -89555,8 +89555,8 @@
                 "median": 11.0
               },
               "state_records": {
-                "mean": 167.5,
-                "max": 334.0,
+                "mean": 166.75,
+                "max": 328.0,
                 "median": 140.0
               }
             }
@@ -96367,10 +96367,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 8
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 8
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
@@ -96379,13 +96379,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 8
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 8
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 8
             }
           },
           "scenario_modes": [
@@ -99998,11 +99998,11 @@
               "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao_without_cognition-5",
               "seed": 5,
               "status": "development-terminal",
-              "records": 950,
+              "records": 948,
               "events": 358,
               "decisions": 63,
               "chances": 160,
-              "state_records": 160,
+              "state_records": 158,
               "resolutions": 196,
               "resolution_nodes": 98,
               "resolution_node_kinds": {
@@ -100136,7 +100136,7 @@
               "median": 56.0
             },
             "records": {
-              "mean": 962.125,
+              "mean": 961.875,
               "max": 1664.0,
               "median": 860.0
             },
@@ -100156,7 +100156,7 @@
               "median": 13.0
             },
             "state_records": {
-              "mean": 169.875,
+              "mean": 169.625,
               "max": 318.0,
               "median": 143.0
             }
@@ -100194,7 +100194,7 @@
                 "median": 56.0
               },
               "records": {
-                "mean": 962.125,
+                "mean": 961.875,
                 "max": 1664.0,
                 "median": 860.0
               },
@@ -100214,7 +100214,7 @@
                 "median": 13.0
               },
               "state_records": {
-                "mean": 169.875,
+                "mean": 169.625,
                 "max": 318.0,
                 "median": 143.0
               }
@@ -106830,10 +106830,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 8
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 8
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
@@ -106842,13 +106842,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 8
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 8
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 8
             }
           },
           "scenario_modes": [
@@ -108125,7 +108125,7 @@
                   {
                     "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-3",
                     "seed": 3,
-                    "seq": 1344,
+                    "seq": 1341,
                     "event_id": 588,
                     "decision_id": null,
                     "invocation_id": null,
@@ -110363,11 +110363,11 @@
               "game_id": "cao-cao-strategy-comparison-development-recommended_cao_cao-3",
               "seed": 3,
               "status": "development-terminal",
-              "records": 1707,
+              "records": 1701,
               "events": 784,
               "decisions": 101,
               "chances": 160,
-              "state_records": 334,
+              "state_records": 328,
               "resolutions": 312,
               "resolution_nodes": 156,
               "resolution_node_kinds": {
@@ -110554,8 +110554,8 @@
               "median": 54.0
             },
             "records": {
-              "mean": 943.375,
-              "max": 1707.0,
+              "mean": 942.625,
+              "max": 1701.0,
               "median": 806.0
             },
             "resolution_nodes": {
@@ -110574,8 +110574,8 @@
               "median": 11.0
             },
             "state_records": {
-              "mean": 167.5,
-              "max": 334.0,
+              "mean": 166.75,
+              "max": 328.0,
               "median": 140.0
             }
           },
@@ -110612,8 +110612,8 @@
                 "median": 54.0
               },
               "records": {
-                "mean": 943.375,
-                "max": 1707.0,
+                "mean": 942.625,
+                "max": 1701.0,
                 "median": 806.0
               },
               "resolution_nodes": {
@@ -110632,8 +110632,8 @@
                 "median": 11.0
               },
               "state_records": {
-                "mean": 167.5,
-                "max": 334.0,
+                "mean": 166.75,
+                "max": 328.0,
                 "median": 140.0
               }
             }
@@ -122847,31 +122847,31 @@
       "uniform": {
         "consistent": true,
         "skipped": false,
-        "records": 1913,
+        "records": 1911,
         "status": "development-terminal"
       },
       "structured": {
         "consistent": true,
         "skipped": false,
-        "records": 1870,
+        "records": 1866,
         "status": "development-terminal"
       },
       "cognitive_no_cognition": {
         "consistent": true,
         "skipped": false,
-        "records": 1870,
+        "records": 1866,
         "status": "development-terminal"
       },
       "cognitive_without_resource": {
         "consistent": true,
         "skipped": false,
-        "records": 1870,
+        "records": 1866,
         "status": "development-terminal"
       },
       "cognitive_with_cognition": {
         "consistent": true,
         "skipped": false,
-        "records": 2291,
+        "records": 2287,
         "status": "development-terminal"
       },
       "belief_no_behavior": {

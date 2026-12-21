@@ -3,14 +3,14 @@
   "trace_report_schema": "sgs.trace-report/1",
   "provenance": {
     "schema": "sgs.implementation-provenance/1",
-    "engine_digest": "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b",
-    "standard_rules_digest": "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f",
+    "engine_digest": "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44",
+    "standard_rules_digest": "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714",
     "strategy_runtime_digest": "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3",
     "target_deck_digest": "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf",
-    "target_manifest_digest": "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79",
+    "target_manifest_digest": "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd",
     "target_manifest_status": "structure-locked-effects-pending",
     "schemas": {
-      "trace": 11,
+      "trace": 12,
       "observation": "sgs.observation/2"
     }
   },
@@ -50710,10 +50710,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 64
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 64
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 64
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 64
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 64
@@ -50722,13 +50722,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 64
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 64
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 64
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 64
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 64
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 64
             }
           },
           "scenario_modes": [
@@ -53816,7 +53816,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1567,
+                  "seq": 1565,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 19,
@@ -53826,7 +53826,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1861,
+                  "seq": 1859,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 23,
@@ -53836,7 +53836,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2142,
+                  "seq": 2138,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 28,
@@ -53846,7 +53846,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2348,
+                  "seq": 2344,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 31,
@@ -53939,7 +53939,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1568,
+                  "seq": 1566,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 19,
@@ -53949,7 +53949,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1862,
+                  "seq": 1860,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 23,
@@ -53959,7 +53959,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2143,
+                  "seq": 2139,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 28,
@@ -53969,7 +53969,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2349,
+                  "seq": 2345,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 31,
@@ -54061,7 +54061,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1569,
+                  "seq": 1567,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 19,
@@ -54071,7 +54071,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1863,
+                  "seq": 1861,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 23,
@@ -54081,7 +54081,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2144,
+                  "seq": 2140,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 28,
@@ -54091,7 +54091,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2350,
+                  "seq": 2346,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 31,
@@ -54184,7 +54184,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1580,
+                  "seq": 1578,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 19,
@@ -54194,7 +54194,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1874,
+                  "seq": 1872,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 23,
@@ -54204,7 +54204,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2155,
+                  "seq": 2151,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 28,
@@ -54214,7 +54214,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2361,
+                  "seq": 2357,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 31,
@@ -54307,7 +54307,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1570,
+                  "seq": 1568,
                   "event_id": 603,
                   "decision_id": 121,
                   "invocation_id": 19,
@@ -54317,7 +54317,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1864,
+                  "seq": 1862,
                   "event_id": 739,
                   "decision_id": 149,
                   "invocation_id": 23,
@@ -54327,7 +54327,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2145,
+                  "seq": 2141,
                   "event_id": 872,
                   "decision_id": 169,
                   "invocation_id": 28,
@@ -54337,7 +54337,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2351,
+                  "seq": 2347,
                   "event_id": 970,
                   "decision_id": 182,
                   "invocation_id": 31,
@@ -54429,7 +54429,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1572,
+                  "seq": 1570,
                   "event_id": 604,
                   "decision_id": null,
                   "invocation_id": 19,
@@ -54439,7 +54439,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1866,
+                  "seq": 1864,
                   "event_id": 740,
                   "decision_id": null,
                   "invocation_id": 23,
@@ -54449,7 +54449,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2147,
+                  "seq": 2143,
                   "event_id": 873,
                   "decision_id": null,
                   "invocation_id": 28,
@@ -54459,7 +54459,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2353,
+                  "seq": 2349,
                   "event_id": 971,
                   "decision_id": null,
                   "invocation_id": 31,
@@ -55405,7 +55405,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-06-seed-6",
                   "seed": 6,
-                  "seq": 635,
+                  "seq": 633,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -55425,7 +55425,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1402,
+                  "seq": 1400,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 15,
@@ -55435,7 +55435,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-27-seed-27",
                   "seed": 27,
-                  "seq": 1573,
+                  "seq": 1572,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 18,
@@ -55528,7 +55528,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-06-seed-6",
                   "seed": 6,
-                  "seq": 636,
+                  "seq": 634,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -55548,7 +55548,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1403,
+                  "seq": 1401,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 15,
@@ -55558,7 +55558,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-27-seed-27",
                   "seed": 27,
-                  "seq": 1574,
+                  "seq": 1573,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 18,
@@ -55650,7 +55650,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-06-seed-6",
                   "seed": 6,
-                  "seq": 638,
+                  "seq": 636,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -55670,7 +55670,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1405,
+                  "seq": 1403,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 15,
@@ -55680,7 +55680,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-27-seed-27",
                   "seed": 27,
-                  "seq": 1576,
+                  "seq": 1575,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 18,
@@ -55773,7 +55773,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-06-seed-6",
                   "seed": 6,
-                  "seq": 645,
+                  "seq": 643,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -55793,7 +55793,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1412,
+                  "seq": 1410,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 15,
@@ -55803,7 +55803,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-27-seed-27",
                   "seed": 27,
-                  "seq": 1583,
+                  "seq": 1582,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 18,
@@ -55947,7 +55947,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-06-seed-6",
                   "seed": 6,
-                  "seq": 640,
+                  "seq": 638,
                   "event_id": 204,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -55957,7 +55957,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-06-seed-6",
                   "seed": 6,
-                  "seq": 641,
+                  "seq": 639,
                   "event_id": 205,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -56572,7 +56572,7 @@
                   {
                     "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-45-seed-45",
                     "seed": 45,
-                    "seq": 1411,
+                    "seq": 1410,
                     "event_id": 545,
                     "decision_id": null,
                     "invocation_id": null,
@@ -60691,11 +60691,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-06-seed-6",
               "seed": 6,
               "status": "development-terminal",
-              "records": 802,
+              "records": 800,
               "events": 273,
               "decisions": 41,
               "chances": 160,
-              "state_records": 162,
+              "state_records": 160,
               "resolutions": 108,
               "resolution_nodes": 54,
               "resolution_node_kinds": {
@@ -61205,11 +61205,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-25-seed-25",
               "seed": 25,
               "status": "development-terminal",
-              "records": 1354,
+              "records": 1352,
               "events": 487,
               "decisions": 130,
               "chances": 160,
-              "state_records": 265,
+              "state_records": 263,
               "resolutions": 232,
               "resolution_nodes": 116,
               "resolution_node_kinds": {
@@ -61232,11 +61232,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
               "seed": 26,
               "status": "development-terminal",
-              "records": 2438,
+              "records": 2434,
               "events": 1007,
               "decisions": 187,
               "chances": 160,
-              "state_records": 489,
+              "state_records": 485,
               "resolutions": 438,
               "resolution_nodes": 219,
               "resolution_node_kinds": {
@@ -61260,11 +61260,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-27-seed-27",
               "seed": 27,
               "status": "development-terminal",
-              "records": 1641,
+              "records": 1640,
               "events": 638,
               "decisions": 124,
               "chances": 160,
-              "state_records": 331,
+              "state_records": 330,
               "resolutions": 306,
               "resolution_nodes": 153,
               "resolution_node_kinds": {
@@ -61423,11 +61423,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-33-seed-33",
               "seed": 33,
               "status": "development-terminal",
-              "records": 1744,
+              "records": 1743,
               "events": 675,
               "decisions": 121,
               "chances": 160,
-              "state_records": 347,
+              "state_records": 346,
               "resolutions": 298,
               "resolution_nodes": 149,
               "resolution_node_kinds": {
@@ -61506,11 +61506,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-36-seed-36",
               "seed": 36,
               "status": "development-terminal",
-              "records": 1354,
+              "records": 1353,
               "events": 494,
               "decisions": 109,
               "chances": 160,
-              "state_records": 262,
+              "state_records": 261,
               "resolutions": 238,
               "resolution_nodes": 119,
               "resolution_node_kinds": {
@@ -61533,11 +61533,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-37-seed-37",
               "seed": 37,
               "status": "development-terminal",
-              "records": 2288,
+              "records": 2285,
               "events": 923,
               "decisions": 149,
               "chances": 160,
-              "state_records": 464,
+              "state_records": 461,
               "resolutions": 404,
               "resolution_nodes": 202,
               "resolution_node_kinds": {
@@ -61587,11 +61587,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-39-seed-39",
               "seed": 39,
               "status": "development-terminal",
-              "records": 1448,
+              "records": 1447,
               "events": 570,
               "decisions": 96,
               "chances": 160,
-              "state_records": 294,
+              "state_records": 293,
               "resolutions": 218,
               "resolution_nodes": 109,
               "resolution_node_kinds": {
@@ -61642,11 +61642,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-41-seed-41",
               "seed": 41,
               "status": "development-terminal",
-              "records": 2304,
+              "records": 2302,
               "events": 960,
               "decisions": 164,
               "chances": 160,
-              "state_records": 462,
+              "state_records": 460,
               "resolutions": 406,
               "resolution_nodes": 203,
               "resolution_node_kinds": {
@@ -61751,11 +61751,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-45-seed-45",
               "seed": 45,
               "status": "development-terminal",
-              "records": 1935,
+              "records": 1934,
               "events": 785,
               "decisions": 128,
               "chances": 160,
-              "state_records": 387,
+              "state_records": 386,
               "resolutions": 342,
               "resolution_nodes": 171,
               "resolution_node_kinds": {
@@ -61833,11 +61833,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-48-seed-48",
               "seed": 48,
               "status": "development-terminal",
-              "records": 2249,
+              "records": 2246,
               "events": 919,
               "decisions": 159,
               "chances": 160,
-              "state_records": 444,
+              "state_records": 441,
               "resolutions": 384,
               "resolution_nodes": 192,
               "resolution_node_kinds": {
@@ -61943,11 +61943,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-52-seed-52",
               "seed": 52,
               "status": "development-terminal",
-              "records": 2199,
+              "records": 2197,
               "events": 914,
               "decisions": 133,
               "chances": 160,
-              "state_records": 452,
+              "state_records": 450,
               "resolutions": 342,
               "resolution_nodes": 171,
               "resolution_node_kinds": {
@@ -61998,11 +61998,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-54-seed-54",
               "seed": 54,
               "status": "development-terminal",
-              "records": 1887,
+              "records": 1884,
               "events": 781,
               "decisions": 112,
               "chances": 160,
-              "state_records": 369,
+              "state_records": 366,
               "resolutions": 340,
               "resolution_nodes": 170,
               "resolution_node_kinds": {
@@ -62053,11 +62053,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-56-seed-56",
               "seed": 56,
               "status": "development-terminal",
-              "records": 2291,
+              "records": 2286,
               "events": 907,
               "decisions": 151,
               "chances": 160,
-              "state_records": 455,
+              "state_records": 450,
               "resolutions": 420,
               "resolution_nodes": 210,
               "resolution_node_kinds": {
@@ -62215,11 +62215,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-62-seed-62",
               "seed": 62,
               "status": "development-terminal",
-              "records": 1959,
+              "records": 1957,
               "events": 818,
               "decisions": 116,
               "chances": 160,
-              "state_records": 399,
+              "state_records": 397,
               "resolutions": 288,
               "resolution_nodes": 144,
               "resolution_node_kinds": {
@@ -62325,8 +62325,8 @@
               "median": 68.0
             },
             "records": {
-              "mean": 1184.140625,
-              "max": 2438.0,
+              "mean": 1183.625,
+              "max": 2434.0,
               "median": 1139.0
             },
             "resolution_nodes": {
@@ -62345,8 +62345,8 @@
               "median": 6.0
             },
             "state_records": {
-              "mean": 230.53125,
-              "max": 489.0,
+              "mean": 230.015625,
+              "max": 485.0,
               "median": 231.0
             }
           },
@@ -62383,8 +62383,8 @@
                 "median": 68.0
               },
               "records": {
-                "mean": 1184.140625,
-                "max": 2438.0,
+                "mean": 1183.625,
+                "max": 2434.0,
                 "median": 1139.0
               },
               "resolution_nodes": {
@@ -62403,8 +62403,8 @@
                 "median": 6.0
               },
               "state_records": {
-                "mean": 230.53125,
-                "max": 489.0,
+                "mean": 230.015625,
+                "max": 485.0,
                 "median": 231.0
               }
             }
@@ -63462,7 +63462,7 @@
             "locator": {
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-06-seed-6",
               "seed": 6,
-              "seq": 661,
+              "seq": 659,
               "event_id": null,
               "decision_id": 34,
               "invocation_id": null,
@@ -63560,7 +63560,7 @@
             "locator": {
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-06-seed-6",
               "seed": 6,
-              "seq": 685,
+              "seq": 683,
               "event_id": null,
               "decision_id": 35,
               "invocation_id": null,
@@ -64573,7 +64573,7 @@
             "locator": {
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-52-seed-52",
               "seed": 52,
-              "seq": 1318,
+              "seq": 1317,
               "event_id": null,
               "decision_id": 82,
               "invocation_id": null,
@@ -64729,7 +64729,7 @@
             "locator": {
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-26-seed-26",
               "seed": 26,
-              "seq": 1390,
+              "seq": 1388,
               "event_id": null,
               "decision_id": 112,
               "invocation_id": null,
@@ -64779,7 +64779,7 @@
             "locator": {
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-27-seed-27",
               "seed": 27,
-              "seq": 1609,
+              "seq": 1608,
               "event_id": null,
               "decision_id": 121,
               "invocation_id": null,
@@ -64816,7 +64816,7 @@
             "locator": {
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_without_authored_cognition-mixed-cognition-52-seed-52",
               "seed": 52,
-              "seq": 2153,
+              "seq": 2151,
               "event_id": null,
               "decision_id": 132,
               "invocation_id": null,
@@ -115784,10 +115784,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 64
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 64
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 64
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 64
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 64
@@ -115796,13 +115796,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 64
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 64
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 64
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 64
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 64
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 64
             }
           },
           "scenario_modes": [
@@ -118918,7 +118918,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1818,
+                  "seq": 1816,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 25,
@@ -118928,7 +118928,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2014,
+                  "seq": 2012,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 29,
@@ -118938,7 +118938,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2157,
+                  "seq": 2155,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 32,
@@ -119041,7 +119041,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1819,
+                  "seq": 1817,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 25,
@@ -119051,7 +119051,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2015,
+                  "seq": 2013,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 29,
@@ -119061,7 +119061,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2158,
+                  "seq": 2156,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 32,
@@ -119163,7 +119163,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1820,
+                  "seq": 1818,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 25,
@@ -119173,7 +119173,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2016,
+                  "seq": 2014,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 29,
@@ -119183,7 +119183,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2159,
+                  "seq": 2157,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 32,
@@ -119286,7 +119286,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1831,
+                  "seq": 1829,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 25,
@@ -119296,7 +119296,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2027,
+                  "seq": 2025,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 29,
@@ -119306,7 +119306,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2170,
+                  "seq": 2168,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 32,
@@ -119409,7 +119409,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1821,
+                  "seq": 1819,
                   "event_id": 712,
                   "decision_id": 142,
                   "invocation_id": 25,
@@ -119419,7 +119419,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2017,
+                  "seq": 2015,
                   "event_id": 802,
                   "decision_id": 160,
                   "invocation_id": 29,
@@ -119429,7 +119429,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2160,
+                  "seq": 2158,
                   "event_id": 874,
                   "decision_id": 168,
                   "invocation_id": 32,
@@ -119531,7 +119531,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 1823,
+                  "seq": 1821,
                   "event_id": 713,
                   "decision_id": null,
                   "invocation_id": 25,
@@ -119541,7 +119541,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2019,
+                  "seq": 2017,
                   "event_id": 803,
                   "decision_id": null,
                   "invocation_id": 29,
@@ -119551,7 +119551,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
                   "seed": 26,
-                  "seq": 2162,
+                  "seq": 2160,
                   "event_id": 875,
                   "decision_id": null,
                   "invocation_id": 32,
@@ -120477,7 +120477,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-06-seed-6",
                   "seed": 6,
-                  "seq": 635,
+                  "seq": 633,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -120600,7 +120600,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-06-seed-6",
                   "seed": 6,
-                  "seq": 636,
+                  "seq": 634,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -120722,7 +120722,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-06-seed-6",
                   "seed": 6,
-                  "seq": 638,
+                  "seq": 636,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -120845,7 +120845,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-06-seed-6",
                   "seed": 6,
-                  "seq": 645,
+                  "seq": 643,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -121019,7 +121019,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-06-seed-6",
                   "seed": 6,
-                  "seq": 640,
+                  "seq": 638,
                   "event_id": 204,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -121029,7 +121029,7 @@
                 {
                   "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-06-seed-6",
                   "seed": 6,
-                  "seq": 641,
+                  "seq": 639,
                   "event_id": 205,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -125829,11 +125829,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-06-seed-6",
               "seed": 6,
               "status": "development-terminal",
-              "records": 802,
+              "records": 800,
               "events": 273,
               "decisions": 41,
               "chances": 160,
-              "state_records": 162,
+              "state_records": 160,
               "resolutions": 108,
               "resolution_nodes": 54,
               "resolution_node_kinds": {
@@ -126343,11 +126343,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-25-seed-25",
               "seed": 25,
               "status": "development-terminal",
-              "records": 1374,
+              "records": 1372,
               "events": 496,
               "decisions": 130,
               "chances": 160,
-              "state_records": 267,
+              "state_records": 265,
               "resolutions": 238,
               "resolution_nodes": 119,
               "resolution_node_kinds": {
@@ -126370,11 +126370,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
               "seed": 26,
               "status": "development-terminal",
-              "records": 2218,
+              "records": 2216,
               "events": 902,
               "decisions": 169,
               "chances": 160,
-              "state_records": 440,
+              "state_records": 438,
               "resolutions": 392,
               "resolution_nodes": 196,
               "resolution_node_kinds": {
@@ -126397,11 +126397,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-27-seed-27",
               "seed": 27,
               "status": "development-terminal",
-              "records": 2097,
+              "records": 2095,
               "events": 865,
               "decisions": 145,
               "chances": 160,
-              "state_records": 423,
+              "state_records": 421,
               "resolutions": 362,
               "resolution_nodes": 181,
               "resolution_node_kinds": {
@@ -126560,11 +126560,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-33-seed-33",
               "seed": 33,
               "status": "development-terminal",
-              "records": 1230,
+              "records": 1229,
               "events": 438,
               "decisions": 87,
               "chances": 160,
-              "state_records": 236,
+              "state_records": 235,
               "resolutions": 192,
               "resolution_nodes": 96,
               "resolution_node_kinds": {
@@ -126641,11 +126641,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-36-seed-36",
               "seed": 36,
               "status": "development-terminal",
-              "records": 1355,
+              "records": 1354,
               "events": 494,
               "decisions": 110,
               "chances": 160,
-              "state_records": 262,
+              "state_records": 261,
               "resolutions": 238,
               "resolution_nodes": 119,
               "resolution_node_kinds": {
@@ -126668,11 +126668,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-37-seed-37",
               "seed": 37,
               "status": "development-terminal",
-              "records": 2466,
+              "records": 2463,
               "events": 994,
               "decisions": 160,
               "chances": 160,
-              "state_records": 504,
+              "state_records": 501,
               "resolutions": 436,
               "resolution_nodes": 218,
               "resolution_node_kinds": {
@@ -126723,11 +126723,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-39-seed-39",
               "seed": 39,
               "status": "development-terminal",
-              "records": 2644,
+              "records": 2641,
               "events": 1110,
               "decisions": 186,
               "chances": 160,
-              "state_records": 538,
+              "state_records": 535,
               "resolutions": 418,
               "resolution_nodes": 209,
               "resolution_node_kinds": {
@@ -126779,11 +126779,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-41-seed-41",
               "seed": 41,
               "status": "development-terminal",
-              "records": 2304,
+              "records": 2302,
               "events": 960,
               "decisions": 164,
               "chances": 160,
-              "state_records": 462,
+              "state_records": 460,
               "resolutions": 406,
               "resolution_nodes": 203,
               "resolution_node_kinds": {
@@ -126888,11 +126888,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-45-seed-45",
               "seed": 45,
               "status": "development-terminal",
-              "records": 1763,
+              "records": 1760,
               "events": 696,
               "decisions": 120,
               "chances": 160,
-              "state_records": 346,
+              "state_records": 343,
               "resolutions": 308,
               "resolution_nodes": 154,
               "resolution_node_kinds": {
@@ -126970,11 +126970,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-48-seed-48",
               "seed": 48,
               "status": "development-terminal",
-              "records": 2566,
+              "records": 2564,
               "events": 1073,
               "decisions": 185,
               "chances": 160,
-              "state_records": 507,
+              "state_records": 505,
               "resolutions": 428,
               "resolution_nodes": 214,
               "resolution_node_kinds": {
@@ -126998,11 +126998,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-49-seed-49",
               "seed": 49,
               "status": "development-terminal",
-              "records": 1714,
+              "records": 1713,
               "events": 689,
               "decisions": 107,
               "chances": 160,
-              "state_records": 340,
+              "state_records": 339,
               "resolutions": 292,
               "resolution_nodes": 146,
               "resolution_node_kinds": {
@@ -127025,11 +127025,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-50-seed-50",
               "seed": 50,
               "status": "development-terminal",
-              "records": 2225,
+              "records": 2223,
               "events": 898,
               "decisions": 182,
               "chances": 160,
-              "state_records": 454,
+              "state_records": 452,
               "resolutions": 344,
               "resolution_nodes": 172,
               "resolution_node_kinds": {
@@ -127080,11 +127080,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-52-seed-52",
               "seed": 52,
               "status": "development-terminal",
-              "records": 1816,
+              "records": 1815,
               "events": 771,
               "decisions": 112,
               "chances": 160,
-              "state_records": 374,
+              "state_records": 373,
               "resolutions": 258,
               "resolution_nodes": 129,
               "resolution_node_kinds": {
@@ -127135,11 +127135,11 @@
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-54-seed-54",
               "seed": 54,
               "status": "development-terminal",
-              "records": 1587,
+              "records": 1586,
               "events": 636,
               "decisions": 93,
               "chances": 160,
-              "state_records": 300,
+              "state_records": 299,
               "resolutions": 288,
               "resolution_nodes": 144,
               "resolution_node_kinds": {
@@ -127464,8 +127464,8 @@
               "median": 71.0
             },
             "records": {
-              "mean": 1173.03125,
-              "max": 2644.0,
+              "mean": 1172.59375,
+              "max": 2641.0,
               "median": 1139.0
             },
             "resolution_nodes": {
@@ -127484,8 +127484,8 @@
               "median": 6.0
             },
             "state_records": {
-              "mean": 227.5625,
-              "max": 538.0,
+              "mean": 227.125,
+              "max": 535.0,
               "median": 222.0
             }
           },
@@ -127522,8 +127522,8 @@
                 "median": 71.0
               },
               "records": {
-                "mean": 1173.03125,
-                "max": 2644.0,
+                "mean": 1172.59375,
+                "max": 2641.0,
                 "median": 1139.0
               },
               "resolution_nodes": {
@@ -127542,8 +127542,8 @@
                 "median": 6.0
               },
               "state_records": {
-                "mean": 227.5625,
-                "max": 538.0,
+                "mean": 227.125,
+                "max": 535.0,
                 "median": 222.0
               }
             }
@@ -128406,7 +128406,7 @@
             "locator": {
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-06-seed-6",
               "seed": 6,
-              "seq": 661,
+              "seq": 659,
               "event_id": null,
               "decision_id": 34,
               "invocation_id": null,
@@ -129717,7 +129717,7 @@
             "locator": {
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-36-seed-36",
               "seed": 36,
-              "seq": 1047,
+              "seq": 1046,
               "event_id": null,
               "decision_id": 79,
               "invocation_id": null,
@@ -130193,7 +130193,7 @@
             "locator": {
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-39-seed-39",
               "seed": 39,
-              "seq": 1397,
+              "seq": 1396,
               "event_id": null,
               "decision_id": 96,
               "invocation_id": null,
@@ -130872,7 +130872,7 @@
             "locator": {
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
               "seed": 26,
-              "seq": 1859,
+              "seq": 1857,
               "event_id": null,
               "decision_id": 145,
               "invocation_id": null,
@@ -130930,7 +130930,7 @@
             "locator": {
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-26-seed-26",
               "seed": 26,
-              "seq": 1886,
+              "seq": 1884,
               "event_id": null,
               "decision_id": 146,
               "invocation_id": null,
@@ -130967,7 +130967,7 @@
             "locator": {
               "game_id": "mixed-roster-cognition-completion-blocked-development-other_seats_full_authored_cognition-mixed-cognition-37-seed-37",
               "seed": 37,
-              "seq": 2384,
+              "seq": 2381,
               "event_id": null,
               "decision_id": 158,
               "invocation_id": null,

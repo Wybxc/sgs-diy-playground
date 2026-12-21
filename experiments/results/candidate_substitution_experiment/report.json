@@ -3,14 +3,14 @@
   "trace_report_schema": "sgs.trace-report/1",
   "provenance": {
     "schema": "sgs.implementation-provenance/1",
-    "engine_digest": "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b",
-    "standard_rules_digest": "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f",
+    "engine_digest": "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44",
+    "standard_rules_digest": "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714",
     "strategy_runtime_digest": "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3",
     "target_deck_digest": "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf",
-    "target_manifest_digest": "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79",
+    "target_manifest_digest": "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd",
     "target_manifest_status": "structure-locked-effects-pending",
     "schemas": {
-      "trace": 11,
+      "trace": 12,
       "observation": "sgs.observation/2"
     }
   },
@@ -2609,7 +2609,7 @@
     }
   },
   "content": {
-    "version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d",
+    "version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904",
     "packages": [
       {
         "name": "diy.user-design.dong-zhuo",
@@ -2619,7 +2619,7 @@
       {
         "name": "sgs.fixture.standard-skills",
         "version": "generals-as-classes-v15",
-        "digest": "4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d"
+        "digest": "e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904"
       }
     ]
   },
@@ -2790,7 +2790,7 @@
         }
       },
       "content": {
-        "version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d",
+        "version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904",
         "packages": [
           {
             "name": "diy.user-design.dong-zhuo",
@@ -2800,7 +2800,7 @@
           {
             "name": "sgs.fixture.standard-skills",
             "version": "generals-as-classes-v15",
-            "digest": "4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d"
+            "digest": "e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904"
           }
         ]
       },
@@ -8065,7 +8065,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-01-seed-1",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -8442,7 +8442,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-02-seed-2",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -8987,7 +8987,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -10214,7 +10214,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-04-seed-4",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -10665,7 +10665,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-05-seed-5",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -11718,7 +11718,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-06-seed-6",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -12182,7 +12182,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-07-seed-7",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -12718,7 +12718,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-08-seed-8",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -13597,7 +13597,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-09-seed-9",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -14307,7 +14307,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-10-seed-10",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -15065,7 +15065,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-11-seed-11",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -15935,7 +15935,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-12-seed-12",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -16487,7 +16487,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-13-seed-13",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -17180,7 +17180,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-14-seed-14",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -17695,7 +17695,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-15-seed-15",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -18234,7 +18234,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-16-seed-16",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -18753,7 +18753,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-17-seed-17",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -19592,7 +19592,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-18-seed-18",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -20248,7 +20248,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-19-seed-19",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -20881,7 +20881,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-20-seed-20",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -21380,7 +21380,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-21-seed-21",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -21976,7 +21976,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-22-seed-22",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -22596,7 +22596,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-23-seed-23",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -23417,7 +23417,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-24-seed-24",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -24080,7 +24080,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-25-seed-25",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -24755,7 +24755,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-26-seed-26",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -25275,7 +25275,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-27-seed-27",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -26099,7 +26099,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-28-seed-28",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -26872,7 +26872,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-29-seed-29",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -27400,7 +27400,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-30-seed-30",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -27867,7 +27867,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-31-seed-31",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -28463,7 +28463,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-32-seed-32",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -29042,7 +29042,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-33-seed-33",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -29407,7 +29407,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-34-seed-34",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -30209,7 +30209,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-35-seed-35",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -30637,7 +30637,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-36-seed-36",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -31468,7 +31468,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-37-seed-37",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -32072,7 +32072,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-38-seed-38",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -32534,7 +32534,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-39-seed-39",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -33177,7 +33177,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-40-seed-40",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -33636,7 +33636,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-41-seed-41",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -34084,7 +34084,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-42-seed-42",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -34841,7 +34841,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-43-seed-43",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -35410,7 +35410,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-44-seed-44",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -35758,7 +35758,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-45-seed-45",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -36299,7 +36299,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-46-seed-46",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -36952,7 +36952,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-47-seed-47",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -37494,7 +37494,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-48-seed-48",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -38231,7 +38231,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-49-seed-49",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -38973,7 +38973,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-50-seed-50",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -39842,7 +39842,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-51-seed-51",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -40651,7 +40651,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-52-seed-52",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -41456,7 +41456,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-53-seed-53",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -42575,7 +42575,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-54-seed-54",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -43272,7 +43272,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-55-seed-55",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -44139,7 +44139,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-56-seed-56",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -45097,7 +45097,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-57-seed-57",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -45655,7 +45655,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-58-seed-58",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -46271,7 +46271,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-59-seed-59",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -47114,7 +47114,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-60-seed-60",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -47876,7 +47876,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-61-seed-61",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -48459,7 +48459,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-62-seed-62",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -49098,7 +49098,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-63-seed-63",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -49635,7 +49635,7 @@
           "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-64-seed-64",
           "status": "development-terminal",
           "error": null,
-          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted",
+          "rules_version": "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted",
           "policy_versions": {
             "1": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
             "2": "belief-structured@8+8@311af74b5198d895+resource:sgs.public-resources@2#fc3f178aad40+survival:30+response_gate:0.35+behavior:532df1ced6b6+threat:sgs.public-threat@2#48be502191ee+identity_weight:18",
@@ -50297,7 +50297,7 @@
             64
           ],
           "rules_versions": [
-            "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#4653d46c83dd1447ec9773976c1a891712219f8a8e4116839ab34a4a5c58d34d;bahamut-2018.3-16;development-not-admitted"
+            "diy.user-design.dong-zhuo==snapshot-2026-12-19-complete.1#7e48100506faf3e558db586331afdfa05398134a65efcab8f84a148070ef80eb;sgs.fixture.standard-skills==generals-as-classes-v15#e251c95084503a7d4684e64e9e998aed41a31453118b914be1cef6df6b0e7904;bahamut-2018.3-16;development-not-admitted"
           ],
           "budgets": [
             {
@@ -50921,10 +50921,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 64
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 64
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 64
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 64
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 64
@@ -50933,13 +50933,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 64
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 64
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 64
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 64
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 64
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 64
             }
           },
           "scenario_modes": [
@@ -53054,7 +53054,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 1820,
+                  "seq": 1817,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 34,
@@ -53064,7 +53064,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2055,
+                  "seq": 2051,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 38,
@@ -53074,7 +53074,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2151,
+                  "seq": 2147,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 41,
@@ -53084,7 +53084,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2316,
+                  "seq": 2312,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 46,
@@ -53094,7 +53094,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2434,
+                  "seq": 2430,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 50,
@@ -53104,7 +53104,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2555,
+                  "seq": 2551,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 54,
@@ -53114,7 +53114,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2659,
+                  "seq": 2655,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 56,
@@ -53177,7 +53177,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 1821,
+                  "seq": 1818,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 34,
@@ -53187,7 +53187,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2056,
+                  "seq": 2052,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 38,
@@ -53197,7 +53197,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2152,
+                  "seq": 2148,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 41,
@@ -53207,7 +53207,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2317,
+                  "seq": 2313,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 46,
@@ -53217,7 +53217,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2435,
+                  "seq": 2431,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 50,
@@ -53227,7 +53227,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2556,
+                  "seq": 2552,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 54,
@@ -53237,7 +53237,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2660,
+                  "seq": 2656,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 56,
@@ -53299,7 +53299,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 1822,
+                  "seq": 1819,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 34,
@@ -53309,7 +53309,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2057,
+                  "seq": 2053,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 38,
@@ -53319,7 +53319,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2153,
+                  "seq": 2149,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 41,
@@ -53329,7 +53329,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2318,
+                  "seq": 2314,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 46,
@@ -53339,7 +53339,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2436,
+                  "seq": 2432,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 50,
@@ -53349,7 +53349,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2557,
+                  "seq": 2553,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 54,
@@ -53359,7 +53359,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2661,
+                  "seq": 2657,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 56,
@@ -53422,7 +53422,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 1833,
+                  "seq": 1830,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 34,
@@ -53432,7 +53432,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2068,
+                  "seq": 2064,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 38,
@@ -53442,7 +53442,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2164,
+                  "seq": 2160,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 41,
@@ -53452,7 +53452,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2329,
+                  "seq": 2325,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 46,
@@ -53462,7 +53462,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2447,
+                  "seq": 2443,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 50,
@@ -53472,7 +53472,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2568,
+                  "seq": 2564,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 54,
@@ -53482,7 +53482,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2672,
+                  "seq": 2668,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 56,
@@ -53545,7 +53545,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 1823,
+                  "seq": 1820,
                   "event_id": 727,
                   "decision_id": 122,
                   "invocation_id": 34,
@@ -53555,7 +53555,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2058,
+                  "seq": 2054,
                   "event_id": 846,
                   "decision_id": 135,
                   "invocation_id": 38,
@@ -53565,7 +53565,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2154,
+                  "seq": 2150,
                   "event_id": 890,
                   "decision_id": 140,
                   "invocation_id": 41,
@@ -53575,7 +53575,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2319,
+                  "seq": 2315,
                   "event_id": 968,
                   "decision_id": 153,
                   "invocation_id": 46,
@@ -53585,7 +53585,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2437,
+                  "seq": 2433,
                   "event_id": 1021,
                   "decision_id": 160,
                   "invocation_id": 50,
@@ -53595,7 +53595,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2558,
+                  "seq": 2554,
                   "event_id": 1074,
                   "decision_id": 167,
                   "invocation_id": 54,
@@ -53605,7 +53605,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2662,
+                  "seq": 2658,
                   "event_id": 1122,
                   "decision_id": 176,
                   "invocation_id": 56,
@@ -53667,7 +53667,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 1825,
+                  "seq": 1822,
                   "event_id": 728,
                   "decision_id": null,
                   "invocation_id": 34,
@@ -53677,7 +53677,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2060,
+                  "seq": 2056,
                   "event_id": 847,
                   "decision_id": null,
                   "invocation_id": 38,
@@ -53687,7 +53687,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2156,
+                  "seq": 2152,
                   "event_id": 891,
                   "decision_id": null,
                   "invocation_id": 41,
@@ -53697,7 +53697,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2321,
+                  "seq": 2317,
                   "event_id": 969,
                   "decision_id": null,
                   "invocation_id": 46,
@@ -53707,7 +53707,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2439,
+                  "seq": 2435,
                   "event_id": 1022,
                   "decision_id": null,
                   "invocation_id": 50,
@@ -53717,7 +53717,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2560,
+                  "seq": 2556,
                   "event_id": 1075,
                   "decision_id": null,
                   "invocation_id": 54,
@@ -53727,7 +53727,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2664,
+                  "seq": 2660,
                   "event_id": 1123,
                   "decision_id": null,
                   "invocation_id": 56,
@@ -54623,7 +54623,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2452,
+                  "seq": 2448,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 52,
@@ -54746,7 +54746,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2453,
+                  "seq": 2449,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 52,
@@ -54868,7 +54868,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2455,
+                  "seq": 2451,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 52,
@@ -54991,7 +54991,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2462,
+                  "seq": 2458,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 52,
@@ -55145,7 +55145,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2457,
+                  "seq": 2453,
                   "event_id": 1028,
                   "decision_id": null,
                   "invocation_id": 52,
@@ -55155,7 +55155,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2458,
+                  "seq": 2454,
                   "event_id": 1029,
                   "decision_id": null,
                   "invocation_id": 52,
@@ -56298,7 +56298,7 @@
                   {
                     "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                     "seed": 3,
-                    "seq": 1847,
+                    "seq": 1844,
                     "event_id": 737,
                     "decision_id": null,
                     "invocation_id": null,
@@ -56308,7 +56308,7 @@
                   {
                     "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                     "seed": 3,
-                    "seq": 2081,
+                    "seq": 2077,
                     "event_id": 856,
                     "decision_id": null,
                     "invocation_id": null,
@@ -56413,7 +56413,7 @@
                   {
                     "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                     "seed": 3,
-                    "seq": 2014,
+                    "seq": 2010,
                     "event_id": 827,
                     "decision_id": null,
                     "invocation_id": null,
@@ -56524,7 +56524,7 @@
                   {
                     "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                     "seed": 3,
-                    "seq": 2284,
+                    "seq": 2280,
                     "event_id": 954,
                     "decision_id": null,
                     "invocation_id": null,
@@ -56675,7 +56675,7 @@
                   {
                     "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                     "seed": 3,
-                    "seq": 1854,
+                    "seq": 1851,
                     "event_id": 741,
                     "decision_id": null,
                     "invocation_id": null,
@@ -56685,7 +56685,7 @@
                   {
                     "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                     "seed": 3,
-                    "seq": 2088,
+                    "seq": 2084,
                     "event_id": 860,
                     "decision_id": null,
                     "invocation_id": null,
@@ -56712,7 +56712,7 @@
                   {
                     "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-05-seed-5",
                     "seed": 5,
-                    "seq": 1928,
+                    "seq": 1924,
                     "event_id": 776,
                     "decision_id": null,
                     "invocation_id": null,
@@ -56981,7 +56981,7 @@
                   {
                     "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                     "seed": 3,
-                    "seq": 2719,
+                    "seq": 2715,
                     "event_id": 1152,
                     "decision_id": null,
                     "invocation_id": null,
@@ -56991,7 +56991,7 @@
                   {
                     "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                     "seed": 3,
-                    "seq": 2725,
+                    "seq": 2721,
                     "event_id": 1153,
                     "decision_id": null,
                     "invocation_id": null,
@@ -57035,7 +57035,7 @@
                   {
                     "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                     "seed": 3,
-                    "seq": 1793,
+                    "seq": 1790,
                     "event_id": 714,
                     "decision_id": null,
                     "invocation_id": null,
@@ -57045,7 +57045,7 @@
                   {
                     "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
                     "seed": 3,
-                    "seq": 2002,
+                    "seq": 1998,
                     "event_id": 822,
                     "decision_id": null,
                     "invocation_id": null,
@@ -60401,11 +60401,11 @@
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
               "seed": 3,
               "status": "development-terminal",
-              "records": 2938,
+              "records": 2934,
               "events": 1247,
               "decisions": 204,
               "chances": 160,
-              "state_records": 613,
+              "state_records": 609,
               "resolutions": 466,
               "resolution_nodes": 233,
               "resolution_node_kinds": {
@@ -60456,11 +60456,11 @@
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-05-seed-5",
               "seed": 5,
               "status": "development-terminal",
-              "records": 2609,
+              "records": 2605,
               "events": 1078,
               "decisions": 155,
               "chances": 160,
-              "state_records": 542,
+              "state_records": 538,
               "resolutions": 420,
               "resolution_nodes": 210,
               "resolution_node_kinds": {
@@ -60537,11 +60537,11 @@
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-08-seed-8",
               "seed": 8,
               "status": "development-terminal",
-              "records": 1763,
+              "records": 1759,
               "events": 680,
               "decisions": 108,
               "chances": 160,
-              "state_records": 371,
+              "state_records": 367,
               "resolutions": 278,
               "resolution_nodes": 139,
               "resolution_node_kinds": {
@@ -60618,11 +60618,11 @@
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-11-seed-11",
               "seed": 11,
               "status": "development-terminal",
-              "records": 1797,
+              "records": 1795,
               "events": 674,
               "decisions": 124,
               "chances": 160,
-              "state_records": 389,
+              "state_records": 387,
               "resolutions": 270,
               "resolution_nodes": 135,
               "resolution_node_kinds": {
@@ -60946,11 +60946,11 @@
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-23-seed-23",
               "seed": 23,
               "status": "development-terminal",
-              "records": 2075,
+              "records": 2073,
               "events": 794,
               "decisions": 128,
               "chances": 160,
-              "state_records": 445,
+              "state_records": 443,
               "resolutions": 320,
               "resolution_nodes": 160,
               "resolution_node_kinds": {
@@ -61681,11 +61681,11 @@
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-50-seed-50",
               "seed": 50,
               "status": "development-terminal",
-              "records": 2359,
+              "records": 2356,
               "events": 946,
               "decisions": 156,
               "chances": 160,
-              "state_records": 493,
+              "state_records": 490,
               "resolutions": 344,
               "resolution_nodes": 172,
               "resolution_node_kinds": {
@@ -61709,11 +61709,11 @@
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-51-seed-51",
               "seed": 51,
               "status": "development-terminal",
-              "records": 1828,
+              "records": 1825,
               "events": 719,
               "decisions": 110,
               "chances": 160,
-              "state_records": 389,
+              "state_records": 386,
               "resolutions": 286,
               "resolution_nodes": 143,
               "resolution_node_kinds": {
@@ -61737,11 +61737,11 @@
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-52-seed-52",
               "seed": 52,
               "status": "development-terminal",
-              "records": 1641,
+              "records": 1640,
               "events": 635,
               "decisions": 102,
               "chances": 160,
-              "state_records": 352,
+              "state_records": 351,
               "resolutions": 244,
               "resolution_nodes": 122,
               "resolution_node_kinds": {
@@ -61765,11 +61765,11 @@
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-53-seed-53",
               "seed": 53,
               "status": "development-terminal",
-              "records": 2685,
+              "records": 2683,
               "events": 1097,
               "decisions": 182,
               "chances": 160,
-              "state_records": 536,
+              "state_records": 534,
               "resolutions": 466,
               "resolution_nodes": 233,
               "resolution_node_kinds": {
@@ -61822,11 +61822,11 @@
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-55-seed-55",
               "seed": 55,
               "status": "development-terminal",
-              "records": 1743,
+              "records": 1742,
               "events": 676,
               "decisions": 117,
               "chances": 160,
-              "state_records": 354,
+              "state_records": 353,
               "resolutions": 288,
               "resolution_nodes": 144,
               "resolution_node_kinds": {
@@ -61850,11 +61850,11 @@
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-56-seed-56",
               "seed": 56,
               "status": "development-terminal",
-              "records": 1939,
+              "records": 1938,
               "events": 768,
               "decisions": 129,
               "chances": 160,
-              "state_records": 404,
+              "state_records": 403,
               "resolutions": 334,
               "resolution_nodes": 167,
               "resolution_node_kinds": {
@@ -61904,11 +61904,11 @@
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-58-seed-58",
               "seed": 58,
               "status": "development-terminal",
-              "records": 1357,
+              "records": 1356,
               "events": 507,
               "decisions": 81,
               "chances": 160,
-              "state_records": 295,
+              "state_records": 294,
               "resolutions": 182,
               "resolution_nodes": 91,
               "resolution_node_kinds": {
@@ -61960,11 +61960,11 @@
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-60-seed-60",
               "seed": 60,
               "status": "development-terminal",
-              "records": 1659,
+              "records": 1657,
               "events": 638,
               "decisions": 95,
               "chances": 160,
-              "state_records": 356,
+              "state_records": 354,
               "resolutions": 254,
               "resolution_nodes": 127,
               "resolution_node_kinds": {
@@ -62126,8 +62126,8 @@
               "median": 61.0
             },
             "records": {
-              "mean": 1165.953125,
-              "max": 2938.0,
+              "mean": 1165.484375,
+              "max": 2934.0,
               "median": 1027.0
             },
             "resolution_nodes": {
@@ -62146,8 +62146,8 @@
               "median": 0.0
             },
             "state_records": {
-              "mean": 235.203125,
-              "max": 613.0,
+              "mean": 234.734375,
+              "max": 609.0,
               "median": 195.0
             }
           },
@@ -62184,8 +62184,8 @@
                 "median": 61.0
               },
               "records": {
-                "mean": 1165.953125,
-                "max": 2938.0,
+                "mean": 1165.484375,
+                "max": 2934.0,
                 "median": 1027.0
               },
               "resolution_nodes": {
@@ -62204,8 +62204,8 @@
                 "median": 0.0
               },
               "state_records": {
-                "mean": 235.203125,
-                "max": 613.0,
+                "mean": 234.734375,
+                "max": 609.0,
                 "median": 195.0
               }
             }
@@ -63682,7 +63682,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-60-seed-60",
               "seed": 60,
-              "seq": 1199,
+              "seq": 1198,
               "event_id": null,
               "decision_id": 72,
               "invocation_id": null,
@@ -64140,7 +64140,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-11-seed-11",
               "seed": 11,
-              "seq": 1394,
+              "seq": 1393,
               "event_id": null,
               "decision_id": 93,
               "invocation_id": null,
@@ -64177,7 +64177,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-11-seed-11",
               "seed": 11,
-              "seq": 1404,
+              "seq": 1403,
               "event_id": null,
               "decision_id": 94,
               "invocation_id": null,
@@ -64428,7 +64428,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-05-seed-5",
               "seed": 5,
-              "seq": 2102,
+              "seq": 2098,
               "event_id": null,
               "decision_id": 125,
               "invocation_id": null,
@@ -64472,7 +64472,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
               "seed": 3,
-              "seq": 2095,
+              "seq": 2091,
               "event_id": null,
               "decision_id": 136,
               "invocation_id": null,
@@ -64535,7 +64535,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
               "seed": 3,
-              "seq": 2393,
+              "seq": 2389,
               "event_id": null,
               "decision_id": 156,
               "invocation_id": null,
@@ -64572,7 +64572,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
               "seed": 3,
-              "seq": 2403,
+              "seq": 2399,
               "event_id": null,
               "decision_id": 158,
               "invocation_id": null,
@@ -64622,7 +64622,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
               "seed": 3,
-              "seq": 2596,
+              "seq": 2592,
               "event_id": null,
               "decision_id": 169,
               "invocation_id": null,
@@ -64665,7 +64665,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
               "seed": 3,
-              "seq": 2692,
+              "seq": 2688,
               "event_id": null,
               "decision_id": 177,
               "invocation_id": null,
@@ -64702,7 +64702,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
               "seed": 3,
-              "seq": 2717,
+              "seq": 2713,
               "event_id": null,
               "decision_id": 180,
               "invocation_id": null,
@@ -64739,7 +64739,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
               "seed": 3,
-              "seq": 2914,
+              "seq": 2910,
               "event_id": null,
               "decision_id": 203,
               "invocation_id": null,
@@ -64779,7 +64779,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-reference_standard_cao_cao-candidate-substitution-03-seed-3",
               "seed": 3,
-              "seq": 2916,
+              "seq": 2912,
               "event_id": null,
               "decision_id": 204,
               "invocation_id": null,
@@ -113100,10 +113100,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 64
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 64
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 64
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 64
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 64
@@ -113112,13 +113112,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 64
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 64
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 64
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 64
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 64
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 64
             }
           },
           "scenario_modes": [
@@ -114261,7 +114261,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2142,
+                  "seq": 2138,
                   "event_id": null,
                   "decision_id": 140,
                   "invocation_id": null,
@@ -114271,7 +114271,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2162,
+                  "seq": 2158,
                   "event_id": null,
                   "decision_id": 141,
                   "invocation_id": null,
@@ -115035,7 +115035,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 1805,
+                  "seq": 1802,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": null,
@@ -116209,7 +116209,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2108,
+                  "seq": 2104,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 40,
@@ -116332,7 +116332,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2109,
+                  "seq": 2105,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 40,
@@ -116454,7 +116454,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2110,
+                  "seq": 2106,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 40,
@@ -116577,7 +116577,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2121,
+                  "seq": 2117,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 40,
@@ -116700,7 +116700,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2111,
+                  "seq": 2107,
                   "event_id": 863,
                   "decision_id": 139,
                   "invocation_id": 40,
@@ -116822,7 +116822,7 @@
                 {
                   "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-03-seed-3",
                   "seed": 3,
-                  "seq": 2113,
+                  "seq": 2109,
                   "event_id": 864,
                   "decision_id": null,
                   "invocation_id": 40,
@@ -118947,7 +118947,7 @@
                   {
                     "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-03-seed-3",
                     "seed": 3,
-                    "seq": 1817,
+                    "seq": 1814,
                     "event_id": 720,
                     "decision_id": null,
                     "invocation_id": null,
@@ -118957,7 +118957,7 @@
                   {
                     "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-03-seed-3",
                     "seed": 3,
-                    "seq": 1832,
+                    "seq": 1829,
                     "event_id": 726,
                     "decision_id": null,
                     "invocation_id": null,
@@ -119394,7 +119394,7 @@
                   {
                     "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-16-seed-16",
                     "seed": 16,
-                    "seq": 1405,
+                    "seq": 1403,
                     "event_id": 535,
                     "decision_id": null,
                     "invocation_id": null,
@@ -119404,7 +119404,7 @@
                   {
                     "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-16-seed-16",
                     "seed": 16,
-                    "seq": 1410,
+                    "seq": 1408,
                     "event_id": 536,
                     "decision_id": null,
                     "invocation_id": null,
@@ -119414,7 +119414,7 @@
                   {
                     "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-16-seed-16",
                     "seed": 16,
-                    "seq": 1415,
+                    "seq": 1413,
                     "event_id": 537,
                     "decision_id": null,
                     "invocation_id": null,
@@ -122745,11 +122745,11 @@
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-03-seed-3",
               "seed": 3,
               "status": "development-terminal",
-              "records": 2184,
+              "records": 2180,
               "events": 897,
               "decisions": 142,
               "chances": 160,
-              "state_records": 450,
+              "state_records": 446,
               "resolutions": 360,
               "resolution_nodes": 180,
               "resolution_node_kinds": {
@@ -122960,11 +122960,11 @@
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-11-seed-11",
               "seed": 11,
               "status": "development-terminal",
-              "records": 1507,
+              "records": 1504,
               "events": 558,
               "decisions": 96,
               "chances": 160,
-              "state_records": 319,
+              "state_records": 316,
               "resolutions": 228,
               "resolution_nodes": 114,
               "resolution_node_kinds": {
@@ -123096,11 +123096,11 @@
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-16-seed-16",
               "seed": 16,
               "status": "development-terminal",
-              "records": 1795,
+              "records": 1793,
               "events": 692,
               "decisions": 116,
               "chances": 160,
-              "state_records": 385,
+              "state_records": 383,
               "resolutions": 278,
               "resolution_nodes": 139,
               "resolution_node_kinds": {
@@ -123423,11 +123423,11 @@
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-28-seed-28",
               "seed": 28,
               "status": "development-terminal",
-              "records": 1750,
+              "records": 1748,
               "events": 694,
               "decisions": 117,
               "chances": 160,
-              "state_records": 361,
+              "state_records": 359,
               "resolutions": 278,
               "resolution_nodes": 139,
               "resolution_node_kinds": {
@@ -123965,11 +123965,11 @@
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-48-seed-48",
               "seed": 48,
               "status": "development-terminal",
-              "records": 1759,
+              "records": 1758,
               "events": 688,
               "decisions": 121,
               "chances": 160,
-              "state_records": 380,
+              "state_records": 379,
               "resolutions": 258,
               "resolution_nodes": 129,
               "resolution_node_kinds": {
@@ -124021,11 +124021,11 @@
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-50-seed-50",
               "seed": 50,
               "status": "development-terminal",
-              "records": 1203,
+              "records": 1200,
               "events": 428,
               "decisions": 82,
               "chances": 160,
-              "state_records": 251,
+              "state_records": 248,
               "resolutions": 170,
               "resolution_nodes": 85,
               "resolution_node_kinds": {
@@ -124075,11 +124075,11 @@
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-52-seed-52",
               "seed": 52,
               "status": "development-terminal",
-              "records": 1736,
+              "records": 1735,
               "events": 684,
               "decisions": 110,
               "chances": 160,
-              "state_records": 374,
+              "state_records": 373,
               "resolutions": 264,
               "resolution_nodes": 132,
               "resolution_node_kinds": {
@@ -124157,11 +124157,11 @@
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-55-seed-55",
               "seed": 55,
               "status": "development-terminal",
-              "records": 1670,
+              "records": 1669,
               "events": 641,
               "decisions": 106,
               "chances": 160,
-              "state_records": 343,
+              "state_records": 342,
               "resolutions": 276,
               "resolution_nodes": 138,
               "resolution_node_kinds": {
@@ -124185,11 +124185,11 @@
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-56-seed-56",
               "seed": 56,
               "status": "development-terminal",
-              "records": 1749,
+              "records": 1748,
               "events": 688,
               "decisions": 109,
               "chances": 160,
-              "state_records": 372,
+              "state_records": 371,
               "resolutions": 268,
               "resolution_nodes": 134,
               "resolution_node_kinds": {
@@ -124239,11 +124239,11 @@
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-58-seed-58",
               "seed": 58,
               "status": "development-terminal",
-              "records": 1651,
+              "records": 1650,
               "events": 614,
               "decisions": 111,
               "chances": 160,
-              "state_records": 348,
+              "state_records": 347,
               "resolutions": 270,
               "resolution_nodes": 135,
               "resolution_node_kinds": {
@@ -124348,11 +124348,11 @@
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-62-seed-62",
               "seed": 62,
               "status": "development-terminal",
-              "records": 1954,
+              "records": 1950,
               "events": 766,
               "decisions": 125,
               "chances": 160,
-              "state_records": 401,
+              "state_records": 397,
               "resolutions": 322,
               "resolution_nodes": 161,
               "resolution_node_kinds": {
@@ -124459,8 +124459,8 @@
               "median": 55.0
             },
             "records": {
-              "mean": 1087.3125,
-              "max": 2184.0,
+              "mean": 1086.953125,
+              "max": 2180.0,
               "median": 992.0
             },
             "resolution_nodes": {
@@ -124479,8 +124479,8 @@
               "median": 0.0
             },
             "state_records": {
-              "mean": 217.859375,
-              "max": 450.0,
+              "mean": 217.5,
+              "max": 446.0,
               "median": 197.0
             }
           },
@@ -124517,8 +124517,8 @@
                 "median": 55.0
               },
               "records": {
-                "mean": 1087.3125,
-                "max": 2184.0,
+                "mean": 1086.953125,
+                "max": 2180.0,
                 "median": 992.0
               },
               "resolution_nodes": {
@@ -124537,8 +124537,8 @@
                 "median": 0.0
               },
               "state_records": {
-                "mean": 217.859375,
-                "max": 450.0,
+                "mean": 217.5,
+                "max": 446.0,
                 "median": 197.0
               }
             }
@@ -126391,7 +126391,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-11-seed-11",
               "seed": 11,
-              "seq": 972,
+              "seq": 971,
               "event_id": null,
               "decision_id": 59,
               "invocation_id": null,
@@ -127090,7 +127090,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-58-seed-58",
               "seed": 58,
-              "seq": 1212,
+              "seq": 1211,
               "event_id": null,
               "decision_id": 82,
               "invocation_id": null,
@@ -127309,7 +127309,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-11-seed-11",
               "seed": 11,
-              "seq": 1354,
+              "seq": 1351,
               "event_id": null,
               "decision_id": 86,
               "invocation_id": null,
@@ -127418,7 +127418,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-11-seed-11",
               "seed": 11,
-              "seq": 1410,
+              "seq": 1407,
               "event_id": null,
               "decision_id": 88,
               "invocation_id": null,
@@ -127455,7 +127455,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-16-seed-16",
               "seed": 16,
-              "seq": 1403,
+              "seq": 1401,
               "event_id": null,
               "decision_id": 90,
               "invocation_id": null,
@@ -127492,7 +127492,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-11-seed-11",
               "seed": 11,
-              "seq": 1454,
+              "seq": 1451,
               "event_id": null,
               "decision_id": 92,
               "invocation_id": null,
@@ -127586,7 +127586,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-28-seed-28",
               "seed": 28,
-              "seq": 1422,
+              "seq": 1420,
               "event_id": null,
               "decision_id": 93,
               "invocation_id": null,
@@ -127636,7 +127636,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-16-seed-16",
               "seed": 16,
-              "seq": 1483,
+              "seq": 1481,
               "event_id": null,
               "decision_id": 96,
               "invocation_id": null,
@@ -127695,7 +127695,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-62-seed-62",
               "seed": 62,
-              "seq": 1656,
+              "seq": 1652,
               "event_id": null,
               "decision_id": 105,
               "invocation_id": null,
@@ -127806,7 +127806,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-16-seed-16",
               "seed": 16,
-              "seq": 1773,
+              "seq": 1771,
               "event_id": null,
               "decision_id": 116,
               "invocation_id": null,
@@ -127864,7 +127864,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-62-seed-62",
               "seed": 62,
-              "seq": 1885,
+              "seq": 1881,
               "event_id": null,
               "decision_id": 120,
               "invocation_id": null,
@@ -127914,7 +127914,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-03-seed-3",
               "seed": 3,
-              "seq": 2076,
+              "seq": 2073,
               "event_id": null,
               "decision_id": 136,
               "invocation_id": null,
@@ -127964,7 +127964,7 @@
             "locator": {
               "game_id": "candidate-general-substitution-blocked-development-candidate_original_cao_cao-candidate-substitution-03-seed-3",
               "seed": 3,
-              "seq": 2083,
+              "seq": 2080,
               "event_id": 848,
               "decision_id": 137,
               "invocation_id": null,

@@ -3,14 +3,14 @@
   "trace_report_schema": "sgs.trace-report/1",
   "provenance": {
     "schema": "sgs.implementation-provenance/1",
-    "engine_digest": "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b",
-    "standard_rules_digest": "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f",
+    "engine_digest": "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44",
+    "standard_rules_digest": "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714",
     "strategy_runtime_digest": "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3",
     "target_deck_digest": "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf",
-    "target_manifest_digest": "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79",
+    "target_manifest_digest": "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd",
     "target_manifest_status": "structure-locked-effects-pending",
     "schemas": {
-      "trace": 11,
+      "trace": 12,
       "observation": "sgs.observation/2"
     }
   },
@@ -1933,10 +1933,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 8
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 8
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
@@ -1945,13 +1945,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 8
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 8
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 8
             }
           },
           "scenario_modes": [
@@ -4375,7 +4375,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1310,
+                  "seq": 1309,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 29,
@@ -4438,7 +4438,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1311,
+                  "seq": 1310,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 29,
@@ -4500,7 +4500,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1312,
+                  "seq": 1311,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 29,
@@ -4563,7 +4563,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1323,
+                  "seq": 1322,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 29,
@@ -4626,7 +4626,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1313,
+                  "seq": 1312,
                   "event_id": 490,
                   "decision_id": 84,
                   "invocation_id": 29,
@@ -4688,7 +4688,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1315,
+                  "seq": 1314,
                   "event_id": 491,
                   "decision_id": null,
                   "invocation_id": 29,
@@ -4891,7 +4891,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-4",
                   "seed": 4,
-                  "seq": 1431,
+                  "seq": 1429,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 30,
@@ -4911,7 +4911,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1202,
+                  "seq": 1201,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 27,
@@ -4921,7 +4921,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1240,
+                  "seq": 1239,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 28,
@@ -4931,7 +4931,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1316,
+                  "seq": 1315,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 30,
@@ -5014,7 +5014,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-4",
                   "seed": 4,
-                  "seq": 1432,
+                  "seq": 1430,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 30,
@@ -5034,7 +5034,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1203,
+                  "seq": 1202,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 27,
@@ -5044,7 +5044,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1241,
+                  "seq": 1240,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 28,
@@ -5054,7 +5054,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1317,
+                  "seq": 1316,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 30,
@@ -5136,7 +5136,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-4",
                   "seed": 4,
-                  "seq": 1433,
+                  "seq": 1431,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 30,
@@ -5156,7 +5156,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1204,
+                  "seq": 1203,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 27,
@@ -5166,7 +5166,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1242,
+                  "seq": 1241,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 28,
@@ -5176,7 +5176,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1318,
+                  "seq": 1317,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 30,
@@ -5259,7 +5259,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-4",
                   "seed": 4,
-                  "seq": 1437,
+                  "seq": 1435,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 30,
@@ -5279,7 +5279,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1208,
+                  "seq": 1207,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 27,
@@ -5289,7 +5289,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1246,
+                  "seq": 1245,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 28,
@@ -5299,7 +5299,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1322,
+                  "seq": 1321,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 30,
@@ -5604,7 +5604,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1162,
+                  "seq": 1161,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 26,
@@ -5677,7 +5677,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1163,
+                  "seq": 1162,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 26,
@@ -5749,7 +5749,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1165,
+                  "seq": 1164,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 26,
@@ -5822,7 +5822,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1172,
+                  "seq": 1171,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 26,
@@ -5936,7 +5936,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1167,
+                  "seq": 1166,
                   "event_id": 428,
                   "decision_id": null,
                   "invocation_id": 26,
@@ -5946,7 +5946,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
                   "seed": 5,
-                  "seq": 1168,
+                  "seq": 1167,
                   "event_id": 429,
                   "decision_id": null,
                   "invocation_id": 26,
@@ -8901,11 +8901,11 @@
               "game_id": "mixed-original-designs-strategy-comparison-development-uniform-4",
               "seed": 4,
               "status": "development-terminal",
-              "records": 1447,
+              "records": 1445,
               "events": 557,
               "decisions": 98,
               "chances": 160,
-              "state_records": 284,
+              "state_records": 282,
               "resolutions": 214,
               "resolution_nodes": 107,
               "resolution_node_kinds": {
@@ -8929,11 +8929,11 @@
               "game_id": "mixed-original-designs-strategy-comparison-development-uniform-5",
               "seed": 5,
               "status": "development-terminal",
-              "records": 1363,
+              "records": 1362,
               "events": 516,
               "decisions": 85,
               "chances": 160,
-              "state_records": 258,
+              "state_records": 257,
               "resolutions": 214,
               "resolution_nodes": 107,
               "resolution_node_kinds": {
@@ -9068,8 +9068,8 @@
               "median": 77.0
             },
             "records": {
-              "mean": 1220.25,
-              "max": 1447.0,
+              "mean": 1219.875,
+              "max": 1445.0,
               "median": 1357.0
             },
             "resolution_nodes": {
@@ -9088,8 +9088,8 @@
               "median": 10.0
             },
             "state_records": {
-              "mean": 233.75,
-              "max": 284.0,
+              "mean": 233.375,
+              "max": 282.0,
               "median": 259.0
             }
           },
@@ -9126,8 +9126,8 @@
                 "median": 77.0
               },
               "records": {
-                "mean": 1220.25,
-                "max": 1447.0,
+                "mean": 1219.875,
+                "max": 1445.0,
                 "median": 1357.0
               },
               "resolution_nodes": {
@@ -9146,8 +9146,8 @@
                 "median": 10.0
               },
               "state_records": {
-                "mean": 233.75,
-                "max": 284.0,
+                "mean": 233.375,
+                "max": 282.0,
                 "median": 259.0
               }
             }
@@ -11046,10 +11046,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 8
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 8
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
@@ -11058,13 +11058,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 8
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 8
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 8
             }
           },
           "scenario_modes": [
@@ -13396,7 +13396,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1574,
+                  "seq": 1573,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 22,
@@ -13449,7 +13449,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1575,
+                  "seq": 1574,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 22,
@@ -13501,7 +13501,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1576,
+                  "seq": 1575,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 22,
@@ -13554,7 +13554,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1587,
+                  "seq": 1586,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 22,
@@ -13607,7 +13607,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1577,
+                  "seq": 1576,
                   "event_id": 624,
                   "decision_id": 115,
                   "invocation_id": 22,
@@ -13659,7 +13659,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1579,
+                  "seq": 1578,
                   "event_id": 625,
                   "decision_id": null,
                   "invocation_id": 22,
@@ -13832,7 +13832,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1407,
+                  "seq": 1406,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 20,
@@ -13842,7 +13842,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1431,
+                  "seq": 1430,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 21,
@@ -13852,7 +13852,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1580,
+                  "seq": 1579,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 23,
@@ -13955,7 +13955,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1408,
+                  "seq": 1407,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 20,
@@ -13965,7 +13965,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1432,
+                  "seq": 1431,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 21,
@@ -13975,7 +13975,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1581,
+                  "seq": 1580,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 23,
@@ -14077,7 +14077,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1409,
+                  "seq": 1408,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 20,
@@ -14087,7 +14087,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1433,
+                  "seq": 1432,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 21,
@@ -14097,7 +14097,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1582,
+                  "seq": 1581,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 23,
@@ -14200,7 +14200,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1413,
+                  "seq": 1412,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 20,
@@ -14210,7 +14210,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1437,
+                  "seq": 1436,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 21,
@@ -14220,7 +14220,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1586,
+                  "seq": 1585,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 23,
@@ -14324,7 +14324,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1411,
+                  "seq": 1410,
                   "event_id": 555,
                   "decision_id": null,
                   "invocation_id": 20,
@@ -14334,7 +14334,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1412,
+                  "seq": 1411,
                   "event_id": 556,
                   "decision_id": null,
                   "invocation_id": 20,
@@ -14344,7 +14344,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1435,
+                  "seq": 1434,
                   "event_id": 564,
                   "decision_id": null,
                   "invocation_id": 21,
@@ -14354,7 +14354,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1436,
+                  "seq": 1435,
                   "event_id": 565,
                   "decision_id": null,
                   "invocation_id": 21,
@@ -14364,7 +14364,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1584,
+                  "seq": 1583,
                   "event_id": 626,
                   "decision_id": null,
                   "invocation_id": 23,
@@ -14374,7 +14374,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1585,
+                  "seq": 1584,
                   "event_id": 627,
                   "decision_id": null,
                   "invocation_id": 23,
@@ -14565,7 +14565,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1357,
+                  "seq": 1356,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 19,
@@ -14598,7 +14598,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1358,
+                  "seq": 1357,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 19,
@@ -14630,7 +14630,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1360,
+                  "seq": 1359,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 19,
@@ -14663,7 +14663,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1367,
+                  "seq": 1366,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 19,
@@ -14697,7 +14697,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1362,
+                  "seq": 1361,
                   "event_id": 531,
                   "decision_id": null,
                   "invocation_id": 19,
@@ -14707,7 +14707,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                   "seed": 3,
-                  "seq": 1363,
+                  "seq": 1362,
                   "event_id": 532,
                   "decision_id": null,
                   "invocation_id": 19,
@@ -15206,7 +15206,7 @@
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                     "seed": 3,
-                    "seq": 1607,
+                    "seq": 1606,
                     "event_id": 638,
                     "decision_id": null,
                     "invocation_id": null,
@@ -15216,7 +15216,7 @@
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                     "seed": 3,
-                    "seq": 1620,
+                    "seq": 1619,
                     "event_id": 644,
                     "decision_id": null,
                     "invocation_id": null,
@@ -15244,7 +15244,7 @@
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                     "seed": 3,
-                    "seq": 1383,
+                    "seq": 1382,
                     "event_id": 540,
                     "decision_id": null,
                     "invocation_id": null,
@@ -15254,7 +15254,7 @@
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                     "seed": 3,
-                    "seq": 1633,
+                    "seq": 1632,
                     "event_id": 650,
                     "decision_id": null,
                     "invocation_id": null,
@@ -15264,7 +15264,7 @@
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                     "seed": 3,
-                    "seq": 1674,
+                    "seq": 1673,
                     "event_id": 676,
                     "decision_id": null,
                     "invocation_id": null,
@@ -15499,7 +15499,7 @@
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
                     "seed": 3,
-                    "seq": 1502,
+                    "seq": 1501,
                     "event_id": 592,
                     "decision_id": null,
                     "invocation_id": null,
@@ -17446,11 +17446,11 @@
               "game_id": "mixed-original-designs-strategy-comparison-development-structured-3",
               "seed": 3,
               "status": "development-terminal",
-              "records": 1766,
+              "records": 1765,
               "events": 726,
               "decisions": 119,
               "chances": 160,
-              "state_records": 363,
+              "state_records": 362,
               "resolutions": 296,
               "resolution_nodes": 148,
               "resolution_node_kinds": {
@@ -17637,7 +17637,7 @@
               "median": 65.0
             },
             "records": {
-              "mean": 1239.25,
+              "mean": 1239.125,
               "max": 1896.0,
               "median": 1246.0
             },
@@ -17657,7 +17657,7 @@
               "median": 6.0
             },
             "state_records": {
-              "mean": 251.125,
+              "mean": 251.0,
               "max": 391.0,
               "median": 255.0
             }
@@ -17695,7 +17695,7 @@
                 "median": 65.0
               },
               "records": {
-                "mean": 1239.25,
+                "mean": 1239.125,
                 "max": 1896.0,
                 "median": 1246.0
               },
@@ -17715,7 +17715,7 @@
                 "median": 6.0
               },
               "state_records": {
-                "mean": 251.125,
+                "mean": 251.0,
                 "max": 391.0,
                 "median": 255.0
               }
@@ -25798,10 +25798,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 8
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 8
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
@@ -25810,13 +25810,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 8
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 8
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 8
             }
           },
           "scenario_modes": [
@@ -29527,7 +29527,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-6",
                   "seed": 6,
-                  "seq": 635,
+                  "seq": 633,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -29590,7 +29590,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-6",
                   "seed": 6,
-                  "seq": 636,
+                  "seq": 634,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -29652,7 +29652,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-6",
                   "seed": 6,
-                  "seq": 638,
+                  "seq": 636,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -29715,7 +29715,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-6",
                   "seed": 6,
-                  "seq": 645,
+                  "seq": 643,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -29829,7 +29829,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-6",
                   "seed": 6,
-                  "seq": 640,
+                  "seq": 638,
                   "event_id": 204,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -29839,7 +29839,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-6",
                   "seed": 6,
-                  "seq": 641,
+                  "seq": 639,
                   "event_id": 205,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -32599,11 +32599,11 @@
               "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-6",
               "seed": 6,
               "status": "development-terminal",
-              "records": 802,
+              "records": 800,
               "events": 273,
               "decisions": 41,
               "chances": 160,
-              "state_records": 162,
+              "state_records": 160,
               "resolutions": 108,
               "resolution_nodes": 54,
               "resolution_node_kinds": {
@@ -32709,7 +32709,7 @@
               "median": 77.0
             },
             "records": {
-              "mean": 1269.875,
+              "mean": 1269.625,
               "max": 2230.0,
               "median": 1497.0
             },
@@ -32729,7 +32729,7 @@
               "median": 8.0
             },
             "state_records": {
-              "mean": 255.0,
+              "mean": 254.75,
               "max": 449.0,
               "median": 311.0
             }
@@ -32767,7 +32767,7 @@
                 "median": 77.0
               },
               "records": {
-                "mean": 1269.875,
+                "mean": 1269.625,
                 "max": 2230.0,
                 "median": 1497.0
               },
@@ -32787,7 +32787,7 @@
                 "median": 8.0
               },
               "state_records": {
-                "mean": 255.0,
+                "mean": 254.75,
                 "max": 449.0,
                 "median": 311.0
               }
@@ -33443,7 +33443,7 @@
             "locator": {
               "game_id": "mixed-original-designs-strategy-comparison-development-belief_with_cognition-6",
               "seed": 6,
-              "seq": 661,
+              "seq": 659,
               "event_id": null,
               "decision_id": 34,
               "invocation_id": null,
@@ -41998,10 +41998,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 8
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 8
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
@@ -42010,13 +42010,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 8
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 8
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 8
             }
           },
           "scenario_modes": [
@@ -44410,7 +44410,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-6",
                   "seed": 6,
-                  "seq": 857,
+                  "seq": 855,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 15,
@@ -44483,7 +44483,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-6",
                   "seed": 6,
-                  "seq": 858,
+                  "seq": 856,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 15,
@@ -44555,7 +44555,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-6",
                   "seed": 6,
-                  "seq": 859,
+                  "seq": 857,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 15,
@@ -44628,7 +44628,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-6",
                   "seed": 6,
-                  "seq": 870,
+                  "seq": 868,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 15,
@@ -44701,7 +44701,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-6",
                   "seed": 6,
-                  "seq": 860,
+                  "seq": 858,
                   "event_id": 297,
                   "decision_id": 48,
                   "invocation_id": 15,
@@ -44773,7 +44773,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-6",
                   "seed": 6,
-                  "seq": 862,
+                  "seq": 860,
                   "event_id": 298,
                   "decision_id": null,
                   "invocation_id": 15,
@@ -44946,7 +44946,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1614,
+                  "seq": 1612,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 24,
@@ -44956,7 +44956,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1641,
+                  "seq": 1639,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 25,
@@ -45069,7 +45069,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1615,
+                  "seq": 1613,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 24,
@@ -45079,7 +45079,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1642,
+                  "seq": 1640,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 25,
@@ -45191,7 +45191,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1616,
+                  "seq": 1614,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 24,
@@ -45201,7 +45201,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1643,
+                  "seq": 1641,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 25,
@@ -45314,7 +45314,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1620,
+                  "seq": 1618,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 24,
@@ -45324,7 +45324,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1647,
+                  "seq": 1645,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 25,
@@ -45478,7 +45478,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1618,
+                  "seq": 1616,
                   "event_id": 658,
                   "decision_id": null,
                   "invocation_id": 24,
@@ -45488,7 +45488,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1619,
+                  "seq": 1617,
                   "event_id": 659,
                   "decision_id": null,
                   "invocation_id": 24,
@@ -45498,7 +45498,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1645,
+                  "seq": 1643,
                   "event_id": 668,
                   "decision_id": null,
                   "invocation_id": 25,
@@ -45508,7 +45508,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1646,
+                  "seq": 1644,
                   "event_id": 669,
                   "decision_id": null,
                   "invocation_id": 25,
@@ -45659,7 +45659,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1670,
+                  "seq": 1668,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 26,
@@ -45699,7 +45699,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-6",
                   "seed": 6,
-                  "seq": 635,
+                  "seq": 633,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -45732,7 +45732,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1671,
+                  "seq": 1669,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 26,
@@ -45772,7 +45772,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-6",
                   "seed": 6,
-                  "seq": 636,
+                  "seq": 634,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -45804,7 +45804,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1673,
+                  "seq": 1671,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 26,
@@ -45844,7 +45844,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-6",
                   "seed": 6,
-                  "seq": 638,
+                  "seq": 636,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -45877,7 +45877,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1680,
+                  "seq": 1678,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 26,
@@ -45917,7 +45917,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-6",
                   "seed": 6,
-                  "seq": 645,
+                  "seq": 643,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -45971,7 +45971,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1675,
+                  "seq": 1673,
                   "event_id": 682,
                   "decision_id": null,
                   "invocation_id": 26,
@@ -45981,7 +45981,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
                   "seed": 3,
-                  "seq": 1676,
+                  "seq": 1674,
                   "event_id": 683,
                   "decision_id": null,
                   "invocation_id": 26,
@@ -46515,7 +46515,7 @@
                   {
                     "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-6",
                     "seed": 6,
-                    "seq": 757,
+                    "seq": 755,
                     "event_id": 253,
                     "decision_id": null,
                     "invocation_id": null,
@@ -48647,11 +48647,11 @@
               "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-3",
               "seed": 3,
               "status": "development-terminal",
-              "records": 1735,
+              "records": 1733,
               "events": 711,
               "decisions": 107,
               "chances": 160,
-              "state_records": 353,
+              "state_records": 351,
               "resolutions": 290,
               "resolution_nodes": 145,
               "resolution_node_kinds": {
@@ -48730,11 +48730,11 @@
               "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors_without_cognition-6",
               "seed": 6,
               "status": "development-terminal",
-              "records": 919,
+              "records": 917,
               "events": 324,
               "decisions": 51,
               "chances": 160,
-              "state_records": 188,
+              "state_records": 186,
               "resolutions": 126,
               "resolution_nodes": 63,
               "resolution_node_kinds": {
@@ -48840,7 +48840,7 @@
               "median": 73.0
             },
             "records": {
-              "mean": 1230.5,
+              "mean": 1230.0,
               "max": 2230.0,
               "median": 1235.0
             },
@@ -48860,7 +48860,7 @@
               "median": 8.0
             },
             "state_records": {
-              "mean": 246.5,
+              "mean": 246.0,
               "max": 449.0,
               "median": 247.0
             }
@@ -48898,7 +48898,7 @@
                 "median": 73.0
               },
               "records": {
-                "mean": 1230.5,
+                "mean": 1230.0,
                 "max": 2230.0,
                 "median": 1235.0
               },
@@ -48918,7 +48918,7 @@
                 "median": 8.0
               },
               "state_records": {
-                "mean": 246.5,
+                "mean": 246.0,
                 "max": 449.0,
                 "median": 247.0
               }
@@ -57944,10 +57944,10 @@
           ],
           "implementation_provenance": {
             "engine_digests": {
-              "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+              "9f5c6380113869718f1c728a162db592b6dcb5e6dcc3019fc13b4e01059d3c44": 8
             },
             "standard_rules_digests": {
-              "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+              "2447c4507078952896086928186a7357a6d2a190b701705bfb69b75a4b09e714": 8
             },
             "strategy_runtime_digests": {
               "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
@@ -57956,13 +57956,13 @@
               "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
             },
             "target_manifest_digests": {
-              "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+              "f31f25618be76a411530dc580517a0a15301101c7ed097c7b92cd34c3675a8cd": 8
             },
             "target_manifest_statuses": {
               "structure-locked-effects-pending": 8
             },
             "schema_versions": {
-              "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+              "{\"observation\": \"sgs.observation/2\", \"trace\": 12}": 8
             }
           },
           "scenario_modes": [
@@ -61675,7 +61675,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-6",
                   "seed": 6,
-                  "seq": 635,
+                  "seq": 633,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -61738,7 +61738,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-6",
                   "seed": 6,
-                  "seq": 636,
+                  "seq": 634,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -61800,7 +61800,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-6",
                   "seed": 6,
-                  "seq": 638,
+                  "seq": 636,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -61863,7 +61863,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-6",
                   "seed": 6,
-                  "seq": 645,
+                  "seq": 643,
                   "event_id": null,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -61977,7 +61977,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-6",
                   "seed": 6,
-                  "seq": 640,
+                  "seq": 638,
                   "event_id": 204,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -61987,7 +61987,7 @@
                 {
                   "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-6",
                   "seed": 6,
-                  "seq": 641,
+                  "seq": 639,
                   "event_id": 205,
                   "decision_id": null,
                   "invocation_id": 11,
@@ -64747,11 +64747,11 @@
               "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-6",
               "seed": 6,
               "status": "development-terminal",
-              "records": 802,
+              "records": 800,
               "events": 273,
               "decisions": 41,
               "chances": 160,
-              "state_records": 162,
+              "state_records": 160,
               "resolutions": 108,
               "resolution_nodes": 54,
               "resolution_node_kinds": {
@@ -64857,7 +64857,7 @@
               "median": 77.0
             },
             "records": {
-              "mean": 1269.875,
+              "mean": 1269.625,
               "max": 2230.0,
               "median": 1497.0
             },
@@ -64877,7 +64877,7 @@
               "median": 8.0
             },
             "state_records": {
-              "mean": 255.0,
+              "mean": 254.75,
               "max": 449.0,
               "median": 311.0
             }
@@ -64915,7 +64915,7 @@
                 "median": 77.0
               },
               "records": {
-                "mean": 1269.875,
+                "mean": 1269.625,
                 "max": 2230.0,
                 "median": 1497.0
               },
@@ -64935,7 +64935,7 @@
                 "median": 8.0
               },
               "state_records": {
-                "mean": 255.0,
+                "mean": 254.75,
                 "max": 449.0,
                 "median": 311.0
               }
@@ -65591,7 +65591,7 @@
             "locator": {
               "game_id": "mixed-original-designs-strategy-comparison-development-recommended_authors-6",
               "seed": 6,
-              "seq": 661,
+              "seq": 659,
               "event_id": null,
               "decision_id": 34,
               "invocation_id": null,
