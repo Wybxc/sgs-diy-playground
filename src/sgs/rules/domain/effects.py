@@ -8,7 +8,7 @@ from typing import Any
 from sgs.contracts.ids import CardEffectId, CardUseId, InvocationId, PlayerId
 from sgs.effects import Effect
 
-from .carduserequest import CardUseExecution, UseCardRequest
+from .carduserequest import CardUseExecution, GeneratedCardUseExecution, UseCardRequest
 from .ruleeffects import RuleEffect, RuleEffectEvent, RuleEffectUntil, RuleModifier
 
 
@@ -46,7 +46,7 @@ class SignalRuleEventEffect(Effect[tuple[RuleEffect, ...]]):
 
 
 @dataclass(frozen=True, slots=True)
-class UseCardEffect(Effect[CardUseExecution[Any]]):
+class UseCardEffect(Effect[CardUseExecution[Any] | GeneratedCardUseExecution[Any]]):
     """Request one complete logical-card use from the selected rule packet."""
 
     request: UseCardRequest

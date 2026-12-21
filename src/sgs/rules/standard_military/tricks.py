@@ -186,6 +186,7 @@ from sgs.rules.domain import (
     CommittedCard,
     DamageNature,
     DamageOutcome,
+    GeneratedCardUseSettlement,
     RecoveryOutcome,
     ResponsePurpose,
     RuleViolation,
@@ -784,7 +785,7 @@ async def resolve_nullification(
 
 async def resolve_duel_slashes(
     rules: ClosedPlayRules,
-    card: CardId,
+    card: CardId | None,
     user: PlayerId,
     target: PlayerId,
     *,
@@ -2535,6 +2536,53 @@ class PeachGardenCardRule:
 PEACH_GARDEN_CARD_RULE = PeachGardenCardRule()
 
 
+async def _resolve_duel_effect(
+    rules: ClosedPlayRules,
+    settlement: CardUseSettlement | GeneratedCardUseSettlement,
+    *,
+    user: PlayerId,
+    target: PlayerId,
+    card: CardId | None,
+) -> tuple[
+    bool,
+    CardEffect,
+    tuple[NullificationUse, ...],
+    tuple[DuelSlash, ...],
+    DamageOutcome | None,
+]:
+    played: tuple[DuelSlash, ...] = ()
+    damage: DamageOutcome | None = None
+    if _is_living_positive(rules._state, user) and _is_living_positive(rules._state, target):
+        # The Duel effect is fixed at target specification, before its nested
+        # nullification window. Each participant's response count depends on
+        # the other participant's Wushuang clauses ②/③ at this moment and
+        # persists even if that grant disappears mid-exchange. A material-less
+        # Duel still has the real user as damage source but no physical card.
+        required_slashes = {
+            target: rules.context.queries.duel_slash_count(user),
+            user: rules.context.queries.duel_slash_count(target),
+        }
+    else:
+        required_slashes = {target: 1, user: 1}
+    with settlement.effect(target=target) as effect:
+        canceled, nullifications = await resolve_nullification(rules, effect)
+        if (
+            not canceled
+            and _is_living_positive(rules._state, user)
+            and _is_living_positive(rules._state, target)
+        ):
+            played, damage = await resolve_duel_slashes(
+                rules,
+                card,
+                user,
+                target,
+                source_use=settlement.use.id,
+                source_effect=effect.id,
+                required_slashes=required_slashes,
+            )
+    return canceled, effect, nullifications, played, damage
+
+
 @dataclass(frozen=True, slots=True)
 class DuelUsePlan:
     """Prepared physical 决斗 use through the shared card-use entry."""
@@ -2550,39 +2598,16 @@ class DuelUsePlan:
 
     async def resolve(self, settlement: CardUseSettlement) -> TrickUseOutcome:
         rules = self.rules
-        request = self.request
-        user = request.user
+        user = self.request.user
         target = self.target
-        played: tuple[DuelSlash, ...] = ()
-        damage: DamageOutcome | None = None
-        if _is_living_positive(rules._state, user) and _is_living_positive(rules._state, target):
-            # The Duel effect is fixed at target specification, before its
-            # nested nullification window. Each participant's response count
-            # depends on the other participant's Wushuang clauses ②/③ at this
-            # moment and persists even if that grant disappears mid-exchange.
-            required_slashes = {
-                target: rules.context.queries.duel_slash_count(user),
-                user: rules.context.queries.duel_slash_count(target),
-            }
-        else:
-            required_slashes = {target: 1, user: 1}
         rules._require_committed_materials_in_processing(settlement.committed, label="Duel card")
-        with settlement.effect(target=target) as effect:
-            canceled, nullifications = await resolve_nullification(rules, effect)
-            if (
-                not canceled
-                and _is_living_positive(rules._state, user)
-                and _is_living_positive(rules._state, target)
-            ):
-                played, damage = await resolve_duel_slashes(
-                    rules,
-                    self.card,
-                    user,
-                    target,
-                    source_use=settlement.use.id,
-                    source_effect=effect.id,
-                    required_slashes=required_slashes,
-                )
+        canceled, effect, nullifications, played, damage = await _resolve_duel_effect(
+            rules,
+            settlement,
+            user=user,
+            target=target,
+            card=self.card,
+        )
         if canceled:
             await rules._discard_committed(
                 settlement.committed, user, summary="Duel canceled; settled to discard"
@@ -2606,6 +2631,55 @@ class DuelUsePlan:
             settlement.committed,
             settlement.use,
             effects=(effect,),
+            nullifications=nullifications,
+            damage=damage,
+            duel_slashes=played,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class GeneratedDuelUseOutcome:
+    """Typed observation of a material-less Duel caused by another skill."""
+
+    status: TrickUseStatus
+    user: PlayerId
+    targets: tuple[PlayerId, ...]
+    use: CardUse
+    effects: tuple[CardEffect, ...]
+    nullifications: tuple[NullificationUse, ...] = ()
+    damage: DamageOutcome | None = None
+    duel_slashes: tuple[DuelSlash, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class GeneratedDuelUsePlan:
+    """Prepared material-less 决斗 use caused by a rule program."""
+
+    rules: ClosedPlayRules
+    user: PlayerId
+    target: PlayerId
+
+    async def resolve(self, settlement: GeneratedCardUseSettlement) -> GeneratedDuelUseOutcome:
+        canceled, effect, nullifications, played, damage = await _resolve_duel_effect(
+            self.rules,
+            settlement,
+            user=self.user,
+            target=self.target,
+            card=None,
+        )
+        status = (
+            TrickUseStatus.NULLIFIED
+            if canceled
+            else TrickUseStatus.DAMAGED
+            if damage is not None
+            else TrickUseStatus.UNAVAILABLE
+        )
+        return GeneratedDuelUseOutcome(
+            status,
+            self.user,
+            (self.target,),
+            settlement.use,
+            (effect,),
             nullifications=nullifications,
             damage=damage,
             duel_slashes=played,
@@ -2648,6 +2722,9 @@ class DuelCardRule:
         return tuple(requests)
 
     def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> DuelUsePlan:
+        if request.generated_by is not None:
+            msg = "material-less Duel must use plan_generated"
+            raise rules.violation(msg)
         if request.committed is not None:
             msg = "Duel use must be a fresh commitment"
             raise rules.violation(msg)
@@ -2675,6 +2752,47 @@ class DuelCardRule:
             msg = "Duel target must be another living player with positive health"
             raise rules.violation(msg)
         return DuelUsePlan(rules, request, card, target)
+
+    def plan_generated(
+        self, rules: ClosedPlayRules, request: UseCardRequest
+    ) -> GeneratedDuelUsePlan:
+        """Validate a skill-caused material-less Duel use.
+
+        Unlike an ordinary play-phase card offer, this forced skill effect is
+        not tied to the actor's own play phase. It still revalidates the live
+        actor, target, supported table and terminal boundary before opening
+        the generated CardUse.
+        """
+
+        if request.generated_by is None or request.committed is not None or request.materials:
+            msg = "generated Duel requires material-less generated provenance"
+            raise rules.violation(msg)
+        if request.source_skill is not None or request.source_instance is not None:
+            msg = "generated Duel cannot also claim a converted-card source"
+            raise rules.violation(msg)
+        if request.operation is not CardOperation.USE:
+            msg = "Duel card use requires the USE operation"
+            raise rules.violation(msg)
+        rules._require_supported_table()
+        if len(request.targets) != 1:
+            msg = "Duel must target exactly one other living player"
+            raise rules.violation(msg)
+        user = request.user
+        target = request.targets[0]
+        actor = rules._state.players.get(user)
+        target_state = rules._state.players.get(target)
+        if actor is None or not actor.alive or actor.health <= 0:
+            msg = "generated Duel user must be a living player with positive health"
+            raise rules.violation(msg)
+        if (
+            target_state is None
+            or target == user
+            or not target_state.alive
+            or target_state.health <= 0
+        ):
+            msg = "Duel target must be another living player with positive health"
+            raise rules.violation(msg)
+        return GeneratedDuelUsePlan(rules, user, target)
 
 
 DUEL_CARD_RULE = DuelCardRule()

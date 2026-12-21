@@ -533,6 +533,39 @@ class CardUseSettlement:
             yield effect
 
 
+@dataclass(slots=True)
+class GeneratedCardUseSettlement:
+    """One material-less generated use opened inside its ``card_use`` frame."""
+
+    context: RuleContext
+    use: CardUse
+    effects: list[CardEffect] = field(default_factory=list)
+
+    @contextmanager
+    def effect(
+        self,
+        *,
+        target: PlayerId | None = None,
+        order: int = 0,
+        target_effect: CardEffectId | None = None,
+    ) -> Generator[CardEffect, None, None]:
+        """Open a pending effect under a nested ``card_effect`` frame."""
+
+        ledger = self.context._card_uses_ledger()
+        with (
+            self.context._resolution_ledger().frame("card_effect") as frame,
+            ledger.effect_scope(
+                self.use,
+                target=target,
+                order=order,
+                target_effect=target_effect,
+                resolution=frame.id,
+            ) as effect,
+        ):
+            self.effects.append(effect)
+            yield effect
+
+
 @contextmanager
 def open_committed_use(
     ctx: RuleContext,
@@ -583,6 +616,20 @@ def open_virtual_use(
             runtime_token=ctx._engine._effect_origin,
         )
         yield use
+
+
+@contextmanager
+def open_generated_card_use(
+    ctx: RuleContext,
+    logical: LogicalCard,
+    user: PlayerId,
+    *,
+    targets: tuple[PlayerId, ...] = (),
+) -> Generator[GeneratedCardUseSettlement, None, None]:
+    """Open a material-less generated use inside its settlement frame."""
+
+    with open_virtual_use(ctx, logical, user, targets=targets) as use:
+        yield GeneratedCardUseSettlement(ctx, use)
 
 
 @asynccontextmanager
@@ -651,9 +698,11 @@ __all__ = [
     "CardUseLedger",
     "CardUseSettlement",
     "CommitAuthorization",
+    "GeneratedCardUseSettlement",
     "VirtualUseAuthorization",
     "card_use_ledger",
     "open_committed_use",
+    "open_generated_card_use",
     "open_virtual_use",
     "settle_card_use",
 ]

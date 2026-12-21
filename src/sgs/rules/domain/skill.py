@@ -295,6 +295,9 @@ class SkillContext(RuleContext):
         if not isinstance(request, UseCardRequest):
             msg = "use_card needs a UseCardRequest"
             raise RuleViolation(msg)
+        if request.generated_by is not None:
+            msg = "material-less generated card use requires request_generated_card_use"
+            raise RuleViolation(msg)
         if request.user != self._owner:
             msg = "a skill invocation may only request a card use for its owner"
             raise RuleViolation(msg)
@@ -304,6 +307,41 @@ class SkillContext(RuleContext):
         ) != (self._skill, self._instance):
             msg = "converted card-use attribution does not match this skill invocation"
             raise RuleViolation(msg)
+        return UseCardEffect(request, self._invocation, _origin=self._engine._effect_origin)
+
+    def request_generated_card_use(
+        self,
+        actor: PlayerId,
+        name: str,
+        targets: tuple[PlayerId, ...] = (),
+        *,
+        reason: str,
+    ) -> Any:
+        """Request one skill-caused material-less logical-card use by ``actor``."""
+
+        from .carduserequest import UseCardRequest
+        from .effects import UseCardEffect
+
+        self._ensure_open()
+        if actor not in self._engine.state.players:
+            msg = f"generated card-use actor {actor!r} is not seated"
+            raise RuleViolation(msg)
+        if not isinstance(name, str) or not name.strip():
+            msg = "generated card use needs a non-empty logical card name"
+            raise RuleViolation(msg)
+        if not isinstance(targets, tuple):
+            msg = "generated card-use targets must be a tuple"
+            raise RuleViolation(msg)
+        if not isinstance(reason, str) or not reason.strip():
+            msg = "generated card use needs a non-empty reason"
+            raise RuleViolation(msg)
+        request = UseCardRequest(
+            user=actor,
+            name=name,
+            targets=targets,
+            generated_by=str(self._skill),
+            reason=reason,
+        )
         return UseCardEffect(request, self._invocation, _origin=self._engine._effect_origin)
 
     def recover_health(

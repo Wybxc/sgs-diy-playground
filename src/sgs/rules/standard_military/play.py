@@ -34,6 +34,7 @@ from sgs.rules.domain import (
     CommittedCard,
     DamageNature,
     DamageOutcome,
+    GeneratedCardUseExecution,
     RecoveryOutcome,
     ResponseContribution,
     ResponsePurpose,
@@ -355,14 +356,20 @@ async def resolve_standard_military_card_use(
     request: UseCardRequest,
     *,
     invocation: CardUseInvocation | None = None,
-) -> CardUseExecution[Any]:
+) -> CardUseExecution[Any] | GeneratedCardUseExecution[Any]:
     """Run one authored card-use request through the selected production rules."""
 
-    from .usage import use_card
+    from .usage import use_card, use_generated_card
 
     if not isinstance(request, UseCardRequest):
         msg = "the standard-military card-use resolver needs a UseCardRequest"
         raise RuleViolation(msg)
+    if request.generated_by is not None:
+        return await use_generated_card(
+            ClosedPlayRules(context._engine),
+            request,
+            invocation=invocation,
+        )
     return await use_card(ClosedPlayRules(context._engine), request, invocation=invocation)
 
 

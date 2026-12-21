@@ -657,6 +657,33 @@ class BoundPlayer:
         )
         return context.use_card(request)
 
+    def request_generated_card_use(
+        self,
+        actor: BoundPlayer | PlayerRef,
+        name: str,
+        targets: tuple[PlayerId, ...] = (),
+        *,
+        reason: str | None = None,
+    ) -> UseCardEffect:
+        """Request a material-less generated card use by a bound actor.
+
+        This is a controlled skill-effect request, not an ordinary card offer:
+        the selected rule packet validates the actor, card name, targets and
+        resolution. No physical materials are moved or forged as a commitment.
+        """
+
+        context = self._action_context()
+        actor_id = _target_id(actor)
+        visible_reason = (
+            f"{self.skill}/request_generated_card_use:{name}" if reason is None else reason
+        )
+        return context.request_generated_card_use(
+            actor_id,
+            name,
+            targets,
+            reason=visible_reason,
+        )
+
     def judge(self, *, reason: str = "判定", discard_result: bool = True) -> BoundAction[Card]:
         """Return a lazy judgment action attributed to this invocation."""
 

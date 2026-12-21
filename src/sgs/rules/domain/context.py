@@ -593,8 +593,12 @@ class RuleContext:
         if not isinstance(request, RequestType):
             msg = "use_card needs a UseCardRequest"
             raise RuleViolation(msg)
-        if request.source_skill is not None or request.source_instance is not None:
-            msg = "converted card-use attribution requires an active skill invocation"
+        if (
+            request.source_skill is not None
+            or request.source_instance is not None
+            or request.generated_by is not None
+        ):
+            msg = "virtual card-use attribution requires an active skill invocation"
             raise RuleViolation(msg)
         return UseCardEffect(request, None, _origin=self._engine._effect_origin)
 

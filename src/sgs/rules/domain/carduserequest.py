@@ -119,6 +119,7 @@ class UseCardRequest:
     committed: CommittedCard | None = None
     selections: tuple[PlayerId, ...] = ()
     rule_effects: tuple[UseRuleEffect, ...] = ()
+    generated_by: str | None = None
 
     def __post_init__(self) -> None:
         if isinstance(self.user, bool) or not isinstance(self.user, int) or self.user <= 0:
@@ -169,6 +170,19 @@ class UseCardRequest:
         ):
             msg = "card-use rule_effects must be a tuple of UseRuleEffect values"
             raise ValueError(msg)
+        if self.generated_by is not None:
+            if not isinstance(self.generated_by, str) or not self.generated_by.strip():
+                msg = "card-use generated_by must be a non-empty string or None"
+                raise ValueError(msg)
+            if self.materials:
+                msg = "a material-less generated card use cannot carry physical materials"
+                raise ValueError(msg)
+            if self.committed is not None:
+                msg = "a material-less generated card use cannot reuse a committed card"
+                raise ValueError(msg)
+            if self.source_skill is not None or self.source_instance is not None:
+                msg = "generated card-use provenance uses generated_by, not converted-card fields"
+                raise ValueError(msg)
         if self.committed is not None:
             if not isinstance(self.committed, CommittedCard):
                 msg = "card-use committed must be a CommittedCard or None"
@@ -256,9 +270,19 @@ class CardUseExecution[T]:
     outcome: T
 
 
+@dataclass(frozen=True, slots=True)
+class GeneratedCardUseExecution[T]:
+    """Shared settlement identities for a material-less generated virtual use."""
+
+    use: CardUse
+    effects: tuple[CardEffect, ...]
+    outcome: T
+
+
 __all__ = [
     "CardUseExecution",
     "CardUseInvocation",
+    "GeneratedCardUseExecution",
     "UseCardRequest",
     "UsePermission",
     "UseRuleEffect",

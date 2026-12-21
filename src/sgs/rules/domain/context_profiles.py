@@ -17,7 +17,12 @@ from .context import RuleContext
 if TYPE_CHECKING:
     from sgs.engine.runtime import GameRuntime
 
-    from .carduserequest import CardUseExecution, CardUseInvocation, UseCardRequest
+    from .carduserequest import (
+        CardUseExecution,
+        CardUseInvocation,
+        GeneratedCardUseExecution,
+        UseCardRequest,
+    )
     from .damage import DamageResolver
     from .dying import DirectDeathResolver, DyingResolver
     from .rulequery import RuleQueryProvider
@@ -34,7 +39,7 @@ class CardUseResolver(Protocol):
         request: UseCardRequest,
         *,
         invocation: CardUseInvocation | None = None,
-    ) -> CardUseExecution[Any]: ...
+    ) -> CardUseExecution[Any] | GeneratedCardUseExecution[Any]: ...
 
 
 @dataclass(frozen=True, slots=True)

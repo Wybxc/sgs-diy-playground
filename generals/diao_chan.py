@@ -1,18 +1,34 @@
-"""貂蝉：闭月（结束阶段开始时可摸一张牌；离间未实现）。"""
+"""貂蝉：离间（令两名男性角色进行一场无实体牌的【决斗】）与闭月。"""
 
 from __future__ import annotations
 
 from typing import Any
 
-from sgs.contracts.ids import SkillId
-from sgs.rules.domain import PHASE_START, BoundPlayer
-from sgs.rules.sdk import General, Skill
+from sgs.contracts.ids import CardId, SkillId
+from sgs.rules.domain import PHASE_START, BoundPlayer, Exactly, select, select_cards
+from sgs.rules.sdk import General, OncePerPhase, Skill
 
+LIJIAN = SkillId("standard.lijian")
 BIYUE = SkillId("standard.biyue")
+_DUEL = "决斗"
 
 _BIYUE_TRIGGER = PHASE_START.where(
     lambda self, event: bool(event.actor == self.id and event.payload.get("phase") == "end")
 )
+
+
+def _living_males(owner: BoundPlayer) -> tuple[BoundPlayer, ...]:
+    return tuple(
+        member
+        for member in owner.players
+        if member.alive and member.hp > 0 and member.gender == "male"
+    )
+
+
+def _can_lijian(owner: BoundPlayer) -> bool:
+    return bool(
+        owner.is_play_phase() and (owner.hand or owner.equipment) and len(_living_males(owner)) >= 2
+    )
 
 
 class DiaoChan(General):
@@ -22,7 +38,63 @@ class DiaoChan(General):
     gender = "female"
     max_health = 3
 
+    lijian_skill = Skill("离间", id=LIJIAN)
     biyue_skill = Skill("闭月", id=BIYUE)
+
+    @lijian_skill.active(
+        offer="离间：弃置一张牌，令两名男性角色进行一场【决斗】",
+        when=_can_lijian,
+        parameters=select_cards(
+            lambda owner: (*owner.hand, *owner.equipment),
+            count=Exactly(1),
+            prompt="离间：选择一张牌弃置",
+            options_prompt="离间：请选择要弃置的牌",
+            key="discard",
+        ),
+        limit=OncePerPhase(),
+    )
+    async def lijian(self: BoundPlayer, selected: tuple[CardId, ...]) -> None:
+        if not self.alive or not selected:
+            return
+        actor_pick = await self.select(
+            select(
+                _living_males,
+                count=Exactly(1),
+                prompt="离间：选择使用【决斗】的男性角色",
+                options_prompt="离间：请选择 A",
+                label=lambda member: member.name,
+                key="actor",
+            )
+        )
+        if actor_pick is None:
+            return
+        actor = self.player(actor_pick[0].id)
+        target_pick = await self.select(
+            select(
+                lambda owner: tuple(
+                    member for member in _living_males(owner) if member.id != actor.id
+                ),
+                count=Exactly(1),
+                prompt="离间：选择【决斗】的目标男性角色",
+                options_prompt="离间：请选择 B",
+                label=lambda member: member.name,
+                key="target",
+            )
+        )
+        if target_pick is None:
+            return
+        target = self.player(target_pick[0].id)
+        if not (actor.alive and actor.hp > 0 and target.alive and target.hp > 0):
+            return
+        await self.discard_cards(selected[0], message="离间：弃置一张牌")
+        if not (actor.alive and actor.hp > 0 and target.alive and target.hp > 0):
+            return
+        await self.request_generated_card_use(
+            actor,
+            _DUEL,
+            (target.id,),
+            reason="离间：A 对 B 使用无对应实体牌的【决斗】",
+        )
 
     @biyue_skill.trigger(_BIYUE_TRIGGER)
     async def biyue(self: BoundPlayer, event: Any) -> None:

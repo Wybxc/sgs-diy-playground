@@ -24,22 +24,25 @@ from typing import TYPE_CHECKING, Any, Protocol
 from sgs.contracts.ids import CapabilityGrantId, CardId, PlayerId
 from sgs.rules.domain import (
     CARD_TARGET_EVENT,
+    LogicalCard,
     RuleEffect,
     RuleViolation,
     is_black,
     open_committed_use,
+    open_generated_card_use,
     settle_card_use,
 )
 from sgs.rules.domain.carduserequest import (
     CardUseExecution,
     CardUseInvocation,
+    GeneratedCardUseExecution,
     UseCardRequest,
     UsePermission,
     UseWaiver,
 )
 
 if TYPE_CHECKING:
-    from sgs.rules.domain import CardUseSettlement
+    from sgs.rules.domain import CardUseSettlement, GeneratedCardUseSettlement
 
     from .play import ClosedPlayRules
 
@@ -87,6 +90,12 @@ class CardUsePlan(Protocol):
     def on_commit(self) -> Callable[[], None] | None: ...
 
     async def resolve(self, settlement: CardUseSettlement) -> Any: ...
+
+
+class GeneratedCardUsePlan(Protocol):
+    """Rule-specific plan for a skill-caused material-less virtual use."""
+
+    async def resolve(self, settlement: GeneratedCardUseSettlement) -> Any: ...
 
 
 class CardUseRule(Protocol):
@@ -200,13 +209,35 @@ def plan_card_use(rules: ClosedPlayRules, request: UseCardRequest) -> CardUsePla
     if not isinstance(request, UseCardRequest):
         msg = "plan_card_use needs a UseCardRequest"
         raise ValueError(msg)
+    if request.generated_by is not None:
+        msg = "material-less generated card use must go through plan_generated_card_use"
+        raise rules.violation(msg)
     return _rule_for(request.name, rules).plan(rules, request)
+
+
+def plan_generated_card_use(
+    rules: ClosedPlayRules, request: UseCardRequest
+) -> GeneratedCardUsePlan:
+    """Validate a material-less generated request against its registered rule."""
+
+    if not isinstance(request, UseCardRequest):
+        msg = "plan_generated_card_use needs a UseCardRequest"
+        raise ValueError(msg)
+    if request.generated_by is None:
+        msg = "plan_generated_card_use requires generated_by"
+        raise rules.violation(msg)
+    rule = _rule_for(request.name, rules)
+    planner = getattr(rule, "plan_generated", None)
+    if not callable(planner):
+        msg = f"card rule {request.name!r} does not support material-less generated use"
+        raise rules.violation(msg)
+    return planner(rules, request)
 
 
 async def _apply_use_rule_effects(
     rules: ClosedPlayRules,
     request: UseCardRequest,
-    settlement: CardUseSettlement,
+    settlement: CardUseSettlement | GeneratedCardUseSettlement,
     invocation: CardUseInvocation | None,
 ) -> tuple[RuleEffect, ...]:
     if not request.rule_effects:
@@ -266,7 +297,28 @@ async def _resolve_plan_with_use_effects(
     return outcome
 
 
-async def _dispatch_card_targets(rules: ClosedPlayRules, settlement: CardUseSettlement) -> None:
+async def _resolve_generated_plan_with_use_effects(
+    rules: ClosedPlayRules,
+    request: UseCardRequest,
+    settlement: GeneratedCardUseSettlement,
+    plan: GeneratedCardUsePlan,
+    invocation: CardUseInvocation | None,
+) -> Any:
+    effects = await _apply_use_rule_effects(rules, request, settlement, invocation)
+    try:
+        await _dispatch_card_targets(rules, settlement)
+        outcome = await plan.resolve(settlement)
+    except Exception:
+        await _revoke_use_rule_effects(rules, effects)
+        raise
+    await _revoke_use_rule_effects(rules, effects)
+    return outcome
+
+
+async def _dispatch_card_targets(
+    rules: ClosedPlayRules,
+    settlement: CardUseSettlement | GeneratedCardUseSettlement,
+) -> None:
     """Publish one committed target-designation window per living target."""
 
     use = settlement.use
@@ -318,6 +370,9 @@ async def use_card(
     ``resolve`` implementation inside the resulting settlement.
     """
 
+    if request.generated_by is not None:
+        msg = "material-less generated card use must go through use_generated_card"
+        raise rules.violation(msg)
     if request.committed is not None:
         try:
             rules.context._card_uses_ledger().require_commit_authorization(
@@ -372,14 +427,55 @@ async def use_card(
     )
 
 
+async def use_generated_card(
+    rules: ClosedPlayRules,
+    request: UseCardRequest,
+    *,
+    invocation: CardUseInvocation | None = None,
+) -> GeneratedCardUseExecution[Any]:
+    """Execute one skill-caused material-less virtual card use."""
+
+    if not isinstance(request, UseCardRequest):
+        msg = "use_generated_card needs a UseCardRequest"
+        raise ValueError(msg)
+    if request.generated_by is None:
+        msg = "use_generated_card requires a generated_by attribution"
+        raise rules.violation(msg)
+    plan = plan_generated_card_use(rules, request)
+    logical = LogicalCard(
+        request.name,
+        request.operation,
+        (),
+        generated_by=request.generated_by,
+    )
+    with open_generated_card_use(
+        rules.context,
+        logical,
+        request.user,
+        targets=request.targets,
+    ) as settlement:
+        outcome = await _resolve_generated_plan_with_use_effects(
+            rules, request, settlement, plan, invocation
+        )
+    return GeneratedCardUseExecution(
+        settlement.use,
+        tuple(settlement.effects),
+        outcome,
+    )
+
+
 __all__ = [
     "CardUseExecution",
     "CardUsePlan",
     "CardUseRule",
+    "GeneratedCardUseExecution",
+    "GeneratedCardUsePlan",
     "UseCardRequest",
     "UsePermission",
     "UseWaiver",
     "plan_card_use",
+    "plan_generated_card_use",
     "registered_card_use_rules",
     "use_card",
+    "use_generated_card",
 ]
