@@ -110,6 +110,32 @@ def test_jiuyuan_full_duty_wu_peach_on_lord_recovers_two_matches_source_oracle()
     assert "J1_ENTRY" in _violations(replace(wu, entered_at=1))
 
 
+def test_dynamically_granted_lord_skill_works_for_nonlord_holder() -> None:
+    runtime, rules, _recorder, ids = _runtime(
+        {1: (SLASH, PEACH), 2: ()},
+        policies={},
+        triggers=_book(),
+    )
+    state = runtime.state
+    state.players[P1].faction = "吴"
+    state.players[P2].faction = "吴"
+    state.players[P2].role = "rebel"
+    state.players[P2].health = 1
+    instance = runtime.grant_skill(P2, JIUYUAN)
+    enter_play(runtime, 1, 1)
+
+    outcome = drive(runtime, rules.use_slash(P1, ids[1][0], P2))
+
+    assert instance > 0 and state.players[P2].role == "rebel"
+    assert outcome.status is BasicUseStatus.DAMAGED and outcome.damage is not None
+    dying = outcome.damage.dying
+    assert dying is not None and dying.entered_at_health == 0
+    [rescue] = dying.rescues
+    assert (rescue.recovery.requested, rescue.recovery.recovered) == (2, 2)
+    assert state.players[P2].alive and state.players[P2].health == 2
+    assert state.invariant_violations() == []
+
+
 def test_production_identity_setup_keeps_printed_lord_skill_only_on_lord() -> None:
     registry = ContentRegistry()
     package = ExtensionPackage.from_generals(

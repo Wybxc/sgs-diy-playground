@@ -8006,7 +8006,7 @@
         ],
         "exceptions": [],
         "notes": [
-          "This evidence covers the selected standard/標 Sun Quan entry at sn=126 and the printed lord-skill ownership rule at sn=113; other Sun Quan variants are excluded."
+        "This evidence covers the selected standard/標 Sun Quan entry at sn=126 and the sn=113 lord-skill ownership rule: a non-lord's initial printed grant is removed, while an independently granted lord-tag skill remains effective for any holder. Other Sun Quan variants are excluded."
         ]
       },
       "spec_complete": true,
@@ -8026,9 +8026,10 @@
       },
       "full_duty_tests": [
         "tests/test_s0_reference_jiuyuan_evidence.py::test_jiuyuan_full_duty_wu_peach_on_lord_recovers_two_matches_source_oracle",
+        "tests/test_s0_reference_jiuyuan_evidence.py::test_dynamically_granted_lord_skill_works_for_nonlord_holder",
         "tests/test_s0_reference_jiuyuan_evidence.py::test_production_identity_setup_keeps_printed_lord_skill_only_on_lord"
       ],
-      "oracle": "A test-local JiuyuanObservation oracle independently checks production dying rescue across another Wu rescuer (recovered 2 of requested 2), a non-Wu rescuer (recovered 1 of requested 1), and a target without the grant (recovered 1 of 1), including real Peach consumption and survival; counterfactual requested/recovered/health/card/survival mutations are rejected. Production identity setup independently verifies only the lord seat retains the printed lord skill."
+      "oracle": "A test-local JiuyuanObservation oracle independently checks production dying rescue across another Wu rescuer (recovered 2 of requested 2), a non-Wu rescuer (recovered 1 of requested 1), and a target without the grant (recovered 1 of 1), including real Peach consumption and survival; counterfactual requested/recovered/health/card/survival mutations are rejected. Production identity setup independently verifies only the lord seat retains the printed lord skill, and a separate dynamic-grant path verifies a non-lord holder receives the full recovery effect."
     },
     "general:std-general-25": {
       "interpretation_refs": ["interp.reference-metadata"],

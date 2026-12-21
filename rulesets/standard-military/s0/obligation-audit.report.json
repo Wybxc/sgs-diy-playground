@@ -2,7 +2,7 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "26b17388149a358a96a3ebd62fe5d459a66d101d445c1f343e9bf4226feee7c7",
-  "policy_digest": "6a8aa42ab49ed9f0f71cc9469b4c4e6e20ef05007dcb02c0dfa33d04f9d04184",
+  "policy_digest": "ecfac0c71b5ad2eb23941b52a4a95a5a46fda1cd59acfa1914f4f6eb0f09c84d",
   "review_map_digest": "214bf2cd13085ac938441ed48d6495f0ab1dbecd65e77a7f7fd42d474725a97f",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
@@ -3889,7 +3889,7 @@
           },
           "test_sources": {
             "tests/test_s0_basic_card_evidence.py": "3eead8b20f3cea0697acf7bc3babef0f22e8f7f092e100a2ee2539d036bfc6c0",
-            "tests/test_s0_reference_jiuyuan_evidence.py": "6fb9be2c9d0524070be960487283a441e852783daf75bf2a0e371b0872884df9",
+            "tests/test_s0_reference_jiuyuan_evidence.py": "7815ae5ffb3f40d719de8d7cabfab93aaf0c7ef49e6b614390007dac675e76a4",
             "tests/test_standard_military_basic_rules.py": "c634de5f7daae295006c0c3c475d690f7384be29715aa0b990c01afa9aa2cd17"
           }
         }
@@ -10008,7 +10008,7 @@
             "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911"
           },
           "test_sources": {
-            "tests/test_s0_reference_jiuyuan_evidence.py": "6fb9be2c9d0524070be960487283a441e852783daf75bf2a0e371b0872884df9"
+            "tests/test_s0_reference_jiuyuan_evidence.py": "7815ae5ffb3f40d719de8d7cabfab93aaf0c7ef49e6b614390007dac675e76a4"
           }
         }
       },
@@ -10111,7 +10111,7 @@
         ],
         "exceptions": [],
         "notes": [
-          "This evidence covers the selected standard/標 Sun Quan entry at sn=126 and the printed lord-skill ownership rule at sn=113; other Sun Quan variants are excluded."
+          "This evidence covers the selected standard/標 Sun Quan entry at sn=126 and the sn=113 lord-skill ownership rule: a non-lord's initial printed grant is removed, while an independently granted lord-tag skill remains effective for any holder. Other Sun Quan variants are excluded."
         ],
         "blockers": []
       },
@@ -10138,9 +10138,10 @@
       "evidence": {
         "full_duty_tests": [
           "tests/test_s0_reference_jiuyuan_evidence.py::test_jiuyuan_full_duty_wu_peach_on_lord_recovers_two_matches_source_oracle",
+          "tests/test_s0_reference_jiuyuan_evidence.py::test_dynamically_granted_lord_skill_works_for_nonlord_holder",
           "tests/test_s0_reference_jiuyuan_evidence.py::test_production_identity_setup_keeps_printed_lord_skill_only_on_lord"
         ],
-        "oracle": "A test-local JiuyuanObservation oracle independently checks production dying rescue across another Wu rescuer (recovered 2 of requested 2), a non-Wu rescuer (recovered 1 of requested 1), and a target without the grant (recovered 1 of 1), including real Peach consumption and survival; counterfactual requested/recovered/health/card/survival mutations are rejected. Production identity setup independently verifies only the lord seat retains the printed lord skill.",
+        "oracle": "A test-local JiuyuanObservation oracle independently checks production dying rescue across another Wu rescuer (recovered 2 of requested 2), a non-Wu rescuer (recovered 1 of requested 1), and a target without the grant (recovered 1 of 1), including real Peach consumption and survival; counterfactual requested/recovered/health/card/survival mutations are rejected. Production identity setup independently verifies only the lord seat retains the printed lord skill, and a separate dynamic-grant path verifies a non-lord holder receives the full recovery effect.",
         "binding": {
           "production_sources": {
             "generals/sun_quan.py": "c7d5b5c87baea194ffd715f556d1c5a9734b7aebd85a8232d5180a24d7d22fe0",
@@ -10152,7 +10153,7 @@
             "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911"
           },
           "test_sources": {
-            "tests/test_s0_reference_jiuyuan_evidence.py": "6fb9be2c9d0524070be960487283a441e852783daf75bf2a0e371b0872884df9"
+            "tests/test_s0_reference_jiuyuan_evidence.py": "7815ae5ffb3f40d719de8d7cabfab93aaf0c7ef49e6b614390007dac675e76a4"
           }
         }
       },
