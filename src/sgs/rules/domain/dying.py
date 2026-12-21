@@ -337,11 +337,8 @@ async def die(
             actor=None,
             placement="append",
         )
-    for (owner, namespace, name), value in tuple(state.marks.items()):
-        mark_source = state.mark_sources.get((owner, namespace, name))
-        from_dead_skill = mark_source is not None and mark_source.actor == target
-        if value and (owner == target or from_dead_skill):
-            await engine.set_mark_effect(owner, namespace, name, 0)
+    if state.marks or state.mark_contributions or state.mark_sources:
+        await engine.clear_departed_marks_effect(target)
     if after_cleanup is not None:
         await after_cleanup(ctx, target, source)
     await engine.dispatch(

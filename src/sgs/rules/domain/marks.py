@@ -1,16 +1,17 @@
-"""Author-facing skill mark operations with leave-field source provenance.
+"""Author-facing skill mark operations with per-grant source provenance.
 
-``set_mark`` records the active skill grant instance as the scalar cell's
-update source. Leave-field cleanup uses that source only to remove marks held
-by other players because the source actor's skill was activated; core status
-marks set without this helper retain their own lifecycle.
+``set_mark`` overwrites a cell and records the active skill grant instance as
+its sole source; ``add_mark`` keeps that grant's contribution alongside other
+sources. Revocation and leave-field cleanup subtract only one concrete grant's
+contribution; core status marks set without this helper retain their own
+lifecycle.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from sgs.engine.effects import SetMarkEffect
+from sgs.engine.effects import AddMarkEffect, SetMarkEffect
 from sgs.engine.state import MarkSource
 
 from .errors import InvocationClosedError, RuleViolation
@@ -108,4 +109,46 @@ def set_mark(
     )
 
 
-__all__ = ["SKILL_MARK_NAMESPACE", "mark", "set_mark"]
+def add_mark(
+    target: BoundPlayer,
+    name: str,
+    delta: int,
+    *,
+    namespace: str = SKILL_MARK_NAMESPACE,
+) -> AddMarkEffect:
+    """Request one additive mark contribution owned by the active grant.
+
+    The effective value is the cell's existing value plus ``delta``. Cleanup
+    removes only this concrete ``(actor, skill, grant instance)`` contribution,
+    leaving independently authored contributions and unattributed base state
+    intact.
+    """
+
+    from .skill import SkillContext
+
+    _validate_mark_key(namespace, name)
+    if isinstance(delta, bool) or not isinstance(delta, int) or delta == 0:
+        msg = "mark delta must be a non-zero integer"
+        raise RuleViolation(msg)
+    context = _bound_context(target)
+    if not isinstance(context, SkillContext):
+        msg = "a read-only skill binding cannot add marks"
+        raise InvocationClosedError(msg)
+    if target.id not in context._engine.state.players:
+        msg = f"unknown mark holder {target.id!r}"
+        raise RuleViolation(msg)
+    source = MarkSource(
+        actor=context.owner,
+        skill=context.skill,
+        instance=context.instance,
+    )
+    return context._engine.add_mark_effect(
+        target.id,
+        namespace,
+        name,
+        delta,
+        source=source,
+    )
+
+
+__all__ = ["SKILL_MARK_NAMESPACE", "add_mark", "mark", "set_mark"]

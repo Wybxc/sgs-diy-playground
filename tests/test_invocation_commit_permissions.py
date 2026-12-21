@@ -19,6 +19,8 @@ from sgs.rules.authoring import (
     General,
     OncePerTurn,
     Skill,
+    add_mark,
+    set_mark,
     trigger,
 )
 from sgs.rules.domain import (
@@ -184,6 +186,8 @@ def test_uncommitted_handler_cannot_mutate_any_domain_effect_family() -> None:
                 ("grant", lambda: self.grant_skill(grant)),
                 ("revoke", lambda: self.revoke_skill(existing)),
                 ("counter", lambda: self.set_counter("probe", 1)),
+                ("set-mark", lambda: set_mark(self, "probe", 3)),
+                ("add-mark", lambda: add_mark(self, "probe", 1)),
                 (
                     "rule-effect",
                     lambda: self.apply_rule_effect(DisableCapabilities(CapabilityCategory.ARMOR)),
@@ -219,7 +223,7 @@ def test_uncommitted_handler_cannot_mutate_any_domain_effect_family() -> None:
 
     drive(runtime, RuleContext.wrap(runtime).damage(P1, P2, 1))
 
-    assert len(errors) == 8
+    assert len(errors) == 10
     assert all("before commit" in error for error in errors)
     after = state.snapshot()
     before["players"]["2"]["health"] -= 1

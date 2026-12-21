@@ -6440,7 +6440,7 @@
           "Already-independent effects are governed by their own category rather than automatically cancelled when the source grant disappears."
         ],
         "notes": [
-          "Concrete-grant framework/author counter cells and scalar source-attributed marks are cleaned on revocation, covered by review.counter-grant-scope and review.grant-mark-cleanup; additive multi-owner marks, general-card card placement and full effect-category lifetimes remain open."
+          "Concrete-grant framework/author counter cells and per-source additive marks are cleaned on revocation; additive/overwrite semantics and departed-source cleanup are covered by review.counter-grant-scope, review.grant-mark-cleanup and review.additive-mark-contributions. General-card card placement, full delayed/state effect-category lifetimes and the provisional non-trigger active reacquisition reading remain open."
         ]
       },
       "spec_complete": false,
@@ -6452,7 +6452,7 @@
           "sgs.rules.domain.ruleeffects:RuleEffectLedger"
         ],
         "remaining": [
-          "Complete additive multi-owner mark ownership/cleanup, general-card card placement and full effect-category lifetimes before freezing."
+          "Complete general-card card placement, full delayed/state effect-category lifetimes and resolve the provisional non-trigger active reacquisition reading before freezing."
         ]
       },
       "full_duty_tests": [],

@@ -58,11 +58,12 @@ class SkillGrant:
 
 @dataclass(frozen=True, slots=True)
 class MarkSource:
-    """Active skill invocation that most recently assigned one mark value.
+    """One concrete skill grant that contributed to a mark cell.
 
-    This is update provenance for one scalar mark cell, not an additive
-    ownership stack. Marks without an author-provided source (core usage and
-    chain state) leave provenance unset and remain subject only to own-owner
+    ``add_mark`` records independent contributions under this identity, so
+    revoking or losing one grant can subtract only its value while preserving
+    contributions from other grants. Marks without a source (core usage and
+    chain state) remain unattributed and are subject only to own-owner
     leave-field cleanup.
     """
 
@@ -149,6 +150,9 @@ class GameState:
         self.usage_scopes: dict[tuple[PlayerId, int, str], tuple[str, int]] = {}
         self.marks: dict[tuple[PlayerId, str, str], int] = {}
         self.mark_sources: dict[tuple[PlayerId, str, str], MarkSource] = {}
+        # Per-source additive values behind ``marks``. ``mark_sources`` remains
+        # the single-source projection for compatibility and easy inspection.
+        self.mark_contributions: dict[tuple[PlayerId, str, str], dict[MarkSource, int]] = {}
 
     # -- queries ---------------------------------------------------------
 
@@ -295,6 +299,27 @@ class GameState:
                 problems.append(f"mark source {source!r} is attached to an absent mark {key!r}")
             if source.actor not in self.players:
                 problems.append(f"mark source {source!r} names unknown player {source.actor!r}")
+        for key, contributions in self.mark_contributions.items():
+            if not contributions:
+                problems.append(f"mark contributions for {key!r} are empty")
+            if not self.marks.get(key, 0):
+                problems.append(f"mark contributions for {key!r} have no effective value")
+            for source, value in contributions.items():
+                if not isinstance(source, MarkSource):
+                    problems.append(f"mark contribution {key!r} has invalid source {source!r}")
+                    continue
+                if source.actor not in self.players:
+                    problems.append(
+                        f"mark contribution {source!r} names unknown player {source.actor!r}"
+                    )
+                if value == 0:
+                    problems.append(f"mark contribution {key!r} keeps a zero value for {source!r}")
+        for key, source in self.mark_sources.items():
+            contributions = self.mark_contributions.get(key)
+            if contributions is not None and contributions != {source: self.marks.get(key, 0)}:
+                problems.append(
+                    f"single mark source {source!r} disagrees with contributions for {key!r}"
+                )
         return problems
 
     def snapshot(self) -> dict[str, Any]:
@@ -346,6 +371,29 @@ class GameState:
                     source.instance,
                 ]
                 for (player, namespace, name), source in sorted(self.mark_sources.items())
+                if self.marks.get((player, namespace, name), 0)
+            ],
+            "mark_contributions": [
+                [
+                    player,
+                    namespace,
+                    name,
+                    source.actor,
+                    str(source.skill),
+                    source.instance,
+                    value,
+                ]
+                for (player, namespace, name), contributions in sorted(
+                    self.mark_contributions.items()
+                )
+                for source, value in sorted(
+                    contributions.items(),
+                    key=lambda item: (
+                        item[0].actor,
+                        str(item[0].skill),
+                        item[0].instance,
+                    ),
+                )
                 if self.marks.get((player, namespace, name), 0)
             ],
         }

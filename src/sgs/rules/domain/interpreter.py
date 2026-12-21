@@ -25,10 +25,12 @@ from sgs.effects import (
 )
 from sgs.engine.effects import (
     AddCounterEffect,
+    AddMarkEffect,
     AssignGeneralEffect,
     ChangeHealthEffect,
     ChangeMaxHealthEffect,
     Choose,
+    ClearDepartedMarksEffect,
     DispatchCardMoveEffect,
     DispatchEffect,
     DrawCardsEffect,
@@ -296,6 +298,25 @@ class RuleInterpreter:
                 )
             except ValueError as error:
                 raise RuleViolation(str(error)) from error
+        if isinstance(effect, AddMarkEffect):
+            try:
+                return Immediate(
+                    runtime.add_mark(
+                        effect.player,
+                        effect.namespace,
+                        effect.name,
+                        effect.delta,
+                        source=effect.source,
+                    )
+                )
+            except ValueError as error:
+                raise RuleViolation(str(error)) from error
+        if isinstance(effect, ClearDepartedMarksEffect):
+            try:
+                runtime.clear_departed_marks(effect.actor)
+            except ValueError as error:
+                raise RuleViolation(str(error)) from error
+            return Immediate(None)
         if isinstance(effect, SetPhaseContextEffect):
             runtime.set_phase_context(effect.turn_number, effect.player, effect.phase)
             return Immediate(None)

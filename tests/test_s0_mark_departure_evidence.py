@@ -224,20 +224,25 @@ def _production_observation() -> MarkDepartureObservation:
     clear_records = [
         record
         for record in recorder.records[cleanup_start:]
-        if isinstance(record, StateRecord)
-        and record.reason in {"set mark own_poison", "set mark own_core", "set mark bound_gift"}
+        if isinstance(record, StateRecord) and record.reason == "clear departed marks"
     ]
-    unrelated_after_death = [
+    cleanup_sections = {
+        operation.path[0]
+        for record in clear_records
+        for operation in record.operations
+        if operation.path
+    }
+    unrelated_mark_records = [
         record
         for record in recorder.records[cleanup_start:]
         if isinstance(record, StateRecord)
         and record.reason in {"set mark core_chain", "set mark other_bound"}
     ]
-    cleared_reasons = {record.reason for record in clear_records}
     cleanup_before_death = (
-        cleared_reasons == {"set mark own_poison", "set mark own_core", "set mark bound_gift"}
-        and all(record.seq < death_event.seq for record in clear_records)
-        and not unrelated_after_death
+        len(clear_records) == 1
+        and {"marks", "mark_sources", "mark_contributions"} <= cleanup_sections
+        and clear_records[0].seq < death_event.seq
+        and not unrelated_mark_records
     )
     assert state.invariant_violations() == []
     return MarkDepartureObservation(

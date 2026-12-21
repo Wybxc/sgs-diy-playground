@@ -68,7 +68,7 @@
 
 用户原始文本及当前实现范围见[设计快照](references/user-diy-designs.md)；部分实现不应当作完整设计。最小合成机制反例置于 [tests/fixtures/diy](../tests/fixtures/diy/)。
 
-标记可以通过 `sgs.rules.authoring` 的 `mark` / `set_mark` 在活动技能上下文内读写，并记录当前发动的技能来源，供离场清理区分来源；当前单值标记的来源表示最近一次作者更新，不代表多来源叠加所有权。
+标记可以通过 `sgs.rules.authoring` 的 `mark` / `set_mark` / `add_mark` 在活动技能上下文内读写。`set_mark` 是绝对值覆盖并只保留当前授予为该值的来源；`add_mark` 以 `(发动角色, SkillId, 具体授予实例)` 记录独立增量，有效值为原值与所有增量之和。撤销一个授予只扣减该授予自己的贡献，其他同名授予与无来源的核心值保留；死亡清理同时清空死者持有的全部标记，并只移除其他角色身上由死者技能贡献的部分。多来源单元不伪造单一 `mark_sources` 来源，轨迹快照另记逐贡献身份与值。
 
 设计背景见 [一名武将一个类](adr/0002-general-as-a-class.md)、[领域操作](adr/0003-domain-operations-and-typed-settlement.md)、[技能上下文](adr/0004-skill-context-invocation-and-authoring-direction.md)和[统一 Effect 解释器](adr/0007-unified-effect-interpreter-cutover.md)。
 

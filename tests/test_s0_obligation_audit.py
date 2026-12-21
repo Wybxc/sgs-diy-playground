@@ -243,7 +243,7 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
     assert _read(S0 / "coverage.candidate.json")["entries"] == []
     assert report["summary"]["ready_for_freeze_ids"] == sorted(READY_IDS)
     assert report["summary"]["total"] == 130
-    assert report["summary"]["candidate_reviews_total"] == 92
+    assert report["summary"]["candidate_reviews_total"] == 93
 
 
 def test_ready_evidence_binds_the_actual_source_file_digests() -> None:

@@ -94,4 +94,4 @@ uv run python -m experiments.run_candidate_substitution_experiment
 
 现有实验样例是工具验证，并非正式平衡性结论，报告已按 `complete.1`（曹操认知 `@3`、董卓认知 `@2`）及各自记录的 observation/实现 provenance 生成。`cao_cao_comparison` 的 8 个固定种子 `structured` 开发游戏里，完整曹操 8/8 正常终局并实际发生 101 次【谋刺】手牌装备转化，无技能消融对照 3 局正常终局、5 局因阶段预算截断；截断不作输赢。`strategy_comparison` 为 11 变体 × 8 种子共 88/88 正常终局；`mixed_strategy_comparison` 为 5 变体 × 8 种子共 40/40 正常终局；`mixed_cognition_experiment` 为 64 个合法块、两臂 128/128 正常终局，块级配对差 −0.016、95% 区间跨零；`candidate_substitution_experiment` 在 64 个合法块中仅把焦点席位由标准参考曹操替换为原创曹操，两臂 128/128 正常终局，焦点胜 31 对 34、配对差 +0.047、95% 区间 −0.062 至 +0.141，同样没有稳定差异证据。上述只验证策略、内容替换、消融、配对分析与重放工作流。实际进展及剩余验收查看 [ROADMAP](../rulesets/standard-military/ROADMAP.md)。
 
-仓库中的报告与轨迹是各次生成时的归档产物，按自身记录的 implementation provenance 固定；实现或 schema 改变后，应使用当前源码重跑对应脚本生成新的版本绑定。旧轨迹若与当前 provenance 不一致，重放会显式拒绝，不能当作当前实现的有效重放证据。
+仓库中的报告与轨迹是各次生成时的归档产物，按自身记录的 implementation provenance 固定；实现或 schema 改变后，应使用当前源码重跑对应脚本生成新的版本绑定。旧轨迹若与当前 provenance 不一致，重放会显式拒绝，不能当作当前实现的有效重放证据。本轮 Trace schema 升为 v12，状态快照新增多来源技能标记的 `mark_contributions`；仓库内既有 v11 轨迹只保留为旧归档，当前分析与逐记录重放需用当前实现重新生成。

@@ -215,6 +215,26 @@ class SetMarkEffect(Effect[int]):
 
 
 @dataclass(frozen=True, slots=True)
+class AddMarkEffect(Effect[int]):
+    """Add one concrete grant's contribution to a mark cell."""
+
+    player: PlayerId
+    namespace: str
+    name: str
+    delta: int
+    source: MarkSource
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class ClearDepartedMarksEffect(Effect[None]):
+    """Clear one deceased actor's own marks and contributions it caused elsewhere."""
+
+    actor: PlayerId
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
 class SetPhaseContextEffect(Effect[None]):
     turn_number: int
     player: PlayerId
@@ -296,6 +316,8 @@ EngineEffect = (
     | SetCounterEffect
     | AddCounterEffect
     | SetMarkEffect
+    | AddMarkEffect
+    | ClearDepartedMarksEffect
     | SetPhaseContextEffect
     | InsertExtraTurnEffect
     | RecordInvocationDecisionEffect
@@ -307,10 +329,12 @@ EngineEffect = (
 
 __all__ = [
     "AddCounterEffect",
+    "AddMarkEffect",
     "AssignGeneralEffect",
     "ChangeHealthEffect",
     "ChangeMaxHealthEffect",
     "Choose",
+    "ClearDepartedMarksEffect",
     "DispatchCardMoveEffect",
     "DispatchEffect",
     "DrawCardsEffect",

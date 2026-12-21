@@ -123,7 +123,7 @@ from sgs.rules.domain import (
     select,
     select_cards,
 )
-from sgs.rules.domain.marks import SKILL_MARK_NAMESPACE, mark, set_mark
+from sgs.rules.domain.marks import SKILL_MARK_NAMESPACE, add_mark, mark, set_mark
 from sgs.rules.domain.patterns import HEALTH_CHANGED, TURN_END
 from sgs.rules.sdk import (
     CardZone,
@@ -268,6 +268,7 @@ __all__ = [
     "UseWaiver",
     "ViewAsOrigin",
     "active",
+    "add_mark",
     "is_black",
     "is_red",
     "mark",
