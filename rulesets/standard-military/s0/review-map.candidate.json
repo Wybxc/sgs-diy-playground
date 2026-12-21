@@ -5259,6 +5259,29 @@
       }
     },
     {
+      "id": "review.wushuang-duplicate-replacement",
+      "obligation": "skill:std-general-24:无双",
+      "constraint": "Two independent same-name 无双 grants on one role both apply, but each clause replaces the response procedure with a fixed two-response sequence; a second identical replacement stays two rather than adding to three. Revoking one grant leaves the other effective and revoking both restores the baseline one.",
+      "source_locator": "bahamut-2018.3-16 sn=127 標準/標呂布無雙①–③；sn=110「技能」同名技能獨立原則；sn=113「依次」；sn=117 目標指定後窗口",
+      "implementation": [
+        "generals.lv_bu:LvBu.wushuang",
+        "sgs.rules.domain.rulequery:RuleQuery.slash_evade_count",
+        "sgs.rules.domain.rulequery:RuleQuery.duel_slash_count",
+        "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.slash_evade_count",
+        "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.duel_slash_count"
+      ],
+      "evidence_tests": [
+        "tests/test_standard_military_wushuang_rules.py::test_wushuang_modifier_raises_slash_and_duel_response_requirements",
+        "tests/test_standard_military_wushuang_rules.py::test_duplicate_wushuang_grants_keep_the_same_replacement_requirement"
+      ],
+      "status": "fixed_deviation",
+      "note": "The old production table used ADD +1 and a regression asserted three required responses under duplicate grants. The selected text instead says 改为 two Evades / a fixed Duel sequence; production now uses replacement SET 2, so duplicate grants remain two while one grant revocation leaves two and revoking both returns to one. This resolves only duplicate composition; clause ③ same-timing ordering remains a separate provisional blocker.",
+      "remaining": [
+        "Clause ③ at becoming-target-after still has unresolved same-timing ordering with a grant or revocation in that window.",
+        "All manifests remain candidate-not-locked and formal coverage remains 0/130."
+      ]
+    },
+    {
       "id": "review.trigger-category-order",
       "obligation": "timing:trigger-order",
       "constraint": "Within one timing and one character, the historical priority is 武将技能/效果 > 装备技能/效果 > 使用牌/牌效果/操作 > 流程要求操作. In the source's 曹操 example, 护驾 is offered before 八卦阵, and after 八卦阵 is attempted (including a black judgment), only the lower card category may still be used; a higher-category skill must not be reopened. An accepted higher-category assistance that produces the response short-circuits armor/card offers; failure/decline continues to the next lower category; a red 八卦阵 judgment produces a virtual Evade without asking for a physical 闪. Multi-character seat order, departed-anchor fallback, locked-tag non-privilege and mandatory auto-commit remain preserved.",
@@ -5364,7 +5387,7 @@
     "Dead owners are excluded from shared triggers and revoked grants now clear their attributed scalar marks, but stored grants/counters remain stored and additive multi-source mark ownership is not represented.",
     "Concrete ResponseOffer implementations, including concurrent-WIP Bagua generation after judgment, still require per-offer post-terminal audits.",
     "Dying rescue skills, separated dying timings and nested dying skill interactions are not implemented.",
-    "The full historical damage-stage model is not one-to-one mapped yet; the selected history for same-timing actor/category priority is recorded in the trigger-order obligation, while Wushuang stacking, modifier-conflict and active limited reacquisition remain source-blocked.",
+    "The full historical damage-stage model is not one-to-one mapped yet; the selected history for same-timing actor/category priority is recorded in the trigger-order obligation. Duplicate 无双 composition now follows the fixed replacement wording, while 无双③ same-window ordering, modifier-conflict and active limited reacquisition remain source-blocked.",
     "Nullification payload summaries in delayed_trick.resolved still expose only the legacy single card field; a trace-schema migration for multi-material summaries remains open.",
     "Counter/mark official scope and lifecycle clauses still require independent source location and review.",
     "Direct RuleContext.wrap(runtime) remains a legacy wrapper that can bypass registered typed profiles; production/SDK paths use wrap_runtime_context, and the legacy entry was not edited while context.py has concurrent WIP.",

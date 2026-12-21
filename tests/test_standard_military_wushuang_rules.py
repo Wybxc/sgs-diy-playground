@@ -73,8 +73,14 @@ def test_wushuang_modifier_raises_slash_and_duel_response_requirements() -> None
     assert query.duel_slash_count(P2) == 1
 
     state.players[P1].skills.append(SkillGrant(2, WUSHUANG))
-    assert query.slash_evade_count(P1) == 3
-    assert query.duel_slash_count(P1) == 3
+    assert query.slash_evade_count(P1) == 2
+    assert query.duel_slash_count(P1) == 2
+    runtime.revoke_skill(P1, 1, reason="测试：撤销一个同名无双授予")
+    assert query.slash_evade_count(P1) == 2
+    assert query.duel_slash_count(P1) == 2
+    runtime.revoke_skill(P1, 2, reason="测试：撤销第二个同名无双授予")
+    assert query.slash_evade_count(P1) == 1
+    assert query.duel_slash_count(P1) == 1
 
     base = RuleQuery(state)
     assert base.slash_evade_count(P1) == 1
@@ -92,6 +98,30 @@ def test_wushuang_modifier_raises_slash_and_duel_response_requirements() -> None
         assert "living opponent" in str(error)
     else:
         raise AssertionError("dead Duel opponent was accepted")
+
+
+def test_duplicate_wushuang_grants_keep_the_same_replacement_requirement() -> None:
+    runtime, rules, _recorder, ids = _runtime(
+        {1: (SLASH, DUEL), 2: (EVADE, EVADE, SLASH, SLASH)},
+        owner=P1,
+    )
+    state = runtime.state
+    state.players[P1].skills.append(SkillGrant(2, WUSHUANG))
+    slash, duel = ids[1]
+    enter_play(runtime, 1, 1)
+
+    slash_outcome = drive(runtime, rules.use_slash(P1, slash, P2))
+
+    assert slash_outcome.status is BasicUseStatus.EVADED
+    assert slash_outcome.evade_requirement == 2
+    assert state.players[P2].health == 4
+
+    duel_outcome = drive(runtime, TrickCardRules(runtime).use_duel(P1, duel, P2))
+
+    assert duel_outcome.status is TrickUseStatus.DAMAGED
+    assert [item.player for item in duel_outcome.duel_slashes] == [P2, P2]
+    assert state.players[P1].health == 3 and state.players[P2].health == 4
+    assert state.invariant_violations() == []
 
 
 def test_wushuang_slash_requires_two_consecutive_evades() -> None:
