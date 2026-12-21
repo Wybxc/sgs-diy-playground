@@ -179,6 +179,7 @@ class _AssistPlan:
     spec_index: int
     display_name: str
     allowed_names: frozenset[str]
+    provider_operation: CardOperation
     helpers: tuple[PlayerId, ...]
 
 
@@ -201,7 +202,12 @@ def _response_order(state: GameState) -> tuple[PlayerId, ...]:
     return living[start:] + living[:start]
 
 
-def _assistance_plans(ctx: RuleContext, request: CardRequest) -> tuple[_AssistPlan, ...]:
+def _assistance_plans(
+    ctx: RuleContext,
+    request: CardRequest,
+    *,
+    grant_filter: tuple[SkillId, int] | None = None,
+) -> tuple[_AssistPlan, ...]:
     if not request.allow_assistance or settlement_is_closed(ctx._engine):
         return ()
     state = ctx._engine.state
@@ -215,6 +221,8 @@ def _assistance_plans(ctx: RuleContext, request: CardRequest) -> tuple[_AssistPl
     order = _response_order(state)
     plans: list[_AssistPlan] = []
     for grant in owner.skills:
+        if grant_filter is not None and (grant.skill, grant.instance) != grant_filter:
+            continue
         try:
             definition = lookup(grant.skill)
         except (KeyError, ValueError):
@@ -245,6 +253,11 @@ def _assistance_plans(ctx: RuleContext, request: CardRequest) -> tuple[_AssistPl
                         spec_index=spec_index,
                         display_name=definition.display_name,
                         allowed_names=frozenset(allowed),
+                        provider_operation=(
+                            request.operation
+                            if spec.provider_operation is None
+                            else spec.provider_operation
+                        ),
                         helpers=helpers,
                     )
                 )
@@ -482,6 +495,94 @@ def _response_allowed(ctx: RuleContext, request: CardRequest) -> bool:
     return query is not None and ctx.queries.can_respond(query).allowed
 
 
+async def _ask_assistance_helpers(
+    ctx: Any, request: CardRequest, plan: _AssistPlan
+) -> CommittedCard | None:
+    """Ask eligible helpers in current turn order within one skill invocation."""
+
+    state = ctx._engine.state
+    owner = state.players.get(request.player)
+    if owner is None or not owner.alive:
+        return None
+    for helper in plan.helpers:
+        if settlement_is_closed(ctx._engine):
+            return None
+        helper_state = state.players.get(helper)
+        if helper_state is None or not helper_state.alive:
+            continue
+        verb = "打出" if plan.provider_operation is CardOperation.PLAY else "提供"
+        helper_request = CardRequest(
+            player=helper,
+            names=plan.allowed_names,
+            operation=plan.provider_operation,
+            prompt=(
+                f"{owner.name}发动【{plan.display_name}】，"
+                f"是否{verb}一张"
+                f"{'或'.join(f'【{name}】' for name in sorted(plan.allowed_names))}？"
+            ),
+            options_prompt=f"请选择{verb}给{owner.name}的牌",
+            label_prefix=verb,
+            reason=f"{plan.skill}/assist",
+            commit_reason=request.commit_reason or request.reason,
+            purpose=request.purpose,
+            source_card=request.source_card,
+            source_use=request.source_use,
+            source_effect=request.source_effect,
+            beneficiary=request.beneficiary,
+            allow_assistance=False,
+        )
+        if not _response_allowed(ctx, helper_request):
+            continue
+        offers = _offers(ctx, helper_request)
+        if not offers:
+            continue
+        source_player, response_to, beneficiary = _public_response_context(ctx, helper_request)
+        options = tuple(
+            ChoiceOption(
+                _label(state, helper_request, offer),
+                offer,
+                action=_offer_view(
+                    state,
+                    helper_request,
+                    offer,
+                    source_player=source_player,
+                    response_to=response_to,
+                    beneficiary=beneficiary,
+                ),
+            )
+            for offer in offers
+        )
+        chosen: _Offer | None = await ctx.choose(
+            helper,
+            Optional(helper_request.prompt, Options(helper_request.options_prompt, options)),
+            reason=helper_request.reason,
+        )
+        if chosen is None:
+            continue
+        if not isinstance(chosen, _Offer) or chosen not in offers:
+            msg = "assisted response no longer selects an offered card"
+            raise RuleViolation(msg)
+        action = CommitAssistedCard(
+            user=request.player,
+            provider=helper,
+            assist_skill=plan.skill,
+            assist_instance=plan.instance,
+            assist_spec_index=plan.spec_index,
+            request=request,
+            name=chosen.name,
+            materials=chosen.materials,
+            operation=request.operation,
+            offer_operation=plan.provider_operation,
+            source_skill=chosen.source_skill,
+            source_instance=chosen.source_instance,
+            source_equipment=chosen.source_equipment,
+            reason=request.commit_reason or request.reason,
+            _view_as_context=helper_request.view_as_context,
+        )
+        return await action.bind(ctx)
+    return None
+
+
 async def _request_assisted_card(
     ctx: RuleContext, request: CardRequest, plan: _AssistPlan
 ) -> CommittedCard | None:
@@ -500,85 +601,7 @@ async def _request_assisted_card(
             instance=plan.instance,
             invocation=scope.id,
         )
-        state = ctx._engine.state
-        for helper in plan.helpers:
-            if settlement_is_closed(ctx._engine):
-                return
-            owner = state.players.get(request.player)
-            helper_state = state.players.get(helper)
-            if owner is None or not owner.alive or helper_state is None or not helper_state.alive:
-                continue
-            helper_request = CardRequest(
-                player=helper,
-                names=plan.allowed_names,
-                operation=request.operation,
-                prompt=(
-                    f"{owner.name}发动【{plan.display_name}】，"
-                    f"是否提供一张"
-                    f"{'或'.join(f'【{name}】' for name in sorted(plan.allowed_names))}？"
-                ),
-                options_prompt=f"请选择提供给{owner.name}的牌",
-                label_prefix="提供",
-                reason=f"{plan.skill}/assist",
-                commit_reason=request.commit_reason or request.reason,
-                purpose=request.purpose,
-                source_card=request.source_card,
-                source_use=request.source_use,
-                source_effect=request.source_effect,
-                beneficiary=request.beneficiary,
-                allow_assistance=False,
-            )
-            if not _response_allowed(skill_ctx, helper_request):
-                continue
-            offers = _offers(skill_ctx, helper_request)
-            if not offers:
-                continue
-            source_player, response_to, beneficiary = _public_response_context(
-                skill_ctx, helper_request
-            )
-            options = tuple(
-                ChoiceOption(
-                    _label(state, helper_request, offer),
-                    offer,
-                    action=_offer_view(
-                        state,
-                        helper_request,
-                        offer,
-                        source_player=source_player,
-                        response_to=response_to,
-                        beneficiary=beneficiary,
-                    ),
-                )
-                for offer in offers
-            )
-            chosen: _Offer | None = await skill_ctx.choose(
-                helper,
-                Optional(helper_request.prompt, Options(helper_request.options_prompt, options)),
-                reason=helper_request.reason,
-            )
-            if chosen is None:
-                continue
-            if not isinstance(chosen, _Offer) or chosen not in offers:
-                msg = "assisted response no longer selects an offered card"
-                raise RuleViolation(msg)
-            action = CommitAssistedCard(
-                user=request.player,
-                provider=helper,
-                assist_skill=plan.skill,
-                assist_instance=plan.instance,
-                assist_spec_index=plan.spec_index,
-                request=request,
-                name=chosen.name,
-                materials=chosen.materials,
-                operation=request.operation,
-                source_skill=chosen.source_skill,
-                source_instance=chosen.source_instance,
-                source_equipment=chosen.source_equipment,
-                reason=request.commit_reason or request.reason,
-                _view_as_context=helper_request.view_as_context,
-            )
-            result = await action.bind(skill_ctx)
-            return
+        result = await _ask_assistance_helpers(skill_ctx, request, plan)
 
     await ctx._engine.run_committed_invocation_effect(
         skill=plan.skill,
@@ -589,6 +612,55 @@ async def _request_assisted_card(
         run_handler=run_handler,
     )
     return result
+
+
+async def request_assistance(ctx: RuleContext, request: CardRequest) -> CommittedCard | None:
+    """Ask helpers through the active invocation's declared assistance capability.
+
+    This is the explicit-use counterpart of response assistance: an active
+    skill handler already owns the committed invocation and asks eligible
+    helpers in order for a physical or converted card. The resulting card uses
+    the owner's requested operation while retaining the provider's material
+    and conversion attribution. A provider-side operation may differ (for
+    example, helpers play a Slash while supplying it to the owner's Slash use).
+    """
+
+    from .skill import SkillContext
+
+    if not isinstance(ctx, SkillContext):
+        msg = "request_assistance requires an active skill invocation"
+        raise RuleViolation(msg)
+    ctx._ensure_open()
+    scope = ctx._engine.current_invocation
+    if scope is None or (
+        scope.id != ctx.invocation
+        or scope.owner != ctx.owner
+        or scope.skill != ctx.skill
+        or scope.instance != ctx.instance
+    ):
+        msg = "request_assistance requires the current skill invocation"
+        raise RuleViolation(msg)
+    if not isinstance(request, CardRequest):
+        msg = "request_assistance needs a CardRequest"
+        raise RuleViolation(msg)
+    if request.player != ctx.owner:
+        msg = "assistance request must belong to the active skill owner"
+        raise RuleViolation(msg)
+    if settlement_is_closed(ctx._engine):
+        return None
+    normalized = replace(request, allow_assistance=True)
+    plans = _assistance_plans(
+        ctx,
+        normalized,
+        grant_filter=(ctx.skill, ctx.instance),
+    )
+    for plan in plans:
+        if settlement_is_closed(ctx._engine):
+            return None
+        committed = await _ask_assistance_helpers(ctx, normalized, plan)
+        if committed is not None:
+            return committed
+    return None
 
 
 async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard | None:

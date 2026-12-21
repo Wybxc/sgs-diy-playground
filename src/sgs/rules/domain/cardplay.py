@@ -20,7 +20,15 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
 from sgs.contracts.action import ActionView
-from sgs.contracts.ids import CardEffectId, CardId, CardUseId, EventId, PlayerId, SkillId
+from sgs.contracts.ids import (
+    CardEffectId,
+    CardId,
+    CardUseId,
+    EventId,
+    InvocationId,
+    PlayerId,
+    SkillId,
+)
 from sgs.engine.state import CardMove, ZoneKind, ZoneRef
 
 from .actions import Action
@@ -277,6 +285,11 @@ class CommittedCard:
         repr=False,
         compare=False,
     )
+    _assisted_invocation: InvocationId | None = field(
+        default=None,
+        repr=False,
+        compare=False,
+    )
 
 
 def _validate_material_owner(ctx: RuleContext, action: CommitCard) -> Any | None:
@@ -346,7 +359,10 @@ def _validate_material_owner(ctx: RuleContext, action: CommitCard) -> Any | None
     ):
         msg = "selected trigger source cannot validate converted card offers"
         raise RuleViolation(msg)
-    provider_argument = _PROVIDER_ARGUMENT[action.operation]
+    offer_operation = (
+        action.operation if action._offer_operation is None else action._offer_operation
+    )
+    provider_argument = _PROVIDER_ARGUMENT[offer_operation]
     offered = virtual_card_offers(
         source,
         state,
@@ -414,6 +430,7 @@ class CommitCard(Action["CommittedCard"]):
     source_equipment: CardId | None = None
     reason: str = "commit logical card"
     on_commit: Callable[[], None] | None = field(default=None, compare=False, repr=False)
+    _offer_operation: CardOperation | None = field(default=None, compare=False, repr=False)
     _view_as_context: ViewAsContext | None = field(default=None, compare=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -471,6 +488,11 @@ class CommitCard(Action["CommittedCard"]):
             self._view_as_context, ViewAsContext
         ):
             msg = "CommitCard view-as context must be a ViewAsContext or None"
+            raise ValueError(msg)
+        if self._offer_operation is not None and not isinstance(
+            self._offer_operation, CardOperation
+        ):
+            msg = "CommitCard offer operation must be a CardOperation or None"
             raise ValueError(msg)
 
     def preview(self, ctx: RuleContext) -> LogicalCard:
@@ -604,6 +626,7 @@ class CommitAssistedCard(Action["CommittedCard"]):
     source_instance: int | None = None
     source_equipment: CardId | None = None
     reason: str = "另一名角色提供响应牌"
+    offer_operation: CardOperation | None = None
     _view_as_context: ViewAsContext | None = field(default=None, compare=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -647,9 +670,14 @@ class CommitAssistedCard(Action["CommittedCard"]):
             raise ValueError("CommitAssistedCard needs a non-empty assist_skill")
         if not isinstance(self.reason, str) or not self.reason.strip():
             raise ValueError("CommitAssistedCard needs a non-empty reason")
+        if self.offer_operation is not None and not isinstance(self.offer_operation, CardOperation):
+            raise ValueError("CommitAssistedCard offer_operation must be a CardOperation or None")
+        effective_offer_operation = (
+            self.operation if self.offer_operation is None else self.offer_operation
+        )
         if self._view_as_context is not None and (
             not isinstance(self._view_as_context, ViewAsContext)
-            or self._view_as_context.operation is not self.operation
+            or self._view_as_context.operation is not effective_offer_operation
         ):
             raise ValueError("assisted commit view-as context must match its operation")
 
@@ -691,6 +719,15 @@ class CommitAssistedCard(Action["CommittedCard"]):
         if self.operation not in spec.operations or self.name not in allowed_names:
             msg = "response-assistance capability does not accept this card or operation"
             raise RuleViolation(msg)
+        expected_offer_operation = (
+            self.request.operation if spec.provider_operation is None else spec.provider_operation
+        )
+        effective_offer_operation = (
+            self.operation if self.offer_operation is None else self.offer_operation
+        )
+        if effective_offer_operation is not expected_offer_operation:
+            msg = "response-assistance provider operation does not match its declaration"
+            raise RuleViolation(msg)
         helper_request = replace(self.request, names=allowed_names, allow_assistance=False)
         if not spec.when(
             state,
@@ -711,6 +748,7 @@ class CommitAssistedCard(Action["CommittedCard"]):
                 source_instance=self.source_instance,
                 source_equipment=self.source_equipment,
                 reason=self.reason,
+                _offer_operation=self.offer_operation,
                 _view_as_context=self._view_as_context,
             )
             logical = physical.preview(ctx)
@@ -776,6 +814,9 @@ class CommitAssistedCard(Action["CommittedCard"]):
             moves=moves,
             event_id=event.id,
             commit_hook_applied=False,
+            _assisted_invocation=(
+                None if engine.current_invocation is None else engine.current_invocation.id
+            ),
         )
 
 

@@ -18,7 +18,7 @@
 
 需要让其他角色选择隐藏手牌时，使用绑定的 `select_hidden_hand_card(source, prompt=...)`；它返回规则侧实体 `CardId`，策略只见不含牌面、花色或 ID 的隐藏选项。随后可用 `reveal_hand_card(card, from_player=source, ...)` 和 `obtain_hand_card(card, from_player=source, ...)` 分别展示、获得该牌；两者都经统一解释器复验牌仍在来源手牌、参与者可继续结算后再执行，前一个事件或终局不会被视为后一步已成功。
 
-需要把已选己方手牌交给另一名存活角色时，使用 `await self.give_cards(recipient, cards, message=...)`；它在执行点复验来源手牌、不同接收者与存活状态，以一次原子移牌完成并记当前技能归因。作者的 `self.turn_number`／`self.phase_instance` 为只读的具体回合/阶段游标，可用于每阶段累计等非一次性计数。标准/標刘备〖仁德〗已用该原语实现；同一武将的〖激将〗与完整定义仍待补齐。
+需要把已选己方手牌交给另一名存活角色时，使用 `await self.give_cards(recipient, cards, message=...)`；它在执行点复验来源手牌、不同接收者与存活状态，以一次原子移牌完成并记当前技能归因。作者的 `self.turn_number`／`self.phase_instance` 为只读的具体回合/阶段游标，可用于每阶段累计等非一次性计数。只读 `self.in_attack_range(target)`、`self.use_limit(name)` 与 `self.used_in_phase(names, phase="play")` 分别查询最终攻击范围、当前次数上限和本回合具体阶段已经正式使用（不含仅打出）的逻辑牌数。标准/標刘备〖仁德〗与〖激将〗已用这些原语实现。
 
 需要由技能私有查看牌堆顶并安排去向时，在活动 handler 中调用 `await self.view_deck_top(count, message=...)`，它把当前牌堆顶的 `count` 张经共享摸牌供给规则移入处理区并返回 `CardId` 元组，牌面只对发动者可见；其他角色的生产观察投影不会包含这些私有处理区牌。此后可用 `await self.place_viewed_cards(top=..., bottom=..., message=...)` 按给定顺序放到牌堆顶/底，或用 `await self.give_viewed_cards(((card, recipient), ...), message=...)` 分配给存活角色。牌离开处理区即清除私有视野；其他发动、伪造牌或终局后复用都会在移动前拒绝，牌堆与弃牌堆合计不足时先进入共享平局终局而没有部分移牌。通过 `self.select(select_cards(...))` 可让拥有者只在自己可见的真实牌面中选顶牌或排列顺序；标准/標〖观星〗与〖遗计〗展示这些通用操作的组合。
 
@@ -38,7 +38,9 @@
 
 `@view_as` 保持同步只读提供者 `(self: BoundPlayer, use)`，运行时按实际授予自动附加来源技能和实例。普通出牌阶段的主动提案仍限于当前角色的出牌阶段；被其他牌或效果要求正式使用/打出时，消费方提供类型化 `ViewAsContext`，作者可从 `self.view_as_context` 只读取得其操作、目的、强制性与因果身份。没有上下文的一次性只读查询保留旧语义；提供者不能凭上下文直接提交牌，转换仍由共享 `CardRequest` / `UseCardRequest` / `CommitCard` 在实际提交点复验。
 
-若条款允许技能拥有者在本方需要某类响应牌时，令其他公开符合条件的角色选择是否提供该牌，可声明 `@skill.response_assist(names=..., operations=..., reason=...)` 并附同步纯谓词 `(self: BoundPlayer, helper: BoundPlayer, request: CardRequest) -> bool`。共享 `CardRequest` 路径按行动座序依次询问合格角色；helper 的实体牌或依法转化牌经受信提交进入处理区，材料与转化归因留在 helper，逻辑使用/打出归技能拥有者；全部拒绝不伪造牌，拥有者仍可使用自己的剩余响应牌，响应协助请求本身也不会递归提供协助。`BoundPlayer.faction` 等公开元数据可用于纯筛选；作者不直接调用受信提交动作。标准/標曹操〖护驾〗是公开示例。
+若条款允许技能拥有者在本方需要某类响应牌时，令其他公开符合条件的角色选择是否提供该牌，可声明 `@skill.response_assist(names=..., operations=..., provider_operation=..., reason=...)` 并附同步纯谓词 `(self: BoundPlayer, helper: BoundPlayer, request: CardRequest) -> bool`。共享 `CardRequest` 路径按行动座序依次询问合格角色；helper 的实体牌或依法转化牌经受信提交进入处理区，材料与转化归因留在 helper，逻辑使用/打出归技能拥有者；`provider_operation` 可声明帮助者侧的操作（如帮助者“打出”【杀】，即使技能拥有者是在正式“使用”【杀】），省略时沿用请求操作。全部拒绝不伪造牌，拥有者仍可使用自己的剩余响应牌，响应协助请求本身也不会递归提供协助。`BoundPlayer.faction` 等公开元数据可用于纯筛选；作者不直接调用受信提交动作。标准/標曹操〖护驾〗与刘备〖激将〗是公开示例。
+
+主动技 handler 也可复用同一协助声明：`committed = await self.request_assistance(CardRequest(...))` 只在当前技能授予已声明匹配的协助且请求属于技能拥有者时，按当前回合行动座序询问合格帮助者并返回受信提交的 `CommittedCard`（无人提供则返回 `None`）；随后用 `await self.complete_assisted_use(committed, targets=(target,), reason=...)` 经所选牌规则和统一提交边界完成拥有者自己的使用/打出。帮助者的材料与转化归因保留，拥有者的次数/次数限制与终局复验仍由所属牌规则执行；未获当前调用授权的请求、伪造牌或终局后请求在执行前拒绝。标准/標刘备〖激将〗是主动与响应共用的完整示例。
 
 若条款要求技能令某名角色使用一张“无对应实体牌”的逻辑牌（例如由 A 对 B 使用无实体牌【决斗】），在已提交的技能 handler 中调用 `await self.request_generated_card_use(actor, card_name, targets=(...), reason=...)`。它经统一 `UseCardRequest`、解释器和已注册的牌规则验证并结算，记录真实使用者、目标与 `generated_by` 来源，不伪造实体提交、不消耗同名实体牌；只有已声明支持该类生成结算的牌规则才可接受，基础上下文不能自行伪造该权限。材料牌、颜色和目标的完整规则仍由相应牌条款负责。
 

@@ -454,7 +454,10 @@ async def use_card(
             tuple(settlement.effects),
             outcome,
         )
-    if plan.on_commit is not None:
+    assisted_commit = (
+        request.committed is not None and request.committed.logical.provided_by is not None
+    )
+    if plan.on_commit is not None and not assisted_commit:
         raise rules.violation(
             "precommitted card use has unsettled rule costs; commit through use_card "
             "or grant an explicit rule-side waiver"
@@ -465,6 +468,8 @@ async def use_card(
         request.user,
         targets=request.targets,
     ) as settlement:
+        if plan.on_commit is not None:
+            plan.on_commit()
         outcome = await _resolve_plan_with_use_effects(rules, request, settlement, plan, invocation)
     return CardUseExecution(
         request.committed,

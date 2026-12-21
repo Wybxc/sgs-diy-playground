@@ -347,6 +347,43 @@ class SkillContext(RuleContext):
         )
         return UseCardEffect(request, self._invocation, _origin=self._engine._effect_origin)
 
+    async def request_assistance(self, request: Any) -> Any:
+        """Ask eligible helpers through this invocation's assistance declaration."""
+
+        self._ensure_open()
+        from .cardrequest import CardRequest, request_assistance
+
+        if not isinstance(request, CardRequest):
+            msg = "request_assistance needs a CardRequest"
+            raise RuleViolation(msg)
+        return await request_assistance(self, request)
+
+    def use_assisted_committed_card(self, request: Any) -> Any:
+        """Execute an already committed provided card as the owner's logical use."""
+
+        from .carduserequest import UseCardRequest
+        from .effects import UseCardEffect
+
+        self._ensure_open()
+        if not isinstance(request, UseCardRequest):
+            msg = "use_assisted_committed_card needs a UseCardRequest"
+            raise RuleViolation(msg)
+        if request.committed is None or request.committed.logical.provided_by is None:
+            msg = "assisted card use needs an already committed provided card"
+            raise RuleViolation(msg)
+        scope = self._engine.current_invocation
+        if (
+            scope is None
+            or scope.id != self._invocation
+            or request.committed._assisted_invocation != self._invocation
+        ):
+            msg = "assisted card use must remain bound to the invocation that obtained it"
+            raise RuleViolation(msg)
+        if request.user != self._owner:
+            msg = "assisted card use must belong to the active skill owner"
+            raise RuleViolation(msg)
+        return UseCardEffect(request, None, _origin=self._engine._effect_origin)
+
     def recover_health(
         self,
         target: PlayerId,
@@ -545,16 +582,8 @@ class ReadOnlySkillContext:
         """Pure target-permission query when this binding has a live runtime."""
 
         self._ensure_open()
-        if self._runtime is None:
-            msg = "target query requires a runtime-backed rule binding"
-            raise RuleViolation(msg)
-        from .context_profiles import current_profiles
-        from .rulequery import RuleQuery
         from .targetquery import build_target_query
 
-        provider = None
-        profiles = current_profiles(self._runtime)
-        provider = None if profiles is None else profiles.query_provider
         try:
             query = build_target_query(
                 self._state,
@@ -564,7 +593,67 @@ class ReadOnlySkillContext:
             )
         except (TypeError, ValueError) as error:
             raise RuleViolation(str(error)) from error
-        return RuleQuery(self._state, provider).can_target(query).allowed
+        return self._rule_query().can_target(query).allowed
+
+    def _rule_query(self) -> Any:
+        """Return shared read-only geometry/limit queries for this binding."""
+
+        self._ensure_open()
+        if self._runtime is None:
+            msg = "rule query requires a runtime-backed skill binding"
+            raise RuleViolation(msg)
+        from .context_profiles import current_profiles
+        from .rulequery import RuleQuery
+
+        profiles = current_profiles(self._runtime)
+        provider = None if profiles is None else profiles.query_provider
+        return RuleQuery(self._state, provider)
+
+    def in_attack_range(self, source: PlayerId, target: PlayerId) -> bool:
+        """Pure query for final distance within the source's attack range."""
+
+        return bool(self._rule_query().in_attack_range(source, target))
+
+    def use_limit(self, player: PlayerId, name: str) -> int | None:
+        """Pure query for one player's current use limit of ``name``."""
+
+        return self._rule_query().use_limit(player, name)
+
+    def used_in_phase(
+        self,
+        player: PlayerId,
+        names: str | tuple[str, ...] | list[str],
+        *,
+        phase: str = "play",
+    ) -> int:
+        """Count formal card uses by ``player`` in this turn's concrete phase."""
+
+        from .cardplay import CardOperation
+        from .context import _normalize_card_names
+
+        self._ensure_open()
+        card_names = _normalize_card_names(names)
+        if not isinstance(phase, str) or not phase.strip():
+            msg = "used_in_phase needs a non-empty phase"
+            raise RuleViolation(msg)
+        if self._runtime is None:
+            msg = "card-use history query requires a runtime-backed skill binding"
+            raise RuleViolation(msg)
+        from .session import get_session
+
+        try:
+            ledger = get_session(self._runtime).card_uses
+        except (RuntimeError, ValueError) as error:
+            raise RuleViolation(str(error)) from error
+        uses = ledger.uses_in_phase(
+            player=player,
+            turn_number=self._state.turn_number,
+            phase=phase,
+            names=card_names,
+            operation=CardOperation.USE,
+            phase_instance=self.phase_instance,
+        )
+        return len(uses)
 
     def hand(self, player: PlayerId) -> tuple[CardId, ...]:
         self._ensure_open()

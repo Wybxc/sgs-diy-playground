@@ -310,7 +310,10 @@ class RuleInterpreter:
             msg = "UseCardEffect needs a UseCardRequest"
             raise RuleViolation(msg)
         if effect.invocation_id is None:
-            if (
+            assisted_provider_commit = (
+                request.committed is not None and request.committed.logical.provided_by is not None
+            )
+            if not assisted_provider_commit and (
                 request.source_skill is not None
                 or request.source_instance is not None
                 or request.source_equipment is not None

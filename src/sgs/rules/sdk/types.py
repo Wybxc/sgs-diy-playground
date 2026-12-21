@@ -255,6 +255,7 @@ class ResponseAssistSpec:
 
     names: frozenset[str]
     operations: frozenset[CardOperation]
+    provider_operation: CardOperation | None
     reason: str
     when: ResponseAssistProvider = field(repr=False, compare=False)
 

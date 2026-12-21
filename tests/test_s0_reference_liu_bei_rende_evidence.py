@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 
-from generals.liu_bei import RENDE, LiuBei
+from generals.liu_bei import JIJIANG, RENDE, LiuBei
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
@@ -492,7 +492,7 @@ def test_give_hand_cards_action_revalidates_ownership_recipient_and_terminal() -
     assert harness.runtime.state.location_of(harness.hand_ids[1][1]) == HAND_P1
 
 
-def test_rende_compiled_class_remains_partial_until_jijiang_is_implemented() -> None:
+def test_liubei_compiles_complete_rende_and_jijiang_definition() -> None:
     compiled = LiuBei.compile()
     definition = compiled.definition
     assert (
@@ -502,8 +502,11 @@ def test_rende_compiled_class_remains_partial_until_jijiang_is_implemented() -> 
         definition.gender,
         definition.max_health,
     ) == ("standard.liu_bei", "刘备", "蜀", "male", 4)
-    assert definition.skills == (RENDE,)
-    assert definition.initial_skills == (RENDE,)
+    assert definition.skills == (RENDE, JIJIANG)
+    assert definition.initial_skills == (RENDE, JIJIANG)
     assert compiled.skills[0].display_name == "仁德"
     assert compiled.skills[0].active is not None
     assert callable(compiled.skills[0].active.enumerate)
+    assert compiled.skills[1].display_name == "激将"
+    assert compiled.skills[1].active is not None
+    assert len(compiled.skills[1].response_assists) == 1

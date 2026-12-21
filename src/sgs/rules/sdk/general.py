@@ -111,6 +111,7 @@ class _Capability:
     response_op: ResponseRuleOp | None = None
     response_names: frozenset[str] = frozenset()
     response_operations: frozenset[CardOperation] = frozenset()
+    response_provider_operation: CardOperation | None = None
     target_op: TargetRuleOp | None = None
     recovery_bonus: int = 0
     reason: str = ""
@@ -401,6 +402,7 @@ def _response_assist_capability(
     *,
     names: Iterable[str],
     operations: Iterable[Any],
+    provider_operation: Any = None,
     reason: str,
 ) -> _Capability:
     selected_names = frozenset(names)
@@ -415,6 +417,9 @@ def _response_assist_capability(
     ):
         msg = f"response assistance {name}: operations must be one or more CardOperation values"
         raise ContentError(msg)
+    if provider_operation is not None and not isinstance(provider_operation, CardOperation):
+        msg = f"response assistance {name}: provider_operation must be a CardOperation or None"
+        raise ContentError(msg)
     if not isinstance(reason, str):
         msg = f"response assistance {name}: reason must be a string"
         raise ContentError(msg)
@@ -424,6 +429,7 @@ def _response_assist_capability(
         name,
         response_names=selected_names,
         response_operations=selected_operations,
+        response_provider_operation=provider_operation,
         reason=reason,
     )
 
@@ -434,6 +440,7 @@ def response_assist(
     *,
     names: Iterable[str],
     operations: Iterable[Any],
+    provider_operation: CardOperation | None = None,
     reason: str = "",
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Declare an optional skill that lets another player supply a response."""
@@ -444,6 +451,7 @@ def response_assist(
         name,
         names=names,
         operations=operations,
+        provider_operation=provider_operation,
         reason=reason,
     )
 
@@ -719,6 +727,7 @@ class Skill:
         *,
         names: Iterable[str],
         operations: Iterable[Any],
+        provider_operation: CardOperation | None = None,
         reason: str = "",
     ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
         capability = _response_assist_capability(
@@ -726,6 +735,7 @@ class Skill:
             self._display_name,
             names=names,
             operations=operations,
+            provider_operation=provider_operation,
             reason=reason,
         )
 
@@ -1364,6 +1374,7 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
                 ResponseAssistSpec(
                     names=capability.response_names,
                     operations=capability.response_operations,
+                    provider_operation=capability.response_provider_operation,
                     reason=capability.reason,
                     when=_response_assist_provider(raw, skill_id),
                 )

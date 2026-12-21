@@ -54,6 +54,14 @@ if TYPE_CHECKING:
 _T = TypeVar("_T")
 
 
+def _normalize_card_names(names: str | tuple[str, ...] | list[str]) -> tuple[str, ...]:
+    selected = (names,) if isinstance(names, str) else tuple(names)
+    if not selected or any(not isinstance(name, str) or not name.strip() for name in selected):
+        msg = "card-name query needs one or more non-empty card names"
+        raise RuleViolation(msg)
+    return selected
+
+
 class RuleContext:
     """Domain operations bound to one running game, not a second game state."""
 
@@ -212,6 +220,41 @@ class RuleContext:
         except (TypeError, ValueError) as error:
             raise RuleViolation(str(error)) from error
         return self.queries.can_target(query).allowed
+
+    def in_attack_range(self, source: PlayerId, target: PlayerId) -> bool:
+        """Pure shared query for final distance within the source's attack range."""
+
+        return self.queries.in_attack_range(source, target)
+
+    def use_limit(self, player: PlayerId, name: str) -> int | None:
+        """Pure shared query for one player's current use limit of ``name``."""
+
+        return self.queries.use_limit(player, name)
+
+    def used_in_phase(
+        self,
+        player: PlayerId,
+        names: str | tuple[str, ...] | list[str],
+        *,
+        phase: str = "play",
+    ) -> int:
+        """Count formal card uses by ``player`` in this turn's concrete phase."""
+
+        from .cardplay import CardOperation
+
+        card_names = _normalize_card_names(names)
+        if not isinstance(phase, str) or not phase.strip():
+            msg = "used_in_phase needs a non-empty phase"
+            raise RuleViolation(msg)
+        uses = self._card_uses_ledger().uses_in_phase(
+            player=player,
+            turn_number=self._engine.state.turn_number,
+            phase=phase,
+            names=card_names,
+            operation=CardOperation.USE,
+            phase_instance=self.phase_instance,
+        )
+        return len(uses)
 
     @property
     def rule_effects(self) -> RuleEffectLedger:

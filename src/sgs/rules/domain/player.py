@@ -150,6 +150,29 @@ class BoundPlayer:
         self._context._ensure_open()
         return self._context.is_play_phase(self.id)
 
+    def in_attack_range(self, target: BoundPlayer | PlayerRef) -> bool:
+        """Whether ``target`` is within this role's current attack range."""
+
+        self._context._ensure_open()
+        return bool(self._context.in_attack_range(self.id, _target_id(target)))
+
+    def use_limit(self, name: str) -> int | None:
+        """Read-only current use limit for one logical card name."""
+
+        self._context._ensure_open()
+        return self._context.use_limit(self.id, name)
+
+    def used_in_phase(
+        self,
+        names: str | tuple[str, ...] | list[str],
+        *,
+        phase: str = "play",
+    ) -> int:
+        """Count formal card uses by this role in the current concrete phase."""
+
+        self._context._ensure_open()
+        return int(self._context.used_in_phase(self.id, names, phase=phase))
+
     def used_or_played_in_phase(
         self,
         names: str | tuple[str, ...] | list[str],
@@ -915,6 +938,58 @@ class BoundPlayer:
             targets,
             reason=visible_reason,
         )
+
+    async def request_assistance(self, request: Any) -> CommittedCard | None:
+        """Ask helpers through this active invocation's declared assistance."""
+
+        from .cardrequest import CardRequest
+
+        context = self._action_context()
+        if not isinstance(request, CardRequest):
+            msg = "request_assistance needs a CardRequest"
+            raise RuleViolation(msg)
+        if request.player != self.id:
+            msg = "request_assistance must belong to the active skill owner"
+            raise RuleViolation(msg)
+        return await context.request_assistance(request)
+
+    def complete_assisted_use(
+        self,
+        committed: CommittedCard,
+        *,
+        targets: tuple[BoundPlayer | PlayerRef, ...] = (),
+        reason: str | None = None,
+        permission: UsePermission | None = None,
+        rule_effects: tuple[UseRuleEffect, ...] = (),
+    ) -> UseCardEffect:
+        """Execute a helper-committed card as this role's logical use."""
+
+        from .cardplay import CommittedCard as CommittedCardType
+        from .carduserequest import UseCardRequest
+        from .carduserequest import UsePermission as PermissionType
+
+        context = self._action_context()
+        if not isinstance(committed, CommittedCardType) or committed.logical.provided_by is None:
+            msg = "complete_assisted_use needs a card committed with assistance"
+            raise RuleViolation(msg)
+        selected_permission = PermissionType() if permission is None else permission
+        if not isinstance(selected_permission, PermissionType):
+            msg = "complete_assisted_use permission must be a UsePermission"
+            raise RuleViolation(msg)
+        if not isinstance(rule_effects, tuple) or any(
+            not isinstance(item, UseRuleEffect) for item in rule_effects
+        ):
+            msg = "complete_assisted_use rule_effects must be UseRuleEffect values"
+            raise RuleViolation(msg)
+        request = UseCardRequest.for_committed(
+            committed,
+            user=self.id,
+            targets=tuple(_target_id(target) for target in targets),
+            reason=(f"{self.skill}/assisted-use" if reason is None else reason),
+            permission=selected_permission,
+            rule_effects=rule_effects,
+        )
+        return context.use_assisted_committed_card(request)
 
     def judge(self, *, reason: str = "判定", discard_result: bool = True) -> BoundAction[Card]:
         """Return a lazy judgment action attributed to this invocation."""
