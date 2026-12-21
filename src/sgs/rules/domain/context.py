@@ -753,8 +753,10 @@ class RuleContext(_DomainQueryView):
     ) -> T:
         """Ask ``player`` to answer a declarative choice; validate via the engine."""
 
+        self._ensure_open()
+        attributed = self._bound_source_skill() if source_skill is None else source_skill
         answer: T = await self._engine.choose(
-            player, choice, reason=reason, source_skill=source_skill
+            player, choice, reason=reason, source_skill=attributed
         )
         return answer
 
@@ -774,6 +776,7 @@ class RuleContext(_DomainQueryView):
     ) -> BoundAction[tuple[CardId, ...]]:
         """Return a lazy atomic discard action; legality is checked when queried/executed."""
 
+        self._ensure_open()
         from .actions import DiscardHandCards
 
         return DiscardHandCards(
@@ -799,6 +802,7 @@ class RuleContext(_DomainQueryView):
     ) -> BoundAction[tuple[CardId, ...]]:
         """Return a lazy draw action with the fixture recycle policy."""
 
+        self._ensure_open()
         from .actions import DrawCards
 
         return DrawCards(player=player, count=count, reason=reason, source_skill=source_skill).bind(
@@ -947,6 +951,7 @@ class RuleContext(_DomainQueryView):
         source_skill: SkillId | None = None,
         discard_result: bool = True,
     ) -> BoundAction[Card]:
+        self._ensure_open()
         from .actions import Judge
 
         return Judge(
@@ -989,6 +994,7 @@ class RuleContext(_DomainQueryView):
         card: CardId | None = None,
         source_skill: SkillId | None = None,
     ) -> BoundAction[DamageOutcome]:
+        self._ensure_open()
         from .actions import DealDamage
         from .damage import DamageNature
 
@@ -1014,6 +1020,7 @@ class RuleContext(_DomainQueryView):
     ) -> BoundAction[RecoveryOutcome]:
         """Return a lazy bounded recovery action; legality is rechecked on execution."""
 
+        self._ensure_open()
         from .actions import RecoverHealth
 
         return RecoverHealth(
@@ -1038,6 +1045,7 @@ class RuleContext(_DomainQueryView):
     ) -> bool:
         """Ask one explicit yes/no decision; this does not commit a skill use."""
 
+        self._ensure_open()
         from sgs.contracts.choice import ChoiceOption, Options
 
         if not prompt.strip() or not accept_label.strip() or not decline_label.strip():
@@ -1073,6 +1081,7 @@ class RuleContext(_DomainQueryView):
         options supplied by the caller, not inferred by the engine.
         """
 
+        self._ensure_open()
         from .actions import Action, ActionOption, BoundAction
 
         available: list[ActionOption[Any]] = []

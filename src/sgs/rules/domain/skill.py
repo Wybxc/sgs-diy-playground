@@ -10,23 +10,17 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Literal
 
-from sgs.contracts.choice import Choice
-from sgs.contracts.ids import CardId, InvocationId, PlayerId, SkillId
+from sgs.contracts.ids import InvocationId, PlayerId, SkillId
 
 from .context import RuleContext, _DomainQueryView
 from .errors import InvocationClosedError, RuleViolation
 
 if TYPE_CHECKING:
-    from sgs.engine.effects import RecordInvocationDecisionEffect, SetCounterEffect
-    from sgs.engine.state import Card
+    from sgs.engine.effects import RecordInvocationDecisionEffect
 
-    from .actions import ActionOption, BoundAction
     from .cardplay import ViewAsContext
-    from .damage import DamageNature, DamageOutcome
     from .player import BoundPlayer
     from .readviews import ReadOnlyCardUseView, ReadOnlyResolutionView
-    from .recovery import RecoveryOutcome
-    from .responsequery import ResponsePurpose
 
 
 class SkillContext(RuleContext):
@@ -112,9 +106,6 @@ class SkillContext(RuleContext):
             )
             raise InvocationClosedError(msg)
 
-    def _attribute(self, source_skill: SkillId | None) -> SkillId:
-        return self._skill if source_skill is None else source_skill
-
     def player(self, player: PlayerId) -> BoundPlayer:
         """Return an author proxy for a known player, bound to this invocation."""
 
@@ -130,25 +121,6 @@ class SkillContext(RuleContext):
         # Bound actions resolve attribution from their current execution scope.
         # The pure Action never stores this invocation-derived value.
         return self._skill
-
-    def set_counter(
-        self, player: PlayerId, instance: int, name: str, value: int
-    ) -> SetCounterEffect:
-        self._ensure_open()
-        return super().set_counter(player, instance, name, value)
-
-    async def choose[T](
-        self,
-        player: PlayerId,
-        choice: Choice[T],
-        *,
-        reason: str,
-        source_skill: SkillId | None = None,
-    ) -> T:
-        self._ensure_open()
-        return await super().choose(
-            player, choice, reason=reason, source_skill=self._attribute(source_skill)
-        )
 
     def _ensure_decidable(self) -> None:
         self._ensure_open()
@@ -205,91 +177,6 @@ class SkillContext(RuleContext):
         """Explicitly decline this already-entered invocation once."""
 
         return self._decision_effect("declined")
-
-    def discard_hand_cards(
-        self,
-        player: PlayerId,
-        *,
-        count: int | tuple[int, int],
-        prompt: str,
-        reason: str,
-        decision_reason: str | None = None,
-        source_skill: SkillId | None = None,
-        actor: PlayerId | None = None,
-        options_prompt: str = "选择要弃置的手牌",
-    ) -> BoundAction[tuple[CardId, ...]]:
-        self._ensure_open()
-        from .actions import DiscardHandCards
-
-        return DiscardHandCards(
-            player=player,
-            count=count,
-            prompt=prompt,
-            reason=reason,
-            decision_reason=decision_reason,
-            source_skill=source_skill,
-            actor=actor,
-            options_prompt=options_prompt,
-        ).bind(self)
-
-    def draw_with_recycle(
-        self,
-        player: PlayerId,
-        count: int,
-        *,
-        reason: str,
-        source_skill: SkillId | None = None,
-    ) -> BoundAction[tuple[CardId, ...]]:
-        self._ensure_open()
-        from .actions import DrawCards
-
-        return DrawCards(
-            player=player,
-            count=count,
-            reason=reason,
-            source_skill=source_skill,
-        ).bind(self)
-
-    def judge(
-        self,
-        player: PlayerId,
-        *,
-        reason: str,
-        source_skill: SkillId | None = None,
-        discard_result: bool = True,
-    ) -> BoundAction[Card]:
-        self._ensure_open()
-        from .actions import Judge
-
-        return Judge(
-            player=player,
-            reason=reason,
-            source_skill=source_skill,
-            discard_result=discard_result,
-        ).bind(self)
-
-    def damage(
-        self,
-        source: PlayerId | None,
-        target: PlayerId,
-        amount: int,
-        *,
-        nature: DamageNature | None = None,
-        card: CardId | None = None,
-        source_skill: SkillId | None = None,
-    ) -> BoundAction[DamageOutcome]:
-        self._ensure_open()
-        from .actions import DealDamage
-        from .damage import DamageNature
-
-        return DealDamage(
-            source=source,
-            target=target,
-            amount=amount,
-            nature=DamageNature.NORMAL if nature is None else nature,
-            card=card,
-            source_skill=source_skill,
-        ).bind(self)
 
     def use_card(self, request: Any) -> Any:
         """Request a complete logical-card use attributed to this invocation."""
@@ -389,69 +276,6 @@ class SkillContext(RuleContext):
             msg = "assisted card use must belong to the active skill owner"
             raise RuleViolation(msg)
         return UseCardEffect(request, None, _origin=self._engine._effect_origin)
-
-    def recover_health(
-        self,
-        target: PlayerId,
-        amount: int,
-        *,
-        reason: str,
-        actor: PlayerId | None = None,
-        source_skill: SkillId | None = None,
-        card_name: str | None = None,
-        purpose: ResponsePurpose | None = None,
-    ) -> BoundAction[RecoveryOutcome]:
-        self._ensure_open()
-        from .actions import RecoverHealth
-
-        return RecoverHealth(
-            target=target,
-            amount=amount,
-            reason=reason,
-            actor=actor,
-            source_skill=source_skill,
-            card_name=card_name,
-            purpose=purpose,
-        ).bind(self)
-
-    async def confirm(
-        self,
-        player: PlayerId,
-        prompt: str,
-        *,
-        reason: str = "confirm",
-        source_skill: SkillId | None = None,
-        accept_label: str = "是",
-        decline_label: str = "否",
-    ) -> bool:
-        self._ensure_open()
-        return await super().confirm(
-            player,
-            prompt,
-            reason=reason,
-            source_skill=self._attribute(source_skill),
-            accept_label=accept_label,
-            decline_label=decline_label,
-        )
-
-    async def choose_one(
-        self,
-        player: PlayerId,
-        prompt: str,
-        *options: ActionOption[Any],
-        reason: str = "choose_one",
-        source_skill: SkillId | None = None,
-        auto_single: bool = False,
-    ) -> Any:
-        self._ensure_open()
-        return await super().choose_one(
-            player,
-            prompt,
-            *options,
-            reason=reason,
-            source_skill=self._attribute(source_skill),
-            auto_single=auto_single,
-        )
 
 
 class ReadOnlySkillContext(_DomainQueryView):
