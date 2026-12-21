@@ -1,4 +1,4 @@
-"""Recommended strategy and public cognition for the authored Cao Cao draft.
+"""Recommended strategy and public cognition for the authored Cao Cao design.
 
 This strategy-side companion is loaded independently through ``StrategyLoader``
 and is never imported by the rule executor or ``RuleBook``.
@@ -10,6 +10,8 @@ from collections.abc import Iterable
 
 from experiments.original_designs.cao_cao import MOU_CI, CaoCao
 from sgs.contracts.action import UseCardActionView
+from sgs.contracts.cards import CardKind
+from sgs.contracts.ids import PlayerId
 from sgs.strategy.cognition import (
     CardValueQuery,
     CognitionContext,
@@ -28,6 +30,19 @@ from sgs.strategy.valuation import DEFAULT_PUBLIC_RESOURCE_MODEL
 _SLASH = "杀"
 
 
+def _visible_equipment_assets(context: CognitionContext, player: PlayerId) -> int:
+    """Count only equipment cards visible to the observer's current legal view."""
+
+    view = context.player(player)
+    if view is None or not view.alive:
+        return 0
+    public = len(view.equipment)
+    visible_hand = (
+        0 if view.hand is None else sum(1 for card in view.hand if card.kind == CardKind.EQUIPMENT)
+    )
+    return public + visible_hand
+
+
 def _mou_ci_cognition(context: CognitionContext, query: CognitionQuery) -> CognitionEstimate | None:
     if isinstance(query, CardValueQuery):
         if not context.has_visible_skill(query.owner, MOU_CI):
@@ -38,11 +53,23 @@ def _mou_ci_cognition(context: CognitionContext, query: CognitionQuery) -> Cogni
                 0.85,
                 "谋刺可见：可将公开装备材料转为额外攻击牌，本次转化估值提高",
             )
-        if query.zone == "equipment" and query.operation in {"discard", "select"}:
+        owner_view = context.player(query.owner)
+        is_visible_hand_equipment = (
+            query.zone == "hand"
+            and owner_view is not None
+            and owner_view.hand is not None
+            and any(
+                card.name == query.name and card.kind == CardKind.EQUIPMENT
+                for card in owner_view.hand
+            )
+        )
+        if query.operation in {"discard", "select"} and (
+            query.zone == "equipment" or is_visible_hand_equipment
+        ):
             return CognitionEstimate(
                 7.0,
                 0.75,
-                "谋刺可见：公开装备可能作为额外攻击材料，保留优先级提高",
+                "谋刺可见：可见装备牌可能作为额外攻击材料，保留优先级提高",
             )
         return None
     if isinstance(query, PlayerAssessmentQuery) and query.dimension == "threat":
@@ -51,17 +78,17 @@ def _mou_ci_cognition(context: CognitionContext, query: CognitionQuery) -> Cogni
         view = context.player(query.player)
         if view is None or not view.alive:
             return None
-        equipment_count = len(view.equipment)
+        equipment_count = _visible_equipment_assets(context, query.player)
         if equipment_count:
             return CognitionEstimate(
                 3.0 + min(equipment_count, 3) * 0.6,
                 0.7,
-                f"谋刺可见且公开装备区有 {equipment_count} 张牌，额外攻击资源提高威胁",
+                f"谋刺可见且当前可见装备牌有 {equipment_count} 张，额外攻击资源提高威胁",
             )
         return CognitionEstimate(
             0.8,
             0.55,
-            "谋刺可见但当前没有公开装备材料，保留较低的潜在威胁估计",
+            "谋刺可见但当前没有可见装备材料，保留较低的潜在威胁估计",
         )
     if isinstance(query, TargetResponseQuery):
         if query.actor == query.target or not context.has_visible_skill(query.actor, MOU_CI):
@@ -87,20 +114,19 @@ def _mou_ci_cognition(context: CognitionContext, query: CognitionQuery) -> Cogni
     ):
         if not context.has_visible_skill(query.target, MOU_CI):
             return None
-        view = context.player(query.target)
-        if view is None or not view.equipment:
+        if not _visible_equipment_assets(context, query.target):
             return None
         return CognitionEstimate(
             1.5,
             0.6,
-            "目标拥有谋刺且装备区公开有牌，压制其后续攻击资源的优先级提高",
+            "目标拥有谋刺且当前可见装备牌，压制其后续攻击资源的优先级提高",
         )
     return None
 
 
 MOU_CI_COGNITION = CognitionContribution(
     contribution_id="diy.user_design.cao_cao.mou_ci.cognition",
-    version="2",
+    version="3",
     skill_id=MOU_CI,
     evaluate=_mou_ci_cognition,
 )
@@ -140,18 +166,18 @@ class CaoCaoRecommendedPolicy(BeliefStructuredPolicy):
 
     @property
     def version(self) -> str:
-        return f"5+{super().version}"
+        return f"6+{super().version}"
 
 
 SGS_STRATEGY = StrategyPackage(
     name="diy.user-design.cao-cao.strategy",
-    version="5",
+    version="6",
     cognition=(MOU_CI_COGNITION,),
     recommended_policies=(
         RecommendedPolicy(
             general_id=CaoCao.id,
             policy_id=CaoCaoRecommendedPolicy.policy_id,
-            version="5",
+            version="6",
             factory=CaoCaoRecommendedPolicy,
             bundle_factory=CaoCaoRecommendedPolicy.from_bundle,
         ),

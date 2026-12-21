@@ -53,6 +53,7 @@ def target_deck_digest(cards: Any) -> str:
             "name": card.name,
             "suit": card.suit,
             "rank": card.rank,
+            "kind": None if card.kind is None else card.kind.value,
         }
         for card in cards
     ]

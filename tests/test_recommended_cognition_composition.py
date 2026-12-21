@@ -233,7 +233,7 @@ def test_recommended_policy_cannot_silently_narrow_shared_cognition() -> None:
     clipping = RecommendedPolicy(
         general_id=CaoCao.id,
         policy_id=CaoCaoRecommendedPolicy.policy_id,
-        version="5",
+        version="6",
         factory=CaoCaoRecommendedPolicy,
         bundle_factory=narrower,
     )

@@ -1,4 +1,4 @@
-"""Development ablation for the user-authored Cao Cao draft 〖谋刺〗.
+"""Development ablation for the user-authored Cao Cao design 〖谋刺〗.
 
 Usage:
     uv run python experiments/run_cao_cao_experiment.py
@@ -98,7 +98,7 @@ def build_report(
         ),
         "design_source": full_source.relative_to(ROOT).as_posix(),
         "ablation_source": control_source.relative_to(ROOT).as_posix(),
-        "design_status": "partial user-design draft; not formal coverage",
+        "design_status": "complete.1 user-design development snapshot; not formal coverage",
     }
     return report
 

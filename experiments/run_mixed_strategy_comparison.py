@@ -3,10 +3,10 @@
 Usage:
     uv run python -m experiments.run_mixed_strategy_comparison
 
-All outputs are development-not-admitted. Cao Cao is a partial public draft;
-Dong Zhuo implements all four clauses of the user snapshot but still carries
-one recorded interpretation boundary. Differences validate strategy
-composition and reporting, not formal balance or complete-character strength.
+All outputs are development-not-admitted. Cao Cao and Dong Zhuo implement
+their recorded user-snapshot clauses but still carry explicit semantic
+interpretation boundaries. Differences validate strategy composition and
+reporting, not formal balance or complete-character strength.
 """
 
 from __future__ import annotations
@@ -195,8 +195,8 @@ def build_report(
             for baseline, treatment in COMPARISON_PAIRS
         ],
         "content_scope": (
-            "partial user-authored Cao Cao draft and complete-snapshot user-authored "
-            "Dong Zhuo development implementation; development-not-admitted"
+            "complete-snapshot user-authored Cao Cao and Dong Zhuo development "
+            "implementations; development-not-admitted"
         ),
     }
     return report

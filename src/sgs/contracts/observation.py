@@ -3,9 +3,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+from .cards import CardKind
 from .ids import CardId, PlayerId
 
-OBSERVATION_SCHEMA_VERSION = "sgs.observation/1"
+OBSERVATION_SCHEMA_VERSION = "sgs.observation/2"
 
 
 @dataclass(frozen=True)
@@ -16,6 +17,8 @@ class VisibleCard:
     rank: int
     logical_name: str | None = None
     """Rule-visible logical name when it differs from the physical face."""
+    kind: CardKind | None = None
+    """Printed broad category when the deck declares it; never a hidden-state claim."""
 
 
 @dataclass(frozen=True, slots=True)

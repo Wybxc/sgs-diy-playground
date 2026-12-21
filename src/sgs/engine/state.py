@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any, Literal
 
+from sgs.contracts.cards import CardKind
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 
 Suit = Literal["spade", "heart", "club", "diamond"]
@@ -16,6 +17,7 @@ class Card:
     name: str
     suit: Suit
     rank: int
+    kind: CardKind | None = None
 
 
 class ZoneKind(StrEnum):

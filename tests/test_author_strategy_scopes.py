@@ -346,14 +346,14 @@ def test_target_response_risk_overrides_public_capacity_and_falls_back_when_unco
     ]
     assert response_evidence
     assert all(
-        item.source == "diy.user_design.cao_cao.mou_ci.cognition@2"
+        item.source == "diy.user_design.cao_cao.mou_ci.cognition@3"
         and item.skill_id == str(MOU_CI)
         and item.score == 0.05
         and item.confidence == 0.9
         and "预期响应风险显著降低" in item.reason
         for item in response_evidence
     )
-    assert "diy.user_design.cao_cao.mou_ci.cognition@2" in rationale.sources
+    assert "diy.user_design.cao_cao.mou_ci.cognition@3" in rationale.sources
     assert DEFAULT_PUBLIC_RESOURCE_MODEL.source in rationale.sources
 
     normal_choice = ChoiceView(

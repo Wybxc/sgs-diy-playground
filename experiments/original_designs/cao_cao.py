@@ -1,18 +1,18 @@
 """User-authored DIY draft snapshot: 曹操（群，3/3，孟德献刀）.
 
 Source: user-provided Notion design snapshot, read 2026-12-19 17:45 UTC and
-recorded in ``docs/references/user-diy-designs.md``. This file is a partial
-development implementation, not formal rule coverage.
+recorded in ``docs/references/user-diy-designs.md``. This file is a development
+implementation of that snapshot, not formal rule coverage.
 
 Implemented from the snapshot:
 
 * 〖谋刺〗 has two independent capabilities. At the start of the owner's play
   phase, the owner may explicitly confirm and obtain one currently face-up
   equipment-zone card from any living character into their hand. Separately,
-  the owner's equipment-zone cards can be offered as Slash uses with typed
-  no-range/no-use-limit permission and a rule effect bound to that exact
-  CardUseId forbidding responses. The conversion does not require the Slash
-  material to be the card obtained by the play-start trigger.
+  equipment-kind cards in the owner's hand or equipment zone can be offered as
+  Slash uses with typed no-range/no-use-limit permission and a rule effect
+  bound to that exact CardUseId forbidding responses. The conversion does not
+  require the Slash material to be the card obtained by the play-start trigger.
 * 〖献刀〗 is an optional once-per-play-phase active skill. On commit it grants
   the standard 〖奸雄〗 skill (stable id ``standard.jianxiong``) to one living
   character until the current turn ends, using a real temporary skill grant
@@ -22,11 +22,8 @@ Implemented from the snapshot:
   damage-after triggers, and the effect is consumed. The 〖奸雄〗 grant and
   the recovery effect have independent RuleEffect/identity lifecycles.
 
-Partial/unimplemented boundary:
+Open interpretation boundary:
 
-* Card-type metadata is not yet exposed through the public author query API.
-  The conversion therefore offers cards currently in the owner's equipment
-  zone, not equipment-type cards in hand; this is an explicit partial scope.
 * 〖献刀〗 requires a content bundle that also provides ``standard.jianxiong``
   (for example the trusted ``generals`` reference package). When that
   definition is absent, the active capability is unavailable rather than
@@ -52,6 +49,7 @@ from sgs.rules.authoring import (
     TURN_END,
     AfterDamageRecovery,
     BoundPlayer,
+    CardKind,
     Exactly,
     General,
     OncePerPhase,
@@ -177,7 +175,8 @@ class CaoCao(General):
                 permission=permission,
                 rule_effects=effects,
             )
-            for card in self.equipment
+            for card in (*self.equipment, *self.hand)
+            if self.card(card).kind == CardKind.EQUIPMENT
         )
 
     @xian_dao.active(
@@ -213,7 +212,7 @@ class CaoCao(General):
 
 SGS_EXTENSION = ExtensionPackage.from_generals(
     name="diy.user-design.cao-cao",
-    version="snapshot-2026-12-19-partial.3",
+    version="snapshot-2026-12-19-complete.1",
     generals=(CaoCao,),
 )
 

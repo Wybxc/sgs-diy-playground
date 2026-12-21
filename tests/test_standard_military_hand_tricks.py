@@ -57,7 +57,7 @@ SNATCH_PROMPT = "请选择要获得的目标手牌"
 
 
 def _visible(card: Card) -> VisibleCard:
-    return VisibleCard(card.id, card.name, card.suit, card.rank)
+    return VisibleCard(card.id, card.name, card.suit, card.rank, kind=card.kind)
 
 
 def _pick_hidden(view: ChoiceView, *, prompt: str, count: int, index: int) -> Selection:

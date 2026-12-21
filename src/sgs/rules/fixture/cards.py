@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import Counter
 
+from sgs.contracts.cards import CardKind
 from sgs.contracts.ids import CardId
 from sgs.engine.state import Card, Suit
 
@@ -77,6 +78,12 @@ STANDARD_FOUR_CARD_COPIES: tuple[tuple[str, Suit, int], ...] = (
 )
 
 _EXPECTED_COUNTS = {STRIKE: 30, EVADE: 15, MEND: 8, INSIGHT: 4}
+_CARD_KINDS = {
+    STRIKE: CardKind.BASIC,
+    EVADE: CardKind.BASIC,
+    MEND: CardKind.BASIC,
+    INSIGHT: CardKind.TRICK,
+}
 
 
 def _validate_catalogue() -> None:
@@ -120,7 +127,13 @@ def fixture_deck() -> tuple[Card, ...]:
             if queues[name]:
                 ordered.append(queues[name].pop())
     return tuple(
-        Card(id=CardId(index + 1), name=name, suit=suit, rank=rank)
+        Card(
+            id=CardId(index + 1),
+            name=name,
+            suit=suit,
+            rank=rank,
+            kind=_CARD_KINDS[name],
+        )
         for index, (name, suit, rank) in enumerate(ordered)
     )
 
@@ -135,4 +148,4 @@ def card_from_spec(card_id: int, name: str, suit: Suit, rank: int, occurrence: i
     if not 1 <= occurrence <= available:
         msg = f"{name} {SUIT_SYMBOLS[suit]}{_rank_label(rank)} is not a standard fixture card"
         raise ValueError(msg)
-    return Card(CardId(card_id), name, suit, rank)
+    return Card(CardId(card_id), name, suit, rank, _CARD_KINDS[name])

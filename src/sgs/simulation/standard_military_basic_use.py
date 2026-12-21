@@ -366,7 +366,7 @@ def alive_distance(state: GameState, source: PlayerId, target: PlayerId) -> int:
 
 
 def _visible(card: Card) -> VisibleCard:
-    return VisibleCard(card.id, card.name, card.suit, card.rank)
+    return VisibleCard(card.id, card.name, card.suit, card.rank, kind=card.kind)
 
 
 def _observe(runtime: GameRuntime, observer: PlayerId) -> Observation:

@@ -76,7 +76,7 @@ uv run python -m sgs.simulation.development_cli compare \
 
 ## 可运行示例
 
-原创曹操〖献刀〗引用标准〖奸雄〗定义；从 CLI 加载该规则时同时传入 `--extension generals --extension experiments/original_designs/cao_cao.py`，并用稳定 ID `diy.user_design.cao_cao` 选择角色（标准与原创曹操同场时显示名“曹操”会按设计报歧义）。未加载提供 `standard.jianxiong` 的规则包时〖献刀〗不会被提供，不会伪造技能。
+原创曹操（`snapshot-2026-12-19-complete.1`）可经 `BoundPlayer.card(...).kind` 将手牌或装备区的装备牌视为【杀】，〖献刀〗引用标准〖奸雄〗定义；从 CLI 加载该规则时同时传入 `--extension generals --extension experiments/original_designs/cao_cao.py`，并用稳定 ID `diy.user_design.cao_cao` 选择角色（标准与原创曹操同场时显示名“曹操”会按设计报歧义）。未加载提供 `standard.jianxiong` 的规则包时〖献刀〗不会被提供，不会伪造技能。
 
 ```sh
 uv run python experiments/run_cao_cao_experiment.py
@@ -90,4 +90,4 @@ uv run python -m experiments.run_mixed_cognition_experiment
 - [策略对照](../experiments/results/strategy_comparison/summary.md)及[预算敏感性探针](../experiments/results/strategy_comparison/budget_probe.md)
 - [混合阵容认知补全配对](../experiments/results/mixed_cognition_experiment/summary.md)
 
-当前实验样例是工具验证，并非正式平衡性结论。实际进展及剩余验收查看 [ROADMAP](../rulesets/standard-military/ROADMAP.md)。
+当前实验样例是工具验证，并非正式平衡性结论。`cao_cao_comparison` 等早先报告绑定 `partial.2`/`partial.3`，使用曹操策略的早先对照报告还绑定认知 `@2`；它们不能在 `complete.1`/认知 `@3` 下直接重放。新运行会记录各自的实现与策略 provenance。实际进展及剩余验收查看 [ROADMAP](../rulesets/standard-military/ROADMAP.md)。

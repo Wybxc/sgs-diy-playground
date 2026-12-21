@@ -119,11 +119,12 @@ def test_actual_nullify_cancels_insight_keeps_cards_and_records_private_choice()
     assert observation.observer == P2 and observation.active_player == P1
     assert observation.alive == (P1, P2, P3)
     assert observation.processing == (
-        VisibleCard(insight.id, insight.name, insight.suit, insight.rank),
+        VisibleCard(insight.id, insight.name, insight.suit, insight.rank, kind=insight.kind),
     )
     own = next(player for player in observation.players if player.id == P2)
     assert own.hand == tuple(
-        VisibleCard(card.id, card.name, card.suit, card.rank) for card in (used, retained_peach)
+        VisibleCard(card.id, card.name, card.suit, card.rank, kind=card.kind)
+        for card in (used, retained_peach)
     )
     for player in observation.players:
         if player.id != P2:
@@ -150,15 +151,19 @@ def test_two_level_chain_cancels_the_wuxie_restores_draw_and_resolves_lifo() -> 
         if observation.observer == P2:
             assert view.prompt == "是否使用一张【无懈可击】抵消【无中生有】？"
             assert observation.processing == (
-                VisibleCard(insight.id, insight.name, insight.suit, insight.rank),
+                VisibleCard(
+                    insight.id, insight.name, insight.suit, insight.rank, kind=insight.kind
+                ),
             )
             selected = _choose(view, first)
         else:
             assert observation.observer == P3
             assert view.prompt == "是否使用一张【无懈可击】抵消【无懈可击】？"
             assert observation.processing == (
-                VisibleCard(insight.id, insight.name, insight.suit, insight.rank),
-                VisibleCard(first.id, first.name, first.suit, first.rank),
+                VisibleCard(
+                    insight.id, insight.name, insight.suit, insight.rank, kind=insight.kind
+                ),
+                VisibleCard(first.id, first.name, first.suit, first.rank, kind=first.kind),
             )
             selected = _choose(view, second)
         asked.append((observation, request, view, selected))
@@ -275,7 +280,7 @@ def test_user_may_use_own_physical_nullify_on_own_insight() -> None:
         seen.append(observation.observer)
         assert view.prompt == "是否使用一张【无懈可击】抵消【无中生有】？"
         assert observation.processing == (
-            VisibleCard(insight.id, insight.name, insight.suit, insight.rank),
+            VisibleCard(insight.id, insight.name, insight.suit, insight.rank, kind=insight.kind),
         )
         own = next(player for player in observation.players if player.id == P1)
         assert own.hand is not None and [card.id for card in own.hand] == [retained.id, used.id]
@@ -322,7 +327,7 @@ def test_multiple_nullifiers_are_own_opaque_options_and_only_selected_card_is_us
             assert len(set(handles)) == 2 and all(handle.startswith("d1:") for handle in handles)
             assert not set(handles) & {str(first.id), str(second.id), first.name, second.name}
             assert own.hand == tuple(
-                VisibleCard(card.id, card.name, card.suit, card.rank)
+                VisibleCard(card.id, card.name, card.suit, card.rank, kind=card.kind)
                 for card in (first, peach, second)
             )
             selected = Selection("some", items=(pick(inner.options[1].handle),))
@@ -331,13 +336,14 @@ def test_multiple_nullifiers_are_own_opaque_options_and_only_selected_card_is_us
         # The nested window around the just-used second Wuxie offers P2's
         # remaining first Wuxie again; P2 declines so its own use takes effect.
         assert observation.processing == (
-            VisibleCard(insight.id, insight.name, insight.suit, insight.rank),
-            VisibleCard(second.id, second.name, second.suit, second.rank),
+            VisibleCard(insight.id, insight.name, insight.suit, insight.rank, kind=insight.kind),
+            VisibleCard(second.id, second.name, second.suit, second.rank, kind=second.kind),
         )
         assert view.prompt == "是否使用一张【无懈可击】抵消【无懈可击】？"
         assert [option.label for option in inner.options] == [f"使用{describe(first)}"]
         assert own.hand == tuple(
-            VisibleCard(card.id, card.name, card.suit, card.rank) for card in (first, peach)
+            VisibleCard(card.id, card.name, card.suit, card.rank, kind=card.kind)
+            for card in (first, peach)
         )
         return Selection("none")
 
@@ -370,7 +376,7 @@ def test_all_living_nullify_holders_decline_in_order_and_keep_cards_then_draw() 
         assert request.context.reason == NULLIFY_REASON
         assert view.prompt == "是否使用一张【无懈可击】抵消【无中生有】？"
         assert observation.processing == (
-            VisibleCard(insight.id, insight.name, insight.suit, insight.rank),
+            VisibleCard(insight.id, insight.name, insight.suit, insight.rank, kind=insight.kind),
         )
         asked.append((observation, request, view))
         return Selection("none")

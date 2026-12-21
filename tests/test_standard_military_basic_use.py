@@ -221,13 +221,16 @@ def test_evade_uses_own_opaque_options_moves_the_chosen_card_and_cancels_damage(
     assert observation.alive == (P1, P2, P3)
     own = next(player for player in observation.players if player.id == P2)
     assert own.hand == tuple(
-        VisibleCard(card.id, card.name, card.suit, card.rank) for card in (first, second)
+        VisibleCard(card.id, card.name, card.suit, card.rank, kind=card.kind)
+        for card in (first, second)
     )
     for player in observation.players:
         if player.id != P2:
             assert player.hand is None
             assert player.hand_count > 0
-    assert observation.processing == (VisibleCard(slash.id, slash.name, slash.suit, slash.rank),)
+    assert observation.processing == (
+        VisibleCard(slash.id, slash.name, slash.suit, slash.rank, kind=slash.kind),
+    )
     handles = [option.handle for option in view.children[0].options]
     assert all(handle.startswith("d1:") for handle in handles)
     assert handles == [

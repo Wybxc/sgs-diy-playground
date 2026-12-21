@@ -263,7 +263,7 @@ def test_policy_experiment_reports_versions_telemetry_failed_runs_ablation_and_r
         assert evidence
         assert all(
             item["query_kind"]
-            and item["source"].endswith("@2")
+            and item["source"].endswith("@3")
             and item["skill_id"].startswith("diy.user_design.cao_cao")
             and isinstance(item["score"], (int, float))
             and isinstance(item["confidence"], (int, float))

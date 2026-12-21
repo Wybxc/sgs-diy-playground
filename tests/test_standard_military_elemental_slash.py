@@ -171,7 +171,7 @@ def test_actual_evade_cancels_elemental_slash_and_preserves_its_nature_without_d
         assert inner.kind == "options"
         assert [option.label for option in inner.options] == [f"打出{describe(evade)}"]
         assert observation.processing == (
-            VisibleCard(slash.id, slash.name, slash.suit, slash.rank),
+            VisibleCard(slash.id, slash.name, slash.suit, slash.rank, kind=slash.kind),
         )
         selected = Selection("some", items=(pick(inner.options[0].handle),))
         seen.append((observation, request, view, selected))

@@ -50,6 +50,8 @@
 
 `@view_as` 保持同步只读提供者 `(self: BoundPlayer, use)`，运行时按实际授予自动附加来源技能和实例。普通出牌阶段的主动提案仍限于当前角色的出牌阶段；被其他牌或效果要求正式使用/打出时，消费方提供类型化 `ViewAsContext`，作者可从 `self.view_as_context` 只读取得其操作、目的、强制性与因果身份。没有上下文的一次性只读查询保留旧语义；提供者不能凭上下文直接提交牌，转换仍由共享 `CardRequest` / `UseCardRequest` / `CommitCard` 在实际提交点复验。
 
+`BoundPlayer.card(card).kind` 暴露牌堆定义声明的印刷牌类别 `CardKind`（`BASIC`／`TRICK`／`EQUIPMENT`，未声明时为 `None`）；同一只读值也进入公开观察的 `VisibleCard.kind`，供策略按结构化类别判断，而不必按中文牌名硬编码。它表示实体牌的印刷类别，不替代逻辑牌名、花色或转换后的有效牌面。示例见 [曹操](../experiments/original_designs/cao_cao.py) 〖谋刺〗对手牌与装备区装备牌的筛选。
+
 若条款允许技能拥有者在本方需要某类响应牌时，令其他公开符合条件的角色选择是否提供该牌，可声明 `@skill.response_assist(names=..., operations=..., provider_operation=..., reason=...)` 并附同步纯谓词 `(self: BoundPlayer, helper: BoundPlayer, request: CardRequest) -> bool`。共享 `CardRequest` 路径按行动座序依次询问合格角色；helper 的实体牌或依法转化牌经受信提交进入处理区，材料与转化归因留在 helper，逻辑使用/打出归技能拥有者；`provider_operation` 可声明帮助者侧的操作（如帮助者“打出”【杀】，即使技能拥有者是在正式“使用”【杀】），省略时沿用请求操作。全部拒绝不伪造牌，拥有者仍可使用自己的剩余响应牌，响应协助请求本身也不会递归提供协助。响应同一时机按历史类别顺序先尝试响应协助技能，再尝试装备响应（如八卦阵），最后才到普通/转化牌；进入较低类别后不会重新开放较高类别，较高类别成功即短路后续，失败或拒绝则继续下一类别。`BoundPlayer.faction` 等公开元数据可用于纯筛选；作者不直接调用受信提交动作。标准/標曹操〖护驾〗与刘备〖激将〗是公开示例。
 
 主动技 handler 也可复用同一协助声明：`committed = await self.request_assistance(CardRequest(...))` 只在当前技能授予已声明匹配的协助且请求属于技能拥有者时，按当前回合行动座序询问合格帮助者并返回受信提交的 `CommittedCard`（无人提供则返回 `None`）；随后用 `await self.complete_assisted_use(committed, targets=(target,), reason=...)` 经所选牌规则和统一提交边界完成拥有者自己的使用/打出。帮助者的材料与转化归因保留，拥有者的次数/次数限制与终局复验仍由所属牌规则执行；未获当前调用授权的请求、伪造牌或终局后请求在执行前拒绝。标准/標刘备〖激将〗是主动与响应共用的完整示例。
@@ -60,7 +62,7 @@
 
 `ExtensionPackage.from_generals` 可导出规则内容。阅读以下真实示例：
 
-- [曹操](../experiments/original_designs/cao_cao.py)：获得装备、装备转化、用牌实例绑定效果、临时技能授予与独立一次性伤害后回复（需同时加载提供标准〖奸雄〗的参考包）。
+- [曹操](../experiments/original_designs/cao_cao.py)：获得装备、手牌或装备区装备牌转化、用牌实例绑定效果、临时技能授予与独立一次性伤害后回复（需同时加载提供标准〖奸雄〗的参考包）。
 - [董卓](../experiments/original_designs/dong_zhuo.py)：觉醒、技能授予与撤销、体力上限与响应规则。
 - [郭嘉](../experiments/original_designs/guo_jia.py)：永久技能授予与额外回合。
 
@@ -79,7 +81,7 @@
 
 所有采用认知的推荐策略和通用策略共享实验配置的完整公共认知环境；推荐算法不能在工厂中静默裁剪其他武将的认知。需要对照时，用 `StrategyBundle.without_cognition(...)` 显式消融贡献，而非改动规则或替换算法。
 
-生产观察的 `PlayerView` 现在显式投影公开判定区（`judge`，同时保留实体牌面与受限延迟锦囊的逻辑 `logical_name`）、连环状态 `chained` 和公开技能标记 `public_marks`（当前仅投影公共 `"skill"` 命名空间非零值）；私有手牌、非公开处理区牌、牌堆顺序、隐藏身份及其它内部标记不进入 `Observation`。同一公开局面下置换隐藏手牌内容、牌堆顺序或非主公隐藏身份，观察者看到的 `Observation` 应保持不变。
+生产观察的 `PlayerView` 现在显式投影公开判定区（`judge`，同时保留实体牌面与受限延迟锦囊的逻辑 `logical_name`）、牌类别 `VisibleCard.kind`、连环状态 `chained` 和公开技能标记 `public_marks`（当前仅投影公共 `"skill"` 命名空间非零值）；私有手牌、非公开处理区牌、牌堆顺序、隐藏身份及其它内部标记不进入 `Observation`。同一公开局面下置换隐藏手牌内容、牌堆顺序或非主公隐藏身份，观察者看到的 `Observation` 应保持不变。
 
 认知通过 `CognitionContext` 获得当前决策者合法观察和类型化查询，而不是规则运行时或隐藏状态。部分查询如下：
 

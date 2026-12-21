@@ -70,6 +70,7 @@ def _visible_card(
         physical.suit,
         physical.rank,
         logical_name=logical_name,
+        kind=physical.kind,
     )
 
 

@@ -153,25 +153,28 @@ def test_duel_alternates_all_three_slash_faces_and_failure_damages_that_player()
         observations.append(observation)
         if observation.observer == P2:
             assert observation.processing == (
-                VisibleCard(duel.id, duel.name, duel.suit, duel.rank),
+                VisibleCard(duel.id, duel.name, duel.suit, duel.rank, kind=duel.kind),
             )
             own = next(player for player in observation.players if player.id == P2)
             if len(observations) == 1:
                 assert own.hand == tuple(
-                    VisibleCard(card.id, card.name, card.suit, card.rank) for card in (fire, normal)
+                    VisibleCard(card.id, card.name, card.suit, card.rank, kind=card.kind)
+                    for card in (fire, normal)
                 )
                 assert (
                     observation.players[0].hand is None and observation.players[0].hand_count == 1
                 )
                 return _play(view, fire, (fire, normal))
             assert own.hand == tuple(
-                VisibleCard(card.id, card.name, card.suit, card.rank) for card in (normal,)
+                VisibleCard(card.id, card.name, card.suit, card.rank, kind=card.kind)
+                for card in (normal,)
             )
             return _play(view, normal, (normal,))
         assert observation.observer == P1
         own = next(player for player in observation.players if player.id == P1)
         assert own.hand == tuple(
-            VisibleCard(card.id, card.name, card.suit, card.rank) for card in (thunder,)
+            VisibleCard(card.id, card.name, card.suit, card.rank, kind=card.kind)
+            for card in (thunder,)
         )
         assert next(player for player in observation.players if player.id == P2).hand is None
         return _play(view, thunder, (thunder,))

@@ -214,6 +214,57 @@ def test_cao_cao_mou_ci_conversion_ignores_range_and_slash_limit_and_cannot_be_a
     assert rule_effect_ledger(runtime).active == ()
 
 
+def test_cao_cao_mou_ci_converts_equipment_cards_in_hand() -> None:
+    runtime, rules, recorder, ids = _runtime(
+        {1: ("八卦阵", "青釭剑", SLASH, "无中生有"), 2: (EVADE, EVADE)},
+        seats=(1, 2),
+        triggers=RuleBook(_content()),
+    )
+    state = runtime.state
+    state.players[P1].skills.append(SkillGrant(1, MOU_CI))
+    armor, sword, physical_slash, insight = ids[1]
+    enter_play(runtime, 1, 1)
+
+    converted = [
+        action
+        for action in generate_play_actions(rules, P1).iter_actions()
+        if isinstance(action, UseCardRequest)
+        and action.source_skill == MOU_CI
+        and action.targets == (P2,)
+    ]
+    assert {action.materials for action in converted} == {(armor,), (sword,)}
+    assert all(
+        action.name == SLASH
+        and action.permission.waives(UseWaiver.TARGET_RANGE)
+        and action.permission.waives(UseWaiver.USE_LIMIT)
+        for action in converted
+    )
+    assert all(action.materials[0] not in {physical_slash, insight} for action in converted)
+
+    chosen = next(action for action in converted if action.materials == (armor,))
+    drive(runtime, execute_play_action(rules, P1, chosen))
+
+    assert state.players[P2].health == 3
+    assert armor in state.cards_in(ZoneRef(ZoneKind.DISCARD))
+    assert set(state.hand(P1)) == {sword, physical_slash, insight}
+    assert state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, P1)) == ()
+    assert state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert not [
+        record
+        for record in recorder.records
+        if isinstance(record, DecisionRecord)
+        and record.player == P2
+        and record.context == "standard_military.basic/evade"
+    ]
+    effects = [record for record in recorder.records if isinstance(record, RuleEffectRecord)]
+    assert [record.action for record in effects] == ["applied", "revoked"]
+    assert effects[0].correlation_use is not None
+    assert effects[0].correlation_use == effects[1].correlation_use
+    assert effects[0].source.startswith(f"skill:{MOU_CI}#instance:1")
+    assert rule_effect_ledger(runtime).active == ()
+    assert state.invariant_violations() == []
+
+
 def test_public_card_obtain_revalidates_live_public_zone_at_submission() -> None:
     runtime, rules, _recorder, _ids = _runtime({1: (), 2: ()}, seats=(1, 2))
     state = runtime.state

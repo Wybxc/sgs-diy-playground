@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+from collections import Counter
+
+from sgs.contracts.cards import CardKind
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import PublicEvent, VisibleCard, VisibleMark
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain.marks import SKILL_MARK_NAMESPACE
 from sgs.rules.identity import Role
+from sgs.rules.standard_military import build_target_deck
 from sgs.rules.standard_military.observation import build_production_observation
 from sgs.rules.standard_military.play import CHAIN_KEY, CHAIN_NAMESPACE
 from sgs.rules.standard_military.session_state import standard_military_state
@@ -149,6 +153,7 @@ def test_public_observation_projects_judge_logical_name_chain_and_public_skill_m
             physical.suit,
             physical.rank,
             logical_name="乐不思蜀",
+            kind=physical.kind,
         ),
     )
     assert views[P2].judge[0].name != views[P2].judge[0].logical_name
@@ -159,6 +164,27 @@ def test_public_observation_projects_judge_logical_name_chain_and_public_skill_m
     assert "private.probe" not in repr(observation)
     assert "secret" not in repr(observation)
     assert views[P2].hand is None
+
+
+def test_public_observation_exposes_printed_card_kind_without_losing_hidden_hands() -> None:
+    runtime, _rules, _recorder, _ids = _runtime(
+        {1: ("八卦阵", "杀", "无中生有"), 2: ("桃",)},
+        seats=(1, 2),
+    )
+    observation = build_production_observation(runtime, P1)
+    views = {view.id: view for view in observation.players}
+
+    assert [card.kind for card in views[P1].hand or ()] == [
+        CardKind.EQUIPMENT,
+        CardKind.BASIC,
+        CardKind.TRICK,
+    ]
+    assert views[P2].hand is None
+    assert Counter(card.kind for card in build_target_deck()) == {
+        CardKind.BASIC: 85,
+        CardKind.TRICK: 50,
+        CardKind.EQUIPMENT: 26,
+    }
 
 
 def test_observation_is_unchanged_by_permuting_hidden_hands_deck_and_hidden_roles() -> None:

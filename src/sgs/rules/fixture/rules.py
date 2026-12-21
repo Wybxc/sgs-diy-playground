@@ -156,7 +156,13 @@ def make_scheduler(state: GameState) -> TurnScheduler:
 
 def visible_card(state: GameState, card: CardId) -> VisibleCard:
     physical = state.cards[card]
-    return VisibleCard(physical.id, physical.name, physical.suit, physical.rank)
+    return VisibleCard(
+        physical.id,
+        physical.name,
+        physical.suit,
+        physical.rank,
+        kind=physical.kind,
+    )
 
 
 def build_observation(runtime: GameRuntime, observer: PlayerId) -> Observation:

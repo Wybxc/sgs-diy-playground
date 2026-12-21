@@ -1,5 +1,7 @@
 """Three-Kingdoms-Kill domain operations for trusted rule and general authors."""
 
+from sgs.contracts.cards import CardKind
+
 from .actions import (
     ActionOption,
     BoundAction,
@@ -46,7 +48,16 @@ from .cardrequest import (
     request_response,
     request_response_assistance,
 )
-from .cards import RED_SUITS, SUIT_SYMBOLS, CardColor, CardFace, Suit, describe, is_black, is_red
+from .cards import (
+    RED_SUITS,
+    SUIT_SYMBOLS,
+    CardColor,
+    CardFace,
+    Suit,
+    describe,
+    is_black,
+    is_red,
+)
 from .carduse import (
     CARD_USE_OPENED_EVENT,
     CardEffect,
@@ -294,6 +305,7 @@ __all__ = [
     "CardEffect",
     "CardEffectStatus",
     "CardFace",
+    "CardKind",
     "CardOperation",
     "CardRequest",
     "CardResponseOffer",
