@@ -456,6 +456,11 @@ class ReadOnlySkillContext:
 
         return self._view_as_context
 
+    def faction(self, player: PlayerId) -> str:
+        """Return one seated player's public faction metadata for a pure query."""
+
+        return self._state.players[player].faction or ""
+
     @property
     def open(self) -> bool:
         grant = self._state.grant_of(self._owner, self._instance)

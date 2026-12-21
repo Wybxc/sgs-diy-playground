@@ -8,7 +8,8 @@ from typing import Any, Literal
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
 from sgs.engine.state import GameState
-from sgs.rules.domain.cardplay import ViewAsContext
+from sgs.rules.domain.cardplay import CardOperation, ViewAsContext
+from sgs.rules.domain.cardrequest import CardRequest
 from sgs.rules.domain.cards import CardFace
 from sgs.rules.domain.carduserequest import UsePermission, UseRuleEffect
 from sgs.rules.domain.patterns import EventPattern
@@ -224,6 +225,7 @@ ViewAsProvider = Callable[
     Iterable[VirtualCard],
 ]
 type ResponseRuleProvider = Callable[[GameState, PlayerId, int, ResponseQuery], bool]
+type ResponseAssistProvider = Callable[[GameState, PlayerId, int, PlayerId, CardRequest], bool]
 type RecoveryRuleProvider = Callable[[GameState, PlayerId, int, RecoveryQuery], bool]
 type TargetRuleProvider = Callable[[GameState, PlayerId, int, TargetQuery], bool]
 
@@ -237,6 +239,24 @@ class ResponseRuleSpec:
     op: ResponseRuleOp
     reason: str
     when: ResponseRuleProvider = field(repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class ResponseAssistSpec:
+    """One optional grant-bound way for another player to supply a response.
+
+    The owning skill asks another living player matching the pure public
+    predicate to provide a physical or converted card for the named subset of
+    requested names. Any supplied card is attributed as the owner's use/play
+    while its physical materials remain attributed to the provider. A helper
+    is asked only while responding to the owner's card request, never while
+    answering an assistance request itself.
+    """
+
+    names: frozenset[str]
+    operations: frozenset[CardOperation]
+    reason: str
+    when: ResponseAssistProvider = field(repr=False, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -288,6 +308,7 @@ type SkillCapability = (
     | ModifierSpec
     | ViewAsCapability
     | ActiveSpec
+    | ResponseAssistSpec
     | ResponseRuleSpec
     | TargetRuleSpec
     | RecoveryRuleSpec
@@ -339,6 +360,10 @@ class SkillDef:
     @property
     def response_rules(self) -> tuple[ResponseRuleSpec, ...]:
         return tuple(item for item in self.capabilities if isinstance(item, ResponseRuleSpec))
+
+    @property
+    def response_assists(self) -> tuple[ResponseAssistSpec, ...]:
+        return tuple(item for item in self.capabilities if isinstance(item, ResponseAssistSpec))
 
     @property
     def target_rules(self) -> tuple[TargetRuleSpec, ...]:

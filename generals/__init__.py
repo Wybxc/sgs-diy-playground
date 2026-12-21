@@ -33,7 +33,7 @@ from .zhou_yu import ZhouYu
 from .zhuge_liang import ZhugeLiang
 
 PACKAGE_NAME = "sgs.fixture.standard-skills"
-PACKAGE_VERSION = "generals-as-classes-v10"
+PACKAGE_VERSION = "generals-as-classes-v11"
 DECLARED_CARDS = ("杀", "闪", "桃", "无中生有")
 
 SGS_EXTENSION = ExtensionPackage.from_generals(

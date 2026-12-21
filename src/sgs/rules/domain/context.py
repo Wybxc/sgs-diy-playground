@@ -107,6 +107,11 @@ class RuleContext:
 
         return self._engine.state.players[player].gender
 
+    def faction(self, player: PlayerId) -> str:
+        """Return one seated player's public faction metadata."""
+
+        return self._engine.state.players[player].faction or ""
+
     def player_ids(self) -> tuple[PlayerId, ...]:
         """Return every seated player id in ascending seat order."""
 

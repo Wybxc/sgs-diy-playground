@@ -2,8 +2,8 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4",
-  "policy_digest": "b5692735bba8987786426c08582ab2af08f2f9b3ec72ef73db34a1352847308c",
-  "review_map_digest": "deccbcf732a6a2c1ce002cad99d7a6e0327ef4c3fedf1e18d55acb402cb6244c",
+  "policy_digest": "deebfd5fe1ca8acfb7adf86af32fe713ef742a38b2da4dae2d016763d1b4671b",
+  "review_map_digest": "9a42959c11ce2b0ac1e6de0731a577794d2e0985ad5028e8ece443ab6bbb4acb",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
     "The candidate card catalog still derives 43 card-name obligations from the 2025 160-card candidate list, while the selected-baseline structural target deck contains 161 physical cards including 木牛流马; formal card scope is therefore not frozen.",
@@ -2333,6 +2333,53 @@
         "If the draw and discard piles together contain fewer than two cards when 遗计 accepts, the game enters its draw terminal before cards move, the distribution choice is absent, and no card or attribution is fabricated."
       ]
     },
+    "interp.hujia-assisted-response": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 魏勢力武將【曹操】——魏武帝 體力上限 4（標）護駕",
+          "claim": "In the selected standard/標 Cao Cao entry, 护驾 is a lord skill: when the owner needs to use or play an Evade, not because of responding to 护驾, the owner may let other Wei characters choose whether to play an Evade."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 護駕◆ 特殊使用與打出流程；sn=117 使用、打出、實體牌與轉化；sn=112 同時機多角色順序；sn=118 O 即時終局",
+          "claim": "The source ruling starts a virtual Evade use/play, lets eligible other Wei characters respond in sequence, and transfers the chosen physical card as the material of Cao Cao's Evade without a second use or a separate movement window. If no character plays one, Cao Cao is treated as not having used or played that Evade. Multi-character decisions follow the living turn-anchored seat order, and terminal closure prevents later helpers or card movement."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 護駕◆ 你在需要使用【閃】時／你在需要打出【閃】時",
+          "result": "corroborates",
+          "detail": "The worked ruling confirms that the helper's played card becomes the material of the owner's virtual Evade use/play, that the first accepted helper ends the response sequence, and that no accepted helper means the owner has not used or played an Evade."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 使用與打出／實體牌；sn=112 同時機多角色順序；sn=118 O 死亡與終局",
+          "result": "clarifies",
+          "detail": "The general use/play, conversion and material rules explain why a helper's converted card retains helper attribution while the use/play belongs to Cao Cao; the simultaneous-decision and terminal clauses fix the living turn-anchored helper order and closed-settlement boundary."
+        }
+      ],
+      "source_fidelity_anchor_count": 2,
+      "exceptions": [
+        "Only standard/標 曹操 护驾 and its teammate response clause are covered. Other labeled modes and the separate 界限突破/3V3/1V1 variants are excluded rather than merged.",
+        "A helper must be another living Wei character, must hold or legally convert a card accepted by the request (Evade), and is asked only after the owner invokes 护驾. A helper request cannot recursively invoke response assistance; a non-Wei holder, revoked grant, wrong card name, dead participant or terminal-closed settlement provides no substitute use.",
+        "The helper's physical/conversion skill and materials remain attributed to that helper, while the resulting logical Evade use/play belongs to Cao Cao. Accepting 护驾 with no provider records the completed assistance attempt without fabricating a card use or evasion; the owner may still answer with their own available response offer."
+      ],
+      "conformance_checks": [
+        "Real production BasicCardRules requests and direct typed CardRequest USE/PLAY paths exercise physical and converted providers, own-card fallback, helper order and decline continuation, non-Wei exclusion, revoked grant, failed assistance without a fake Evade, recursive-assistance suppression, commit-time provider/ownership revalidation and one-shot session authorization. HujiaObservation is derived from the selected clauses and rejects counterfactual mutations; public option views expose no hidden material or helper identity."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "When another Wei character holds a legal Evade, accepting 护驾 asks that helper and moves the helper's physical or converted card through processing as an Evade whose logical user is Cao Cao; if Cao Cao also held a physical Evade, it remains in hand.",
+        "If the first eligible Wei helper declines, the next eligible living Wei helper in turn-anchored order is asked; a non-Wei helper and a revoked 护驾 grant never receive an assistance choice.",
+        "If a Wei helper exists but no eligible helper can offer an Evade, the completed 护驾 attempt produces no card commitment or CardUse; Cao Cao then falls back to an available own Evade or takes the pending Slash damage. A helper already responding to 护驾 is not offered another response-assistance activation."
+      ]
+    },
     "interp.jianxiong-damage-channel": {
       "status": "confirmed",
       "basis": [
@@ -2545,45 +2592,45 @@
   "summary": {
     "total": 130,
     "readiness": {
-      "blocked_source": 18,
-      "ready_for_freeze": 112
+      "blocked_source": 16,
+      "ready_for_freeze": 114
     },
     "source_status": {
       "ambiguous": 1,
-      "confirmed": 112,
-      "not_reviewed": 7,
+      "confirmed": 114,
+      "not_reviewed": 5,
       "partial": 10
     },
     "production_status": {
-      "complete": 112,
-      "missing": 7,
+      "complete": 114,
+      "missing": 5,
       "partial": 11
     },
-    "spec_complete": 112,
+    "spec_complete": 114,
     "interpretation_status": {
-      "confirmed": 115,
-      "not_reviewed": 14,
+      "confirmed": 117,
+      "not_reviewed": 12,
       "provisional": 1
     },
     "interpretation_records": {
-      "confirmed": 61,
+      "confirmed": 62,
       "provisional": 1
     },
     "interpretation_cross_check_kinds": {
       "independent_source": 1,
-      "section_cross_reference": 52,
+      "section_cross_reference": 53,
       "version_comparison": 9,
-      "worked_example": 19
+      "worked_example": 20
     },
     "interpretation_cross_check_results": {
-      "clarifies": 1,
-      "corroborates": 72,
+      "clarifies": 2,
+      "corroborates": 73,
       "version_difference_excluded": 8
     },
-    "interpretations_with_source_fidelity_anchor": 61,
+    "interpretations_with_source_fidelity_anchor": 62,
     "interpretations_with_independent_source_cross_check": 10,
-    "production_complete": 112,
-    "full_duty_evidence_entries": 112,
+    "production_complete": 114,
+    "full_duty_evidence_entries": 114,
     "ready_for_freeze_ids": [
       "card-rule:万箭齐发",
       "card-rule:丈八蛇矛",
@@ -2629,6 +2676,7 @@
       "card-rule:骅骝",
       "card-rule:麒麟弓",
       "counter:turn-phase-lifecycle",
+      "general:std-general-01",
       "general:std-general-02",
       "general:std-general-03",
       "general:std-general-04",
@@ -2658,6 +2706,7 @@
       "mode:eight-player:role-roster",
       "mode:eight-player:terminal-victory",
       "skill:std-general-01:奸雄",
+      "skill:std-general-01:护驾",
       "skill:std-general-02:反馈",
       "skill:std-general-02:鬼才",
       "skill:std-general-03:刚烈",
@@ -2698,26 +2747,26 @@
       "timing:draw-and-deck-recycle",
       "timing:inserted-and-multi-target"
     ],
-    "candidate_reviews_total": 81,
+    "candidate_reviews_total": 82,
     "candidate_review_statuses": {
       "evidence_insufficient": 1,
       "fixed_deviation": 43,
       "implementation_missing": 1,
-      "pass_narrow": 36
+      "pass_narrow": 37
     },
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 18,
-      "evidence:no_independent_oracle": 18,
+      "evidence:no_full_duty_tests": 16,
+      "evidence:no_independent_oracle": 16,
       "interpretation:interp.once-per-game-active-reacquisition:provisional": 1,
-      "interpretation:not_reviewed": 14,
-      "production:missing": 7,
+      "interpretation:not_reviewed": 12,
+      "production:missing": 5,
       "production:partial": 11,
       "source:ambiguous": 1,
-      "source:not_reviewed": 7,
+      "source:not_reviewed": 5,
       "source:partial": 10,
-      "spec_incomplete": 18
+      "spec_incomplete": 16
     }
   },
   "by_kind": {
@@ -2737,8 +2786,8 @@
     "general": {
       "total": 25,
       "readiness": {
-        "blocked_source": 3,
-        "ready_for_freeze": 22
+        "blocked_source": 2,
+        "ready_for_freeze": 23
       }
     },
     "mode": {
@@ -2756,8 +2805,8 @@
     "skill": {
       "total": 40,
       "readiness": {
-        "blocked_source": 5,
-        "ready_for_freeze": 35
+        "blocked_source": 4,
+        "ready_for_freeze": 36
       }
     },
     "timing": {
@@ -2870,10 +2919,11 @@
       ],
       "total": 25,
       "readiness": {
-        "blocked_source": 3,
-        "ready_for_freeze": 22
+        "blocked_source": 2,
+        "ready_for_freeze": 23
       },
       "ready_obligations": [
+        "general:std-general-01",
         "general:std-general-02",
         "general:std-general-03",
         "general:std-general-04",
@@ -2908,11 +2958,12 @@
       ],
       "total": 40,
       "readiness": {
-        "blocked_source": 5,
-        "ready_for_freeze": 35
+        "blocked_source": 4,
+        "ready_for_freeze": 36
       },
       "ready_obligations": [
         "skill:std-general-01:奸雄",
+        "skill:std-general-01:护驾",
         "skill:std-general-02:反馈",
         "skill:std-general-02:鬼才",
         "skill:std-general-03:刚烈",
@@ -2948,7 +2999,7 @@
         "skill:std-general-25:离间",
         "skill:std-general-25:闭月"
       ],
-      "candidate_review_count": 14
+      "candidate_review_count": 15
     },
     "shared-turn-trigger": {
       "title": "Shared turn, trigger and card-use lifecycle",
@@ -3287,8 +3338,8 @@
         "oracle": "A test-local EvadeObservation oracle derives the expected target-only response window, separate physical PLAY CardUse, cancellation/no-damage versus carried damage, hand conservation, discard order and closed ledger from sn=121/sn=117/sn=112; it exercises real BasicCardRules and rejects mutations of response identity, user/target, state, material, discard, ledger and also verifies no proactive play offer.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/cardplay.py": "c86297e27c66c681e0fa6e589272ed99dd5451f97edc7d017246992b94913540",
-            "src/sgs/rules/domain/cardrequest.py": "69eea4c1c67d3fa4d1333f6842ec8362933c1a30a6e9a90e9fcb600a661e34d3",
+            "src/sgs/rules/domain/cardplay.py": "5cc8bfa3b71fe75a77aaa0c3dbcc6542ad5154cd9a74903c4eb8ae50d56693c6",
+            "src/sgs/rules/domain/cardrequest.py": "e5b0af87115f7e893cb6a1f5801696a4f1683f6dc4db29a508fa07c58a56792f",
             "src/sgs/rules/standard_military/basic.py": "c657d8873c8f264f520f74ed3eaf56933b25fc3987c7a2eb4f968575704e1611",
             "src/sgs/rules/standard_military/play.py": "66456d08fab8c75ff284a57fa93f8ec5b51689f639c6d024370ec7b4af025932"
           },
@@ -3919,7 +3970,7 @@
         "oracle": "A test-local SlashObservation oracle derives each printed face's expected commitment, shared Slash-family quota, one point of typed normal/fire/thunder damage, target liveness/range and material settlement from sn=121/sn=115/sn=117/sn=118, then exercises real generated play actions, use_card and invalid submissions; it rejects counterfactual offered-face, damage/nature, health, material, ledger and invariant mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/cardplay.py": "c86297e27c66c681e0fa6e589272ed99dd5451f97edc7d017246992b94913540",
+            "src/sgs/rules/domain/cardplay.py": "5cc8bfa3b71fe75a77aaa0c3dbcc6542ad5154cd9a74903c4eb8ae50d56693c6",
             "src/sgs/rules/standard_military/actions.py": "63bb1b63f121ce29fcd35447b4671943b55c4a9b6cb0ea855799b299f06edbd6",
             "src/sgs/rules/standard_military/basic.py": "c657d8873c8f264f520f74ed3eaf56933b25fc3987c7a2eb4f968575704e1611",
             "src/sgs/rules/standard_military/usage.py": "036a040764bba84fb8e4561f7807b267a88d3869be1ce4641655de9515c33b7b"
@@ -4022,7 +4073,7 @@
         "oracle": "A test-local AreaTrickObservation oracle derives from sn=122/sn=117/sn=114/sn=118 the target-area preconditions, no-distance Dismantle rule, hidden/public choice boundary, discard-only disposition, nullification suppression and NO_CARD behavior; real production cases are checked with exact physical-card zone assertions and reject status, area, choice, movement, nullification and closure mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/carduse.py": "3f2fd133a39aedad86149cc92c79495454a4f6fea78389183c12ccf2204daf5d",
+            "src/sgs/rules/domain/carduse.py": "c85d7b420838ed2c3c1695486ac8fecb69e03ed9af695c1070fa6a6468c2c616",
             "src/sgs/rules/standard_military/tricks.py": "cf2e242441f719b79aa2767679610edc05f2d5fa967bf008e3ff7bf4a0f28b2d",
             "src/sgs/rules/standard_military/usage.py": "036a040764bba84fb8e4561f7807b267a88d3869be1ce4641655de9515c33b7b"
           },
@@ -4284,7 +4335,7 @@
         "oracle": "Independent production scenarios check target-first alternation across normal/fire/thunder Slash faces, the first unable player losing one normal health to the other, sequential PLAY commitments and immediate discard rather than nested uses, decision order with no fabricated empty decision, nullification cancellation, ledger closure and counterfactual mutations; existing production tests cover decline retention, restoration, forged responses, lethal dying and illegal requests.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/carduse.py": "3f2fd133a39aedad86149cc92c79495454a4f6fea78389183c12ccf2204daf5d",
+            "src/sgs/rules/domain/carduse.py": "c85d7b420838ed2c3c1695486ac8fecb69e03ed9af695c1070fa6a6468c2c616",
             "src/sgs/rules/standard_military/tricks.py": "cf2e242441f719b79aa2767679610edc05f2d5fa967bf008e3ff7bf4a0f28b2d",
             "src/sgs/rules/standard_military/usage.py": "036a040764bba84fb8e4561f7807b267a88d3869be1ce4641655de9515c33b7b"
           },
@@ -4615,7 +4666,7 @@
         "oracle": "A test-local AreaTrickObservation oracle derives from sn=122/sn=110/sn=117/sn=114/sn=118 the final distance-one precondition, living/no-card rejection, hidden/public area choice, chosen-card gain into the user's hand, nullification suppression and counter-nullification restoration; real production settlement is checked and status, area, movement, distance and closure mutations are rejected.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/carduse.py": "3f2fd133a39aedad86149cc92c79495454a4f6fea78389183c12ccf2204daf5d",
+            "src/sgs/rules/domain/carduse.py": "c85d7b420838ed2c3c1695486ac8fecb69e03ed9af695c1070fa6a6468c2c616",
             "src/sgs/rules/standard_military/tricks.py": "cf2e242441f719b79aa2767679610edc05f2d5fa967bf008e3ff7bf4a0f28b2d",
             "src/sgs/rules/standard_military/usage.py": "036a040764bba84fb8e4561f7807b267a88d3869be1ce4641655de9515c33b7b"
           },
@@ -5021,8 +5072,8 @@
         "oracle": "Two independent source-derived oracles cover ordinary Nullify: a test-local chain/effect-link/parity/LIFO material checker and a real production seat-order scenario with two cards, outer decline, nested acceptance, remaining-card reoffer and decline, plus proactive-request zero-side-effect rejection and counterfactual mutations. Existing production chain/decline/anchor/own-card/terminal tests complete the full-duty set.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/cardrequest.py": "69eea4c1c67d3fa4d1333f6842ec8362933c1a30a6e9a90e9fcb600a661e34d3",
-            "src/sgs/rules/domain/carduse.py": "3f2fd133a39aedad86149cc92c79495454a4f6fea78389183c12ccf2204daf5d",
+            "src/sgs/rules/domain/cardrequest.py": "e5b0af87115f7e893cb6a1f5801696a4f1683f6dc4db29a508fa07c58a56792f",
+            "src/sgs/rules/domain/carduse.py": "c85d7b420838ed2c3c1695486ac8fecb69e03ed9af695c1070fa6a6468c2c616",
             "src/sgs/rules/standard_military/tricks.py": "cf2e242441f719b79aa2767679610edc05f2d5fa967bf008e3ff7bf4a0f28b2d",
             "src/sgs/rules/standard_military/usage.py": "036a040764bba84fb8e4561f7807b267a88d3869be1ce4641655de9515c33b7b"
           },
@@ -5123,8 +5174,8 @@
         "oracle": "A test-local ZhangbaActiveObservation oracle derives from sn=123/sn=117/sn=121 the range 3, all C(n,2) hand-pair offers, typed view attribution, ordinary Slash logical identity, both-material movement, weapon retention, one normal damage, one concrete-phase use-limit consumption, no extra decision, closure and invariants. Real production runs verify the active USE path, Duel PLAY response tuples without Slash-limit cost, forced Borrow Sword USE, direct response name filtering, weapon/material/target/dead/terminal stale rejection and shared black-face Renwang interaction; counterfactual mutations reject each observed field.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/cardplay.py": "c86297e27c66c681e0fa6e589272ed99dd5451f97edc7d017246992b94913540",
-            "src/sgs/rules/domain/cardrequest.py": "69eea4c1c67d3fa4d1333f6842ec8362933c1a30a6e9a90e9fcb600a661e34d3",
+            "src/sgs/rules/domain/cardplay.py": "5cc8bfa3b71fe75a77aaa0c3dbcc6542ad5154cd9a74903c4eb8ae50d56693c6",
+            "src/sgs/rules/domain/cardrequest.py": "e5b0af87115f7e893cb6a1f5801696a4f1683f6dc4db29a508fa07c58a56792f",
             "src/sgs/rules/sdk/registry.py": "423eed5b386c2973f83b94aceb25167347ddaea6edbd859941d7c5e096127be0",
             "src/sgs/rules/standard_military/actions.py": "63bb1b63f121ce29fcd35447b4671943b55c4a9b6cb0ea855799b299f06edbd6",
             "src/sgs/rules/standard_military/basic.py": "c657d8873c8f264f520f74ed3eaf56933b25fc3987c7a2eb4f968575704e1611",
@@ -5765,7 +5816,7 @@
         "oracle": "Independent production evidence checks two real branches: armed target uses a physical Slash as its own USE and the Evade keeps the weapon; target declines and the original weapon moves to the user's hand while the Slash remains. It verifies physical operations, decision contexts, attribution, damage absence, cards and ledger closure and rejects counterfactual mutations; bound production tests cover sequential weapon/range revalidation, nullification and illegal selection.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/carduse.py": "3f2fd133a39aedad86149cc92c79495454a4f6fea78389183c12ccf2204daf5d",
+            "src/sgs/rules/domain/carduse.py": "c85d7b420838ed2c3c1695486ac8fecb69e03ed9af695c1070fa6a6468c2c616",
             "src/sgs/rules/standard_military/tricks.py": "cf2e242441f719b79aa2767679610edc05f2d5fa967bf008e3ff7bf4a0f28b2d",
             "src/sgs/rules/standard_military/usage.py": "036a040764bba84fb8e4561f7807b267a88d3869be1ce4641655de9515c33b7b"
           },
@@ -5943,7 +5994,7 @@
         "oracle": "The test-local SlashObservation oracle maps the committed printed face to sn=121/sn=118 typed fire damage, verifies the one-card commitment and discard through real use_card, shares the concrete play-phase Slash cap with the other faces, and rejects counterfactual normal/thunder nature, damage, health, material, ledger and invariant mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/cardplay.py": "c86297e27c66c681e0fa6e589272ed99dd5451f97edc7d017246992b94913540",
+            "src/sgs/rules/domain/cardplay.py": "5cc8bfa3b71fe75a77aaa0c3dbcc6542ad5154cd9a74903c4eb8ae50d56693c6",
             "src/sgs/rules/standard_military/actions.py": "63bb1b63f121ce29fcd35447b4671943b55c4a9b6cb0ea855799b299f06edbd6",
             "src/sgs/rules/standard_military/basic.py": "c657d8873c8f264f520f74ed3eaf56933b25fc3987c7a2eb4f968575704e1611",
             "src/sgs/rules/standard_military/usage.py": "036a040764bba84fb8e4561f7807b267a88d3869be1ce4641655de9515c33b7b"
@@ -6375,7 +6426,7 @@
         "oracle": "The test-local SlashObservation oracle maps the committed printed face to sn=121/sn=118 typed thunder damage, verifies the one-card commitment and discard through real use_card, shares the concrete play-phase Slash cap with the other faces, and rejects counterfactual normal/fire nature, damage, health, material, ledger and invariant mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/cardplay.py": "c86297e27c66c681e0fa6e589272ed99dd5451f97edc7d017246992b94913540",
+            "src/sgs/rules/domain/cardplay.py": "5cc8bfa3b71fe75a77aaa0c3dbcc6542ad5154cd9a74903c4eb8ae50d56693c6",
             "src/sgs/rules/standard_military/actions.py": "63bb1b63f121ce29fcd35447b4671943b55c4a9b6cb0ea855799b299f06edbd6",
             "src/sgs/rules/standard_military/basic.py": "c657d8873c8f264f520f74ed3eaf56933b25fc3987c7a2eb4f968575704e1611",
             "src/sgs/rules/standard_military/usage.py": "036a040764bba84fb8e4561f7807b267a88d3869be1ce4641655de9515c33b7b"
@@ -6630,7 +6681,7 @@
         "oracle": "A ZhuqueObservation oracle derived from the after-declaration normal-Slash conversion clause checks real production runs for outcome nature/damage/health, attribution, armor retention, confirm scope, closure and invariants; counterfactual status, nature, damage, health, attribution, armor, decision, closure and invariant mutations are rejected.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/cardplay.py": "c86297e27c66c681e0fa6e589272ed99dd5451f97edc7d017246992b94913540",
+            "src/sgs/rules/domain/cardplay.py": "5cc8bfa3b71fe75a77aaa0c3dbcc6542ad5154cd9a74903c4eb8ae50d56693c6",
             "src/sgs/rules/standard_military/basic.py": "c657d8873c8f264f520f74ed3eaf56933b25fc3987c7a2eb4f968575704e1611",
             "src/sgs/rules/standard_military/geometry.py": "ad86d2ee0c448af54593e8569b019110e769eab4a62f2bf0e4a41fa79719cf65"
           },
@@ -6736,43 +6787,57 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【曹操】——魏武帝 體力上限 4（標）KayaK WEI 001 奸雄、護駕",
+        "conditions": [
+          "The selected standard/標 Cao Cao general is named 曹操, belongs to the Wei faction (魏), is male, has maximum health 4, and declares both 奸雄 and 护驾.",
+          "The compiled general identity is standard.cao_cao; its immutable ordered skills are standard.jianxiong and standard.hujia, both initially owned. 护驾 is tagged as a lord skill and 奸雄 has no lord/locked/awakening/limited tag, so ordinary non-lord seats lose only the printed lord skill during real identity setup.",
+          "The 界限突破/3V3/1V1/國-標 variants, including the different 奸雄 draw option, are separate printed entries and are not merged."
+        ],
         "exceptions": [],
         "notes": [
-          "The candidate roster is a community summary; faction, health, lord-skill eligibility and complete skill membership still need baseline alignment."
+          "The complete compiled class is assembled from CaoCao.compile and checked against the selected sn=124 standard/標 entry; 护驾's response behavior is independently evidenced by skill:std-general-01:护驾."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete production reference-general package or source-frozen definition exists for this entry."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.cao_cao:CaoCao",
+          "generals.cao_cao:CaoCao.compile",
+          "generals.cao_cao:JIANXIONG",
+          "generals.cao_cao:HUJIA",
+          "sgs.rules.sdk.general:General.compile"
+        ],
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_cao_cao_definition_and_real_identity_initialization_match_source",
+          "tests/test_s0_reference_cao_cao_evidence.py::test_cao_cao_reference_class_compiles_complete_jianxiong_and_hujia",
+          "tests/test_general_classes.py::test_builtin_generals_are_one_class_each_outside_the_simulator_package"
+        ],
+        "oracle": "A test-local definition oracle derives Cao Cao's name, Wei faction, male metadata, maximum health 4, ordered skills 奸雄/护驾, initial grants and lord classification from sn=124; it compiles the real General class, checks the production bundle membership, and exercises real eight-seat identity initialization to confirm only the lord keeps the printed lord skill. Counterfactual metadata, skill order and grant mutations are rejected.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/cao_cao.py": "b2e106f8cb21dac9f05f756055e24214f4c1146185d7b34a597b2debe40a4a7d",
+            "src/sgs/rules/sdk/general.py": "6d825f495eca55f4e38eb67204b41948fa6d99418940166e838833fff2e5cdaa"
+          },
+          "test_sources": {
+            "tests/test_general_classes.py": "7608d4124fa1cb4999c756811f6c99c31e957205b81d21c8f7071fd79c4bd24b",
+            "tests/test_s0_reference_cao_cao_evidence.py": "02fc62e1fd9f5d6985050f692adcb477aa33f9aa96e3a582854fbfef496bc82c",
+            "tests/test_s0_reference_cao_cao_hujia_evidence.py": "3fa42f2e928970771dca8a8bd1f0109dc6be4da0898fdf6684d15373e25cb953"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "skill:std-general-01:奸雄",
@@ -6797,7 +6862,7 @@
           "Declining records declined without moving a card; the source card continues ordinary discard or settlement. A missing or revoked grant, another damaged role, cardless or material-less generated damage, an already-removed channel card, a dead owner and a terminal-closed settlement create no obtainable acquisition decision; each acceptance revalidates the live damage.after fact and remaining cards so stale, foreign or repeated use cannot move a card twice."
         ],
         "exceptions": [
-          "Only standard/標 曹操 奸雄 is covered. The 界限突破/3V3 draw-one-or-obtain version and 1V1/國-標 variants are excluded. Standard/標 护驾 and the complete Cao Cao general definition remain separate blocked obligations.",
+          "Only standard/標 曹操 奸雄 is covered. The 界限突破/3V3 draw-one-or-obtain version and 1V1/國-標 variants are excluded. Standard/標 护驾 and the complete Cao Cao general definition are separately covered obligations and their behavior is not merged into this clause.",
           "A damage event offers one opportunity regardless of its final amount; damage with no physical channel card cannot fabricate a card, and an owner whose grant was revoked or who died before the after-damage window has no opportunity.",
           "Normal card-use settlement may only discard committed materials still in processing after nested effects; an acquired channel card remains in the damaged owner's hand and is never pulled back or duplicated."
         ],
@@ -6837,7 +6902,7 @@
             "tests/test_s0_reference_cao_cao_evidence.py::test_jianxiong_production_scenarios_match_source_oracle",
             "tests/test_s0_reference_cao_cao_evidence.py::test_jianxiong_oracle_rejects_counterfactual_mutations",
             "tests/test_s0_reference_cao_cao_evidence.py::test_obtain_damage_channel_cards_rejects_stale_outside_window_reuse",
-            "tests/test_s0_reference_cao_cao_evidence.py::test_cao_cao_partial_reference_class_compiles_jianxiong_without_claiming_hujia"
+            "tests/test_s0_reference_cao_cao_evidence.py::test_cao_cao_reference_class_compiles_complete_jianxiong_and_hujia"
           ]
         }
       ],
@@ -6846,23 +6911,23 @@
           "tests/test_s0_reference_cao_cao_evidence.py::test_jianxiong_production_scenarios_match_source_oracle",
           "tests/test_s0_reference_cao_cao_evidence.py::test_jianxiong_oracle_rejects_counterfactual_mutations",
           "tests/test_s0_reference_cao_cao_evidence.py::test_obtain_damage_channel_cards_rejects_stale_outside_window_reuse",
-          "tests/test_s0_reference_cao_cao_evidence.py::test_cao_cao_partial_reference_class_compiles_jianxiong_without_claiming_hujia"
+          "tests/test_s0_reference_cao_cao_evidence.py::test_cao_cao_reference_class_compiles_complete_jianxiong_and_hujia"
         ],
         "oracle": "A test-local JianxiongObservation oracle derives expected decision contexts and labels, invocation occurrence lifecycle, acquired physical card names, channel-zone destinations, completion of remaining targets, health/alive facts and invariant closure from the selected source clauses and scenario inputs. Real production paths cover every accepted, declined, negative and boundary scenario; counterfactual mutations reject every field, and focused stale/foreign action checks reject out-of-window or repeated acquisition.",
         "binding": {
           "production_sources": {
-            "generals/cao_cao.py": "0def6dbc2eda3df8c25f472d50e1015921f23391932635d079a1acea1e7777b9",
+            "generals/cao_cao.py": "b2e106f8cb21dac9f05f756055e24214f4c1146185d7b34a597b2debe40a4a7d",
             "src/sgs/rules/domain/actions.py": "5a20f9f2fa65c6855f8abad6483fb0f06cfb2d88f13800c3cb97f9764054f108",
             "src/sgs/rules/domain/damage.py": "365d3b2153b896d9f59d276c427a4b4cf6c7ddda6f599fed0d9fa80ef3b32f9b",
-            "src/sgs/rules/domain/interpreter.py": "6a1af1d8454774ac31650630e2e4df3607770b136ed2f738628d25c4037bc7cf",
+            "src/sgs/rules/domain/interpreter.py": "0567345b93e521d54a441d362cffcbd532684c670d98e7aa6e15063b58ec18e0",
             "src/sgs/rules/domain/patterns.py": "50807356596c6d43bf686d78c3d3781478784aaefb62a01094b6dde5ce3439ee",
-            "src/sgs/rules/domain/player.py": "047cafccc2799325a10377b6ad82679910212ab27faad83f505ecf02424fe52d",
+            "src/sgs/rules/domain/player.py": "bd8789d6efd49c89d283bb3b4b98bda68ee3222b773ec756a5b93f7b703480c6",
             "src/sgs/rules/standard_military/basic.py": "c657d8873c8f264f520f74ed3eaf56933b25fc3987c7a2eb4f968575704e1611",
             "src/sgs/rules/standard_military/play.py": "66456d08fab8c75ff284a57fa93f8ec5b51689f639c6d024370ec7b4af025932",
             "src/sgs/rules/standard_military/tricks.py": "cf2e242441f719b79aa2767679610edc05f2d5fa967bf008e3ff7bf4a0f28b2d"
           },
           "test_sources": {
-            "tests/test_s0_reference_cao_cao_evidence.py": "65da52b87e3ae91617b0f6cff224f787fed4cbb2cb28efa966e3146e9e942368"
+            "tests/test_s0_reference_cao_cao_evidence.py": "02fc62e1fd9f5d6985050f692adcb477aa33f9aa96e3a582854fbfef496bc82c"
           }
         }
       },
@@ -6884,43 +6949,91 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【曹操】——魏武帝 體力上限 4（標）護駕；sn=124 護駕◆ 特殊使用/打出流程；sn=117 使用與打出、實體牌/轉化；sn=112 同時機順序；sn=118 O 終局",
+        "conditions": [
+          "When the standard/標 Cao Cao lord holds a live 护驾 grant and needs to USE or PLAY an Evade, not because of responding to 护驾, 护驾 offers an optional activation; observing the option changes no state and exposes no hidden helper hand.",
+          "Accepting records one committed 护驾 invocation on that concrete grant and asks other living Wei characters in living turn-anchored seat order. Each eligible helper may offer one matching physical or legally converted Evade; declining continues to the next eligible helper, and the first accepted helper ends the sequence.",
+          "The accepted helper's materials move from that helper into processing and settle to discard, while the resulting logical Evade use/play attribution belongs to Cao Cao. The helper's conversion skill/instance, if any, stays attributed to that helper; wrong-owner, foreign, moved-material, revoked-grant, wrong-name or stale/terminal commits fail before movement.",
+          "When no helper provides an Evade, no card commitment or Evade use/play is fabricated; the 护驾 invocation may complete as an unsuccessful assistance attempt and the owner may still choose their own remaining response offer. An assistance response is never recursively eligible to invoke response assistance."
+        ],
+        "exceptions": [
+          "Only the selected standard/標 曹操 护驾 clause is covered. Other printed modes and the separate 界限突破/3V3/1V1/國-標 entries are excluded rather than merged.",
+          "A helper must be a different living Wei character and the owner must have an active exact 护驾 grant. A non-Wei role, dead participant, revoked grant, wrong request name/operation, moved material or closed settlement creates no valid assistance.",
+          "The optional 护驾 choice is offered based on public eligibility (an other living Wei role), not on whether any helper holds Evade; hidden helper offers are only shown to that helper when asked."
+        ],
         "notes": [
-          "The complete selected-baseline skill text, version label, applicability and interaction clauses have not been independently frozen."
+          "Production integrates the source-agnostic response-assistance capability into RuleContext.request_card, records the concrete Hujia invocation through the unified interpreter, and commits helper materials through trusted CommitAssistedCard with separate CardUse user and provider attribution. This keeps BasicCardRules, response requests and terminal authorization on one shared settlement path."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.hujia-assisted-response"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete formal production implementation and full-duty evidence cover this reference skill; fixture or SDK examples do not count."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.cao_cao:CaoCao.hujia",
+          "generals.cao_cao:HUJIA",
+          "sgs.rules.sdk.general:_response_assist_provider",
+          "sgs.rules.sdk.types:ResponseAssistSpec",
+          "sgs.rules.domain.cardplay:CommitAssistedCard",
+          "sgs.rules.domain.cardrequest:request_card",
+          "sgs.rules.domain.cardrequest:_assistance_plans",
+          "sgs.rules.domain.cardrequest:_request_assisted_card",
+          "sgs.rules.domain.carduse:CommitAuthorization",
+          "sgs.rules.domain.interpreter:RuleInterpreter",
+          "sgs.rules.standard_military.basic:BasicCardRules",
+          "sgs.rules.standard_military.play:ClosedPlayRules._request_evade"
+        ],
+        "remaining": []
       },
-      "candidate_reviews": [],
+      "candidate_reviews": [
+        {
+          "id": "review.cao-cao-hujia-assisted-response",
+          "status": "pass_narrow",
+          "evidence_tests": [
+            "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_production_scenarios_match_independent_source_oracle",
+            "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_oracle_rejects_counterfactual_mutations",
+            "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_supports_formal_use_and_never_recurses_into_helper_assistance",
+            "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_ignores_wrong_name_operation_and_missing_helpers",
+            "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_assisted_commit_revalidates_scope_provider_ownership_and_reuse",
+            "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_cao_cao_definition_and_real_identity_initialization_match_source",
+            "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_public_option_exposes_no_hidden_material_or_helper_identity"
+          ]
+        }
+      ],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_production_scenarios_match_independent_source_oracle",
+          "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_oracle_rejects_counterfactual_mutations",
+          "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_supports_formal_use_and_never_recurses_into_helper_assistance",
+          "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_ignores_wrong_name_operation_and_missing_helpers",
+          "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_assisted_commit_revalidates_scope_provider_ownership_and_reuse",
+          "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_public_option_exposes_no_hidden_material_or_helper_identity"
+        ],
+        "oracle": "A test-local HujiaObservation oracle derives decisions, option action kinds, invocation statuses, physical/converted material ownership, logical Evade user, discard/processing zones, damage and no-fabrication outcomes from sn=124/sn=117/sn=112/sn=118. Real production BasicCardRules and direct CardRequest USE/PLAY paths cover physical and converted helpers, helper ordering, decline continuation, fallback to own Evade, failure without a provider, non-Wei/revoked exclusions, recursive suppression and one-shot authorization; counterfactual mutations reject every observed field.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/cao_cao.py": "b2e106f8cb21dac9f05f756055e24214f4c1146185d7b34a597b2debe40a4a7d",
+            "src/sgs/rules/domain/cardplay.py": "5cc8bfa3b71fe75a77aaa0c3dbcc6542ad5154cd9a74903c4eb8ae50d56693c6",
+            "src/sgs/rules/domain/cardrequest.py": "e5b0af87115f7e893cb6a1f5801696a4f1683f6dc4db29a508fa07c58a56792f",
+            "src/sgs/rules/domain/carduse.py": "c85d7b420838ed2c3c1695486ac8fecb69e03ed9af695c1070fa6a6468c2c616",
+            "src/sgs/rules/domain/interpreter.py": "0567345b93e521d54a441d362cffcbd532684c670d98e7aa6e15063b58ec18e0",
+            "src/sgs/rules/sdk/general.py": "6d825f495eca55f4e38eb67204b41948fa6d99418940166e838833fff2e5cdaa",
+            "src/sgs/rules/sdk/types.py": "3a6ad8ce4911b8b0b1385270e2f6d2225c982bac5f324593f192de33738ff40f",
+            "src/sgs/rules/standard_military/basic.py": "c657d8873c8f264f520f74ed3eaf56933b25fc3987c7a2eb4f968575704e1611",
+            "src/sgs/rules/standard_military/play.py": "66456d08fab8c75ff284a57fa93f8ec5b51689f639c6d024370ec7b4af025932"
+          },
+          "test_sources": {
+            "tests/test_s0_reference_cao_cao_hujia_evidence.py": "3fa42f2e928970771dca8a8bd1f0109dc6be4da0898fdf6684d15373e25cb953"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "general:std-general-02",
@@ -7048,7 +7161,7 @@
             "src/sgs/rules/domain/actions.py": "5a20f9f2fa65c6855f8abad6483fb0f06cfb2d88f13800c3cb97f9764054f108",
             "src/sgs/rules/domain/damage.py": "365d3b2153b896d9f59d276c427a4b4cf6c7ddda6f599fed0d9fa80ef3b32f9b",
             "src/sgs/rules/domain/patterns.py": "50807356596c6d43bf686d78c3d3781478784aaefb62a01094b6dde5ce3439ee",
-            "src/sgs/rules/domain/player.py": "047cafccc2799325a10377b6ad82679910212ab27faad83f505ecf02424fe52d",
+            "src/sgs/rules/domain/player.py": "bd8789d6efd49c89d283bb3b4b98bda68ee3222b773ec756a5b93f7b703480c6",
             "src/sgs/rules/domain/selection.py": "9d65ee73fdd046d4c24d9e81c05171c6a9f9c5520a2a7e85b0c1fa71e7bdd20a",
             "src/sgs/rules/standard_military/basic.py": "c657d8873c8f264f520f74ed3eaf56933b25fc3987c7a2eb4f968575704e1611"
           },
@@ -7127,7 +7240,7 @@
           "production_sources": {
             "generals/si_ma_yi.py": "a002553232af194ad3d8c3ea33f3724ae045bf08e70b6bc6c054ed69caef5e8e",
             "src/sgs/rules/domain/actions.py": "5a20f9f2fa65c6855f8abad6483fb0f06cfb2d88f13800c3cb97f9764054f108",
-            "src/sgs/rules/domain/interpreter.py": "6a1af1d8454774ac31650630e2e4df3607770b136ed2f738628d25c4037bc7cf",
+            "src/sgs/rules/domain/interpreter.py": "0567345b93e521d54a441d362cffcbd532684c670d98e7aa6e15063b58ec18e0",
             "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
             "src/sgs/rules/domain/patterns.py": "50807356596c6d43bf686d78c3d3781478784aaefb62a01094b6dde5ce3439ee",
             "src/sgs/rules/standard_military/basic.py": "c657d8873c8f264f520f74ed3eaf56933b25fc3987c7a2eb4f968575704e1611",
@@ -7268,9 +7381,9 @@
           "production_sources": {
             "generals/xia_hou_dun.py": "ae2b6bb58b76cba76160bdbaa12ce7cff5bc2336caae88766aea1fd3c979daf4",
             "src/sgs/rules/domain/actions.py": "5a20f9f2fa65c6855f8abad6483fb0f06cfb2d88f13800c3cb97f9764054f108",
-            "src/sgs/rules/domain/context.py": "cf3a7e1dd3da15cdb84470d98d4131197d7c2fda458d779be66361063f114a82",
-            "src/sgs/rules/domain/interpreter.py": "6a1af1d8454774ac31650630e2e4df3607770b136ed2f738628d25c4037bc7cf",
-            "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
+            "src/sgs/rules/domain/context.py": "8040f4aa5b351752135901d2ab3e7aba4830340106e4fac78096b3d99144e677",
+            "src/sgs/rules/domain/interpreter.py": "0567345b93e521d54a441d362cffcbd532684c670d98e7aa6e15063b58ec18e0",
+            "src/sgs/rules/sdk/general.py": "6d825f495eca55f4e38eb67204b41948fa6d99418940166e838833fff2e5cdaa",
             "src/sgs/rules/standard_military/basic.py": "c657d8873c8f264f520f74ed3eaf56933b25fc3987c7a2eb4f968575704e1611"
           },
           "test_sources": {
@@ -7471,7 +7584,7 @@
           },
           "test_sources": {
             "tests/test_domain.py": "82adf0cb493e8f94a9778f06f39248c257c8a37a3d98015bdab94db3be6faac2",
-            "tests/test_general_classes.py": "7f885d3e567d20afb44d37f450a398253972961b069991fc900e6198002df94f",
+            "tests/test_general_classes.py": "7608d4124fa1cb4999c756811f6c99c31e957205b81d21c8f7071fd79c4bd24b",
             "tests/test_s0_reference_xuchu_evidence.py": "7bb03481bec1fd7218e4407c99ae459e79c855690c9240d7f11ae75ccd059343"
           }
         }
@@ -7626,7 +7739,7 @@
           },
           "test_sources": {
             "tests/test_domain.py": "82adf0cb493e8f94a9778f06f39248c257c8a37a3d98015bdab94db3be6faac2",
-            "tests/test_general_classes.py": "7f885d3e567d20afb44d37f450a398253972961b069991fc900e6198002df94f",
+            "tests/test_general_classes.py": "7608d4124fa1cb4999c756811f6c99c31e957205b81d21c8f7071fd79c4bd24b",
             "tests/test_s0_reference_tiandu_evidence.py": "e5fa4fd2c6f3faa28d649201909bee08ccfd3e73d6e770917f269b851300a19e",
             "tests/test_s0_reference_yiji_evidence.py": "811d6f4e16b3b768d3e71ff7a8e79b6c4d60a7aefc91e176e965f84f67d41215"
           }
@@ -7801,7 +7914,7 @@
             "generals/guo_jia.py": "291768f851a6d4e5cc4736d02e3bad8d1a5f3c3ed49c9f14b67a3ce8bf2b574f",
             "src/sgs/rules/domain/actions.py": "5a20f9f2fa65c6855f8abad6483fb0f06cfb2d88f13800c3cb97f9764054f108",
             "src/sgs/rules/domain/deck.py": "07c86368963fce65e20c0422aa8b2c4a80c3083560269fb6355e5c0fbfe487a6",
-            "src/sgs/rules/domain/interpreter.py": "6a1af1d8454774ac31650630e2e4df3607770b136ed2f738628d25c4037bc7cf",
+            "src/sgs/rules/domain/interpreter.py": "0567345b93e521d54a441d362cffcbd532684c670d98e7aa6e15063b58ec18e0",
             "src/sgs/rules/domain/patterns.py": "50807356596c6d43bf686d78c3d3781478784aaefb62a01094b6dde5ce3439ee",
             "src/sgs/rules/domain/session.py": "bb324b1653ea823e725b9a209ec3778cf27569076eec5f8e1012ddb33d3da754",
             "src/sgs/rules/standard_military/observation.py": "aecba60948c3dbca707726ef9c10292709d49078936f12efd28311d830d43c08"
@@ -7940,9 +8053,9 @@
         "binding": {
           "production_sources": {
             "generals/zhen_ji.py": "bae4f4158dc382529c2b7399be7809d8467deef992e6df2157e0a3b269f4cdb7",
-            "src/sgs/rules/domain/cardplay.py": "c86297e27c66c681e0fa6e589272ed99dd5451f97edc7d017246992b94913540",
-            "src/sgs/rules/domain/cardrequest.py": "69eea4c1c67d3fa4d1333f6842ec8362933c1a30a6e9a90e9fcb600a661e34d3",
-            "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
+            "src/sgs/rules/domain/cardplay.py": "5cc8bfa3b71fe75a77aaa0c3dbcc6542ad5154cd9a74903c4eb8ae50d56693c6",
+            "src/sgs/rules/domain/cardrequest.py": "e5b0af87115f7e893cb6a1f5801696a4f1683f6dc4db29a508fa07c58a56792f",
+            "src/sgs/rules/sdk/general.py": "6d825f495eca55f4e38eb67204b41948fa6d99418940166e838833fff2e5cdaa",
             "src/sgs/rules/sdk/registry.py": "423eed5b386c2973f83b94aceb25167347ddaea6edbd859941d7c5e096127be0",
             "src/sgs/rules/standard_military/basic.py": "c657d8873c8f264f520f74ed3eaf56933b25fc3987c7a2eb4f968575704e1611",
             "src/sgs/rules/standard_military/tricks.py": "cf2e242441f719b79aa2767679610edc05f2d5fa967bf008e3ff7bf4a0f28b2d",
@@ -8022,8 +8135,8 @@
             "generals/zhen_ji.py": "bae4f4158dc382529c2b7399be7809d8467deef992e6df2157e0a3b269f4cdb7",
             "src/sgs/rules/domain/actions.py": "5a20f9f2fa65c6855f8abad6483fb0f06cfb2d88f13800c3cb97f9764054f108",
             "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
-            "src/sgs/rules/domain/player.py": "047cafccc2799325a10377b6ad82679910212ab27faad83f505ecf02424fe52d",
-            "src/sgs/rules/domain/skill.py": "8452664993773a084b3480ed76771e200950b24e594477783cff18ad4a450c3b"
+            "src/sgs/rules/domain/player.py": "bd8789d6efd49c89d283bb3b4b98bda68ee3222b773ec756a5b93f7b703480c6",
+            "src/sgs/rules/domain/skill.py": "2b8e41cb5a990d1b9b4546f41c91cc7017b145a25f2fa94eeeb3f3c9466ea4a0"
           },
           "test_sources": {
             "tests/test_s0_reference_luoshen_evidence.py": "16306fc9de82ceafa5995607e444bc60859110fbca1522a7a21298f86082bf3f"
@@ -8323,9 +8436,9 @@
         "binding": {
           "production_sources": {
             "generals/guan_yu.py": "0fdc3ab94c8c32afd4f76848d9e0bfba6e170c49fb8138d2600195ea0cd044af",
-            "src/sgs/rules/domain/cardplay.py": "c86297e27c66c681e0fa6e589272ed99dd5451f97edc7d017246992b94913540",
-            "src/sgs/rules/domain/cardrequest.py": "69eea4c1c67d3fa4d1333f6842ec8362933c1a30a6e9a90e9fcb600a661e34d3",
-            "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
+            "src/sgs/rules/domain/cardplay.py": "5cc8bfa3b71fe75a77aaa0c3dbcc6542ad5154cd9a74903c4eb8ae50d56693c6",
+            "src/sgs/rules/domain/cardrequest.py": "e5b0af87115f7e893cb6a1f5801696a4f1683f6dc4db29a508fa07c58a56792f",
+            "src/sgs/rules/sdk/general.py": "6d825f495eca55f4e38eb67204b41948fa6d99418940166e838833fff2e5cdaa",
             "src/sgs/rules/sdk/registry.py": "423eed5b386c2973f83b94aceb25167347ddaea6edbd859941d7c5e096127be0",
             "src/sgs/rules/standard_military/usage.py": "036a040764bba84fb8e4561f7807b267a88d3869be1ce4641655de9515c33b7b"
           },
@@ -8518,7 +8631,7 @@
           },
           "test_sources": {
             "tests/test_domain.py": "82adf0cb493e8f94a9778f06f39248c257c8a37a3d98015bdab94db3be6faac2",
-            "tests/test_general_classes.py": "7f885d3e567d20afb44d37f450a398253972961b069991fc900e6198002df94f",
+            "tests/test_general_classes.py": "7608d4124fa1cb4999c756811f6c99c31e957205b81d21c8f7071fd79c4bd24b",
             "tests/test_s0_reference_guanxing_evidence.py": "4b1843ada66f407852a1324749a919f92f7561752dcb6c8ab7a5a5ea94b2c541",
             "tests/test_s0_reference_kongcheng_evidence.py": "9882696d51f1cdae4677b44906a5080807c240c2bb0a1d52de3055cd870e504d"
           }
@@ -8610,7 +8723,7 @@
             "generals/zhuge_liang.py": "10947cc1c6617a647cee34d54dd3bc2ed888e3e3d254a2ee1fd54c7ce5da6dab",
             "src/sgs/rules/domain/actions.py": "5a20f9f2fa65c6855f8abad6483fb0f06cfb2d88f13800c3cb97f9764054f108",
             "src/sgs/rules/domain/deck.py": "07c86368963fce65e20c0422aa8b2c4a80c3083560269fb6355e5c0fbfe487a6",
-            "src/sgs/rules/domain/interpreter.py": "6a1af1d8454774ac31650630e2e4df3607770b136ed2f738628d25c4037bc7cf",
+            "src/sgs/rules/domain/interpreter.py": "0567345b93e521d54a441d362cffcbd532684c670d98e7aa6e15063b58ec18e0",
             "src/sgs/rules/domain/patterns.py": "50807356596c6d43bf686d78c3d3781478784aaefb62a01094b6dde5ce3439ee",
             "src/sgs/rules/domain/session.py": "bb324b1653ea823e725b9a209ec3778cf27569076eec5f8e1012ddb33d3da754",
             "src/sgs/rules/standard_military/observation.py": "aecba60948c3dbca707726ef9c10292709d49078936f12efd28311d830d43c08"
@@ -8825,9 +8938,9 @@
         "binding": {
           "production_sources": {
             "generals/zhao_yun.py": "f4dc2a1d78d8060ba49a7a80b4a305beef86f8acd363127544e8fd5d7f05cea4",
-            "src/sgs/rules/domain/cardplay.py": "c86297e27c66c681e0fa6e589272ed99dd5451f97edc7d017246992b94913540",
-            "src/sgs/rules/domain/cardrequest.py": "69eea4c1c67d3fa4d1333f6842ec8362933c1a30a6e9a90e9fcb600a661e34d3",
-            "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
+            "src/sgs/rules/domain/cardplay.py": "5cc8bfa3b71fe75a77aaa0c3dbcc6542ad5154cd9a74903c4eb8ae50d56693c6",
+            "src/sgs/rules/domain/cardrequest.py": "e5b0af87115f7e893cb6a1f5801696a4f1683f6dc4db29a508fa07c58a56792f",
+            "src/sgs/rules/sdk/general.py": "6d825f495eca55f4e38eb67204b41948fa6d99418940166e838833fff2e5cdaa",
             "src/sgs/rules/sdk/registry.py": "423eed5b386c2973f83b94aceb25167347ddaea6edbd859941d7c5e096127be0",
             "src/sgs/rules/standard_military/tricks.py": "cf2e242441f719b79aa2767679610edc05f2d5fa967bf008e3ff7bf4a0f28b2d",
             "src/sgs/rules/standard_military/usage.py": "036a040764bba84fb8e4561f7807b267a88d3869be1ce4641655de9515c33b7b"
@@ -9174,7 +9287,7 @@
           "production_sources": {
             "generals/huang_yue_ying.py": "ee0518608520d1b2f503ae55533971820985c28f48cf1cddb9a688dea42667ff",
             "src/sgs/rules/domain/actions.py": "5a20f9f2fa65c6855f8abad6483fb0f06cfb2d88f13800c3cb97f9764054f108",
-            "src/sgs/rules/domain/carduse.py": "3f2fd133a39aedad86149cc92c79495454a4f6fea78389183c12ccf2204daf5d",
+            "src/sgs/rules/domain/carduse.py": "c85d7b420838ed2c3c1695486ac8fecb69e03ed9af695c1070fa6a6468c2c616",
             "src/sgs/rules/domain/patterns.py": "50807356596c6d43bf686d78c3d3781478784aaefb62a01094b6dde5ce3439ee",
             "src/sgs/rules/standard_military/tricks.py": "cf2e242441f719b79aa2767679610edc05f2d5fa967bf008e3ff7bf4a0f28b2d",
             "src/sgs/rules/standard_military/usage.py": "036a040764bba84fb8e4561f7807b267a88d3869be1ce4641655de9515c33b7b"
@@ -9383,7 +9496,7 @@
           "production_sources": {
             "generals/sun_quan.py": "c7d5b5c87baea194ffd715f556d1c5a9734b7aebd85a8232d5180a24d7d22fe0",
             "src/sgs/rules/domain/actions.py": "5a20f9f2fa65c6855f8abad6483fb0f06cfb2d88f13800c3cb97f9764054f108",
-            "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
+            "src/sgs/rules/sdk/general.py": "6d825f495eca55f4e38eb67204b41948fa6d99418940166e838833fff2e5cdaa",
             "src/sgs/rules/standard_military/actions.py": "63bb1b63f121ce29fcd35447b4671943b55c4a9b6cb0ea855799b299f06edbd6"
           },
           "test_sources": {
@@ -9454,7 +9567,7 @@
             "generals/sun_quan.py": "c7d5b5c87baea194ffd715f556d1c5a9734b7aebd85a8232d5180a24d7d22fe0",
             "src/sgs/rules/domain/recovery.py": "176187edbc6e44c5eff307bc06f82dd6fd3be5f0e3522acf3b5317bb6d60a5d7",
             "src/sgs/rules/domain/rulequery.py": "7570040807eb34a5728ff6d1b9714c6ae6f6ff920d1fa02150cae5a0f1ec7323",
-            "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
+            "src/sgs/rules/sdk/general.py": "6d825f495eca55f4e38eb67204b41948fa6d99418940166e838833fff2e5cdaa",
             "src/sgs/rules/sdk/registry.py": "423eed5b386c2973f83b94aceb25167347ddaea6edbd859941d7c5e096127be0",
             "src/sgs/rules/standard_military/dying.py": "35d35a498ac25d01d5ccf3fb4a2324b70ddd66086a3a21537a16aa1f782ef192",
             "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911"
@@ -9600,7 +9713,7 @@
         "binding": {
           "production_sources": {
             "generals/gan_ning.py": "55d1a73ff6b10216d4e86956baa6b8d3fcdfb30a5db2958239f08adb783fb053",
-            "src/sgs/rules/domain/cardplay.py": "c86297e27c66c681e0fa6e589272ed99dd5451f97edc7d017246992b94913540",
+            "src/sgs/rules/domain/cardplay.py": "5cc8bfa3b71fe75a77aaa0c3dbcc6542ad5154cd9a74903c4eb8ae50d56693c6",
             "src/sgs/rules/standard_military/play.py": "66456d08fab8c75ff284a57fa93f8ec5b51689f639c6d024370ec7b4af025932",
             "src/sgs/rules/standard_military/tricks.py": "cf2e242441f719b79aa2767679610edc05f2d5fa967bf008e3ff7bf4a0f28b2d",
             "src/sgs/rules/standard_military/usage.py": "036a040764bba84fb8e4561f7807b267a88d3869be1ce4641655de9515c33b7b"
@@ -9668,7 +9781,7 @@
           },
           "test_sources": {
             "tests/test_domain.py": "82adf0cb493e8f94a9778f06f39248c257c8a37a3d98015bdab94db3be6faac2",
-            "tests/test_general_classes.py": "7f885d3e567d20afb44d37f450a398253972961b069991fc900e6198002df94f",
+            "tests/test_general_classes.py": "7608d4124fa1cb4999c756811f6c99c31e957205b81d21c8f7071fd79c4bd24b",
             "tests/test_s0_reference_lv_meng_evidence.py": "d330aa3c05a9e559c078fcf9a6bdbe894d0f49db8b0a0d723e26fe9a63bf4a68"
           }
         }
@@ -9760,9 +9873,9 @@
             "generals/lv_meng.py": "f5d228effbbe9524a48b54ffe0287b555f39e49c6ac2876e37c12c8b4b6b9d37",
             "src/sgs/engine/scheduler.py": "a9e4f1c497a1f5b4b7ac81348299218a5e6988a94f6e2d682d5e15b4640c58e3",
             "src/sgs/rules/domain/actions.py": "5a20f9f2fa65c6855f8abad6483fb0f06cfb2d88f13800c3cb97f9764054f108",
-            "src/sgs/rules/domain/carduse.py": "3f2fd133a39aedad86149cc92c79495454a4f6fea78389183c12ccf2204daf5d",
+            "src/sgs/rules/domain/carduse.py": "c85d7b420838ed2c3c1695486ac8fecb69e03ed9af695c1070fa6a6468c2c616",
             "src/sgs/rules/domain/patterns.py": "50807356596c6d43bf686d78c3d3781478784aaefb62a01094b6dde5ce3439ee",
-            "src/sgs/rules/domain/player.py": "047cafccc2799325a10377b6ad82679910212ab27faad83f505ecf02424fe52d",
+            "src/sgs/rules/domain/player.py": "bd8789d6efd49c89d283bb3b4b98bda68ee3222b773ec756a5b93f7b703480c6",
             "src/sgs/rules/sdk/registry.py": "423eed5b386c2973f83b94aceb25167347ddaea6edbd859941d7c5e096127be0",
             "src/sgs/rules/standard_military/loop.py": "3fc80771b9fbf6d3c5279a7a90900b0aca8ee19e3547dc0c4e0766228ffc2fb8"
           },
@@ -9896,7 +10009,7 @@
             "generals/huang_gai.py": "d9b0ce1925a019478e1f1e41ec8fe3cd6dd8cc2e52e1a554ded74106374992b1",
             "src/sgs/rules/domain/actions.py": "5a20f9f2fa65c6855f8abad6483fb0f06cfb2d88f13800c3cb97f9764054f108",
             "src/sgs/rules/domain/dying.py": "dbff15727c25fba2639d057653997d973c7050ca18c1fc373c5074c97542965e",
-            "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
+            "src/sgs/rules/sdk/general.py": "6d825f495eca55f4e38eb67204b41948fa6d99418940166e838833fff2e5cdaa",
             "src/sgs/rules/standard_military/actions.py": "63bb1b63f121ce29fcd35447b4671943b55c4a9b6cb0ea855799b299f06edbd6"
           },
           "test_sources": {
@@ -10031,7 +10144,7 @@
           "production_sources": {
             "generals/zhou_yu.py": "b9280e766fc244aee7be507728bccd144947f6a968672808ccb773724e4c1113",
             "src/sgs/rules/domain/ruleeffects.py": "2da8085c3c49aa8d78fd2a5272d456e5afaf2602e10f2566410123027f80b848",
-            "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
+            "src/sgs/rules/sdk/general.py": "6d825f495eca55f4e38eb67204b41948fa6d99418940166e838833fff2e5cdaa",
             "src/sgs/rules/standard_military/loop.py": "3fc80771b9fbf6d3c5279a7a90900b0aca8ee19e3547dc0c4e0766228ffc2fb8",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/play.py": "66456d08fab8c75ff284a57fa93f8ec5b51689f639c6d024370ec7b4af025932"
@@ -10117,10 +10230,10 @@
           "production_sources": {
             "generals/zhou_yu.py": "b9280e766fc244aee7be507728bccd144947f6a968672808ccb773724e4c1113",
             "src/sgs/rules/domain/actions.py": "5a20f9f2fa65c6855f8abad6483fb0f06cfb2d88f13800c3cb97f9764054f108",
-            "src/sgs/rules/domain/interpreter.py": "6a1af1d8454774ac31650630e2e4df3607770b136ed2f738628d25c4037bc7cf",
-            "src/sgs/rules/domain/player.py": "047cafccc2799325a10377b6ad82679910212ab27faad83f505ecf02424fe52d",
+            "src/sgs/rules/domain/interpreter.py": "0567345b93e521d54a441d362cffcbd532684c670d98e7aa6e15063b58ec18e0",
+            "src/sgs/rules/domain/player.py": "bd8789d6efd49c89d283bb3b4b98bda68ee3222b773ec756a5b93f7b703480c6",
             "src/sgs/rules/domain/reveal.py": "aa57d7162f1c4dd13dca6e4ae23499a6cb616b15ee7932d07b18adc364b83741",
-            "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
+            "src/sgs/rules/sdk/general.py": "6d825f495eca55f4e38eb67204b41948fa6d99418940166e838833fff2e5cdaa",
             "src/sgs/rules/standard_military/actions.py": "63bb1b63f121ce29fcd35447b4671943b55c4a9b6cb0ea855799b299f06edbd6"
           },
           "test_sources": {
@@ -10255,7 +10368,7 @@
         "binding": {
           "production_sources": {
             "generals/da_qiao.py": "27de1b9188a4453a93cceb65154feddb9e62f203d105c04756c957ce66c38444",
-            "src/sgs/rules/domain/cardplay.py": "c86297e27c66c681e0fa6e589272ed99dd5451f97edc7d017246992b94913540",
+            "src/sgs/rules/domain/cardplay.py": "5cc8bfa3b71fe75a77aaa0c3dbcc6542ad5154cd9a74903c4eb8ae50d56693c6",
             "src/sgs/rules/standard_military/delayed.py": "6ff41ff174f0b83946db47c909351ce5d5b6566e9d4be1929d1f492c1580f68d",
             "src/sgs/rules/standard_military/play.py": "66456d08fab8c75ff284a57fa93f8ec5b51689f639c6d024370ec7b4af025932",
             "src/sgs/rules/standard_military/session_state.py": "a6e7dcd1d42df6b6f4c57ae3de91408d29089f85a026713d0961db5287849b89"
@@ -10672,7 +10785,7 @@
           "production_sources": {
             "generals/sun_shang_xiang.py": "a696fb736e3f8dbbb75a16bf1c7d955122e7b1b37f42962adf95ad93a1660dd5",
             "src/sgs/rules/domain/actions.py": "5a20f9f2fa65c6855f8abad6483fb0f06cfb2d88f13800c3cb97f9764054f108",
-            "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
+            "src/sgs/rules/sdk/general.py": "6d825f495eca55f4e38eb67204b41948fa6d99418940166e838833fff2e5cdaa",
             "src/sgs/rules/sdk/registry.py": "423eed5b386c2973f83b94aceb25167347ddaea6edbd859941d7c5e096127be0",
             "src/sgs/rules/standard_military/actions.py": "63bb1b63f121ce29fcd35447b4671943b55c4a9b6cb0ea855799b299f06edbd6"
           },
@@ -10885,9 +10998,9 @@
         "binding": {
           "production_sources": {
             "generals/hua_tuo.py": "7277ee06e3cae9c99bc191960a1a4b10bd7d21013f79e25dd6295a242682942c",
-            "src/sgs/rules/domain/cardplay.py": "c86297e27c66c681e0fa6e589272ed99dd5451f97edc7d017246992b94913540",
-            "src/sgs/rules/domain/cardrequest.py": "69eea4c1c67d3fa4d1333f6842ec8362933c1a30a6e9a90e9fcb600a661e34d3",
-            "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
+            "src/sgs/rules/domain/cardplay.py": "5cc8bfa3b71fe75a77aaa0c3dbcc6542ad5154cd9a74903c4eb8ae50d56693c6",
+            "src/sgs/rules/domain/cardrequest.py": "e5b0af87115f7e893cb6a1f5801696a4f1683f6dc4db29a508fa07c58a56792f",
+            "src/sgs/rules/sdk/general.py": "6d825f495eca55f4e38eb67204b41948fa6d99418940166e838833fff2e5cdaa",
             "src/sgs/rules/sdk/registry.py": "423eed5b386c2973f83b94aceb25167347ddaea6edbd859941d7c5e096127be0",
             "src/sgs/rules/standard_military/dying.py": "35d35a498ac25d01d5ccf3fb4a2324b70ddd66086a3a21537a16aa1f782ef192",
             "src/sgs/rules/standard_military/usage.py": "036a040764bba84fb8e4561f7807b267a88d3869be1ce4641655de9515c33b7b"
@@ -10962,7 +11075,7 @@
           "production_sources": {
             "generals/hua_tuo.py": "7277ee06e3cae9c99bc191960a1a4b10bd7d21013f79e25dd6295a242682942c",
             "src/sgs/engine/runtime.py": "d5ee1b37d0ecedf1430b01f68d9d905713b540f0710f168e3abf251aa9281923",
-            "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
+            "src/sgs/rules/sdk/general.py": "6d825f495eca55f4e38eb67204b41948fa6d99418940166e838833fff2e5cdaa",
             "src/sgs/rules/standard_military/actions.py": "63bb1b63f121ce29fcd35447b4671943b55c4a9b6cb0ea855799b299f06edbd6"
           },
           "test_sources": {
@@ -11271,10 +11384,10 @@
         "binding": {
           "production_sources": {
             "generals/diao_chan.py": "9c4a96a21790cc1b67a599e43223eb6c316eb5994a44e68d4e48e39a8a1c1160",
-            "src/sgs/rules/domain/player.py": "047cafccc2799325a10377b6ad82679910212ab27faad83f505ecf02424fe52d",
+            "src/sgs/rules/domain/player.py": "bd8789d6efd49c89d283bb3b4b98bda68ee3222b773ec756a5b93f7b703480c6",
             "src/sgs/rules/domain/ruleeffects.py": "2da8085c3c49aa8d78fd2a5272d456e5afaf2602e10f2566410123027f80b848",
             "src/sgs/rules/domain/rulequery.py": "7570040807eb34a5728ff6d1b9714c6ae6f6ff920d1fa02150cae5a0f1ec7323",
-            "src/sgs/rules/domain/skill.py": "8452664993773a084b3480ed76771e200950b24e594477783cff18ad4a450c3b",
+            "src/sgs/rules/domain/skill.py": "2b8e41cb5a990d1b9b4546f41c91cc7017b145a25f2fa94eeeb3f3c9466ea4a0",
             "src/sgs/rules/domain/targetquery.py": "b9b3cc5ab683fdf498d8bbc7303d3a06a8a5a943c1566ab9d95632b6714eccf1",
             "src/sgs/rules/sdk/registry.py": "423eed5b386c2973f83b94aceb25167347ddaea6edbd859941d7c5e096127be0",
             "src/sgs/rules/standard_military/play.py": "66456d08fab8c75ff284a57fa93f8ec5b51689f639c6d024370ec7b4af025932",
@@ -11350,7 +11463,7 @@
           "production_sources": {
             "generals/diao_chan.py": "9c4a96a21790cc1b67a599e43223eb6c316eb5994a44e68d4e48e39a8a1c1160",
             "src/sgs/rules/domain/actions.py": "5a20f9f2fa65c6855f8abad6483fb0f06cfb2d88f13800c3cb97f9764054f108",
-            "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
+            "src/sgs/rules/sdk/general.py": "6d825f495eca55f4e38eb67204b41948fa6d99418940166e838833fff2e5cdaa",
             "src/sgs/rules/standard_military/loop.py": "3fc80771b9fbf6d3c5279a7a90900b0aca8ee19e3547dc0c4e0766228ffc2fb8"
           },
           "test_sources": {
@@ -12309,7 +12422,7 @@
         "oracle": "The new matrix oracle derives scenario expectations from the selected source rules and known scenario inputs without calling production planners: formal opened facts, committed names, target/effect order, nested response scope, nullification target links, zone destinations, health and the strict use-frame -> move -> commit -> opened -> targets -> effects -> destination -> use-close ordering. It covers physical Slash with Evade PLAY, multi-target 南蛮入侵 with a nested 无懈可击 USE, generated 决斗, delayed 乐不思蜀 placement and 奇袭-converted 过河拆桥. Counterfactual mutations reject swapped/omitted opened facts, reordered targets/effects, wrong frame parents, PLAY/USE conflation, missing nested-settlement checks, bad nullification links, wrong destinations and ledger residue; separate production tests cover reversed pre-commit rejection and terminal absorption during commit/response.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/carduse.py": "3f2fd133a39aedad86149cc92c79495454a4f6fea78389183c12ccf2204daf5d",
+            "src/sgs/rules/domain/carduse.py": "c85d7b420838ed2c3c1695486ac8fecb69e03ed9af695c1070fa6a6468c2c616",
             "src/sgs/rules/domain/resolution.py": "2d63eaedc719b89f3392827ae909a288ffd9d937579e4987fa0c46cfd845fc23",
             "src/sgs/rules/standard_military/basic.py": "c657d8873c8f264f520f74ed3eaf56933b25fc3987c7a2eb4f968575704e1611",
             "src/sgs/rules/standard_military/delayed.py": "6ff41ff174f0b83946db47c909351ce5d5b6566e9d4be1929d1f492c1580f68d",
@@ -12433,9 +12546,9 @@
         "oracle": "Test-local InsertionObservation, PartialCancelObservation and TerminalObservation oracles derived independently from sn=112, sn=117 and sn=118 O check real production runs: two-level nested damage parent links and completion before outer resume; wrapped current-turn-anchored multi-target order; committed target retention with dead-target frame omission and later living target damage; single-target Nullify link and unchanged other targets; terminal victory return, single terminal fact, no later event or discard, and material left in processing; material conservation and invariants. Counterfactual mutations of parent links, ordering, committed/result/effect targets, health, alive state, cancellation set, nullify lineage, processing/discard, terminal outcome and invariants are rejected by the same oracles.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/carduse.py": "3f2fd133a39aedad86149cc92c79495454a4f6fea78389183c12ccf2204daf5d",
+            "src/sgs/rules/domain/carduse.py": "c85d7b420838ed2c3c1695486ac8fecb69e03ed9af695c1070fa6a6468c2c616",
             "src/sgs/rules/domain/damage.py": "365d3b2153b896d9f59d276c427a4b4cf6c7ddda6f599fed0d9fa80ef3b32f9b",
-            "src/sgs/rules/domain/interpreter.py": "6a1af1d8454774ac31650630e2e4df3607770b136ed2f738628d25c4037bc7cf",
+            "src/sgs/rules/domain/interpreter.py": "0567345b93e521d54a441d362cffcbd532684c670d98e7aa6e15063b58ec18e0",
             "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911",
             "src/sgs/rules/standard_military/tricks.py": "cf2e242441f719b79aa2767679610edc05f2d5fa967bf008e3ff7bf4a0f28b2d"
           },
@@ -12708,7 +12821,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/context.py": "cf3a7e1dd3da15cdb84470d98d4131197d7c2fda458d779be66361063f114a82",
+            "src/sgs/rules/domain/context.py": "8040f4aa5b351752135901d2ab3e7aba4830340106e4fac78096b3d99144e677",
             "src/sgs/rules/domain/damage.py": "365d3b2153b896d9f59d276c427a4b4cf6c7ddda6f599fed0d9fa80ef3b32f9b",
             "src/sgs/rules/standard_military/capabilities.py": "bc678a5b7e91d0cfd361c99a20f84a3571589448d08ae257da327dad6139cb3e",
             "src/sgs/rules/standard_military/play.py": "66456d08fab8c75ff284a57fa93f8ec5b51689f639c6d024370ec7b4af025932"
@@ -12960,7 +13073,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/dying.py": "dbff15727c25fba2639d057653997d973c7050ca18c1fc373c5074c97542965e",
-            "src/sgs/rules/domain/interpreter.py": "6a1af1d8454774ac31650630e2e4df3607770b136ed2f738628d25c4037bc7cf",
+            "src/sgs/rules/domain/interpreter.py": "0567345b93e521d54a441d362cffcbd532684c670d98e7aa6e15063b58ec18e0",
             "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911"
           },
           "test_sources": {}
@@ -13053,8 +13166,8 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/cardrequest.py": "69eea4c1c67d3fa4d1333f6842ec8362933c1a30a6e9a90e9fcb600a661e34d3",
-            "src/sgs/rules/domain/carduse.py": "3f2fd133a39aedad86149cc92c79495454a4f6fea78389183c12ccf2204daf5d",
+            "src/sgs/rules/domain/cardrequest.py": "e5b0af87115f7e893cb6a1f5801696a4f1683f6dc4db29a508fa07c58a56792f",
+            "src/sgs/rules/domain/carduse.py": "c85d7b420838ed2c3c1695486ac8fecb69e03ed9af695c1070fa6a6468c2c616",
             "src/sgs/rules/standard_military/tricks.py": "cf2e242441f719b79aa2767679610edc05f2d5fa967bf008e3ff7bf4a0f28b2d"
           },
           "test_sources": {}
@@ -13152,7 +13265,7 @@
         "oracle": "Independent test-local derivation from seats, current-turn anchor, trigger-time chain membership, observed damage-window order, damage values and causal fields (source/nature/card/skill/source_effect). It never calls production chain helpers. It covers eligibility changes in the before-window, lethal primary deduction, captured and late-added participants, pre-deduction marks, nonrecursive actual-reduction propagation, unchanged source attribution after nonterminal source death, fixed captured-target resolution after a later mark loss, and normal/prevented non-propagation; counterfactual observations reject each inverted ordering, stale mark, overkill value, lost causal identity, aborted follow-up, early propagation and spurious trigger.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/context.py": "cf3a7e1dd3da15cdb84470d98d4131197d7c2fda458d779be66361063f114a82",
+            "src/sgs/rules/domain/context.py": "8040f4aa5b351752135901d2ab3e7aba4830340106e4fac78096b3d99144e677",
             "src/sgs/rules/domain/damage.py": "365d3b2153b896d9f59d276c427a4b4cf6c7ddda6f599fed0d9fa80ef3b32f9b",
             "src/sgs/rules/standard_military/play.py": "66456d08fab8c75ff284a57fa93f8ec5b51689f639c6d024370ec7b4af025932"
           },
@@ -13546,7 +13659,7 @@
           "production_sources": {
             "src/sgs/engine/runtime.py": "d5ee1b37d0ecedf1430b01f68d9d905713b540f0710f168e3abf251aa9281923",
             "src/sgs/engine/scheduler.py": "a9e4f1c497a1f5b4b7ac81348299218a5e6988a94f6e2d682d5e15b4640c58e3",
-            "src/sgs/rules/sdk/types.py": "136d32b92cbdff4bcb908d10505b52b977080d75582fed98e7bdc75bd5e78584",
+            "src/sgs/rules/sdk/types.py": "3a6ad8ce4911b8b0b1385270e2f6d2225c982bac5f324593f192de33738ff40f",
             "src/sgs/rules/standard_military/loop.py": "3fc80771b9fbf6d3c5279a7a90900b0aca8ee19e3547dc0c4e0766228ffc2fb8"
           },
           "test_sources": {

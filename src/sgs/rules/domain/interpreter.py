@@ -74,7 +74,7 @@ from .actions import (
     SkipCurrentPhase,
     ViewDeckTop,
 )
-from .cardplay import CommitCard, CommittedCard
+from .cardplay import CommitAssistedCard, CommitCard, CommittedCard
 from .carduserequest import (
     CardUseExecution,
     CardUseInvocation,
@@ -108,6 +108,7 @@ _TRUSTED_ACTION_TYPES = frozenset(
         RevealHandCard,
         SkipCurrentPhase,
         ViewDeckTop,
+        CommitAssistedCard,
         CommitCard,
     }
 )
@@ -454,10 +455,13 @@ class RuleInterpreter:
 
     async def _execute_action(self, action: Any, context: Any) -> Any:
         result = await action._execute(context)
-        if isinstance(action, CommitCard) and isinstance(result, CommittedCard):
+        if isinstance(action, (CommitCard, CommitAssistedCard)) and isinstance(
+            result, CommittedCard
+        ):
+            operator = action.player if isinstance(action, CommitCard) else action.provider
             token = context._card_uses_ledger().issue_commit_authorization(
                 result,
-                operator=action.player,
+                operator=operator,
                 action=action,
                 runtime_token=context._engine._effect_origin,
             )

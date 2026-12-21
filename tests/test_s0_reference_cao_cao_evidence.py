@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from generals.cao_cao import JIANXIONG, CaoCao
+from generals.cao_cao import HUJIA, JIANXIONG, CaoCao
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
@@ -730,7 +730,7 @@ def test_obtain_damage_channel_cards_rejects_stale_outside_window_reuse() -> Non
     assert state2.hand(P1) == (slash,)
 
 
-def test_cao_cao_partial_reference_class_compiles_jianxiong_without_claiming_hujia() -> None:
+def test_cao_cao_reference_class_compiles_complete_jianxiong_and_hujia() -> None:
     compiled = CaoCao.compile()
     definition = compiled.definition
     assert (
@@ -740,10 +740,14 @@ def test_cao_cao_partial_reference_class_compiles_jianxiong_without_claiming_huj
         definition.gender,
         definition.max_health,
     ) == ("standard.cao_cao", "曹操", "魏", "male", 4)
-    assert definition.skills == (JIANXIONG,)
-    assert definition.initial_skills == (JIANXIONG,)
-    assert len(compiled.skills) == 1
-    assert compiled.skills[0].display_name == "奸雄"
-    assert compiled.skills[0].tags == frozenset()
-    assert len(compiled.skills[0].triggers) == 1
-    assert compiled.skills[0].triggers[0].timing == "damage.after"
+    assert definition.skills == (JIANXIONG, HUJIA)
+    assert definition.initial_skills == (JIANXIONG, HUJIA)
+    by_id = {skill.id: skill for skill in compiled.skills}
+    assert set(by_id) == {JIANXIONG, HUJIA}
+    assert by_id[JIANXIONG].display_name == "奸雄"
+    assert by_id[JIANXIONG].tags == frozenset()
+    assert len(by_id[JIANXIONG].triggers) == 1
+    assert by_id[JIANXIONG].triggers[0].timing == "damage.after"
+    assert by_id[HUJIA].display_name == "护驾"
+    assert {str(tag) for tag in by_id[HUJIA].tags} == {"lord"}
+    assert len(by_id[HUJIA].response_assists) == 1

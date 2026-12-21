@@ -43,7 +43,8 @@ from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.engine.events import TriggerHandler
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain.cardoptions import select_card_option
-from sgs.rules.domain.cardplay import ViewAsContext
+from sgs.rules.domain.cardplay import CardOperation, ViewAsContext
+from sgs.rules.domain.cardrequest import CardRequest
 from sgs.rules.domain.cards import describe
 from sgs.rules.domain.context_profiles import wrap_runtime_context
 from sgs.rules.domain.damage import typed_window
@@ -71,6 +72,8 @@ from .types import (
     OncePerTurn,
     RecoveryRuleProvider,
     RecoveryRuleSpec,
+    ResponseAssistProvider,
+    ResponseAssistSpec,
     ResponseRuleProvider,
     ResponseRuleSpec,
     SelectedCards,
@@ -106,6 +109,8 @@ class _Capability:
     activation: TriggerActivation = TriggerActivation.OPTIONAL
     layer: int = 0
     response_op: ResponseRuleOp | None = None
+    response_names: frozenset[str] = frozenset()
+    response_operations: frozenset[CardOperation] = frozenset()
     target_op: TargetRuleOp | None = None
     recovery_bonus: int = 0
     reason: str = ""
@@ -390,6 +395,64 @@ def response_rule(
     return decorate
 
 
+def _response_assist_capability(
+    stable_id: SkillId | None,
+    name: str,
+    *,
+    names: Iterable[str],
+    operations: Iterable[Any],
+    reason: str,
+) -> _Capability:
+    selected_names = frozenset(names)
+    if not selected_names or any(
+        not isinstance(card_name, str) or not card_name.strip() for card_name in selected_names
+    ):
+        msg = f"response assistance {name}: names must be one or more non-empty card names"
+        raise ContentError(msg)
+    selected_operations = frozenset(operations)
+    if not selected_operations or any(
+        not isinstance(operation, CardOperation) for operation in selected_operations
+    ):
+        msg = f"response assistance {name}: operations must be one or more CardOperation values"
+        raise ContentError(msg)
+    if not isinstance(reason, str):
+        msg = f"response assistance {name}: reason must be a string"
+        raise ContentError(msg)
+    return _Capability(
+        "response_assist",
+        stable_id,
+        name,
+        response_names=selected_names,
+        response_operations=selected_operations,
+        reason=reason,
+    )
+
+
+def response_assist(
+    skill_id: str | SkillId,
+    display_name: str,
+    *,
+    names: Iterable[str],
+    operations: Iterable[Any],
+    reason: str = "",
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """Declare an optional skill that lets another player supply a response."""
+
+    stable_id, name = _skill_identity(skill_id, display_name)
+    capability = _response_assist_capability(
+        stable_id,
+        name,
+        names=names,
+        operations=operations,
+        reason=reason,
+    )
+
+    def decorate(method: Callable[..., Any]) -> Callable[..., Any]:
+        return _tag(method, capability)
+
+    return decorate
+
+
 def _target_rule_capability(
     stable_id: SkillId | None,
     name: str,
@@ -643,6 +706,26 @@ class Skill:
             layer=layer,
             priority=priority,
             effect=effect,
+            reason=reason,
+        )
+
+        def decorate(raw: Callable[..., Any]) -> Callable[..., Any]:
+            return self._attach(raw, capability)
+
+        return decorate
+
+    def response_assist(
+        self,
+        *,
+        names: Iterable[str],
+        operations: Iterable[Any],
+        reason: str = "",
+    ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        capability = _response_assist_capability(
+            None,
+            self._display_name,
+            names=names,
+            operations=operations,
             reason=reason,
         )
 
@@ -944,6 +1027,28 @@ def _response_rule_provider(raw: Callable[..., Any], skill: SkillId) -> Response
     return provider
 
 
+def _response_assist_provider(raw: Callable[..., Any], skill: SkillId) -> ResponseAssistProvider:
+    def provider(
+        state: Any,
+        owner: PlayerId,
+        instance: int,
+        provider_player: PlayerId,
+        request: CardRequest,
+    ) -> bool:
+        owner_binding = ReadOnlySkillContext(state, owner=owner, skill=skill, instance=instance)
+        if not owner_binding.open:
+            return False
+        return bool(
+            raw(
+                BoundPlayer(PlayerRef(owner), owner_binding),
+                BoundPlayer(PlayerRef(provider_player), owner_binding),
+                request,
+            )
+        )
+
+    return provider
+
+
 def _target_rule_provider(raw: Callable[..., Any], skill: SkillId) -> TargetRuleProvider:
     def provider(state: Any, player: PlayerId, instance: int, query: TargetQuery) -> bool:
         binding = ReadOnlySkillContext(state, owner=player, skill=skill, instance=instance)
@@ -1237,6 +1342,30 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
                     op=capability.response_op,
                     reason=capability.reason,
                     when=_response_rule_provider(raw, skill_id),
+                )
+            )
+        elif part == "response_assist":
+            if inspect.iscoroutinefunction(raw):
+                raise fail("a response-assistance predicate must be synchronous")
+            _bound_self(raw, fail)
+            parameters = list(inspect.signature(raw).parameters.values())
+            if len(parameters) != 3:
+                raise fail(
+                    "a response-assistance predicate must accept "
+                    "(self: BoundPlayer, helper: BoundPlayer, request: CardRequest)"
+                )
+            if parameters[1].annotation not in {"BoundPlayer", BoundPlayer}:
+                raise fail("a response-assistance helper must annotate helper: BoundPlayer")
+            if parameters[2].annotation not in {"CardRequest", CardRequest}:
+                raise fail("a response-assistance predicate must annotate request: CardRequest")
+            if not capability.response_names or not capability.response_operations:
+                raise fail("a response-assistance declaration needs names and operations")
+            capabilities.append(
+                ResponseAssistSpec(
+                    names=capability.response_names,
+                    operations=capability.response_operations,
+                    reason=capability.reason,
+                    when=_response_assist_provider(raw, skill_id),
                 )
             )
         elif part == "target_rule":

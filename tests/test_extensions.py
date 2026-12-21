@@ -39,6 +39,7 @@ def test_builtin_fixture_is_an_immutable_pinned_bundle() -> None:
     assert pin.lock in first.version
     assert {skill.id for skill in first.skills} == {
         SkillId("standard.jianxiong"),
+        SkillId("standard.hujia"),
         SkillId("standard.wusheng"),
         SkillId("standard.paoxiao"),
         SkillId("standard.kurou"),
@@ -102,7 +103,7 @@ def test_builtin_fixture_is_an_immutable_pinned_bundle() -> None:
         "大乔",
     }
     assert first.general("关羽").max_health == 4
-    assert first.general("曹操").skills == ("standard.jianxiong",)
+    assert first.general("曹操").skills == ("standard.jianxiong", "standard.hujia")
     with pytest.raises(ContentError):
         first.general("刘备")
     book = make_rulebook(first)

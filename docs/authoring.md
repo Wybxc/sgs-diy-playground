@@ -24,7 +24,7 @@
 
 若条款允许在判定结果确定前替换判定牌，可声明 `@skill.trigger(JUDGMENT_BEFORE_RESULT.where(...))`；处理器收到只读 `JudgmentProposal`，其中 `card/name/suit/rank` 是当前判定牌。确认发动并完成自己的合法性筛选后调用 `await self.replace_judgment_card(card, expected_card=event.card, message=...)`：该受信领域动作只在仍打开的窗口内有效，会把替换牌送入处理区、原判定牌送入弃牌堆并更新后续监听者和最终 `JUDGMENT_RESULT` 所见的牌面。它不替代技能自身的同名、颜色或手牌范围限制；标准/標司马懿〖鬼才〗是公开示例。
 
-若条款是在受到伤害后取得“此伤害管道的牌对应实体牌”，可在 `DAMAGE_AFTER` 处理器中用只读 `self.damage_channel_cards(event)` 检查当前管道牌，并用 `await self.obtain_damage_channel_cards(event, message=...)` 请求取得全部尚在处理区或判定区的实体牌。受信动作只在当前活体 `damage.after` 事实与受伤害者匹配时有效，多材料转化会一次取齐全部材料，已被移走的牌不会被重复取得；共享用牌收尾随后只弃置仍在处理区的剩余材料。标准/標曹操〖奸雄〗是公开示例，其护驾尚未实现。
+若条款是在受到伤害后取得“此伤害管道的牌对应实体牌”，可在 `DAMAGE_AFTER` 处理器中用只读 `self.damage_channel_cards(event)` 检查当前管道牌，并用 `await self.obtain_damage_channel_cards(event, message=...)` 请求取得全部尚在处理区或判定区的实体牌。受信动作只在当前活体 `damage.after` 事实与受伤害者匹配时有效，多材料转化会一次取齐全部材料，已被移走的牌不会被重复取得；共享用牌收尾随后只弃置仍在处理区的剩余材料。标准/標曹操〖奸雄〗与完整曹操定义是公开示例。
 
 `ModifierSpec` 既可由静态 `@modifier` 在编译时冻结，也可在已提交技能中通过 `await self.apply_rule_effect(modifier, until=RuleEffectUntil(...))` 应用为有独立身份和撤销时机的临时规则效果。例如摸牌阶段可选 +1 应改变额定摸牌数而不是绕过修正直接多摸牌，使“改为 0”与加法修正继续按统一查询合成。
 
@@ -35,6 +35,8 @@
 正式提交的逻辑牌在打开 `CardUse` 结算帧后、进入目标与效果结算前，发布一次类型化只读 `CARD_USE_OPENED`（`CardUseOpened`）；它记录实际使用者、牌名、`USE`/`PLAY` 操作、材料、目标、来源技能/实例及生成来源，覆盖普通、生成和嵌套无懈使用。作者据此筛选动作，例如〖集智〗只接受拥有者的 `USE` 与指定非延时锦囊牌名。距离类锦囊可使用 `RuleQuery.trick_distance_limit(player, name)` 读取当前拥有者的组合距离限制（`None` 表示本牌无距离限制）；对应 owner-scoped 数值键为 `TRICK_DISTANCE_LIMIT_KEY`，`SET 0` 表示取消限制，已在提案与提交复验共用，标准/標〖奇才〗是公开示例。
 
 `@view_as` 保持同步只读提供者 `(self: BoundPlayer, use)`，运行时按实际授予自动附加来源技能和实例。普通出牌阶段的主动提案仍限于当前角色的出牌阶段；被其他牌或效果要求正式使用/打出时，消费方提供类型化 `ViewAsContext`，作者可从 `self.view_as_context` 只读取得其操作、目的、强制性与因果身份。没有上下文的一次性只读查询保留旧语义；提供者不能凭上下文直接提交牌，转换仍由共享 `CardRequest` / `UseCardRequest` / `CommitCard` 在实际提交点复验。
+
+若条款允许技能拥有者在本方需要某类响应牌时，令其他公开符合条件的角色选择是否提供该牌，可声明 `@skill.response_assist(names=..., operations=..., reason=...)` 并附同步纯谓词 `(self: BoundPlayer, helper: BoundPlayer, request: CardRequest) -> bool`。共享 `CardRequest` 路径按行动座序依次询问合格角色；helper 的实体牌或依法转化牌经受信提交进入处理区，材料与转化归因留在 helper，逻辑使用/打出归技能拥有者；全部拒绝不伪造牌，拥有者仍可使用自己的剩余响应牌，响应协助请求本身也不会递归提供协助。`BoundPlayer.faction` 等公开元数据可用于纯筛选；作者不直接调用受信提交动作。标准/標曹操〖护驾〗是公开示例。
 
 若条款要求技能令某名角色使用一张“无对应实体牌”的逻辑牌（例如由 A 对 B 使用无实体牌【决斗】），在已提交的技能 handler 中调用 `await self.request_generated_card_use(actor, card_name, targets=(...), reason=...)`。它经统一 `UseCardRequest`、解释器和已注册的牌规则验证并结算，记录真实使用者、目标与 `generated_by` 来源，不伪造实体提交、不消耗同名实体牌；只有已声明支持该类生成结算的牌规则才可接受，基础上下文不能自行伪造该权限。材料牌、颜色和目标的完整规则仍由相应牌条款负责。
 

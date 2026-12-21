@@ -34,7 +34,14 @@ from sgs.contracts.ids import (
 from sgs.effects import StopExecution
 from sgs.engine.state import ZoneKind, ZoneRef
 
-from .cardplay import CardOperation, CommitCard, CommittedCard, LogicalCard, ViewAsContext
+from .cardplay import (
+    CardOperation,
+    CommitAssistedCard,
+    CommitCard,
+    CommittedCard,
+    LogicalCard,
+    ViewAsContext,
+)
 from .errors import RuleViolation
 
 if TYPE_CHECKING:
@@ -86,6 +93,7 @@ class CardUseOpened:
     source_instance: int | None = None
     source_equipment: CardId | None = None
     generated_by: str | None = None
+    provided_by: PlayerId | None = None
 
     @classmethod
     def from_use(cls, use: CardUse) -> CardUseOpened:
@@ -104,6 +112,7 @@ class CardUseOpened:
             source_instance=logical.source_instance,
             source_equipment=logical.source_equipment,
             generated_by=logical.generated_by,
+            provided_by=logical.provided_by,
         )
 
     def to_payload(self) -> dict[str, object]:
@@ -120,6 +129,8 @@ class CardUseOpened:
         }
         if self.source_equipment is not None:
             payload["source_equipment"] = int(self.source_equipment)
+        if self.provided_by is not None:
+            payload["provided_by"] = int(self.provided_by)
         return payload
 
     @classmethod
@@ -196,6 +207,12 @@ class CardUseOpened:
         ):
             msg = "generated card_use.opened cannot carry materials or skill attribution"
             raise RuleViolation(msg)
+        raw_provider = payload.get("provided_by")
+        if raw_provider is not None and (
+            isinstance(raw_provider, bool) or not isinstance(raw_provider, int) or raw_provider <= 0
+        ):
+            msg = f"card_use.opened has invalid 'provided_by': {raw_provider!r}"
+            raise RuleViolation(msg)
         return cls(
             card_use=CardUseId(positive_int("card_use")),
             user=PlayerId(positive_int("user")),
@@ -207,6 +224,7 @@ class CardUseOpened:
             source_instance=raw_instance,
             source_equipment=None if raw_equipment is None else CardId(raw_equipment),
             generated_by=raw_generated,
+            provided_by=None if raw_provider is None else PlayerId(raw_provider),
         )
 
 
@@ -249,6 +267,7 @@ class CommitAuthorization:
 
     event_id: EventId
     operator: PlayerId
+    user: PlayerId
     committed: CommittedCard
     runtime_token: object = field(repr=False, compare=False)
 
@@ -325,16 +344,21 @@ class CardUseLedger:
         committed: CommittedCard,
         *,
         operator: PlayerId,
-        action: CommitCard,
+        action: CommitCard | CommitAssistedCard,
         runtime_token: object,
     ) -> object:
         """Bind one interpreter-executed CommitCard result to this game session."""
 
         self._require_ledger_owner(runtime_token)
-        if not isinstance(committed, CommittedCard) or not isinstance(action, CommitCard):
+        if not isinstance(committed, CommittedCard) or not isinstance(
+            action, (CommitCard, CommitAssistedCard)
+        ):
             msg = "commit authorization needs a CommitCard action and CommittedCard result"
             raise TypeError(msg)
-        if action.player != operator:
+        direct = isinstance(action, CommitCard)
+        user = action.player if direct else action.user
+        action_operator = action.player if direct else action.provider
+        if action_operator != operator:
             msg = "commit operator must match the CommitCard actor"
             raise RuleViolation(msg)
         if committed.event_id in self._commit_event_tokens:
@@ -356,22 +380,28 @@ class CardUseLedger:
             logical.materials,
             logical.source_skill,
             logical.source_instance,
+            logical.source_equipment,
+            logical.provided_by,
         ) != (
             action.name,
             action.operation,
             action.materials,
             action.source_skill,
             action.source_instance,
+            action.source_equipment,
+            None if direct else action.provider,
         ):
             msg = "committed card logical identity does not match the CommitCard action"
             raise RuleViolation(msg)
-        if committed.commit_hook_applied != (action.on_commit is not None):
+        hook_applied = action.on_commit is not None if direct else False
+        if committed.commit_hook_applied != hook_applied:
             msg = "committed card hook state does not match the CommitCard action"
             raise RuleViolation(msg)
         token = object()
         authorization = CommitAuthorization(
             committed.event_id,
             operator,
+            user,
             committed,
             runtime_token,
         )
@@ -390,10 +420,10 @@ class CardUseLedger:
 
         self._require_ledger_owner(runtime_token)
         authorization = self._authorized_commit(committed)
-        if authorization.operator != user:
+        if authorization.user != user:
             msg = (
                 f"committed card event {committed.event_id!r} belongs to player "
-                f"{authorization.operator}, not {user}"
+                f"{authorization.user}, not {user}"
             )
             raise RuleViolation(msg)
         if committed.event_id in self._committed_uses:
@@ -576,10 +606,10 @@ class CardUseLedger:
             msg = f"committed card event {committed.event_id!r} already has a CardUse"
             raise RuleViolation(msg)
         authorization = self._authorized_commit(committed)
-        if authorization.operator != use.user:
+        if authorization.user != use.user:
             msg = (
                 f"committed card event {committed.event_id!r} belongs to player "
-                f"{authorization.operator}, not {use.user}"
+                f"{authorization.user}, not {use.user}"
             )
             raise RuleViolation(msg)
         if use.logical != committed.logical:

@@ -2267,6 +2267,52 @@
         "If the draw and discard piles together contain fewer than two cards when 遗计 accepts, the game enters its draw terminal before cards move, the distribution choice is absent, and no card or attribution is fabricated."
       ]
     },
+    "interp.hujia-assisted-response": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 魏勢力武將【曹操】——魏武帝 體力上限 4（標）護駕",
+          "claim": "In the selected standard/標 Cao Cao entry, 护驾 is a lord skill: when the owner needs to use or play an Evade, not because of responding to 护驾, the owner may let other Wei characters choose whether to play an Evade."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 護駕◆ 特殊使用與打出流程；sn=117 使用、打出、實體牌與轉化；sn=112 同時機多角色順序；sn=118 O 即時終局",
+          "claim": "The source ruling starts a virtual Evade use/play, lets eligible other Wei characters respond in sequence, and transfers the chosen physical card as the material of Cao Cao's Evade without a second use or a separate movement window. If no character plays one, Cao Cao is treated as not having used or played that Evade. Multi-character decisions follow the living turn-anchored seat order, and terminal closure prevents later helpers or card movement."
+        }
+      ],
+      "exceptions": [
+        "Only standard/標 曹操 护驾 and its teammate response clause are covered. Other labeled modes and the separate 界限突破/3V3/1V1 variants are excluded rather than merged.",
+        "A helper must be another living Wei character, must hold or legally convert a card accepted by the request (Evade), and is asked only after the owner invokes 护驾. A helper request cannot recursively invoke response assistance; a non-Wei holder, revoked grant, wrong card name, dead participant or terminal-closed settlement provides no substitute use.",
+        "The helper's physical/conversion skill and materials remain attributed to that helper, while the resulting logical Evade use/play belongs to Cao Cao. Accepting 护驾 with no provider records the completed assistance attempt without fabricating a card use or evasion; the owner may still answer with their own available response offer."
+      ],
+      "cross_checks": [
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 護駕◆ 你在需要使用【閃】時／你在需要打出【閃】時",
+          "result": "corroborates",
+          "detail": "The worked ruling confirms that the helper's played card becomes the material of the owner's virtual Evade use/play, that the first accepted helper ends the response sequence, and that no accepted helper means the owner has not used or played an Evade."
+        },
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 使用與打出／實體牌；sn=112 同時機多角色順序；sn=118 O 死亡與終局",
+          "result": "clarifies",
+          "detail": "The general use/play, conversion and material rules explain why a helper's converted card retains helper attribution while the use/play belongs to Cao Cao; the simultaneous-decision and terminal clauses fix the living turn-anchored helper order and closed-settlement boundary."
+        }
+      ],
+      "conformance_checks": [
+        "Real production BasicCardRules requests and direct typed CardRequest USE/PLAY paths exercise physical and converted providers, own-card fallback, helper order and decline continuation, non-Wei exclusion, revoked grant, failed assistance without a fake Evade, recursive-assistance suppression, commit-time provider/ownership revalidation and one-shot session authorization. HujiaObservation is derived from the selected clauses and rejects counterfactual mutations; public option views expose no hidden material or helper identity."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "When another Wei character holds a legal Evade, accepting 护驾 asks that helper and moves the helper's physical or converted card through processing as an Evade whose logical user is Cao Cao; if Cao Cao also held a physical Evade, it remains in hand.",
+        "If the first eligible Wei helper declines, the next eligible living Wei helper in turn-anchored order is asked; a non-Wei helper and a revoked 护驾 grant never receive an assistance choice.",
+        "If a Wei helper exists but no eligible helper can offer an Evade, the completed 护驾 attempt produces no card commitment or CardUse; Cao Cao then falls back to an available own Evade or takes the pending Slash damage. A helper already responding to 护驾 is not offered another response-assistance activation."
+      ]
+    },
     "interp.jianxiong-damage-channel": {
       "status": "confirmed",
       "basis": [
@@ -2718,6 +2764,89 @@
     }
   },
   "obligations": {
+    "general:std-general-01": {
+      "interpretation_refs": ["interp.reference-metadata"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【曹操】——魏武帝 體力上限 4（標）KayaK WEI 001 奸雄、護駕",
+        "conditions": [
+          "The selected standard/標 Cao Cao general is named 曹操, belongs to the Wei faction (魏), is male, has maximum health 4, and declares both 奸雄 and 护驾.",
+          "The compiled general identity is standard.cao_cao; its immutable ordered skills are standard.jianxiong and standard.hujia, both initially owned. 护驾 is tagged as a lord skill and 奸雄 has no lord/locked/awakening/limited tag, so ordinary non-lord seats lose only the printed lord skill during real identity setup.",
+          "The 界限突破/3V3/1V1/國-標 variants, including the different 奸雄 draw option, are separate printed entries and are not merged."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The complete compiled class is assembled from CaoCao.compile and checked against the selected sn=124 standard/標 entry; 护驾's response behavior is independently evidenced by skill:std-general-01:护驾."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.cao_cao:CaoCao",
+          "generals.cao_cao:CaoCao.compile",
+          "generals.cao_cao:JIANXIONG",
+          "generals.cao_cao:HUJIA",
+          "sgs.rules.sdk.general:General.compile"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_cao_cao_definition_and_real_identity_initialization_match_source",
+        "tests/test_s0_reference_cao_cao_evidence.py::test_cao_cao_reference_class_compiles_complete_jianxiong_and_hujia",
+        "tests/test_general_classes.py::test_builtin_generals_are_one_class_each_outside_the_simulator_package"
+      ],
+      "oracle": "A test-local definition oracle derives Cao Cao's name, Wei faction, male metadata, maximum health 4, ordered skills 奸雄/护驾, initial grants and lord classification from sn=124; it compiles the real General class, checks the production bundle membership, and exercises real eight-seat identity initialization to confirm only the lord keeps the printed lord skill. Counterfactual metadata, skill order and grant mutations are rejected."
+    },
+    "skill:std-general-01:护驾": {
+      "interpretation_refs": ["interp.hujia-assisted-response"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【曹操】——魏武帝 體力上限 4（標）護駕；sn=124 護駕◆ 特殊使用/打出流程；sn=117 使用與打出、實體牌/轉化；sn=112 同時機順序；sn=118 O 終局",
+        "conditions": [
+          "When the standard/標 Cao Cao lord holds a live 护驾 grant and needs to USE or PLAY an Evade, not because of responding to 护驾, 护驾 offers an optional activation; observing the option changes no state and exposes no hidden helper hand.",
+          "Accepting records one committed 护驾 invocation on that concrete grant and asks other living Wei characters in living turn-anchored seat order. Each eligible helper may offer one matching physical or legally converted Evade; declining continues to the next eligible helper, and the first accepted helper ends the sequence.",
+          "The accepted helper's materials move from that helper into processing and settle to discard, while the resulting logical Evade use/play attribution belongs to Cao Cao. The helper's conversion skill/instance, if any, stays attributed to that helper; wrong-owner, foreign, moved-material, revoked-grant, wrong-name or stale/terminal commits fail before movement.",
+          "When no helper provides an Evade, no card commitment or Evade use/play is fabricated; the 护驾 invocation may complete as an unsuccessful assistance attempt and the owner may still choose their own remaining response offer. An assistance response is never recursively eligible to invoke response assistance."
+        ],
+        "exceptions": [
+          "Only the selected standard/標 曹操 护驾 clause is covered. Other printed modes and the separate 界限突破/3V3/1V1/國-標 entries are excluded rather than merged.",
+          "A helper must be a different living Wei character and the owner must have an active exact 护驾 grant. A non-Wei role, dead participant, revoked grant, wrong request name/operation, moved material or closed settlement creates no valid assistance.",
+          "The optional 护驾 choice is offered based on public eligibility (an other living Wei role), not on whether any helper holds Evade; hidden helper offers are only shown to that helper when asked."
+        ],
+        "notes": [
+          "Production integrates the source-agnostic response-assistance capability into RuleContext.request_card, records the concrete Hujia invocation through the unified interpreter, and commits helper materials through trusted CommitAssistedCard with separate CardUse user and provider attribution. This keeps BasicCardRules, response requests and terminal authorization on one shared settlement path."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.cao_cao:CaoCao.hujia",
+          "generals.cao_cao:HUJIA",
+          "sgs.rules.sdk.general:_response_assist_provider",
+          "sgs.rules.sdk.types:ResponseAssistSpec",
+          "sgs.rules.domain.cardplay:CommitAssistedCard",
+          "sgs.rules.domain.cardrequest:request_card",
+          "sgs.rules.domain.cardrequest:_assistance_plans",
+          "sgs.rules.domain.cardrequest:_request_assisted_card",
+          "sgs.rules.domain.carduse:CommitAuthorization",
+          "sgs.rules.domain.interpreter:RuleInterpreter",
+          "sgs.rules.standard_military.basic:BasicCardRules",
+          "sgs.rules.standard_military.play:ClosedPlayRules._request_evade"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_production_scenarios_match_independent_source_oracle",
+        "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_supports_formal_use_and_never_recurses_into_helper_assistance",
+        "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_ignores_wrong_name_operation_and_missing_helpers",
+        "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_assisted_commit_revalidates_scope_provider_ownership_and_reuse",
+        "tests/test_s0_reference_cao_cao_hujia_evidence.py::test_hujia_public_option_exposes_no_hidden_material_or_helper_identity"
+      ],
+      "oracle": "A test-local HujiaObservation oracle derives decisions, option action kinds, invocation statuses, physical/converted material ownership, logical Evade user, discard/processing zones, damage and no-fabrication outcomes from sn=124/sn=117/sn=112/sn=118. Real production BasicCardRules and direct CardRequest USE/PLAY paths cover physical and converted helpers, helper ordering, decline continuation, fallback to own Evade, failure without a provider, non-Wei/revoked exclusions, recursive suppression and one-shot authorization; counterfactual mutations reject every observed field."
+    },
     "skill:std-general-01:奸雄": {
       "interpretation_refs": ["interp.jianxiong-damage-channel"],
       "baseline": {
@@ -2729,7 +2858,7 @@
           "Declining records declined without moving a card; the source card continues ordinary discard or settlement. A missing or revoked grant, another damaged role, cardless or material-less generated damage, an already-removed channel card, a dead owner and a terminal-closed settlement create no obtainable acquisition decision; each acceptance revalidates the live damage.after fact and remaining cards so stale, foreign or repeated use cannot move a card twice."
         ],
         "exceptions": [
-          "Only standard/標 曹操 奸雄 is covered. The 界限突破/3V3 draw-one-or-obtain version and 1V1/國-標 variants are excluded. Standard/標 护驾 and the complete Cao Cao general definition remain separate blocked obligations.",
+          "Only standard/標 曹操 奸雄 is covered. The 界限突破/3V3 draw-one-or-obtain version and 1V1/國-標 variants are excluded. Standard/標 护驾 and the complete Cao Cao general definition are separately covered obligations and their behavior is not merged into this clause.",
           "A damage event offers one opportunity regardless of its final amount; damage with no physical channel card cannot fabricate a card, and an owner whose grant was revoked or who died before the after-damage window has no opportunity.",
           "Normal card-use settlement may only discard committed materials still in processing after nested effects; an acquired channel card remains in the damaged owner's hand and is never pulled back or duplicated."
         ],
@@ -2760,7 +2889,7 @@
         "tests/test_s0_reference_cao_cao_evidence.py::test_jianxiong_production_scenarios_match_source_oracle",
         "tests/test_s0_reference_cao_cao_evidence.py::test_jianxiong_oracle_rejects_counterfactual_mutations",
         "tests/test_s0_reference_cao_cao_evidence.py::test_obtain_damage_channel_cards_rejects_stale_outside_window_reuse",
-        "tests/test_s0_reference_cao_cao_evidence.py::test_cao_cao_partial_reference_class_compiles_jianxiong_without_claiming_hujia"
+        "tests/test_s0_reference_cao_cao_evidence.py::test_cao_cao_reference_class_compiles_complete_jianxiong_and_hujia"
       ],
       "oracle": "A test-local JianxiongObservation oracle derives expected decision contexts and labels, invocation occurrence lifecycle, acquired physical card names, channel-zone destinations, completion of remaining targets, health/alive facts and invariant closure from the selected source clauses and scenario inputs. Real production paths cover every accepted, declined, negative and boundary scenario; counterfactual mutations reject every field, and focused stale/foreign action checks reject out-of-window or repeated acquisition."
     },

@@ -223,8 +223,13 @@ class UseCardRequest:
             if tuple(move.card for move in self.committed.moves) != logical.materials:
                 msg = "card-use commitment moves do not match its logical materials"
                 raise ValueError(msg)
-            if any(move.from_zone.owner != self.user for move in self.committed.moves):
-                msg = "card-use user must own every committed material"
+            material_owner = self.user if logical.provided_by is None else logical.provided_by
+            if any(move.from_zone.owner != material_owner for move in self.committed.moves):
+                msg = (
+                    "card-use user must own every committed material"
+                    if logical.provided_by is None
+                    else "card-use committed materials must come from their declared provider"
+                )
                 raise ValueError(msg)
 
     @property

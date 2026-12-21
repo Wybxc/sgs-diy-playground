@@ -56,7 +56,7 @@ class Example(General):
 
 | 类／模块 | 真实武将技能 | 夹具内已实现 | 明确未实现或边界 |
 | --- | --- | --- | --- |
-| `CaoCao`／`cao_cao.py` | 曹操「奸雄」（部分参考类；标准/標护驾尚未实现） | `@trigger(DAMAGE_AFTER.where(...))` 在活体伤害后可选取得此伤害管道牌对应的全部实体牌：经只读 `damage_channel_cards` 取得当前处理区多材料或判定区具体牌，再以受信 `obtain_damage_channel_cards` 复验当前伤害事实与实时牌区并移入手中；共享用牌收尾只弃置仍在处理区的剩余材料 | 标准/標〖奸雄〗已就绪；标准/標〖护驾〗主公技与完整曹操定义尚未实现，界限突破的摸牌分支不合并 |
+| `CaoCao`／`cao_cao.py` | 曹操「奸雄」「护驾」（完整参考类） | 「奸雄」以 `@trigger(DAMAGE_AFTER.where(...))` 在活体伤害后可选取得此伤害管道牌对应的全部实体牌：经只读 `damage_channel_cards` 取得当前处理区多材料或判定区具体牌，再以受信 `obtain_damage_channel_cards` 复验当前伤害事实与实时牌区并移入手中，共享用牌收尾只弃置仍在处理区的剩余材料；「护驾」以 `@response_assist` 在需要 `USE`/`PLAY` 【闪】时令其他魏势力角色按行动座序决定是否提供实体或依法转化【闪】，材料与转化仍归提供者、逻辑使用/打出归曹操，拒绝继续下一名、不递归协助，无提供者不伪造牌并可回退自有【闪】 | 标准/標〖奸雄〗、〖护驾〗与完整曹操定义均已有 `ready_for_freeze` 证据；界限突破的摸牌分支与护驾其他版本不合并，仍非正式覆盖 |
 | `GuanYu`／`guan_yu.py` | 关羽「武圣」 | `@view_as` 同步 `(self: BoundPlayer, use)`：普通主动提案限于出牌阶段，把手牌或装备区红色非【杀】实体牌视为【杀】使用；正式响应或其他牌强制的回合外使用结合 `view_as_context` 处理，运行时附加来源技能与授予实例 | 官方完整牌名/版本范围；仅只读 provider，不自行行动 |
 | `ZhangFei`／`zhang_fei.py` | 张飞「咆哮」 | `SkillTag.LOCKED` 静态 `@modifier` 返回冻结 `ModifierSpec`，令拥有者使用【杀】无次数限制，不改变【酒】或其他牌的限制 | 其他版本与未来非锁定技失效交互 |
 | `SunQuan`／`sun_quan.py` | 孙权「制衡」「救援」 | 「制衡」为 `@active`：出牌阶段限一次（`OncePerPhase()`，按具体阶段实例），提交前从手牌/装备区选至少一张，接受后扣次数并记 `committed`，handler 以 `discard_selected` 弃置、摸等量并自动归因；「救援」以 `@recovery_rule` 对另一吴势力角色用【桃】救援主公的回复量 +1，真实身份初始化仅主公保留该印制主公技 | 其他版本与正式覆盖 |

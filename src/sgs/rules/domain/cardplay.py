@@ -15,7 +15,7 @@ never trusted without revalidating the material zones and declared attribution.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
@@ -205,6 +205,7 @@ class LogicalCard:
     generated_by: str | None = None
     effective_face: CardFace | None = None
     source_equipment: CardId | None = None
+    provided_by: PlayerId | None = None
 
     def __post_init__(self) -> None:
         if self.effective_face is not None and self.effective_face.name != self.name:
@@ -222,6 +223,15 @@ class LogicalCard:
                 or self.generated_by is not None
             ):
                 raise ValueError("logical card cannot combine equipment and other virtual sources")
+        if self.provided_by is not None:
+            if (
+                isinstance(self.provided_by, bool)
+                or not isinstance(self.provided_by, int)
+                or self.provided_by <= 0
+            ):
+                raise ValueError("logical card provided_by must be a positive player id")
+            if not self.materials:
+                raise ValueError("a provided response card needs physical materials")
 
     @property
     def virtual(self) -> bool:
@@ -568,9 +578,211 @@ class CommitCard(Action["CommittedCard"]):
         )
 
 
+@dataclass(frozen=True, slots=True)
+class CommitAssistedCard(Action["CommittedCard"]):
+    """Commit one response card physically provided by another player.
+
+    The action is valid only inside the owner's active committed
+    ``assist_skill``/``assist_instance`` invocation whose declared
+    response-assistance predicate accepts ``provider`` for ``request``. The
+    provider's hand/equipment ownership, conversion grant or equipped source,
+    and exact live offer are revalidated through :class:`CommitCard`; the
+    resulting logical-card user is ``user`` while every material move and
+    state change remains attributed to ``provider``.
+    """
+
+    user: PlayerId
+    provider: PlayerId
+    assist_skill: SkillId
+    assist_instance: int
+    assist_spec_index: int
+    request: Any
+    name: str
+    materials: tuple[CardId, ...]
+    operation: CardOperation
+    source_skill: SkillId | None = None
+    source_instance: int | None = None
+    source_equipment: CardId | None = None
+    reason: str = "另一名角色提供响应牌"
+    _view_as_context: ViewAsContext | None = field(default=None, compare=False, repr=False)
+
+    def __post_init__(self) -> None:
+        from .cardrequest import CardRequest
+
+        if not isinstance(self.request, CardRequest):
+            raise ValueError("CommitAssistedCard needs its originating CardRequest")
+        for label, value in (
+            ("user", self.user),
+            ("provider", self.provider),
+            ("assist_instance", self.assist_instance),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                raise ValueError(f"CommitAssistedCard {label} must be a positive integer")
+        if self.user == self.provider:
+            raise ValueError("response assistance must come from another player")
+        if self.request.player != self.user:
+            raise ValueError("response assistance request must belong to the card user")
+        if (
+            isinstance(self.assist_spec_index, bool)
+            or not isinstance(self.assist_spec_index, int)
+            or self.assist_spec_index < 0
+        ):
+            raise ValueError("CommitAssistedCard assist_spec_index must be non-negative")
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValueError("CommitAssistedCard needs a non-empty logical card name")
+        if self.name not in self.request.names:
+            raise ValueError("provided card is not one of the requested response names")
+        if (
+            not isinstance(self.operation, CardOperation)
+            or self.operation is not self.request.operation
+        ):
+            raise ValueError("provided response card must use the requested operation")
+        if not isinstance(self.materials, tuple) or not self.materials:
+            raise ValueError("provided response card needs physical materials")
+        if len(set(self.materials)) != len(self.materials):
+            raise ValueError("provided response card cannot consume a material twice")
+        if (self.source_skill is None) != (self.source_instance is None):
+            raise ValueError("provided converted card needs both source_skill and source_instance")
+        if not isinstance(self.assist_skill, str) or not self.assist_skill.strip():
+            raise ValueError("CommitAssistedCard needs a non-empty assist_skill")
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("CommitAssistedCard needs a non-empty reason")
+        if self._view_as_context is not None and (
+            not isinstance(self._view_as_context, ViewAsContext)
+            or self._view_as_context.operation is not self.operation
+        ):
+            raise ValueError("assisted commit view-as context must match its operation")
+
+    def _validated_logical(self, ctx: RuleContext) -> LogicalCard:
+        state = ctx._engine.state
+        scope = ctx._engine.current_invocation
+        if scope is None or (
+            scope.owner,
+            scope.skill,
+            scope.instance,
+        ) != (self.user, self.assist_skill, self.assist_instance):
+            msg = "assisted response commit requires the owner's active assistance invocation"
+            raise RuleViolation(msg)
+        user = state.players.get(self.user)
+        provider = state.players.get(self.provider)
+        if user is None or not user.alive:
+            msg = "assisted response user is no longer living"
+            raise RuleViolation(msg)
+        if provider is None or not provider.alive:
+            msg = "assisted response provider is no longer living"
+            raise RuleViolation(msg)
+        triggers = ctx._engine.triggers
+        lookup = getattr(triggers, "definition", None)
+        if not callable(lookup):
+            msg = "selected rule source cannot validate response assistance"
+            raise RuleViolation(msg)
+        try:
+            definition = lookup(self.assist_skill)
+            grant = state.grant_of(self.user, self.assist_instance)
+            specs = definition.response_assists
+            spec = specs[self.assist_spec_index]
+        except (AttributeError, IndexError, TypeError, ValueError) as error:
+            msg = "response-assistance capability is not registered for this grant"
+            raise RuleViolation(msg) from error
+        if grant is None or grant.skill != self.assist_skill:
+            msg = "response-assistance grant is no longer active"
+            raise RuleViolation(msg)
+        allowed_names = frozenset(spec.names & self.request.names)
+        if self.operation not in spec.operations or self.name not in allowed_names:
+            msg = "response-assistance capability does not accept this card or operation"
+            raise RuleViolation(msg)
+        helper_request = replace(self.request, names=allowed_names, allow_assistance=False)
+        if not spec.when(
+            state,
+            self.user,
+            self.assist_instance,
+            self.provider,
+            helper_request,
+        ):
+            msg = "response-assistance condition does not accept this provider"
+            raise RuleViolation(msg)
+        try:
+            physical = CommitCard(
+                player=self.provider,
+                name=self.name,
+                materials=self.materials,
+                operation=self.operation,
+                source_skill=self.source_skill,
+                source_instance=self.source_instance,
+                source_equipment=self.source_equipment,
+                reason=self.reason,
+                _view_as_context=self._view_as_context,
+            )
+            logical = physical.preview(ctx)
+        except (RuleViolation, ValueError) as error:
+            raise RuleViolation(str(error)) from error
+        return replace(logical, provided_by=self.provider)
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        self._validated_logical(ctx)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        del ctx
+        return ActionView(
+            "commit_assisted_card",
+            (
+                ("user", int(self.user)),
+                ("provider", int(self.provider)),
+                ("assist_skill", str(self.assist_skill)),
+                ("name", self.name),
+                ("operation", self.operation.value),
+                ("material_count", len(self.materials)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> CommittedCard:
+        logical = self._validated_logical(ctx)
+        engine = ctx._engine
+        destination = ZoneRef(ZoneKind.PROCESSING)
+        moves = engine.apply_card_move(
+            self.materials, destination, reason=self.reason, placement="append"
+        )
+        await engine.dispatch_card_move(
+            moves,
+            destination,
+            reason=self.reason,
+            actor=self.provider,
+            source_skill=self.source_skill,
+        )
+        payload: dict[str, Any] = {
+            "player": int(self.user),
+            "provided_by": int(self.provider),
+            "assisting_skill": str(self.assist_skill),
+            "assisting_instance": self.assist_instance,
+            "name": logical.name,
+            "operation": logical.operation.value,
+            "materials": [int(card) for card in logical.materials],
+            "virtual": logical.virtual,
+            "source_instance": logical.source_instance,
+        }
+        if logical.source_equipment is not None:
+            payload["source_equipment"] = int(logical.source_equipment)
+        event = await engine.dispatch(
+            CARD_COMMITTED_EVENT,
+            actor=self.user,
+            targets=(self.user,),
+            source_card=self.materials[0] if not logical.virtual else None,
+            source_skill=self.source_skill,
+            summary=self.reason,
+            payload=payload,
+        )
+        return CommittedCard(
+            logical=logical,
+            moves=moves,
+            event_id=event.id,
+            commit_hook_applied=False,
+        )
+
+
 __all__ = [
     "CARD_COMMITTED_EVENT",
     "CardOperation",
+    "CommitAssistedCard",
     "CommitCard",
     "CommittedCard",
     "LogicalCard",

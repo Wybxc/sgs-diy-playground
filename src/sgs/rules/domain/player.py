@@ -300,6 +300,13 @@ class BoundPlayer:
         return self._context.gender(self.id)
 
     @property
+    def faction(self) -> str:
+        """Read-only public faction metadata for this role."""
+
+        self._context._ensure_open()
+        return self._context.faction(self.id)
+
+    @property
     def hand(self) -> tuple[CardId, ...]:
         """Trusted rule-author view; do not forward private IDs to policies."""
 

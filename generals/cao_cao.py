@@ -1,17 +1,18 @@
-"""标准/標曹操：奸雄（已实现）与护驾（尚未实现，部分参考类）。
+"""标准/標曹操：奸雄与护驾。
 
 奸雄：当拥有者受到伤害后，可选择获得此伤害管道的牌对应的全部实体牌。
-标准/標护驾的主公技特殊使用/打出流程尚未实现，因此本类当前只声明奸雄，
-不冒充完整标准/標曹操。
+护驾：主公技，当拥有者并非因回应〖护驾〗而需要使用或打出【闪】时，可令
+其他魏势力角色选择是否提供【闪】；提供的牌视为由曹操使用或打出。
 """
 
 from __future__ import annotations
 
 from sgs.contracts.ids import SkillId
-from sgs.rules.domain import DAMAGE_AFTER, BoundPlayer, Damage
-from sgs.rules.sdk import General, Skill
+from sgs.rules.domain import DAMAGE_AFTER, BoundPlayer, CardOperation, CardRequest, Damage
+from sgs.rules.sdk import General, Skill, SkillTag
 
 JIANXIONG = SkillId("standard.jianxiong")
+HUJIA = SkillId("standard.hujia")
 
 _JIANXIONG_TRIGGER = DAMAGE_AFTER.where(
     lambda self, event: bool(
@@ -28,6 +29,7 @@ class CaoCao(General):
     max_health = 4
 
     jianxiong_skill = Skill("奸雄", id=JIANXIONG)
+    hujia_skill = Skill("护驾", id=HUJIA, tags=(SkillTag.LORD,))
 
     @jianxiong_skill.trigger(_JIANXIONG_TRIGGER)
     async def jianxiong(self: BoundPlayer, event: Damage) -> None:
@@ -48,3 +50,12 @@ class CaoCao(General):
             event,
             message="奸雄：获得此伤害管道的全部实体牌",
         )
+
+    @hujia_skill.response_assist(
+        names=frozenset(("闪",)),
+        operations=frozenset((CardOperation.USE, CardOperation.PLAY)),
+        reason="护驾：其他魏势力角色可提供【闪】",
+    )
+    def hujia(self: BoundPlayer, helper: BoundPlayer, request: CardRequest) -> bool:
+        del request
+        return bool(self.alive and helper.alive and helper.id != self.id and helper.faction == "魏")
