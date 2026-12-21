@@ -1,12 +1,23 @@
 {
   "schema": "sgs.s0.general-roster.candidate/1",
   "status": "candidate-not-locked",
-  "scope": "标准版非主公技原始技能名单候选；不是参考池，也不含完整技能原文、主公技适用条件或 DIY 武将。",
+  "scope": "历史目标身份局 25 名标准/標参考武将的候选快照；逐将元数据与技能义务由 obligation-audit 绑定，不等同整包正式冻结或任意 DIY 武将。",
   "sources": [
     {
       "url": "https://www.bilibili.com/opus/1205284225493762048",
       "title": "三国杀标准版武将25名（整理资料，待权威原文核对）",
       "accessed": "2026-12-17"
+    }
+  ],
+  "scope_decisions": [
+    {
+      "id": "scope:general:reference-pool-lord-applicability",
+      "decision": "resolved-by-existing-obligations",
+      "sources": [
+        "bahamut-2018.3-16 sn=124–127 标准/標武将条目",
+        "bahamut-2018.3-16 sn=113「主公技」标签定义"
+      ],
+      "note": "25 名武将分别由 general:std-general-01..25 元数据义务绑定，已实现的逐技能细则由同编号 skill 义务绑定；身份初始化仅主公保留印制主公技，非主公动态取得的带主公技标签授予仍归取得者所有，见 tests/test_standard_military_identity_setup.py。"
     }
   ],
   "generals": [

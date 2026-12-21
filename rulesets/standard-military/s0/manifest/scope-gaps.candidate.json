@@ -25,16 +25,6 @@
         "identity.md#选将流程未冻结"
       ],
       "status": "unresolved"
-    },
-    {
-      "id": "scope:general:reference-pool-lord-applicability",
-      "kind": "general",
-      "title": "参考武将池的完整印次定义、体力/势力及主公技在首领与动态授予下的适用条件尚未逐项冻结",
-      "sources": [
-        "manifest/generals.candidate.json#scope",
-        "manifest/identity.candidate.json#selection"
-      ],
-      "status": "unresolved"
     }
   ]
 }

@@ -1121,7 +1121,7 @@
 
 ## Machine-checked bindings
 
-- Catalog digest `26b17388149a358a96a3ebd62fe5d459a66d101d445c1f343e9bf4226feee7c7`.
+- Catalog digest `7cb89aef6c61a0fb13af83e80a385db18eef06e74a119ad425ceaeae1c49b777`.
 - Audit policy digest `ecfac0c71b5ad2eb23941b52a4a95a5a46fda1cd59acfa1914f4f6eb0f09c84d`.
 - Review-map digest `214bf2cd13085ac938441ed48d6495f0ab1dbecd65e77a7f7fd42d474725a97f`.
 - `sgs-rules-audit --check` verifies every catalog obligation expands once, group dependencies are acyclic, overrides are known, production symbols and test nodes exist, full-duty evidence includes an independent oracle and confirmed normative interpretation, and all referenced review-map links resolve. Shared interpretation records separate versioned source-fidelity cross-checks from production conformance observations; a confirmed interpretation needs a source-level anchor and an explicit distinguishing case, and unresolved contradictions block confirmation.

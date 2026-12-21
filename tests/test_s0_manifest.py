@@ -137,11 +137,14 @@ def test_manifest_does_not_mix_military_cards_into_standard_108() -> None:
     assert standard_names.isdisjoint(military_only)
 
 
-def test_candidate_general_roster_has_25_real_standard_generals_but_is_not_reference_pool() -> None:
+def test_candidate_general_roster_covers_25_standard_reference_generals() -> None:
     path = MANIFEST.with_name("generals.candidate.json")
     data = json.loads(path.read_text(encoding="utf-8"))
     assert data["schema"] == "sgs.s0.general-roster.candidate/1"
     assert data["status"] == "candidate-not-locked"
+    [scope_decision] = data["scope_decisions"]
+    assert scope_decision["id"] == "scope:general:reference-pool-lord-applicability"
+    assert scope_decision["decision"] == "resolved-by-existing-obligations"
     generals = data["generals"]
     assert len(generals) == 25
     assert len({general["id"] for general in generals}) == 25

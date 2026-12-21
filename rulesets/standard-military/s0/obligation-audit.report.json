@@ -1,7 +1,7 @@
 {
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
-  "catalog_digest": "26b17388149a358a96a3ebd62fe5d459a66d101d445c1f343e9bf4226feee7c7",
+  "catalog_digest": "7cb89aef6c61a0fb13af83e80a385db18eef06e74a119ad425ceaeae1c49b777",
   "policy_digest": "ecfac0c71b5ad2eb23941b52a4a95a5a46fda1cd59acfa1914f4f6eb0f09c84d",
   "review_map_digest": "214bf2cd13085ac938441ed48d6495f0ab1dbecd65e77a7f7fd42d474725a97f",
   "scope_gaps": [
@@ -3522,8 +3522,7 @@
     ],
     "scope_gap_ids": [
       "scope:card:木牛流马",
-      "scope:mode:eight-player:general-selection",
-      "scope:general:reference-pool-lord-applicability"
+      "scope:mode:eight-player:general-selection"
     ],
     "frozen_obligations": 0,
     "note": "Per-obligation readiness is an audit state only. The existing gate still requires the complete catalog to be frozen and covered; no ready_for_freeze entry changes formal coverage or admits formal experiments."
@@ -12249,7 +12248,7 @@
           "test_sources": {
             "tests/test_s0_identity_freeze_evidence.py": "24dfed33593eb874d732667e0d9f476dab7950be797c686eaf439df4a5763ce5",
             "tests/test_s0_identity_mode_evidence.py": "485179e161bac2deb3c50551d0fe3ef6113c08ac28dd2737979e8b619a5b8df4",
-            "tests/test_standard_military_identity_setup.py": "0b6bfc7165526b7ba21be167d65d7e9b09da0bc157c9b1e652a6b197c11c1c7c"
+            "tests/test_standard_military_identity_setup.py": "e2bf0855a00ef40cec680e27487907de0430d028f4f1c0c9b4f11496fa7f115f"
           }
         }
       },

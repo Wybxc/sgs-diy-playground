@@ -8,6 +8,9 @@ from typing import Any, cast
 
 import pytest
 
+from generals.liu_bei import JIJIANG as LIU_BEI_JIJIANG
+from generals.liu_bei import RENDE, LiuBei
+from generals.sun_quan import JIUYUAN, SunQuan
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
@@ -15,9 +18,9 @@ from sgs.contracts.trace import ChanceRecord, EventRecord, StateRecord
 from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
-from sgs.engine.state import GameState, PlayerState, ZoneKind, ZoneRef
+from sgs.engine.state import GameState, PlayerState, SkillGrant, ZoneKind, ZoneRef
 from sgs.rules.identity import IdentityContractError, Role
-from sgs.rules.sdk import ContentRegistry, RuleBook
+from sgs.rules.sdk import ContentRegistry, ExtensionPackage, RuleBook
 from sgs.rules.standard_military import build_target_deck
 from sgs.rules.standard_military.identity import (
     IDENTITY_ROLE_STREAM,
@@ -65,18 +68,47 @@ def _setup_runtime(
     card_count: int | None = None,
     seats: tuple[int, ...] = SEATS,
     prepare: Callable[[GameState], None] | None = None,
+    rules: RuleBook | None = None,
+    generals: tuple[str, ...] | None = None,
 ) -> tuple[GameRuntime, MemoryRecorder]:
     cards = build_target_deck()
     if card_count is not None:
         cards = cards[:card_count]
-    players = tuple(
-        PlayerState(PlayerId(seat), f"seat-{seat}", seat, health=4, max_health=4) for seat in seats
-    )
+    if generals is None:
+        players = tuple(
+            PlayerState(PlayerId(seat), f"seat-{seat}", seat, health=4, max_health=4)
+            for seat in seats
+        )
+    else:
+        if rules is None or len(generals) != len(seats):
+            raise AssertionError("general identity setup needs matching rules and eight seats")
+        assigned: list[PlayerState] = []
+        next_instance = 1
+        for seat, general_name in zip(seats, generals, strict=True):
+            definition = rules.bundle.general(general_name)
+            grants: list[SkillGrant] = []
+            for skill in definition.initial_skills:
+                grants.append(SkillGrant(next_instance, skill))
+                next_instance += 1
+            assigned.append(
+                PlayerState(
+                    PlayerId(seat),
+                    definition.name,
+                    seat,
+                    health=definition.max_health,
+                    max_health=definition.max_health,
+                    skills=grants,
+                    faction=definition.faction,
+                    gender=definition.gender,
+                    general_id=definition.id,
+                )
+            )
+        players = tuple(assigned)
     state = GameState(cards, players)
     state.place_new_cards(tuple(card.id for card in cards), ZoneRef(ZoneKind.DECK))
     if prepare is not None:
         prepare(state)
-    empty_rules = RuleBook(ContentRegistry().resolve())
+    empty_rules = RuleBook(ContentRegistry().resolve()) if rules is None else rules
     recorder = MemoryRecorder()
     selected_policies: dict[PlayerId, Any] = {
         player.id: ScriptedPolicy(_accept_first) for player in players
@@ -260,6 +292,47 @@ def test_setup_identity_explicit_roles_skip_role_randomness() -> None:
         if isinstance(record, EventRecord) and record.timing == IDENTITY_SETUP_EVENT
     )
     assert setup.payload["role_assignment"] == "explicit"
+
+
+def test_dynamic_lord_skill_grant_to_nonlord_survives_identity_setup() -> None:
+    registry = ContentRegistry()
+    registry.install(
+        ExtensionPackage.from_generals(
+            name="test.identity-lord-dynamic",
+            version="1",
+            generals=(SunQuan, LiuBei),
+        ),
+        digest="a" * 64,
+    )
+    rules = RuleBook(registry.resolve())
+    runtime, _recorder = _setup_runtime(
+        rules=rules,
+        generals=("孙权", "刘备", "刘备", "刘备", "刘备", "刘备", "刘备", "刘备"),
+    )
+    state = runtime.state
+
+    drive(runtime, setup_identity_game(runtime, roles=ROSTER))
+
+    initial_p1 = {grant.skill for grant in state.players[P1].skills}
+    initial_p2 = {grant.skill for grant in state.players[P2].skills}
+    assert JIUYUAN in initial_p1
+    assert RENDE in initial_p2 and LIU_BEI_JIJIANG not in initial_p2
+    existing_instances = {grant.instance for grant in state.players[P2].skills}
+
+    granted = drive(
+        runtime,
+        runtime.grant_skill_effect(
+            P2,
+            LIU_BEI_JIJIANG,
+        ),
+    )
+
+    assert granted > 0 and granted not in existing_instances
+    assert state.players[P2].role == Role.LOYALIST.value
+    assert [
+        grant.instance for grant in state.players[P2].skills if grant.skill == LIU_BEI_JIJIANG
+    ] == [granted]
+    assert state.invariant_violations() == []
 
 
 def test_setup_identity_rejections_leave_state_and_trace_untouched() -> None:
