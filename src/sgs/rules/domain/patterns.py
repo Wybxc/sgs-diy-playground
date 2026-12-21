@@ -29,6 +29,10 @@ from .dying import (
     DEATH_AFTER_EVENT,
     DEATH_BEFORE_LEAVE_EVENT,
     DEATH_TIME_EVENT,
+    DYING_AFTER_ENTER_EVENT,
+    DYING_ENTER_EVENT,
+    DYING_RESPONSE_EVENT,
+    DYING_SETTLED_EVENT,
 )
 from .judgment import (
     JUDGMENT_BEFORE_RESULT_EVENT,
@@ -234,6 +238,12 @@ DEATH_BEFORE_LEAVE: EventPattern[GameEvent] = EventPattern(DEATH_BEFORE_LEAVE_EV
 # ``death`` is the established public timing string for the post-cleanup
 # death-after window; retained for trace compatibility.
 DEATH_AFTER: EventPattern[GameEvent] = EventPattern(DEATH_AFTER_EVENT, _decode_event)
+# Dying-flow windows: enter, after-enter, each still-dying response window and
+# the post-settlement timing after any rescue or completed death flow.
+DYING_ENTER: EventPattern[GameEvent] = EventPattern(DYING_ENTER_EVENT, _decode_event)
+DYING_AFTER_ENTER: EventPattern[GameEvent] = EventPattern(DYING_AFTER_ENTER_EVENT, _decode_event)
+DYING_RESPONSE: EventPattern[GameEvent] = EventPattern(DYING_RESPONSE_EVENT, _decode_event)
+DYING_SETTLED: EventPattern[GameEvent] = EventPattern(DYING_SETTLED_EVENT, _decode_event)
 # One committed atomic change to current health and/or maximum health.
 HEALTH_CHANGED: EventPattern[HealthChange] = EventPattern(
     HEALTH_CHANGED_EVENT, _decode_health_change
@@ -280,6 +290,14 @@ __all__ = [
     "DRAW_PHASE_BODY_EVENT",
     "DRAW_PHASE_START_SECOND",
     "DRAW_PHASE_START_SECOND_EVENT",
+    "DYING_AFTER_ENTER",
+    "DYING_AFTER_ENTER_EVENT",
+    "DYING_ENTER",
+    "DYING_ENTER_EVENT",
+    "DYING_RESPONSE",
+    "DYING_RESPONSE_EVENT",
+    "DYING_SETTLED",
+    "DYING_SETTLED_EVENT",
     "HEALTH_CHANGED",
     "JUDGMENT_BEFORE_RESULT",
     "JUDGMENT_RESULT",

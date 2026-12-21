@@ -28,6 +28,10 @@ if TYPE_CHECKING:
 
 DISCARD = ZoneRef(ZoneKind.DISCARD)
 DYING_PROMPT = "是否对濒死的{name}使用【桃】？"
+DYING_ENTER_EVENT = "dying.enter"
+DYING_AFTER_ENTER_EVENT = "dying.after_enter"
+DYING_RESPONSE_EVENT = "dying.response"
+DYING_SETTLED_EVENT = "dying.settled"
 DEATH_TIME_EVENT = "death.time"
 DEATH_BEFORE_LEAVE_EVENT = "death.before_leave"
 DEATH_AFTER_EVENT = "death"

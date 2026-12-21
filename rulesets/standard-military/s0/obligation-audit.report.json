@@ -2,8 +2,8 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4",
-  "policy_digest": "9bab14a5fa16b99f1aefc226c80b0cb98009788b4f4be071ce317bd80b0b9963",
-  "review_map_digest": "a7c1862cec46260728c76fd8062ae9b7b6dddcda8fbd7d27ba7dc46454742739",
+  "policy_digest": "1b879f84b36aaacc9789ff2c97ec4261e21f5a2d3af05b550d73ca858d852743",
+  "review_map_digest": "0f19270d37ee01e19e2edd442832457d871d19934b031bcb5d17973c8d71de61",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
     "The candidate card catalog still derives 43 card-name obligations from the 2025 160-card candidate list, while the selected-baseline structural target deck contains 161 physical cards including 木牛流马; formal card scope is therefore not frozen.",
@@ -206,6 +206,52 @@
       "distinguishing_cases": [
         "A loyalist/rebel death with a living killer establishes identity but not terminal, runs deceased and living death-time/before-leave triggers, keeps the dead hand until cleanup, then discards it before the killer reward and runs only the living death-after trigger.",
         "A dead character's death-time trigger causes an unrelated draw: the old owner does not trigger on that nested cards_moved event or on the later death-after event; killing the lord inside that nested event stops the outer leave-before, cleanup, reward and death-after stages."
+      ]
+    },
+    "interp.dying-window-order": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 N 瀕死事件（進入瀕死狀態時／進入瀕死狀態後／連續若干個處於瀕死狀態時／瀕死結算結束後）",
+          "claim": "Dying settlement exposes distinct entering-dying, after-entering-dying, repeated still-dying response and post-dying-settlement timings. A skill at entering dying that leaves the character above zero health ends dying without opening later rescue windows. During a still-dying timing, living responders act from the current-turn anchor in seat order; after responder B commits a response that leaves the target at zero, the next still-dying timing begins at B and wraps only through the current turn player's predecessor. Exhaustion without rescue confirms death and runs the death flow before the dying settlement ends."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 J 扣減體力、L 減體力上限、O 死亡事件；sn=112 第二章一.2(1) 插入結算",
+          "claim": "A health deduction removes at most exposed health and reaches zero before dying is inserted; the open outer damage event resumes only after dying finishes. Reducing maximum health to zero is an unrescuable direct death. A terminal result during dying stops remaining rescue and settlement, while a completed rescue or death remains a recorded fact before the dying-after timing."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=121 桃使用方法②／酒使用方法②；sn=126 標準/標孫權救援；sn=127 標準/標華佗急救",
+          "claim": "Peach method 2 may rescue the dying target and Wine method 2 only its dying owner; each accepted rescue recovers one health before recovery modifiers. The selected pool's red-card conversion for 急救 produces an ordinary physical Peach commitment during the rescue request."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 N/J/L/O；sn=112 第二章一.2(1)(2)；sn=121 桃/酒；sn=126 救援；sn=127 急救",
+          "result": "corroborates",
+          "detail": "Cross-read the dying windows with inserted-settlement priority, multi-character seat order, bounded HP deduction, direct death on maximum-health zero, and the source-attributed Peach/Wine and recovery clauses. The combined constraints determine entry insertion, rescuer-to-predecessor restart, direct-death exclusion and terminal absorption without treating a modern skill list as selected content."
+        }
+      ],
+      "source_fidelity_anchor_count": 1,
+      "exceptions": [
+        "The named dying-trigger skills printed in the N timing tables are outside the selected standard/標 reference pool. Production publishes the generic entry, after-entry, per-window response and settled windows on demand when an active grant declares them; interleaving several named dying-trigger skills with individual card responses is excluded.",
+        "Material-less generated Peach rescue is outside the physical/convertible CardRequest contract; selected 急救 converts a real physical card.",
+        "The selected baseline's special first-response limit for named dying skills and multi-general dying skill combinations are excluded; ordinary per-grant trigger and up_to semantics still apply to generic authored declarations."
+      ],
+      "conformance_checks": [
+        "Production tests observe dying.enter, dying.after_enter, repeated dying.response with window/start/health, dying.settled, outer damage.after ordering, entry-time recovery suppressing later windows, response-window recovery suppressing card requests, rescuer-start window restart, nested dying completing before the enclosing window resumes, physical/self-Wine rescue, conversion and recovery modifiers, and terminal absorption."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A dying-entry skill recovers the target above zero: only the entry and post-settlement windows occur; no after-entry, response or rescue request follows.",
+        "In a two-window rescue from negative test health, window 1 starts at the turn anchor and window 2 starts at committed rescuer B, never wrapping to an earlier responder; the settled event reports the positive final health.",
+        "A dying-response skill recovers the target during window 1: no card-rescue decision occurs afterward.",
+        "The outer dying.enter for P2 invokes a nested lethal self-damage on P3; P3's entry/after-entry/response/settled and damage.after complete before P2's after-entry and rescue response resume, and both settle before the outer damage.after."
       ]
     },
     "interp.turn-phase-timing-catalog": {
@@ -2809,43 +2855,43 @@
   "summary": {
     "total": 130,
     "readiness": {
-      "blocked_source": 9,
-      "ready_for_freeze": 121
+      "blocked_source": 8,
+      "ready_for_freeze": 122
     },
     "source_status": {
       "ambiguous": 1,
-      "confirmed": 121,
-      "partial": 8
+      "confirmed": 122,
+      "partial": 7
     },
     "production_status": {
-      "complete": 121,
-      "partial": 9
+      "complete": 122,
+      "partial": 8
     },
-    "spec_complete": 121,
+    "spec_complete": 122,
     "interpretation_status": {
-      "confirmed": 124,
-      "not_reviewed": 5,
+      "confirmed": 125,
+      "not_reviewed": 4,
       "provisional": 1
     },
     "interpretation_records": {
-      "confirmed": 67,
+      "confirmed": 68,
       "provisional": 1
     },
     "interpretation_cross_check_kinds": {
       "independent_source": 1,
-      "section_cross_reference": 58,
+      "section_cross_reference": 59,
       "version_comparison": 9,
       "worked_example": 22
     },
     "interpretation_cross_check_results": {
       "clarifies": 3,
-      "corroborates": 79,
+      "corroborates": 80,
       "version_difference_excluded": 8
     },
-    "interpretations_with_source_fidelity_anchor": 67,
+    "interpretations_with_source_fidelity_anchor": 68,
     "interpretations_with_independent_source_cross_check": 10,
-    "production_complete": 121,
-    "full_duty_evidence_entries": 121,
+    "production_complete": 122,
+    "full_duty_evidence_entries": 122,
     "ready_for_freeze_ids": [
       "card-rule:万箭齐发",
       "card-rule:丈八蛇矛",
@@ -2966,6 +3012,7 @@
       "timing:death-and-terminal",
       "timing:delayed-trick-judgment",
       "timing:draw-and-deck-recycle",
+      "timing:dying-interruption",
       "timing:inserted-and-multi-target",
       "timing:turn-phases"
     ],
@@ -2979,14 +3026,14 @@
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 9,
-      "evidence:no_independent_oracle": 9,
+      "evidence:no_full_duty_tests": 8,
+      "evidence:no_independent_oracle": 8,
       "interpretation:interp.once-per-game-active-reacquisition:provisional": 1,
-      "interpretation:not_reviewed": 5,
-      "production:partial": 9,
+      "interpretation:not_reviewed": 4,
+      "production:partial": 8,
       "source:ambiguous": 1,
-      "source:partial": 8,
-      "spec_incomplete": 9
+      "source:partial": 7,
+      "spec_incomplete": 8
     }
   },
   "by_kind": {
@@ -3031,8 +3078,8 @@
     "timing": {
       "total": 12,
       "readiness": {
-        "blocked_source": 5,
-        "ready_for_freeze": 7
+        "blocked_source": 4,
+        "ready_for_freeze": 8
       }
     }
   },
@@ -3248,12 +3295,13 @@
       ],
       "total": 5,
       "readiness": {
-        "blocked_source": 3,
-        "ready_for_freeze": 2
+        "blocked_source": 2,
+        "ready_for_freeze": 3
       },
       "ready_obligations": [
         "timing:attribute-and-linked-chain",
-        "timing:death-and-terminal"
+        "timing:death-and-terminal",
+        "timing:dying-interruption"
       ],
       "candidate_review_count": 18
     },
@@ -3655,7 +3703,7 @@
           "production_sources": {
             "src/sgs/rules/domain/recovery.py": "176187edbc6e44c5eff307bc06f82dd6fd3be5f0e3522acf3b5317bb6d60a5d7",
             "src/sgs/rules/standard_military/basic.py": "ea69fe173671f469e34ee1389545c86c430c18136f3cedf045d52c2d85158624",
-            "src/sgs/rules/standard_military/dying.py": "35d35a498ac25d01d5ccf3fb4a2324b70ddd66086a3a21537a16aa1f782ef192",
+            "src/sgs/rules/standard_military/dying.py": "e85a20a996c3e43a493cb338905f8f968bee6dff4f8318a50fe62311a7ea13c4",
             "src/sgs/rules/standard_military/usage.py": "4576c713d8de107d5e3960eb4e56d07c5b9992e5fa7812efea829c493edf099b"
           },
           "test_sources": {
@@ -6487,7 +6535,7 @@
           "production_sources": {
             "src/sgs/rules/domain/recovery.py": "176187edbc6e44c5eff307bc06f82dd6fd3be5f0e3522acf3b5317bb6d60a5d7",
             "src/sgs/rules/standard_military/basic.py": "ea69fe173671f469e34ee1389545c86c430c18136f3cedf045d52c2d85158624",
-            "src/sgs/rules/standard_military/dying.py": "35d35a498ac25d01d5ccf3fb4a2324b70ddd66086a3a21537a16aa1f782ef192"
+            "src/sgs/rules/standard_military/dying.py": "e85a20a996c3e43a493cb338905f8f968bee6dff4f8318a50fe62311a7ea13c4"
           },
           "test_sources": {
             "tests/test_s0_basic_card_evidence.py": "3eead8b20f3cea0697acf7bc3babef0f22e8f7f092e100a2ee2539d036bfc6c0",
@@ -7145,7 +7193,7 @@
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
             "src/sgs/rules/domain/damage.py": "365d3b2153b896d9f59d276c427a4b4cf6c7ddda6f599fed0d9fa80ef3b32f9b",
             "src/sgs/rules/domain/interpreter.py": "0e4fa1b3dd87b624c808ca6929a3abb742c953ac9c8dbdcedfd6258b50682d84",
-            "src/sgs/rules/domain/patterns.py": "e71738751fab10104b88bf2dfa7c4d71ac002af56971168ed7d7c443abb2e39a",
+            "src/sgs/rules/domain/patterns.py": "8d089d7f73027d05dbb47c8554c55560fee2b8426e938898abb4fdd26ec8abfa",
             "src/sgs/rules/domain/player.py": "fa01aded29142173d1dbed4cbc9de90971d52baefd393a7266df69b0da57c95e",
             "src/sgs/rules/standard_military/basic.py": "ea69fe173671f469e34ee1389545c86c430c18136f3cedf045d52c2d85158624",
             "src/sgs/rules/standard_military/play.py": "66456d08fab8c75ff284a57fa93f8ec5b51689f639c6d024370ec7b4af025932",
@@ -7385,7 +7433,7 @@
             "generals/si_ma_yi.py": "a002553232af194ad3d8c3ea33f3724ae045bf08e70b6bc6c054ed69caef5e8e",
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
             "src/sgs/rules/domain/damage.py": "365d3b2153b896d9f59d276c427a4b4cf6c7ddda6f599fed0d9fa80ef3b32f9b",
-            "src/sgs/rules/domain/patterns.py": "e71738751fab10104b88bf2dfa7c4d71ac002af56971168ed7d7c443abb2e39a",
+            "src/sgs/rules/domain/patterns.py": "8d089d7f73027d05dbb47c8554c55560fee2b8426e938898abb4fdd26ec8abfa",
             "src/sgs/rules/domain/player.py": "fa01aded29142173d1dbed4cbc9de90971d52baefd393a7266df69b0da57c95e",
             "src/sgs/rules/domain/selection.py": "9d65ee73fdd046d4c24d9e81c05171c6a9f9c5520a2a7e85b0c1fa71e7bdd20a",
             "src/sgs/rules/standard_military/basic.py": "ea69fe173671f469e34ee1389545c86c430c18136f3cedf045d52c2d85158624"
@@ -7467,7 +7515,7 @@
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
             "src/sgs/rules/domain/interpreter.py": "0e4fa1b3dd87b624c808ca6929a3abb742c953ac9c8dbdcedfd6258b50682d84",
             "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
-            "src/sgs/rules/domain/patterns.py": "e71738751fab10104b88bf2dfa7c4d71ac002af56971168ed7d7c443abb2e39a",
+            "src/sgs/rules/domain/patterns.py": "8d089d7f73027d05dbb47c8554c55560fee2b8426e938898abb4fdd26ec8abfa",
             "src/sgs/rules/standard_military/basic.py": "ea69fe173671f469e34ee1389545c86c430c18136f3cedf045d52c2d85158624",
             "src/sgs/rules/standard_military/capabilities.py": "bc678a5b7e91d0cfd361c99a20f84a3571589448d08ae257da327dad6139cb3e"
           },
@@ -8046,7 +8094,7 @@
             "generals/guo_jia.py": "291768f851a6d4e5cc4736d02e3bad8d1a5f3c3ed49c9f14b67a3ce8bf2b574f",
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
             "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
-            "src/sgs/rules/domain/patterns.py": "e71738751fab10104b88bf2dfa7c4d71ac002af56971168ed7d7c443abb2e39a"
+            "src/sgs/rules/domain/patterns.py": "8d089d7f73027d05dbb47c8554c55560fee2b8426e938898abb4fdd26ec8abfa"
           },
           "test_sources": {
             "tests/test_s0_reference_tiandu_evidence.py": "e5fa4fd2c6f3faa28d649201909bee08ccfd3e73d6e770917f269b851300a19e"
@@ -8140,9 +8188,9 @@
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
             "src/sgs/rules/domain/deck.py": "07c86368963fce65e20c0422aa8b2c4a80c3083560269fb6355e5c0fbfe487a6",
             "src/sgs/rules/domain/interpreter.py": "0e4fa1b3dd87b624c808ca6929a3abb742c953ac9c8dbdcedfd6258b50682d84",
-            "src/sgs/rules/domain/patterns.py": "e71738751fab10104b88bf2dfa7c4d71ac002af56971168ed7d7c443abb2e39a",
+            "src/sgs/rules/domain/patterns.py": "8d089d7f73027d05dbb47c8554c55560fee2b8426e938898abb4fdd26ec8abfa",
             "src/sgs/rules/domain/session.py": "bb324b1653ea823e725b9a209ec3778cf27569076eec5f8e1012ddb33d3da754",
-            "src/sgs/rules/standard_military/observation.py": "e651fecac9fbf3aa5104eaf9c7b39bb1806d19935f972e68d881c80467e3fdc7"
+            "src/sgs/rules/standard_military/observation.py": "a5a7d3b56f484e28c19ad308107c5fbc97f034fbdfd1e1f0b9811b0877622bd3"
           },
           "test_sources": {
             "tests/test_private_deck_actions.py": "090fb92068de20fbb6443a5a4e1d9f9b6372a7ff43cf2797d2b81335179b4223",
@@ -9067,9 +9115,9 @@
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
             "src/sgs/rules/domain/deck.py": "07c86368963fce65e20c0422aa8b2c4a80c3083560269fb6355e5c0fbfe487a6",
             "src/sgs/rules/domain/interpreter.py": "0e4fa1b3dd87b624c808ca6929a3abb742c953ac9c8dbdcedfd6258b50682d84",
-            "src/sgs/rules/domain/patterns.py": "e71738751fab10104b88bf2dfa7c4d71ac002af56971168ed7d7c443abb2e39a",
+            "src/sgs/rules/domain/patterns.py": "8d089d7f73027d05dbb47c8554c55560fee2b8426e938898abb4fdd26ec8abfa",
             "src/sgs/rules/domain/session.py": "bb324b1653ea823e725b9a209ec3778cf27569076eec5f8e1012ddb33d3da754",
-            "src/sgs/rules/standard_military/observation.py": "e651fecac9fbf3aa5104eaf9c7b39bb1806d19935f972e68d881c80467e3fdc7"
+            "src/sgs/rules/standard_military/observation.py": "a5a7d3b56f484e28c19ad308107c5fbc97f034fbdfd1e1f0b9811b0877622bd3"
           },
           "test_sources": {
             "tests/test_private_deck_actions.py": "090fb92068de20fbb6443a5a4e1d9f9b6372a7ff43cf2797d2b81335179b4223",
@@ -9481,7 +9529,7 @@
         "binding": {
           "production_sources": {
             "generals/ma_chao.py": "3a2f804223d4b6890923d04c0c9029c9100a059332591cf3377a359cd1bc4b18",
-            "src/sgs/rules/domain/patterns.py": "e71738751fab10104b88bf2dfa7c4d71ac002af56971168ed7d7c443abb2e39a",
+            "src/sgs/rules/domain/patterns.py": "8d089d7f73027d05dbb47c8554c55560fee2b8426e938898abb4fdd26ec8abfa",
             "src/sgs/rules/domain/responsequery.py": "4782a5d627c91e876fa05dd7969eab893d62b0c593df6e9a6b4fff96d222468f",
             "src/sgs/rules/domain/ruleeffects.py": "2da8085c3c49aa8d78fd2a5272d456e5afaf2602e10f2566410123027f80b848",
             "src/sgs/rules/standard_military/basic.py": "ea69fe173671f469e34ee1389545c86c430c18136f3cedf045d52c2d85158624",
@@ -9631,7 +9679,7 @@
             "generals/huang_yue_ying.py": "ee0518608520d1b2f503ae55533971820985c28f48cf1cddb9a688dea42667ff",
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
             "src/sgs/rules/domain/carduse.py": "8303d520f288758ce645669420340c3096405eb80cf3b0abfa04e574fbe7862b",
-            "src/sgs/rules/domain/patterns.py": "e71738751fab10104b88bf2dfa7c4d71ac002af56971168ed7d7c443abb2e39a",
+            "src/sgs/rules/domain/patterns.py": "8d089d7f73027d05dbb47c8554c55560fee2b8426e938898abb4fdd26ec8abfa",
             "src/sgs/rules/standard_military/tricks.py": "3da95cf570a1c6578f57aa16b33405f95657415f5125e02a6ec8b64d30610a6d",
             "src/sgs/rules/standard_military/usage.py": "4576c713d8de107d5e3960eb4e56d07c5b9992e5fa7812efea829c493edf099b"
           },
@@ -9912,7 +9960,7 @@
             "src/sgs/rules/domain/rulequery.py": "35f31d8f764b83e3e1e5da67fe7b2cb80de04f0332091b898be4d41d1d86d138",
             "src/sgs/rules/sdk/general.py": "8323da11724db63f17cd2a63ccdc05b9756771ffe49997d3fd26ddea7646cf01",
             "src/sgs/rules/sdk/registry.py": "b80b5dfbe8d70eba24ff31a56959fe044a88c3f586591a7053e7ac6f8d2f6d57",
-            "src/sgs/rules/standard_military/dying.py": "35d35a498ac25d01d5ccf3fb4a2324b70ddd66086a3a21537a16aa1f782ef192",
+            "src/sgs/rules/standard_military/dying.py": "e85a20a996c3e43a493cb338905f8f968bee6dff4f8318a50fe62311a7ea13c4",
             "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911"
           },
           "test_sources": {
@@ -10217,7 +10265,7 @@
             "src/sgs/engine/scheduler.py": "a9e4f1c497a1f5b4b7ac81348299218a5e6988a94f6e2d682d5e15b4640c58e3",
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
             "src/sgs/rules/domain/carduse.py": "8303d520f288758ce645669420340c3096405eb80cf3b0abfa04e574fbe7862b",
-            "src/sgs/rules/domain/patterns.py": "e71738751fab10104b88bf2dfa7c4d71ac002af56971168ed7d7c443abb2e39a",
+            "src/sgs/rules/domain/patterns.py": "8d089d7f73027d05dbb47c8554c55560fee2b8426e938898abb4fdd26ec8abfa",
             "src/sgs/rules/domain/player.py": "fa01aded29142173d1dbed4cbc9de90971d52baefd393a7266df69b0da57c95e",
             "src/sgs/rules/sdk/registry.py": "b80b5dfbe8d70eba24ff31a56959fe044a88c3f586591a7053e7ac6f8d2f6d57",
             "src/sgs/rules/standard_military/loop.py": "6eff81fdfa92f4cd66e9a611224dc81d4848a9c576635337a48632c519256893"
@@ -10351,7 +10399,7 @@
           "production_sources": {
             "generals/huang_gai.py": "d9b0ce1925a019478e1f1e41ec8fe3cd6dd8cc2e52e1a554ded74106374992b1",
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
-            "src/sgs/rules/domain/dying.py": "46a447bcbdcf72574d542185b20ef80149106994b59dac53d22c0d4386a1832e",
+            "src/sgs/rules/domain/dying.py": "42a9d92d54c989f2267e885a3ffbbf14d27ecbadbc6d054df096ff3bee27fe36",
             "src/sgs/rules/sdk/general.py": "8323da11724db63f17cd2a63ccdc05b9756771ffe49997d3fd26ddea7646cf01",
             "src/sgs/rules/standard_military/actions.py": "63bb1b63f121ce29fcd35447b4671943b55c4a9b6cb0ea855799b299f06edbd6"
           },
@@ -11051,7 +11099,7 @@
           "production_sources": {
             "generals/lu_xun.py": "797c0c5d8089de28213bb046d883394314c85dceb7abf276506129944bd9f462",
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
-            "src/sgs/rules/domain/patterns.py": "e71738751fab10104b88bf2dfa7c4d71ac002af56971168ed7d7c443abb2e39a",
+            "src/sgs/rules/domain/patterns.py": "8d089d7f73027d05dbb47c8554c55560fee2b8426e938898abb4fdd26ec8abfa",
             "src/sgs/rules/sdk/registry.py": "b80b5dfbe8d70eba24ff31a56959fe044a88c3f586591a7053e7ac6f8d2f6d57",
             "src/sgs/rules/standard_military/usage.py": "4576c713d8de107d5e3960eb4e56d07c5b9992e5fa7812efea829c493edf099b"
           },
@@ -11270,7 +11318,7 @@
             "generals/sun_shang_xiang.py": "a696fb736e3f8dbbb75a16bf1c7d955122e7b1b37f42962adf95ad93a1660dd5",
             "src/sgs/engine/runtime.py": "c69efd5f3284b50118bcf56e4fdb41294c9c6a3644a6bd92e6c8d2d9d223e944",
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
-            "src/sgs/rules/domain/patterns.py": "e71738751fab10104b88bf2dfa7c4d71ac002af56971168ed7d7c443abb2e39a",
+            "src/sgs/rules/domain/patterns.py": "8d089d7f73027d05dbb47c8554c55560fee2b8426e938898abb4fdd26ec8abfa",
             "src/sgs/rules/sdk/registry.py": "b80b5dfbe8d70eba24ff31a56959fe044a88c3f586591a7053e7ac6f8d2f6d57",
             "src/sgs/rules/standard_military/actions.py": "63bb1b63f121ce29fcd35447b4671943b55c4a9b6cb0ea855799b299f06edbd6",
             "src/sgs/rules/standard_military/equipment.py": "81c0a88b8009292ab6f5c64e5206eaa5efe9af69d9214d40c3182f8abc58feb4"
@@ -11404,7 +11452,7 @@
             "src/sgs/rules/domain/cardrequest.py": "47bc19295a5baa5af36d7c370c35f4e59b9453375b426e1ecb9296bd30a2f333",
             "src/sgs/rules/sdk/general.py": "8323da11724db63f17cd2a63ccdc05b9756771ffe49997d3fd26ddea7646cf01",
             "src/sgs/rules/sdk/registry.py": "b80b5dfbe8d70eba24ff31a56959fe044a88c3f586591a7053e7ac6f8d2f6d57",
-            "src/sgs/rules/standard_military/dying.py": "35d35a498ac25d01d5ccf3fb4a2324b70ddd66086a3a21537a16aa1f782ef192",
+            "src/sgs/rules/standard_military/dying.py": "e85a20a996c3e43a493cb338905f8f968bee6dff4f8318a50fe62311a7ea13c4",
             "src/sgs/rules/standard_military/usage.py": "4576c713d8de107d5e3960eb4e56d07c5b9992e5fa7812efea829c493edf099b"
           },
           "test_sources": {
@@ -12135,7 +12183,7 @@
           "production_sources": {
             "src/sgs/rules/identity.py": "f8b51342c4ea32a82117a130b5c95cc41005b9f949411ac6e8d03a35b52e6efb",
             "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911",
-            "src/sgs/rules/standard_military/observation.py": "e651fecac9fbf3aa5104eaf9c7b39bb1806d19935f972e68d881c80467e3fdc7"
+            "src/sgs/rules/standard_military/observation.py": "a5a7d3b56f484e28c19ad308107c5fbc97f034fbdfd1e1f0b9811b0877622bd3"
           },
           "test_sources": {
             "tests/test_identity.py": "08f66e2b27a2e92a3b2f1fd53af0fd188388df1af39d687def8257010c4ed149",
@@ -12414,7 +12462,7 @@
             "generals/zhou_yu.py": "de428b0df522ae0f522a7229ae69ec67e9798c3483dba09817d18c32430729f4",
             "src/sgs/engine/scheduler.py": "a9e4f1c497a1f5b4b7ac81348299218a5e6988a94f6e2d682d5e15b4640c58e3",
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
-            "src/sgs/rules/domain/patterns.py": "e71738751fab10104b88bf2dfa7c4d71ac002af56971168ed7d7c443abb2e39a",
+            "src/sgs/rules/domain/patterns.py": "8d089d7f73027d05dbb47c8554c55560fee2b8426e938898abb4fdd26ec8abfa",
             "src/sgs/rules/domain/ruleeffects.py": "2da8085c3c49aa8d78fd2a5272d456e5afaf2602e10f2566410123027f80b848",
             "src/sgs/rules/standard_military/loop.py": "6eff81fdfa92f4cd66e9a611224dc81d4848a9c576635337a48632c519256893",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0"
@@ -13292,38 +13340,57 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "partial",
-        "locator": "bahamut-2018.3-16 sn=118 N/O（濒死事件、回应顺序与死亡条件）；sn=121（桃法②/酒法②）",
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=118 N/J/L/O（濒死事件分层、HP 扣减与直接死亡、回应顺序和循环、死亡流程）、sn=112 一.2(1)(2) 插入结算与座序、sn=121 桃法②/酒法②",
         "conditions": [
-          "Nonpositive health inserts the dying flow; rescue responders are consulted in the current-turn-anchored cyclic order and a successful rescue to positive health ends the flow.",
-          "If dying is not rescued within the allowed windows, death proceeds with health set to zero."
+          "Damage and lose-health deductions remove at most exposed health and enter dying at zero before the interrupted outer event resumes; maximum-health zero enters unrescuable direct death without dying rescue windows.",
+          "Dying distinguishes entering-dying, after-entering-dying, repeated still-dying response windows and post-settlement timing. The entry timing may end dying by recovering health above zero; otherwise still-dying windows start at the current-turn living anchor in seat order, restart from the committed responder through the current-turn predecessor after an insufficient rescue, and end immediately once health is positive.",
+          "Peach method 2 may rescue any dying target and only the dying target may use method-2 Wine on itself; selected-pool conversions and recovery modifiers compose through the shared CardRequest/recovery queries, and each committed card settles with causal CardUse/CardEffect frames, bounded recovery and material conservation.",
+          "If all permitted windows complete without recovery, the target dies at health zero and the death flow runs before the dying-settled timing. Nested dying completes before its caller resumes; terminating the game during dying stops later rescue, windows, movement and dying-settled publication."
         ],
         "exceptions": [
-          "Only the dying character's own 酒 method② applies; other characters' 酒 is not a rescue card."
+          "Named dying-only skills in the historical N lists are outside the selected standard/標 reference pool; generic entry/after-entry/response/settled windows are published on demand and do not claim interleaving among multiple named dying skills and card choices.",
+          "Material-less generated Peach rescue is excluded; selected 急救 converts a physical card. Other mode-specific dying clauses are not merged."
         ],
         "notes": [
-          "Dying rescue skills, fine dying sub-timings and nested dying skill interactions remain unimplemented/unfrozen."
+          "Production uses typed DYING_ENTER, DYING_AFTER_ENTER, DYING_RESPONSE and DYING_SETTLED patterns; the post-entry, response and settled windows are emitted when a living grant declares that timing, keeping legacy traces without those triggers unchanged. DYING_RESPONSE carries target health, 1-based window and starting responder seat. The shared public card request serves physical/convertible Peach and self-Wine, while recovery modifiers remain in the shared recovery query."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.dying-window-order"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.standard_military.dying:resolve_basic_dying",
-          "sgs.rules.domain.dying:resolve_dying"
+          "sgs.rules.standard_military.dying:_dispatch_dying_window",
+          "sgs.rules.domain.dying:resolve_dying",
+          "sgs.rules.domain.dying:die",
+          "sgs.rules.domain.actions:LoseHealth",
+          "sgs.rules.domain.actions:ChangeMaxHealth",
+          "sgs.rules.domain.damage:deal_damage",
+          "sgs.rules.domain.cardrequest:request_card",
+          "sgs.rules.domain.patterns:DYING_ENTER",
+          "sgs.rules.domain.patterns:DYING_AFTER_ENTER",
+          "sgs.rules.domain.patterns:DYING_RESPONSE",
+          "sgs.rules.domain.patterns:DYING_SETTLED",
+          "sgs.rules.standard_military.observation:build_production_observation"
         ],
-        "remaining": [
-          "Implement and verify rescue skill windows, fine dying sub-timings and arbitrary nested dying interactions."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [
         {
           "id": "review.dying-order",
           "status": "fixed_deviation",
           "evidence_tests": [
+            "tests/test_s0_dying_flow_evidence.py::test_entry_rescue_ends_dying_before_after_entry_or_card_rescue_windows",
+            "tests/test_s0_dying_flow_evidence.py::test_restarted_rescue_windows_emit_source_ordered_response_timings",
+            "tests/test_s0_dying_flow_evidence.py::test_still_dying_window_skill_can_end_dying_before_card_responses",
+            "tests/test_s0_dying_flow_evidence.py::test_nested_dying_completes_before_outer_dying_window_resumes",
+            "tests/test_s0_dying_flow_evidence.py::test_failed_rescue_runs_death_flow_before_dying_settled_timing",
             "tests/test_standard_military_wine.py::test_dying_self_wine_rescues_damage_floored_at_zero_and_keeps_extra_peach",
             "tests/test_rule_damage_health_floor.py::test_production_damage_above_current_health_floors_at_zero_and_needs_one_peach",
             "tests/test_production_skill_dying_profile.py::test_skill_caused_lethal_damage_uses_production_dying_profile_and_structured_rescue",
@@ -13341,6 +13408,11 @@
           "id": "review.dying-window-evidence",
           "status": "pass_narrow",
           "evidence_tests": [
+            "tests/test_s0_dying_flow_evidence.py::test_entry_rescue_ends_dying_before_after_entry_or_card_rescue_windows",
+            "tests/test_s0_dying_flow_evidence.py::test_restarted_rescue_windows_emit_source_ordered_response_timings",
+            "tests/test_s0_dying_flow_evidence.py::test_still_dying_window_skill_can_end_dying_before_card_responses",
+            "tests/test_s0_dying_flow_evidence.py::test_nested_dying_completes_before_outer_dying_window_resumes",
+            "tests/test_s0_dying_flow_evidence.py::test_failed_rescue_runs_death_flow_before_dying_settled_timing",
             "tests/test_s0_dying_window_evidence.py::test_production_rescue_windows_restart_from_rescuer_without_wrapping",
             "tests/test_s0_dying_window_evidence.py::test_production_rescue_peach_wine_eligibility_and_material_lifecycle",
             "tests/test_s0_dying_window_evidence.py::test_counterfactual_dying_mutations_are_rejected_by_same_oracles",
@@ -13372,25 +13444,52 @@
         }
       ],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_dying_flow_evidence.py::test_entry_rescue_ends_dying_before_after_entry_or_card_rescue_windows",
+          "tests/test_s0_dying_flow_evidence.py::test_restarted_rescue_windows_emit_source_ordered_response_timings",
+          "tests/test_s0_dying_flow_evidence.py::test_still_dying_window_skill_can_end_dying_before_card_responses",
+          "tests/test_s0_dying_flow_evidence.py::test_nested_dying_completes_before_outer_dying_window_resumes",
+          "tests/test_s0_dying_flow_evidence.py::test_failed_rescue_runs_death_flow_before_dying_settled_timing",
+          "tests/test_s0_dying_window_evidence.py::test_production_rescue_windows_restart_from_rescuer_without_wrapping",
+          "tests/test_s0_dying_window_evidence.py::test_production_rescue_peach_wine_eligibility_and_material_lifecycle",
+          "tests/test_s0_dying_window_evidence.py::test_counterfactual_dying_mutations_are_rejected_by_same_oracles",
+          "tests/test_rule_dying_response_window.py::test_rescue_restarts_at_rescuer_and_stops_at_current_players_predecessor",
+          "tests/test_rule_dying_rescue_materials.py::test_two_material_converted_rescue_records_all_materials_and_causal_frames",
+          "tests/test_rule_lose_health_floor.py::test_lose_health_floors_at_zero_before_entering_dying",
+          "tests/test_rule_damage_health_floor.py::test_production_damage_above_current_health_floors_at_zero_and_needs_one_peach",
+          "tests/test_rule_dying_terminal_entry.py::test_production_dying_entry_after_terminal_is_rejected_without_events",
+          "tests/test_rule_dying_terminal_entry.py::test_fixture_dying_stops_after_terminal_during_entry_event",
+          "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_dying_enter_skips_rescue_requests",
+          "tests/test_standard_military_response_conversion_rules.py::test_jijiu_converts_red_hand_card_to_peach_during_outside_turn_dying",
+          "tests/test_dong_zhuo_design.py::test_beng_huai_can_reduce_maximum_to_zero_for_unrescuable_death"
+        ],
+        "oracle": "tests/test_s0_dying_flow_evidence.py derives expected entry/after-entry/response-window/settled sequences and nested-caller ordering from sn=118 N/J/L/O without calling production dying helpers, then drives real damage/recovery/card-request paths and rejects counterfactual mutations; tests/test_s0_dying_window_evidence.py independently derives responder order and card-material rules from sn=118/sn=121",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/dying.py": "46a447bcbdcf72574d542185b20ef80149106994b59dac53d22c0d4386a1832e",
-            "src/sgs/rules/standard_military/dying.py": "35d35a498ac25d01d5ccf3fb4a2324b70ddd66086a3a21537a16aa1f782ef192"
+            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
+            "src/sgs/rules/domain/cardrequest.py": "47bc19295a5baa5af36d7c370c35f4e59b9453375b426e1ecb9296bd30a2f333",
+            "src/sgs/rules/domain/damage.py": "365d3b2153b896d9f59d276c427a4b4cf6c7ddda6f599fed0d9fa80ef3b32f9b",
+            "src/sgs/rules/domain/dying.py": "42a9d92d54c989f2267e885a3ffbbf14d27ecbadbc6d054df096ff3bee27fe36",
+            "src/sgs/rules/domain/patterns.py": "8d089d7f73027d05dbb47c8554c55560fee2b8426e938898abb4fdd26ec8abfa",
+            "src/sgs/rules/standard_military/dying.py": "e85a20a996c3e43a493cb338905f8f968bee6dff4f8318a50fe62311a7ea13c4",
+            "src/sgs/rules/standard_military/observation.py": "a5a7d3b56f484e28c19ad308107c5fbc97f034fbdfd1e1f0b9811b0877622bd3"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_dong_zhuo_design.py": "888b52cd7030b15cfc4cd5d6d7b8c7fabfa39f6b37ce8788cef8067b1a3e7145",
+            "tests/test_rule_damage_health_floor.py": "d0eb0afc1c242b14c220eba4f244c18580b8f3620d0a3dc44a027b24674936f7",
+            "tests/test_rule_dying_rescue_materials.py": "f364ae3117c0c9ab75bfb6548b7a823b8740a2993061a9cf379701e243d27af4",
+            "tests/test_rule_dying_response_window.py": "a49ad3d0c61418fddab19ae54fb31836100448377765c2d1b5c85a85aca16a81",
+            "tests/test_rule_dying_terminal_entry.py": "a23cadbd9d638b9f2e85538d1d59f80e991650c155df42c8387d89f6d7faf6a6",
+            "tests/test_rule_lose_health_floor.py": "112a2b1f37c51c95513e8c45137a8c29f922e1435b1faa5bcb052a4b57640890",
+            "tests/test_s0_dying_flow_evidence.py": "5d1e50f505743319955898561e06c0da75c085f1a477800e47354bc778fa5604",
+            "tests/test_s0_dying_window_evidence.py": "cc78618a51c477b37044871bb385106798009d4275899ab728fc6d594d2bb55c",
+            "tests/test_standard_military_identity_rules.py": "43e8bee4838983582e9f2ed92e1b6f8448b03dabd4d432bf968a36f693e107b3",
+            "tests/test_standard_military_response_conversion_rules.py": "555a9f39e0e1f24c0087392eab865189d59d2c333c54411d6c4acf711e298d9d"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:partial",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:partial",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "timing:death-and-terminal",
@@ -13542,12 +13641,12 @@
         "binding": {
           "production_sources": {
             "src/sgs/engine/runtime.py": "c69efd5f3284b50118bcf56e4fdb41294c9c6a3644a6bd92e6c8d2d9d223e944",
-            "src/sgs/rules/domain/dying.py": "46a447bcbdcf72574d542185b20ef80149106994b59dac53d22c0d4386a1832e",
+            "src/sgs/rules/domain/dying.py": "42a9d92d54c989f2267e885a3ffbbf14d27ecbadbc6d054df096ff3bee27fe36",
             "src/sgs/rules/domain/interpreter.py": "0e4fa1b3dd87b624c808ca6929a3abb742c953ac9c8dbdcedfd6258b50682d84",
-            "src/sgs/rules/domain/patterns.py": "e71738751fab10104b88bf2dfa7c4d71ac002af56971168ed7d7c443abb2e39a",
+            "src/sgs/rules/domain/patterns.py": "8d089d7f73027d05dbb47c8554c55560fee2b8426e938898abb4fdd26ec8abfa",
             "src/sgs/rules/sdk/registry.py": "b80b5dfbe8d70eba24ff31a56959fe044a88c3f586591a7053e7ac6f8d2f6d57",
             "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911",
-            "src/sgs/rules/standard_military/observation.py": "e651fecac9fbf3aa5104eaf9c7b39bb1806d19935f972e68d881c80467e3fdc7"
+            "src/sgs/rules/standard_military/observation.py": "a5a7d3b56f484e28c19ad308107c5fbc97f034fbdfd1e1f0b9811b0877622bd3"
           },
           "test_sources": {
             "tests/test_s0_death_window_evidence.py": "46c1d3c62eec6c24d4c12619b048ae496144041823376d0c00c27aa19d0a01eb"

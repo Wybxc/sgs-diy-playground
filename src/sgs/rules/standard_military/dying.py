@@ -21,17 +21,26 @@ This implements the source-aligned rescue order distilled from Bahamut
   settlement and cleanup, while a continuing game performs leave-field
   cleanup and identity rewards/penalties before the shared post-cleanup
   ``death`` event.
+* the entry, after-entry, repeated still-dying and post-settlement windows
+  are published on demand for an active grant declaration; nested dying
+  settlement completes before an enclosing dying window resumes.
 
-No rescuer skills, other cards or general injury-source skills participate.
-This is a production rules slice, not a complete dying contract and not
+The selected standard/標 reference skills participate through card
+conversion and recovery queries rather than named dying-only skills. This
+is a production rules slice, not a complete aggregate dying contract and not
 formal coverage evidence.
 """
 
 from __future__ import annotations
 
 from sgs.contracts.ids import PlayerId
+from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import (
+    DYING_AFTER_ENTER_EVENT,
+    DYING_ENTER_EVENT,
+    DYING_RESPONSE_EVENT,
+    DYING_SETTLED_EVENT,
     CardOperation,
     CardRequest,
     DirectDeathOutcome,
@@ -55,6 +64,33 @@ from .turn_order import living_turn_anchor
 
 PEACH = "桃"
 WINE = "酒"
+
+
+def _has_observable_trigger(runtime: GameRuntime, timing: str) -> bool:
+    checker = getattr(runtime.triggers, "has_granted_trigger", None)
+    return callable(checker) and bool(checker(timing, runtime.state))
+
+
+async def _dispatch_dying_window(
+    runtime: GameRuntime,
+    timing: str,
+    *,
+    actor: PlayerId | None,
+    target: PlayerId,
+    summary: str,
+    payload: dict[str, object],
+) -> None:
+    """Publish a dying sub-window when an active grant observes it."""
+
+    if not _has_observable_trigger(runtime, timing):
+        return
+    await runtime.dispatch(
+        timing,
+        actor=actor,
+        targets=(target,),
+        summary=summary,
+        payload=payload,
+    )
 
 
 async def resolve_basic_dying(
@@ -95,18 +131,48 @@ async def resolve_basic_dying(
 
     entered_at = state.players[target].health
     await engine.dispatch(
-        "dying.enter",
+        DYING_ENTER_EVENT,
         actor=source,
         targets=(target,),
         summary=f"{ctx.player_name(target)} enters dying",
         payload={"target": int(target), "health": entered_at},
     )
+    if settlement_is_closed(engine):
+        return DyingOutcome(
+            target=target,
+            source=source,
+            entered_at_health=entered_at,
+            rescues=(),
+            died=False,
+            health_after=state.players[target].health,
+            aborted_by_terminal=True,
+        )
+    if state.players[target].alive and state.players[target].health <= 0:
+        await _dispatch_dying_window(
+            engine,
+            DYING_AFTER_ENTER_EVENT,
+            actor=source,
+            target=target,
+            summary=f"{ctx.player_name(target)} entered dying",
+            payload={"target": int(target), "health": state.players[target].health},
+        )
+        if settlement_is_closed(engine):
+            return DyingOutcome(
+                target=target,
+                source=source,
+                entered_at_health=entered_at,
+                rescues=(),
+                died=False,
+                health_after=state.players[target].health,
+                aborted_by_terminal=True,
+            )
     rescues: list[DyingRescue] = []
     seats = tuple(
         player.id for player in sorted(state.players.values(), key=lambda item: item.seat)
     )
     positions = {player: index for index, player in enumerate(seats)}
     cursor = living_turn_anchor(state) or current
+    window = 0
     while state.players[target].alive and state.players[target].health <= 0:
         anchor = living_turn_anchor(state)
         if anchor is None:
@@ -114,6 +180,34 @@ async def resolve_basic_dying(
             raise RuleViolation(msg)
         anchor_index = positions[anchor]
         start_offset = (positions[cursor] - anchor_index) % len(seats)
+        window_start = seats[(anchor_index + start_offset) % len(seats)]
+        window += 1
+        await _dispatch_dying_window(
+            engine,
+            DYING_RESPONSE_EVENT,
+            actor=anchor,
+            target=target,
+            summary=f"{ctx.player_name(target)} awaits dying rescue window {window}",
+            payload={
+                "target": int(target),
+                "health": state.players[target].health,
+                "window": window,
+                "anchor": int(anchor),
+                "start": int(window_start),
+            },
+        )
+        if settlement_is_closed(engine):
+            return DyingOutcome(
+                target=target,
+                source=source,
+                entered_at_health=entered_at,
+                rescues=tuple(rescues),
+                died=False,
+                health_after=state.players[target].health,
+                aborted_by_terminal=True,
+            )
+        if not state.players[target].alive or state.players[target].health > 0:
+            break
         restarted_by_rescue = False
         for offset in range(start_offset, len(seats)):
             rescuer = seats[(anchor_index + offset) % len(seats)]
@@ -192,7 +286,7 @@ async def resolve_basic_dying(
         break
     if state.players[target].alive and state.players[target].health <= 0:
         await _die_with_identity(ctx, target, source)
-    return DyingOutcome(
+    outcome = DyingOutcome(
         target=target,
         source=source,
         entered_at_health=entered_at,
@@ -201,6 +295,22 @@ async def resolve_basic_dying(
         health_after=state.players[target].health,
         aborted_by_terminal=False,
     )
+    if not settlement_is_closed(engine):
+        await _dispatch_dying_window(
+            engine,
+            DYING_SETTLED_EVENT,
+            actor=source,
+            target=target,
+            summary=f"{ctx.player_name(target)} dying settlement ended",
+            payload={
+                "target": int(target),
+                "health": outcome.health_after,
+                "died": outcome.died,
+                "rescues": len(outcome.rescues),
+                "windows": window,
+            },
+        )
+    return outcome
 
 
 async def _die_with_identity(ctx: RuleContext, target: PlayerId, source: PlayerId | None) -> None:
