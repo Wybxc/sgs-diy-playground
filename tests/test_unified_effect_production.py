@@ -74,6 +74,7 @@ def test_nested_skill_terminal_closes_frames_and_blocks_decisions_and_effects() 
         async def watch(self: BoundPlayer, _event: Any) -> None:
             calls.append("handler:start")
             try:
+                await self.commit_skill()
                 await self.damage(PlayerRef(P1), 4)
                 calls.append("after-inner")
                 await self.confirm("must not ask", key="outer.decision")
@@ -124,6 +125,7 @@ def test_nested_skill_terminal_closes_frames_and_blocks_decisions_and_effects() 
     assert [record.status for record in skill_stages] == [
         "opportunity",
         "started",
+        "committed",
         "terminated",
     ]
     outer_event = next(
@@ -152,6 +154,7 @@ def test_nonterminal_participant_death_still_lets_outer_skill_continue() -> None
 
         @trigger(skill, "continue after death", timing)
         async def watch(self: BoundPlayer, _event: Any) -> None:
+            await self.commit_skill()
             await self.damage(PlayerRef(P4), 4)
             drawn = await self.draw(1, message="outer unrelated draw")
             drawn_counts.append(len(drawn))
@@ -183,6 +186,7 @@ def test_nonterminal_participant_death_still_lets_outer_skill_continue() -> None
     assert [record.status for record in stages] == [
         "opportunity",
         "started",
+        "committed",
         "completed",
     ]
     outer_event = next(
@@ -254,6 +258,7 @@ def test_trigger_identity_stays_stable_when_turn_anchor_order_changes() -> None:
 
         @trigger(skill, "stable trigger", timing)
         async def watch(self: BoundPlayer, _event: Any) -> None:
+            await self.commit_skill()
             calls.append(self.id)
             await self.damage(PlayerRef(PlayerId(1)), 4)
 
@@ -282,4 +287,9 @@ def test_trigger_identity_stays_stable_when_turn_anchor_order_changes() -> None:
         for record in recorder.records
         if isinstance(record, InvocationRecord) and record.skill == skill
     ]
-    assert [record.status for record in stages] == ["opportunity", "started", "completed"]
+    assert [record.status for record in stages] == [
+        "opportunity",
+        "started",
+        "committed",
+        "completed",
+    ]

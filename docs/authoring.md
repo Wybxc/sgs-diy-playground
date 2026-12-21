@@ -10,6 +10,8 @@
 
 触发条款用 `activation=TriggerActivation.MANDATORY` 声明强制发动，可用 `limit=OncePerGame()` 声明每局限次；框架在 handler 执行前自动提交并计次，不询问是否发动，但 handler 内仍可进行合法选择。普通触发默认可选，作者以 `invoke` 询问接受或拒绝，拒绝不扣次。`SkillTag.LOCKED` 只分类规则内容，不把整个技能变成强制；觉醒技触发则须以 `TriggerActivation.MANDATORY` 和 `OncePerGame()` 编译。
 
+进入触发 handler 的 `offer/started` 状态本身不授予正式游戏效果权限。普通可选触发只能在 `invoke` 或显式 `commit_skill` 实际提交后请求摸弃、伤害、授予/撤销、计数、规则修正、用牌、额外回合等会产生游戏语义的 Effect；拒绝、未决定或只观察后直接执行效果会被共享解释器以 `RuleViolation` 拒绝且不修改状态。准备期的只读查询、合法选择/询问、`invoke` 的确认与提交/拒绝本身仍被允许。需要先满足代价条件时，先用只读查询和选择确认合法方案，再提交、支付代价并执行效果；提交后实际执行失败保留提交与次数，不退款。
+
 需要响应阶段开始前窗口时，用 `@skill.trigger(PHASE_BEFORE_START.where(...))`；该公开窗口在对应阶段进入后、`PHASE_START` 之前触发，仅拥有者可在该窗口用 `await self.skip_current_phase(message=...)` 跳过本阶段（窗口外、非拥有者或根上下文均拒绝），跳过会发布 `phase.skipped` 且不生成该阶段 `phase.start`/`phase.end` 边界。共享回合循环还公开 `TURN_AFTER_START`（载荷 `slot` 1–9）、`DRAW_PHASE_START_SECOND`（摸牌阶段开始时❷）、`DRAW_PHASE_BODY`（实际摸牌前）、`TURN_BEFORE_END`（载荷 `slot` 1–7）以及既有 `TURN_END`；编号窗口只在有活跃授予声明该时机时发布，作者用 `.where(lambda owner, event: event.payload.get("slot") == ...)` 绑定具体编号，同窗新授予仍会在后续派发中重新收集。`RuleEffectUntil(TURN_BEFORE_END.timing, subject=...)` 的“本回合内”效果在槽位 7 前失效，且回合内早亡收束后仍会为存活角色运行结束前窗口。标准/標张辽〖突袭〗绑定摸牌阶段开始时❷，周瑜〖英姿〗与许褚〖裸衣〗绑定摸牌阶段主体；基线未标（標）的旧技能时机不同，不混用。需要按本回合具体阶段的历史判断时，可用只读 `self.used_or_played_in_phase(names, phase="play")` 查询正式记录的 `CardUse` 使用/打出历史；转换牌按有效逻辑牌名计数，结果不绑定某一技能授予实例。该查询可用于触发谓词，不请求选择或改变状态。标准/標吕蒙〖克己〗复用阶段开始前与跳过原语。
 
 次数范围由声明决定：`OncePerTurn()` 按具体回合、`OncePerPhase()` 按进入的具体阶段、`OncePerGame()` 按整局计。拒绝发动不扣次，提交后失败不退款；同一回合内插入的新出牌阶段是新的阶段实例，可重置 `OncePerPhase()`，不会重置 `OncePerTurn()`。

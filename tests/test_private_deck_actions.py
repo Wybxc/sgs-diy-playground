@@ -37,14 +37,17 @@ class _PrivateDeckProbe(General):
 
     @view_skill.trigger("test.private_deck.view")
     async def view(self: BoundPlayer, _event: Any) -> None:
+        await self.commit_skill()
         STAGED[:] = await self.view_deck_top(2, message="probe view deck top")
 
     @give_skill.trigger("test.private_deck.give")
     async def give(self: BoundPlayer, _event: Any) -> None:
+        await self.commit_skill()
         await self.give_viewed_cards(((STAGED[0], self.players[1]),), message="probe give")
 
     @view_give_skill.trigger("test.private_deck.view_and_give")
     async def view_and_give(self: BoundPlayer, _event: Any) -> None:
+        await self.commit_skill()
         cards = await self.view_deck_top(2, message="probe view and give")
         await self.give_viewed_cards(
             ((cards[0], self.players[1]), (cards[1], self.players[1])),
@@ -53,6 +56,7 @@ class _PrivateDeckProbe(General):
 
     @forge_skill.trigger("test.private_deck.forge")
     async def forge(self: BoundPlayer, _event: Any) -> None:
+        await self.commit_skill()
         await self.give_viewed_cards(
             ((self.hand[0], self.players[1]),),
             message="probe forged give",

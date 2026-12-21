@@ -107,14 +107,17 @@ def _install_probe(
 
         @time_skill.trigger(DEATH_TIME)
         async def on_time(self: BoundPlayer, event: Any) -> None:
+            await self.commit_skill()
             await record("time", self, event)
 
         @leave_skill.trigger(DEATH_BEFORE_LEAVE)
         async def on_before_leave(self: BoundPlayer, event: Any) -> None:
+            await self.commit_skill()
             await record("before_leave", self, event)
 
         @after_skill.trigger(DEATH_AFTER)
         async def on_after(self: BoundPlayer, event: Any) -> None:
+            await self.commit_skill()
             await record("after", self, event)
 
         @nested_skill.trigger(CARDS_MOVED)
@@ -194,7 +197,7 @@ def _death_window_violations(observation: DeathWindowObservation) -> set[str]:
     if observation.dead_after_invocation_statuses:
         violations.add("DW5")
     if not observation.time_invocation_statuses or any(
-        status not in {"opportunity", "started", "completed"}
+        status not in {"opportunity", "started", "committed", "completed"}
         for status in observation.time_invocation_statuses
     ):
         violations.add("DW5")
@@ -310,7 +313,7 @@ def test_death_window_counterfactual_mutations_are_rejected_by_same_oracle() -> 
         killer_hand_after=3,
         living_draw_hand_after=1,
         dead_after_invocation_statuses=(),
-        time_invocation_statuses=("opportunity", "started", "completed"),
+        time_invocation_statuses=("opportunity", "started", "committed", "completed"),
         invariants_clean=True,
     )
     assert _death_window_violations(correct) == set()

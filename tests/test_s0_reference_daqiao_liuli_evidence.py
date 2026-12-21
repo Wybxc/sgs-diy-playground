@@ -687,6 +687,7 @@ class _OutOfRangeProbe(General):
 
     @probe.trigger(CARD_TARGET_BECOMING.where(_probe_slash_target))
     async def bad_transfer(self: BoundPlayer, event: Any) -> None:
+        await self.commit_skill()
         card_use = CardUseId(int(event.payload["card_use"]))
         await self.transfer_card_target(
             card_use,
@@ -707,6 +708,7 @@ class _UnownedDiscardProbe(General):
 
     @probe.trigger(CARD_TARGET_BECOMING.where(_probe_slash_target))
     async def bad_transfer(self: BoundPlayer, event: Any) -> None:
+        await self.commit_skill()
         card_use = CardUseId(int(event.payload["card_use"]))
         await self.transfer_card_target(
             card_use,
@@ -727,6 +729,7 @@ class _WrongWindowProbe(General):
 
     @probe.trigger(CARD_TARGET.where(_probe_slash_target))
     async def bad_transfer(self: BoundPlayer, event: Any) -> None:
+        await self.commit_skill()
         card_use = CardUseId(int(event.payload["card_use"]))
         await self.transfer_card_target(
             card_use,
@@ -747,6 +750,7 @@ class _UserReplacementProbe(General):
 
     @probe.trigger(CARD_TARGET_BECOMING.where(_probe_slash_target))
     async def bad_transfer(self: BoundPlayer, event: Any) -> None:
+        await self.commit_skill()
         card_use = CardUseId(int(event.payload["card_use"]))
         await self.transfer_card_target(
             card_use,
@@ -767,6 +771,7 @@ class _DoubleTransferProbe(General):
 
     @probe.trigger(CARD_TARGET_BECOMING.where(_probe_slash_target))
     async def bad_transfer(self: BoundPlayer, event: Any) -> None:
+        await self.commit_skill()
         card_use = CardUseId(int(event.payload["card_use"]))
         await self.transfer_card_target(
             card_use,

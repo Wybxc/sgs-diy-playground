@@ -78,6 +78,7 @@ def test_bound_player_recovery_is_attributed_and_expires_with_invocation() -> No
                 instance=instance,
                 invocation=scope.id,
             )
+            await ctx.commit_skill()
             actor = BoundPlayer(PlayerRef(P1), ctx)
             action = actor.recover(actor.player(P2), 2, message="探针：回复体力")
             captured.extend((actor, action))

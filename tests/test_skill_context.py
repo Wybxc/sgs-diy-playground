@@ -168,6 +168,7 @@ def test_skill_context_identity_nested_attribution_and_closing() -> None:
             if event.target != ctx.owner or event.source is None:
                 # Entered for a nested event caused by this skill, but no effect.
                 return
+            await self.commit_skill()
             if ctx.counter(P2, ctx.instance, "nested") == 0:
                 await ctx.set_counter(P2, ctx.instance, "nested", 1)
                 action = ctx.damage(ctx.owner, P1, 1)
@@ -207,9 +208,10 @@ def test_skill_context_identity_nested_attribution_and_closing() -> None:
     ] == [
         (InvocationId(1), "opportunity", None, invocations[0].event_id),
         (InvocationId(1), "started", None, invocations[0].event_id),
-        (InvocationId(2), "opportunity", InvocationId(1), invocations[2].event_id),
-        (InvocationId(2), "started", InvocationId(1), invocations[2].event_id),
-        (InvocationId(2), "completed", InvocationId(1), invocations[2].event_id),
+        (InvocationId(1), "committed", None, invocations[0].event_id),
+        (InvocationId(2), "opportunity", InvocationId(1), invocations[3].event_id),
+        (InvocationId(2), "started", InvocationId(1), invocations[3].event_id),
+        (InvocationId(2), "completed", InvocationId(1), invocations[3].event_id),
         (InvocationId(1), "completed", None, invocations[0].event_id),
     ]
     assert all(record.owner == P2 and record.skill == skill for record in invocations)

@@ -224,7 +224,7 @@ def test_phase_scoped_grant_and_independent_effect_match_source_constraints() ->
         for record in records
         if isinstance(record, InvocationRecord) and record.skill == EMBER
     ]
-    assert stages == ["opportunity", "started", "completed"]
+    assert stages == ["opportunity", "started", "committed", "completed"]
     assert state.players[P2].skills == []
     assert len(state.hand(P2)) == 1
     assert rule_effect_ledger(runtime).active == ()

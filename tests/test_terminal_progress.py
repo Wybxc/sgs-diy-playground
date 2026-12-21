@@ -51,6 +51,7 @@ def _content() -> ContentBundle:
         @trigger(collapse, "early collapse", "phase.start")
         async def begin(self: BoundPlayer, event: Any) -> None:
             if self.id == PlayerId(1) and event.actor == PlayerId(1):
+                await self.commit_skill()
                 await self.damage(self, 5)
 
     registry = ContentRegistry()

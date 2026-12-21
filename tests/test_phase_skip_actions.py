@@ -52,6 +52,7 @@ class _NonOwnerSkipper(General):
 
     @skip.trigger(PHASE_BEFORE_START.where(_other_discard_before_start))
     async def try_skip(self: BoundPlayer, _event: Any) -> None:
+        await self.commit_skill()
         await self.skip_current_phase(message="probe non-owner skip")
 
 
@@ -74,6 +75,7 @@ class _LateSkipper(General):
 
     @skip.trigger(PHASE_START.where(_owner_discard_start))
     async def too_late(self: BoundPlayer, _event: Any) -> None:
+        await self.commit_skill()
         await self.skip_current_phase(message="probe late skip")
 
 

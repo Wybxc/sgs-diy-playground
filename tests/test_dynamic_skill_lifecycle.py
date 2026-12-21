@@ -67,6 +67,7 @@ class _Controller(General):
     @control.trigger(GRANT_TWO)
     async def grant_two(self: BoundPlayer, event: Any) -> None:
         del event
+        await self.commit_skill()
         target = self.player(P2)
         first = await target.grant_skill(GRANTED_SKILL)
         second = await target.grant_skill(GRANTED_SKILL)
@@ -76,18 +77,21 @@ class _Controller(General):
     @control.trigger(REVOKE_FIRST)
     async def revoke_first(self: BoundPlayer, event: Any) -> None:
         del event
+        await self.commit_skill()
         await self.player(P2).revoke_skill(self.counter("first"), message="测试：撤销首个授予")
         await self.set_counter("first", 0)
 
     @control.trigger(REVOKE_SECOND)
     async def revoke_second(self: BoundPlayer, event: Any) -> None:
         del event
+        await self.commit_skill()
         await self.player(P2).revoke_skill(self.counter("second"), message="测试：撤销第二个授予")
         await self.set_counter("second", 0)
 
     @control.trigger(REVOKE_MISSING)
     async def revoke_missing(self: BoundPlayer, event: Any) -> None:
         del event
+        await self.commit_skill()
         await self.revoke_skill(999999)
 
 
@@ -102,6 +106,7 @@ class _Granted(General):
     @granted.trigger(PING)
     async def ping(self: BoundPlayer, event: Any) -> None:
         del event
+        await self.commit_skill()
         await self.set_counter("pinged", self.counter("pinged") + 1)
 
     @granted.active(offer="测试：施加持续响应规则后撤销自身授予", when=lambda self: True)

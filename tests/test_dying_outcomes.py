@@ -14,6 +14,7 @@ from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import EventRecord, InvocationRecord
 from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
+from sgs.engine.state import SkillGrant
 from sgs.rules.domain import (
     DamageNature,
     DamageOutcome,
@@ -29,6 +30,7 @@ from sgs.rules.domain.context_profiles import ContextProfiles
 from sgs.rules.domain.session import ensure_session
 from sgs.rules.fixture.cards import fixture_deck
 from sgs.rules.fixture.rules import make_rulebook, make_scheduler, make_state
+from sgs.rules.sdk import ContentBundle, RuleBook, SkillDef
 from sgs.rules.standard_military import build_target_deck
 from sgs.simulation.runner import build_observation
 from sgs.simulation.standard_military_basic_use import (
@@ -485,19 +487,29 @@ def test_custom_profile_is_inherited_by_bound_skill_context() -> None:
     table = _table(lambda *_args: Selection("none"))
     runtime = table.runtime
     skill = SkillId("test.prototype.profile_probe")
-    instance = 999
+    instance = 1
+    runtime.triggers = RuleBook(
+        ContentBundle(
+            packages=(),
+            skills=(SkillDef(skill, "profile-probe"),),
+            generals=(),
+            cards=(),
+        )
+    )
+    runtime.state.players[P2].skills.append(SkillGrant(instance, skill))
     table.runtime.change_health(P2, -3, reason="test setup: target at one health")
     table.enter_play(1, P1)
 
     async def program() -> DamageOutcome:
-        async with runtime.invocation(skill=skill, owner=P1, instance=instance) as scope:
+        async with runtime.invocation(skill=skill, owner=P2, instance=instance) as scope:
             bound = SkillContext(
                 table.context,
-                owner=P1,
+                owner=P2,
                 skill=skill,
                 instance=instance,
                 invocation=scope.id,
             )
+            await bound.commit_skill()
             return await bound.damage(P1, P2, 1)
 
     outcome = drive(runtime, program())

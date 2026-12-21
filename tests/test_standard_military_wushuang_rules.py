@@ -233,6 +233,7 @@ def test_wushuang_slash_requirement_stays_frozen_after_earlier_target_revokes_gr
         async def watch(self: BoundPlayer, event: Damage) -> None:
             if revoked:
                 return
+            await self.commit_skill()
             revoked.append(event.target)
             await self.player(P1).revoke_skill(1, message="测试：首目标后失去无双")
 
@@ -286,6 +287,7 @@ def test_wushuang_duel_exchange_stays_frozen_after_grant_loss_mid_exchange() -> 
                 and payload.get("operation") == "play"
                 and not revoked
             ):
+                await self.commit_skill()
                 revoked.append(str(payload["name"]))
                 await self.player(P1).revoke_skill(1, message="测试：决斗中途失去无双")
 

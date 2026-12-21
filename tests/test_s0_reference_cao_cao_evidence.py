@@ -138,6 +138,7 @@ class _TakeChannelProbe(General):
         cards = self.damage_channel_cards(event)
         if not cards:
             return
+        await self.commit_skill()
         await self.obtain_card(
             cards[0],
             from_zone=PublicSourceZone.PROCESSING,

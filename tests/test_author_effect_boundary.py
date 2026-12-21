@@ -105,13 +105,16 @@ def test_author_counter_and_commit_requests_execute_only_when_awaited() -> None:
                 modifier=DisableCapabilities(CapabilityCategory.ARMOR),
             )
             assert not context.capability_disabled(self.id, CapabilityCategory.ARMOR)
+            with pytest.raises(RuleViolation, match="before commit"):
+                await pending_effect
+            assert not context.capability_disabled(self.id, CapabilityCategory.ARMOR)
+            await pending_commit
             applied = await pending_effect
             assert context.capability_disabled(self.id, CapabilityCategory.ARMOR)
             await context.revoke_rule_effect(applied)
             assert not context.capability_disabled(self.id, CapabilityCategory.ARMOR)
 
             assert await pending_counter == 2
-            await pending_commit
             with pytest.raises(RuleViolation, match="already recorded committed"):
                 await self.commit_skill()
             observed.append((self.counter("charge"), context.open))

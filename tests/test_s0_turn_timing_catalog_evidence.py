@@ -186,6 +186,7 @@ class DiscardSkipper(General):
     )
     async def on_skip(self: BoundPlayer, event: Any) -> None:
         del event
+        await self.commit_skill()
         await self.skip_current_phase(message="测试：跳过弃牌阶段")
 
 
@@ -245,6 +246,7 @@ class TurnScopedProbe(General):
     )
     async def apply_scoped(self: BoundPlayer, event: Any) -> None:
         del event
+        await self.commit_skill()
         await self.apply_rule_effect(
             ModifierSpec(
                 key="draw_count",

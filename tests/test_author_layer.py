@@ -91,6 +91,7 @@ def test_player_ref_is_stable_while_bound_player_uses_current_invocation_and_sco
             assert isinstance(source, BoundPlayer) and source.id == P1 and source.alive
             assert PlayerRef(self.id) == PlayerRef(P2)
 
+            await self.commit_skill()
             strike = self.damage(source, 1)
             assert isinstance(strike, BoundAction) and isinstance(strike.action, DealDamage)
             assert not hasattr(strike, "bind")

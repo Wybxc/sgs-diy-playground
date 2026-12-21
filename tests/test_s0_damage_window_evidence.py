@@ -162,6 +162,7 @@ class DamageWindowInterrupter(General):
     )
     async def interrupt(self: BoundPlayer, event: DamageEditor) -> None:
         del event
+        await self.commit_skill()
         await self.damage(self.player(P2), 4)
 
 

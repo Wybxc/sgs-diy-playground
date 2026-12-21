@@ -190,6 +190,33 @@ class GameRuntime:
     def invocation_is_active(self, invocation_id: InvocationId) -> bool:
         return any(scope.id == invocation_id for scope in self._invocation_stack)
 
+    def invocation_is_committed(self, invocation_id: InvocationId | None = None) -> bool:
+        """Whether an active skill invocation has recorded its committed transition."""
+
+        if invocation_id is None:
+            scope = self.current_invocation
+        else:
+            scope = next(
+                (item for item in reversed(self._invocation_stack) if item.id == invocation_id),
+                None,
+            )
+        return scope is None or self._invocation_decisions.get(scope.id) == "committed"
+
+    def require_committed_invocation(self, operation: str) -> None:
+        """Reject formal game-semantic work on an offered/declined invocation."""
+
+        scope = self.current_invocation
+        if scope is None:
+            return
+        decision = self._invocation_decisions.get(scope.id)
+        if decision != "committed":
+            state = "offered" if decision is None else decision
+            msg = (
+                f"skill {scope.skill} invocation {scope.id} cannot execute {operation} "
+                f"before commit (state={state})"
+            )
+            raise ValueError(msg)
+
     def completed_event_headers(self) -> tuple[PublicEvent, ...]:
         """Return completed event headers with no payload or rule summary.
 

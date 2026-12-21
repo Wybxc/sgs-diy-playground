@@ -117,6 +117,19 @@ _TRUSTED_ACTION_TYPES = frozenset(
     }
 )
 
+# These requests only inspect/choose, transition activation state, or enter an
+# already committed active handler. Every other effect can alter game semantics
+# and therefore requires an explicit committed invocation when one is active.
+_PRECOMMIT_EFFECT_TYPES = frozenset(
+    {
+        Choose,
+        InvokeHandlerEffect,
+        RecordInvocationDecisionEffect,
+        RecordDeclinedInvocationEffect,
+        RunCommittedInvocationEffect,
+    }
+)
+
 
 class RuleInterpreter:
     """Interpret one game's typed effects on a single recursive driver."""
@@ -140,6 +153,11 @@ class RuleInterpreter:
             if getattr(effect, "_origin", None) is not runtime._effect_origin:
                 msg = f"effect {type(effect).__name__} does not originate from this game"
                 raise InvalidEffectOrigin(msg)
+            if type(effect) not in _PRECOMMIT_EFFECT_TYPES:
+                try:
+                    runtime.require_committed_invocation(type(effect).__name__)
+                except ValueError as error:
+                    raise RuleViolation(str(error)) from error
             return self._interpret_trusted(effect)
 
     def _interpret_trusted(self, effect: Any) -> Immediate[Any] | Delegate[Any] | Stop[Any]:

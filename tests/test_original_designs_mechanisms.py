@@ -257,6 +257,7 @@ def test_wick_inheritor_grants_self_revoking_ember_and_keeps_independent_effect(
     assert [record.status for record in invocations if record.skill == EMBER] == [
         "opportunity",
         "started",
+        "committed",
         "completed",
     ]
     effects = [record for record in recorder.records if isinstance(record, RuleEffectRecord)]
@@ -369,7 +370,8 @@ def test_original_designs_execute_and_replay_in_natural_development_games(
         assert stages[(KINDLE, "completed")] == 1
         assert stages[(EMBER, "opportunity")] >= 1
         assert stages[(EMBER, "started")] == stages[(EMBER, "opportunity")]
-        assert stages[(EMBER, "completed")] == stages[(EMBER, "started")]
+        assert stages[(EMBER, "committed")] == stages[(EMBER, "started")]
+        assert stages[(EMBER, "completed")] == stages[(EMBER, "committed")]
         assert len(applied) == len(revoked) == 1
         assert result.trace.final_state is not None
         players = result.trace.final_state["players"]

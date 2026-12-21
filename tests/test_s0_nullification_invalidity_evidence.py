@@ -76,6 +76,7 @@ class AreaTargetProbe(General):
 
     @redirect.trigger(CARD_TARGET_BECOMING.where(_redirect_area_target))
     async def move_area_target(self: BoundPlayer, event: Any) -> None:
+        await self.commit_skill()
         await self.transfer_card_target(
             CardUseId(int(event.payload["card_use"])),
             self.player(P4),

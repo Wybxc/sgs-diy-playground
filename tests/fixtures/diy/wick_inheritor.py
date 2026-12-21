@@ -104,6 +104,7 @@ class EmberKeeper(General):
     @ember.trigger(PHASE_END)
     async def ember_fades(self: BoundPlayer, event: Any) -> None:
         del event
+        await self.commit_skill()
         await self.draw(1, message="余烬：阶段末回响摸一张牌")
         await self.revoke_skill(self.instance, message="余烬：阶段末临时授予结束")
 

@@ -217,23 +217,23 @@ def test_commit_rejects_a_grant_revoked_during_its_own_handler() -> None:
             context = self._context
             assert isinstance(context, SkillContext)
             contexts.append(context)
-            await context._engine.revoke_skill_effect(
-                self.id, self.instance, reason="test: revoke during trigger"
-            )
-            with pytest.raises(RuleViolation, match="no longer active") as error:
-                await self.commit_skill()
+            with pytest.raises(RuleViolation, match="before commit") as error:
+                await context._engine.revoke_skill_effect(
+                    self.id, self.instance, reason="test: revoke during trigger"
+                )
             rejected.append(str(error.value))
+            await self.commit_skill()
 
     runtime, _rules, recorder = build_runtime(
         generals=("bystander", "revoked-probe"), bundle=_bundle(RevokedCommit, _Bystander)
     )
     outcome = drive(runtime, RuleContext.wrap(runtime).damage(P1, P2, 1))
     assert outcome.dealt == 1 and runtime.state.players[P2].health == 3
-    assert len(rejected) == 1 and "grant instance 1 is no longer active" in rejected[0]
-    assert runtime.state.grant_of(P2, 1) is None
+    assert len(rejected) == 1 and "RevokeSkillEffect" in rejected[0]
+    assert runtime.state.grant_of(P2, 1) is not None
     assert len(contexts) == 1 and not contexts[0].open
     with pytest.raises(RuleViolation, match="has ended"):
         contexts[0].commit_skill()
     stages = _stages(recorder)
-    assert [r.status for r in stages] == ["opportunity", "started", "completed"]
-    assert [r.invocation_id for r in stages] == [stages[0].invocation_id] * 3
+    assert [r.status for r in stages] == ["opportunity", "started", "committed", "completed"]
+    assert [r.invocation_id for r in stages] == [stages[0].invocation_id] * 4

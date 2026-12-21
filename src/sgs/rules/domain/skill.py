@@ -81,6 +81,12 @@ class SkillContext(RuleContext):
         return self._engine.invocation_is_active(self._invocation)
 
     @property
+    def committed(self) -> bool:
+        """Whether this active invocation recorded its committed transition."""
+
+        return self._engine.invocation_is_committed(self._invocation)
+
+    @property
     def view_as_context(self) -> ViewAsContext | None:
         """Active invocations are not conversion offers."""
 

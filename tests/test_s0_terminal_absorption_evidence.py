@@ -165,6 +165,7 @@ def test_terminal_halts_outer_continuation_and_closes_frames_without_fake_succes
         async def watch(self: BoundPlayer, _event: Any) -> None:
             calls.append("outer:start")
             try:
+                await self.commit_skill()
                 await self.damage(PlayerRef(P1), 4)
                 calls.append("outer:resumed")
                 await self.confirm("must not ask", key="outer.decision")
@@ -271,7 +272,7 @@ def test_terminal_halts_outer_continuation_and_closes_frames_without_fake_succes
         for record in records
         if isinstance(record, InvocationRecord) and record.skill == skill
     ]
-    assert stages == ["opportunity", "started", "terminated"]
+    assert stages == ["opportunity", "started", "committed", "terminated"]
     assert state.invariant_violations() == []
 
 
@@ -372,6 +373,7 @@ def test_author_fault_is_not_absorbed_as_terminal_and_nonterminal_death_continue
 
         @trigger(death_skill, "continue after death", death_timing)
         async def watch(self: BoundPlayer, _event: Any) -> None:
+            await self.commit_skill()
             await self.damage(PlayerRef(P4), 4)
             drawn = await self.draw(1, message="outer unrelated draw")
             continued.append(len(drawn))
