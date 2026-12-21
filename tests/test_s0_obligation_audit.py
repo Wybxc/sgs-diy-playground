@@ -143,6 +143,7 @@ READY_IDS = {
     "timing:delayed-trick-judgment",
     "timing:death-and-terminal",
     "timing:dying-interruption",
+    "timing:nullification-and-invalidity",
     "timing:turn-phases",
     "counter:turn-phase-lifecycle",
 }

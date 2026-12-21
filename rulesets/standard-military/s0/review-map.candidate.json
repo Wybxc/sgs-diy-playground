@@ -202,12 +202,14 @@
       "evidence_tests": [
         "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_invalid_target_skips_nullification_window",
         "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_production_cases_match_independent_source_oracle",
-        "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_counterfactual_mutations_are_rejected_by_same_oracle"
+        "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_s0_nullification_invalidity_evidence.py::test_ineffective_target_has_no_nullification_window_while_effective_is_canceled",
+        "tests/test_s0_nullification_invalidity_evidence.py::test_ineffective_target_oracle_rejects_counterfactual_mutations"
       ],
       "status": "fixed_deviation",
       "note": "The previous source interpretation and production path treated a full-health 桃园结义 target as having its own before-effect Nullify window whose recovery merely had no effect. That conflated invalidity with cancellation and contradicted sn=114/sn=117: an ineffective target generates no before-effect window and is not canceled. Minimal production counterexample: P1 wounded, P2 full health holding ordinary Nullify; old code prompted P2 twice (once for P1 and once for the ineffective P2 target). Production now checks target invalidity before resolve_nullification, records invalidated_by separately from canceled/recovery, and asks P2 only for P1's valid target window. The oracle and source interpretation were corrected together and now reject conflated invalid/canceled mutations.",
       "remaining": [
-        "This review fixes the shared invalidity-versus-cancellation boundary for 桃园结义 and provides the production regression; the whole timing:nullification-and-invalidity obligation still awaits target-list modification/redirection and other card/skill invalidity sources."
+        "This review fixes the shared invalidity-versus-cancellation boundary for 桃园结义; the complete shared obligation also composes target-list replacement and the other selected-pool invalidity predicates, recorded in timing:nullification-and-invalidity and review.nullification."
       ],
       "independent_expectations": [
         {
@@ -1450,13 +1452,18 @@
         "tests/test_standard_military_tricks.py::test_three_level_chain_alternates_effectiveness_and_discard_order",
         "tests/test_standard_military_iron_chain.py::test_iron_chain_per_target_nullification_cancels_effect_and_leaves_status",
         "tests/test_rule_response_anchor.py::test_nullification_anchor_moves_to_next_living_seat_after_current_player_left",
-        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_nullification_stops_chain_and_outer_cleanup"
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_nullification_stops_chain_and_outer_cleanup",
+        "tests/test_s0_nullification_invalidity_evidence.py::test_modified_area_target_entries_keep_independent_nullification_windows",
+        "tests/test_s0_nullification_invalidity_evidence.py::test_modified_area_nullification_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_nullification_invalidity_evidence.py::test_ineffective_target_has_no_nullification_window_while_effective_is_canceled",
+        "tests/test_s0_nullification_invalidity_evidence.py::test_ineffective_target_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_nullification_invalidity_evidence.py::test_skill_invalidity_disables_armor_for_one_slash_and_armor_invalidity_resumes"
       ],
       "status": "pass_narrow",
       "note": "Single-target before-effect nested nullification and per-target cancellation are supported by source and tests. A commitment that triggers immediate terminal closure now returns before recursive nullification or discarding, leaving committed cards untouched and preventing post-terminal events. The source's online-order caveat and multi-version/National-version clauses are not merged.",
       "remaining": [
-        "General invalidity versus cancellation across all cards/skills and multi-target modified target lists are not fully audited.",
-        "NullificationUse stores card as its first material; underlying CardUse keeps all materials, but the summary field does not yet expose multi-material details."
+        "National-war 无懈可击, non-card nullification effects and out-of-pool skill invalidity predicates remain outside the selected identity-mode scope.",
+        "The delayed-trick judgment trace summary keeps the legacy first-card field; typed NullificationUse/CardUse records retain all materials and the rule result is unaffected. This instrumentation compatibility boundary does not change the settlement obligation."
       ]
     },
     {
@@ -2495,9 +2502,9 @@
       "status": "pass_narrow",
       "note": "The prior review-map binding for ordinary nullification cited legacy prototype tests in tests/test_standard_military_nullification.py rather than the production TrickCardRules suite; this review rebinds existing claims to production tests and adds an independent parity, lineage, processing-prefix, and LIFO conservation oracle. It covers single-target 无中生有 before-effect chains of one through three levels only; it does not claim general invalidity, national-version rules, multi-target modified lists, or terminal interruption as part of this particular oracle.",
       "remaining": [
-        "General invalidity versus cancellation across every card, skill and target remains outside this narrow evidence.",
+        "This parity/LIFO oracle remains limited to single-target 无中生有 chains; modified multi-target lists and selected-pool invalidity-versus-cancellation evidence are covered by the companion tests in tests/test_s0_nullification_invalidity_evidence.py.",
         "Historical online query-order caveat and National-version 无懈可击 clauses are excluded by the selected target scope and were not merged.",
-        "A downstream summary schema for multi-material nullification payloads remains open."
+        "The delayed-trick judgment trace summary retains its legacy single material summary field; typed response records retain all materials."
       ],
       "independent_expectations": [
         {

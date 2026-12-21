@@ -2,8 +2,8 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4",
-  "policy_digest": "1b879f84b36aaacc9789ff2c97ec4261e21f5a2d3af05b550d73ca858d852743",
-  "review_map_digest": "0f19270d37ee01e19e2edd442832457d871d19934b031bcb5d17973c8d71de61",
+  "policy_digest": "7108392052b8088d62bea24c39577dd16362be3c12b87be302e94f4cead94823",
+  "review_map_digest": "64d97c55c96530f8de1ed96198949a702aa98fda5caa6e693c8310756b7791d8",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
     "The candidate card catalog still derives 43 card-name obligations from the 2025 160-card candidate list, while the selected-baseline structural target deck contains 161 physical cards including 木牛流马; formal card scope is therefore not frozen.",
@@ -327,10 +327,11 @@
       "source_fidelity_anchor_count": 2,
       "exceptions": [
         "The older 2014 GLTJK 3.0 page uses an earlier use-window vocabulary and is not substituted for the selected 2018 baseline's per-target order.",
-        "National-war 无懈可击, target-list modification skills and non-card nullification effects are outside this ordinary identity-mode slice."
+        "National-war 无懈可击 and non-card nullification effects are outside this ordinary identity-mode slice; target-list modifications use the shared becoming/replacement contract and resolve against the live target list before per-entry pending effects are opened."
       ],
       "conformance_checks": [
-        "Checked real production traces for zero-, one- and two-level chains and for a participant dying inside a chain: material settlement, per-target participation and terminal/nonterminal continuation agree with the clauses rather than with implementation-only labels."
+        "Checked real production traces for zero-, one- and two-level chains and for a participant dying inside a chain: material settlement, per-target participation and terminal/nonterminal continuation agree with the clauses rather than with implementation-only labels.",
+        "Replaced one live target of a multi-target 南蛮入侵 during its becoming window, producing duplicate entries for the replacement character; each live entry kept an independent pending effect and Nullify window, one accepted Nullify linked only to its middle entry, and the committed target history remained the original tuple."
       ],
       "open_questions": [],
       "competing_interpretations": [],
@@ -455,11 +456,12 @@
       ],
       "source_fidelity_anchor_count": 1,
       "exceptions": [
-        "National-war and target-redirection variants are excluded; this interpretation covers ordinary identity-mode card ineffectiveness, ordinary 无懈可击 negation and the observed per-target windows.",
-        "Target-list modification/redirection skills, arbitrary skill-caused invalidity predicates, and online query-order caveats remain outside this shared interpretation and keep the complete timing obligation unfrozen."
+        "National-war 无懈可击, non-card nullification effects and out-of-pool skill invalidity predicates are excluded; this interpretation covers ordinary identity-mode card ineffectiveness and ordinary 无懈可击 negation for the selected standard/標 pool.",
+        "The selected pool's invalidity predicates are 桃园结义's full-health target, 藤甲's area-trick and normal-Slash invalidation, 仁王盾's black-Slash invalidation and 青釭剑's per-Slash armor disable. Target-list modification composes through the shared target-becoming/replacement contract recorded in interp.daqiao-liuli-target-transfer.",
+        "The author's aside describing a different online 无懈可击 query style is not part of the selected main-rule order; production follows the main living-seat per-target order."
       ],
       "conformance_checks": [
-        "Production tests compare real invalid-target paths with canceled-target paths: 桃园结义 full-health target with a living Nullify holder yields no nullify decision, while a wounded target can be canceled; 藤甲 area-trick invalidation precedes the Nullify window; nested Nullify chains retain their parity and per-target effect linkage."
+        "Production tests compare real invalid-target paths with canceled-target paths: a full-health 桃园结义 target with a living Nullify holder yields no nullify decision while a wounded target is canceled, 藤甲 area-trick invalidation precedes the Nullify window, 仁王盾 black-Slash invalidation suppresses the Evade request while 青釭剑 disables that armor for only its own Slash effect, nested Nullify chains retain parity and per-target effect linkage, and a modified live target list gives each entry its own Nullify window."
       ],
       "open_questions": [],
       "competing_interpretations": [],
@@ -2855,19 +2857,19 @@
   "summary": {
     "total": 130,
     "readiness": {
-      "blocked_source": 8,
-      "ready_for_freeze": 122
+      "blocked_source": 7,
+      "ready_for_freeze": 123
     },
     "source_status": {
       "ambiguous": 1,
-      "confirmed": 122,
-      "partial": 7
+      "confirmed": 123,
+      "partial": 6
     },
     "production_status": {
-      "complete": 122,
-      "partial": 8
+      "complete": 123,
+      "partial": 7
     },
-    "spec_complete": 122,
+    "spec_complete": 123,
     "interpretation_status": {
       "confirmed": 125,
       "not_reviewed": 4,
@@ -2890,8 +2892,8 @@
     },
     "interpretations_with_source_fidelity_anchor": 68,
     "interpretations_with_independent_source_cross_check": 10,
-    "production_complete": 122,
-    "full_duty_evidence_entries": 122,
+    "production_complete": 123,
+    "full_duty_evidence_entries": 123,
     "ready_for_freeze_ids": [
       "card-rule:万箭齐发",
       "card-rule:丈八蛇矛",
@@ -3014,6 +3016,7 @@
       "timing:draw-and-deck-recycle",
       "timing:dying-interruption",
       "timing:inserted-and-multi-target",
+      "timing:nullification-and-invalidity",
       "timing:turn-phases"
     ],
     "candidate_reviews_total": 86,
@@ -3026,14 +3029,14 @@
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 8,
-      "evidence:no_independent_oracle": 8,
+      "evidence:no_full_duty_tests": 7,
+      "evidence:no_independent_oracle": 7,
       "interpretation:interp.once-per-game-active-reacquisition:provisional": 1,
       "interpretation:not_reviewed": 4,
-      "production:partial": 8,
+      "production:partial": 7,
       "source:ambiguous": 1,
-      "source:partial": 7,
-      "spec_incomplete": 8
+      "source:partial": 6,
+      "spec_incomplete": 7
     }
   },
   "by_kind": {
@@ -3078,8 +3081,8 @@
     "timing": {
       "total": 12,
       "readiness": {
-        "blocked_source": 4,
-        "ready_for_freeze": 8
+        "blocked_source": 3,
+        "ready_for_freeze": 9
       }
     }
   },
@@ -3295,13 +3298,14 @@
       ],
       "total": 5,
       "readiness": {
-        "blocked_source": 2,
-        "ready_for_freeze": 3
+        "blocked_source": 1,
+        "ready_for_freeze": 4
       },
       "ready_obligations": [
         "timing:attribute-and-linked-chain",
         "timing:death-and-terminal",
-        "timing:dying-interruption"
+        "timing:dying-interruption",
+        "timing:nullification-and-invalidity"
       ],
       "candidate_review_count": 18
     },
@@ -3408,7 +3412,9 @@
           "evidence_tests": [
             "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_invalid_target_skips_nullification_window",
             "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_production_cases_match_independent_source_oracle",
-            "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_counterfactual_mutations_are_rejected_by_same_oracle"
+            "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_counterfactual_mutations_are_rejected_by_same_oracle",
+            "tests/test_s0_nullification_invalidity_evidence.py::test_ineffective_target_has_no_nullification_window_while_effective_is_canceled",
+            "tests/test_s0_nullification_invalidity_evidence.py::test_ineffective_target_oracle_rejects_counterfactual_mutations"
           ]
         }
       ],
@@ -13669,40 +13675,51 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "partial",
-        "locator": "bahamut-2018.3-16 sn=114（無效與取消）；sn=117（生效前/生效时/被抵消后、桃園結義未受傷無效）；sn=122（普通无懈可击条款）；sn=120 脚注[40]",
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=114（無效與取消）；sn=117（生效前/生效时/被抵消后、桃園結義未受傷無效、目标清单改写）；sn=122（普通无懈可击条款）；sn=120 脚注[40]；sn=123（仁王盾/藤甲无效与青釭剑效果期）；sn=112 第二章（插入结算与顺序）",
         "conditions": [
           "Nullifications nested before a target takes effect resolve from the innermost outward and negate the immediately enclosing pending effect; the base trick takes effect only under an even chain length.",
-          "A card ineffective against a target creates none of that target's settlement/effect windows and is distinct from a Nullify cancellation; the ineffective target stays in the committed target list but has no before-effect Nullify window, while an effective target can be canceled independently.",
+          "A card ineffective against a target creates none of that target's settlement/effect windows and is distinct from a Nullify cancellation; the ineffective target stays in the committed target list but has no before-effect Nullify window, while an effective target can be canceled independently. Within the selected standard/標 pool, invalidity arises from 桃园结义 against a full-health target, 藤甲 against normal Slash/南蛮入侵/万箭齐发, and 仁王盾 against a black Slash; 青釭剑 suppresses the target's armor capabilities only during the matching Slash target effect until its stated termination milestone.",
+          "The committed CardUse retains the original target history; a target-list replacement during the becoming window creates a new target entry and stable-orders the live list by the current-turn living order, retaining duplicate target characters as independent entries. Each live target entry then receives its own pending effect, before-effect Nullify window and independent cancellation result.",
           "Every accepted response is a committed card use with retained causal lineage and material conservation."
         ],
         "exceptions": [
-          "The target scope uses ordinary identity-mode 无懈可击, not the national-war variant; target-list modification/redirection skills and all possible skill invalidity predicates remain outside this slice."
+          "Ordinary identity-mode 无懈可击 is in scope; national-war 无懈可击, non-card nullification effects, out-of-pool skill invalidity predicates and the author's online-only query-order aside are excluded.",
+          "The selected standard/標 pool contains no other card/skill invalidity predicates beyond those in the second condition; general author-defined card-ineffectiveness hooks are not required by this obligation."
         ],
         "notes": [
-          "General target-card invalidity versus Nullify cancellation is now interpreted and production-checked for full-health 桃园结义 and armor-invalidated area tricks. Multi-target modified lists and online query-order caveats remain open and keep the whole obligation unfrozen."
+          "General target-card invalidity versus Nullify cancellation is production-checked for all selected standard/標 predicates, including armor invalidation order and 青釭剑's per-Slash armor disable. Target-list replacement is checked on a real modified multi-target 南蛮入侵 whose replacement duplicates an existing target; the duplicate entries settle independently and one Nullify cancels only its linked entry.",
+          "The typed NullificationUse and CardUse retain full material tuples; the delayed-trick judgment trace summary still keeps the legacy first-card field, which is an instrumentation compatibility boundary rather than a settlement rule exception."
         ],
         "blockers": []
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "interpretation_refs": [
         "interp.normal-trick-nullification-window",
-        "interp.invalidity-versus-cancellation"
+        "interp.invalidity-versus-cancellation",
+        "interp.daqiao-liuli-target-transfer"
       ],
       "interpretation_status": "confirmed",
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.standard_military.tricks:TrickCardRules",
           "sgs.rules.standard_military.tricks:PeachGardenUsePlan",
           "sgs.rules.standard_military.tricks:resolve_area_response_trick",
           "sgs.rules.standard_military.tricks:resolve_nullification",
+          "sgs.rules.standard_military.tricks:SavageUseOutcome",
+          "sgs.rules.standard_military.tricks:PeachGardenUseOutcome",
+          "sgs.rules.standard_military.basic:_resolve_slash_effect",
+          "sgs.rules.standard_military.capabilities:resolve_slash_invalidation",
+          "sgs.rules.standard_military.capabilities:resolve_area_trick_invalidation",
+          "sgs.rules.standard_military.capabilities:apply_qinggang_armor_disable",
           "sgs.rules.domain.carduse:settle_card_use",
+          "sgs.rules.domain.carduse:CardUseLedger",
+          "sgs.rules.domain.actions:TransferCardTarget",
+          "sgs.rules.standard_military.usage:_dispatch_card_targets",
           "sgs.rules.domain.cardrequest:request_card"
         ],
-        "remaining": [
-          "Support and audit target-list modification/redirection and remaining card/skill invalidity predicates, plus online query-order caveats, before freezing the whole obligation."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [
         {
@@ -13713,7 +13730,12 @@
             "tests/test_standard_military_tricks.py::test_three_level_chain_alternates_effectiveness_and_discard_order",
             "tests/test_standard_military_iron_chain.py::test_iron_chain_per_target_nullification_cancels_effect_and_leaves_status",
             "tests/test_rule_response_anchor.py::test_nullification_anchor_moves_to_next_living_seat_after_current_player_left",
-            "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_nullification_stops_chain_and_outer_cleanup"
+            "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_nullification_stops_chain_and_outer_cleanup",
+            "tests/test_s0_nullification_invalidity_evidence.py::test_modified_area_target_entries_keep_independent_nullification_windows",
+            "tests/test_s0_nullification_invalidity_evidence.py::test_modified_area_nullification_oracle_rejects_counterfactual_mutations",
+            "tests/test_s0_nullification_invalidity_evidence.py::test_ineffective_target_has_no_nullification_window_while_effective_is_canceled",
+            "tests/test_s0_nullification_invalidity_evidence.py::test_ineffective_target_oracle_rejects_counterfactual_mutations",
+            "tests/test_s0_nullification_invalidity_evidence.py::test_skill_invalidity_disables_armor_for_one_slash_and_armor_invalidity_resumes"
           ]
         },
         {
@@ -13729,25 +13751,53 @@
         }
       ],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_nullification_invalidity_evidence.py::test_modified_area_target_entries_keep_independent_nullification_windows",
+          "tests/test_s0_nullification_invalidity_evidence.py::test_modified_area_nullification_oracle_rejects_counterfactual_mutations",
+          "tests/test_s0_nullification_invalidity_evidence.py::test_ineffective_target_has_no_nullification_window_while_effective_is_canceled",
+          "tests/test_s0_nullification_invalidity_evidence.py::test_ineffective_target_oracle_rejects_counterfactual_mutations",
+          "tests/test_s0_nullification_invalidity_evidence.py::test_skill_invalidity_disables_armor_for_one_slash_and_armor_invalidity_resumes",
+          "tests/test_s0_ordinary_nullify_evidence.py::test_ordinary_nullify_production_matches_source_seat_order_parity_and_materials",
+          "tests/test_s0_ordinary_nullify_evidence.py::test_ordinary_nullify_counterfactual_mutations_are_rejected_by_same_oracle",
+          "tests/test_s0_ordinary_nullify_evidence.py::test_ordinary_nullify_cannot_be_used_proactively_or_outside_its_window",
+          "tests/test_s0_nullification_chain_evidence.py::test_production_nullification_chains_match_independent_parity_and_lifo_oracle",
+          "tests/test_s0_nullification_chain_evidence.py::test_counterfactual_nullification_mutations_are_rejected_by_same_oracle",
+          "tests/test_standard_military_nullification.py::test_two_level_chain_cancels_the_wuxie_restores_draw_and_resolves_lifo",
+          "tests/test_standard_military_nullification.py::test_three_level_chain_alternates_effectiveness_and_decline_can_respond_nested",
+          "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_invalid_target_skips_nullification_window",
+          "tests/test_s0_area_response_tricks_evidence.py::test_vine_invalidation_precedes_nullify_window_while_renwang_does_not",
+          "tests/test_rule_multi_material_response_records.py::test_multi_material_nullification_records_all_materials_in_outcome",
+          "tests/test_standard_military_qinggang_rules.py::test_qinggang_sword_ignores_renwang_shield_invalidation_on_black_slash",
+          "tests/test_standard_military_qinggang_rules.py::test_qinggang_sword_ignores_vine_armor_invalidation_and_fire_bonus",
+          "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_production_scenarios_match_source_oracle",
+          "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_oracle_rejects_counterfactual_mutations"
+        ],
+        "oracle": "tests/test_s0_nullification_invalidity_evidence.py independently derives target-list order, per-entry effects, Nullify prompt order, cancellation isolation, effect links, health, materials and discard from sn=112/114/117/120/122/126 without calling production settlement helpers, and rejects counterfactual mutations of each fact; tests/test_s0_ordinary_nullify_evidence.py, tests/test_s0_nullification_chain_evidence.py and tests/test_s0_area_response_tricks_evidence.py provide independent chain parity, armor-order and material oracles.",
         "binding": {
           "production_sources": {
+            "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
             "src/sgs/rules/domain/cardrequest.py": "47bc19295a5baa5af36d7c370c35f4e59b9453375b426e1ecb9296bd30a2f333",
             "src/sgs/rules/domain/carduse.py": "8303d520f288758ce645669420340c3096405eb80cf3b0abfa04e574fbe7862b",
-            "src/sgs/rules/standard_military/tricks.py": "3da95cf570a1c6578f57aa16b33405f95657415f5125e02a6ec8b64d30610a6d"
+            "src/sgs/rules/standard_military/basic.py": "ea69fe173671f469e34ee1389545c86c430c18136f3cedf045d52c2d85158624",
+            "src/sgs/rules/standard_military/capabilities.py": "bc678a5b7e91d0cfd361c99a20f84a3571589448d08ae257da327dad6139cb3e",
+            "src/sgs/rules/standard_military/tricks.py": "3da95cf570a1c6578f57aa16b33405f95657415f5125e02a6ec8b64d30610a6d",
+            "src/sgs/rules/standard_military/usage.py": "4576c713d8de107d5e3960eb4e56d07c5b9992e5fa7812efea829c493edf099b"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_rule_multi_material_response_records.py": "1b675a95ac28781f5d2dcd474f027e6c9650dd79ad09ec061c01fdf0f158c4ff",
+            "tests/test_s0_area_response_tricks_evidence.py": "2209eff7ac6eaf18363bdd4c011bd569ea2ed16b0f96d61a945c6f2632e5a0ab",
+            "tests/test_s0_card_insight_peach_garden_evidence.py": "e1936a1ca9430b8cfc15f8635c9000667066514afd173104f874fc3a42b610b7",
+            "tests/test_s0_nullification_chain_evidence.py": "a106317ebc58d0cecef005bf6adeac7f3db92a12659af0dd9bda48d6e225e498",
+            "tests/test_s0_nullification_invalidity_evidence.py": "4e13e742a29271298d1537e87f8b49623c95f5d36c22bda3e26b1065b9d89468",
+            "tests/test_s0_ordinary_nullify_evidence.py": "6bdaac1fdedc84a0eb6cab15ccd4497b776686859368ab812179115e964bae00",
+            "tests/test_s0_reference_daqiao_liuli_evidence.py": "f01a400cbececa7d7a0eedf2ebd3bf68f6990d6a88f7d846a58c789b691ab484",
+            "tests/test_standard_military_nullification.py": "86b7934592f13184276c70b493b456ded9d127c90077d32dd8c5fa6eeecff780",
+            "tests/test_standard_military_qinggang_rules.py": "e0af2bbbd0159ff71991eb98f2ff5daa34d117accbbf46cb944e9e4934c987e6"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:partial",
-        "spec_incomplete",
-        "production:partial",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "timing:attribute-and-linked-chain",
