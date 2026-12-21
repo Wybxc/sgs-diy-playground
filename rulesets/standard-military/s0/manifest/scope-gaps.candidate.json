@@ -15,16 +15,6 @@
         "sources.md#sn=129"
       ],
       "status": "unresolved"
-    },
-    {
-      "id": "scope:mode:eight-player:general-selection",
-      "kind": "mode",
-      "title": "八人身份局选将流程的候选武将数量、主公技武将优先/保证与公开时点受重印差异影响，尚未冻结",
-      "sources": [
-        "manifest/identity.candidate.json#selection",
-        "identity.md#选将流程未冻结"
-      ],
-      "status": "unresolved"
     }
   ]
 }

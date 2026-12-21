@@ -56,7 +56,7 @@ REBELS = frozenset({PlayerId(2), PlayerId(4), PlayerId(7), PlayerId(8)})
 RENEGADE = PlayerId(6)
 
 
-def test_contract_matches_candidate_manifest_and_marks_selection_unresolved() -> None:
+def test_contract_matches_candidate_manifest_and_records_resolved_selection_scope() -> None:
     data: dict[str, Any] = json.loads(IDENTITY_MANIFEST.read_text(encoding="utf-8"))
     contract = STANDARD_EIGHT_PLAYER_IDENTITY
     assert data["schema"] == "sgs.s0.identity-mode.candidate/1"
@@ -93,10 +93,24 @@ def test_contract_matches_candidate_manifest_and_marks_selection_unresolved() ->
     assert contract.lord_kills_loyalist_discard_zones == ("hand", "equipment", "judge")
     assert data["victory"]["otherwise"] == "game_continues"
 
-    # The manifest must not pretend that version-specific general selection
-    # was already frozen from conflicting secondary summaries.
-    assert data["selection"]["status"] == "unresolved-for-target-printing"
-    assert len(data["sources"]) == 3
+    # Selection is resolved from the selected baseline, not the secondary
+    # summaries that disagreed before ADR-0005.
+    selection = data["selection"]
+    assert selection["status"] == "resolved-from-selected-baseline"
+    assert selection["baseline_locator"] == "bahamut-2018.3-16 sn=115 A.3"
+    assert selection["procedure"]["lord_offer"] == {
+        "lord_skill_generals": 3,
+        "other_generals": 2,
+        "choices": 1,
+    }
+    assert selection["procedure"]["other_players"] == {
+        "offer_each": 3,
+        "choices_each": 1,
+        "reveal": "simultaneous_after_all_others_choose",
+    }
+    [selection_decision] = selection["scope_decisions"]
+    assert selection_decision["id"] == "scope:mode:eight-player:general-selection"
+    assert len(data["sources"]) == 5
     assert len(data["requirements"]) == 6
     assert all(item["id"].startswith("mode:eight-player:") for item in data["requirements"])
 

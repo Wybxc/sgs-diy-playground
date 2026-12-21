@@ -15,14 +15,16 @@ the lord and hand counts. When a living table has a complete valid role
 roster, confirmed death first reveals identity and performs the historical
 immediate-victory check: a terminal result ends all settlement before
 leave-field cleanup or rewards. If play continues, a rebel's killer draws
-    three cards, and a lord who killed a loyalist discards all cards in their
-    character areas (hand, equipment and judgment) as one batch with ordinary
-    equipment-loss recovery (for example 白银狮子).
+three cards, and a lord who killed a loyalist discards all cards in their
+character areas (hand, equipment and judgment) as one batch with ordinary
+equipment-loss recovery (for example 白银狮子).
 
 Role-aware observations live in :mod:`sgs.rules.standard_military.observation`.
-An ordinary role-free table never enters this slice. General selection,
-lord-skill choice and formal death-window timing are not implemented here, and
-nothing in this module freezes S0 or counts as admission coverage.
+An ordinary role-free table never enters this slice. ``setup_identity_game``
+can additionally run the opt-in general draft from the selected historical
+procedure ``sn=115 A.3`` when every seat starts unassigned; fixed per-seat
+generals remain the default development configuration. Formal death-window
+timing and admission remain outside this module.
 """
 
 from __future__ import annotations
@@ -31,6 +33,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Literal, cast
 
+from sgs.contracts.choice import ChoiceOption, ChoicePropertyView, Options
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
@@ -47,7 +50,7 @@ from sgs.rules.identity import (
     validate_role_assignment,
     victory,
 )
-from sgs.rules.sdk.types import SkillTag
+from sgs.rules.sdk.types import GeneralDef, SkillTag
 
 from .capabilities import resolve_equipment_loss
 
@@ -55,6 +58,9 @@ IDENTITY_DEATH_EVENT = "identity.death_settled"
 IDENTITY_VICTORY_EVENT = "identity.victory"
 IDENTITY_SETUP_EVENT = "identity.setup"
 IDENTITY_ROLE_STREAM = "identity:roles"
+IDENTITY_GENERAL_STREAM = "identity:generals"
+IDENTITY_GENERAL_DECISION_REASON = "standard_military.identity/select-general"
+IDENTITY_GENERAL_ASSIGN_REASON = "standard_military.identity/assign-general"
 
 _DISCARD = ZoneRef(ZoneKind.DISCARD)
 
@@ -75,6 +81,7 @@ class IdentitySetupOutcome:
     hands: tuple[tuple[PlayerId, tuple[CardId, ...]], ...]
     turn_order: tuple[PlayerId, ...]
     role_assignment: Literal["random", "explicit"]
+    generals: tuple[tuple[PlayerId, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -253,6 +260,181 @@ def _require_fresh_setup_scheduler(runtime: GameRuntime) -> None:
         raise IdentityContractError(msg)
 
 
+def _general_selection_pool(runtime: GameRuntime) -> tuple[tuple[GeneralDef, ...], frozenset[str]]:
+    """Validate the selectable general pool before setup mutates any state."""
+
+    bundle = getattr(runtime.triggers, "bundle", None)
+    raw_generals = getattr(bundle, "generals", None)
+    if not isinstance(raw_generals, tuple) or not raw_generals:
+        msg = "general selection needs a content bundle with general definitions"
+        raise IdentityContractError(msg)
+    definition_of = getattr(runtime.triggers, "definition", None)
+    if not callable(definition_of):
+        msg = "general selection needs a rule book with skill definitions"
+        raise IdentityContractError(msg)
+    pool = tuple(raw_generals)
+    ids: set[str] = set()
+    lord_ids: set[str] = set()
+    for general in pool:
+        if not isinstance(general, GeneralDef):
+            msg = "general selection pool contains a non-GeneralDef value"
+            raise IdentityContractError(msg)
+        if not general.id.strip() or general.id in ids:
+            msg = f"general selection pool has invalid or duplicate id {general.id!r}"
+            raise IdentityContractError(msg)
+        if general.faction not in {"魏", "蜀", "吴", "群"}:
+            msg = (
+                f"general {general.id!r} uses faction {general.faction!r}; "
+                "the baseline's 神/西 faction choice is not implemented"
+            )
+            raise IdentityContractError(msg)
+        ids.add(general.id)
+        try:
+            definitions = tuple(definition_of(skill) for skill in general.initial_skills)
+        except Exception as error:
+            msg = f"general {general.id!r} references an unavailable skill definition"
+            raise IdentityContractError(msg) from error
+        if any(SkillTag.LORD in definition.tags for definition in definitions):
+            lord_ids.add(general.id)
+    if len(lord_ids) < 3:
+        msg = "general selection needs at least three lord general candidates"
+        raise IdentityContractError(msg)
+    # The lord receives three lord candidates plus two other candidates and
+    # keeps one; seven other seats then receive three distinct candidates each.
+    if len(pool) - 1 < 21:
+        msg = "general selection needs at least 22 distinct general candidates"
+        raise IdentityContractError(msg)
+    return pool, frozenset(lord_ids)
+
+
+def _require_unassigned_generals(players: tuple[PlayerState, ...]) -> None:
+    if any(player.general_id is not None or player.skills for player in players):
+        msg = "general selection requires every seat to start without a general"
+        raise IdentityContractError(msg)
+
+
+async def _take_random_generals(
+    runtime: GameRuntime,
+    candidates: list[GeneralDef],
+    count: int,
+    *,
+    purpose: str,
+) -> tuple[GeneralDef, ...]:
+    if len(candidates) < count:
+        msg = f"general selection needs {count} candidates but only {len(candidates)} remain"
+        raise IdentityContractError(msg)
+    picked: list[GeneralDef] = []
+    for _ in range(count):
+        index = await runtime.random_int(
+            IDENTITY_GENERAL_STREAM,
+            0,
+            len(candidates) - 1,
+            purpose=purpose,
+        )
+        picked.append(candidates.pop(index))
+    return tuple(picked)
+
+
+def _general_options(
+    offer: tuple[GeneralDef, ...], lord_ids: frozenset[str]
+) -> tuple[ChoiceOption[str], ...]:
+    return tuple(
+        ChoiceOption(
+            general.name,
+            general.id,
+            detail=f"{general.faction} · 体力上限 {general.max_health}",
+            properties=(
+                ChoicePropertyView("general_id", general.id),
+                ChoicePropertyView("faction", general.faction),
+                ChoicePropertyView("max_health", general.max_health),
+                ChoicePropertyView("lord_general", general.id in lord_ids),
+            ),
+        )
+        for general in offer
+    )
+
+
+async def _choose_general(
+    runtime: GameRuntime,
+    player: PlayerId,
+    offer: tuple[GeneralDef, ...],
+    lord_ids: frozenset[str],
+) -> GeneralDef:
+    by_id = {general.id: general for general in offer}
+    chosen_id: Any = await runtime.choose(
+        player,
+        Options(IDENTITY_GENERAL_DECISION_REASON, _general_options(offer, lord_ids)),
+        reason=IDENTITY_GENERAL_DECISION_REASON,
+    )
+    if not isinstance(chosen_id, str) or chosen_id not in by_id:
+        msg = f"policy selected an unknown general {chosen_id!r} for player {player}"
+        raise IdentityContractError(msg)
+    return by_id[chosen_id]
+
+
+async def _assign_selected_general(
+    runtime: GameRuntime, player: PlayerId, general: GeneralDef
+) -> None:
+    await runtime.assign_general_effect(
+        player,
+        general_id=general.id,
+        name=general.name,
+        faction=general.faction,
+        gender=general.gender,
+        max_health=general.max_health,
+        skill_ids=general.initial_skills,
+        reason=IDENTITY_GENERAL_ASSIGN_REASON,
+    )
+
+
+async def _select_identity_generals(
+    runtime: GameRuntime,
+    players: tuple[PlayerState, ...],
+    lord: PlayerId,
+    pool: tuple[GeneralDef, ...],
+    lord_ids: frozenset[str],
+) -> None:
+    """Draft and assign generals using the selected sn=115 A.3 procedure."""
+
+    lord_candidates = [general for general in pool if general.id in lord_ids]
+    primary = await _take_random_generals(
+        runtime,
+        lord_candidates,
+        3,
+        purpose="standard_military.identity/general-selection-lord",
+    )
+    offered_ids = {general.id for general in primary}
+    remaining = [general for general in pool if general.id not in offered_ids]
+    secondary = await _take_random_generals(
+        runtime,
+        remaining,
+        2,
+        purpose="standard_military.identity/general-selection-lord",
+    )
+    chosen_lord = await _choose_general(runtime, lord, primary + secondary, lord_ids)
+    await _assign_selected_general(runtime, lord, chosen_lord)
+
+    # The four unchosen lord offers return to the pool. All other seats draw
+    # three distinct cards and choose privately before their generals are
+    # assigned together, so no later chooser observes an earlier choice.
+    remaining_for_others = [general for general in pool if general.id != chosen_lord.id]
+    chosen_others: list[tuple[PlayerId, GeneralDef]] = []
+    for player in players:
+        if player.id == lord:
+            continue
+        offer = await _take_random_generals(
+            runtime,
+            remaining_for_others,
+            3,
+            purpose="standard_military.identity/general-selection-other",
+        )
+        chosen_others.append(
+            (player.id, await _choose_general(runtime, player.id, offer, lord_ids))
+        )
+    for player_id, general in chosen_others:
+        await _assign_selected_general(runtime, player_id, general)
+
+
 async def _draw_identity_roles(
     runtime: GameRuntime, players: tuple[PlayerState, ...]
 ) -> dict[PlayerId, Role]:
@@ -274,6 +456,7 @@ async def setup_identity_game(
     runtime: GameRuntime,
     *,
     roles: Mapping[PlayerId, Role] | None = None,
+    select_generals: bool = False,
 ) -> IdentitySetupOutcome:
     """Start one complete eight-seat identity game on a fresh runtime.
 
@@ -288,20 +471,41 @@ async def setup_identity_game(
     labels are cyclic). Passing ``roles`` uses the same explicit-roster
     validation as :func:`assign_identity_roles` and draws no role randomness.
 
-    Setup then applies role assignments and the lord health bonus as recorded
-    transitions, shuffles the deck through the runtime chance stream, deals
-    four cards per player one player at a time in lord-first seat order,
-    installs a fresh six-phase ``TURN_PHASES`` scheduler in that order, selects
-    the production observation builder, and publishes ``identity.setup`` with
-    only public information (lord, first player, assignment source, hand
+    Setup then applies role assignments. With ``select_generals=True``, every
+    seat must start unassigned and the resolved rule book must provide at least
+    three lord-skill general definitions and twenty-two distinct definitions
+    total. The lord draws three lord-skill candidates plus two other candidates
+    and chooses one; the four unchosen offers return to the pool. Each of the
+    other seven seats then privately draws and chooses one of three remaining
+    candidates, and all seven choices are assigned together before setup
+    continues. Every random draw is recorded on the general-selection stream,
+    each stable ``GeneralDef.id`` and initial grant is assigned by one typed
+    runtime transition, and non-lord seats lose any printed lord skill before
+    play. The baseline's 神/西 faction-choice step is rejected rather than
+    guessed. Without that option, callers supply fixed general assignments.
+
+    Setup then applies the lord health bonus as recorded transitions,
+    shuffles the deck through the runtime chance stream, deals four cards per
+    player one at a time in lord-first seat order, installs a fresh six-phase
+    ``TURN_PHASES`` scheduler in that order, selects the production observation
+    builder, and publishes ``identity.setup`` with only public information
+    (lord, first player, assignment source, general-selection flag, hand
     counts).
     """
 
     if not isinstance(runtime, GameRuntime):
         msg = "identity setup needs a GameRuntime"
         raise TypeError(msg)
+    if not isinstance(select_generals, bool):
+        msg = "select_generals must be a bool"
+        raise TypeError(msg)
     state = runtime.state
     players = _setup_players(state)
+    general_pool: tuple[GeneralDef, ...] | None = None
+    lord_ids: frozenset[str] = frozenset()
+    if select_generals:
+        _require_unassigned_generals(players)
+        general_pool, lord_ids = _general_selection_pool(runtime)
     roster: dict[PlayerId, Role] | None
     if roles is None:
         roster = None
@@ -319,6 +523,11 @@ async def setup_identity_game(
     role_reason = "standard_military.identity/setup assign roles"
     for player in players:
         await runtime.set_role_effect(player.id, roster[player.id].value, reason=role_reason)
+    if general_pool is not None:
+        from .observation import build_production_observation
+
+        runtime.observer = build_production_observation
+        await _select_identity_generals(runtime, players, lord, general_pool, lord_ids)
     definition_of = getattr(runtime.triggers, "definition", None)
     if callable(definition_of):
         for player in players:
@@ -362,20 +571,21 @@ async def setup_identity_game(
         round_leader=lord,
     )
     runtime.observer = build_production_observation
+    setup_payload: dict[str, Any] = {
+        "lord": int(lord),
+        "first_player": int(lord),
+        "role_assignment": role_assignment,
+        "initial_hand_size": STANDARD_EIGHT_PLAYER_IDENTITY.initial_hand_size,
+        "dealt": [{"player": int(player_id), "count": len(cards)} for player_id, cards in dealt],
+    }
+    if select_generals:
+        setup_payload["general_selection"] = True
     await runtime.dispatch(
         IDENTITY_SETUP_EVENT,
         actor=lord,
         targets=(lord,),
         summary=f"identity setup complete; {state.players[lord].name} is the lord",
-        payload={
-            "lord": int(lord),
-            "first_player": int(lord),
-            "role_assignment": role_assignment,
-            "initial_hand_size": STANDARD_EIGHT_PLAYER_IDENTITY.initial_hand_size,
-            "dealt": [
-                {"player": int(player_id), "count": len(cards)} for player_id, cards in dealt
-            ],
-        },
+        payload=setup_payload,
     )
     return IdentitySetupOutcome(
         lord=lord,
@@ -383,6 +593,9 @@ async def setup_identity_game(
         hands=tuple(dealt),
         turn_order=turn_order,
         role_assignment=role_assignment,
+        generals=tuple(
+            (player.id, player.general_id) for player in players if player.general_id is not None
+        ),
     )
 
 

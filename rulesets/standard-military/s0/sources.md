@@ -38,4 +38,6 @@
 
 2026-12-22 对四张标准包 EX 牌的入堆范围作单独核对并冻结为“纳入目标八人身份牌堆”：`sn=129` 的 161 张身份清单逐张列出 ♥Q 闪电、♠2 寒冰剑、♣2 仁王盾、♦Q 无懈可击；主稿 `sn=122`/`sn=123` 分别给出这些牌面的 EX 版本标签；独立参考 `gltjk-3.0-2014 info/role.html` 的官方规则集身份局牌表也列出这四张 EX。该决定仅固定目标身份局牌堆的启用范围，不把相应条目的 1V1/3V3/国战等其他模式标签并入，也不改变各牌的效果义务或正式覆盖。范围缺口 `scope:card:ex-entry-rules` 因此从候选清单解除，其余木牛流马完整效果与应用、选将流程、参考池印次及主公技适用条件继续阻塞。
 
-同日核销 `scope:general:reference-pool-lord-applicability`：标准/標 25 名参考武将的稳定 ID、势力、体力上限和已声明技能分别由 `general:std-general-01..25` 与 `skill:std-general-*` 义务审阅；逐将来源定位见 `sn=124–127`，逐技能按各自条目交叉核对。`sn=113` 明确印制主公技只在持有者身份为主公时拥有、角色获得带主公技标签的技能后则不论身份均拥有；真实 `setup_identity_game` 已对印制主公技仅主公保留、非主公动态授予仍保留建立正例，当前仅剩 `scope:card:木牛流马` 与 `scope:mode:eight-player:general-selection` 两项范围缺口。
+同日核销 `scope:general:reference-pool-lord-applicability`：标准/標 25 名参考武将的稳定 ID、势力、体力上限和已声明技能分别由 `general:std-general-01..25` 与 `skill:std-general-*` 义务审阅；逐将来源定位见 `sn=124–127`，逐技能按各自条目交叉核对。`sn=113` 明确印制主公技只在持有者身份为主公时拥有、角色获得带主公技标签的技能后则不论身份均拥有；真实 `setup_identity_game` 已对印制主公技仅主公保留、非主公动态授予仍保留建立正例。
+
+同日核销 `scope:mode:eight-player:general-selection`：`sn=115 A.3` 明确主公从全部主公技武将牌随机取得3张、再从其余武将牌取得2张并选1张亮出，其余7人各随机取得3张、私选1张后同时亮出。与目标25将参考池（恰主公技印制武将3名：曹操、刘备、孙权）合并计算并核对：若5张都不回池，余20张不足7人各3张；独立历史教学《三國殺 規則教學》（2012-04-27，<https://fallwaterhouse.pixnet.net/blog/posts/8024725029>）明确写主公未选武将牌洗回、其余玩家各取3张并同时亮出、未选牌另置；只借其确认这两点，不采用它固定给出曹操/刘备/孙权或牌数不足每人2张的版本差异。生产实现见 `setup_identity_game(..., select_generals=True)` 与 `tests/test_standard_military_general_selection.py`；`interp.identity-mode` 记录前提、例外（神/西改势力在25将池不适用，公开 API 对池外此类势力先拒绝）与独立核对。当前范围缺口仅剩 `scope:card:木牛流马`。

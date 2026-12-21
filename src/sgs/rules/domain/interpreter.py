@@ -25,6 +25,7 @@ from sgs.effects import (
 )
 from sgs.engine.effects import (
     AddCounterEffect,
+    AssignGeneralEffect,
     ChangeHealthEffect,
     ChangeMaxHealthEffect,
     Choose,
@@ -232,6 +233,21 @@ class RuleInterpreter:
             return Immediate(None)
         if isinstance(effect, SetRoleEffect):
             runtime.set_role(effect.player, effect.role, reason=effect.reason)
+            return Immediate(None)
+        if isinstance(effect, AssignGeneralEffect):
+            try:
+                runtime.assign_general(
+                    effect.player,
+                    general_id=effect.general_id,
+                    name=effect.name,
+                    faction=effect.faction,
+                    gender=effect.gender,
+                    max_health=effect.max_health,
+                    skill_ids=effect.skill_ids,
+                    reason=effect.reason,
+                )
+            except ValueError as error:
+                raise RuleViolation(str(error)) from error
             return Immediate(None)
         if isinstance(effect, GrantSkillEffect):
             return Immediate(runtime.grant_skill(effect.player, effect.skill))

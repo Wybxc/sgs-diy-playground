@@ -234,7 +234,6 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
         ],
         "scope_gap_ids": [
             "scope:card:木牛流马",
-            "scope:mode:eight-player:general-selection",
         ],
         "frozen_obligations": 0,
         "note": formal["note"],
@@ -637,9 +636,12 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
 
     assert report["sources"]["bahamut-2018.3-16"]["role"] == "selected-historical-baseline"
     assert report["sources"]["gltjk-3.0-2014"]["version"] == "GLTJK 3.0 (2014-04-11)"
+    assert report["sources"]["fallwaterhouse-2012-04-27"]["role"] == (
+        "independent-historical-cross-check"
+    )
     assert report["summary"]["interpretation_records"] == {"confirmed": 72, "provisional": 1}
     assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 72
-    assert report["summary"]["interpretations_with_independent_source_cross_check"] == 12
+    assert report["summary"]["interpretations_with_independent_source_cross_check"] == 13
     assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0
 
     for interpretation_id, details in report["interpretations"].items():

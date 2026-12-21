@@ -44,6 +44,7 @@ from .authority import RuntimeAuthority
 from .decisions import ChanceOracle, DecisionOracle
 from .effects import (
     AddCounterEffect,
+    AssignGeneralEffect,
     ChangeHealthEffect,
     ChangeMaxHealthEffect,
     Choose,
@@ -1168,6 +1169,86 @@ class GameRuntime:
 
     def set_role_effect(self, player: PlayerId, role: str | None, *, reason: str) -> SetRoleEffect:
         return SetRoleEffect(player=player, role=role, reason=reason, _origin=self._effect_origin)
+
+    def assign_general(
+        self,
+        player: PlayerId,
+        *,
+        general_id: str,
+        name: str,
+        faction: str,
+        gender: str | None,
+        max_health: int,
+        skill_ids: tuple[SkillId, ...],
+        reason: str,
+    ) -> None:
+        """Assign a selected general to one not-yet-assigned seat."""
+
+        self.require_mutation("assign_general")
+        target = self.player(player)
+        if target.general_id is not None or target.skills:
+            msg = f"player {player} already has an assigned general"
+            raise ValueError(msg)
+        if not isinstance(general_id, str) or not general_id.strip():
+            msg = "general_id must be a non-empty string"
+            raise ValueError(msg)
+        if not isinstance(name, str) or not name.strip():
+            msg = "general name must be a non-empty string"
+            raise ValueError(msg)
+        if not isinstance(faction, str) or not faction.strip():
+            msg = "general faction must be a non-empty string"
+            raise ValueError(msg)
+        if gender not in {None, "male", "female"}:
+            msg = f"unknown general gender {gender!r}"
+            raise ValueError(msg)
+        if isinstance(max_health, bool) or not isinstance(max_health, int) or max_health <= 0:
+            msg = "general max health must be a positive integer"
+            raise ValueError(msg)
+        if any(not isinstance(skill, str) or not skill.strip() for skill in skill_ids):
+            msg = "general initial skills must be non-empty SkillId values"
+            raise ValueError(msg)
+        if not isinstance(reason, str) or not reason.strip():
+            msg = "general assignment needs a non-empty reason"
+            raise ValueError(msg)
+
+        def apply() -> None:
+            target.general_id = general_id
+            target.name = name
+            target.faction = faction
+            target.gender = gender
+            target.max_health = max_health
+            target.health = max_health
+            grants: list[SkillGrant] = []
+            for skill in skill_ids:
+                self._next_skill_instance += 1
+                grants.append(SkillGrant(self._next_skill_instance, skill))
+            target.skills = grants
+
+        self._mutate(reason, apply)
+
+    def assign_general_effect(
+        self,
+        player: PlayerId,
+        *,
+        general_id: str,
+        name: str,
+        faction: str,
+        gender: str | None,
+        max_health: int,
+        skill_ids: tuple[SkillId, ...],
+        reason: str,
+    ) -> AssignGeneralEffect:
+        return AssignGeneralEffect(
+            player=player,
+            general_id=general_id,
+            name=name,
+            faction=faction,
+            gender=gender,
+            max_health=max_health,
+            skill_ids=skill_ids,
+            reason=reason,
+            _origin=self._effect_origin,
+        )
 
     def grant_skill(self, player: PlayerId, skill: SkillId) -> int:
         self.require_mutation("grant_skill")

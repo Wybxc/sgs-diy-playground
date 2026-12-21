@@ -11,6 +11,11 @@
       "version": "GLTJK 3.0 (2014-04-11)",
       "role": "independent-historical-cross-check",
       "note": "Earlier independently retrieved historical text used for bounded cross-checks and explicit version differences; never substituted for the selected baseline."
+    },
+    "fallwaterhouse-2012-04-27": {
+      "version": "2012-04-27 standard-edition rules tutorial (community explanation)",
+      "role": "independent-historical-cross-check",
+      "note": "Earlier independent exposition used only to corroborate the general-selection return of unchosen lord offers and simultaneous reveal; it is neither official nor the selected baseline, and its fixed three-lord-premise/insufficient-deck variations are not imported."
     }
   },
   "interpretations": {
@@ -97,10 +102,17 @@
           "source": "bahamut-2018.3-16",
           "locator": "sn=118 O；sn=120 身份牌与胜负章节；sn=110 座次、回合与可見資訊定义",
           "claim": "Eight-player identity setup fixes one lord, role counts, lord maximum-health bonus, lord-first turn order, public/private visibility and immediate victory checks before later death-flow steps."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=115 A.3 身份模式选择武将牌",
+          "claim": "The lord draws three lord-skill generals from all lord-skill cards and two other generals, chooses one face up, and the remaining players each draw three cards, choose one and reveal their choices simultaneously. In the frozen 25-general reference pool (three lord-skill generals), removing five lord offers would leave only twenty cards before seven players each need three, so the four unchosen lord offers return to the pool; the lord's chosen general is removed and the other seats' unchosen offers are not reused."
         }
       ],
       "exceptions": [
-        "Rebel and renegade victory conditions differ; death confirmation stops before cleanup or rewards when immediate victory is reached."
+        "Rebel and renegade victory conditions differ; death confirmation stops before cleanup or rewards when immediate victory is reached.",
+        "The sn=115 A.3 clause changing a drawn 神/西 faction to 魏/蜀/吴/群 does not arise in the 25-general reference pool; opt-in draft setup rejects such factions rather than inventing a choice.",
+        "The fixed three-lord-premise presentation and two-card fallback in the older independent tutorial are version differences and are not imported into the selected baseline."
       ],
       "cross_checks": [
         {
@@ -109,15 +121,24 @@
           "locator": "sn=110 座次、回合與可見資訊；sn=118 O；sn=120 身份牌與勝負章節",
           "result": "corroborates",
           "detail": "Checked role arithmetic, lord bonus and visibility against separate definition clauses, and checked terminal timing against the death-flow order in sn=118 O."
+        },
+        {
+          "kind": "version_comparison",
+          "source": "fallwaterhouse-2012-04-27",
+          "locator": "挑選武將（2012-04-27）",
+          "result": "corroborates",
+          "detail": "The independent 2012 standard tutorial states that the unchosen lord generals are shuffled back into the remaining general pile, three cards are dealt to each other player, all choose privately, reveal simultaneously, and unused cards are set aside. Its fixed Cao Cao/Liu Bei/Sun Quan offer and two-card shortage fallback differ from the selected baseline and are explicitly excluded."
         }
       ],
       "conformance_checks": [
-        "Production identity scenarios cover role counts, lord bonus, public/private projection and immediate victory before later death steps."
+        "Production identity scenarios cover role counts, lord bonus, public/private projection and immediate victory before later death steps.",
+        "Real setup with the compiled 25-general standard rules validates preconditions before mutation, gives the lord five offers (three lord-skill) and each other seat three fresh offers, hides earlier non-lord choices until simultaneous batch assignment, preserves unique stable ids, strips printed lord skills from non-lords, and continues into the shared production loop; tests/test_standard_military_general_selection.py also rejects undersized, duplicate-id, unsupported-faction and insufficient-lord pools without mutation."
       ],
       "open_questions": [],
       "competing_interpretations": [],
       "distinguishing_cases": [
-        "A dead lord with surviving rebels is a rebel victory, while a dead lord with only a surviving renegade is not a rebel victory; public identity must not reveal unrevealed roles."
+        "A dead lord with surviving rebels is a rebel victory, while a dead lord with only a surviving renegade is not a rebel victory; public identity must not reveal unrevealed roles.",
+        "A lord choosing Cao Cao reveals him immediately; other choosers see only that public choice, never an earlier non-lord choice before the simultaneous reveal. Four unchosen lord offers can return to later triples and a non-lord selecting Cao Cao/Liu Bei/Sun Quan does not retain the printed lord skill."
       ]
     },
     "interp.identity-death-consequences": {
@@ -2940,8 +2961,7 @@
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
     "The candidate card catalog still derives 43 card-name obligations from the 2025 160-card candidate list, while the selected-baseline structural target deck contains 161 physical cards including 木牛流马; formal card scope is therefore not frozen.",
-    "The candidate general roster comes from a community summary; faction, health, lord-skill applicability and full per-skill texts still require baseline alignment.",
-    "General selection and lord-skill selection are not represented as standalone obligation IDs in the 130-item candidate catalog; mode completeness remains blocked even where individual identity obligations are ready."
+    "The 25-general reference roster and lord-skill applicability are resolved, and general selection is a recorded scope decision under interp.identity-mode rather than a standalone 130-item obligation; catalog-wide freeze still awaits 木牛流马 and the remaining non-ready obligations."
   ],
   "groups": [
     {
@@ -5417,7 +5437,7 @@
         ],
         "exceptions": [],
         "notes": [
-          "General selection in A.3 is not part of this candidate obligation's stated clauses. It remains an explicit catalog scope gap, so freezing this obligation does not complete the whole identity mode.",
+          "General selection in A.3 is not part of this candidate obligation's stated clauses. It is separately resolved as identity scope decision scope:mode:eight-player:general-selection with production evidence bound under interp.identity-mode.",
           "Uniformity is now verified over all 8!=40320 Fisher-Yates choice sequences: each of the 105 legal assignments occurs 384 times, exactly probability 1/105."
         ]
       },

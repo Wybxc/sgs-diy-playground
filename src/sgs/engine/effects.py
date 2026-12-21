@@ -157,6 +157,21 @@ class SetRoleEffect(Effect[None]):
 
 
 @dataclass(frozen=True, slots=True)
+class AssignGeneralEffect(Effect[None]):
+    """Assign one chosen general's identity and initial grants to an empty seat."""
+
+    player: PlayerId
+    general_id: str
+    name: str
+    faction: str
+    gender: str | None
+    max_health: int
+    skill_ids: tuple[SkillId, ...]
+    reason: str
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
 class GrantSkillEffect(Effect[int]):
     player: PlayerId
     skill: SkillId
@@ -275,6 +290,7 @@ EngineEffect = (
     | ChangeMaxHealthEffect
     | SetAliveEffect
     | SetRoleEffect
+    | AssignGeneralEffect
     | GrantSkillEffect
     | RevokeSkillEffect
     | SetCounterEffect
@@ -291,6 +307,7 @@ EngineEffect = (
 
 __all__ = [
     "AddCounterEffect",
+    "AssignGeneralEffect",
     "ChangeHealthEffect",
     "ChangeMaxHealthEffect",
     "Choose",
