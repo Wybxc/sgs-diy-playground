@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Any
 
-from generals.da_qiao import GUOSE, DaQiao
+from generals.da_qiao import GUOSE, LIULI, DaQiao
 from sgs.contracts.ids import CardId, PlayerId
 from sgs.engine.state import ZoneKind, ZoneRef
 from sgs.rules.domain import RuleViolation
@@ -334,7 +334,7 @@ def test_guose_oracle_rejects_counterfactual_mutations() -> None:
     assert "GQ12_INVARIANTS" in _violations(replace(valid, invariants_clean=False))
 
 
-def test_daqiao_partial_reference_class_compiles_guose_without_claiming_liuli() -> None:
+def test_daqiao_reference_class_compiles_guose_and_liuli() -> None:
     compiled = DaQiao.compile()
     definition = compiled.definition
     assert (definition.id, definition.name, definition.faction) == (
@@ -343,9 +343,12 @@ def test_daqiao_partial_reference_class_compiles_guose_without_claiming_liuli() 
         "吴",
     )
     assert definition.gender == "female" and definition.max_health == 3
-    assert definition.skills == (GUOSE,)
-    assert definition.initial_skills == (GUOSE,)
-    assert len(compiled.skills) == 1
-    skill = compiled.skills[0]
-    assert (skill.display_name, skill.tags) == ("国色", frozenset())
-    assert skill.view_as is not None and len(skill.triggers) == 0
+    assert definition.skills == (GUOSE, LIULI)
+    assert definition.initial_skills == (GUOSE, LIULI)
+    assert len(compiled.skills) == 2
+    guose = compiled.skills[0]
+    assert (guose.display_name, guose.tags) == ("国色", frozenset())
+    assert guose.view_as is not None and len(guose.triggers) == 0
+    liuli = compiled.skills[1]
+    assert (liuli.display_name, liuli.tags) == ("流离", frozenset())
+    assert len(liuli.triggers) == 1

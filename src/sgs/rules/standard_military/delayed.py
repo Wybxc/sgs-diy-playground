@@ -310,7 +310,11 @@ class DelayedTrickUsePlan:
         rules = self.rules
         user = self.request.user
         card = self.card
-        target = self.target
+        targets = settlement.targets
+        if len(targets) != 1:
+            msg = f"{self.spec.reason_prefix} settlement must retain exactly one live target"
+            raise rules.violation(msg)
+        target = targets[0]
         rules._require_committed_materials_in_processing(
             settlement.committed, label=f"{self.spec.reason_prefix} card"
         )

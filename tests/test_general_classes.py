@@ -118,7 +118,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
     assert len(bundle.packages) == 1
     assert bundle.packages[0].digest == fixture_digest()
     assert bundle.version.endswith(f"#{fixture_digest()}")
-    assert bundle.packages[0].version == "generals-as-classes-v13"
+    assert bundle.packages[0].version == "generals-as-classes-v14"
 
     skill_ids = {skill.id for skill in bundle.skills}
     for general in classes:

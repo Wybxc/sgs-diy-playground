@@ -34,6 +34,8 @@
 
 牌正式提交后、进入目标效果结算前，每个仍存活目标经过 `CARD_TARGET` 窗口；公开载荷含牌名、黑色标记、来源与具体 `CardUseId`。作者可用 `@skill.trigger(CARD_TARGET.where(...), limit=...)` 响应“成为目标后”，并在实时复验后通过 `self.select(select_cards(...))` 与 `self.discard_cards(...)` 选择并弃置自己手牌或装备区牌，再请求统一伤害等效果。多来源嵌套若使目标离开存活状态，后续机会与目标效果不再对其生效。
 
+若条款要求在目标正式成为目标、尚未处理目标后效果时改写当前目标清单，可监听更早的 `CARD_TARGET_BECOMING` 窗口（载荷同样含 `target`、`card_use`、`target_entry` 等公开字段，且只在存在对应活跃触发时发布）。在处理器内用只读 `self.legal_retarget_candidates(card_use, within_attack_range=...)` 查看候选，再以受信 `await self.transfer_card_target(card_use, replacement, discard=..., within_attack_range=...)` 替换当前 becoming 条目；它一次完成可选弃牌与目标条目替换、按当前回合存活座序稳定重排当前目标清单，并发布 `card.target_transferred`。旧条目移除后新条目获得自己的 becoming 机会；提交时的 `CardUse.targets` 保留原目标历史，而后续效果使用更新后的清单，重复目标角色会保留为多个独立条目。该动作只在匹配的 becoming 窗口、当前条目和活动技能调用中有效，伪造、过期、重复、越权或已失效代价在移动前拒绝；不开放 `RuleContext` 或直接清单修改。标准/標大乔〖流离〗是公开示例。
+
 正式提交的逻辑牌在打开 `CardUse` 结算帧后、进入目标与效果结算前，发布一次类型化只读 `CARD_USE_OPENED`（`CardUseOpened`）；它记录实际使用者、牌名、`USE`/`PLAY` 操作、材料、目标、来源技能/实例及生成来源，覆盖普通、生成和嵌套无懈使用。作者据此筛选动作，例如〖集智〗只接受拥有者的 `USE` 与指定非延时锦囊牌名。距离类锦囊可使用 `RuleQuery.trick_distance_limit(player, name)` 读取当前拥有者的组合距离限制（`None` 表示本牌无距离限制）；对应 owner-scoped 数值键为 `TRICK_DISTANCE_LIMIT_KEY`，`SET 0` 表示取消限制，已在提案与提交复验共用，标准/標〖奇才〗是公开示例。
 
 `@view_as` 保持同步只读提供者 `(self: BoundPlayer, use)`，运行时按实际授予自动附加来源技能和实例。普通出牌阶段的主动提案仍限于当前角色的出牌阶段；被其他牌或效果要求正式使用/打出时，消费方提供类型化 `ViewAsContext`，作者可从 `self.view_as_context` 只读取得其操作、目的、强制性与因果身份。没有上下文的一次性只读查询保留旧语义；提供者不能凭上下文直接提交牌，转换仍由共享 `CardRequest` / `UseCardRequest` / `CommitCard` 在实际提交点复验。

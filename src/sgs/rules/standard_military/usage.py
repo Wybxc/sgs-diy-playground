@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 from sgs.contracts.ids import CapabilityGrantId, CardId, PlayerId
 from sgs.rules.domain import (
+    CARD_TARGET_BECOMING_EVENT,
     CARD_TARGET_EVENT,
     LogicalCard,
     RuleEffect,
@@ -365,7 +366,7 @@ async def _dispatch_card_targets(
     rules: ClosedPlayRules,
     settlement: CardUseSettlement | GeneratedCardUseSettlement,
 ) -> None:
-    """Publish one committed target-designation window per living target."""
+    """Publish target windows over the live, transferable target list."""
 
     use = settlement.use
     logical = use.logical
@@ -375,29 +376,71 @@ async def _dispatch_card_targets(
     color = face.color
     color_resolved = face.color_resolved is not False
     black = is_black(face)
-    for order, target in enumerate(use.targets):
-        if not rules._state.players[target].alive:
+    state = rules._state
+    ledger = settlement.context._card_uses_ledger()
+    source_card = materials[0] if len(materials) == 1 else None
+
+    def payload(entry: Any, order: int) -> dict[str, Any]:
+        target = entry.target
+        return {
+            "target": int(target),
+            "user": int(use.user),
+            "name": logical.name,
+            "suit": suit,
+            "black": black,
+            "color": None if color is None or not color_resolved else color.value,
+            "color_resolved": color_resolved,
+            "virtual": logical.virtual,
+            "materials": [int(card) for card in materials],
+            "card_use": int(use.id),
+            "order": order,
+        }
+
+    checker = getattr(rules.runtime.triggers, "has_granted_trigger", None)
+    has_becoming_trigger = callable(checker) and bool(checker(CARD_TARGET_BECOMING_EVENT, state))
+    if has_becoming_trigger:
+        processed: set[int] = set()
+        while True:
+            entries = ledger.target_entries(use.id)
+            entry = next(
+                (
+                    candidate
+                    for candidate in entries
+                    if candidate.id not in processed
+                    and candidate.target in state.players
+                    and state.players[candidate.target].alive
+                ),
+                None,
+            )
+            if entry is None:
+                break
+            processed.add(entry.id)
+            order = entries.index(entry)
+            event_payload = payload(entry, order)
+            event_payload["target_entry"] = entry.id
+            with ledger.target_window(use, entry, phase="becoming"):
+                await rules.runtime.dispatch(
+                    CARD_TARGET_BECOMING_EVENT,
+                    actor=use.user,
+                    targets=(entry.target,),
+                    source_card=source_card,
+                    source_skill=logical.source_skill,
+                    summary=f"{logical.name} becomes target for {state.players[entry.target].name}",
+                    payload=event_payload,
+                )
+
+    for order, entry in enumerate(ledger.target_entries(use.id)):
+        target = entry.target
+        if target not in state.players or not state.players[target].alive:
             continue
         await rules.runtime.dispatch(
             CARD_TARGET_EVENT,
             actor=use.user,
             targets=(target,),
-            source_card=materials[0] if len(materials) == 1 else None,
+            source_card=source_card,
             source_skill=logical.source_skill,
-            summary=f"{logical.name} targets {rules._state.players[target].name}",
-            payload={
-                "target": int(target),
-                "user": int(use.user),
-                "name": logical.name,
-                "suit": suit,
-                "black": black,
-                "color": None if color is None or not color_resolved else color.value,
-                "color_resolved": color_resolved,
-                "virtual": logical.virtual,
-                "materials": [int(card) for card in materials],
-                "card_use": int(use.id),
-                "order": order,
-            },
+            summary=f"{logical.name} targets {state.players[target].name}",
+            payload=payload(entry, order),
         )
 
 

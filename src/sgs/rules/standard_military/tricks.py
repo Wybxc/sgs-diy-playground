@@ -1286,6 +1286,7 @@ class AreaResponseUsePlan:
         rules = self.rules
         user = self.request.user
         spec = _AREA_RESPONSE_SPECS[self.name]
+        targets = settlement.targets
         rules._require_committed_materials_in_processing(
             settlement.committed, label=f"{self.name} card"
         )
@@ -1295,7 +1296,7 @@ class AreaResponseUsePlan:
             user=user,
             card=self.card,
             name=self.name,
-            targets=self.targets,
+            targets=targets,
             response_names=spec.response_names,
             response_prompt=spec.response_prompt,
             response_options_prompt=spec.response_options_prompt,
@@ -1326,7 +1327,7 @@ class AreaResponseUsePlan:
             return SavageUseOutcome(
                 status,
                 user,
-                self.targets,
+                targets,
                 committed,
                 use,
                 effects,
@@ -1350,7 +1351,7 @@ class AreaResponseUsePlan:
         return ArcheryUseOutcome(
             status,
             user,
-            self.targets,
+            targets,
             committed,
             use,
             effects,
@@ -1451,12 +1452,16 @@ class AreaTargetCardUsePlan:
         return None
 
     async def resolve(self, settlement: CardUseSettlement) -> AreaTrickUseOutcome:
+        targets = settlement.targets
+        if len(targets) != 1:
+            msg = f"{self.name} settlement must retain exactly one live target"
+            raise self.rules.violation(msg)
         return await resolve_area_trick(
             self.rules,
             settlement,
             user=self.request.user,
             card=self.card,
-            target=self.target,
+            target=targets[0],
             name=self.name,
             gain=self.gain,
         )
@@ -1610,7 +1615,11 @@ class FireAttackUsePlan:
     async def resolve(self, settlement: CardUseSettlement) -> FireAttackUseOutcome:
         rules = self.rules
         user = self.request.user
-        target = self.target
+        targets = settlement.targets
+        if len(targets) != 1:
+            msg = "Fire Attack settlement must retain exactly one live target"
+            raise rules.violation(msg)
+        target = targets[0]
         state = rules._state
         outcome: FireAttackUseOutcome
         rules._require_committed_materials_in_processing(
@@ -1845,11 +1854,12 @@ class HarvestUsePlan:
         rules = self.rules
         user = self.request.user
         state = rules._state
+        targets = settlement.targets
         rules._require_committed_materials_in_processing(settlement.committed, label="Harvest card")
         # sn=122 action 1 and footnote[41]: dead targets are removed from the
         # target list at the end of pre-settlement, so X excludes them, while
         # the system still performs the reveal even if the user died.
-        reveal_count = sum(1 for target in self.targets if _is_living_positive(state, target))
+        reveal_count = sum(1 for target in targets if _is_living_positive(state, target))
         revealed = await ensure_draw_pile(
             rules.context,
             reveal_count,
@@ -1864,7 +1874,7 @@ class HarvestUsePlan:
         remaining = list(revealed)
         results: list[HarvestTargetOutcome] = []
         nullifications: list[NullificationUse] = []
-        for order, target in enumerate(self.targets):
+        for order, target in enumerate(targets):
             member = state.players.get(target)
             if member is None or not member.alive or member.health <= 0:
                 continue
@@ -1921,7 +1931,7 @@ class HarvestUsePlan:
         return HarvestUseOutcome(
             TrickUseStatus.HARVESTED,
             user,
-            self.targets,
+            targets,
             settlement.committed,
             settlement.use,
             tuple(settlement.effects),
@@ -2009,12 +2019,13 @@ class IronChainUsePlan:
         rules = self.rules
         user = self.request.user
         state = rules._state
+        targets = settlement.targets
         rules._require_committed_materials_in_processing(
             settlement.committed, label="Iron Chain card"
         )
         results: list[IronChainTargetOutcome] = []
         nullifications: list[NullificationUse] = []
-        for order, target in enumerate(self.targets):
+        for order, target in enumerate(targets):
             member = state.players.get(target)
             if member is None or not member.alive or member.health <= 0:
                 continue
@@ -2040,7 +2051,7 @@ class IronChainUsePlan:
         return IronChainUseOutcome(
             TrickUseStatus.RESOLVED,
             user,
-            self.targets,
+            targets,
             settlement.committed,
             settlement.use,
             tuple(settlement.effects),
@@ -2202,7 +2213,11 @@ class BorrowSwordUsePlan:
     async def resolve(self, settlement: CardUseSettlement) -> BorrowSwordUseOutcome:
         rules = self.rules
         user = self.request.user
-        target = self.target
+        targets = settlement.targets
+        if len(targets) != 1:
+            msg = "Borrow Sword settlement must retain exactly one live target"
+            raise rules.violation(msg)
+        target = targets[0]
         victim = self.victim
         outcome: BorrowSwordUseOutcome
         rules._require_committed_materials_in_processing(
@@ -2519,13 +2534,14 @@ class PeachGardenUsePlan:
     async def resolve(self, settlement: CardUseSettlement) -> PeachGardenUseOutcome:
         rules = self.rules
         user = self.request.user
+        targets = settlement.targets
         results: list[PeachGardenTargetOutcome] = []
         nullifications: list[NullificationUse] = []
         state = rules._state
         rules._require_committed_materials_in_processing(
             settlement.committed, label="Peach Garden card"
         )
-        for order, target in enumerate(self.targets):
+        for order, target in enumerate(targets):
             member = state.players.get(target)
             if member is None or not member.alive or member.health <= 0:
                 continue
@@ -2565,7 +2581,7 @@ class PeachGardenUsePlan:
         return PeachGardenUseOutcome(
             TrickUseStatus.RESOLVED,
             user,
-            self.targets,
+            targets,
             settlement.committed,
             settlement.use,
             tuple(settlement.effects),
@@ -2694,7 +2710,11 @@ class DuelUsePlan:
     async def resolve(self, settlement: CardUseSettlement) -> TrickUseOutcome:
         rules = self.rules
         user = self.request.user
-        target = self.target
+        targets = settlement.targets
+        if len(targets) != 1:
+            msg = "Duel settlement must retain exactly one live target"
+            raise rules.violation(msg)
+        target = targets[0]
         rules._require_committed_materials_in_processing(settlement.committed, label="Duel card")
         canceled, effect, nullifications, played, damage = await _resolve_duel_effect(
             rules,
@@ -2755,11 +2775,16 @@ class GeneratedDuelUsePlan:
     target: PlayerId
 
     async def resolve(self, settlement: GeneratedCardUseSettlement) -> GeneratedDuelUseOutcome:
+        targets = settlement.targets
+        if len(targets) != 1:
+            msg = "generated Duel settlement must retain exactly one live target"
+            raise self.rules.violation(msg)
+        target = targets[0]
         canceled, effect, nullifications, played, damage = await _resolve_duel_effect(
             self.rules,
             settlement,
             user=self.user,
-            target=self.target,
+            target=target,
             card=None,
         )
         status = (
@@ -2772,7 +2797,7 @@ class GeneratedDuelUsePlan:
         return GeneratedDuelUseOutcome(
             status,
             self.user,
-            (self.target,),
+            (target,),
             settlement.use,
             (effect,),
             nullifications=nullifications,
@@ -2909,6 +2934,9 @@ class InsightUsePlan:
         rules = self.rules
         request = self.request
         user = request.user
+        if settlement.targets != (user,):
+            msg = "Insight settlement must retain its user as sole target"
+            raise rules.violation(msg)
         drawn: tuple[CardId, ...] = ()
         rules._require_committed_materials_in_processing(settlement.committed, label="Insight card")
         with settlement.effect(target=user) as effect:

@@ -793,12 +793,17 @@ class SlashUsePlan:
 
         rules = self.rules
         user = self.request.user
+        targets = settlement.targets
+        if len(targets) != 1:
+            msg = "a single-target Slash settlement must retain exactly one live target"
+            raise rules.violation(msg)
+        target = targets[0]
         evade_requirement = rules.context.queries.slash_evade_count(user)
         outcome = await _settle_slash_target(
             rules,
             self.request,
             settlement,
-            target=self.target,
+            target=target,
             face=self.face,
             wine_bonus=self.wine_bonus,
             amount=1 + self.wine_bonus,
@@ -868,12 +873,11 @@ class MultiTargetSlashUsePlan:
         # and analogous future modifiers therefore contribute one immutable
         # requirement per target; losing the source grant later in the same
         # multi-target use does not rewrite already-applied requirements.
-        evade_requirements = {
-            target: rules.context.queries.slash_evade_count(user) for target in self.targets
-        }
+        targets = settlement.targets
+        evade_requirements = [rules.context.queries.slash_evade_count(user) for _target in targets]
         results: list[BasicUseOutcome] = []
         resolved: list[PlayerId] = []
-        for order, target in enumerate(self.targets):
+        for order, target in enumerate(targets):
             outcome = await _settle_slash_target(
                 rules,
                 request,
@@ -885,7 +889,7 @@ class MultiTargetSlashUsePlan:
                 amount=1 + self.wine_bonus,
                 nature=slash_nature(self.face),
                 state=rules._state,
-                evade_requirement=evade_requirements[target],
+                evade_requirement=evade_requirements[order],
             )
             results.append(outcome)
             resolved.append(target)
@@ -1238,6 +1242,9 @@ class WineUsePlan:
     async def resolve(self, settlement: CardUseSettlement) -> BasicUseOutcome:
         rules = self.rules
         user = self.request.user
+        if settlement.targets != (user,):
+            msg = "Wine settlement must retain its user as sole target"
+            raise rules.violation(msg)
         card = self.card
         with settlement.effect(target=user) as effect:
             pass
@@ -1327,6 +1334,9 @@ class PeachUsePlan:
     async def resolve(self, settlement: CardUseSettlement) -> BasicUseOutcome:
         rules = self.rules
         user = self.request.user
+        if settlement.targets != (user,):
+            msg = "Peach settlement must retain its user as sole target"
+            raise rules.violation(msg)
         card = self.card
         with settlement.effect(target=user) as effect:
             recovery = await rules.context.recover_health(

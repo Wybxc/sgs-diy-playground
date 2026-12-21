@@ -133,6 +133,9 @@ class EquipUsePlan:
     async def resolve(self, settlement: CardUseSettlement) -> EquipUseOutcome:
         rules = self.rules
         user = self.request.user
+        if settlement.targets != (user,):
+            msg = "equipment settlement must retain its user as sole target"
+            raise rules.violation(msg)
         card = self.card
         state = rules._state
 

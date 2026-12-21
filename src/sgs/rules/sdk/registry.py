@@ -109,6 +109,21 @@ class RuleBook:
     ) -> tuple[TriggerInvocation, ...]:
         return self.collect_with_runtime(timing, event, state, runtime=None)
 
+    def has_granted_trigger(self, timing: str, state: GameState) -> bool:
+        """Whether any living player currently holds a grant declaring ``timing``."""
+
+        for player in state.players.values():
+            if not player.alive:
+                continue
+            for grant in player.skills:
+                try:
+                    definition = self.definition(grant.skill)
+                except (KeyError, RuleDefinitionError):
+                    continue
+                if any(spec.timing == timing for spec in definition.triggers):
+                    return True
+        return False
+
     def collect_with_runtime(
         self,
         timing: str,

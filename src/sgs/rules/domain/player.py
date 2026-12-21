@@ -380,6 +380,62 @@ class BoundPlayer:
         self._context._ensure_open()
         return bool(self._context.can_target(self.id, _target_id(target), card_name))
 
+    def legal_retarget_candidates(
+        self,
+        card_use: CardUseId,
+        *,
+        within_attack_range: bool = False,
+    ) -> tuple[BoundPlayer, ...]:
+        """Read-only living candidates that may replace a target of ``card_use``.
+
+        Space for a live target-transfer window is checked when the transfer
+        action executes; this pure query is also safe inside a selection
+        source bound to the current grant.
+        """
+
+        context = self._context
+        context._ensure_open()
+        runtime = getattr(context, "_engine", None)
+        if runtime is None:
+            runtime = getattr(context, "_runtime", None)
+        if runtime is None:
+            msg = "target-transfer candidates require a runtime-backed binding"
+            raise RuleViolation(msg)
+        from .actions import legal_retarget_candidates
+        from .context import RuleContext
+
+        candidates = legal_retarget_candidates(
+            RuleContext(runtime),
+            self.id,
+            card_use,
+            within_attack_range=within_attack_range,
+        )
+        return tuple(self._context.player(candidate) for candidate in candidates)
+
+    def transfer_card_target(
+        self,
+        card_use: CardUseId,
+        replacement: BoundPlayer | PlayerRef,
+        *,
+        discard: CardId | None = None,
+        within_attack_range: bool = False,
+        message: str = "转移用牌目标",
+    ) -> BoundAction[None]:
+        """Lazily replace this target entry during its open becoming window."""
+
+        from .actions import TransferCardTarget
+
+        context = self._action_context()
+        return TransferCardTarget(
+            actor=self.id,
+            card_use=card_use,
+            replacement=_target_id(replacement),
+            discard=discard,
+            within_attack_range=within_attack_range,
+            reason=message,
+            source_skill=self.skill,
+        ).bind(context)
+
     def _scoped_key(self, kind: str, key: str | None) -> str:
         local = kind if key is None else key
         if not isinstance(local, str) or not local.strip():

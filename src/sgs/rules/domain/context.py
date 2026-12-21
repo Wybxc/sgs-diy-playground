@@ -649,6 +649,49 @@ class RuleContext:
             source_skill=source_skill,
         ).bind(self)
 
+    def legal_retarget_candidates(
+        self,
+        actor: PlayerId,
+        card_use: CardUseId,
+        *,
+        within_attack_range: bool = False,
+    ) -> tuple[PlayerId, ...]:
+        """Pure query for legal replacement targets of an active card use."""
+
+        from .actions import legal_retarget_candidates
+
+        return legal_retarget_candidates(
+            self,
+            actor,
+            card_use,
+            within_attack_range=within_attack_range,
+        )
+
+    def transfer_card_target(
+        self,
+        actor: PlayerId,
+        card_use: CardUseId,
+        replacement: PlayerId,
+        *,
+        discard: CardId | None = None,
+        within_attack_range: bool = False,
+        message: str = "转移用牌目标",
+        source_skill: SkillId | None = None,
+    ) -> BoundAction[None]:
+        """Return a lazy, live-revalidated target-transfer action."""
+
+        from .actions import TransferCardTarget
+
+        return TransferCardTarget(
+            actor=actor,
+            card_use=card_use,
+            replacement=replacement,
+            discard=discard,
+            within_attack_range=within_attack_range,
+            reason=message,
+            source_skill=source_skill,
+        ).bind(self)
+
     async def request_card(self, request: CardRequest) -> CommittedCard | None:
         """Ask one player for an optional matching held physical card response."""
 

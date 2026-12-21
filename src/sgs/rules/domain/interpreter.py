@@ -73,6 +73,7 @@ from .actions import (
     ReplaceJudgmentCard,
     RevealHandCard,
     SkipCurrentPhase,
+    TransferCardTarget,
     ViewDeckTop,
 )
 from .cardplay import CommitAssistedCard, CommitCard, CommittedCard
@@ -109,6 +110,7 @@ _TRUSTED_ACTION_TYPES = frozenset(
         ReplaceJudgmentCard,
         RevealHandCard,
         SkipCurrentPhase,
+        TransferCardTarget,
         ViewDeckTop,
         CommitAssistedCard,
         CommitCard,

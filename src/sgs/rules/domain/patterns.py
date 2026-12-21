@@ -214,6 +214,12 @@ HEALTH_CHANGED: EventPattern[HealthChange] = EventPattern(
 CARD_TARGET_EVENT = "card.target"
 # One living target has been designated by a committed logical card use.
 CARD_TARGET: EventPattern[GameEvent] = EventPattern(CARD_TARGET_EVENT, _decode_event)
+CARD_TARGET_BECOMING_EVENT = "card.target_becoming"
+# One target entry has just become a target, before target-after windows.
+CARD_TARGET_BECOMING: EventPattern[GameEvent] = EventPattern(
+    CARD_TARGET_BECOMING_EVENT, _decode_event
+)
+CARD_TARGET_TRANSFERRED_EVENT = "card.target_transferred"
 # One committed formal card use opened its settlement frame before its effects.
 CARD_USE_OPENED: EventPattern[CardUseOpened] = EventPattern(
     CARD_USE_OPENED_EVENT, _decode_card_use_opened
@@ -233,7 +239,10 @@ SLASH_TARGET_EFFECT_SETTLED = "slash.target_effect_settled"
 __all__ = [
     "CARDS_MOVED",
     "CARD_TARGET",
+    "CARD_TARGET_BECOMING",
+    "CARD_TARGET_BECOMING_EVENT",
     "CARD_TARGET_EVENT",
+    "CARD_TARGET_TRANSFERRED_EVENT",
     "CARD_USE_OPENED",
     "DAMAGE_AFTER",
     "DAMAGE_BEFORE",

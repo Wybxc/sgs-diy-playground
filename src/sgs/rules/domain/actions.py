@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any
 
 from sgs.contracts.action import ActionView
 from sgs.contracts.choice import Options, Subset
-from sgs.contracts.ids import CardId, InvocationId, PlayerId, SkillId
+from sgs.contracts.ids import CardId, CardUseId, InvocationId, PlayerId, SkillId
 from sgs.effects import Effect
 from sgs.engine.state import Card, ZoneKind, ZoneRef
 
@@ -1584,6 +1584,262 @@ class DiscardSelectedCards(Action[tuple[CardId, ...]]):
         return self.cards
 
 
+def _retarget_use(ctx: RuleContext, card_use: CardUseId) -> Any:
+    if isinstance(card_use, bool) or not isinstance(card_use, int) or card_use <= 0:
+        msg = f"invalid card-use id for target transfer {card_use!r}"
+        raise RuleViolation(msg)
+    try:
+        use = ctx._card_uses_ledger().use(card_use)
+    except ValueError as error:
+        raise RuleViolation(str(error)) from None
+    from .cardplay import CardOperation
+
+    if use.logical.operation is not CardOperation.USE:
+        msg = "only a card use with player targets can transfer a target"
+        raise RuleViolation(msg)
+    return use
+
+
+def _check_retarget_replacement(
+    ctx: RuleContext,
+    use: Any,
+    *,
+    actor: PlayerId,
+    replacement: PlayerId,
+    within_attack_range: bool,
+) -> None:
+    state = ctx._engine.state
+    for label, player_id in (("actor", actor), ("replacement target", replacement)):
+        member = state.players.get(player_id)
+        if member is None or not member.alive or member.health <= 0:
+            msg = f"target transfer {label} must be a living player with positive health"
+            raise RuleViolation(msg)
+    if replacement == actor:
+        msg = "a target transfer must name a different replacement target"
+        raise RuleViolation(msg)
+    if use.logical.name in {"杀", "火杀", "雷杀"} and replacement == use.user:
+        msg = "a Slash target transfer cannot designate the Slash user"
+        raise RuleViolation(msg)
+    if within_attack_range and not ctx.in_attack_range(actor, replacement):
+        msg = "replacement target is outside the target transfer actor's attack range"
+        raise RuleViolation(msg)
+    from .targetquery import TargetPurpose, build_target_query
+
+    try:
+        query = build_target_query(
+            state,
+            source=use.user,
+            target=replacement,
+            name=use.logical.name,
+            operation=use.logical.operation,
+            purpose=TargetPurpose.CARD_USE,
+            card_use=use.id,
+            source_skill=use.logical.source_skill,
+            generated_by=use.logical.generated_by,
+        )
+    except (TypeError, ValueError) as error:
+        raise RuleViolation(str(error)) from error
+    result = ctx.queries.can_target(query)
+    if result.allowed:
+        return
+    denial = next(
+        (
+            contribution
+            for contribution in result.contributions
+            if contribution.op.value == "forbid"
+        ),
+        result.last_contribution,
+    )
+    reason = "" if denial is None else f": {denial.reason}"
+    msg = f"replacement target {replacement!r} is not a legal target of this card use{reason}"
+    raise RuleViolation(msg)
+
+
+def legal_retarget_candidates(
+    ctx: RuleContext,
+    actor: PlayerId,
+    card_use: CardUseId,
+    *,
+    within_attack_range: bool = False,
+) -> tuple[PlayerId, ...]:
+    """Pure candidate query for replacing one target of an active card use."""
+
+    use = _retarget_use(ctx, card_use)
+    state = ctx._engine.state
+    member = state.players.get(actor)
+    if member is None or not member.alive or member.health <= 0:
+        return ()
+    result: list[PlayerId] = []
+    for candidate in ctx.queries.turn_order():
+        if candidate == actor:
+            continue
+        try:
+            _check_retarget_replacement(
+                ctx,
+                use,
+                actor=actor,
+                replacement=candidate,
+                within_attack_range=within_attack_range,
+            )
+        except RuleViolation:
+            continue
+        result.append(candidate)
+    return tuple(result)
+
+
+def _check_discard_cost(state: Any, actor: PlayerId, card: CardId) -> None:
+    owned = set(state.hand(actor)) | set(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, actor)))
+    if card not in owned:
+        msg = "target transfer discard cost is no longer held in the actor's hand or equipment"
+        raise RuleViolation(msg)
+
+
+def _transfer_window(ctx: RuleContext, use: Any, actor: PlayerId) -> Any:
+    from .patterns import CARD_TARGET_BECOMING_EVENT
+
+    ledger = ctx._card_uses_ledger()
+    window = ledger.active_target_window(use.id)
+    if window.phase != "becoming" or window.entry.target != actor:
+        msg = "target transfer is only available while the actor is becoming this card's target"
+        raise RuleViolation(msg)
+    if window.entry not in ledger.target_entries(use.id):
+        msg = "target transfer entry is no longer in the live target list"
+        raise RuleViolation(msg)
+    event = ctx._engine.current_event
+    payload = None if event is None else getattr(event, "payload", None)
+    if (
+        event is None
+        or event.timing != CARD_TARGET_BECOMING_EVENT
+        or not isinstance(payload, dict)
+        or payload.get("card_use") != int(use.id)
+        or payload.get("target") != int(actor)
+        or payload.get("target_entry") != window.entry.id
+    ):
+        msg = "target transfer requires the matching open target-becoming window"
+        raise RuleViolation(msg)
+    return window
+
+
+@dataclass(frozen=True, slots=True)
+class TransferCardTarget(Action[None]):
+    """Replace the currently becoming target entry, optionally paying a card cost.
+
+    The actor must be the target entry in an open ``card.target_becoming``
+    window. A non-``None`` ``discard`` must be in the actor's hand/equipment
+    before execution. The original entry is removed and a fresh entry identity
+    for ``replacement`` is inserted and stably reordered by the current turn
+    order. Target legality is re-evaluated through the shared ``TargetQuery``;
+    ``within_attack_range`` additionally requires the replacement to lie in
+    the actor's attack range.
+    """
+
+    actor: PlayerId
+    card_use: CardUseId
+    replacement: PlayerId
+    discard: CardId | None = None
+    within_attack_range: bool = False
+    reason: str = "转移用牌目标"
+    source_skill: SkillId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("transfer_card_target needs a non-empty reason")
+        if not isinstance(self.within_attack_range, bool):
+            raise ValueError("transfer_card_target within_attack_range must be a bool")
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _validate(self, ctx: RuleContext, *, require_window: bool) -> Any:
+        from .skill import SkillContext
+
+        if not isinstance(ctx, SkillContext):
+            msg = "target transfer requires an active skill invocation"
+            raise RuleViolation(msg)
+        ctx._ensure_open()
+        use = _retarget_use(ctx, self.card_use)
+        window = _transfer_window(ctx, use, self.actor) if require_window else None
+        _check_retarget_replacement(
+            ctx,
+            use,
+            actor=self.actor,
+            replacement=self.replacement,
+            within_attack_range=self.within_attack_range,
+        )
+        if self.discard is not None:
+            _check_discard_cost(ctx._engine.state, self.actor, self.discard)
+        return use, window
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        self._validate(ctx, require_window=True)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "transfer_card_target",
+            (
+                ("actor", int(self.actor)),
+                ("card_use", int(self.card_use)),
+                ("replacement", int(self.replacement)),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> None:
+        from .patterns import CARD_TARGET_TRANSFERRED_EVENT
+
+        use, window = self._validate(ctx, require_window=True)
+        skill = self._effective_skill(ctx)
+        if self.discard is not None:
+            await ctx._engine.move_cards(
+                (self.discard,),
+                ZoneRef(ZoneKind.DISCARD),
+                reason=self.reason,
+                actor=self.actor,
+                source_skill=skill,
+                placement="append",
+            )
+            # A discard can trigger nested effects. Reconfirm the still-live
+            # window and target eligibility before changing the target list.
+            if ctx._card_uses_ledger().active_target_window(use.id) != window:
+                msg = "target transfer window changed during cost settlement"
+                raise RuleViolation(msg)
+            _check_retarget_replacement(
+                ctx,
+                use,
+                actor=self.actor,
+                replacement=self.replacement,
+                within_attack_range=False,
+            )
+        order = ctx.queries.turn_order()
+        new_entry = ctx._card_uses_ledger().replace_target(
+            use,
+            window.entry.id,
+            self.replacement,
+            order=order,
+        )
+        await ctx._engine.dispatch(
+            CARD_TARGET_TRANSFERRED_EVENT,
+            actor=self.actor,
+            targets=(self.replacement,),
+            source_skill=skill,
+            summary=self.reason,
+            payload={
+                "card_use": int(use.id),
+                "from_target": int(window.entry.target),
+                "to_target": int(self.replacement),
+                "from_entry": int(window.entry.id),
+                "to_entry": int(new_entry.id),
+                "discard": None if self.discard is None else int(self.discard),
+                "order": [
+                    int(target) for target in ctx._card_uses_ledger().current_targets(use.id)
+                ],
+            },
+        )
+
+
 @dataclass(frozen=True, slots=True)
 class ActionOption[T]:
     """One labelled offer; an Action is bound to the offering scope when chosen."""
@@ -1625,7 +1881,9 @@ __all__ = [
     "ReplaceJudgmentCard",
     "RevealHandCard",
     "SkipCurrentPhase",
+    "TransferCardTarget",
     "ViewDeckTop",
+    "legal_retarget_candidates",
     "option",
     "validate_discard_request",
 ]

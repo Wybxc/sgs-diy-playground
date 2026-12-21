@@ -2087,7 +2087,7 @@
         }
       ],
       "exceptions": [
-        "Only standard/標 国色 is interpreted; standard/標 流离 and the complete 大乔 general definition remain a separate blocked obligation.",
+        "Only standard/標 国色 conversion is interpreted here; standard/標 流离 has its own interpretation and the complete 大乔 general definition is covered by the reference-metadata obligation.",
         "The material must be a diamond card in the owner's hand or equipment zone and must not simply be a physical 乐不思蜀 already converted into itself; heart/spade/club cards are not offered. The skill does not change Indulgence's targets, distance, judgment suit or duration.",
         "The converted trick's logical identity is durably recorded with its placement and follows the card through judge-zone placement and judgment; duplicate 乐不思蜀 targeting checks use that logical identity, and revocation stops new conversions without rewriting an already placed card."
       ],
@@ -2109,6 +2109,53 @@
         "A diamond hand card or diamond weapon can be declared as 乐不思蜀, placed in a target's judge zone and later resolved whose DelayedTrickResolution.name is 乐不思蜀 while the physical diamond card goes to discard; a heart card is never offered for conversion.",
         "After a converted 乐不思蜀 is in a target's judge zone, a second converted 乐不思蜀 to that same target is not offered and a forged non-diamond conversion is rejected without moving the card or changing trace records.",
         "The table remains structurally valid with a converted diamond card in the judge zone, and judging it uses 乐不思蜀's heart-avoiding skip behavior rather than treating the physical card face as a basic card."
+      ]
+    },
+    "interp.daqiao-liuli-target-transfer": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126 吳勢力武將【大喬】——矜持之花 體力上限 3（標）流離",
+          "claim": "In the selected standard/標 Da Qiao entry, 流离 triggers when the owner becomes the target of a Slash; the owner may discard one card and choose a character within their attack range who is a legal target of that Slash, ignoring distance-relation restriction rules for that eligibility check, and transfer the Slash to that character."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 使用牌流程：成為目標時與目標清單改寫例證；sn=112 同時機與多角色順序",
+          "claim": "When a transfer replaces a target entry, the old entry is removed and a fresh one-to-one target entry is inserted, then the whole live target list is stably ordered from the current turn player. Each fresh entry receives its own becoming-target opportunity before the target-after window and per-record effects; duplicate target characters remain distinct entries, while the committed CardUse retains the original target tuple."
+        }
+      ],
+      "exceptions": [
+        "Only the selected standard/標 流离 clause is interpreted; other printed Da Qiao variants and unrelated target-adding/removing skills are outside this interpretation.",
+        "Distance-relation restriction rules do not block the replacement legality check, but non-distance target restrictions such as 空城 still apply; the replacement must also lie in the 流离 owner's own attack range independently of the original Slash user's attack range.",
+        "The selected excerpts do not separately illustrate discarding a range-granting equipment card as the cost; production validates the combined discard-and-target activation against the pre-cost live state, then revalidates liveness and non-distance target legality after the discard.",
+        "The becoming-target timing now runs before the existing target-after event; the separate specified-target timing and cross-skill same-timing priority remain under timing:trigger-order."
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126 標準/標大喬流離；sn=117 目標清單排序與流離例證；sn=112 同時機順序",
+          "result": "corroborates",
+          "detail": "Reading the skill clause with the shared use-flow target-list examples confirms the owner's own attack range and the non-distance legality distinction, as well as the remove-fresh-insert-resort loop with duplicate target entries."
+        },
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 使用流程案例2、3、4：大喬流離改寫多目標殺清單",
+          "result": "corroborates",
+          "detail": "The worked examples show the replacement entry receiving its own becoming and target-after opportunities, all entries resorted by current-turn order, and duplicate target characters remaining separate through later target-after timing and effects."
+        }
+      ],
+      "conformance_checks": [
+        "Real production Slash uses, the authored DaQiao 流离 trigger, generic TransferCardTarget and CardUseLedger target-entry mechanics cover acceptance and decline, cost discard, original-user versus owner attack range, live 空城 prohibition, stable reordering, duplicate entries, equipment-loss recovery during cost, fresh becoming events, immutable committed targets and forged/stale/double-transfer rejection. The independent oracle rejects counterfactual mutations of every observed field."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A Slash user outside the replacement's distance may target the 流离 owner, who can transfer to a legal target in their own attack range; a target outside the owner's range or prohibited by 空城 is excluded even when the original user's distance would allow it.",
+        "In a multi-target Slash, transferring a target to an existing target character leaves two target entries for that character; both entries receive becoming and target-after opportunities and both effects resolve, while CardUse.targets keeps the original tuple.",
+        "Declining leaves the original target and cost card untouched; a forged, out-of-window, duplicate-entry or unowned-cost transfer fails before changing the target list or moving the cost card."
       ]
     },
     "interp.zhuge-liang-kongcheng": {
@@ -6983,7 +7030,7 @@
           "Judging a converted 乐不思蜀 uses the ordinary Indulgence suit rule and later settles the physical diamond card to discard; revoking 国色 suppresses future converted offers, and a forged non-diamond conversion request fails before state or trace mutation."
         ],
         "exceptions": [
-          "Only standard/標 国色 is implemented. The standard/標 流离 target-transfer clause and the complete 大乔 general definition remain blocked.",
+          "Only standard/標 国色 conversion is covered here; standard/標 流离 and the complete 大乔 general definition are covered by their separate obligations.",
           "Equipment materials are limited to the owner's supported equipment zone; cards in judge/discard/processing or another player's zones are not eligible materials, and the conversation does not alter Indulgence's target count/distance restrictions."
         ],
         "notes": [
@@ -7008,9 +7055,91 @@
       "full_duty_tests": [
         "tests/test_s0_reference_daqiao_guose_evidence.py::test_guose_production_scenarios_match_source_oracle",
         "tests/test_s0_reference_daqiao_guose_evidence.py::test_guose_oracle_rejects_counterfactual_mutations",
-        "tests/test_s0_reference_daqiao_guose_evidence.py::test_daqiao_partial_reference_class_compiles_guose_without_claiming_liuli"
+        "tests/test_s0_reference_daqiao_guose_evidence.py::test_daqiao_reference_class_compiles_guose_and_liuli"
       ],
       "oracle": "A test-local GuoseObservation oracle derives expected converted target/material offers, committed DelayedTrickUseOutcome status, logical CardUse name/source skill, judge-zone owner, table validity, duplicate-offer suppression, later judgment name/skip/discard and forged-conversion zero-mutation rejection from the source text and scenario inputs. Real action generation, use_card, delayed placement, judge phase and table validation cover diamond hand/equipment conversions, non-diamond negatives, revoked grants and duplicate target negatives; every oracle field is mutated and rejected."
+    },
+    "general:std-general-20": {
+      "interpretation_refs": ["interp.reference-metadata"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【大喬】——矜持之花 體力上限 3（標）",
+        "conditions": [
+          "The selected standard/標 Da Qiao is named 大乔, belongs to the Wu faction (吴), is female, has maximum health 3, and declares the ordered skills 国色 and 流离.",
+          "The compiled general identity is standard.da_qiao with immutable ordered skills standard.guose and standard.liuli, both held initially and neither tagged as a locked or awakening skill.",
+          "Other printed modes/variants such as 界限突破, 3V3, 1V1, 臺灣 and 國-標 entries are excluded from this standard/標 definition."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The complete compiled class is assembled from DaQiao.compile and checked against the selected sn=126 standard/標 entry; 国色 and 流离 behaviors are independently evidenced by their own obligations."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.da_qiao:DaQiao",
+          "generals.da_qiao:DaQiao.compile",
+          "generals.da_qiao:GUOSE",
+          "generals.da_qiao:LIULI",
+          "sgs.rules.sdk.general:General.compile"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_daqiao_liuli_evidence.py::test_daqiao_full_reference_class_metadata_and_grants",
+        "tests/test_s0_reference_daqiao_guose_evidence.py::test_daqiao_reference_class_compiles_guose_and_liuli",
+        "tests/test_general_classes.py::test_builtin_generals_are_one_class_each_outside_the_simulator_package"
+      ],
+      "oracle": "A test-local definition oracle derived from the selected sn=126 standard/標 Da Qiao metadata compiles the real General class and checks identity, Wu faction, female gender, maximum health 3, ordered 国色/流离 skills, initial grants, untagged metadata and the compiled 流离 beginning-target timing; production bundle membership checks the full class outside the simulator package and rejects counterfactual metadata mutations."
+    },
+    "skill:std-general-20:流离": {
+      "interpretation_refs": ["interp.daqiao-liuli-target-transfer"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【大喬】——矜持之花（標）流離；sn=117 成為目標時與目標清單改寫、流離例證；sn=112 同時機順序；sn=118 O 終局",
+        "conditions": [
+          "When the living owner of a 流离 grant becomes a target of a committed Slash (logical name 杀, including printed 普/火/雷 faces), they may invoke 流离, discard one own hand or equipment card as the cost, and choose a replacement living character who lies in the owner's attack range and is a legal target of that Slash. Distance-relation restriction rules do not block that eligibility check, non-distance target restrictions remain active, and the original Slash user's attack range does not replace the owner's range.",
+          "On acceptance the cost card moves to discard; the old target entry is removed and a fresh target entry for the replacement is inserted in place, then all live entries are stably ordered from the current turn player. The replacement entry receives its own becoming-target opportunity, and duplicate target characters remain separate entries.",
+          "After all becoming-target opportunities, target-after windows and per-entry effects follow the reordered live list while the committed CardUse keeps its original target tuple as history. Declining leaves target and cost untouched; no card or legal replacement means no invocation; revoked grants stop triggering; forged, stale, out-of-window or repeated transfer requests fail closed before mutation."
+        ],
+        "exceptions": [
+          "Only the selected standard/標 流离 clause is covered; other Da Qiao variants and unrelated target-adding/removing skills are excluded.",
+          "The separate specified-target timing and cross-skill same-timing ordering remain under timing:trigger-order; production models the becoming-target window ahead of the existing target-after event.",
+          "The selected excerpts do not separately illustrate discarding a range-granting equipment card as the cost; production validates the combined activation against pre-cost live state, then revalidates liveness and non-distance target legality after the discard."
+        ],
+        "notes": [
+          "Reuses shared CardUseLedger live target entries and stable current-turn ordering; adds the reusable trusted TransferCardTarget action and BoundPlayer.legal_retarget_candidates query instead of a Da Qiao-specific settlement branch."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.da_qiao:DaQiao.liuli",
+          "generals.da_qiao:LIULI",
+          "sgs.rules.domain.actions:TransferCardTarget",
+          "sgs.rules.domain.actions:legal_retarget_candidates",
+          "sgs.rules.domain.player:BoundPlayer.transfer_card_target",
+          "sgs.rules.domain.player:BoundPlayer.legal_retarget_candidates",
+          "sgs.rules.domain.carduse:CardUseLedger.replace_target",
+          "sgs.rules.domain.carduse:CardUseLedger.target_window",
+          "sgs.rules.domain.interpreter:RuleInterpreter",
+          "sgs.rules.standard_military.usage:_dispatch_card_targets",
+          "sgs.rules.standard_military.basic:SlashUsePlan.resolve",
+          "sgs.rules.standard_military.basic:MultiTargetSlashUsePlan.resolve"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_production_scenarios_match_source_oracle",
+        "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_respects_live_non_distance_target_prohibition",
+        "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_requires_live_grant_on_the_becoming_target",
+        "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_transfer_action_rejects_forged_or_stale_invocation",
+        "tests/test_s0_reference_daqiao_liuli_evidence.py::test_liuli_root_context_cannot_invoke_transfer_action"
+      ],
+      "oracle": "A test-local LiuliObservation oracle derives expected committed/opened targets, final outcome targets, statuses, per-effect target/order pairs, becoming-entry and target-after sequences, transfer payloads/order, decision contexts, invocation lifecycle, health, cost movement and invariants from sn=126/sn=117 and scenario inputs. Real production runs cover single and multi-target Slashes, duplicate target entries in both stable orders, independent user/owner attack range, live 空城 prohibition, equipment-loss recovery, foreign grant holder, decline/no-resource/no-target skips, and forged/stale/double-transfer rejection; counterfactual mutations reject every observation field."
     },
     "general:std-general-18": {
       "interpretation_refs": ["interp.reference-metadata"],

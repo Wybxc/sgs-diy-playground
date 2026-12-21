@@ -101,6 +101,35 @@ class RuleQuery:
         index = living.index(start)
         return living[index:] + living[:index]
 
+    def turn_order(self) -> tuple[PlayerId, ...]:
+        """Return living players from the current turn player in seat order.
+
+        If the recorded current turn player has already died, the anchor is
+        the next living player after that seat, wrapping through the seating
+        ring. This is a read-only ordering query for target-list reordering and
+        does not change turn ownership.
+        """
+
+        current = self._state.current_player
+        if current is None or current not in self._state.players:
+            return self.living_order()
+        member = self._state.players[current]
+        if member.alive:
+            return self.living_order(start=current)
+        living = self.living_order()
+        if not living:
+            return ()
+        seats = tuple(
+            player.id for player in sorted(self._state.players.values(), key=lambda item: item.seat)
+        )
+        start = seats.index(current)
+        for offset in range(1, len(seats) + 1):
+            candidate = seats[(start + offset) % len(seats)]
+            if candidate in living:
+                index = living.index(candidate)
+                return living[index:] + living[:index]
+        return living
+
     def distance(self, source: PlayerId, target: PlayerId) -> int:
         """Return unmodified living-seat circular distance for distinct living players."""
 

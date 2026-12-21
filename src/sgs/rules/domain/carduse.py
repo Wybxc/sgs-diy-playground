@@ -247,6 +247,28 @@ class CardEffect:
     resolution: ResolutionId | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class CardTargetEntry:
+    """One live target-list entry for a card use during pre-settlement.
+
+    A character may correspond to more than one entry (for example when a
+    transferred target duplicates an existing target). ``id`` therefore
+    identifies the entry independently of the target player.
+    """
+
+    id: int
+    target: PlayerId
+
+
+@dataclass(frozen=True, slots=True)
+class CardTargetWindow:
+    """The currently open target-designation opportunity for one entry."""
+
+    use: CardUseId
+    entry: CardTargetEntry
+    phase: str
+
+
 class CardEffectStatus(StrEnum):
     """Lifecycle state of one opened card effect in the session ledger.
 
@@ -305,6 +327,9 @@ class CardUseLedger:
         self._commit_event_tokens: dict[EventId, object] = {}
         self._committed_uses: dict[EventId, CardUseId] = {}
         self._virtual_use_authorizations: dict[CardUseId, VirtualUseAuthorization] = {}
+        self._next_target_entry = 0
+        self._target_lists: dict[CardUseId, tuple[CardTargetEntry, ...]] = {}
+        self._active_target_windows: dict[CardUseId, CardTargetWindow] = {}
 
     def _require_ledger_owner(self, runtime_token: object) -> None:
         if self._owner_token is not None and runtime_token is not self._owner_token:
@@ -489,7 +514,100 @@ class CardUseLedger:
             phase_instance,
         )
         self._uses[use.id] = use
+        self._target_lists[use.id] = tuple(self._new_target_entry(target) for target in targets)
         return use
+
+    def _new_target_entry(self, target: PlayerId) -> CardTargetEntry:
+        self._next_target_entry += 1
+        return CardTargetEntry(self._next_target_entry, target)
+
+    def target_entries(self, use_id: CardUseId) -> tuple[CardTargetEntry, ...]:
+        """Return the current ordered target list for one use."""
+
+        try:
+            return self._target_lists[use_id]
+        except KeyError:
+            msg = f"unknown card use {use_id!r}"
+            raise ValueError(msg) from None
+
+    def current_targets(self, use_id: CardUseId) -> tuple[PlayerId, ...]:
+        """Return the current target players in settlement order."""
+
+        return tuple(entry.target for entry in self.target_entries(use_id))
+
+    def replace_target(
+        self,
+        use: CardUse,
+        entry_id: int,
+        replacement: PlayerId,
+        *,
+        order: tuple[PlayerId, ...],
+    ) -> CardTargetEntry:
+        """Replace one live target entry in place, then stable-sort all entries.
+
+        The old entry is removed and a fresh entry identity is created for the
+        replacement so later target windows can be processed as a new target.
+        Stable sorting by ``order`` preserves the relative order of duplicate
+        target characters, matching the historical target-list examples.
+        """
+
+        if self._uses.get(use.id) != use:
+            msg = f"card use {use.id!r} is not registered in this ledger"
+            raise RuleViolation(msg)
+        entries = self._target_lists.get(use.id)
+        if entries is None:
+            msg = f"card use {use.id!r} has no live target list"
+            raise RuleViolation(msg)
+        index = next((i for i, entry in enumerate(entries) if entry.id == entry_id), None)
+        if index is None:
+            msg = f"target entry {entry_id!r} is not live in card use {use.id!r}"
+            raise RuleViolation(msg)
+        if not isinstance(replacement, int) or isinstance(replacement, bool):
+            msg = f"invalid replacement target {replacement!r}"
+            raise RuleViolation(msg)
+        ranks = {player: offset for offset, player in enumerate(order)}
+        fallback = len(order)
+        new_entry = self._new_target_entry(replacement)
+        updated = (
+            *entries[:index],
+            new_entry,
+            *entries[index + 1 :],
+        )
+        sorted_entries = tuple(sorted(updated, key=lambda entry: ranks.get(entry.target, fallback)))
+        self._target_lists[use.id] = sorted_entries
+        return new_entry
+
+    @contextmanager
+    def target_window(
+        self, use: CardUse, entry: CardTargetEntry, *, phase: str
+    ) -> Generator[CardTargetWindow, None, None]:
+        """Mark one target entry as the currently open designation window."""
+
+        if self._uses.get(use.id) != use:
+            msg = f"card use {use.id!r} is not registered in this ledger"
+            raise RuleViolation(msg)
+        if entry not in self._target_lists.get(use.id, ()):
+            msg = f"target entry {entry.id!r} is not live in card use {use.id!r}"
+            raise RuleViolation(msg)
+        if use.id in self._active_target_windows:
+            msg = f"card use {use.id!r} already has an open target window"
+            raise RuleViolation(msg)
+        window = CardTargetWindow(use.id, entry, phase)
+        self._active_target_windows[use.id] = window
+        try:
+            yield window
+        finally:
+            if self._active_target_windows.get(use.id) == window:
+                del self._active_target_windows[use.id]
+
+    def active_target_window(self, use_id: CardUseId) -> CardTargetWindow:
+        """Return the open target-designation window for ``use_id``."""
+
+        try:
+            return self._active_target_windows[use_id]
+        except KeyError:
+            msg = f"card use {use_id!r} has no open target-designation window"
+            raise RuleViolation(msg) from None
 
     def uses_in_phase(
         self,
@@ -729,6 +847,12 @@ class CardUseSettlement:
     use: CardUse
     effects: list[CardEffect] = field(default_factory=list)
 
+    @property
+    def targets(self) -> tuple[PlayerId, ...]:
+        """Current target characters after any pre-settlement redistribution."""
+
+        return self.context._card_uses_ledger().current_targets(self.use.id)
+
     @contextmanager
     def effect(
         self,
@@ -767,6 +891,12 @@ class GeneratedCardUseSettlement:
     context: RuleContext
     use: CardUse
     effects: list[CardEffect] = field(default_factory=list)
+
+    @property
+    def targets(self) -> tuple[PlayerId, ...]:
+        """Current target characters after any pre-settlement redistribution."""
+
+        return self.context._card_uses_ledger().current_targets(self.use.id)
 
     @contextmanager
     def effect(
