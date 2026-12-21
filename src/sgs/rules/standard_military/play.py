@@ -1455,6 +1455,30 @@ class ClosedPlayRules:
         self._require_committed_materials_in_processing(committed, label="Committed card")
         return await self._discard_cards(committed.logical.materials, actor, summary=summary)
 
+    async def _settle_committed_materials(
+        self, committed: CommittedCard, actor: PlayerId, *, summary: str
+    ) -> tuple[RecoveryOutcome, ...]:
+        """Discard only committed materials still in processing at use settlement end.
+
+        A nested effect may lawfully obtain some or all physical materials of
+        the enclosing committed card before that use finishes (for example
+        奸雄 after damage from the channel card). Re-read live locations and
+        move only the remainder to discard without pulling an acquired card
+        back from its new zone. Missing physical-card records still fail.
+        """
+
+        state = self._state
+        materials = committed.logical.materials
+        unknown = tuple(card for card in materials if card not in state.cards)
+        if unknown:
+            msg = f"committed materials are unknown physical cards: {unknown!r}"
+            raise self.violation(msg)
+        processing = ZoneRef(ZoneKind.PROCESSING)
+        remaining = tuple(card for card in materials if state.location_of(card) == processing)
+        if not remaining:
+            return ()
+        return await self._discard_cards(remaining, actor, summary=summary)
+
 
 __all__ = [
     "BAGUA_REASON",

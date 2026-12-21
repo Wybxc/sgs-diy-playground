@@ -8,6 +8,7 @@ import pytest
 
 import sgs
 from generals import (
+    CaoCao,
     DaQiao,
     DiaoChan,
     GanNing,
@@ -56,6 +57,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
     assert not (simulator / "generals").exists()
 
     classes = (
+        CaoCao,
         GuanYu,
         ZhangFei,
         SunQuan,
@@ -82,6 +84,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
     )
     assert all(issubclass(general, General) for general in classes)
     assert [(general.name, general.id, general.max_health) for general in classes] == [
+        ("曹操", "standard.cao_cao", 4),
         ("关羽", "standard.guan_yu", 4),
         ("张飞", "standard.zhang_fei", 4),
         ("孙权", "standard.sun_quan", 4),
@@ -112,7 +115,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
     assert len(bundle.packages) == 1
     assert bundle.packages[0].digest == fixture_digest()
     assert bundle.version.endswith(f"#{fixture_digest()}")
-    assert bundle.packages[0].version == "generals-as-classes-v9"
+    assert bundle.packages[0].version == "generals-as-classes-v10"
 
     skill_ids = {skill.id for skill in bundle.skills}
     for general in classes:
@@ -139,6 +142,7 @@ def test_each_general_module_declares_exactly_one_top_level_general_class() -> N
     names = [path.name for path in modules]
     assert names == [
         "__init__.py",
+        "cao_cao.py",
         "da_qiao.py",
         "diao_chan.py",
         "gan_ning.py",

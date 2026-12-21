@@ -27,7 +27,7 @@ from .errors import RuleViolation
 
 if TYPE_CHECKING:
     from .context import RuleContext
-    from .damage import DamageOutcome
+    from .damage import Damage, DamageOutcome
     from .recovery import RecoveryOutcome
     from .responsequery import ResponsePurpose
 
@@ -242,6 +242,91 @@ class ObtainPublicCard(Action[tuple[CardId, ...]]):
             source_skill=self._effective_skill(ctx),
         )
         return (self.card,)
+
+
+@dataclass(frozen=True, slots=True)
+class ObtainDamageChannelCards(Action[tuple[CardId, ...]]):
+    """Move all physical cards of one live damage channel to the damaged actor.
+
+    The request is valid only while the matching public ``damage.after`` fact
+    is open for this actor. If the damage came through a pending card effect,
+    its complete logical-card materials are the channel, including every
+    physical material of a converted card; otherwise a concrete channel card
+    (such as a delayed trick in the judge zone) identifies itself. Only cards
+    still in processing or a judgment zone are moved, so an earlier lawful
+    acquisition is never duplicated and a skill-only or material-less
+    generated damage cannot obtain any card.
+    """
+
+    actor: PlayerId
+    damage: Damage
+    reason: str = "获得伤害管道对应的实体牌"
+    source_skill: SkillId | None = None
+
+    def __post_init__(self) -> None:
+        from .damage import Damage as DamageFact
+
+        if not isinstance(self.damage, DamageFact):
+            msg = "obtain_damage_channel_cards needs a Damage fact"
+            raise ValueError(msg)
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("obtain_damage_channel_cards needs a non-empty reason")
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _live_channel_cards(self, ctx: RuleContext) -> tuple[CardId, ...]:
+        from .damage import Damage as DamageFact
+        from .damage import DamageTiming, damage_channel_cards
+
+        event = ctx._engine.current_event
+        if event is None or event.timing != DamageTiming.AFTER.value:
+            msg = "damage-channel cards are available only during damage.after"
+            raise RuleViolation(msg)
+        current = DamageFact.from_event(event)
+        if current != self.damage:
+            msg = "damage-channel request does not match the live damage.after fact"
+            raise RuleViolation(msg)
+        if current.target != self.actor:
+            msg = "only the damaged character may obtain this damage channel"
+            raise RuleViolation(msg)
+        state = ctx._engine.state
+        player = state.players.get(self.actor)
+        if player is None or not player.alive or player.health <= 0:
+            msg = "obtaining a damage channel needs the living damaged character"
+            raise RuleViolation(msg)
+        cards = damage_channel_cards(state, ctx._card_uses_ledger(), self.damage)
+        if not cards:
+            msg = "this damage channel has no physical cards left to obtain"
+            raise RuleViolation(msg)
+        return cards
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        self._live_channel_cards(ctx)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "obtain_damage_channel_cards",
+            (
+                ("player", int(self.actor)),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> tuple[CardId, ...]:
+        cards = self._live_channel_cards(ctx)
+        await ctx._engine.move_cards(
+            cards,
+            ZoneRef(ZoneKind.HAND, self.actor),
+            reason=self.reason,
+            actor=self.actor,
+            source_skill=self._effective_skill(ctx),
+            placement="append",
+        )
+        return cards
 
 
 @dataclass(frozen=True, slots=True)

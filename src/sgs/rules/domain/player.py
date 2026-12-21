@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from .cardoptions import CardIntent
     from .cardplay import CardOperation, CommittedCard, ViewAsContext
     from .carduserequest import UsePermission, UseRuleEffect
-    from .damage import DamageNature, DamageOutcome
+    from .damage import Damage, DamageNature, DamageOutcome
     from .effects import ApplyRuleEffect, RevokeRuleEffect, UseCardEffect
     from .recovery import RecoveryOutcome
     from .ruleeffects import RuleEffect, RuleEffectUntil, RuleModifier
@@ -99,6 +99,52 @@ class BoundPlayer:
 
         self._context._ensure_open()
         return self._context.card(card)
+
+    def damage_channel_cards(self, damage: Damage) -> tuple[CardId, ...]:
+        """Read the physical cards of a live damage fact's channel still obtainable."""
+
+        context = self._context
+        context._ensure_open()
+        from .damage import Damage as DamageFact
+        from .damage import damage_channel_cards
+
+        if not isinstance(damage, DamageFact):
+            msg = "damage_channel_cards needs a Damage fact"
+            raise RuleViolation(msg)
+        runtime = getattr(context, "_engine", None)
+        if runtime is None:
+            runtime = getattr(context, "_runtime", None)
+        if runtime is None:
+            msg = "damage-channel lookup requires a runtime-backed skill binding"
+            raise RuleViolation(msg)
+        state = getattr(context, "_state", None)
+        if state is None:
+            state = runtime.state
+        try:
+            from .session import get_session
+
+            ledger = get_session(runtime).card_uses
+        except (RuntimeError, ValueError) as error:
+            raise RuleViolation(str(error)) from error
+        return damage_channel_cards(state, ledger, damage)
+
+    def obtain_damage_channel_cards(
+        self,
+        damage: Damage,
+        *,
+        message: str = "获得伤害管道对应的实体牌",
+    ) -> BoundAction[tuple[CardId, ...]]:
+        """Lazily obtain all physical cards of one live damage event's channel."""
+
+        from .actions import ObtainDamageChannelCards
+
+        context = self._action_context()
+        return ObtainDamageChannelCards(
+            actor=self.id,
+            damage=damage,
+            reason=message,
+            source_skill=self.skill,
+        ).bind(context)
 
     def is_play_phase(self) -> bool:
         self._context._ensure_open()

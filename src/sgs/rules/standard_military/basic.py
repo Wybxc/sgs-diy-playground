@@ -793,7 +793,6 @@ class SlashUsePlan:
 
         rules = self.rules
         user = self.request.user
-        materials = self.materials
         evade_requirement = rules.context.queries.slash_evade_count(user)
         outcome = await _settle_slash_target(
             rules,
@@ -808,20 +807,28 @@ class SlashUsePlan:
             evade_requirement=evade_requirement,
         )
         if outcome.status is BasicUseStatus.INVALIDATED:
-            await rules._discard_cards(
-                materials, user, summary="Slash invalidated by armor and settled to discard"
+            await rules._settle_committed_materials(
+                settlement.committed,
+                user,
+                summary="Slash invalidated by armor and settled to discard",
             )
         elif outcome.status is BasicUseStatus.EVADED:
-            await rules._discard_cards(
-                materials, user, summary="Slash evaded and settled to discard"
+            await rules._settle_committed_materials(
+                settlement.committed,
+                user,
+                summary="Slash evaded and settled to discard",
             )
         elif outcome.status is BasicUseStatus.PREVENTED:
-            await rules._discard_cards(
-                materials, user, summary="Slash damage prevented and settled to discard"
+            await rules._settle_committed_materials(
+                settlement.committed,
+                user,
+                summary="Slash damage prevented and settled to discard",
             )
         else:
-            await rules._discard_cards(
-                materials, user, summary="Slash damage settled; card to discard"
+            await rules._settle_committed_materials(
+                settlement.committed,
+                user,
+                summary="Slash damage settled; card to discard",
             )
         return outcome
 
@@ -857,7 +864,6 @@ class MultiTargetSlashUsePlan:
         rules = self.rules
         request = self.request
         user = request.user
-        materials = self.materials
         # All targets are specified before the first effect settles. Wushuang
         # and analogous future modifiers therefore contribute one immutable
         # requirement per target; losing the source grant later in the same
@@ -885,8 +891,10 @@ class MultiTargetSlashUsePlan:
             resolved.append(target)
             if identity_victory(rules.runtime) is not None:
                 break
-        await rules._discard_cards(
-            materials, user, summary="Slash resolved against multiple targets; card to discard"
+        await rules._settle_committed_materials(
+            settlement.committed,
+            user,
+            summary="Slash resolved against multiple targets; card to discard",
         )
         return MultiTargetSlashOutcome(
             targets=tuple(resolved),

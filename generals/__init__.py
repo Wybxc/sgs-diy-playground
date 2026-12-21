@@ -7,6 +7,7 @@
 
 from sgs.rules.sdk import ExtensionPackage
 
+from .cao_cao import CaoCao
 from .da_qiao import DaQiao
 from .diao_chan import DiaoChan
 from .gan_ning import GanNing
@@ -32,13 +33,14 @@ from .zhou_yu import ZhouYu
 from .zhuge_liang import ZhugeLiang
 
 PACKAGE_NAME = "sgs.fixture.standard-skills"
-PACKAGE_VERSION = "generals-as-classes-v9"
+PACKAGE_VERSION = "generals-as-classes-v10"
 DECLARED_CARDS = ("杀", "闪", "桃", "无中生有")
 
 SGS_EXTENSION = ExtensionPackage.from_generals(
     name=PACKAGE_NAME,
     version=PACKAGE_VERSION,
     generals=(
+        CaoCao,
         GuanYu,
         ZhangFei,
         ZhangLiao,
@@ -71,6 +73,7 @@ __all__ = [
     "PACKAGE_NAME",
     "PACKAGE_VERSION",
     "SGS_EXTENSION",
+    "CaoCao",
     "DaQiao",
     "DiaoChan",
     "GanNing",

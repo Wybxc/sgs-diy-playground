@@ -1014,12 +1014,19 @@ async def resolve_area_response_trick(
                 )
                 continue
             damage = await rules._deal_production_damage(
-                user, target, 1, nature=DamageNature.NORMAL, card=card
+                user,
+                target,
+                1,
+                nature=DamageNature.NORMAL,
+                card=card,
+                source_effect=effect.id,
             )
             results.append(
                 _AreaTargetResult(target, effect, canceled=False, damage=damage, bagua=bagua)
             )
-    await rules._discard_committed(settlement.committed, user, summary=final_discard_summary)
+    await rules._settle_committed_materials(
+        settlement.committed, user, summary=final_discard_summary
+    )
     return (
         settlement.committed,
         settlement.use,
@@ -1729,7 +1736,12 @@ class FireAttackUsePlan:
                                     status = TrickUseStatus.UNAVAILABLE
                                 else:
                                     damage = await rules._deal_production_damage(
-                                        user, target, 1, nature=DamageNature.FIRE, card=self.card
+                                        user,
+                                        target,
+                                        1,
+                                        nature=DamageNature.FIRE,
+                                        card=self.card,
+                                        source_effect=effect.id,
                                     )
                                     status = TrickUseStatus.DAMAGED
                         outcome = FireAttackUseOutcome(
@@ -1744,7 +1756,7 @@ class FireAttackUsePlan:
                             discarded=discarded,
                             damage=damage,
                         )
-        await rules._discard_committed(
+        await rules._settle_committed_materials(
             settlement.committed, user, summary="Fire Attack resolved; settled to discard"
         )
         return outcome
@@ -2704,7 +2716,7 @@ class DuelUsePlan:
                 effects=(effect,),
                 nullifications=nullifications,
             )
-        await rules._discard_committed(
+        await rules._settle_committed_materials(
             settlement.committed, user, summary="Duel resolved; settled to discard"
         )
         return TrickUseOutcome(

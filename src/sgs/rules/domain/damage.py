@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 from sgs.contracts.ids import CardEffectId, CardId, PlayerId, SkillId
 from sgs.engine.events import GameEvent
+from sgs.engine.state import ZoneKind
 
 from .context_profiles import settlement_is_closed
 from .errors import RuleViolation
@@ -262,6 +263,48 @@ class DamageOutcome:
     @property
     def target_alive(self) -> bool:
         return self.alive_after_resolution
+
+
+def damage_channel_cards(
+    state: Any,
+    ledger: Any,
+    damage: Damage,
+) -> tuple[CardId, ...]:
+    """Return a damage channel's physical cards that are still obtainable.
+
+    A pending card effect identifies its complete logical card and therefore
+    all physical materials of a multi-material conversion. When no card effect
+    is supplied, the concrete channel card carried by the damage fact (for
+    example a delayed trick in the judge zone) is the channel. Only physical
+    cards still in a public channel zone (processing or judge) remain
+    obtainable; skill-only and material-less generated damage has no physical
+    card channel.
+    """
+
+    if not isinstance(damage, Damage):
+        msg = "damage_channel_cards needs a Damage fact"
+        raise TypeError(msg)
+    if damage.source_effect is not None:
+        try:
+            effect = ledger.effect(damage.source_effect)
+            if not ledger.is_pending(effect):
+                return ()
+            use = ledger.use(effect.use)
+        except (ValueError, RuleViolation):
+            return ()
+        materials = use.logical.materials
+    elif damage.card is not None:
+        materials = (damage.card,)
+    else:
+        return ()
+    cards: list[CardId] = []
+    for card in materials:
+        if card not in state.cards:
+            continue
+        location = state.locations.get(card)
+        if location is not None and location.kind in {ZoneKind.PROCESSING, ZoneKind.JUDGE}:
+            cards.append(card)
+    return tuple(cards)
 
 
 def validate_damage_request(

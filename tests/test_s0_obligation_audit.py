@@ -106,6 +106,7 @@ READY_IDS = {
     "skill:std-general-04:突袭",
     "skill:std-general-05:裸衣",
     "skill:std-general-06:天妒",
+    "skill:std-general-01:奸雄",
     "skill:std-general-06:遗计",
     "skill:std-general-11:空城",
     "skill:std-general-11:观星",
@@ -218,7 +219,7 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
     assert _read(S0 / "coverage.candidate.json")["entries"] == []
     assert report["summary"]["ready_for_freeze_ids"] == sorted(READY_IDS)
     assert report["summary"]["total"] == 130
-    assert report["summary"]["candidate_reviews_total"] == 79
+    assert report["summary"]["candidate_reviews_total"] == 80
 
 
 def test_ready_evidence_binds_the_actual_source_file_digests() -> None:
@@ -263,6 +264,7 @@ def test_reference_general_evidence_binds_root_package_sources() -> None:
         ("general:std-general-04", "generals/zhang_liao.py"),
         ("skill:std-general-04:突袭", "generals/zhang_liao.py"),
         ("general:std-general-06", "generals/guo_jia.py"),
+        ("skill:std-general-01:奸雄", "generals/cao_cao.py"),
         ("skill:std-general-06:天妒", "generals/guo_jia.py"),
         ("skill:std-general-06:遗计", "generals/guo_jia.py"),
         ("general:std-general-11", "generals/zhuge_liang.py"),
@@ -604,9 +606,9 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
 
     assert report["sources"]["bahamut-2018.3-16"]["role"] == "selected-historical-baseline"
     assert report["sources"]["gltjk-3.0-2014"]["version"] == "GLTJK 3.0 (2014-04-11)"
-    assert report["summary"]["interpretation_records"] == {"confirmed": 59, "provisional": 1}
-    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 59
-    assert report["summary"]["interpretations_with_independent_source_cross_check"] == 9
+    assert report["summary"]["interpretation_records"] == {"confirmed": 60, "provisional": 1}
+    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 60
+    assert report["summary"]["interpretations_with_independent_source_cross_check"] == 10
     assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0
 
     for interpretation_id, details in report["interpretations"].items():

@@ -12,6 +12,7 @@ from .actions import (
     GiveViewedCards,
     Judge,
     LoseHealth,
+    ObtainDamageChannelCards,
     ObtainHandCard,
     ObtainPublicCard,
     PlaceViewedCards,
@@ -77,6 +78,7 @@ from .damage import (
     DamageResolver,
     DamageTiming,
     DamageWindow,
+    damage_channel_cards,
 )
 from .dying import (
     DirectDeathOutcome,
@@ -262,6 +264,7 @@ __all__ = [
     "JudgmentResult",
     "LogicalCard",
     "LoseHealth",
+    "ObtainDamageChannelCards",
     "ObtainHandCard",
     "ObtainPublicCard",
     "PlaceViewedCards",
@@ -317,6 +320,7 @@ __all__ = [
     "ViewAsOrigin",
     "ViewDeckTop",
     "build_target_query",
+    "damage_channel_cards",
     "describe",
     "evaluate_response_rules",
     "evaluate_target_rules",
