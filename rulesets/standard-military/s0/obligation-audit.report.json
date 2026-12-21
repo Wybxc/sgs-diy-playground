@@ -9473,7 +9473,7 @@
             "tests/test_generated_card_use.py": "8621b4d47e95b0220971021fc3f2d63bd0a81125343fde2c175c3720f7d346f9",
             "tests/test_s0_reference_lijian_evidence.py": "0b2ae43232b2f149ba6e9b3dc7adfa88b89dc1682aefa552d79dda360d547797",
             "tests/test_standard_military_diaochan_lijian_rules.py": "0a7a9690921f18215d15e08df5a805e0dfdb0956252e7cc22b256ff67c390d9c",
-            "tests/test_target_rules.py": "4307288152c4f129891965f02d7678ba130a0844a9af89b527df3707d17c33b5"
+            "tests/test_target_rules.py": "c0de4555dc2feebc483d47f675a9149b1500b026edde8d56f03e63393e80cdde"
           }
         }
       },
