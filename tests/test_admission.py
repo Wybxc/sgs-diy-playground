@@ -13,6 +13,7 @@ from sgs.experiment import (
     ExperimentNotAdmitted,
     Requirement,
     RequirementCatalog,
+    ScopeGap,
     evaluate_admission,
     evaluate_s0_workspace,
     load_candidate_catalog,
@@ -91,6 +92,12 @@ def test_real_candidate_catalog_is_derived_from_all_manifest_entries() -> None:
         "counter",
     }
     assert len({item.id for item in catalog.requirements}) == 130
+    assert [gap.id for gap in catalog.scope_gaps] == [
+        "scope:card:木牛流马",
+        "scope:mode:eight-player:general-selection",
+        "scope:general:reference-pool-lord-applicability",
+        "scope:card:ex-entry-rules",
+    ]
 
     by_id = {item.id: item for item in catalog.requirements}
     assert by_id["card-rule:杀"].title == "杀（30 张实体牌）"
@@ -134,6 +141,7 @@ def test_checked_in_candidate_ledger_is_well_formed_but_blocks_formal_experiment
     found = codes(report)
     assert found.count("MISSING_COVERAGE") == 130
     assert found.count("RULESET_NOT_FROZEN") == 1
+    assert found.count("UNRESOLVED_SCOPE_GAP") == 4
     assert "REQUIRED_FACET_MISSING" not in found
     assert not {"LEDGER_STALE", "LEDGER_RULESET_MISMATCH"} & set(found)
     with pytest.raises(ExperimentNotAdmitted) as raised:
@@ -189,6 +197,31 @@ def test_candidate_or_missing_facet_blocks_even_with_all_claimed_evidence() -> N
         "modifier",
     ]
     assert not partial_report.admitted
+
+
+def test_unresolved_scope_gap_blocks_even_when_all_catalog_obligations_are_covered() -> None:
+    base = frozen_catalog()
+    gap = ScopeGap(
+        "scope:mode:general-selection",
+        "mode",
+        "printing-dependent selection flow is unresolved",
+        ("identity.candidate.json#selection",),
+    )
+    catalog = RequirementCatalog(
+        name=base.name,
+        version=base.version,
+        status=base.status,
+        requirements=base.requirements,
+        facets=base.facets,
+        scope_gaps=(gap,),
+    )
+    report = evaluate_admission(catalog, complete_ledger(catalog))
+
+    assert codes(report) == ["UNRESOLVED_SCOPE_GAP"]
+    assert report.required == report.covered == 2
+    assert report.scope_gaps == (gap,)
+    assert report.to_dict()["scope_gaps"] == [gap.to_dict()]
+    assert not report.admitted
 
 
 def test_ledger_must_be_bound_to_the_exact_catalog() -> None:

@@ -226,7 +226,17 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
         "ruleset_version": gate.ruleset_version,
         "required": 130,
         "covered": 0,
-        "issue_codes": ["MISSING_COVERAGE", "RULESET_NOT_FROZEN"],
+        "issue_codes": [
+            "MISSING_COVERAGE",
+            "RULESET_NOT_FROZEN",
+            "UNRESOLVED_SCOPE_GAP",
+        ],
+        "scope_gap_ids": [
+            "scope:card:木牛流马",
+            "scope:mode:eight-player:general-selection",
+            "scope:general:reference-pool-lord-applicability",
+            "scope:card:ex-entry-rules",
+        ],
         "frozen_obligations": 0,
         "note": formal["note"],
     }

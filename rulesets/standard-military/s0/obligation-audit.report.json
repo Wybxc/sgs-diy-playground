@@ -1,7 +1,7 @@
 {
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
-  "catalog_digest": "3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4",
+  "catalog_digest": "5929f6fb5fda5c0ba5fa3f4c27d2f2ffca2fb2d2148989315caa1e1c39b32aa0",
   "policy_digest": "96bc85065cb0fb22c416d0cc571cb3fb7a18a82b2bbb44c54f4b125176846a11",
   "review_map_digest": "ad4655100bb60bc2d0e283950fb7033879395dbd730b40ae990a6cc58c5f94f5",
   "scope_gaps": [
@@ -3484,7 +3484,14 @@
     "covered": 0,
     "issue_codes": [
       "MISSING_COVERAGE",
-      "RULESET_NOT_FROZEN"
+      "RULESET_NOT_FROZEN",
+      "UNRESOLVED_SCOPE_GAP"
+    ],
+    "scope_gap_ids": [
+      "scope:card:木牛流马",
+      "scope:mode:eight-player:general-selection",
+      "scope:general:reference-pool-lord-applicability",
+      "scope:card:ex-entry-rules"
     ],
     "frozen_obligations": 0,
     "note": "Per-obligation readiness is an audit state only. The existing gate still requires the complete catalog to be frozen and covered; no ready_for_freeze entry changes formal coverage or admits formal experiments."

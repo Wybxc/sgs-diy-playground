@@ -977,6 +977,7 @@ def build_obligation_audit_report(s0_dir: Path) -> dict[str, Any]:
             "required": gate.required,
             "covered": gate.covered,
             "issue_codes": sorted({issue.code for issue in gate.issues}),
+            "scope_gap_ids": [gap.id for gap in gate.scope_gaps],
             "frozen_obligations": 0 if catalog.status != FROZEN_STATUS else gate.covered,
             "note": (
                 "Per-obligation readiness is an audit state only. The existing gate still "

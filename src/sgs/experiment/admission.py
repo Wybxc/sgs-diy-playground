@@ -28,6 +28,7 @@ CARDS_SCHEMA = "sgs.s0.card-manifest.candidate/1"
 GENERALS_SCHEMA = "sgs.s0.general-roster.candidate/1"
 IDENTITY_SCHEMA = "sgs.s0.identity-mode.candidate/1"
 SETTLEMENT_SCHEMA = "sgs.s0.settlement-contract.candidate/1"
+SCOPE_GAPS_SCHEMA = "sgs.s0.scope-gaps.candidate/1"
 CANDIDATE_STATUS = "candidate-not-locked"
 FROZEN_STATUS = "frozen"
 
@@ -63,12 +64,32 @@ class Requirement:
 
 
 @dataclass(frozen=True, slots=True)
+class ScopeGap:
+    """A known unresolved scope area that must block formal admission."""
+
+    id: str
+    kind: str
+    title: str
+    sources: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "id": self.id,
+            "kind": self.kind,
+            "title": self.title,
+            "sources": list(self.sources),
+            "status": "unresolved",
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class RequirementCatalog:
     name: str
     version: str
     status: str
     requirements: tuple[Requirement, ...]
     facets: frozenset[str] = frozenset()
+    scope_gaps: tuple[ScopeGap, ...] = ()
 
     @property
     def digest(self) -> str:
@@ -86,6 +107,7 @@ class RequirementCatalog:
                 }
                 for item in self.requirements
             ],
+            "scope_gaps": [gap.to_dict() for gap in self.scope_gaps],
         }
         encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
@@ -126,6 +148,7 @@ class AdmissionReport:
     covered: int
     missing: tuple[str, ...]
     issues: tuple[AdmissionIssue, ...]
+    scope_gaps: tuple[ScopeGap, ...] = ()
 
     @property
     def admitted(self) -> bool:
@@ -147,6 +170,7 @@ class AdmissionReport:
             "covered": self.covered,
             "missing": list(self.missing),
             "issues": [issue.to_dict() for issue in self.issues],
+            "scope_gaps": [gap.to_dict() for gap in self.scope_gaps],
         }
 
 
@@ -179,6 +203,7 @@ def load_candidate_catalog(
     generals_doc = _read_object(manifest_dir / "generals.candidate.json")
     identity_doc = _read_object(manifest_dir / "identity.candidate.json")
     timing_doc = _read_object(manifest_dir / "timing.candidate.json")
+    scope_gaps_doc = _read_object(manifest_dir / "scope-gaps.candidate.json")
     if cards_doc.get("schema") != CARDS_SCHEMA or cards_doc.get("status") != CANDIDATE_STATUS:
         msg = "cards.candidate.json is not the expected candidate card manifest"
         raise AdmissionInputError(msg)
@@ -200,17 +225,26 @@ def load_candidate_catalog(
     ):
         msg = "timing.candidate.json is not the expected candidate settlement contract"
         raise AdmissionInputError(msg)
+    if (
+        scope_gaps_doc.get("schema") != SCOPE_GAPS_SCHEMA
+        or scope_gaps_doc.get("status") != CANDIDATE_STATUS
+        or scope_gaps_doc.get("ruleset") != ruleset
+    ):
+        msg = "scope-gaps.candidate.json is not the expected candidate scope-gap manifest"
+        raise AdmissionInputError(msg)
     raw_cards = cards_doc.get("cards")
     raw_generals = generals_doc.get("generals")
     raw_mode_requirements = identity_doc.get("requirements")
     raw_settlement_requirements = timing_doc.get("requirements")
+    raw_scope_gaps = scope_gaps_doc.get("gaps")
     if (
         not isinstance(raw_cards, list)
         or not isinstance(raw_generals, list)
         or not isinstance(raw_mode_requirements, list)
         or not isinstance(raw_settlement_requirements, list)
+        or not isinstance(raw_scope_gaps, list)
     ):
-        msg = "candidate manifests need card, general, mode, and settlement requirement lists"
+        msg = "candidate manifests need card, general, mode, settlement and scope-gap lists"
         raise AdmissionInputError(msg)
 
     requirements: list[Requirement] = []
@@ -306,6 +340,38 @@ def load_candidate_catalog(
     if len(ids) != len(set(ids)):
         msg = "candidate manifests produce duplicate requirement ids"
         raise AdmissionInputError(msg)
+    scope_gaps: list[ScopeGap] = []
+    for raw_gap in raw_scope_gaps:
+        if (
+            not isinstance(raw_gap, dict)
+            or not isinstance(raw_gap.get("id"), str)
+            or not raw_gap["id"].strip()
+            or not isinstance(raw_gap.get("kind"), str)
+            or not raw_gap["kind"].strip()
+            or not isinstance(raw_gap.get("title"), str)
+            or not raw_gap["title"].strip()
+            or raw_gap.get("status") != "unresolved"
+        ):
+            msg = "each declared scope gap needs id, kind, title, and status 'unresolved'"
+            raise AdmissionInputError(msg)
+        raw_sources = raw_gap.get("sources")
+        if not isinstance(raw_sources, list) or any(
+            not isinstance(source, str) or not source.strip() for source in raw_sources
+        ):
+            msg = "each declared scope gap needs a list of non-empty source strings"
+            raise AdmissionInputError(msg)
+        scope_gaps.append(
+            ScopeGap(
+                id=raw_gap["id"],
+                kind=raw_gap["kind"],
+                title=raw_gap["title"],
+                sources=tuple(raw_sources),
+            )
+        )
+    gap_ids = [gap.id for gap in scope_gaps]
+    if len(gap_ids) != len(set(gap_ids)):
+        msg = "scope-gap manifest contains duplicate ids"
+        raise AdmissionInputError(msg)
     facets = frozenset({"card", "general", "skill", "mode"}) | {
         item.kind for item in requirements if item.kind in SETTLEMENT_KINDS
     }
@@ -315,6 +381,7 @@ def load_candidate_catalog(
         status=CANDIDATE_STATUS,
         requirements=tuple(requirements),
         facets=facets,
+        scope_gaps=tuple(scope_gaps),
     )
 
 
@@ -367,6 +434,14 @@ def evaluate_admission(catalog: RequirementCatalog, ledger: CoverageLedger) -> A
                 "REQUIRED_FACET_MISSING",
                 facet,
                 f"frozen requirements for {facet!r} are not present in the catalog",
+            )
+        )
+    for gap in catalog.scope_gaps:
+        issues.append(
+            AdmissionIssue(
+                "UNRESOLVED_SCOPE_GAP",
+                gap.id,
+                f"{gap.kind}: {gap.title}",
             )
         )
     if ledger.ruleset != catalog.name:
@@ -450,6 +525,7 @@ def evaluate_admission(catalog: RequirementCatalog, ledger: CoverageLedger) -> A
         covered=len(valid_claims),
         missing=missing,
         issues=tuple(issues),
+        scope_gaps=catalog.scope_gaps,
     )
 
 

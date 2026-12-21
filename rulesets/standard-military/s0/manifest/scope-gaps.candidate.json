@@ -1,0 +1,49 @@
+{
+  "schema": "sgs.s0.scope-gaps.candidate/1",
+  "status": "candidate-not-locked",
+  "ruleset": "standard-military",
+  "note": "Known unresolved scope gaps outside the current 130 candidate requirements. The admission gate must remain blocked while any entry here is unresolved.",
+  "gaps": [
+    {
+      "id": "scope:card:木牛流马",
+      "kind": "card",
+      "title": "历史身份目标牌堆含方块5【木牛流马】（161 张），160 张候选牌表尚未建立其完整效果、适用版本与生产义务",
+      "sources": [
+        "manifest/cards.target.json#hist-i001",
+        "manifest/treasure-effects.target.json#木牛流马",
+        "sources.md#sn=123",
+        "sources.md#sn=129"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "id": "scope:mode:eight-player:general-selection",
+      "kind": "mode",
+      "title": "八人身份局选将流程的候选武将数量、主公技武将优先/保证与公开时点受重印差异影响，尚未冻结",
+      "sources": [
+        "manifest/identity.candidate.json#selection",
+        "identity.md#选将流程未冻结"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "id": "scope:general:reference-pool-lord-applicability",
+      "kind": "general",
+      "title": "参考武将池的完整印次定义、体力/势力及主公技在首领与动态授予下的适用条件尚未逐项冻结",
+      "sources": [
+        "manifest/generals.candidate.json#scope",
+        "manifest/identity.candidate.json#selection"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "id": "scope:card:ex-entry-rules",
+      "kind": "card",
+      "title": "标准包四张 EX 牌在八人身份牌堆中的启用规则与版本开关尚未冻结",
+      "sources": [
+        "manifest/cards.target.json#pending"
+      ],
+      "status": "unresolved"
+    }
+  ]
+}

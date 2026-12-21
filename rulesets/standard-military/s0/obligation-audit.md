@@ -5,7 +5,7 @@
 ## Formal gate
 
 - Status `blocked`; required `130`; formally covered `0`; frozen obligations `0`.
-- Gate issue codes: MISSING_COVERAGE, RULESET_NOT_FROZEN.
+- Gate issue codes: MISSING_COVERAGE, RULESET_NOT_FROZEN, UNRESOLVED_SCOPE_GAP.
 - Per-obligation readiness is an audit state only. The existing gate still requires the complete catalog to be frozen and covered; no ready_for_freeze entry changes formal coverage or admits formal experiments.
 
 ## Readiness by obligation
@@ -1108,7 +1108,7 @@
 
 ## Machine-checked bindings
 
-- Catalog digest `3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4`.
+- Catalog digest `5929f6fb5fda5c0ba5fa3f4c27d2f2ffca2fb2d2148989315caa1e1c39b32aa0`.
 - Audit policy digest `96bc85065cb0fb22c416d0cc571cb3fb7a18a82b2bbb44c54f4b125176846a11`.
 - Review-map digest `ad4655100bb60bc2d0e283950fb7033879395dbd730b40ae990a6cc58c5f94f5`.
 - `sgs-rules-audit --check` verifies every catalog obligation expands once, group dependencies are acyclic, overrides are known, production symbols and test nodes exist, full-duty evidence includes an independent oracle and confirmed normative interpretation, and all referenced review-map links resolve. Shared interpretation records separate versioned source-fidelity cross-checks from production conformance observations; a confirmed interpretation needs a source-level anchor and an explicit distinguishing case, and unresolved contradictions block confirmation.
