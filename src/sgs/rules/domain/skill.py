@@ -416,7 +416,7 @@ class ReadOnlySkillContext:
     :class:`SkillContext` opened for an actual invocation.
     """
 
-    __slots__ = ("_instance", "_owner", "_skill", "_state", "_view_as_context")
+    __slots__ = ("_instance", "_owner", "_runtime", "_skill", "_state", "_view_as_context")
 
     def __init__(
         self,
@@ -426,8 +426,10 @@ class ReadOnlySkillContext:
         skill: SkillId,
         instance: int,
         view_as_context: ViewAsContext | None = None,
+        runtime: Any = None,
     ) -> None:
         self._state = state
+        self._runtime = runtime
         self._owner = owner
         self._skill = skill
         self._instance = instance
@@ -511,6 +513,31 @@ class ReadOnlySkillContext:
     def max_health(self, player: PlayerId) -> int:
         self._ensure_open()
         return int(self._state.players[player].max_health)
+
+    def can_target(self, source: PlayerId, target: PlayerId, name: str) -> bool:
+        """Pure target-permission query when this binding has a live runtime."""
+
+        self._ensure_open()
+        if self._runtime is None:
+            msg = "target query requires a runtime-backed rule binding"
+            raise RuleViolation(msg)
+        from .context_profiles import current_profiles
+        from .rulequery import RuleQuery
+        from .targetquery import build_target_query
+
+        provider = None
+        profiles = current_profiles(self._runtime)
+        provider = None if profiles is None else profiles.query_provider
+        try:
+            query = build_target_query(
+                self._state,
+                source=source,
+                target=target,
+                name=name,
+            )
+        except (TypeError, ValueError) as error:
+            raise RuleViolation(str(error)) from error
+        return RuleQuery(self._state, provider).can_target(query).allowed
 
     def hand(self, player: PlayerId) -> tuple[CardId, ...]:
         self._ensure_open()

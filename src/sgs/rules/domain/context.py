@@ -48,6 +48,7 @@ if TYPE_CHECKING:
         RuleModifier,
     )
     from .rulequery import RuleQuery
+    from .targetquery import TargetPurpose
 
 
 _T = TypeVar("_T")
@@ -169,6 +170,31 @@ class RuleContext:
         profiles = current_profiles(self._engine)
         provider = None if profiles is None else profiles.query_provider
         return RuleQuery(self._engine.state, provider)
+
+    def can_target(
+        self,
+        source: PlayerId,
+        target: PlayerId,
+        name: str,
+        *,
+        purpose: TargetPurpose | None = None,
+    ) -> bool:
+        """Pure target-permission query for ``source`` using logical ``name``."""
+
+        from .targetquery import TargetPurpose, build_target_query
+
+        selected_purpose = TargetPurpose.CARD_USE if purpose is None else purpose
+        try:
+            query = build_target_query(
+                self._engine.state,
+                source=source,
+                target=target,
+                name=name,
+                purpose=selected_purpose,
+            )
+        except (TypeError, ValueError) as error:
+            raise RuleViolation(str(error)) from error
+        return self.queries.can_target(query).allowed
 
     @property
     def rule_effects(self) -> RuleEffectLedger:

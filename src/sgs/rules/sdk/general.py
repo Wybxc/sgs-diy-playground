@@ -54,6 +54,7 @@ from sgs.rules.domain.recoveryquery import RecoveryQuery
 from sgs.rules.domain.responsequery import ResponseQuery, ResponseRuleOp
 from sgs.rules.domain.selection import SelectionSpec, resolve_selection, selection_available
 from sgs.rules.domain.skill import ReadOnlySkillContext, SkillContext
+from sgs.rules.domain.targetquery import TargetQuery, TargetRuleOp
 
 from .content import ContentError
 from .types import (
@@ -77,6 +78,8 @@ from .types import (
     SkillCapability,
     SkillDef,
     SkillTag,
+    TargetRuleProvider,
+    TargetRuleSpec,
     TriggerActivation,
     TriggerSpec,
     ViewAsCapability,
@@ -103,6 +106,7 @@ class _Capability:
     activation: TriggerActivation = TriggerActivation.OPTIONAL
     layer: int = 0
     response_op: ResponseRuleOp | None = None
+    target_op: TargetRuleOp | None = None
     recovery_bonus: int = 0
     reason: str = ""
 
@@ -386,6 +390,63 @@ def response_rule(
     return decorate
 
 
+def _target_rule_capability(
+    stable_id: SkillId | None,
+    name: str,
+    *,
+    layer: int,
+    priority: int,
+    effect: TargetRuleOp,
+    reason: str,
+) -> _Capability:
+    for label, value in (("layer", layer), ("priority", priority)):
+        if isinstance(value, bool) or not isinstance(value, int):
+            msg = f"target rule {name}: {label} must be an integer"
+            raise ContentError(msg)
+    if not isinstance(effect, TargetRuleOp):
+        msg = f"target rule {name}: effect must be a TargetRuleOp"
+        raise ContentError(msg)
+    if not isinstance(reason, str):
+        msg = f"target rule {name}: reason must be a string"
+        raise ContentError(msg)
+    return _Capability(
+        "target_rule",
+        stable_id,
+        name,
+        priority=priority,
+        layer=layer,
+        target_op=effect,
+        reason=reason,
+    )
+
+
+def target_rule(
+    skill_id: str | SkillId,
+    display_name: str,
+    *,
+    layer: int = 0,
+    priority: int = 0,
+    effect: TargetRuleOp = TargetRuleOp.FORBID,
+    reason: str = "",
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """Declare a pure conditional target-legality rule for a skill grant."""
+
+    stable_id, name = _skill_identity(skill_id, display_name)
+    capability = _target_rule_capability(
+        stable_id,
+        name,
+        layer=layer,
+        priority=priority,
+        effect=effect,
+        reason=reason,
+    )
+
+    def decorate(method: Callable[..., Any]) -> Callable[..., Any]:
+        return _tag(method, capability)
+
+    return decorate
+
+
 def _recovery_rule_capability(
     stable_id: SkillId | None,
     name: str,
@@ -577,6 +638,28 @@ class Skill:
         reason: str = "",
     ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
         capability = _response_rule_capability(
+            None,
+            self._display_name,
+            layer=layer,
+            priority=priority,
+            effect=effect,
+            reason=reason,
+        )
+
+        def decorate(raw: Callable[..., Any]) -> Callable[..., Any]:
+            return self._attach(raw, capability)
+
+        return decorate
+
+    def target_rule(
+        self,
+        *,
+        layer: int = 0,
+        priority: int = 0,
+        effect: TargetRuleOp = TargetRuleOp.FORBID,
+        reason: str = "",
+    ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        capability = _target_rule_capability(
             None,
             self._display_name,
             layer=layer,
@@ -861,6 +944,16 @@ def _response_rule_provider(raw: Callable[..., Any], skill: SkillId) -> Response
     return provider
 
 
+def _target_rule_provider(raw: Callable[..., Any], skill: SkillId) -> TargetRuleProvider:
+    def provider(state: Any, player: PlayerId, instance: int, query: TargetQuery) -> bool:
+        binding = ReadOnlySkillContext(state, owner=player, skill=skill, instance=instance)
+        if not binding.open:
+            return False
+        return bool(raw(BoundPlayer(PlayerRef(player), binding), query))
+
+    return provider
+
+
 def _recovery_rule_provider(raw: Callable[..., Any], skill: SkillId) -> RecoveryRuleProvider:
     def provider(state: Any, player: PlayerId, instance: int, query: RecoveryQuery) -> bool:
         binding = ReadOnlySkillContext(state, owner=player, skill=skill, instance=instance)
@@ -966,7 +1059,13 @@ def _active_spec(
     counter, counter_scope = _usage_limit(limit)
 
     def available(runtime: Any, player: PlayerId, instance: int) -> bool:
-        binding = ReadOnlySkillContext(runtime.state, owner=player, skill=skill, instance=instance)
+        binding = ReadOnlySkillContext(
+            runtime.state,
+            owner=player,
+            skill=skill,
+            instance=instance,
+            runtime=runtime,
+        )
         if (
             not binding.open
             or not runtime.state.players[player].alive
@@ -981,7 +1080,12 @@ def _active_spec(
             return len(_owned_cards(runtime.state, player, parameters)) >= parameters.minimum
         if isinstance(parameters, SelectionSpec):
             return selection_available(
-                runtime.state, actor=player, spec=parameters, skill=skill, instance=instance
+                runtime.state,
+                actor=player,
+                spec=parameters,
+                skill=skill,
+                instance=instance,
+                runtime=runtime,
             )
         return True
 
@@ -1133,6 +1237,27 @@ def _compile_skill(general_name: str, skill_id: SkillId, builder: _SkillBuilder)
                     op=capability.response_op,
                     reason=capability.reason,
                     when=_response_rule_provider(raw, skill_id),
+                )
+            )
+        elif part == "target_rule":
+            if inspect.iscoroutinefunction(raw):
+                raise fail("a target-rule predicate must be synchronous")
+            _bound_self(raw, fail)
+            parameters = list(inspect.signature(raw).parameters.values())
+            if len(parameters) != 2:
+                raise fail("a target-rule predicate must accept (self: BoundPlayer, query)")
+            annotation = parameters[1].annotation
+            if annotation not in {"TargetQuery", TargetQuery}:
+                raise fail("a target-rule predicate must annotate query: TargetQuery")
+            if capability.target_op is None:
+                raise fail("a target-rule declaration needs a TargetRuleOp")
+            capabilities.append(
+                TargetRuleSpec(
+                    layer=capability.layer,
+                    priority=capability.priority,
+                    op=capability.target_op,
+                    reason=capability.reason,
+                    when=_target_rule_provider(raw, skill_id),
                 )
             )
         elif part == "recovery_rule":

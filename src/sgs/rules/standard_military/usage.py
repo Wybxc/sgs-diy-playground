@@ -40,6 +40,11 @@ from sgs.rules.domain.carduserequest import (
     UsePermission,
     UseWaiver,
 )
+from sgs.rules.domain.targetquery import (
+    TargetPurpose,
+    TargetRuleOp,
+    build_target_query,
+)
 
 if TYPE_CHECKING:
     from sgs.rules.domain import CardUseSettlement, GeneratedCardUseSettlement
@@ -212,7 +217,9 @@ def plan_card_use(rules: ClosedPlayRules, request: UseCardRequest) -> CardUsePla
     if request.generated_by is not None:
         msg = "material-less generated card use must go through plan_generated_card_use"
         raise rules.violation(msg)
-    return _rule_for(request.name, rules).plan(rules, request)
+    plan = _rule_for(request.name, rules).plan(rules, request)
+    _require_legal_target_rules(rules, request)
+    return plan
 
 
 def plan_generated_card_use(
@@ -231,7 +238,43 @@ def plan_generated_card_use(
     if not callable(planner):
         msg = f"card rule {request.name!r} does not support material-less generated use"
         raise rules.violation(msg)
-    return planner(rules, request)
+    plan = planner(rules, request)
+    _require_legal_target_rules(rules, request)
+    return plan
+
+
+def _require_legal_target_rules(rules: ClosedPlayRules, request: UseCardRequest) -> None:
+    """Revalidate pure target-legality contributions for every requested target."""
+
+    for target in request.targets:
+        try:
+            query = build_target_query(
+                rules._state,
+                source=request.user,
+                target=target,
+                name=request.name,
+                operation=request.operation,
+                purpose=TargetPurpose.CARD_USE,
+                source_skill=request.source_skill,
+                generated_by=request.generated_by,
+            )
+        except (TypeError, ValueError) as error:
+            raise rules.violation(str(error)) from error
+        result = rules.context.queries.can_target(query)
+        if result.allowed:
+            continue
+        denial = next(
+            (
+                contribution
+                for contribution in result.contributions
+                if contribution.op is TargetRuleOp.FORBID
+            ),
+            result.last_contribution,
+        )
+        reason = "" if denial is None else denial.reason
+        suffix = f": {reason}" if reason else ""
+        msg = f"{request.name} target {target!r} is prohibited by a live target rule{suffix}"
+        raise rules.violation(msg)
 
 
 async def _apply_use_rule_effects(

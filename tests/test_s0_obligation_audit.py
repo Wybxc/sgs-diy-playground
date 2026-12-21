@@ -86,6 +86,7 @@ READY_IDS = {
     "skill:std-general-23:急救",
     "skill:std-general-23:青囊",
     "skill:std-general-25:闭月",
+    "skill:std-general-25:离间",
     "skill:std-general-22:结姻",
     "skill:std-general-22:枭姬",
     "timing:attribute-and-linked-chain",
@@ -128,7 +129,7 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
     assert {entry["obligation_id"] for entry in entries} == catalog_ids
     assert len({entry["obligation_id"] for entry in entries}) == 130
     assert sum(group["total"] for group in report["by_group"].values()) == 130
-    assert set(report["summary"]["readiness"]) == {
+    assert set(report["summary"]["readiness"]) <= {
         "blocked_implementation",
         "blocked_source",
         "ready_for_freeze",

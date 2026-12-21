@@ -35,6 +35,7 @@ from sgs.contracts.ids import (
 )
 
 from .responsequery import ResponseContribution, ResponseQuery, ResponseRuleOp
+from .targetquery import TargetContribution, TargetQuery, TargetRuleOp
 
 if TYPE_CHECKING:
     from sgs.engine.authority import RuntimeAuthority
@@ -97,6 +98,38 @@ class ResponseRuleModifier:
 
 
 @dataclass(frozen=True, slots=True)
+class TargetRuleModifier:
+    """Contribute one conditional target-legality decision.
+
+    ``when`` receives the immutable public :class:`TargetQuery` and must be a
+    pure predicate. The temporary effect's own identity and lifetime are
+    tracked by :class:`RuleEffect`, independent of the originating grant.
+    """
+
+    op: TargetRuleOp
+    when: Callable[[TargetQuery], bool] | None = None
+    layer: int = 0
+    priority: int = 0
+    reason: str = ""
+    kind: ClassVar[str] = "target_rule"
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.op, TargetRuleOp):
+            msg = f"unknown target rule operation {self.op!r}"
+            raise ValueError(msg)
+        if self.when is not None and not callable(self.when):
+            msg = "target rule condition must be callable or None"
+            raise ValueError(msg)
+        for label, value in (("layer", self.layer), ("priority", self.priority)):
+            if isinstance(value, bool) or not isinstance(value, int):
+                msg = f"target rule {label} must be an integer"
+                raise ValueError(msg)
+        if not isinstance(self.reason, str):
+            msg = "target rule reason must be a string"
+            raise ValueError(msg)
+
+
+@dataclass(frozen=True, slots=True)
 class NumericRuleModifier:
     """One temporary owner-scoped numeric rule correction.
 
@@ -133,7 +166,9 @@ class NumericRuleModifier:
             raise ValueError(msg)
 
 
-type RuleModifier = DisableCapabilities | ResponseRuleModifier | NumericRuleModifier
+type RuleModifier = (
+    DisableCapabilities | ResponseRuleModifier | TargetRuleModifier | NumericRuleModifier
+)
 
 
 def _validate_optional_id(label: str, value: object) -> None:
@@ -245,7 +280,12 @@ class RuleEffectLedger:
             raise ValueError(msg)
         if not isinstance(
             modifier,
-            (DisableCapabilities, ResponseRuleModifier, NumericRuleModifier),
+            (
+                DisableCapabilities,
+                ResponseRuleModifier,
+                TargetRuleModifier,
+                NumericRuleModifier,
+            ),
         ):
             msg = f"unsupported rule modifier {modifier!r}"
             raise ValueError(msg)
@@ -381,6 +421,40 @@ class RuleEffectLedger:
             )
         return tuple(contributions)
 
+    def target_contributions(
+        self, state: GameState, query: TargetQuery
+    ) -> tuple[TargetContribution, ...]:
+        """Evaluate active target-rule effects without mutating any state."""
+
+        contributions: list[TargetContribution] = []
+        for effect in self._active.values():
+            modifier = effect.modifier
+            if not isinstance(modifier, TargetRuleModifier):
+                continue
+            if effect.correlation_use is not None and query.card_use != effect.correlation_use:
+                continue
+            if (
+                effect.correlation_effect is not None
+                and query.card_effect != effect.correlation_effect
+            ):
+                continue
+            if modifier.when is not None and not bool(modifier.when(query)):
+                continue
+            member = state.players.get(effect.subject)
+            seat = 0 if member is None else member.seat
+            contributions.append(
+                TargetContribution(
+                    source=f"rule_effect:{int(effect.id)}:{effect.source}",
+                    op=modifier.op,
+                    layer=modifier.layer,
+                    priority=modifier.priority,
+                    seat=seat,
+                    instance=0,
+                    reason=modifier.reason or str(effect.source),
+                )
+            )
+        return tuple(contributions)
+
 
 def rule_effect_ledger(runtime: GameRuntime) -> RuleEffectLedger:
     """Return the persistent rule-effect ledger owned by the game session."""
@@ -402,5 +476,6 @@ __all__ = [
     "RuleEffectObserver",
     "RuleEffectUntil",
     "RuleModifier",
+    "TargetRuleModifier",
     "rule_effect_ledger",
 ]

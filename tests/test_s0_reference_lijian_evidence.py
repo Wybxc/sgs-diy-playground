@@ -5,8 +5,9 @@ with 离间 and 闭月. Its 离间 clause lets the owner, once per play phase,
 discard one card and choose a male character A able to use a material-less
 【决斗】 plus a distinct male legal target B, after which A uses that Duel on B.
 sn=117 fixes the material-less card's no-color/no-material identity and the
-actual-target legality example (空城/离间) that remains a separate target-rule
-dependency for full composition.
+actual-target legality example (空城/离间); the scenario below supplies a
+test-local pure target-rule contribution with sn=125 空城's exact condition to
+verify live composition, candidate filtering and submission revalidation.
 """
 
 from __future__ import annotations
@@ -16,10 +17,17 @@ from typing import Any
 
 from generals.diao_chan import BIYUE, LIJIAN, DiaoChan
 from sgs.contracts.choice import ChoiceView, Selection, pick
-from sgs.contracts.ids import CardId, CardUseId, PlayerId
+from sgs.contracts.ids import CardId, CardUseId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import DecisionRecord, EventRecord, InvocationRecord
 from sgs.engine.state import SkillGrant, ZoneKind, ZoneRef
+from sgs.rules.authoring import (
+    BoundPlayer,
+    General,
+    Skill,
+    TargetQuery,
+    TargetRuleOp,
+)
 from sgs.rules.domain import CARD_TARGET_EVENT
 from sgs.rules.sdk import ContentRegistry, ExtensionPackage, RuleBook
 from sgs.rules.standard_military.actions import (
@@ -34,6 +42,7 @@ from tests.test_standard_military_basic_rules import _runtime as _basic_runtime
 P1, P2, P3 = PlayerId(1), PlayerId(2), PlayerId(3)
 DISCARD = ZoneRef(ZoneKind.DISCARD)
 EQUIPMENT = ZoneRef(ZoneKind.EQUIPMENT, P1)
+EMPTY_HAND_WARD = SkillId("test.s0-lijian-evidence.empty-hand-target")
 
 
 @dataclass(frozen=True, slots=True)
@@ -112,13 +121,37 @@ def test_diao_chan_definition_oracle_rejects_wrong_variant_mutations() -> None:
         assert expected in _diao_chan_violations(mutated)
 
 
-def _book() -> RuleBook:
+class _EmptyHandTargetRestriction(General):
+    """Test-local production contribution with sn=125 空城's exact condition."""
+
+    id = "test.s0-lijian-evidence.empty-hand-target-general"
+    name = "空城例证探针"
+    faction = "群"
+    max_health = 3
+
+    empty_hand = Skill("空城例证", id=EMPTY_HAND_WARD)
+
+    @empty_hand.target_rule(
+        layer=10,
+        priority=0,
+        effect=TargetRuleOp.FORBID,
+        reason="空手角色不是【杀】或【决斗】的合法目标",
+    )
+    def restrict(self: BoundPlayer, query: TargetQuery) -> bool:
+        return bool(
+            query.target.id == self.id
+            and query.target.hand_count == 0
+            and query.name in {"杀", "火杀", "雷杀", "决斗"}
+        )
+
+
+def _book(*additional: type[General]) -> RuleBook:
     registry = ContentRegistry()
     registry.install(
         ExtensionPackage.from_generals(
             name="test.s0-lijian-evidence",
             version="1",
-            generals=(DiaoChan,),
+            generals=(DiaoChan, *additional),
         ),
         digest="a" * 64,
     )
@@ -224,6 +257,34 @@ _EXPECTED_LIJIAN: dict[str, dict[str, Any]] = {
         "same_phase_offer_count": None,
         "new_phase_offer_count": None,
     },
+    "target_restriction_excludes_prohibited_b": {
+        "decisions": (
+            (int(P1), "standard.lijian/discard"),
+            (int(P1), "standard.lijian/actor"),
+            (int(P1), "standard.lijian/target"),
+        ),
+        "actor_labels": ("seat-3",),
+        "target_labels": ("seat-2",),
+        "healths": (4, 3, 4),
+        "damage_source": int(P3),
+        "damage_target": int(P2),
+        "damage_amount": 1,
+        "damage_card": None,
+        "damage_nature": "normal",
+        "cost_left_origin": True,
+        "cost_in_discard": True,
+        "physical_duel_committed": False,
+        "committed_names": (),
+        "generated_name": DUEL,
+        "generated_materials": (),
+        "generated_user": int(P3),
+        "generated_targets": (int(P2),),
+        "generated_by": str(LIJIAN),
+        "generated_authorized": True,
+        "lijian_statuses": ("committed", "started", "completed"),
+        "same_phase_offer_count": None,
+        "new_phase_offer_count": None,
+    },
 }
 
 
@@ -271,10 +332,17 @@ def _observe_lijian(scenario: str) -> LijianObservation:
         hands = {1: ("闪", "桃"), 2: ("决斗", "杀"), 3: ("杀",)}
         setup = "hand"
         seats = (1, 2, 3)
+        additional_generals: tuple[type[General], ...] = ()
+    elif scenario == "target_restriction_excludes_prohibited_b":
+        hands = {1: ("闪",), 2: ("桃",), 3: ()}
+        setup = "hand"
+        seats = (1, 2, 3)
+        additional_generals = (_EmptyHandTargetRestriction,)
     else:
         hands = {1: ("八卦阵",), 2: (), 3: ()}
         setup = "equipment"
         seats = (1, 2, 3)
+        additional_generals = ()
 
     def chooser(
         observation: Observation, request: DecisionRequest, choice: ChoiceView
@@ -314,12 +382,14 @@ def _observe_lijian(scenario: str) -> LijianObservation:
         hands,
         seats=seats,
         policies=policies,
-        triggers=_book(),
+        triggers=_book(*additional_generals),
     )
     state = runtime.state
     for seat in seats:
         state.players[PlayerId(seat)].gender = "female" if seat == 1 else "male"
     state.players[P1].skills.append(SkillGrant(1, LIJIAN))
+    if scenario == "target_restriction_excludes_prohibited_b":
+        state.players[P3].skills.append(SkillGrant(1, EMPTY_HAND_WARD))
     cost = ids[1][0]
     if setup == "equipment":
         state.move_cards((cost,), EQUIPMENT)

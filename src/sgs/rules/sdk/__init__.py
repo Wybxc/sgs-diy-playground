@@ -17,6 +17,7 @@ from .general import (
     modifier,
     recovery_rule,
     response_rule,
+    target_rule,
     trigger,
     view_as,
 )
@@ -42,6 +43,8 @@ from .types import (
     SkillCapability,
     SkillDef,
     SkillTag,
+    TargetRuleProvider,
+    TargetRuleSpec,
     TriggerActivation,
     TriggerSpec,
     ViewAsCapability,
@@ -84,6 +87,8 @@ __all__ = [
     "SkillCapability",
     "SkillDef",
     "SkillTag",
+    "TargetRuleProvider",
+    "TargetRuleSpec",
     "TriggerActivation",
     "TriggerSpec",
     "ViewAsCapability",
@@ -95,6 +100,7 @@ __all__ = [
     "recovery_rule",
     "response_rule",
     "source_digest",
+    "target_rule",
     "trigger",
     "view_as",
 ]

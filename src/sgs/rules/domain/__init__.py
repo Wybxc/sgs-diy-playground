@@ -115,6 +115,7 @@ from .ruleeffects import (
     RuleEffectObserver,
     RuleEffectUntil,
     RuleModifier,
+    TargetRuleModifier,
     rule_effect_ledger,
 )
 from .rulequery import (
@@ -136,6 +137,16 @@ from .selection import (
     select_cards,
 )
 from .skill import ReadOnlySkillContext, SkillContext
+from .targetquery import (
+    TargetContribution,
+    TargetPurpose,
+    TargetQuery,
+    TargetQueryResult,
+    TargetRuleOp,
+    build_target_query,
+    evaluate_target_rules,
+    public_actor,
+)
 from .vitality import HEALTH_CHANGED_EVENT, HealthChange
 
 __all__ = [
@@ -244,20 +255,29 @@ __all__ = [
     "SelectionSpec",
     "SkillContext",
     "Suit",
+    "TargetContribution",
+    "TargetPurpose",
+    "TargetQuery",
+    "TargetQueryResult",
+    "TargetRuleModifier",
+    "TargetRuleOp",
     "UseCardRequest",
     "UsePermission",
     "UseRuleEffect",
     "UseWaiver",
     "ViewAsContext",
     "ViewAsOrigin",
+    "build_target_query",
     "describe",
     "evaluate_response_rules",
+    "evaluate_target_rules",
     "is_black",
     "is_red",
     "open_committed_use",
     "open_generated_card_use",
     "open_virtual_use",
     "option",
+    "public_actor",
     "request_card",
     "request_response",
     "resolution_ledger",

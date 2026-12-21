@@ -8,6 +8,7 @@ from sgs.engine.state import GameState, ZoneKind, ZoneRef
 from sgs.rules.domain.cardplay import ViewAsContext
 from sgs.rules.domain.recoveryquery import RecoveryContribution, RecoveryQuery
 from sgs.rules.domain.responsequery import ResponseContribution, ResponseQuery
+from sgs.rules.domain.targetquery import TargetContribution, TargetQuery
 
 from .content import ContentBundle
 from .types import (
@@ -276,6 +277,37 @@ class RuleBook:
                             source=(
                                 f"skill:{grant.skill}#instance:{grant.instance}"
                                 f"#response_rule:{rule_index}"
+                            ),
+                            op=spec.op,
+                            layer=spec.layer,
+                            priority=spec.priority,
+                            seat=player.seat,
+                            instance=grant.instance,
+                            reason=spec.reason or str(grant.skill),
+                        )
+                    )
+        return tuple(contributions)
+
+    def target_contributions(
+        self, state: GameState, query: TargetQuery
+    ) -> tuple[TargetContribution, ...]:
+        """Evaluate pure per-grant target-legality rules against a public query."""
+
+        contributions: list[TargetContribution] = []
+        players = tuple(sorted(state.players.values(), key=lambda item: item.seat))
+        for player in players:
+            if not player.alive:
+                continue
+            for grant in player.skills:
+                definition = self.definition(grant.skill)
+                for rule_index, spec in enumerate(definition.target_rules):
+                    if not spec.when(state, player.id, grant.instance, query):
+                        continue
+                    contributions.append(
+                        TargetContribution(
+                            source=(
+                                f"skill:{grant.skill}#instance:{grant.instance}"
+                                f"#target_rule:{rule_index}"
                             ),
                             op=spec.op,
                             layer=spec.layer,

@@ -15,6 +15,7 @@ from sgs.rules.domain.patterns import EventPattern
 from sgs.rules.domain.recoveryquery import RecoveryQuery
 from sgs.rules.domain.responsequery import ResponseQuery, ResponseRuleOp
 from sgs.rules.domain.ruleeffects import NumericRuleModifier
+from sgs.rules.domain.targetquery import TargetQuery, TargetRuleOp
 
 ONCE_PER_TURN_COUNTER = "used_this_turn"
 ONCE_PER_PHASE_COUNTER = "used_this_phase"
@@ -210,6 +211,7 @@ ViewAsProvider = Callable[
 ]
 type ResponseRuleProvider = Callable[[GameState, PlayerId, int, ResponseQuery], bool]
 type RecoveryRuleProvider = Callable[[GameState, PlayerId, int, RecoveryQuery], bool]
+type TargetRuleProvider = Callable[[GameState, PlayerId, int, TargetQuery], bool]
 
 
 @dataclass(frozen=True, slots=True)
@@ -221,6 +223,17 @@ class ResponseRuleSpec:
     op: ResponseRuleOp
     reason: str
     when: ResponseRuleProvider = field(repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class TargetRuleSpec:
+    """One read-only conditional target-legality contribution by a skill."""
+
+    layer: int
+    priority: int
+    op: TargetRuleOp
+    reason: str
+    when: TargetRuleProvider = field(repr=False, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -257,7 +270,13 @@ class ViewAsCapability:
 # Canonical compiled content is an ordered tuple of orthogonal capabilities.
 # Convenience accessors on SkillDef are views over that single representation.
 type SkillCapability = (
-    TriggerSpec | ModifierSpec | ViewAsCapability | ActiveSpec | ResponseRuleSpec | RecoveryRuleSpec
+    TriggerSpec
+    | ModifierSpec
+    | ViewAsCapability
+    | ActiveSpec
+    | ResponseRuleSpec
+    | TargetRuleSpec
+    | RecoveryRuleSpec
 )
 
 
@@ -306,6 +325,10 @@ class SkillDef:
     @property
     def response_rules(self) -> tuple[ResponseRuleSpec, ...]:
         return tuple(item for item in self.capabilities if isinstance(item, ResponseRuleSpec))
+
+    @property
+    def target_rules(self) -> tuple[TargetRuleSpec, ...]:
+        return tuple(item for item in self.capabilities if isinstance(item, TargetRuleSpec))
 
     @property
     def recovery_rules(self) -> tuple[RecoveryRuleSpec, ...]:

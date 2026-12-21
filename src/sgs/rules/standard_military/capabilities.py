@@ -42,6 +42,8 @@ from sgs.rules.domain import (
     RuleEffect,
     RuleEffectUntil,
     RuleViolation,
+    TargetContribution,
+    TargetQuery,
     open_virtual_use,
 )
 from sgs.rules.domain.cards import CardFace, is_black, is_red
@@ -114,6 +116,12 @@ class EquipmentCapability:
     def response_contributions(
         self, state: GameState, owner: PlayerId, query: ResponseQuery
     ) -> tuple[ResponseContribution, ...]:
+        del state, owner, query
+        return ()
+
+    def target_contributions(
+        self, state: GameState, owner: PlayerId, query: TargetQuery
+    ) -> tuple[TargetContribution, ...]:
         del state, owner, query
         return ()
 
@@ -435,6 +443,21 @@ def equipment_response_contributions(
     return tuple(contributions)
 
 
+def equipment_target_contributions(
+    ctx: RuleContext, query: TargetQuery
+) -> tuple[TargetContribution, ...]:
+    """Collect enabled equipment-authored target-legality contributions."""
+
+    state = ctx._engine.state
+    contributions: list[TargetContribution] = []
+    for player in sorted(state.players.values(), key=lambda item: item.seat):
+        if not player.alive:
+            continue
+        for capability in _enabled_equipment_capabilities(ctx, player.id):
+            contributions.extend(capability.target_contributions(state, player.id, query))
+    return tuple(contributions)
+
+
 async def apply_qinggang_armor_disable(
     ctx: RuleContext,
     *,
@@ -491,6 +514,7 @@ __all__ = [
     "equipment_loss_capabilities",
     "equipment_response_contributions",
     "equipment_response_offers",
+    "equipment_target_contributions",
     "resolve_area_trick_invalidation",
     "resolve_equipment_loss",
     "resolve_incoming_damage",

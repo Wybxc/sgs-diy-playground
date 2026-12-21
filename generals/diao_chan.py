@@ -25,9 +25,19 @@ def _living_males(owner: BoundPlayer) -> tuple[BoundPlayer, ...]:
     )
 
 
+def _legal_lijian_pairs(owner: BoundPlayer) -> tuple[tuple[BoundPlayer, BoundPlayer], ...]:
+    males = _living_males(owner)
+    return tuple(
+        (actor, target)
+        for actor in males
+        for target in males
+        if actor.id != target.id and actor.can_target(_DUEL, target)
+    )
+
+
 def _can_lijian(owner: BoundPlayer) -> bool:
     return bool(
-        owner.is_play_phase() and (owner.hand or owner.equipment) and len(_living_males(owner)) >= 2
+        owner.is_play_phase() and (owner.hand or owner.equipment) and _legal_lijian_pairs(owner)
     )
 
 
@@ -56,9 +66,22 @@ class DiaoChan(General):
     async def lijian(self: BoundPlayer, selected: tuple[CardId, ...]) -> None:
         if not self.alive or not selected:
             return
+        await self.discard_cards(selected[0], message="离间：弃置一张牌")
+        if not self.alive:
+            return
+        pairs = _legal_lijian_pairs(self)
+        if not pairs:
+            return
+        actors: list[BoundPlayer] = []
+        seen_actors: set[int] = set()
+        for actor, _ in pairs:
+            if actor.id in seen_actors:
+                continue
+            seen_actors.add(actor.id)
+            actors.append(actor)
         actor_pick = await self.select(
             select(
-                _living_males,
+                tuple(actors),
                 count=Exactly(1),
                 prompt="离间：选择使用【决斗】的男性角色",
                 options_prompt="离间：请选择 A",
@@ -69,11 +92,10 @@ class DiaoChan(General):
         if actor_pick is None:
             return
         actor = self.player(actor_pick[0].id)
+        targets = tuple(target for pair_actor, target in pairs if pair_actor.id == actor.id)
         target_pick = await self.select(
             select(
-                lambda owner: tuple(
-                    member for member in _living_males(owner) if member.id != actor.id
-                ),
+                targets,
                 count=Exactly(1),
                 prompt="离间：选择【决斗】的目标男性角色",
                 options_prompt="离间：请选择 B",
@@ -84,10 +106,13 @@ class DiaoChan(General):
         if target_pick is None:
             return
         target = self.player(target_pick[0].id)
-        if not (actor.alive and actor.hp > 0 and target.alive and target.hp > 0):
-            return
-        await self.discard_cards(selected[0], message="离间：弃置一张牌")
-        if not (actor.alive and actor.hp > 0 and target.alive and target.hp > 0):
+        if not (
+            actor.alive
+            and actor.hp > 0
+            and target.alive
+            and target.hp > 0
+            and actor.can_target(_DUEL, target)
+        ):
             return
         await self.request_generated_card_use(
             actor,

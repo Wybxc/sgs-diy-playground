@@ -33,6 +33,12 @@ from .responsequery import (
     ResponseQueryResult,
     evaluate_response_rules,
 )
+from .targetquery import (
+    TargetContribution,
+    TargetQuery,
+    TargetQueryResult,
+    evaluate_target_rules,
+)
 
 BASE_ATTACK_RANGE = 1
 BASE_DRAW_COUNT = 2
@@ -59,6 +65,10 @@ class RuleQueryProvider(Protocol):
     def response_contributions(
         self, state: GameState, query: ResponseQuery
     ) -> tuple[ResponseContribution, ...]: ...
+
+    def target_contributions(
+        self, state: GameState, query: TargetQuery
+    ) -> tuple[TargetContribution, ...]: ...
 
     def recovery_contributions(
         self, state: GameState, query: RecoveryQuery
@@ -221,6 +231,22 @@ class RuleQuery:
         if self._provider is not None:
             contributions = self._provider.response_contributions(self._state, query)
         return evaluate_response_rules(contributions)
+
+    def can_target(self, query: TargetQuery) -> TargetQueryResult:
+        """Evaluate typed target-legality contributions over public state.
+
+        This is a pure eligibility query. It never requests a decision, emits
+        an event or mutates state; the selected card rule remains responsible
+        for full legality such as distance, target counts and card limits.
+        """
+
+        if not isinstance(query, TargetQuery):
+            msg = "can_target needs a TargetQuery"
+            raise RuleViolation(msg)
+        contributions: tuple[TargetContribution, ...] = ()
+        if self._provider is not None:
+            contributions = self._provider.target_contributions(self._state, query)
+        return evaluate_target_rules(contributions)
 
     def recovery_amount(self, query: RecoveryQuery, *, base: int = 1) -> RecoveryQueryResult:
         """Compose conditional additive corrections to one recovery amount."""

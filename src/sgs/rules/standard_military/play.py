@@ -44,6 +44,8 @@ from sgs.rules.domain import (
     RuleEffect,
     RuleEffectEvent,
     RuleViolation,
+    TargetContribution,
+    TargetQuery,
     UseCardRequest,
     describe,
     request_response,
@@ -67,6 +69,7 @@ from .capabilities import (
     apply_qinggang_armor_disable,
     equipment_response_contributions,
     equipment_response_offers,
+    equipment_target_contributions,
     resolve_area_trick_invalidation,
     resolve_equipment_loss,
     resolve_incoming_damage,
@@ -228,6 +231,23 @@ class StandardMilitaryQueryProvider:
                 rule_effect_ledger(self.runtime).response_contributions(state, query)
             )
             contributions.extend(equipment_response_contributions(RuleContext(self.runtime), query))
+        return tuple(contributions)
+
+    def target_contributions(
+        self, state: GameState, query: TargetQuery
+    ) -> tuple[TargetContribution, ...]:
+        """Compose static skills, equipment and temporary target restrictions."""
+
+        contributions: list[TargetContribution] = []
+        rule_source = self._rule_source()
+        static_collector = getattr(rule_source, "target_contributions", None)
+        if callable(static_collector):
+            contributions.extend(static_collector(state, query))
+        if self.runtime is not None:
+            contributions.extend(
+                rule_effect_ledger(self.runtime).target_contributions(state, query)
+            )
+            contributions.extend(equipment_target_contributions(RuleContext(self.runtime), query))
         return tuple(contributions)
 
     def recovery_contributions(

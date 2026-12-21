@@ -215,6 +215,17 @@ class BoundPlayer:
 
         return self._context.player(player)
 
+    def can_target(self, card_name: str, target: BoundPlayer | PlayerRef) -> bool:
+        """Whether this actor may choose ``target`` for logical ``card_name``.
+
+        This pure query applies registered target-legality restrictions only;
+        it does not replace the selected card rule's live distance, count and
+        card-specific legality validation at commitment.
+        """
+
+        self._context._ensure_open()
+        return bool(self._context.can_target(self.id, _target_id(target), card_name))
+
     def _scoped_key(self, kind: str, key: str | None) -> str:
         local = kind if key is None else key
         if not isinstance(local, str) or not local.strip():

@@ -43,6 +43,7 @@ class PublicActorState:
     health: int
     max_health: int
     alive: bool
+    hand_count: int | None = None
 
     def __post_init__(self) -> None:
         if isinstance(self.id, bool) or not isinstance(self.id, int) or self.id <= 0:
@@ -54,6 +55,13 @@ class PublicActorState:
                 raise ValueError(msg)
         if not isinstance(self.alive, bool):
             msg = "public actor alive must be a bool"
+            raise ValueError(msg)
+        if self.hand_count is not None and (
+            isinstance(self.hand_count, bool)
+            or not isinstance(self.hand_count, int)
+            or self.hand_count < 0
+        ):
+            msg = "public actor hand_count must be a non-negative integer or None"
             raise ValueError(msg)
 
 

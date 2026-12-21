@@ -28,6 +28,8 @@
 
 若条款要求技能令某名角色使用一张“无对应实体牌”的逻辑牌（例如由 A 对 B 使用无实体牌【决斗】），在已提交的技能 handler 中调用 `await self.request_generated_card_use(actor, card_name, targets=(...), reason=...)`。它经统一 `UseCardRequest`、解释器和已注册的牌规则验证并结算，记录真实使用者、目标与 `generated_by` 来源，不伪造实体提交、不消耗同名实体牌；只有已声明支持该类生成结算的牌规则才可接受，基础上下文不能自行伪造该权限。材料牌、颜色和目标的完整规则仍由相应牌条款负责。
 
+若技能会改变“某角色能否成为某张逻辑牌的目标”，用 `@skill.target_rule(layer=..., priority=..., effect=TargetRuleOp.FORBID|PERMIT, reason=...)` 声明一个同步纯谓词 `(self: BoundPlayer, query: TargetQuery) -> bool`。`query` 只含公开角色快照（含公开手牌数）、逻辑牌名、操作、用途及可选 `card_use`/`card_effect`/技能来源；不得请求选择、随机或修改状态。同一 `SkillId` 的活跃授予、临时 `TargetRuleModifier` RuleEffect 与装备能力按 `(layer, priority, seat, instance, source)` 稳定排序，活跃禁止优先于许可。`BoundPlayer.can_target(card_name, target)` 可供作者做纯候选过滤，但所有生产牌用请求仍会在提交点重新运行同一查询并拒绝被禁止目标；完整距离、次数、材料与牌型规则继续由所选牌规则负责。
+
 `ExtensionPackage.from_generals` 可导出规则内容。阅读以下真实示例：
 
 - [曹操](../experiments/original_designs/cao_cao.py)：获得装备、装备转化、用牌实例绑定效果。

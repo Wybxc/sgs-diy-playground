@@ -411,6 +411,7 @@ def _prepare[T](
     spec: SelectionSpec[T],
     skill: SkillId,
     instance: int,
+    runtime: Any = None,
 ) -> PreparedSelection[T] | None:
     """Enumerate visible candidates for the actual actor and grant, or None."""
 
@@ -422,6 +423,7 @@ def _prepare[T](
         owner=actor if grant_owner is None else grant_owner,
         skill=skill,
         instance=instance,
+        runtime=runtime,
     )
     # Even an eager value space is executable only while the owning grant is
     # installed; a retained stale declaration cannot obtain a fresh decision.
@@ -500,10 +502,21 @@ def selection_available(
     spec: SelectionSpec[Any],
     skill: SkillId,
     instance: int,
+    runtime: Any = None,
 ) -> bool:
     """Whether the current filtered space can satisfy the minimum count."""
 
-    return _prepare(state, actor=actor, spec=spec, skill=skill, instance=instance) is not None
+    return (
+        _prepare(
+            state,
+            actor=actor,
+            spec=spec,
+            skill=skill,
+            instance=instance,
+            runtime=runtime,
+        )
+        is not None
+    )
 
 
 def _choice_for[T](spec: SelectionSpec[T], prepared: PreparedSelection[T]) -> Choice[Any]:
@@ -610,6 +623,7 @@ async def resolve_selection[T](
         spec=spec,
         skill=binding_skill,
         instance=binding_instance,
+        runtime=context._engine,
     )
     if prepared is None:
         raise RuleViolation(
