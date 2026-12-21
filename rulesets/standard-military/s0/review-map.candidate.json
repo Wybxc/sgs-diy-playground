@@ -5153,6 +5153,103 @@
           "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
         }
       }
+    },
+    {
+      "id": "review.dynamic-membership-lifecycle",
+      "obligation": "timing:dynamic-skill-membership",
+      "constraint": "Capability membership is evaluated against live state each time an opportunity or query is checked, not from a one-time snapshot. A skill granted during an active timing (or a condition that becomes true there) can participate later in that same timing and owns its own usage; a grant revoked before its opportunity, a dead owner, or a condition that is no longer true creates no later ordinary invocation. A dead owner may participate only in the explicitly scoped death-time/leave-before windows, never in nested or later ordinary events. Static continuous contributions stop with their grant/owner, scalar marks authored by a lost concrete grant are cleared on revocation and death cleanup, while independent RuleEffects retain their own declared lifetime and are not blanket-revoked by source loss or mark cleanup.",
+      "source_locator": "bahamut-2018.3-16 sn=112 第二章腳註1（同機時新獲得/擁有發動時機技能仍可參與）與專題二（效果分類、失去技能/死亡時牌與標記清理、即時與延時效果存續區別）；sn=118 O（死亡後不再參與後續結算）",
+      "implementation": [
+        "sgs.rules.sdk.registry:RuleBook.collect_with_runtime",
+        "sgs.engine.runtime:GameRuntime._run_dispatch",
+        "sgs.engine.runtime:GameRuntime._next_unexecuted_invocation",
+        "sgs.engine.runtime:GameRuntime.revoke_skill",
+        "sgs.rules.domain.dying:die",
+        "sgs.rules.domain.ruleeffects:RuleEffectLedger",
+        "sgs.rules.domain.ruleeffects:RuleEffectLedger.signal"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_dynamic_membership_lifecycle_evidence.py::test_dynamic_skill_membership_matches_source_lifecycle_oracle",
+        "tests/test_s0_dynamic_membership_lifecycle_evidence.py::test_dynamic_membership_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_s0_acquired_skill_timing_evidence.py::test_production_same_timing_acquired_skill_runs_and_keeps_its_own_limit",
+        "tests/test_s0_grant_mark_cleanup_evidence.py::test_skill_revocation_clears_only_marks_of_that_concrete_grant",
+        "tests/test_s0_mark_departure_evidence.py::test_skill_mark_departure_clears_own_and_dead_skill_marks_only",
+        "tests/test_s0_death_window_evidence.py::test_nonterminal_death_windows_order_and_dead_owner_scope",
+        "tests/test_dynamic_skill_lifecycle.py::test_effect_survives_source_grant_revoked_by_author_api",
+        "tests/test_rule_effects.py::test_qinggang_disable_persists_through_nested_evade_skill_and_survives_source_loss"
+      ],
+      "status": "pass_narrow",
+      "note": "Real production dispatch in the new evidence module runs a same-timing bootstrap that revokes one grant and grants another; the removed skill records no opportunity, the newly granted skill records opportunity/start/commit/complete and consumes its own OncePerTurn, and the second dispatch in the turn is empty. A separate runtime revokes a static draw modifier while an independent RuleEffect from the same grant source remains active (+1 static and +2 independent: 2->3->5, source revoke ->4, own signal ->2) and records applied/revoked through RuleEffectRecord. A lethal damage run executes the dead owner's death-time probe once, then an ordinary timing dispatch records no dead-owner opportunity or invocation. Existing independent tests cover mark cleanup provenance and independent-effect survival. The same oracle rejects counterfactual late/doomed ordering, duplicate second activation, static/independent lifetime confusion and dead-owner leakage.",
+      "remaining": [
+        "National-war hidden general-card flipping, cards placed beside a general card and named dying/turn skills outside the selected standard/標 pool are not modeled and are not claimed by this evidence.",
+        "Continuous status-like effects are represented by grant-bound static contributions and independent triggered effects by RuleEffect records; the historical illustrated category chart itself was not separately transcribed.",
+        "All manifests remain candidate-not-locked; formal admission remains blocked at 0/130."
+      ],
+      "independent_expectations": [
+        {
+          "id": "DM1",
+          "statement": "During one timing a bootstrap handler can revoke a still-pending grant and grant a new skill; the revoked skill gets no opportunity, while the new concrete grant joins the same timing, completes its own commit, and has an independent new instance/counter."
+        },
+        {
+          "id": "DM2",
+          "statement": "Once a concrete OncePerTurn trigger has committed it is not offered again in a repeated dispatch of the same turn, including a skill granted in the earlier window."
+        },
+        {
+          "id": "DM3",
+          "statement": "Revoking a static skill grant removes that grant's continuous rule contribution immediately, but an independent RuleEffect created under the same source prefix remains active until its own declared signal/revocation; once signaled it disappears and the base query restores."
+        },
+        {
+          "id": "DM4",
+          "statement": "A dead owner's listed skill runs in the death-time window that explicitly allows that owner, and receives no later ordinary timing opportunity or invocation."
+        },
+        {
+          "id": "DM5",
+          "statement": "The full sequence preserves GameState invariants and leaves independent effect lifecycle records with applied then revoked actions."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "DMM1",
+          "mutation": "keep a one-time trigger snapshot so late misses, revoked still runs, or grant the late skill a reused identity/counter",
+          "violates": ["DM1"]
+        },
+        {
+          "id": "DMM2",
+          "mutation": "offer/execute the already-committed late skill again in the same turn",
+          "violates": ["DM2"]
+        },
+        {
+          "id": "DMM3",
+          "mutation": "keep the revoked static modifier or clear the independent RuleEffect together with source revocation, or fail to revoke on its own signal",
+          "violates": ["DM3"]
+        },
+        {
+          "id": "DMM4",
+          "mutation": "omit the dead owner's allowed death-time probe or grant a dead owner an ordinary later timing opportunity",
+          "violates": ["DM4"]
+        },
+        {
+          "id": "DMM5",
+          "mutation": "leave invariant violations or reverse/drop the RuleEffect applied/revoked provenance",
+          "violates": ["DM5"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_dynamic_membership_lifecycle_evidence.py",
+        "oracle": "test-local lifecycle expectations derived from sn=112 footnote/effect-category examples and sn=118 O without calling RuleBook collection or RuleEffectLedger; real GameRuntime dispatch, grant/revoke, damage/death, RuleEffect signal and trace records are observed and counterfactual observations rejected",
+        "counterfactual_witnesses": [
+          "snapshot_membership_or_reused_instance",
+          "repeat_committed_turn_limit",
+          "static_vs_independent_effect_lifetime",
+          "dead_owner_ordinary_participation",
+          "invariant_or_effect_provenance"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     }
   ],
   "open_issues": [
