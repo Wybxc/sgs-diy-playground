@@ -3968,6 +3968,78 @@
           "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
         }
       }
+    },
+    {
+      "id": "review.zhuge-liang-kongcheng",
+      "obligation": "skill:std-general-11:空城",
+      "constraint": "For standard/標 诸葛亮, locked 空城 forbids an empty-hand holder from being a legal target of logical 杀 (all three printed Slash faces) or 决斗 through the shared live target-rule query; equipment/judge cards do not fill the hand, one hand card removes the prohibition, revocation restores targeting and another owner's grant does not restrict this target.",
+      "source_locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【諸葛亮】——遲暮的丞相（標）空城；sn=117 使用目標合法性；sn=121【殺】三實體面；sn=125 離間空城例",
+      "implementation": [
+        "generals.zhuge_liang:ZhugeLiang.kongcheng",
+        "generals.zhuge_liang:KONGCHENG",
+        "sgs.rules.domain.targetquery:TargetQuery",
+        "sgs.rules.sdk.registry:RuleBook.target_contributions",
+        "sgs.rules.domain.rulequery:RuleQuery.can_target",
+        "sgs.rules.standard_military.actions:generate_play_actions",
+        "sgs.rules.standard_military.usage:use_card"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_reference_kongcheng_evidence.py::test_kongcheng_production_scenarios_match_source_oracle",
+        "tests/test_s0_reference_kongcheng_evidence.py::test_kongcheng_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_kongcheng_evidence.py::test_zhuge_liang_partial_reference_class_compiles_kongcheng_without_claiming_guanxing"
+      ],
+      "status": "pass_narrow",
+      "note": "Production target queries, action-space generation and direct use_card submissions exercise the compiled partial ZhugeLiang class and shared target-rule composition. The independent oracle checks offered card names, direct rejected/accepted submissions, pure query allowed flags, contribution source/reason, zero state/trace mutation before rejection and invariants; counterfactual mutations reject every field.",
+      "remaining": [
+        "Only standard/標 空城 is implemented; standard/標 观星's private deck-top view/reordering and the complete Zhuge Liang general remain blocked.",
+        "Other target prohibitions, target-list rewriting and cross-version wording stay outside this narrow pass.",
+        "The historical baseline and candidate manifests remain unfrozen; this narrow pass does not admit standard-military."
+      ],
+      "independent_expectations": [
+        {
+          "id": "KC1",
+          "statement": "With 空城 granted to a living empty-hand holder, all and only logical 杀 (including 火杀/雷杀 faces) and 决斗 offers omit that holder as target; pure RuleQuery.can_target returns forbidden with source skill:standard.kongcheng#instance:1#target_rule:0, and direct submissions reject before state/trace mutation."
+        },
+        {
+          "id": "KC2",
+          "statement": "Holding equipment or judgment-area cards without hand cards leaves the target forbidden; gaining one hand card removes the prohibition and makes all four card names targetable."
+        },
+        {
+          "id": "KC3",
+          "statement": "Revoking the 空城 grant restores empty-hand targeting, while granting 空城 to another character does not prohibit targeting an empty-hand character without the skill."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "KCM1",
+          "mutation": "omit one Slash face or Duel from the prohibition, expose an offer with source/reason mismatch, accept a forbidden direct request, or mutate state/trace before rejection",
+          "violates": ["KC1"]
+        },
+        {
+          "id": "KCM2",
+          "mutation": "treat equipment or judge-zone cards as hand cards, expose hidden hand identities, or keep the prohibition after gaining one hand card",
+          "violates": ["KC2"]
+        },
+        {
+          "id": "KCM3",
+          "mutation": "keep the contribution after revocation or apply it to another empty-hand character without the skill grant",
+          "violates": ["KC3"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_reference_kongcheng_evidence.py",
+        "oracle": "test-local KongChengObservation oracle derives expected offer/rejection/query/contribution facts from the selected source clauses and scenario inputs, using real action generation/direct use_card/RuleQuery paths; counterfactual mutations reject every expected field",
+        "counterfactual_witnesses": [
+          "missing_face_or_false_acceptance_and_premature_mutation",
+          "equipment_counts_as_hand_or_grant_leak_after_hand_gain",
+          "stale_revoked_or_foreign_owner_restriction"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     }
   ],
   "open_issues": [

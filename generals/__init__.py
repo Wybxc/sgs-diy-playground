@@ -27,9 +27,10 @@ from .zhang_liao import ZhangLiao
 from .zhao_yun import ZhaoYun
 from .zhen_ji import ZhenJi
 from .zhou_yu import ZhouYu
+from .zhuge_liang import ZhugeLiang
 
 PACKAGE_NAME = "sgs.fixture.standard-skills"
-PACKAGE_VERSION = "generals-as-classes-v5"
+PACKAGE_VERSION = "generals-as-classes-v6"
 DECLARED_CARDS = ("杀", "闪", "桃", "无中生有")
 
 SGS_EXTENSION = ExtensionPackage.from_generals(
@@ -56,6 +57,7 @@ SGS_EXTENSION = ExtensionPackage.from_generals(
         SunShangXiang,
         XuChu,
         GuoJia,
+        ZhugeLiang,
     ),
     cards=DECLARED_CARDS,
 )
@@ -85,4 +87,5 @@ __all__ = [
     "ZhaoYun",
     "ZhenJi",
     "ZhouYu",
+    "ZhugeLiang",
 ]

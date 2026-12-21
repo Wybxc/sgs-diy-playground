@@ -28,6 +28,7 @@ from generals import (
     ZhaoYun,
     ZhenJi,
     ZhouYu,
+    ZhugeLiang,
 )
 from sgs.rules.authoring import BoundPlayer
 from sgs.rules.fixture.package import GENERALS_DIRECTORY, fixture_bundle, fixture_digest
@@ -73,6 +74,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
         LuXun,
         XuChu,
         GuoJia,
+        ZhugeLiang,
     )
     assert all(issubclass(general, General) for general in classes)
     assert [(general.name, general.id, general.max_health) for general in classes] == [
@@ -96,6 +98,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
         ("陆逊", "standard.lu_xun", 3),
         ("许褚", "standard.xu_chu", 4),
         ("郭嘉", "standard.guo_jia", 3),
+        ("诸葛亮", "standard.zhuge_liang", 3),
     ]
 
     bundle = fixture_bundle()
@@ -103,7 +106,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
     assert len(bundle.packages) == 1
     assert bundle.packages[0].digest == fixture_digest()
     assert bundle.version.endswith(f"#{fixture_digest()}")
-    assert bundle.packages[0].version == "generals-as-classes-v5"
+    assert bundle.packages[0].version == "generals-as-classes-v6"
 
     skill_ids = {skill.id for skill in bundle.skills}
     for general in classes:
@@ -150,6 +153,7 @@ def test_each_general_module_declares_exactly_one_top_level_general_class() -> N
         "zhao_yun.py",
         "zhen_ji.py",
         "zhou_yu.py",
+        "zhuge_liang.py",
     ]
     for path in modules:
         if path.name == "__init__.py":

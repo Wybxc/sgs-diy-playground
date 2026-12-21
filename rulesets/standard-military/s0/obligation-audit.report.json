@@ -2,8 +2,8 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4",
-  "policy_digest": "8ff55eb74cdab79a60f4775569cf303d267e7865c2e7a20b658989c6e7fe2639",
-  "review_map_digest": "bbfb681b452f0ac909412de0af15ff959dfb960e82c61bb3a88ae2603a2ae9b9",
+  "policy_digest": "100d669ba1c7cd1db1137c88d62c44205460887a16f5bbd464d793ec993b71f1",
+  "review_map_digest": "50aab37171dd6d56788a9a027f4cf88500906194d473bb55fb1abd4a7c1f3afd",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
     "The candidate card catalog still derives 43 card-name obligations from the 2025 160-card candidate list, while the selected-baseline structural target deck contains 161 physical cards including 木牛流马; formal card scope is therefore not frozen.",
@@ -2133,6 +2133,46 @@
         "With a black 杀 judgment card, a same-name red 杀 in Sima Yi's hand can be replaced to turn 八卦阵 into a successful virtual Evade; a different-name hand card or a same-name equipment card is not eligible under the selected standard/標 鬼才 wording."
       ]
     },
+    "interp.zhuge-liang-kongcheng": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=125 蜀勢力武將【諸葛亮】——遲暮的丞相 體力上限 3（標）空城",
+          "claim": "In the selected standard/標 Zhuge Liang entry, 空城 is a locked skill: the owner with no hand cards is not a legal target of Slash or Duel."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 使用牌的目標合法性與指定目標；sn=121【殺】三種實體面共用牌名；sn=125 空城與離間例證",
+          "claim": "Target eligibility is re-read from live public state before a card use is committed; all three printed Slash faces belong to the logical card name Slash and a generated Duel uses the same Duel target rule. Having equipment or judge-zone cards does not make the hand nonempty."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=125 標準/標諸葛亮空城；sn=117 目標合法性；sn=121 三面殺；sn=125 離間空城例",
+          "result": "corroborates",
+          "detail": "The labeled general entry states the locked empty-hand prohibition for Slash and Duel; the target/use rules require live legality at declaration; the three Slash faces share the logical Slash name; and the 离间 example confirms the empty-hand rule is evaluated on the live target rather than a fixture assumption."
+        }
+      ],
+      "source_fidelity_anchor_count": 1,
+      "exceptions": [
+        "Only the selected standard/標 空城 clause is interpreted. Standard/標 诸葛亮's 观星 and the complete general definition remain a separate blocked obligation.",
+        "The condition is the target's own hand being empty; equipment, judgment-area cards, deck contents and hidden hand identities do not change that count, and the prohibition applies only to Slash (all three printed faces) and Duel, not to other cards.",
+        "The rule is a pure target-legality contribution owned by the concrete grant: revocation removes it from subsequent queries and commits; an unrelated character with the same empty hand is unaffected."
+      ],
+      "conformance_checks": [
+        "Real production target queries, play-action generation and direct card-use submissions cover empty-hand blocked for 杀/火杀/雷杀/决斗, equipment-only still blocked, one-card hand allowed, revoked grant allowed, and a grant on another player not affecting an empty-hand target. The independent oracle checks offer names, rejected/accepted direct submissions, pure-query results, contribution source/reason, zero mutation before rejection and state invariants."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "An empty-hand target carrying 八卦阵 is still not a legal Slash/Duel target; adding one hand card removes the prohibition and permits the card-use offers.",
+        "The prohibition is checked before commitment: a rejected direct Slash/Duel request leaves the game state snapshot and trace record count unchanged.",
+        "Revoking the 空城 grant on an empty-hand character makes Slash and Duel targetable again, while granting it to a different character does not restrict the empty-hand target."
+      ]
+    },
     "interp.guo-jia-tiandu": {
       "status": "confirmed",
       "basis": [
@@ -2257,46 +2297,46 @@
   "summary": {
     "total": 130,
     "readiness": {
-      "blocked_source": 28,
-      "ready_for_freeze": 102
+      "blocked_source": 27,
+      "ready_for_freeze": 103
     },
     "source_status": {
       "ambiguous": 1,
-      "confirmed": 102,
-      "not_reviewed": 17,
+      "confirmed": 103,
+      "not_reviewed": 16,
       "partial": 10
     },
     "production_status": {
-      "complete": 102,
-      "missing": 16,
+      "complete": 103,
+      "missing": 15,
       "not_audited": 1,
       "partial": 11
     },
-    "spec_complete": 102,
+    "spec_complete": 103,
     "interpretation_status": {
-      "confirmed": 105,
-      "not_reviewed": 24,
+      "confirmed": 106,
+      "not_reviewed": 23,
       "provisional": 1
     },
     "interpretation_records": {
-      "confirmed": 54,
+      "confirmed": 55,
       "provisional": 1
     },
     "interpretation_cross_check_kinds": {
       "independent_source": 1,
-      "section_cross_reference": 45,
+      "section_cross_reference": 46,
       "version_comparison": 8,
       "worked_example": 19
     },
     "interpretation_cross_check_results": {
       "clarifies": 1,
-      "corroborates": 65,
+      "corroborates": 66,
       "version_difference_excluded": 7
     },
-    "interpretations_with_source_fidelity_anchor": 54,
+    "interpretations_with_source_fidelity_anchor": 55,
     "interpretations_with_independent_source_cross_check": 9,
-    "production_complete": 102,
-    "full_duty_evidence_entries": 102,
+    "production_complete": 103,
+    "full_duty_evidence_entries": 103,
     "ready_for_freeze_ids": [
       "card-rule:万箭齐发",
       "card-rule:乐不思蜀",
@@ -2376,6 +2416,7 @@
       "skill:std-general-07:洛神",
       "skill:std-general-09:武圣",
       "skill:std-general-10:咆哮",
+      "skill:std-general-11:空城",
       "skill:std-general-12:龙胆",
       "skill:std-general-13:铁骑",
       "skill:std-general-13:马术",
@@ -2401,27 +2442,27 @@
       "timing:draw-and-deck-recycle",
       "timing:inserted-and-multi-target"
     ],
-    "candidate_reviews_total": 74,
+    "candidate_reviews_total": 75,
     "candidate_review_statuses": {
       "evidence_insufficient": 1,
       "fixed_deviation": 43,
       "implementation_missing": 1,
-      "pass_narrow": 29
+      "pass_narrow": 30
     },
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 28,
-      "evidence:no_independent_oracle": 28,
+      "evidence:no_full_duty_tests": 27,
+      "evidence:no_independent_oracle": 27,
       "interpretation:interp.once-per-game-active-reacquisition:provisional": 1,
-      "interpretation:not_reviewed": 24,
-      "production:missing": 16,
+      "interpretation:not_reviewed": 23,
+      "production:missing": 15,
       "production:not_audited": 1,
       "production:partial": 11,
       "source:ambiguous": 1,
-      "source:not_reviewed": 17,
+      "source:not_reviewed": 16,
       "source:partial": 10,
-      "spec_incomplete": 28
+      "spec_incomplete": 27
     }
   },
   "by_kind": {
@@ -2461,8 +2502,8 @@
     "skill": {
       "total": 40,
       "readiness": {
-        "blocked_source": 11,
-        "ready_for_freeze": 29
+        "blocked_source": 10,
+        "ready_for_freeze": 30
       }
     },
     "timing": {
@@ -2610,8 +2651,8 @@
       ],
       "total": 40,
       "readiness": {
-        "blocked_source": 11,
-        "ready_for_freeze": 29
+        "blocked_source": 10,
+        "ready_for_freeze": 30
       },
       "ready_obligations": [
         "skill:std-general-02:反馈",
@@ -2624,6 +2665,7 @@
         "skill:std-general-07:洛神",
         "skill:std-general-09:武圣",
         "skill:std-general-10:咆哮",
+        "skill:std-general-11:空城",
         "skill:std-general-12:龙胆",
         "skill:std-general-13:铁骑",
         "skill:std-general-13:马术",
@@ -2644,7 +2686,7 @@
         "skill:std-general-25:离间",
         "skill:std-general-25:闭月"
       ],
-      "candidate_review_count": 8
+      "candidate_review_count": 9
     },
     "shared-turn-trigger": {
       "title": "Shared turn, trigger and card-use lifecycle",
@@ -7084,8 +7126,8 @@
             "generals/xu_chu.py": "b05e6b1ba6749027e41329511b68eb268626d812d4255cd6a56a8fadbf3c8aa9"
           },
           "test_sources": {
-            "tests/test_domain.py": "9967d743a11ebeb71292e29245e705a7b9d9cd6d00cf8b6baa1504f0dc8283d4",
-            "tests/test_general_classes.py": "59119c1dfc875ac5bdf0d3677561408a23ea8ff1425368a6ec88ca71cd867631",
+            "tests/test_domain.py": "5fd94077789fe1393befb4ca24612ffb78bd343da11784d8c81078b093a6d3ff",
+            "tests/test_general_classes.py": "27f979cbb01a776879665d78db3cb3e80dd7a3874cce87d194a7b41aba340188",
             "tests/test_s0_reference_xuchu_evidence.py": "7bb03481bec1fd7218e4407c99ae459e79c855690c9240d7f11ae75ccd059343"
           }
         }
@@ -8137,43 +8179,74 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【諸葛亮】——遲暮的丞相（標）空城；sn=117 目標合法性；sn=121【殺】三實體面",
+        "conditions": [
+          "空城 is a locked skill on the selected standard/標 诸葛亮. For a living holder with zero hand cards, the holder is not a legal target of logical 杀 (including physical 火杀 and 雷杀 faces) or logical 决斗; the prohibition is a typed target-legality contribution, never a response-count of zero.",
+          "The query uses public target state and live hand count only: equipment or judge-zone cards do not count as hand cards, hidden hand identities are never exposed to the query, and a target with at least one hand card is not forbidden by 空城.",
+          "Every play-action offer and direct commit recomputes the query. Forbidden direct requests fail before any state mutation or trace record; the contribution belongs to the concrete grant, so revoking it restores legal targeting and granting it to another character does not block this target."
+        ],
+        "exceptions": [
+          "Only the selected standard/標 空城 clause is in this obligation. Standard/標 观星 and the complete 诸葛亮 general definition are not implemented and general:std-general-11 remains blocked.",
+          "Other forbidden cards or target-changing effects outside Slash/Duel and other versions of 空城 are separate obligations; no fabricated numeric range or count represents this prohibition."
+        ],
         "notes": [
-          "The complete selected-baseline skill text, version label, applicability and interaction clauses have not been independently frozen."
+          "The partial reference class declares only 空城 because 观星's private deck-top view/reordering interface is not yet implemented. The production class still uses the shared `@target_rule`/`RuleQuery.can_target` contribution pipeline and does not modify basic/trick card rules."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.zhuge-liang-kongcheng"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete formal production implementation and full-duty evidence cover this reference skill; fixture or SDK examples do not count."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.zhuge_liang:ZhugeLiang.kongcheng",
+          "generals.zhuge_liang:KONGCHENG",
+          "sgs.rules.domain.targetquery:TargetQuery",
+          "sgs.rules.sdk.registry:RuleBook.target_contributions",
+          "sgs.rules.domain.rulequery:RuleQuery.can_target",
+          "sgs.rules.standard_military.actions:generate_play_actions",
+          "sgs.rules.standard_military.usage:use_card"
+        ],
+        "remaining": []
       },
-      "candidate_reviews": [],
+      "candidate_reviews": [
+        {
+          "id": "review.zhuge-liang-kongcheng",
+          "status": "pass_narrow",
+          "evidence_tests": [
+            "tests/test_s0_reference_kongcheng_evidence.py::test_kongcheng_production_scenarios_match_source_oracle",
+            "tests/test_s0_reference_kongcheng_evidence.py::test_kongcheng_oracle_rejects_counterfactual_mutations",
+            "tests/test_s0_reference_kongcheng_evidence.py::test_zhuge_liang_partial_reference_class_compiles_kongcheng_without_claiming_guanxing"
+          ]
+        }
+      ],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_kongcheng_evidence.py::test_kongcheng_production_scenarios_match_source_oracle",
+          "tests/test_s0_reference_kongcheng_evidence.py::test_kongcheng_oracle_rejects_counterfactual_mutations",
+          "tests/test_s0_reference_kongcheng_evidence.py::test_zhuge_liang_partial_reference_class_compiles_kongcheng_without_claiming_guanxing"
+        ],
+        "oracle": "A test-local KongChengObservation oracle derives expected eligible card names, direct rejection outcomes, pure RuleQuery results and contribution source/reason from the selected sn=125/sn=117/sn=121 conditions and scenario inputs. Real production action generation, direct use_card submissions and RuleQuery.can_target cover empty-hand blocked, equipment-only blocked, nonempty-hand allowed, revoked-grant allowed and other-owner allowed; counterfactual mutations reject every oracle field.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/zhuge_liang.py": "4f86a10f8219ef8843ec03ab334575adf72d8f9efde8291ed3f7b91380d7ff5a",
+            "src/sgs/rules/domain/rulequery.py": "7570040807eb34a5728ff6d1b9714c6ae6f6ff920d1fa02150cae5a0f1ec7323",
+            "src/sgs/rules/domain/targetquery.py": "b9b3cc5ab683fdf498d8bbc7303d3a06a8a5a943c1566ab9d95632b6714eccf1",
+            "src/sgs/rules/sdk/registry.py": "2907fa944264f5bb2d16201284e51d636a3dc6baacea3108c46ffff63a3efa59",
+            "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9",
+            "src/sgs/rules/standard_military/usage.py": "09b6ccf15aa0f2f0fec3c9146c413698ba1654401f08f3d1219a445539f51268"
+          },
+          "test_sources": {
+            "tests/test_s0_reference_kongcheng_evidence.py": "9cd91f7c9719a372758a5acb0d86edb599c424f8d9e1c51bd944598df9c28b7b"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "general:std-general-12",
