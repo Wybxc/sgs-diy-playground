@@ -4,20 +4,23 @@ from typing import Any
 
 import pytest
 
-from sgs.contracts.ids import InvocationId, PlayerId, SkillId
+from sgs.contracts.ids import CardId, InvocationId, PlayerId, SkillId
 from sgs.contracts.trace import (
     ChanceRecord,
     EventRecord,
     InvocationRecord,
     StateRecord,
 )
+from sgs.engine.state import Card, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     BoundPlayer,
     Damage,
     DamageEditor,
     DamageTiming,
     InvocationClosedError,
+    ReadOnlySkillContext,
     RuleContext,
+    RuleViolation,
     SkillContext,
 )
 from sgs.rules.sdk import (
@@ -299,3 +302,87 @@ def test_failed_handler_records_failure_and_keeps_scope_closed() -> None:
     with pytest.raises(InvocationClosedError):
         captured[0].set_counter(P2, 1, "late", 1)
     assert runtime.state.players[P2].health == 4
+
+
+def test_active_and_read_only_query_bindings_share_identical_pure_queries() -> None:
+    runtime, _rules, recorder = build_runtime(
+        generals=("关羽", "张飞"),
+        cards=(
+            Card(CardId(1), "杀", "spade", 7),
+            Card(CardId(2), "闪", "heart", 2),
+            Card(CardId(3), "桃", "heart", 3),
+        ),
+        hands={1: (1,)},
+    )
+    state = runtime.state
+    state.move_cards((CardId(2),), ZoneRef(ZoneKind.EQUIPMENT, P1))
+    state.move_cards((CardId(3),), ZoneRef(ZoneKind.JUDGE, P1))
+    runtime.set_phase_context(1, P1, "play")
+    skill = SkillId("test.context.shared-query-probe")
+    instance = runtime.grant_skill(P1, skill)
+    runtime.set_counter(P1, instance, "markers", 3)
+
+    read_context = RuleContext.wrap(runtime)
+    read_only = ReadOnlySkillContext(
+        state,
+        owner=P1,
+        skill=skill,
+        instance=instance,
+        runtime=runtime,
+    )
+    before = (state.snapshot(), len(recorder.records))
+    checks = (
+        lambda ctx: ctx.current_player,
+        lambda ctx: ctx.current_phase,
+        lambda ctx: ctx.turn_number,
+        lambda ctx: ctx.phase_instance,
+        lambda ctx: ctx.is_alive(P1),
+        lambda ctx: ctx.health(P1),
+        lambda ctx: ctx.max_health(P1),
+        lambda ctx: ctx.player_name(P1),
+        lambda ctx: ctx.gender(P1),
+        lambda ctx: ctx.faction(P1),
+        lambda ctx: ctx.player_ids(),
+        lambda ctx: ctx.is_current_player(P1),
+        lambda ctx: ctx.has_skill(P1, skill),
+        lambda ctx: ctx.has_skill_definition(skill),
+        lambda ctx: ctx.is_play_phase(P1),
+        lambda ctx: ctx.queries.distance(P1, P2),
+        lambda ctx: ctx.in_attack_range(P1, P2),
+        lambda ctx: ctx.use_limit(P1, "杀"),
+        lambda ctx: ctx.per_name_use_limit(P1),
+        lambda ctx: ctx.can_target(P1, P2, "杀"),
+        lambda ctx: ctx.used_in_phase(P1, "杀"),
+        lambda ctx: ctx.hand(P1),
+        lambda ctx: ctx.equipment(P1),
+        lambda ctx: ctx.judge_zone(P1),
+        lambda ctx: ctx.card(CardId(1)),
+        lambda ctx: ctx.describe_card(CardId(1)),
+        lambda ctx: ctx.counter(P1, instance, "markers"),
+    )
+    assert [check(read_only) for check in checks] == [check(read_context) for check in checks]
+    assert (state.snapshot(), len(recorder.records)) == before
+
+    # Without a live runtime, only truly static state queries remain available.
+    state_only = ReadOnlySkillContext(
+        state,
+        owner=P1,
+        skill=skill,
+        instance=instance,
+    )
+    assert state_only.health(P1) == read_context.health(P1)
+    assert state_only.has_skill_definition(skill) is False
+    for read in (
+        lambda: state_only.phase_instance,
+        lambda: state_only.queries,
+        lambda: state_only.used_in_phase(P1, "杀"),
+    ):
+        with pytest.raises(RuleViolation, match="runtime-backed"):
+            read()
+
+    # Ending the concrete grant immediately closes every read-only query.
+    runtime.revoke_skill(P1, instance, reason="测试：关闭查询绑定")
+    for check in checks:
+        with pytest.raises(InvocationClosedError):
+            check(read_only)
+    assert read_context.health(P1) == runtime.state.players[P1].health

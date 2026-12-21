@@ -68,94 +68,104 @@ def _normalize_card_names(names: str | tuple[str, ...] | list[str]) -> tuple[str
     return selected
 
 
-class RuleContext:
-    """Domain operations bound to one running game, not a second game state."""
+class _DomainQueryView:
+    """Shared pure read-only queries for active and availability bindings.
 
-    __slots__ = ("_engine",)
+    ``RuleContext`` and ``ReadOnlySkillContext`` differ only in which backing
+    state/runtime they expose and whether an active lifetime guard applies.
+    Keeping the query implementations here prevents availability predicates,
+    view-as providers and invocation code from drifting apart.
+    """
 
-    def __init__(self, runtime: GameRuntime) -> None:
-        self._engine = runtime
+    __slots__ = ()
 
-    @classmethod
-    def wrap(cls, runtime: GameRuntime | RuleContext) -> RuleContext:
-        """Return the existing context or bind one to an engine runtime."""
+    def _query_guard(self) -> None:
+        raise NotImplementedError
 
-        if isinstance(runtime, RuleContext):
-            return runtime
-        from .context_profiles import wrap_runtime_context
+    def _query_state(self) -> Any:
+        raise NotImplementedError
 
-        return wrap_runtime_context(runtime)
-
-    # -- internal action/attribution hooks ------------------------------
-
-    def _ensure_open(self) -> None:
-        """Base contexts remain usable; SkillContext narrows this lifetime."""
-
-    def _bound_source_skill(self) -> SkillId | None:
-        return None
-
-    # -- read-only queries ----------------------------------------------
+    def _query_runtime(self) -> Any | None:
+        raise NotImplementedError
 
     @property
     def current_player(self) -> PlayerId | None:
-        return self._engine.state.current_player
+        self._query_guard()
+        return self._query_state().current_player
 
     @property
     def current_phase(self) -> str | None:
-        return self._engine.state.current_phase
+        self._query_guard()
+        return self._query_state().current_phase
 
     @property
     def turn_number(self) -> int:
         """Read-only concrete turn counter for phase-scoped bookkeeping."""
 
-        return self._engine.state.turn_number
+        self._query_guard()
+        return int(self._query_state().turn_number)
 
     @property
     def phase_instance(self) -> int:
         """Read-only concrete phase instance incremented on each phase entry."""
 
-        return self._engine.phase_instance
+        self._query_guard()
+        runtime = self._query_runtime()
+        if runtime is None:
+            msg = "phase_instance query requires a runtime-backed rule binding"
+            raise RuleViolation(msg)
+        return int(runtime.phase_instance)
 
     def is_alive(self, player: PlayerId) -> bool:
-        return self._engine.state.players[player].alive
+        self._query_guard()
+        return bool(self._query_state().players[player].alive)
 
     def health(self, player: PlayerId) -> int:
-        return self._engine.state.players[player].health
+        self._query_guard()
+        return int(self._query_state().players[player].health)
 
     def max_health(self, player: PlayerId) -> int:
-        return self._engine.state.players[player].max_health
+        self._query_guard()
+        return int(self._query_state().players[player].max_health)
 
     def player_name(self, player: PlayerId) -> str:
-        return self._engine.state.players[player].name
+        self._query_guard()
+        return str(self._query_state().players[player].name)
 
     def gender(self, player: PlayerId) -> str | None:
         """Return one seated player's optional ``male``/``female`` metadata."""
 
-        return self._engine.state.players[player].gender
+        self._query_guard()
+        value = self._query_state().players[player].gender
+        return None if value is None else str(value)
 
     def faction(self, player: PlayerId) -> str:
         """Return one seated player's public faction metadata."""
 
-        return self._engine.state.players[player].faction or ""
+        self._query_guard()
+        return str(self._query_state().players[player].faction or "")
 
     def player_ids(self) -> tuple[PlayerId, ...]:
         """Return every seated player id in ascending seat order."""
 
+        self._query_guard()
         return tuple(
             player.id
-            for player in sorted(self._engine.state.players.values(), key=lambda item: item.seat)
+            for player in sorted(self._query_state().players.values(), key=lambda item: item.seat)
         )
 
     def is_current_player(self, player: PlayerId) -> bool:
-        return self._engine.state.current_player == player
+        self._query_guard()
+        return bool(self._query_state().current_player == player)
 
     def has_skill(self, player: PlayerId, skill: SkillId | str) -> bool:
         """Whether a role currently holds at least one grant of ``skill``."""
 
+        self._query_guard()
         if not isinstance(skill, str) or not skill.strip():
             msg = f"invalid skill id {skill!r}"
             raise RuleViolation(msg)
-        member = self._engine.state.players.get(player)
+        member = self._query_state().players.get(player)
         if member is None:
             return False
         normalized = SkillId(skill)
@@ -164,15 +174,20 @@ class RuleContext:
     def has_skill_definition(self, skill: SkillId | str) -> bool:
         """Whether the configured rule source defines ``skill`` by stable id."""
 
+        self._query_guard()
         if not isinstance(skill, str) or not skill.strip():
             msg = f"invalid skill id {skill!r}"
             raise RuleViolation(msg)
+        runtime = self._query_runtime()
+        if runtime is None:
+            return False
         from .rulequery import skill_definition_available
 
-        return skill_definition_available(self._engine.triggers, SkillId(skill))
+        return skill_definition_available(runtime.triggers, SkillId(skill))
 
     def is_play_phase(self, player: PlayerId) -> bool:
-        state = self._engine.state
+        self._query_guard()
+        state = self._query_state()
         return (
             state.players[player].alive
             and state.current_player == player
@@ -180,37 +195,23 @@ class RuleContext:
         )
 
     @property
-    def card_uses(self) -> CardUseLedger:
-        """Return this runtime's domain card-use and pending-effect ledger."""
-
-        return self._card_uses_ledger()
-
-    def _card_uses_ledger(self) -> CardUseLedger:
-        from .carduse import card_use_ledger
-
-        return card_use_ledger(self._engine)
-
-    @property
-    def resolutions(self) -> ResolutionLedger:
-        """Return this runtime's active settlement-frame stack and history."""
-
-        return self._resolution_ledger()
-
-    def _resolution_ledger(self) -> ResolutionLedger:
-        from .resolution import resolution_ledger
-
-        return resolution_ledger(self._engine)
-
-    @property
     def queries(self) -> RuleQuery:
         """Return the read-only shared rule-query view over the live state."""
 
+        self._query_guard()
+        runtime = self._query_runtime()
+        if runtime is None:
+            msg = "rule query requires a runtime-backed skill binding"
+            raise RuleViolation(msg)
         from .context_profiles import current_profiles
         from .rulequery import RuleQuery
 
-        profiles = current_profiles(self._engine)
+        profiles = current_profiles(runtime)
         provider = None if profiles is None else profiles.query_provider
-        return RuleQuery(self._engine.state, provider)
+        return RuleQuery(self._query_state(), provider)
+
+    def _rule_query(self) -> RuleQuery:
+        return self.queries
 
     def can_target(
         self,
@@ -222,12 +223,13 @@ class RuleContext:
     ) -> bool:
         """Pure target-permission query for ``source`` using logical ``name``."""
 
+        self._query_guard()
         from .targetquery import TargetPurpose, build_target_query
 
         selected_purpose = TargetPurpose.CARD_USE if purpose is None else purpose
         try:
             query = build_target_query(
-                self._engine.state,
+                self._query_state(),
                 source=source,
                 target=target,
                 name=name,
@@ -268,7 +270,8 @@ class RuleContext:
 
         from .cardplay import CardOperation
 
-        state = self._engine.state
+        self._query_guard()
+        state = self._query_state()
         member = state.players.get(player)
         if member is None or not member.alive:
             return False
@@ -281,15 +284,8 @@ class RuleContext:
             return False
         if limit <= 0:
             return True
-        used = self._card_uses_ledger().uses_in_phase(
-            player=player,
-            turn_number=state.turn_number,
-            phase="play",
-            names=(name,),
-            operation=CardOperation.USE,
-            phase_instance=self.phase_instance,
-        )
-        return len(used) >= limit
+        used = self.used_in_phase(player, (name,), phase="play")
+        return used >= limit
 
     def used_in_phase(
         self,
@@ -301,20 +297,123 @@ class RuleContext:
         """Count formal card uses by ``player`` in this turn's concrete phase."""
 
         from .cardplay import CardOperation
+        from .session import get_session
 
+        self._query_guard()
+        runtime = self._query_runtime()
+        if runtime is None:
+            msg = "card-use history query requires a runtime-backed skill binding"
+            raise RuleViolation(msg)
         card_names = _normalize_card_names(names)
         if not isinstance(phase, str) or not phase.strip():
             msg = "used_in_phase needs a non-empty phase"
             raise RuleViolation(msg)
-        uses = self._card_uses_ledger().uses_in_phase(
+        try:
+            ledger = get_session(runtime).card_uses
+        except (RuntimeError, ValueError) as error:
+            raise RuleViolation(str(error)) from error
+        uses = ledger.uses_in_phase(
             player=player,
-            turn_number=self._engine.state.turn_number,
+            turn_number=self._query_state().turn_number,
             phase=phase,
             names=card_names,
             operation=CardOperation.USE,
             phase_instance=self.phase_instance,
         )
         return len(uses)
+
+    def hand(self, player: PlayerId) -> tuple[CardId, ...]:
+        self._query_guard()
+        return self._query_state().hand(player)
+
+    def equipment(self, player: PlayerId) -> tuple[CardId, ...]:
+        """Return this player's equipped cards as a trusted rule-author read."""
+
+        from sgs.engine.state import ZoneKind, ZoneRef
+
+        self._query_guard()
+        return self._query_state().cards_in(ZoneRef(ZoneKind.EQUIPMENT, player))
+
+    def judge_zone(self, player: PlayerId) -> tuple[CardId, ...]:
+        """Return cards in this player's judgment area as a trusted read."""
+
+        from sgs.engine.state import ZoneKind, ZoneRef
+
+        self._query_guard()
+        return self._query_state().cards_in(ZoneRef(ZoneKind.JUDGE, player))
+
+    def card(self, card: CardId) -> Card:
+        """Return the immutable physical card face for an id held by the caller."""
+
+        self._query_guard()
+        return cast("Card", self._query_state().cards[card])
+
+    def describe_card(self, card: CardId) -> str:
+        return describe(self.card(card))
+
+    def counter(self, player: PlayerId, instance: int, name: str) -> int:
+        self._query_guard()
+        return int(self._query_state().counters.get((player, instance, name), 0))
+
+
+class RuleContext(_DomainQueryView):
+    """Domain operations bound to one running game, not a second game state."""
+
+    __slots__ = ("_engine",)
+
+    def __init__(self, runtime: GameRuntime) -> None:
+        self._engine = runtime
+
+    @classmethod
+    def wrap(cls, runtime: GameRuntime | RuleContext) -> RuleContext:
+        """Return the existing context or bind one to an engine runtime."""
+
+        if isinstance(runtime, RuleContext):
+            return runtime
+        from .context_profiles import wrap_runtime_context
+
+        return wrap_runtime_context(runtime)
+
+    # -- internal action/attribution hooks ------------------------------
+
+    def _ensure_open(self) -> None:
+        """Base contexts remain usable; SkillContext narrows this lifetime."""
+
+    def _query_guard(self) -> None:
+        """Read-only base queries do not need an invocation lifetime."""
+
+    def _query_state(self) -> Any:
+        return self._engine.state
+
+    def _query_runtime(self) -> Any | None:
+        return self._engine
+
+    def _bound_source_skill(self) -> SkillId | None:
+        return None
+
+    # -- read-only queries ----------------------------------------------
+
+    @property
+    def card_uses(self) -> CardUseLedger:
+        """Return this runtime's domain card-use and pending-effect ledger."""
+
+        return self._card_uses_ledger()
+
+    def _card_uses_ledger(self) -> CardUseLedger:
+        from .carduse import card_use_ledger
+
+        return card_use_ledger(self._engine)
+
+    @property
+    def resolutions(self) -> ResolutionLedger:
+        """Return this runtime's active settlement-frame stack and history."""
+
+        return self._resolution_ledger()
+
+    def _resolution_ledger(self) -> ResolutionLedger:
+        from .resolution import resolution_ledger
+
+        return resolution_ledger(self._engine)
 
     @property
     def rule_effects(self) -> RuleEffectLedger:
@@ -465,34 +564,6 @@ class RuleContext:
             msg = f"unknown capability category {category!r}"
             raise RuleViolation(msg)
         return self.rule_effects.disables_capabilities(player, category)
-
-    def hand(self, player: PlayerId) -> tuple[CardId, ...]:
-        return self._engine.state.hand(player)
-
-    def equipment(self, player: PlayerId) -> tuple[CardId, ...]:
-        """Return this player's equipped cards as a trusted rule-author read."""
-
-        from sgs.engine.state import ZoneKind, ZoneRef
-
-        return self._engine.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player))
-
-    def judge_zone(self, player: PlayerId) -> tuple[CardId, ...]:
-        """Return cards in this player's judgment area as a trusted read."""
-
-        from sgs.engine.state import ZoneKind, ZoneRef
-
-        return self._engine.state.cards_in(ZoneRef(ZoneKind.JUDGE, player))
-
-    def card(self, card: CardId) -> Card:
-        """Return the immutable physical card face for an id held by the caller."""
-
-        return self._engine.state.cards[card]
-
-    def describe_card(self, card: CardId) -> str:
-        return describe(self.card(card))
-
-    def counter(self, player: PlayerId, instance: int, name: str) -> int:
-        return self._engine.counter(player, instance, name)
 
     def set_counter(
         self, player: PlayerId, instance: int, name: str, value: int

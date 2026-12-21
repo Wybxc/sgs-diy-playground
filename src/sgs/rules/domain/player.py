@@ -111,15 +111,11 @@ class BoundPlayer:
         if not isinstance(damage, DamageFact):
             msg = "damage_channel_cards needs a Damage fact"
             raise RuleViolation(msg)
-        runtime = getattr(context, "_engine", None)
-        if runtime is None:
-            runtime = getattr(context, "_runtime", None)
+        runtime = context._query_runtime()
         if runtime is None:
             msg = "damage-channel lookup requires a runtime-backed skill binding"
             raise RuleViolation(msg)
-        state = getattr(context, "_state", None)
-        if state is None:
-            state = runtime.state
+        state = context._query_state()
         try:
             from .session import get_session
 
@@ -197,17 +193,13 @@ class BoundPlayer:
         if not isinstance(phase, str) or not phase.strip():
             msg = "used_or_played_in_phase needs a non-empty phase"
             raise RuleViolation(msg)
-        runtime = getattr(context, "_engine", None)
-        if runtime is None:
-            runtime = getattr(context, "_runtime", None)
+        runtime = context._query_runtime()
         if runtime is None:
             msg = "card-use history query requires a runtime-backed skill binding"
             raise RuleViolation(msg)
         from .session import get_session
 
-        state = getattr(context, "_state", None)
-        if state is None:
-            state = runtime.state
+        state = context._query_state()
         ledger = get_session(runtime).card_uses
         return bool(
             ledger.uses_in_phase(
@@ -401,9 +393,7 @@ class BoundPlayer:
 
         context = self._context
         context._ensure_open()
-        runtime = getattr(context, "_engine", None)
-        if runtime is None:
-            runtime = getattr(context, "_runtime", None)
+        runtime = context._query_runtime()
         if runtime is None:
             msg = "target-transfer candidates require a runtime-backed binding"
             raise RuleViolation(msg)
