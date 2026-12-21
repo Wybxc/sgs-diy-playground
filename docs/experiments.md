@@ -66,7 +66,7 @@ uv run python -m sgs.simulation.development_cli compare \
 
 ## 配对实验与科学性
 
-选择明确的处理因素，例如是否启用某项技能、是否采用专属策略、其他座位是否获得某项认知。保持可控制的其余分配和版本一致。
+选择明确的处理因素，例如是否启用某项技能、是否采用专属策略、其他座位是否获得某项认知，或仅将焦点席位的武将定义替换为参考角色。保持可控制的其余分配和版本一致；角色替换实验通过 `PolicyVariant.content` 在各臂固定不同内容包，并在报告中逐臂保存内容版本与每席实际稳定武将 ID。
 
 `PolicyExperimentSpec(blocks=..., research_question=...)`、`PolicyVariant.block_policy_factory` 与 `balanced_identity_blocks(...)` 支持预声明合法身份/座次/阵容块，并在块内改变指定因素。主分析以每块一个预声明焦点座位胜负为单位，报告完整配对差、块级 bootstrap 区间、正常终局概率、平局/截断/失败数以及所有计划块的最坏/最好界。同 seed 不保证改变行动后的随机事件路径一致。
 
@@ -82,6 +82,7 @@ uv run python -m sgs.simulation.development_cli compare \
 uv run python experiments/run_cao_cao_experiment.py
 uv run python -m experiments.run_strategy_comparison
 uv run python -m experiments.run_mixed_cognition_experiment
+uv run python -m experiments.run_candidate_substitution_experiment
 ```
 
 对应的可复核报告：
@@ -89,5 +90,6 @@ uv run python -m experiments.run_mixed_cognition_experiment
 - [曹操开发消融](../experiments/results/cao_cao_comparison/summary.md)
 - [策略对照](../experiments/results/strategy_comparison/summary.md)及[预算敏感性探针](../experiments/results/strategy_comparison/budget_probe.md)
 - [混合阵容认知补全配对](../experiments/results/mixed_cognition_experiment/summary.md)
+- [单席候选角色替换配对](../experiments/results/candidate_substitution_experiment/summary.md)
 
-当前实验样例是工具验证，并非正式平衡性结论，所有报告均已按当前 `complete.1`（曹操认知 `@3`、董卓认知 `@2`）及对应 observation/实现 provenance 重跑。`cao_cao_comparison` 的 8 个固定种子 `structured` 开发游戏里，完整曹操 8/8 正常终局并实际发生 101 次【谋刺】手牌装备转化，无技能消融对照 3 局正常终局、5 局因阶段预算截断；截断不作输赢。`strategy_comparison` 为 11 变体 × 8 种子共 88/88 正常终局；`mixed_strategy_comparison` 为 5 变体 × 8 种子共 40/40 正常终局；`mixed_cognition_experiment` 为 64 个合法块、两臂 128/128 正常终局，块级配对差 −0.016、95% 区间跨零，没有稳定提升证据。上述只验证策略、消融、配对分析与重放工作流。实际进展及剩余验收查看 [ROADMAP](../rulesets/standard-military/ROADMAP.md)。
+当前实验样例是工具验证，并非正式平衡性结论，所有报告均已按当前 `complete.1`（曹操认知 `@3`、董卓认知 `@2`）及对应 observation/实现 provenance 重跑。`cao_cao_comparison` 的 8 个固定种子 `structured` 开发游戏里，完整曹操 8/8 正常终局并实际发生 101 次【谋刺】手牌装备转化，无技能消融对照 3 局正常终局、5 局因阶段预算截断；截断不作输赢。`strategy_comparison` 为 11 变体 × 8 种子共 88/88 正常终局；`mixed_strategy_comparison` 为 5 变体 × 8 种子共 40/40 正常终局；`mixed_cognition_experiment` 为 64 个合法块、两臂 128/128 正常终局，块级配对差 −0.016、95% 区间跨零；`candidate_substitution_experiment` 在 64 个合法块中仅把焦点席位由标准参考曹操替换为原创曹操，两臂 128/128 正常终局，焦点胜 31 对 34、配对差 +0.047、95% 区间 −0.062 至 +0.141，同样没有稳定差异证据。上述只验证策略、内容替换、消融、配对分析与重放工作流。实际进展及剩余验收查看 [ROADMAP](../rulesets/standard-military/ROADMAP.md)。
