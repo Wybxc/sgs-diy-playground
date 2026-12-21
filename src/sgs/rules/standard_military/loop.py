@@ -6,13 +6,13 @@ each returned phase through ``set_phase_context``, dispatches public
 ``phase.start`` / ``phase.end`` events, resolves the production phases with
 ``TurnPhaseRules`` (including delayed-trick judgments and scheduled phase
 skips), and repeatedly offers the current player's legal play-action space
-until ``EndPlay`` or terminal state. A turn has one final public ``turn.end``
-boundary after its last live phase or after a nonterminal departed current
-player's unfinished phase returns: historical rules jump to the turn-end
-windows rather than silently starting the next character's turn. The separate
-turn-end-before sub-windows are not modeled yet. It is an executable
-integration driver for the production slice (not an admission claim and not a
-complete official turn/timing contract). When the table carries a validated
+until ``EndPlay`` or terminal state. Identity-mode turns also expose the
+numbered ``turn.after_start`` and ``turn.before_end`` slots and the draw-phase
+start-2/body subwindows when an active grant declares them; a turn has one
+final public ``turn.end`` boundary after its last live phase or after a
+nonterminal departed current player's unfinished event returns. It is an
+executable integration driver for the production slice (not an admission claim
+and not a complete official turn/timing contract). When the table carries a validated
 complete identity roster, a recorded terminal identity victory stops the loop
 immediately with ``identity_victory`` (including during a play action or phase
 resolution); full card action coverage is not implied.
@@ -20,6 +20,7 @@ resolution); full card action coverage is not implied.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Literal
 
@@ -28,6 +29,14 @@ from sgs.contracts.ids import PlayerId
 from sgs.engine.runtime import GameRuntime
 from sgs.rules.domain import RuleEffectEvent, RuleViolation
 from sgs.rules.domain.context_profiles import wrap_runtime_context
+from sgs.rules.domain.patterns import (
+    DRAW_PHASE_BODY_EVENT,
+    DRAW_PHASE_START_SECOND_EVENT,
+    TURN_AFTER_START_EVENT,
+    TURN_AFTER_START_SLOTS,
+    TURN_BEFORE_END_EVENT,
+    TURN_BEFORE_END_SLOTS,
+)
 from sgs.rules.identity import Victory
 from sgs.rules.outcome import GameDraw
 
@@ -64,6 +73,31 @@ PLAY_ACTION_REASON = "standard_military.play_action"
 
 def _is_positive_int(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def _has_observable_trigger(runtime: GameRuntime, timing: str) -> bool:
+    checker = getattr(runtime.triggers, "has_granted_trigger", None)
+    return callable(checker) and bool(checker(timing, runtime.state))
+
+
+async def _dispatch_observed_window(
+    runtime: GameRuntime,
+    timing: str,
+    *,
+    actor: PlayerId,
+    targets: tuple[PlayerId, ...],
+    summary: str,
+    payload: Mapping[str, object],
+) -> None:
+    if not _has_observable_trigger(runtime, timing):
+        return
+    await runtime.dispatch(
+        timing,
+        actor=actor,
+        targets=targets,
+        summary=summary,
+        payload=dict(payload),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,18 +169,36 @@ async def run_game(
             return
         ended_turns.add(turn_id)
         player_name = state.players[player].name if player in state.players else str(player)
+        boundary_payload: dict[str, object] = {
+            "player": int(player),
+            "turn": turn_id,
+            "round": round_number,
+            "phase": phase,
+            "ended_early": early,
+        }
+        for slot in TURN_BEFORE_END_SLOTS:
+            if slot == TURN_BEFORE_END_SLOTS[-1]:
+                await wrap_runtime_context(runtime).signal_rule_event(
+                    RuleEffectEvent(TURN_BEFORE_END_EVENT, subject=player)
+                )
+                if identity_victory(runtime) is not None:
+                    return
+            if _has_observable_trigger(runtime, TURN_BEFORE_END_EVENT):
+                await runtime.dispatch(
+                    TURN_BEFORE_END_EVENT,
+                    actor=player,
+                    targets=(player,),
+                    summary=f"{player_name} reaches turn-end-before {slot}",
+                    payload={**boundary_payload, "slot": slot},
+                )
+                if identity_victory(runtime) is not None:
+                    return
         await runtime.dispatch(
             TURN_END_EVENT,
             actor=player,
             targets=(player,),
             summary=f"{player_name} finishes turn {turn_id}",
-            payload={
-                "player": int(player),
-                "turn": turn_id,
-                "round": round_number,
-                "phase": phase,
-                "ended_early": early,
-            },
+            payload=boundary_payload,
         )
         await wrap_runtime_context(runtime).signal_rule_event(
             RuleEffectEvent(TURN_END_EVENT, subject=player)
@@ -251,7 +303,8 @@ async def run_game(
             # Queued phases of a departed character are not played and must not
             # consume the development loop's phase budget.
             continue
-        if job.turn_id != last_turn:
+        new_turn = job.turn_id != last_turn
+        if new_turn:
             last_turn = job.turn_id
             turns_started += 1
             progress.turns_started = turns_started
@@ -264,6 +317,45 @@ async def run_game(
             "phase_id": job.phase_id,
             "round": job.round_number,
         }
+        if new_turn:
+            turn_aborted = False
+            for slot in TURN_AFTER_START_SLOTS:
+                if not _has_observable_trigger(runtime, TURN_AFTER_START_EVENT):
+                    break
+                await runtime.dispatch(
+                    TURN_AFTER_START_EVENT,
+                    actor=job.player,
+                    targets=(job.player,),
+                    summary=f"{state.players[job.player].name} reaches turn-start-after {slot}",
+                    payload={
+                        "player": int(job.player),
+                        "turn": job.turn_id,
+                        "round": job.round_number,
+                        "slot": slot,
+                    },
+                )
+                victory = identity_victory(runtime)
+                if victory is not None:
+                    return GameLoopResult(
+                        "identity_victory",
+                        phases_played,
+                        turns_started,
+                        actions_taken,
+                        alive_players(),
+                        victory,
+                    )
+                if not (state.players[job.player].alive and state.players[job.player].health > 0):
+                    await finish_turn(
+                        turn_id=job.turn_id,
+                        player=job.player,
+                        round_number=job.round_number,
+                        phase=job.phase,
+                        early=True,
+                    )
+                    turn_aborted = True
+                    break
+            if turn_aborted:
+                continue
         scheduler.begin_before_start(job)
         try:
             await runtime.dispatch(
@@ -361,6 +453,61 @@ async def run_game(
                     early=True,
                 )
                 continue
+            if job.phase == DRAW_PHASE:
+                await _dispatch_observed_window(
+                    runtime,
+                    DRAW_PHASE_START_SECOND_EVENT,
+                    actor=job.player,
+                    targets=(job.player,),
+                    summary=f"{state.players[job.player].name} enters draw-phase start 2",
+                    payload=payload,
+                )
+                victory = identity_victory(runtime)
+                if victory is not None:
+                    return GameLoopResult(
+                        "identity_victory",
+                        phases_played,
+                        turns_started,
+                        actions_taken,
+                        alive_players(),
+                        victory,
+                    )
+                if not (state.players[job.player].alive and state.players[job.player].health > 0):
+                    await finish_turn(
+                        turn_id=job.turn_id,
+                        player=job.player,
+                        round_number=job.round_number,
+                        phase=job.phase,
+                        early=True,
+                    )
+                    continue
+                await _dispatch_observed_window(
+                    runtime,
+                    DRAW_PHASE_BODY_EVENT,
+                    actor=job.player,
+                    targets=(job.player,),
+                    summary=f"{state.players[job.player].name} enters draw-phase body",
+                    payload=payload,
+                )
+                victory = identity_victory(runtime)
+                if victory is not None:
+                    return GameLoopResult(
+                        "identity_victory",
+                        phases_played,
+                        turns_started,
+                        actions_taken,
+                        alive_players(),
+                        victory,
+                    )
+                if not (state.players[job.player].alive and state.players[job.player].health > 0):
+                    await finish_turn(
+                        turn_id=job.turn_id,
+                        player=job.player,
+                        round_number=job.round_number,
+                        phase=job.phase,
+                        early=True,
+                    )
+                    continue
             if job.phase == PREPARE_PHASE:
                 await rules.resolve_prepare_phase(job.player)
             elif job.phase == JUDGE_PHASE:

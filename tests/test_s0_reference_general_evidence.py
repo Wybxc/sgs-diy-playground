@@ -39,6 +39,7 @@ from sgs.engine.runtime import GameRuntime
 from sgs.engine.scheduler import TurnScheduler
 from sgs.engine.state import GameState, PlayerState, SkillGrant, ZoneKind, ZoneRef
 from sgs.rules.domain import (
+    DRAW_PHASE_BODY_EVENT,
     CardOperation,
     CardRequest,
     DamageNature,
@@ -2070,11 +2071,12 @@ def _start_phase_event(
     phase: str,
     *,
     turn: int = 1,
+    timing: str = PHASE_START_EVENT,
 ) -> None:
     drive(
         runtime,
         runtime.dispatch(
-            PHASE_START_EVENT,
+            timing,
             actor=player,
             targets=(player,),
             summary="test phase start",
@@ -2204,7 +2206,7 @@ def test_yingzi_full_duty_optional_draw_modifier_matches_source_oracle() -> None
     _grant(accepted_state, P1, YINGZI)
     accepted_rules = TurnPhaseRules(accepted_runtime)
     accepted_runtime.set_phase_context(1, P1, DRAW_PHASE)
-    _start_phase_event(accepted_runtime, P1, DRAW_PHASE)
+    _start_phase_event(accepted_runtime, P1, DRAW_PHASE, timing=DRAW_PHASE_BODY_EVENT)
     count_before = accepted_rules.context.queries.draw_count(P1)
     top_cards = accepted_state.cards_in(ZoneRef(ZoneKind.DECK))[:3]
     accepted = drive(accepted_runtime, accepted_rules.resolve_draw_phase(P1))
@@ -2230,7 +2232,7 @@ def test_yingzi_full_duty_optional_draw_modifier_matches_source_oracle() -> None
     _grant(decline_state, P1, YINGZI)
     decline_rules = TurnPhaseRules(decline_runtime)
     decline_runtime.set_phase_context(1, P1, DRAW_PHASE)
-    _start_phase_event(decline_runtime, P1, DRAW_PHASE)
+    _start_phase_event(decline_runtime, P1, DRAW_PHASE, timing=DRAW_PHASE_BODY_EVENT)
     count_before = decline_rules.context.queries.draw_count(P1)
     top_cards = decline_state.cards_in(ZoneRef(ZoneKind.DECK))[:2]
     declined = drive(decline_runtime, decline_rules.resolve_draw_phase(P1))
@@ -2253,7 +2255,7 @@ def test_yingzi_full_duty_optional_draw_modifier_matches_source_oracle() -> None
     zero_state.players[P1].skills.append(SkillGrant(2, YINGZI_ZERO_DRAW_SKILL))
     zero_rules = TurnPhaseRules(zero_runtime)
     zero_runtime.set_phase_context(1, P1, DRAW_PHASE)
-    _start_phase_event(zero_runtime, P1, DRAW_PHASE)
+    _start_phase_event(zero_runtime, P1, DRAW_PHASE, timing=DRAW_PHASE_BODY_EVENT)
     count_before = zero_rules.context.queries.draw_count(P1)
     zero = drive(zero_runtime, zero_rules.resolve_draw_phase(P1))
     _end_phase_rule_event(zero_runtime, P1)
@@ -2278,7 +2280,7 @@ def test_yingzi_only_offers_in_owner_draw_phase_and_repeats_in_a_later_draw_phas
     state = runtime.state
     rules = TurnPhaseRules(runtime)
     runtime.set_phase_context(1, P1, "play")
-    _start_phase_event(runtime, P1, "play")
+    _start_phase_event(runtime, P1, "play", timing=DRAW_PHASE_BODY_EVENT)
     assert not [
         record
         for record in recorder.records
@@ -2288,7 +2290,7 @@ def test_yingzi_only_offers_in_owner_draw_phase_and_repeats_in_a_later_draw_phas
 
     _grant(state, P1, YINGZI)
     runtime.set_phase_context(1, P2, DRAW_PHASE)
-    _start_phase_event(runtime, P2, DRAW_PHASE)
+    _start_phase_event(runtime, P2, DRAW_PHASE, timing=DRAW_PHASE_BODY_EVENT)
     assert not [
         record
         for record in recorder.records
@@ -2298,13 +2300,13 @@ def test_yingzi_only_offers_in_owner_draw_phase_and_repeats_in_a_later_draw_phas
     assert rules.context.queries.draw_count(P2) == 2
 
     runtime.set_phase_context(2, P1, DRAW_PHASE)
-    _start_phase_event(runtime, P1, DRAW_PHASE, turn=2)
+    _start_phase_event(runtime, P1, DRAW_PHASE, turn=2, timing=DRAW_PHASE_BODY_EVENT)
     first = drive(runtime, rules.resolve_draw_phase(P1))
     _end_phase_rule_event(runtime, P1)
     assert first.count == 3 and rules.context.queries.draw_count(P1) == 2
 
     runtime.set_phase_context(3, P1, DRAW_PHASE)
-    _start_phase_event(runtime, P1, DRAW_PHASE, turn=3)
+    _start_phase_event(runtime, P1, DRAW_PHASE, turn=3, timing=DRAW_PHASE_BODY_EVENT)
     assert rules.context.queries.draw_count(P1) == 3
     second = drive(runtime, rules.resolve_draw_phase(P1))
     _end_phase_rule_event(runtime, P1)

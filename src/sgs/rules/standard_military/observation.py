@@ -29,8 +29,12 @@ _PUBLIC_EVENT_TIMINGS = frozenset(
     {
         "phase.before_start",
         "phase.start",
+        "phase.draw_start.secondary",
+        "phase.draw_body",
         "phase.end",
         "phase.skipped",
+        "turn.after_start",
+        "turn.before_end",
         "turn.end",
         "card_committed",
         "card_used",

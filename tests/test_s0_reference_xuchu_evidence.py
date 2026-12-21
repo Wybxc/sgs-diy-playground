@@ -20,10 +20,9 @@ from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import DecisionRecord, InvocationRecord, RuleEffectRecord
-from sgs.rules.domain import RuleEffectEvent
+from sgs.rules.domain import DRAW_PHASE_BODY_EVENT, TURN_BEFORE_END_EVENT, RuleEffectEvent
 from sgs.rules.domain.context_profiles import wrap_runtime_context
 from sgs.rules.standard_military.basic import BasicCardRules
-from sgs.rules.standard_military.loop import TURN_END_EVENT
 from sgs.rules.standard_military.phases import DRAW_PHASE, TurnPhaseRules
 from sgs.rules.standard_military.tricks import TrickCardRules
 from tests.helpers import ScriptedPolicy, drive, enter_play
@@ -247,7 +246,7 @@ def _run_scenario(scenario: str) -> LuoyiObservation:
     _grant(state, P1, LUOYI)
     rules = TurnPhaseRules(runtime)
     runtime.set_phase_context(1, P1, DRAW_PHASE)
-    _start_phase_event(runtime, P1, DRAW_PHASE)
+    _start_phase_event(runtime, P1, DRAW_PHASE, timing=DRAW_PHASE_BODY_EVENT)
     count_before = rules.context.queries.draw_count(P1)
     draw_outcome = drive(runtime, rules.resolve_draw_phase(P1))
     _end_phase_rule_event(runtime, P1)
@@ -279,7 +278,7 @@ def _run_scenario(scenario: str) -> LuoyiObservation:
         drive(
             runtime,
             wrap_runtime_context(runtime).signal_rule_event(
-                RuleEffectEvent(TURN_END_EVENT, subject=P1)
+                RuleEffectEvent(TURN_BEFORE_END_EVENT, subject=P1)
             ),
         )
         enter_play(runtime, 1, 2)
@@ -365,5 +364,5 @@ def test_xuchu_definition_matches_selected_standard_baseline() -> None:
     assert len(compiled.skills) == 1
     skill = compiled.skills[0]
     assert (skill.display_name, skill.tags) == ("裸衣", frozenset())
-    assert len(skill.triggers) == 1 and skill.triggers[0].timing == "phase.start"
+    assert len(skill.triggers) == 1 and skill.triggers[0].timing == DRAW_PHASE_BODY_EVENT
     assert not skill.modifiers and not skill.active and not skill.view_as

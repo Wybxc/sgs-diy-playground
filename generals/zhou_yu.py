@@ -6,8 +6,8 @@ from typing import Any
 
 from sgs.contracts.ids import SkillId
 from sgs.rules.domain import (
+    DRAW_PHASE_BODY,
     PHASE_END,
-    PHASE_START,
     BoundPlayer,
     Exactly,
     RuleEffectUntil,
@@ -40,7 +40,7 @@ class ZhouYu(General):
     yingzi_skill = Skill("英姿", id=YINGZI)
     fanjian_skill = Skill("反间", id=FANJIAN)
 
-    @yingzi_skill.trigger(PHASE_START.where(_is_owner_draw_phase))
+    @yingzi_skill.trigger(DRAW_PHASE_BODY.where(_is_owner_draw_phase))
     async def yingzi(self: BoundPlayer, event: Any) -> None:
         del event
         if not self.alive:

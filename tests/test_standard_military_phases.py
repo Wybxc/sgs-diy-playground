@@ -11,7 +11,7 @@ from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import InvocationRecord, RuleEffectRecord
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import SkillGrant, ZoneKind, ZoneRef
-from sgs.rules.domain import RuleEffectEvent
+from sgs.rules.domain import DRAW_PHASE_BODY_EVENT, RuleEffectEvent
 from sgs.rules.domain.context_profiles import wrap_runtime_context
 from sgs.rules.sdk import (
     ContentRegistry,
@@ -22,7 +22,7 @@ from sgs.rules.sdk import (
     RuleBook,
     Skill,
 )
-from sgs.rules.standard_military.loop import PHASE_END_EVENT, PHASE_START_EVENT
+from sgs.rules.standard_military.loop import PHASE_END_EVENT
 from sgs.rules.standard_military.phases import (
     DISCARD_PHASE,
     DRAW_PHASE,
@@ -96,14 +96,14 @@ def _pick_last(
     return pick(choice.options[-1].handle)
 
 
-def _dispatch_phase_start(runtime: GameRuntime, player: PlayerId, phase: str) -> None:
+def _dispatch_draw_phase_body(runtime: GameRuntime, player: PlayerId, phase: str) -> None:
     drive(
         runtime,
         runtime.dispatch(
-            PHASE_START_EVENT,
+            DRAW_PHASE_BODY_EVENT,
             actor=player,
             targets=(player,),
-            summary="test phase start",
+            summary="test phase body",
             payload={"player": int(player), "phase": phase, "turn": 1},
         ),
     )
@@ -124,7 +124,7 @@ def test_draw_phase_draws_base_two_and_optional_zhou_yu_modifier_draws_three() -
     runtime.state.players[P1].skills.append(SkillGrant(1, YINGZI))
     rules = TurnPhaseRules(runtime)
     runtime.set_phase_context(1, P1, DRAW_PHASE)
-    _dispatch_phase_start(runtime, P1, DRAW_PHASE)
+    _dispatch_draw_phase_body(runtime, P1, DRAW_PHASE)
     assert rules.context.queries.draw_count(P1) == 3
 
     boosted = drive(runtime, rules.resolve_draw_phase(P1))
@@ -148,7 +148,7 @@ def test_draw_phase_draws_base_two_and_optional_zhou_yu_modifier_draws_three() -
     declined.state.players[P1].skills.append(SkillGrant(1, YINGZI))
     declined_rules = TurnPhaseRules(declined)
     declined.set_phase_context(1, P1, DRAW_PHASE)
-    _dispatch_phase_start(declined, P1, DRAW_PHASE)
+    _dispatch_draw_phase_body(declined, P1, DRAW_PHASE)
 
     unboosted = drive(declined, declined_rules.resolve_draw_phase(P1))
 
@@ -172,7 +172,7 @@ def test_zhou_yu_optional_add_still_obeys_rated_draw_count_zero_override() -> No
     state.players[P1].skills.extend((SkillGrant(1, YINGZI), SkillGrant(2, ZERO_DRAW_SKILL)))
     rules = TurnPhaseRules(runtime)
     runtime.set_phase_context(1, P1, DRAW_PHASE)
-    _dispatch_phase_start(runtime, P1, DRAW_PHASE)
+    _dispatch_draw_phase_body(runtime, P1, DRAW_PHASE)
 
     assert rules.context.queries.draw_count(P1) == 0
     outcome = drive(runtime, rules.resolve_draw_phase(P1))

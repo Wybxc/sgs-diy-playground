@@ -209,6 +209,21 @@ DAMAGE_AFTER: EventPattern[Damage] = EventPattern(DamageTiming.AFTER.value, _dec
 PHASE_BEFORE_START: EventPattern[GameEvent] = EventPattern("phase.before_start", _decode_event)
 PHASE_START: EventPattern[GameEvent] = EventPattern("phase.start", _decode_event)
 PHASE_END: EventPattern[GameEvent] = EventPattern("phase.end", _decode_event)
+# Draw-phase sub-timings: 摸牌阶段开始时❷ and the 摸牌阶段 body before drawing.
+DRAW_PHASE_START_SECOND_EVENT = "phase.draw_start.secondary"
+DRAW_PHASE_START_SECOND: EventPattern[GameEvent] = EventPattern(
+    DRAW_PHASE_START_SECOND_EVENT, _decode_event
+)
+DRAW_PHASE_BODY_EVENT = "phase.draw_body"
+DRAW_PHASE_BODY: EventPattern[GameEvent] = EventPattern(DRAW_PHASE_BODY_EVENT, _decode_event)
+# Identity-mode turn boundary sub-windows. The payload carries ``slot`` 1..9
+# for ``turn.after_start`` and 1..7 for ``turn.before_end``.
+TURN_AFTER_START_EVENT = "turn.after_start"
+TURN_AFTER_START: EventPattern[GameEvent] = EventPattern(TURN_AFTER_START_EVENT, _decode_event)
+TURN_AFTER_START_SLOTS = tuple(range(1, 10))
+TURN_BEFORE_END_EVENT = "turn.before_end"
+TURN_BEFORE_END: EventPattern[GameEvent] = EventPattern(TURN_BEFORE_END_EVENT, _decode_event)
+TURN_BEFORE_END_SLOTS = tuple(range(1, 8))
 # The final public boundary after a character's turn has finished (including a
 # nonterminal departed current character's turn-end window).
 TURN_END: EventPattern[GameEvent] = EventPattern("turn.end", _decode_event)
@@ -261,6 +276,10 @@ __all__ = [
     "DEATH_AFTER",
     "DEATH_BEFORE_LEAVE",
     "DEATH_TIME",
+    "DRAW_PHASE_BODY",
+    "DRAW_PHASE_BODY_EVENT",
+    "DRAW_PHASE_START_SECOND",
+    "DRAW_PHASE_START_SECOND_EVENT",
     "HEALTH_CHANGED",
     "JUDGMENT_BEFORE_RESULT",
     "JUDGMENT_RESULT",
@@ -268,6 +287,12 @@ __all__ = [
     "PHASE_END",
     "PHASE_START",
     "SLASH_TARGET_EFFECT_SETTLED",
+    "TURN_AFTER_START",
+    "TURN_AFTER_START_EVENT",
+    "TURN_AFTER_START_SLOTS",
+    "TURN_BEFORE_END",
+    "TURN_BEFORE_END_EVENT",
+    "TURN_BEFORE_END_SLOTS",
     "TURN_END",
     "EventPattern",
 ]

@@ -4,8 +4,8 @@ The source facts come from bahamut-2018.3-16 sn=124 (the labeled 标准/標
 Zhang Liao entry and shared 突袭 wording), sn=115 (the draw-phase start
 window), sn=110 (至多 X means a positive count no greater than X) and sn=112
 (two-character settlement follows current-turn seat order). Production runs
-use the real compiled general, phase.start, rated draw-count query, generic
-SelectionSpec and hidden-hand ObtainHandCard paths.
+use the real compiled general, DRAW_PHASE_START_SECOND, rated draw-count query,
+generic SelectionSpec and hidden-hand ObtainHandCard paths.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from sgs.contracts.ids import PlayerId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import DecisionRecord, EventRecord, InvocationRecord, RuleEffectRecord
 from sgs.engine.state import ZoneKind, ZoneRef
+from sgs.rules.domain import DRAW_PHASE_START_SECOND_EVENT
 from sgs.rules.sdk import ContentRegistry, ExtensionPackage, SkillTag
 from sgs.rules.standard_military.phases import DRAW_PHASE, TurnPhaseRules
 from tests.helpers import ScriptedPolicy, drive
@@ -256,7 +257,7 @@ def _observe_tuxi(scenario: str) -> TuxiObservation:
     _grant(state, grantee, TU_XI)
     rules = TurnPhaseRules(runtime)
     runtime.set_phase_context(1, owner, DRAW_PHASE)
-    _start_phase_event(runtime, owner, DRAW_PHASE)
+    _start_phase_event(runtime, owner, DRAW_PHASE, timing=DRAW_PHASE_START_SECOND_EVENT)
     count_before = rules.context.queries.draw_count(owner)
     deck_before = state.cards_in(DECK)
     outcome = drive(runtime, rules.resolve_draw_phase(owner))
@@ -337,7 +338,7 @@ def test_tuxi_only_offers_at_owner_draw_phase_start_and_repeats_across_turns() -
     rules = TurnPhaseRules(runtime)
 
     runtime.set_phase_context(1, P1, "play")
-    _start_phase_event(runtime, P1, "play")
+    _start_phase_event(runtime, P1, "play", timing=DRAW_PHASE_START_SECOND_EVENT)
     assert rules.context.queries.draw_count(P1) == 2
     assert not [
         record
@@ -346,7 +347,7 @@ def test_tuxi_only_offers_at_owner_draw_phase_start_and_repeats_across_turns() -
     ]
 
     runtime.set_phase_context(1, P2, DRAW_PHASE)
-    _start_phase_event(runtime, P2, DRAW_PHASE)
+    _start_phase_event(runtime, P2, DRAW_PHASE, timing=DRAW_PHASE_START_SECOND_EVENT)
     assert not [
         record
         for record in recorder.records
@@ -354,7 +355,7 @@ def test_tuxi_only_offers_at_owner_draw_phase_start_and_repeats_across_turns() -
     ]
 
     runtime.set_phase_context(2, P1, DRAW_PHASE)
-    _start_phase_event(runtime, P1, DRAW_PHASE, turn=2)
+    _start_phase_event(runtime, P1, DRAW_PHASE, turn=2, timing=DRAW_PHASE_START_SECOND_EVENT)
     assert rules.context.queries.draw_count(P1) == 0
     first = drive(runtime, rules.resolve_draw_phase(P1))
     _end_phase_rule_event(runtime, P1)
@@ -362,7 +363,7 @@ def test_tuxi_only_offers_at_owner_draw_phase_start_and_repeats_across_turns() -
     assert _names(runtime, state.hand(P1)) == (PEACH, SLASH)
 
     runtime.set_phase_context(3, P1, DRAW_PHASE)
-    _start_phase_event(runtime, P1, DRAW_PHASE, turn=3)
+    _start_phase_event(runtime, P1, DRAW_PHASE, turn=3, timing=DRAW_PHASE_START_SECOND_EVENT)
     assert rules.context.queries.draw_count(P1) == 0
     second = drive(runtime, rules.resolve_draw_phase(P1))
     _end_phase_rule_event(runtime, P1)

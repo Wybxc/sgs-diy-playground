@@ -194,6 +194,45 @@
         "A dead character's death-time trigger causes an unrelated draw: the old owner does not trigger on that nested cards_moved event or on the later death-after event; killing the lord inside that nested event stops the outer leave-before, cleanup, reward and death-after stages."
       ]
     },
+    "interp.turn-phase-timing-catalog": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=115 第四章一.A.6 身份模式「進行遊戲」回合時機表（回合開始後❶–❾、六階段開始前／開始時／結束、摸牌開始時❶❷、回合結束前❶–❼）",
+          "claim": "An identity-mode turn opens turn-after-start slots 1..9 before the prepare-phase before-start window, visits prepare, judge, draw, play, discard and end in order, with before-start, start and end windows per entered phase. The draw phase distinguishes start 1, start 2 and its body before drawing; after the end phase, turn-end-before slots 1..7 precede the turn's final completion."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=113「階段」及「跳過一個階段」條；sn=118 O 回合內死亡注",
+          "claim": "Skipping a phase suppresses its remaining timings and does not execute the skipped phase body; a before-start skip is invoked from that phase's before-start window. If the current turn character departs nonterminally during an open event, that event finishes, its remaining phases produce no timings, the turn still reaches turn-end-before 1 and completes via turn.end before the next living turn begins."
+        }
+      ],
+      "exceptions": [
+        "The identity table's slot-5 face-down flip/turn termination, formation-call and special identity-deck operations are not implemented by this slice and are excluded from the selected standard/標 reference scope; slot-6/7 scope boundaries are represented by shared trigger windows, with this-turn expiry enforced before slot 7.",
+        "The timing table distinguishes unprefixed 裸衣/突袭 from 裸衣（標）/突袭（標）: the older unprefixed entries sit at draw-before-start/draw body and are excluded rather than merged with the selected labeled entries.",
+        "Extra phases created by an immediate skill effect are not inserted scheduler phases and are not used by the selected reference cards/generals; extra turns remain supported."
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=115 A.6（摸牌階段開始時❷、摸牌階段、棄牌階段開始前、結束階段開始時）；sn=124/sn=126（張遼／周瑜／許褚／呂蒙技能條）；sn=113 跳過階段",
+          "result": "corroborates",
+          "detail": "Cross-read the phase timing table with the exact labeled reference entries: 標 张辽 突袭 binds to draw-start 2, 標 周瑜 英姿 and 標 许褚 裸衣 bind to the draw-phase body, 吕蒙 克己 uses discard before-start, and skipped phases contribute no later phase boundaries. The table's unprefixed 裸衣/突袭 entries remain distinct and are not merged."
+        }
+      ],
+      "conformance_checks": [
+        "Production run_game tests observe all nine turn-after-start slots, all seven turn-end-before slots, six-phase draw split ordering, before-start skipping, scheduled judge-phase skipping, early current-player departure from both a phase and turn.after_start slot 1, slot-7 turn-scoped effect revocation, and compiled ZhouYu/XuChu handlers at their real draw-body timing on real interpreter/runtime paths."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A living turn emits turn.after_start 1..9, then prepare/judge/draw/play/discard/end windows in order where draw has start 1, start 2 and draw_body before cards_drawn, then turn.before_end 1..7 and one turn.end.",
+        "A turn-scoped RuleEffect remains active through slot 6 but is revoked after slot 6 and before the slot-7 event; a discard phase skipped in its before-start window emits no phase.start or phase.end.",
+        "If the turn character dies during turn.after_start slot 1, slot 2..9 and all phases are suppressed and turn.before_end 1..7 plus one early turn.end run before the next living turn; the same continuation holds after nonterminal departure during an entered phase."
+      ]
+    },
     "interp.normal-trick-nullification-window": {
       "status": "confirmed",
       "basis": [
@@ -5325,36 +5364,63 @@
       "oracle": "Test-local source truth table checked against production victory for all 256 alive subsets, plus independent production death cases and counterfactual winner mutations."
     },
     "timing:turn-phases": {
+      "interpretation_refs": ["interp.turn-phase-timing-catalog"],
       "baseline": {
-        "status": "partial",
-        "locator": "bahamut-2018.3-16 sn=115 A.6（身份模式回合六阶段与时机表）；sn=118 O（回合内离场后回到原时机并收束回合）",
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=115 A.6（身份模式回合六阶段与回合开始后❶–❾／回合结束前❶–❼）；sn=113 跳過階段；sn=118 O（回合内离场后回到原时机并收束回合）",
         "conditions": [
-          "A normal turn visits prepare, judge, draw, play, discard and end phases in that order.",
-          "A nonterminal death during the turn does not silently allow remaining phases for the departed actor; the open flow continues then the turn reaches its end boundary before the next turn."
+          "A normal turn opens turn-after-start slots 1..9 and then visits prepare, judge, draw, play, discard and end phases in that order. Each entered phase exposes before-start, start and end windows; the draw phase distinguishes start 1 (phase.start), start 2 (phase.draw_start.secondary) and the draw body (phase.draw_body) before its draw operation. Newly granted eligible triggers participate in a still-open timing.",
+          "A before-start skip consumes the phase without phase.start/body/end; a scheduled phase skip emits no phase windows, and remaining queued phases of a departed current character emit no further boundaries or skip work. A nonterminal departure during an open event before turn-end-before 1 first finishes that event, then suppresses any remaining turn-start slots and phases and reaches the same turn-end-before sequence as a normal turn.",
+          "At turn end, living characters receive turn-end-before slots 1..7 and exactly one turn.end boundary; the established turn-scoped effect timing expires at the start of slot 7, before that slot's triggers, and the next living turn's after-start windows begin only after turn.end."
         ],
         "exceptions": [
-          "Phase-skipping and extra-turn cases require their own settled clauses."
+          "Extra phases from immediate skill effects are not inserted into the scheduler flow and are not used by the selected reference set; extra turns remain separate turns with the same catalog.",
+          "The table's slot-5 face-down flip/turn termination, formation-call and mode-specific identity-deck operations are outside the selected standard/標 reference scope. The unprefixed 裸衣/突袭 entries are also excluded; only the labeled 裸衣（標）/突袭（標）/英姿（標） timings are bound."
         ],
         "notes": [
-          "The production loop now dispatches a public phase.before_start window before phase.start for each entered phase and permits one registered SkipCurrentPhase during that window without creating phase start/end boundaries; 克己 exercises this path. Other before-start effects and the full turn-end-before sub-windows are not all represented yet."
+          "Numbered turn.after_start and turn.before_end windows and the draw sub-windows are materialized on demand when an active grant declares the timing, avoiding empty trace noise while preserving same-window recollection and slot predicate filtering. The live trace schema stays compatible; xuchu/yingzi/tuxi bindings are corrected to the source timing and the content package is bumped to v15."
         ]
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
-          "sgs.rules.standard_military.phases:TurnPhaseRules",
           "sgs.rules.standard_military.loop:run_game",
-          "sgs.rules.standard_military.loop:PHASE_BEFORE_START_EVENT",
+          "sgs.rules.standard_military.loop:_dispatch_observed_window",
+          "sgs.rules.standard_military.phases:TurnPhaseRules",
+          "sgs.rules.domain.patterns:TURN_AFTER_START",
+          "sgs.rules.domain.patterns:TURN_BEFORE_END",
+          "sgs.rules.domain.patterns:DRAW_PHASE_START_SECOND",
+          "sgs.rules.domain.patterns:DRAW_PHASE_BODY",
+          "sgs.rules.domain.patterns:PHASE_BEFORE_START",
+          "sgs.rules.domain.patterns:PHASE_START",
+          "sgs.rules.domain.patterns:PHASE_END",
           "sgs.rules.domain.actions:SkipCurrentPhase",
-          "sgs.engine.scheduler:TurnScheduler"
+          "sgs.rules.domain.ruleeffects:RuleEffectLedger.signal",
+          "sgs.engine.scheduler:TurnScheduler",
+          "generals.zhang_liao:ZhangLiao.tuxi",
+          "generals.zhou_yu:ZhouYu.yingzi",
+          "generals.xu_chu:XuChu.luoyi"
         ],
-        "remaining": [
-          "Model and independently verify the full per-phase before-start/start timing catalog, all skipped-phase categories and turn-end-before windows before freezing the full obligation."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_turn_timing_catalog_evidence.py::test_complete_turn_timing_catalog_matches_independent_order_oracle",
+        "tests/test_s0_turn_timing_catalog_evidence.py::test_turn_timing_counterfactual_mutations_fail_same_oracle",
+        "tests/test_s0_turn_timing_catalog_evidence.py::test_before_start_skip_suppresses_phase_timings_but_preserves_turn_boundaries",
+        "tests/test_s0_turn_timing_catalog_evidence.py::test_early_departed_current_player_still_gets_turn_boundary_window_then_living_turn",
+        "tests/test_s0_turn_timing_catalog_evidence.py::test_draw_phase_subtimings_drive_real_reference_skills_at_the_right_slots",
+        "tests/test_s0_turn_timing_catalog_evidence.py::test_full_loop_draw_subtimings_run_compiled_reference_skills",
+        "tests/test_s0_turn_timing_catalog_evidence.py::test_departure_during_turn_start_slot_jumps_to_turn_end_before_once",
+        "tests/test_s0_turn_timing_catalog_evidence.py::test_turn_end_before_slot_seven_expires_this_turn_effect_before_slot_seven_window",
+        "tests/test_s0_turn_phase_evidence.py::test_living_turn_matches_independent_six_phase_and_turn_end_order",
+        "tests/test_s0_turn_phase_evidence.py::test_skipped_final_phase_still_closes_its_turn_once_without_phase_boundaries",
+        "tests/test_s0_turn_phase_evidence.py::test_departed_current_player_closes_turn_after_current_event_before_next_turn",
+        "tests/test_s0_turn_phase_evidence.py::test_guo_jia_yi_ji_observes_a_departed_current_players_turn_end_once",
+        "tests/test_rule_dead_phase_skip.py::test_automatic_loop_suppresses_phase_skipped_for_player_who_died_in_judge_phase",
+        "tests/test_standard_military_phases.py::test_draw_phase_draws_base_two_and_optional_zhou_yu_modifier_draws_three"
+      ],
+      "oracle": "tests/test_s0_turn_timing_catalog_evidence.py derives the expected event sequence, trigger slot calls, draw-body-before-cards_drawn ordering, one turn.end, skipped-window omissions, turn.after_start departure continuation and slot-7 rule-effect revocation from sn=115 A.6, sn=113 and sn=118 O without calling production helpers; full-loop tests exercise compiled ZhouYu/XuChu draw-body skills, and existing turn-phase evidence independently checks six-phase order, turn round trip and early departure"
     },
     "timing:delayed-trick-judgment": {
       "interpretation_refs": [

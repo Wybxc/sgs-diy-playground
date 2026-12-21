@@ -6,9 +6,9 @@ from typing import Any
 
 from sgs.contracts.ids import SkillId
 from sgs.rules.domain import (
+    DRAW_PHASE_BODY,
     PHASE_END,
-    PHASE_START,
-    TURN_END,
+    TURN_BEFORE_END,
     BoundPlayer,
     DamageQuery,
     DamageRuleModifier,
@@ -41,7 +41,7 @@ class XuChu(General):
 
     luoyi_skill = Skill("裸衣", id=LUOYI)
 
-    @luoyi_skill.trigger(PHASE_START.where(_is_owner_draw_phase))
+    @luoyi_skill.trigger(DRAW_PHASE_BODY.where(_is_owner_draw_phase))
     async def luoyi(self: BoundPlayer, event: Any) -> None:
         del event
         if not self.alive:
@@ -74,5 +74,5 @@ class XuChu(General):
                 priority=0,
                 reason="裸衣：本回合因【杀】或【决斗】造成的伤害+1",
             ),
-            until=RuleEffectUntil(TURN_END.timing, subject=self.id),
+            until=RuleEffectUntil(TURN_BEFORE_END.timing, subject=self.id),
         )

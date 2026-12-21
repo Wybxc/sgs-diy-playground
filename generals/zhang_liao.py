@@ -6,8 +6,8 @@ from typing import Any
 
 from sgs.contracts.ids import SkillId
 from sgs.rules.domain import (
+    DRAW_PHASE_START_SECOND,
     PHASE_END,
-    PHASE_START,
     Between,
     BoundPlayer,
     RuleEffectUntil,
@@ -53,7 +53,7 @@ class ZhangLiao(General):
 
     tuxi_skill = Skill("突袭", id=TU_XI)
 
-    @tuxi_skill.trigger(PHASE_START.where(_can_tuxi))
+    @tuxi_skill.trigger(DRAW_PHASE_START_SECOND.where(_can_tuxi))
     async def tuxi(self: BoundPlayer, event: Any) -> None:
         del event
         if not await self.invoke(

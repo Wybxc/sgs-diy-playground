@@ -652,15 +652,17 @@ def test_turn_phase_evidence_is_linked_and_formal_admission_stays_blocked() -> N
         "TP2",
         "TP3",
         "TP4",
+        "TP5",
     }
     assert {item["id"] for item in review["counterfactual_mutations"]} == {
         "TPM1",
         "TPM2",
         "TPM3",
         "TPM4",
+        "TPM5",
     }
     verification = review["evidence_verification"]
-    assert verification["test_module"] == "tests/test_s0_turn_phase_evidence.py"
+    assert verification["test_module"] == "tests/test_s0_turn_timing_catalog_evidence.py"
     assert verification["admission"]["status"] == "blocked"
     assert verification["admission"]["formal_covered"] is False
 
