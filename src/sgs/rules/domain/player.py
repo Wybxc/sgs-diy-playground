@@ -450,6 +450,72 @@ class BoundPlayer:
             source_skill=self.skill,
         ).bind(context)
 
+    def view_deck_top(
+        self,
+        count: int,
+        *,
+        message: str = "观看牌堆顶的牌",
+    ) -> BoundAction[tuple[CardId, ...]]:
+        """Move top cards to processing, privately visible to this invocation."""
+
+        from .actions import ViewDeckTop
+
+        context = self._action_context()
+        return ViewDeckTop(
+            actor=self.id,
+            count=count,
+            reason=message,
+            source_skill=self.skill,
+        ).bind(context)
+
+    def place_viewed_cards(
+        self,
+        *,
+        top: tuple[CardId, ...] = (),
+        bottom: tuple[CardId, ...] = (),
+        message: str = "排列牌堆顶与牌堆底",
+    ) -> BoundAction[None]:
+        """Place this invocation's privately viewed cards at ordered deck ends."""
+
+        from .actions import PlaceViewedCards
+
+        context = self._action_context()
+        return PlaceViewedCards(
+            actor=self.id,
+            top=top,
+            bottom=bottom,
+            reason=message,
+            source_skill=self.skill,
+        ).bind(context)
+
+    def give_viewed_cards(
+        self,
+        assignments: tuple[tuple[CardId, BoundPlayer | PlayerRef], ...],
+        *,
+        message: str = "将牌交给角色",
+    ) -> BoundAction[tuple[CardId, ...]]:
+        """Give this invocation's privately viewed cards to assigned living roles."""
+
+        from .actions import GiveViewedCards
+
+        context = self._action_context()
+        if not isinstance(assignments, tuple):
+            msg = "give_viewed_cards needs a tuple of (card, recipient) assignments"
+            raise RuleViolation(msg)
+        normalized: list[tuple[CardId, PlayerId]] = []
+        for item in assignments:
+            if not isinstance(item, tuple) or len(item) != 2:
+                msg = "each give_viewed_cards assignment must be (card, recipient)"
+                raise RuleViolation(msg)
+            card, recipient = item
+            normalized.append((card, _target_id(recipient)))
+        return GiveViewedCards(
+            actor=self.id,
+            assignments=tuple(normalized),
+            reason=message,
+            source_skill=self.skill,
+        ).bind(context)
+
     def reveal_hand_card(
         self,
         card: CardId,

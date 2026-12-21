@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Any
 
-from generals.guo_jia import TIANDU, GuoJia
+from generals.guo_jia import TIANDU, YIJI, GuoJia
 from sgs.contracts.choice import ChoiceView, Selection, pick
 from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
@@ -295,7 +295,7 @@ def test_tiandu_oracle_rejects_counterfactual_mutations() -> None:
     assert "T_INVARIANTS" in _violations(replace(valid, invariants_clean=False))
 
 
-def test_guo_jia_partial_reference_class_compiles_tiandu_without_claiming_yiji() -> None:
+def test_guo_jia_compiled_bundle_includes_tiandu_alongside_yiji() -> None:
     compiled = GuoJia.compile()
     definition = compiled.definition
     assert (definition.id, definition.name, definition.faction) == (
@@ -304,10 +304,14 @@ def test_guo_jia_partial_reference_class_compiles_tiandu_without_claiming_yiji()
         "魏",
     )
     assert definition.gender == "male" and definition.max_health == 3
-    assert definition.skills == (TIANDU,)
-    assert definition.initial_skills == (TIANDU,)
-    assert len(compiled.skills) == 1
+    assert definition.skills == (TIANDU, YIJI)
+    assert definition.initial_skills == (TIANDU, YIJI)
+    assert len(compiled.skills) == 2
     assert compiled.skills[0].display_name == "天妒"
     assert compiled.skills[0].tags == frozenset()
     assert len(compiled.skills[0].triggers) == 1
     assert compiled.skills[0].triggers[0].timing == "judgment"
+    assert compiled.skills[1].display_name == "遗计"
+    assert compiled.skills[1].tags == frozenset()
+    assert len(compiled.skills[1].triggers) == 1
+    assert compiled.skills[1].triggers[0].timing == "damage.after"

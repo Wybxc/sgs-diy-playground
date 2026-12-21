@@ -68,6 +68,8 @@ def test_builtin_fixture_is_an_immutable_pinned_bundle() -> None:
         SkillId("standard.qicai"),
         SkillId("standard.luoyi"),
         SkillId("standard.tiandu"),
+        SkillId("standard.yiji"),
+        SkillId("standard.guanxing"),
         SkillId("standard.kongcheng"),
         SkillId("standard.guose"),
     }

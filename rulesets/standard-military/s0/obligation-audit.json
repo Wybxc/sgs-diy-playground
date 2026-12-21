@@ -2126,7 +2126,7 @@
         }
       ],
       "exceptions": [
-        "Only the selected standard/標 空城 clause is interpreted. Standard/標 诸葛亮's 观星 and the complete general definition remain a separate blocked obligation.",
+        "Only the selected standard/標 空城 clause is interpreted here. Standard/標 诸葛亮's 观星 and the complete general definition are covered separately.",
         "The condition is the target's own hand being empty; equipment, judgment-area cards, deck contents and hidden hand identities do not change that count, and the prohibition applies only to Slash (all three printed faces) and Duel, not to other cards.",
         "The rule is a pure target-legality contribution owned by the concrete grant: revocation removes it from subsequent queries and commits; an unrelated character with the same empty hand is unaffected."
       ],
@@ -2165,7 +2165,7 @@
         }
       ],
       "exceptions": [
-        "Only standard/標 郭嘉's 天妒 is interpreted and implemented here. The same general's standard/標 遗计, its private top-two processing view/distribution, and the complete general definition remain a separate blocked obligation.",
+        "Only standard/標 郭嘉's 天妒 clause is interpreted here. The same general's 遗计 has its own interpretation, while the general metadata is covered separately.",
         "The skill covers the owner's own judgment only, whether arising directly, from a delayed trick or from a response/equipment judgment such as 八卦阵; another character's judgment does not trigger it. The acquired card is the final determined judgment card, not a card already superseded by a pre-result replacement.",
         "Acquisition is a real card movement attributed to the skill invocation. Declining, lacking/revoked grant, or a non-owner judgment leaves the normal judgment disposal; a card already moved by another result-window effect fails the live processing-zone revalidation rather than being fabricated."
       ],
@@ -2226,6 +2226,84 @@
         "Accepting 裸衣 changes this draw phase's rated count from 2 to 1 and draws exactly one card; declining leaves two. The modifier expires at the draw phase boundary and can be offered again in a later draw phase.",
         "With 裸衣 active, the owner's normal/fire/thunder Slash and Duel damage each become 2 while the owner's 南蛮入侵 damage and an opponent's Slash damage remain 1; after turn end the owner's Slash returns to 1.",
         "Removing the skill grant after activation does not invent a new revocation of the already applied this-turn effect; it expires at its declared turn-end milestone."
+      ]
+    },
+    "interp.guo-jia-yiji": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 魏勢力武將【郭嘉】——早終的先知 體力上限 3（標）遺計",
+          "claim": "In the selected standard/標 Guo Jia entry, 遗计 is optional after the owner takes damage: the owner may put the top two cards of the draw pile face-down into the processing zone (visible to the owner), then choose either to give one of them to another character and the other to a character, or to give both cards to one character."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 J「受到傷害後」註記；sn=117 牌的移動與處理區；sn=112 專題二（牌堆不足）",
+          "claim": "The after-damage note states that a timing worded 'after taking 1 point of damage' can activate X times for a damage event of value X, whereas ordinary 'after taking damage' triggers once. Moving the top cards into processing and then into recipients' hands are real card movements; taking more top cards than deck plus discard can supply ends the game in a draw before that operation moves cards."
+        }
+      ],
+      "exceptions": [
+        "Only the selected standard/標 遗计 clause is interpreted. The 界限突破/3V3 '计' placed beside general cards and later obtained at draw-phase start is a different skill text and is excluded; 天妒, the general metadata and other trigger windows are separate obligations.",
+        "Each of the X opportunities in one X-point damage event is an optional invocation under the shared repeated-trigger lifecycle; accepting one completes its top-two view and distribution before the next opportunity, while declining suppresses only further opportunities for that trigger identity in the same event.",
+        "The distribution may keep both cards with the owner, give both to any one living character, or split them so one goes to another living character and the other goes to any living character. These are result-equivalent partitions; the shared distribution action preserves the concrete recipients and card identities while refusing dead or foreign targets."
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 標準/標郭嘉遺計；sn=118 J 受到傷害後／受到1點傷害後；sn=117 處理區與交給的移動；sn=112 二.2 牌堆不足",
+          "result": "corroborates",
+          "detail": "Reading the labeled skill text with the damage-timing note fixes the per-point opportunity count; the card-move and processing clauses fix that the two viewed cards enter processing and then recipients' hands as real attributed moves; the shared deck-exhaustion rule fixes the immediate draw before any move."
+        }
+      ],
+      "conformance_checks": [
+        "Real production damage events exercise optional accept/decline, one- and two-point damage counts, same-recipient/split/self distribution, hidden top-card privacy, ownership and invocation revalidation, exact movement batches and attribution, and a short draw pile ending in GameDraw before any move or distribution choice. Counterfactual mutations reject wrong invitation lifecycle, decisions, labels, recipients, hands, moves, deck, attribution, processing closure, terminal classification and invariants."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "After one point of damage, accepting 遗计 moves exactly the next two deck-top cards through processing to the selected hands; declining moves no cards. A two-point damage event offers two completed optional invocations, each drawing the next two cards.",
+        "Giving both cards to one role, keeping both, or giving one to another role and the other to a role changes only the concrete recipient assignments; all use the same two-card processing batch and clear processing before completion.",
+        "If the draw and discard piles together contain fewer than two cards when 遗计 accepts, the game enters its draw terminal before cards move, the distribution choice is absent, and no card or attribution is fabricated."
+      ]
+    },
+    "interp.zhuge-liang-guanxing": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=125 蜀勢力武將【諸葛亮】——遲暮的丞相 體力上限 3（標）觀星；sn=115 A.6 準備階段開始時",
+          "claim": "In the selected standard/標 Zhuge Liang entry, at the start of the owner's prepare phase the owner may put the top X cards of the draw pile face-down into the processing zone (visible to the owner), where X=min{number of characters,5}; the owner puts any number of them on top of the draw pile and the rest on the bottom."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110「……的角色數」；sn=117 牌堆頂底放置順序與處理區；sn=112 二.2 牌堆不足",
+          "claim": "Dead characters do not participate in character-count values, so X counts living characters. When one character places multiple cards on top or bottom of the draw pile, that character determines their placement order. Taking top cards follows the shared deck-supply rule: preserve existing top cards and recycle discard at the bottom when short, or immediately draw the game when both piles are insufficient."
+        }
+      ],
+      "exceptions": [
+        "Only the selected standard/標 观星 clause is interpreted. The 1V1 fixed-top-two and 國-標/other variants and the separate locked 空城 clause are not merged into this interpretation.",
+        "The exact X is recomputed when the skill resolves using the then-living roles, capped at five; dead roles are excluded. Card ordering is explicit for both the selected top group and the bottom group, and all viewed cards leave processing after placement.",
+        "Only the owning player sees the faces of cards privately placed into processing; other observers' production processing projections omit those cards until they leave private processing or become normally public."
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=125 標準/標諸葛亮觀星；sn=110 角色數／牌堆；sn=117 處理區與牌堆頂底放置順序；sn=112 二.2 牌堆不足",
+          "result": "corroborates",
+          "detail": "The labeled skill supplies the optional prepare-start window and X formula; the terminology clause removes dead roles; the move clause confirms player-chosen order for multi-card top/bottom placement; the draw-pile clause supplies refill and immediate-draw boundaries."
+        }
+      ],
+      "conformance_checks": [
+        "Real production prepare-phase triggers exercise decline, cap five with eight living roles, dead-role exclusion, all-top, all-bottom and split placement with explicit order for both ends, live owner-only privacy, shared short-pile refill preserving the old top, short-pile draw termination before movement, phase/owner/grant scope negatives and counterfactual oracle mutations."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "With two living characters 观星 views exactly two cards; with three seated characters one of whom is dead it still views two, while five are viewed with a cap when eight are living. Declining leaves the draw pile unchanged.",
+        "Choosing a subset for the top and ordering the remaining cards for the bottom transforms the deck exactly by the selected top order, the untouched remainder, and the selected bottom order; processing is empty afterward and only the owner saw the faces while private.",
+        "When the draw pile has one card and the discard pile has at least one, the existing top stays in place and a discard card is shuffled below it before the view is offered; when both piles together have fewer than X, the game enters draw terminal without moving any card or offering an ordering choice."
       ]
     },
     "interp.wine-two-methods": {
@@ -6120,6 +6198,40 @@
       ],
       "oracle": "A test-local LuoyiObservation oracle derives expectations from the selected standard/標 text and scenario inputs without calling production helpers: optional activation labels and committed/declined invocation lifecycle, draw count 2→1 versus 2 and actual cards drawn, effect apply/revoke order, this-turn owner Slash (普/火/雷)/Duel damage +1 versus declined, opponent Slash, same-owner 南蛮入侵, turn-end revocation and skill-grant revocation independence, final target health and state invariants. Counterfactual mutations of decision scope, labels, invocation, effect actions, draw count, actual draw, damage, health and invariants are rejected."
     },
+    "general:std-general-06": {
+      "interpretation_refs": ["interp.reference-metadata"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【郭嘉】——早終的先知 體力上限 3（標）",
+        "conditions": [
+          "The selected standard/標 Guo Jia general is named 郭嘉, belongs to the Wei faction (魏), is male, has maximum health 3, and declares exactly 天妒 and 遗计 in that source order.",
+          "The compiled general identity is standard.guo_jia; its ordered skill identities are standard.tiandu and standard.yiji, both registered and initially granted, neither carries a locked/awakening/limited tag, and the other labeled Guo Jia entries are excluded."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The 界限突破/3V3 entries change 遗计 to delayed '计' cards stored beside general cards and are separate variants; they are not merged with this standard/標 definition."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.guo_jia:GuoJia",
+          "generals.guo_jia:GuoJia.compile",
+          "generals.guo_jia:TIANDU",
+          "generals.guo_jia:YIJI"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_yiji_evidence.py::test_guo_jia_full_definition_matches_source_oracle",
+        "tests/test_s0_reference_yiji_evidence.py::test_guo_jia_compiled_skill_membership_is_complete",
+        "tests/test_s0_reference_tiandu_evidence.py::test_guo_jia_compiled_bundle_includes_tiandu_alongside_yiji",
+        "tests/test_general_classes.py::test_builtin_generals_are_one_class_each_outside_the_simulator_package",
+        "tests/test_domain.py::test_general_classes_depend_only_on_domain_sdk_and_public_contracts"
+      ],
+      "oracle": "The independent definition oracle derives Guo Jia's name, Wei faction, male metadata, maximum health 3, exact ordered skills 天妒/遗计, stable ids standard.tiandu/standard.yiji, empty tags and both initial grants from sn=124; it compiles the real class, checks real package loading, and rejects wrong name/faction/health, missing or reordered skills and false tags."
+    },
     "skill:std-general-06:天妒": {
       "interpretation_refs": ["interp.guo-jia-tiandu"],
       "baseline": {
@@ -6132,12 +6244,12 @@
           "If a pre-result replacement changed the judgment card, the final replacement card is the one 天妒 can obtain; the superseded original card remains separately discarded and is not misidentified as the obtainable judgment card."
         ],
         "exceptions": [
-          "Only standard/標 郭嘉's 天妒 is in this obligation. The standard/標 遗计 clause with private top-two deck processing and distribution is not implemented and keeps general:std-general-06 blocked.",
+          "Only standard/標 郭嘉's 天妒 clause is in this obligation; 遗计 and the complete general definition have their own obligations.",
           "Post-result judgment triggers outside this reference skill, cross-version wording, and the broader full damage/dying/death timing obligations remain separate.",
           "A card already removed from processing by another result-window effect is rejected by live zone revalidation; no card is fabricated or moved from an unrelated zone."
         ],
         "notes": [
-          "This production path uses the shared typed JUDGMENT_RESULT trigger and ObtainPublicCard(PROCESSING) action; no 郭嘉 branch is added to judgment settlement or card movement. The partial reference class declares only the implemented 天妒 capability, explicitly not claiming 遗计 or a complete 郭嘉 package."
+          "This production path uses the shared typed JUDGMENT_RESULT trigger and ObtainPublicCard(PROCESSING) action; no 郭嘉 branch is added to judgment settlement or card movement. The same compiled general also implements 遗计 through the shared private-view and distribution actions."
         ]
       },
       "spec_complete": true,
@@ -6156,9 +6268,138 @@
       "full_duty_tests": [
         "tests/test_s0_reference_tiandu_evidence.py::test_tiandu_production_scenarios_match_source_oracle",
         "tests/test_s0_reference_tiandu_evidence.py::test_tiandu_oracle_rejects_counterfactual_mutations",
-        "tests/test_s0_reference_tiandu_evidence.py::test_guo_jia_partial_reference_class_compiles_tiandu_without_claiming_yiji"
+        "tests/test_s0_reference_tiandu_evidence.py::test_guo_jia_compiled_bundle_includes_tiandu_alongside_yiji"
       ],
       "oracle": "A test-local TianduObservation oracle derives expected optional decision labels, committed/declined invocation lifecycle, final judgment-card hand/discard destination, original-card discard after replacement, processing closure, hand size, move-after-judgment order, 天妒 attribution and suppressed default discard directly from sn=124/sn=118/sn=117 scenario conditions. Real production RuleContext.judge/BasicCardRules paths cover accept, decline, absent grant, another owner's judgment and pre-result replacement; counterfactual mutations reject every oracle field."
+    },
+    "skill:std-general-06:遗计": {
+      "interpretation_refs": ["interp.guo-jia-yiji"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【郭嘉】——早終的先知（標）遺計；sn=118 J 受到傷害後註記；sn=117 處理區與牌的移動；sn=112 專題二 牌堆不足",
+        "conditions": [
+          "When a settled damage event targets the living owner with positive damage amount X, 遗计 offers up to X optional invocations at the after-damage window; with no grant, dead owner, source-less unrelated target, prevented damage or zero damage no opportunity exists. Each optional offer uses explicit accept/decline labels and observing or declining it moves no card.",
+          "Accepting commits one invocation and puts the current top two cards of the draw pile into processing, visible only to the owner; ordinary production observations for other roles omit those privately viewed cards. The action uses the shared draw-pile supply rule, so it preserves/recycles as specified or enters the immediate draw terminal before moving anything when two cards cannot be supplied.",
+          "From those two privately viewed cards the owner chooses a distribution satisfying either both to one living character, or one to another living character and the other to a living character; keeping both is legal because 一名角色 includes the owner. Every accepted card leaves processing for its chosen recipient's hand in a real attributed movement batch, preserving material identity and leaving processing empty afterward.",
+          "A two-point damage event provides two separate optional activation opportunities if the first is accepted; each accepted activation performs its own two-card view and distribution. The skill has no turn/phase/game usage counter, and the physical top-card positions advance across invocations."
+        ],
+        "exceptions": [
+          "Only the selected standard/標 遗计 wording is covered; the 界限突破/3V3 delayed '计' cards placed beside general cards, with later draw-phase acquisition, are excluded.",
+          "The shared repeated-trigger lifecycle suppresses further opportunities for the same trigger identity in one event after an explicit decline; accepted invocations complete one by one before the next opportunity.",
+          "A card supplied from the discard pile during a refill is only reachable by the shared shuffle/placement rule; 遗计 never inspects hidden hands or draws cards from arbitrary zones. Its privacy scope ends when each card leaves processing."
+        ],
+        "notes": [
+          "The implementation reuses the shared typed DAMAGE_AFTER window, the generic ViewDeckTop/PlaceViewedCards/GiveViewedCards trusted domain actions, RuleSession private-view tracking, and production observation filtering; no 郭嘉-specific branch exists in damage, movement or observation."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.guo_jia:GuoJia.yiji",
+          "generals.guo_jia:YIJI",
+          "generals.guo_jia:_YIJI_TRIGGER",
+          "sgs.rules.domain.patterns:DAMAGE_AFTER",
+          "sgs.rules.domain.actions:ViewDeckTop",
+          "sgs.rules.domain.actions:PlaceViewedCards",
+          "sgs.rules.domain.actions:GiveViewedCards",
+          "sgs.rules.domain.session:RuleSession.mark_private_card",
+          "sgs.rules.domain.deck:ensure_draw_pile",
+          "sgs.rules.standard_military.observation:build_production_observation",
+          "sgs.rules.domain.interpreter:RuleInterpreter"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_yiji_evidence.py::test_yiji_production_scenarios_match_source_oracle",
+        "tests/test_s0_reference_yiji_evidence.py::test_yiji_short_deck_draw_stops_before_moving_or_distributing",
+        "tests/test_s0_reference_yiji_evidence.py::test_yiji_oracle_rejects_counterfactual_mutations",
+        "tests/test_private_deck_actions.py::test_private_deck_view_projects_faces_only_to_owner_and_blocks_cross_invocation_reuse",
+        "tests/test_private_deck_actions.py::test_private_deck_same_invocation_distribution_releases_privacy_and_rejects_forgery",
+        "tests/test_private_deck_actions.py::test_external_move_releases_stale_privacy_before_a_card_returns_to_processing"
+      ],
+      "oracle": "A test-local YijiObservation oracle derives expected per-invocation lifecycle, decision reasons/labels, chosen recipient targets, hands in original deck-slot positions, ordered movement batches, deck remainder, attribution, processing closure, short-pile draw terminal and invariants from sn=124/sn=118/sn=117 and scenario inputs. Real production damage events, repeated opportunities, shared private-view actions and observation projection cover same-recipient, split, self, decline, one/two damage, other target, missing/foreign grant and insufficient-pile paths; counterfactual mutations reject every oracle field."
+    },
+    "general:std-general-11": {
+      "interpretation_refs": ["interp.reference-metadata"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【諸葛亮】——遲暮的丞相 體力上限 3（標）",
+        "conditions": [
+          "The selected standard/標 Zhuge Liang general is named 诸葛亮, belongs to the Shu faction (蜀), is male, has maximum health 3, and declares exactly 观星 then 空城 in that source order.",
+          "The compiled general identity is standard.zhuge_liang; its ordered skill identities are standard.guanxing (unlocked) and standard.kongcheng (locked), both registered and initially granted, and the differently labeled variants are excluded."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The 1V1 fixed-top-two 观星 and 國-標 空城 target-cancellation variants are different printed entries and are not merged into this standard/標 general definition."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.zhuge_liang:ZhugeLiang",
+          "generals.zhuge_liang:ZhugeLiang.compile",
+          "generals.zhuge_liang:GUANXING",
+          "generals.zhuge_liang:KONGCHENG"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_guanxing_evidence.py::test_zhuge_liang_full_definition_matches_source_oracle",
+        "tests/test_s0_reference_guanxing_evidence.py::test_zhuge_liang_compiled_skill_order_and_tags_match_source",
+        "tests/test_s0_reference_kongcheng_evidence.py::test_zhuge_liang_compiled_bundle_includes_kongcheng_alongside_guanxing",
+        "tests/test_general_classes.py::test_builtin_generals_are_one_class_each_outside_the_simulator_package",
+        "tests/test_domain.py::test_general_classes_depend_only_on_domain_sdk_and_public_contracts"
+      ],
+      "oracle": "The independent definition oracle derives Zhuge Liang's name, Shu faction, male metadata, maximum health 3, exact ordered skills 观星/空城, stable ids standard.guanxing/standard.kongcheng, unlocked versus locked tags and both initial grants from sn=125; it compiles the real class and rejects wrong name/faction/health, missing or reordered skills and incorrect lock classification."
+    },
+    "skill:std-general-11:观星": {
+      "interpretation_refs": ["interp.zhuge-liang-guanxing"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=125 蜀勢力武將【諸葛亮】——遲暮的丞相（標）觀星；sn=115 A.6 準備階段開始時；sn=110 角色數；sn=117 頂底放置順序；sn=112 專題二 牌堆不足",
+        "conditions": [
+          "At the start of the owner's own prepare phase, 观星 offers one optional invocation with explicit accept/decline labels while the owner holds a live grant and is alive with positive health. Another phase, another actor, no/revoked grant or a dead owner creates no offer; decline consumes no card and makes no move.",
+          "Accepting commits the invocation and computes X=min{number of living characters,5}; it then puts exactly the current top X cards of the draw pile into processing, visible only to the owner. Other roles' production observations do not expose those private processing cards.",
+          "The owner chooses any subset of the X viewed cards to put on top of the draw pile in chosen order; the remaining cards go to the bottom in chosen order. Every viewed card is a real card movement attributed to the invocation, and all leave processing when the arrangement completes.",
+          "The shared draw-pile rule applies before moving cards: an existing top is preserved and the discard pile appends at the bottom with shuffle when short; if draw plus discard together hold fewer than X, the game enters draw terminal without moving cards or offering top/bottom ordering."
+        ],
+        "exceptions": [
+          "Only the standard/標 观星 clause is covered; the 1V1 fixed-two and 國-標/other variants and the separate 空城 clause are not merged.",
+          "Number of characters counts living roles per sn=110, so dead roles are excluded and the result is capped at five even with more than five living roles.",
+          "The order of cards placed on top and on the bottom is chosen by the owner; presentation need not materialize more choices than necessary when a group has zero or one card."
+        ],
+        "notes": [
+          "The compiled skill uses the shared PHASE_START prepare trigger, generic ViewDeckTop and PlaceViewedCards trusted actions, shared ensure_draw_pile, RuleSession private-view tracking and owner-filtered production observations."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.zhuge_liang:ZhugeLiang.guanxing",
+          "generals.zhuge_liang:_is_owner_prepare_phase",
+          "generals.zhuge_liang:GUANXING",
+          "sgs.rules.domain.patterns:PHASE_START",
+          "sgs.rules.domain.actions:ViewDeckTop",
+          "sgs.rules.domain.actions:PlaceViewedCards",
+          "sgs.rules.domain.session:RuleSession.mark_private_card",
+          "sgs.rules.domain.deck:ensure_draw_pile",
+          "sgs.rules.standard_military.observation:build_production_observation",
+          "sgs.rules.domain.interpreter:RuleInterpreter"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_guanxing_evidence.py::test_guanxing_production_scenarios_match_source_oracle",
+        "tests/test_s0_reference_guanxing_evidence.py::test_guanxing_scope_requires_owner_prepare_phase_survival_and_grant",
+        "tests/test_s0_reference_guanxing_evidence.py::test_guanxing_refill_keeps_existing_top_and_conserves_cards",
+        "tests/test_s0_reference_guanxing_evidence.py::test_guanxing_oracle_rejects_counterfactual_mutations",
+        "tests/test_private_deck_actions.py::test_private_deck_actions_are_not_available_from_a_root_context",
+        "tests/test_private_deck_actions.py::test_private_deck_view_projects_faces_only_to_owner_and_blocks_cross_invocation_reuse"
+      ],
+      "oracle": "A test-local GuanxingObservation oracle derives expected decisions, per-view owner/peer privacy snapshots, full deck permutations for chosen top and bottom orders, exact movement batches, counted living-role cap/exclusion, scope negatives, refill preservation, short-pile draw terminal, attribution and invariants from sn=125/sn=110/sn=117/sn=112 and scenario inputs. Real production prepare-phase dispatches and shared private-deck actions cover all paths; counterfactual mutations reject every oracle field."
     },
     "skill:std-general-11:空城": {
       "interpretation_refs": ["interp.zhuge-liang-kongcheng"],
@@ -6171,11 +6412,11 @@
           "Every play-action offer and direct commit recomputes the query. Forbidden direct requests fail before any state mutation or trace record; the contribution belongs to the concrete grant, so revoking it restores legal targeting and granting it to another character does not block this target."
         ],
         "exceptions": [
-          "Only the selected standard/標 空城 clause is in this obligation. Standard/標 观星 and the complete 诸葛亮 general definition are not implemented and general:std-general-11 remains blocked.",
+          "Only the selected standard/標 空城 clause is in this obligation; 观星 and the complete general definition have their own obligations.",
           "Other forbidden cards or target-changing effects outside Slash/Duel and other versions of 空城 are separate obligations; no fabricated numeric range or count represents this prohibition."
         ],
         "notes": [
-          "The partial reference class declares only 空城 because 观星's private deck-top view/reordering interface is not yet implemented. The production class still uses the shared `@target_rule`/`RuleQuery.can_target` contribution pipeline and does not modify basic/trick card rules."
+          "This production path uses the shared `@target_rule`/`RuleQuery.can_target` contribution pipeline and does not modify basic/trick card rules; the same compiled general also implements 观星 through shared private deck actions."
         ]
       },
       "spec_complete": true,
@@ -6195,7 +6436,7 @@
       "full_duty_tests": [
         "tests/test_s0_reference_kongcheng_evidence.py::test_kongcheng_production_scenarios_match_source_oracle",
         "tests/test_s0_reference_kongcheng_evidence.py::test_kongcheng_oracle_rejects_counterfactual_mutations",
-        "tests/test_s0_reference_kongcheng_evidence.py::test_zhuge_liang_partial_reference_class_compiles_kongcheng_without_claiming_guanxing"
+        "tests/test_s0_reference_kongcheng_evidence.py::test_zhuge_liang_compiled_bundle_includes_kongcheng_alongside_guanxing"
       ],
       "oracle": "A test-local KongChengObservation oracle derives expected eligible card names, direct rejection outcomes, pure RuleQuery results and contribution source/reason from the selected sn=125/sn=117/sn=121 conditions and scenario inputs. Real production action generation, direct use_card submissions and RuleQuery.can_target cover empty-hand blocked, equipment-only blocked, nonempty-hand allowed, revoked-grant allowed and other-owner allowed; counterfactual mutations reject every oracle field."
     },

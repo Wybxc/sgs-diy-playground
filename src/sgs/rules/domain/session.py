@@ -12,6 +12,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from sgs.contracts.ids import CardId, InvocationId, PlayerId
+from sgs.engine.state import CardMove, ZoneKind, ZoneRef
+
 from .carduse import CardUseLedger
 from .resolution import ResolutionLedger
 from .ruleeffects import (
@@ -27,6 +30,14 @@ if TYPE_CHECKING:
     from .context_profiles import ContextProfiles
 
 
+@dataclass(frozen=True, slots=True)
+class PrivateCardView:
+    """One card physically in processing whose face only ``owner`` may observe."""
+
+    owner: PlayerId
+    invocation_id: InvocationId
+
+
 @dataclass(slots=True)
 class RuleSession:
     """The one domain session belonging to a game runtime."""
@@ -38,6 +49,7 @@ class RuleSession:
     rule_effects: RuleEffectLedger
     mode_state: object | None
     _hook_keys: set[str]
+    private_cards: dict[CardId, PrivateCardView]
 
     def __init__(self, runtime: GameRuntime, profile: ContextProfiles) -> None:
         self.runtime = runtime
@@ -73,6 +85,7 @@ class RuleSession:
         )
         self.mode_state = None
         self._hook_keys = set()
+        self.private_cards = {}
 
     def attach_mode_state(self, state: object) -> None:
         """Attach the selected rule set's mutable state once per session."""
@@ -95,6 +108,45 @@ class RuleSession:
         self.runtime.add_post_move_hook(hook)
         self._hook_keys.add(key)
 
+    def mark_private_card(
+        self, card: CardId, *, owner: PlayerId, invocation_id: InvocationId
+    ) -> None:
+        """Bind the private face view of one processing-zone card."""
+
+        existing = self.private_cards.get(card)
+        if existing is not None and existing != PrivateCardView(owner, invocation_id):
+            msg = f"card {card} already has a different private observer"
+            raise ValueError(msg)
+        self.private_cards[card] = PrivateCardView(owner, invocation_id)
+
+    def release_private_cards(self, cards: tuple[CardId, ...]) -> None:
+        for card in cards:
+            self.private_cards.pop(card, None)
+
+
+def private_card_view(runtime: GameRuntime, card: CardId) -> PrivateCardView | None:
+    """Return the installed session's private face view for ``card``, if any."""
+
+    session = getattr(runtime, "domain_session", None)
+    if not isinstance(session, RuleSession) or session.runtime is not runtime:
+        return None
+    return session.private_cards.get(card)
+
+
+def private_card_owner(runtime: GameRuntime, card: CardId) -> PlayerId | None:
+    """Return the player allowed to see one privately viewed card, if any."""
+
+    view = private_card_view(runtime, card)
+    return None if view is None else view.owner
+
+
+async def _release_private_cards_after_move(
+    session: RuleSession, moves: tuple[CardMove, ...], _to: ZoneRef
+) -> None:
+    for move in moves:
+        if move.from_zone.kind is ZoneKind.PROCESSING and move.from_zone != move.to_zone:
+            session.private_cards.pop(move.card, None)
+
 
 def ensure_session(runtime: GameRuntime, profile: ContextProfiles) -> RuleSession:
     """Create the session or verify an identical existing configuration."""
@@ -113,6 +165,9 @@ def ensure_session(runtime: GameRuntime, profile: ContextProfiles) -> RuleSessio
         return existing
     session = RuleSession(runtime, profile)
     runtime.bind_session(session)
+    runtime.add_post_move_hook(
+        lambda moves, to: _release_private_cards_after_move(session, moves, to)
+    )
     return session
 
 
@@ -124,4 +179,11 @@ def get_session(runtime: GameRuntime) -> RuleSession:
     return session
 
 
-__all__ = ["RuleSession", "ensure_session", "get_session"]
+__all__ = [
+    "PrivateCardView",
+    "RuleSession",
+    "ensure_session",
+    "get_session",
+    "private_card_owner",
+    "private_card_view",
+]

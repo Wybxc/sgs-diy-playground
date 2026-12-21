@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Any
 
-from generals.zhuge_liang import KONGCHENG, ZhugeLiang
+from generals.zhuge_liang import GUANXING, KONGCHENG, ZhugeLiang
 from sgs.contracts.ids import PlayerId
 from sgs.rules.domain import RuleViolation, TargetPurpose, build_target_query
 from sgs.rules.standard_military.actions import generate_play_actions
@@ -212,7 +212,7 @@ def test_kongcheng_oracle_rejects_counterfactual_mutations() -> None:
     assert "K7_INVARIANTS" in _violations(replace(valid, invariants_clean=False))
 
 
-def test_zhuge_liang_partial_reference_class_compiles_kongcheng_without_claiming_guanxing() -> None:
+def test_zhuge_liang_compiled_bundle_includes_kongcheng_alongside_guanxing() -> None:
     compiled = ZhugeLiang.compile()
     definition = compiled.definition
     assert (definition.id, definition.name, definition.faction) == (
@@ -221,10 +221,13 @@ def test_zhuge_liang_partial_reference_class_compiles_kongcheng_without_claiming
         "蜀",
     )
     assert definition.gender == "male" and definition.max_health == 3
-    assert definition.skills == (KONGCHENG,)
-    assert definition.initial_skills == (KONGCHENG,)
-    assert len(compiled.skills) == 1
-    skill = compiled.skills[0]
+    assert definition.skills == (GUANXING, KONGCHENG)
+    assert definition.initial_skills == (GUANXING, KONGCHENG)
+    assert len(compiled.skills) == 2
+    guanxing = compiled.skills[0]
+    assert (guanxing.display_name, guanxing.tags) == ("观星", frozenset())
+    assert len(guanxing.triggers) == 1
+    skill = compiled.skills[1]
     assert (skill.display_name, skill.tags) == ("空城", frozenset({"locked"}))
     assert len(skill.target_rules) == 1
     assert len(skill.triggers) == 0 and skill.active is None

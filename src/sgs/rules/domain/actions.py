@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any
 
 from sgs.contracts.action import ActionView
 from sgs.contracts.choice import Options, Subset
-from sgs.contracts.ids import CardId, PlayerId, SkillId
+from sgs.contracts.ids import CardId, InvocationId, PlayerId, SkillId
 from sgs.effects import Effect
 from sgs.engine.state import Card, ZoneKind, ZoneRef
 
@@ -981,6 +981,321 @@ class ReplaceJudgmentCard(Action[Card]):
         return replacement
 
 
+def _current_skill_invocation(ctx: RuleContext) -> InvocationId:
+    from .skill import SkillContext
+
+    if not isinstance(ctx, SkillContext):
+        msg = "private deck cards can only be handled inside a skill invocation"
+        raise RuleViolation(msg)
+    return ctx.invocation
+
+
+def _require_private_cards(
+    ctx: RuleContext,
+    *,
+    actor: PlayerId,
+    cards: tuple[CardId, ...],
+    invocation_id: InvocationId,
+) -> None:
+    from .session import get_session
+
+    state = ctx._engine.state
+    session = get_session(ctx._engine)
+    processing = state.cards_in(ZoneRef(ZoneKind.PROCESSING))
+    for card in cards:
+        if card not in processing:
+            msg = "privately viewed card is no longer in the processing zone"
+            raise RuleViolation(msg)
+        view = session.private_cards.get(card)
+        if view is None or view.owner != actor or view.invocation_id != invocation_id:
+            msg = "card is not privately viewed by this actor and invocation"
+            raise RuleViolation(msg)
+
+
+@dataclass(frozen=True, slots=True)
+class ViewDeckTop(Action[tuple[CardId, ...]]):
+    """Move deck-top cards into processing with faces visible only to one actor."""
+
+    actor: PlayerId
+    count: int
+    reason: str
+    source_skill: SkillId | None = None
+
+    def __post_init__(self) -> None:
+        if isinstance(self.count, bool) or not isinstance(self.count, int) or self.count < 0:
+            raise ValueError("view_deck_top count must be a non-negative integer")
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("view_deck_top needs a non-empty reason")
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        if settlement_is_closed(ctx._engine):
+            msg = "private deck viewing is closed after terminal settlement"
+            raise RuleViolation(msg)
+        actor = ctx._engine.state.players.get(self.actor)
+        if actor is None or not actor.alive or actor.health <= 0:
+            msg = "view_deck_top needs a living actor with positive health"
+            raise RuleViolation(msg)
+        _current_skill_invocation(ctx)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "view_deck_top",
+            (
+                ("player", int(self.actor)),
+                ("count", self.count),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> tuple[CardId, ...]:
+        self._is_available(ctx)
+        if self.count == 0:
+            return ()
+        invocation_id = _current_skill_invocation(ctx)
+        from .deck import ensure_draw_pile
+        from .session import get_session
+
+        selected = await ensure_draw_pile(
+            ctx,
+            self.count,
+            reason=self.reason,
+            source_skill=self._effective_skill(ctx),
+        )
+        self._is_available(ctx)
+        engine = ctx._engine
+        state = engine.state
+        deck = state.cards_in(ZoneRef(ZoneKind.DECK))
+        if deck[: self.count] != selected:
+            msg = "draw-pile top changed while preparing the private view"
+            raise RuleViolation(msg)
+        processing = ZoneRef(ZoneKind.PROCESSING)
+        moves = engine.apply_card_move(
+            selected,
+            processing,
+            reason=self.reason,
+            placement="append",
+        )
+        session = get_session(engine)
+        session.release_private_cards(selected)
+        for card in selected:
+            session.mark_private_card(card, owner=self.actor, invocation_id=invocation_id)
+        await engine.dispatch_card_move(
+            moves,
+            processing,
+            reason=self.reason,
+            actor=self.actor,
+            source_skill=self._effective_skill(ctx),
+        )
+        return selected
+
+
+@dataclass(frozen=True, slots=True)
+class PlaceViewedCards(Action[None]):
+    """Place privately viewed processing cards at ordered deck-top/bottom ends."""
+
+    actor: PlayerId
+    top: tuple[CardId, ...] = ()
+    bottom: tuple[CardId, ...] = ()
+    reason: str = "排列牌堆顶与牌堆底"
+    source_skill: SkillId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.top, tuple) or not isinstance(self.bottom, tuple):
+            raise ValueError("place_viewed_cards top and bottom must be tuples")
+        cards = (*self.top, *self.bottom)
+        if not cards:
+            raise ValueError("place_viewed_cards needs at least one card")
+        if len(set(cards)) != len(cards):
+            raise ValueError("place_viewed_cards cannot place a card twice")
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("place_viewed_cards needs a non-empty reason")
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _require_live_actor(self, ctx: RuleContext) -> None:
+        if settlement_is_closed(ctx._engine):
+            msg = "placing viewed cards is closed after terminal settlement"
+            raise RuleViolation(msg)
+        actor = ctx._engine.state.players.get(self.actor)
+        if actor is None or not actor.alive or actor.health <= 0:
+            msg = "place_viewed_cards needs a living actor with positive health"
+            raise RuleViolation(msg)
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        self._require_live_actor(ctx)
+        _require_private_cards(
+            ctx,
+            actor=self.actor,
+            cards=(*self.top, *self.bottom),
+            invocation_id=_current_skill_invocation(ctx),
+        )
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "place_viewed_cards",
+            (
+                ("player", int(self.actor)),
+                ("top_count", len(self.top)),
+                ("bottom_count", len(self.bottom)),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> None:
+        self._is_available(ctx)
+        from .session import get_session
+
+        engine = ctx._engine
+        session = get_session(engine)
+        deck = ZoneRef(ZoneKind.DECK)
+        for cards, placement in ((self.top, "top"), (self.bottom, "append")):
+            if not cards:
+                continue
+            self._require_live_actor(ctx)
+            _require_private_cards(
+                ctx,
+                actor=self.actor,
+                cards=cards,
+                invocation_id=_current_skill_invocation(ctx),
+            )
+            moves = engine.apply_card_move(
+                cards,
+                deck,
+                reason=self.reason,
+                placement=placement,
+            )
+            session.release_private_cards(cards)
+            await engine.dispatch_card_move(
+                moves,
+                deck,
+                reason=self.reason,
+                actor=self.actor,
+                source_skill=self._effective_skill(ctx),
+            )
+        return None
+
+
+@dataclass(frozen=True, slots=True)
+class GiveViewedCards(Action[tuple[CardId, ...]]):
+    """Hand privately viewed processing cards to explicitly assigned players."""
+
+    actor: PlayerId
+    assignments: tuple[tuple[CardId, PlayerId], ...]
+    reason: str = "将牌交给角色"
+    source_skill: SkillId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.assignments, tuple) or not self.assignments:
+            raise ValueError("give_viewed_cards needs a non-empty tuple of assignments")
+        cards: list[CardId] = []
+        for item in self.assignments:
+            if not isinstance(item, tuple) or len(item) != 2:
+                raise ValueError("each assignment must be a (card, recipient) pair")
+            card, recipient = item
+            if (
+                isinstance(card, bool)
+                or not isinstance(card, int)
+                or card <= 0
+                or isinstance(recipient, bool)
+                or not isinstance(recipient, int)
+                or recipient <= 0
+            ):
+                raise ValueError("assignment card and recipient must be positive ids")
+            cards.append(card)
+        if len(set(cards)) != len(cards):
+            raise ValueError("give_viewed_cards cannot assign a card twice")
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("give_viewed_cards needs a non-empty reason")
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _require_live_participants(
+        self, ctx: RuleContext, assignments: tuple[tuple[CardId, PlayerId], ...]
+    ) -> None:
+        if settlement_is_closed(ctx._engine):
+            msg = "giving viewed cards is closed after terminal settlement"
+            raise RuleViolation(msg)
+        state = ctx._engine.state
+        actor = state.players.get(self.actor)
+        if actor is None or not actor.alive or actor.health <= 0:
+            msg = "give_viewed_cards needs a living actor with positive health"
+            raise RuleViolation(msg)
+        for _, recipient in assignments:
+            target = state.players.get(recipient)
+            if target is None or not target.alive or target.health <= 0:
+                msg = f"recipient {recipient!r} is not a living available role"
+                raise RuleViolation(msg)
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        self._require_live_participants(ctx, self.assignments)
+        _require_private_cards(
+            ctx,
+            actor=self.actor,
+            cards=tuple(card for card, _ in self.assignments),
+            invocation_id=_current_skill_invocation(ctx),
+        )
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "give_viewed_cards",
+            (
+                ("player", int(self.actor)),
+                ("card_count", len(self.assignments)),
+                ("recipients", [int(recipient) for _, recipient in self.assignments]),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> tuple[CardId, ...]:
+        self._is_available(ctx)
+        from .session import get_session
+
+        engine = ctx._engine
+        session = get_session(engine)
+        grouped: dict[PlayerId, list[CardId]] = {}
+        for card, recipient in self.assignments:
+            grouped.setdefault(recipient, []).append(card)
+        for recipient, cards in grouped.items():
+            group = tuple(cards)
+            self._require_live_participants(ctx, tuple((card, recipient) for card in group))
+            _require_private_cards(
+                ctx,
+                actor=self.actor,
+                cards=group,
+                invocation_id=_current_skill_invocation(ctx),
+            )
+            destination = ZoneRef(ZoneKind.HAND, recipient)
+            moves = engine.apply_card_move(
+                group,
+                destination,
+                reason=self.reason,
+                placement="append",
+            )
+            session.release_private_cards(group)
+            await engine.dispatch_card_move(
+                moves,
+                destination,
+                reason=self.reason,
+                actor=self.actor,
+                source_skill=self._effective_skill(ctx),
+            )
+        return tuple(card for card, _ in self.assignments)
+
+
 def _validate_selected_discard(
     ctx: RuleContext, actor: PlayerId, cards: tuple[CardId, ...]
 ) -> tuple[ZoneKind, ...]:
@@ -1087,12 +1402,15 @@ __all__ = [
     "DiscardProcessingCard",
     "DiscardSelectedCards",
     "DrawCards",
+    "GiveViewedCards",
     "Judge",
     "LoseHealth",
     "ObtainHandCard",
+    "PlaceViewedCards",
     "RecoverHealth",
     "ReplaceJudgmentCard",
     "RevealHandCard",
+    "ViewDeckTop",
     "option",
     "validate_discard_request",
 ]

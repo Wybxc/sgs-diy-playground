@@ -61,13 +61,16 @@ from .actions import (
     DiscardProcessingCard,
     DiscardSelectedCards,
     DrawCards,
+    GiveViewedCards,
     Judge,
     LoseHealth,
     ObtainHandCard,
     ObtainPublicCard,
+    PlaceViewedCards,
     RecoverHealth,
     ReplaceJudgmentCard,
     RevealHandCard,
+    ViewDeckTop,
 )
 from .cardplay import CommitCard, CommittedCard
 from .carduserequest import (
@@ -90,14 +93,17 @@ _TRUSTED_ACTION_TYPES = frozenset(
         DiscardHandCards,
         DiscardSelectedCards,
         DrawCards,
+        GiveViewedCards,
         Judge,
         LoseHealth,
         ChangeMaxHealth,
         ObtainHandCard,
         ObtainPublicCard,
+        PlaceViewedCards,
         RecoverHealth,
         ReplaceJudgmentCard,
         RevealHandCard,
+        ViewDeckTop,
         CommitCard,
     }
 )

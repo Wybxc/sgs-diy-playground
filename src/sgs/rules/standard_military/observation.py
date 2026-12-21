@@ -20,6 +20,7 @@ from sgs.contracts.ids import CardId, PlayerId
 from sgs.contracts.observation import Observation, PlayerView, VisibleCard
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
+from sgs.rules.domain.session import private_card_owner
 from sgs.rules.identity import revealed_roles
 
 from .identity import identity_roster
@@ -118,7 +119,10 @@ def build_production_observation(runtime: GameRuntime, observer: PlayerId) -> Ob
             _visible_card(state, card) for card in state.cards_in(ZoneRef(ZoneKind.DISCARD))
         ),
         processing=tuple(
-            _visible_card(state, card) for card in state.cards_in(ZoneRef(ZoneKind.PROCESSING))
+            _visible_card(state, card)
+            for card in state.cards_in(ZoneRef(ZoneKind.PROCESSING))
+            if (private_owner := private_card_owner(runtime, card)) is None
+            or private_owner == observer
         ),
         deck_count=len(state.cards_in(ZoneRef(ZoneKind.DECK))),
     )

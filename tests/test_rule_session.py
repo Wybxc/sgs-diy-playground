@@ -57,7 +57,7 @@ def test_constructing_standard_rules_twice_is_idempotent_and_hooks_once() -> Non
     BasicCardRules(runtime)
 
     assert get_session(runtime) is first
-    assert len(runtime._post_move_hooks) == hook_count == 1
+    assert len(runtime._post_move_hooks) == hook_count == 2
 
 
 def test_context_uses_only_the_installed_session_profile() -> None:
