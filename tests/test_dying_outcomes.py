@@ -236,6 +236,10 @@ def test_lethal_slash_declined_by_every_rescuer_kills_and_discards_only_dead_han
         "cards_moved",
         "health.changed",
         "dying.enter",
+        # sn=118 O: nonterminal death runs its death-time and before-leave
+        # windows before leave-field cleanup and the death-after event.
+        "death.time",
+        "death.before_leave",
         "cards_moved",
         "death",
         "damage.after",

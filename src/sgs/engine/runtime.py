@@ -1295,6 +1295,7 @@ class GameRuntime:
         summary: str,
         payload: dict[str, Any] | None = None,
         during: Callable[[GameEvent], Awaitable[None]] | None = None,
+        dead_owner_opportunity: PlayerId | None = None,
     ) -> DispatchEffect:
         return DispatchEffect(
             timing=timing,
@@ -1307,6 +1308,7 @@ class GameRuntime:
             during=during,
             parent_event=None if self.current_event is None else self.current_event.id,
             invocation_id=self.current_invocation_id,
+            _dead_owner_opportunity=dead_owner_opportunity,
             _origin=self._effect_origin,
         )
 
@@ -1329,6 +1331,7 @@ class GameRuntime:
             source_skill=source_skill,
             summary=summary,
             payload=dict(request.payload),
+            _dead_owner_opportunity=request._dead_owner_opportunity,
         )
         # Reserve the logical opening position. Even a failed dispatch is recorded
         # below, so sequence numbers stay contiguous when a handler raises.
@@ -1491,10 +1494,14 @@ class GameRuntime:
             if limit <= 0:
                 continue
             owner_state = self.state.players.get(candidate.player)
-            if owner_state is None or not owner_state.alive:
+            if owner_state is None or (
+                not owner_state.alive and event._dead_owner_opportunity != candidate.player
+            ):
                 # A departed character no longer participates in subsequent
-                # settlement. Enforce this at the executor boundary so custom
-                # TriggerSources cannot reopen a dead character's opportunity.
+                # settlement. A trusted death-process window may name exactly
+                # that deceased character for its own event only; enforce this
+                # at the executor boundary so custom TriggerSources cannot
+                # reopen any other dead opportunity.
                 continue
             if key in stopped:
                 continue

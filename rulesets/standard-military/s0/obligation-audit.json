@@ -157,6 +157,43 @@
         "If the loyalist was the final threat, identity confirmation announces lord-side victory before either leave-field cleanup or the lord's penalty."
       ]
     },
+    "interp.death-window-order": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 O 死亡事件流程（確認身份前、死亡時、離場前Ⅰc、死亡後及死後不再參與結算）",
+          "claim": "Death first sets positive health to zero, reveals identity and checks immediate victory; terminal victory stops before later death steps. A continuing death dispatches death-time and leave-before skill windows, then simultaneously clears the dead character's hand/equipment/judgment cards and the listed marks, then applies non-self killer rewards/penalties, then dispatches death-after windows, after which the dead character no longer participates."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 O 死亡時／離場前／死亡後技能例證；sn=112 一.2 插入結算與角色順序",
+          "claim": "Within the death-time and leave-before windows the deceased character's own listed triggers and living characters' triggers can participate in ordinary seat order; a nested event or later timing does not inherit the deceased opportunity, and an event opened during a death window can itself terminate the outer death flow."
+        }
+      ],
+      "exceptions": [
+        "Immediate terminal victory at identity confirmation suppresses death-time, leave-before, cleanup, consequences and death-after; a terminal caused by a nested event inside a death window likewise stops remaining death-process stages.",
+        "Self-kill produces no killer reward or penalty; the established public timing string 'death' is the post-cleanup death-after window and grants no opportunity to the deceased."
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 O；sn=112 一.2(1)；sn=115 A.6 回合结束前",
+          "result": "corroborates",
+          "detail": "Cross-read the four death-flow stages with inserted-settlement priority and the turn-death continuation note: a nested event must finish or terminate before the interrupted death flow resumes, and a terminal end stops all unfinished stages."
+        }
+      ],
+      "conformance_checks": [
+        "Production synthetic triggers on the deceased and a living character confirm the stage order, the per-event dead-owner allowance, the absence of nested-event dead-owner leaks, leave-field discard before killer reward, and terminal suppression at identity confirmation and inside death-time."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A loyalist/rebel death with a living killer establishes identity but not terminal, runs deceased and living death-time/before-leave triggers, keeps the dead hand until cleanup, then discards it before the killer reward and runs only the living death-after trigger.",
+        "A dead character's death-time trigger causes an unrelated draw: the old owner does not trigger on that nested cards_moved event or on the later death-after event; killing the lord inside that nested event stops the outer leave-before, cleanup, reward and death-after stages."
+      ]
+    },
     "interp.normal-trick-nullification-window": {
       "status": "confirmed",
       "basis": [
@@ -5677,33 +5714,49 @@
       "oracle": null
     },
     "timing:death-and-terminal": {
+      "interpretation_refs": ["interp.death-window-order"],
       "baseline": {
-        "status": "partial",
+        "status": "confirmed",
         "locator": "bahamut-2018.3-16 sn=118 O（确认身份前/死亡时/离场前/死亡后；即时终局终止一切结算）",
         "conditions": [
-          "Confirmation reveals identity and checks immediate victory before death-time, leave-field cleanup and rewards.",
-          "Immediate terminal victory publishes its facts once and stops all outer continuations, while a nonterminal death continues the prescribed death and outer settlement flow."
+          "A death flow entered with positive health sets health to zero, marks the target dead, confirms identity and performs the immediate terminal check before death-time skills, leave-before skills, leave-field cleanup, rewards/penalties or death-after skills. A terminal result publishes its facts once and stops all outer continuations.",
+          "For a nonterminal death, the upstream death-time and leave-before public windows run before leave-field cleanup. The deceased character's own granted triggers and living characters' triggers can participate only in those two event dispatches; nested events and later death-after or ordinary events receive no dead-owner allowance.",
+          "Leave-field cleanup moves remaining hand, equipment and judgment-zone cards in one discard batch and clears the dead character's own marks and marks others received from that dead character's skills. Non-self killer rewards/penalties then settle, and the post-cleanup death event serves as the death-after window without giving the dead character an opportunity.",
+          "A terminal result caused by a nested event during a death window absorbs the remaining death-process stages and the outer settlement. Nonterminal death continues the prescribed outer flow while the dead character receives no later ordinary trigger opportunities."
         ],
-        "exceptions": [],
+        "exceptions": [
+          "Killer rewards/penalties are excluded when the killer is the deceased character itself; immediate identity victory stops before them.",
+          "The engine supplies generic timing windows and content determines which authored skills declare each timing; this obligation does not merge later-version skill lists into the selected standard/標 reference content."
+        ],
         "notes": [
-          "The formal death-time/death-after skill lists and all simultaneous/nested death combinations are not yet modeled and audited."
+          "Production uses typed DEATH_TIME, DEATH_BEFORE_LEAVE and DEATH_AFTER patterns and a per-event dead-owner allowance that the trigger registry and executor both enforce. The established trace timing string for the death-after window remains 'death'."
         ]
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
+          "sgs.engine.runtime:GameRuntime._run_dispatch",
+          "sgs.engine.runtime:GameRuntime._next_unexecuted_invocation",
+          "sgs.rules.sdk.registry:RuleBook.collect_with_runtime",
           "sgs.rules.domain.interpreter:RuleInterpreter",
           "sgs.rules.domain.dying:die",
+          "sgs.rules.domain.patterns:DEATH_TIME",
+          "sgs.rules.domain.patterns:DEATH_BEFORE_LEAVE",
+          "sgs.rules.domain.patterns:DEATH_AFTER",
           "sgs.rules.standard_military.identity:confirm_identity_death",
-          "sgs.rules.standard_military.identity:settle_identity_death"
+          "sgs.rules.standard_military.identity:settle_identity_death",
+          "sgs.rules.standard_military.observation:build_production_observation"
         ],
-        "remaining": [
-          "Implement formal death-time/death-after windows and verify all simultaneous death and terminal-producing interactions."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_death_window_evidence.py::test_nonterminal_death_windows_order_and_dead_owner_scope",
+        "tests/test_s0_death_window_evidence.py::test_death_window_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_s0_death_window_evidence.py::test_terminal_identity_victory_runs_before_death_windows_and_cleanup",
+        "tests/test_s0_death_window_evidence.py::test_nested_terminal_during_death_time_absorbs_outer_death_flow"
+      ],
+      "oracle": "tests/test_s0_death_window_evidence.py::_death_window_violations derives stage order, dead-owner event scope, nested-event noninheritance, cleanup/reward ordering and invocation statuses without calling production helpers; the terminal tests derive suppression directly from sn=118 O plus sn=112 insertion"
     },
     "timing:nullification-and-invalidity": {
       "interpretation_refs": [

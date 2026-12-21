@@ -53,7 +53,7 @@
         "J with footnote 31: a damage instance's final value may exceed the victim's current health, but HP deduction hides at most the current exposed magatama and floors health at zero; dying therefore starts at zero rather than a negative value.",
         "An elemental-damage victim in chained state resets before HP deduction; if the damage is not chain-propagated and other chained characters remain, chain is triggered after that damage settlement ends. Chain victims do not recursively re-trigger chain.",
         "Dying response windows start from the current turn player; after an actual response that does not leave dying, the next window restarts from that responder through the seat before the current turn player.",
-        "Death flow confirms identity before death-time skills, leave-field cleanup and killer rewards/penalties. A terminal victory at identity confirmation terminates all settlement and flow immediately; otherwise leave-field cleanup precedes non-self killer rewards/penalties.",
+        "Death flow sets positive health to zero, confirms identity (revealing it and checking immediate terminal victory) before death-time skills, leave-before skills, leave-field cleanup and killer rewards/penalties. A terminal victory at identity confirmation terminates all settlement and flow immediately; otherwise death-time and leave-before windows precede one-batch leave-field card/mark cleanup, which precedes non-self killer rewards/penalties and the post-cleanup death-after window.",
         "During the death flow, skills not listed for that stage are ineffective; after the death process ends, the dead character no longer participates in subsequent settlement. This excludes the dead character's ordinary triggers even though the damage flow's own windows are still generated for living participants."
       ]
     },
@@ -1231,9 +1231,125 @@
       "status": "fixed_deviation",
       "note": "Previously rewards/penalties ran before victory, dead cards were discarded before terminal detection, damage.after could follow a terminal identity victory, and nonterminal identity consequences ran only after the shared death event. The death gate marks the target dead and checks identity/victory before cleanup, skips cleanup/rewards/death/damage.after on terminal victory, and on the continuing path performs card/mark cleanup, identity consequences and identity.death_settled before the shared death event and resumed damage.after. Nested events during cleanup or identity consequences are rechecked for terminal closure, stopping remaining marks/records/death events and outer damage resumption. As required by sn=118 O, a death flow entered with positive health first records a change to zero health before departure cleanup.",
       "remaining": [
-        "Death-time and death-after skill windows are still represented only by the low-level death event after cleanup; formal skill windows are unimplemented.",
-        "Official draw terminal for an exhausted draw+discard pool remains unimplemented."
+        "The formal death-time, leave-before and death-after windows are evidenced separately in review.death-window-evidence."
       ]
+    },
+    {
+      "id": "review.death-window-evidence",
+      "obligation": "timing:death-and-terminal",
+      "constraint": "A death flow entered at positive health first sets health to zero, marks the target dead, confirms identity and checks immediate terminal victory. A terminal result stops before death-time, leave-before, leave-field cleanup, killer consequences and death-after. Otherwise a nonterminal death executes death-time then leave-before public windows before leave-field cleanup, clears hand/equipment/judgment cards and dead-attributed marks in the leave-field step, applies non-self killer consequences, then dispatches the post-cleanup death-after event. The deceased character's own grant may participate only in death-time and leave-before event dispatches, alongside living grants in ordinary seat order; nested events and all later events receive no dead-owner allowance. A nested terminal inside a death window absorbs remaining death-process stages and outer settlement.",
+      "source_locator": "bahamut-2018.3-16 sn=118 O 確認身份前／死亡時／離場前Ⅰc／死亡後、死亡中未列技能無效與死亡後不再參與結算；sn=112 一.2 插入結算",
+      "implementation": [
+        "sgs.rules.domain.dying:die",
+        "sgs.rules.domain.patterns:DEATH_TIME",
+        "sgs.rules.domain.patterns:DEATH_BEFORE_LEAVE",
+        "sgs.rules.domain.patterns:DEATH_AFTER",
+        "sgs.engine.runtime:GameRuntime._run_dispatch",
+        "sgs.engine.runtime:GameRuntime._next_unexecuted_invocation",
+        "sgs.rules.sdk.registry:RuleBook.collect_with_runtime",
+        "sgs.rules.standard_military.identity:confirm_identity_death",
+        "sgs.rules.standard_military.identity:settle_identity_death",
+        "sgs.rules.standard_military.observation:build_production_observation"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_death_window_evidence.py::test_nonterminal_death_windows_order_and_dead_owner_scope",
+        "tests/test_s0_death_window_evidence.py::test_death_window_counterfactual_mutations_are_rejected_by_same_oracle",
+        "tests/test_s0_death_window_evidence.py::test_terminal_identity_victory_runs_before_death_windows_and_cleanup",
+        "tests/test_s0_death_window_evidence.py::test_nested_terminal_during_death_time_absorbs_outer_death_flow",
+        "tests/test_dying_outcomes.py::test_lethal_slash_declined_by_every_rescuer_kills_and_discards_only_dead_hand"
+      ],
+      "status": "pass_narrow",
+      "note": "Production now emits public typed death.time and death.before_leave windows before leave-field cleanup and treats the established death trace event as the death-after window. Both registry collection and executor dispatch enforce a per-event dead-owner allowance, so the deceased grant participates in those two windows only; nested draws/moves and later ordinary events still skip it. Real identity production tests confirm nonterminal cleanup before killer reward, terminal identity confirmation suppressing every death stage, and a nested terminal during death.time absorbing leave-before, cleanup, reward and death-after. The prior timing sequence in tests/test_dying_outcomes.py is updated because sn=118 O requires these windows rather than silent cleanup.",
+      "remaining": [],
+      "independent_expectations": [
+        {
+          "id": "DW1",
+          "statement": "Nonterminal death invokes living then deceased death-time triggers before leave-before triggers; after cleanup and killer consequences only living death-after triggers invoke, in the current-turn seat order."
+        },
+        {
+          "id": "DW2",
+          "statement": "The leave-before window precedes the one-batch leave-field discard, which precedes the killer reward, which precedes the death-after event; a nested draw inside death-time completes before leave-before."
+        },
+        {
+          "id": "DW3",
+          "statement": "The deceased character's grant has an opportunity only in the death-time/leave-before event dispatch for that death; nested cards_moved and later ordinary events give it no opportunity."
+        },
+        {
+          "id": "DW4",
+          "statement": "Physical card state reflects the stages: dead cards remain during death-time and leave-before, are absent after cleanup, the living helper keeps its death-time draw, and the killer receives the actual reward only after cleanup."
+        },
+        {
+          "id": "DW5",
+          "statement": "Invocation records complete for the deceased death-time trigger and contain no invocation of the deceased death-after trigger."
+        },
+        {
+          "id": "DW6",
+          "statement": "The observed production state remains structurally invariant-clean through death and the later living-only ordinary event."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "DWM1",
+          "mutation": "reverse or reorder the death-time/leave-before/death-after stages or omit a deceased window",
+          "violates": [
+            "DW1"
+          ]
+        },
+        {
+          "id": "DWM2",
+          "mutation": "run cleanup or killer reward before leave-before, or defer nested death-time draw past leave-before",
+          "violates": [
+            "DW2"
+          ]
+        },
+        {
+          "id": "DWM3",
+          "mutation": "let a dead grant trigger on a nested cards_moved event or on an ordinary event after death",
+          "violates": [
+            "DW3"
+          ]
+        },
+        {
+          "id": "DWM4",
+          "mutation": "discard dead cards before the death windows, fail to discard them before reward, or omit the killer reward",
+          "violates": [
+            "DW4"
+          ]
+        },
+        {
+          "id": "DWM5",
+          "mutation": "invoke the deceased death-after grant or mark its death-time invocation failed/unstarted",
+          "violates": [
+            "DW5"
+          ]
+        },
+        {
+          "id": "DWM6",
+          "mutation": "open a terminal victory without suppressing later death stages, or let a nested terminal resume outer cleanup/reward",
+          "violates": [
+            "DW1",
+            "DW2",
+            "DW4"
+          ]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_death_window_evidence.py",
+        "oracle": "test-local death-window checker derives expected stage labels, dead-owner eligibility, hand-count snapshots, cleanup/reward event ordering and invocation statuses from sn=118 O plus sn=112 insertion; terminal assertions derive suppression from the same stages without calling production helpers",
+        "counterfactual_witnesses": [
+          "stage_reversal",
+          "cleanup_before_window",
+          "dead_owner_nested_or_future_trigger",
+          "dead_card_or_reward_lifecycle",
+          "dead_after_invocation",
+          "terminal_stage_resumption"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; this obligation-level evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     },
     {
       "id": "review.death-consequences-mode",
@@ -4851,7 +4967,6 @@
     }
   ],
   "open_issues": [
-    "Formal death-time and death-after skill windows are not modeled; the low-level death event currently follows shared cleanup.",
     "Dead owners are excluded from shared triggers and revoked grants now clear their attributed scalar marks, but stored grants/counters remain stored and additive multi-source mark ownership is not represented.",
     "Concrete ResponseOffer implementations, including concurrent-WIP Bagua generation after judgment, still require per-offer post-terminal audits.",
     "Dying rescue skills, separated dying timings and nested dying skill interactions are not implemented.",

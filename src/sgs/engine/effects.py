@@ -59,6 +59,7 @@ class DispatchEffect(Effect[GameEvent]):
     during: Callable[[GameEvent], Awaitable[None]] | None
     parent_event: EventId | None
     invocation_id: InvocationId | None
+    _dead_owner_opportunity: PlayerId | None = None
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 

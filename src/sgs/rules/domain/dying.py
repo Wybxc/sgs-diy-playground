@@ -28,6 +28,9 @@ if TYPE_CHECKING:
 
 DISCARD = ZoneRef(ZoneKind.DISCARD)
 DYING_PROMPT = "是否对濒死的{name}使用【桃】？"
+DEATH_TIME_EVENT = "death.time"
+DEATH_BEFORE_LEAVE_EVENT = "death.before_leave"
+DEATH_AFTER_EVENT = "death"
 
 
 @dataclass(frozen=True, slots=True)
@@ -261,7 +264,7 @@ async def die(
         Callable[[RuleContext, PlayerId, PlayerId | None], Awaitable[None]] | None
     ) = None,
 ) -> None:
-    """Shared low-level cleanup: mark dead, discard held zones, publish ``death``.
+    """Shared death flow: mark dead, run death-stage windows, clean up, publish ``death``.
 
     Hand, equipment and judgment-area cards leave in one batch (the production
     delayed-trick slice keeps its judge-zone cards here). At the same
@@ -272,11 +275,15 @@ async def die(
     apply identity rewards or victory. A production mode may pass
     ``before_cleanup`` after the player is marked dead; returning ``False``
     means that flow terminated (for example immediate identity victory), so
-    leave-field cleanup and the ``death`` event do not run. ``after_cleanup``
-    runs after the one-batch card discard and mark cleanup but before the
-    ``death`` event, allowing mode consequences to finish before the
-    death-after fact is published. An exception from either hook propagates
-    and leaves the ``death`` event unpublished.
+    leave-field cleanup and the ``death`` event do not run. Otherwise the
+    ``death.time`` and ``death.before_leave`` public windows run before
+    cleanup; each permits only this deceased character's grant to participate
+    for that event while living characters keep the ordinary seat order, and
+    nested events get no dead-owner allowance. ``after_cleanup`` runs after
+    the one-batch card discard and mark cleanup but before the shared
+    ``death`` (death-after) event, allowing mode consequences to finish
+    before that fact is published. An exception from either hook propagates
+    and leaves the later stages unpublished.
     """
 
     engine = ctx._engine
@@ -293,6 +300,26 @@ async def die(
     await engine.set_alive_effect(target, False, reason="角色死亡")
     if before_cleanup is not None and not await before_cleanup(ctx, target, source):
         return
+    death_payload = {
+        "target": int(target),
+        "source": None if source is None else int(source),
+    }
+    await engine.dispatch(
+        DEATH_TIME_EVENT,
+        actor=source,
+        targets=(target,),
+        summary=f"{state.players[target].name} 死亡时",
+        payload=death_payload,
+        dead_owner_opportunity=target,
+    )
+    await engine.dispatch(
+        DEATH_BEFORE_LEAVE_EVENT,
+        actor=source,
+        targets=(target,),
+        summary=f"{state.players[target].name} 离场前",
+        payload=death_payload,
+        dead_owner_opportunity=target,
+    )
     held = (
         *state.hand(target),
         *state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)),
@@ -314,9 +341,9 @@ async def die(
     if after_cleanup is not None:
         await after_cleanup(ctx, target, source)
     await engine.dispatch(
-        "death",
+        DEATH_AFTER_EVENT,
         actor=source,
         targets=(target,),
         summary=f"{state.players[target].name} 死亡",
-        payload={"target": int(target), "source": None if source is None else int(source)},
+        payload=death_payload,
     )

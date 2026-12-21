@@ -37,6 +37,8 @@ _PUBLIC_EVENT_TIMINGS = frozenset(
         "damage.prevented",
         "damage.after",
         "dying.enter",
+        "death.time",
+        "death.before_leave",
         "death",
         "healed",
         "judgment",

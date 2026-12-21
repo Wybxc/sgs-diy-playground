@@ -141,6 +141,7 @@ READY_IDS = {
     "timing:inserted-and-multi-target",
     "timing:card-use-windows",
     "timing:delayed-trick-judgment",
+    "timing:death-and-terminal",
     "counter:turn-phase-lifecycle",
 }
 
@@ -227,7 +228,7 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
     assert _read(S0 / "coverage.candidate.json")["entries"] == []
     assert report["summary"]["ready_for_freeze_ids"] == sorted(READY_IDS)
     assert report["summary"]["total"] == 130
-    assert report["summary"]["candidate_reviews_total"] == 85
+    assert report["summary"]["candidate_reviews_total"] == 86
 
 
 def test_ready_evidence_binds_the_actual_source_file_digests() -> None:
@@ -621,8 +622,8 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
 
     assert report["sources"]["bahamut-2018.3-16"]["role"] == "selected-historical-baseline"
     assert report["sources"]["gltjk-3.0-2014"]["version"] == "GLTJK 3.0 (2014-04-11)"
-    assert report["summary"]["interpretation_records"] == {"confirmed": 65, "provisional": 1}
-    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 65
+    assert report["summary"]["interpretation_records"] == {"confirmed": 66, "provisional": 1}
+    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 66
     assert report["summary"]["interpretations_with_independent_source_cross_check"] == 10
     assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0
 

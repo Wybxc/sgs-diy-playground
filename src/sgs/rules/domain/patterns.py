@@ -25,6 +25,11 @@ from sgs.engine.state import GameState
 
 from .carduse import CARD_USE_OPENED_EVENT, CardUseOpened
 from .damage import Damage, DamageProposal, DamageTiming
+from .dying import (
+    DEATH_AFTER_EVENT,
+    DEATH_BEFORE_LEAVE_EVENT,
+    DEATH_TIME_EVENT,
+)
 from .judgment import (
     JUDGMENT_BEFORE_RESULT_EVENT,
     JUDGMENT_EVENT,
@@ -207,6 +212,13 @@ PHASE_END: EventPattern[GameEvent] = EventPattern("phase.end", _decode_event)
 # The final public boundary after a character's turn has finished (including a
 # nonterminal departed current character's turn-end window).
 TURN_END: EventPattern[GameEvent] = EventPattern("turn.end", _decode_event)
+# The deceased character's own skills and living triggers may participate in
+# the two death-process windows before leave-field cleanup.
+DEATH_TIME: EventPattern[GameEvent] = EventPattern(DEATH_TIME_EVENT, _decode_event)
+DEATH_BEFORE_LEAVE: EventPattern[GameEvent] = EventPattern(DEATH_BEFORE_LEAVE_EVENT, _decode_event)
+# ``death`` is the established public timing string for the post-cleanup
+# death-after window; retained for trace compatibility.
+DEATH_AFTER: EventPattern[GameEvent] = EventPattern(DEATH_AFTER_EVENT, _decode_event)
 # One committed atomic change to current health and/or maximum health.
 HEALTH_CHANGED: EventPattern[HealthChange] = EventPattern(
     HEALTH_CHANGED_EVENT, _decode_health_change
@@ -246,6 +258,9 @@ __all__ = [
     "CARD_USE_OPENED",
     "DAMAGE_AFTER",
     "DAMAGE_BEFORE",
+    "DEATH_AFTER",
+    "DEATH_BEFORE_LEAVE",
+    "DEATH_TIME",
     "HEALTH_CHANGED",
     "JUDGMENT_BEFORE_RESULT",
     "JUDGMENT_RESULT",

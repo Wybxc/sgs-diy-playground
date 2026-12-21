@@ -26,6 +26,10 @@ class GameEvent:
     # Domain-owned transient settlement data; never serialized into EventRecord.
     # For example the damage domain stores its editor here for the open window.
     context: object | None = field(default=None, repr=False, compare=False)
+    # Trusted domain window that may include one named deceased character's
+    # grants for this event only. Never serialized; nested events start with
+    # no such allowance.
+    _dead_owner_opportunity: PlayerId | None = field(default=None, repr=False, compare=False)
 
 
 @dataclass(frozen=True)
