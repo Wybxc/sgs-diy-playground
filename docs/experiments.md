@@ -90,4 +90,4 @@ uv run python -m experiments.run_mixed_cognition_experiment
 - [策略对照](../experiments/results/strategy_comparison/summary.md)及[预算敏感性探针](../experiments/results/strategy_comparison/budget_probe.md)
 - [混合阵容认知补全配对](../experiments/results/mixed_cognition_experiment/summary.md)
 
-当前实验样例是工具验证，并非正式平衡性结论。`cao_cao_comparison` 等早先报告绑定 `partial.2`/`partial.3`，使用曹操策略的早先对照报告还绑定认知 `@2`；它们不能在 `complete.1`/认知 `@3` 下直接重放。新运行会记录各自的实现与策略 provenance。实际进展及剩余验收查看 [ROADMAP](../rulesets/standard-military/ROADMAP.md)。
+当前实验样例是工具验证，并非正式平衡性结论。`cao_cao_comparison` 已按曹操 `complete.1` 重新生成：8 个固定种子的 `structured` 开发游戏里，完整曹操 8/8 正常终局并实际发生 101 次【谋刺】转化用牌，无技能消融对照 3 局正常终局、5 局因阶段预算截断；对应 Trace-first 报告也已从同一批轨迹只读重建。截断局不计入胜负，因此这不是强度比较。使用曹操推荐策略的早先 `strategy_comparison`、`mixed_strategy_comparison` 与 `mixed_cognition_experiment` 报告仍绑定旧 `partial.3`/认知 `@2` 版本，重跑前不能作为当前版本证据；重放会按 provenance 拒绝版本不匹配。实际进展及剩余验收查看 [ROADMAP](../rulesets/standard-military/ROADMAP.md)。

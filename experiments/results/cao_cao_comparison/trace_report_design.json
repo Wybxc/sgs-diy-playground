@@ -25,12 +25,13 @@
       8
     ],
     "rules_versions": [
-      "diy.user-design.cao-cao==snapshot-2026-12-19-partial.2#ceed4fda622d74312de72c83554024f60b8e6d27c3d813a2d6d9d982db713ab9;bahamut-2018.3-16;development-not-admitted"
+      "diy.user-design.cao-cao==snapshot-2026-12-19-complete.1#1ce5cf7e66212ce74f46315f64a9b0133f526f7685c95cc2074481afa032727f;bahamut-2018.3-16;development-not-admitted"
     ],
     "budgets": [
       {
         "max_phases": 192,
         "max_actions": 600,
+        "max_effects": 50000,
         "document_count": 8,
         "game_ids": [
           "cao-cao-mou-ci-development-design-1",
@@ -72,6 +73,31 @@
         ]
       }
     ],
+    "general_id_assignments": [
+      {
+        "general_ids": [
+          "diy.user_design.cao_cao",
+          "diy.user_design.cao_cao",
+          "diy.user_design.cao_cao",
+          "diy.user_design.cao_cao",
+          "diy.user_design.cao_cao",
+          "diy.user_design.cao_cao",
+          "diy.user_design.cao_cao",
+          "diy.user_design.cao_cao"
+        ],
+        "document_count": 8,
+        "game_ids": [
+          "cao-cao-mou-ci-development-design-1",
+          "cao-cao-mou-ci-development-design-2",
+          "cao-cao-mou-ci-development-design-3",
+          "cao-cao-mou-ci-development-design-4",
+          "cao-cao-mou-ci-development-design-5",
+          "cao-cao-mou-ci-development-design-6",
+          "cao-cao-mou-ci-development-design-7",
+          "cao-cao-mou-ci-development-design-8"
+        ]
+      }
+    ],
     "role_assignments": [
       {
         "roles": {
@@ -97,6 +123,29 @@
         ]
       }
     ],
+    "implementation_provenance": {
+      "engine_digests": {
+        "06ac1fdc77d60c076dd9b8b90c92d0556c9048760ddcf006b51178a813be6a6b": 8
+      },
+      "standard_rules_digests": {
+        "ae1f2d8cdf26cae08c8471f9e61f5834655c8b23fc9715e42e561f0820c8973f": 8
+      },
+      "strategy_runtime_digests": {
+        "cd927b856984bf3dc9ad44decf2612046fa7314750e73cf0fb15cc40971fa2e3": 8
+      },
+      "target_deck_digests": {
+        "c174b93baec29442d6e3e86b94e38658ea1367f570e9de696cb4e2a13b93dccf": 8
+      },
+      "target_manifest_digests": {
+        "f780ccda658d8f0dd475f9be60581c7c78a2abd22d89ba351e7ec49cfe5e2e79": 8
+      },
+      "target_manifest_statuses": {
+        "structure-locked-effects-pending": 8
+      },
+      "schema_versions": {
+        "{\"observation\": \"sgs.observation/2\", \"trace\": 11}": 8
+      }
+    },
     "scenario_modes": [
       "development-not-admitted",
       "development-not-admitted",
@@ -180,184 +229,182 @@
       ]
     },
     "status_counts": {
-      "capped": 1,
-      "development-terminal": 7
+      "development-terminal": 8
     },
     "analyzed_runs": 8,
     "failed_runs": 0
   },
   "win_rates": {
     "status_counts": {
-      "capped": 1,
-      "development-terminal": 7
+      "development-terminal": 8
     },
     "draw_samples": 0,
     "by_role": {
       "lord": {
-        "wins": 4,
-        "terminal_samples": 7,
-        "win_rate": 0.5714285714285714,
-        "marginal_win_rate": 0.1964285714285714,
+        "wins": 6,
+        "terminal_samples": 8,
+        "win_rate": 0.75,
+        "marginal_win_rate": 0.34375,
         "wilson_95": [
-          0.2504583645276572,
-          0.8417801447485302
+          0.40927543031016883,
+          0.9285207872478909
         ],
-        "censored_samples_excluded": 1,
+        "censored_samples_excluded": 0,
         "draw_samples_excluded": 0
       },
       "loyalist": {
-        "wins": 8,
-        "terminal_samples": 14,
-        "win_rate": 0.5714285714285714,
-        "marginal_win_rate": 0.1964285714285714,
+        "wins": 12,
+        "terminal_samples": 16,
+        "win_rate": 0.75,
+        "marginal_win_rate": 0.34375,
         "wilson_95": [
-          0.3259064457965074,
-          0.7861920109552588
+          0.5050168346449122,
+          0.8981793250878696
         ],
-        "censored_samples_excluded": 2,
+        "censored_samples_excluded": 0,
         "draw_samples_excluded": 0
       },
       "rebel": {
         "wins": 8,
-        "terminal_samples": 28,
-        "win_rate": 0.2857142857142857,
-        "marginal_win_rate": -0.0892857142857143,
+        "terminal_samples": 32,
+        "win_rate": 0.25,
+        "marginal_win_rate": -0.15625,
         "wilson_95": [
-          0.1525399605666909,
-          0.47059288433295715
+          0.1325240091850904,
+          0.4210655899424448
         ],
-        "censored_samples_excluded": 4,
+        "censored_samples_excluded": 0,
         "draw_samples_excluded": 0
       },
       "renegade": {
-        "wins": 1,
-        "terminal_samples": 7,
-        "win_rate": 0.14285714285714285,
-        "marginal_win_rate": -0.23214285714285715,
+        "wins": 0,
+        "terminal_samples": 8,
+        "win_rate": 0.0,
+        "marginal_win_rate": -0.40625,
         "wilson_95": [
-          0.02567962434474355,
-          0.5131278292743189
+          0.0,
+          0.32440756488388023
         ],
-        "censored_samples_excluded": 1,
+        "censored_samples_excluded": 0,
         "draw_samples_excluded": 0
       }
     },
     "by_seat": {
       "1": {
-        "wins": 4,
-        "terminal_samples": 7,
-        "win_rate": 0.5714285714285714,
-        "marginal_win_rate": 0.1964285714285714,
+        "wins": 6,
+        "terminal_samples": 8,
+        "win_rate": 0.75,
+        "marginal_win_rate": 0.34375,
         "wilson_95": [
-          0.2504583645276572,
-          0.8417801447485302
+          0.40927543031016883,
+          0.9285207872478909
         ],
-        "censored_samples_excluded": 1,
+        "censored_samples_excluded": 0,
         "draw_samples_excluded": 0
       },
       "2": {
-        "wins": 4,
-        "terminal_samples": 7,
-        "win_rate": 0.5714285714285714,
-        "marginal_win_rate": 0.1964285714285714,
+        "wins": 6,
+        "terminal_samples": 8,
+        "win_rate": 0.75,
+        "marginal_win_rate": 0.34375,
         "wilson_95": [
-          0.2504583645276572,
-          0.8417801447485302
+          0.40927543031016883,
+          0.9285207872478909
         ],
-        "censored_samples_excluded": 1,
+        "censored_samples_excluded": 0,
         "draw_samples_excluded": 0
       },
       "3": {
-        "wins": 4,
-        "terminal_samples": 7,
-        "win_rate": 0.5714285714285714,
-        "marginal_win_rate": 0.1964285714285714,
+        "wins": 6,
+        "terminal_samples": 8,
+        "win_rate": 0.75,
+        "marginal_win_rate": 0.34375,
         "wilson_95": [
-          0.2504583645276572,
-          0.8417801447485302
+          0.40927543031016883,
+          0.9285207872478909
         ],
-        "censored_samples_excluded": 1,
+        "censored_samples_excluded": 0,
         "draw_samples_excluded": 0
       },
       "4": {
         "wins": 2,
-        "terminal_samples": 7,
-        "win_rate": 0.2857142857142857,
-        "marginal_win_rate": -0.0892857142857143,
+        "terminal_samples": 8,
+        "win_rate": 0.25,
+        "marginal_win_rate": -0.15625,
         "wilson_95": [
-          0.08221892400405678,
-          0.6410655481673808
+          0.071479212752109,
+          0.5907245696898311
         ],
-        "censored_samples_excluded": 1,
+        "censored_samples_excluded": 0,
         "draw_samples_excluded": 0
       },
       "5": {
         "wins": 2,
-        "terminal_samples": 7,
-        "win_rate": 0.2857142857142857,
-        "marginal_win_rate": -0.0892857142857143,
+        "terminal_samples": 8,
+        "win_rate": 0.25,
+        "marginal_win_rate": -0.15625,
         "wilson_95": [
-          0.08221892400405678,
-          0.6410655481673808
+          0.071479212752109,
+          0.5907245696898311
         ],
-        "censored_samples_excluded": 1,
+        "censored_samples_excluded": 0,
         "draw_samples_excluded": 0
       },
       "6": {
         "wins": 2,
-        "terminal_samples": 7,
-        "win_rate": 0.2857142857142857,
-        "marginal_win_rate": -0.0892857142857143,
+        "terminal_samples": 8,
+        "win_rate": 0.25,
+        "marginal_win_rate": -0.15625,
         "wilson_95": [
-          0.08221892400405678,
-          0.6410655481673808
+          0.071479212752109,
+          0.5907245696898311
         ],
-        "censored_samples_excluded": 1,
+        "censored_samples_excluded": 0,
         "draw_samples_excluded": 0
       },
       "7": {
         "wins": 2,
-        "terminal_samples": 7,
-        "win_rate": 0.2857142857142857,
-        "marginal_win_rate": -0.0892857142857143,
+        "terminal_samples": 8,
+        "win_rate": 0.25,
+        "marginal_win_rate": -0.15625,
         "wilson_95": [
-          0.08221892400405678,
-          0.6410655481673808
+          0.071479212752109,
+          0.5907245696898311
         ],
-        "censored_samples_excluded": 1,
+        "censored_samples_excluded": 0,
         "draw_samples_excluded": 0
       },
       "8": {
-        "wins": 1,
-        "terminal_samples": 7,
-        "win_rate": 0.14285714285714285,
-        "marginal_win_rate": -0.23214285714285715,
+        "wins": 0,
+        "terminal_samples": 8,
+        "win_rate": 0.0,
+        "marginal_win_rate": -0.40625,
         "wilson_95": [
-          0.02567962434474355,
-          0.5131278292743189
+          0.0,
+          0.32440756488388023
         ],
-        "censored_samples_excluded": 1,
+        "censored_samples_excluded": 0,
         "draw_samples_excluded": 0
       }
     },
     "by_general": {
-      "曹操": {
-        "wins": 21,
-        "terminal_samples": 56,
-        "win_rate": 0.375,
+      "diy.user_design.cao_cao": {
+        "wins": 26,
+        "terminal_samples": 64,
+        "win_rate": 0.40625,
         "marginal_win_rate": 0.0,
         "wilson_95": [
-          0.260102143264709,
-          0.5059463409149819
+          0.2945690924971961,
+          0.5285479187139549
         ],
-        "censored_samples_excluded": 8,
+        "censored_samples_excluded": 0,
         "draw_samples_excluded": 0
       }
     },
     "marginal_baseline": {
-      "pooled_seat_wins": 21,
-      "pooled_seat_terminal_samples": 56,
-      "win_rate": 0.375,
+      "pooled_seat_wins": 26,
+      "pooled_seat_terminal_samples": 64,
+      "win_rate": 0.40625,
       "definition": "pooled seat-level win rate across decisive terminal runs; each seat in a decisive terminal run contributes one win or loss observation"
     },
     "win_rate_basis": "decisive terminal development runs only; victory.winners includes winning side seats and draw terminals are excluded separately",
@@ -365,69 +412,25 @@
   },
   "survival": {
     "terminal_alive_by_general": {
-      "曹操": {
-        "alive_samples": 56,
-        "alive": 9,
-        "alive_rate": 0.16071428571428573
+      "diy.user_design.cao_cao": {
+        "alive_samples": 64,
+        "alive": 11,
+        "alive_rate": 0.171875
       }
     },
-    "capped_final_alive_by_general": {
-      "曹操": {
-        "alive_samples": 8,
-        "alive": 2,
-        "alive_rate": 0.25
-      }
-    },
+    "capped_final_alive_by_general": {},
     "death_count_by_general": {
-      "曹操": 53
+      "diy.user_design.cao_cao": 53
     },
     "censored_note": "capped final alive rates are censored endpoints and not terminal survival"
   },
   "termination": {
     "stop_reason_counts": {
-      "capped": {
-        "max_phases": 1
-      },
       "development-terminal": {
-        "identity_victory": 7
+        "identity_victory": 8
       }
     },
-    "capped_runs": [
-      {
-        "game_id": "cao-cao-mou-ci-development-design-4",
-        "seed": 4,
-        "stop_reason": "max_phases",
-        "phases_played": 192,
-        "phase_budget": 192,
-        "phase_budget_fraction": 1.0,
-        "turns_started": 33,
-        "actions_taken": 88,
-        "action_budget": 600,
-        "action_budget_fraction": 0.14666666666666667,
-        "alive_count": 2,
-        "last_interaction": {
-          "locator": {
-            "game_id": "cao-cao-mou-ci-development-design-4",
-            "seed": 4,
-            "seq": 2402,
-            "event_id": 951,
-            "decision_id": null,
-            "invocation_id": null,
-            "resolution_id": null,
-            "rule_effect_id": null
-          },
-          "timing": "card_committed",
-          "turn": 32,
-          "actor": 1
-        },
-        "phases_since_last_interaction": 3,
-        "decisions_after_last_interaction": 2,
-        "decision_contexts_after_last_interaction": {
-          "standard_military.play_action": 1,
-          "standard_military.tricks/fire_attack_reveal": 1
-        }
-      }
-    ],
+    "capped_runs": [],
     "definitions": {
       "interaction_event_timings": [
         "card_committed",
@@ -439,6 +442,7 @@
       ],
       "phase_budget_fraction": "outcome phases_played / scenario max_phases when recorded",
       "action_budget_fraction": "outcome actions_taken / scenario max_actions when recorded",
+      "effect_budget_fraction": "outcome effects_interpreted / recorded max_effects when stopped by max_effects",
       "phases_since_last_interaction": "count of completed phase.start events after the last completed interaction event in the explicit timings list at trace cutoff",
       "interpretation": "descriptive cutoff-tail facts only; not a stalled-strategy verdict or a replacement for resolving capped endpoints"
     }
@@ -449,8 +453,7 @@
         "other": 8
       },
       "status_observations": {
-        "capped": 1,
-        "development-terminal": 7
+        "development-terminal": 8
       },
       "opportunity_definition": null,
       "funnel": {
@@ -459,19 +462,19 @@
           "observed_runs": 0
         },
         "offer_decisions": {
-          "value": 101,
+          "value": 149,
           "observed_runs": 8
         },
         "conversion_offer_decisions": {
-          "value": 101,
+          "value": 149,
           "observed_runs": 8
         },
         "conversion_actions_offered": {
-          "value": 462,
+          "value": 949,
           "observed_runs": 8
         },
         "virtual_card_commits": {
-          "value": 98,
+          "value": 101,
           "observed_runs": 8
         },
         "committed": {
@@ -500,9 +503,9 @@
         }
       },
       "rule_effects": {
-        "applied": 98,
-        "revoked": 94,
-        "active_at_end": 4
+        "applied": 101,
+        "revoked": 98,
+        "active_at_end": 3
       },
       "funnel_rates": {
         "definition": "descriptive trace-count ratios with explicit numerators and denominators; not causal effect estimates or design judgments",
@@ -526,7 +529,7 @@
           "numerator": "committed",
           "denominator": "offer_decisions",
           "numerator_value": 0,
-          "denominator_value": 101,
+          "denominator_value": 149,
           "value": null,
           "unavailable_reason": "requires_uniform_active_mode"
         },
@@ -551,7 +554,11 @@
         "cards_drawn": 0,
         "cards_moved_to_discard": 0,
         "heal_events": 0,
-        "health_recovered": 0
+        "health_gained": 0,
+        "health_lost": 0,
+        "health_recovered": 0,
+        "max_health_gained": 0,
+        "max_health_lost": 0
       },
       "missing_observations": {
         "skill mode 'other' combines capability kinds; use capability-level observations instead of one total opportunity count": 8
@@ -566,9 +573,9 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 236,
+            "seq": 217,
             "event_id": null,
-            "decision_id": 6,
+            "decision_id": 1,
             "invocation_id": null,
             "resolution_id": null,
             "rule_effect_id": null
@@ -576,9 +583,9 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 263,
+            "seq": 237,
             "event_id": null,
-            "decision_id": 8,
+            "decision_id": 2,
             "invocation_id": null,
             "resolution_id": null,
             "rule_effect_id": null
@@ -586,9 +593,9 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 515,
+            "seq": 393,
             "event_id": null,
-            "decision_id": 43,
+            "decision_id": 17,
             "invocation_id": null,
             "resolution_id": null,
             "rule_effect_id": null
@@ -596,9 +603,9 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 692,
+            "seq": 410,
             "event_id": null,
-            "decision_id": 71,
+            "decision_id": 18,
             "invocation_id": null,
             "resolution_id": null,
             "rule_effect_id": null
@@ -606,9 +613,9 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 1004,
+            "seq": 431,
             "event_id": null,
-            "decision_id": 128,
+            "decision_id": 20,
             "invocation_id": null,
             "resolution_id": null,
             "rule_effect_id": null
@@ -616,9 +623,9 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 1182,
+            "seq": 667,
             "event_id": null,
-            "decision_id": 156,
+            "decision_id": 51,
             "invocation_id": null,
             "resolution_id": null,
             "rule_effect_id": null
@@ -626,9 +633,9 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 1293,
+            "seq": 684,
             "event_id": null,
-            "decision_id": 176,
+            "decision_id": 54,
             "invocation_id": null,
             "resolution_id": null,
             "rule_effect_id": null
@@ -636,9 +643,9 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 1337,
+            "seq": 703,
             "event_id": null,
-            "decision_id": 179,
+            "decision_id": 55,
             "invocation_id": null,
             "resolution_id": null,
             "rule_effect_id": null
@@ -646,9 +653,9 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 1592,
+            "seq": 1035,
             "event_id": null,
-            "decision_id": 202,
+            "decision_id": 109,
             "invocation_id": null,
             "resolution_id": null,
             "rule_effect_id": null
@@ -656,9 +663,9 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 1677,
+            "seq": 1210,
             "event_id": null,
-            "decision_id": 207,
+            "decision_id": 120,
             "invocation_id": null,
             "resolution_id": null,
             "rule_effect_id": null
@@ -666,9 +673,9 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 1741,
+            "seq": 1227,
             "event_id": null,
-            "decision_id": 213,
+            "decision_id": 121,
             "invocation_id": null,
             "resolution_id": null,
             "rule_effect_id": null
@@ -676,9 +683,9 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 1802,
+            "seq": 1259,
             "event_id": null,
-            "decision_id": 217,
+            "decision_id": 122,
             "invocation_id": null,
             "resolution_id": null,
             "rule_effect_id": null
@@ -694,7 +701,17 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 239,
+            "seq": 220,
+            "event_id": 33,
+            "decision_id": null,
+            "invocation_id": null,
+            "resolution_id": null,
+            "rule_effect_id": null
+          },
+          {
+            "game_id": "cao-cao-mou-ci-development-design-1",
+            "seed": 1,
+            "seq": 221,
             "event_id": 34,
             "decision_id": null,
             "invocation_id": null,
@@ -704,7 +721,7 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 240,
+            "seq": 222,
             "event_id": 35,
             "decision_id": null,
             "invocation_id": null,
@@ -714,7 +731,27 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 266,
+            "seq": 224,
+            "event_id": 36,
+            "decision_id": null,
+            "invocation_id": null,
+            "resolution_id": null,
+            "rule_effect_id": null
+          },
+          {
+            "game_id": "cao-cao-mou-ci-development-design-1",
+            "seed": 1,
+            "seq": 240,
+            "event_id": 41,
+            "decision_id": null,
+            "invocation_id": null,
+            "resolution_id": null,
+            "rule_effect_id": null
+          },
+          {
+            "game_id": "cao-cao-mou-ci-development-design-1",
+            "seed": 1,
+            "seq": 241,
             "event_id": 42,
             "decision_id": null,
             "invocation_id": null,
@@ -724,7 +761,7 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 267,
+            "seq": 242,
             "event_id": 43,
             "decision_id": null,
             "invocation_id": null,
@@ -734,8 +771,8 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 518,
-            "event_id": 131,
+            "seq": 244,
+            "event_id": 44,
             "decision_id": null,
             "invocation_id": null,
             "resolution_id": null,
@@ -744,8 +781,8 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 519,
-            "event_id": 132,
+            "seq": 434,
+            "event_id": 136,
             "decision_id": null,
             "invocation_id": null,
             "resolution_id": null,
@@ -754,8 +791,8 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 695,
-            "event_id": 192,
+            "seq": 435,
+            "event_id": 137,
             "decision_id": null,
             "invocation_id": null,
             "resolution_id": null,
@@ -764,8 +801,8 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 696,
-            "event_id": 193,
+            "seq": 436,
+            "event_id": 138,
             "decision_id": null,
             "invocation_id": null,
             "resolution_id": null,
@@ -774,38 +811,8 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 1007,
-            "event_id": 302,
-            "decision_id": null,
-            "invocation_id": null,
-            "resolution_id": null,
-            "rule_effect_id": null
-          },
-          {
-            "game_id": "cao-cao-mou-ci-development-design-1",
-            "seed": 1,
-            "seq": 1008,
-            "event_id": 303,
-            "decision_id": null,
-            "invocation_id": null,
-            "resolution_id": null,
-            "rule_effect_id": null
-          },
-          {
-            "game_id": "cao-cao-mou-ci-development-design-1",
-            "seed": 1,
-            "seq": 1185,
-            "event_id": 361,
-            "decision_id": null,
-            "invocation_id": null,
-            "resolution_id": null,
-            "rule_effect_id": null
-          },
-          {
-            "game_id": "cao-cao-mou-ci-development-design-1",
-            "seed": 1,
-            "seq": 1186,
-            "event_id": 362,
+            "seq": 438,
+            "event_id": 139,
             "decision_id": null,
             "invocation_id": null,
             "resolution_id": null,
@@ -816,7 +823,7 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 241,
+            "seq": 223,
             "event_id": null,
             "decision_id": null,
             "invocation_id": null,
@@ -826,7 +833,7 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 251,
+            "seq": 235,
             "event_id": null,
             "decision_id": null,
             "invocation_id": null,
@@ -836,7 +843,7 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 268,
+            "seq": 243,
             "event_id": null,
             "decision_id": null,
             "invocation_id": null,
@@ -846,7 +853,7 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 278,
+            "seq": 255,
             "event_id": null,
             "decision_id": null,
             "invocation_id": null,
@@ -856,7 +863,7 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 520,
+            "seq": 437,
             "event_id": null,
             "decision_id": null,
             "invocation_id": null,
@@ -866,7 +873,7 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 530,
+            "seq": 458,
             "event_id": null,
             "decision_id": null,
             "invocation_id": null,
@@ -876,7 +883,7 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 697,
+            "seq": 709,
             "event_id": null,
             "decision_id": null,
             "invocation_id": null,
@@ -886,7 +893,7 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 707,
+            "seq": 721,
             "event_id": null,
             "decision_id": null,
             "invocation_id": null,
@@ -896,7 +903,7 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 1009,
+            "seq": 1041,
             "event_id": null,
             "decision_id": null,
             "invocation_id": null,
@@ -906,7 +913,7 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 1036,
+            "seq": 1072,
             "event_id": null,
             "decision_id": null,
             "invocation_id": null,
@@ -916,7 +923,7 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 1187,
+            "seq": 1233,
             "event_id": null,
             "decision_id": null,
             "invocation_id": null,
@@ -926,7 +933,7 @@
           {
             "game_id": "cao-cao-mou-ci-development-design-1",
             "seed": 1,
-            "seq": 1197,
+            "seq": 1257,
             "event_id": null,
             "decision_id": null,
             "invocation_id": null,
@@ -935,46 +942,178 @@
           }
         ]
       }
+    },
+    "diy.user_design.cao_cao.xian_dao": {
+      "mode_observations": {
+        "unknown": 8
+      },
+      "status_observations": {
+        "development-terminal": 8
+      },
+      "opportunity_definition": null,
+      "funnel": {
+        "opportunities": {
+          "value": 0,
+          "observed_runs": 0
+        },
+        "offer_decisions": {
+          "value": 0,
+          "observed_runs": 8
+        },
+        "conversion_offer_decisions": {
+          "value": 0,
+          "observed_runs": 8
+        },
+        "conversion_actions_offered": {
+          "value": 0,
+          "observed_runs": 8
+        },
+        "virtual_card_commits": {
+          "value": 0,
+          "observed_runs": 8
+        },
+        "committed": {
+          "value": 0,
+          "observed_runs": 8
+        },
+        "declined": {
+          "value": 0,
+          "observed_runs": 8
+        },
+        "started": {
+          "value": 0,
+          "observed_runs": 8
+        },
+        "completed": {
+          "value": 0,
+          "observed_runs": 8
+        },
+        "failed": {
+          "value": 0,
+          "observed_runs": 8
+        },
+        "decision_rejections": {
+          "value": 0,
+          "observed_runs": 8
+        }
+      },
+      "rule_effects": {
+        "applied": 0,
+        "revoked": 0,
+        "active_at_end": 0
+      },
+      "funnel_rates": {
+        "definition": "descriptive trace-count ratios with explicit numerators and denominators; not causal effect estimates or design judgments",
+        "trigger_decision_commit": {
+          "numerator": "committed",
+          "denominator": "opportunities",
+          "numerator_value": 0,
+          "denominator_value": 0,
+          "value": null,
+          "unavailable_reason": "requires_uniform_trigger_mode"
+        },
+        "trigger_decision_decline": {
+          "numerator": "declined",
+          "denominator": "opportunities",
+          "numerator_value": 0,
+          "denominator_value": 0,
+          "value": null,
+          "unavailable_reason": "requires_uniform_trigger_mode"
+        },
+        "active_offer_selection": {
+          "numerator": "committed",
+          "denominator": "offer_decisions",
+          "numerator_value": 0,
+          "denominator_value": 0,
+          "value": null,
+          "unavailable_reason": "requires_uniform_active_mode"
+        },
+        "handler_completion": {
+          "numerator": "completed",
+          "denominator": "started",
+          "numerator_value": 0,
+          "denominator_value": 0,
+          "value": null,
+          "unavailable_reason": "zero_started"
+        },
+        "handler_failure": {
+          "numerator": "failed",
+          "denominator": "started",
+          "numerator_value": 0,
+          "denominator_value": 0,
+          "value": null,
+          "unavailable_reason": "zero_started"
+        }
+      },
+      "direct_effects": {
+        "cards_drawn": 0,
+        "cards_moved_to_discard": 0,
+        "heal_events": 0,
+        "health_gained": 0,
+        "health_lost": 0,
+        "health_recovered": 0,
+        "max_health_gained": 0,
+        "max_health_lost": 0
+      },
+      "missing_observations": {
+        "skill mode was not supplied and could not be inferred": 8
+      },
+      "unavailable_observations": {
+        "opportunities:unavailable": 8,
+        "unknown_mode": 8
+      },
+      "failed_invocations": [],
+      "evidence": {
+        "opportunities": [],
+        "offers": [],
+        "started": [],
+        "committed": [],
+        "declined": [],
+        "completed": [],
+        "failed": [],
+        "decisions": [],
+        "events": [],
+        "rule_effects": []
+      }
     }
   },
   "resources": {
     "included_status_counts": {
-      "capped": 1,
-      "development-terminal": 7
+      "development-terminal": 8
     },
     "scope_note": "observed event and resource facts across analyzed development-terminal and capped runs; failed runs are excluded and capped endpoints remain censored. healed_by_player/heal_events_by_player remain target-received aliases; use healed_by_target_player/healed_by_source_player for explicit attribution.",
     "card_moves": {
-      "total_moves": 2194,
+      "total_moves": 2169,
       "by_transition": [
         {
           "from_zone": "deck",
           "to_zone": "hand",
-          "count": 661,
+          "count": 682,
           "by_source_skill": {
-            "unattributed": 661
+            "unattributed": 682
           },
           "by_source_actor": {
-            "1": 151,
-            "2": 53,
-            "3": 66,
-            "4": 48,
-            "5": 109,
-            "6": 79,
-            "7": 71,
-            "8": 84
+            "1": 146,
+            "2": 64,
+            "3": 78,
+            "4": 57,
+            "5": 102,
+            "6": 77,
+            "7": 76,
+            "8": 82
           },
           "by_reason": {
-            "standard_military.identity/rebel kill reward": 81,
+            "standard_military.identity/rebel kill reward": 78,
             "standard_military.identity/setup initial hand": 256,
-            "standard_military.phases/draw": 294,
-            "standard_military.tricks/Insight draws two": 30
+            "standard_military.phases/draw": 316,
+            "standard_military.tricks/Insight draws two": 32
           },
           "evidence": [
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 173,
-              "event_id": 1,
+              "seq": 175,
+              "event_id": 3,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -983,8 +1122,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 173,
-              "event_id": 1,
+              "seq": 175,
+              "event_id": 3,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -993,8 +1132,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 173,
-              "event_id": 1,
+              "seq": 175,
+              "event_id": 3,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1005,31 +1144,32 @@
         {
           "from_zone": "deck",
           "to_zone": "processing",
-          "count": 53,
+          "count": 76,
           "by_source_skill": {
-            "unattributed": 53
+            "unattributed": 76
           },
           "by_source_actor": {
-            "1": 23,
+            "1": 22,
             "2": 2,
             "3": 2,
-            "5": 8,
-            "6": 12,
-            "7": 2,
-            "8": 4
+            "4": 5,
+            "5": 4,
+            "6": 10,
+            "7": 17,
+            "8": 14
           },
           "by_reason": {
-            "standard_military.tricks/Harvest reveals top cards": 31,
-            "判定：【乐不思蜀】判定": 5,
+            "standard_military.tricks/Harvest reveals top cards": 43,
+            "判定：【乐不思蜀】判定": 12,
             "判定：【兵粮寸断】判定": 3,
-            "判定：【闪电】判定": 14
+            "判定：【闪电】判定": 18
           },
           "evidence": [
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 785,
-              "event_id": 229,
+              "seq": 819,
+              "event_id": 316,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1038,8 +1178,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 785,
-              "event_id": 229,
+              "seq": 819,
+              "event_id": 316,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1048,61 +1188,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 785,
-              "event_id": 229,
-              "decision_id": null,
-              "invocation_id": null,
-              "resolution_id": null,
-              "rule_effect_id": null
-            }
-          ]
-        },
-        {
-          "from_zone": "equipment",
-          "to_zone": "processing",
-          "count": 98,
-          "by_source_skill": {
-            "diy.user_design.cao_cao.mou_ci": 98
-          },
-          "by_source_actor": {
-            "1": 21,
-            "2": 5,
-            "3": 13,
-            "4": 6,
-            "5": 21,
-            "6": 7,
-            "7": 12,
-            "8": 13
-          },
-          "by_reason": {
-            "standard_military.basic/use-Slash:杀": 98
-          },
-          "evidence": [
-            {
-              "game_id": "cao-cao-mou-ci-development-design-1",
-              "seed": 1,
-              "seq": 239,
-              "event_id": 34,
-              "decision_id": null,
-              "invocation_id": null,
-              "resolution_id": null,
-              "rule_effect_id": null
-            },
-            {
-              "game_id": "cao-cao-mou-ci-development-design-1",
-              "seed": 1,
-              "seq": 266,
-              "event_id": 42,
-              "decision_id": null,
-              "invocation_id": null,
-              "resolution_id": null,
-              "rule_effect_id": null
-            },
-            {
-              "game_id": "cao-cao-mou-ci-development-design-1",
-              "seed": 1,
-              "seq": 518,
-              "event_id": 131,
+              "seq": 819,
+              "event_id": 316,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1113,34 +1200,34 @@
         {
           "from_zone": "hand",
           "to_zone": "discard",
-          "count": 137,
+          "count": 134,
           "by_source_skill": {
-            "unattributed": 137
+            "unattributed": 134
           },
           "by_source_actor": {
-            "1": 21,
+            "1": 22,
             "2": 11,
-            "3": 7,
-            "4": 4,
-            "5": 13,
-            "6": 12,
-            "7": 10,
-            "8": 7,
-            "unattributed": 52
+            "3": 6,
+            "4": 7,
+            "5": 15,
+            "6": 6,
+            "7": 11,
+            "8": 10,
+            "unattributed": 46
           },
           "by_reason": {
-            "standard_military.identity/lord killed a loyalist; discard hand and equipment": 7,
-            "standard_military.phases/Dismantle discards chosen target hand card": 17,
+            "standard_military.identity/lord killed a loyalist; discard all character-area cards": 8,
+            "standard_military.phases/Dismantle discards chosen target hand card": 16,
             "standard_military.phases/Fire Attack discarded matching-suit card": 5,
-            "standard_military.phases/discard": 56,
-            "死亡角色弃置手牌、装备区与判定区牌": 52
+            "standard_military.phases/discard": 59,
+            "死亡角色弃置手牌、装备区与判定区牌": 46
           },
           "evidence": [
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 221,
-              "event_id": 29,
+              "seq": 269,
+              "event_id": 53,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1149,8 +1236,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 343,
-              "event_id": 73,
+              "seq": 350,
+              "event_id": 94,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1159,8 +1246,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 359,
-              "event_id": 79,
+              "seq": 368,
+              "event_id": 102,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1171,29 +1258,27 @@
         {
           "from_zone": "hand",
           "to_zone": "hand",
-          "count": 19,
+          "count": 16,
           "by_source_skill": {
-            "unattributed": 19
+            "unattributed": 16
           },
           "by_source_actor": {
-            "1": 3,
-            "2": 1,
+            "1": 2,
+            "2": 2,
             "3": 3,
             "4": 3,
-            "5": 4,
-            "6": 1,
-            "7": 3,
-            "8": 1
+            "5": 3,
+            "7": 3
           },
           "by_reason": {
-            "standard_military.tricks/Snatch gains chosen target hand card": 19
+            "standard_military.tricks/Snatch gains chosen target hand card": 16
           },
           "evidence": [
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 623,
-              "event_id": 162,
+              "seq": 630,
+              "event_id": 217,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1202,8 +1287,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 888,
-              "event_id": 262,
+              "seq": 932,
+              "event_id": 359,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1212,8 +1297,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 904,
-              "event_id": 266,
+              "seq": 950,
+              "event_id": 365,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1224,67 +1309,52 @@
         {
           "from_zone": "hand",
           "to_zone": "processing",
-          "count": 522,
+          "count": 571,
           "by_source_skill": {
-            "unattributed": 522
+            "diy.user_design.cao_cao.mou_ci": 101,
+            "unattributed": 470
           },
           "by_source_actor": {
-            "1": 122,
-            "2": 33,
-            "3": 50,
-            "4": 38,
-            "5": 93,
-            "6": 58,
-            "7": 63,
-            "8": 65
+            "1": 125,
+            "2": 44,
+            "3": 61,
+            "4": 49,
+            "5": 89,
+            "6": 63,
+            "7": 72,
+            "8": 68
           },
           "by_reason": {
-            "standard_military.basic/dying-rescue": 19,
-            "standard_military.basic/play-Evade": 48,
-            "standard_military.basic/use-Peach": 24,
-            "standard_military.basic/use-Slash:杀": 73,
-            "standard_military.basic/use-Slash:火杀": 12,
-            "standard_military.basic/use-Slash:雷杀": 22,
-            "standard_military.basic/use-Wine": 16,
-            "standard_military.delayed/use-Indulgence": 11,
-            "standard_military.delayed/use-Lightning": 7,
-            "standard_military.delayed/use-Supply-Shortage": 7,
-            "standard_military.equipment/use-Bagua": 3,
-            "standard_military.equipment/use-CixiongSwords": 7,
-            "standard_military.equipment/use-FangtianHalberd": 3,
-            "standard_military.equipment/use-GuDingDao": 6,
-            "standard_military.equipment/use-GuanShiAxe": 3,
-            "standard_military.equipment/use-IceSword": 5,
-            "standard_military.equipment/use-QilinBow": 4,
-            "standard_military.equipment/use-QinggangSword": 2,
-            "standard_military.equipment/use-QinglongBlade": 4,
-            "standard_military.equipment/use-RenwangShield": 5,
-            "standard_military.equipment/use-SilverLion": 7,
-            "standard_military.equipment/use-VineArmor": 7,
-            "standard_military.equipment/use-ZhugeCrossbow": 6,
-            "standard_military.equipment/use-ZhuqueFan": 5,
-            "standard_military.equipment/use-defensive_mount": 14,
-            "standard_military.equipment/use-offensive_mount": 17,
+            "standard_military.basic/dying-rescue": 26,
+            "standard_military.basic/play-Evade": 57,
+            "standard_military.basic/use-Peach": 23,
+            "standard_military.basic/use-Slash:杀": 180,
+            "standard_military.basic/use-Slash:火杀": 10,
+            "standard_military.basic/use-Slash:雷杀": 26,
+            "standard_military.basic/use-Wine": 18,
+            "standard_military.delayed/use-Indulgence": 15,
+            "standard_military.delayed/use-Lightning": 14,
+            "standard_military.delayed/use-Supply-Shortage": 8,
             "standard_military.tricks/Dismantle-use": 20,
-            "standard_military.tricks/Snatch-use": 19,
-            "standard_military.tricks/archery-play-Evade": 11,
-            "standard_military.tricks/duel-play-Slash": 7,
-            "standard_military.tricks/savage-play-Slash": 34,
+            "standard_military.tricks/Snatch-use": 21,
+            "standard_military.tricks/archery-play-Evade": 10,
+            "standard_military.tricks/duel-play-Slash": 4,
+            "standard_military.tricks/savage-play-Slash": 37,
             "standard_military.tricks/use-Archery": 5,
             "standard_military.tricks/use-Duel": 10,
-            "standard_military.tricks/use-Fire-Attack": 13,
-            "standard_military.tricks/use-Harvest": 7,
-            "standard_military.tricks/use-Insight": 15,
-            "standard_military.tricks/use-Iron-Chain": 26,
-            "standard_military.tricks/use-Peach-Garden": 4,
-            "standard_military.tricks/use-Savage": 14
+            "standard_military.tricks/use-Fire-Attack": 11,
+            "standard_military.tricks/use-Harvest": 10,
+            "standard_military.tricks/use-Insight": 16,
+            "standard_military.tricks/use-Iron-Chain": 29,
+            "standard_military.tricks/use-Peach-Garden": 5,
+            "standard_military.tricks/use-Savage": 16
           },
           "evidence": [
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 214,
-              "event_id": 27,
+              "seq": 220,
+              "event_id": 33,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1293,8 +1363,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 229,
-              "event_id": 31,
+              "seq": 240,
+              "event_id": 41,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1303,8 +1373,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 256,
-              "event_id": 39,
+              "seq": 260,
+              "event_id": 49,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1315,31 +1385,34 @@
         {
           "from_zone": "judge",
           "to_zone": "discard",
-          "count": 24,
+          "count": 31,
           "by_source_skill": {
-            "unattributed": 24
+            "unattributed": 31
           },
           "by_source_actor": {
-            "1": 1,
-            "2": 2,
-            "3": 2,
+            "1": 2,
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 2,
             "6": 2,
-            "7": 2,
-            "8": 2,
-            "unattributed": 13
+            "7": 8,
+            "8": 4,
+            "unattributed": 10
           },
           "by_reason": {
-            "standard_military.delayed/Indulgence settled to discard": 5,
+            "standard_military.delayed/Indulgence settled to discard": 12,
+            "standard_military.delayed/Lightning resolved to discard": 2,
             "standard_military.delayed/Supply-Shortage settled to discard": 3,
-            "standard_military.phases/Dismantle discards chosen target judge card": 3,
-            "死亡角色弃置手牌、装备区与判定区牌": 13
+            "standard_military.phases/Dismantle discards chosen target judge card": 4,
+            "死亡角色弃置手牌、装备区与判定区牌": 10
           },
           "evidence": [
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 920,
-              "event_id": 270,
+              "seq": 968,
+              "event_id": 371,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1348,8 +1421,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 1468,
-              "event_id": 467,
+              "seq": 1604,
+              "event_id": 664,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1358,8 +1431,57 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-2",
               "seed": 2,
-              "seq": 716,
-              "event_id": 186,
+              "seq": 943,
+              "event_id": 353,
+              "decision_id": null,
+              "invocation_id": null,
+              "resolution_id": null,
+              "rule_effect_id": null
+            }
+          ]
+        },
+        {
+          "from_zone": "judge",
+          "to_zone": "hand",
+          "count": 5,
+          "by_source_skill": {
+            "unattributed": 5
+          },
+          "by_source_actor": {
+            "1": 1,
+            "3": 1,
+            "5": 2,
+            "6": 1
+          },
+          "by_reason": {
+            "standard_military.tricks/Snatch gains chosen target judge card": 5
+          },
+          "evidence": [
+            {
+              "game_id": "cao-cao-mou-ci-development-design-2",
+              "seed": 2,
+              "seq": 1814,
+              "event_id": 771,
+              "decision_id": null,
+              "invocation_id": null,
+              "resolution_id": null,
+              "rule_effect_id": null
+            },
+            {
+              "game_id": "cao-cao-mou-ci-development-design-3",
+              "seed": 3,
+              "seq": 1899,
+              "event_id": 854,
+              "decision_id": null,
+              "invocation_id": null,
+              "resolution_id": null,
+              "rule_effect_id": null
+            },
+            {
+              "game_id": "cao-cao-mou-ci-development-design-3",
+              "seed": 3,
+              "seq": 1988,
+              "event_id": 898,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1375,11 +1497,13 @@
             "unattributed": 14
           },
           "by_source_actor": {
-            "1": 3,
-            "5": 4,
-            "6": 3,
-            "7": 1,
-            "8": 3
+            "1": 4,
+            "2": 1,
+            "3": 1,
+            "5": 1,
+            "6": 2,
+            "7": 3,
+            "8": 2
           },
           "by_reason": {
             "standard_military.delayed/Lightning moved to next legal judge zone": 14
@@ -1388,8 +1512,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-2",
               "seed": 2,
-              "seq": 1651,
-              "event_id": 537,
+              "seq": 1969,
+              "event_id": 855,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1398,8 +1522,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-2",
               "seed": 2,
-              "seq": 1699,
-              "event_id": 560,
+              "seq": 2010,
+              "event_id": 881,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1408,8 +1532,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-2",
               "seed": 2,
-              "seq": 1743,
-              "event_id": 582,
+              "seq": 2138,
+              "event_id": 944,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1420,49 +1544,49 @@
         {
           "from_zone": "processing",
           "to_zone": "discard",
-          "count": 512,
+          "count": 560,
           "by_source_skill": {
-            "unattributed": 512
+            "unattributed": 560
           },
           "by_source_actor": {
-            "1": 115,
-            "2": 32,
-            "3": 49,
-            "4": 37,
-            "5": 85,
-            "6": 52,
-            "7": 59,
-            "8": 61,
-            "unattributed": 22
+            "1": 113,
+            "2": 42,
+            "3": 57,
+            "4": 45,
+            "5": 83,
+            "6": 53,
+            "7": 68,
+            "8": 66,
+            "unattributed": 33
           },
           "by_reason": {
-            "standard_military.basic/dying rescue settled": 19,
-            "standard_military.phases/Archery Attack Evade played; settled to discard": 11,
+            "standard_military.basic/dying rescue settled": 26,
+            "standard_military.phases/Archery Attack Evade played; settled to discard": 10,
             "standard_military.phases/Archery Attack resolved; settled to discard": 5,
             "standard_military.phases/Dismantle resolved; settled to discard": 20,
-            "standard_military.phases/Duel Slash played; settled to discard": 7,
+            "standard_military.phases/Duel Slash played; settled to discard": 4,
             "standard_military.phases/Duel resolved; settled to discard": 10,
-            "standard_military.phases/Evade settled to discard": 48,
-            "standard_military.phases/Fire Attack resolved; settled to discard": 13,
-            "standard_military.phases/Harvest resolved; settled to discard": 7,
-            "standard_military.phases/Insight resolved; settled to discard": 15,
-            "standard_military.phases/Iron Chain resolved; settled to discard": 26,
-            "standard_military.phases/Peach Garden resolved; settled to discard": 4,
-            "standard_military.phases/Peach recovery settled; card to discard": 24,
-            "standard_military.phases/Savage Assault Slash played; settled to discard": 34,
-            "standard_military.phases/Savage Assault resolved; settled to discard": 14,
-            "standard_military.phases/Slash damage settled; card to discard": 150,
-            "standard_military.phases/Slash evaded and settled to discard": 48,
-            "standard_military.phases/Snatch resolved; settled to discard": 19,
-            "standard_military.phases/Wine used; next Slash base damage +1": 16,
-            "判定牌进入弃牌堆": 22
+            "standard_military.phases/Evade settled to discard": 57,
+            "standard_military.phases/Fire Attack resolved; settled to discard": 11,
+            "standard_military.phases/Harvest resolved; settled to discard": 10,
+            "standard_military.phases/Insight resolved; settled to discard": 16,
+            "standard_military.phases/Iron Chain resolved; settled to discard": 29,
+            "standard_military.phases/Peach Garden resolved; settled to discard": 5,
+            "standard_military.phases/Peach recovery settled; card to discard": 23,
+            "standard_military.phases/Savage Assault Slash played; settled to discard": 37,
+            "standard_military.phases/Savage Assault resolved; settled to discard": 16,
+            "standard_military.phases/Slash damage settled; card to discard": 152,
+            "standard_military.phases/Slash evaded and settled to discard": 57,
+            "standard_military.phases/Snatch resolved; settled to discard": 21,
+            "standard_military.phases/Wine used; next Slash base damage +1": 18,
+            "判定牌进入弃牌堆": 33
           },
           "evidence": [
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 224,
-              "event_id": 30,
+              "seq": 234,
+              "event_id": 40,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1471,8 +1595,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 250,
-              "event_id": 38,
+              "seq": 254,
+              "event_id": 48,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1481,76 +1605,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 277,
-              "event_id": 46,
-              "decision_id": null,
-              "invocation_id": null,
-              "resolution_id": null,
-              "rule_effect_id": null
-            }
-          ]
-        },
-        {
-          "from_zone": "processing",
-          "to_zone": "equipment",
-          "count": 98,
-          "by_source_skill": {
-            "unattributed": 98
-          },
-          "by_source_actor": {
-            "1": 21,
-            "2": 5,
-            "3": 13,
-            "4": 6,
-            "5": 21,
-            "6": 7,
-            "7": 12,
-            "8": 13
-          },
-          "by_reason": {
-            "standard_military.equipment/Bagua equipped": 3,
-            "standard_military.equipment/CixiongSwords equipped": 7,
-            "standard_military.equipment/FangtianHalberd equipped": 3,
-            "standard_military.equipment/GuDingDao equipped": 6,
-            "standard_military.equipment/GuanShiAxe equipped": 3,
-            "standard_military.equipment/IceSword equipped": 5,
-            "standard_military.equipment/QilinBow equipped": 4,
-            "standard_military.equipment/QinggangSword equipped": 2,
-            "standard_military.equipment/QinglongBlade equipped": 4,
-            "standard_military.equipment/RenwangShield equipped": 5,
-            "standard_military.equipment/SilverLion equipped": 7,
-            "standard_military.equipment/VineArmor equipped": 7,
-            "standard_military.equipment/ZhugeCrossbow equipped": 6,
-            "standard_military.equipment/ZhuqueFan equipped": 5,
-            "standard_military.equipment/defensive_mount equipped": 14,
-            "standard_military.equipment/offensive_mount equipped": 17
-          },
-          "evidence": [
-            {
-              "game_id": "cao-cao-mou-ci-development-design-1",
-              "seed": 1,
-              "seq": 233,
-              "event_id": 33,
-              "decision_id": null,
-              "invocation_id": null,
-              "resolution_id": null,
-              "rule_effect_id": null
-            },
-            {
-              "game_id": "cao-cao-mou-ci-development-design-1",
-              "seed": 1,
-              "seq": 260,
-              "event_id": 41,
-              "decision_id": null,
-              "invocation_id": null,
-              "resolution_id": null,
-              "rule_effect_id": null
-            },
-            {
-              "game_id": "cao-cao-mou-ci-development-design-1",
-              "seed": 1,
-              "seq": 512,
-              "event_id": 130,
+              "seq": 272,
+              "event_id": 54,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1561,29 +1617,29 @@
         {
           "from_zone": "processing",
           "to_zone": "hand",
-          "count": 31,
+          "count": 43,
           "by_source_skill": {
-            "unattributed": 31
+            "unattributed": 43
           },
           "by_source_actor": {
-            "1": 7,
-            "2": 2,
-            "3": 2,
-            "4": 3,
+            "1": 10,
+            "2": 1,
+            "3": 4,
+            "4": 4,
             "5": 5,
-            "6": 4,
-            "7": 4,
-            "8": 4
+            "6": 5,
+            "7": 6,
+            "8": 8
           },
           "by_reason": {
-            "standard_military.tricks/Harvest gains chosen revealed card": 31
+            "standard_military.tricks/Harvest gains chosen revealed card": 43
           },
           "evidence": [
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 790,
-              "event_id": 230,
+              "seq": 824,
+              "event_id": 317,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1592,8 +1648,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 796,
-              "event_id": 231,
+              "seq": 830,
+              "event_id": 318,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1602,8 +1658,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 802,
-              "event_id": 232,
+              "seq": 836,
+              "event_id": 319,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1614,31 +1670,31 @@
         {
           "from_zone": "processing",
           "to_zone": "judge",
-          "count": 25,
+          "count": 37,
           "by_source_skill": {
-            "unattributed": 25
+            "unattributed": 37
           },
           "by_source_actor": {
-            "1": 3,
-            "2": 1,
-            "3": 1,
-            "4": 1,
-            "5": 7,
-            "6": 6,
+            "1": 7,
+            "2": 2,
+            "3": 3,
+            "4": 4,
+            "5": 5,
+            "6": 10,
             "7": 4,
             "8": 2
           },
           "by_reason": {
-            "standard_military.delayed/Indulgence placed in judge zone": 11,
-            "standard_military.delayed/Lightning placed in judge zone": 7,
-            "standard_military.delayed/Supply-Shortage placed in judge zone": 7
+            "standard_military.delayed/Indulgence placed in judge zone": 15,
+            "standard_military.delayed/Lightning placed in judge zone": 14,
+            "standard_military.delayed/Supply-Shortage placed in judge zone": 8
           },
           "evidence": [
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 777,
-              "event_id": 226,
+              "seq": 803,
+              "event_id": 305,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1647,8 +1703,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-1",
               "seed": 1,
-              "seq": 1426,
-              "event_id": 446,
+              "seq": 1550,
+              "event_id": 632,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1657,8 +1713,8 @@
             {
               "game_id": "cao-cao-mou-ci-development-design-2",
               "seed": 2,
-              "seq": 587,
-              "event_id": 139,
+              "seq": 583,
+              "event_id": 189,
               "decision_id": null,
               "invocation_id": null,
               "resolution_id": null,
@@ -1669,223 +1725,167 @@
       ],
       "recycle_moves": 0,
       "by_source_actor": {
-        "1": 491,
-        "2": 147,
-        "3": 208,
-        "4": 146,
-        "5": 370,
-        "6": 243,
-        "7": 243,
-        "8": 259,
-        "unattributed": 87
+        "1": 454,
+        "2": 170,
+        "3": 217,
+        "4": 175,
+        "5": 311,
+        "6": 229,
+        "7": 268,
+        "8": 256,
+        "unattributed": 89
       },
       "by_reason": {
-        "standard_military.basic/dying rescue settled": 19,
-        "standard_military.basic/dying-rescue": 19,
-        "standard_military.basic/play-Evade": 48,
-        "standard_military.basic/use-Peach": 24,
-        "standard_military.basic/use-Slash:杀": 171,
-        "standard_military.basic/use-Slash:火杀": 12,
-        "standard_military.basic/use-Slash:雷杀": 22,
-        "standard_military.basic/use-Wine": 16,
-        "standard_military.delayed/Indulgence placed in judge zone": 11,
-        "standard_military.delayed/Indulgence settled to discard": 5,
+        "standard_military.basic/dying rescue settled": 26,
+        "standard_military.basic/dying-rescue": 26,
+        "standard_military.basic/play-Evade": 57,
+        "standard_military.basic/use-Peach": 23,
+        "standard_military.basic/use-Slash:杀": 180,
+        "standard_military.basic/use-Slash:火杀": 10,
+        "standard_military.basic/use-Slash:雷杀": 26,
+        "standard_military.basic/use-Wine": 18,
+        "standard_military.delayed/Indulgence placed in judge zone": 15,
+        "standard_military.delayed/Indulgence settled to discard": 12,
         "standard_military.delayed/Lightning moved to next legal judge zone": 14,
-        "standard_military.delayed/Lightning placed in judge zone": 7,
-        "standard_military.delayed/Supply-Shortage placed in judge zone": 7,
+        "standard_military.delayed/Lightning placed in judge zone": 14,
+        "standard_military.delayed/Lightning resolved to discard": 2,
+        "standard_military.delayed/Supply-Shortage placed in judge zone": 8,
         "standard_military.delayed/Supply-Shortage settled to discard": 3,
-        "standard_military.delayed/use-Indulgence": 11,
-        "standard_military.delayed/use-Lightning": 7,
-        "standard_military.delayed/use-Supply-Shortage": 7,
-        "standard_military.equipment/Bagua equipped": 3,
-        "standard_military.equipment/CixiongSwords equipped": 7,
-        "standard_military.equipment/FangtianHalberd equipped": 3,
-        "standard_military.equipment/GuDingDao equipped": 6,
-        "standard_military.equipment/GuanShiAxe equipped": 3,
-        "standard_military.equipment/IceSword equipped": 5,
-        "standard_military.equipment/QilinBow equipped": 4,
-        "standard_military.equipment/QinggangSword equipped": 2,
-        "standard_military.equipment/QinglongBlade equipped": 4,
-        "standard_military.equipment/RenwangShield equipped": 5,
-        "standard_military.equipment/SilverLion equipped": 7,
-        "standard_military.equipment/VineArmor equipped": 7,
-        "standard_military.equipment/ZhugeCrossbow equipped": 6,
-        "standard_military.equipment/ZhuqueFan equipped": 5,
-        "standard_military.equipment/defensive_mount equipped": 14,
-        "standard_military.equipment/offensive_mount equipped": 17,
-        "standard_military.equipment/use-Bagua": 3,
-        "standard_military.equipment/use-CixiongSwords": 7,
-        "standard_military.equipment/use-FangtianHalberd": 3,
-        "standard_military.equipment/use-GuDingDao": 6,
-        "standard_military.equipment/use-GuanShiAxe": 3,
-        "standard_military.equipment/use-IceSword": 5,
-        "standard_military.equipment/use-QilinBow": 4,
-        "standard_military.equipment/use-QinggangSword": 2,
-        "standard_military.equipment/use-QinglongBlade": 4,
-        "standard_military.equipment/use-RenwangShield": 5,
-        "standard_military.equipment/use-SilverLion": 7,
-        "standard_military.equipment/use-VineArmor": 7,
-        "standard_military.equipment/use-ZhugeCrossbow": 6,
-        "standard_military.equipment/use-ZhuqueFan": 5,
-        "standard_military.equipment/use-defensive_mount": 14,
-        "standard_military.equipment/use-offensive_mount": 17,
-        "standard_military.identity/lord killed a loyalist; discard hand and equipment": 7,
-        "standard_military.identity/rebel kill reward": 81,
+        "standard_military.delayed/use-Indulgence": 15,
+        "standard_military.delayed/use-Lightning": 14,
+        "standard_military.delayed/use-Supply-Shortage": 8,
+        "standard_military.identity/lord killed a loyalist; discard all character-area cards": 8,
+        "standard_military.identity/rebel kill reward": 78,
         "standard_military.identity/setup initial hand": 256,
-        "standard_military.phases/Archery Attack Evade played; settled to discard": 11,
+        "standard_military.phases/Archery Attack Evade played; settled to discard": 10,
         "standard_military.phases/Archery Attack resolved; settled to discard": 5,
-        "standard_military.phases/Dismantle discards chosen target hand card": 17,
-        "standard_military.phases/Dismantle discards chosen target judge card": 3,
+        "standard_military.phases/Dismantle discards chosen target hand card": 16,
+        "standard_military.phases/Dismantle discards chosen target judge card": 4,
         "standard_military.phases/Dismantle resolved; settled to discard": 20,
-        "standard_military.phases/Duel Slash played; settled to discard": 7,
+        "standard_military.phases/Duel Slash played; settled to discard": 4,
         "standard_military.phases/Duel resolved; settled to discard": 10,
-        "standard_military.phases/Evade settled to discard": 48,
+        "standard_military.phases/Evade settled to discard": 57,
         "standard_military.phases/Fire Attack discarded matching-suit card": 5,
-        "standard_military.phases/Fire Attack resolved; settled to discard": 13,
-        "standard_military.phases/Harvest resolved; settled to discard": 7,
-        "standard_military.phases/Insight resolved; settled to discard": 15,
-        "standard_military.phases/Iron Chain resolved; settled to discard": 26,
-        "standard_military.phases/Peach Garden resolved; settled to discard": 4,
-        "standard_military.phases/Peach recovery settled; card to discard": 24,
-        "standard_military.phases/Savage Assault Slash played; settled to discard": 34,
-        "standard_military.phases/Savage Assault resolved; settled to discard": 14,
-        "standard_military.phases/Slash damage settled; card to discard": 150,
-        "standard_military.phases/Slash evaded and settled to discard": 48,
-        "standard_military.phases/Snatch resolved; settled to discard": 19,
-        "standard_military.phases/Wine used; next Slash base damage +1": 16,
-        "standard_military.phases/discard": 56,
-        "standard_military.phases/draw": 294,
+        "standard_military.phases/Fire Attack resolved; settled to discard": 11,
+        "standard_military.phases/Harvest resolved; settled to discard": 10,
+        "standard_military.phases/Insight resolved; settled to discard": 16,
+        "standard_military.phases/Iron Chain resolved; settled to discard": 29,
+        "standard_military.phases/Peach Garden resolved; settled to discard": 5,
+        "standard_military.phases/Peach recovery settled; card to discard": 23,
+        "standard_military.phases/Savage Assault Slash played; settled to discard": 37,
+        "standard_military.phases/Savage Assault resolved; settled to discard": 16,
+        "standard_military.phases/Slash damage settled; card to discard": 152,
+        "standard_military.phases/Slash evaded and settled to discard": 57,
+        "standard_military.phases/Snatch resolved; settled to discard": 21,
+        "standard_military.phases/Wine used; next Slash base damage +1": 18,
+        "standard_military.phases/discard": 59,
+        "standard_military.phases/draw": 316,
         "standard_military.tricks/Dismantle-use": 20,
-        "standard_military.tricks/Harvest gains chosen revealed card": 31,
-        "standard_military.tricks/Harvest reveals top cards": 31,
-        "standard_military.tricks/Insight draws two": 30,
-        "standard_military.tricks/Snatch gains chosen target hand card": 19,
-        "standard_military.tricks/Snatch-use": 19,
-        "standard_military.tricks/archery-play-Evade": 11,
-        "standard_military.tricks/duel-play-Slash": 7,
-        "standard_military.tricks/savage-play-Slash": 34,
+        "standard_military.tricks/Harvest gains chosen revealed card": 43,
+        "standard_military.tricks/Harvest reveals top cards": 43,
+        "standard_military.tricks/Insight draws two": 32,
+        "standard_military.tricks/Snatch gains chosen target hand card": 16,
+        "standard_military.tricks/Snatch gains chosen target judge card": 5,
+        "standard_military.tricks/Snatch-use": 21,
+        "standard_military.tricks/archery-play-Evade": 10,
+        "standard_military.tricks/duel-play-Slash": 4,
+        "standard_military.tricks/savage-play-Slash": 37,
         "standard_military.tricks/use-Archery": 5,
         "standard_military.tricks/use-Duel": 10,
-        "standard_military.tricks/use-Fire-Attack": 13,
-        "standard_military.tricks/use-Harvest": 7,
-        "standard_military.tricks/use-Insight": 15,
-        "standard_military.tricks/use-Iron-Chain": 26,
-        "standard_military.tricks/use-Peach-Garden": 4,
-        "standard_military.tricks/use-Savage": 14,
-        "判定牌进入弃牌堆": 22,
-        "判定：【乐不思蜀】判定": 5,
+        "standard_military.tricks/use-Fire-Attack": 11,
+        "standard_military.tricks/use-Harvest": 10,
+        "standard_military.tricks/use-Insight": 16,
+        "standard_military.tricks/use-Iron-Chain": 29,
+        "standard_military.tricks/use-Peach-Garden": 5,
+        "standard_military.tricks/use-Savage": 16,
+        "判定牌进入弃牌堆": 33,
+        "判定：【乐不思蜀】判定": 12,
         "判定：【兵粮寸断】判定": 3,
-        "判定：【闪电】判定": 14,
-        "死亡角色弃置手牌、装备区与判定区牌": 65
+        "判定：【闪电】判定": 18,
+        "死亡角色弃置手牌、装备区与判定区牌": 56
       },
       "by_player": {
         "1": {
-          "gained_equipment": 21,
-          "gained_hand": 161,
-          "gained_judge": 4,
-          "lost_equipment": 21,
-          "lost_hand": 141,
-          "lost_judge": 3
+          "gained_hand": 159,
+          "gained_judge": 7,
+          "lost_hand": 146,
+          "lost_judge": 6
         },
         "2": {
-          "gained_equipment": 5,
-          "gained_hand": 56,
-          "gained_judge": 2,
-          "lost_equipment": 5,
-          "lost_hand": 56,
-          "lost_judge": 2
-        },
-        "3": {
-          "gained_equipment": 13,
-          "gained_hand": 71,
-          "gained_judge": 5,
-          "lost_equipment": 13,
-          "lost_hand": 71,
-          "lost_judge": 5
-        },
-        "4": {
-          "gained_equipment": 6,
-          "gained_hand": 54,
-          "gained_judge": 1,
-          "lost_equipment": 6,
-          "lost_hand": 54,
-          "lost_judge": 1
-        },
-        "5": {
-          "gained_equipment": 21,
-          "gained_hand": 118,
-          "gained_judge": 10,
-          "lost_equipment": 21,
-          "lost_hand": 115,
-          "lost_judge": 10
-        },
-        "6": {
-          "gained_equipment": 7,
-          "gained_hand": 84,
-          "gained_judge": 10,
-          "lost_equipment": 7,
-          "lost_hand": 83,
-          "lost_judge": 10
-        },
-        "7": {
-          "gained_equipment": 12,
-          "gained_hand": 78,
+          "gained_hand": 67,
           "gained_judge": 3,
-          "lost_equipment": 12,
-          "lost_hand": 75,
+          "lost_hand": 64,
           "lost_judge": 3
         },
-        "8": {
-          "gained_equipment": 13,
-          "gained_hand": 89,
-          "gained_judge": 4,
-          "lost_equipment": 13,
+        "3": {
+          "gained_hand": 86,
+          "gained_judge": 7,
+          "lost_hand": 84,
+          "lost_judge": 7
+        },
+        "4": {
+          "gained_hand": 64,
+          "gained_judge": 3,
+          "lost_hand": 64,
+          "lost_judge": 3
+        },
+        "5": {
+          "gained_hand": 112,
+          "gained_judge": 8,
+          "lost_hand": 111,
+          "lost_judge": 8
+        },
+        "6": {
+          "gained_hand": 83,
+          "gained_judge": 5,
           "lost_hand": 83,
-          "lost_judge": 4
+          "lost_judge": 5
+        },
+        "7": {
+          "gained_hand": 85,
+          "gained_judge": 12,
+          "lost_hand": 84,
+          "lost_judge": 12
+        },
+        "8": {
+          "gained_hand": 90,
+          "gained_judge": 6,
+          "lost_hand": 85,
+          "lost_judge": 6
         }
       }
     },
     "draws": {
-      "total_cards": 661,
-      "total_events": 253,
+      "total_cards": 682,
+      "total_events": 264,
       "by_player": {
-        "1": 151,
-        "2": 53,
-        "3": 66,
-        "4": 48,
-        "5": 109,
-        "6": 79,
-        "7": 71,
-        "8": 84
+        "1": 146,
+        "2": 64,
+        "3": 78,
+        "4": 57,
+        "5": 102,
+        "6": 77,
+        "7": 76,
+        "8": 82
       },
       "by_source_skill": {
-        "unattributed": 661
+        "unattributed": 682
       },
       "events_by_player": {
-        "1": 64,
-        "2": 18,
-        "3": 24,
-        "4": 16,
-        "5": 43,
+        "1": 62,
+        "2": 23,
+        "3": 29,
+        "4": 20,
+        "5": 41,
         "6": 30,
-        "7": 26,
-        "8": 32
+        "7": 28,
+        "8": 31
       },
       "evidence": [
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 174,
-          "event_id": 2,
-          "decision_id": null,
-          "invocation_id": null,
-          "resolution_id": null,
-          "rule_effect_id": null
-        },
-        {
-          "game_id": "cao-cao-mou-ci-development-design-1",
-          "seed": 1,
-          "seq": 177,
+          "seq": 176,
           "event_id": 4,
           "decision_id": null,
           "invocation_id": null,
@@ -1895,7 +1895,7 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 180,
+          "seq": 179,
           "event_id": 6,
           "decision_id": null,
           "invocation_id": null,
@@ -1905,7 +1905,7 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 183,
+          "seq": 182,
           "event_id": 8,
           "decision_id": null,
           "invocation_id": null,
@@ -1915,8 +1915,18 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 186,
+          "seq": 185,
           "event_id": 10,
+          "decision_id": null,
+          "invocation_id": null,
+          "resolution_id": null,
+          "rule_effect_id": null
+        },
+        {
+          "game_id": "cao-cao-mou-ci-development-design-1",
+          "seed": 1,
+          "seq": 188,
+          "event_id": 12,
           "decision_id": null,
           "invocation_id": null,
           "resolution_id": null,
@@ -1926,114 +1936,114 @@
     },
     "health": {
       "damage_dealt_by_player": {
-        "1": 53,
-        "2": 10,
+        "1": 48,
+        "2": 16,
         "3": 33,
-        "4": 17,
-        "5": 42,
-        "6": 16,
-        "7": 21,
-        "8": 27
+        "4": 15,
+        "5": 37,
+        "6": 17,
+        "7": 22,
+        "8": 26
       },
       "damage_taken_by_player": {
-        "1": 23,
-        "2": 34,
-        "3": 30,
+        "1": 21,
+        "2": 30,
+        "3": 29,
         "4": 29,
-        "5": 27,
-        "6": 31,
-        "7": 26,
-        "8": 19
+        "5": 29,
+        "6": 33,
+        "7": 28,
+        "8": 26
       },
       "damage_dealt_by_source_skill": {
-        "unattributed": 219
+        "unattributed": 225
       },
-      "unattributed_damage_total": 0,
+      "unattributed_damage_total": 11,
       "healed_by_source_player": {
-        "1": 9,
+        "1": 11,
         "2": 5,
-        "3": 2,
-        "4": 7,
-        "5": 11,
-        "6": 12,
-        "7": 4,
+        "3": 5,
+        "4": 6,
+        "5": 10,
+        "6": 11,
+        "7": 7,
         "8": 5
       },
       "heal_events_by_source_player": {
-        "1": 9,
+        "1": 11,
         "2": 5,
-        "3": 2,
-        "4": 7,
-        "5": 11,
-        "6": 12,
-        "7": 4,
+        "3": 5,
+        "4": 6,
+        "5": 10,
+        "6": 11,
+        "7": 7,
         "8": 5
       },
       "healed_by_target_player": {
-        "1": 10,
-        "2": 10,
-        "3": 6,
-        "4": 7,
-        "5": 7,
-        "6": 8,
-        "7": 5,
-        "8": 2
+        "1": 9,
+        "2": 9,
+        "3": 8,
+        "4": 5,
+        "5": 6,
+        "6": 10,
+        "7": 6,
+        "8": 7
       },
       "heal_events_by_target_player": {
-        "1": 10,
-        "2": 10,
-        "3": 6,
-        "4": 7,
-        "5": 7,
-        "6": 8,
-        "7": 5,
-        "8": 2
+        "1": 9,
+        "2": 9,
+        "3": 8,
+        "4": 5,
+        "5": 6,
+        "6": 10,
+        "7": 6,
+        "8": 7
       },
       "healed_by_source_skill": {
-        "unattributed": 55
+        "unattributed": 60
       },
       "healed_by_player": {
-        "1": 10,
-        "2": 10,
-        "3": 6,
-        "4": 7,
-        "5": 7,
-        "6": 8,
-        "7": 5,
-        "8": 2
+        "1": 9,
+        "2": 9,
+        "3": 8,
+        "4": 5,
+        "5": 6,
+        "6": 10,
+        "7": 6,
+        "8": 7
       },
       "heal_events_by_player": {
-        "1": 10,
-        "2": 10,
-        "3": 6,
-        "4": 7,
-        "5": 7,
-        "6": 8,
-        "7": 5,
-        "8": 2
+        "1": 9,
+        "2": 9,
+        "3": 8,
+        "4": 5,
+        "5": 6,
+        "6": 10,
+        "7": 6,
+        "8": 7
       },
       "observed_health_delta_by_player": {
-        "1": -9,
-        "2": -24,
-        "3": -24,
-        "4": -22,
-        "5": -21,
-        "6": -23,
-        "7": -21,
-        "8": -20
+        "1": -8,
+        "2": -21,
+        "3": -21,
+        "4": -24,
+        "5": -22,
+        "6": -24,
+        "7": -23,
+        "8": -22
       },
       "observed_max_health_delta_by_player": {
         "1": 8
       },
       "death_count_by_player": {
-        "1": 3,
-        "2": 8,
-        "3": 8,
-        "4": 7,
+        "1": 2,
+        "2": 7,
+        "3": 7,
+        "4": 8,
         "5": 7,
-        "6": 7,
+        "6": 8,
         "7": 7,
-        "8": 6
+        "8": 7
       },
       "role_change_count_by_player": {
         "1": 8,
@@ -2049,8 +2059,8 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 246,
-          "event_id": 37,
+          "seq": 230,
+          "event_id": 39,
           "decision_id": null,
           "invocation_id": null,
           "resolution_id": null,
@@ -2059,8 +2069,8 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 273,
-          "event_id": 45,
+          "seq": 250,
+          "event_id": 47,
           "decision_id": null,
           "invocation_id": null,
           "resolution_id": null,
@@ -2069,8 +2079,8 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 325,
-          "event_id": 68,
+          "seq": 330,
+          "event_id": 87,
           "decision_id": null,
           "invocation_id": null,
           "resolution_id": null,
@@ -2079,8 +2089,8 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 347,
-          "event_id": 75,
+          "seq": 355,
+          "event_id": 97,
           "decision_id": null,
           "invocation_id": null,
           "resolution_id": null,
@@ -2089,8 +2099,8 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 483,
-          "event_id": 121,
+          "seq": 453,
+          "event_id": 147,
           "decision_id": null,
           "invocation_id": null,
           "resolution_id": null,
@@ -2101,8 +2111,8 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 387,
-          "event_id": 95,
+          "seq": 404,
+          "event_id": 126,
           "decision_id": null,
           "invocation_id": null,
           "resolution_id": null,
@@ -2111,8 +2121,8 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 563,
-          "event_id": 153,
+          "seq": 603,
+          "event_id": 209,
           "decision_id": null,
           "invocation_id": null,
           "resolution_id": null,
@@ -2121,8 +2131,8 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 599,
-          "event_id": 157,
+          "seq": 612,
+          "event_id": 211,
           "decision_id": null,
           "invocation_id": null,
           "resolution_id": null,
@@ -2131,8 +2141,8 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 607,
-          "event_id": 158,
+          "seq": 1060,
+          "event_id": 416,
           "decision_id": null,
           "invocation_id": null,
           "resolution_id": null,
@@ -2141,8 +2151,8 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 1024,
-          "event_id": 308,
+          "seq": 1168,
+          "event_id": 468,
           "decision_id": null,
           "invocation_id": null,
           "resolution_id": null,
@@ -2153,31 +2163,30 @@
   },
   "targeting_and_responses": {
     "included_status_counts": {
-      "capped": 1,
-      "development-terminal": 7
+      "development-terminal": 8
     },
     "scope_note": "observed target and response decisions across analyzed development-terminal and capped runs; failed runs are excluded and descriptive proxies are not design verdicts",
     "target_selections": {
-      "total_other_targets": 423,
+      "total_other_targets": 449,
       "times_targeted_by_other": {
-        "1": 48,
-        "2": 54,
-        "3": 53,
-        "4": 48,
-        "5": 58,
-        "6": 61,
-        "7": 47,
-        "8": 54
+        "1": 53,
+        "2": 49,
+        "3": 58,
+        "4": 50,
+        "5": 60,
+        "6": 58,
+        "7": 56,
+        "8": 65
       },
       "taunt_target_share": {
-        "1": 0.11347517730496454,
-        "2": 0.1276595744680851,
-        "3": 0.12529550827423167,
-        "4": 0.11347517730496454,
-        "5": 0.13711583924349882,
-        "6": 0.14420803782505912,
-        "7": 0.1111111111111111,
-        "8": 0.1276595744680851
+        "1": 0.11804008908685969,
+        "2": 0.1091314031180401,
+        "3": 0.1291759465478842,
+        "4": 0.111358574610245,
+        "5": 0.133630289532294,
+        "6": 0.1291759465478842,
+        "7": 0.12472160356347439,
+        "8": 0.1447661469933185
       },
       "selection_counts": [
         {
@@ -2196,7 +2205,7 @@
           "chooser": 1,
           "target": 2,
           "card_name": "五谷丰登",
-          "count": 2
+          "count": 1
         },
         {
           "chooser": 1,
@@ -2208,7 +2217,7 @@
           "chooser": 1,
           "target": 2,
           "card_name": "杀",
-          "count": 17
+          "count": 14
         },
         {
           "chooser": 1,
@@ -2232,7 +2241,7 @@
           "chooser": 1,
           "target": 2,
           "card_name": "雷杀",
-          "count": 3
+          "count": 2
         },
         {
           "chooser": 1,
@@ -2250,151 +2259,145 @@
           "chooser": 1,
           "target": 3,
           "card_name": "五谷丰登",
-          "count": 1
-        },
-        {
-          "chooser": 1,
-          "target": 3,
-          "card_name": "南蛮入侵",
-          "count": 1
-        },
-        {
-          "chooser": 1,
-          "target": 3,
-          "card_name": "杀",
-          "count": 1
-        },
-        {
-          "chooser": 1,
-          "target": 3,
-          "card_name": "雷杀",
-          "count": 1
-        },
-        {
-          "chooser": 1,
-          "target": 4,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 1,
-          "target": 4,
-          "card_name": "五谷丰登",
           "count": 2
         },
         {
           "chooser": 1,
-          "target": 4,
-          "card_name": "南蛮入侵",
-          "count": 1
-        },
-        {
-          "chooser": 1,
-          "target": 4,
-          "card_name": "杀",
-          "count": 1
-        },
-        {
-          "chooser": 1,
-          "target": 5,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 1,
-          "target": 5,
-          "card_name": "五谷丰登",
-          "count": 3
-        },
-        {
-          "chooser": 1,
-          "target": 5,
-          "card_name": "南蛮入侵",
-          "count": 2
-        },
-        {
-          "chooser": 1,
-          "target": 5,
-          "card_name": "杀",
-          "count": 8
-        },
-        {
-          "chooser": 1,
-          "target": 5,
-          "card_name": "火攻",
-          "count": 1
-        },
-        {
-          "chooser": 1,
-          "target": 5,
-          "card_name": "火杀",
-          "count": 1
-        },
-        {
-          "chooser": 1,
-          "target": 5,
-          "card_name": "过河拆桥",
-          "count": 2
-        },
-        {
-          "chooser": 1,
-          "target": 5,
-          "card_name": "顺手牵羊",
-          "count": 1
-        },
-        {
-          "chooser": 1,
-          "target": 6,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 1,
-          "target": 6,
-          "card_name": "五谷丰登",
-          "count": 3
-        },
-        {
-          "chooser": 1,
-          "target": 6,
+          "target": 3,
           "card_name": "兵粮寸断",
           "count": 1
         },
         {
           "chooser": 1,
-          "target": 6,
-          "card_name": "决斗",
+          "target": 3,
+          "card_name": "杀",
+          "count": 2
+        },
+        {
+          "chooser": 1,
+          "target": 3,
+          "card_name": "火攻",
+          "count": 1
+        },
+        {
+          "chooser": 1,
+          "target": 3,
+          "card_name": "雷杀",
+          "count": 2
+        },
+        {
+          "chooser": 1,
+          "target": 4,
+          "card_name": "万箭齐发",
+          "count": 1
+        },
+        {
+          "chooser": 1,
+          "target": 4,
+          "card_name": "五谷丰登",
+          "count": 1
+        },
+        {
+          "chooser": 1,
+          "target": 4,
+          "card_name": "杀",
+          "count": 3
+        },
+        {
+          "chooser": 1,
+          "target": 4,
+          "card_name": "雷杀",
+          "count": 1
+        },
+        {
+          "chooser": 1,
+          "target": 5,
+          "card_name": "万箭齐发",
+          "count": 2
+        },
+        {
+          "chooser": 1,
+          "target": 5,
+          "card_name": "乐不思蜀",
+          "count": 2
+        },
+        {
+          "chooser": 1,
+          "target": 5,
+          "card_name": "五谷丰登",
+          "count": 2
+        },
+        {
+          "chooser": 1,
+          "target": 5,
+          "card_name": "南蛮入侵",
+          "count": 2
+        },
+        {
+          "chooser": 1,
+          "target": 5,
+          "card_name": "杀",
+          "count": 6
+        },
+        {
+          "chooser": 1,
+          "target": 5,
+          "card_name": "火杀",
+          "count": 1
+        },
+        {
+          "chooser": 1,
+          "target": 5,
+          "card_name": "雷杀",
           "count": 2
         },
         {
           "chooser": 1,
           "target": 6,
-          "card_name": "南蛮入侵",
-          "count": 3
-        },
-        {
-          "chooser": 1,
-          "target": 6,
-          "card_name": "杀",
-          "count": 8
-        },
-        {
-          "chooser": 1,
-          "target": 6,
-          "card_name": "桃园结义",
+          "card_name": "万箭齐发",
           "count": 1
         },
         {
           "chooser": 1,
           "target": 6,
-          "card_name": "火攻",
+          "card_name": "五谷丰登",
+          "count": 3
+        },
+        {
+          "chooser": 1,
+          "target": 6,
+          "card_name": "决斗",
+          "count": 1
+        },
+        {
+          "chooser": 1,
+          "target": 6,
+          "card_name": "南蛮入侵",
+          "count": 2
+        },
+        {
+          "chooser": 1,
+          "target": 6,
+          "card_name": "杀",
+          "count": 4
+        },
+        {
+          "chooser": 1,
+          "target": 6,
+          "card_name": "过河拆桥",
           "count": 2
         },
         {
           "chooser": 1,
           "target": 6,
           "card_name": "雷杀",
-          "count": 2
+          "count": 1
+        },
+        {
+          "chooser": 1,
+          "target": 6,
+          "card_name": "顺手牵羊",
+          "count": 1
         },
         {
           "chooser": 1,
@@ -2411,14 +2414,20 @@
         {
           "chooser": 1,
           "target": 7,
-          "card_name": "南蛮入侵",
+          "card_name": "决斗",
           "count": 1
         },
         {
           "chooser": 1,
           "target": 7,
-          "card_name": "杀",
+          "card_name": "南蛮入侵",
           "count": 2
+        },
+        {
+          "chooser": 1,
+          "target": 7,
+          "card_name": "杀",
+          "count": 4
         },
         {
           "chooser": 1,
@@ -2442,30 +2451,48 @@
           "chooser": 1,
           "target": 8,
           "card_name": "南蛮入侵",
-          "count": 2
+          "count": 1
         },
         {
           "chooser": 1,
           "target": 8,
           "card_name": "杀",
-          "count": 6
+          "count": 13
         },
         {
           "chooser": 1,
           "target": 8,
-          "card_name": "火杀",
-          "count": 3
+          "card_name": "桃园结义",
+          "count": 1
+        },
+        {
+          "chooser": 1,
+          "target": 8,
+          "card_name": "火攻",
+          "count": 1
         },
         {
           "chooser": 1,
           "target": 8,
           "card_name": "过河拆桥",
+          "count": 1
+        },
+        {
+          "chooser": 1,
+          "target": 8,
+          "card_name": "雷杀",
           "count": 2
         },
         {
           "chooser": 1,
           "target": 8,
           "card_name": "顺手牵羊",
+          "count": 1
+        },
+        {
+          "chooser": 2,
+          "target": 1,
+          "card_name": "南蛮入侵",
           "count": 1
         },
         {
@@ -2483,8 +2510,14 @@
         {
           "chooser": 2,
           "target": 3,
+          "card_name": "南蛮入侵",
+          "count": 1
+        },
+        {
+          "chooser": 2,
+          "target": 3,
           "card_name": "杀",
-          "count": 8
+          "count": 10
         },
         {
           "chooser": 2,
@@ -2508,12 +2541,24 @@
           "chooser": 2,
           "target": 3,
           "card_name": "过河拆桥",
-          "count": 1
+          "count": 2
+        },
+        {
+          "chooser": 2,
+          "target": 3,
+          "card_name": "雷杀",
+          "count": 2
         },
         {
           "chooser": 2,
           "target": 3,
           "card_name": "顺手牵羊",
+          "count": 2
+        },
+        {
+          "chooser": 2,
+          "target": 4,
+          "card_name": "南蛮入侵",
           "count": 1
         },
         {
@@ -2531,7 +2576,31 @@
         {
           "chooser": 2,
           "target": 5,
+          "card_name": "南蛮入侵",
+          "count": 1
+        },
+        {
+          "chooser": 2,
+          "target": 5,
+          "card_name": "杀",
+          "count": 1
+        },
+        {
+          "chooser": 2,
+          "target": 5,
           "card_name": "桃园结义",
+          "count": 1
+        },
+        {
+          "chooser": 2,
+          "target": 6,
+          "card_name": "南蛮入侵",
+          "count": 1
+        },
+        {
+          "chooser": 2,
+          "target": 6,
+          "card_name": "杀",
           "count": 1
         },
         {
@@ -2543,7 +2612,25 @@
         {
           "chooser": 2,
           "target": 7,
+          "card_name": "乐不思蜀",
+          "count": 1
+        },
+        {
+          "chooser": 2,
+          "target": 7,
+          "card_name": "南蛮入侵",
+          "count": 1
+        },
+        {
+          "chooser": 2,
+          "target": 7,
           "card_name": "桃园结义",
+          "count": 1
+        },
+        {
+          "chooser": 2,
+          "target": 8,
+          "card_name": "南蛮入侵",
           "count": 1
         },
         {
@@ -2573,190 +2660,196 @@
         {
           "chooser": 3,
           "target": 2,
-          "card_name": "决斗",
+          "card_name": "兵粮寸断",
           "count": 1
         },
         {
           "chooser": 3,
           "target": 2,
           "card_name": "南蛮入侵",
+          "count": 1
+        },
+        {
+          "chooser": 3,
+          "target": 2,
+          "card_name": "杀",
+          "count": 4
+        },
+        {
+          "chooser": 3,
+          "target": 2,
+          "card_name": "顺手牵羊",
+          "count": 1
+        },
+        {
+          "chooser": 3,
+          "target": 4,
+          "card_name": "万箭齐发",
+          "count": 1
+        },
+        {
+          "chooser": 3,
+          "target": 4,
+          "card_name": "决斗",
+          "count": 1
+        },
+        {
+          "chooser": 3,
+          "target": 4,
+          "card_name": "南蛮入侵",
+          "count": 4
+        },
+        {
+          "chooser": 3,
+          "target": 4,
+          "card_name": "杀",
+          "count": 9
+        },
+        {
+          "chooser": 3,
+          "target": 4,
+          "card_name": "过河拆桥",
+          "count": 1
+        },
+        {
+          "chooser": 3,
+          "target": 4,
+          "card_name": "顺手牵羊",
           "count": 2
         },
         {
           "chooser": 3,
+          "target": 5,
+          "card_name": "万箭齐发",
+          "count": 1
+        },
+        {
+          "chooser": 3,
+          "target": 5,
+          "card_name": "决斗",
+          "count": 1
+        },
+        {
+          "chooser": 3,
+          "target": 5,
+          "card_name": "南蛮入侵",
+          "count": 4
+        },
+        {
+          "chooser": 3,
+          "target": 5,
+          "card_name": "杀",
+          "count": 3
+        },
+        {
+          "chooser": 3,
+          "target": 5,
+          "card_name": "雷杀",
+          "count": 1
+        },
+        {
+          "chooser": 3,
+          "target": 5,
+          "card_name": "顺手牵羊",
+          "count": 1
+        },
+        {
+          "chooser": 3,
+          "target": 6,
+          "card_name": "万箭齐发",
+          "count": 1
+        },
+        {
+          "chooser": 3,
+          "target": 6,
+          "card_name": "南蛮入侵",
+          "count": 2
+        },
+        {
+          "chooser": 3,
+          "target": 6,
+          "card_name": "杀",
+          "count": 1
+        },
+        {
+          "chooser": 3,
+          "target": 7,
+          "card_name": "万箭齐发",
+          "count": 1
+        },
+        {
+          "chooser": 3,
+          "target": 7,
+          "card_name": "南蛮入侵",
+          "count": 2
+        },
+        {
+          "chooser": 3,
+          "target": 7,
+          "card_name": "杀",
+          "count": 3
+        },
+        {
+          "chooser": 3,
+          "target": 8,
+          "card_name": "万箭齐发",
+          "count": 1
+        },
+        {
+          "chooser": 3,
+          "target": 8,
+          "card_name": "南蛮入侵",
+          "count": 4
+        },
+        {
+          "chooser": 3,
+          "target": 8,
+          "card_name": "杀",
+          "count": 3
+        },
+        {
+          "chooser": 4,
+          "target": 1,
+          "card_name": "五谷丰登",
+          "count": 1
+        },
+        {
+          "chooser": 4,
+          "target": 1,
+          "card_name": "桃园结义",
+          "count": 1
+        },
+        {
+          "chooser": 4,
+          "target": 2,
+          "card_name": "决斗",
+          "count": 1
+        },
+        {
+          "chooser": 4,
           "target": 2,
           "card_name": "杀",
           "count": 5
         },
         {
-          "chooser": 3,
+          "chooser": 4,
           "target": 2,
-          "card_name": "过河拆桥",
+          "card_name": "火攻",
           "count": 1
         },
         {
-          "chooser": 3,
-          "target": 2,
-          "card_name": "顺手牵羊",
-          "count": 1
-        },
-        {
-          "chooser": 3,
-          "target": 4,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 3,
-          "target": 4,
+          "chooser": 4,
+          "target": 3,
           "card_name": "决斗",
           "count": 1
         },
         {
-          "chooser": 3,
-          "target": 4,
-          "card_name": "南蛮入侵",
-          "count": 4
-        },
-        {
-          "chooser": 3,
-          "target": 4,
+          "chooser": 4,
+          "target": 3,
           "card_name": "杀",
-          "count": 13
-        },
-        {
-          "chooser": 3,
-          "target": 4,
-          "card_name": "顺手牵羊",
-          "count": 2
-        },
-        {
-          "chooser": 3,
-          "target": 5,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 3,
-          "target": 5,
-          "card_name": "南蛮入侵",
-          "count": 4
-        },
-        {
-          "chooser": 3,
-          "target": 5,
-          "card_name": "杀",
-          "count": 2
-        },
-        {
-          "chooser": 3,
-          "target": 5,
-          "card_name": "雷杀",
-          "count": 1
-        },
-        {
-          "chooser": 3,
-          "target": 6,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 3,
-          "target": 6,
-          "card_name": "南蛮入侵",
           "count": 3
         },
         {
-          "chooser": 3,
-          "target": 7,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 3,
-          "target": 7,
-          "card_name": "南蛮入侵",
-          "count": 4
-        },
-        {
-          "chooser": 3,
-          "target": 8,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 3,
-          "target": 8,
-          "card_name": "南蛮入侵",
-          "count": 4
-        },
-        {
-          "chooser": 3,
-          "target": 8,
-          "card_name": "杀",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 1,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 1,
-          "card_name": "南蛮入侵",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 1,
-          "card_name": "桃园结义",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 2,
-          "card_name": "南蛮入侵",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 2,
-          "card_name": "杀",
-          "count": 2
-        },
-        {
-          "chooser": 4,
-          "target": 2,
-          "card_name": "火攻",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 2,
-          "card_name": "雷杀",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 3,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 3,
-          "card_name": "兵粮寸断",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 3,
-          "card_name": "杀",
-          "count": 4
-        },
-        {
           "chooser": 4,
           "target": 3,
           "card_name": "桃园结义",
@@ -2777,37 +2870,13 @@
         {
           "chooser": 4,
           "target": 5,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 5,
-          "card_name": "决斗",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 5,
-          "card_name": "南蛮入侵",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 5,
           "card_name": "杀",
-          "count": 2
+          "count": 3
         },
         {
           "chooser": 4,
           "target": 5,
           "card_name": "桃园结义",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 5,
-          "card_name": "火攻",
           "count": 1
         },
         {
@@ -2825,20 +2894,8 @@
         {
           "chooser": 4,
           "target": 6,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 6,
-          "card_name": "南蛮入侵",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 6,
           "card_name": "杀",
-          "count": 2
+          "count": 4
         },
         {
           "chooser": 4,
@@ -2849,50 +2906,50 @@
         {
           "chooser": 4,
           "target": 7,
-          "card_name": "万箭齐发",
+          "card_name": "乐不思蜀",
           "count": 1
         },
         {
           "chooser": 4,
           "target": 7,
-          "card_name": "南蛮入侵",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 7,
-          "card_name": "桃园结义",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 8,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 4,
-          "target": 8,
-          "card_name": "桃园结义",
-          "count": 1
-        },
-        {
-          "chooser": 5,
-          "target": 1,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 5,
-          "target": 1,
           "card_name": "五谷丰登",
           "count": 1
         },
         {
+          "chooser": 4,
+          "target": 7,
+          "card_name": "兵粮寸断",
+          "count": 1
+        },
+        {
+          "chooser": 4,
+          "target": 7,
+          "card_name": "桃园结义",
+          "count": 1
+        },
+        {
+          "chooser": 4,
+          "target": 8,
+          "card_name": "五谷丰登",
+          "count": 1
+        },
+        {
+          "chooser": 4,
+          "target": 8,
+          "card_name": "桃园结义",
+          "count": 1
+        },
+        {
+          "chooser": 5,
+          "target": 1,
+          "card_name": "乐不思蜀",
+          "count": 1
+        },
+        {
           "chooser": 5,
           "target": 1,
           "card_name": "南蛮入侵",
-          "count": 2
+          "count": 3
         },
         {
           "chooser": 5,
@@ -2903,6 +2960,18 @@
         {
           "chooser": 5,
           "target": 1,
+          "card_name": "桃园结义",
+          "count": 1
+        },
+        {
+          "chooser": 5,
+          "target": 1,
+          "card_name": "火杀",
+          "count": 1
+        },
+        {
+          "chooser": 5,
+          "target": 1,
           "card_name": "过河拆桥",
           "count": 1
         },
@@ -2915,12 +2984,6 @@
         {
           "chooser": 5,
           "target": 2,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 5,
-          "target": 2,
           "card_name": "南蛮入侵",
           "count": 2
         },
@@ -2928,91 +2991,55 @@
           "chooser": 5,
           "target": 2,
           "card_name": "杀",
-          "count": 1
+          "count": 3
         },
         {
           "chooser": 5,
-          "target": 3,
-          "card_name": "乐不思蜀",
-          "count": 1
-        },
-        {
-          "chooser": 5,
-          "target": 3,
-          "card_name": "南蛮入侵",
-          "count": 1
-        },
-        {
-          "chooser": 5,
-          "target": 3,
-          "card_name": "杀",
-          "count": 6
-        },
-        {
-          "chooser": 5,
-          "target": 4,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 5,
-          "target": 4,
-          "card_name": "南蛮入侵",
-          "count": 2
-        },
-        {
-          "chooser": 5,
-          "target": 4,
-          "card_name": "杀",
-          "count": 2
-        },
-        {
-          "chooser": 5,
-          "target": 4,
+          "target": 2,
           "card_name": "过河拆桥",
           "count": 1
         },
         {
           "chooser": 5,
-          "target": 4,
-          "card_name": "雷杀",
-          "count": 2
+          "target": 3,
+          "card_name": "南蛮入侵",
+          "count": 3
         },
         {
           "chooser": 5,
-          "target": 4,
+          "target": 3,
+          "card_name": "杀",
+          "count": 3
+        },
+        {
+          "chooser": 5,
+          "target": 3,
           "card_name": "顺手牵羊",
           "count": 1
         },
         {
           "chooser": 5,
-          "target": 6,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 5,
-          "target": 6,
-          "card_name": "乐不思蜀",
-          "count": 1
-        },
-        {
-          "chooser": 5,
-          "target": 6,
-          "card_name": "兵粮寸断",
-          "count": 1
-        },
-        {
-          "chooser": 5,
-          "target": 6,
+          "target": 4,
           "card_name": "决斗",
           "count": 1
         },
         {
           "chooser": 5,
+          "target": 4,
+          "card_name": "南蛮入侵",
+          "count": 2
+        },
+        {
+          "chooser": 5,
+          "target": 4,
+          "card_name": "杀",
+          "count": 4
+        },
+        {
+          "chooser": 5,
           "target": 6,
           "card_name": "南蛮入侵",
-          "count": 1
+          "count": 2
         },
         {
           "chooser": 5,
@@ -3023,6 +3050,12 @@
         {
           "chooser": 5,
           "target": 6,
+          "card_name": "桃园结义",
+          "count": 1
+        },
+        {
+          "chooser": 5,
+          "target": 6,
           "card_name": "火杀",
           "count": 2
         },
@@ -3036,342 +3069,348 @@
           "chooser": 5,
           "target": 6,
           "card_name": "顺手牵羊",
-          "count": 2
+          "count": 3
         },
         {
           "chooser": 5,
-          "target": 7,
-          "card_name": "五谷丰登",
-          "count": 1
-        },
-        {
-          "chooser": 5,
-          "target": 7,
-          "card_name": "南蛮入侵",
-          "count": 2
-        },
-        {
-          "chooser": 5,
-          "target": 7,
-          "card_name": "杀",
-          "count": 6
-        },
-        {
-          "chooser": 5,
-          "target": 7,
-          "card_name": "雷杀",
-          "count": 1
-        },
-        {
-          "chooser": 5,
-          "target": 8,
-          "card_name": "五谷丰登",
-          "count": 1
-        },
-        {
-          "chooser": 5,
-          "target": 8,
-          "card_name": "南蛮入侵",
-          "count": 2
-        },
-        {
-          "chooser": 5,
-          "target": 8,
-          "card_name": "顺手牵羊",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 1,
-          "card_name": "五谷丰登",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 1,
-          "card_name": "南蛮入侵",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 1,
-          "card_name": "杀",
-          "count": 6
-        },
-        {
-          "chooser": 6,
-          "target": 1,
-          "card_name": "桃园结义",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 1,
-          "card_name": "过河拆桥",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 1,
-          "card_name": "雷杀",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 1,
-          "card_name": "顺手牵羊",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 2,
-          "card_name": "南蛮入侵",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 2,
-          "card_name": "桃园结义",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 3,
-          "card_name": "乐不思蜀",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 3,
-          "card_name": "五谷丰登",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 3,
-          "card_name": "南蛮入侵",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 3,
-          "card_name": "杀",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 3,
-          "card_name": "桃园结义",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 3,
-          "card_name": "过河拆桥",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 4,
-          "card_name": "乐不思蜀",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 4,
-          "card_name": "五谷丰登",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 4,
-          "card_name": "南蛮入侵",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 4,
-          "card_name": "杀",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 5,
-          "card_name": "乐不思蜀",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 5,
-          "card_name": "五谷丰登",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 5,
-          "card_name": "兵粮寸断",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 5,
-          "card_name": "南蛮入侵",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 5,
-          "card_name": "杀",
-          "count": 2
-        },
-        {
-          "chooser": 6,
-          "target": 5,
-          "card_name": "桃园结义",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 5,
-          "card_name": "雷杀",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 7,
-          "card_name": "五谷丰登",
-          "count": 1
-        },
-        {
-          "chooser": 6,
           "target": 7,
           "card_name": "兵粮寸断",
           "count": 1
         },
         {
-          "chooser": 6,
+          "chooser": 5,
           "target": 7,
           "card_name": "南蛮入侵",
-          "count": 1
+          "count": 3
         },
         {
-          "chooser": 6,
-          "target": 7,
-          "card_name": "杀",
-          "count": 6
-        },
-        {
-          "chooser": 6,
-          "target": 7,
-          "card_name": "桃园结义",
-          "count": 1
-        },
-        {
-          "chooser": 6,
-          "target": 7,
-          "card_name": "火杀",
-          "count": 1
-        },
-        {
-          "chooser": 6,
+          "chooser": 5,
           "target": 7,
           "card_name": "雷杀",
           "count": 1
         },
         {
-          "chooser": 6,
+          "chooser": 5,
+          "target": 7,
+          "card_name": "顺手牵羊",
+          "count": 1
+        },
+        {
+          "chooser": 5,
           "target": 8,
+          "card_name": "南蛮入侵",
+          "count": 2
+        },
+        {
+          "chooser": 5,
+          "target": 8,
+          "card_name": "杀",
+          "count": 2
+        },
+        {
+          "chooser": 6,
+          "target": 1,
           "card_name": "五谷丰登",
           "count": 1
         },
         {
           "chooser": 6,
-          "target": 8,
+          "target": 1,
           "card_name": "南蛮入侵",
-          "count": 1
+          "count": 2
         },
         {
           "chooser": 6,
-          "target": 8,
+          "target": 1,
           "card_name": "杀",
-          "count": 1
+          "count": 6
         },
         {
           "chooser": 6,
-          "target": 8,
+          "target": 1,
           "card_name": "桃园结义",
           "count": 1
         },
         {
-          "chooser": 7,
+          "chooser": 6,
           "target": 1,
-          "card_name": "火杀",
-          "count": 1
-        },
-        {
-          "chooser": 7,
-          "target": 2,
-          "card_name": "乐不思蜀",
-          "count": 1
-        },
-        {
-          "chooser": 7,
-          "target": 3,
-          "card_name": "杀",
-          "count": 1
-        },
-        {
-          "chooser": 7,
-          "target": 3,
           "card_name": "火攻",
-          "count": 2
+          "count": 1
         },
         {
-          "chooser": 7,
-          "target": 3,
-          "card_name": "过河拆桥",
-          "count": 2
+          "chooser": 6,
+          "target": 1,
+          "card_name": "顺手牵羊",
+          "count": 1
         },
         {
-          "chooser": 7,
-          "target": 4,
+          "chooser": 6,
+          "target": 2,
+          "card_name": "南蛮入侵",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 2,
           "card_name": "杀",
           "count": 1
         },
         {
-          "chooser": 7,
-          "target": 4,
-          "card_name": "过河拆桥",
+          "chooser": 6,
+          "target": 2,
+          "card_name": "桃园结义",
           "count": 1
         },
         {
-          "chooser": 7,
-          "target": 5,
+          "chooser": 6,
+          "target": 3,
           "card_name": "乐不思蜀",
           "count": 1
         },
         {
-          "chooser": 7,
+          "chooser": 6,
+          "target": 3,
+          "card_name": "五谷丰登",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 3,
+          "card_name": "南蛮入侵",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 3,
+          "card_name": "杀",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 3,
+          "card_name": "桃园结义",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 3,
+          "card_name": "过河拆桥",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 4,
+          "card_name": "乐不思蜀",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 4,
+          "card_name": "五谷丰登",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 4,
+          "card_name": "南蛮入侵",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 5,
+          "card_name": "五谷丰登",
+          "count": 1
+        },
+        {
+          "chooser": 6,
           "target": 5,
           "card_name": "兵粮寸断",
-          "count": 1
+          "count": 2
         },
         {
-          "chooser": 7,
+          "chooser": 6,
           "target": 5,
-          "card_name": "决斗",
+          "card_name": "南蛮入侵",
           "count": 1
         },
         {
-          "chooser": 7,
+          "chooser": 6,
           "target": 5,
           "card_name": "杀",
           "count": 4
         },
         {
-          "chooser": 7,
+          "chooser": 6,
+          "target": 5,
+          "card_name": "桃园结义",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 5,
+          "card_name": "火杀",
+          "count": 1
+        },
+        {
+          "chooser": 6,
           "target": 5,
           "card_name": "过河拆桥",
+          "count": 2
+        },
+        {
+          "chooser": 6,
+          "target": 7,
+          "card_name": "乐不思蜀",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 7,
+          "card_name": "五谷丰登",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 7,
+          "card_name": "兵粮寸断",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 7,
+          "card_name": "南蛮入侵",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 7,
+          "card_name": "杀",
+          "count": 5
+        },
+        {
+          "chooser": 6,
+          "target": 7,
+          "card_name": "桃园结义",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 7,
+          "card_name": "火杀",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 7,
+          "card_name": "雷杀",
+          "count": 2
+        },
+        {
+          "chooser": 6,
+          "target": 8,
+          "card_name": "乐不思蜀",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 8,
+          "card_name": "五谷丰登",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 8,
+          "card_name": "南蛮入侵",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 8,
+          "card_name": "杀",
+          "count": 1
+        },
+        {
+          "chooser": 6,
+          "target": 8,
+          "card_name": "桃园结义",
+          "count": 1
+        },
+        {
+          "chooser": 7,
+          "target": 1,
+          "card_name": "万箭齐发",
+          "count": 1
+        },
+        {
+          "chooser": 7,
+          "target": 1,
+          "card_name": "五谷丰登",
+          "count": 2
+        },
+        {
+          "chooser": 7,
+          "target": 1,
+          "card_name": "南蛮入侵",
+          "count": 1
+        },
+        {
+          "chooser": 7,
+          "target": 1,
+          "card_name": "过河拆桥",
+          "count": 1
+        },
+        {
+          "chooser": 7,
+          "target": 1,
+          "card_name": "雷杀",
+          "count": 1
+        },
+        {
+          "chooser": 7,
+          "target": 3,
+          "card_name": "火攻",
+          "count": 1
+        },
+        {
+          "chooser": 7,
+          "target": 3,
+          "card_name": "过河拆桥",
+          "count": 1
+        },
+        {
+          "chooser": 7,
+          "target": 4,
+          "card_name": "杀",
+          "count": 4
+        },
+        {
+          "chooser": 7,
+          "target": 4,
+          "card_name": "过河拆桥",
+          "count": 1
+        },
+        {
+          "chooser": 7,
+          "target": 5,
+          "card_name": "万箭齐发",
+          "count": 1
+        },
+        {
+          "chooser": 7,
+          "target": 5,
+          "card_name": "五谷丰登",
+          "count": 1
+        },
+        {
+          "chooser": 7,
+          "target": 5,
+          "card_name": "杀",
+          "count": 1
+        },
+        {
+          "chooser": 7,
+          "target": 6,
+          "card_name": "万箭齐发",
           "count": 1
         },
         {
@@ -3383,26 +3422,50 @@
         {
           "chooser": 7,
           "target": 6,
+          "card_name": "五谷丰登",
+          "count": 1
+        },
+        {
+          "chooser": 7,
+          "target": 6,
           "card_name": "杀",
+          "count": 5
+        },
+        {
+          "chooser": 7,
+          "target": 8,
+          "card_name": "乐不思蜀",
+          "count": 2
+        },
+        {
+          "chooser": 7,
+          "target": 8,
+          "card_name": "五谷丰登",
+          "count": 1
+        },
+        {
+          "chooser": 7,
+          "target": 8,
+          "card_name": "南蛮入侵",
           "count": 1
         },
         {
           "chooser": 7,
           "target": 8,
           "card_name": "杀",
-          "count": 12
+          "count": 9
         },
         {
           "chooser": 7,
           "target": 8,
           "card_name": "火攻",
-          "count": 1
+          "count": 2
         },
         {
           "chooser": 7,
           "target": 8,
           "card_name": "雷杀",
-          "count": 3
+          "count": 2
         },
         {
           "chooser": 7,
@@ -3419,43 +3482,55 @@
         {
           "chooser": 8,
           "target": 1,
-          "card_name": "南蛮入侵",
-          "count": 2
+          "card_name": "五谷丰登",
+          "count": 3
         },
         {
           "chooser": 8,
           "target": 1,
-          "card_name": "杀",
-          "count": 10
-        },
-        {
-          "chooser": 8,
-          "target": 1,
-          "card_name": "火攻",
-          "count": 1
-        },
-        {
-          "chooser": 8,
-          "target": 1,
-          "card_name": "雷杀",
-          "count": 2
-        },
-        {
-          "chooser": 8,
-          "target": 2,
           "card_name": "决斗",
           "count": 1
         },
         {
           "chooser": 8,
-          "target": 3,
-          "card_name": "杀",
+          "target": 1,
+          "card_name": "南蛮入侵",
           "count": 2
         },
         {
           "chooser": 8,
-          "target": 3,
+          "target": 1,
+          "card_name": "杀",
+          "count": 5
+        },
+        {
+          "chooser": 8,
+          "target": 1,
           "card_name": "过河拆桥",
+          "count": 1
+        },
+        {
+          "chooser": 8,
+          "target": 1,
+          "card_name": "雷杀",
+          "count": 1
+        },
+        {
+          "chooser": 8,
+          "target": 3,
+          "card_name": "五谷丰登",
+          "count": 1
+        },
+        {
+          "chooser": 8,
+          "target": 3,
+          "card_name": "南蛮入侵",
+          "count": 1
+        },
+        {
+          "chooser": 8,
+          "target": 3,
+          "card_name": "杀",
           "count": 1
         },
         {
@@ -3467,83 +3542,89 @@
         {
           "chooser": 8,
           "target": 4,
-          "card_name": "南蛮入侵",
+          "card_name": "五谷丰登",
           "count": 1
+        },
+        {
+          "chooser": 8,
+          "target": 4,
+          "card_name": "南蛮入侵",
+          "count": 2
         },
         {
           "chooser": 8,
           "target": 4,
           "card_name": "杀",
-          "count": 1
+          "count": 3
         },
         {
           "chooser": 8,
           "target": 4,
+          "card_name": "雷杀",
+          "count": 1
+        },
+        {
+          "chooser": 8,
+          "target": 5,
+          "card_name": "万箭齐发",
+          "count": 1
+        },
+        {
+          "chooser": 8,
+          "target": 5,
+          "card_name": "五谷丰登",
+          "count": 1
+        },
+        {
+          "chooser": 8,
+          "target": 5,
+          "card_name": "南蛮入侵",
+          "count": 2
+        },
+        {
+          "chooser": 8,
+          "target": 5,
+          "card_name": "杀",
+          "count": 3
+        },
+        {
+          "chooser": 8,
+          "target": 5,
+          "card_name": "过河拆桥",
+          "count": 1
+        },
+        {
+          "chooser": 8,
+          "target": 6,
+          "card_name": "南蛮入侵",
+          "count": 1
+        },
+        {
+          "chooser": 8,
+          "target": 6,
+          "card_name": "杀",
+          "count": 1
+        },
+        {
+          "chooser": 8,
+          "target": 6,
           "card_name": "火攻",
           "count": 1
         },
         {
           "chooser": 8,
-          "target": 4,
-          "card_name": "过河拆桥",
-          "count": 1
-        },
-        {
-          "chooser": 8,
-          "target": 5,
+          "target": 7,
           "card_name": "万箭齐发",
           "count": 1
         },
         {
           "chooser": 8,
-          "target": 5,
-          "card_name": "南蛮入侵",
-          "count": 1
-        },
-        {
-          "chooser": 8,
-          "target": 5,
-          "card_name": "杀",
-          "count": 2
-        },
-        {
-          "chooser": 8,
-          "target": 5,
-          "card_name": "顺手牵羊",
-          "count": 1
-        },
-        {
-          "chooser": 8,
-          "target": 6,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 8,
-          "target": 6,
+          "target": 7,
           "card_name": "兵粮寸断",
           "count": 1
         },
         {
           "chooser": 8,
-          "target": 6,
-          "card_name": "南蛮入侵",
-          "count": 1
-        },
-        {
-          "chooser": 8,
-          "target": 6,
-          "card_name": "杀",
-          "count": 2
-        },
-        {
-          "chooser": 8,
-          "target": 7,
-          "card_name": "万箭齐发",
-          "count": 1
-        },
-        {
-          "chooser": 8,
           "target": 7,
           "card_name": "决斗",
           "count": 1
@@ -3558,7 +3639,7 @@
           "chooser": 8,
           "target": 7,
           "card_name": "杀",
-          "count": 5
+          "count": 6
         },
         {
           "chooser": 8,
@@ -3570,14 +3651,14 @@
           "chooser": 8,
           "target": 7,
           "card_name": "雷杀",
-          "count": 1
+          "count": 3
         }
       ],
       "evidence": [
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 211,
+          "seq": 217,
           "event_id": null,
           "decision_id": 1,
           "invocation_id": null,
@@ -3587,9 +3668,9 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 226,
+          "seq": 237,
           "event_id": null,
-          "decision_id": 5,
+          "decision_id": 2,
           "invocation_id": null,
           "resolution_id": null,
           "rule_effect_id": null
@@ -3597,9 +3678,9 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 236,
+          "seq": 257,
           "event_id": null,
-          "decision_id": 6,
+          "decision_id": 3,
           "invocation_id": null,
           "resolution_id": null,
           "rule_effect_id": null
@@ -3607,7 +3688,7 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-2",
           "seed": 2,
-          "seq": 211,
+          "seq": 217,
           "event_id": null,
           "decision_id": 1,
           "invocation_id": null,
@@ -3617,7 +3698,7 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-2",
           "seed": 2,
-          "seq": 227,
+          "seq": 235,
           "event_id": null,
           "decision_id": 5,
           "invocation_id": null,
@@ -3627,7 +3708,7 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-2",
           "seed": 2,
-          "seq": 243,
+          "seq": 254,
           "event_id": null,
           "decision_id": 6,
           "invocation_id": null,
@@ -3637,7 +3718,7 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-3",
           "seed": 3,
-          "seq": 211,
+          "seq": 217,
           "event_id": null,
           "decision_id": 1,
           "invocation_id": null,
@@ -3647,7 +3728,7 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-3",
           "seed": 3,
-          "seq": 230,
+          "seq": 238,
           "event_id": null,
           "decision_id": 3,
           "invocation_id": null,
@@ -3657,7 +3738,7 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-3",
           "seed": 3,
-          "seq": 241,
+          "seq": 251,
           "event_id": null,
           "decision_id": 5,
           "invocation_id": null,
@@ -3667,7 +3748,7 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-4",
           "seed": 4,
-          "seq": 211,
+          "seq": 217,
           "event_id": null,
           "decision_id": 1,
           "invocation_id": null,
@@ -3677,7 +3758,7 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-4",
           "seed": 4,
-          "seq": 230,
+          "seq": 238,
           "event_id": null,
           "decision_id": 3,
           "invocation_id": null,
@@ -3687,7 +3768,7 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-4",
           "seed": 4,
-          "seq": 240,
+          "seq": 258,
           "event_id": null,
           "decision_id": 4,
           "invocation_id": null,
@@ -3697,138 +3778,140 @@
       ]
     },
     "responses": {
-      "total_windows": 558,
-      "accepted": 119,
-      "declined_or_not_taken": 439,
-      "accepted_rate": 0.2132616487455197,
+      "total_windows": 601,
+      "accepted": 134,
+      "declined_or_not_taken": 467,
+      "accepted_rate": 0.22296173044925124,
       "breakdown": {
-        "accepted:dying_rescue": 19,
-        "accepted:evade": 59,
+        "accepted:dying_rescue": 26,
+        "accepted:evade": 67,
         "accepted:slash_play": 41,
-        "declined_or_not_taken": 439,
-        "offered:dying_rescue": 21,
-        "offered:evade": 70,
-        "offered:nullify": 476,
-        "offered:slash_play": 61,
-        "total_windows": 558
+        "declined_or_not_taken": 467,
+        "offered:dying_rescue": 28,
+        "offered:evade": 83,
+        "offered:nullify": 504,
+        "offered:slash_play": 62,
+        "total_windows": 601
       },
       "responders": {
         "1": {
-          "total_windows": 215,
-          "accepted": 16,
-          "declined_or_not_taken": 199,
-          "accepted_rate": 0.07441860465116279,
+          "total_windows": 195,
+          "accepted": 18,
+          "declined_or_not_taken": 177,
+          "accepted_rate": 0.09230769230769231,
           "breakdown": {
-            "accepted:dying_rescue": 2,
-            "accepted:evade": 10,
-            "accepted:slash_play": 4,
-            "offered:dying_rescue": 2,
-            "offered:evade": 13,
-            "offered:nullify": 206,
-            "offered:slash_play": 7
+            "accepted:dying_rescue": 3,
+            "accepted:evade": 7,
+            "accepted:slash_play": 8,
+            "offered:dying_rescue": 3,
+            "offered:evade": 10,
+            "offered:nullify": 177,
+            "offered:slash_play": 14
           }
         },
         "2": {
-          "total_windows": 32,
+          "total_windows": 35,
           "accepted": 12,
-          "declined_or_not_taken": 20,
-          "accepted_rate": 0.375,
+          "declined_or_not_taken": 23,
+          "accepted_rate": 0.34285714285714286,
           "breakdown": {
-            "accepted:dying_rescue": 1,
-            "accepted:evade": 8,
+            "accepted:dying_rescue": 2,
+            "accepted:evade": 7,
             "accepted:slash_play": 3,
-            "offered:dying_rescue": 1,
+            "offered:dying_rescue": 2,
+            "offered:evade": 8,
+            "offered:nullify": 23,
+            "offered:slash_play": 4
+          }
+        },
+        "3": {
+          "total_windows": 30,
+          "accepted": 10,
+          "declined_or_not_taken": 20,
+          "accepted_rate": 0.3333333333333333,
+          "breakdown": {
+            "accepted:dying_rescue": 2,
+            "accepted:evade": 6,
+            "accepted:slash_play": 2,
+            "offered:dying_rescue": 2,
             "offered:evade": 9,
             "offered:nullify": 20,
             "offered:slash_play": 4
           }
         },
-        "3": {
-          "total_windows": 24,
-          "accepted": 7,
-          "declined_or_not_taken": 17,
-          "accepted_rate": 0.2916666666666667,
-          "breakdown": {
-            "accepted:evade": 4,
-            "accepted:slash_play": 3,
-            "offered:evade": 6,
-            "offered:nullify": 17,
-            "offered:slash_play": 5
-          }
-        },
         "4": {
-          "total_windows": 27,
-          "accepted": 10,
+          "total_windows": 33,
+          "accepted": 16,
           "declined_or_not_taken": 17,
-          "accepted_rate": 0.37037037037037035,
-          "breakdown": {
-            "accepted:dying_rescue": 1,
-            "accepted:evade": 6,
-            "accepted:slash_play": 3,
-            "offered:dying_rescue": 1,
-            "offered:evade": 6,
-            "offered:nullify": 17,
-            "offered:slash_play": 3
-          }
-        },
-        "5": {
-          "total_windows": 99,
-          "accepted": 20,
-          "declined_or_not_taken": 79,
-          "accepted_rate": 0.20202020202020202,
-          "breakdown": {
-            "accepted:dying_rescue": 7,
-            "accepted:evade": 6,
-            "accepted:slash_play": 7,
-            "offered:dying_rescue": 8,
-            "offered:evade": 8,
-            "offered:nullify": 92,
-            "offered:slash_play": 7
-          }
-        },
-        "6": {
-          "total_windows": 53,
-          "accepted": 20,
-          "declined_or_not_taken": 33,
-          "accepted_rate": 0.37735849056603776,
-          "breakdown": {
-            "accepted:dying_rescue": 4,
-            "accepted:evade": 10,
-            "accepted:slash_play": 6,
-            "offered:dying_rescue": 4,
-            "offered:evade": 11,
-            "offered:nullify": 47,
-            "offered:slash_play": 12
-          }
-        },
-        "7": {
-          "total_windows": 36,
-          "accepted": 14,
-          "declined_or_not_taken": 22,
-          "accepted_rate": 0.3888888888888889,
-          "breakdown": {
-            "accepted:dying_rescue": 1,
-            "accepted:evade": 6,
-            "accepted:slash_play": 7,
-            "offered:dying_rescue": 1,
-            "offered:evade": 7,
-            "offered:nullify": 22,
-            "offered:slash_play": 10
-          }
-        },
-        "8": {
-          "total_windows": 72,
-          "accepted": 20,
-          "declined_or_not_taken": 52,
-          "accepted_rate": 0.2777777777777778,
+          "accepted_rate": 0.48484848484848486,
           "breakdown": {
             "accepted:dying_rescue": 3,
             "accepted:evade": 9,
-            "accepted:slash_play": 8,
+            "accepted:slash_play": 4,
+            "offered:dying_rescue": 3,
+            "offered:evade": 11,
+            "offered:nullify": 17,
+            "offered:slash_play": 4
+          }
+        },
+        "5": {
+          "total_windows": 122,
+          "accepted": 23,
+          "declined_or_not_taken": 99,
+          "accepted_rate": 0.1885245901639344,
+          "breakdown": {
+            "accepted:dying_rescue": 6,
+            "accepted:evade": 11,
+            "accepted:slash_play": 6,
+            "offered:dying_rescue": 7,
+            "offered:evade": 14,
+            "offered:nullify": 114,
+            "offered:slash_play": 6
+          }
+        },
+        "6": {
+          "total_windows": 56,
+          "accepted": 14,
+          "declined_or_not_taken": 42,
+          "accepted_rate": 0.25,
+          "breakdown": {
+            "accepted:dying_rescue": 3,
+            "accepted:evade": 6,
+            "accepted:slash_play": 5,
+            "offered:dying_rescue": 3,
+            "offered:evade": 7,
+            "offered:nullify": 53,
+            "offered:slash_play": 9
+          }
+        },
+        "7": {
+          "total_windows": 53,
+          "accepted": 19,
+          "declined_or_not_taken": 34,
+          "accepted_rate": 0.3584905660377358,
+          "breakdown": {
+            "accepted:dying_rescue": 4,
+            "accepted:evade": 9,
+            "accepted:slash_play": 6,
             "offered:dying_rescue": 4,
             "offered:evade": 10,
-            "offered:nullify": 55,
-            "offered:slash_play": 13
+            "offered:nullify": 43,
+            "offered:slash_play": 9
+          }
+        },
+        "8": {
+          "total_windows": 77,
+          "accepted": 22,
+          "declined_or_not_taken": 55,
+          "accepted_rate": 0.2857142857142857,
+          "breakdown": {
+            "accepted:dying_rescue": 3,
+            "accepted:evade": 12,
+            "accepted:slash_play": 7,
+            "offered:dying_rescue": 4,
+            "offered:evade": 14,
+            "offered:nullify": 57,
+            "offered:slash_play": 12
           }
         }
       },
@@ -3836,87 +3919,7 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-1",
           "seed": 1,
-          "seq": 400,
-          "event_id": null,
-          "decision_id": 21,
-          "invocation_id": null,
-          "resolution_id": null,
-          "rule_effect_id": null
-        },
-        {
-          "game_id": "cao-cao-mou-ci-development-design-1",
-          "seed": 1,
-          "seq": 420,
-          "event_id": null,
-          "decision_id": 25,
-          "invocation_id": null,
-          "resolution_id": null,
-          "rule_effect_id": null
-        },
-        {
-          "game_id": "cao-cao-mou-ci-development-design-1",
-          "seed": 1,
-          "seq": 432,
-          "event_id": null,
-          "decision_id": 28,
-          "invocation_id": null,
-          "resolution_id": null,
-          "rule_effect_id": null
-        },
-        {
-          "game_id": "cao-cao-mou-ci-development-design-2",
-          "seed": 2,
-          "seq": 292,
-          "event_id": 50,
-          "decision_id": 10,
-          "invocation_id": null,
-          "resolution_id": null,
-          "rule_effect_id": null
-        },
-        {
-          "game_id": "cao-cao-mou-ci-development-design-2",
-          "seed": 2,
-          "seq": 636,
-          "event_id": null,
-          "decision_id": 69,
-          "invocation_id": null,
-          "resolution_id": null,
-          "rule_effect_id": null
-        },
-        {
-          "game_id": "cao-cao-mou-ci-development-design-2",
-          "seed": 2,
-          "seq": 670,
-          "event_id": 171,
-          "decision_id": 72,
-          "invocation_id": null,
-          "resolution_id": null,
-          "rule_effect_id": null
-        },
-        {
-          "game_id": "cao-cao-mou-ci-development-design-3",
-          "seed": 3,
-          "seq": 218,
-          "event_id": null,
-          "decision_id": 2,
-          "invocation_id": null,
-          "resolution_id": null,
-          "rule_effect_id": null
-        },
-        {
-          "game_id": "cao-cao-mou-ci-development-design-3",
-          "seed": 3,
-          "seq": 348,
-          "event_id": null,
-          "decision_id": 16,
-          "invocation_id": null,
-          "resolution_id": null,
-          "rule_effect_id": null
-        },
-        {
-          "game_id": "cao-cao-mou-ci-development-design-3",
-          "seed": 3,
-          "seq": 367,
+          "seq": 419,
           "event_id": null,
           "decision_id": 19,
           "invocation_id": null,
@@ -3924,9 +3927,89 @@
           "rule_effect_id": null
         },
         {
+          "game_id": "cao-cao-mou-ci-development-design-1",
+          "seed": 1,
+          "seq": 475,
+          "event_id": null,
+          "decision_id": 24,
+          "invocation_id": null,
+          "resolution_id": null,
+          "rule_effect_id": null
+        },
+        {
+          "game_id": "cao-cao-mou-ci-development-design-1",
+          "seed": 1,
+          "seq": 487,
+          "event_id": null,
+          "decision_id": 27,
+          "invocation_id": null,
+          "resolution_id": null,
+          "rule_effect_id": null
+        },
+        {
+          "game_id": "cao-cao-mou-ci-development-design-2",
+          "seed": 2,
+          "seq": 289,
+          "event_id": 60,
+          "decision_id": 8,
+          "invocation_id": null,
+          "resolution_id": null,
+          "rule_effect_id": null
+        },
+        {
+          "game_id": "cao-cao-mou-ci-development-design-2",
+          "seed": 2,
+          "seq": 396,
+          "event_id": 112,
+          "decision_id": 13,
+          "invocation_id": null,
+          "resolution_id": null,
+          "rule_effect_id": null
+        },
+        {
+          "game_id": "cao-cao-mou-ci-development-design-2",
+          "seed": 2,
+          "seq": 629,
+          "event_id": 215,
+          "decision_id": 43,
+          "invocation_id": null,
+          "resolution_id": null,
+          "rule_effect_id": null
+        },
+        {
+          "game_id": "cao-cao-mou-ci-development-design-3",
+          "seed": 3,
+          "seq": 226,
+          "event_id": null,
+          "decision_id": 2,
+          "invocation_id": null,
+          "resolution_id": null,
+          "rule_effect_id": null
+        },
+        {
+          "game_id": "cao-cao-mou-ci-development-design-3",
+          "seed": 3,
+          "seq": 377,
+          "event_id": null,
+          "decision_id": 15,
+          "invocation_id": null,
+          "resolution_id": null,
+          "rule_effect_id": null
+        },
+        {
+          "game_id": "cao-cao-mou-ci-development-design-3",
+          "seed": 3,
+          "seq": 444,
+          "event_id": 140,
+          "decision_id": 20,
+          "invocation_id": null,
+          "resolution_id": null,
+          "rule_effect_id": null
+        },
+        {
           "game_id": "cao-cao-mou-ci-development-design-4",
           "seed": 4,
-          "seq": 218,
+          "seq": 226,
           "event_id": null,
           "decision_id": 2,
           "invocation_id": null,
@@ -3936,9 +4019,9 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-4",
           "seed": 4,
-          "seq": 295,
-          "event_id": 51,
-          "decision_id": 8,
+          "seq": 316,
+          "event_id": null,
+          "decision_id": 7,
           "invocation_id": null,
           "resolution_id": null,
           "rule_effect_id": null
@@ -3946,9 +4029,9 @@
         {
           "game_id": "cao-cao-mou-ci-development-design-4",
           "seed": 4,
-          "seq": 386,
+          "seq": 380,
           "event_id": null,
-          "decision_id": 14,
+          "decision_id": 13,
           "invocation_id": null,
           "resolution_id": null,
           "rule_effect_id": null
@@ -3958,206 +4041,195 @@
   },
   "decision_agency": {
     "included_status_counts": {
-      "capped": 1,
-      "development-terminal": 7
+      "development-terminal": 8
     },
-    "total_decisions": 1344,
-    "accepted": 1344,
+    "total_decisions": 1320,
+    "accepted": 1320,
     "rejected": 0,
     "accept_rate": 1.0,
     "by_player": {
       "1": {
-        "total": 414,
-        "accepted": 414,
+        "total": 370,
+        "accepted": 370,
         "rejected": 0,
         "accept_rate": 1.0,
         "by_context": {
-          "standard_military.basic/dying_rescue": 2,
-          "standard_military.basic/evade": 9,
-          "standard_military.phases/discard_choice": 4,
-          "standard_military.play_action": 168,
+          "standard_military.basic/dying_rescue": 3,
+          "standard_military.basic/evade": 6,
+          "standard_military.phases/discard_choice": 5,
+          "standard_military.play_action": 148,
           "standard_military.tricks/archery_evade": 1,
-          "standard_military.tricks/dismantle_choice": 6,
+          "standard_military.tricks/dismantle_choice": 5,
+          "standard_military.tricks/duel_slash": 1,
           "standard_military.tricks/fire_attack_discard": 3,
           "standard_military.tricks/fire_attack_reveal": 1,
-          "standard_military.tricks/harvest": 7,
-          "standard_military.tricks/iron_chain_choice": 7,
-          "standard_military.tricks/nullify": 199,
-          "standard_military.tricks/savage_slash": 4,
+          "standard_military.tricks/harvest": 10,
+          "standard_military.tricks/nullify": 177,
+          "standard_military.tricks/savage_slash": 7,
           "standard_military.tricks/snatch_choice": 3
         }
       },
       "2": {
-        "total": 78,
-        "accepted": 78,
+        "total": 91,
+        "accepted": 91,
         "rejected": 0,
         "accept_rate": 1.0,
         "by_context": {
-          "standard_military.basic/dying_rescue": 1,
-          "standard_military.basic/evade": 8,
+          "standard_military.basic/dying_rescue": 2,
+          "standard_military.basic/evade": 7,
           "standard_military.phases/discard_choice": 5,
-          "standard_military.play_action": 32,
-          "standard_military.tricks/dismantle_choice": 1,
-          "standard_military.tricks/duel_slash": 2,
+          "standard_military.play_action": 43,
+          "standard_military.tricks/dismantle_choice": 2,
+          "standard_military.tricks/duel_slash": 1,
           "standard_military.tricks/fire_attack_discard": 1,
           "standard_military.tricks/fire_attack_reveal": 2,
-          "standard_military.tricks/harvest": 2,
-          "standard_military.tricks/iron_chain_choice": 2,
-          "standard_military.tricks/nullify": 20,
-          "standard_military.tricks/savage_slash": 1,
-          "standard_military.tricks/snatch_choice": 1
+          "standard_military.tricks/harvest": 1,
+          "standard_military.tricks/nullify": 23,
+          "standard_military.tricks/savage_slash": 2,
+          "standard_military.tricks/snatch_choice": 2
         }
       },
       "3": {
-        "total": 107,
-        "accepted": 107,
+        "total": 109,
+        "accepted": 109,
         "rejected": 0,
         "accept_rate": 1.0,
         "by_context": {
-          "standard_military.basic/evade": 4,
-          "standard_military.phases/discard_choice": 3,
-          "standard_military.play_action": 68,
+          "standard_military.basic/dying_rescue": 2,
+          "standard_military.basic/evade": 6,
+          "standard_military.phases/discard_choice": 2,
+          "standard_military.play_action": 64,
           "standard_military.tricks/dismantle_choice": 1,
-          "standard_military.tricks/duel_slash": 2,
+          "standard_military.tricks/duel_slash": 1,
           "standard_military.tricks/fire_attack_reveal": 4,
-          "standard_military.tricks/harvest": 2,
-          "standard_military.tricks/iron_chain_choice": 2,
-          "standard_military.tricks/nullify": 17,
+          "standard_military.tricks/harvest": 4,
+          "standard_military.tricks/nullify": 20,
           "standard_military.tricks/savage_slash": 1,
-          "standard_military.tricks/snatch_choice": 3
+          "standard_military.tricks/snatch_choice": 4
         }
       },
       "4": {
-        "total": 80,
-        "accepted": 80,
+        "total": 90,
+        "accepted": 90,
         "rejected": 0,
         "accept_rate": 1.0,
         "by_context": {
-          "standard_military.basic/dying_rescue": 1,
-          "standard_military.basic/evade": 4,
-          "standard_military.phases/discard_choice": 1,
-          "standard_military.play_action": 42,
+          "standard_military.basic/dying_rescue": 3,
+          "standard_military.basic/evade": 7,
+          "standard_military.phases/discard_choice": 4,
+          "standard_military.play_action": 43,
           "standard_military.tricks/archery_evade": 2,
           "standard_military.tricks/dismantle_choice": 2,
-          "standard_military.tricks/duel_slash": 1,
-          "standard_military.tricks/fire_attack_reveal": 1,
-          "standard_military.tricks/harvest": 3,
-          "standard_military.tricks/iron_chain_choice": 1,
+          "standard_military.tricks/fire_attack_discard": 1,
+          "standard_military.tricks/harvest": 4,
           "standard_military.tricks/nullify": 17,
-          "standard_military.tricks/savage_slash": 2,
+          "standard_military.tricks/savage_slash": 4,
           "standard_military.tricks/snatch_choice": 3
         }
       },
       "5": {
-        "total": 241,
-        "accepted": 241,
+        "total": 228,
+        "accepted": 228,
         "rejected": 0,
         "accept_rate": 1.0,
         "by_context": {
-          "standard_military.basic/dying_rescue": 7,
-          "standard_military.basic/evade": 5,
-          "standard_military.phases/discard_choice": 6,
-          "standard_military.play_action": 117,
-          "standard_military.tricks/archery_evade": 1,
+          "standard_military.basic/dying_rescue": 6,
+          "standard_military.basic/evade": 8,
+          "standard_military.phases/discard_choice": 7,
+          "standard_military.play_action": 87,
+          "standard_military.tricks/archery_evade": 3,
           "standard_military.tricks/dismantle_choice": 2,
           "standard_military.tricks/duel_slash": 1,
-          "standard_military.tricks/fire_attack_reveal": 2,
           "standard_military.tricks/harvest": 5,
-          "standard_military.tricks/iron_chain_choice": 6,
-          "standard_military.tricks/nullify": 79,
-          "standard_military.tricks/savage_slash": 6,
-          "standard_military.tricks/snatch_choice": 4
+          "standard_military.tricks/nullify": 99,
+          "standard_military.tricks/savage_slash": 5,
+          "standard_military.tricks/snatch_choice": 5
         }
       },
       "6": {
-        "total": 130,
-        "accepted": 130,
+        "total": 135,
+        "accepted": 135,
+        "rejected": 0,
+        "accept_rate": 1.0,
+        "by_context": {
+          "standard_military.basic/dying_rescue": 3,
+          "standard_military.basic/evade": 5,
+          "standard_military.phases/discard_choice": 2,
+          "standard_military.play_action": 67,
+          "standard_military.tricks/archery_evade": 1,
+          "standard_military.tricks/dismantle_choice": 3,
+          "standard_military.tricks/fire_attack_reveal": 1,
+          "standard_military.tricks/harvest": 5,
+          "standard_military.tricks/nullify": 42,
+          "standard_military.tricks/savage_slash": 5,
+          "standard_military.tricks/snatch_choice": 1
+        }
+      },
+      "7": {
+        "total": 137,
+        "accepted": 137,
         "rejected": 0,
         "accept_rate": 1.0,
         "by_context": {
           "standard_military.basic/dying_rescue": 4,
           "standard_military.basic/evade": 8,
           "standard_military.phases/discard_choice": 5,
-          "standard_military.play_action": 63,
-          "standard_military.tricks/archery_evade": 2,
-          "standard_military.tricks/dismantle_choice": 2,
-          "standard_military.tricks/fire_attack_reveal": 2,
-          "standard_military.tricks/harvest": 4,
-          "standard_military.tricks/nullify": 33,
-          "standard_military.tricks/savage_slash": 6,
-          "standard_military.tricks/snatch_choice": 1
-        }
-      },
-      "7": {
-        "total": 130,
-        "accepted": 130,
-        "rejected": 0,
-        "accept_rate": 1.0,
-        "by_context": {
-          "standard_military.basic/dying_rescue": 1,
-          "standard_military.basic/evade": 4,
-          "standard_military.phases/discard_choice": 3,
-          "standard_military.play_action": 74,
-          "standard_military.tricks/archery_evade": 2,
-          "standard_military.tricks/dismantle_choice": 4,
-          "standard_military.tricks/duel_slash": 1,
-          "standard_military.tricks/fire_attack_discard": 1,
-          "standard_military.tricks/harvest": 4,
-          "standard_military.tricks/iron_chain_choice": 5,
-          "standard_military.tricks/nullify": 22,
+          "standard_military.play_action": 67,
+          "standard_military.tricks/archery_evade": 1,
+          "standard_military.tricks/dismantle_choice": 3,
+          "standard_military.tricks/harvest": 6,
+          "standard_military.tricks/nullify": 34,
           "standard_military.tricks/savage_slash": 6,
           "standard_military.tricks/snatch_choice": 3
         }
       },
       "8": {
-        "total": 164,
-        "accepted": 164,
+        "total": 160,
+        "accepted": 160,
         "rejected": 0,
         "accept_rate": 1.0,
         "by_context": {
           "standard_military.basic/dying_rescue": 3,
-          "standard_military.basic/evade": 6,
-          "standard_military.phases/discard_choice": 6,
-          "standard_military.play_action": 75,
-          "standard_military.tricks/archery_evade": 3,
+          "standard_military.basic/evade": 10,
+          "standard_military.phases/discard_choice": 7,
+          "standard_military.play_action": 63,
+          "standard_military.tricks/archery_evade": 2,
           "standard_military.tricks/dismantle_choice": 2,
-          "standard_military.tricks/fire_attack_reveal": 1,
-          "standard_military.tricks/harvest": 4,
-          "standard_military.tricks/iron_chain_choice": 3,
-          "standard_military.tricks/nullify": 52,
-          "standard_military.tricks/savage_slash": 8,
-          "standard_military.tricks/snatch_choice": 1
+          "standard_military.tricks/fire_attack_reveal": 3,
+          "standard_military.tricks/harvest": 8,
+          "standard_military.tricks/nullify": 55,
+          "standard_military.tricks/savage_slash": 7
         }
       }
     },
     "by_context": {
       "standard_military.basic/dying_rescue": {
-        "total": 19,
-        "accepted": 19,
+        "total": 26,
+        "accepted": 26,
         "rejected": 0,
         "accept_rate": 1.0
       },
       "standard_military.basic/evade": {
-        "total": 48,
-        "accepted": 48,
+        "total": 57,
+        "accepted": 57,
         "rejected": 0,
         "accept_rate": 1.0
       },
       "standard_military.phases/discard_choice": {
-        "total": 33,
-        "accepted": 33,
+        "total": 37,
+        "accepted": 37,
         "rejected": 0,
         "accept_rate": 1.0
       },
       "standard_military.play_action": {
-        "total": 639,
-        "accepted": 639,
+        "total": 582,
+        "accepted": 582,
         "rejected": 0,
         "accept_rate": 1.0
       },
       "standard_military.tricks/archery_evade": {
-        "total": 11,
-        "accepted": 11,
+        "total": 10,
+        "accepted": 10,
         "rejected": 0,
         "accept_rate": 1.0
       },
@@ -4168,8 +4240,8 @@
         "accept_rate": 1.0
       },
       "standard_military.tricks/duel_slash": {
-        "total": 7,
-        "accepted": 7,
+        "total": 4,
+        "accepted": 4,
         "rejected": 0,
         "accept_rate": 1.0
       },
@@ -4180,38 +4252,32 @@
         "accept_rate": 1.0
       },
       "standard_military.tricks/fire_attack_reveal": {
-        "total": 13,
-        "accepted": 13,
+        "total": 11,
+        "accepted": 11,
         "rejected": 0,
         "accept_rate": 1.0
       },
       "standard_military.tricks/harvest": {
-        "total": 31,
-        "accepted": 31,
-        "rejected": 0,
-        "accept_rate": 1.0
-      },
-      "standard_military.tricks/iron_chain_choice": {
-        "total": 26,
-        "accepted": 26,
+        "total": 43,
+        "accepted": 43,
         "rejected": 0,
         "accept_rate": 1.0
       },
       "standard_military.tricks/nullify": {
-        "total": 439,
-        "accepted": 439,
+        "total": 467,
+        "accepted": 467,
         "rejected": 0,
         "accept_rate": 1.0
       },
       "standard_military.tricks/savage_slash": {
-        "total": 34,
-        "accepted": 34,
+        "total": 37,
+        "accepted": 37,
         "rejected": 0,
         "accept_rate": 1.0
       },
       "standard_military.tricks/snatch_choice": {
-        "total": 19,
-        "accepted": 19,
+        "total": 21,
+        "accepted": 21,
         "rejected": 0,
         "accept_rate": 1.0
       }
@@ -4219,56 +4285,56 @@
     "rejected_reasons": {},
     "rejected_examples": [],
     "option_space": {
-      "total_visible_options": 5477,
-      "mean_visible_options": 4.075148809523809,
-      "max_visible_options": 51,
+      "total_visible_options": 6525,
+      "mean_visible_options": 4.943181818181818,
+      "max_visible_options": 64,
       "by_context": {
         "standard_military.basic/dying_rescue": {
-          "decisions": 19,
-          "total_visible_options": 21,
-          "mean_visible_options": 1.105263157894737,
+          "decisions": 26,
+          "total_visible_options": 28,
+          "mean_visible_options": 1.0769230769230769,
           "max_visible_options": 2,
           "min_visible_options": 1
         },
         "standard_military.basic/evade": {
-          "decisions": 48,
-          "total_visible_options": 56,
-          "mean_visible_options": 1.1666666666666667,
+          "decisions": 57,
+          "total_visible_options": 70,
+          "mean_visible_options": 1.2280701754385965,
           "max_visible_options": 3,
           "min_visible_options": 1
         },
         "standard_military.phases/discard_choice": {
-          "decisions": 33,
-          "total_visible_options": 118,
-          "mean_visible_options": 3.5757575757575757,
+          "decisions": 37,
+          "total_visible_options": 133,
+          "mean_visible_options": 3.5945945945945947,
           "max_visible_options": 6,
           "min_visible_options": 2
         },
         "standard_military.play_action": {
-          "decisions": 639,
-          "total_visible_options": 4449,
-          "mean_visible_options": 6.962441314553991,
-          "max_visible_options": 51,
+          "decisions": 582,
+          "total_visible_options": 5444,
+          "mean_visible_options": 9.353951890034365,
+          "max_visible_options": 64,
           "min_visible_options": 1
         },
         "standard_military.tricks/archery_evade": {
-          "decisions": 11,
-          "total_visible_options": 14,
-          "mean_visible_options": 1.2727272727272727,
+          "decisions": 10,
+          "total_visible_options": 13,
+          "mean_visible_options": 1.3,
           "max_visible_options": 2,
           "min_visible_options": 1
         },
         "standard_military.tricks/dismantle_choice": {
           "decisions": 20,
-          "total_visible_options": 45,
-          "mean_visible_options": 2.25,
-          "max_visible_options": 4,
+          "total_visible_options": 46,
+          "mean_visible_options": 2.3,
+          "max_visible_options": 5,
           "min_visible_options": 1
         },
         "standard_military.tricks/duel_slash": {
-          "decisions": 7,
-          "total_visible_options": 10,
-          "mean_visible_options": 1.4285714285714286,
+          "decisions": 4,
+          "total_visible_options": 8,
+          "mean_visible_options": 2.0,
           "max_visible_options": 3,
           "min_visible_options": 1
         },
@@ -4276,71 +4342,64 @@
           "decisions": 5,
           "total_visible_options": 8,
           "mean_visible_options": 1.6,
-          "max_visible_options": 3,
+          "max_visible_options": 2,
           "min_visible_options": 1
         },
         "standard_military.tricks/fire_attack_reveal": {
-          "decisions": 13,
-          "total_visible_options": 26,
-          "mean_visible_options": 2.0,
+          "decisions": 11,
+          "total_visible_options": 24,
+          "mean_visible_options": 2.1818181818181817,
           "max_visible_options": 4,
           "min_visible_options": 1
         },
         "standard_military.tricks/harvest": {
-          "decisions": 31,
-          "total_visible_options": 104,
-          "mean_visible_options": 3.3548387096774195,
+          "decisions": 43,
+          "total_visible_options": 137,
+          "mean_visible_options": 3.186046511627907,
           "max_visible_options": 8,
           "min_visible_options": 1
         },
-        "standard_military.tricks/iron_chain_choice": {
-          "decisions": 26,
-          "total_visible_options": 52,
-          "mean_visible_options": 2.0,
-          "max_visible_options": 2,
-          "min_visible_options": 2
-        },
         "standard_military.tricks/nullify": {
-          "decisions": 439,
-          "total_visible_options": 476,
-          "mean_visible_options": 1.0842824601366743,
+          "decisions": 467,
+          "total_visible_options": 504,
+          "mean_visible_options": 1.0792291220556745,
           "max_visible_options": 3,
           "min_visible_options": 1
         },
         "standard_military.tricks/savage_slash": {
-          "decisions": 34,
-          "total_visible_options": 51,
-          "mean_visible_options": 1.5,
+          "decisions": 37,
+          "total_visible_options": 54,
+          "mean_visible_options": 1.4594594594594594,
           "max_visible_options": 3,
           "min_visible_options": 1
         },
         "standard_military.tricks/snatch_choice": {
-          "decisions": 19,
-          "total_visible_options": 47,
-          "mean_visible_options": 2.473684210526316,
+          "decisions": 21,
+          "total_visible_options": 56,
+          "mean_visible_options": 2.6666666666666665,
           "max_visible_options": 4,
           "min_visible_options": 1
         }
       },
       "by_choice_kind": {
         "optional": {
-          "decisions": 563,
-          "total_visible_options": 636,
-          "mean_visible_options": 1.1296625222024868,
+          "decisions": 606,
+          "total_visible_options": 685,
+          "mean_visible_options": 1.1303630363036303,
           "max_visible_options": 3,
           "min_visible_options": 1
         },
         "options": {
-          "decisions": 748,
-          "total_visible_options": 4723,
-          "mean_visible_options": 6.314171122994653,
-          "max_visible_options": 51,
+          "decisions": 677,
+          "total_visible_options": 5707,
+          "mean_visible_options": 8.429837518463811,
+          "max_visible_options": 64,
           "min_visible_options": 1
         },
         "subset": {
-          "decisions": 33,
-          "total_visible_options": 118,
-          "mean_visible_options": 3.5757575757575757,
+          "decisions": 37,
+          "total_visible_options": 133,
+          "mean_visible_options": 3.5945945945945947,
           "max_visible_options": 6,
           "min_visible_options": 2
         }
@@ -4355,152 +4414,223 @@
         "game_id": "cao-cao-mou-ci-development-design-1",
         "seed": 1,
         "status": "development-terminal",
-        "records": 1820,
-        "events": 616,
-        "decisions": 217,
+        "records": 1870,
+        "events": 798,
+        "decisions": 186,
         "chances": 160,
-        "state_records": 386,
-        "resolutions": 418,
-        "nested_resolutions": 148,
+        "state_records": 343,
+        "resolutions": 360,
+        "resolution_nodes": 180,
+        "resolution_node_kinds": {
+          "card_effect": 74,
+          "card_use": 64,
+          "damage": 26,
+          "dying": 9,
+          "recovery": 7
+        },
+        "nested_resolutions": 132,
         "max_resolution_depth": 7,
         "invocations": 0,
         "rule_effect_records": 23,
-        "phases_played": 100,
-        "turns_started": 17,
-        "actions_taken": 61,
+        "phases_played": 88,
+        "turns_started": 15,
+        "actions_taken": 48,
         "wall_time_available": false
       },
       {
         "game_id": "cao-cao-mou-ci-development-design-2",
         "seed": 2,
         "status": "development-terminal",
-        "records": 2116,
-        "events": 740,
-        "decisions": 237,
+        "records": 2353,
+        "events": 1053,
+        "decisions": 193,
         "chances": 160,
-        "state_records": 457,
-        "resolutions": 496,
-        "nested_resolutions": 169,
+        "state_records": 445,
+        "resolutions": 474,
+        "resolution_nodes": 237,
+        "resolution_node_kinds": {
+          "card_effect": 95,
+          "card_use": 79,
+          "damage": 31,
+          "dying": 14,
+          "judgment": 7,
+          "recovery": 11
+        },
+        "nested_resolutions": 165,
         "max_resolution_depth": 7,
         "invocations": 0,
-        "rule_effect_records": 26,
-        "phases_played": 122,
+        "rule_effect_records": 28,
+        "phases_played": 121,
         "turns_started": 21,
-        "actions_taken": 67,
+        "actions_taken": 57,
         "wall_time_available": false
       },
       {
         "game_id": "cao-cao-mou-ci-development-design-3",
         "seed": 3,
         "status": "development-terminal",
-        "records": 2439,
-        "events": 941,
-        "decisions": 202,
+        "records": 2683,
+        "events": 1266,
+        "decisions": 204,
         "chances": 160,
-        "state_records": 559,
-        "resolutions": 548,
-        "nested_resolutions": 181,
+        "state_records": 535,
+        "resolutions": 496,
+        "resolution_nodes": 248,
+        "resolution_node_kinds": {
+          "card_effect": 97,
+          "card_use": 87,
+          "damage": 32,
+          "dying": 11,
+          "judgment": 9,
+          "recovery": 12
+        },
+        "nested_resolutions": 165,
         "max_resolution_depth": 7,
         "invocations": 0,
-        "rule_effect_records": 29,
-        "phases_played": 176,
-        "turns_started": 30,
-        "actions_taken": 79,
+        "rule_effect_records": 22,
+        "phases_played": 169,
+        "turns_started": 29,
+        "actions_taken": 65,
         "wall_time_available": false
       },
       {
         "game_id": "cao-cao-mou-ci-development-design-4",
         "seed": 4,
-        "status": "capped",
-        "records": 2421,
-        "events": 961,
-        "decisions": 166,
+        "status": "development-terminal",
+        "records": 1787,
+        "events": 812,
+        "decisions": 95,
         "chances": 160,
-        "state_records": 574,
-        "resolutions": 526,
-        "nested_resolutions": 167,
+        "state_records": 348,
+        "resolutions": 344,
+        "resolution_nodes": 172,
+        "resolution_node_kinds": {
+          "card_effect": 66,
+          "card_use": 65,
+          "damage": 25,
+          "dying": 9,
+          "judgment": 2,
+          "recovery": 5
+        },
+        "nested_resolutions": 117,
         "max_resolution_depth": 7,
         "invocations": 0,
-        "rule_effect_records": 34,
-        "phases_played": 192,
-        "turns_started": 33,
-        "actions_taken": 88,
+        "rule_effect_records": 28,
+        "phases_played": 95,
+        "turns_started": 17,
+        "actions_taken": 49,
         "wall_time_available": false
       },
       {
         "game_id": "cao-cao-mou-ci-development-design-5",
         "seed": 5,
         "status": "development-terminal",
-        "records": 1401,
-        "events": 448,
-        "decisions": 143,
+        "records": 1340,
+        "events": 540,
+        "decisions": 126,
         "chances": 160,
-        "state_records": 289,
-        "resolutions": 338,
-        "nested_resolutions": 111,
+        "state_records": 238,
+        "resolutions": 258,
+        "resolution_nodes": 129,
+        "resolution_node_kinds": {
+          "card_effect": 54,
+          "card_use": 38,
+          "damage": 22,
+          "dying": 8,
+          "judgment": 5,
+          "recovery": 2
+        },
+        "nested_resolutions": 88,
         "max_resolution_depth": 7,
         "invocations": 0,
-        "rule_effect_records": 23,
-        "phases_played": 51,
+        "rule_effect_records": 18,
+        "phases_played": 48,
         "turns_started": 9,
-        "actions_taken": 50,
+        "actions_taken": 30,
         "wall_time_available": false
       },
       {
         "game_id": "cao-cao-mou-ci-development-design-6",
         "seed": 6,
         "status": "development-terminal",
-        "records": 1573,
-        "events": 568,
-        "decisions": 113,
+        "records": 2038,
+        "events": 959,
+        "decisions": 118,
         "chances": 160,
-        "state_records": 360,
-        "resolutions": 354,
-        "nested_resolutions": 117,
+        "state_records": 410,
+        "resolutions": 368,
+        "resolution_nodes": 184,
+        "resolution_node_kinds": {
+          "card_effect": 70,
+          "card_use": 71,
+          "damage": 28,
+          "dying": 8,
+          "judgment": 2,
+          "recovery": 5
+        },
+        "nested_resolutions": 123,
         "max_resolution_depth": 7,
         "invocations": 0,
-        "rule_effect_records": 18,
-        "phases_played": 94,
-        "turns_started": 16,
-        "actions_taken": 58,
+        "rule_effect_records": 23,
+        "phases_played": 123,
+        "turns_started": 21,
+        "actions_taken": 57,
         "wall_time_available": false
       },
       {
         "game_id": "cao-cao-mou-ci-development-design-7",
         "seed": 7,
         "status": "development-terminal",
-        "records": 1023,
-        "events": 315,
-        "decisions": 96,
+        "records": 2711,
+        "events": 1267,
+        "decisions": 226,
         "chances": 160,
-        "state_records": 213,
-        "resolutions": 226,
-        "nested_resolutions": 74,
-        "max_resolution_depth": 4,
+        "state_records": 540,
+        "resolutions": 490,
+        "resolution_nodes": 245,
+        "resolution_node_kinds": {
+          "card_effect": 96,
+          "card_use": 93,
+          "damage": 31,
+          "dying": 9,
+          "judgment": 6,
+          "recovery": 10
+        },
+        "nested_resolutions": 155,
+        "max_resolution_depth": 7,
         "invocations": 0,
-        "rule_effect_records": 13,
-        "phases_played": 40,
-        "turns_started": 7,
-        "actions_taken": 39,
+        "rule_effect_records": 28,
+        "phases_played": 165,
+        "turns_started": 28,
+        "actions_taken": 77,
         "wall_time_available": false
       },
       {
         "game_id": "cao-cao-mou-ci-development-design-8",
         "seed": 8,
         "status": "development-terminal",
-        "records": 1749,
-        "events": 612,
-        "decisions": 170,
+        "records": 2205,
+        "events": 1021,
+        "decisions": 172,
         "chances": 160,
-        "state_records": 383,
-        "resolutions": 398,
-        "nested_resolutions": 140,
+        "state_records": 429,
+        "resolutions": 394,
+        "resolution_nodes": 197,
+        "resolution_node_kinds": {
+          "card_effect": 71,
+          "card_use": 74,
+          "damage": 31,
+          "dying": 11,
+          "judgment": 2,
+          "recovery": 8
+        },
+        "nested_resolutions": 139,
         "max_resolution_depth": 7,
         "invocations": 0,
-        "rule_effect_records": 26,
-        "phases_played": 100,
-        "turns_started": 17,
-        "actions_taken": 59,
+        "rule_effect_records": 29,
+        "phases_played": 135,
+        "turns_started": 23,
+        "actions_taken": 54,
         "wall_time_available": false
       }
     ],
@@ -4511,14 +4641,14 @@
         "median": 160.0
       },
       "decisions": {
-        "mean": 168.0,
-        "max": 237.0,
-        "median": 170.0
+        "mean": 165.0,
+        "max": 226.0,
+        "median": 186.0
       },
       "events": {
-        "mean": 650.125,
-        "max": 961.0,
-        "median": 616.0
+        "mean": 964.5,
+        "max": 1267.0,
+        "median": 1021.0
       },
       "invocations": {
         "mean": 0.0,
@@ -4526,52 +4656,57 @@
         "median": 0.0
       },
       "max_resolution_depth": {
-        "mean": 6.625,
+        "mean": 7.0,
         "max": 7.0,
         "median": 7.0
       },
       "nested_resolutions": {
-        "mean": 138.375,
-        "max": 181.0,
-        "median": 148.0
+        "mean": 135.5,
+        "max": 165.0,
+        "median": 139.0
       },
       "records": {
-        "mean": 1817.75,
-        "max": 2439.0,
-        "median": 1820.0
+        "mean": 2123.375,
+        "max": 2711.0,
+        "median": 2205.0
+      },
+      "resolution_nodes": {
+        "mean": 199.0,
+        "max": 248.0,
+        "median": 197.0
       },
       "resolutions": {
-        "mean": 413.0,
-        "max": 548.0,
-        "median": 418.0
+        "mean": 398.0,
+        "max": 496.0,
+        "median": 394.0
       },
       "rule_effect_records": {
-        "mean": 24.0,
-        "max": 34.0,
-        "median": 26.0
+        "mean": 24.875,
+        "max": 29.0,
+        "median": 28.0
       },
       "state_records": {
-        "mean": 402.625,
-        "max": 574.0,
-        "median": 386.0
+        "mean": 411.0,
+        "max": 540.0,
+        "median": 429.0
       }
     },
     "aggregate_by_status": {
-      "capped": {
+      "development-terminal": {
         "chances": {
           "mean": 160.0,
           "max": 160.0,
           "median": 160.0
         },
         "decisions": {
-          "mean": 166.0,
-          "max": 166.0,
-          "median": 166.0
+          "mean": 165.0,
+          "max": 226.0,
+          "median": 186.0
         },
         "events": {
-          "mean": 961.0,
-          "max": 961.0,
-          "median": 961.0
+          "mean": 964.5,
+          "max": 1267.0,
+          "median": 1021.0
         },
         "invocations": {
           "mean": 0.0,
@@ -4584,82 +4719,57 @@
           "median": 7.0
         },
         "nested_resolutions": {
-          "mean": 167.0,
-          "max": 167.0,
-          "median": 167.0
+          "mean": 135.5,
+          "max": 165.0,
+          "median": 139.0
         },
         "records": {
-          "mean": 2421.0,
-          "max": 2421.0,
-          "median": 2421.0
+          "mean": 2123.375,
+          "max": 2711.0,
+          "median": 2205.0
+        },
+        "resolution_nodes": {
+          "mean": 199.0,
+          "max": 248.0,
+          "median": 197.0
         },
         "resolutions": {
-          "mean": 526.0,
-          "max": 526.0,
-          "median": 526.0
+          "mean": 398.0,
+          "max": 496.0,
+          "median": 394.0
         },
         "rule_effect_records": {
-          "mean": 34.0,
-          "max": 34.0,
-          "median": 34.0
-        },
-        "state_records": {
-          "mean": 574.0,
-          "max": 574.0,
-          "median": 574.0
-        }
-      },
-      "development-terminal": {
-        "chances": {
-          "mean": 160.0,
-          "max": 160.0,
-          "median": 160.0
-        },
-        "decisions": {
-          "mean": 168.28571428571428,
-          "max": 237.0,
-          "median": 170.0
-        },
-        "events": {
-          "mean": 605.7142857142857,
-          "max": 941.0,
-          "median": 612.0
-        },
-        "invocations": {
-          "mean": 0.0,
-          "max": 0.0,
-          "median": 0.0
-        },
-        "max_resolution_depth": {
-          "mean": 6.571428571428571,
-          "max": 7.0,
-          "median": 7.0
-        },
-        "nested_resolutions": {
-          "mean": 134.28571428571428,
-          "max": 181.0,
-          "median": 140.0
-        },
-        "records": {
-          "mean": 1731.5714285714287,
-          "max": 2439.0,
-          "median": 1749.0
-        },
-        "resolutions": {
-          "mean": 396.85714285714283,
-          "max": 548.0,
-          "median": 398.0
-        },
-        "rule_effect_records": {
-          "mean": 22.571428571428573,
+          "mean": 24.875,
           "max": 29.0,
-          "median": 23.0
+          "median": 28.0
         },
         "state_records": {
-          "mean": 378.14285714285717,
-          "max": 559.0,
-          "median": 383.0
+          "mean": 411.0,
+          "max": 540.0,
+          "median": 429.0
         }
+      }
+    },
+    "metric_scope": {
+      "semantic_execution": {
+        "resolution_nodes": "opened unconditional rule settlement frames; independent of whether a no-op trigger listener is installed",
+        "resolution_node_kinds": "opened semantic frames by frame_kind (card_use, card_effect, damage, dying, death, recovery, judgment, ...)"
+      },
+      "dispatch_and_interaction": {
+        "events": "recorded EventRecords including sparse timing windows that are dispatched only while a matching listener is installed; compare only with identical instrumentation or use as dispatch-volume diagnostics",
+        "invocations": "recorded skill activation lifecycle records; varies with installed skills and dispatched observation windows"
+      },
+      "decision_load": {
+        "decisions": "actual requested choices; a no-effect observer should not add any"
+      },
+      "trace_volume": {
+        "records": "total saved trace records",
+        "state_records": "structured state patches",
+        "chances": "recorded random draws",
+        "resolutions": "opened plus closed resolution records",
+        "nested_resolutions": "opened resolution frames below another frame",
+        "max_resolution_depth": "maximum simultaneously open resolution frames",
+        "rule_effect_records": "persistent rule-effect apply/revoke records"
       }
     },
     "timing": {
@@ -4681,6 +4791,7 @@
     "capped runs have censored endpoints and are excluded from win-rate denominators",
     "failed runs are reported separately and never counted as wins or losses",
     "target share, alive rates and response rates are descriptive proxies, not design verdicts",
+    "recorded events and skill invocations include selectively dispatched sparse windows and no-effect listeners; compare them only under the same installed content/instrumentation, while opened resolution frames are unconditional",
     "wall-clock time is not present in semantic traces",
     "formal admission cannot be inferred from trace headers or status labels; non-development declarations remain unverified and are reported as unadmitted"
   ]
