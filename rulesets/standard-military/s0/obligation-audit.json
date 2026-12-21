@@ -1919,6 +1919,81 @@
         "A recovery modifier keyed to Peach affects Peach recovery, while a self-use of Wine method ② while dying must be identified as Wine and not inherit a Peach-only correction."
       ]
     },
+    "interp.judgment-before-result-replacement": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 G「判定事件」（判定時、成為判定牌後、判定結果確定前、判定結果確定後❶❷、判定結算結束）",
+          "claim": "A judgment reveals a concrete judgment card; the result is not determined until the pre-result window completes. A replacement committed there makes the replacement card the judgment card and moves the previous judgment card to the discard pile; the final card's suit, rank and name determine the result and are what later result-trigger windows observe."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=115 A.6 判定階段（階段開始時固定待判定實體牌集合、最後置入先判、之後置入等待下回合）；sn=118 O 即時終局；sn=117 使用/結算與棄牌流程",
+          "claim": "At judge-phase entry the pending delayed-trick cards already in the zone are fixed and processed newest placement first; a member removed by nested settlement is skipped, a later insertion waits for a later turn, and each processed trick's final result controls its phase skip, damage or next-legal transfer. Immediate terminal closure stops all later judgment/result/discard work."
+        }
+      ],
+      "exceptions": [
+        "This interpretation covers a typed replacement of the pending physical judgment card during the pre-result window and the standard/標 delayed tricks. Other versions of judgment-changing skills and the broader post-result delayed-effect skill categories remain separate obligations.",
+        "The normal judgment discard occurs only when the final card is still in processing after the result window; a result-triggered skill that lawfully obtains or moves that card owns its destination, and terminal closure leaves already-moved cards as facts."
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 G；sn=124 標準/標司馬懿〖鬼才〗；sn=115 A.6；sn=117 角色的使用流程與棄牌堆",
+          "result": "corroborates",
+          "detail": "Reading the generic judgment event together with 鬼才's same-name hand-card replacement and the shared processing/discard rules confirms that the replacement becomes the judgment card while the original is discarded, and that later result/delayed-trick logic must read the final card rather than the initial deck reveal."
+        }
+      ],
+      "conformance_checks": [
+        "Production tests observe the real before-result window on direct judgments, a real 八卦阵 judgment embedded in a Slash, and sequential replacements; they verify event order, final card identity/face, old-card discard, optional decline, illegal foreign/stale replacement rejection, nonterminal death during the window, and terminal-safe event closure."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "If a black 杀 is revealed for a 八卦阵 judgment and a matching-name red 杀 hand card replaces it in the before-result window, the Slash is evaded because the final red card determines the result; without that replacement the black judgment does not evade and the target takes damage.",
+        "A replacement made by the first listener is visible by its updated name to a later listener in the same window, and the original and each superseded intermediate judgment card must end in discard while only the final card settles from processing.",
+        "A replacement request outside the before-result window, with a card not owned by the actor, or against a changed pending card is rejected without moving any card."
+      ]
+    },
+    "interp.simayi-fankui-guicai": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 魏勢力【司馬懿】——狼顧之鬼（標）回饋、鬼才",
+          "claim": "In the selected standard/標 entry, 反馈 is optional after Sima Yi receives damage and lets him obtain one card belonging to the damage source; 鬼才 is optional before a judgment result is determined and lets him play one of his hand cards whose name matches the current judgment card, treating that card as the judgment card and discarding the previous one."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 H 傷害後時機；sn=118 G 判定結果確定前；sn=110「角色的區域」；sn=117 獲得牌與移動事件",
+          "claim": "Damage-after abilities have a real damage source and occur once per settled damage event regardless of damage amount; a character's obtainable cards lie in the hand, equipment and judgment areas, and taking one is a real card move to the taker's hand. The pre-result judgment window precedes result determination and final disposal."
+        }
+      ],
+      "exceptions": [
+        "Only the selected standard/標 wording is covered: 反馈 has no '1 point of damage' restriction, and 鬼才 requires a hand card with the same printed card name as the current judgment card; 界限突破/1V1/國-標 variants allowing other owned cards or different timing/count wording are excluded.",
+        "Source-less damage provides no damage source to obtain from, and a source with no cards in hand/equipment/judgment gives 反馈 no legal obtainable card; losing or lacking the concrete grant suppresses the corresponding skill."
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 標準/標司馬懿回饋／鬼才；sn=118 G/H；sn=110 角色區域；sn=117 獲得與判定流程",
+          "result": "corroborates",
+          "detail": "The general entry supplies both skill texts; the shared damage and judgment event clauses fix when each optional trigger can occur, and the area/move clauses fix which cards a source offers and what a successful obtain or judgment replacement changes."
+        }
+      ],
+      "conformance_checks": [
+        "Real production scenarios cover a Slash-damage 反馈 accept/decline, hidden-hand and equipment and judgment-area source cards, two damage events producing two independent opportunities, a two-point damage event producing one opportunity, source-less damage, another target, missing/revoked grants, no-card sources, 鬼才 replacing a black 八卦阵 judgment with a same-name heart hand card to evade a Slash, decline, wrong-name and equipment-only negatives, and another character's judgment."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A single 2-point damage instance gives Sima Yi at most one 反馈 opportunity, while two separate 1-point events can each trigger it; selecting a hidden hand card exposes only opaque positions, not its face or physical id.",
+        "With a black 杀 judgment card, a same-name red 杀 in Sima Yi's hand can be replaced to turn 八卦阵 into a successful virtual Evade; a different-name hand card or a same-name equipment card is not eligible under the selected standard/標 鬼才 wording."
+      ]
+    },
     "interp.wine-two-methods": {
       "status": "confirmed",
       "basis": [
@@ -4354,34 +4429,63 @@
       "oracle": null
     },
     "timing:delayed-trick-judgment": {
+      "interpretation_refs": [
+        "interp.judgment-before-result-replacement"
+      ],
       "baseline": {
-        "status": "partial",
-        "locator": "bahamut-2018.3-16 sn=115 A.6（判定阶段置入顺序）；sn=118 G（判定流程五时机）；sn=117 闪电与涅槃示例",
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=115 A.6（判定階段置入順序）；sn=118 G（判定事件與判定結果確定前）；sn=118 O（死亡/即時終局）；sn=117（使用結算/判定牌/棄牌）；sn=122（樂不思蜀、兵糧寸斷、閃電）",
         "conditions": [
           "Judge-phase pending delayed tricks are fixed from those already present at phase entry and resolved newest first; later removal skips a member and later insertion waits for a later turn.",
-          "Judgment reveals an initial card, provides the pre-result replacement window, determines the result from the final card, and then settles later windows and the delayed trick."
+          "Each actual judgment reveals the physical top card into processing, opens a typed pre-result window where an eligible skill may replace it with an owned card (moving the previous judgment card to discard), and determines the result from the final card; the public judgment event carries that final card's name/suit/rank and any replacement lineage. A still-processing final judgment card is discarded after the result window unless a result-triggered effect has already moved it.",
+          "乐不思蜀 skips its owner's play phase when the final judgment is not a heart, 兵粮寸断 skips draw when it is not a club, and 闪电 deals three points of source-less thunder damage on spade 2–9 or moves itself to the next legal living judge zone (or discards if none exists), with the judge-phase special transfer scope required by the selected baseline.",
+          "Each delayed trick opens its own before-judgment nullification window; cancellation before judgment settles the trick to discard except for the judge-phase Lightning special transfer, while a failed nullification chain still proceeds to judgment. Terminal closure stops later judge-phase steps without fabricating a result, discard, skip or relocation."
         ],
         "exceptions": [
-          "Immediate terminal closure stops further delayed-trick and phase work."
+          "Other labeled versions and nonstandard target-rewriting skills are excluded; the standard/標 delayed trick set and typed judgment-card replacement are covered.",
+          "A nonterminal death during the pre-result or result window produces no duplicate card move: the shared cleanup/result owner settles the physical card once and the delayed trick publishes no later skip/damage transfer that requires a living owner."
         ],
         "notes": [
-          "Judgment replacement and retrial-skill interactions and all multi-version details are not fully audited."
+          "Production now shares one judgment implementation across ordinary judgments, armor judgments and delayed-trick judgments. The typed pre-result proposal is read-only to triggers; replacement is a registered trusted action that revalidates the open window, ownership and expected pending card. The final public judgment fact is typed and records the original/final identity and replacement lineage."
         ]
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_judge_phase",
           "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
-          "sgs.rules.domain.judgment:perform_judgment_result"
+          "sgs.rules.standard_military.delayed:DelayedTrickUsePlan.resolve",
+          "sgs.rules.domain.judgment:perform_judgment_result",
+          "sgs.rules.domain.judgment:JudgmentEditor.replace_card",
+          "sgs.rules.domain.judgment:JudgmentProposal",
+          "sgs.rules.domain.actions:ReplaceJudgmentCard"
         ],
-        "remaining": [
-          "Complete typed judgment replacement/retrial interactions and their production evidence; complete target/skill variants remain open."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_delayed_judge_membership_evidence.py::test_production_judge_phase_uses_phase_start_membership_and_skips_removed_member",
+        "tests/test_s0_delayed_judge_membership_evidence.py::test_delayed_judge_membership_counterfactuals_are_rejected_by_same_oracle",
+        "tests/test_s0_judgment_modification_evidence.py::test_judgment_without_replacement_keeps_final_window_and_discard_order",
+        "tests/test_s0_judgment_modification_evidence.py::test_single_replacement_updates_final_result_and_preserves_both_cards",
+        "tests/test_s0_judgment_modification_evidence.py::test_sequential_replacements_observe_updated_name_and_claim_final_card",
+        "tests/test_s0_judgment_modification_evidence.py::test_judgment_window_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_judgment_modification_evidence.py::test_replacement_requires_owned_card_expected_identity_and_open_window",
+        "tests/test_s0_judgment_modification_evidence.py::test_nonterminal_death_during_before_result_keeps_one_judgment_disposal",
+        "tests/test_s0_reference_simayi_evidence.py::test_guicai_production_scenarios_match_independent_source_oracle",
+        "tests/test_standard_military_delayed_tricks.py::test_multiple_delayed_tricks_judge_in_reverse_placement_order",
+        "tests/test_standard_military_delayed_tricks.py::test_indulgence_judge_phase_non_heart_skips_play_and_heart_does_not",
+        "tests/test_standard_military_delayed_tricks.py::test_lethal_lightning_kills_owner_stops_judge_phase_and_clears_judge_zone",
+        "tests/test_standard_military_delayed_tricks.py::test_judge_phase_nullification_cancels_indulgence_without_judgment_or_skip",
+        "tests/test_standard_military_delayed_tricks.py::test_judge_phase_nullification_relocates_lightning_to_next_legal_target",
+        "tests/test_standard_military_delayed_tricks.py::test_judge_phase_failed_nullification_chain_judges_normally_and_records_chain",
+        "tests/test_standard_military_delayed_tricks.py::test_canceled_play_phase_lightning_discards_without_relocating",
+        "tests/test_standard_military_delayed_tricks.py::test_judge_phase_skips_remaining_delayed_trick_removed_during_earlier_judgment",
+        "tests/test_standard_military_delayed_tricks.py::test_delayed_trick_added_during_judge_phase_waits_for_later_turn",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_judgment_stops_card_and_skip_work",
+        "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_discard_stops_phase_skip"
+      ],
+      "oracle": "Two independent test-local observation models: (1) a JudgeMembershipOracle derives the fixed phase-entry set, reverse placement order, skipped removed members and deferred newly inserted cards without calling production helpers; (2) a JudgmentWindowOracle derives the expected final card, original/intermediate discard identities, before/result event ordering, claim destination and terminal/death boundaries from source rules and explicit physical test cards. Both drive real production phase/judgment/armor/delayed-trick paths and reject counterfactual mutations of membership, ordering, final face, replacement lineage, ownership, window timing, material zones and closure."
     },
     "timing:draw-and-deck-recycle": {
       "interpretation_refs": ["interp.phase-and-draw-quota"],
@@ -6360,6 +6464,130 @@
         "tests/test_s0_reference_lu_xun_evidence.py::test_lianying_triggers_after_losing_last_hand_card_to_an_actual_use"
       ],
       "oracle": "A test-local LianyingObservation oracle derives expected acceptance, decline, nonempty-hand, revoked-grant and real-use scenarios from sn=126/sn=113/sn=117/sn=120: one opportunity for a two-card atomic loss, exact statuses/decision labels/owner, one drawn deck-top card, preserved next deck card, no draw on decline or non-loss, and pre-trick 连营 draw order during 【无中生有】. Counterfactual hand/status/draw mutations are rejected."
+    },
+    "general:std-general-02": {
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【司馬懿】——狼顧之鬼 體力上限 3（標）",
+        "conditions": [
+          "The selected standard/標 Sima Yi general is named 司马懿, belongs to the Wei faction (魏), is male, has maximum health 3, and declares the ordered skills 反馈 then 鬼才.",
+          "The compiled general identity is standard.si_ma_yi, the two stable skill identities are standard.fankui and standard.guicai, both are non-locked initial grants without inherited tags, and differently labeled versions are not merged."
+        ],
+        "exceptions": [],
+        "notes": [
+          "Other entries for 界限突破, 1V1, 3V3 and 國-標 are separate versions with different 鬼才/反馈 wording and are excluded from the standard/標 definition."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.si_ma_yi:SiMaYi",
+          "generals.si_ma_yi:SiMaYi.compile",
+          "generals.si_ma_yi:FANKUI",
+          "generals.si_ma_yi:GUICAI"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_simayi_evidence.py::test_simayi_reference_metadata_matches_independent_source_table",
+        "tests/test_s0_reference_simayi_evidence.py::test_simayi_absent_or_revoked_grants_do_not_execute"
+      ],
+      "oracle": "The test checks the real compiled extension bundle and SiMaYi.compile() against an independent literal table from sn=124: name 司马懿, Wei, male, maximum health 3, ordered skills (standard.fankui, standard.guicai), both initial grants and no tags; faction/skill/initial-grant/health mutations differ from the expected source table."
+    },
+    "skill:std-general-02:反馈": {
+      "interpretation_refs": [
+        "interp.simayi-fankui-guicai"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 標準/標司馬懿「回饋」；sn=118 H 受到傷害後；sn=110「角色的區域」；sn=117 獲得牌／移動流程",
+        "conditions": [
+          "反馈 is an optional trigger after Sima Yi receives damage. It requires a real damage source; source-less damage creates no source to obtain from, and an available source must hold at least one card in hand, equipment or judgment area.",
+          "Accepting asks Sima Yi to choose one card of that source. Hidden hand cards are offered only as positional opaque options without face or physical id; face-up equipment/judgment cards may be identified by their public face. Declining records decline and changes nothing.",
+          "An accepted choice moves exactly that physical card into Sima Yi's hand, preserves every other card, and attributes the move to the 反馈 invocation; a two-point damage instance creates one opportunity, while two separate damage events each create their own opportunity.",
+          "A missing or revoked 反馈 grant, a dead owner, a different damage target, or a source with no obtainable cards creates no opportunity or material movement."
+        ],
+        "exceptions": [
+          "Only the selected standard/標 '受到伤害后' wording is covered; the 界限突破 '受到1点伤害后' restriction is a different labeled version and is not applied.",
+          "The source's card must be in hand, equipment or judgment area; the used damage card sitting in processing/discard is not part of the source's obtainable areas."
+        ],
+        "notes": [
+          "The production implementation obtains hidden hand cards through opaque positional rule-side selection and public cards through ordinary domain obtain actions, so policy-visible choices never receive hidden hand identities."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.si_ma_yi:SiMaYi.fankui",
+          "generals.si_ma_yi:_feedback_source",
+          "sgs.rules.domain.patterns:DAMAGE_AFTER",
+          "sgs.rules.domain.damage:deal_damage",
+          "sgs.rules.standard_military.basic:BasicCardRules",
+          "sgs.rules.domain.selection:select",
+          "sgs.rules.domain.actions:ObtainHandCard",
+          "sgs.rules.domain.actions:ObtainPublicCard",
+          "sgs.rules.domain.player:BoundPlayer.judge_zone"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_simayi_evidence.py::test_fankui_production_scenarios_match_independent_source_oracle",
+        "tests/test_s0_reference_simayi_evidence.py::test_fankui_judge_area_and_repeated_damage_events",
+        "tests/test_s0_reference_simayi_evidence.py::test_simayi_absent_or_revoked_grants_do_not_execute"
+      ],
+      "oracle": "A test-local FeedbackObservation oracle derives expected invocation statuses, decision contexts/attribution, health, gained-card count, source hand/equipment/zone deltas, hidden-option opacity and damage facts for accepted hand, equipment and judgment-area choices, decline, 2-damage single event, two separate damage events, no source cards, source-less damage and another target. Counterfactual invocation, material-transfer, hidden-leak, damage and invariant mutations are rejected."
+    },
+    "skill:std-general-02:鬼才": {
+      "interpretation_refs": [
+        "interp.simayi-fankui-guicai",
+        "interp.judgment-before-result-replacement"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 標準/標司馬懿「鬼才」；sn=118 G 判定結果確定前；sn=123 八卦陣；sn=117 使用/判定/棄牌流程",
+        "conditions": [
+          "鬼才 is optional during any character's judgment before the result is determined. Sima Yi is eligible only while his concrete grant is active and he holds at least one physical hand card with the same printed card name as the current judgment card; a matching-name equipment card or a differently named hand card is not eligible under the selected standard/標 text.",
+          "Accepting chooses one eligible hand card and replaces the pending judgment card: the chosen card enters processing as the judgment card, the previous judgment card is moved to discard, and the final judgment event/result uses the chosen card's name, suit and rank. Declining leaves the original judgment card in place and consumes no material.",
+          "The replacement action is legal only inside the open before-result window, revalidates ownership, the expected pending card and active grant at execution, and attributes the card move to 鬼才. Stale, foreign, out-of-window or terminal-after inputs fail closed with no partial move.",
+          "In a real Slash against an equipped 八卦阵, accepting a black-to-red same-name replacement makes the final judgment red and produces the virtual 闪 that evades the Slash; declining or an ineligible card leaves the black judgment and the target takes normal damage."
+        ],
+        "exceptions": [
+          "Only the selected standard/標 'hand card with the same card name' wording is covered; other labeled versions that allow any owned card, equipment, or different replacement scope are excluded.",
+          "The shared judgment window supports multiple sequential replacements, but non-replacement result-rewriting skills and nonstandard delayed-trick variants remain separate reference obligations."
+        ],
+        "notes": [
+          "The judgment card prompt and choice are owned by the active Sima Yi invocation; hidden hand selection is attributed to that invocation and visible to later same-timing listeners only as updated typed judgment facts, not as hidden-policy leakage."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.si_ma_yi:SiMaYi.guicai",
+          "generals.si_ma_yi:_guicai_cards",
+          "sgs.rules.domain.patterns:JUDGMENT_BEFORE_RESULT",
+          "sgs.rules.domain.judgment:perform_judgment_result",
+          "sgs.rules.domain.judgment:JudgmentEditor.replace_card",
+          "sgs.rules.domain.actions:ReplaceJudgmentCard",
+          "sgs.rules.domain.interpreter:RuleInterpreter",
+          "sgs.rules.standard_military.capabilities:BaguaResponseOffer",
+          "sgs.rules.standard_military.basic:BasicCardRules"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_simayi_evidence.py::test_guicai_production_scenarios_match_independent_source_oracle",
+        "tests/test_s0_reference_simayi_evidence.py::test_guicai_replaces_another_characters_judgment_and_attributes_source",
+        "tests/test_s0_reference_simayi_evidence.py::test_simayi_absent_or_revoked_grants_do_not_execute",
+        "tests/test_s0_judgment_modification_evidence.py::test_replacement_requires_owned_card_expected_identity_and_open_window",
+        "tests/test_s0_judgment_modification_evidence.py::test_sequential_replacements_observe_updated_name_and_claim_final_card"
+      ],
+      "oracle": "A test-local GuicaiObservation oracle derives expected invocation statuses, decisions, final/original card colors, chain length, Bagua evade/damage, health and card zones for black-to-red same-name replacement, decline, wrong-name, equipment-only, another-character judgment and missing/revoked grant. It rejects counterfactual invocation, decision-attribution, result-face, chain, evade, health, zone and invariant mutations."
     }
   }
 }

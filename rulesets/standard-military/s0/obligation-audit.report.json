@@ -2,8 +2,8 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4",
-  "policy_digest": "065f20fb3d6618151c288f1faee5c64a9d5502803309aa449bf1b1e8eeb0a4f2",
-  "review_map_digest": "69979ec7e423577b7afed55ad12afc5ba8f67326fc3c40adcf404fd0a2f6e48b",
+  "policy_digest": "84d6379647f496e0118b857551ba7b1a0174996d401951b20eec1cf150b1d21c",
+  "review_map_digest": "0a63dbed2bb6459fb181214e11044b0064e94a1bb11726e359cea0fe3b1559dd",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
     "The candidate card catalog still derives 43 card-name obligations from the 2025 160-card candidate list, while the selected-baseline structural target deck contains 161 physical cards including 木牛流马; formal card scope is therefore not frozen.",
@@ -1976,6 +1976,83 @@
         "A recovery modifier keyed to Peach affects Peach recovery, while a self-use of Wine method ② while dying must be identified as Wine and not inherit a Peach-only correction."
       ]
     },
+    "interp.judgment-before-result-replacement": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 G「判定事件」（判定時、成為判定牌後、判定結果確定前、判定結果確定後❶❷、判定結算結束）",
+          "claim": "A judgment reveals a concrete judgment card; the result is not determined until the pre-result window completes. A replacement committed there makes the replacement card the judgment card and moves the previous judgment card to the discard pile; the final card's suit, rank and name determine the result and are what later result-trigger windows observe."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=115 A.6 判定階段（階段開始時固定待判定實體牌集合、最後置入先判、之後置入等待下回合）；sn=118 O 即時終局；sn=117 使用/結算與棄牌流程",
+          "claim": "At judge-phase entry the pending delayed-trick cards already in the zone are fixed and processed newest placement first; a member removed by nested settlement is skipped, a later insertion waits for a later turn, and each processed trick's final result controls its phase skip, damage or next-legal transfer. Immediate terminal closure stops all later judgment/result/discard work."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 G；sn=124 標準/標司馬懿〖鬼才〗；sn=115 A.6；sn=117 角色的使用流程與棄牌堆",
+          "result": "corroborates",
+          "detail": "Reading the generic judgment event together with 鬼才's same-name hand-card replacement and the shared processing/discard rules confirms that the replacement becomes the judgment card while the original is discarded, and that later result/delayed-trick logic must read the final card rather than the initial deck reveal."
+        }
+      ],
+      "source_fidelity_anchor_count": 1,
+      "exceptions": [
+        "This interpretation covers a typed replacement of the pending physical judgment card during the pre-result window and the standard/標 delayed tricks. Other versions of judgment-changing skills and the broader post-result delayed-effect skill categories remain separate obligations.",
+        "The normal judgment discard occurs only when the final card is still in processing after the result window; a result-triggered skill that lawfully obtains or moves that card owns its destination, and terminal closure leaves already-moved cards as facts."
+      ],
+      "conformance_checks": [
+        "Production tests observe the real before-result window on direct judgments, a real 八卦阵 judgment embedded in a Slash, and sequential replacements; they verify event order, final card identity/face, old-card discard, optional decline, illegal foreign/stale replacement rejection, nonterminal death during the window, and terminal-safe event closure."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "If a black 杀 is revealed for a 八卦阵 judgment and a matching-name red 杀 hand card replaces it in the before-result window, the Slash is evaded because the final red card determines the result; without that replacement the black judgment does not evade and the target takes damage.",
+        "A replacement made by the first listener is visible by its updated name to a later listener in the same window, and the original and each superseded intermediate judgment card must end in discard while only the final card settles from processing.",
+        "A replacement request outside the before-result window, with a card not owned by the actor, or against a changed pending card is rejected without moving any card."
+      ]
+    },
+    "interp.simayi-fankui-guicai": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 魏勢力【司馬懿】——狼顧之鬼（標）回饋、鬼才",
+          "claim": "In the selected standard/標 entry, 反馈 is optional after Sima Yi receives damage and lets him obtain one card belonging to the damage source; 鬼才 is optional before a judgment result is determined and lets him play one of his hand cards whose name matches the current judgment card, treating that card as the judgment card and discarding the previous one."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 H 傷害後時機；sn=118 G 判定結果確定前；sn=110「角色的區域」；sn=117 獲得牌與移動事件",
+          "claim": "Damage-after abilities have a real damage source and occur once per settled damage event regardless of damage amount; a character's obtainable cards lie in the hand, equipment and judgment areas, and taking one is a real card move to the taker's hand. The pre-result judgment window precedes result determination and final disposal."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 標準/標司馬懿回饋／鬼才；sn=118 G/H；sn=110 角色區域；sn=117 獲得與判定流程",
+          "result": "corroborates",
+          "detail": "The general entry supplies both skill texts; the shared damage and judgment event clauses fix when each optional trigger can occur, and the area/move clauses fix which cards a source offers and what a successful obtain or judgment replacement changes."
+        }
+      ],
+      "source_fidelity_anchor_count": 1,
+      "exceptions": [
+        "Only the selected standard/標 wording is covered: 反馈 has no '1 point of damage' restriction, and 鬼才 requires a hand card with the same printed card name as the current judgment card; 界限突破/1V1/國-標 variants allowing other owned cards or different timing/count wording are excluded.",
+        "Source-less damage provides no damage source to obtain from, and a source with no cards in hand/equipment/judgment gives 反馈 no legal obtainable card; losing or lacking the concrete grant suppresses the corresponding skill."
+      ],
+      "conformance_checks": [
+        "Real production scenarios cover a Slash-damage 反馈 accept/decline, hidden-hand and equipment and judgment-area source cards, two damage events producing two independent opportunities, a two-point damage event producing one opportunity, source-less damage, another target, missing/revoked grants, no-card sources, 鬼才 replacing a black 八卦阵 judgment with a same-name heart hand card to evade a Slash, decline, wrong-name and equipment-only negatives, and another character's judgment."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A single 2-point damage instance gives Sima Yi at most one 反馈 opportunity, while two separate 1-point events can each trigger it; selecting a hidden hand card exposes only opaque positions, not its face or physical id.",
+        "With a black 杀 judgment card, a same-name red 杀 in Sima Yi's hand can be replaced to turn 八卦阵 into a successful virtual Evade; a different-name hand card or a same-name equipment card is not eligible under the selected standard/標 鬼才 wording."
+      ]
+    },
     "interp.wine-two-methods": {
       "status": "confirmed",
       "basis": [
@@ -2020,46 +2097,46 @@
   "summary": {
     "total": 130,
     "readiness": {
-      "blocked_source": 39,
-      "ready_for_freeze": 91
+      "blocked_source": 35,
+      "ready_for_freeze": 95
     },
     "source_status": {
       "ambiguous": 1,
-      "confirmed": 91,
-      "not_reviewed": 26,
-      "partial": 12
+      "confirmed": 95,
+      "not_reviewed": 23,
+      "partial": 11
     },
     "production_status": {
-      "complete": 91,
-      "missing": 25,
+      "complete": 95,
+      "missing": 22,
       "not_audited": 1,
-      "partial": 13
+      "partial": 12
     },
-    "spec_complete": 91,
+    "spec_complete": 95,
     "interpretation_status": {
-      "confirmed": 94,
-      "not_reviewed": 35,
+      "confirmed": 98,
+      "not_reviewed": 31,
       "provisional": 1
     },
     "interpretation_records": {
-      "confirmed": 48,
+      "confirmed": 50,
       "provisional": 1
     },
     "interpretation_cross_check_kinds": {
       "independent_source": 1,
-      "section_cross_reference": 39,
+      "section_cross_reference": 41,
       "version_comparison": 8,
       "worked_example": 19
     },
     "interpretation_cross_check_results": {
       "clarifies": 1,
-      "corroborates": 59,
+      "corroborates": 61,
       "version_difference_excluded": 7
     },
-    "interpretations_with_source_fidelity_anchor": 48,
+    "interpretations_with_source_fidelity_anchor": 50,
     "interpretations_with_independent_source_cross_check": 9,
-    "production_complete": 91,
-    "full_duty_evidence_entries": 91,
+    "production_complete": 95,
+    "full_duty_evidence_entries": 95,
     "ready_for_freeze_ids": [
       "card-rule:万箭齐发",
       "card-rule:乐不思蜀",
@@ -2104,6 +2181,7 @@
       "card-rule:骅骝",
       "card-rule:麒麟弓",
       "counter:turn-phase-lifecycle",
+      "general:std-general-02",
       "general:std-general-03",
       "general:std-general-04",
       "general:std-general-07",
@@ -2126,6 +2204,8 @@
       "mode:eight-player:lord-health",
       "mode:eight-player:role-roster",
       "mode:eight-player:terminal-victory",
+      "skill:std-general-02:反馈",
+      "skill:std-general-02:鬼才",
       "skill:std-general-03:刚烈",
       "skill:std-general-04:突袭",
       "skill:std-general-07:倾国",
@@ -2150,30 +2230,31 @@
       "skill:std-general-25:离间",
       "skill:std-general-25:闭月",
       "timing:attribute-and-linked-chain",
+      "timing:delayed-trick-judgment",
       "timing:draw-and-deck-recycle",
       "timing:inserted-and-multi-target"
     ],
     "candidate_reviews_total": 70,
     "candidate_review_statuses": {
-      "evidence_insufficient": 2,
+      "evidence_insufficient": 1,
       "fixed_deviation": 43,
       "implementation_missing": 1,
-      "pass_narrow": 24
+      "pass_narrow": 25
     },
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 39,
-      "evidence:no_independent_oracle": 39,
+      "evidence:no_full_duty_tests": 35,
+      "evidence:no_independent_oracle": 35,
       "interpretation:interp.once-per-game-active-reacquisition:provisional": 1,
-      "interpretation:not_reviewed": 35,
-      "production:missing": 25,
+      "interpretation:not_reviewed": 31,
+      "production:missing": 22,
       "production:not_audited": 1,
-      "production:partial": 13,
+      "production:partial": 12,
       "source:ambiguous": 1,
-      "source:not_reviewed": 26,
-      "source:partial": 12,
-      "spec_incomplete": 39
+      "source:not_reviewed": 23,
+      "source:partial": 11,
+      "spec_incomplete": 35
     }
   },
   "by_kind": {
@@ -2194,8 +2275,8 @@
     "general": {
       "total": 25,
       "readiness": {
-        "blocked_source": 9,
-        "ready_for_freeze": 16
+        "blocked_source": 8,
+        "ready_for_freeze": 17
       }
     },
     "mode": {
@@ -2213,15 +2294,15 @@
     "skill": {
       "total": 40,
       "readiness": {
-        "blocked_source": 17,
-        "ready_for_freeze": 23
+        "blocked_source": 15,
+        "ready_for_freeze": 25
       }
     },
     "timing": {
       "total": 12,
       "readiness": {
-        "blocked_source": 9,
-        "ready_for_freeze": 3
+        "blocked_source": 8,
+        "ready_for_freeze": 4
       }
     }
   },
@@ -2327,10 +2408,11 @@
       ],
       "total": 25,
       "readiness": {
-        "blocked_source": 9,
-        "ready_for_freeze": 16
+        "blocked_source": 8,
+        "ready_for_freeze": 17
       },
       "ready_obligations": [
+        "general:std-general-02",
         "general:std-general-03",
         "general:std-general-04",
         "general:std-general-07",
@@ -2359,10 +2441,12 @@
       ],
       "total": 40,
       "readiness": {
-        "blocked_source": 17,
-        "ready_for_freeze": 23
+        "blocked_source": 15,
+        "ready_for_freeze": 25
       },
       "ready_obligations": [
+        "skill:std-general-02:反馈",
+        "skill:std-general-02:鬼才",
         "skill:std-general-03:刚烈",
         "skill:std-general-04:突袭",
         "skill:std-general-07:倾国",
@@ -2394,10 +2478,11 @@
       "dependencies": [],
       "total": 7,
       "readiness": {
-        "blocked_source": 5,
-        "ready_for_freeze": 2
+        "blocked_source": 4,
+        "ready_for_freeze": 3
       },
       "ready_obligations": [
+        "timing:delayed-trick-judgment",
         "timing:draw-and-deck-recycle",
         "timing:inserted-and-multi-target"
       ],
@@ -3878,7 +3963,7 @@
         "oracle": "A test-local BaguaObservation oracle derived from sn=123/sn=117/sn=114 fixes decision order, judgment count/color/disposal, red material-less virtual Evade, armor retention, physical-fallback hand conservation, terminal closure and invariants; production runs and counterfactual mutation checks reject missing/wrong judgment, spent hand card, wrong virtual attribution, premature damage or leaked decisions.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/judgment.py": "1f71f644328c8ebe9a8a59f486ba599731237e183125e7886db102c02b7deb3d",
+            "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
             "src/sgs/rules/standard_military/capabilities.py": "7665bbfc4c37f3cb8699dd2ad65db397a94a40694cb7b7ceeb1a623398e4be13",
             "src/sgs/rules/standard_military/play.py": "712caad7cb7009b446ecc4882addc707399861a5fb8bfedbbdbde1cf6bde86ed"
           },
@@ -6291,43 +6376,51 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【司馬懿】——狼顧之鬼 體力上限 3（標）",
+        "conditions": [
+          "The selected standard/標 Sima Yi general is named 司马懿, belongs to the Wei faction (魏), is male, has maximum health 3, and declares the ordered skills 反馈 then 鬼才.",
+          "The compiled general identity is standard.si_ma_yi, the two stable skill identities are standard.fankui and standard.guicai, both are non-locked initial grants without inherited tags, and differently labeled versions are not merged."
+        ],
         "exceptions": [],
         "notes": [
-          "The candidate roster is a community summary; faction, health, lord-skill eligibility and complete skill membership still need baseline alignment."
+          "Other entries for 界限突破, 1V1, 3V3 and 國-標 are separate versions with different 鬼才/反馈 wording and are excluded from the standard/標 definition."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.reference-metadata"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete production reference-general package or source-frozen definition exists for this entry."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.si_ma_yi:SiMaYi",
+          "generals.si_ma_yi:SiMaYi.compile",
+          "generals.si_ma_yi:FANKUI",
+          "generals.si_ma_yi:GUICAI"
+        ],
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_simayi_evidence.py::test_simayi_reference_metadata_matches_independent_source_table",
+          "tests/test_s0_reference_simayi_evidence.py::test_simayi_absent_or_revoked_grants_do_not_execute"
+        ],
+        "oracle": "The test checks the real compiled extension bundle and SiMaYi.compile() against an independent literal table from sn=124: name 司马懿, Wei, male, maximum health 3, ordered skills (standard.fankui, standard.guicai), both initial grants and no tags; faction/skill/initial-grant/health mutations differ from the expected source table.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/si_ma_yi.py": "a002553232af194ad3d8c3ea33f3724ae045bf08e70b6bc6c054ed69caef5e8e"
+          },
+          "test_sources": {
+            "tests/test_s0_reference_simayi_evidence.py": "7acba108ecb6f6472376545d96734d770cd77aa84241f5d0cefbad25b5ce8b8c"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "skill:std-general-02:反馈",
@@ -6344,43 +6437,68 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 標準/標司馬懿「回饋」；sn=118 H 受到傷害後；sn=110「角色的區域」；sn=117 獲得牌／移動流程",
+        "conditions": [
+          "反馈 is an optional trigger after Sima Yi receives damage. It requires a real damage source; source-less damage creates no source to obtain from, and an available source must hold at least one card in hand, equipment or judgment area.",
+          "Accepting asks Sima Yi to choose one card of that source. Hidden hand cards are offered only as positional opaque options without face or physical id; face-up equipment/judgment cards may be identified by their public face. Declining records decline and changes nothing.",
+          "An accepted choice moves exactly that physical card into Sima Yi's hand, preserves every other card, and attributes the move to the 反馈 invocation; a two-point damage instance creates one opportunity, while two separate damage events each create their own opportunity.",
+          "A missing or revoked 反馈 grant, a dead owner, a different damage target, or a source with no obtainable cards creates no opportunity or material movement."
+        ],
+        "exceptions": [
+          "Only the selected standard/標 '受到伤害后' wording is covered; the 界限突破 '受到1点伤害后' restriction is a different labeled version and is not applied.",
+          "The source's card must be in hand, equipment or judgment area; the used damage card sitting in processing/discard is not part of the source's obtainable areas."
+        ],
         "notes": [
-          "The complete selected-baseline skill text, version label, applicability and interaction clauses have not been independently frozen."
+          "The production implementation obtains hidden hand cards through opaque positional rule-side selection and public cards through ordinary domain obtain actions, so policy-visible choices never receive hidden hand identities."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.simayi-fankui-guicai"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete formal production implementation and full-duty evidence cover this reference skill; fixture or SDK examples do not count."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.si_ma_yi:SiMaYi.fankui",
+          "generals.si_ma_yi:_feedback_source",
+          "sgs.rules.domain.patterns:DAMAGE_AFTER",
+          "sgs.rules.domain.damage:deal_damage",
+          "sgs.rules.standard_military.basic:BasicCardRules",
+          "sgs.rules.domain.selection:select",
+          "sgs.rules.domain.actions:ObtainHandCard",
+          "sgs.rules.domain.actions:ObtainPublicCard",
+          "sgs.rules.domain.player:BoundPlayer.judge_zone"
+        ],
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_simayi_evidence.py::test_fankui_production_scenarios_match_independent_source_oracle",
+          "tests/test_s0_reference_simayi_evidence.py::test_fankui_judge_area_and_repeated_damage_events",
+          "tests/test_s0_reference_simayi_evidence.py::test_simayi_absent_or_revoked_grants_do_not_execute"
+        ],
+        "oracle": "A test-local FeedbackObservation oracle derives expected invocation statuses, decision contexts/attribution, health, gained-card count, source hand/equipment/zone deltas, hidden-option opacity and damage facts for accepted hand, equipment and judgment-area choices, decline, 2-damage single event, two separate damage events, no source cards, source-less damage and another target. Counterfactual invocation, material-transfer, hidden-leak, damage and invariant mutations are rejected.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/si_ma_yi.py": "a002553232af194ad3d8c3ea33f3724ae045bf08e70b6bc6c054ed69caef5e8e",
+            "src/sgs/rules/domain/actions.py": "b989d81c32c80828b3741095e45fe1ed2d60cb8f1f3fedbf1a62e50ccfca4b04",
+            "src/sgs/rules/domain/damage.py": "fe29116dec35eebf2795f6930c93a088b27415c10f3b0aff46cc194aa8d48e9f",
+            "src/sgs/rules/domain/patterns.py": "078745845a25e53516f2a5d1e3c753e8b66e2d3d072a9eb1506cd3b5a42e0c85",
+            "src/sgs/rules/domain/player.py": "d402e2767cdb091e7db068fcbfe670aecb75c6e1d530cf4409c6efed82b0e9c3",
+            "src/sgs/rules/domain/selection.py": "9d65ee73fdd046d4c24d9e81c05171c6a9f9c5520a2a7e85b0c1fa71e7bdd20a",
+            "src/sgs/rules/standard_military/basic.py": "415ff4e12e948357422aa7ea7508f5fe11b3ff7250f788edfc195ac7cc69b7a6"
+          },
+          "test_sources": {
+            "tests/test_s0_reference_simayi_evidence.py": "7acba108ecb6f6472376545d96734d770cd77aa84241f5d0cefbad25b5ce8b8c"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "skill:std-general-02:鬼才",
@@ -6397,43 +6515,72 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 標準/標司馬懿「鬼才」；sn=118 G 判定結果確定前；sn=123 八卦陣；sn=117 使用/判定/棄牌流程",
+        "conditions": [
+          "鬼才 is optional during any character's judgment before the result is determined. Sima Yi is eligible only while his concrete grant is active and he holds at least one physical hand card with the same printed card name as the current judgment card; a matching-name equipment card or a differently named hand card is not eligible under the selected standard/標 text.",
+          "Accepting chooses one eligible hand card and replaces the pending judgment card: the chosen card enters processing as the judgment card, the previous judgment card is moved to discard, and the final judgment event/result uses the chosen card's name, suit and rank. Declining leaves the original judgment card in place and consumes no material.",
+          "The replacement action is legal only inside the open before-result window, revalidates ownership, the expected pending card and active grant at execution, and attributes the card move to 鬼才. Stale, foreign, out-of-window or terminal-after inputs fail closed with no partial move.",
+          "In a real Slash against an equipped 八卦阵, accepting a black-to-red same-name replacement makes the final judgment red and produces the virtual 闪 that evades the Slash; declining or an ineligible card leaves the black judgment and the target takes normal damage."
+        ],
+        "exceptions": [
+          "Only the selected standard/標 'hand card with the same card name' wording is covered; other labeled versions that allow any owned card, equipment, or different replacement scope are excluded.",
+          "The shared judgment window supports multiple sequential replacements, but non-replacement result-rewriting skills and nonstandard delayed-trick variants remain separate reference obligations."
+        ],
         "notes": [
-          "The complete selected-baseline skill text, version label, applicability and interaction clauses have not been independently frozen."
+          "The judgment card prompt and choice are owned by the active Sima Yi invocation; hidden hand selection is attributed to that invocation and visible to later same-timing listeners only as updated typed judgment facts, not as hidden-policy leakage."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.simayi-fankui-guicai",
+        "interp.judgment-before-result-replacement"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete formal production implementation and full-duty evidence cover this reference skill; fixture or SDK examples do not count."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.si_ma_yi:SiMaYi.guicai",
+          "generals.si_ma_yi:_guicai_cards",
+          "sgs.rules.domain.patterns:JUDGMENT_BEFORE_RESULT",
+          "sgs.rules.domain.judgment:perform_judgment_result",
+          "sgs.rules.domain.judgment:JudgmentEditor.replace_card",
+          "sgs.rules.domain.actions:ReplaceJudgmentCard",
+          "sgs.rules.domain.interpreter:RuleInterpreter",
+          "sgs.rules.standard_military.capabilities:BaguaResponseOffer",
+          "sgs.rules.standard_military.basic:BasicCardRules"
+        ],
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_simayi_evidence.py::test_guicai_production_scenarios_match_independent_source_oracle",
+          "tests/test_s0_reference_simayi_evidence.py::test_guicai_replaces_another_characters_judgment_and_attributes_source",
+          "tests/test_s0_reference_simayi_evidence.py::test_simayi_absent_or_revoked_grants_do_not_execute",
+          "tests/test_s0_judgment_modification_evidence.py::test_replacement_requires_owned_card_expected_identity_and_open_window",
+          "tests/test_s0_judgment_modification_evidence.py::test_sequential_replacements_observe_updated_name_and_claim_final_card"
+        ],
+        "oracle": "A test-local GuicaiObservation oracle derives expected invocation statuses, decisions, final/original card colors, chain length, Bagua evade/damage, health and card zones for black-to-red same-name replacement, decline, wrong-name, equipment-only, another-character judgment and missing/revoked grant. It rejects counterfactual invocation, decision-attribution, result-face, chain, evade, health, zone and invariant mutations.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/si_ma_yi.py": "a002553232af194ad3d8c3ea33f3724ae045bf08e70b6bc6c054ed69caef5e8e",
+            "src/sgs/rules/domain/actions.py": "b989d81c32c80828b3741095e45fe1ed2d60cb8f1f3fedbf1a62e50ccfca4b04",
+            "src/sgs/rules/domain/interpreter.py": "dcca64b2827dc50f1b3636101f104514a8d3ad3783da55ad568e4708a72153d2",
+            "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
+            "src/sgs/rules/domain/patterns.py": "078745845a25e53516f2a5d1e3c753e8b66e2d3d072a9eb1506cd3b5a42e0c85",
+            "src/sgs/rules/standard_military/basic.py": "415ff4e12e948357422aa7ea7508f5fe11b3ff7250f788edfc195ac7cc69b7a6",
+            "src/sgs/rules/standard_military/capabilities.py": "7665bbfc4c37f3cb8699dd2ad65db397a94a40694cb7b7ceeb1a623398e4be13"
+          },
+          "test_sources": {
+            "tests/test_s0_judgment_modification_evidence.py": "4d3508079bce05bfa33b1500e209be2421a6d1c87890f60bf81bda846b88b523",
+            "tests/test_s0_reference_simayi_evidence.py": "7acba108ecb6f6472376545d96734d770cd77aa84241f5d0cefbad25b5ce8b8c"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "general:std-general-03",
@@ -6560,9 +6707,9 @@
         "binding": {
           "production_sources": {
             "generals/xia_hou_dun.py": "ae2b6bb58b76cba76160bdbaa12ce7cff5bc2336caae88766aea1fd3c979daf4",
-            "src/sgs/rules/domain/actions.py": "ff58723a30a3b00006de18390c1a7d97a3e1c53577ad1b348303620f3486ffd2",
-            "src/sgs/rules/domain/context.py": "0f93e21c98492e468c21b7a87745f23bfbae4bad4d940d778c8e195e538a60fc",
-            "src/sgs/rules/domain/interpreter.py": "f31b85e3e941234c02367ff52b67d5da4213efaae148625975c0a8dcbfb25951",
+            "src/sgs/rules/domain/actions.py": "b989d81c32c80828b3741095e45fe1ed2d60cb8f1f3fedbf1a62e50ccfca4b04",
+            "src/sgs/rules/domain/context.py": "e189874f6adfbfc86db8240e39a529307bfdff7a73585488b943e3e4c656472d",
+            "src/sgs/rules/domain/interpreter.py": "dcca64b2827dc50f1b3636101f104514a8d3ad3783da55ad568e4708a72153d2",
             "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
             "src/sgs/rules/standard_military/basic.py": "415ff4e12e948357422aa7ea7508f5fe11b3ff7250f788edfc195ac7cc69b7a6"
           },
@@ -6697,7 +6844,7 @@
         "binding": {
           "production_sources": {
             "generals/zhang_liao.py": "ad01a059aae8a873b0673d09dd3124e1fa959e5236b2a35075f6387de8aeb485",
-            "src/sgs/rules/domain/actions.py": "ff58723a30a3b00006de18390c1a7d97a3e1c53577ad1b348303620f3486ffd2",
+            "src/sgs/rules/domain/actions.py": "b989d81c32c80828b3741095e45fe1ed2d60cb8f1f3fedbf1a62e50ccfca4b04",
             "src/sgs/rules/sdk/registry.py": "2907fa944264f5bb2d16201284e51d636a3dc6baacea3108c46ffff63a3efa59",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/play.py": "712caad7cb7009b446ecc4882addc707399861a5fb8bfedbbdbde1cf6bde86ed"
@@ -7178,10 +7325,10 @@
         "binding": {
           "production_sources": {
             "generals/zhen_ji.py": "bae4f4158dc382529c2b7399be7809d8467deef992e6df2157e0a3b269f4cdb7",
-            "src/sgs/rules/domain/actions.py": "ff58723a30a3b00006de18390c1a7d97a3e1c53577ad1b348303620f3486ffd2",
-            "src/sgs/rules/domain/judgment.py": "1f71f644328c8ebe9a8a59f486ba599731237e183125e7886db102c02b7deb3d",
-            "src/sgs/rules/domain/player.py": "bd00e234d2f6a4dad9161cc7974f378970af7c49f6de6677cc10c6eea244c17d",
-            "src/sgs/rules/domain/skill.py": "45b71ebecabb4986074259ead3c8711f4f7df724d6b296b99f6cdf5e704fdac6"
+            "src/sgs/rules/domain/actions.py": "b989d81c32c80828b3741095e45fe1ed2d60cb8f1f3fedbf1a62e50ccfca4b04",
+            "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
+            "src/sgs/rules/domain/player.py": "d402e2767cdb091e7db068fcbfe670aecb75c6e1d530cf4409c6efed82b0e9c3",
+            "src/sgs/rules/domain/skill.py": "6ee5b9ac6f5b7d3fe0e186f18f5df02d8c112b320f14b4a69cbf442758414bc4"
           },
           "test_sources": {
             "tests/test_s0_reference_luoshen_evidence.py": "16306fc9de82ceafa5995607e444bc60859110fbca1522a7a21298f86082bf3f"
@@ -8094,7 +8241,7 @@
         "binding": {
           "production_sources": {
             "generals/ma_chao.py": "3a2f804223d4b6890923d04c0c9029c9100a059332591cf3377a359cd1bc4b18",
-            "src/sgs/rules/domain/patterns.py": "bbff11202dcea90109ad05cffa6ad65936f5dd672db26b7ce793567a42c39fd5",
+            "src/sgs/rules/domain/patterns.py": "078745845a25e53516f2a5d1e3c753e8b66e2d3d072a9eb1506cd3b5a42e0c85",
             "src/sgs/rules/domain/responsequery.py": "4782a5d627c91e876fa05dd7969eab893d62b0c593df6e9a6b4fff96d222468f",
             "src/sgs/rules/domain/ruleeffects.py": "d7f1bfaaeaef5771511309ecb3e03c01aa951f1e07d93de1dd4bd1dfa8af8b8d",
             "src/sgs/rules/standard_military/basic.py": "415ff4e12e948357422aa7ea7508f5fe11b3ff7250f788edfc195ac7cc69b7a6",
@@ -8387,7 +8534,7 @@
         "binding": {
           "production_sources": {
             "generals/sun_quan.py": "c7d5b5c87baea194ffd715f556d1c5a9734b7aebd85a8232d5180a24d7d22fe0",
-            "src/sgs/rules/domain/actions.py": "ff58723a30a3b00006de18390c1a7d97a3e1c53577ad1b348303620f3486ffd2",
+            "src/sgs/rules/domain/actions.py": "b989d81c32c80828b3741095e45fe1ed2d60cb8f1f3fedbf1a62e50ccfca4b04",
             "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
             "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
           },
@@ -8842,7 +8989,7 @@
         "binding": {
           "production_sources": {
             "generals/huang_gai.py": "d9b0ce1925a019478e1f1e41ec8fe3cd6dd8cc2e52e1a554ded74106374992b1",
-            "src/sgs/rules/domain/actions.py": "ff58723a30a3b00006de18390c1a7d97a3e1c53577ad1b348303620f3486ffd2",
+            "src/sgs/rules/domain/actions.py": "b989d81c32c80828b3741095e45fe1ed2d60cb8f1f3fedbf1a62e50ccfca4b04",
             "src/sgs/rules/domain/dying.py": "dbff15727c25fba2639d057653997d973c7050ca18c1fc373c5074c97542965e",
             "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
             "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
@@ -9064,9 +9211,9 @@
         "binding": {
           "production_sources": {
             "generals/zhou_yu.py": "b9280e766fc244aee7be507728bccd144947f6a968672808ccb773724e4c1113",
-            "src/sgs/rules/domain/actions.py": "ff58723a30a3b00006de18390c1a7d97a3e1c53577ad1b348303620f3486ffd2",
-            "src/sgs/rules/domain/interpreter.py": "f31b85e3e941234c02367ff52b67d5da4213efaae148625975c0a8dcbfb25951",
-            "src/sgs/rules/domain/player.py": "bd00e234d2f6a4dad9161cc7974f378970af7c49f6de6677cc10c6eea244c17d",
+            "src/sgs/rules/domain/actions.py": "b989d81c32c80828b3741095e45fe1ed2d60cb8f1f3fedbf1a62e50ccfca4b04",
+            "src/sgs/rules/domain/interpreter.py": "dcca64b2827dc50f1b3636101f104514a8d3ad3783da55ad568e4708a72153d2",
+            "src/sgs/rules/domain/player.py": "d402e2767cdb091e7db068fcbfe670aecb75c6e1d530cf4409c6efed82b0e9c3",
             "src/sgs/rules/domain/reveal.py": "aa57d7162f1c4dd13dca6e4ae23499a6cb616b15ee7932d07b18adc364b83741",
             "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
             "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
@@ -9452,8 +9599,8 @@
         "binding": {
           "production_sources": {
             "generals/lu_xun.py": "797c0c5d8089de28213bb046d883394314c85dceb7abf276506129944bd9f462",
-            "src/sgs/rules/domain/actions.py": "ff58723a30a3b00006de18390c1a7d97a3e1c53577ad1b348303620f3486ffd2",
-            "src/sgs/rules/domain/patterns.py": "bbff11202dcea90109ad05cffa6ad65936f5dd672db26b7ce793567a42c39fd5",
+            "src/sgs/rules/domain/actions.py": "b989d81c32c80828b3741095e45fe1ed2d60cb8f1f3fedbf1a62e50ccfca4b04",
+            "src/sgs/rules/domain/patterns.py": "078745845a25e53516f2a5d1e3c753e8b66e2d3d072a9eb1506cd3b5a42e0c85",
             "src/sgs/rules/sdk/registry.py": "2907fa944264f5bb2d16201284e51d636a3dc6baacea3108c46ffff63a3efa59",
             "src/sgs/rules/standard_military/usage.py": "349bca0c8c1e08e24cd34099788700da60d75b9cb436882f7056e212ff55f32d"
           },
@@ -9588,7 +9735,7 @@
         "binding": {
           "production_sources": {
             "generals/sun_shang_xiang.py": "a696fb736e3f8dbbb75a16bf1c7d955122e7b1b37f42962adf95ad93a1660dd5",
-            "src/sgs/rules/domain/actions.py": "ff58723a30a3b00006de18390c1a7d97a3e1c53577ad1b348303620f3486ffd2",
+            "src/sgs/rules/domain/actions.py": "b989d81c32c80828b3741095e45fe1ed2d60cb8f1f3fedbf1a62e50ccfca4b04",
             "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
             "src/sgs/rules/sdk/registry.py": "2907fa944264f5bb2d16201284e51d636a3dc6baacea3108c46ffff63a3efa59",
             "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
@@ -9670,9 +9817,9 @@
         "binding": {
           "production_sources": {
             "generals/sun_shang_xiang.py": "a696fb736e3f8dbbb75a16bf1c7d955122e7b1b37f42962adf95ad93a1660dd5",
-            "src/sgs/engine/runtime.py": "c8770565affee80996d32b9abbd0c50c1fac0ab8a53eec8a57eed15113185b0b",
-            "src/sgs/rules/domain/actions.py": "ff58723a30a3b00006de18390c1a7d97a3e1c53577ad1b348303620f3486ffd2",
-            "src/sgs/rules/domain/patterns.py": "bbff11202dcea90109ad05cffa6ad65936f5dd672db26b7ce793567a42c39fd5",
+            "src/sgs/engine/runtime.py": "bb3a99a8f427f840cd02a817a90e64c75fc67df300c0afd33ca45d1fb10646f7",
+            "src/sgs/rules/domain/actions.py": "b989d81c32c80828b3741095e45fe1ed2d60cb8f1f3fedbf1a62e50ccfca4b04",
+            "src/sgs/rules/domain/patterns.py": "078745845a25e53516f2a5d1e3c753e8b66e2d3d072a9eb1506cd3b5a42e0c85",
             "src/sgs/rules/sdk/registry.py": "2907fa944264f5bb2d16201284e51d636a3dc6baacea3108c46ffff63a3efa59",
             "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9",
             "src/sgs/rules/standard_military/equipment.py": "8b30837a917d9502ceaf98a53e3955edcceb382ff763897fa0879a39f3d97b3f"
@@ -9878,7 +10025,7 @@
         "binding": {
           "production_sources": {
             "generals/hua_tuo.py": "7277ee06e3cae9c99bc191960a1a4b10bd7d21013f79e25dd6295a242682942c",
-            "src/sgs/engine/runtime.py": "c8770565affee80996d32b9abbd0c50c1fac0ab8a53eec8a57eed15113185b0b",
+            "src/sgs/engine/runtime.py": "bb3a99a8f427f840cd02a817a90e64c75fc67df300c0afd33ca45d1fb10646f7",
             "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
             "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9"
           },
@@ -10188,10 +10335,10 @@
         "binding": {
           "production_sources": {
             "generals/diao_chan.py": "9c4a96a21790cc1b67a599e43223eb6c316eb5994a44e68d4e48e39a8a1c1160",
-            "src/sgs/rules/domain/player.py": "bd00e234d2f6a4dad9161cc7974f378970af7c49f6de6677cc10c6eea244c17d",
+            "src/sgs/rules/domain/player.py": "d402e2767cdb091e7db068fcbfe670aecb75c6e1d530cf4409c6efed82b0e9c3",
             "src/sgs/rules/domain/ruleeffects.py": "d7f1bfaaeaef5771511309ecb3e03c01aa951f1e07d93de1dd4bd1dfa8af8b8d",
             "src/sgs/rules/domain/rulequery.py": "c3061b9bdb00936f52e8d4941d031c770915936543e0fe6ff90a127363bb5328",
-            "src/sgs/rules/domain/skill.py": "45b71ebecabb4986074259ead3c8711f4f7df724d6b296b99f6cdf5e704fdac6",
+            "src/sgs/rules/domain/skill.py": "6ee5b9ac6f5b7d3fe0e186f18f5df02d8c112b320f14b4a69cbf442758414bc4",
             "src/sgs/rules/domain/targetquery.py": "b9b3cc5ab683fdf498d8bbc7303d3a06a8a5a943c1566ab9d95632b6714eccf1",
             "src/sgs/rules/sdk/registry.py": "2907fa944264f5bb2d16201284e51d636a3dc6baacea3108c46ffff63a3efa59",
             "src/sgs/rules/standard_military/play.py": "712caad7cb7009b446ecc4882addc707399861a5fb8bfedbbdbde1cf6bde86ed",
@@ -10266,7 +10413,7 @@
         "binding": {
           "production_sources": {
             "generals/diao_chan.py": "9c4a96a21790cc1b67a599e43223eb6c316eb5994a44e68d4e48e39a8a1c1160",
-            "src/sgs/rules/domain/actions.py": "ff58723a30a3b00006de18390c1a7d97a3e1c53577ad1b348303620f3486ffd2",
+            "src/sgs/rules/domain/actions.py": "b989d81c32c80828b3741095e45fe1ed2d60cb8f1f3fedbf1a62e50ccfca4b04",
             "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
             "src/sgs/rules/standard_military/loop.py": "3ca8695c06916d8bf2767bdbc5b7900e13dab01edfed9a1677d6301f9ae08d46"
           },
@@ -10801,33 +10948,40 @@
       "dependencies": [],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "partial",
-        "locator": "bahamut-2018.3-16 sn=115 A.6（判定阶段置入顺序）；sn=118 G（判定流程五时机）；sn=117 闪电与涅槃示例",
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=115 A.6（判定階段置入順序）；sn=118 G（判定事件與判定結果確定前）；sn=118 O（死亡/即時終局）；sn=117（使用結算/判定牌/棄牌）；sn=122（樂不思蜀、兵糧寸斷、閃電）",
         "conditions": [
           "Judge-phase pending delayed tricks are fixed from those already present at phase entry and resolved newest first; later removal skips a member and later insertion waits for a later turn.",
-          "Judgment reveals an initial card, provides the pre-result replacement window, determines the result from the final card, and then settles later windows and the delayed trick."
+          "Each actual judgment reveals the physical top card into processing, opens a typed pre-result window where an eligible skill may replace it with an owned card (moving the previous judgment card to discard), and determines the result from the final card; the public judgment event carries that final card's name/suit/rank and any replacement lineage. A still-processing final judgment card is discarded after the result window unless a result-triggered effect has already moved it.",
+          "乐不思蜀 skips its owner's play phase when the final judgment is not a heart, 兵粮寸断 skips draw when it is not a club, and 闪电 deals three points of source-less thunder damage on spade 2–9 or moves itself to the next legal living judge zone (or discards if none exists), with the judge-phase special transfer scope required by the selected baseline.",
+          "Each delayed trick opens its own before-judgment nullification window; cancellation before judgment settles the trick to discard except for the judge-phase Lightning special transfer, while a failed nullification chain still proceeds to judgment. Terminal closure stops later judge-phase steps without fabricating a result, discard, skip or relocation."
         ],
         "exceptions": [
-          "Immediate terminal closure stops further delayed-trick and phase work."
+          "Other labeled versions and nonstandard target-rewriting skills are excluded; the standard/標 delayed trick set and typed judgment-card replacement are covered.",
+          "A nonterminal death during the pre-result or result window produces no duplicate card move: the shared cleanup/result owner settles the physical card once and the delayed trick publishes no later skip/damage transfer that requires a living owner."
         ],
         "notes": [
-          "Judgment replacement and retrial-skill interactions and all multi-version details are not fully audited."
+          "Production now shares one judgment implementation across ordinary judgments, armor judgments and delayed-trick judgments. The typed pre-result proposal is read-only to triggers; replacement is a registered trusted action that revalidates the open window, ownership and expected pending card. The final public judgment fact is typed and records the original/final identity and replacement lineage."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.judgment-before-result-replacement"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_judge_phase",
           "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
-          "sgs.rules.domain.judgment:perform_judgment_result"
+          "sgs.rules.standard_military.delayed:DelayedTrickUsePlan.resolve",
+          "sgs.rules.domain.judgment:perform_judgment_result",
+          "sgs.rules.domain.judgment:JudgmentEditor.replace_card",
+          "sgs.rules.domain.judgment:JudgmentProposal",
+          "sgs.rules.domain.actions:ReplaceJudgmentCard"
         ],
-        "remaining": [
-          "Complete typed judgment replacement/retrial interactions and their production evidence; complete target/skill variants remain open."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [
         {
@@ -10842,7 +10996,7 @@
         },
         {
           "id": "review.delayed-tricks",
-          "status": "evidence_insufficient",
+          "status": "pass_narrow",
           "evidence_tests": [
             "tests/test_rule_post_nullification_revalidation.py::test_delayed_trick_does_not_enter_dead_target_judge_zone",
             "tests/test_standard_military_delayed_tricks.py::test_multiple_delayed_tricks_judge_in_reverse_placement_order",
@@ -10866,31 +11020,59 @@
             "tests/test_rule_delayed_placement_death.py::test_target_killed_during_indulgence_placement_reports_unavailable",
             "tests/test_rule_delayed_placement_death.py::test_nullified_play_phase_lightning_never_relocates_to_next_target",
             "tests/test_rule_delayed_placement_death.py::test_judge_failure_lightning_transfer_destination_death_reports_discard",
-            "tests/test_rule_delayed_placement_death.py::test_canceled_judge_lightning_transfer_destination_death_reports_discard"
+            "tests/test_rule_delayed_placement_death.py::test_canceled_judge_lightning_transfer_destination_death_reports_discard",
+            "tests/test_s0_judgment_modification_evidence.py::test_judgment_without_replacement_keeps_final_window_and_discard_order",
+            "tests/test_s0_judgment_modification_evidence.py::test_single_replacement_updates_final_result_and_preserves_both_cards",
+            "tests/test_s0_judgment_modification_evidence.py::test_sequential_replacements_observe_updated_name_and_claim_final_card",
+            "tests/test_s0_judgment_modification_evidence.py::test_judgment_window_oracle_rejects_counterfactual_mutations",
+            "tests/test_s0_judgment_modification_evidence.py::test_replacement_requires_owned_card_expected_identity_and_open_window",
+            "tests/test_s0_judgment_modification_evidence.py::test_nonterminal_death_during_before_result_keeps_one_judgment_disposal",
+            "tests/test_s0_reference_simayi_evidence.py::test_guicai_production_scenarios_match_independent_source_oracle"
           ]
         }
       ],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_delayed_judge_membership_evidence.py::test_production_judge_phase_uses_phase_start_membership_and_skips_removed_member",
+          "tests/test_s0_delayed_judge_membership_evidence.py::test_delayed_judge_membership_counterfactuals_are_rejected_by_same_oracle",
+          "tests/test_s0_judgment_modification_evidence.py::test_judgment_without_replacement_keeps_final_window_and_discard_order",
+          "tests/test_s0_judgment_modification_evidence.py::test_single_replacement_updates_final_result_and_preserves_both_cards",
+          "tests/test_s0_judgment_modification_evidence.py::test_sequential_replacements_observe_updated_name_and_claim_final_card",
+          "tests/test_s0_judgment_modification_evidence.py::test_judgment_window_oracle_rejects_counterfactual_mutations",
+          "tests/test_s0_judgment_modification_evidence.py::test_replacement_requires_owned_card_expected_identity_and_open_window",
+          "tests/test_s0_judgment_modification_evidence.py::test_nonterminal_death_during_before_result_keeps_one_judgment_disposal",
+          "tests/test_s0_reference_simayi_evidence.py::test_guicai_production_scenarios_match_independent_source_oracle",
+          "tests/test_standard_military_delayed_tricks.py::test_multiple_delayed_tricks_judge_in_reverse_placement_order",
+          "tests/test_standard_military_delayed_tricks.py::test_indulgence_judge_phase_non_heart_skips_play_and_heart_does_not",
+          "tests/test_standard_military_delayed_tricks.py::test_lethal_lightning_kills_owner_stops_judge_phase_and_clears_judge_zone",
+          "tests/test_standard_military_delayed_tricks.py::test_judge_phase_nullification_cancels_indulgence_without_judgment_or_skip",
+          "tests/test_standard_military_delayed_tricks.py::test_judge_phase_nullification_relocates_lightning_to_next_legal_target",
+          "tests/test_standard_military_delayed_tricks.py::test_judge_phase_failed_nullification_chain_judges_normally_and_records_chain",
+          "tests/test_standard_military_delayed_tricks.py::test_canceled_play_phase_lightning_discards_without_relocating",
+          "tests/test_standard_military_delayed_tricks.py::test_judge_phase_skips_remaining_delayed_trick_removed_during_earlier_judgment",
+          "tests/test_standard_military_delayed_tricks.py::test_delayed_trick_added_during_judge_phase_waits_for_later_turn",
+          "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_judgment_stops_card_and_skip_work",
+          "tests/test_standard_military_identity_rules.py::test_terminal_victory_during_delayed_trick_discard_stops_phase_skip"
+        ],
+        "oracle": "Two independent test-local observation models: (1) a JudgeMembershipOracle derives the fixed phase-entry set, reverse placement order, skipped removed members and deferred newly inserted cards without calling production helpers; (2) a JudgmentWindowOracle derives the expected final card, original/intermediate discard identities, before/result event ordering, claim destination and terminal/death boundaries from source rules and explicit physical test cards. Both drive real production phase/judgment/armor/delayed-trick paths and reject counterfactual mutations of membership, ordering, final face, replacement lineage, ownership, window timing, material zones and closure.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/judgment.py": "1f71f644328c8ebe9a8a59f486ba599731237e183125e7886db102c02b7deb3d",
+            "src/sgs/rules/domain/actions.py": "b989d81c32c80828b3741095e45fe1ed2d60cb8f1f3fedbf1a62e50ccfca4b04",
+            "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
             "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_s0_delayed_judge_membership_evidence.py": "44307b3072d27c9a8985c26df12e6082aa465899216507ab941431c9b22d8b9f",
+            "tests/test_s0_judgment_modification_evidence.py": "4d3508079bce05bfa33b1500e209be2421a6d1c87890f60bf81bda846b88b523",
+            "tests/test_s0_reference_simayi_evidence.py": "7acba108ecb6f6472376545d96734d770cd77aa84241f5d0cefbad25b5ce8b8c",
+            "tests/test_standard_military_delayed_tricks.py": "6816213b9bfa7d8ebdab0e25a2c4057d0b05a19b383257690be3c46f8869aaf4",
+            "tests/test_standard_military_identity_rules.py": "43e8bee4838983582e9f2ed92e1b6f8448b03dabd4d432bf968a36f693e107b3"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:partial",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:partial",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "timing:draw-and-deck-recycle",
@@ -11000,9 +11182,9 @@
         "oracle": "Test-local source formula for rated draw count (SET 0 override, additive sum with floor 0) checked through the real query and draw phase, plus independent conservation/order/shuffle/GameDraw event oracles for refill and repeated-supply boundaries; counterfactual mutations reject generic-priority leakage, negative counts, missing refills, combined shuffles, partial moves and invented winners.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/actions.py": "ff58723a30a3b00006de18390c1a7d97a3e1c53577ad1b348303620f3486ffd2",
+            "src/sgs/rules/domain/actions.py": "b989d81c32c80828b3741095e45fe1ed2d60cb8f1f3fedbf1a62e50ccfca4b04",
             "src/sgs/rules/domain/deck.py": "07c86368963fce65e20c0422aa8b2c4a80c3083560269fb6355e5c0fbfe487a6",
-            "src/sgs/rules/domain/judgment.py": "1f71f644328c8ebe9a8a59f486ba599731237e183125e7886db102c02b7deb3d",
+            "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
             "src/sgs/rules/outcome.py": "1c0f946831d328dbaa58e71af0712bf4f0e1a99e1715faa882b09a259d49157b",
             "src/sgs/rules/standard_military/capabilities.py": "7665bbfc4c37f3cb8699dd2ad65db397a94a40694cb7b7ceeb1a623398e4be13",
             "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911",
@@ -11260,8 +11442,8 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/carduse.py": "cc29562547ca7860b558e36e48e4089747172ba36bae8d5643ec5847224a4274",
-            "src/sgs/rules/domain/damage.py": "f7d12391fe9e1deb96fd52e64b9a35a3f8d31fdc0c3a8fcbb983020fa48ffd31",
-            "src/sgs/rules/domain/interpreter.py": "f31b85e3e941234c02367ff52b67d5da4213efaae148625975c0a8dcbfb25951",
+            "src/sgs/rules/domain/damage.py": "fe29116dec35eebf2795f6930c93a088b27415c10f3b0aff46cc194aa8d48e9f",
+            "src/sgs/rules/domain/interpreter.py": "dcca64b2827dc50f1b3636101f104514a8d3ad3783da55ad568e4708a72153d2",
             "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911",
             "src/sgs/rules/standard_military/tricks.py": "898d3fb49674c406c18bde8812d19473b20651cc5c7f99f4d2b7d8dff03f182a"
           },
@@ -11342,7 +11524,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "c8770565affee80996d32b9abbd0c50c1fac0ab8a53eec8a57eed15113185b0b",
+            "src/sgs/engine/runtime.py": "bb3a99a8f427f840cd02a817a90e64c75fc67df300c0afd33ca45d1fb10646f7",
             "src/sgs/rules/domain/responsequery.py": "4782a5d627c91e876fa05dd7969eab893d62b0c593df6e9a6b4fff96d222468f",
             "src/sgs/rules/sdk/registry.py": "2907fa944264f5bb2d16201284e51d636a3dc6baacea3108c46ffff63a3efa59"
           },
@@ -11437,7 +11619,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "c8770565affee80996d32b9abbd0c50c1fac0ab8a53eec8a57eed15113185b0b",
+            "src/sgs/engine/runtime.py": "bb3a99a8f427f840cd02a817a90e64c75fc67df300c0afd33ca45d1fb10646f7",
             "src/sgs/rules/domain/ruleeffects.py": "d7f1bfaaeaef5771511309ecb3e03c01aa951f1e07d93de1dd4bd1dfa8af8b8d",
             "src/sgs/rules/sdk/registry.py": "2907fa944264f5bb2d16201284e51d636a3dc6baacea3108c46ffff63a3efa59"
           },
@@ -11534,8 +11716,8 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/context.py": "0f93e21c98492e468c21b7a87745f23bfbae4bad4d940d778c8e195e538a60fc",
-            "src/sgs/rules/domain/damage.py": "f7d12391fe9e1deb96fd52e64b9a35a3f8d31fdc0c3a8fcbb983020fa48ffd31",
+            "src/sgs/rules/domain/context.py": "e189874f6adfbfc86db8240e39a529307bfdff7a73585488b943e3e4c656472d",
+            "src/sgs/rules/domain/damage.py": "fe29116dec35eebf2795f6930c93a088b27415c10f3b0aff46cc194aa8d48e9f",
             "src/sgs/rules/standard_military/capabilities.py": "7665bbfc4c37f3cb8699dd2ad65db397a94a40694cb7b7ceeb1a623398e4be13",
             "src/sgs/rules/standard_military/play.py": "712caad7cb7009b446ecc4882addc707399861a5fb8bfedbbdbde1cf6bde86ed"
           },
@@ -11786,7 +11968,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/domain/dying.py": "dbff15727c25fba2639d057653997d973c7050ca18c1fc373c5074c97542965e",
-            "src/sgs/rules/domain/interpreter.py": "f31b85e3e941234c02367ff52b67d5da4213efaae148625975c0a8dcbfb25951",
+            "src/sgs/rules/domain/interpreter.py": "dcca64b2827dc50f1b3636101f104514a8d3ad3783da55ad568e4708a72153d2",
             "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911"
           },
           "test_sources": {}
@@ -11978,8 +12160,8 @@
         "oracle": "Independent test-local derivation from seats, current-turn anchor, trigger-time chain membership, observed damage-window order, damage values and causal fields (source/nature/card/skill/source_effect). It never calls production chain helpers. It covers eligibility changes in the before-window, lethal primary deduction, captured and late-added participants, pre-deduction marks, nonrecursive actual-reduction propagation, unchanged source attribution after nonterminal source death, fixed captured-target resolution after a later mark loss, and normal/prevented non-propagation; counterfactual observations reject each inverted ordering, stale mark, overkill value, lost causal identity, aborted follow-up, early propagation and spurious trigger.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/domain/context.py": "0f93e21c98492e468c21b7a87745f23bfbae4bad4d940d778c8e195e538a60fc",
-            "src/sgs/rules/domain/damage.py": "f7d12391fe9e1deb96fd52e64b9a35a3f8d31fdc0c3a8fcbb983020fa48ffd31",
+            "src/sgs/rules/domain/context.py": "e189874f6adfbfc86db8240e39a529307bfdff7a73585488b943e3e4c656472d",
+            "src/sgs/rules/domain/damage.py": "fe29116dec35eebf2795f6930c93a088b27415c10f3b0aff46cc194aa8d48e9f",
             "src/sgs/rules/standard_military/play.py": "712caad7cb7009b446ecc4882addc707399861a5fb8bfedbbdbde1cf6bde86ed"
           },
           "test_sources": {
@@ -12248,7 +12430,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "c8770565affee80996d32b9abbd0c50c1fac0ab8a53eec8a57eed15113185b0b",
+            "src/sgs/engine/runtime.py": "bb3a99a8f427f840cd02a817a90e64c75fc67df300c0afd33ca45d1fb10646f7",
             "src/sgs/rules/domain/ruleeffects.py": "d7f1bfaaeaef5771511309ecb3e03c01aa951f1e07d93de1dd4bd1dfa8af8b8d",
             "src/sgs/rules/sdk/registry.py": "2907fa944264f5bb2d16201284e51d636a3dc6baacea3108c46ffff63a3efa59"
           },
@@ -12370,7 +12552,7 @@
         "oracle": "A test-local lifecycle model compares actual turn/phase trigger executions, ordered seats and charge/expiry boundaries across same-timing dispatch, phase changes, a new same-turn owner and a new turn; counterfactual mutations reject phase-triggered turn reset, repeated turn use, non-expiring phase use, uncharged phase release, incoming-actor-only reset, wrong seat order and duplicate new-turn executions. Separate production tests cover decline/failure charge semantics, repeated active phases and dead/revoked owner exclusion.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "c8770565affee80996d32b9abbd0c50c1fac0ab8a53eec8a57eed15113185b0b",
+            "src/sgs/engine/runtime.py": "bb3a99a8f427f840cd02a817a90e64c75fc67df300c0afd33ca45d1fb10646f7",
             "src/sgs/engine/scheduler.py": "afeb9d1ded3d5544ea7428ed04be85f559a1d9051af6b94f045fbcd43faba779",
             "src/sgs/rules/sdk/types.py": "69b80ddf5747ba856a8c91da4141bc1870548267a1d921b9c82ca4ce7178245e",
             "src/sgs/rules/standard_military/loop.py": "3ca8695c06916d8bf2767bdbc5b7900e13dab01edfed9a1677d6301f9ae08d46"

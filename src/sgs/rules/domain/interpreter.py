@@ -66,6 +66,7 @@ from .actions import (
     ObtainHandCard,
     ObtainPublicCard,
     RecoverHealth,
+    ReplaceJudgmentCard,
     RevealHandCard,
 )
 from .cardplay import CommitCard, CommittedCard
@@ -95,6 +96,7 @@ _TRUSTED_ACTION_TYPES = frozenset(
         ObtainHandCard,
         ObtainPublicCard,
         RecoverHealth,
+        ReplaceJudgmentCard,
         RevealHandCard,
         CommitCard,
     }

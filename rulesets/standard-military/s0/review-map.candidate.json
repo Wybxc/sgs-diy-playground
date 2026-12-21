@@ -430,7 +430,9 @@
         "sgs.rules.standard_military.delayed:DelayedTrickUsePlan.resolve",
         "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
         "sgs.rules.standard_military.phases:TurnPhaseRules",
-        "sgs.rules.domain.judgment:perform_judgment"
+        "sgs.rules.domain.judgment:perform_judgment",
+        "sgs.rules.domain.judgment:JudgmentEditor.replace_card",
+        "sgs.rules.domain.actions:ReplaceJudgmentCard"
       ],
       "evidence_tests": [
         "tests/test_rule_post_nullification_revalidation.py::test_delayed_trick_does_not_enter_dead_target_judge_zone",
@@ -455,14 +457,20 @@
         "tests/test_rule_delayed_placement_death.py::test_target_killed_during_indulgence_placement_reports_unavailable",
         "tests/test_rule_delayed_placement_death.py::test_nullified_play_phase_lightning_never_relocates_to_next_target",
         "tests/test_rule_delayed_placement_death.py::test_judge_failure_lightning_transfer_destination_death_reports_discard",
-        "tests/test_rule_delayed_placement_death.py::test_canceled_judge_lightning_transfer_destination_death_reports_discard"
+        "tests/test_rule_delayed_placement_death.py::test_canceled_judge_lightning_transfer_destination_death_reports_discard",
+        "tests/test_s0_judgment_modification_evidence.py::test_judgment_without_replacement_keeps_final_window_and_discard_order",
+        "tests/test_s0_judgment_modification_evidence.py::test_single_replacement_updates_final_result_and_preserves_both_cards",
+        "tests/test_s0_judgment_modification_evidence.py::test_sequential_replacements_observe_updated_name_and_claim_final_card",
+        "tests/test_s0_judgment_modification_evidence.py::test_judgment_window_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_judgment_modification_evidence.py::test_replacement_requires_owned_card_expected_identity_and_open_window",
+        "tests/test_s0_judgment_modification_evidence.py::test_nonterminal_death_during_before_result_keeps_one_judgment_disposal",
+        "tests/test_s0_reference_simayi_evidence.py::test_guicai_production_scenarios_match_independent_source_oracle"
       ],
-      "status": "evidence_insufficient",
-      "note": "The production slice covers reverse order, result checks, skip and lightning movement, but judgment-result modification windows and multi-version interactions are not fully audited/frozen. Placement revalidates the target after commitment and its nested nullification chain, returning UNAVAILABLE and discarding the played card if the target left play or already holds a same-name delayed trick; plan-time duplicate rejection remains before commit. Source-fidelity correction: selected 2018 sn=122 scopes Lightning's default-destination rewrite to its special use during the judge phase; a play-phase Lightning placement canceled by ordinary Nullify now settles to discard without relocation, matching the other two delayed tricks. The independent GLTJK 3.0 historical page instead describes broader relocation after use/cancel and even the origin judge zone when no target is legal; that earlier wording is excluded under ADR-0005 and recorded as a version difference. After moving a delayed trick into a judge zone, the outcome re-reads the card location and destination life state so a target killed during the movement still yields UNAVAILABLE/discard. Judge-phase Lightning relocation (after failed judgment or before-judgment nullification) likewise re-reads the live judge zone after movement: if the destination died and death cleanup discarded the Lightning, the resolution reports no moved_to destination and no remembered transfer. Judge-phase resolution snapshots the initial delayed-trick IDs once at phase entry and checks each pending member's live presence before judging it: removing a later delayed trick during an earlier judgment skips it instead of processing a stale snapshot (sn=117 Lightning/Nirvana example), while a delayed trick newly placed during the judge phase is excluded from the current set and remains for a later turn (sn=115 A.6 explicit order). It also checks terminal closure after nullification, after judgment-card refill, after judgment, and after the delayed card's discard move: a terminal refill leaves the top judgment card in deck and records judgment=None, no judgment event opens after closure, a revealed terminal judgment card stays processing instead of being discarded, no phase skip is scheduled after terminal movement, and no delayed_trick.resolved event is emitted. A nonterminal death during judge-phase nullification previously let the canceled branch try to discard an already-cleaned judge card, and death during judgment let both cleanup and delayed resolution move the same card (IllegalMoveError). Both cases now stop the delayed effect without a second move, retain recorded nullifications or revealed judgment facts, and leave death cleanup's move as the sole factual disposal. If the judging player dies during the delayed card's discard move after judgment, the delayed effect also stops before scheduling a phase skip or emitting delayed_trick.resolved, while the scheduler suppresses any already-queued skip notice for that dead player.",
+      "status": "pass_narrow",
+      "note": "The production path now covers reverse phase-entry order, removed/new member handling, typed judgment-card replacement before result determination, final-result face/lineage, skip and lightning movement, nullification/death/terminal boundaries. Placement revalidates the target after commitment and nested nullification; a killed target or duplicate same-name trick settles to discard. Source-fidelity correction: selected 2018 sn=122 scopes Lightning's default-destination rewrite to its special judge-phase use, while the earlier GLTJK 3.0 wording is excluded by ADR-0005. New shared production tests drive a typed before-result window where an owned replacement becomes the judgment card, the old card settles to discard, later listeners see the updated card and a result-trigger can claim the final processing card. Nonterminal death during the window finishes the outer judgment flow with one disposal; terminal closure stops all later work.",
       "remaining": [
-        "Formal judgment modification windows and interaction with retrial skills.",
-        "Complete delayed-trick target/placement legality across expanded skills.",
-        "Other cards and skills that trigger on judgment or card movement during a terminal closure need equivalent narrow audit beyond this delayed-trick slice."
+        "Other labeled judgment-modification skills and expanded delayed-trick target skills remain separate reference-pool obligations.",
+        "Candidate evidence remains nonformal until the whole selected ruleset is frozen and admitted."
       ]
     },
     {

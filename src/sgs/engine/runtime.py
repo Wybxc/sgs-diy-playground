@@ -1339,7 +1339,7 @@ class GameRuntime:
                     timing=timing,
                     actor=actor,
                     targets=targets,
-                    source_card=source_card,
+                    source_card=event.source_card,
                     source_skill=source_skill,
                     summary=summary,
                     payload=event.payload,

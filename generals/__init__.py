@@ -15,6 +15,7 @@ from .huang_gai import HuangGai
 from .lu_xun import LuXun
 from .lv_bu import LvBu
 from .ma_chao import MaChao
+from .si_ma_yi import SiMaYi
 from .sun_quan import SunQuan
 from .sun_shang_xiang import SunShangXiang
 from .xia_hou_dun import XiahouDun
@@ -25,7 +26,7 @@ from .zhen_ji import ZhenJi
 from .zhou_yu import ZhouYu
 
 PACKAGE_NAME = "sgs.fixture.standard-skills"
-PACKAGE_VERSION = "generals-as-classes-v1"
+PACKAGE_VERSION = "generals-as-classes-v2"
 DECLARED_CARDS = ("杀", "闪", "桃", "无中生有")
 
 SGS_EXTENSION = ExtensionPackage.from_generals(
@@ -46,6 +47,7 @@ SGS_EXTENSION = ExtensionPackage.from_generals(
         DiaoChan,
         LvBu,
         MaChao,
+        SiMaYi,
         ZhaoYun,
         SunShangXiang,
     ),
@@ -65,6 +67,7 @@ __all__ = [
     "LuXun",
     "LvBu",
     "MaChao",
+    "SiMaYi",
     "SunQuan",
     "SunShangXiang",
     "XiahouDun",

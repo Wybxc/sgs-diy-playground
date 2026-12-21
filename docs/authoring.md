@@ -18,6 +18,8 @@
 
 判定牌默认在 `await self.judge(...)` 的公开 `judgment` 窗口后自动置入弃牌堆。若条款要求判定牌留在公开处理区继续决定归属（如黑色判定牌取得、红色判定牌弃置），可传 `discard_result=False`，再按实时位置通过 `obtain_card(..., from_zone=PublicSourceZone.PROCESSING)` 或 `discard_processing_card(...)` 经统一解释器处理；这些操作仍会复验牌是否尚在处理区，不能把构造时的存在当成执行权限。
 
+若条款允许在判定结果确定前替换判定牌，可声明 `@skill.trigger(JUDGMENT_BEFORE_RESULT.where(...))`；处理器收到只读 `JudgmentProposal`，其中 `card/name/suit/rank` 是当前判定牌。确认发动并完成自己的合法性筛选后调用 `await self.replace_judgment_card(card, expected_card=event.card, message=...)`：该受信领域动作只在仍打开的窗口内有效，会把替换牌送入处理区、原判定牌送入弃牌堆并更新后续监听者和最终 `JUDGMENT_RESULT` 所见的牌面。它不替代技能自身的同名、颜色或手牌范围限制；标准/標司马懿〖鬼才〗是公开示例。
+
 `ModifierSpec` 既可由静态 `@modifier` 在编译时冻结，也可在已提交技能中通过 `await self.apply_rule_effect(modifier, until=RuleEffectUntil(...))` 应用为有独立身份和撤销时机的临时规则效果。例如摸牌阶段可选 +1 应改变额定摸牌数而不是绕过修正直接多摸牌，使“改为 0”与加法修正继续按统一查询合成。
 
 `@skill.recovery_rule(bonus=..., reason=...)` 接收只读 `RecoveryQuery`，按公开的使用者、受益者、牌名、势力和目的判断是否对一次回复量作加法修正；组合后的实际回复仍由统一恢复操作限制在当前体力上限内。

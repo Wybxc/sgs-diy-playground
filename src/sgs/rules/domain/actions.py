@@ -856,6 +856,131 @@ class DiscardProcessingCard(Action[CardId]):
         return self.card
 
 
+def _active_judgment_editor(ctx: RuleContext):
+    from .judgment import JUDGMENT_BEFORE_RESULT_EVENT, ensure_judgment_editor
+
+    event = ctx._engine.current_event
+    if event is None or event.timing != JUDGMENT_BEFORE_RESULT_EVENT:
+        msg = "judgment replacement is only available during judgment.before_result"
+        raise RuleViolation(msg)
+    editor = ensure_judgment_editor(event)
+    if editor is None or not editor.open:  # pragma: no cover - timing checked above
+        msg = "judgment before-result window is closed"
+        raise RuleViolation(msg)
+    return editor
+
+
+@dataclass(frozen=True, slots=True)
+class ReplaceJudgmentCard(Action[Card]):
+    """Replace the pending judgment card with one owned physical card.
+
+    The action is valid only inside ``judgment.before_result``. The replacement
+    enters processing first, then the previous judgment card moves to discard;
+    legality and the optional ``expected_card`` stale check are revalidated at
+    execution. A skill supplies any stricter eligibility (for example same
+    card name or a colour restriction) through its trigger predicate/selection.
+    """
+
+    actor: PlayerId
+    card: CardId
+    reason: str
+    source_skill: SkillId | None = None
+    expected_card: CardId | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("ReplaceJudgmentCard needs a non-empty reason")
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        editor = _active_judgment_editor(ctx)
+        state = ctx._engine.state
+        actor = state.players.get(self.actor)
+        if actor is None or not actor.alive or actor.health <= 0:
+            msg = f"judgment replacement needs a living actor, got {self.actor!r}"
+            raise RuleViolation(msg)
+        if (
+            isinstance(self.card, bool)
+            or not isinstance(self.card, int)
+            or self.card not in state.cards
+            or self.card == editor.proposal.card
+        ):
+            msg = f"invalid replacement judgment card {self.card!r}"
+            raise RuleViolation(msg)
+        if self.expected_card is not None and editor.proposal.card != self.expected_card:
+            msg = "pending judgment card changed before replacement executed"
+            raise RuleViolation(msg)
+        location = state.locations.get(self.card)
+        if (
+            location is None
+            or location.owner != self.actor
+            or location.kind not in {ZoneKind.HAND, ZoneKind.EQUIPMENT}
+        ):
+            msg = "replacement judgment card must still be in the actor's hand or equipment zone"
+            raise RuleViolation(msg)
+        if state.location_of(editor.proposal.card) != ZoneRef(ZoneKind.PROCESSING):
+            msg = "pending judgment card is no longer in the processing zone"
+            raise RuleViolation(msg)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "replace_judgment_card",
+            (
+                ("player", int(self.actor)),
+                ("card", int(self.card)),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> Card:
+        self._is_available(ctx)
+        editor = _active_judgment_editor(ctx)
+        old_card = editor.proposal.card
+        state = ctx._engine.state
+        skill = self._effective_skill(ctx)
+        processing = ZoneRef(ZoneKind.PROCESSING)
+        discard = ZoneRef(ZoneKind.DISCARD)
+        await ctx._engine.move_cards(
+            (self.card,),
+            processing,
+            reason=self.reason,
+            actor=self.actor,
+            source_skill=skill,
+            placement="append",
+        )
+        if not editor.open:
+            msg = "judgment before-result window closed during replacement"
+            raise RuleViolation(msg)
+        if state.location_of(self.card) != processing or state.location_of(old_card) != processing:
+            msg = "replacement judgment cards left processing before the old card was discarded"
+            raise RuleViolation(msg)
+        await ctx._engine.move_cards(
+            (old_card,),
+            discard,
+            reason=f"{self.reason}（原判定牌进入弃牌堆）",
+            actor=self.actor,
+            source_skill=skill,
+            placement="append",
+        )
+        if not editor.open:
+            msg = "judgment before-result window closed during old-card discard"
+            raise RuleViolation(msg)
+        if state.location_of(self.card) != processing:
+            msg = "replacement judgment card is no longer in processing"
+            raise RuleViolation(msg)
+        if state.location_of(old_card) != discard:
+            msg = "original judgment card did not settle to discard"
+            raise RuleViolation(msg)
+        replacement = state.cards[self.card]
+        editor.replace_card(replacement, actor=self.actor, source_skill=skill)
+        return replacement
+
+
 def _validate_selected_discard(
     ctx: RuleContext, actor: PlayerId, cards: tuple[CardId, ...]
 ) -> tuple[ZoneKind, ...]:
@@ -966,6 +1091,7 @@ __all__ = [
     "LoseHealth",
     "ObtainHandCard",
     "RecoverHealth",
+    "ReplaceJudgmentCard",
     "RevealHandCard",
     "option",
     "validate_discard_request",

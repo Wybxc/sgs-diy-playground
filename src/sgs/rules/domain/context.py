@@ -310,6 +310,13 @@ class RuleContext:
 
         return self._engine.state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player))
 
+    def judge_zone(self, player: PlayerId) -> tuple[CardId, ...]:
+        """Return cards in this player's judgment area as a trusted read."""
+
+        from sgs.engine.state import ZoneKind, ZoneRef
+
+        return self._engine.state.cards_in(ZoneRef(ZoneKind.JUDGE, player))
+
     def card(self, card: CardId) -> Card:
         """Return the immutable physical card face for an id held by the caller."""
 

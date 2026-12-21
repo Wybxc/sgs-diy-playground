@@ -210,6 +210,13 @@ class BoundPlayer:
         self._context._ensure_open()
         return self._context.equipment(self.id)
 
+    @property
+    def judge_zone(self) -> tuple[CardId, ...]:
+        """Trusted rule-author view of this role's judgment-area cards."""
+
+        self._context._ensure_open()
+        return self._context.judge_zone(self.id)
+
     def player(self, player: PlayerId) -> BoundPlayer:
         """Bind another role to the same active invocation for passing as a target."""
 
@@ -703,6 +710,26 @@ class BoundPlayer:
             reason=reason,
             discard_result=discard_result,
         )
+
+    def replace_judgment_card(
+        self,
+        card: CardId,
+        *,
+        expected_card: CardId | None = None,
+        message: str = "替换判定牌",
+    ) -> BoundAction[Card]:
+        """Replace the pending judgment card with one owned physical card."""
+
+        from .actions import ReplaceJudgmentCard
+
+        context = self._action_context()
+        return ReplaceJudgmentCard(
+            actor=self.id,
+            card=card,
+            reason=message,
+            source_skill=self.skill,
+            expected_card=expected_card,
+        ).bind(context)
 
     def discard_processing_card(
         self, card: CardId, *, message: str = "将处理区的牌置入弃牌堆"

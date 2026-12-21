@@ -24,6 +24,7 @@ from sgs.engine.events import GameEvent
 
 from .context_profiles import settlement_is_closed
 from .errors import RuleViolation
+from .judgment import Judgment, JudgmentProposal, judgment_window
 from .ruleeffects import RuleEffectEvent
 
 if TYPE_CHECKING:
@@ -222,7 +223,7 @@ class Damage:
 
 
 DamageWindow = DamageEditor | Damage
-WindowContext = DamageEditor | Damage | None
+WindowContext = DamageEditor | Damage | JudgmentProposal | Judgment | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -466,7 +467,7 @@ async def deal_damage(
 
 
 def typed_window(event: GameEvent) -> WindowContext:
-    """Return the reusable typed editor/fact for a damage window, if any."""
+    """Return the reusable typed value for a supported rule window, if any."""
 
     if event.timing == DamageTiming.BEFORE.value:
         if isinstance(event.context, DamageEditor):
@@ -479,4 +480,4 @@ def typed_window(event: GameEvent) -> WindowContext:
         return editor
     if event.timing == DamageTiming.AFTER.value:
         return Damage.from_event(event)
-    return None
+    return judgment_window(event)

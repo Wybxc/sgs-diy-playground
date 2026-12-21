@@ -15,6 +15,7 @@ from .actions import (
     ObtainPublicCard,
     PublicSourceZone,
     RecoverHealth,
+    ReplaceJudgmentCard,
     RevealHandCard,
     option,
 )
@@ -78,6 +79,15 @@ from .dying import (
     DyingResolver,
 )
 from .errors import InvocationClosedError, RuleViolation
+from .judgment import (
+    JUDGMENT_BEFORE_RESULT_EVENT,
+    JUDGMENT_EVENT,
+    Judgment,
+    JudgmentEditor,
+    JudgmentProposal,
+    JudgmentReplacement,
+    JudgmentResult,
+)
 from .patterns import (
     CARD_TARGET,
     CARD_TARGET_EVENT,
@@ -85,6 +95,8 @@ from .patterns import (
     DAMAGE_AFTER,
     DAMAGE_BEFORE,
     HEALTH_CHANGED,
+    JUDGMENT_BEFORE_RESULT,
+    JUDGMENT_RESULT,
     PHASE_END,
     PHASE_START,
     SLASH_TARGET_EFFECT_SETTLED,
@@ -161,6 +173,10 @@ __all__ = [
     "DAMAGE_BEFORE",
     "HEALTH_CHANGED",
     "HEALTH_CHANGED_EVENT",
+    "JUDGMENT_BEFORE_RESULT",
+    "JUDGMENT_BEFORE_RESULT_EVENT",
+    "JUDGMENT_EVENT",
+    "JUDGMENT_RESULT",
     "PHASE_END",
     "PHASE_START",
     "RED_SUITS",
@@ -215,6 +231,11 @@ __all__ = [
     "HealthChange",
     "InvocationClosedError",
     "Judge",
+    "Judgment",
+    "JudgmentEditor",
+    "JudgmentProposal",
+    "JudgmentReplacement",
+    "JudgmentResult",
     "LogicalCard",
     "LoseHealth",
     "ObtainHandCard",
@@ -228,6 +249,7 @@ __all__ = [
     "RecoveryOutcome",
     "RecoveryQuery",
     "RecoveryQueryResult",
+    "ReplaceJudgmentCard",
     "Resolution",
     "ResolutionLedger",
     "ResponseContribution",

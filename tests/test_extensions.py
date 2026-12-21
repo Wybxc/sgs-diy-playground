@@ -62,6 +62,8 @@ def test_builtin_fixture_is_an_immutable_pinned_bundle() -> None:
         SkillId("standard.qianxun"),
         SkillId("standard.lianying"),
         GANGLIE,
+        SkillId("standard.fankui"),
+        SkillId("standard.guicai"),
     }
     assert {general.name for general in first.generals} == {
         "关羽",
@@ -75,6 +77,7 @@ def test_builtin_fixture_is_an_immutable_pinned_bundle() -> None:
         "貂蝉",
         "吕布",
         "马超",
+        "司马懿",
         "张辽",
         "赵云",
         "孙尚香",

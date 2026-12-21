@@ -24,6 +24,12 @@ from sgs.engine.events import GameEvent
 from sgs.engine.state import GameState
 
 from .damage import Damage, DamageProposal, DamageTiming
+from .judgment import (
+    JUDGMENT_BEFORE_RESULT_EVENT,
+    JUDGMENT_EVENT,
+    Judgment,
+    JudgmentProposal,
+)
 from .player import BoundPlayer, PlayerRef
 from .skill import ReadOnlySkillContext
 from .vitality import HEALTH_CHANGED_EVENT, HealthChange
@@ -166,6 +172,14 @@ def _decode_health_change(event: GameEvent) -> HealthChange:
     return HealthChange.from_event(event)
 
 
+def _decode_judgment_proposal(event: GameEvent) -> JudgmentProposal:
+    return JudgmentProposal.from_payload(event.payload)
+
+
+def _decode_judgment(event: GameEvent) -> Judgment:
+    return Judgment.from_event(event)
+
+
 # Qualify the opening damage.before window from its initial immutable proposal.
 DAMAGE_BEFORE: EventPattern[DamageProposal] = EventPattern(
     DamageTiming.BEFORE.value, _decode_before
@@ -185,6 +199,12 @@ HEALTH_CHANGED: EventPattern[HealthChange] = EventPattern(
 CARD_TARGET_EVENT = "card.target"
 # One living target has been designated by a committed logical card use.
 CARD_TARGET: EventPattern[GameEvent] = EventPattern(CARD_TARGET_EVENT, _decode_event)
+# One revealed judgment card is open to lawful replacement before result determination.
+JUDGMENT_BEFORE_RESULT: EventPattern[JudgmentProposal] = EventPattern(
+    JUDGMENT_BEFORE_RESULT_EVENT, _decode_judgment_proposal
+)
+# The determined judgment result, after any replacement and before final disposal.
+JUDGMENT_RESULT: EventPattern[Judgment] = EventPattern(JUDGMENT_EVENT, _decode_judgment)
 # One completed atomic card move fact, with all physical moves in its payload.
 CARDS_MOVED: EventPattern[GameEvent] = EventPattern("cards_moved", _decode_event)
 # The per-target settlement of one committed Slash use has reached a terminal
@@ -198,6 +218,8 @@ __all__ = [
     "DAMAGE_AFTER",
     "DAMAGE_BEFORE",
     "HEALTH_CHANGED",
+    "JUDGMENT_BEFORE_RESULT",
+    "JUDGMENT_RESULT",
     "PHASE_END",
     "PHASE_START",
     "SLASH_TARGET_EFFECT_SETTLED",

@@ -193,6 +193,7 @@ def test_red_bagua_judgment_is_a_virtual_evade_that_keeps_hand_and_armor(
         "cards_moved",
         "cards_moved",
         "cards_moved",
+        "judgment.before_result",
         "judgment",
         "cards_moved",
         "cards_moved",

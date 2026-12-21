@@ -472,6 +472,12 @@ class ReadOnlySkillContext:
         value = self._state.players[player].gender
         return None if value is None else str(value)
 
+    def judge_zone(self, player: PlayerId) -> tuple[CardId, ...]:
+        from sgs.engine.state import ZoneKind, ZoneRef
+
+        self._ensure_open()
+        return self._state.cards_in(ZoneRef(ZoneKind.JUDGE, player))
+
     def player_ids(self) -> tuple[PlayerId, ...]:
         self._ensure_open()
         return tuple(

@@ -69,6 +69,7 @@ READY_IDS = {
     "general:std-general-10",
     "general:std-general-12",
     "general:std-general-13",
+    "general:std-general-02",
     "general:std-general-03",
     "general:std-general-04",
     "general:std-general-07",
@@ -92,6 +93,8 @@ READY_IDS = {
     "skill:std-general-12:龙胆",
     "skill:std-general-13:马术",
     "skill:std-general-13:铁骑",
+    "skill:std-general-02:反馈",
+    "skill:std-general-02:鬼才",
     "skill:std-general-03:刚烈",
     "skill:std-general-04:突袭",
     "skill:std-general-07:倾国",
@@ -113,6 +116,7 @@ READY_IDS = {
     "timing:attribute-and-linked-chain",
     "timing:draw-and-deck-recycle",
     "timing:inserted-and-multi-target",
+    "timing:delayed-trick-judgment",
     "counter:turn-phase-lifecycle",
 }
 
@@ -233,6 +237,9 @@ def test_reference_general_evidence_binds_root_package_sources() -> None:
         ("general:std-general-13", "generals/ma_chao.py"),
         ("skill:std-general-13:马术", "generals/ma_chao.py"),
         ("skill:std-general-13:铁骑", "generals/ma_chao.py"),
+        ("general:std-general-02", "generals/si_ma_yi.py"),
+        ("skill:std-general-02:反馈", "generals/si_ma_yi.py"),
+        ("skill:std-general-02:鬼才", "generals/si_ma_yi.py"),
         ("general:std-general-03", "generals/xia_hou_dun.py"),
         ("skill:std-general-03:刚烈", "generals/xia_hou_dun.py"),
         ("general:std-general-04", "generals/zhang_liao.py"),
@@ -571,8 +578,8 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
 
     assert report["sources"]["bahamut-2018.3-16"]["role"] == "selected-historical-baseline"
     assert report["sources"]["gltjk-3.0-2014"]["version"] == "GLTJK 3.0 (2014-04-11)"
-    assert report["summary"]["interpretation_records"] == {"confirmed": 48, "provisional": 1}
-    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 48
+    assert report["summary"]["interpretation_records"] == {"confirmed": 50, "provisional": 1}
+    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 50
     assert report["summary"]["interpretations_with_independent_source_cross_check"] == 9
     assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0
 
