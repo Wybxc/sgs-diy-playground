@@ -398,15 +398,18 @@ class PeachGardenTargetOutcome:
     """One target's settlement inside a 桃园结义 use.
 
     ``effect`` is that target's own pending effect. ``canceled`` is true when
-    an effective 无懈可击 canceled this target's effect. Otherwise
-    ``recovery`` holds the recovery outcome for a wounded target or is
-    ``None`` when the target was already at full health.
+    an effective 无懈可击 canceled this target's effect. ``invalidated_by`` is
+    set when the card is ineffective against this target (uninjured): per the
+    shared invalidity rule no before-effect nullification window is generated
+    and the target is not canceled. Otherwise ``recovery`` holds the recovery
+    outcome.
     """
 
     target: PlayerId
     effect: CardEffect
     canceled: bool
     recovery: RecoveryOutcome | None = None
+    invalidated_by: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -2445,6 +2448,16 @@ class PeachGardenUsePlan:
             if member is None or not member.alive or member.health <= 0:
                 continue
             with settlement.effect(target=target, order=order) as effect:
+                if member.health >= member.max_health:
+                    results.append(
+                        PeachGardenTargetOutcome(
+                            target,
+                            effect,
+                            canceled=False,
+                            invalidated_by=PEACH_GARDEN,
+                        )
+                    )
+                    continue
                 canceled, chain = await resolve_nullification(rules, effect)
                 nullifications.extend(chain)
                 if not _is_living_positive(state, target):
@@ -2452,8 +2465,8 @@ class PeachGardenUsePlan:
                 if canceled:
                     results.append(PeachGardenTargetOutcome(target, effect, canceled=True))
                     continue
-                player = state.players[target]
                 recovery: RecoveryOutcome | None = None
+                player = state.players[target]
                 if player.alive and player.health < player.max_health:
                     recovery = await rules.context.recover_health(
                         target,

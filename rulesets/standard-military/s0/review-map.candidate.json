@@ -182,6 +182,63 @@
       }
     },
     {
+      "id": "review.invalid-target-vs-nullification",
+      "obligation": "card-rule:桃园结义",
+      "constraint": "桃园结义 targets every living character in action order, but its own card text makes the effect ineffective on an uninjured target. A target that is ineffective generates none of the four target settlement/effect windows and is not a Nullify cancellation; it remains in the committed target list, keeps zero healing, and no player receives an ordinary 无懈可击 window for it. A wounded effective target still receives its own before-effect Nullify window and can be canceled independently.",
+      "source_locator": "bahamut-2018.3-16 sn=122【桃園結義】未受傷目標無效；sn=117 使用流程（無效四時機與桃園結義判定）；sn=114「無效」「取消」；sn=120 脚注[40]目標仍可選擇",
+      "implementation": [
+        "sgs.rules.standard_military.tricks:PeachGardenUsePlan.resolve",
+        "sgs.rules.standard_military.tricks:PeachGardenTargetOutcome",
+        "sgs.rules.standard_military.tricks:resolve_nullification"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_invalid_target_skips_nullification_window",
+        "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_production_cases_match_independent_source_oracle",
+        "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_counterfactual_mutations_are_rejected_by_same_oracle"
+      ],
+      "status": "fixed_deviation",
+      "note": "The previous source interpretation and production path treated a full-health 桃园结义 target as having its own before-effect Nullify window whose recovery merely had no effect. That conflated invalidity with cancellation and contradicted sn=114/sn=117: an ineffective target generates no before-effect window and is not canceled. Minimal production counterexample: P1 wounded, P2 full health holding ordinary Nullify; old code prompted P2 twice (once for P1 and once for the ineffective P2 target). Production now checks target invalidity before resolve_nullification, records invalidated_by separately from canceled/recovery, and asks P2 only for P1's valid target window. The oracle and source interpretation were corrected together and now reject conflated invalid/canceled mutations.",
+      "remaining": [
+        "This review fixes the shared invalidity-versus-cancellation boundary for 桃园结义 and provides the production regression; the whole timing:nullification-and-invalidity obligation still awaits target-list modification/redirection and other card/skill invalidity sources."
+      ],
+      "independent_expectations": [
+        {
+          "id": "INV1",
+          "statement": "A full-health target remains in the committed target list but is invalid for 桃园结义: no before-effect Nullify prompt is produced for that target, no recovery occurs, and it is not recorded as canceled."
+        },
+        {
+          "id": "INV2",
+          "statement": "A wounded target remains effective and independently receives its own before-effect Nullify window; accepting a committed ordinary Nullify cancels only that target, while declining leaves it effective."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "INVM1",
+          "mutation": "prompt a living Nullify holder during a full-health target's settlement or record that target as canceled",
+          "violates": ["INV1"]
+        },
+        {
+          "id": "INVM2",
+          "mutation": "skip the Nullify window for a wounded target or let cancellation affect another target",
+          "violates": ["INV2"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_card_insight_peach_garden_evidence.py",
+        "oracle": "Test-local source-derived PeachGardenObservation/Expectation oracle distinguishes invalidated_targets, canceled_targets, nullifier_decisions and recovery; the dedicated two-seat production test verifies one prompt for the wounded target and none for the full-health target while the same living holder retains Nullify.",
+        "counterfactual_witnesses": [
+          "extra_nullify_prompt_for_invalid_target",
+          "invalid_target_marked_canceled",
+          "wounded_target_window_removed"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; the corrected card obligation and shared invalidity interpretation do not change the 130-required/0-covered admission report"
+        }
+      }
+    },
+    {
       "id": "review.basic-card-evade-peach-wine",
       "obligation": "card-rule:酒",
       "constraint": "The shared dying rescue recovery path passes the committed response's actual logical card name into the recovery query. A self-used Wine method ② is identified as 酒, never as 桃, so a source-attributed Peach-only recovery correction does not alter its one-point self rescue; Peach method ② keeps its own name and other-character rescue eligibility.",

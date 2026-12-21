@@ -261,7 +261,8 @@
       ],
       "exceptions": [
         "The 3V3 direction-choice action and its 1V1-vs-team variants are excluded from the eight-player identity-mode obligation.",
-        "A full-health target remains in the target list and receives its own before-effect window, but the recovery operation produces no healing; an effective Nullify cancels only that target's effect."
+        "A full-health target remains in the target list (sn=120 footnote 40), but 桃园结义 is ineffective on it at the target-invalidity check before the before-effect window: no Nullify window is generated for any player, it is not a cancellation, and no recovery occurs.",
+        "A Nullify cancellation differs from target invalidity: only a committed ordinary 无懈可击 (or nested counter-chain) negates a pending target effect, and only that target's recovery is lost while later targets continue independently."
       ],
       "cross_checks": [
         {
@@ -280,13 +281,50 @@
         }
       ],
       "conformance_checks": [
-        "Exercised full-health/wounded mixtures, target-order wrap, per-target cancellation, nested counter-restoration, declined Nullify and nonterminal death before/inside a target window against source-derived expectations."
+        "Exercised full-health/wounded mixtures, target-order wrap, per-target cancellation, nested counter-restoration, declined Nullify and nonterminal death before/inside a target window against source-derived expectations. The oracle now distinguishes invalid and canceled targets; a full-health target with a living Nullify holder must produce no nullification decision or card movement for that target."
       ],
       "open_questions": [],
       "competing_interpretations": [],
       "distinguishing_cases": [
-        "All living characters are targets starting with the user and wrapping by seat, but a full-health target heals zero and remains distinct from a canceled target.",
+        "All living characters are targets starting with the user and wrapping by seat. A full-health target is ineffective rather than canceled: it creates no before-effect nullification window and no recovery, while a wounded target can be canceled by Nullify and recorded separately.",
         "Canceling the first target does not cancel later targets; a counter-Nullify restores only the target window it negates; a target killed before its turn or during its own window is not healed afterward."
+      ]
+    },
+    "interp.invalidity-versus-cancellation": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=114「無效」「取消」；sn=117 使用流程（使用結算開始、生效前、生效時、生效後）與桃園結義例证",
+          "claim": "A card that is ineffective against one target generates none of that target's settlement-start, before-effect, effect, or after-effect windows, and is not a Nullify cancellation. The target remains in the committed target list, while a separate before-effect 无懈可击 can negate only the pending effect of a target for which the card is effective."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122 普通【無懈可擊】；sn=120 脚注[40]；sn=117 使用流程",
+          "claim": "Ordinary 无懈可击 is used when a trick is before taking effect on a target, targets this card/effect, and negates it. An ineffective target has no such window; a target invalidated by its own armor or card clause is therefore distinct from a target whose effective card was negated."
+        }
+      ],
+      "exceptions": [
+        "National-war and target-redirection variants are excluded; this interpretation covers ordinary identity-mode card ineffectiveness, ordinary 无懈可击 negation and the observed per-target windows.",
+        "Target-list modification/redirection skills, arbitrary skill-caused invalidity predicates, and online query-order caveats remain outside this shared interpretation and keep the complete timing obligation unfrozen."
+      ],
+      "cross_checks": [
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117【桃園結義】對未受傷目標的第二次無效判斷；sn=114「無效」四時機定義",
+          "result": "corroborates",
+          "detail": "The worked example places 桃园结义's uninjured-target invalidity before the before-effect window, and the definition of #无效 omits all four effect windows, whereas cancellation is a separate response result."
+        }
+      ],
+      "conformance_checks": [
+        "Production tests compare real invalid-target paths with canceled-target paths: 桃园结义 full-health target with a living Nullify holder yields no nullify decision, while a wounded target can be canceled; 藤甲 area-trick invalidation precedes the Nullify window; nested Nullify chains retain their parity and per-target effect linkage."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A full-health target of 桃园结义 with a character holding ordinary Nullify produces no Nullify prompt for that target; a wounded target with the same holder does produce one, and accepting it records cancellation only for that target.",
+        "An armor skill that makes a trick ineffective on its wearer skips the before-effect Nullify window for that wearer, while an effective target's window remains available and can still be negated."
       ]
     },
     "interp.area-response-tricks": {
@@ -2056,23 +2094,27 @@
       "oracle": "Test-local source oracle fixes self-only target, draw-two effect, nested nullification parity, physical card settlement order and nonterminal death behavior; real production scenarios and counterfactual observation mutations check the same invariants, while a wrong-target request is rejected before commit."
     },
     "card-rule:桃园结义": {
-      "interpretation_refs": ["interp.peach-garden-all-targets", "interp.normal-trick-nullification-window"],
+      "interpretation_refs": [
+        "interp.peach-garden-all-targets",
+        "interp.invalidity-versus-cancellation",
+        "interp.normal-trick-nullification-window"
+      ],
       "baseline": {
         "status": "confirmed",
-        "locator": "bahamut-2018.3-16 sn=122「桃園結義」（界限突破/國-標）；sn=117 對當前目標生效前；sn=112 多角色结算顺序；sn=118 O；sn=129 身分牌堆",
+        "locator": "bahamut-2018.3-16 sn=122「桃園結義」（界限突破/國-標）；sn=117「桃園結義」未受傷判定與生效前；sn=114「無效」「取消」；sn=120 脚注[40]；sn=112 多角色结算顺序；sn=118 O；sn=129 身分牌堆",
         "conditions": [
           "桃园结义是出牌阶段使用的普通锦囊，目标为全部角色；在选定八人身份模式中不含 3V3 的方向选择。",
-          "各目标按座次动作顺序分别经历自己的生效前窗口；普通【无懈可击】与其嵌套反制仅决定当前目标是否被抵消，不影响其他目标的窗口与恢复。",
-          "未被抵消且已受伤的目标回复 1 点体力并受体力上限约束；满体力目标仍为合法目标并具有自己的无懈窗口，但恢复效果不产生体力变化。",
+          "各目标按座次动作顺序处理；处理到某目标时先判断此牌对该目标是否无效。未受伤目标仍保留在已提交目标清单内，但此牌对其无效：不生成该目标的使用结算开始、生效前、生效时或生效后时机，也不向任何角色开启针对该目标的无懈窗口，且不记作被抵消。",
+          "只有对该目标有效的牌才进入生效前窗口；普通【无懈可击】与其嵌套反制仅决定当前有效目标是否被抵消，不影响其他目标的窗口与恢复。未被抵消且已受伤的有效目标回复 1 点体力并受体力上限约束。",
           "非终局中已经死亡的目标不再参与其后续效果；即时终局吸收余下目标与收尾。非终局全部目标处理完后，实体锦囊才进入弃牌堆。"
         ],
         "exceptions": [
           "3V3 版本在选择目标时另选结算方向，不适用于八人身份模式。",
-          "已死亡目标、被抵消目标的窗口与效果分别处理：死者不参与后续结算，被抵消者的牌仍作为无懈链使用事实保留。"
+          "无效、被抵消与已死亡是不同结果：满体力目标的牌在此目标处无效且不开无懈窗口；有效目标可被无懈抵消并保留无懈链事实；死者不参与后续结算。"
         ],
         "notes": [
           "候选表与选定目标结构牌堆均有唯一一张桃园结义（红桃 A），本项仅确认该牌效果与该实体副本，不冻结整体牌堆。",
-          "独立生产证据覆盖满体力/已受伤混合、目标顺序环绕及死者跳过、单目标抵消、嵌套反制恢复、拒绝无懈、目标在自身窗口死亡以及反事实观测变异。"
+          "独立生产证据覆盖满体力/已受伤混合、目标顺序环绕及死者跳过、单目标抵消、嵌套反制恢复、拒绝无懈、目标在自身窗口死亡以及反事实观测变异。补充独立来源互证后，将满体力目标误作有自身无懈窗口的旧口径修正为无效目标不生成生效前窗口，并加入持有无懈可击者的生产反例。"
         ]
       },
       "spec_complete": true,
@@ -2081,6 +2123,7 @@
         "paths": [
           "sgs.rules.standard_military.tricks:PeachGardenCardRule",
           "sgs.rules.standard_military.tricks:PeachGardenUsePlan",
+          "sgs.rules.standard_military.tricks:PeachGardenTargetOutcome",
           "sgs.rules.standard_military.tricks:resolve_nullification",
           "sgs.rules.standard_military.usage:use_card"
         ],
@@ -2088,13 +2131,14 @@
       },
       "full_duty_tests": [
         "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_production_cases_match_independent_source_oracle",
+        "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_invalid_target_skips_nullification_window",
         "tests/test_s0_card_insight_peach_garden_evidence.py::test_peach_garden_counterfactual_mutations_are_rejected_by_same_oracle",
         "tests/test_standard_military_tricks.py::test_peach_garden_heals_living_players_from_user_and_skips_full_health",
         "tests/test_standard_military_tricks.py::test_peach_garden_per_target_nullification_cancels_only_that_targets_healing",
         "tests/test_rule_multi_target_death.py::test_peach_garden_skips_target_killed_during_its_own_nullification_window",
         "tests/test_rule_terminal_multi_target_status.py::test_peach_garden_terminal_during_recovery_returns_unavailable_with_partial_results"
       ],
-      "oracle": "Test-local source oracle checks target/effect/result order, full-health no-op, independent per-target cancellation and nested parity, bounded +1 recovery, skipped dead targets, heal-event facts and physical discard order across seven production scenarios plus counterfactual mutations."
+      "oracle": "Test-local source oracle checks target/effect/result order, full-health invalidity (including no nullification decision for that target while a living holder exists), independent per-target cancellation and nested parity, bounded +1 recovery, skipped dead targets, heal-event facts and physical discard order across eight production scenarios plus P11 invalidation/cancellation and P12 window counterfactual mutations."
     },
     "card-rule:万箭齐发": {
       "interpretation_refs": [
@@ -3658,18 +3702,23 @@
       "oracle": null
     },
     "timing:nullification-and-invalidity": {
+      "interpretation_refs": [
+        "interp.normal-trick-nullification-window",
+        "interp.invalidity-versus-cancellation"
+      ],
       "baseline": {
         "status": "partial",
-        "locator": "bahamut-2018.3-16 sn=117（生效前/生效时/被抵消后）；sn=122（普通无懈可击条款）",
+        "locator": "bahamut-2018.3-16 sn=114（無效與取消）；sn=117（生效前/生效时/被抵消后、桃園結義未受傷無效）；sn=122（普通无懈可击条款）；sn=120 脚注[40]",
         "conditions": [
           "Nullifications nested before a target takes effect resolve from the innermost outward and negate the immediately enclosing pending effect; the base trick takes effect only under an even chain length.",
+          "A card ineffective against a target creates none of that target's settlement/effect windows and is distinct from a Nullify cancellation; the ineffective target stays in the committed target list but has no before-effect Nullify window, while an effective target can be canceled independently.",
           "Every accepted response is a committed card use with retained causal lineage and material conservation."
         ],
         "exceptions": [
-          "The target scope uses ordinary identity-mode 无懈可击, not the national-war variant."
+          "The target scope uses ordinary identity-mode 无懈可击, not the national-war variant; target-list modification/redirection skills and all possible skill invalidity predicates remain outside this slice."
         ],
         "notes": [
-          "General invalidity versus cancellation, multi-target modified lists and online query-order caveats remain open."
+          "General target-card invalidity versus Nullify cancellation is now interpreted and production-checked for full-health 桃园结义 and armor-invalidated area tricks. Multi-target modified lists and online query-order caveats remain open and keep the whole obligation unfrozen."
         ]
       },
       "spec_complete": false,
@@ -3677,11 +3726,14 @@
         "status": "partial",
         "paths": [
           "sgs.rules.standard_military.tricks:TrickCardRules",
+          "sgs.rules.standard_military.tricks:PeachGardenUsePlan",
+          "sgs.rules.standard_military.tricks:resolve_area_response_trick",
+          "sgs.rules.standard_military.tricks:resolve_nullification",
           "sgs.rules.domain.carduse:settle_card_use",
           "sgs.rules.domain.cardrequest:request_card"
         ],
         "remaining": [
-          "Audit general invalidity/cancellation across all cards, skills and target-list changes before freezing the whole obligation."
+          "Support and audit target-list modification/redirection and remaining card/skill invalidity predicates, plus online query-order caveats, before freezing the whole obligation."
         ]
       },
       "full_duty_tests": [],

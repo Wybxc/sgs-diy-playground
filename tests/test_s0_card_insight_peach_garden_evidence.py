@@ -341,6 +341,7 @@ class PeachGardenObservation:
     effect_targets: tuple[int, ...]
     result_targets: tuple[int, ...]
     canceled_targets: tuple[int, ...]
+    invalidated_targets: tuple[int, ...]
     recoveries: tuple[tuple[int, int], ...]
     heal_events: tuple[tuple[int, int, int], ...]
     health_before: tuple[tuple[int, int], ...]
@@ -364,6 +365,8 @@ class PeachGardenExpectation:
     health_after: tuple[tuple[int, int], ...]
     nullifier_effective: tuple[tuple[int, bool], ...]
     discard: tuple[int, ...]
+    invalidated_targets: tuple[int, ...] = ()
+    nullifier_decisions: tuple[int, ...] | None = None
 
 
 def _observe_peach_garden(
@@ -422,6 +425,9 @@ def _observe_peach_garden(
         effect_targets=tuple(int(effect.target) for effect in outcome.effects),
         result_targets=tuple(int(result.target) for result in outcome.results),
         canceled_targets=tuple(int(result.target) for result in outcome.results if result.canceled),
+        invalidated_targets=tuple(
+            int(result.target) for result in outcome.results if result.invalidated_by is not None
+        ),
         recoveries=tuple(
             (int(result.target), int(result.recovery.recovered))
             for result in outcome.results
@@ -471,6 +477,13 @@ def _peach_garden_violations(
         violations.add("P3_RESULT_PARTICIPATION")
     if observation.canceled_targets != expected.canceled_targets:
         violations.add("P4_PER_TARGET_CANCELLATION")
+    if observation.invalidated_targets != expected.invalidated_targets:
+        violations.add("P11_INVALIDATION_DISTINCTION")
+    if (
+        expected.nullifier_decisions is not None
+        and observation.nullifier_decisions != expected.nullifier_decisions
+    ):
+        violations.add("P12_NULLIFY_WINDOW")
     if observation.recoveries != expected.recoveries:
         violations.add("P5_RECOVERY_AMOUNT_AND_TARGET")
     if observation.health_after != expected.health_after:
@@ -511,10 +524,33 @@ def test_peach_garden_production_cases_match_independent_source_oracle() -> None
                 effect_targets=(1, 2, 3),
                 result_targets=(1, 2, 3),
                 canceled_targets=(),
+                invalidated_targets=(2,),
                 recoveries=((1, 1), (3, 1)),
                 health_after=((1, 4), (2, 4), (3, 3)),
                 nullifier_effective=(),
                 discard=(),
+            ),
+        ),
+        (
+            "invalid_full_health_target_skips_nullify_window",
+            {
+                "seats": (1, 2),
+                "user": 1,
+                "health": {1: 3, 2: 4},
+                "hands": {1: (_PEACH_GARDEN,), 2: (_NULLIFY,)},
+                "nullify_plan": ((2, False),),
+            },
+            PeachGardenExpectation(
+                targets=(1, 2),
+                effect_targets=(1, 2),
+                result_targets=(1, 2),
+                canceled_targets=(),
+                invalidated_targets=(2,),
+                recoveries=((1, 1),),
+                health_after=((1, 4), (2, 4)),
+                nullifier_effective=(),
+                discard=(),
+                nullifier_decisions=(2,),
             ),
         ),
         (
@@ -597,6 +633,7 @@ def test_peach_garden_production_cases_match_independent_source_oracle() -> None
                 health_after=((1, 4), (2, 4), (3, 4)),
                 nullifier_effective=(),
                 discard=(),
+                nullifier_decisions=(2, 2, 2),
             ),
         ),
         (
@@ -656,6 +693,36 @@ def test_peach_garden_production_cases_match_independent_source_oracle() -> None
         assert _peach_garden_violations(observation, concrete) == set(), (name, observation)
 
 
+def test_peach_garden_invalid_target_skips_nullification_window() -> None:
+    observation, ids = _observe_peach_garden(
+        seats=(1, 2),
+        user=1,
+        health={1: 3, 2: 4},
+        hands={1: (_PEACH_GARDEN,), 2: (_NULLIFY,)},
+        nullify_plan=((2, False),),
+    )
+    expected = PeachGardenExpectation(
+        targets=(1, 2),
+        effect_targets=(1, 2),
+        result_targets=(1, 2),
+        canceled_targets=(),
+        invalidated_targets=(2,),
+        recoveries=((1, 1),),
+        health_after=((1, 4), (2, 4)),
+        nullifier_effective=(),
+        discard=(ids[1][0],),
+        nullifier_decisions=(2,),
+    )
+
+    assert _peach_garden_violations(observation, expected) == set()
+    assert observation.nullifier_decisions == (2,)
+    assert observation.invalidated_targets == (2,)
+    assert observation.canceled_targets == ()
+    assert "P12_NULLIFY_WINDOW" in _peach_garden_violations(
+        replace(observation, nullifier_decisions=(2, 2)), expected
+    )
+
+
 def test_peach_garden_counterfactual_mutations_are_rejected_by_same_oracle() -> None:
     basic, ids = _observe_peach_garden(
         seats=(1, 2, 3),
@@ -668,6 +735,7 @@ def test_peach_garden_counterfactual_mutations_are_rejected_by_same_oracle() -> 
         effect_targets=(1, 2, 3),
         result_targets=(1, 2, 3),
         canceled_targets=(),
+        invalidated_targets=(2,),
         recoveries=((1, 1), (3, 1)),
         health_after=((1, 4), (2, 4), (3, 3)),
         nullifier_effective=(),
@@ -686,6 +754,9 @@ def test_peach_garden_counterfactual_mutations_are_rejected_by_same_oracle() -> 
     assert "P4_PER_TARGET_CANCELLATION" in _peach_garden_violations(
         replace(basic, canceled_targets=(2,)), valid
     )
+    assert "P11_INVALIDATION_DISTINCTION" in _peach_garden_violations(
+        replace(basic, invalidated_targets=()), valid
+    )
     assert "P5_RECOVERY_AMOUNT_AND_TARGET" in _peach_garden_violations(
         replace(basic, recoveries=((1, 1), (2, 1), (3, 1))), valid
     )
@@ -699,6 +770,30 @@ def test_peach_garden_counterfactual_mutations_are_rejected_by_same_oracle() -> 
     )
     assert "P10_RESOLVED_STATUS" in _peach_garden_violations(
         replace(basic, status="damaged"), valid
+    )
+
+    window, _window_ids = _observe_peach_garden(
+        seats=(1, 2),
+        user=1,
+        health={1: 3, 2: 4},
+        hands={1: (_PEACH_GARDEN,), 2: (_NULLIFY,)},
+        nullify_plan=((2, False),),
+    )
+    window_expected = PeachGardenExpectation(
+        targets=(1, 2),
+        effect_targets=(1, 2),
+        result_targets=(1, 2),
+        canceled_targets=(),
+        invalidated_targets=(2,),
+        recoveries=((1, 1),),
+        health_after=((1, 4), (2, 4)),
+        nullifier_effective=(),
+        discard=(_window_ids[1][0],),
+        nullifier_decisions=(2,),
+    )
+    assert _peach_garden_violations(window, window_expected) == set()
+    assert "P12_NULLIFY_WINDOW" in _peach_garden_violations(
+        replace(window, nullifier_decisions=(2, 2)), window_expected
     )
 
     chained, chained_ids = _observe_peach_garden(

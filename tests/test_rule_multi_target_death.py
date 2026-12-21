@@ -344,6 +344,8 @@ def test_peach_garden_skips_target_killed_during_its_own_nullification_window() 
         ],
     )
     state = runtime.state
+    for player in (P1, P2, P3, P4, P5):
+        state.players[player].health = 3
     garden = ids[1][0]
     first_nullify, counter_nullify = ids[4][0], ids[5][0]
     runtime.triggers = KillTargetOnEvent(
