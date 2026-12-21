@@ -32,6 +32,8 @@ from sgs.simulation.production import (
 )
 from sgs.trace.serde import document_to_json
 
+from .provenance import implementation_provenance
+
 EXPERIMENT_SCHEMA = "sgs.development-experiment/1"
 _SUCCESS_STATUSES = frozenset({"capped", "development-terminal"})
 _COMPARED_METRICS = (
@@ -489,6 +491,7 @@ def run_development_experiment(
     return {
         "schema": EXPERIMENT_SCHEMA,
         "diagnostic_schema": DIAGNOSTIC_SCHEMA,
+        "provenance": implementation_provenance(),
         "experiment_id": spec.experiment_id,
         "mode": "development-not-admitted",
         "admitted": False,

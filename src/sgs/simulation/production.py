@@ -38,6 +38,8 @@ from sgs.strategy.sdk.policy import Policy
 from sgs.trace.recorder import MemoryRecorder
 from sgs.trace.replay import Playback, PlaybackChanceOracle, ReplayMismatch
 
+from .provenance import implementation_provenance
+
 type RunStatus = Literal[
     "development-terminal",
     "capped",
@@ -229,6 +231,7 @@ def _scenario_for(
     generals: tuple[GeneralDef, ...] | None,
 ) -> dict[str, Any]:
     scenario = config.scenario()
+    scenario["provenance"] = implementation_provenance()
     if generals is not None:
         scenario["generals"] = [general.name for general in generals]
         scenario["general_ids"] = [general.id for general in generals]
@@ -240,6 +243,8 @@ def _recorded_scenario_matches(recorded: Mapping[str, Any], expected: Mapping[st
     comparable.setdefault("max_effects", DEFAULT_MAX_EFFECTS)
     if "general_ids" not in comparable:
         comparable["general_ids"] = expected.get("general_ids")
+    if "provenance" not in comparable:
+        comparable["provenance"] = expected.get("provenance")
     return comparable == expected
 
 

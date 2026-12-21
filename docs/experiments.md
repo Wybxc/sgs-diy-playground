@@ -72,6 +72,8 @@ uv run python -m sgs.simulation.development_cli compare \
 
 固定实验结果应记录代码、规则、策略与内容版本、分配、seed、预算、实际处理因素、纳入规则和重放证据。实验设计及实现仍有边界，不能据少量对局、单一策略的表现或认知调用次数直接宣布强度变化。
 
+生产轨迹 `scenario.provenance`、批量摘要和实验报告现记录 `sgs.implementation-provenance/1`：核心引擎/领域解释器源码摘要、标准规则实现摘要、策略运行时摘要、目标牌堆摘要、目标牌表 manifest 摘要与状态，以及 trace/observation schema 版本；扩展内容仍由内容包 pin 绑定，策略包由策略 pin 绑定，seed/预算及业务 schema 在各报告顶层字段记录。带 provenance 的新轨迹在重放时严格复验实现与 schema，摘要变化会拒绝；缺少该字段的旧开发轨迹仍可确定性重放，但 CLI/API 标为 `legacy-unrecorded`，不能据此声称证明了同一实现版本。目标牌表状态当前仍为 `structure-locked-effects-pending`，该摘要只标识版本，不是冻结或准入证明。
+
 ## 可运行示例
 
 ```sh

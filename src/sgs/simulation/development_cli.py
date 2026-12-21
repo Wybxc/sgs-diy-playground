@@ -46,6 +46,7 @@ from .production import (
     structured_policy_factory,
     uniform_policy_factory,
 )
+from .provenance import implementation_provenance
 from .trace_comparison import (
     compare_trace_groups,
     render_trace_comparison_markdown,
@@ -436,6 +437,7 @@ def _run_command(args: argparse.Namespace) -> int:
         summary = {
             "schema": SUMMARY_SCHEMA,
             "mode": "development-not-admitted",
+            "provenance": implementation_provenance(),
             "content": _content_summary(content),
             "config": {
                 "policy": args.policy,
@@ -546,11 +548,19 @@ def _replay_command(args: argparse.Namespace) -> int:
         "records": len(result.trace.records),
         "decisions": len(result.trace.decisions),
         "replay": "consistent",
+        "implementation_provenance": (
+            "verified"
+            if isinstance(document.scenario.get("provenance"), dict)
+            else "legacy-unrecorded"
+        ),
     }
     if args.json:
         print(json.dumps(summary, ensure_ascii=False, indent=2))
     else:
-        print(f"重放一致：{args.trace}（{len(document.records)} 条记录，状态 {result.status}）")
+        print(
+            f"重放一致：{args.trace}（{len(document.records)} 条记录，状态 {result.status}；"
+            f"实现 provenance：{summary['implementation_provenance']}）"
+        )
     return 0
 
 

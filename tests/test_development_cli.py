@@ -134,6 +134,7 @@ def test_cli_batch_writes_trace_and_summary_and_replays_consistently(
         "records": len(document_from_json(trace_path.read_text(encoding="utf-8")).records),
         "decisions": len(document_from_json(trace_path.read_text(encoding="utf-8")).decisions),
         "replay": "consistent",
+        "implementation_provenance": "verified",
     }
 
 

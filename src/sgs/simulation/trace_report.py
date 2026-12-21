@@ -1677,6 +1677,15 @@ def _dataset_provenance(documents: Sequence[TraceDocument]) -> dict[str, Any]:
     general_groups: dict[str, list[str]] = defaultdict(list)
     general_id_groups: dict[str, list[str]] = defaultdict(list)
     role_groups: dict[str, list[str]] = defaultdict(list)
+    provenance_counts: dict[str, Counter[str]] = {
+        "engine_digests": Counter(),
+        "standard_rules_digests": Counter(),
+        "strategy_runtime_digests": Counter(),
+        "target_deck_digests": Counter(),
+        "target_manifest_digests": Counter(),
+        "target_manifest_statuses": Counter(),
+        "schema_versions": Counter(),
+    }
     for document in documents:
         scenario = document.scenario
         phases = _nonnegative_int(scenario.get("max_phases"))
@@ -1697,6 +1706,29 @@ def _dataset_provenance(documents: Sequence[TraceDocument]) -> dict[str, Any]:
         role_groups[json.dumps(scenario.get("roles"), ensure_ascii=False, sort_keys=True)].append(
             document.game_id
         )
+        provenance = scenario.get("provenance")
+        if isinstance(provenance, dict):
+            for count_key, provenance_key in (
+                ("engine_digests", "engine_digest"),
+                ("standard_rules_digests", "standard_rules_digest"),
+                ("strategy_runtime_digests", "strategy_runtime_digest"),
+                ("target_deck_digests", "target_deck_digest"),
+                ("target_manifest_digests", "target_manifest_digest"),
+                ("target_manifest_statuses", "target_manifest_status"),
+            ):
+                value = provenance.get(provenance_key)
+                provenance_counts[count_key][
+                    value if isinstance(value, str) and value.strip() else "unrecorded"
+                ] += 1
+            schemas = provenance.get("schemas")
+            provenance_counts["schema_versions"][
+                json.dumps(schemas, ensure_ascii=False, sort_keys=True)
+                if isinstance(schemas, dict)
+                else "unrecorded"
+            ] += 1
+        else:
+            for counts in provenance_counts.values():
+                counts["unrecorded"] += 1
 
     def grouped_payload(
         groups: Mapping[str, Sequence[str]],
@@ -1737,6 +1769,9 @@ def _dataset_provenance(documents: Sequence[TraceDocument]) -> dict[str, Any]:
         "general_assignments": grouped_payload(general_groups, "generals"),
         "general_id_assignments": grouped_payload(general_id_groups, "general_ids"),
         "role_assignments": grouped_payload(role_groups, "roles"),
+        "implementation_provenance": {
+            key: dict(sorted(counts.items())) for key, counts in provenance_counts.items()
+        },
     }
 
 
@@ -1909,6 +1944,7 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
         f"- 状态分布：{dataset['status_counts']}",
         f"- 轨迹声明模式：{dataset['scenario_mode_counts']}",
         f"- 规则/内容版本：{', '.join(dataset['rules_versions'])}",
+        f"- 实现 provenance：{dataset['implementation_provenance']}",
         f"- 已分析（正常终局+capped）：{dataset['analyzed_runs']}；失败：{dataset['failed_runs']}",
         "",
         "## 预算与截断诊断",

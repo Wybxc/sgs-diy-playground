@@ -5,6 +5,8 @@ from typing import Literal
 
 from .ids import CardId, PlayerId
 
+OBSERVATION_SCHEMA_VERSION = "sgs.observation/1"
+
 
 @dataclass(frozen=True)
 class VisibleCard:

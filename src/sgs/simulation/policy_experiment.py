@@ -45,6 +45,8 @@ from sgs.simulation.trace_report import (
 from sgs.strategy.content import StrategyBundle
 from sgs.trace.serde import document_to_json
 
+from .provenance import implementation_provenance
+
 POLICY_EXPERIMENT_SCHEMA = "sgs.policy-experiment/1"
 _SUCCESS_STATUSES = frozenset({"capped", "development-terminal"})
 
@@ -969,6 +971,7 @@ def run_policy_experiment(
     return {
         "schema": POLICY_EXPERIMENT_SCHEMA,
         "trace_report_schema": TRACE_REPORT_SCHEMA,
+        "provenance": implementation_provenance(),
         "experiment_id": spec.experiment_id,
         "mode": "development-not-admitted",
         "admitted": False,
