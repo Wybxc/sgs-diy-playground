@@ -25,6 +25,7 @@ from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import CardMove, GameState, Placement, ZoneKind, ZoneRef
 from sgs.rules.domain import (
     TRICK_DISTANCE_LIMIT_KEY,
+    UNLIMITED_ATTACK_RANGE,
     CardFace,
     CardOperation,
     CardRequest,
@@ -65,7 +66,6 @@ from sgs.rules.domain.context_profiles import (
 from sgs.rules.domain.damage import DamageProposal, DamageTiming, deal_damage
 from sgs.rules.domain.recoveryquery import RecoveryContribution, RecoveryQuery
 from sgs.rules.domain.session import RuleSession, ensure_session
-from sgs.rules.sdk.types import ModifierOp
 
 from .armor import BaguaJudgment
 from .capabilities import (
@@ -99,6 +99,7 @@ from .session_state import delayed_trick_logical_name, optional_standard_militar
 CHAIN_NAMESPACE = "standard_military.chain"
 CHAIN_KEY = "chained"
 DISTANCE_KEY = "distance"
+ATTACK_RANGE_KEY = "attack_range"
 STRIKE_LIMIT_KEY = "strike_limit"
 DRAW_COUNT_KEY = "draw_count"
 HAND_LIMIT_KEY = "hand_limit"
@@ -220,18 +221,210 @@ def armor_damage_cap(context: RuleContext, target: PlayerId) -> int | None:
 
 
 @dataclass(frozen=True, slots=True)
-class StandardMilitaryQueryProvider:
-    """Final production distance/range/use-limit query profile.
+class _NumericTerm:
+    order_key: tuple[int, int, int, int, str]
+    op: str
+    value: int
+    source: str
+    reason: str
 
-    ``rule_source`` is the runtime's rule book (when one is installed) so
-    static skill modifiers such as Zhang Fei's ``strike_limit`` combine with
-    equipment effects instead of being bypassed by the production slice.
+
+@dataclass(frozen=True, slots=True)
+class _NumericResolution:
+    value: int
+    forbidden: tuple[str, ...] = ()
+    overridden: bool = False
+    unlimited: bool = False
+
+
+_NUMERIC_KEY_OPS = {
+    DISTANCE_KEY: frozenset({"add", "set"}),
+    ATTACK_RANGE_KEY: frozenset({"add", "unlimited"}),
+    STRIKE_LIMIT_KEY: frozenset({"add", "set", "unlimited"}),
+    HAND_LIMIT_KEY: frozenset({"add", "set", "set_base"}),
+    DRAW_COUNT_KEY: frozenset({"add", "set"}),
+    TRICK_DISTANCE_LIMIT_KEY: frozenset({"add", "set"}),
+    SLASH_EVADE_COUNT_KEY: frozenset({"add", "set"}),
+    DUEL_SLASH_COUNT_KEY: frozenset({"add", "set"}),
+}
+
+
+def _op_string(op: object) -> str:
+    return str(getattr(op, "value", op))
+
+
+def _last_override(terms: tuple[_NumericTerm, ...], op: str) -> int | None:
+    chosen: int | None = None
+    for term in terms:
+        if term.op == op:
+            chosen = term.value
+    return chosen
+
+
+def _resolve_numeric_rule(
+    key: str, base: int, terms: tuple[_NumericTerm, ...]
+) -> _NumericResolution:
+    """Apply one source-defined numeric rule-key formula over ordered terms.
+
+    The selected historical baseline defines key-specific categories rather
+    than one generic sequential add/set stream:
+
+    * distance: ``视为 X`` override ignores additive deltas; otherwise the
+      additive sum floors at one for distinct players;
+    * attack range: ``无限`` overrides; otherwise additive deltas floor at one;
+    * hand limit: ``为 X`` changes the base, ``视为 X`` overrides the final
+      value, additive deltas apply only when no final override is present;
+    * rated draw count: a ``改为 0`` override beats all additive deltas.
+
+    Static skill/equipment and temporary rule-effect contributions are already
+    merged and canonically ordered by the caller. An active prohibition is
+    reported separately so callers cannot encode it as a numeric zero.
+    """
+
+    forbidden = tuple(term.reason for term in terms if term.op == "prohibit")
+    if forbidden:
+        return _NumericResolution(0, forbidden)
+    ops = {term.op for term in terms}
+    allowed = _NUMERIC_KEY_OPS.get(key)
+    if allowed is None:
+        msg = f"unknown numeric rule key {key!r}"
+        raise RuleViolation(msg)
+    unsupported = sorted(ops - allowed)
+    if unsupported:
+        msg = f"{key} does not support modifier operation(s) {', '.join(unsupported)}"
+        raise RuleViolation(msg)
+    adds = sum(term.value for term in terms if term.op == "add")
+
+    if key == DISTANCE_KEY:
+        override = _last_override(terms, "set")
+        if override is not None:
+            return _NumericResolution(max(0, override), overridden=True)
+        return _NumericResolution(max(1, base + adds))
+
+    if key == ATTACK_RANGE_KEY:
+        if "unlimited" in ops:
+            return _NumericResolution(UNLIMITED_ATTACK_RANGE, unlimited=True)
+        return _NumericResolution(max(1, base + adds))
+
+    if key == HAND_LIMIT_KEY:
+        final_override = _last_override(terms, "set")
+        if final_override is not None:
+            return _NumericResolution(max(0, final_override), overridden=True)
+        base_override = _last_override(terms, "set_base")
+        initial = base if base_override is None else base_override
+        return _NumericResolution(max(0, initial + adds))
+
+    if key == DRAW_COUNT_KEY:
+        if "set" in ops:
+            for term in terms:
+                if term.op == "set" and term.value != 0:
+                    msg = (
+                        "draw_count supports only the historical SET 0 override and additive deltas"
+                    )
+                    raise RuleViolation(msg)
+            return _NumericResolution(0, overridden=True)
+        return _NumericResolution(max(0, base + adds))
+
+    if key == STRIKE_LIMIT_KEY:
+        if "unlimited" in ops:
+            return _NumericResolution(0, unlimited=True)
+        override = _last_override(terms, "set")
+        if override is not None:
+            return _NumericResolution(max(0, override), overridden=True)
+        return _NumericResolution(max(0, base + adds))
+
+    if key == TRICK_DISTANCE_LIMIT_KEY:
+        override = _last_override(terms, "set")
+        if override is not None:
+            return _NumericResolution(max(0, override), overridden=True)
+        return _NumericResolution(max(0, base + adds))
+
+    if key in {SLASH_EVADE_COUNT_KEY, DUEL_SLASH_COUNT_KEY}:
+        override = _last_override(terms, "set")
+        if override is not None:
+            return _NumericResolution(max(1, override), overridden=True)
+        return _NumericResolution(max(1, base + adds))
+
+    msg = f"numeric rule key {key!r} has no production formula"
+    raise RuleViolation(msg)
+
+
+@dataclass(frozen=True, slots=True)
+class StandardMilitaryQueryProvider:
+    """Final production distance/range/limit/count query profile.
+
+    The provider composes static skill grants, equipment-derived bases and
+    active temporary rule effects through the same canonical numeric-key
+    formulas. ``subject`` scopes numeric rules to one player; typed response,
+    target and recovery queries aggregate living contributors with public
+    context instead.
     """
 
     runtime: GameRuntime | None = None
 
     def _rule_source(self) -> object | None:
         return None if self.runtime is None else self.runtime.triggers
+
+    def _numeric_terms(
+        self, key: str, base: int, state: GameState, player: PlayerId
+    ) -> tuple[_NumericTerm, ...]:
+        terms: list[_NumericTerm] = []
+        rule_source = self._rule_source()
+        collector = getattr(rule_source, "modifier_contributions", None)
+        if callable(collector):
+            for item in collector(key, state, subject=player):
+                member = state.players.get(item.player)
+                seat = item.seat if item.seat else (0 if member is None else member.seat)
+                terms.append(
+                    _NumericTerm(
+                        (item.layer, item.priority, seat, item.instance, str(item.skill)),
+                        _op_string(item.op),
+                        int(item.value),
+                        str(item.skill),
+                        item.reason,
+                    )
+                )
+        else:
+            query_modifier = getattr(rule_source, "query_modifier", None)
+            if callable(query_modifier):
+                result = query_modifier(key, base, state, subject=player)
+                for item in result.contributions:
+                    member = state.players.get(item.player)
+                    seat = getattr(item, "seat", 0) or (0 if member is None else member.seat)
+                    terms.append(
+                        _NumericTerm(
+                            (item.layer, item.priority, seat, item.instance, str(item.skill)),
+                            _op_string(item.op),
+                            int(item.value),
+                            str(item.skill),
+                            getattr(item, "reason", ""),
+                        )
+                    )
+        if self.runtime is not None:
+            ledger = rule_effect_ledger(self.runtime)
+            for contribution in ledger.numeric_modifier_contributions(
+                key, state=state, subject=player
+            ):
+                terms.append(
+                    _NumericTerm(
+                        contribution.order_key,
+                        _op_string(contribution.op),
+                        int(contribution.value),
+                        contribution.source,
+                        contribution.reason,
+                    )
+                )
+        terms.sort(key=lambda term: term.order_key)
+        return tuple(terms)
+
+    def _resolve(
+        self, key: str, base: int, state: GameState, player: PlayerId
+    ) -> _NumericResolution:
+        return _resolve_numeric_rule(
+            key,
+            base,
+            self._numeric_terms(key, base, state, player),
+        )
 
     def response_contributions(
         self, state: GameState, query: ResponseQuery
@@ -278,34 +471,27 @@ class StandardMilitaryQueryProvider:
 
     def distance(self, state: GameState, source: PlayerId, target: PlayerId) -> int:
         try:
-            base = candidate_distance(state, source, target).distance
+            breakdown = candidate_distance(state, source, target)
         except EquipmentGeometryError as error:
             raise RuleViolation(str(error)) from error
         if source == target:
-            return base
-        query_modifier = getattr(self._rule_source(), "query_modifier", None)
-        if not callable(query_modifier):
-            return base
-        result = query_modifier(DISTANCE_KEY, base, state, subject=source)
-        if result.forbidden:
+            return 0
+        base = breakdown.raw_distance
+        resolution = self._resolve(DISTANCE_KEY, base, state, source)
+        if resolution.forbidden:
             msg = f"distance from {source!r} to {target!r} is prohibited by an active modifier"
             raise RuleViolation(msg)
-        return max(1, int(result.value))
+        return int(resolution.value)
 
     def attack_range(self, state: GameState, player: PlayerId) -> int:
         try:
-            return candidate_attack_range(state, player).attack_range
+            base = candidate_attack_range(state, player).attack_range
         except EquipmentGeometryError as error:
             raise RuleViolation(str(error)) from error
-
-    def _modifier(self, key: str, base: int, state: GameState, player: PlayerId) -> int:
-        query_modifier = getattr(self._rule_source(), "query_modifier", None)
-        if not callable(query_modifier):
-            return base
-        result = query_modifier(key, base, state, subject=player)
-        if result.forbidden:
+        resolution = self._resolve(ATTACK_RANGE_KEY, base, state, player)
+        if resolution.forbidden:
             return 0
-        return max(0, int(result.value))
+        return max(1, int(resolution.value))
 
     def use_limit(self, state: GameState, player: PlayerId, name: str) -> int | None:
         if name == "酒":
@@ -316,109 +502,45 @@ class StandardMilitaryQueryProvider:
             weapon = equipped_production_weapon(state, player)
         except EquipmentGeometryError as error:
             raise RuleViolation(str(error)) from error
-        limit = 1
-        query_modifier = getattr(self._rule_source(), "query_modifier", None)
-        if callable(query_modifier):
-            result = query_modifier(STRIKE_LIMIT_KEY, limit, state, subject=player)
-            if result.forbidden:
-                return 0
-            limit = max(0, int(result.value))
-        if weapon is not None and weapon.ignores_slash_limit:
+        resolution = self._resolve(STRIKE_LIMIT_KEY, 1, state, player)
+        if resolution.forbidden:
+            return 0
+        if resolution.unlimited or (weapon is not None and weapon.ignores_slash_limit):
             return None
-        return limit
+        return max(0, int(resolution.value))
 
     def trick_distance_limit(self, state: GameState, player: PlayerId, name: str) -> int | None:
         """Compose owner-scoped trick-distance corrections over base distance one."""
 
         if name not in _DISTANCE_LIMITED_TRICKS:
             return None
-        value = 1
-        forbidden = False
-        query_modifier = getattr(self._rule_source(), "query_modifier", None)
-        if callable(query_modifier):
-            result = query_modifier(TRICK_DISTANCE_LIMIT_KEY, value, state, subject=player)
-            if result.forbidden:
-                msg = f"trick-distance restriction for {name!r} is prohibited by an active modifier"
-                raise RuleViolation(msg)
-            for contribution in result.contributions:
-                if contribution.op is ModifierOp.ADD:
-                    value += contribution.value
-                elif contribution.op is ModifierOp.SET:
-                    value = contribution.value
-                elif contribution.op is ModifierOp.PROHIBIT:
-                    forbidden = True
-        if self.runtime is not None:
-            for modifier in rule_effect_ledger(self.runtime).numeric_modifiers(
-                TRICK_DISTANCE_LIMIT_KEY,
-                subject=player,
-            ):
-                if modifier.op == ModifierOp.ADD.value:
-                    value += modifier.value
-                elif modifier.op == ModifierOp.SET.value:
-                    value = modifier.value
-                elif modifier.op == ModifierOp.PROHIBIT.value:
-                    forbidden = True
-        if forbidden:
+        resolution = self._resolve(TRICK_DISTANCE_LIMIT_KEY, 1, state, player)
+        if resolution.forbidden:
             msg = f"trick-distance restriction for {name!r} is prohibited by an active modifier"
             raise RuleViolation(msg)
+        value = int(resolution.value)
         return None if value <= 0 else value
 
     def draw_count(self, state: GameState, player: PlayerId) -> int:
-        """Resolve the historical rated draw count, including its 0-override.
-
-        ``sn=110`` defines two distinct effect categories: one that changes the
-        rated count to 0, and additive ``+X/-X`` deltas. Any active change-to-0
-        makes the final count 0 regardless of additions or layer priority;
-        otherwise the count is ``max(2 + sum(deltas), 0)``. Prohibitions remain
-        fail-closed, and non-zero ``SET`` is rejected instead of inventing a
-        historical effect category.
-        """
-
-        query_modifier = getattr(self._rule_source(), "query_modifier", None)
-        if not callable(query_modifier):
-            return 2
-        result = query_modifier(DRAW_COUNT_KEY, 2, state, subject=player)
-        if result.forbidden:
+        resolution = self._resolve(DRAW_COUNT_KEY, 2, state, player)
+        if resolution.forbidden:
             return 0
-        set_to_zero = False
-        forbidden = False
-        total = 2
-
-        def accumulate(op: str, value: int) -> None:
-            nonlocal forbidden, set_to_zero, total
-            if op == ModifierOp.ADD:
-                total += value
-            elif op == ModifierOp.SET:
-                if value != 0:
-                    msg = (
-                        "draw_count supports only the historical SET 0 override and additive deltas"
-                    )
-                    raise RuleViolation(msg)
-                set_to_zero = True
-            elif op == ModifierOp.PROHIBIT:
-                forbidden = True
-            else:
-                msg = f"unsupported draw_count modifier operation {op!r}"
-                raise RuleViolation(msg)
-
-        for contribution in result.contributions:
-            accumulate(contribution.op, contribution.value)
-        if self.runtime is not None:
-            for modifier in rule_effect_ledger(self.runtime).numeric_modifiers(
-                DRAW_COUNT_KEY,
-                subject=player,
-            ):
-                accumulate(modifier.op, modifier.value)
-        return 0 if set_to_zero or forbidden else max(0, total)
+        return int(resolution.value)
 
     def hand_limit(self, state: GameState, player: PlayerId) -> int:
-        return self._modifier(HAND_LIMIT_KEY, max(0, state.players[player].health), state, player)
+        base = max(0, state.players[player].health)
+        resolution = self._resolve(HAND_LIMIT_KEY, base, state, player)
+        if resolution.forbidden:
+            return 0
+        return int(resolution.value)
 
     def slash_evade_count(self, state: GameState, source: PlayerId) -> int:
-        return self._modifier(SLASH_EVADE_COUNT_KEY, 1, state, source)
+        resolution = self._resolve(SLASH_EVADE_COUNT_KEY, 1, state, source)
+        return 1 if resolution.forbidden else int(resolution.value)
 
     def duel_slash_count(self, state: GameState, opponent: PlayerId) -> int:
-        return self._modifier(DUEL_SLASH_COUNT_KEY, 1, state, opponent)
+        resolution = self._resolve(DUEL_SLASH_COUNT_KEY, 1, state, opponent)
+        return 1 if resolution.forbidden else int(resolution.value)
 
 
 STANDARD_MILITARY_QUERY_PROVIDER = StandardMilitaryQueryProvider()
@@ -1591,6 +1713,7 @@ class ClosedPlayRules:
 
 
 __all__ = [
+    "ATTACK_RANGE_KEY",
     "BAGUA_REASON",
     "CHAIN_KEY",
     "CHAIN_NAMESPACE",

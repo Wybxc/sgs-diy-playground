@@ -156,8 +156,21 @@ class TriggerSpec:
 
 
 class ModifierOp(StrEnum):
+    """How one numeric rule correction combines with the rule-key value.
+
+    ``SET_BASE`` changes the key's initial value category (for example
+    ``手牌上限为 X`` changes the base hand-limit value), while ``SET`` changes
+    the final value category (``手牌上限视为 X`` / ``距离视为 X``).
+    ``UNLIMITED`` supplies an explicit infinite range/limit category rather
+    than a magic finite number, and ``PROHIBIT`` states a denial rule.
+    Each rule key accepts only the operation categories defined for it; the
+    shared production query resolver rejects unsupported combinations.
+    """
+
     ADD = "add"
     SET = "set"
+    SET_BASE = "set_base"
+    UNLIMITED = "unlimited"
     PROHIBIT = "prohibit"
 
 

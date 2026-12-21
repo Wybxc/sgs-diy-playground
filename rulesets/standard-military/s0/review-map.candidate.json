@@ -5032,6 +5032,127 @@
           "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
         }
       }
+    },
+    {
+      "id": "review.official-modifier-keys",
+      "obligation": "modifier:official-keys-and-scope",
+      "constraint": "The selected historical definitions distinguish additive deltas from final-value overrides and base overrides. Directed distance has self-distance zero and floors an additive living-seat path only after mounts and skill deltas are summed; a distance viewed-as-X override ignores those additive changes. Attack range starts at one or the printed weapon value, adds deltas with floor one, and treats an explicit unlimited category as +infinity without modifying self-range exclusion. Hand limit has three independent categories: base becomes X, final becomes X, and additive +/-X with floor zero. Rated draw count starts at two, additive deltas floor at zero, and a change-to-zero override beats every addition. Slash use-limit and multi-response requirements compose owner-scoped static grants with subject-scoped temporary rule effects; denial is a typed prohibition, never a count of zero. Queries are read-only and subject-scoped.",
+      "source_locator": "bahamut-2018.3-16 sn=110 #距離／#攻擊範圍／#手牌上限／#額定摸牌數；sn=112 一.1 否定優先；sn=121【殺】；sn=123 裝備/坐騎",
+      "implementation": [
+        "sgs.rules.domain.rulequery:RuleQuery",
+        "sgs.rules.domain.rulequery:UNLIMITED_ATTACK_RANGE",
+        "sgs.rules.standard_military.play:StandardMilitaryQueryProvider",
+        "sgs.rules.standard_military.play:_resolve_numeric_rule",
+        "sgs.rules.sdk.registry:RuleBook.modifier_contributions",
+        "sgs.rules.domain.ruleeffects:NumericModifierContribution",
+        "sgs.rules.domain.ruleeffects:RuleEffectLedger.numeric_modifier_contributions",
+        "sgs.rules.sdk.types:ModifierOp"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_official_modifier_keys_evidence.py::test_production_official_modifier_key_formulas_match_source_oracle",
+        "tests/test_s0_official_modifier_keys_evidence.py::test_counterfactual_official_modifier_mutations_are_rejected_by_same_oracle",
+        "tests/test_s0_official_modifier_keys_evidence.py::test_unsupported_operator_bad_override_and_temporary_lifetime_fail_closed"
+      ],
+      "status": "pass_narrow",
+      "note": "Independent test-local formulas derive every expected distance, attack-range, hand-limit, draw-count, Slash-limit and trick-distance value from the literal sn=110 definitions and basic/equipment clauses without calling the production resolver. Real RuleContext queries, static skill grants, mounts and temporary RuleEffects exercise all formulas, subject isolation, read-only evaluation and effect expiry/revocation. The oracle rejects counterfactual mutations of override-vs-add precedence, floor-before-summing, base-vs-final hand-limit categories, zero-draw precedence, denial precedence, no-limit trick override, cross-subject leakage and query mutation. Positive-versus-positive conflict/tie semantics remain the separate modifier:composition-and-conflict obligation; this review adjudicates the official key formulas and their scopes.",
+      "remaining": [
+        "The complete positive-versus-positive conflict hierarchy and source-category priority are tracked by modifier:composition-and-conflict and are not claimed frozen here.",
+        "Only the selected standard/標 pool's implemented keys are represented; no unprinted future key is invented.",
+        "All manifests stay candidate-not-locked and the formal admission gate remains blocked at 0/130."
+      ],
+      "independent_expectations": [
+        {
+          "id": "OK1",
+          "statement": "Directed distance uses the living-ring base plus offensive/defensive mount deltas and owner-scoped skill deltas, sums all additive terms before the floor at one, returns zero to oneself, and lets a viewed-as-X override ignore additive contributions."
+        },
+        {
+          "id": "OK2",
+          "statement": "Attack range uses base one without a weapon or the printed weapon range otherwise, adds owner-scoped deltas with floor one, supports an explicit unlimited category that contains every other living character, and never includes oneself."
+        },
+        {
+          "id": "OK3",
+          "statement": "Hand limit composes the historical three categories: a base override replaces current health as Ao, additive deltas produce Delta A with floor zero, and a final viewed-as-X override replaces the final value regardless of base or additions."
+        },
+        {
+          "id": "OK4",
+          "statement": "Rated draw count starts at two, additive deltas sum with floor zero, and any change-to-zero override produces zero regardless of higher-layer additions."
+        },
+        {
+          "id": "OK5",
+          "statement": "Slash use limit composes additive, explicit unlimited and typed prohibition corrections; prohibition remains authoritative over affirmative values."
+        },
+        {
+          "id": "OK6",
+          "statement": "A trick-distance no-limit override (SET 0) produces no distance restriction even when an additive trick-distance correction also exists."
+        },
+        {
+          "id": "OK7",
+          "statement": "Temporary numeric RuleEffects are subject-scoped: changing one character's hand limit or draw count does not alter another character's query, and revocation/expiry restores the base result."
+        },
+        {
+          "id": "OK8",
+          "statement": "Evaluating the production queries and inspecting their composition does not mutate GameState or append trace records; unsupported operations fail closed without side effects."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "OKM1",
+          "mutation": "let a viewed-as-X distance override be incremented by an additive, floor a mount delta before adding a skill delta, or reject/give nonzero self-distance",
+          "violates": ["OK1"]
+        },
+        {
+          "id": "OKM2",
+          "mutation": "ignore owner range modifiers, floor before summing, omit the unlimited category, or include oneself in attack range",
+          "violates": ["OK2"]
+        },
+        {
+          "id": "OKM3",
+          "mutation": "treat a base hand-limit override as a final override, let an additive defeat a final override, or omit the zero floor",
+          "violates": ["OK3"]
+        },
+        {
+          "id": "OKM4",
+          "mutation": "apply a high-layer draw addition after a change-to-zero override or ignore the zero floor",
+          "violates": ["OK4"]
+        },
+        {
+          "id": "OKM5",
+          "mutation": "return a finite limit for an unlimited correction or let an affirmative limit bypass an active prohibition",
+          "violates": ["OK5"]
+        },
+        {
+          "id": "OKM6",
+          "mutation": "let a trick-distance additive defeat SET 0 no-limit override",
+          "violates": ["OK6"]
+        },
+        {
+          "id": "OKM7",
+          "mutation": "leak a temporary modifier across subjects or fail to restore queries after revocation/expiry",
+          "violates": ["OK7"]
+        },
+        {
+          "id": "OKM8",
+          "mutation": "mutate state or trace while querying or accept a nonzero draw-count SET/ununsupported attack-range SET",
+          "violates": ["OK8"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_official_modifier_keys_evidence.py",
+        "oracle": "test-local formulas for distance, attack range, hand limit, rated draw count, use limit and trick distance derived from sn=110/sn=112/sn=121/sn=123; real production queries and temporary RuleEffects; counterfactual mutation rejection and read-only checks",
+        "counterfactual_witnesses": [
+          "override_vs_add_or_floor_order",
+          "unlimited_or_self_range",
+          "hand_limit_category_confusion",
+          "draw_zero_or_denial_bypass",
+          "trick_no_limit_additive",
+          "cross_subject_or_read_only_leak"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     }
   ],
   "open_issues": [

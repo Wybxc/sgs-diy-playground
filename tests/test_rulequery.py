@@ -48,9 +48,8 @@ def test_rule_query_distance_uses_living_circle_and_rejects_invalid_pairs() -> N
     state.players[P2].alive = False
     assert query.distance(P1, P3) == 1
     assert query.distance(P3, P4) == 1
+    assert query.distance(P1, P1) == 0
 
-    with pytest.raises(RuleViolation, match="distance from a player to themself"):
-        query.distance(P1, P1)
     with pytest.raises(RuleViolation, match="distance needs two living players"):
         query.distance(P1, P2)
     with pytest.raises(RuleViolation, match="distance needs two living players"):
@@ -67,6 +66,7 @@ def test_rule_query_base_attack_range_and_in_range() -> None:
     assert query.in_attack_range(P1, P2) is True
     assert query.in_attack_range(P1, P4) is True
     assert query.in_attack_range(P1, P3) is False
+    assert query.in_attack_range(P1, P1) is False
 
     state.players[P2].alive = False
     assert query.in_attack_range(P1, P3) is True

@@ -15,7 +15,6 @@ from .content import ContentBundle
 from .types import (
     ActiveRequest,
     ModifierOp,
-    ModifierSpec,
     SkillDef,
     VirtualCard,
 )
@@ -34,6 +33,12 @@ class ModifierContribution:
     priority: int
     op: ModifierOp
     value: int
+    seat: int = 0
+    reason: str = ""
+
+    @property
+    def order_key(self) -> tuple[int, int, int, int, str]:
+        return (self.layer, self.priority, self.seat, self.instance, str(self.skill))
 
 
 @dataclass(frozen=True)
@@ -215,44 +220,53 @@ class RuleBook:
         subject's result.
         """
 
-        active: list[
-            tuple[tuple[int, int, int, int, str], ModifierSpec, PlayerId, int, SkillId]
-        ] = []
+        value = base
+        forbidden: list[str] = []
+        contributions: list[ModifierContribution] = []
+        for contribution in self.modifier_contributions(key, state, subject=subject):
+            if contribution.op is ModifierOp.ADD:
+                if not isinstance(value, int):
+                    msg = f"add modifier {contribution.skill} needs an integer value"
+                    raise RuleDefinitionError(msg)
+                value += contribution.value
+            elif contribution.op in {
+                ModifierOp.SET,
+                ModifierOp.SET_BASE,
+                ModifierOp.UNLIMITED,
+            }:
+                value = contribution.value
+            else:
+                forbidden.append(contribution.reason or str(contribution.skill))
+            contributions.append(contribution)
+        return ModifierResult(value, tuple(forbidden), tuple(contributions))
+
+    def modifier_contributions(
+        self, key: str, state: GameState, *, subject: PlayerId
+    ) -> tuple[ModifierContribution, ...]:
+        """Return every matching static modifier with canonical provenance."""
+
         player = state.players[subject]
+        found: list[ModifierContribution] = []
         for grant in player.skills:
             definition = self.definition(grant.skill)
             for spec in definition.modifiers:
                 if spec.key != key:
                     continue
-                order = (spec.layer, spec.priority, player.seat, grant.instance, str(grant.skill))
-                active.append((order, spec, player.id, grant.instance, grant.skill))
-        active.sort(key=lambda item: item[0])
-
-        value = base
-        forbidden: list[str] = []
-        contributions: list[ModifierContribution] = []
-        for _, spec, player_id, instance, skill in active:
-            if spec.op is ModifierOp.ADD:
-                if not isinstance(value, int):
-                    msg = f"add modifier {skill} needs an integer value"
-                    raise RuleDefinitionError(msg)
-                value += spec.value
-            elif spec.op is ModifierOp.SET:
-                value = spec.value
-            else:
-                forbidden.append(spec.reason or str(skill))
-            contributions.append(
-                ModifierContribution(
-                    skill,
-                    player_id,
-                    instance,
-                    spec.layer,
-                    spec.priority,
-                    spec.op,
-                    spec.value,
+                found.append(
+                    ModifierContribution(
+                        grant.skill,
+                        player.id,
+                        grant.instance,
+                        spec.layer,
+                        spec.priority,
+                        spec.op,
+                        spec.value,
+                        player.seat,
+                        spec.reason,
+                    )
                 )
-            )
-        return ModifierResult(value, tuple(forbidden), tuple(contributions))
+        found.sort(key=lambda item: item.order_key)
+        return tuple(found)
 
     # -- virtual cards and active offers ---------------------------------
 

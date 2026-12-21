@@ -263,7 +263,7 @@ class NumericRuleModifier:
             if isinstance(value, bool) or not isinstance(value, int):
                 msg = f"numeric rule modifier {label} must be an integer"
                 raise ValueError(msg)
-        if self.op not in {"add", "set", "prohibit"}:
+        if self.op not in {"add", "set", "set_base", "unlimited", "prohibit"}:
             msg = f"unknown numeric rule modifier operation {self.op!r}"
             raise ValueError(msg)
         if isinstance(self.value, bool) or not isinstance(self.value, int):
@@ -272,6 +272,24 @@ class NumericRuleModifier:
         if not isinstance(self.reason, str):
             msg = "numeric rule modifier reason must be a string"
             raise ValueError(msg)
+
+
+@dataclass(frozen=True, slots=True)
+class NumericModifierContribution:
+    """One source-attributed numeric contribution from an active rule effect."""
+
+    source: str
+    op: str
+    value: int
+    layer: int
+    priority: int
+    seat: int
+    instance: int = 0
+    reason: str = ""
+
+    @property
+    def order_key(self) -> tuple[int, int, int, int, str]:
+        return (self.layer, self.priority, self.seat, self.instance, self.source)
 
 
 type RuleModifier = (
@@ -500,6 +518,35 @@ class RuleEffectLedger:
             and effect.modifier.key == key
         )
 
+    def numeric_modifier_contributions(
+        self, key: str, *, state: GameState, subject: PlayerId
+    ) -> tuple[NumericModifierContribution, ...]:
+        """Return active temporary numeric corrections with stable source identities."""
+
+        nominal_seat = state.players[subject].seat if subject in state.players else 0
+        contributions: list[NumericModifierContribution] = []
+        for effect in self._active.values():
+            modifier = effect.modifier
+            if (
+                effect.subject != subject
+                or not isinstance(modifier, NumericRuleModifier)
+                or modifier.key != key
+            ):
+                continue
+            contributions.append(
+                NumericModifierContribution(
+                    source=f"rule_effect:{int(effect.id)}:{effect.source}",
+                    op=modifier.op,
+                    value=modifier.value,
+                    layer=modifier.layer,
+                    priority=modifier.priority,
+                    seat=nominal_seat,
+                    instance=0,
+                    reason=modifier.reason or str(effect.source),
+                )
+            )
+        return tuple(contributions)
+
     def response_contributions(
         self, state: GameState, query: ResponseQuery
     ) -> tuple[ResponseContribution, ...]:
@@ -618,6 +665,7 @@ __all__ = [
     "DamageQuery",
     "DamageRuleModifier",
     "DisableCapabilities",
+    "NumericModifierContribution",
     "NumericRuleModifier",
     "ResponseRuleModifier",
     "RuleEffect",

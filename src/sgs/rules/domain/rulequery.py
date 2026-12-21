@@ -42,6 +42,10 @@ from .targetquery import (
 
 BASE_ATTACK_RANGE = 1
 BASE_DRAW_COUNT = 2
+# Finite encoding of the historical ``攻击范围无限`` category for the integer
+# query API; ``in_attack_range`` treats every other living character as in
+# range whenever this value is returned.
+UNLIMITED_ATTACK_RANGE = 1_000_000_000
 BASE_USE_LIMITS: Mapping[str, int] = MappingProxyType({"杀": 1, "酒": 1})
 TRICK_DISTANCE_LIMIT_KEY = "trick_distance_limit"
 
@@ -131,7 +135,12 @@ class RuleQuery:
         return living
 
     def distance(self, source: PlayerId, target: PlayerId) -> int:
-        """Return unmodified living-seat circular distance for distinct living players."""
+        """Return final directed distance between two living players.
+
+        Historical ``sn=110`` defines a character's distance to itself as zero;
+        distinct-player base geometry is the living-seat circle and floors at
+        one after additive corrections.
+        """
 
         for player in (source, target):
             member = self._state.players.get(player)
@@ -139,8 +148,7 @@ class RuleQuery:
                 msg = f"distance needs two living players, got {player!r}"
                 raise RuleViolation(msg)
         if source == target:
-            msg = "distance from a player to themself is undefined"
-            raise RuleViolation(msg)
+            return 0
         if self._provider is not None:
             return self._provider.distance(self._state, source, target)
         circle = self.living_order()
@@ -270,8 +278,10 @@ class RuleQuery:
         return max(1, count)
 
     def in_attack_range(self, source: PlayerId, target: PlayerId) -> bool:
-        """Return whether ``target`` is within the base attack range of ``source``."""
+        """Return whether ``target`` is within the final attack range of ``source``."""
 
+        if source == target:
+            return False
         return self.distance(source, target) <= self.attack_range(source)
 
     def can_respond(self, query: ResponseQuery) -> ResponseQueryResult:
@@ -323,6 +333,7 @@ __all__ = [
     "BASE_DRAW_COUNT",
     "BASE_USE_LIMITS",
     "TRICK_DISTANCE_LIMIT_KEY",
+    "UNLIMITED_ATTACK_RANGE",
     "RuleQuery",
     "RuleQueryProvider",
 ]
