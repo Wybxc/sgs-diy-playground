@@ -2072,6 +2072,45 @@
         "With a black 杀 judgment card, a same-name red 杀 in Sima Yi's hand can be replaced to turn 八卦阵 into a successful virtual Evade; a different-name hand card or a same-name equipment card is not eligible under the selected standard/標 鬼才 wording."
       ]
     },
+    "interp.xuchu-luoyi": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 魏勢力武將【許褚】——虎癡 體力上限 4（標）裸衣",
+          "claim": "In the selected standard/標 entry, 裸衣 is the sole optional skill of Wei, male, maximum-health-4 Xu Chu: during the draw phase the owner may make the rated draw count -1; if so, during this turn when damage caused by the owner's execution of a Slash or Duel effect is about to begin settling, the owner makes its damage value +1."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=110「額定摸牌數」；sn=118 H/J 傷害流程與來源；sn=121【殺】三實體面；sn=112 失去技能後的效果類別",
+          "claim": "The rated draw count starts at 2, additive corrections compose before the draw, and a zero override still wins; damage-causing execution is identified by the acting card effect and its user rather than by unrelated damage from another source or another non-Slash/non-Duel effect; printed 普/火/雷 Slash faces share the logical name Slash and remain eligible; an already-created temporary effect has its own lifetime independent of the granting skill."
+        }
+      ],
+      "exceptions": [
+        "Only the selected standard/標 许褚 entry is covered (Wei, male, maximum health 4, sole skill 裸衣, no locked tag). The 界限突破/3V3 'skip draw phase and reveal three cards' version, 1V1 and 國-標 variants are excluded.",
+        "The damage +1 applies only to the listed printed/randomized damage carried by the owner's Slash or Duel effect this turn; it does not apply to an opponent's Slash or Duel, to another card effect such as 南蛮入侵, or to source-less/effectless damage. The selected wording has no once-per-turn cap on this boost.",
+        "The draw-count correction lasts for that draw phase and the damage correction lasts until turn end as independent RuleEffects; other draw-count overrides, damage replacement/prevention stages and source-loss classifications outside these lifetimes remain separately governed."
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 標準/標許褚裸衣；sn=110 額定摸牌數；sn=118 H/J；sn=121 三面殺；sn=112 失去技能後效果",
+          "result": "corroborates",
+          "detail": "The labeled general entry supplies the optional activation and this-turn Slash/Duel clause; the shared draw formula fixes the -1 result, the shared damage process fixes the source/effect scope and pre-settlement timing, the three Slash faces remain the same printed Slash card, and the independent-effect classification supports the declared temporary lifetime."
+        }
+      ],
+      "conformance_checks": [
+        "Real production scenarios cover optional accept/decline at the owner's draw phase, rated count 2→1 and actual one-card draw versus 2, phase-end restoration, all three printed Slash faces, Duel caused damage, an unrelated 南蛮入侵 damage source controlled by the owner, an opponent's Slash, turn-end revocation, and skill-grant loss after activation while the independent temporary effect remains active. Counterfactual mutations reject wrong decision scope/labels, invocation lifecycle, effect actions, draw counts, damage and target health."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "Accepting 裸衣 changes this draw phase's rated count from 2 to 1 and draws exactly one card; declining leaves two. The modifier expires at the draw phase boundary and can be offered again in a later draw phase.",
+        "With 裸衣 active, the owner's normal/fire/thunder Slash and Duel damage each become 2 while the owner's 南蛮入侵 damage and an opponent's Slash damage remain 1; after turn end the owner's Slash returns to 1.",
+        "Removing the skill grant after activation does not invent a new revocation of the already applied this-turn effect; it expires at its declared turn-end milestone."
+      ]
+    },
     "interp.wine-two-methods": {
       "status": "confirmed",
       "basis": [
@@ -5887,6 +5926,82 @@
       },
       "full_duty_tests": [],
       "oracle": null
+    },
+    "general:std-general-05": {
+      "interpretation_refs": ["interp.reference-metadata"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【許褚】——虎癡 體力上限 4（標）",
+        "conditions": [
+          "The selected standard/標 Xu Chu general is named 许褚, belongs to the Wei faction (魏), is male, has maximum health 4, and declares only the skill 裸衣.",
+          "The compiled general identity is standard.xu_chu, its sole skill identity is standard.luoyi, 裸衣 is not tagged locked, and differently labeled 界限突破/3V3/1V1/國-標 versions are not merged into the definition."
+        ],
+        "exceptions": [],
+        "notes": [
+          "The sn=124 界限突破/3V3 forms use a different reveal-three-cards 裸衣 and other printed entries are separate variants; they are excluded from this standard/標 general obligation."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.xu_chu:XuChu",
+          "generals.xu_chu:XuChu.compile",
+          "generals.xu_chu:LUOYI"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_xuchu_evidence.py::test_xuchu_definition_matches_selected_standard_baseline",
+        "tests/test_general_classes.py::test_builtin_generals_are_one_class_each_outside_the_simulator_package",
+        "tests/test_domain.py::test_general_classes_depend_only_on_domain_sdk_and_public_contracts"
+      ],
+      "oracle": "The test compiles the real XuChu reference class against the selected sn=124 standard/標 entry and checks name, Wei faction, male metadata, maximum health 4, sole identity standard.luoyi, initial grant and empty locked tag; the fixture package tests independently check real class loading and SDK/domain-only dependencies."
+    },
+    "skill:std-general-05:裸衣": {
+      "interpretation_refs": ["interp.xuchu-luoyi"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【許褚】——虎癡（標）裸衣；sn=110「額定摸牌數」；sn=118 H/J；sn=121【殺】三實體面；sn=112 失去技能後效果",
+        "conditions": [
+          "At 裸衣's phase.start draw-phase opportunity for its living owner, the skill offers one optional activation with explicit accept/decline labels; declining creates no numeric or damage modifier and leaves the rated draw count and actual draw at their ordinary values. Observing the offer reads no hidden hand/identity data or state mutation.",
+          "Accepting makes the owner's rated draw count -1 for that draw phase (ordinary 2 becomes 1 and exactly one card is drawn), records a committed invocation and applies independent RuleEffects: an owner-scoped draw-count additive -1 until that phase ends, and a damage-amount +1 correction until the turn-end milestone.",
+          "The damage correction applies only when the owner is the damage source and the damage comes from the effect of a Slash (printed 普/火/雷 faces share logical Slash) or Duel that turn; it raises the proposed damage by one before settlement while preserving the damage nature. It does not apply to an opponent's Slash/Duel, to another card effect such as 南蛮入侵, or to effectless damage; no once-per-turn cap on qualifying events is added by the selected text.",
+          "The two corrections have separate declared lifetimes: the draw modifier is revoked at the draw phase's semantic phase-end milestone while the damage correction remains until turn-end; the already-created temporary damage effect is independent of later skill-grant removal and expires at turn end without fabricating new rule events."
+        ],
+        "exceptions": [
+          "Only the standard/標 optional -1 draw and Slash/Duel this-turn +1 damage clauses are covered; 界限突破/3V3 skip-and-reveal variants and other printed versions are excluded.",
+          "The damage correction is applied at the production damage entry before DamageProposal settlement; the full ten-stage damage timing hierarchy, transfer/prevention ordering and same-timing priority remain separate shared obligations.",
+          "Zhuque Fan conversion of a normal Slash remains the temporal print-nature modifier already covered by its own obligation; 裸衣 adds one to the resulting damage without changing its nature."
+        ],
+        "notes": [
+          "This adds a typed shared DamageQuery/DamageRuleModifier contribution evaluated by RuleEffectLedger and composed at the production damage entry; no Xu Chu check is hard-coded into basic/trick damage callers. The Duel damage call now retains its causing CardEffect identity so typed source-effect conditions are observable."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.xu_chu:XuChu.luoyi",
+          "generals.xu_chu:LUOYI",
+          "sgs.rules.domain.ruleeffects:DamageQuery",
+          "sgs.rules.domain.ruleeffects:DamageRuleModifier",
+          "sgs.rules.domain.ruleeffects:RuleEffectLedger.damage_contributions",
+          "sgs.rules.standard_military.play:resolve_standard_military_damage",
+          "sgs.rules.standard_military.play:_adjust_damage_amount",
+          "sgs.rules.standard_military.tricks:resolve_duel_slashes",
+          "sgs.rules.standard_military.phases:TurnPhaseRules.resolve_draw_phase",
+          "sgs.rules.standard_military.basic:BasicCardRules.use_slash",
+          "sgs.rules.standard_military.tricks:TrickCardRules.use_duel",
+          "sgs.rules.standard_military.tricks:TrickCardRules.use_savage"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_xuchu_evidence.py::test_xuchu_luoyi_production_scenarios_match_source_oracle",
+        "tests/test_s0_reference_xuchu_evidence.py::test_xuchu_luoyi_oracle_rejects_counterfactual_mutations"
+      ],
+      "oracle": "A test-local LuoyiObservation oracle derives expectations from the selected standard/標 text and scenario inputs without calling production helpers: optional activation labels and committed/declined invocation lifecycle, draw count 2→1 versus 2 and actual cards drawn, effect apply/revoke order, this-turn owner Slash (普/火/雷)/Duel damage +1 versus declined, opponent Slash, same-owner 南蛮入侵, turn-end revocation and skill-grant revocation independence, final target health and state invariants. Counterfactual mutations of decision scope, labels, invocation, effect actions, draw count, actual draw, damage, health and invariants are rejected."
     },
     "general:std-general-18": {
       "interpretation_refs": ["interp.reference-metadata"],

@@ -21,6 +21,7 @@ from generals import (
     SunQuan,
     SunShangXiang,
     XiahouDun,
+    XuChu,
     ZhangFei,
     ZhangLiao,
     ZhaoYun,
@@ -69,6 +70,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
         SunShangXiang,
         GanNing,
         LuXun,
+        XuChu,
     )
     assert all(issubclass(general, General) for general in classes)
     assert [(general.name, general.id, general.max_health) for general in classes] == [
@@ -90,6 +92,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
         ("孙尚香", "standard.sun_shang_xiang", 3),
         ("甘宁", "standard.gan_ning", 4),
         ("陆逊", "standard.lu_xun", 3),
+        ("许褚", "standard.xu_chu", 4),
     ]
 
     bundle = fixture_bundle()
@@ -97,7 +100,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
     assert len(bundle.packages) == 1
     assert bundle.packages[0].digest == fixture_digest()
     assert bundle.version.endswith(f"#{fixture_digest()}")
-    assert bundle.packages[0].version == "generals-as-classes-v3"
+    assert bundle.packages[0].version == "generals-as-classes-v4"
 
     skill_ids = {skill.id for skill in bundle.skills}
     for general in classes:
@@ -137,6 +140,7 @@ def test_each_general_module_declares_exactly_one_top_level_general_class() -> N
         "sun_quan.py",
         "sun_shang_xiang.py",
         "xia_hou_dun.py",
+        "xu_chu.py",
         "zhang_fei.py",
         "zhang_liao.py",
         "zhao_yun.py",

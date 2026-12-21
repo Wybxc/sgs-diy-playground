@@ -104,6 +104,7 @@ from .patterns import (
     PHASE_END,
     PHASE_START,
     SLASH_TARGET_EFFECT_SETTLED,
+    TURN_END,
     EventPattern,
 )
 from .player import BoundPlayer, PlayerRef
@@ -122,6 +123,9 @@ from .responsequery import (
 from .reveal import reveal_hand_card
 from .ruleeffects import (
     CapabilityCategory,
+    DamageContribution,
+    DamageQuery,
+    DamageRuleModifier,
     DisableCapabilities,
     ResponseRuleModifier,
     RuleEffect,
@@ -190,6 +194,7 @@ __all__ = [
     "SLASH_TARGET_EFFECT_SETTLED",
     "SUIT_SYMBOLS",
     "TRICK_DISTANCE_LIMIT_KEY",
+    "TURN_END",
     "ActionOption",
     "AtLeast",
     "AtMost",
@@ -215,11 +220,14 @@ __all__ = [
     "CommitCard",
     "CommittedCard",
     "Damage",
+    "DamageContribution",
     "DamageEditor",
     "DamageNature",
     "DamageOutcome",
     "DamageProposal",
+    "DamageQuery",
     "DamageResolver",
+    "DamageRuleModifier",
     "DamageTiming",
     "DamageWindow",
     "DealDamage",

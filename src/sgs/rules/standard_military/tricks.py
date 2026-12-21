@@ -859,7 +859,12 @@ async def resolve_duel_slashes(
                 ):
                     return tuple(played), None
                 damage = await rules._deal_production_damage(
-                    other, responder, 1, nature=DamageNature.NORMAL, card=card
+                    other,
+                    responder,
+                    1,
+                    nature=DamageNature.NORMAL,
+                    card=card,
+                    source_effect=source_effect,
                 )
                 return tuple(played), damage
             rules._require_committed_materials_in_processing(response, label="Duel Slash")

@@ -37,6 +37,7 @@ from sgs.rules.domain import (
     CommittedCard,
     DamageNature,
     DamageOutcome,
+    DamageQuery,
     GeneratedCardUseExecution,
     RecoveryOutcome,
     ResponseContribution,
@@ -52,6 +53,7 @@ from sgs.rules.domain import (
     UseCardRequest,
     UseWaiver,
     describe,
+    public_actor,
     request_response,
     rule_effect_ledger,
 )
@@ -490,6 +492,15 @@ async def resolve_standard_military_damage(
     """
 
     state = ctx._engine.state
+    amount = _adjust_damage_amount(
+        ctx,
+        source,
+        target,
+        amount,
+        nature=nature,
+        source_skill=source_skill,
+        source_effect=source_effect,
+    )
     chain_triggered = False
     mode_state = optional_standard_military_state(ctx._engine)
     collector = None if mode_state is None else mode_state.qilin_damage_collector
@@ -556,6 +567,51 @@ async def resolve_standard_military_damage(
             )
         )
     return replace(primary, follow_up=tuple(follow_ups))
+
+
+def _adjust_damage_amount(
+    ctx: RuleContext,
+    source: PlayerId | None,
+    target: PlayerId,
+    amount: int,
+    *,
+    nature: DamageNature,
+    source_skill: SkillId | None,
+    source_effect: CardEffectId | None,
+) -> int:
+    """Apply active source-attributed final-damage corrections before settlement."""
+
+    state = ctx._engine.state
+    target_actor = public_actor(state, target)
+    if target_actor is None:
+        return amount
+    source_actor = None if source is None else public_actor(state, source)
+    card_name: str | None = None
+    source_use: CardUseId | None = None
+    if source_effect is not None:
+        try:
+            effect = ctx.card_uses.effect(source_effect)
+            use = ctx.card_uses.use(effect.use)
+        except (RuleViolation, ValueError):
+            pass
+        else:
+            card_name = use.logical.name
+            source_use = use.id
+    query = DamageQuery(
+        source=source_actor,
+        target=target_actor,
+        amount=amount,
+        nature=nature.value,
+        card_name=card_name,
+        source_skill=source_skill,
+        source_effect=source_effect,
+        source_use=source_use,
+    )
+    contributions = ctx.rule_effects.damage_contributions(state, query)
+    if not contributions:
+        return amount
+    adjusted = amount + sum(contribution.delta for contribution in contributions)
+    return max(0, adjusted)
 
 
 async def _finalize_incoming_damage(ctx: RuleContext, proposal: DamageProposal) -> int:

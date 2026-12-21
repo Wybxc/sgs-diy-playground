@@ -32,9 +32,15 @@ from sgs.contracts.ids import (
     CardUseId,
     PlayerId,
     RuleEffectId,
+    SkillId,
 )
 
-from .responsequery import ResponseContribution, ResponseQuery, ResponseRuleOp
+from .responsequery import (
+    PublicActorState,
+    ResponseContribution,
+    ResponseQuery,
+    ResponseRuleOp,
+)
 from .targetquery import TargetContribution, TargetQuery, TargetRuleOp
 
 if TYPE_CHECKING:
@@ -130,6 +136,108 @@ class TargetRuleModifier:
 
 
 @dataclass(frozen=True, slots=True)
+class DamageQuery:
+    """Read-only public context for one damage-amount correction.
+
+    ``card_name`` is the logical card name whose effect is causing the damage
+    when known (for example 【杀】/【火杀】/【雷杀】/【决斗】), not the
+    physical material name. A modifier evaluates this immutable snapshot and
+    never receives the mutable ``DamageEditor``.
+    """
+
+    source: PublicActorState | None
+    target: PublicActorState
+    amount: int
+    nature: str
+    card_name: str | None = None
+    source_skill: SkillId | None = None
+    source_effect: CardEffectId | None = None
+    source_use: CardUseId | None = None
+
+    def __post_init__(self) -> None:
+        if self.source is not None and not isinstance(self.source, PublicActorState):
+            msg = "damage query source must be a PublicActorState or None"
+            raise TypeError(msg)
+        if not isinstance(self.target, PublicActorState):
+            msg = "damage query target must be a PublicActorState"
+            raise TypeError(msg)
+        if isinstance(self.amount, bool) or not isinstance(self.amount, int) or self.amount < 0:
+            msg = "damage query amount must be a non-negative integer"
+            raise ValueError(msg)
+        if not isinstance(self.nature, str) or not self.nature.strip():
+            msg = "damage query nature must be a non-empty string"
+            raise ValueError(msg)
+        if self.card_name is not None and (
+            not isinstance(self.card_name, str) or not self.card_name.strip()
+        ):
+            msg = "damage query card_name must be a non-empty string or None"
+            raise ValueError(msg)
+        if self.source_skill is not None and (
+            not isinstance(self.source_skill, str) or not self.source_skill.strip()
+        ):
+            msg = "damage query source_skill must be a non-empty SkillId or None"
+            raise ValueError(msg)
+        for label, value in (
+            ("source effect", self.source_effect),
+            ("source use", self.source_use),
+        ):
+            if value is not None and (
+                isinstance(value, bool) or not isinstance(value, int) or value <= 0
+            ):
+                msg = f"damage query {label} must be a positive integer or None"
+                raise ValueError(msg)
+
+
+@dataclass(frozen=True, slots=True)
+class DamageRuleModifier:
+    """Contribute one conditional final-damage amount correction.
+
+    ``when`` receives the immutable public :class:`DamageQuery` and must be a
+    pure predicate. Positive and negative deltas both compose additively in
+    deterministic source order, with the final value floored at zero.
+    """
+
+    delta: int
+    when: Callable[[DamageQuery], bool] | None = None
+    layer: int = 0
+    priority: int = 0
+    reason: str = ""
+    kind: ClassVar[str] = "damage_rule"
+
+    def __post_init__(self) -> None:
+        if isinstance(self.delta, bool) or not isinstance(self.delta, int):
+            msg = "damage rule delta must be an integer"
+            raise ValueError(msg)
+        if self.when is not None and not callable(self.when):
+            msg = "damage rule condition must be callable or None"
+            raise ValueError(msg)
+        for label, value in (("layer", self.layer), ("priority", self.priority)):
+            if isinstance(value, bool) or not isinstance(value, int):
+                msg = f"damage rule {label} must be an integer"
+                raise ValueError(msg)
+        if not isinstance(self.reason, str):
+            msg = "damage rule reason must be a string"
+            raise ValueError(msg)
+
+
+@dataclass(frozen=True, slots=True)
+class DamageContribution:
+    """One source-attributed damage correction applied in deterministic order."""
+
+    source: str
+    delta: int
+    layer: int = 0
+    priority: int = 0
+    seat: int = 0
+    instance: int = 0
+    reason: str = ""
+
+    @property
+    def order_key(self) -> tuple[int, int, int, int, str]:
+        return (self.layer, self.priority, self.seat, self.instance, self.source)
+
+
+@dataclass(frozen=True, slots=True)
 class NumericRuleModifier:
     """One temporary owner-scoped numeric rule correction.
 
@@ -167,7 +275,11 @@ class NumericRuleModifier:
 
 
 type RuleModifier = (
-    DisableCapabilities | ResponseRuleModifier | TargetRuleModifier | NumericRuleModifier
+    DisableCapabilities
+    | ResponseRuleModifier
+    | TargetRuleModifier
+    | DamageRuleModifier
+    | NumericRuleModifier
 )
 
 
@@ -284,6 +396,7 @@ class RuleEffectLedger:
                 DisableCapabilities,
                 ResponseRuleModifier,
                 TargetRuleModifier,
+                DamageRuleModifier,
                 NumericRuleModifier,
             ),
         ):
@@ -455,6 +568,41 @@ class RuleEffectLedger:
             )
         return tuple(contributions)
 
+    def damage_contributions(
+        self, state: GameState, query: DamageQuery
+    ) -> tuple[DamageContribution, ...]:
+        """Evaluate active damage-amount corrections in deterministic source order."""
+
+        contributions: list[DamageContribution] = []
+        for effect in self._active.values():
+            modifier = effect.modifier
+            if not isinstance(modifier, DamageRuleModifier):
+                continue
+            if effect.correlation_use is not None and query.source_use != effect.correlation_use:
+                continue
+            if (
+                effect.correlation_effect is not None
+                and query.source_effect != effect.correlation_effect
+            ):
+                continue
+            if modifier.when is not None and not bool(modifier.when(query)):
+                continue
+            member = state.players.get(effect.subject)
+            seat = 0 if member is None else member.seat
+            contributions.append(
+                DamageContribution(
+                    source=f"rule_effect:{int(effect.id)}:{effect.source}",
+                    delta=modifier.delta,
+                    layer=modifier.layer,
+                    priority=modifier.priority,
+                    seat=seat,
+                    instance=0,
+                    reason=modifier.reason or str(effect.source),
+                )
+            )
+        contributions.sort(key=lambda contribution: contribution.order_key)
+        return tuple(contributions)
+
 
 def rule_effect_ledger(runtime: GameRuntime) -> RuleEffectLedger:
     """Return the persistent rule-effect ledger owned by the game session."""
@@ -466,6 +614,9 @@ def rule_effect_ledger(runtime: GameRuntime) -> RuleEffectLedger:
 
 __all__ = [
     "CapabilityCategory",
+    "DamageContribution",
+    "DamageQuery",
+    "DamageRuleModifier",
     "DisableCapabilities",
     "NumericRuleModifier",
     "ResponseRuleModifier",
