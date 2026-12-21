@@ -202,6 +202,8 @@ class RuleBook:
                                     getattr(spec.handler, "__sgs_bound_author_handler__", False)
                                 ),
                                 max_activations=max_activations,
+                                priority=spec.priority,
+                                label=definition.display_name,
                             ),
                         )
                     )

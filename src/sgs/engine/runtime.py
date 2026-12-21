@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import Any, Literal, NoReturn
 
-from sgs.contracts.choice import Choice, HandleTable, Selection
+from sgs.contracts.choice import Choice, ChoiceOption, HandleTable, Options, Selection
 from sgs.contracts.ids import (
     CardEffectId,
     CardId,
@@ -93,6 +93,7 @@ PostMoveHook = Callable[[tuple[CardMove, ...], ZoneRef], Awaitable[None]]
 
 MOVE_EVENT = "cards_moved"
 DRAW_EVENT = "cards_drawn"
+TRIGGER_ORDER_REASON = "rule.trigger_order"
 
 
 @dataclass(frozen=True, slots=True)
@@ -1397,12 +1398,14 @@ class GameRuntime:
         try:
             executed: dict[tuple[PlayerId, SkillId, int | None, str], int] = {}
             stopped: set[tuple[PlayerId, SkillId, int | None, str]] = set()
+            priority_ceilings: dict[PlayerId, int] = {}
             while True:
-                invocation = self._next_unexecuted_invocation(
+                invocation = await self._next_unexecuted_invocation(
                     timing,
                     event,
                     executed,
                     stopped,
+                    priority_ceilings,
                 )
                 if invocation is None:
                     break
@@ -1484,12 +1487,13 @@ class GameRuntime:
                 close()
             self._event_stack.pop()
 
-    def _next_unexecuted_invocation(
+    async def _next_unexecuted_invocation(
         self,
         timing: str,
         event: GameEvent,
         executed: dict[tuple[PlayerId, SkillId, int | None, str], int],
         stopped: set[tuple[PlayerId, SkillId, int | None, str]],
+        priority_ceilings: dict[PlayerId, int],
     ) -> TriggerInvocation | None:
         scoped_collect = getattr(self.triggers, "collect_with_runtime", None)
         if callable(scoped_collect):
@@ -1497,6 +1501,13 @@ class GameRuntime:
         else:
             collected = self.triggers.collect(timing, event, self.state)
         seen: set[tuple[PlayerId, SkillId, int | None, str]] = set()
+        candidates: list[
+            tuple[
+                tuple[PlayerId, SkillId, int | None, str],
+                int,
+                TriggerInvocation,
+            ]
+        ] = []
         for candidate in collected:
             if (
                 not isinstance(candidate.declaration_id, str)
@@ -1535,9 +1546,77 @@ class GameRuntime:
             used = executed.get(key, 0)
             if used >= limit:
                 continue
-            executed[key] = used + 1
-            return candidate
-        return None
+            if candidate.priority is not None:
+                ceiling = priority_ceilings.get(candidate.player)
+                if ceiling is not None and candidate.priority > ceiling:
+                    continue
+            candidates.append((key, used, candidate))
+        if not candidates:
+            return None
+        first_actor = candidates[0][2].player
+        actor_candidates = [item for item in candidates if item[2].player == first_actor]
+        selected = actor_candidates[0]
+        if all(item[2].priority is not None for item in actor_candidates):
+            top_priority = max(
+                item[2].priority for item in actor_candidates if item[2].priority is not None
+            )
+            top = [item for item in actor_candidates if item[2].priority == top_priority]
+            if len(top) > 1:
+                selected = await self._choose_trigger_order(first_actor, top)
+            else:
+                selected = top[0]
+        key, used, candidate = selected
+        if candidate.priority is not None:
+            ceiling = priority_ceilings.get(candidate.player)
+            priority_ceilings[candidate.player] = (
+                candidate.priority if ceiling is None else min(ceiling, candidate.priority)
+            )
+        executed[key] = used + 1
+        return candidate
+
+    async def _choose_trigger_order(
+        self,
+        player: PlayerId,
+        candidates: list[
+            tuple[
+                tuple[PlayerId, SkillId, int | None, str],
+                int,
+                TriggerInvocation,
+            ]
+        ],
+    ) -> tuple[tuple[PlayerId, SkillId, int | None, str], int, TriggerInvocation]:
+        """Let one character choose which tied authored trigger resolves first."""
+
+        by_key = {item[0]: item for item in candidates}
+        labels = [item[2].label or str(item[2].skill) for item in candidates]
+        duplicate_labels = len(labels) != len(set(labels))
+        options = tuple(
+            ChoiceOption(
+                label=(
+                    f"{label}（{item[2].declaration_id.rsplit(':', 1)[-1]}）"
+                    if duplicate_labels
+                    else label
+                ),
+                value=item[0],
+                detail=f"技能 {item[2].skill}，时机声明 {item[2].declaration_id}",
+            )
+            for item, label in zip(candidates, labels, strict=True)
+        )
+        choice = Options(
+            "同一时机有多个同优先级技能可处理，请选择先处理的一项",
+            options,
+        )
+        selected = self.resolve_choose(
+            Choose(
+                player,
+                choice,
+                TRIGGER_ORDER_REASON,
+                None,
+                invocation_id=self.current_invocation_id,
+                _origin=self._effect_origin,
+            )
+        )
+        return by_key[selected]
 
 
 def move_payload(move: CardMove) -> dict[str, Any]:

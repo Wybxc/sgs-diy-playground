@@ -147,6 +147,7 @@ READY_IDS = {
     "timing:nullification-and-invalidity",
     "timing:turn-phases",
     "timing:dynamic-skill-membership",
+    "timing:trigger-order",
     "counter:turn-phase-lifecycle",
     "modifier:official-keys-and-scope",
 }
@@ -638,9 +639,9 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
 
     assert report["sources"]["bahamut-2018.3-16"]["role"] == "selected-historical-baseline"
     assert report["sources"]["gltjk-3.0-2014"]["version"] == "GLTJK 3.0 (2014-04-11)"
-    assert report["summary"]["interpretation_records"] == {"confirmed": 71, "provisional": 1}
-    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 71
-    assert report["summary"]["interpretations_with_independent_source_cross_check"] == 11
+    assert report["summary"]["interpretation_records"] == {"confirmed": 72, "provisional": 1}
+    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 72
+    assert report["summary"]["interpretations_with_independent_source_cross_check"] == 12
     assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0
 
     for interpretation_id, details in report["interpretations"].items():

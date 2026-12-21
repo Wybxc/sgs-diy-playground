@@ -40,6 +40,12 @@ class TriggerInvocation:
     tied to a skill grant. A granted listener is skipped if its grant was
     removed before its turn in the window. ``max_activations`` is the positive
     per-event opportunity cap for this declaration; it defaults to one.
+
+    ``priority`` is the rule-authored category priority for one character at
+    this timing. ``None`` preserves an explicit custom-source order. When two
+    authored declarations share the highest available priority, the actor
+    chooses which one to process first; after a lower priority is chosen, a
+    higher one cannot be reopened in the same event.
     """
 
     skill: SkillId
@@ -50,6 +56,8 @@ class TriggerInvocation:
     declaration_id: str = ""
     trusted_infrastructure: bool = True
     max_activations: int = 1
+    priority: int | None = None
+    label: str = ""
 
 
 class TriggerSource(Protocol):

@@ -815,10 +815,10 @@
         "tests/test_rule_trigger_order.py::test_same_timing_without_turn_player_falls_back_to_seat_order"
       ],
       "status": "fixed_deviation",
-      "note": "Previously RuleBook.collect sorted all players globally by author priority before seat. The baseline instead orders multiple characters from the current turn player in seat order, and only then chooses eligible capabilities within that character. Production now anchors the character cycle at the current turn player (next living seat if that player left), preserves priority only within the same character, and has a deterministic seat fallback when no turn player is set. Full category priority remains unfrozen.",
+      "note": "Previously RuleBook.collect sorted all players globally by author priority before seat. The baseline instead orders multiple characters from the current turn player in seat order, and only then chooses eligible capabilities within that character. Production now anchors the character cycle at the current turn player (next living seat if that player left), preserves priority only within the same character, and has a deterministic seat fallback when no turn player is set. The same-category player tie choice and non-increasing priority ceiling are separately bound in the obligation's full-duty evidence.",
       "remaining": [
-        "Map within-character priority to the historical skill/equipment/card categories without turning an author priority integer into an official rule claim.",
-        "The online nullification query-order caveat and locked/mandatory skill ordering still require case-by-case cross-review."
+        "This candidate review remains confined to the actor-anchor deviation; the shared interpretation and full-duty trigger-order evidence cover the remaining within-character tie choice and category ceiling.",
+        "The explicitly online-only nullification query-order note is recorded as a platform exception rather than merged into the selected historical baseline."
       ]
     },
     {
@@ -2917,9 +2917,9 @@
       "status": "pass_narrow",
       "note": "The evidence module derives expected actor order from seat order, alive flags, current-player field and each synthetic trigger's declared priority tag; it never calls RuleBook.collect inside the checker. It then drives synthetic triggers through real RuleBook/RuleBook.collect and GameRuntime.dispatch in five four-seat scenarios: anchors at the first and second seats, a dead non-current actor, and departed anchors in the middle and at the last seat. A low-priority current actor precedes high-priority later seats, the departed anchor shifts to the next living seat, dead actors receive no opportunity, and each living actor runs its own handler once. The same oracle rejects global priority sorting, fixed first-seat anchoring, previous-seat anchoring after departure, including a dead actor and duplicating a living actor.",
       "remaining": [
-        "Official within-character skill/equipment/card category priority, mandatory versus optional ordering and online nullification query-order caveats remain unfrozen and are not covered by this oracle.",
+        "This oracle covers the actor-cycle deviation only; the full-duty same-timing contract evidence covers within-character tie player choice, priority monotonicity and mandatory/optional declaration semantics, while the online nullification note is recorded as a platform exception.",
         "The engine's deterministic first-seat fallback when no turn context exists is a project contract check, not a historical same-timing ruling.",
-        "The historical baseline and candidate manifests remain unfrozen; this narrow pass does not admit the whole trigger-order obligation."
+        "The historical baseline and candidate manifests remain unfrozen; this narrow pass does not admit the whole trigger-order obligation by itself."
       ],
       "independent_expectations": [
         {
@@ -5280,8 +5280,8 @@
       "status": "fixed_deviation",
       "note": "Previously _request_evade offered enabled armor (八卦阵) before the higher-category response-assistance skill (护驾), and after a black armor judgment the combined card request could still offer 护驾 alongside physical 闪, violating both the source priority example and the rule that choosing a lower category closes higher categories. Production now exposes a separate request_response_assistance offer first, then armor offers, then a card request with assistance disabled; the evidence scenarios verify skill decline -> armor decline -> card, no-provider assistance -> black armor -> card only, helper-provided skill short-circuit, and no-provider -> red virtual Evade with no card prompt. The independent oracle also checks hand/equipment/material conservation, processing emptiness, judgment color and Hujia invocation records, and rejects category reordering or reopen mutations. Existing actor-anchor and mandatory/locked-tag tests remain linked.",
       "remaining": [
-        "Same-category simultaneous player choice among multiple authored trigger capabilities and the historical online-only nullification query-order exception are not frozen by this increment; the obligation remains blocked.",
-        "This category evidence covers the Evade response path used by 护驾/八卦阵/闪 plus the existing damage-stage general-before-equipment ordering, not a global rewrite of every author trigger scheduler.",
+        "This category evidence covers the Evade response path used by 护驾/八卦阵/闪 plus the existing damage-stage general-before-equipment ordering; the separate trigger-order contract evidence covers same-category player choice and the priority ceiling for authored triggers.",
+        "The explicitly online-only nullification query-order note is recorded as a platform exception rather than merged into the selected historical baseline.",
         "All manifests remain candidate-not-locked and formal coverage remains 0/130."
       ],
       "independent_expectations": [
@@ -5364,7 +5364,7 @@
     "Dead owners are excluded from shared triggers and revoked grants now clear their attributed scalar marks, but stored grants/counters remain stored and additive multi-source mark ownership is not represented.",
     "Concrete ResponseOffer implementations, including concurrent-WIP Bagua generation after judgment, still require per-offer post-terminal audits.",
     "Dying rescue skills, separated dying timings and nested dying skill interactions are not implemented.",
-    "The full historical damage-stage model and same-timing skill/card/equipment priority are not frozen or mapped one-to-one.",
+    "The full historical damage-stage model is not one-to-one mapped yet; the selected history for same-timing actor/category priority is recorded in the trigger-order obligation, while Wushuang stacking, modifier-conflict and active limited reacquisition remain source-blocked.",
     "Nullification payload summaries in delayed_trick.resolved still expose only the legacy single card field; a trace-schema migration for multi-material summaries remains open.",
     "Counter/mark official scope and lifecycle clauses still require independent source location and review.",
     "Direct RuleContext.wrap(runtime) remains a legacy wrapper that can bypass registered typed profiles; production/SDK paths use wrap_runtime_context, and the legacy entry was not edited while context.py has concurrent WIP.",
