@@ -25,6 +25,25 @@
       "result": "无名杀 standard.js 108 项一致；extra.js 53项仅额外木牛流马。"
     }
   ],
+  "scope_decisions": [
+    {
+      "id": "scope:card:ex-entry-rules",
+      "decision": "included-in-identity-deck",
+      "cards": [
+        "std-025",
+        "std-032",
+        "std-079",
+        "std-086"
+      ],
+      "sources": [
+        "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=129",
+        "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=122",
+        "https://forum.gamer.com.tw/G2.php?bsn=18630&sn=123",
+        "https://gltjk.com/sanguosha/rules/info/role.html"
+      ],
+      "note": "目标身份牌堆逐张列出四张 EX；主稿分别给出闪电/无懈可击/寒冰剑/仁王盾的 EX 版本标签，独立三国杀官方规则集 3.0 身份局资料也列入四张 EX。仅固定本目标身份牌堆启用，不把其 1V1/3V3/国战等其他模式标签并入。"
+    }
+  ],
   "normalization": [
     "繁体牌名转项目统一简体牌名，仅作名称归一。",
     "A/J/Q/K 转 numeric rank；坐骑 +1/-1 是距离修正标记，不是点数或额外牌。",
@@ -63,7 +82,7 @@
   "pending": [
     "各牌的完整效果、目标、结算和多版本适用文本尚未逐条对历史主稿转录审校。",
     "木牛流马在目标身份局的具体技能文本、适用标签与与其他规则交互未冻结。",
-    "EX牌开关和身份局选将范围仍待主稿确认；结构包含标准包4张EX。"
+    "八人局选将范围仍待冻结。"
   ],
   "cards": [
     {

@@ -191,6 +191,23 @@ def test_historical_target_structure_is_modern_candidate_plus_diamond_five_muniu
     assert names["闪"] == 24 and names["桃"] == 12 and names["酒"] == 5
     assert names["木牛流马"] == 1 and cards[-1]["id"] == "hist-i001"
     assert cards[-1]["suit"] == "diamond" and cards[-1]["rank"] == 5
+    [ex_decision] = target["scope_decisions"]
+    assert ex_decision["id"] == "scope:card:ex-entry-rules"
+    assert ex_decision["decision"] == "included-in-identity-deck"
+    ex_cards = [card for card in cards if card.get("ex")]
+    assert {card["id"] for card in ex_cards} == set(ex_decision["cards"])
+    assert {card["id"] for card in ex_cards if card["pack"] == "standard"} == {
+        "std-025",
+        "std-032",
+        "std-079",
+        "std-086",
+    }
+    assert {card["name"] for card in ex_cards} == {
+        "闪电",
+        "寒冰剑",
+        "无懈可击",
+        "仁王盾",
+    }
 
 
 def test_basic_effect_normalization_records_three_slash_natures_and_explicit_methods() -> None:

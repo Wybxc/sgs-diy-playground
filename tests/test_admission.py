@@ -101,7 +101,6 @@ def test_real_candidate_catalog_is_derived_from_all_manifest_entries() -> None:
         "scope:card:木牛流马",
         "scope:mode:eight-player:general-selection",
         "scope:general:reference-pool-lord-applicability",
-        "scope:card:ex-entry-rules",
     ]
 
     by_id = {item.id: item for item in catalog.requirements}
@@ -146,7 +145,7 @@ def test_checked_in_candidate_ledger_is_well_formed_but_blocks_formal_experiment
     found = codes(report)
     assert found.count("MISSING_COVERAGE") == 130
     assert found.count("RULESET_NOT_FROZEN") == 1
-    assert found.count("UNRESOLVED_SCOPE_GAP") == 4
+    assert found.count("UNRESOLVED_SCOPE_GAP") == 3
     assert "REQUIRED_FACET_MISSING" not in found
     assert not {"LEDGER_STALE", "LEDGER_RULESET_MISMATCH"} & set(found)
     with pytest.raises(ExperimentNotAdmitted) as raised:

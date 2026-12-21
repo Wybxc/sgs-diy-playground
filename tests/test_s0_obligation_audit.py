@@ -236,7 +236,6 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
             "scope:card:木牛流马",
             "scope:mode:eight-player:general-selection",
             "scope:general:reference-pool-lord-applicability",
-            "scope:card:ex-entry-rules",
         ],
         "frozen_obligations": 0,
         "note": formal["note"],

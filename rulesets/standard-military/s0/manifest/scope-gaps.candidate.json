@@ -35,15 +35,6 @@
         "manifest/identity.candidate.json#selection"
       ],
       "status": "unresolved"
-    },
-    {
-      "id": "scope:card:ex-entry-rules",
-      "kind": "card",
-      "title": "标准包四张 EX 牌在八人身份牌堆中的启用规则与版本开关尚未冻结",
-      "sources": [
-        "manifest/cards.target.json#pending"
-      ],
-      "status": "unresolved"
     }
   ]
 }
