@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 from collections.abc import Callable, Coroutine, Generator
 from contextlib import AbstractContextManager, contextmanager
 from contextvars import ContextVar
@@ -9,6 +10,9 @@ from typing import Any
 from .errors import CleanupViolationError
 
 _closing_frames: ContextVar[int] = ContextVar("sgs_closing_effect_frames", default=0)
+_exception_effects_allowed: ContextVar[bool] = ContextVar(
+    "sgs_exception_effects_allowed", default=False
+)
 
 
 @contextmanager
@@ -20,6 +24,33 @@ def frame_cleanup_context() -> Generator[None]:
         yield
     finally:
         _closing_frames.reset(token)
+
+
+@contextmanager
+def trusted_rule_resume() -> Generator[None]:
+    """Allow trusted rule infrastructure to finish rollback during an exception.
+
+    Author handlers run under the untrusted guard, which keeps this flag off.
+    Their ``finally``/``except`` blocks may release Python resources or inspect
+    local values, but may not await a new Effect merely as exception cleanup.
+    """
+
+    token = _exception_effects_allowed.set(True)
+    try:
+        yield
+    finally:
+        _exception_effects_allowed.reset(token)
+
+
+@contextmanager
+def untrusted_rule_resume() -> Generator[None]:
+    """Keep author code from starting Effects while an exception is unwinding."""
+
+    token = _exception_effects_allowed.set(False)
+    try:
+        yield
+    finally:
+        _exception_effects_allowed.reset(token)
 
 
 class Effect[T]:
@@ -35,6 +66,15 @@ class Effect[T]:
         if _closing_frames.get() > 0:
             msg = "cannot await an Effect while its driver frame is being closed"
             raise CleanupViolationError(msg)
+        active_exception = sys.exception()
+        if active_exception is not None and not _exception_effects_allowed.get():
+            active_exception.add_note(
+                "rule frame attempted to await an Effect while handling an exception; "
+                "cleanup may not start new game semantics"
+            )
+            # Propagate the original failure unchanged instead of replacing it
+            # with a second cleanup exception.
+            raise active_exception
         answer = yield self
         return answer
 

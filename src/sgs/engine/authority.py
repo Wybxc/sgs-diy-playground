@@ -14,11 +14,18 @@ mutators directly. This is a trusted-code boundary, not a Python sandbox.
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Generator
 from contextlib import contextmanager
 from typing import NoReturn
 
-from sgs.effects import CleanupViolationError, ExecutionClosedError, StopExecution
+from sgs.effects import (
+    CleanupViolationError,
+    ExecutionClosedError,
+    StopExecution,
+    trusted_rule_resume,
+    untrusted_rule_resume,
+)
 
 _NO_TERMINAL = object()
 
@@ -49,7 +56,8 @@ class RuntimeAuthority:
         self._active_depth += 1
         self._trusted_depth += 1
         try:
-            yield
+            with trusted_rule_resume():
+                yield
         finally:
             self._trusted_depth -= 1
             self._active_depth -= 1
@@ -60,7 +68,8 @@ class RuntimeAuthority:
         self._active_depth += 1
         self._trusted_depth = 0
         try:
-            yield
+            with untrusted_rule_resume():
+                yield
         finally:
             self._trusted_depth = saved_trusted
             self._active_depth -= 1
@@ -96,6 +105,10 @@ class RuntimeAuthority:
                 f"{operation} attempted direct kernel mutation from an untrusted "
                 "rule frame; request a typed Effect instead"
             )
+            active_exception = sys.exception()
+            if active_exception is not None:
+                active_exception.add_note(f"{msg}; cannot start new game semantics while unwinding")
+                raise active_exception
             raise UnmediatedMutationError(msg)
 
     def terminate(self, outcome: object) -> NoReturn:

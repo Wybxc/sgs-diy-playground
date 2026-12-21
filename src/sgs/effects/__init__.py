@@ -7,6 +7,8 @@ from .core import (
     Stop,
     StopExecution,
     Terminated,
+    trusted_rule_resume,
+    untrusted_rule_resume,
 )
 from .driver import (
     Driver,
@@ -58,4 +60,6 @@ __all__ = [
     "UnhandledEffectError",
     "run",
     "run_outcome",
+    "trusted_rule_resume",
+    "untrusted_rule_resume",
 ]
