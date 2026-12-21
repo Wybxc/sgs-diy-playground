@@ -959,6 +959,36 @@ def test_dynamic_visible_sheng_lun_grant_updates_cognition_not_general_name() ->
     assert revoked_policy.telemetry.decisions[-1].cognition_evidence == ()
 
 
+def test_guo_jia_cognition_marks_self_lethal_yi_ji_at_one_max_health() -> None:
+    bundle = StrategyLoader().load_paths([GUO_STRATEGY_SOURCE])
+    engine = bundle.cognition_engine()
+    base = _observation(p1_skills=(str(SHENG_LUN), str(YI_JI)))
+    low_max_players = tuple(
+        replace(player, health=1, max_health=1) if player.id == P1 else player
+        for player in base.players
+    )
+    low_max = replace(base, players=low_max_players)
+    action = UseActiveActionView(
+        player=int(P1),
+        skill=str(YI_JI),
+        instance=1,
+        offer_key="bestow",
+    )
+    query = ActionValueQuery(P1, action)
+
+    low = engine.assess(CognitionContext(low_max, _request().context), query)
+    assert low.covered and low.score == -120.0
+    assert [item.source for item in low.estimates] == ["diy.user_design.guo_jia.yi_ji.cognition@1"]
+    assert low.estimates[0].skill_id == str(YI_JI)
+
+    healthy = engine.assess(CognitionContext(base, _request().context), query)
+    assert not healthy.covered
+
+    without_skill = _observation()
+    hidden = engine.assess(CognitionContext(without_skill, _request().context), query)
+    assert not hidden.covered
+
+
 def test_observation_equivalent_hidden_states_produce_identical_cognitive_decisions() -> None:
     rules = RuleBook(ExtensionLoader().load_paths([CAO_SOURCE]))
     first_runtime, _rules, _recorder, _ids = _runtime(
@@ -1003,31 +1033,17 @@ def test_guo_jia_production_transfer_activates_stranger_cognition_for_other_gene
     bundle = StrategyLoader().load_paths([GUO_STRATEGY_SOURCE])
     created: dict[PlayerId, CognitiveStructuredPolicy] = {}
 
-    class AvoidFatalYiJiPolicy(CognitiveStructuredPolicy):
-        """Generic policy avoids a known self-lethal active skill at max health 1."""
-
-        def _action_score(self, observation: Observation, action: ActionView) -> int:
-            score = super()._action_score(observation, action)
-            if isinstance(action, UseActiveActionView) and action.skill == str(YI_JI):
-                owner = next(
-                    player for player in observation.players if player.id == observation.observer
-                )
-                if owner.max_health <= 1:
-                    return score - 1000
-            return score
-
     def factory(game_id: str, player: PlayerId, seed: int) -> CognitiveStructuredPolicy:
         del game_id
-        policy = AvoidFatalYiJiPolicy(bundle)
+        policy = CognitiveStructuredPolicy(bundle)
         created[player] = policy
         return policy
 
     run = run_development_game(
         DevelopmentConfig(
             # One authored 郭嘉 starts with 胜论; a later seat in this fixed
-            # development scenario receives it from 遗计 and then acts. The
-            # policy avoids self-lethal use at 1 max health, which is now a
-            # rules-legal option rather than an unavailable action.
+            # development scenario receives it from 遗计 and then acts. Its
+            # public cognition marks self-lethal use at 1 max health.
             seed=9,
             game_id="guo-cognition-transfer-production",
             max_phases=384,

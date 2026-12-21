@@ -1,14 +1,16 @@
-"""Public cognition contribution for the authored Guo Jia draft 〖胜论〗.
+"""Public cognition contributions for the authored Guo Jia draft.
 
-The contribution activates from the observed player's public ``skills`` tuple,
-not from a general name or hidden state; granting or revoking 〖胜论〗 at runtime
-therefore adds or removes its estimates automatically.
+Contributions activate from the observed player's public ``skills`` tuple, not
+from a general name or hidden state; granting or revoking 〖胜论〗 or 〖遗计〗
+at runtime therefore adds or removes associated estimates automatically.
 """
 
 from __future__ import annotations
 
-from experiments.original_designs.guo_jia import SHENG_LUN
+from experiments.original_designs.guo_jia import SHENG_LUN, YI_JI
+from sgs.contracts.action import UseActiveActionView
 from sgs.strategy.cognition import (
+    ActionValueQuery,
     CognitionContext,
     CognitionContribution,
     CognitionEstimate,
@@ -50,10 +52,38 @@ SHENG_LUN_COGNITION = CognitionContribution(
     evaluate=_sheng_lun_cognition,
 )
 
-SGS_STRATEGY = StrategyPackage(
-    name="diy.user-design.guo-jia.strategy",
+
+def _yi_ji_cognition(context: CognitionContext, query: CognitionQuery) -> CognitionEstimate | None:
+    if not isinstance(query, ActionValueQuery):
+        return None
+    if not context.has_visible_skill(query.actor, YI_JI):
+        return None
+    action = query.action.typed()
+    if not isinstance(action, UseActiveActionView) or action.skill != str(YI_JI):
+        return None
+    owner = context.player(query.actor)
+    if owner is None or not owner.alive:
+        return None
+    if owner.max_health <= 1:
+        return CognitionEstimate(
+            -120.0,
+            0.9,
+            "遗计可见：体力上限为1时发动会先授予胜论，再将上限减至0并直接死亡",
+        )
+    return None
+
+
+YI_JI_COGNITION = CognitionContribution(
+    contribution_id="diy.user_design.guo_jia.yi_ji.cognition",
     version="1",
-    cognition=(SHENG_LUN_COGNITION,),
+    skill_id=YI_JI,
+    evaluate=_yi_ji_cognition,
 )
 
-__all__ = ["SGS_STRATEGY", "SHENG_LUN_COGNITION"]
+SGS_STRATEGY = StrategyPackage(
+    name="diy.user-design.guo-jia.strategy",
+    version="2",
+    cognition=(SHENG_LUN_COGNITION, YI_JI_COGNITION),
+)
+
+__all__ = ["SGS_STRATEGY", "SHENG_LUN_COGNITION", "YI_JI_COGNITION"]
