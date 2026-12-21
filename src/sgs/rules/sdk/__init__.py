@@ -1,3 +1,10 @@
+from sgs.rules.domain.cardrules import (
+    CardRecastPlan,
+    CardRecastRule,
+    CardUsePlan,
+    CardUseRule,
+    GeneratedCardUsePlan,
+)
 from sgs.rules.domain.cards import CardColor, CardFace, is_black, is_red
 
 from .content import (
@@ -61,6 +68,10 @@ __all__ = [
     "ActiveSpec",
     "CardColor",
     "CardFace",
+    "CardRecastPlan",
+    "CardRecastRule",
+    "CardUsePlan",
+    "CardUseRule",
     "CardZone",
     "CompiledGeneral",
     "ContentBundle",
@@ -69,6 +80,7 @@ __all__ = [
     "ExtensionPackage",
     "General",
     "GeneralDef",
+    "GeneratedCardUsePlan",
     "ModifierContribution",
     "ModifierOp",
     "ModifierResult",

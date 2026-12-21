@@ -17,9 +17,8 @@ share one use identity, resolution-frame, and effect lifecycle.
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import TYPE_CHECKING, Any, cast
 
 from sgs.contracts.ids import CapabilityGrantId, CardId, PlayerId, SkillId
 from sgs.rules.domain import (
@@ -35,6 +34,14 @@ from sgs.rules.domain import (
     open_generated_card_use,
     settle_card_use,
     virtual_card_offers,
+)
+from sgs.rules.domain.cardrules import (
+    CardRecastPlan,
+    CardRecastRule,
+    CardUsePlan,
+    CardUseRule,
+    GeneratedCardUsePlan,
+    RecastRequest,
 )
 from sgs.rules.domain.carduserequest import (
     CardUseExecution,
@@ -146,34 +153,6 @@ def logical_use_offers(
 
 
 @dataclass(frozen=True, slots=True)
-class RecastRequest:
-    """One logical card recast request (not a card use or play).
-
-    Recast moves one physical hand card to discard and performs the card's
-    recast action without opening ``CardUse``/``CardEffect`` identities.
-    """
-
-    user: PlayerId
-    name: str
-    card: CardId
-    reason: str
-
-    def __post_init__(self) -> None:
-        if isinstance(self.user, bool) or not isinstance(self.user, int) or self.user <= 0:
-            msg = f"invalid recast user {self.user!r}"
-            raise ValueError(msg)
-        if not isinstance(self.name, str) or not self.name.strip():
-            msg = "a recast request needs a non-empty card name"
-            raise ValueError(msg)
-        if isinstance(self.card, bool) or not isinstance(self.card, int) or self.card <= 0:
-            msg = f"invalid recast card {self.card!r}"
-            raise ValueError(msg)
-        if not isinstance(self.reason, str) or not self.reason.strip():
-            msg = "a recast request needs a non-empty reason"
-            raise ValueError(msg)
-
-
-@dataclass(frozen=True, slots=True)
 class CardRecastExecution[T]:
     """A completed recast card paired with its rule-specific outcome."""
 
@@ -181,61 +160,36 @@ class CardRecastExecution[T]:
     outcome: T
 
 
-class CardUsePlan(Protocol):
-    """Rule-specific plan produced before commitment and resolved inside it."""
-
-    @property
-    def on_commit(self) -> Callable[[], None] | None: ...
-
-    async def resolve(self, settlement: CardUseSettlement) -> Any: ...
-
-
-class GeneratedCardUsePlan(Protocol):
-    """Rule-specific plan for a skill-caused material-less virtual use."""
-
-    async def resolve(self, settlement: GeneratedCardUseSettlement) -> Any: ...
-
-
-class CardUseRule(Protocol):
-    """Card-specific legality, proposal and resolution rule selected by name."""
-
-    def accepts(self, name: str) -> bool: ...
-
-    def propose(self, rules: ClosedPlayRules, player: PlayerId) -> tuple[UseCardRequest, ...]: ...
-
-    def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> CardUsePlan: ...
-
-
-class CardRecastPlan(Protocol):
-    """Rule-specific plan resolved through the recast action entry."""
-
-    async def resolve(self) -> Any: ...
-
-
-class CardRecastRule(Protocol):
-    """Card-specific recast proposal, legality and resolution rule."""
-
-    def accepts_recast(self, name: str) -> bool: ...
-
-    def propose_recasts(
-        self, rules: ClosedPlayRules, player: PlayerId
-    ) -> tuple[RecastRequest, ...]: ...
-
-    def plan_recast(self, rules: ClosedPlayRules, request: RecastRequest) -> CardRecastPlan: ...
-
-
-def registered_recast_rules() -> tuple[CardRecastRule, ...]:
-    """Return the production card-recast rules currently registered."""
+def registered_recast_rules(
+    rules: ClosedPlayRules | None = None,
+) -> tuple[CardRecastRule, ...]:
+    """Return selected recast rules: standard production plus bundle additions."""
 
     from .tricks import IRON_CHAIN_RECAST_RULE
 
-    return (IRON_CHAIN_RECAST_RULE,)
+    standard: tuple[CardRecastRule, ...] = (IRON_CHAIN_RECAST_RULE,)
+    if rules is None:
+        return standard
+    triggers = cast("Any", rules.runtime.triggers)
+    additions = getattr(triggers, "card_recast_rules", ())
+    if not isinstance(additions, tuple) or any(
+        not callable(getattr(rule, "accepts_recast", None))
+        or not callable(getattr(rule, "propose_recasts", None))
+        or not callable(getattr(rule, "plan_recast", None))
+        for rule in additions
+    ):
+        msg = "selected rule source has invalid card recast rules"
+        raise rules.violation(msg)
+    return (*standard, *additions)
 
 
 def _recast_rule_for(name: str, rules: ClosedPlayRules) -> CardRecastRule:
-    for rule in registered_recast_rules():
-        if rule.accepts_recast(name):
-            return rule
+    matches = [rule for rule in registered_recast_rules(rules) if rule.accepts_recast(name)]
+    if len(matches) > 1:
+        msg = f"multiple card recast rules accept {name!r}"
+        raise rules.violation(msg)
+    if matches:
+        return matches[0]
     msg = f"no production recast rule is registered for {name!r}"
     raise rules.violation(msg)
 
@@ -257,8 +211,10 @@ async def recast_card(rules: ClosedPlayRules, request: RecastRequest) -> CardRec
     return CardRecastExecution(request.card, outcome)
 
 
-def registered_card_use_rules() -> tuple[CardUseRule, ...]:
-    """Return the production card-use rules currently registered in this slice."""
+def registered_card_use_rules(
+    rules: ClosedPlayRules | None = None,
+) -> tuple[CardUseRule, ...]:
+    """Return selected use rules: standard production plus bundle additions."""
 
     from .basic import PEACH_CARD_RULE, SLASH_CARD_RULE, WINE_CARD_RULE
     from .delayed import DELAYED_TRICK_CARD_RULE
@@ -275,7 +231,7 @@ def registered_card_use_rules() -> tuple[CardUseRule, ...]:
         PEACH_GARDEN_CARD_RULE,
     )
 
-    return (
+    standard: tuple[CardUseRule, ...] = (
         SLASH_CARD_RULE,
         WINE_CARD_RULE,
         PEACH_CARD_RULE,
@@ -291,12 +247,28 @@ def registered_card_use_rules() -> tuple[CardUseRule, ...]:
         BORROW_SWORD_CARD_RULE,
         DELAYED_TRICK_CARD_RULE,
     )
+    if rules is None:
+        return standard
+    triggers = cast("Any", rules.runtime.triggers)
+    additions = getattr(triggers, "card_use_rules", ())
+    if not isinstance(additions, tuple) or any(
+        not callable(getattr(rule, "accepts", None))
+        or not callable(getattr(rule, "propose", None))
+        or not callable(getattr(rule, "plan", None))
+        for rule in additions
+    ):
+        msg = "selected rule source has invalid card use rules"
+        raise rules.violation(msg)
+    return (*standard, *additions)
 
 
 def _rule_for(name: str, rules: ClosedPlayRules) -> CardUseRule:
-    for rule in registered_card_use_rules():
-        if rule.accepts(name):
-            return rule
+    matches = [rule for rule in registered_card_use_rules(rules) if rule.accepts(name)]
+    if len(matches) > 1:
+        msg = f"multiple card use rules accept {name!r}"
+        raise rules.violation(msg)
+    if matches:
+        return matches[0]
     msg = f"no production card-use rule is registered for {name!r}"
     raise rules.violation(msg)
 

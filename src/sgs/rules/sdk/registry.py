@@ -7,6 +7,7 @@ from sgs.contracts.ids import PlayerId, SkillId
 from sgs.engine.events import GameEvent, TriggerInvocation
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
 from sgs.rules.domain.cardplay import ViewAsContext
+from sgs.rules.domain.cardrules import CardRecastRule, CardUseRule
 from sgs.rules.domain.recoveryquery import RecoveryContribution, RecoveryQuery
 from sgs.rules.domain.responsequery import ResponseContribution, ResponseQuery
 from sgs.rules.domain.targetquery import TargetContribution, TargetQuery
@@ -66,6 +67,8 @@ class RuleBook:
 
         self.bundle = bundle
         self.version = bundle.version
+        self.card_use_rules: tuple[CardUseRule, ...] = bundle.card_use_rules
+        self.card_recast_rules: tuple[CardRecastRule, ...] = bundle.card_recast_rules
         self.skills: dict[SkillId, SkillDef] = {}
         for definition in bundle.skills:
             self.skills[definition.id] = definition

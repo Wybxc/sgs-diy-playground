@@ -60,7 +60,7 @@
 
 若技能会改变“某角色能否成为某张逻辑牌的目标”，用 `@skill.target_rule(layer=..., priority=..., effect=TargetRuleOp.FORBID|PERMIT, reason=...)` 声明一个同步纯谓词 `(self: BoundPlayer, query: TargetQuery) -> bool`。`query` 只含公开角色快照（含公开手牌数）、逻辑牌名、操作、用途及可选 `card_use`/`card_effect`/技能来源；不得请求选择、随机或修改状态。同一 `SkillId` 的活跃授予、临时 `TargetRuleModifier` RuleEffect 与装备能力按 `(layer, priority, seat, instance, source)` 稳定排序，活跃禁止优先于许可。`BoundPlayer.can_target(card_name, target)` 可供作者做纯候选过滤，但所有生产牌用请求仍会在提交点重新运行同一查询并拒绝被禁止目标；完整距离、次数、材料与牌型规则继续由所选牌规则负责。
 
-`ExtensionPackage.from_generals` 可导出规则内容。阅读以下真实示例：
+受信规则扩展可通过 `ExtensionPackage.from_generals(..., card_use_rules=..., card_recast_rules=...)` 注册可执行牌规则，由当前规则集解析出的 `RuleBook` 统一选择；牌名冲突或畸形规则在提交前拒绝。普通武将作者仍只使用公开领域 Effect API，不能从技能回调注入牌规则或取得规则上下文。`ExtensionPackage.from_generals` 也可导出规则内容。阅读以下真实示例：
 
 - [曹操](../experiments/original_designs/cao_cao.py)：获得装备、手牌或装备区装备牌转化、用牌实例绑定效果、临时技能授予与独立一次性伤害后回复（需同时加载提供标准〖奸雄〗的参考包）。
 - [董卓](../experiments/original_designs/dong_zhuo.py)：觉醒、技能授予与撤销、体力上限与响应规则。

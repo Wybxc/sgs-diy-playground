@@ -299,14 +299,14 @@ def generate_play_actions(rules: ClosedPlayRules, player: PlayerId) -> ActionSpa
     rules._require_active_identity_game()
     rules.table.validate()
     actions: list[PlayAction] = [EndPlay(player)]
-    for rule in registered_card_use_rules():
+    for rule in registered_card_use_rules(rules):
         for request in rule.propose(rules, player):
             try:
                 plan_card_use(rules, request)
             except RuleViolation:
                 continue
             actions.append(request)
-    for recast_rule in registered_recast_rules():
+    for recast_rule in registered_recast_rules(rules):
         for recast in recast_rule.propose_recasts(rules, player):
             try:
                 plan_recast(rules, recast)

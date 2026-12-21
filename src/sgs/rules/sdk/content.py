@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from sgs.contracts.ids import SkillId
+from sgs.rules.domain.cardrules import CardRecastRule, CardUseRule
 
 from .types import ExtensionPackage, GeneralDef, PackageRequirement, SkillDef
 
@@ -58,6 +59,8 @@ class ContentBundle:
     generals: tuple[GeneralDef, ...]
     cards: tuple[str, ...]
     requirements: tuple[PackageRequirement, ...] = ()
+    card_use_rules: tuple[CardUseRule, ...] = ()
+    card_recast_rules: tuple[CardRecastRule, ...] = ()
 
     def skill(self, skill: SkillId) -> SkillDef:
         for definition in self.skills:
@@ -156,6 +159,25 @@ class ContentRegistry:
         if len(package.cards) != len(set(package.cards)):
             msg = f"{package.name}: duplicate card declaration"
             raise ContentError(msg)
+        for label, rules, methods in (
+            (
+                "card-use",
+                package.card_use_rules,
+                ("accepts", "propose", "plan"),
+            ),
+            (
+                "card-recast",
+                package.card_recast_rules,
+                ("accepts_recast", "propose_recasts", "plan_recast"),
+            ),
+        ):
+            if not isinstance(rules, tuple) or len({id(rule) for rule in rules}) != len(rules):
+                msg = f"{package.name}: {label} rules must be a tuple without duplicates"
+                raise ContentError(msg)
+            for rule in rules:
+                if any(not callable(getattr(rule, method, None)) for method in methods):
+                    msg = f"{package.name}: invalid {label} rule {rule!r}"
+                    raise ContentError(msg)
 
     def resolve(self) -> ContentBundle:
         """Validate exact dependencies and cross-package uniqueness, then freeze."""
@@ -164,6 +186,8 @@ class ContentRegistry:
         skills: list[SkillDef] = []
         generals: list[GeneralDef] = []
         cards: list[str] = []
+        card_use_rules: list[CardUseRule] = []
+        card_recast_rules: list[CardRecastRule] = []
         skill_owner: dict[SkillId, str] = {}
         general_ids: set[str] = set()
         for name, (package, digest) in sorted(self._items.items()):
@@ -195,6 +219,8 @@ class ContentRegistry:
                 general_ids.add(general.id)
                 generals.append(general)
             cards.extend(f"{name}:{card}" for card in package.cards)
+            card_use_rules.extend(package.card_use_rules)
+            card_recast_rules.extend(package.card_recast_rules)
 
         return ContentBundle(
             packages=tuple(pins),
@@ -204,4 +230,6 @@ class ContentRegistry:
             requirements=tuple(
                 req for _, (package, _) in sorted(self._items.items()) for req in package.requires
             ),
+            card_use_rules=tuple(card_use_rules),
+            card_recast_rules=tuple(card_recast_rules),
         )

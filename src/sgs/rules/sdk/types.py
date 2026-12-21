@@ -10,6 +10,7 @@ from sgs.engine.events import TriggerHandler
 from sgs.engine.state import GameState
 from sgs.rules.domain.cardplay import CardOperation, ViewAsContext
 from sgs.rules.domain.cardrequest import CardRequest
+from sgs.rules.domain.cardrules import CardRecastRule, CardUseRule
 from sgs.rules.domain.cards import CardFace
 from sgs.rules.domain.carduserequest import UsePermission, UseRuleEffect
 from sgs.rules.domain.patterns import EventPattern
@@ -431,6 +432,8 @@ class ExtensionPackage:
     generals: tuple[GeneralDef, ...] = ()
     cards: tuple[str, ...] = ()
     requires: tuple[PackageRequirement, ...] = ()
+    card_use_rules: tuple[CardUseRule, ...] = ()
+    card_recast_rules: tuple[CardRecastRule, ...] = ()
 
     @classmethod
     def from_generals(
@@ -441,6 +444,8 @@ class ExtensionPackage:
         generals: Iterable[object],
         cards: Iterable[str] = (),
         requires: Iterable[PackageRequirement] = (),
+        card_use_rules: Iterable[CardUseRule] = (),
+        card_recast_rules: Iterable[CardRecastRule] = (),
     ) -> ExtensionPackage:
         """Build a package from general classes, the only authoring unit.
 
@@ -468,4 +473,6 @@ class ExtensionPackage:
             generals=tuple(definitions),
             cards=tuple(cards),
             requires=tuple(requires),
+            card_use_rules=tuple(card_use_rules),
+            card_recast_rules=tuple(card_recast_rules),
         )
