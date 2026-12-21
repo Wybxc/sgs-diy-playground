@@ -2,8 +2,8 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "3026f2e9870695801c28fa5fdf4eaa94cfec955a9a7bf8fecaee0497c12d75f0",
-  "policy_digest": "5d3995573b29f6c50739225b9a3be6ae36f5cd2aaef25f3ccdb5a830f92e2a16",
-  "review_map_digest": "33d230aea5d85f9765a9df29968fe9c1b11e0b1691a23f122932c39ca9789044",
+  "policy_digest": "f7499e2828149bb040113ec12be1b98a88a1fea6c113052689746df8416530b2",
+  "review_map_digest": "305512ae741f70c7107b32e5effb2303ec4c702d80567486bb285cbe961934e7",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
     "The candidate card catalog still derives 43 card-name obligations from the 2025 160-card candidate list, while the selected-baseline structural target deck contains 161 physical cards including 木牛流马; formal card scope is therefore not frozen.",
@@ -11611,7 +11611,7 @@
         "binding": {
           "production_sources": {
             "generals/sun_shang_xiang.py": "a696fb736e3f8dbbb75a16bf1c7d955122e7b1b37f42962adf95ad93a1660dd5",
-            "src/sgs/engine/runtime.py": "99b7060b90571c3e47902bf9044db6bf08942d7de89e2be66fdf9b6f5c9f35c3",
+            "src/sgs/engine/runtime.py": "881af2ffe57deb6409324baf5dcef2132de7c7d34112242163b41d8d9bf83b35",
             "src/sgs/rules/domain/actions.py": "44174e4285d2fd5e2bae6bf6cbc6423b0a3dec63942feb0b7b9f8c78f22d68f7",
             "src/sgs/rules/domain/patterns.py": "7e230a83c491f4f4cd6f1232a3393f9308bf16f054c1ab076570836a19ee8908",
             "src/sgs/rules/sdk/registry.py": "29914229ffccf28ba6753639ffa9c70f0d8985a37a044563699a66a2f6f09a71",
@@ -11819,7 +11819,7 @@
         "binding": {
           "production_sources": {
             "generals/hua_tuo.py": "7277ee06e3cae9c99bc191960a1a4b10bd7d21013f79e25dd6295a242682942c",
-            "src/sgs/engine/runtime.py": "99b7060b90571c3e47902bf9044db6bf08942d7de89e2be66fdf9b6f5c9f35c3",
+            "src/sgs/engine/runtime.py": "881af2ffe57deb6409324baf5dcef2132de7c7d34112242163b41d8d9bf83b35",
             "src/sgs/rules/sdk/general.py": "8323da11724db63f17cd2a63ccdc05b9756771ffe49997d3fd26ddea7646cf01",
             "src/sgs/rules/standard_military/actions.py": "7cb65c63146bd4c469e91f15f4cff36936d3f1f644b31c5d3f2709b56a407911"
           },
@@ -13489,7 +13489,7 @@
         "oracle": "An independent same-timing oracle derives the expected actor-cycle blocks, non-increasing per-character priority order, tied-player choices and one-run-per-declaration rule from sn=112 and the GLTJK 3.0 cross-check; it consumes only production decision/invocation trace facts and never calls RuleBook or runtime ordering helpers. The same oracle rejects mutations that lower a priority before a higher one, ignore a recorded tie selection, cross characters, or repeat a declaration; production tests drive real RuleBook.collect_with_runtime/_run_dispatch with two-actor, optional-decline, locked-tag and newly-granted cases.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "99b7060b90571c3e47902bf9044db6bf08942d7de89e2be66fdf9b6f5c9f35c3",
+            "src/sgs/engine/runtime.py": "881af2ffe57deb6409324baf5dcef2132de7c7d34112242163b41d8d9bf83b35",
             "src/sgs/rules/domain/cardrequest.py": "6aa4af4920a11d9fa095671b0615fb3813d50769027cd4a266735b2922f5743a",
             "src/sgs/rules/domain/responsequery.py": "4782a5d627c91e876fa05dd7969eab893d62b0c593df6e9a6b4fff96d222468f",
             "src/sgs/rules/sdk/registry.py": "29914229ffccf28ba6753639ffa9c70f0d8985a37a044563699a66a2f6f09a71",
@@ -13613,13 +13613,13 @@
         "oracle": "tests/test_s0_dynamic_membership_lifecycle_evidence.py derives same-timing grant/revoke membership, one-time turn-limit re-entry, static-versus-independent lifetime values, mark/effect provenance and dead-owner ordinary exclusion from sn=112 and sn=118 O without calling RuleBook.collect or RuleEffectLedger; it drives real dispatch/grant/revoke/damage/death/effect-signal paths and rejects counterfactual mutations. Existing independent oracle modules cover exact mark cleanup, acquired-skill membership, death-window scope and source-loss survival.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "99b7060b90571c3e47902bf9044db6bf08942d7de89e2be66fdf9b6f5c9f35c3",
+            "src/sgs/engine/runtime.py": "881af2ffe57deb6409324baf5dcef2132de7c7d34112242163b41d8d9bf83b35",
             "src/sgs/rules/domain/dying.py": "42a9d92d54c989f2267e885a3ffbbf14d27ecbadbc6d054df096ff3bee27fe36",
             "src/sgs/rules/domain/ruleeffects.py": "15f8c4f77e669f84df346d4ecd5b712a7329d41b249966a7cd528d1e7ea3d9b1",
             "src/sgs/rules/sdk/registry.py": "29914229ffccf28ba6753639ffa9c70f0d8985a37a044563699a66a2f6f09a71"
           },
           "test_sources": {
-            "tests/test_dynamic_skill_lifecycle.py": "b4a4bec29397888e48a068955b4d5a1983ad42ced43f38b0a2aa53b08d231744",
+            "tests/test_dynamic_skill_lifecycle.py": "a994d8d8c5db84537a57c11ad1f85dba1773683363927d3634519d4f5c67b92b",
             "tests/test_rule_effects.py": "61bffbfbb50ae6b8ae1c81d591a747efca3e32139a204129c8dae0cc64022cb3",
             "tests/test_s0_acquired_skill_timing_evidence.py": "950c574e0702f6586074b4cf1830d580185fba3792a5bffc4ec9fc8e4181ce53",
             "tests/test_s0_death_window_evidence.py": "5ea08d48d01ca25050923e36d282b8976d4ec556edf2f60ed16d881483fb6e34",
@@ -14081,7 +14081,7 @@
         "oracle": "tests/test_s0_death_window_evidence.py::_death_window_violations derives stage order, dead-owner event scope, nested-event noninheritance, cleanup/reward ordering and invocation statuses without calling production helpers; the terminal tests derive suppression directly from sn=118 O plus sn=112 insertion",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "99b7060b90571c3e47902bf9044db6bf08942d7de89e2be66fdf9b6f5c9f35c3",
+            "src/sgs/engine/runtime.py": "881af2ffe57deb6409324baf5dcef2132de7c7d34112242163b41d8d9bf83b35",
             "src/sgs/rules/domain/dying.py": "42a9d92d54c989f2267e885a3ffbbf14d27ecbadbc6d054df096ff3bee27fe36",
             "src/sgs/rules/domain/interpreter.py": "c96762deade58a13c6f360fdb361828a8cf03d3ae30073a2a9652c4ddd6c6db3",
             "src/sgs/rules/domain/patterns.py": "7e230a83c491f4f4cd6f1232a3393f9308bf16f054c1ab076570836a19ee8908",
@@ -14570,7 +14570,7 @@
           "Already-independent effects are governed by their own category rather than automatically cancelled when the source grant disappears."
         ],
         "notes": [
-          "Source-attributed cleanup of scalar marks on surviving skill loss is implemented and covered by review.grant-mark-cleanup; full counter/mark cleanup categories, additive multi-owner marks and general-card card placement remain open."
+          "Concrete-grant framework/author counter cells and scalar source-attributed marks are cleaned on revocation, covered by review.counter-grant-scope and review.grant-mark-cleanup; additive multi-owner marks, general-card card placement and full effect-category lifetimes remain open."
         ],
         "blockers": []
       },
@@ -14589,7 +14589,7 @@
           "sgs.rules.domain.ruleeffects:RuleEffectLedger"
         ],
         "remaining": [
-          "Complete official counter/mark cleanup categories and cross-character source attribution before freezing."
+          "Complete additive multi-owner mark ownership/cleanup, general-card card placement and full effect-category lifetimes before freezing."
         ]
       },
       "candidate_reviews": [
@@ -14619,7 +14619,7 @@
         "oracle": null,
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "99b7060b90571c3e47902bf9044db6bf08942d7de89e2be66fdf9b6f5c9f35c3",
+            "src/sgs/engine/runtime.py": "881af2ffe57deb6409324baf5dcef2132de7c7d34112242163b41d8d9bf83b35",
             "src/sgs/rules/domain/ruleeffects.py": "15f8c4f77e669f84df346d4ecd5b712a7329d41b249966a7cd528d1e7ea3d9b1",
             "src/sgs/rules/sdk/registry.py": "29914229ffccf28ba6753639ffa9c70f0d8985a37a044563699a66a2f6f09a71"
           },
@@ -14741,7 +14741,7 @@
         "oracle": "A test-local lifecycle model compares actual turn/phase trigger executions, ordered seats and charge/expiry boundaries across same-timing dispatch, phase changes, a new same-turn owner and a new turn; counterfactual mutations reject phase-triggered turn reset, repeated turn use, non-expiring phase use, uncharged phase release, incoming-actor-only reset, wrong seat order and duplicate new-turn executions. Separate production tests cover decline/failure charge semantics, repeated active phases and dead/revoked owner exclusion.",
         "binding": {
           "production_sources": {
-            "src/sgs/engine/runtime.py": "99b7060b90571c3e47902bf9044db6bf08942d7de89e2be66fdf9b6f5c9f35c3",
+            "src/sgs/engine/runtime.py": "881af2ffe57deb6409324baf5dcef2132de7c7d34112242163b41d8d9bf83b35",
             "src/sgs/engine/scheduler.py": "a9e4f1c497a1f5b4b7ac81348299218a5e6988a94f6e2d682d5e15b4640c58e3",
             "src/sgs/rules/sdk/types.py": "fca16caaeee98d60f516fb573e29422729f107f95dd8d332bc0903d1642da90a",
             "src/sgs/rules/standard_military/loop.py": "6eff81fdfa92f4cd66e9a611224dc81d4848a9c576635337a48632c519256893"

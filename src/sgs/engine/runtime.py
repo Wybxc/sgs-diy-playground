@@ -1285,6 +1285,15 @@ class GameRuntime:
                 if mark_source == revoked_source:
                     self.state.marks[key] = 0
                     self.state.mark_sources.pop(key, None)
+            # Counters and their framework expiry metadata belong to the
+            # concrete grant instance. A revoked or reacquired grant can never
+            # act again, so retaining those cells would be inert state that
+            # could be mistaken for an active limit. Other same-name grants
+            # and other characters keep their independent cells untouched.
+            for key in tuple(self.state.counters):
+                if key[0] == player and key[1] == instance:
+                    self.state.counters.pop(key, None)
+                    self.state.usage_scopes.pop(key, None)
 
         self._mutate(reason, apply)
 

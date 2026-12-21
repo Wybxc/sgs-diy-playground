@@ -6440,7 +6440,7 @@
           "Already-independent effects are governed by their own category rather than automatically cancelled when the source grant disappears."
         ],
         "notes": [
-          "Source-attributed cleanup of scalar marks on surviving skill loss is implemented and covered by review.grant-mark-cleanup; full counter/mark cleanup categories, additive multi-owner marks and general-card card placement remain open."
+          "Concrete-grant framework/author counter cells and scalar source-attributed marks are cleaned on revocation, covered by review.counter-grant-scope and review.grant-mark-cleanup; additive multi-owner marks, general-card card placement and full effect-category lifetimes remain open."
         ]
       },
       "spec_complete": false,
@@ -6452,7 +6452,7 @@
           "sgs.rules.domain.ruleeffects:RuleEffectLedger"
         ],
         "remaining": [
-          "Complete official counter/mark cleanup categories and cross-character source attribution before freezing."
+          "Complete additive multi-owner mark ownership/cleanup, general-card card placement and full effect-category lifetimes before freezing."
         ]
       },
       "full_duty_tests": [],

@@ -1204,10 +1204,10 @@
         "tests/test_rule_chain_semantics.py::test_nonterminal_death_clears_dead_players_marks_but_keeps_living_marks"
       ],
       "status": "pass_narrow",
-      "note": "sn=118 O leave-field I.c names two clear sets. The implementation now exposes author mark helpers through sgs.rules.authoring without modifying concurrent-WIP player/skill files: set_mark requests a typed SetMarkEffect whose MarkSource is bound to the open SkillContext owner/skill/instance, and the interpreter/runtime revalidate that provenance against the active invocation. Raw core marks such as chain or card-usage state remain source-less. GameState retains scalar-cell provenance in snapshots; die cleanup clears marks whose holder is the deceased and marks whose current authored source actor is the deceased, leaving unrelated living marks and a living actor's own authored marks intact. The independent evidence checker derives these constraints from recorded values, provenance rows, author readback, closed-scope rejection and state-record ordering before death; counterfactual observations are rejected. It does not claim additive multi-source mark stacks, stored grant/counter cleanup, or formal death-time/death-after skill windows.",
+      "note": "sn=118 O leave-field I.c names two clear sets. The implementation exposes author mark helpers through sgs.rules.authoring: set_mark requests a typed SetMarkEffect whose MarkSource is bound to the open SkillContext owner/skill/instance, and the interpreter/runtime revalidate that provenance against the active invocation. Raw core marks such as chain or card-usage state remain source-less. GameState retains scalar-cell provenance in snapshots; die cleanup clears marks whose holder is the deceased and marks whose current authored source actor is the deceased, leaving unrelated living marks and a living actor's own authored marks intact. The independent evidence checker derives these constraints from recorded values, provenance rows, author readback, closed-scope rejection and state-record ordering before death; counterfactual observations are rejected. It does not claim additive multi-source mark stacks or formal death-time/death-after skill windows.",
       "remaining": [
         "Scalar mark provenance records the most recent authored update source; additive contributions from multiple simultaneous sources are not represented.",
-        "Stored grants and counters are not removed at leave-field cleanup; only mark cells are covered here.",
+        "Stored grants are not removed at leave-field cleanup; only mark cells are covered here, while revoked-grant counter cleanup is covered separately by review.counter-grant-scope.",
         "Formal death-time/death-after skill windows and official skill-specific mark scope remain unfrozen."
       ],
       "independent_expectations": [
@@ -1832,7 +1832,7 @@
     {
       "id": "review.counter-grant-scope",
       "obligation": "counter:grant-instance-scope",
-      "constraint": "Each concrete granted instance of a same-named trigger skill is a distinct skill identity. Two simultaneously held same-name grants can each receive an opportunity and charge their own turn-limit counter in the same timing, and after each commits it is independently suppressed for the rest of that turn. Revoking one grant removes only that instance's future opportunities and does not clear or release another grant's counter. Re-acquiring the same-name skill allocates a new instance with a fresh counter rather than reusing a revoked instance's state; advancing to a new turn expires the remaining active instances' turn-scoped limits independently.",
+      "constraint": "Each concrete granted instance of a same-named trigger skill is a distinct skill identity. Two simultaneously held same-name grants can each receive an opportunity and charge their own turn-limit counter in the same timing, and after each commits it is independently suppressed for the rest of that turn. Revoking one grant removes that instance's future opportunities and its stored framework/author counter cells while preserving another grant's counter. Re-acquiring the same-name skill allocates a new instance with a fresh counter rather than reusing a revoked instance's state; advancing to a new turn expires the remaining active instances' turn-scoped limits independently.",
       "source_locator": "bahamut-2018.3-16 sn=110「技能」術語（同一角色同時或先後擁有的兩個同名觸發類技能視為不同的技能；不同角色擁有的同名技能互相獨立）；sn=112 角色失去技能後已產生效果的處理（本條窄证据只核對同名技能實例與計數隔離）",
       "implementation": [
         "sgs.rules.sdk.registry:RuleBook.collect",
@@ -1849,11 +1849,10 @@
         "tests/test_trigger_limits.py::test_limited_trigger_failure_after_invoke_commit_keeps_charge_and_blocks_reentry"
       ],
       "status": "pass_narrow",
-      "note": "The selected historical baseline distinguishes same-name trigger skills held simultaneously or successively by one character and states that same-name skills owned by different characters are independent. Production identifies trigger participation by player, skill id, concrete grant instance and declaration id; its turn limit and author counter keys include that instance. The independent evidence module derives an eligibility/counter model from instance identities and turn usage alone, drives the real recursive interpreter with two same-name grants, then revokes one, regrants the same skill, and advances the turn. It verifies two independent commits in one window, separate suppression after each commit, survival and retained charge of the remaining grant when the first is revoked, a fresh identity/counter for the regrant while the surviving grant stays suppressed, and renewed independent eligibility next turn. No rule implementation change was needed for this narrow case.",
+      "note": "The selected historical baseline distinguishes same-name trigger skills held simultaneously or successively by one character and states that same-name skills owned by different characters are independent. Production identifies trigger participation by player, skill id, concrete grant instance and declaration id; its turn limit and author counter keys include that instance. The independent evidence module derives an eligibility/counter model from instance identities and turn usage alone, drives the real recursive interpreter with two same-name grants, then revokes one, regrants the same skill, and advances the turn. It verifies two independent commits in one window, separate suppression after each commit, survival and retained charge of the remaining grant when the first is revoked, physical removal of the revoked instance's counter and expiry cells without touching the surviving grant, a fresh identity/counter for the regrant while the surviving grant stays suppressed, and renewed independent eligibility next turn. Full-duty obligation evidence remains open because additive multi-owner mark ownership and general-card placement are not implemented.",
       "remaining": [
-        "sn=112 and sn=118 distinguish skill-derived cards, marks and delayed/state effects when a skill is lost or its owner dies; attributed scalar mark cleanup on surviving skill loss is covered by review.grant-mark-cleanup, while general-card card placement, full counter cleanup and other effect-category lifetimes remain open.",
+        "sn=112 and sn=118 distinguish skill-derived cards, marks and delayed/state effects when a skill is lost or its owner dies; attributed scalar mark cleanup on surviving skill loss is covered by review.grant-mark-cleanup, while general-card card placement, additive multi-owner marks and other effect-category lifetimes remain open.",
         "Status-skill and equipment-skill instance independence, same-name trigger skills spread across different owners, and official per-turn/per-phase count definitions remain outside this narrow witness.",
-        "Revoked grant counters remain stored as inert historical state rather than being physically removed; new grant identities never read them, but full counter cleanup remains open.",
         "The historical baseline and candidate manifests remain unfrozen; this narrow verification is candidate evidence, not formal coverage or admission of counter:grant-instance-scope."
       ],
       "independent_expectations": [
@@ -1867,7 +1866,7 @@
         },
         {
           "id": "G3",
-          "statement": "Revoking one grant instance removes only that instance's future opportunities; the other grant remains active and its already-consumed turn limit remains consumed in the same turn."
+          "statement": "Revoking one grant instance removes its future opportunities and stored counter/expiry cells; the other grant remains active and its already-consumed counter and turn-scoped expiry metadata remain intact in the same turn."
         },
         {
           "id": "G4",
@@ -1891,7 +1890,7 @@
         },
         {
           "id": "GCM3",
-          "mutation": "revoke every same-name grant when one instance is revoked, keep offering the revoked instance, or let revocation suppress the surviving instance",
+          "mutation": "revoke every same-name grant when one instance is revoked, keep offering the revoked instance, leave its stored counter/expiry cells, clear the surviving instance's cells, or let revocation suppress the surviving instance",
           "violates": ["G3"]
         },
         {
@@ -1941,7 +1940,7 @@
       "note": "Previously GameRuntime.revoke_skill removed only the SkillGrant and left marks authored by the lost grant on the character and on other characters, while sn=112's skill-loss clause requires discarding marks caused by that skill. Production now resolves the concrete revoked (actor, skill, instance) provenance and zeros/removes matching mark cells and provenance in the same state commit; it does not touch unattributed core marks, another same-name grant, another skill or unrelated living state. Independent production evidence with two same-name grants plus a second skill and raw core marks verifies only the revoked grant's self/other marks are cleared, the other grants' values and provenance remain, no rule event is emitted, repeated revocation is idempotent, and counterfactual mutations are rejected. Death cleanup keeps its broader dead-actor rule and remains separately covered.",
       "remaining": [
         "The selected clause also mentions cards placed on a general card; the current engine has no such card-placement API to implement or test.",
-        "Full cleanup categories for counters, additive multi-owner marks, and delayed/state effects after skill loss remain open; independent RuleEffects are deliberately not blanket-revoked here.",
+        "Full cleanup categories for additive multi-owner marks, general-card placement and delayed/state effects after skill loss remain open; framework and author counter cells for a revoked grant are removed by the runtime grant cleanup, while independent RuleEffects are deliberately not blanket-revoked here.",
         "The historical baseline and candidate manifests remain unfrozen; this fixed deviation is candidate evidence, not formal admission of counter:grant-instance-scope."
       ],
       "independent_expectations": [

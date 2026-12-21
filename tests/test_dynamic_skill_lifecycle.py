@@ -165,13 +165,13 @@ def test_dynamic_grants_coexist_and_are_revoked_by_author_api() -> None:
         (3, GRANTED_SKILL)
     ]
     _trigger(runtime, PING)
-    assert runtime.counter(P2, 2, "pinged") == 1
+    assert runtime.counter(P2, 2, "pinged") == 0
     assert runtime.counter(P2, 3, "pinged") == 2
 
     _trigger(runtime, REVOKE_SECOND)
     assert runtime.state.players[P2].skills == []
     _trigger(runtime, PING)
-    assert runtime.counter(P2, 3, "pinged") == 2
+    assert runtime.counter(P2, 3, "pinged") == 0
 
 
 def test_revoking_missing_grant_is_rule_violation_not_silent_success() -> None:

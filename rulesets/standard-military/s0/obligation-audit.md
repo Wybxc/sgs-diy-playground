@@ -1153,7 +1153,7 @@
 ## Machine-checked bindings
 
 - Catalog digest `3026f2e9870695801c28fa5fdf4eaa94cfec955a9a7bf8fecaee0497c12d75f0`.
-- Audit policy digest `5d3995573b29f6c50739225b9a3be6ae36f5cd2aaef25f3ccdb5a830f92e2a16`.
-- Review-map digest `33d230aea5d85f9765a9df29968fe9c1b11e0b1691a23f122932c39ca9789044`.
+- Audit policy digest `f7499e2828149bb040113ec12be1b98a88a1fea6c113052689746df8416530b2`.
+- Review-map digest `305512ae741f70c7107b32e5effb2303ec4c702d80567486bb285cbe961934e7`.
 - `sgs-rules-audit --check` verifies every catalog obligation expands once, group dependencies are acyclic, overrides are known, production symbols and test nodes exist, full-duty evidence includes an independent oracle and confirmed normative interpretation, and all referenced review-map links resolve. Shared interpretation records separate versioned source-fidelity cross-checks from production conformance observations; a confirmed interpretation needs a source-level anchor and an explicit distinguishing case, and unresolved contradictions block confirmation.
 - Each entry records SHA-256 digests of its referenced production and full-duty test source files. A semantic code or test change therefore makes the checked-in report stale until it is explicitly regenerated and reviewed.

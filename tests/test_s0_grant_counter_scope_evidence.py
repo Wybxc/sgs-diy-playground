@@ -67,12 +67,15 @@ class GrantScopeObservation:
     revoked_instance: int
     active_after_revoke: tuple[int, ...]
     after_revoke_window: tuple[int, ...]
+    revoked_counter_removed: bool
+    surviving_counter_preserved: bool
     active_after_regrant: tuple[int, ...]
     after_regrant_window: tuple[int, ...]
     second_counter_after_regrant_window: int
     next_turn_window: tuple[int, ...]
     active_after_next_turn_window: tuple[int, ...]
     active_ticks_after_next_turn_window: tuple[tuple[int, int], ...]
+    surviving_ticks_after_next_turn_window: int
 
 
 def _scope_violations(observation: GrantScopeObservation) -> set[str]:
@@ -92,6 +95,10 @@ def _scope_violations(observation: GrantScopeObservation) -> set[str]:
         violations.add("G3")
     if observation.after_revoke_window:
         violations.add("G3")
+    if not observation.revoked_counter_removed:
+        violations.add("G3")
+    if not observation.surviving_counter_preserved:
+        violations.add("G3")
     if regranted in {first, second}:
         violations.add("G4")
     if observation.active_after_regrant != (second, regranted):
@@ -105,6 +112,8 @@ def _scope_violations(observation: GrantScopeObservation) -> set[str]:
     if observation.active_after_next_turn_window != (second, regranted):
         violations.add("G5")
     if observation.active_ticks_after_next_turn_window != ((second, 2), (regranted, 2)):
+        violations.add("G5")
+    if observation.surviving_ticks_after_next_turn_window != 2:
         violations.add("G5")
     return violations
 
@@ -161,6 +170,19 @@ def _production_observation() -> GrantScopeObservation:
     )
     active_after_revoke = active_instances()
     after_revoke_window = window()
+    revoked_counter_removed = (
+        all(
+            (P2, first_instance, name) not in runtime.state.counters
+            for name in (ONCE_PER_TURN_COUNTER, "ticks")
+        )
+        and (P2, first_instance, ONCE_PER_TURN_COUNTER) not in runtime.state.usage_scopes
+    )
+    surviving_counter_preserved = (
+        runtime.counter(P2, second_instance, ONCE_PER_TURN_COUNTER) == 1
+        and runtime.counter(P2, second_instance, "ticks") == 1
+        and runtime.state.usage_scopes.get((P2, second_instance, ONCE_PER_TURN_COUNTER))
+        == ("turn", 1)
+    )
 
     regranted_instance = grant()
     active_after_regrant = active_instances()
@@ -175,6 +197,7 @@ def _production_observation() -> GrantScopeObservation:
     next_turn_window = window()
     active_after_next_turn_window = active_instances()
     active_ticks_after_next_turn_window = active_ticks()
+    surviving_ticks_after_next_turn_window = runtime.counter(P2, second_instance, "ticks")
     assert runtime.state.invariant_violations() == []
     return GrantScopeObservation(
         first_instance=first_instance,
@@ -185,12 +208,15 @@ def _production_observation() -> GrantScopeObservation:
         revoked_instance=revoked_instance,
         active_after_revoke=active_after_revoke,
         after_revoke_window=after_revoke_window,
+        revoked_counter_removed=revoked_counter_removed,
+        surviving_counter_preserved=surviving_counter_preserved,
         active_after_regrant=active_after_regrant,
         after_regrant_window=after_regrant_window,
         second_counter_after_regrant_window=second_counter_after_regrant_window,
         next_turn_window=next_turn_window,
         active_after_next_turn_window=active_after_next_turn_window,
         active_ticks_after_next_turn_window=active_ticks_after_next_turn_window,
+        surviving_ticks_after_next_turn_window=surviving_ticks_after_next_turn_window,
     )
 
 
@@ -226,12 +252,15 @@ def test_grant_counter_scope_counterfactuals_are_rejected_by_same_oracle() -> No
         revoked_instance=1,
         active_after_revoke=(2,),
         after_revoke_window=(),
+        revoked_counter_removed=True,
+        surviving_counter_preserved=True,
         active_after_regrant=(2, 3),
         after_regrant_window=(3,),
         second_counter_after_regrant_window=1,
         next_turn_window=(2, 3),
         active_after_next_turn_window=(2, 3),
         active_ticks_after_next_turn_window=((2, 2), (3, 2)),
+        surviving_ticks_after_next_turn_window=2,
     )
     assert _scope_violations(correct) == set()
 
@@ -241,9 +270,12 @@ def test_grant_counter_scope_counterfactuals_are_rejected_by_same_oracle() -> No
     assert "G2" in _scope_violations(replace(correct, second_counter_after_regrant_window=0))
     assert "G3" in _scope_violations(replace(correct, active_after_revoke=(1, 2)))
     assert "G3" in _scope_violations(replace(correct, after_revoke_window=(1,)))
+    assert "G3" in _scope_violations(replace(correct, revoked_counter_removed=False))
+    assert "G3" in _scope_violations(replace(correct, surviving_counter_preserved=False))
     assert "G4" in _scope_violations(replace(correct, regranted_instance=1))
     assert "G4" in _scope_violations(replace(correct, after_regrant_window=(2, 3)))
     assert "G5" in _scope_violations(replace(correct, next_turn_window=(1, 2, 3)))
     assert "G5" in _scope_violations(
         replace(correct, active_ticks_after_next_turn_window=((2, 2), (3, 1)))
     )
+    assert "G5" in _scope_violations(replace(correct, surviving_ticks_after_next_turn_window=1))
