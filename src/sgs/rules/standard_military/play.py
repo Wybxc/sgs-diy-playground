@@ -107,6 +107,7 @@ DRAW_COUNT_KEY = "draw_count"
 HAND_LIMIT_KEY = "hand_limit"
 SLASH_EVADE_COUNT_KEY = "slash_evade_count"
 DUEL_SLASH_COUNT_KEY = "duel_slash_count"
+DUEL_TARGET_SLASH_COUNT_KEY = "duel_target_slash_count"
 _EQUIPMENT_LOSS_HOOK_KEY = "standard_military.equipment-loss"
 _EQUIPMENT_VIEW_AS_KEY = "standard_military.equipment-view-as"
 _DISTANCE_LIMITED_TRICKS = frozenset({"顺手牵羊", "兵粮寸断"})
@@ -253,6 +254,7 @@ _NUMERIC_KEY_OPS = {
     PER_NAME_USE_LIMIT_KEY: frozenset({"add", "set"}),
     SLASH_EVADE_COUNT_KEY: frozenset({"add", "set"}),
     DUEL_SLASH_COUNT_KEY: frozenset({"add", "set"}),
+    DUEL_TARGET_SLASH_COUNT_KEY: frozenset({"add", "set"}),
 }
 
 
@@ -352,7 +354,11 @@ def _resolve_numeric_rule(
             return _NumericResolution(max(0, override), overridden=True)
         return _NumericResolution(max(0, base + adds))
 
-    if key in {SLASH_EVADE_COUNT_KEY, DUEL_SLASH_COUNT_KEY}:
+    if key in {
+        SLASH_EVADE_COUNT_KEY,
+        DUEL_SLASH_COUNT_KEY,
+        DUEL_TARGET_SLASH_COUNT_KEY,
+    }:
         override = _last_override(terms, "set")
         if override is not None:
             return _NumericResolution(max(1, override), overridden=True)
@@ -564,6 +570,10 @@ class StandardMilitaryQueryProvider:
 
     def duel_slash_count(self, state: GameState, opponent: PlayerId) -> int:
         resolution = self._resolve(DUEL_SLASH_COUNT_KEY, 1, state, opponent)
+        return 1 if resolution.forbidden else int(resolution.value)
+
+    def duel_target_slash_count(self, state: GameState, target: PlayerId) -> int:
+        resolution = self._resolve(DUEL_TARGET_SLASH_COUNT_KEY, 1, state, target)
         return 1 if resolution.forbidden else int(resolution.value)
 
 

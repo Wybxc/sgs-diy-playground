@@ -129,6 +129,7 @@ READY_IDS = {
     "skill:std-general-19:英姿",
     "skill:std-general-23:急救",
     "skill:std-general-23:青囊",
+    "skill:std-general-24:无双",
     "skill:std-general-25:闭月",
     "skill:std-general-25:离间",
     "skill:std-general-16:奇袭",
@@ -242,7 +243,7 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
     assert _read(S0 / "coverage.candidate.json")["entries"] == []
     assert report["summary"]["ready_for_freeze_ids"] == sorted(READY_IDS)
     assert report["summary"]["total"] == 130
-    assert report["summary"]["candidate_reviews_total"] == 91
+    assert report["summary"]["candidate_reviews_total"] == 92
 
 
 def test_ready_evidence_binds_the_actual_source_file_digests() -> None:
@@ -639,7 +640,7 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
     assert report["sources"]["fallwaterhouse-2012-04-27"]["role"] == (
         "independent-historical-cross-check"
     )
-    assert report["summary"]["interpretation_records"] == {"confirmed": 73, "provisional": 2}
+    assert report["summary"]["interpretation_records"] == {"confirmed": 74, "provisional": 1}
     assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 74
     assert report["summary"]["interpretations_with_independent_source_cross_check"] == 13
     assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0

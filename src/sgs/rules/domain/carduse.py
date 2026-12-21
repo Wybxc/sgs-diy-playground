@@ -51,6 +51,10 @@ if TYPE_CHECKING:
 
 
 CARD_USE_OPENED_EVENT = "card_use.opened"
+# Semantic boundary after one card-use plan has finished resolving. Persistent
+# rule effects scoped to a card use can terminate here without depending on the
+# source edge's host-language scope or continued ownership of the source grant.
+CARD_USE_CLOSED_EVENT = "card_use.closed"
 
 
 @dataclass(frozen=True, slots=True)
@@ -1127,6 +1131,7 @@ async def notify_card_use_opened(ctx: RuleContext, use: CardUse) -> CardUseOpene
 
 
 __all__ = [
+    "CARD_USE_CLOSED_EVENT",
     "CARD_USE_OPENED_EVENT",
     "CardEffect",
     "CardEffectStatus",

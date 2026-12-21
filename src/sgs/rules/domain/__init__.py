@@ -59,6 +59,7 @@ from .cards import (
     is_red,
 )
 from .carduse import (
+    CARD_USE_CLOSED_EVENT,
     CARD_USE_OPENED_EVENT,
     CardEffect,
     CardEffectStatus,
@@ -243,6 +244,7 @@ __all__ = [
     "CARD_TARGET_BECOMING_EVENT",
     "CARD_TARGET_EVENT",
     "CARD_TARGET_TRANSFERRED_EVENT",
+    "CARD_USE_CLOSED_EVENT",
     "CARD_USE_OPENED",
     "CARD_USE_OPENED_EVENT",
     "DAMAGE_AFTER",

@@ -40,7 +40,7 @@
 
 `@skill.recovery_rule(bonus=..., reason=...)` 接收只读 `RecoveryQuery`，按公开的使用者、受益者、牌名、势力和目的判断是否对一次回复量作加法修正；组合后的实际回复仍由统一恢复操作限制在当前体力上限内。
 
-牌正式提交后、进入目标效果结算前，每个仍存活目标经过 `CARD_TARGET` 窗口；公开载荷含牌名、黑色标记、来源与具体 `CardUseId`。作者可用 `@skill.trigger(CARD_TARGET.where(...), limit=...)` 响应“成为目标后”，并在实时复验后通过 `self.select(select_cards(...))` 与 `self.discard_cards(...)` 选择并弃置自己手牌或装备区牌，再请求统一伤害等效果。多来源嵌套若使目标离开存活状态，后续机会与目标效果不再对其生效。
+牌正式提交后、进入目标效果结算前，每个仍存活目标经过 `CARD_TARGET` 窗口；公开载荷含牌名、黑色标记、来源与具体 `CardUseId`。作者可用 `@skill.trigger(CARD_TARGET.where(...), limit=...)` 响应“成为目标后”，并在实时复验后通过 `self.select(select_cards(...))` 与 `self.discard_cards(...)` 选择并弃置自己手牌或装备区牌，再请求统一伤害等效果。多来源嵌套若使目标离开存活状态，后续机会与目标效果不再对其生效。若成为目标后形成的是一次性规则修正，可在已提交触发中用 `apply_rule_effect(..., correlation_use=..., until=RuleEffectUntil(CARD_USE_CLOSED_EVENT, card_use=...))` 绑定本次 `CardUseId`；效果独立于来源技能授予存续，并在该次用牌结算关闭时撤销，不泄漏到后续用牌（标准/標吕布〖无双③〗是公开示例）。
 
 若条款要求在目标正式成为目标、尚未处理目标后效果时改写当前目标清单，可监听更早的 `CARD_TARGET_BECOMING` 窗口（载荷同样含 `target`、`card_use`、`target_entry` 等公开字段，且只在存在对应活跃触发时发布）。在处理器内用只读 `self.legal_retarget_candidates(card_use, within_attack_range=...)` 查看候选，再以受信 `await self.transfer_card_target(card_use, replacement, discard=..., within_attack_range=...)` 替换当前 becoming 条目；它一次完成可选弃牌与目标条目替换、按当前回合存活座序稳定重排当前目标清单，并发布 `card.target_transferred`。旧条目移除后新条目获得自己的 becoming 机会；提交时的 `CardUse.targets` 保留原目标历史，而后续效果使用更新后的清单，重复目标角色会保留为多个独立条目。该动作只在匹配的 becoming 窗口、当前条目和活动技能调用中有效，伪造、过期、重复、越权或已失效代价在移动前拒绝；不开放 `RuleContext` 或直接清单修改。标准/標大乔〖流离〗是公开示例。
 

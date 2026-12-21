@@ -2158,7 +2158,7 @@
         }
       ],
       "exceptions": [
-        "This reading is limited to duplicate grants of the selected standard/標 无双 clauses. It does not establish a general composition rule for unrelated future modifiers or resolve clause ③'s same-timing interaction with a grant or revocation during the target-after window."
+        "This reading is limited to duplicate grants of the selected standard/標 无双 clauses. It does not establish a general composition rule for unrelated future modifiers."
       ],
       "cross_checks": [
         {
@@ -2187,42 +2187,48 @@
       ]
     },
     "interp.wushuang-target-snapshot": {
-      "status": "provisional",
+      "status": "confirmed",
       "basis": [
         {
           "source": "bahamut-2018.3-16",
           "locator": "sn=117 角色使用牌的流程（成為目標時、指定目標後、成為目標後）；sn=127 無雙①②③",
-          "claim": "Clauses ① and ② trigger at Slash/Duel target-specified-after, after becoming-target-time (where target transfer occurs) and before becoming-target-after; clause ③ is worded for becoming the Duel target after, and the baseline does not settle its same-timing order against grants or revocations during that later window."
+          "claim": "The use flow places becoming-target-time before specified-target-after before becoming-target-after. 无双① for a Slash and 无双② for a Duel user are fixed at specified-target-after before target-after triggers; 无双③ is a locked trigger when its holder becomes the Duel target at becoming-target-after."
         },
         {
           "source": "bahamut-2018.3-16",
-          "locator": "sn=112 二.1、二.2(2)b 與腳註1",
-          "claim": "Conditions are checked when reached and a skill gained during a current timing may participate at that timing, but this does not explicitly settle same-timing priority between 无双③ and another effect that grants or revokes it during 成为目标后."
+          "locator": "sn=112 二.1、二.2(2)b 與腳註1；二.2 專題二",
+          "claim": "Within one timing eligible skills resolve one at a time in turn-anchored character order and conditions are checked at each reached opportunity. A skill gained with the current trigger timing may participate, while an immediate effect already applied persists if its source skill is later lost. Clause ③ therefore applies from its own target-after opportunity and remains effective for that Duel use rather than being re-read only from final grant state."
         }
       ],
-      "exceptions": [],
+      "exceptions": [
+        "Clause ③ checks whether clause ② affected the Duel when the Duel target was specified; both replacements still produce a fixed two-Slash requirement for each participant rather than adding a third response.",
+        "A grant acquired during the target-after timing participates only through the normal same-timing acquisition rule; revocation after clause ③ applied does not remove its independent effect. The clause ③ effect is scoped to that Duel card use and cannot rewrite a later Duel."
+      ],
       "cross_checks": [
         {
           "kind": "section_cross_reference",
           "source": "bahamut-2018.3-16",
-          "locator": "sn=112 呂布多目標【殺】與失去技能例證；sn=117 使用流程",
+          "locator": "sn=117 使用流程；sn=127 無雙①②③；sn=112 二.2(2)b、腳註1、專題二",
           "result": "corroborates",
-          "detail": "Once the target-specified immediate effect applies, later loss of the source grant during earlier target settlement does not rewrite remaining targets. Clauses ① and ② sit at target-specified-after before becoming-target-after; only clause ③'s same-timing ordering with target-after changes remains outside this narrow corroboration."
+          "detail": "The use-flow order fixes clauses ①/② at specified-target-after and clause ③ at becoming-target-after; the shared same-timing rules determine how a same-window grant/revocation and trigger order interact, and the effect-classification rule preserves an already-applied ③ effect after source loss until the Duel use ends."
+        },
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=112 呂布多目標【殺】失去技能例證；sn=110 同名技能先後獲得例證",
+          "result": "corroborates",
+          "detail": "The worked examples separate immediate effects already produced from later source loss and treat successive same-name trigger grants as distinct skills; applying the same principles at the target-after window makes clause ③ a per-opportunity trigger whose independent effect survives a later revocation."
         }
       ],
       "conformance_checks": [
-        "Production captures ①/② after becoming-target-time and before target-after triggers; tests cover revocation and grant during target-after without rewriting Slash ① or Duel ②, while becoming-target changes still affect the capture. Existing tests also cover multi-target Slash loss after the first target, Duel grant loss after responses start, and loss before target specification. Clause ③ remains evaluated after target-after and its same-timing ordering is still open."
+        "Production captures ①/② after becoming-target-time and before target-after triggers. Clause ③ is a mandatory target-after trigger that applies an independent rule effect bound to the current Duel use; revocation before the target's opportunity prevents it, a grant during the window can participate at the target's later opportunity, and revocation after the trigger applied leaves that Duel's two-Slash requirement intact. Card-use closure revokes the effect so later Duels return to base requirements. Tests cover all these paths, both clauses ②+③, policy-independent mandatory commit, effect/ledger reconciliation and pre-specification revocation."
       ],
-      "open_questions": [
-        "When a grant is gained or lost during the becoming-target-after window alongside 无双③ or another trigger, what same-timing order, if any, applies between that state change and clause ③?"
-      ],
-      "competing_interpretations": [
-        "Capture clauses ① and ② at target-specified-after and clause ③ at becoming-target-after so each follows the live grants at its own resolution point.",
-        "Evaluate both participants' 无双 clauses together after target-after triggers at settlement entry, allowing a same-window grant or revocation to change the frozen exchange requirements."
-      ],
+      "open_questions": [],
+      "competing_interpretations": [],
       "distinguishing_cases": [
-        "Revoke the Duel user's 无双 during the target-after window before the exchange: the first reading retains the already-specified two-Slash requirement, while the second drops it to one.",
-        "Grant 无双 to the Duel target during the target-after window: clause ③ timing determines whether the exchange immediately becomes both-two or remains one-two for this Duel."
+        "Revoke the Duel user's 无双 during the target-after window after the user's clause ② was fixed: the two-Slash requirement for the target stays fixed because clause ②'s immediate effect was already applied.",
+        "Revoke 无双 from the Duel target before its own becoming-target-after opportunity: clause ③ never applies and the base one-Slash exchange remains. Revoke it after clause ③ applied: the independent target-after effect still requires the opponent to play two Slashes for that Duel.",
+        "Grant 无双 to the Duel target during the becoming-target-after window: the same-timing acquisition rule allows clause ③ to participate at the target's opportunity, immediately changing the exchange from base one/one to holder-one/opponent-two. After that Duel closes, the bound effect is gone and a later Duel uses base requirements unless a new 无双 trigger applies."
       ]
     },
     "interp.evade-cancel-response": {
@@ -7244,31 +7250,32 @@
         "interp.wushuang-target-snapshot"
       ],
       "baseline": {
-        "status": "partial",
-        "locator": "bahamut-2018.3-16 sn=127 群勢力武將【呂布】——武的化身（標）無雙①②③；sn=112 第二章（失去技能不撤销已生效的即时效果；呂布因〖斷腸〗失去技能后〖無雙①〗仍继续结算余下目标）",
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=127 群勢力武將【呂布】——武的化身（標）無雙①②③；sn=117 使用流程（成為目標時、指定目標後、成為目標後）；sn=112 二.2(2)b、腳註1 與專題二（同機取得/失去技能與即時效果存續）；sn=110 同名技能獨立",
         "conditions": [
           "无双 is a locked three-clause skill. Clause ① applies when a Slash has specified its target and the Slash user is this holder: that target's ordinary one-Evade cancellation is changed to sequentially using two Evades. Stopping before the second Evade does not cancel the Slash.",
           "Clause ② applies when the holder uses a Duel on a target: starting with the target, the response order is target,target,holder repeated, so the target faces two Slashes and the holder faces one in each round until one side fails to play.",
-          "Clause ③ applies when the holder is the Duel target. If the Duel is not already affected by another participant's clause ②, the order is holder one, opponent two repeated; if clause ② also affects the Duel, the order is two Slashes for each participant repeated.",
-          "Clause ① is an immediate effect fixed for each Slash target at target specification. Revoking the holder's 无双 after an earlier target causes damage or skill loss does not rewrite the Evade requirement for remaining targets; clauses ② and ③ likewise determine the exchange sequence when the Duel target is specified and do not live-query a lost grant mid-exchange. Without a qualifying grant at target specification, baseline one-Slash/one-Evade requirements apply.",
+          "Clause ③ is a locked becoming-target-after trigger when the holder is the Duel target. If the Duel is not already affected by another participant's clause ②, the order is holder one, opponent two repeated; if clause ② also affects the Duel, the order is two Slashes for each participant repeated.",
+          "Clauses ① and ② are immediate effects fixed at specified-target-after for each Slash target / Duel user before target-after triggers; later loss of the source grant mid-use does not rewrite them. Clause ③ resolves at its holder's target-after opportunity in the shared turn-anchored same-timing sequence: a grant already present or lawfully gained during that timing can participate, revocation before the opportunity prevents it, and an effect already applied persists after subsequent source loss. Its independent effect is bound to the current Duel card use and ends when that use closes, so it never rewrites a later Duel.",
           "Two distinct same-name 无双 grants both apply their fixed two-response replacement, but repeated identical replacement remains two rather than adding to three; revoking one grant leaves the other's two-response requirement and revoking both restores the baseline one."
         ],
         "exceptions": [],
         "notes": [
-          "The production shared path captures Slash ① and Duel ② after becoming-target-time and before target-after triggers via the shared use hook; losing or gaining those grants during target-after no longer rewrites the specified requirement. Duel ③ is queried later after target-after, while all requirements remain frozen through nullification and exchange. Production regressions: tests/test_standard_military_wushuang_rules.py covers two-Evade success/failure, user/target/both Duel orders, mid-use grant revocation for Slash and Duel, revocation before target specification, target-after grant/revocation, and duplicate-grant replacement.",
-          "The former additive-three expectation was an unsupported implementation bias: sn=127 says each clause changes the procedure to two responses and applies a fixed sequence, while sn=110 independence preserves both grants without turning that replacement into +1. The remaining source gap concerns same-timing grant/revocation relative to clause ③ and the becoming-target-after window."
+          "The production shared path captures Slash ① and Duel ② after becoming-target-time and before target-after triggers via the shared use hook. Clause ③ is compiled on the same 无双 skill as a mandatory CARD_TARGET trigger; it applies a use-correlated independent numeric RuleEffect that the shared Duel resolver reads through its target-side query. The effect survives source-grant revocation, is revoked at the semantic CARD_USE_CLOSED boundary, and therefore remains correct across nested settlement and later Duels without a 吕布-specific branch in damage or card movement.",
+          "The former additive-three expectation was an unsupported implementation bias: sn=127 says each clause changes the procedure to two responses and applies a fixed sequence, while sn=110 independence preserves both grants without turning that replacement into +1. The earlier provisional clause ③ ordering is now resolved by the target-after trigger lifecycle and independently covered by the tests below."
         ],
-        "blockers": [
-          "Confirm the exact same-timing ordering between clause ③ and a grant/revocation during the becoming-target-after window before declaring the full skill frozen."
-        ]
+        "blockers": []
       },
-      "spec_complete": false,
+      "spec_complete": true,
       "production": {
-        "status": "partial",
+        "status": "complete",
         "paths": [
           "generals.lv_bu:LvBu.wushuang",
+          "generals.lv_bu:LvBu.wushuang_target",
+          "generals.lv_bu:_is_duel_target_after",
           "sgs.rules.domain.rulequery:RuleQuery.slash_evade_count",
           "sgs.rules.domain.rulequery:RuleQuery.duel_slash_count",
+          "sgs.rules.domain.rulequery:RuleQuery.duel_target_slash_count",
           "sgs.rules.standard_military.basic:SlashUsePlan.resolve",
           "sgs.rules.standard_military.basic:SlashUsePlan.capture_target_specification",
           "sgs.rules.standard_military.basic:MultiTargetSlashUsePlan.resolve",
@@ -7278,15 +7285,32 @@
           "sgs.rules.standard_military.tricks:GeneratedDuelUsePlan.capture_target_specification",
           "sgs.rules.standard_military.tricks:resolve_duel_slashes",
           "sgs.rules.standard_military.usage:_dispatch_card_targets",
+          "sgs.rules.standard_military.usage:_signal_card_use_closed",
+          "sgs.rules.standard_military.usage:_resolve_plan_with_use_effects",
+          "sgs.rules.domain.carduse:CARD_USE_CLOSED_EVENT",
+          "sgs.rules.domain.ruleeffects:RuleEffectLedger.signal",
           "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.slash_evade_count",
-          "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.duel_slash_count"
+          "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.duel_slash_count",
+          "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.duel_target_slash_count"
         ],
-        "remaining": [
-          "Verify clause ③'s exact ordering relative to same-window grant/revocation before claiming complete duty."
-        ]
+        "remaining": []
       },
-      "full_duty_tests": [],
-      "oracle": null
+      "full_duty_tests": [
+        "tests/test_s0_wushuang_clause3_evidence.py::test_wushuang_clause3_production_scenarios_match_source_oracle",
+        "tests/test_s0_wushuang_clause3_evidence.py::test_wushuang_clause3_oracle_rejects_counterfactual_mutations",
+        "tests/test_standard_military_wushuang_rules.py::test_wushuang_modifier_raises_slash_and_duel_response_requirements",
+        "tests/test_standard_military_wushuang_rules.py::test_duplicate_wushuang_grants_keep_the_same_replacement_requirement",
+        "tests/test_standard_military_wushuang_rules.py::test_wushuang_slash_and_duel_immediate_requirements_ignore_target_after_revocation",
+        "tests/test_standard_military_wushuang_rules.py::test_wushuang_slash_requirement_ignores_target_after_grant",
+        "tests/test_standard_military_wushuang_rules.py::test_wushuang_slash_requires_two_consecutive_evades",
+        "tests/test_standard_military_wushuang_rules.py::test_wushuang_slash_deals_damage_when_only_one_evade_is_played",
+        "tests/test_standard_military_wushuang_rules.py::test_wushuang_duel_opponent_must_play_two_slashes_then_user_faces_one",
+        "tests/test_standard_military_wushuang_rules.py::test_wushuang_target_duel_user_needs_two_slashes_while_owner_needs_one",
+        "tests/test_standard_military_wushuang_rules.py::test_wushuang_slash_requirement_stays_frozen_after_earlier_target_revokes_grant",
+        "tests/test_standard_military_wushuang_rules.py::test_wushuang_duel_exchange_stays_frozen_after_grant_loss_mid_exchange",
+        "tests/test_standard_military_wushuang_rules.py::test_wushuang_revoked_before_target_specification_uses_base_requirements"
+      ],
+      "oracle": "A test-local Clause3Observation oracle derives expected played Slash sequences and the damaged participant directly from sn=127's fixed clause ②/③ pairings, sn=117's target-after trigger timing, and sn=112's same-timing acquisition, source-loss persistence and per-use effect lifetime. Real compiled LvBu skills drive production Duel settlement across target ownership, revocation before and after its opportunity, grants during the window including after the target's earlier turn position, and simultaneous clauses ②+③. It checks the exact played sequence, loser health, runtime invocation commit count, post-use effect cleanup, target query reset and trace/ledger reconciliation; counterfactual mutations of each field are rejected."
     },
     "general:std-general-05": {
       "interpretation_refs": ["interp.reference-metadata"],

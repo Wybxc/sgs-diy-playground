@@ -24,8 +24,10 @@ from sgs.contracts.ids import CapabilityGrantId, CardId, PlayerId, SkillId
 from sgs.rules.domain import (
     CARD_TARGET_BECOMING_EVENT,
     CARD_TARGET_EVENT,
+    CARD_USE_CLOSED_EVENT,
     LogicalCard,
     RuleEffect,
+    RuleEffectEvent,
     RuleViolation,
     ViewAsContext,
     is_black,
@@ -406,6 +408,12 @@ async def _revoke_use_rule_effects(rules: ClosedPlayRules, effects: tuple[RuleEf
         await rules.context.revoke_rule_effect(effect)
 
 
+async def _signal_card_use_closed(rules: ClosedPlayRules, use_id: Any) -> None:
+    if rules.runtime.terminal is not None:
+        return
+    await rules.context.signal_rule_event(RuleEffectEvent(CARD_USE_CLOSED_EVENT, card_use=use_id))
+
+
 async def _resolve_plan_with_use_effects(
     rules: ClosedPlayRules,
     request: UseCardRequest,
@@ -420,8 +428,10 @@ async def _resolve_plan_with_use_effects(
         outcome = await plan.resolve(settlement)
     except Exception:
         await _revoke_use_rule_effects(rules, effects)
+        await _signal_card_use_closed(rules, settlement.use.id)
         raise
     await _revoke_use_rule_effects(rules, effects)
+    await _signal_card_use_closed(rules, settlement.use.id)
     return outcome
 
 
@@ -439,8 +449,10 @@ async def _resolve_generated_plan_with_use_effects(
         outcome = await plan.resolve(settlement)
     except Exception:
         await _revoke_use_rule_effects(rules, effects)
+        await _signal_card_use_closed(rules, settlement.use.id)
         raise
     await _revoke_use_rule_effects(rules, effects)
+    await _signal_card_use_closed(rules, settlement.use.id)
     return outcome
 
 

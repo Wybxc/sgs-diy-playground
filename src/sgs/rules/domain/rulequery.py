@@ -88,6 +88,8 @@ class RuleQueryProvider(Protocol):
 
     def duel_slash_count(self, state: GameState, opponent: PlayerId) -> int: ...
 
+    def duel_target_slash_count(self, state: GameState, target: PlayerId) -> int: ...
+
     def response_contributions(
         self, state: GameState, query: ResponseQuery
     ) -> tuple[ResponseContribution, ...]: ...
@@ -316,6 +318,27 @@ class RuleQuery:
             count = self._provider.duel_slash_count(self._state, opponent)
             if isinstance(count, bool) or not isinstance(count, int):
                 msg = "duel Slash count provider must return an integer"
+                raise RuleViolation(msg)
+        return max(1, count)
+
+    def duel_target_slash_count(self, target: PlayerId) -> int:
+        """Return Slashes the Duel user must play against this target.
+
+        This reads the target-side trigger contribution (for example 吕布's
+        无双③ when the holder became the Duel target). Without an installed
+        provider or modifier the base requirement is one.
+        """
+
+        member = self._state.players.get(target)
+        if member is None or not member.alive:
+            msg = f"Duel target Slash count needs a living target, got {target!r}"
+            raise RuleViolation(msg)
+        if self._provider is None:
+            count = 1
+        else:
+            count = self._provider.duel_target_slash_count(self._state, target)
+            if isinstance(count, bool) or not isinstance(count, int):
+                msg = "duel target Slash count provider must return an integer"
                 raise RuleViolation(msg)
         return max(1, count)
 

@@ -2569,15 +2569,16 @@ async def _resolve_duel_effect(
     played: tuple[DuelSlash, ...] = ()
     damage: DamageOutcome | None = None
     if _is_living_positive(rules._state, user) and _is_living_positive(rules._state, target):
-        # 无双② is captured before target-after triggers; 无双③ follows its
-        # later target-after timing and remains subject to same-timing ordering.
+        # 无双② is captured before target-after triggers. 无双③ is a real
+        # target-after trigger whose applied effect persists independently of
+        # that grant's later loss, and is queried by its own target-side key.
         required_slashes = {
             target: (
                 rules.context.queries.duel_slash_count(user)
                 if target_requirement is None
                 else target_requirement
             ),
-            user: rules.context.queries.duel_slash_count(target),
+            user: rules.context.queries.duel_target_slash_count(target),
         }
     else:
         required_slashes = {target: 1, user: 1}
