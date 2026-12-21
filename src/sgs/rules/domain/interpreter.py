@@ -310,6 +310,7 @@ class RuleInterpreter:
             if (
                 request.source_skill is not None
                 or request.source_instance is not None
+                or request.source_equipment is not None
                 or request.generated_by is not None
             ):
                 msg = "virtual card-use attribution requires an active skill invocation"
@@ -321,6 +322,9 @@ class RuleInterpreter:
                 raise RuleViolation(msg)
             if request.generated_by is None and request.user != scope.owner:
                 msg = "a skill invocation may only request a card use for its owner"
+                raise RuleViolation(msg)
+            if request.source_equipment is not None:
+                msg = "equipment-sourced card use cannot be attributed to a skill invocation"
                 raise RuleViolation(msg)
             if request.generated_by is not None:
                 if request.generated_by != str(scope.skill):

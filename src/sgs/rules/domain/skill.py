@@ -298,6 +298,9 @@ class SkillContext(RuleContext):
         if request.generated_by is not None:
             msg = "material-less generated card use requires request_generated_card_use"
             raise RuleViolation(msg)
+        if request.source_equipment is not None:
+            msg = "equipment-sourced card use cannot be attributed to a skill invocation"
+            raise RuleViolation(msg)
         if request.user != self._owner:
             msg = "a skill invocation may only request a card use for its owner"
             raise RuleViolation(msg)

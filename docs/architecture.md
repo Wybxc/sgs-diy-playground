@@ -54,7 +54,7 @@ effects ← contracts ← engine ← rules.domain ← rules.sdk（作者 API/夹
 
 ## 共享领域内核：逻辑牌提交
 
-`sgs.rules.domain.cardplay` 是正式规则包可复用的生产领域操作，不依赖 `standard_military` 原型或任何具体牌名。`CardOperation` 区分“使用”和“打出”；不可变 `CommitCard` 经 `RuleContext.commit_card` 或活动 Invocation 内的 `BoundPlayer.commit_card` 提供，后者自动绑定本技能的授予归因。实体提交只接受角色手牌中牌名相符的一张牌；转换提交必须由实际持有的技能实例及当前 provider 精确提案授权，材料可同时来自自己的手牌与装备区。`RuleBook.virtual_cards` 的通用所有权校验相应接纳这两个己方区域，但具体可转换牌、阶段和操作仍由 provider 决定。
+`sgs.rules.domain.cardplay` 是正式规则包可复用的生产领域操作，不依赖 `standard_military` 原型或任何具体牌名。`CardOperation` 区分“使用”和“打出”；不可变 `CommitCard` 经 `RuleContext.commit_card` 或活动 Invocation 内的 `BoundPlayer.commit_card` 提供，后者自动绑定本技能的授予归因。实体提交只接受角色手牌中牌名相符的一张牌；转换提交必须由实际持有的技能实例及当前 provider 精确提案授权，材料可同时来自自己的手牌与装备区。`RuleBook.virtual_cards` 的通用所有权校验相应接纳这两个己方区域，但具体可转换牌、阶段和操作仍由 provider 决定。`RuleBook.register_view_as_provider` 另允许已安装规则包注册非技能来源的可信视为牌提供者（目前标准军争会话注册 `equipment_view_as_offers`，使装备中的丈八蛇矛提供两张己方手牌当作普通【杀】的提案）；此类提案以 `source_equipment` 绑定当前物理装备，仍与技能提案走同一 `CommitCard`、牌用、响应和动作空间实时复验路径。
 
 合法性在构造/可用性及执行前重验，失败不移动牌；成功由引擎一次批量移牌将全部材料按序追加到公共 `processing`，返回带真实 `CardMove` 与事件 ID 的 `CommittedCard`，并依次留下 `cards_moved` 与 `card_committed`。提交在引擎侧分为只改状态的 `apply_card_move` 与派发 `cards_moved` 的 `dispatch_card_move`；`CommitCard.on_commit`（经 `RuleContext.commit_card` 传入）在移牌后、任何触发窗口派发前同步执行规则记账，失败提交不调用钩子。`ActionView("commit_card", ...)` 省略可能隐藏的材料 ID，内部轨迹保留完整审计载荷。提交不等于结算：目标、响应、取消、伤害、牌面效果、弃牌去向、次数/费用以及正式阶段时序都不在此操作内。它提供后续正式规则包的统一入口，本身不改变 S0 冻结状态或覆盖门禁。
 

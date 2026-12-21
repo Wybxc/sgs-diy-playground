@@ -84,6 +84,7 @@ class CardUseOpened:
     targets: tuple[PlayerId, ...]
     source_skill: SkillId | None = None
     source_instance: int | None = None
+    source_equipment: CardId | None = None
     generated_by: str | None = None
 
     @classmethod
@@ -101,11 +102,12 @@ class CardUseOpened:
             targets=use.targets,
             source_skill=logical.source_skill,
             source_instance=logical.source_instance,
+            source_equipment=logical.source_equipment,
             generated_by=logical.generated_by,
         )
 
     def to_payload(self) -> dict[str, object]:
-        return {
+        payload: dict[str, object] = {
             "card_use": int(self.card_use),
             "user": int(self.user),
             "name": self.name,
@@ -116,6 +118,9 @@ class CardUseOpened:
             "source_instance": self.source_instance,
             "generated_by": self.generated_by,
         }
+        if self.source_equipment is not None:
+            payload["source_equipment"] = int(self.source_equipment)
+        return payload
 
     @classmethod
     def from_payload(cls, payload: dict[str, object]) -> CardUseOpened:
@@ -158,6 +163,14 @@ class CardUseOpened:
         ):
             msg = f"card_use.opened has invalid 'source_instance': {raw_instance!r}"
             raise RuleViolation(msg)
+        raw_equipment = payload.get("source_equipment")
+        if raw_equipment is not None and (
+            isinstance(raw_equipment, bool)
+            or not isinstance(raw_equipment, int)
+            or raw_equipment < 1
+        ):
+            msg = f"card_use.opened has invalid 'source_equipment': {raw_equipment!r}"
+            raise RuleViolation(msg)
         raw_generated = payload.get("generated_by")
         if raw_generated is not None and (
             not isinstance(raw_generated, str) or not raw_generated.strip()
@@ -169,6 +182,14 @@ class CardUseOpened:
         skill = None if raw_skill is None else SkillId(raw_skill)
         if (skill is None) != (raw_instance is None):
             msg = "card_use.opened needs both source_skill and source_instance or neither"
+            raise RuleViolation(msg)
+        if raw_equipment is not None and (
+            skill is not None or raw_instance is not None or raw_generated is not None
+        ):
+            msg = "card_use.opened cannot combine source_equipment with another virtual source"
+            raise RuleViolation(msg)
+        if raw_equipment is not None and not materials:
+            msg = "card_use.opened source_equipment requires physical materials"
             raise RuleViolation(msg)
         if raw_generated is not None and (
             materials or skill is not None or raw_instance is not None
@@ -184,6 +205,7 @@ class CardUseOpened:
             targets=targets,
             source_skill=skill,
             source_instance=raw_instance,
+            source_equipment=None if raw_equipment is None else CardId(raw_equipment),
             generated_by=raw_generated,
         )
 
@@ -818,6 +840,7 @@ async def settle_card_use(
     operation: CardOperation = CardOperation.USE,
     source_skill: SkillId | None = None,
     source_instance: int | None = None,
+    source_equipment: CardId | None = None,
     reason: str,
     commit_reason: str | None = None,
     on_commit: Callable[[], None] | None = None,
@@ -841,6 +864,7 @@ async def settle_card_use(
         operation=operation,
         source_skill=source_skill,
         source_instance=source_instance,
+        source_equipment=source_equipment,
         reason=reason if commit_reason is None else commit_reason,
         _view_as_context=view_as_context,
     )
@@ -862,6 +886,7 @@ async def settle_card_use(
             operation=operation,
             source_skill=source_skill,
             source_instance=source_instance,
+            source_equipment=source_equipment,
             reason=reason if commit_reason is None else commit_reason,
             on_commit=on_commit,
             view_as_context=view_as_context,

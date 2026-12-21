@@ -2430,6 +2430,45 @@
         "A boosted Slash that is evaded still consumes the Wine bonus, so a later Slash that turn has requested base damage one; a declined evasion takes two damage, and fire/thunder Slashes keep their elemental nature with base damage two.",
         "A dying character holding Wine and Peach may choose either self-rescue card; another character holding Wine but no Peach cannot rescue that target with Wine, and the self-Wine recovery is attributed to Wine rather than Peach for recovery modifiers."
       ]
+    },
+    "interp.zhangba-two-hand-normal-slash": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=123【丈八蛇矛】",
+          "claim": "丈八蛇矛 is an attack-range-3 non-locked weapon whose optional effect, when its equipped owner declares using or playing a normal Slash, lets that owner substitute the corresponding physical material selection with two of their own hand cards. The logical card remains ordinary 【杀】 and the equipped weapon is not consumed."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 指定使用/打出時改變實體牌選擇標準、實體牌與對應虛擬牌、處理區；sn=121 普/火/雷【殺】牌名；sn=118 O 即時終局",
+          "claim": "The material substitution applies to both formal USE and formal PLAY requests for ordinary 杀, including Duel or area-trick Slash plays and a forced Slash use, and not to requests only for 火杀, 雷杀, 闪 or another card. After commitment the shared Slash rules govern target legality, attack range 3, concrete-phase use limit, Wine and response/damage settlement; a PLAY response neither charges the Slash use limit nor consumes Wine. Both selected hand materials are committed once, and live ownership/equipment/target/terminal conditions are revalidated before movement."
+        }
+      ],
+      "exceptions": [
+        "Only the selected target 丈八蛇矛 entry is interpreted; differently labeled version entries are not merged.",
+        "The effect does not create a material-less card or change the logical card name/nature into 火杀/雷杀; equipment-zone, judgment-zone and other players' cards cannot be selected. Logical suit/rank/colour of the two-material virtual Slash follows the shared multi-material logical-face contract rather than inheriting the first material's face.",
+        "The ordinary physical Slash offer remains optional alongside the two-hand offer, and unrelated equipment or skill effects compose only through their own obligations."
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=123【丈八蛇矛】；sn=117 使用/打出實體牌與虛擬牌；sn=121【殺】三實體面；sn=118 O",
+          "result": "corroborates",
+          "detail": "Cross-read the equipment entry's use-or-play normal-Slash trigger with the shared use/play definitions and the three Slash faces: the conversion is a material-selector substitution producing ordinary Slash, material ownership is checked at the live commit boundary, and PLAY responses remain distinct from limited Slash uses."
+        }
+      ],
+      "conformance_checks": [
+        "Real production runs cover equipment-use setup, the full play-action space with every two-hand pair, range 3 versus distance 4, one committed USE consuming the concrete play-phase Slash limit, Duel PLAY response retaining complete material tuples without consuming that limit, 借刀杀人 forced USE, direct normal-Slash-only response offers, stale weapon/material/target/dead/terminal rejection with zero mutation, shared black-material 仁王盾 invalidation, and counterfactual oracle mutations."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A normal Slash use offered from two hand cards consumes both cards, leaves 丈八蛇矛 equipped and damages a target in range 3; a second use in the same play phase is rejected by the ordinary Slash limit.",
+        "Two hand cards may be played as a Duel response or forced 借刀杀人 Slash without charging the play-phase Slash use limit; a request restricted only to 火杀 or 闪 receives no 丈八蛇矛 offer.",
+        "Removing the weapon, moving a material, killing the owner/target or closing the game after planning rejects commitment without moving cards or writing a new decision; two black hand cards are black for 仁王盾 while the weapon is retained."
+      ]
     }
   },
   "scope_gaps": [
@@ -7613,6 +7652,58 @@
         "tests/test_phase_skip_actions.py::test_card_use_history_query_is_scoped_read_only_and_grant_independent"
       ],
       "oracle": "A test-local KejiObservation oracle derives expected decisions and labels, invocation accept/decline lifecycle, before-start/start/end and phase.skipped records, discard-choice count, final hand, phase budget, turn count and turn-end count from the selected sn=126/sn=115/sn=121/sn=120 clauses and scenario inputs. Real full-turn runs with compiled LvMeng cover accept, decline, ordinary/Fire/Thunder/Wusheng-converted Slash use, Slash played in a Duel, opponent Slash, prior-turn Slash and missing grant; counterfactual mutations reject every field, and focused negatives reject root/out-of-window/non-owner skips with zero mutation."
+    },
+    "card-rule:丈八蛇矛": {
+      "interpretation_refs": [
+        "interp.zhangba-two-hand-normal-slash",
+        "interp.slash-phase-limit",
+        "interp.slash-printed-face-effects"
+      ],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=123【丈八蛇矛】；sn=117 使用/打出與實體牌；sn=121 普/火/雷【殺】；sn=118 O",
+        "conditions": [
+          "丈八蛇矛 is an attack-range-3 non-locked weapon. While physically equipped by its living owner, when that owner declares using or playing a normal Slash (logical name 杀), the owner may substitute two distinct physical hand cards for the ordinary physical material selection.",
+          "The two-card substitution is available for both formal USE and formal PLAY Slash requests, including Duel/area-trick Slash responses and forced Slash uses, but never for a request limited only to 火杀, 雷杀, 闪 or another card name. The produced logical card is ordinary 杀 with normal damage, and the conversion is optional alongside physical Slash offers.",
+          "After commitment, the shared Slash rule owns target legality, range 3, concrete play-phase use limit, Wine, response and damage settlement. A PLAY response does not charge the Slash use limit or consume Wine; two hand materials move once into processing and are settled to discard after use.",
+          "Before commitment the interpreter revalidates the living owner, exact equipped weapon card, both owned hand materials and the current trusted equipment provider offer; removing the weapon, moving a material, invalidating the target or closing the game rejects without moving cards or writing a new commit decision."
+        ],
+        "exceptions": [
+          "Only the selected standard/標 printed 丈八蛇矛 target entry is covered; differently labeled weapon variants are excluded.",
+          "Materials must be exactly two distinct hand cards of the owner; equipment-zone cards, judgment-zone cards, other players' cards and zero/one/three-card selections are rejected. Logical suit/rank/colour follows the shared multi-material virtual-card face rules."
+        ],
+        "notes": [
+          "Production adds a trusted equipment view-as provider registered on RuleBook during standard-military session installation; it contributes only the two-hand material selector, while CommitCard, CardRequest, use_card, SlashCardRule and action generation remain the single shared settlement path.",
+          "The target deck contains one physical 丈八蛇矛 card; independent production evidence covers active use, response PLAY, forced USE, range/limit, forged inputs, stale state, terminal closure and counterfactual oracle mutations."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "sgs.rules.standard_military.capabilities:equipment_view_as_offers",
+          "sgs.rules.standard_military.geometry:equipped_production_weapon",
+          "sgs.rules.sdk.registry:RuleBook.register_view_as_provider",
+          "sgs.rules.domain.cardplay:CommitCard",
+          "sgs.rules.domain.cardrequest:request_card",
+          "sgs.rules.standard_military.basic:SlashCardRule.plan",
+          "sgs.rules.standard_military.actions:generate_play_actions",
+          "sgs.rules.standard_military.equipment:EquipCardRule",
+          "sgs.rules.standard_military.play:install_standard_military_session"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_active_two_hand_slash_matches_independent_source_oracle",
+        "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_attack_range_three_and_live_commit_revalidation",
+        "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_rejects_forged_sources_counts_zones_and_terminal_use",
+        "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_duel_response_records_full_materials_and_does_not_consume_slash_use",
+        "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_borrow_sword_forced_use_revalidates_committed_conversion",
+        "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_direct_response_offers_only_normal_slash_and_uses_hand_cards",
+        "tests/test_s0_reference_zhangba_evidence.py::test_zhangba_two_black_cards_use_shared_face_for_renwang"
+      ],
+      "oracle": "A test-local ZhangbaActiveObservation oracle derives from sn=123/sn=117/sn=121 the range 3, all C(n,2) hand-pair offers, typed view attribution, ordinary Slash logical identity, both-material movement, weapon retention, one normal damage, one concrete-phase use-limit consumption, no extra decision, closure and invariants. Real production runs verify the active USE path, Duel PLAY response tuples without Slash-limit cost, forced Borrow Sword USE, direct response name filtering, weapon/material/target/dead/terminal stale rejection and shared black-face Renwang interaction; counterfactual mutations reject each observed field."
     }
   }
 }

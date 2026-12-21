@@ -584,6 +584,7 @@ class RuleContext:
         operation: CardOperation | None = None,
         source_skill: SkillId | None = None,
         source_instance: int | None = None,
+        source_equipment: CardId | None = None,
         reason: str = "commit logical card",
         on_commit: Callable[[], None] | None = None,
         view_as_context: ViewAsContext | None = None,
@@ -607,6 +608,7 @@ class RuleContext:
             operation=selected,
             source_skill=source_skill,
             source_instance=source_instance,
+            source_equipment=source_equipment,
             reason=reason,
             on_commit=on_commit,
             _view_as_context=view_as_context,
@@ -629,6 +631,7 @@ class RuleContext:
         if (
             request.source_skill is not None
             or request.source_instance is not None
+            or request.source_equipment is not None
             or request.generated_by is not None
         ):
             msg = "virtual card-use attribution requires an active skill invocation"

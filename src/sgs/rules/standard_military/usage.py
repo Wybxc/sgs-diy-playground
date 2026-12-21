@@ -439,6 +439,7 @@ async def use_card(
             operation=request.operation,
             source_skill=request.source_skill,
             source_instance=request.source_instance,
+            source_equipment=request.source_equipment,
             reason=request.reason,
             commit_reason=request.commit_reason,
             on_commit=plan.on_commit,

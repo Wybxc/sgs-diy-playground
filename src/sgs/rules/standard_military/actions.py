@@ -140,6 +140,13 @@ def describe_play_action(rules: ClosedPlayRules, action: PlayAction) -> str:
             describe(state.cards[card]) for card in action.materials if card in state.cards
         )
         label = f"{provider}：将{materials}当【{action.name}】使用"
+    elif action.source_equipment is not None:
+        source = state.cards.get(action.source_equipment)
+        provider = source.name if source is not None else f"装备#{int(action.source_equipment)}"
+        materials = "、".join(
+            describe(state.cards[card]) for card in action.materials if card in state.cards
+        )
+        label = f"{provider}：将{materials}当【{action.name}】使用"
     else:
         material = action.materials[0] if action.materials else None
         if material is not None and material in state.cards:
@@ -209,6 +216,7 @@ def describe_play_action_view(rules: ClosedPlayRules, action: PlayAction) -> Act
         selections=tuple(int(selection) for selection in action.selections),
         source_skill=None if action.source_skill is None else str(action.source_skill),
         source_instance=action.source_instance,
+        source_equipment=None if action.source_equipment is None else int(action.source_equipment),
         waivers=tuple(sorted(waiver.value for waiver in action.permission.waivers)),
     )
 

@@ -322,6 +322,7 @@ class UseCardActionView(ActionView):
         "name",
         "operation",
         "selections",
+        "source_equipment",
         "source_instance",
         "source_skill",
         "targets",
@@ -342,6 +343,7 @@ class UseCardActionView(ActionView):
         source_skill: str | None,
         source_instance: int | None,
         waivers: tuple[str, ...],
+        source_equipment: int | None = None,
     ) -> None:
         user = _positive_int(user, "use-card user")
         name = _nonempty_str(name, "use-card name")
@@ -358,24 +360,28 @@ class UseCardActionView(ActionView):
         source_skill = _optional_skill(source_skill)
         if source_instance is not None:
             source_instance = _nonnegative_int(source_instance, "source_instance")
+        if source_equipment is not None:
+            source_equipment = _positive_int(source_equipment, "source_equipment")
+            if source_skill is not None or source_instance is not None:
+                raise ValueError("source_equipment cannot combine with a skill source")
         if not isinstance(waivers, tuple) or any(
             not isinstance(item, str) or not item for item in waivers
         ):
             raise ValueError("waivers must be non-empty string tuples")
-        super().__init__(
-            self.KIND,
-            (
-                ("user", user),
-                ("name", name),
-                ("operation", operation),
-                ("materials", [item.to_dict() for item in materials]),
-                ("targets", list(targets)),
-                ("selections", list(selections)),
-                ("source_skill", source_skill),
-                ("source_instance", source_instance),
-                ("waivers", list(waivers)),
-            ),
-        )
+        parameters: list[tuple[str, Json]] = [
+            ("user", user),
+            ("name", name),
+            ("operation", operation),
+            ("materials", [item.to_dict() for item in materials]),
+            ("targets", list(targets)),
+            ("selections", list(selections)),
+            ("source_skill", source_skill),
+            ("source_instance", source_instance),
+        ]
+        if source_equipment is not None:
+            parameters.append(("source_equipment", source_equipment))
+        parameters.append(("waivers", list(waivers)))
+        super().__init__(self.KIND, tuple(parameters))
         object.__setattr__(self, "user", user)
         object.__setattr__(self, "name", name)
         object.__setattr__(self, "operation", operation)
@@ -384,6 +390,7 @@ class UseCardActionView(ActionView):
         object.__setattr__(self, "selections", selections)
         object.__setattr__(self, "source_skill", source_skill)
         object.__setattr__(self, "source_instance", source_instance)
+        object.__setattr__(self, "source_equipment", source_equipment)
         object.__setattr__(self, "waivers", waivers)
 
     @classmethod
@@ -402,9 +409,11 @@ class UseCardActionView(ActionView):
                 "source_instance",
                 "waivers",
             },
+            optional={"source_equipment"},
         )
         raw_skill = params["source_skill"]
         raw_instance = params["source_instance"]
+        raw_equipment = params.get("source_equipment")
         raw_waivers = params["waivers"]
         if not isinstance(raw_waivers, list) or any(
             not isinstance(item, str) or not item for item in raw_waivers
@@ -422,6 +431,9 @@ class UseCardActionView(ActionView):
             selections=_int_list(params["selections"], "selections"),
             source_skill=_optional_skill(raw_skill),
             source_instance=source_instance,
+            source_equipment=None
+            if raw_equipment is None
+            else _positive_int(raw_equipment, "source_equipment"),
             waivers=tuple(raw_waivers),
         )
 
@@ -490,6 +502,7 @@ class CommitCardActionView(ActionView):
         "player",
         "purpose",
         "response_to",
+        "source_equipment",
         "source_instance",
         "source_player",
         "source_skill",
@@ -507,6 +520,7 @@ class CommitCardActionView(ActionView):
         virtual: bool,
         source_skill: str | None,
         source_instance: int | None,
+        source_equipment: int | None = None,
         materials: tuple[MaterialView, ...] | None = None,
         purpose: str | None = None,
         beneficiary: int | None = None,
@@ -522,6 +536,10 @@ class CommitCardActionView(ActionView):
         source_skill = _optional_skill(source_skill)
         if source_instance is not None:
             source_instance = _nonnegative_int(source_instance, "source_instance")
+        if source_equipment is not None:
+            source_equipment = _positive_int(source_equipment, "source_equipment")
+            if source_skill is not None or source_instance is not None:
+                raise ValueError("source_equipment cannot combine with a skill source")
         if materials is not None:
             if not isinstance(materials, tuple) or any(
                 not isinstance(item, MaterialView) for item in materials
@@ -559,6 +577,8 @@ class CommitCardActionView(ActionView):
                 ("source_instance", source_instance),
             )
         )
+        if source_equipment is not None:
+            parameters.append(("source_equipment", source_equipment))
         if purpose is not None:
             parameters.append(("purpose", purpose))
         if beneficiary is not None:
@@ -576,6 +596,7 @@ class CommitCardActionView(ActionView):
         object.__setattr__(self, "virtual", virtual)
         object.__setattr__(self, "source_skill", source_skill)
         object.__setattr__(self, "source_instance", source_instance)
+        object.__setattr__(self, "source_equipment", source_equipment)
         object.__setattr__(self, "purpose", purpose)
         object.__setattr__(self, "beneficiary", beneficiary)
         object.__setattr__(self, "source_player", source_player)
@@ -601,11 +622,13 @@ class CommitCardActionView(ActionView):
                 "beneficiary",
                 "source_player",
                 "response_to",
+                "source_equipment",
             },
         )
         materials = _material_list(params["materials"]) if "materials" in params else None
         raw_skill = params["source_skill"]
         raw_instance = params["source_instance"]
+        raw_equipment = params.get("source_equipment")
         source_instance = (
             None if raw_instance is None else _nonnegative_int(raw_instance, "source_instance")
         )
@@ -622,6 +645,9 @@ class CommitCardActionView(ActionView):
             virtual=params["virtual"],
             source_skill=_optional_skill(raw_skill),
             source_instance=source_instance,
+            source_equipment=None
+            if raw_equipment is None
+            else _positive_int(raw_equipment, "source_equipment"),
             purpose=None if raw_purpose is None else _nonempty_str(raw_purpose, "purpose"),
             beneficiary=None
             if raw_beneficiary is None

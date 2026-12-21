@@ -16,8 +16,9 @@ Slash is evaded, 雌雄双股剑 offering its owner an optional trigger after
 their Slash targets an opposite-sex character, letting that target choose to
 discard one hand card or let the owner draw one, and 方天画戟 allowing an
 eligible last-hand-card Slash use to name up to two additional targets
-(``equipped_production_weapon`` admits all three while the prototype
-``equipped_weapon`` query still rejects them).
+(``equipped_production_weapon`` admits those and 丈八蛇矛 allowing two hand
+cards to be declared as a normal Slash, while the prototype ``equipped_weapon``
+query still rejects them).
 The remaining weapon effects, armor and treasure effects, skills, replacement
 timing and formal precedence are not implemented here. These values remain
 candidate rules, not frozen official semantics or admission evidence.
@@ -54,7 +55,12 @@ _CANDIDATE_STATUS = "normalized-pending-cross-review"
 _PROTOTYPE_WEAPON_NAMES = frozenset(
     {"诸葛连弩", "古锭刀", "寒冰剑", "贯石斧", "青釭剑", "麒麟弓", "朱雀羽扇"}
 )
-_PRODUCTION_WEAPON_NAMES = _PROTOTYPE_WEAPON_NAMES | {"青龙偃月刀", "雌雄双股剑", "方天画戟"}
+_PRODUCTION_WEAPON_NAMES = _PROTOTYPE_WEAPON_NAMES | {
+    "青龙偃月刀",
+    "雌雄双股剑",
+    "方天画戟",
+    "丈八蛇矛",
+}
 
 
 class EquipmentGeometryError(ValueError):
@@ -73,6 +79,7 @@ class _WeaponEffects:
     follow_up_slash_on_evade: bool = False
     sex_difference_choice: bool = False
     extra_slash_targets: int = 0
+    two_hand_normal_slash: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -349,6 +356,25 @@ def _catalog() -> _Catalog:
                 forces_damage_after_evade=False,
                 extra_slash_targets=2,
             )
+        elif name == "丈八蛇矛":
+            if (
+                entry.get("locked") is not False
+                or entry.get("optional") is not True
+                or entry.get("trigger") != "when_owner_declares_using_or_playing_normal_slash"
+                or not isinstance(effect, dict)
+                or effect != {"substitute_physical_material_selector": "two_hand_cards"}
+            ):
+                raise EquipmentGeometryError("unexpected candidate effect for 丈八蛇矛")
+            production_weapon_effects[name] = _WeaponEffects(
+                ignores_slash_limit=False,
+                empty_hand_slash_bonus=0,
+                ignores_target_armor=False,
+                discards_mount_on_slash_damage=False,
+                changes_normal_slash_to_fire=False,
+                prevent_slash_damage_discard_count=0,
+                forces_damage_after_evade=False,
+                two_hand_normal_slash=True,
+            )
         elif name == "青龙偃月刀":
             if (
                 entry.get("locked") is not False
@@ -581,6 +607,7 @@ class EquippedWeapon:
     follow_up_slash_on_evade: bool = False
     sex_difference_choice: bool = False
     extra_slash_targets: int = 0
+    two_hand_normal_slash: bool = False
 
 
 def is_supported_candidate_weapon(name: str) -> bool:
@@ -650,6 +677,7 @@ def _equipped_weapon_for(
         follow_up_slash_on_evade=effects.follow_up_slash_on_evade,
         sex_difference_choice=effects.sex_difference_choice,
         extra_slash_targets=effects.extra_slash_targets,
+        two_hand_normal_slash=effects.two_hand_normal_slash,
     )
 
 

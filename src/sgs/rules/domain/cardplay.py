@@ -183,8 +183,9 @@ class LogicalCard:
 
     A physical commitment has exactly one material, no source skill/instance,
     and an effective name equal to that physical card's printed name. A
-    converted commitment comes from one existing skill grant's view-as offer;
-    its materials can be physical cards in the owner's hand or equipment zone.
+    converted commitment comes from one existing skill grant's view-as offer
+    or one currently equipped physical card's trusted view-as offer; its
+    materials can be physical cards in the owner's hand or equipment zone.
     ``effective_face`` records the converted card's rule-defined face. When it
     is absent, one material supplies suit/rank; multiple materials are red or
     black only when all materials share that colour and have no suit/rank;
@@ -203,14 +204,32 @@ class LogicalCard:
     source_instance: int | None = None
     generated_by: str | None = None
     effective_face: CardFace | None = None
+    source_equipment: CardId | None = None
 
     def __post_init__(self) -> None:
         if self.effective_face is not None and self.effective_face.name != self.name:
             raise ValueError("logical card face name must match the logical card name")
+        if self.source_equipment is not None:
+            if (
+                isinstance(self.source_equipment, bool)
+                or not isinstance(self.source_equipment, int)
+                or self.source_equipment <= 0
+            ):
+                raise ValueError("logical card source_equipment must be a positive card id")
+            if (
+                self.source_skill is not None
+                or self.source_instance is not None
+                or self.generated_by is not None
+            ):
+                raise ValueError("logical card cannot combine equipment and other virtual sources")
 
     @property
     def virtual(self) -> bool:
-        return self.source_skill is not None or self.generated_by is not None
+        return (
+            self.source_skill is not None
+            or self.source_equipment is not None
+            or self.generated_by is not None
+        )
 
     @property
     def face(self) -> CardFace:
@@ -261,7 +280,7 @@ def _validate_material_owner(ctx: RuleContext, action: CommitCard) -> Any | None
         msg = f"dead player {action.player} cannot commit a card"
         raise RuleViolation(msg)
 
-    if action.source_skill is None:
+    if action.source_skill is None and action.source_equipment is None:
         if len(action.materials) != 1:
             msg = "a physical card commitment consumes exactly one material"
             raise RuleViolation(msg)
@@ -281,14 +300,24 @@ def _validate_material_owner(ctx: RuleContext, action: CommitCard) -> Any | None
             raise RuleViolation(msg)
         return None
 
-    assert action.source_instance is not None
-    grant = state.grant_of(action.player, action.source_instance)
-    if grant is None or grant.skill != action.source_skill:
-        msg = (
-            f"player {action.player} does not hold skill {action.source_skill} "
-            f"as instance {action.source_instance}"
-        )
-        raise RuleViolation(msg)
+    if action.source_equipment is not None:
+        if action.source_equipment not in state.cards or state.locations.get(
+            action.source_equipment
+        ) != ZoneRef(ZoneKind.EQUIPMENT, action.player):
+            msg = (
+                f"view-as source equipment {action.source_equipment} is not currently "
+                f"equipped by player {action.player}"
+            )
+            raise RuleViolation(msg)
+    else:
+        assert action.source_skill is not None and action.source_instance is not None
+        grant = state.grant_of(action.player, action.source_instance)
+        if grant is None or grant.skill != action.source_skill:
+            msg = (
+                f"player {action.player} does not hold skill {action.source_skill} "
+                f"as instance {action.source_instance}"
+            )
+            raise RuleViolation(msg)
     for material in action.materials:
         if material not in state.cards:
             msg = f"unknown physical material {material!r}"
@@ -324,13 +353,19 @@ def _validate_material_owner(ctx: RuleContext, action: CommitCard) -> Any | None
             and getattr(candidate, "use", None) == provider_argument
             and getattr(candidate, "source_skill", None) == action.source_skill
             and getattr(candidate, "source_instance", None) == action.source_instance
+            and getattr(candidate, "source_equipment", None) == action.source_equipment
         ),
         None,
     )
     if accepted is None:
+        provider = (
+            f"equipped card {action.source_equipment}"
+            if action.source_equipment is not None
+            else str(action.source_skill)
+        )
         msg = (
             f"converted card {action.name!r} from materials {action.materials!r} "
-            f"is not currently offered by {action.source_skill}"
+            f"is not currently offered by {provider}"
         )
         raise RuleViolation(msg)
     effective_face = getattr(accepted, "effective_face", None)
@@ -366,6 +401,7 @@ class CommitCard(Action["CommittedCard"]):
     operation: CardOperation = CardOperation.USE
     source_skill: SkillId | None = None
     source_instance: int | None = None
+    source_equipment: CardId | None = None
     reason: str = "commit logical card"
     on_commit: Callable[[], None] | None = field(default=None, compare=False, repr=False)
     _view_as_context: ViewAsContext | None = field(default=None, compare=False, repr=False)
@@ -392,6 +428,17 @@ class CommitCard(Action["CommittedCard"]):
         if (self.source_skill is None) != (self.source_instance is None):
             msg = "converted card needs both source_skill and source_instance"
             raise ValueError(msg)
+        if self.source_equipment is not None:
+            if (
+                isinstance(self.source_equipment, bool)
+                or not isinstance(self.source_equipment, int)
+                or self.source_equipment <= 0
+            ):
+                msg = f"invalid source equipment {self.source_equipment!r}"
+                raise ValueError(msg)
+            if self.source_skill is not None or self.source_instance is not None:
+                msg = "a converted card cannot combine skill and equipment sources"
+                raise ValueError(msg)
         if self.source_skill is not None and (
             not isinstance(self.source_skill, str) or not self.source_skill.strip()
         ):
@@ -448,6 +495,7 @@ class CommitCard(Action["CommittedCard"]):
             source_skill=self.source_skill,
             source_instance=self.source_instance,
             effective_face=effective_face,
+            source_equipment=self.source_equipment,
         )
 
     def _is_available(self, ctx: RuleContext) -> None:
@@ -457,21 +505,21 @@ class CommitCard(Action["CommittedCard"]):
         del ctx
         # Material identities may come from a hidden hand; publish only the
         # logical declaration and its extent.
-        return ActionView(
-            "commit_card",
+        parameters: list[tuple[str, Any]] = [
+            ("player", int(self.player)),
+            ("name", self.name),
+            ("operation", self.operation.value),
+            ("material_count", len(self.materials)),
+            ("virtual", self.source_skill is not None or self.source_equipment is not None),
+            ("source_skill", None if self.source_skill is None else str(self.source_skill)),
             (
-                ("player", int(self.player)),
-                ("name", self.name),
-                ("operation", self.operation.value),
-                ("material_count", len(self.materials)),
-                ("virtual", self.source_skill is not None),
-                ("source_skill", None if self.source_skill is None else str(self.source_skill)),
-                (
-                    "source_instance",
-                    None if self.source_instance is None else self.source_instance,
-                ),
+                "source_instance",
+                None if self.source_instance is None else self.source_instance,
             ),
-        )
+        ]
+        if self.source_equipment is not None:
+            parameters.append(("source_equipment", int(self.source_equipment)))
+        return ActionView("commit_card", tuple(parameters))
 
     async def _execute(self, ctx: RuleContext) -> CommittedCard:
         logical = self.preview(ctx)
@@ -493,6 +541,16 @@ class CommitCard(Action["CommittedCard"]):
             actor=self.player,
             source_skill=self.source_skill,
         )
+        payload: dict[str, Any] = {
+            "player": int(self.player),
+            "name": logical.name,
+            "operation": logical.operation.value,
+            "materials": [int(card) for card in logical.materials],
+            "virtual": logical.virtual,
+            "source_instance": logical.source_instance,
+        }
+        if logical.source_equipment is not None:
+            payload["source_equipment"] = int(logical.source_equipment)
         event = await engine.dispatch(
             CARD_COMMITTED_EVENT,
             actor=self.player,
@@ -500,14 +558,7 @@ class CommitCard(Action["CommittedCard"]):
             source_card=self.materials[0] if not logical.virtual else None,
             source_skill=self.source_skill,
             summary=self.reason,
-            payload={
-                "player": int(self.player),
-                "name": logical.name,
-                "operation": logical.operation.value,
-                "materials": [int(card) for card in logical.materials],
-                "virtual": logical.virtual,
-                "source_instance": logical.source_instance,
-            },
+            payload=payload,
         )
         return CommittedCard(
             logical=logical,

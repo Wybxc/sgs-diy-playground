@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from sgs.contracts.ids import PlayerId, SkillId
@@ -42,6 +43,12 @@ class ModifierResult:
     contributions: tuple[ModifierContribution, ...]
 
 
+type ExternalViewAsProvider = Callable[
+    [GameState, PlayerId, str, ViewAsContext | None],
+    Iterable[VirtualCard],
+]
+
+
 class RuleBook:
     """Registry and resolver for one versioned rule pack.
 
@@ -57,6 +64,32 @@ class RuleBook:
         self.skills: dict[SkillId, SkillDef] = {}
         for definition in bundle.skills:
             self.skills[definition.id] = definition
+        self._external_view_as: dict[str, ExternalViewAsProvider] = {}
+
+    def register_view_as_provider(self, key: str, provider: ExternalViewAsProvider) -> None:
+        """Register rule-pack-owned view-as offers not tied to a skill grant.
+
+        This is an internal composition hook for trusted rule packs, for
+        example equipment such as 丈八蛇矛. It does not grant author skills
+        any new ability: author providers still go through compiled grants.
+        Registration is idempotent for the same key and provider and rejects
+        conflicting replacement, so installed rule profiles cannot silently
+        drift between sessions sharing a snapshot.
+        """
+
+        if not isinstance(key, str) or not key.strip():
+            msg = "view-as provider key must be a non-empty string"
+            raise RuleDefinitionError(msg)
+        if not callable(provider):
+            msg = f"view-as provider {key!r} must be callable"
+            raise RuleDefinitionError(msg)
+        existing = self._external_view_as.get(key)
+        if existing is not None:
+            if existing is provider:
+                return
+            msg = f"view-as provider key {key!r} is already registered by another provider"
+            raise RuleDefinitionError(msg)
+        self._external_view_as[key] = provider
 
     def definition(self, skill: SkillId) -> SkillDef:
         try:
@@ -253,6 +286,34 @@ class RuleBook:
                 if not all(material in owned_materials for material in card.materials):
                     msg = (
                         f"view-as {definition.id} proposed materials outside the owner's "
+                        "hand or equipment zone"
+                    )
+                    raise RuleDefinitionError(msg)
+                cards.append(card)
+        for key in sorted(self._external_view_as):
+            provider = self._external_view_as[key]
+            for card in provider(state, player, use, view_as):
+                if not isinstance(card, VirtualCard):
+                    msg = f"view-as provider {key!r} returned a non-VirtualCard value"
+                    raise RuleDefinitionError(msg)
+                if card.use != use:
+                    msg = f"view-as provider {key!r} returned an offer for another operation"
+                    raise RuleDefinitionError(msg)
+                if card.source_skill is not None or card.source_instance is not None:
+                    msg = f"external view-as provider {key!r} cannot forge a skill grant"
+                    raise RuleDefinitionError(msg)
+                if card.source_equipment is None or card.source_equipment not in equipment:
+                    msg = (
+                        f"external view-as provider {key!r} must cite a currently equipped "
+                        "physical card"
+                    )
+                    raise RuleDefinitionError(msg)
+                if not card.materials or len(set(card.materials)) != len(card.materials):
+                    msg = f"view-as provider {key!r} must use non-empty unique materials"
+                    raise RuleDefinitionError(msg)
+                if not all(material in owned_materials for material in card.materials):
+                    msg = (
+                        f"view-as provider {key!r} proposed materials outside the owner's "
                         "hand or equipment zone"
                     )
                     raise RuleDefinitionError(msg)

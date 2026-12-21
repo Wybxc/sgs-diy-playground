@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from itertools import combinations
 from types import MappingProxyType
 from typing import ClassVar, Protocol
 
@@ -44,12 +45,19 @@ from sgs.rules.domain import (
     RuleViolation,
     TargetContribution,
     TargetQuery,
+    ViewAsContext,
     open_virtual_use,
 )
 from sgs.rules.domain.cards import CardFace, is_black, is_red
 from sgs.rules.domain.damage import DamageNature
+from sgs.rules.sdk.types import VirtualCard
 
 from .armor import BaguaJudgment, equipped_bagua_card, equipped_production_armor
+from .geometry import (
+    EquipmentGeometryError,
+    equipped_production_weapon,
+    equipped_production_weapon_card,
+)
 
 BAGUA_REASON = "standard_military.armor/bagua"
 SLASH_EVADED = "slash.evaded"
@@ -316,6 +324,48 @@ def equipment_loss_capabilities(name: str) -> tuple[EquipmentLossCapability, ...
     return EQUIPMENT_LOSS_CAPABILITIES.get(name, ())
 
 
+def equipment_view_as_offers(
+    state: GameState,
+    player: PlayerId,
+    use: str,
+    view_as: ViewAsContext | None = None,
+) -> tuple[VirtualCard, ...]:
+    """Return trusted equipped-weapon view-as offers for one owner and operation.
+
+    The current production slice implements only 丈八蛇矛: its equipped owner
+    may declare two distinct hand cards as a normal Slash when using or
+    playing a Slash. This provider contributes material-selection offers only;
+    the shared commit, response and use rules still own legality, limits,
+    face resolution, material movement and lifecycle.
+    """
+
+    del view_as
+    if use not in ("play", "respond"):
+        return ()
+    owner = state.players.get(player)
+    if owner is None or not owner.alive or owner.health <= 0:
+        return ()
+    try:
+        weapon = equipped_production_weapon(state, player)
+        weapon_card = equipped_production_weapon_card(state, player)
+    except EquipmentGeometryError:
+        return ()
+    if weapon is None or weapon_card is None or not weapon.two_hand_normal_slash:
+        return ()
+    hand = state.hand(player)
+    if len(hand) < 2:
+        return ()
+    return tuple(
+        VirtualCard(
+            name="杀",
+            materials=materials,
+            use=use,
+            source_equipment=weapon_card,
+        )
+        for materials in combinations(hand, 2)
+    )
+
+
 async def resolve_equipment_loss(
     ctx: RuleContext, owner: PlayerId, card: CardId
 ) -> tuple[RecoveryOutcome, ...]:
@@ -515,6 +565,7 @@ __all__ = [
     "equipment_response_contributions",
     "equipment_response_offers",
     "equipment_target_contributions",
+    "equipment_view_as_offers",
     "resolve_area_trick_invalidation",
     "resolve_equipment_loss",
     "resolve_incoming_damage",

@@ -51,6 +51,7 @@ QINGGANG = "青釭剑"
 QINGLONG = "青龙偃月刀"
 SILVER_LION = "白银狮子"
 ZHUQUE_FAN = "朱雀羽扇"
+ZHANGBA = "丈八蛇矛"
 ZHUGE_CROSSBOW = "诸葛连弩"
 
 
@@ -69,6 +70,7 @@ _EQUIP_REASON_NAMES: dict[str, str] = {
     "青釭剑": "QinggangSword",
     "麒麟弓": "QilinBow",
     "朱雀羽扇": "ZhuqueFan",
+    "丈八蛇矛": "ZhangbaSnakeSpear",
 }
 
 
@@ -332,6 +334,7 @@ __all__ = [
     "QINGGANG",
     "QINGLONG",
     "SILVER_LION",
+    "ZHANGBA",
     "ZHUGE_CROSSBOW",
     "ZHUQUE_FAN",
     "EquipCardRule",

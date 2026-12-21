@@ -7,8 +7,8 @@ only the requested player is asked, their own held physical cards whose
 printed face name is in ``names`` are offered first, followed by any currently
 legal view-as conversions that the selected rule source offers for the
 requested name and operation. An actual selection is revalidated and committed
-through the shared :class:`CommitCard` kernel with the exact grant attribution
-of a converted offer.
+through the shared :class:`CommitCard` kernel with the exact skill-grant or
+equipped-card attribution of a converted offer.
 
 Converted offers come from the rule source's ``virtual_cards`` protocol for
 the player's existing skill grants (the same offers :class:`CommitCard`
@@ -164,6 +164,7 @@ class _Offer:
     materials: tuple[CardId, ...]
     source_skill: SkillId | None = None
     source_instance: int | None = None
+    source_equipment: CardId | None = None
 
 
 def _converted_offers(state: GameState, request: CardRequest, providers: Any) -> tuple[_Offer, ...]:
@@ -184,6 +185,7 @@ def _converted_offers(state: GameState, request: CardRequest, providers: Any) ->
         materials = getattr(candidate, "materials", None)
         source_skill = getattr(candidate, "source_skill", None)
         source_instance = getattr(candidate, "source_instance", None)
+        source_equipment = getattr(candidate, "source_equipment", None)
         if getattr(candidate, "use", None) != use:
             msg = "response provider returned a converted offer for another operation"
             raise RuleViolation(msg)
@@ -201,15 +203,38 @@ def _converted_offers(state: GameState, request: CardRequest, providers: Any) ->
         ):
             msg = "response provider returned malformed converted materials"
             raise RuleViolation(msg)
-        if (
-            not isinstance(source_skill, str)
-            or not source_skill.strip()
-            or isinstance(source_instance, bool)
-            or not isinstance(source_instance, int)
-            or source_instance < 0
-        ):
-            msg = "response provider returned a converted offer without grant attribution"
+        has_skill_source = source_skill is not None or source_instance is not None
+        has_equipment_source = source_equipment is not None
+        if has_skill_source == has_equipment_source:
+            msg = "response provider returned a converted offer without one source kind"
             raise RuleViolation(msg)
+        offer: _Offer
+        if has_skill_source:
+            if (
+                not isinstance(source_skill, str)
+                or not source_skill.strip()
+                or isinstance(source_instance, bool)
+                or not isinstance(source_instance, int)
+                or source_instance < 0
+            ):
+                msg = "response provider returned a converted offer without grant attribution"
+                raise RuleViolation(msg)
+            offer = _Offer(name, materials, SkillId(source_skill), source_instance)
+        else:
+            if (
+                isinstance(source_equipment, bool)
+                or not isinstance(source_equipment, int)
+                or source_equipment <= 0
+            ):
+                msg = "response provider returned an offer without an equipped physical source"
+                raise RuleViolation(msg)
+            equipment_card = CardId(source_equipment)
+            if equipment_card not in state.cards or state.locations.get(equipment_card) != ZoneRef(
+                ZoneKind.EQUIPMENT, request.player
+            ):
+                msg = "response provider returned an offer without an equipped physical source"
+                raise RuleViolation(msg)
+            offer = _Offer(name, materials, source_equipment=equipment_card)
         if name not in request.names:
             continue
         if getattr(candidate, "rule_effects", ()) or getattr(candidate, "permission", None) not in (
@@ -218,7 +243,6 @@ def _converted_offers(state: GameState, request: CardRequest, providers: Any) ->
         ):
             msg = "converted response offers cannot carry proactive use permissions or rule effects"
             raise RuleViolation(msg)
-        offer = _Offer(name, materials, SkillId(source_skill), source_instance)
         if offer not in seen:
             seen.add(offer)
             offers.append(offer)
@@ -241,7 +265,7 @@ def _offers(ctx: RuleContext, request: CardRequest) -> tuple[_Offer, ...]:
 
 
 def _label(state: GameState, request: CardRequest, offer: _Offer) -> str:
-    if offer.source_skill is None:
+    if offer.source_skill is None and offer.source_equipment is None:
         return f"{request.label_prefix}{describe(state.cards[offer.materials[0]])}"
     rendered = "+".join(describe(state.cards[card]) for card in offer.materials)
     return f"{request.label_prefix}{rendered}（视为{offer.name}）"
@@ -264,9 +288,10 @@ def _offer_view(
         materials=tuple(
             material_view(state, card, observer=request.player) for card in offer.materials
         ),
-        virtual=offer.source_skill is not None,
+        virtual=offer.source_skill is not None or offer.source_equipment is not None,
         source_skill=None if offer.source_skill is None else str(offer.source_skill),
         source_instance=offer.source_instance,
+        source_equipment=None if offer.source_equipment is None else int(offer.source_equipment),
         purpose=request.purpose.value,
         beneficiary=beneficiary,
         source_player=source_player,
@@ -414,6 +439,7 @@ async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard 
         operation=request.operation,
         source_skill=chosen.source_skill,
         source_instance=chosen.source_instance,
+        source_equipment=chosen.source_equipment,
         reason=request.reason if request.commit_reason is None else request.commit_reason,
         view_as_context=request.view_as_context,
     )

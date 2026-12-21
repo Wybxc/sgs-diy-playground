@@ -175,12 +175,16 @@ class ModifierSpec(NumericRuleModifier):
 
 @dataclass(frozen=True)
 class VirtualCard:
-    """A proposed logical card; the runtime attaches skill/instance attribution.
+    """A proposed logical card; trusted rule orchestration attaches attribution.
 
     A conversion may supply ``effective_face`` when its rules define or rewrite
     the logical colour, suit or rank. Without it, one material retains that
     physical face; multiple materials have a known colour only when all
     materials share it and otherwise have no colour, suit or rank.
+
+    Skill-grant providers receive ``source_skill``/``source_instance`` from
+    the runtime. Equipment-provided conversions instead carry the physical
+    equipped card in ``source_equipment`` and never forge a skill grant.
 
     ``permission`` and ``rule_effects`` are optional typed declarations for the
     resulting proactive use. They are copied to the generated UseCardRequest
@@ -195,6 +199,7 @@ class VirtualCard:
     effective_face: CardFace | None = None
     permission: UsePermission = field(default_factory=UsePermission)
     rule_effects: tuple[UseRuleEffect, ...] = ()
+    source_equipment: CardId | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.permission, UsePermission):
@@ -203,6 +208,15 @@ class VirtualCard:
             not isinstance(item, UseRuleEffect) for item in self.rule_effects
         ):
             raise ValueError("virtual card rule_effects must be a tuple of UseRuleEffect values")
+        if self.source_equipment is not None:
+            if (
+                isinstance(self.source_equipment, bool)
+                or not isinstance(self.source_equipment, int)
+                or self.source_equipment <= 0
+            ):
+                raise ValueError("virtual card source_equipment must be a positive card id")
+            if self.source_skill is not None or self.source_instance is not None:
+                raise ValueError("a virtual card cannot combine skill and equipment sources")
 
 
 ViewAsProvider = Callable[

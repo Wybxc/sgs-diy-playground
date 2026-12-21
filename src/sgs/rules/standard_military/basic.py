@@ -985,8 +985,16 @@ class SlashCardRule:
             ):
                 if (
                     virtual.name not in SLASH_FACES
-                    or virtual.source_skill is None
-                    or virtual.source_instance is None
+                    or (
+                        virtual.source_equipment is None
+                        and (virtual.source_skill is None or virtual.source_instance is None)
+                    )
+                    or (
+                        virtual.source_equipment is not None
+                        and (
+                            virtual.source_skill is not None or virtual.source_instance is not None
+                        )
+                    )
                 ):
                     continue
                 for legal_targets in _slash_target_sets(
@@ -1000,6 +1008,7 @@ class SlashCardRule:
                             targets=legal_targets,
                             source_skill=virtual.source_skill,
                             source_instance=virtual.source_instance,
+                            source_equipment=virtual.source_equipment,
                             permission=virtual.permission,
                             rule_effects=virtual.rule_effects,
                             reason=f"standard_military.basic/use-Slash:{virtual.name}",
@@ -1019,11 +1028,11 @@ class SlashCardRule:
             msg = "Slash card use requires the USE operation"
             raise rules.violation(msg)
         rules._require_active_identity_game()
-        converted = request.source_skill is not None
+        converted = request.source_skill is not None or request.source_equipment is not None
         if request.committed is None:
             rules._require_supported_table()
             if converted:
-                if request.source_instance is None:
+                if request.source_equipment is None and request.source_instance is None:
                     msg = "converted card needs both source_skill and source_instance"
                     raise rules.violation(msg)
                 if not request.permission.waives(UseWaiver.PLAY_PHASE):
@@ -1041,6 +1050,7 @@ class SlashCardRule:
                         operation=request.operation,
                         source_skill=request.source_skill,
                         source_instance=request.source_instance,
+                        source_equipment=request.source_equipment,
                         reason=request.reason,
                         _view_as_context=request.view_as_context,
                     )

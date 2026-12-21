@@ -113,6 +113,7 @@ class UseCardRequest:
     operation: CardOperation = CardOperation.USE
     source_skill: SkillId | None = None
     source_instance: int | None = None
+    source_equipment: CardId | None = None
     reason: str = "use card"
     commit_reason: str | None = None
     permission: UsePermission = UsePermission()
@@ -154,6 +155,17 @@ class UseCardRequest:
         ):
             msg = "card-use source_instance must be a non-negative integer or None"
             raise ValueError(msg)
+        if self.source_equipment is not None:
+            if (
+                isinstance(self.source_equipment, bool)
+                or not isinstance(self.source_equipment, int)
+                or self.source_equipment <= 0
+            ):
+                msg = "card-use source_equipment must be a positive card id or None"
+                raise ValueError(msg)
+            if self.source_skill is not None or self.source_instance is not None:
+                msg = "card-use cannot combine skill and equipment conversion sources"
+                raise ValueError(msg)
         if not isinstance(self.reason, str) or not self.reason.strip():
             msg = "a card-use request needs a non-empty reason"
             raise ValueError(msg)
@@ -183,6 +195,9 @@ class UseCardRequest:
             if self.source_skill is not None or self.source_instance is not None:
                 msg = "generated card-use provenance uses generated_by, not converted-card fields"
                 raise ValueError(msg)
+            if self.source_equipment is not None:
+                msg = "generated card-use provenance cannot name an equipment source"
+                raise ValueError(msg)
         if self.committed is not None:
             if not isinstance(self.committed, CommittedCard):
                 msg = "card-use committed must be a CommittedCard or None"
@@ -194,12 +209,14 @@ class UseCardRequest:
                 self.operation,
                 self.source_skill,
                 self.source_instance,
+                self.source_equipment,
             ) != (
                 logical.name,
                 logical.materials,
                 logical.operation,
                 logical.source_skill,
                 logical.source_instance,
+                logical.source_equipment,
             ):
                 msg = "card-use request does not match its committed logical card"
                 raise ValueError(msg)
@@ -251,6 +268,7 @@ class UseCardRequest:
             operation=logical.operation,
             source_skill=logical.source_skill,
             source_instance=logical.source_instance,
+            source_equipment=logical.source_equipment,
             reason=reason,
             commit_reason=commit_reason,
             permission=permission,

@@ -76,6 +76,7 @@ from .capabilities import (
     equipment_response_contributions,
     equipment_response_offers,
     equipment_target_contributions,
+    equipment_view_as_offers,
     resolve_area_trick_invalidation,
     resolve_equipment_loss,
     resolve_incoming_damage,
@@ -106,6 +107,7 @@ HAND_LIMIT_KEY = "hand_limit"
 SLASH_EVADE_COUNT_KEY = "slash_evade_count"
 DUEL_SLASH_COUNT_KEY = "duel_slash_count"
 _EQUIPMENT_LOSS_HOOK_KEY = "standard_military.equipment-loss"
+_EQUIPMENT_VIEW_AS_KEY = "standard_military.equipment-view-as"
 _DISTANCE_LIMITED_TRICKS = frozenset({"顺手牵羊", "兵粮寸断"})
 
 
@@ -165,6 +167,7 @@ PRODUCTION_EQUIPMENT_KINDS: dict[str, str] = {
     "青龙偃月刀": "weapon",
     "雌雄双股剑": "weapon",
     "方天画戟": "weapon",
+    "丈八蛇矛": "weapon",
     "贯石斧": "weapon",
     "青釭剑": "weapon",
     "麒麟弓": "weapon",
@@ -454,6 +457,9 @@ def install_standard_military_session(runtime: GameRuntime) -> RuleSession:
 
     standard_military_state(runtime)
     session.ensure_post_move_hook(_EQUIPMENT_LOSS_HOOK_KEY, _equipment_loss_hook(runtime))
+    register_view_as = getattr(runtime.triggers, "register_view_as_provider", None)
+    if callable(register_view_as):
+        register_view_as(_EQUIPMENT_VIEW_AS_KEY, equipment_view_as_offers)
     return session
 
 
@@ -887,7 +893,7 @@ class TableValidator:
                 msg = (
                     "this production slice does not implement equipment other than one "
                     "supported armor (八卦阵/仁王盾/藤甲/白银狮子), one supported weapon "
-                    "(古锭刀/诸葛连弩/寒冰剑/贯石斧/青釭剑/麒麟弓/朱雀羽扇/青龙偃月刀/"
+                    "(古锭刀/诸葛连弩/寒冰剑/贯石斧/青釭剑/麒麟弓/朱雀羽扇/青龙偃月刀/丈八蛇矛/"
                     "雌雄双股剑/方天画戟), one "
                     "offensive and one "
                     "defensive mount; judgment-area cards are limited to documented "
@@ -989,9 +995,11 @@ class ClosedPlayRules:
     def _require_converted_play_card(
         self, request: UseCardRequest, allowed: frozenset[str]
     ) -> CardFace:
-        """Validate a skill-offered view-as card at commitment and return its logical face."""
+        """Validate a skill/equipment view-as card at commitment and return its logical face."""
 
-        if request.source_skill is None or request.source_instance is None:
+        if request.source_equipment is None and (
+            request.source_skill is None or request.source_instance is None
+        ):
             msg = "converted card use needs both source_skill and source_instance"
             raise self.violation(msg)
         user = request.user
@@ -1010,6 +1018,7 @@ class ClosedPlayRules:
                 operation=request.operation,
                 source_skill=request.source_skill,
                 source_instance=request.source_instance,
+                source_equipment=request.source_equipment,
                 reason=request.reason,
                 _view_as_context=request.view_as_context,
             )
