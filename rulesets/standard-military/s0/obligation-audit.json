@@ -1564,8 +1564,8 @@
         }
       ],
       "exceptions": [
-        "This interpretation covers scalar mark cells carrying exact update provenance (actor, SkillId, concrete grant instance). A mark whose latest provenance is another grant or skill is not cleared merely because an older source disappears; additive multi-owner mark stacks are not modeled.",
-        "Death and revocation use different scopes: death clears the dead owner's own marks plus marks whose actor is the dead character, while revoking one grant on a living owner clears only marks attributed to that exact grant instance. The historical categories for delayed/state effects, general-card card placement and counter storage are outside this interpretation; independent RuleEffect entries retain their declared lifecycle."
+        "This interpretation covers mark cells with an unattributed base value plus per-grant additive contributions keyed by (actor, SkillId, concrete grant instance). set_mark overwrites the cell and clears earlier contributors; add_mark adds one source's contribution. Revoking one grant subtracts only that grant's contribution on every holder, leaving other contributors and any unattributed base value intact; a cell exposes a single-source projection only when exactly one contributor equals the total.",
+        "Death and revocation use different scopes: death clears every mark held by the dead character and subtracts that actor's contributions from surviving holders, while revoking one grant on a living owner subtracts only contributions from that exact grant instance (and removes that concrete grant's framework/author counter cells under review.counter-grant-scope). General-card placement and the full historical delayed/state effect category map remain outside this mark interpretation; independent RuleEffect entries retain their declared lifecycle."
       ],
       "cross_checks": [
         {
@@ -1577,14 +1577,14 @@
         }
       ],
       "conformance_checks": [
-        "A minimal production reproduction showed revoke_skill previously removed the grant but left marks authored by that grant. The shared runtime now clears matching mark values and provenance atomically. Real compiled handlers with two same-name grants, a second skill and raw core marks verify only the revoked grant's own/other-character marks are cleared; preserved values and provenance, single state record, no rule event, idempotent second revoke and invariants are checked with counterfactual mutations; the separate death cleanup test still passes."
+        "A minimal production reproduction showed revoke_skill previously removed the grant but left marks authored by that grant. The shared runtime now subtracts only the matching grant's per-source contribution(s) atomically, with set_mark retaining absolute overwrite semantics and add_mark adding source-owned increments. Real compiled mandatory handlers with two same-name grants, another skill and raw core state verify exact totals and contributions through add/overwrite/revoke/death, preservation of unrelated or surviving-source values, snapshot provenance, cleanup ordering and invariants; counterfactual mutations are rejected by the same independent oracle. Separate tests cover grant counter/usage cleanup, scalar compatibility and idempotent repeated revocation."
       ],
       "open_questions": [],
       "competing_interpretations": [],
       "distinguishing_cases": [
-        "Losing one of two same-name grants clears marks created by that grant on the owner and another character, but the other grant's marks and their provenance remain unchanged.",
-        "A mark from a different skill, an unattributed core mark on the living owner, and unrelated living character state remain after revocation.",
-        "Revoking the same absent instance again produces no state or record change and no rule event; independent RuleEffect entries are not blanket-revoked by mark cleanup."
+        "When two same-name grants and another skill add different increments to one cell, revoking one grant subtracts only its increment on every holder; another grant can keep adding, and an unattributed base value remains after every contributor is removed.",
+        "An absolute set_mark overwrites the cell and discards earlier contributors, so revoking an overwritten grant changes nothing; death clears all marks held by the deceased and subtracts only the deceased actor's contributions from living holders, preserving a living source's share.",
+        "Revoking the same absent instance again produces no state or record change and no rule event; independent RuleEffect entries are not blanket-revoked by mark cleanup, and all transforms preserve the state invariant that contributions have nonzero sources and effective value."
       ]
     },
     "interp.inserted-and-multi-target-schedule": {
