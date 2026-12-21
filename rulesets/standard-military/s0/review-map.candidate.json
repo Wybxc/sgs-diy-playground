@@ -3649,6 +3649,90 @@
           "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
         }
       }
+    },
+    {
+      "id": "review.huang-yueying-jizhi-qicai",
+      "obligation": "skill:std-general-14:集智",
+      "constraint": "For selected standard/標 Huang Yueying, 集智 offers one optional draw after either player's formal non-delayed trick USE opens, before that use's own effect; accepting draws one real card, declining draws none, delayed/basic/PLAY/different-owner/revoked cases do not trigger, and a canceled trick or a nested 无懈可击 use follows the same formal-use boundary. Locked 奇才 removes only its owner's distance limit for 顺手牵羊 and 兵粮寸断 from target proposals and commit-time revalidation, without affecting other characters or unrelated legality; revocation restores distance one.",
+      "source_locator": "bahamut-2018.3-16 sn=124 蜀勢力武將【黃月英】體力上限 3（標）集智、奇才；sn=117 使用／打出、無懈可擊與結算流程；sn=115 出牌階段；sn=112 可選發動",
+      "implementation": [
+        "generals.huang_yue_ying:HuangYueYing.jizhi",
+        "generals.huang_yue_ying:HuangYueYing.qicai",
+        "generals.huang_yue_ying:_is_owner_normal_trick_use",
+        "sgs.rules.domain.carduse:notify_card_use_opened",
+        "sgs.rules.domain.carduse:CardUseOpened",
+        "sgs.rules.domain.patterns:CARD_USE_OPENED",
+        "sgs.rules.standard_military.usage:_resolve_plan_with_use_effects",
+        "sgs.rules.standard_military.usage:_resolve_generated_plan_with_use_effects",
+        "sgs.rules.standard_military.tricks:resolve_nullification",
+        "sgs.rules.domain.rulequery:RuleQuery.trick_distance_limit",
+        "sgs.rules.standard_military.play:StandardMilitaryQueryProvider.trick_distance_limit",
+        "sgs.rules.standard_military.tricks:AreaTargetCardRule.propose",
+        "sgs.rules.standard_military.tricks:AreaTargetCardRule.plan",
+        "sgs.rules.standard_military.tricks:TrickCardRules.use_snatch",
+        "sgs.rules.standard_military.delayed:DelayedTrickCardRule.propose",
+        "sgs.rules.standard_military.delayed:DelayedTrickCardRule.plan"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_reference_huang_yueying_evidence.py::test_jizhi_production_scenarios_match_source_oracle",
+        "tests/test_s0_reference_huang_yueying_evidence.py::test_jizhi_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_huang_yueying_evidence.py::test_qicai_trick_distance_production_matches_source_oracle",
+        "tests/test_s0_reference_huang_yueying_evidence.py::test_qicai_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_huang_yueying_evidence.py::test_huang_yueying_absent_or_revoked_grants_do_not_execute"
+      ],
+      "status": "pass_narrow",
+      "note": "Production publishes a typed CardUseOpened fact once after a committed formal USE and before its effects, covering ordinary, generated and nested nullification uses. 集智 consumes that read-only fact with the concrete grant owner, optional invocation and real draw; 奇才 composes an owner-scoped trick-distance rule queried by both play-action generation and commit plans for 顺手牵羊 and 兵粮寸断. Independent oracles reject wrong operation/name, wrong owner or grant, double draw, missing material/zone effects, stale or out-of-distance acceptance and owner-scope leakage.",
+      "remaining": [
+        "Only the standard/標 Huang Yueying clauses and the selected implemented trick faces are covered; other versions and unimplemented tricks remain separate obligations.",
+        "The shared use-opened event does not redefine response PLAY timing or target-list editing, which remain governed by the separate card-use and timing obligations.",
+        "Ruleset manifests remain candidate-not-locked and formal admission remains blocked at 0/130."
+      ],
+      "independent_expectations": [
+        {
+          "id": "HY1",
+          "statement": "Every formal qualifying non-delayed trick USE of the live owner opens exactly one optional 集智 opportunity; accepting draws one card, declining draws none, and a 无懈可击 use inside the resulting window draws for its own user before the canceled trick's effect is skipped."
+        },
+        {
+          "id": "HY2",
+          "statement": "Delayed tricks, basic Slash, another player's trick, and a revoked grant create neither 集智 decisions nor source-attributed draws, while a generated non-delayed trick use still triggers it."
+        },
+        {
+          "id": "HY3",
+          "statement": "A live 奇才 grant removes only its owner's distance restriction for 顺手牵羊 and 兵粮寸断 in both proposals and direct commits, allowing real distance-two gain/placement; without it or for another owner, distance-one limits remain and revocation restores them."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "HYM1",
+          "mutation": "fire 集智 on PLAY/delayed/basic/foreign/revoked uses, omit nested formal nullification use, or draw twice / fabricate a draw on decline",
+          "violates": ["HY1", "HY2"]
+        },
+        {
+          "id": "HYM2",
+          "mutation": "apply 奇才 to another player, restore a stale limit after revocation, filter proposals without revalidating commit, or omit the actual Snatch/Supply Shortage effect",
+          "violates": ["HY3"]
+        },
+        {
+          "id": "HYM3",
+          "mutation": "mark the use-opened fact as an extra result or discard its attribution while leaving a hidden/material state change",
+          "violates": ["HY1", "HY3"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_reference_huang_yueying_evidence.py",
+        "oracle": "test-local JizhiObservation and QicaiObservation oracles over real compiled HuangYueying and production card-use paths; they independently check decision/invocation records, CardUseOpened payload/timing, deck/hand changes, target tuples, rejection snapshots and final card zones, then mutate each observation to prove rejection",
+        "counterfactual_witnesses": [
+          "wrong_operation_or_name_and_duplicate_draw",
+          "nested_nullify_or_generated_use_omission",
+          "wrong_owner_distance_or_proposal_only_filter",
+          "stale_grant_or_missing_real_effect"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     }
   ],
   "open_issues": [

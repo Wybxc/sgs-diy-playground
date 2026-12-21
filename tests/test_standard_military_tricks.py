@@ -382,6 +382,7 @@ def test_insight_without_nullification_holders_draws_real_top_two_and_discards()
     assert [event.timing for event in events] == [
         "cards_moved",
         "card_committed",
+        "card_use.opened",
         "card.target",
         "cards_moved",
         "cards_drawn",
@@ -480,6 +481,7 @@ def test_all_living_nullify_holders_decline_in_order_and_keep_cards_then_draw() 
     assert [event.timing for event in _events(recorder)] == [
         "cards_moved",
         "card_committed",
+        "card_use.opened",
         "card.target",
         "cards_moved",
         "cards_drawn",
@@ -744,6 +746,7 @@ def test_forged_outer_nullify_answer_is_rejected_and_committed_trick_fails_close
     assert [event.timing for event in _events(recorder)] == [
         "cards_moved",
         "card_committed",
+        "card_use.opened",
         "card.target",
     ]
     [decision] = _decisions(recorder)
@@ -778,9 +781,11 @@ def test_forged_nested_nullify_answer_leaves_outer_use_committed_and_fails_close
     assert [event.timing for event in _events(recorder)] == [
         "cards_moved",
         "card_committed",
+        "card_use.opened",
         "card.target",
         "cards_moved",
         "card_committed",
+        "card_use.opened",
     ]
     decisions = _decisions(recorder)
     assert [(record.player, record.accepted) for record in decisions] == [(P2, True), (P3, False)]
@@ -1254,6 +1259,7 @@ def test_duel_forged_slash_answer_is_rejected_after_commit_without_damage() -> N
     assert [event.timing for event in _events(recorder)] == [
         "cards_moved",
         "card_committed",
+        "card_use.opened",
         "card.target",
     ]
     [decision] = _decisions(recorder)
@@ -1704,6 +1710,7 @@ def test_savage_forged_slash_answer_is_rejected_after_commit_without_damage() ->
     assert [event.timing for event in _events(recorder)] == [
         "cards_moved",
         "card_committed",
+        "card_use.opened",
         "card.target",
         "card.target",
     ]
@@ -2144,6 +2151,7 @@ def test_archery_forged_evade_answer_is_rejected_after_commit_without_damage() -
     assert [event.timing for event in _events(recorder)] == [
         "cards_moved",
         "card_committed",
+        "card_use.opened",
         "card.target",
         "card.target",
     ]
@@ -2491,6 +2499,7 @@ def test_snatch_forged_hidden_choice_is_rejected_after_commit() -> None:
     assert [event.timing for event in _events(recorder)] == [
         "cards_moved",
         "card_committed",
+        "card_use.opened",
         "card.target",
     ]
     assert rules.context.resolutions.stack == ()

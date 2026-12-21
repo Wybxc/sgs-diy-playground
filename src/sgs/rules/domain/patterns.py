@@ -23,6 +23,7 @@ from sgs.contracts.ids import PlayerId, SkillId
 from sgs.engine.events import GameEvent
 from sgs.engine.state import GameState
 
+from .carduse import CARD_USE_OPENED_EVENT, CardUseOpened
 from .damage import Damage, DamageProposal, DamageTiming
 from .judgment import (
     JUDGMENT_BEFORE_RESULT_EVENT,
@@ -180,6 +181,10 @@ def _decode_judgment(event: GameEvent) -> Judgment:
     return Judgment.from_event(event)
 
 
+def _decode_card_use_opened(event: GameEvent) -> CardUseOpened:
+    return CardUseOpened.from_payload(event.payload)
+
+
 # Qualify the opening damage.before window from its initial immutable proposal.
 DAMAGE_BEFORE: EventPattern[DamageProposal] = EventPattern(
     DamageTiming.BEFORE.value, _decode_before
@@ -199,6 +204,10 @@ HEALTH_CHANGED: EventPattern[HealthChange] = EventPattern(
 CARD_TARGET_EVENT = "card.target"
 # One living target has been designated by a committed logical card use.
 CARD_TARGET: EventPattern[GameEvent] = EventPattern(CARD_TARGET_EVENT, _decode_event)
+# One committed formal card use opened its settlement frame before its effects.
+CARD_USE_OPENED: EventPattern[CardUseOpened] = EventPattern(
+    CARD_USE_OPENED_EVENT, _decode_card_use_opened
+)
 # One revealed judgment card is open to lawful replacement before result determination.
 JUDGMENT_BEFORE_RESULT: EventPattern[JudgmentProposal] = EventPattern(
     JUDGMENT_BEFORE_RESULT_EVENT, _decode_judgment_proposal
@@ -215,6 +224,7 @@ __all__ = [
     "CARDS_MOVED",
     "CARD_TARGET",
     "CARD_TARGET_EVENT",
+    "CARD_USE_OPENED",
     "DAMAGE_AFTER",
     "DAMAGE_BEFORE",
     "HEALTH_CHANGED",

@@ -26,6 +26,8 @@
 
 牌正式提交后、进入目标效果结算前，每个仍存活目标经过 `CARD_TARGET` 窗口；公开载荷含牌名、黑色标记、来源与具体 `CardUseId`。作者可用 `@skill.trigger(CARD_TARGET.where(...), limit=...)` 响应“成为目标后”，并在实时复验后通过 `self.select(select_cards(...))` 与 `self.discard_cards(...)` 选择并弃置自己手牌或装备区牌，再请求统一伤害等效果。多来源嵌套若使目标离开存活状态，后续机会与目标效果不再对其生效。
 
+正式提交的逻辑牌在打开 `CardUse` 结算帧后、进入目标与效果结算前，发布一次类型化只读 `CARD_USE_OPENED`（`CardUseOpened`）；它记录实际使用者、牌名、`USE`/`PLAY` 操作、材料、目标、来源技能/实例及生成来源，覆盖普通、生成和嵌套无懈使用。作者据此筛选动作，例如〖集智〗只接受拥有者的 `USE` 与指定非延时锦囊牌名。距离类锦囊可使用 `RuleQuery.trick_distance_limit(player, name)` 读取当前拥有者的组合距离限制（`None` 表示本牌无距离限制）；对应 owner-scoped 数值键为 `TRICK_DISTANCE_LIMIT_KEY`，`SET 0` 表示取消限制，已在提案与提交复验共用，标准/標〖奇才〗是公开示例。
+
 `@view_as` 保持同步只读提供者 `(self: BoundPlayer, use)`，运行时按实际授予自动附加来源技能和实例。普通出牌阶段的主动提案仍限于当前角色的出牌阶段；被其他牌或效果要求正式使用/打出时，消费方提供类型化 `ViewAsContext`，作者可从 `self.view_as_context` 只读取得其操作、目的、强制性与因果身份。没有上下文的一次性只读查询保留旧语义；提供者不能凭上下文直接提交牌，转换仍由共享 `CardRequest` / `UseCardRequest` / `CommitCard` 在实际提交点复验。
 
 若条款要求技能令某名角色使用一张“无对应实体牌”的逻辑牌（例如由 A 对 B 使用无实体牌【决斗】），在已提交的技能 handler 中调用 `await self.request_generated_card_use(actor, card_name, targets=(...), reason=...)`。它经统一 `UseCardRequest`、解释器和已注册的牌规则验证并结算，记录真实使用者、目标与 `generated_by` 来源，不伪造实体提交、不消耗同名实体牌；只有已声明支持该类生成结算的牌规则才可接受，基础上下文不能自行伪造该权限。材料牌、颜色和目标的完整规则仍由相应牌条款负责。

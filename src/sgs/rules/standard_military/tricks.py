@@ -192,6 +192,7 @@ from sgs.rules.domain import (
     RuleViolation,
     ViewAsContext,
     describe,
+    notify_card_use_opened,
     open_committed_use,
     virtual_card_offers,
 )
@@ -766,6 +767,7 @@ async def resolve_nullification(
             materials = response.logical.materials
             chosen = materials[0]
             with open_committed_use(rules.context, response, responder) as play_settlement:
+                await notify_card_use_opened(rules.context, play_settlement.use)
                 with play_settlement.effect(target_effect=target_effect.id) as nullify_effect:
                     nested_canceled, nested_uses = await resolve_nullification(
                         rules, nullify_effect
@@ -864,6 +866,7 @@ async def resolve_duel_slashes(
             materials = response.logical.materials
             chosen = materials[0]
             with open_committed_use(rules.context, response, responder) as play_settlement:
+                await notify_card_use_opened(rules.context, play_settlement.use)
                 play_use = play_settlement.use
                 await rules._discard_cards(
                     response.logical.materials,
@@ -986,6 +989,7 @@ async def resolve_area_response_trick(
                     chosen = materials[0]
                     additional_materials = materials[1:]
                     with open_committed_use(rules.context, response, target) as play_settlement:
+                        await notify_card_use_opened(rules.context, play_settlement.use)
                         response_use = play_settlement.use
                         await rules._discard_cards(
                             response.logical.materials,
@@ -1475,6 +1479,14 @@ class AreaTargetCardRule:
                 continue
             prefix = "Snatch" if name == SNATCH else "Dismantle"
             for target in targets:
+                if name == SNATCH:
+                    try:
+                        limit = rules.context.queries.trick_distance_limit(player, name)
+                        distance = rules.context.queries.distance(player, target)
+                    except RuleViolation:
+                        continue
+                    if limit is not None and distance > limit:
+                        continue
                 requests.append(
                     UseCardRequest(
                         user=player,
@@ -1503,6 +1515,14 @@ class AreaTargetCardRule:
                     continue
                 prefix = "Snatch" if virtual.name == SNATCH else "Dismantle"
                 for target in targets:
+                    if virtual.name == SNATCH:
+                        try:
+                            limit = rules.context.queries.trick_distance_limit(player, virtual.name)
+                            distance = rules.context.queries.distance(player, target)
+                        except RuleViolation:
+                            continue
+                        if limit is not None and distance > limit:
+                            continue
                     requests.append(
                         UseCardRequest(
                             user=player,
@@ -1546,9 +1566,16 @@ class AreaTargetCardRule:
         else:
             rules._require_play_card(user, card, frozenset((name,)))
         require_area_trick_target(rules, user, target, "Snatch" if gain else "Dismantle")
-        if gain and rules.context.queries.distance(user, target) != 1:
-            msg = "Snatch target must be at distance one in this slice"
-            raise rules.violation(msg)
+        if gain:
+            limit = rules.context.queries.trick_distance_limit(user, name)
+            distance = rules.context.queries.distance(user, target)
+            if limit is not None and distance > limit:
+                msg = (
+                    "Snatch target must be at distance one in this slice"
+                    if limit == 1
+                    else f"Snatch target exceeds the active distance limit {limit}"
+                )
+                raise rules.violation(msg)
         return AreaTargetCardUsePlan(rules, request, card, target, name, gain)
 
 
@@ -3441,8 +3468,14 @@ class TrickCardRules(ClosedPlayRules):
         self._require_supported_table()
         self._require_play_card(user, card, frozenset((SNATCH,)))
         self._require_area_trick_target(user, target, "Snatch")
-        if self.context.queries.distance(user, target) != 1:
-            msg = "Snatch target must be at distance one in this slice"
+        limit = self.context.queries.trick_distance_limit(user, SNATCH)
+        distance = self.context.queries.distance(user, target)
+        if limit is not None and distance > limit:
+            msg = (
+                "Snatch target must be at distance one in this slice"
+                if limit == 1
+                else f"Snatch target exceeds the active distance limit {limit}"
+            )
             raise TrickRuleViolation(msg)
         execution = await use_card(
             self,

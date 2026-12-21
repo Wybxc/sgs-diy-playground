@@ -25,6 +25,7 @@ from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import CardMove, GameState, Placement, ZoneKind, ZoneRef
 from sgs.rules.domain import (
+    TRICK_DISTANCE_LIMIT_KEY,
     CardFace,
     CardOperation,
     CardRequest,
@@ -103,6 +104,7 @@ HAND_LIMIT_KEY = "hand_limit"
 SLASH_EVADE_COUNT_KEY = "slash_evade_count"
 DUEL_SLASH_COUNT_KEY = "duel_slash_count"
 _EQUIPMENT_LOSS_HOOK_KEY = "standard_military.equipment-loss"
+_DISTANCE_LIMITED_TRICKS = frozenset({"顺手牵羊", "兵粮寸断"})
 
 
 @dataclass(slots=True)
@@ -312,6 +314,42 @@ class StandardMilitaryQueryProvider:
         if weapon is not None and weapon.ignores_slash_limit:
             return None
         return limit
+
+    def trick_distance_limit(self, state: GameState, player: PlayerId, name: str) -> int | None:
+        """Compose owner-scoped trick-distance corrections over base distance one."""
+
+        if name not in _DISTANCE_LIMITED_TRICKS:
+            return None
+        value = 1
+        forbidden = False
+        query_modifier = getattr(self._rule_source(), "query_modifier", None)
+        if callable(query_modifier):
+            result = query_modifier(TRICK_DISTANCE_LIMIT_KEY, value, state, subject=player)
+            if result.forbidden:
+                msg = f"trick-distance restriction for {name!r} is prohibited by an active modifier"
+                raise RuleViolation(msg)
+            for contribution in result.contributions:
+                if contribution.op is ModifierOp.ADD:
+                    value += contribution.value
+                elif contribution.op is ModifierOp.SET:
+                    value = contribution.value
+                elif contribution.op is ModifierOp.PROHIBIT:
+                    forbidden = True
+        if self.runtime is not None:
+            for modifier in rule_effect_ledger(self.runtime).numeric_modifiers(
+                TRICK_DISTANCE_LIMIT_KEY,
+                subject=player,
+            ):
+                if modifier.op == ModifierOp.ADD.value:
+                    value += modifier.value
+                elif modifier.op == ModifierOp.SET.value:
+                    value = modifier.value
+                elif modifier.op == ModifierOp.PROHIBIT.value:
+                    forbidden = True
+        if forbidden:
+            msg = f"trick-distance restriction for {name!r} is prohibited by an active modifier"
+            raise RuleViolation(msg)
+        return None if value <= 0 else value
 
     def draw_count(self, state: GameState, player: PlayerId) -> int:
         """Resolve the historical rated draw count, including its 0-override.

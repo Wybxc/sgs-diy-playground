@@ -43,6 +43,9 @@ if TYPE_CHECKING:
     from .context import RuleContext
 
 
+CARD_USE_OPENED_EVENT = "card_use.opened"
+
+
 @dataclass(frozen=True, slots=True)
 class CardUse:
     """One logical-card use or play with its own identity and lifecycle.
@@ -60,6 +63,127 @@ class CardUse:
     user: PlayerId
     targets: tuple[PlayerId, ...] = ()
     resolution: ResolutionId | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class CardUseOpened:
+    """Read-only fact for one formal card use that opened its settlement frame.
+
+    The event fires once after the physical or generated logical card has been
+    committed and its ``CardUse`` identity allocated, before target effects or
+    nullification windows run. It covers formal USE (使用), not PLAY (打出).
+    """
+
+    card_use: CardUseId
+    user: PlayerId
+    name: str
+    operation: CardOperation
+    materials: tuple[CardId, ...]
+    targets: tuple[PlayerId, ...]
+    source_skill: SkillId | None = None
+    source_instance: int | None = None
+    generated_by: str | None = None
+
+    @classmethod
+    def from_use(cls, use: CardUse) -> CardUseOpened:
+        if not isinstance(use, CardUse):
+            msg = "card-use opened fact needs a CardUse"
+            raise TypeError(msg)
+        logical = use.logical
+        return cls(
+            card_use=use.id,
+            user=use.user,
+            name=logical.name,
+            operation=logical.operation,
+            materials=logical.materials,
+            targets=use.targets,
+            source_skill=logical.source_skill,
+            source_instance=logical.source_instance,
+            generated_by=logical.generated_by,
+        )
+
+    def to_payload(self) -> dict[str, object]:
+        return {
+            "card_use": int(self.card_use),
+            "user": int(self.user),
+            "name": self.name,
+            "operation": self.operation.value,
+            "materials": [int(card) for card in self.materials],
+            "targets": [int(player) for player in self.targets],
+            "source_skill": None if self.source_skill is None else str(self.source_skill),
+            "source_instance": self.source_instance,
+            "generated_by": self.generated_by,
+        }
+
+    @classmethod
+    def from_payload(cls, payload: dict[str, object]) -> CardUseOpened:
+        def positive_int(key: str) -> int:
+            value = payload.get(key)
+            if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                msg = f"card_use.opened has invalid {key!r}: {value!r}"
+                raise RuleViolation(msg)
+            return value
+
+        def int_tuple(key: str) -> tuple[int, ...]:
+            raw = payload.get(key)
+            if not isinstance(raw, (list, tuple)) or any(
+                isinstance(item, bool) or not isinstance(item, int) or item <= 0 for item in raw
+            ):
+                msg = f"card_use.opened has invalid {key!r}: {raw!r}"
+                raise RuleViolation(msg)
+            return tuple(raw)
+
+        name = payload.get("name")
+        if not isinstance(name, str) or not name.strip():
+            msg = f"card_use.opened has invalid 'name': {name!r}"
+            raise RuleViolation(msg)
+        raw_operation = payload.get("operation")
+        if not isinstance(raw_operation, str):
+            msg = f"card_use.opened has invalid 'operation': {raw_operation!r}"
+            raise RuleViolation(msg)
+        try:
+            operation = CardOperation(raw_operation)
+        except ValueError as error:
+            msg = f"card_use.opened has unknown operation {raw_operation!r}"
+            raise RuleViolation(msg) from error
+        raw_skill = payload.get("source_skill")
+        if raw_skill is not None and (not isinstance(raw_skill, str) or not raw_skill.strip()):
+            msg = f"card_use.opened has invalid 'source_skill': {raw_skill!r}"
+            raise RuleViolation(msg)
+        raw_instance = payload.get("source_instance")
+        if raw_instance is not None and (
+            isinstance(raw_instance, bool) or not isinstance(raw_instance, int) or raw_instance < 0
+        ):
+            msg = f"card_use.opened has invalid 'source_instance': {raw_instance!r}"
+            raise RuleViolation(msg)
+        raw_generated = payload.get("generated_by")
+        if raw_generated is not None and (
+            not isinstance(raw_generated, str) or not raw_generated.strip()
+        ):
+            msg = f"card_use.opened has invalid 'generated_by': {raw_generated!r}"
+            raise RuleViolation(msg)
+        materials = tuple(CardId(card) for card in int_tuple("materials"))
+        targets = tuple(PlayerId(player) for player in int_tuple("targets"))
+        skill = None if raw_skill is None else SkillId(raw_skill)
+        if (skill is None) != (raw_instance is None):
+            msg = "card_use.opened needs both source_skill and source_instance or neither"
+            raise RuleViolation(msg)
+        if raw_generated is not None and (
+            materials or skill is not None or raw_instance is not None
+        ):
+            msg = "generated card_use.opened cannot carry materials or skill attribution"
+            raise RuleViolation(msg)
+        return cls(
+            card_use=CardUseId(positive_int("card_use")),
+            user=PlayerId(positive_int("user")),
+            name=name,
+            operation=operation,
+            materials=materials,
+            targets=targets,
+            source_skill=skill,
+            source_instance=raw_instance,
+            generated_by=raw_generated,
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -691,16 +815,40 @@ async def settle_card_use(
         yield CardUseSettlement(ctx, committed, use)
 
 
+async def notify_card_use_opened(ctx: RuleContext, use: CardUse) -> CardUseOpened | None:
+    """Publish one formal USE after its frame opens and before effects resolve."""
+
+    if use.logical.operation is not CardOperation.USE:
+        return None
+    opened = CardUseOpened.from_use(use)
+    engine = ctx._engine
+    user_name = engine.state.players[use.user].name
+    materials = use.logical.materials
+    await engine.dispatch(
+        CARD_USE_OPENED_EVENT,
+        actor=use.user,
+        targets=use.targets,
+        source_card=materials[0] if len(materials) == 1 else None,
+        source_skill=use.logical.source_skill,
+        summary=f"{user_name} uses {use.logical.name}",
+        payload=opened.to_payload(),
+    )
+    return opened
+
+
 __all__ = [
+    "CARD_USE_OPENED_EVENT",
     "CardEffect",
     "CardEffectStatus",
     "CardUse",
     "CardUseLedger",
+    "CardUseOpened",
     "CardUseSettlement",
     "CommitAuthorization",
     "GeneratedCardUseSettlement",
     "VirtualUseAuthorization",
     "card_use_ledger",
+    "notify_card_use_opened",
     "open_committed_use",
     "open_generated_card_use",
     "open_virtual_use",

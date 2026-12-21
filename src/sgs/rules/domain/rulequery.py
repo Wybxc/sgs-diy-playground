@@ -43,6 +43,7 @@ from .targetquery import (
 BASE_ATTACK_RANGE = 1
 BASE_DRAW_COUNT = 2
 BASE_USE_LIMITS: Mapping[str, int] = MappingProxyType({"杀": 1, "酒": 1})
+TRICK_DISTANCE_LIMIT_KEY = "trick_distance_limit"
 
 
 class RuleQueryProvider(Protocol):
@@ -53,6 +54,8 @@ class RuleQueryProvider(Protocol):
     def attack_range(self, state: GameState, player: PlayerId) -> int: ...
 
     def use_limit(self, state: GameState, player: PlayerId, name: str) -> int | None: ...
+
+    def trick_distance_limit(self, state: GameState, player: PlayerId, name: str) -> int | None: ...
 
     def draw_count(self, state: GameState, player: PlayerId) -> int: ...
 
@@ -146,6 +149,32 @@ class RuleQuery:
         if self._provider is not None:
             return self._provider.use_limit(self._state, player, name)
         return BASE_USE_LIMITS.get(name)
+
+    def trick_distance_limit(self, player: PlayerId, name: str) -> int | None:
+        """Return the maximum distance for a distance-restricted trick, or ``None``.
+
+        A ``None`` result means the named card has no distance restriction for
+        this player (for example under a valid waiver such as 奇才). The
+        selected rule packet may compose owner-scoped modifiers over its base
+        distance rule; this query never reads hidden cards or requests choices.
+        """
+
+        member = self._state.players.get(player)
+        if member is None or not member.alive:
+            msg = f"trick distance limit needs a living player, got {player!r}"
+            raise RuleViolation(msg)
+        if not isinstance(name, str) or not name.strip():
+            msg = f"trick distance limit needs a non-empty card name, got {name!r}"
+            raise RuleViolation(msg)
+        if self._provider is None:
+            return None
+        limit = self._provider.trick_distance_limit(self._state, player, name)
+        if limit is None:
+            return None
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0:
+            msg = "trick distance limit provider must return a positive integer or None"
+            raise RuleViolation(msg)
+        return limit
 
     def draw_count(self, player: PlayerId) -> int:
         """Return how many cards this living player draws in their draw phase."""
@@ -264,6 +293,7 @@ __all__ = [
     "BASE_ATTACK_RANGE",
     "BASE_DRAW_COUNT",
     "BASE_USE_LIMITS",
+    "TRICK_DISTANCE_LIMIT_KEY",
     "RuleQuery",
     "RuleQueryProvider",
 ]

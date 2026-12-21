@@ -450,10 +450,11 @@ class DelayedTrickCardRule:
                     continue
                 if spec.name == SUPPLY_SHORTAGE:
                     try:
+                        limit = rules.context.queries.trick_distance_limit(player, name)
                         distance = rules.context.queries.distance(player, target)
                     except RuleViolation:
                         continue
-                    if distance != 1:
+                    if limit is not None and distance > limit:
                         continue
                 requests.append(
                     UseCardRequest(
@@ -499,9 +500,14 @@ class DelayedTrickCardRule:
         else:
             _other_living_target(rules, user, target, spec)
             if spec.name == SUPPLY_SHORTAGE:
+                limit = rules.context.queries.trick_distance_limit(user, spec.name)
                 distance = rules.context.queries.distance(user, target)
-                if distance != 1:
-                    msg = "Supply Shortage target must be at distance one in this slice"
+                if limit is not None and distance > limit:
+                    msg = (
+                        "Supply Shortage target must be at distance one in this slice"
+                        if limit == 1
+                        else (f"Supply Shortage target exceeds the active distance limit {limit}")
+                    )
                     raise rules.violation(msg)
         return DelayedTrickUsePlan(rules, request, card, target, spec)
 

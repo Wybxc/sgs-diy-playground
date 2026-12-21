@@ -69,6 +69,7 @@ READY_IDS = {
     "general:std-general-10",
     "general:std-general-12",
     "general:std-general-13",
+    "general:std-general-14",
     "general:std-general-02",
     "general:std-general-03",
     "general:std-general-04",
@@ -93,6 +94,8 @@ READY_IDS = {
     "skill:std-general-12:龙胆",
     "skill:std-general-13:马术",
     "skill:std-general-13:铁骑",
+    "skill:std-general-14:集智",
+    "skill:std-general-14:奇才",
     "skill:std-general-02:反馈",
     "skill:std-general-02:鬼才",
     "skill:std-general-03:刚烈",
@@ -203,7 +206,7 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
     assert _read(S0 / "coverage.candidate.json")["entries"] == []
     assert report["summary"]["ready_for_freeze_ids"] == sorted(READY_IDS)
     assert report["summary"]["total"] == 130
-    assert report["summary"]["candidate_reviews_total"] == 70
+    assert report["summary"]["candidate_reviews_total"] == 71
 
 
 def test_ready_evidence_binds_the_actual_source_file_digests() -> None:
@@ -237,6 +240,9 @@ def test_reference_general_evidence_binds_root_package_sources() -> None:
         ("general:std-general-13", "generals/ma_chao.py"),
         ("skill:std-general-13:马术", "generals/ma_chao.py"),
         ("skill:std-general-13:铁骑", "generals/ma_chao.py"),
+        ("general:std-general-14", "generals/huang_yue_ying.py"),
+        ("skill:std-general-14:集智", "generals/huang_yue_ying.py"),
+        ("skill:std-general-14:奇才", "generals/huang_yue_ying.py"),
         ("general:std-general-02", "generals/si_ma_yi.py"),
         ("skill:std-general-02:反馈", "generals/si_ma_yi.py"),
         ("skill:std-general-02:鬼才", "generals/si_ma_yi.py"),
@@ -578,8 +584,8 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
 
     assert report["sources"]["bahamut-2018.3-16"]["role"] == "selected-historical-baseline"
     assert report["sources"]["gltjk-3.0-2014"]["version"] == "GLTJK 3.0 (2014-04-11)"
-    assert report["summary"]["interpretation_records"] == {"confirmed": 50, "provisional": 1}
-    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 50
+    assert report["summary"]["interpretation_records"] == {"confirmed": 51, "provisional": 1}
+    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 51
     assert report["summary"]["interpretations_with_independent_source_cross_check"] == 9
     assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0
 

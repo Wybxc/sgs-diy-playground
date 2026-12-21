@@ -28,6 +28,7 @@ from sgs.rules.domain import (
     RuleEffect,
     RuleViolation,
     is_black,
+    notify_card_use_opened,
     open_committed_use,
     open_generated_card_use,
     settle_card_use,
@@ -329,6 +330,7 @@ async def _resolve_plan_with_use_effects(
     plan: CardUsePlan,
     invocation: CardUseInvocation | None,
 ) -> Any:
+    await notify_card_use_opened(rules.context, settlement.use)
     effects = await _apply_use_rule_effects(rules, request, settlement, invocation)
     try:
         await _dispatch_card_targets(rules, settlement)
@@ -347,6 +349,7 @@ async def _resolve_generated_plan_with_use_effects(
     plan: GeneratedCardUsePlan,
     invocation: CardUseInvocation | None,
 ) -> Any:
+    await notify_card_use_opened(rules.context, settlement.use)
     effects = await _apply_use_rule_effects(rules, request, settlement, invocation)
     try:
         await _dispatch_card_targets(rules, settlement)

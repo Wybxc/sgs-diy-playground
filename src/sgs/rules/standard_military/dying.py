@@ -40,6 +40,7 @@ from sgs.rules.domain import (
     ResponsePurpose,
     RuleContext,
     RuleViolation,
+    notify_card_use_opened,
     open_committed_use,
 )
 from sgs.rules.domain.context_profiles import settlement_is_closed
@@ -154,6 +155,7 @@ async def resolve_basic_dying(
                     with open_committed_use(
                         ctx, response, rescuer, targets=(target,)
                     ) as rescue_settlement:
+                        await notify_card_use_opened(ctx, rescue_settlement.use)
                         rescue_use = rescue_settlement.use
                         with rescue_settlement.effect(target=target) as rescue_effect:
                             recovery = await ctx.recover_health(
