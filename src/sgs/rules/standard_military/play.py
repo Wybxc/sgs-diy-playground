@@ -25,12 +25,14 @@ from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import CardMove, GameState, Placement, ZoneKind, ZoneRef
 from sgs.rules.domain import (
+    CardFace,
     CardOperation,
     CardRequest,
     CardResponseOffer,
     CardUse,
     CardUseExecution,
     CardUseInvocation,
+    CommitCard,
     CommittedCard,
     DamageNature,
     DamageOutcome,
@@ -47,6 +49,7 @@ from sgs.rules.domain import (
     TargetContribution,
     TargetQuery,
     UseCardRequest,
+    UseWaiver,
     describe,
     request_response,
     rule_effect_ledger,
@@ -885,6 +888,44 @@ class ClosedPlayRules:
             msg = f"this use does not accept the physical card face {name!r}"
             raise self.violation(msg)
         return name
+
+    def _require_converted_play_card(
+        self, request: UseCardRequest, allowed: frozenset[str]
+    ) -> CardFace:
+        """Validate a skill-offered view-as card at commitment and return its logical face."""
+
+        if request.source_skill is None or request.source_instance is None:
+            msg = "converted card use needs both source_skill and source_instance"
+            raise self.violation(msg)
+        user = request.user
+        if not request.permission.waives(UseWaiver.PLAY_PHASE):
+            self._require_play_actor(user)
+        else:
+            actor = self._state.players.get(user)
+            if actor is None or not actor.alive or actor.health <= 0:
+                msg = "only a living player with positive health may use a card"
+                raise self.violation(msg)
+        try:
+            commit = CommitCard(
+                player=user,
+                name=request.name,
+                materials=request.materials,
+                operation=request.operation,
+                source_skill=request.source_skill,
+                source_instance=request.source_instance,
+                reason=request.reason,
+                _view_as_context=request.view_as_context,
+            )
+            if not commit.available(self.context):
+                msg = "converted card is not a currently offered view-as use"
+                raise self.violation(msg)
+            face = commit.preview(self.context).face
+        except (RuleViolation, ValueError) as error:
+            raise self.violation(str(error)) from None
+        if face.name not in allowed:
+            msg = f"converted use does not accept the logical card face {face.name!r}"
+            raise self.violation(msg)
+        return face
 
     def _require_committed_materials_in_processing(
         self, committed: CommittedCard, *, label: str

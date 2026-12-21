@@ -190,8 +190,10 @@ from sgs.rules.domain import (
     RecoveryOutcome,
     ResponsePurpose,
     RuleViolation,
+    ViewAsContext,
     describe,
     open_committed_use,
+    virtual_card_offers,
 )
 from sgs.rules.domain.cardoptions import select_card_option, select_hidden_card_option
 from sgs.rules.domain.deck import ensure_draw_pile
@@ -1482,6 +1484,38 @@ class AreaTargetCardRule:
                         reason=f"standard_military.tricks/{prefix}-use",
                     )
                 )
+        triggers = rules.runtime.triggers
+        if callable(getattr(triggers, "virtual_cards", None)) or callable(
+            getattr(triggers, "virtual_cards_with_context", None)
+        ):
+            for virtual in virtual_card_offers(
+                triggers,
+                state,
+                player,
+                "play",
+                view_as=ViewAsContext.proactive(),
+            ):
+                if (
+                    virtual.name not in (DISMANTLE, SNATCH)
+                    or virtual.source_skill is None
+                    or virtual.source_instance is None
+                ):
+                    continue
+                prefix = "Snatch" if virtual.name == SNATCH else "Dismantle"
+                for target in targets:
+                    requests.append(
+                        UseCardRequest(
+                            user=player,
+                            name=virtual.name,
+                            materials=virtual.materials,
+                            targets=(target,),
+                            source_skill=virtual.source_skill,
+                            source_instance=virtual.source_instance,
+                            permission=virtual.permission,
+                            rule_effects=virtual.rule_effects,
+                            reason=f"standard_military.tricks/{prefix}-use",
+                        )
+                    )
         return tuple(requests)
 
     def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> AreaTargetCardUsePlan:
@@ -1506,7 +1540,11 @@ class AreaTargetCardRule:
         user = request.user
         card = request.materials[0]
         target = request.targets[0]
-        rules._require_play_card(user, card, frozenset((name,)))
+        converted = request.source_skill is not None or request.source_instance is not None
+        if converted:
+            rules._require_converted_play_card(request, frozenset((name,)))
+        else:
+            rules._require_play_card(user, card, frozenset((name,)))
         require_area_trick_target(rules, user, target, "Snatch" if gain else "Dismantle")
         if gain and rules.context.queries.distance(user, target) != 1:
             msg = "Snatch target must be at distance one in this slice"

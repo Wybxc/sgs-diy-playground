@@ -2,7 +2,7 @@
 
 验收依据：[项目目标 §9](../../docs/goals.md#9-mvp-边界与验收)、[ADR-0001](../../docs/adr/0001-complete-mvp-goal.md)。当前执行 MVP 冲刺，不缩减已定义的验收范围。
 
-**状态快照：2026-12-20。** 这不是实时的门禁结果；新提交后以实际 `uv run sgs-gate`、证据台账和 CI 为准。
+**状态快照：2026-12-21。** 这不是实时的门禁结果；新提交后以实际 `uv run sgs-gate`、证据台账和 CI 为准。
 
 - 已完成统一领域效果解释器与单一生产执行路径；支持复杂原创技能开发、八人开发对局、批量种子及确定性重放。自动回合循环现提供唯一的最终 `turn.end` 边界：正常完成的回合和当前角色非终局早亡的回合都只收束一次，早亡时先完成当前外层事件，再让存活角色获得该回合的回合结束机会，最后才进入下家回合；郭嘉〖遗计〗的回合结束条款已绑定该边界。
 - 两堆牌合计不足已接入统一吸收性平局终局：不挪牌、不虚构胜者、停止外层结算，生产模拟可确定性重放，分析报告将平局从胜负分母与 capped 中单独排除。
@@ -21,7 +21,8 @@
 - 已选定历史语义基线，候选义务共 130 项；规则集尚未冻结，正式覆盖 0/130，门禁 `blocked`。
 - 新增全局只读目标合法性查询（`TargetQuery`、静态 `@target_rule`、临时 `TargetRuleModifier` 与装备贡献）：只读取公开角色快照（含公开手牌数）、逻辑牌名、操作、用途与来源，按 `(layer, priority, seat, instance, source)` 稳定组合且禁止优先；所有牌用规划在提交点复验，〖离间〗A/B 候选与生成【决斗】共用同一查询。〖离间〗完成 `sn=127`/`sn=117` 全责证据：以符合 `sn=125`【空城】精确条件的本地生产规则验证空手角色不能作为 B、仍可作为 A，并覆盖授予/撤销、临时规则与直接/生成牌提交拒绝。
 - 共享无效/抵消解释修正了【桃园结义】对满体力目标的错误口径：来源 `sn=114`/`sn=117` 明确无效目标不生成四种结算时机，旧规范和旧实现却为满体力目标保留独立无懈窗口。现在生产在满体力目标处先判定无效，不请求无懈、不记作抵消且不回复；持有无懈者的真实生产反例与反事实变异已绑定 `review.invalid-target-vs-nullification`，`timing:nullification-and-invalidity` 已确认该子边界但整体仍因目标清单改写与其余无效来源保持未冻结。
-- 新增机器可查的 [130 项义务审阅映射](s0/obligation-audit.md)（`uv run sgs-rules-audit --check`，报告 `s0/obligation-audit.report.json`）：逐项归入 8 个依赖组，校验来源定位、独立条件、共享规范解释、生产符号、全责测试、候选审阅和源码 SHA-256。规范解释与实现完备度分开记录：`cross_checks` 只接受来源级核对，生产观察另列 `conformance_checks`；`confirmed` 需要非实现来源锚点、最小区分场景且无未决歧义，`provisional` 保留竞争解释与区分场景。`ready_for_freeze` 只是候选冻结就绪，不是正式准入。当前 41 条已确认解释均具来源锚点，9 条含独立来源或显式版本对照（49 条佐证、1 条澄清、7 条版本差异排除），1 条暂行；整体 74 条义务引用已确认解释、1 条暂行、55 条未审阅。70 条达到 `ready_for_freeze`：十六张基本牌与普通/延时锦囊（含闪、桃、酒）、七张坐骑、三张目标武器、六条身份模式义务、`timing:draw-and-deck-recycle`、`timing:attribute-and-linked-chain`、`timing:inserted-and-multi-target`、`counter:turn-phase-lifecycle`，以及标准/標参考池 34 条（关羽/武圣、张飞/咆哮、赵云/龙胆、马超/马术/铁骑、张辽/突袭、孙尚香/结姻/枭姬、夏侯惇/刚烈、黄盖/苦肉、周瑜/英姿/反间、孙权/制衡/救援、甄姬/倾国/洛神、貂蝉/离间/闭月、华佗/急救/青囊的武将定义和技能，以及貂蝉、吕布武将定义）。其余 60 条仍有来源、规范、实现或证据阻塞，包括标准诸葛亮完整武将/观星、若干牌与模式步骤；共享解释、独立观测器与反事实变异均入审阅映射，该映射不写入覆盖台账、不降低整包冻结前提，正式门禁仍为 `blocked`、`required=130`、`covered=0`。
+- 新增标准/標甘宁「奇袭」、陆逊「谦逊」「连营」及对应武将定义（`sn=126`、`sn=117`、`sn=113`、`sn=120`）：共享区域目标锦囊提案与提交复验现支持由技能提供的转化牌，奇袭可用手牌或装备区黑牌视为【过河拆桥】并走原有目标/弃牌结算；谦逊作为纯目标合法性贡献排除【顺手牵羊】【乐不思蜀】目标；连营按统一原子移牌事件在失去最后手牌后提供一次可选摸一张机会。三技能与两武将定义共五项达到 `ready_for_freeze`，独立生产观察器与反事实变异绑定 `review.qixi-converted-dismantle`、`review.qianxun-target-prohibition`、`review.lianying-atomic-hand-loss`；仍非正式覆盖。
+- 新增机器可查的 [130 项义务审阅映射](s0/obligation-audit.md)（`uv run sgs-rules-audit --check`，报告 `s0/obligation-audit.report.json`）：逐项归入 8 个依赖组，校验来源定位、独立条件、共享规范解释、生产符号、全责测试、候选审阅和源码 SHA-256。规范解释与实现完备度分开记录：`cross_checks` 只接受来源级核对，生产观察另列 `conformance_checks`；`confirmed` 需要非实现来源锚点、最小区分场景且无未决歧义，`provisional` 保留竞争解释与区分场景。`ready_for_freeze` 只是候选冻结就绪，不是正式准入。当前 43 条已确认解释均具来源锚点，9 条含独立来源或显式版本对照（51 条佐证、1 条澄清、7 条版本差异排除），1 条暂行；整体 79 条义务引用已确认解释、1 条暂行、50 条未审阅。75 条达到 `ready_for_freeze`：十六张基本牌与普通/延时锦囊（含闪、桃、酒）、七张坐骑、三张目标武器、六条身份模式义务、`timing:draw-and-deck-recycle`、`timing:attribute-and-linked-chain`、`timing:inserted-and-multi-target`、`counter:turn-phase-lifecycle`，以及标准/標参考池 39 条（关羽/武圣、张飞/咆哮、赵云/龙胆、马超/马术/铁骑、张辽/突袭、甘宁/奇袭、孙尚香/结姻/枭姬、夏侯惇/刚烈、黄盖/苦肉、周瑜/英姿/反间、孙权/制衡/救援、甄姬/倾国/洛神、陆逊/谦逊/连营、貂蝉/离间/闭月、华佗/急救/青囊的武将定义和技能，以及貂蝉、吕布武将定义）。其余 55 条仍有来源、规范、实现或证据阻塞，包括标准诸葛亮完整武将/观星、若干牌与模式步骤；共享解释、独立观测器与反事实变异均入审阅映射，该映射不写入覆盖台账、不降低整包冻结前提，正式门禁仍为 `blocked`、`required=130`、`covered=0`。
 - 候选窄证据闭环已扩展至牌堆重洗、响应否定优先、受支持数值修正键的禁制优先／稳定贡献排序／只读恢复、动态授予生命周期、无懈链、终局吸收、伤害最终化／连环扣减、连环捕获与传播、修正器距离/范围/次数作用域、濒死救援窗口／桃酒材料、同时机多角色触发座序、多目标用牌窗口／材料生命周期、多目标嵌套死亡插入、八人身份开局与公开投影、身份死亡／即时终局／奖惩、判定阶段起始成员集合／嵌套移除与新增隔离、六阶段顺序／跳过末阶段／当前角色早亡的回合收束、轮次边界／额定回合游标、同名授予实例的独立计数／撤销隔离／重新获得、同机时获得新技能可立即参与与独立限次，以及作者标记来源与死者自身／技能授予标记的离场清理二十一项；均不计正式覆盖，开发实验尚不能产出正式强度结论。
 - 标准武将视为牌的共享上下文完成了窄范围纠正：`ViewAsContext` 从 `CardRequest`／`UseCardRequest` 贯穿报价、实际提交复验与只读提供者，借刀杀人要求的回合外正式使用不再被“非自己出牌阶段”误拒，普通主动出牌仍受阶段限制；按 `sn=117`、`sn=124`、`sn=125`、`sn=127` 核对后，武圣／急救允许手牌或装备区红色牌，标准/標倾国仍只允许黑色手牌。真实生产回归见 `tests/test_view_as_request_context.py`，对应候选审阅条目为 `fixed_deviation`；不代表这些武将义务已具备完整来源、全责证据或正式覆盖。
 
@@ -33,9 +34,9 @@
 | S0.1 | 选择规则语义版本 | 已决定 | [ADR-0005](../../docs/adr/0005-bahamut-2018-historical-baseline.md)；具体义务仍需核对证据 |
 | S0.2 | 目标牌表、规则语义冻结 | 进行中 | 现有目标结构含 161 个物理值，当前候选义务口径须复核；完整效果、来源和例外锁定 |
 | S0.3 | 八人身份模式契约 | 进行中 | 开发运行已可用；正式设置、死亡相关流程、胜负及例外的契约和证据完整 |
-| S0.4 | 参考池能力规范冻结 | 进行中 | 标准/標参考池 34 条达到 `ready_for_freeze`：关羽/武圣、张飞/咆哮、赵云/龙胆、马超/马术/铁骑、张辽/突袭、孙尚香/结姻/枭姬、夏侯惇/刚烈、黄盖/苦肉、周瑜/英姿/反间、孙权/制衡/救援、甄姬/倾国/洛神、貂蝉/离间/闭月、华佗/急救/青囊的武将定义及技能，以及貂蝉、吕布武将定义；〖离间〗已通过共享无实体牌请求与目标合法性查询取得全责证据，吕布〖无双〗同名叠加及标准诸葛亮/观星、其余参考武将、技能与版本差异仍待确认 |
+| S0.4 | 参考池能力规范冻结 | 进行中 | 标准/標参考池 39 条达到 `ready_for_freeze`：关羽/武圣、张飞/咆哮、赵云/龙胆、马超/马术/铁骑、张辽/突袭、甘宁/奇袭、孙尚香/结姻/枭姬、夏侯惇/刚烈、黄盖/苦肉、周瑜/英姿/反间、孙权/制衡/救援、甄姬/倾国/洛神、陆逊/谦逊/连营、貂蝉/离间/闭月、华佗/急救/青囊的武将定义及技能，以及貂蝉、吕布武将定义；〖离间〗已通过共享无实体牌请求与目标合法性查询取得全责证据，吕布〖无双〗同名叠加及标准诸葛亮/观星、其余参考武将、技能与版本差异仍待确认 |
 | S0.5 | 结算、修正器、次数契约 | 进行中 | 六十六项含独立约束/反事实见证的窄证据均已扩展；`GeneralDef.skills` 与 `initial_skills` 分离，真实生产初始化不再预授董卓衍生技或郭嘉可转授〖胜论〗；`OncePerGame()` 的触发类同名授予身份、同授予多入口共享及重获边界已按 `sn=110`/`sn=113` 核对并回归，非触发主动技重获口径保留暂行歧义；规范解释已按声明版本记录来源依据、例外、来源级交叉核对、最小区分场景及竞争解释，生产观察与来源忠实度分开存储，`confirmed` 要求非实现锚点与区分案例。正式开始前/回合结束前细分窗口、正式死亡窗口、官方完整修正器层级与键表、角色内官方类别优先级、完整次数清理、多来源标记叠加及来源冻结仍未完成 |
-| S0.6 | 正式实验准入 | 门禁已实现，未准入 | 130 项审阅映射已可机器校验，70 条义务达到冻结就绪、60 条仍阻塞（为来源/规范/解释/实现或全责证据缺口）；规范解释状态为 74 条已确认、1 条暂行、55 条未审阅，候选审阅台账 67 条。按冻结 manifest 完成整包核对与有效证据绑定，真实 gate 为 admitted |
+| S0.6 | 正式实验准入 | 门禁已实现，未准入 | 130 项审阅映射已可机器校验，75 条义务达到冻结就绪、55 条仍阻塞（为来源/规范/解释/实现或全责证据缺口）；规范解释状态为 79 条已确认、1 条暂行、50 条未审阅，候选审阅台账 70 条。按冻结 manifest 完成整包核对与有效证据绑定，真实 gate 为 admitted |
 | S1 | 共享内核及稳定作者 SDK | 主体可用 | 递归 Driver、权限、终局、显式会话、一次性提交、逐能力强制触发声明与回合/阶段/整局次数作用域、注册技能池与武将初始技能清单分离、类型化响应/目标/恢复查询与临时规则贡献均已落地；补齐精确用牌范围、通用移动、声明式临时能力等实际需求 |
 | S2 | 目标规则包完整结算 | 进行中 | 核对现有执行路径，补齐缺失机制与组合，不能用候选切片代替正式覆盖 |
 | S3 | 完整模式、参考池、原创扩展 | 进行中 | 同一生产路径支持八人开发对局和三类原创机制；完成正式目标范围、完整原创多技能扩展及真实重放 |
@@ -53,7 +54,7 @@
 
 ## 证据入口
 
-- [候选证据台账](s0/review-map.candidate.json)：重点查看 `review.draw-refill`、`review.response-permission-conflict`、`review.modifier-denial-precedence`、`review.dynamic-grant-phase-lifecycle`、`review.nullification-chain-evidence`、`review.terminal-absorption-evidence`、`review.damage-finalization-evidence`、`review.dying-window-evidence`、`review.trigger-order-evidence`、`review.card-use-window-evidence`、`review.multi-target-insertion-evidence`、`review.chain-evidence`、`review.modifier-scope-evidence`、`review.identity-setup-evidence`、`review.identity-death-terminal-evidence`、`review.delayed-judge-membership-evidence`、`review.turn-phases`、`review.turn-round-boundary-evidence`、`review.counter-grant-scope`、`review.acquired-skill-same-timing-evidence`、`review.skill-mark-departure-cleanup`；明确各证据的窄范围。
+- [候选证据台账](s0/review-map.candidate.json)：重点查看 `review.draw-refill`、`review.response-permission-conflict`、`review.modifier-denial-precedence`、`review.dynamic-grant-phase-lifecycle`、`review.nullification-chain-evidence`、`review.terminal-absorption-evidence`、`review.damage-finalization-evidence`、`review.dying-window-evidence`、`review.trigger-order-evidence`、`review.card-use-window-evidence`、`review.multi-target-insertion-evidence`、`review.chain-evidence`、`review.modifier-scope-evidence`、`review.identity-setup-evidence`、`review.identity-death-terminal-evidence`、`review.delayed-judge-membership-evidence`、`review.turn-phases`、`review.turn-round-boundary-evidence`、`review.counter-grant-scope`、`review.acquired-skill-same-timing-evidence`、`review.skill-mark-departure-cleanup`、`review.qixi-converted-dismantle`、`review.qianxun-target-prohibition`、`review.lianying-atomic-hand-loss`；明确各证据的窄范围。
 - [固定种子策略对照与认知消融](../../experiments/results/strategy_comparison/summary.md)；策略实现与注册见 `src/sgs/strategy/` 和 `experiments/original_designs/*_strategy.py`。
 - [混合阵容认知补全块级配对实验](../../experiments/results/mixed_cognition_experiment/summary.md)：64 个独立合法身份/座次块、两臂共 128 局开发对局、块级区间与重放。
 - [正式准入规则](../../docs/coverage-gate.md)。

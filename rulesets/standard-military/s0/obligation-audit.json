@@ -972,10 +972,15 @@
           "source": "bahamut-2018.3-16",
           "locator": "sn=117 指定使用/打出时改变实体牌选择标准；sn=122 借刀杀人；sn=124 倾国；sn=125 武圣/龙胆；sn=127 急救",
           "claim": "A view-as skill changes the physical material standard only while a specific USE or PLAY request consumes a matching logical card, and the material-zone wording belongs to that labeled skill entry."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126 吳勢力武將【甘寧】——錦帆遊俠（標）奇襲",
+          "claim": "甘宁's 奇袭 changes the corresponding material selection standard for a declared 【过河拆桥】 use to one black card; unlike entries restricted to a black hand card, the source says 黑色牌 and therefore covers a black card from hand or equipment. It does not authorize conversion for 【顺手牵羊】."
         }
       ],
       "exceptions": [
-        "武圣 and 急救 may use red cards from hand or equipment under their selected wording; standard/標倾国 restricts material to a black hand card."
+        "武圣 and 急救 may use red cards from hand or equipment under their selected wording; standard/標倾国 restricts material to a black hand card; 奇袭 allows one black card from hand or equipment only as 【过河拆桥】."
       ],
       "cross_checks": [
         {
@@ -987,12 +992,80 @@
         }
       ],
       "conformance_checks": [
-        "Production view-as requests revalidate the consuming request context, operation and exact material zone before and after commitment."
+        "Production view-as requests revalidate the consuming request context, operation and exact material zone before and after commitment. 奇袭's real play-action space and submitted converted 【过河拆桥】 use accept black hand or equipment materials, preserve the untransformed physical card and red/other cards, and reject red or revoked-skill requests without opening a use."
       ],
       "open_questions": [],
       "competing_interpretations": [],
       "distinguishing_cases": [
-        "武圣 cannot convert while no request consumes a Slash; 倾国 rejects a black equipment card; 急救 conversion is unavailable in the owner's own turn even with a red card."
+        "武圣 cannot convert while no request consumes a Slash; 倾国 rejects a black equipment card; 急救 conversion is unavailable in the owner's own turn even with a red card; 奇袭 accepts a black equipment card as 【过河拆桥】 but rejects a red card and does not create a 【顺手牵羊】 offer."
+      ]
+    },
+    "interp.qianxun-standard-target-prohibition": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126 吳勢力武將【陸遜】——儒生雄才（標）謙遜；sn=117 目標限制規則清單中の〖謙遜（標）〗",
+          "claim": "The selected standard/標 Lu Xun 谦逊 is a locked target-restriction skill making its owner not a legal target of 【顺手牵羊】 or 【乐不思蜀】. The restriction applies only to those two logical card names and is a live target-legality contribution independent of the user or target's hand/equipment."
+        }
+      ],
+      "exceptions": [
+        "The 界限突破 and 1V1/national variants replace the static target prohibition with trigger/cancel effects; they are separate entries and not merged here.",
+        "谦逊 does not forbid other cards such as 【过河拆桥】; a target that is not legal under this restriction is filtered from play proposals and rejected again at submission."
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 技能產生的目標限制規則列表（〖謙遜（標）〗）；sn=126 陸遜條目",
+          "result": "corroborates",
+          "detail": "The use-flow chapter independently lists 谦逊（標） among skills that generate target restriction rules, matching the standard entry's 不是...合法目标 wording and supporting an eligibility-query contribution rather than a response-count or damage modifier."
+        }
+      ],
+      "conformance_checks": [
+        "Production tests use the compiled Lu Xun skill through the shared target query and play-action planner: 【顺手牵羊】/【乐不思蜀】 exclude Lu Xun while 【过河拆桥】 remains selectable, direct submission rejects the restriction, and revoking/regranting the skill updates the offers live."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "With Lu Xun holding cards and another player holding 【顺手牵羊】/【乐不思蜀】/【过河拆桥】, only the first two cannot select Lu Xun; after 谦逊 is revoked both become selectable again."
+      ]
+    },
+    "interp.lianying-atomic-hand-loss": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126 吳勢力武將【陸遜】——儒生雄才（標）連營；sn=113 沒有「依次」時的同時操作注；sn=117 移動結算後❷例證",
+          "claim": "The selected standard/標 Lu Xun 连营 is an optional trigger after Lu Xun loses hand card(s) in a completed card-move operation: if no hand cards remain, he may draw one card. One atomic move losing multiple hand cards produces one opportunity, as non-'依次' moves are simultaneous; a nonempty remaining hand, another player's loss, or no lost hand card produces no opportunity."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 使用/打出、移至牌堆顶、交换手牌等例证；sn=120 脚注[44]",
+          "claim": "The hand-loss trigger applies after use/play moves as well as discard or other loss, and its optional draw happens at that post-move window before subsequent effects of the causing operation; the example where 攻心 places Lu Xun's sole hand card on top of the deck makes the triggered draw obtain that same top card."
+        }
+      ],
+      "exceptions": [
+        "Only the standard/標 wording drawing one card after losing the last hand card is covered. 界限突破/國-標 variants that let up to X other characters draw are excluded.",
+        "The shared cards_moved event defines one atomic batch per move operation; the order of individual cards within that batch is not an additional repetition trigger.",
+        "The wording has no per-turn or per-phase usage cap; each distinct qualifying hand-loss event can offer it again."
+      ],
+      "cross_checks": [
+        {
+          "kind": "worked_example",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 連營使用八卦陣、交換手牌與攻心例證；sn=113 一次性失去兩張牌例證",
+          "result": "corroborates",
+          "detail": "The worked examples place 连营 after a move to processing/deck and before later receiving or effect steps; the separate 'no 依次 means simultaneous' rule supports one opportunity for an atomic multi-card loss."
+        }
+      ],
+      "conformance_checks": [
+        "Production tests drive real discard and use paths: losing an atomic two-card batch gives one draw opportunity, declining gives no draw, losing one of two gives no opportunity, revoking the skill suppresses it, and using the sole 无中生有 triggers the optional draw before resolving the trick's two-card draw."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "Lu Xun with two hand cards loses both in one discard event: at most one 连营 decision occurs, and accepting adds exactly one deck-top card; discarding only one leaves one hand card and no decision."
       ]
     },
     "interp.skill-invocation-and-execution": {
@@ -5197,6 +5270,190 @@
         "tests/test_skills.py::test_dead_xiahou_dun_cannot_activate_ganglie_after_lethal_damage"
       ],
       "oracle": "A test-local GanglieObservation oracle independently checks seven real production scenarios derived from sn=124/sn=118/sn=112: source discards two hand cards after a non-heart judgment, source chooses nested 1 normal damage from the owner, heart judgment ends after judgment, declined activation performs no judgment, one-card source automatically takes damage because discard-two is unavailable, source-less damage still permits activation and judgment but skips source choice/dependent damage, and one two-point damage event opens only one opportunity/judgment. It verifies lifecycle records, decisions, judgment attribution/discard, nested damage attribution, health/hand outcomes and clean invariants; separate scope checks cover non-target, dead owner and missing grant. Counterfactual mutations exercise every oracle failure code."
+    },
+    "general:std-general-16": {
+      "interpretation_refs": ["interp.reference-metadata"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【甘寧】——錦帆遊俠 體力上限 4（標）",
+        "conditions": [
+          "The selected standard/標 Gan Ning general is named 甘宁, belongs to the Wu faction (吴), is male, has maximum health 4, and declares only 奇袭.",
+          "The compiled identities are standard.gan_ning and standard.qixi; 奇袭 is the sole initial and registered skill and carries no printed locked/awakening/limited tag; labeled alternative editions are not merged."
+        ],
+        "exceptions": [],
+        "notes": [
+          "Independent metadata evidence checks the sn=126 standard/標 entry against the real compiled extension bundle; 界限突破/3V3/national variants remain separate."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.gan_ning:GanNing",
+          "generals.gan_ning:GanNing.compile",
+          "generals.gan_ning:QIXI"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_gan_ning_evidence.py::test_gan_ning_definition_matches_source_oracle",
+        "tests/test_s0_reference_gan_ning_evidence.py::test_gan_ning_definition_oracle_rejects_wrong_variant_mutations"
+      ],
+      "oracle": "A test-local GanNingDefinitionObservation oracle checks the real compiled bundle for name 甘宁, identity standard.gan_ning, Wu faction, male gender, maximum health 4, sole 奇袭 identity and display name with no tags, and the same sole initial skill; faction, health, tag and missing-initial-skill mutations are rejected."
+    },
+    "skill:std-general-16:奇袭": {
+      "interpretation_refs": ["interp.view-as-consuming-context"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【甘寧】——錦帆遊俠（標）奇襲；sn=117 聲明使用牌時改變實體牌選擇標準",
+        "conditions": [
+          "When declaring a USE of 【过河拆桥】, the owner may change that use's physical material selection standard to one black card of theirs. The selected material may be a black hand card or a black equipment-zone card because the wording is 黑色牌 rather than 黑色手牌.",
+          "The actual logical card is 【过河拆桥】 with the skill/source-instance attribution, the chosen material is committed once from its zone through processing to discard, and ordinary 过河拆桥 target/无懈/area-choice resolution follows. The material's black color remains the logical card's one-material color.",
+          "The conversion is optional and is not a separate active skill or usage counter. It is offered only during the owner's valid play use and only for 【过河拆桥】; a red card, another player's card, a missing/revoked grant, or a physical card not currently offered cannot be substituted.",
+          "A physical 【过河拆桥】 in hand remains an ordinary use option and is not duplicated as a view-as offer. Choosing the black hand or equipment material leaves unrelated hand, equipment and target cards untouched except through the resulting ordinary 过河拆桥 settlement."
+        ],
+        "exceptions": [
+          "The selected standard/標 wording is used; 界限突破/3V3 and other labeled entries with different wording are excluded from this obligation.",
+          "奇袭 does not convert cards into 【顺手牵羊】 or any other trick; the generic view-as/card-use path applies per declared logical name."
+        ],
+        "notes": [
+          "Production extends the shared converted-card path to the area-target trick rule: the real play-action planner emits view-as 【过河拆桥】 offers from hand/equipment materials, validates the offered conversion at commitment, then resolves through the same AreaTrickUsePlan/CardUse ledger and target-area choice as a physical use."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.gan_ning:GanNing.qixi",
+          "generals.gan_ning:QIXI",
+          "sgs.rules.standard_military.play:ClosedPlayRules._require_converted_play_card",
+          "sgs.rules.standard_military.tricks:AreaTargetCardRule.propose",
+          "sgs.rules.standard_military.tricks:AreaTargetCardRule.plan",
+          "sgs.rules.standard_military.tricks:AreaTargetCardUsePlan.resolve",
+          "sgs.rules.domain.cardplay:CommitCard",
+          "sgs.rules.standard_military.usage:use_card"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_gan_ning_evidence.py::test_gan_ning_definition_matches_source_oracle",
+        "tests/test_s0_reference_gan_ning_evidence.py::test_gan_ning_definition_oracle_rejects_wrong_variant_mutations",
+        "tests/test_s0_reference_gan_ning_evidence.py::test_qixi_converted_dismantle_matches_source_oracle",
+        "tests/test_s0_reference_gan_ning_evidence.py::test_qixi_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_gan_ning_evidence.py::test_qixi_rejects_red_or_unoffered_material_without_mutation"
+      ],
+      "oracle": "A test-local QixiObservation oracle checks real generated play actions and production settlement for black hand and black equipment materials converted to 【过河拆桥】: exact user/target, logical name, material, black color, source skill/instance, area-choice/discard result and closure. It verifies that red and other cards, the unrelated equipment material and a physical 【过河拆桥】 remain untouched, and that red or revoked-skill submissions fail before opening a use or mutating state/records."
+    },
+    "general:std-general-21": {
+      "interpretation_refs": ["interp.reference-metadata"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【陸遜】——儒生雄才 體力上限 3（標）",
+        "conditions": [
+          "The selected standard/標 Lu Xun general is named 陆逊, belongs to the Wu faction (吴), is male, has maximum health 3, and declares 谦逊 then 连营 in source order.",
+          "The compiled identities are standard.lu_xun, standard.qianxun and standard.lianying; 谦逊 is marked locked, 连营 is not, both are registered and initial, and labeled alternative editions are not merged."
+        ],
+        "exceptions": [],
+        "notes": [
+          "Independent metadata evidence checks exact general stats, ordered skill identities/names/tags and initial grants against the compiled extension bundle."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.lu_xun:LuXun",
+          "generals.lu_xun:LuXun.compile",
+          "generals.lu_xun:QIANXUN",
+          "generals.lu_xun:LIANYING"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_lu_xun_evidence.py::test_lu_xun_definition_matches_source_oracle",
+        "tests/test_s0_reference_lu_xun_evidence.py::test_lu_xun_definition_oracle_rejects_wrong_variant_mutations"
+      ],
+      "oracle": "A test-local LuXunDefinitionObservation oracle checks the real compiled bundle for name 陆逊, identity standard.lu_xun, Wu faction, male gender, maximum health 3, ordered skills 谦逊(locked)/连营(unlocked), and both ordered initial grants; mutation of stats, tags or initial order is rejected."
+    },
+    "skill:std-general-21:谦逊": {
+      "interpretation_refs": ["interp.qianxun-standard-target-prohibition"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【陸遜】——儒生雄才（標）謙遜；sn=117 目標限制規則（〖謙遜（標）〗）",
+        "conditions": [
+          "谦逊 is a locked target-legality declaration: while Lu Xun holds the grant, he is not a legal target of 【顺手牵羊】 or 【乐不思蜀】. The restriction is evaluated against the live public target query and is independent of the user, hand size, equipment or other cards.",
+          "The shared target query filters those two logical card names from play proposals and rejects direct use requests at commitment; 【过河拆桥】 and other names remain legal if their own card rule permits the target.",
+          "Revoking the grant removes the restriction and regranting restores it; the restriction is attributed to the concrete skill grant through the target-rule source identity and cannot be fabricated by a base context."
+        ],
+        "exceptions": [
+          "Only the selected standard/標 static-prohibition wording is covered; the 界限突破/國-標/1V1 and later variants that trigger on becoming a target or cancel/move the trick are separate entries.",
+          "谦逊 is a target prohibition, not a response-count zero or an effect-invalidity marker; it does not preempt ordinary card legality checks such as distance or target existence for other names."
+        ],
+        "notes": [
+          "Production implements 谦逊 as a pure @target_rule contribution through TargetQuery and RuleQuery.can_target; the shared card-use planner filters offers and revalidates targets, while the ordinary 连营 hand-loss trigger remains independent."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.lu_xun:LuXun.qianxun",
+          "generals.lu_xun:QIANXUN",
+          "sgs.rules.domain.targetquery:TargetQuery",
+          "sgs.rules.domain.rulequery:RuleQuery.can_target",
+          "sgs.rules.standard_military.usage:_require_legal_target_rules",
+          "sgs.rules.standard_military.actions:generate_play_actions"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_lu_xun_evidence.py::test_lu_xun_definition_matches_source_oracle",
+        "tests/test_s0_reference_lu_xun_evidence.py::test_lu_xun_definition_oracle_rejects_wrong_variant_mutations",
+        "tests/test_s0_reference_lu_xun_evidence.py::test_qianxun_target_rule_matches_source_oracle",
+        "tests/test_s0_reference_lu_xun_evidence.py::test_qianxun_oracle_rejects_counterfactual_mutations"
+      ],
+      "oracle": "A test-local QianxunObservation oracle derives the expected target sets from sn=126/sn=117: 【顺手牵羊】 and 【乐不思蜀】 cannot select Lu Xun in real play offers or direct use, while 【过河拆桥】 remains selectable; revoking removes the block and regranting restores it. Counterfactual mutations of offered targets, direct submission rejection and ledger closure are rejected."
+    },
+    "skill:std-general-21:连营": {
+      "interpretation_refs": ["interp.lianying-atomic-hand-loss"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【陸遜】——儒生雄才（標）連營；sn=113 無「依次」時的同時操作；sn=117 移至區域後❷與連營例證；sn=120 脚注[44]",
+        "conditions": [
+          "连营 is an optional trigger after an atomic card-move operation loses one or more cards from Lu Xun's hand and leaves his hand empty. One atomic event losing multiple hand cards creates one opportunity, not one per card; a remaining nonempty hand, loss of a card by another player, or loss of no hand card creates no opportunity.",
+          "Accepting creates the shared trigger invocation and draws exactly one card from the top of the draw pile; declining records a declined invocation and draws no card. Neither answer changes unrelated cards, and there is no per-turn/per-phase cap beyond each qualifying loss event.",
+          "The trigger applies after a use/play moves the last hand card to processing as well as after discard or other loss. It runs at the post-move trigger window before subsequent operations of the causing use; a sole 【无中生有】 therefore triggers 连营's draw before the trick's own two-card draw.",
+          "A missing/revoked grant, dead owner, terminal closure or unrelated card move creates no opportunity; a real draw event is attributed to 连营 and does not reset or fabricate the causing card's own resolution."
+        ],
+        "exceptions": [
+          "The selected standard/標 wording draws one card for Lu Xun himself. 界限突破 and 國-標 variants that let up to X other characters draw are outside this obligation.",
+          "The shared move event defines atomic operation boundaries; the order of cards inside one simultaneous batch is not treated as extra 连营 opportunities."
+        ],
+        "notes": [
+          "Production implements 连营 as a CARDS_MOVED trigger over the shared post-move event after checking the owner's own hand loss and empty resulting hand; real discard and use paths are bound to one invocation lifecycle and deck-top draw attribution."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.lu_xun:LuXun.lianying",
+          "generals.lu_xun:_lost_last_hand_card",
+          "generals.lu_xun:_LIANYING_WINDOW",
+          "sgs.rules.domain.patterns:EventPattern",
+          "sgs.rules.sdk.registry:RuleBook.collect",
+          "sgs.rules.domain.actions:DiscardHandCards",
+          "sgs.rules.standard_military.usage:use_card",
+          "sgs.rules.domain.actions:DrawCards"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_lu_xun_evidence.py::test_lianying_full_duty_production_matches_source_oracle",
+        "tests/test_s0_reference_lu_xun_evidence.py::test_lianying_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_lu_xun_evidence.py::test_lianying_triggers_after_losing_last_hand_card_to_an_actual_use"
+      ],
+      "oracle": "A test-local LianyingObservation oracle derives expected acceptance, decline, nonempty-hand, revoked-grant and real-use scenarios from sn=126/sn=113/sn=117/sn=120: one opportunity for a two-card atomic loss, exact statuses/decision labels/owner, one drawn deck-top card, preserved next deck card, no draw on decline or non-loss, and pre-trick 连营 draw order during 【无中生有】. Counterfactual hand/status/draw mutations are rejected."
     }
   }
 }

@@ -9,9 +9,11 @@ import pytest
 import sgs
 from generals import (
     DiaoChan,
+    GanNing,
     GuanYu,
     HuangGai,
     HuaTuo,
+    LuXun,
     LvBu,
     MaChao,
     SunQuan,
@@ -61,6 +63,8 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
         ZhangLiao,
         ZhaoYun,
         SunShangXiang,
+        GanNing,
+        LuXun,
     )
     assert all(issubclass(general, General) for general in classes)
     assert [(general.name, general.id, general.max_health) for general in classes] == [
@@ -78,6 +82,8 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
         ("张辽", "standard.zhang_liao", 4),
         ("赵云", "standard.zhao_yun", 4),
         ("孙尚香", "standard.sun_shang_xiang", 3),
+        ("甘宁", "standard.gan_ning", 4),
+        ("陆逊", "standard.lu_xun", 3),
     ]
 
     bundle = fixture_bundle()
@@ -95,7 +101,15 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
             assert skill.id in compiled.definition.skills
             assert any(
                 capability is not None
-                for capability in (skill.triggers, skill.modifiers, skill.view_as, skill.active)
+                for capability in (
+                    skill.triggers,
+                    skill.modifiers,
+                    skill.view_as,
+                    skill.active,
+                    skill.target_rules,
+                    skill.response_rules,
+                    skill.recovery_rules,
+                )
             )
 
 
@@ -105,9 +119,11 @@ def test_each_general_module_declares_exactly_one_top_level_general_class() -> N
     assert names == [
         "__init__.py",
         "diao_chan.py",
+        "gan_ning.py",
         "guan_yu.py",
         "hua_tuo.py",
         "huang_gai.py",
+        "lu_xun.py",
         "lv_bu.py",
         "ma_chao.py",
         "sun_quan.py",

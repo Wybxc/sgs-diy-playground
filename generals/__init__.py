@@ -8,9 +8,11 @@
 from sgs.rules.sdk import ExtensionPackage
 
 from .diao_chan import DiaoChan
+from .gan_ning import GanNing
 from .guan_yu import GuanYu
 from .hua_tuo import HuaTuo
 from .huang_gai import HuangGai
+from .lu_xun import LuXun
 from .lv_bu import LvBu
 from .ma_chao import MaChao
 from .sun_quan import SunQuan
@@ -36,6 +38,8 @@ SGS_EXTENSION = ExtensionPackage.from_generals(
         SunQuan,
         XiahouDun,
         HuangGai,
+        GanNing,
+        LuXun,
         ZhouYu,
         HuaTuo,
         ZhenJi,
@@ -54,9 +58,11 @@ __all__ = [
     "PACKAGE_VERSION",
     "SGS_EXTENSION",
     "DiaoChan",
+    "GanNing",
     "GuanYu",
     "HuaTuo",
     "HuangGai",
+    "LuXun",
     "LvBu",
     "MaChao",
     "SunQuan",

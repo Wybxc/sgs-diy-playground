@@ -3427,6 +3427,222 @@
           "reason": "ruleset remains candidate-not-locked; candidate obligation evidence does not change the 130-required/0-covered admission report"
         }
       }
+    },
+    {
+      "id": "review.qixi-converted-dismantle",
+      "obligation": "skill:std-general-16:奇袭",
+      "constraint": "For the selected standard/標 Gan Ning, 奇袭 changes the physical material standard only when declaring a USE of 【过河拆桥】: one black card from the owner's hand or equipment zone may be offered as the converted logical card. The conversion is attributed to the concrete 奇袭 grant, consumes the chosen material once through processing to discard, and resolves the ordinary 过河拆桥 target/discard path. A red card, an unoffered material, or a request after the grant is revoked is rejected without opening a use or changing state; unrelated physical cards, including a physical 过河拆桥, remain separate options. It does not create a conversion for 【顺手牵羊】.",
+      "source_locator": "bahamut-2018.3-16 sn=126 吳勢力武將【甘寧】——錦帆遊俠（標）奇襲；sn=117 聲明使用牌時改變實體牌選擇標準",
+      "implementation": [
+        "generals.gan_ning:GanNing.qixi",
+        "generals.gan_ning:QIXI",
+        "sgs.rules.standard_military.play:ClosedPlayRules._require_converted_play_card",
+        "sgs.rules.standard_military.tricks:AreaTargetCardRule.propose",
+        "sgs.rules.standard_military.tricks:AreaTargetCardRule.plan",
+        "sgs.rules.standard_military.tricks:AreaTargetCardUsePlan.resolve",
+        "sgs.rules.domain.cardplay:CommitCard",
+        "sgs.rules.standard_military.usage:use_card"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_reference_gan_ning_evidence.py::test_qixi_converted_dismantle_matches_source_oracle",
+        "tests/test_s0_reference_gan_ning_evidence.py::test_qixi_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_gan_ning_evidence.py::test_qixi_rejects_red_or_unoffered_material_without_mutation"
+      ],
+      "status": "pass_narrow",
+      "note": "Production play-action generation includes both physical 过河拆桥 and 奇袭-converted offers from black hand and equipment materials; commitment revalidates the exact live offer, material ownership and logical card face before the ordinary area-trick use settles. The real converted uses consume one material, discard the chosen target-area card, preserve unrelated cards and close both use/effect ledgers with complete attribution. The selected standard/標 wording is covered only; other variants and unrelated trick names are excluded.",
+      "remaining": [
+        "This narrow review does not establish the complete standard/標 reference-pool admission or any other Gan Ning variant.",
+        "Responses and target modifications against the resulting converted 过河拆桥 use reuse shared card-use rules but are not a special additional claim of this review.",
+        "Ruleset manifests remain candidate-not-locked and formal admission remains blocked at 0/130."
+      ],
+      "independent_expectations": [
+        {
+          "id": "QX1",
+          "statement": "A real play-action space offers a one-material converted 【过河拆桥】 for each eligible black hand or black equipment card, attributing the exact 奇袭 grant and instance while leaving the physical option and unrelated cards separate."
+        },
+        {
+          "id": "QX2",
+          "statement": "A committed conversion records the logical name 过河拆桥, its black single-material face and exact material, consumes that material once through processing to discard, and performs the ordinary target card discard."
+        },
+        {
+          "id": "QX3",
+          "statement": "Red materials, materials no longer offered, and requests after the grant is revoked fail before opening a card use, moving a card or writing trace records."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "QXM1",
+          "mutation": "omit the logical or skill-grant attribution on the committed conversion",
+          "violates": ["QX1", "QX2"]
+        },
+        {
+          "id": "QXM2",
+          "mutation": "substitute or duplicate a material, fail to consume it, or alter an unrelated card during settlement",
+          "violates": ["QX2"]
+        },
+        {
+          "id": "QXM3",
+          "mutation": "accept red, stale or revoked-skill conversion requests at commitment",
+          "violates": ["QX3"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_reference_gan_ning_evidence.py",
+        "oracle": "test-local QixiObservation oracle over generated play actions, real committed CardUse/target outcome, zone contents, trace/invocation closure and state invariants; it independently checks black hand/equipment conversions, attribution, material consumption and no-mutation rejection",
+        "counterfactual_witnesses": [
+          "missing_logical_or_grant_attribution",
+          "wrong_material_or_unrelated_card_mutation",
+          "red_or_revoked_conversion_accepted"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
+        }
+      }
+    },
+    {
+      "id": "review.qianxun-target-prohibition",
+      "obligation": "skill:std-general-21:谦逊",
+      "constraint": "The selected standard/標 Lu Xun's locked 谦逊 makes its owner not a legal target of 【顺手牵羊】 or 【乐不思蜀】 while the concrete grant is live. Shared play-action generation excludes that target for exactly those two logical names, direct submission is rejected again before mutation, 【过河拆桥】 and other names do not inherit the prohibition, and revoking or regranting the skill updates the result.",
+      "source_locator": "bahamut-2018.3-16 sn=126 吳勢力武將【陸遜】——儒生雄才（標）謙遜；sn=117 目標限制規則（〖謙遜（標）〗）",
+      "implementation": [
+        "generals.lu_xun:LuXun.qianxun",
+        "generals.lu_xun:QIANXUN",
+        "sgs.rules.domain.targetquery:TargetQuery",
+        "sgs.rules.domain.rulequery:RuleQuery.can_target",
+        "sgs.rules.standard_military.usage:_require_legal_target_rules",
+        "sgs.rules.standard_military.actions:generate_play_actions"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_reference_lu_xun_evidence.py::test_qianxun_target_rule_matches_source_oracle",
+        "tests/test_s0_reference_lu_xun_evidence.py::test_qianxun_oracle_rejects_counterfactual_mutations"
+      ],
+      "status": "pass_narrow",
+      "note": "Production registers 谦逊 as a pure target-legality contribution tied to its concrete skill grant. The real action space omits Lu Xun only for 【顺手牵羊】 and 【乐不思蜀】 while retaining him for 【过河拆桥】; direct requests for the two prohibited kinds fail before mutation or trace output, and live revocation/regrant toggles the restriction. Guarded later limited-breakthrough variants are separate source entries and not folded into this static prohibition.",
+      "remaining": [
+        "This review covers the standard/標 static target-prohibition clause only, not alternative Lu Xun variants or other target-rule interactions.",
+        "It does not claim broader dynamic target modification or the whole reference-pool admission.",
+        "Ruleset manifests remain candidate-not-locked and formal admission remains blocked at 0/130."
+      ],
+      "independent_expectations": [
+        {
+          "id": "QXUN1",
+          "statement": "While Lu Xun holds a live 谦逊 grant, 【顺手牵羊】 and 【乐不思蜀】 offers cannot choose him as target, whereas 【过河拆桥】 can still choose him."
+        },
+        {
+          "id": "QXUN2",
+          "statement": "Direct submission of either prohibited target fails before changing state or opening an effect/use ledger entry."
+        },
+        {
+          "id": "QXUN3",
+          "statement": "Revoking the concrete grant removes the prohibition and regranting restores it."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "QXUNM1",
+          "mutation": "filter all three trick names or prohibit a different character instead of the live Lu Xun grant owner",
+          "violates": ["QXUN1"]
+        },
+        {
+          "id": "QXUNM2",
+          "mutation": "filter proposals only while allowing a prohibited direct request to mutate state",
+          "violates": ["QXUN2"]
+        },
+        {
+          "id": "QXUNM3",
+          "mutation": "keep a stale prohibition after revocation or ignore a restored grant",
+          "violates": ["QXUN3"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_reference_lu_xun_evidence.py",
+        "oracle": "test-local QianxunObservation oracle checks real generated target tuples for three card names before and after grant changes, a rejected direct request with exact state snapshot equality, and clean use/effect closure",
+        "counterfactual_witnesses": [
+          "wrong_card_names_or_target",
+          "proposal_only_filter_accepts_submission",
+          "stale_or_missing_regrant_prohibition"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
+        }
+      }
+    },
+    {
+      "id": "review.lianying-atomic-hand-loss",
+      "obligation": "skill:std-general-21:连营",
+      "constraint": "For selected standard/標 Lu Xun, 连营 is an optional trigger after a completed move causes the owner to lose hand card(s): when the owner has no hand cards left, one opportunity is offered and accepting draws exactly one card, while declining draws none. A non-'依次' atomic move losing both of two hand cards yields one opportunity, not two; leaving one hand card, an absent/revoked grant, or losing another player's hand cards yields none. After a real use consumes the sole hand card, the opportunity occurs at the post-move window before the used trick's later draw effect.",
+      "source_locator": "bahamut-2018.3-16 sn=126 吳勢力武將【陸遜】——儒生雄才（標）連營；sn=113 沒有「依次」時的同時操作；sn=117 移至區域後❷與連營例證；sn=120 腳注[44]",
+      "implementation": [
+        "generals.lu_xun:LuXun.lianying",
+        "generals.lu_xun:LIANYING",
+        "generals.lu_xun:_lost_last_hand_card",
+        "sgs.rules.domain.patterns:EventPattern",
+        "sgs.rules.sdk.registry:RuleBook.collect",
+        "sgs.rules.domain.actions:DiscardHandCards",
+        "sgs.rules.standard_military.usage:use_card",
+        "sgs.rules.domain.actions:DrawCards"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_reference_lu_xun_evidence.py::test_lianying_full_duty_production_matches_source_oracle",
+        "tests/test_s0_reference_lu_xun_evidence.py::test_lianying_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_lu_xun_evidence.py::test_lianying_triggers_after_losing_last_hand_card_to_an_actual_use"
+      ],
+      "status": "pass_narrow",
+      "note": "Production binds 连营 to the shared atomic cards_moved event. It checks the event's actual source hand/owner and the owner's empty hand only when the grant-owning trigger is collected, then uses the ordinary optional invocation and a real one-card draw. Tests use real discard and use paths, confirming one opportunity for an atomic two-card loss, decline without draw, no trigger on a nonempty hand or absent grant, and correct ordering before a used 无中生有 draws two.",
+      "remaining": [
+        "Only the standard/標 clause drawing one card after losing the final hand card is covered; alternate variants with other draw formulas are excluded.",
+        "Trigger timing for unrelated custom events and full interaction with every possible death/draw substitution remain outside this narrow evidence.",
+        "Ruleset manifests remain candidate-not-locked and formal admission remains blocked at 0/130."
+      ],
+      "independent_expectations": [
+        {
+          "id": "LY1",
+          "statement": "One atomic discard of Lu Xun's two hand cards produces one completed optional 连营 invocation opportunity, never two; accepting draws exactly one deck-top card and declining changes no hand or deck card."
+        },
+        {
+          "id": "LY2",
+          "statement": "Losing only one of two hand cards, losing another character's hand cards, or having no live 连营 grant produces no opportunity and no draw."
+        },
+        {
+          "id": "LY3",
+          "statement": "When Lu Xun uses his sole hand card 【无中生有】, the shared move offers 连营 after that card leaves hand and its accepted draw occurs before the trick's own two-card draw."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "LYM1",
+          "mutation": "offer one opportunity per card in an atomic batch, draw twice, or write a fabricated completion on decline",
+          "violates": ["LY1"]
+        },
+        {
+          "id": "LYM2",
+          "mutation": "trigger while a hand card remains, attribute another player's loss, or trigger without a live grant",
+          "violates": ["LY2"]
+        },
+        {
+          "id": "LYM3",
+          "mutation": "move the accepted draw after the causing trick's own draw or omit the opportunity on actual use",
+          "violates": ["LY3"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_reference_lu_xun_evidence.py",
+        "oracle": "test-local LianyingObservation oracle over real discard/use settlements, hand/deck/discard snapshots, decision/invocation records, draw event order and invariants; it distinguishes a single atomic batch from per-card repetition and checks clean closure",
+        "counterfactual_witnesses": [
+          "per_card_duplicate_or_false_completion",
+          "nonempty_or_foreign_or_ungranted_trigger",
+          "post_causing_effect_draw_order"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     }
   ],
   "open_issues": [
