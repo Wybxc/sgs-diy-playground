@@ -8480,7 +8480,7 @@
             "src/sgs/rules/domain/interpreter.py": "c96762deade58a13c6f360fdb361828a8cf03d3ae30073a2a9652c4ddd6c6db3",
             "src/sgs/rules/domain/patterns.py": "7e230a83c491f4f4cd6f1232a3393f9308bf16f054c1ab076570836a19ee8908",
             "src/sgs/rules/domain/session.py": "367a8bb3f473d16ad052e9f7146e563cde288d3ffaa9b2593d5f6e57a87af0b1",
-            "src/sgs/rules/standard_military/observation.py": "322fad9ebea06dc508961f89efb50450b6a7e7af24b5c37b30c3b4418f1ff478"
+            "src/sgs/rules/standard_military/observation.py": "787acf6f2081c093657fc4cca68bd49f76c351cafb7ed14f30efc0ea49479a67"
           },
           "test_sources": {
             "tests/test_private_deck_actions.py": "0063352a65a33ec9628974ef003c0cd1f2ea723f5d90b4d391a80c6ccd01596b",
@@ -9407,7 +9407,7 @@
             "src/sgs/rules/domain/interpreter.py": "c96762deade58a13c6f360fdb361828a8cf03d3ae30073a2a9652c4ddd6c6db3",
             "src/sgs/rules/domain/patterns.py": "7e230a83c491f4f4cd6f1232a3393f9308bf16f054c1ab076570836a19ee8908",
             "src/sgs/rules/domain/session.py": "367a8bb3f473d16ad052e9f7146e563cde288d3ffaa9b2593d5f6e57a87af0b1",
-            "src/sgs/rules/standard_military/observation.py": "322fad9ebea06dc508961f89efb50450b6a7e7af24b5c37b30c3b4418f1ff478"
+            "src/sgs/rules/standard_military/observation.py": "787acf6f2081c093657fc4cca68bd49f76c351cafb7ed14f30efc0ea49479a67"
           },
           "test_sources": {
             "tests/test_private_deck_actions.py": "0063352a65a33ec9628974ef003c0cd1f2ea723f5d90b4d391a80c6ccd01596b",
@@ -12498,7 +12498,7 @@
           "production_sources": {
             "src/sgs/rules/identity.py": "f8b51342c4ea32a82117a130b5c95cc41005b9f949411ac6e8d03a35b52e6efb",
             "src/sgs/rules/standard_military/identity.py": "07a4286e1ccf0133395ff5dee213f1d9c6bbf6899a6d34be6b4b7ddf02047c42",
-            "src/sgs/rules/standard_military/observation.py": "322fad9ebea06dc508961f89efb50450b6a7e7af24b5c37b30c3b4418f1ff478"
+            "src/sgs/rules/standard_military/observation.py": "787acf6f2081c093657fc4cca68bd49f76c351cafb7ed14f30efc0ea49479a67"
           },
           "test_sources": {
             "tests/test_identity.py": "3700724b3e0b83e47de3bc9080e032e628c99babf449991516e769772f5aa567",
@@ -13886,7 +13886,7 @@
             "src/sgs/rules/domain/dying.py": "42a9d92d54c989f2267e885a3ffbbf14d27ecbadbc6d054df096ff3bee27fe36",
             "src/sgs/rules/domain/patterns.py": "7e230a83c491f4f4cd6f1232a3393f9308bf16f054c1ab076570836a19ee8908",
             "src/sgs/rules/standard_military/dying.py": "e85a20a996c3e43a493cb338905f8f968bee6dff4f8318a50fe62311a7ea13c4",
-            "src/sgs/rules/standard_military/observation.py": "322fad9ebea06dc508961f89efb50450b6a7e7af24b5c37b30c3b4418f1ff478"
+            "src/sgs/rules/standard_military/observation.py": "787acf6f2081c093657fc4cca68bd49f76c351cafb7ed14f30efc0ea49479a67"
           },
           "test_sources": {
             "tests/test_dong_zhuo_design.py": "888b52cd7030b15cfc4cd5d6d7b8c7fabfa39f6b37ce8788cef8067b1a3e7145",
@@ -14060,7 +14060,7 @@
             "src/sgs/rules/domain/patterns.py": "7e230a83c491f4f4cd6f1232a3393f9308bf16f054c1ab076570836a19ee8908",
             "src/sgs/rules/sdk/registry.py": "29914229ffccf28ba6753639ffa9c70f0d8985a37a044563699a66a2f6f09a71",
             "src/sgs/rules/standard_military/identity.py": "07a4286e1ccf0133395ff5dee213f1d9c6bbf6899a6d34be6b4b7ddf02047c42",
-            "src/sgs/rules/standard_military/observation.py": "322fad9ebea06dc508961f89efb50450b6a7e7af24b5c37b30c3b4418f1ff478"
+            "src/sgs/rules/standard_military/observation.py": "787acf6f2081c093657fc4cca68bd49f76c351cafb7ed14f30efc0ea49479a67"
           },
           "test_sources": {
             "tests/test_s0_death_window_evidence.py": "5ea08d48d01ca25050923e36d282b8976d4ec556edf2f60ed16d881483fb6e34"
