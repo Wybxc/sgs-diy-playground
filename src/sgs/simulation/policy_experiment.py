@@ -29,6 +29,7 @@ from sgs.simulation.experiment_design import (
     balanced_identity_blocks,
 )
 from sgs.simulation.production import (
+    DEFAULT_MAX_EFFECTS,
     BuiltinPolicy,
     DevelopmentConfig,
     PolicyFactory,
@@ -119,6 +120,7 @@ class PolicyExperimentSpec:
     roles: Mapping[PlayerId, Role] | None = None
     max_phases: int = 96
     max_actions: int = 300
+    max_effects: int = DEFAULT_MAX_EFFECTS
     expected_skills: Mapping[SkillId | str, SkillMode] = field(default_factory=dict)
     blocks: tuple[ScenarioBlock, ...] = ()
     research_question: ResearchQuestion | None = None
@@ -160,7 +162,7 @@ class PolicyExperimentSpec:
                 not isinstance(name, str) or not name.strip() for name in self.generals
             ):
                 raise ValueError("policy experiment expects eight named general seats")
-        if self.max_phases <= 0 or self.max_actions <= 0:
+        if self.max_phases <= 0 or self.max_actions <= 0 or self.max_effects <= 0:
             raise ValueError("policy experiment budgets must be positive")
 
 
@@ -725,6 +727,7 @@ def run_policy_experiment(
                 game_id=f"{spec.experiment_id}-{variant.name}-{unit_key}",
                 max_phases=spec.max_phases,
                 max_actions=spec.max_actions,
+                max_effects=spec.max_effects,
                 roles=roles,
                 policy=variant.scenario_policy,
                 generals=generals,
@@ -892,6 +895,7 @@ def run_policy_experiment(
                 game_id=f"{spec.experiment_id}-{variant.name}-{replay_key}",
                 max_phases=spec.max_phases,
                 max_actions=spec.max_actions,
+                max_effects=spec.max_effects,
                 roles=replay_roles,
                 policy=variant.scenario_policy,
                 generals=replay_generals,
@@ -978,6 +982,7 @@ def run_policy_experiment(
             "bootstrap_resamples": spec.bootstrap_resamples,
             "max_phases": spec.max_phases,
             "max_actions": spec.max_actions,
+            "max_effects": spec.max_effects,
             "roles": None
             if spec.roles is None
             else {
@@ -1057,7 +1062,8 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
                 f"- 场景块：{len(blocks)} 个独立合法身份/座次/阵容块；"
                 f"种子：{', '.join(str(seed) for seed in config['seeds'])}",
                 f"- 预算：`max_phases={config['max_phases']}`，"
-                f"`max_actions={config['max_actions']}`",
+                f"`max_actions={config['max_actions']}`，"
+                f"`max_effects={config.get('max_effects', '未记录')}`",
                 f"- 内容版本：`{report['content']['version']}`",
                 f"- 研究问题：{question.get('question_id', '未声明')} — "
                 f"{question.get('description', '')}",
@@ -1077,7 +1083,8 @@ def render_policy_experiment_markdown(report: Mapping[str, Any]) -> str:
             [
                 f"- 种子：{', '.join(str(seed) for seed in config['seeds'])}",
                 f"- 预算：`max_phases={config['max_phases']}`，"
-                f"`max_actions={config['max_actions']}`",
+                f"`max_actions={config['max_actions']}`，"
+                f"`max_effects={config.get('max_effects', '未记录')}`",
                 f"- 内容版本：`{report['content']['version']}`",
                 f"- 八席：{', '.join(config['generals'])}",
             ]

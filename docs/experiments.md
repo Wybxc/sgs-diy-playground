@@ -24,7 +24,7 @@ uv run python -m sgs.simulation.development_cli --help
 
 ### 批量运行与扩展加载
 
-`run` 支持重复提供 `--seed`、指定 `--max-phases` 和 `--max-actions`、`--trace-dir`、`--summary`。不要重复使用同一批次中的 seed，避免冲突。内置基线为 `uniform` 和 `structured`，通过 `--policy` 选择。
+`run` 支持重复提供 `--seed`、指定 `--max-phases`、`--max-actions` 和全局 `--max-effects`、`--trace-dir`、`--summary`。`max_effects` 统计整局同一 Driver 解释的 Effect 请求（含嵌套结算，不在子程序重置）；耗尽时记为 `capped`、停止原因 `max_effects`，不当作失败或胜负，且重新解释前已关闭全部帧。不重复使用同一批次中的 seed，避免冲突。内置基线为 `uniform` 和 `structured`，通过 `--policy` 选择。
 
 通过 `--extension <path>` 加载受信规则模块，使用 `--general` 指定八席武将。通过 `--strategy <path>` 加载策略包，`--strategy-policy` 控制应用方式：
 
@@ -55,7 +55,7 @@ uv run python -m sgs.simulation.development_cli compare \
 - 身份、座次和武将分层胜负与显式基线；
 - 技能漏斗（发动机会、提供、提交、失败）、分母及不可用原因；
 - 资源流、伤害、治疗、目标与响应行为及技能来源；
-- 决策参与、可见选项规模、结算复杂度和预算截断诊断；
+- 决策参与、可见选项规模、结算复杂度和阶段/行动/Effect 预算截断诊断；
 - 原始轨迹中的事件、自动技能生命周期记录与决策定位。
 
 `analyze --metric <path>` 加载受信 Python 模块导出的 `SGS_METRICS: Sequence[TraceMetric]`，对已有轨迹追加只读指标。报告记录逐局值、可用性原因、有限数值摘要、单位及证据定位，不要求重新运行模拟。

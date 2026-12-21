@@ -38,6 +38,7 @@ from sgs.trace.serde import document_from_json, document_to_json
 from .development_diagnostics import SkillMode
 from .policy_experiment import summarize_policy_telemetry
 from .production import (
+    DEFAULT_MAX_EFFECTS,
     DevelopmentConfig,
     PolicyFactory,
     run_development_batch,
@@ -189,6 +190,7 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--game-id", default="standard-military-development")
     run.add_argument("--max-phases", type=int, default=200)
     run.add_argument("--max-actions", type=int, default=500)
+    run.add_argument("--max-effects", type=int, default=DEFAULT_MAX_EFFECTS)
     run.add_argument("--policy", choices=("uniform", "structured"), default="structured")
     run.add_argument(
         "--general",
@@ -376,6 +378,7 @@ def _run_command(args: argparse.Namespace) -> int:
                 game_id=f"{args.game_id}-{seed}",
                 max_phases=args.max_phases,
                 max_actions=args.max_actions,
+                max_effects=args.max_effects,
                 policy=args.policy,
                 generals=generals,
             )
@@ -434,6 +437,7 @@ def _run_command(args: argparse.Namespace) -> int:
                 "policy": args.policy,
                 "max_phases": args.max_phases,
                 "max_actions": args.max_actions,
+                "max_effects": args.max_effects,
                 "generals": None if args.generals is None else list(args.generals),
                 "seeds": seeds,
             },

@@ -151,6 +151,47 @@ def test_cli_replay_rejects_tampered_outcome(tmp_path: Path, capsys) -> None:
     assert "重放失败" in capsys.readouterr().err
 
 
+def test_cli_records_effect_budget_cut_and_replays_without_counting_as_failure(
+    tmp_path: Path, capsys
+) -> None:
+    trace_dir = tmp_path / "effect-budget-traces"
+
+    code = main(
+        [
+            "run",
+            "--seed",
+            "67",
+            "--max-phases",
+            "3",
+            "--max-actions",
+            "20",
+            "--max-effects",
+            "10",
+            "--trace-dir",
+            str(trace_dir),
+            "--json",
+        ]
+    )
+
+    assert code == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["config"]["max_effects"] == 10
+    assert summary["counts"] == {"capped": 1}
+    run = summary["runs"][0]
+    assert run["status"] == "capped"
+    assert run["outcome"]["stop_reason"] == "max_effects"
+    assert run["outcome"]["effect_budget"] == 10
+    assert run["outcome"]["effects_interpreted"] == 10
+    trace_path = Path(run["trace_path"])
+    document = document_from_json(trace_path.read_text(encoding="utf-8"))
+    assert document.scenario["max_effects"] == 10
+
+    assert main(["replay", str(trace_path), "--json"]) == 0
+    replay = json.loads(capsys.readouterr().out)
+    assert replay["status"] == "capped"
+    assert replay["replay"] == "consistent"
+
+
 def test_cli_loads_extension_and_assigns_diy_general_with_content_bound_replay(
     tmp_path: Path, capsys
 ) -> None:

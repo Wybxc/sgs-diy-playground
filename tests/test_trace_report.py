@@ -578,6 +578,7 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
         {
             "max_phases": 36,
             "max_actions": 160,
+            "max_effects": 50_000,
             "document_count": 2,
             "game_ids": ["trace-report-1", "trace-report-2"],
         }
@@ -703,7 +704,7 @@ def test_trace_report_reads_real_traces_and_accepts_external_evidence_metric() -
         "max": float(max(per_run_values)),
     }
     markdown = render_trace_report_markdown(report)
-    assert "预算（max_phases/max_actions×轨迹数）" in markdown
+    assert "预算（max_phases/max_actions/max_effects×轨迹数）" in markdown
     assert "声明内置策略" in markdown
     assert "身份与座次胜率" in markdown
     assert "预算与截断诊断" in markdown

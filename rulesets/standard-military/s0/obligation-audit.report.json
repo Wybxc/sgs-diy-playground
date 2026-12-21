@@ -12881,8 +12881,8 @@
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/play.py": "1934abb4edd815d655adaf294e41ce9859b1d2d8ab845770d5b4538915455e04",
             "src/sgs/rules/standard_military/tricks.py": "78f04346268f47b2cd23f87b95200403af9b4a76d8a4a8056c9fdbefaf05dbe3",
-            "src/sgs/simulation/production.py": "683877f902c3d9381d523f86792087d2a4ae1b5141a571262a22e11c04ed2e09",
-            "src/sgs/simulation/trace_report.py": "de5cd561a35c40d6227d4c3ed398d16ab56a15fb1a974c80ebe365e810ec3c3c"
+            "src/sgs/simulation/production.py": "490dc0b0e918b0a10647c57c3427eb340280cea4a2a30b017d1108a01c25d827",
+            "src/sgs/simulation/trace_report.py": "0e7ed8ed0482b94e28008f2bfa369391f23f5c5fa2cbabd8e8959f05f2f9cb7a"
           },
           "test_sources": {
             "tests/test_draw_pile_refill.py": "ea0f33c4516997bd41326f3f40b3bfbd72b343966986947411a63c19ae902163",

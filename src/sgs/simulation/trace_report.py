@@ -1538,6 +1538,10 @@ def _termination_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
         actions_taken = _nonnegative_int(outcome.get("actions_taken"))
         phase_budget = _nonnegative_int(document.scenario.get("max_phases"))
         action_budget = _nonnegative_int(document.scenario.get("max_actions"))
+        effect_budget = _nonnegative_int(outcome.get("effect_budget"))
+        if effect_budget is None:
+            effect_budget = _nonnegative_int(document.scenario.get("max_effects"))
+        effects_interpreted = _nonnegative_int(outcome.get("effects_interpreted"))
         alive = outcome.get("alive")
         last_payload: dict[str, Any] | None = None
         if last_interaction is not None:
@@ -1571,6 +1575,13 @@ def _termination_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
                     if actions_taken is not None and action_budget
                     else None
                 ),
+                "effect_budget": effect_budget,
+                "effects_interpreted": effects_interpreted,
+                "effect_budget_fraction": (
+                    effects_interpreted / effect_budget
+                    if effects_interpreted is not None and effect_budget
+                    else None
+                ),
                 "alive_count": len(alive) if isinstance(alive, list) else None,
                 "last_interaction": last_payload,
                 "phases_since_last_interaction": phases_since_last,
@@ -1589,6 +1600,9 @@ def _termination_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
             "interaction_event_timings": sorted(_INTERACTION_EVENT_TIMINGS),
             "phase_budget_fraction": "outcome phases_played / scenario max_phases when recorded",
             "action_budget_fraction": "outcome actions_taken / scenario max_actions when recorded",
+            "effect_budget_fraction": (
+                "outcome effects_interpreted / recorded max_effects when stopped by max_effects"
+            ),
             "phases_since_last_interaction": (
                 "count of completed phase.start events after the last completed interaction "
                 "event in the explicit timings list at trace cutoff"
@@ -1629,7 +1643,7 @@ def _anomalies(
 def _dataset_provenance(documents: Sequence[TraceDocument]) -> dict[str, Any]:
     """Group recorded budgets and declared content/seat profiles for reproducibility."""
 
-    budget_groups: dict[tuple[int | None, int | None], list[str]] = defaultdict(list)
+    budget_groups: dict[tuple[int | None, int | None, int | None], list[str]] = defaultdict(list)
     policy_counts: Counter[str] = Counter()
     general_groups: dict[str, list[str]] = defaultdict(list)
     role_groups: dict[str, list[str]] = defaultdict(list)
@@ -1637,7 +1651,8 @@ def _dataset_provenance(documents: Sequence[TraceDocument]) -> dict[str, Any]:
         scenario = document.scenario
         phases = _nonnegative_int(scenario.get("max_phases"))
         actions = _nonnegative_int(scenario.get("max_actions"))
-        budget_groups[(phases, actions)].append(document.game_id)
+        effects = _nonnegative_int(scenario.get("max_effects"))
+        budget_groups[(phases, actions, effects)].append(document.game_id)
         raw_policy = scenario.get("policy")
         if isinstance(raw_policy, str) and raw_policy.strip():
             policy_counts[raw_policy] += 1
@@ -1667,16 +1682,19 @@ def _dataset_provenance(documents: Sequence[TraceDocument]) -> dict[str, Any]:
         {
             "max_phases": phases,
             "max_actions": actions,
+            "max_effects": effects,
             "document_count": len(ids),
             "game_ids": sorted(ids),
         }
-        for (phases, actions), ids in sorted(
+        for (phases, actions, effects), ids in sorted(
             budget_groups.items(),
             key=lambda item: (
                 item[0][0] is None,
                 item[0][0] if item[0][0] is not None else 0,
                 item[0][1] is None,
                 item[0][1] if item[0][1] is not None else 0,
+                item[0][2] is None,
+                item[0][2] if item[0][2] is not None else 0,
             ),
         )
     ]
@@ -1848,9 +1866,9 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
         "",
         f"- 轨迹数：{dataset['document_count']}",
         f"- 种子：{', '.join(str(seed) for seed in dataset['seeds'])}",
-        "- 预算（max_phases/max_actions×轨迹数）："
+        "- 预算（max_phases/max_actions/max_effects×轨迹数）："
         + "；".join(
-            f"{row['max_phases']}/{row['max_actions']}×{row['document_count']}"
+            f"{row['max_phases']}/{row['max_actions']}/{row['max_effects']}×{row['document_count']}"
             for row in dataset["budgets"]
         ),
         f"- 声明内置策略：{dataset['declared_policies']}",
@@ -1881,9 +1899,9 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
         lines.extend(
             [
                 "",
-                "| seed | 对局 | stop_reason | 阶段/预算 | 行动/预算 | 存活 | "
+                "| seed | 对局 | stop_reason | 阶段/预算 | 行动/预算 | Effect/预算 | 存活 | "
                 "距最后交互阶段 | 最后交互 | 之后决策 |",
-                "| ---: | --- | --- | ---: | ---: | ---: | ---: | --- | ---: |",
+                "| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |",
             ]
         )
         for row in capped_runs:
@@ -1897,6 +1915,11 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
                 if row["action_budget_fraction"] is None
                 else f"{row['action_budget_fraction']:.3f}"
             )
+            effect_fraction = (
+                "不可用"
+                if row["effect_budget_fraction"] is None
+                else f"{row['effect_budget_fraction']:.3f}"
+            )
             last = row["last_interaction"]
             last_text = (
                 "无"
@@ -1907,6 +1930,7 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
                 f"| {row['seed']} | `{row['game_id']}` | {row['stop_reason'] or '未知'} | "
                 f"{row['phases_played']}/{row['phase_budget']} ({phase_fraction}) | "
                 f"{row['actions_taken']}/{row['action_budget']} ({action_fraction}) | "
+                f"{row['effects_interpreted']}/{row['effect_budget']} ({effect_fraction}) | "
                 f"{row['alive_count']} | {row['phases_since_last_interaction']} | "
                 f"{last_text} | {row['decisions_after_last_interaction']} |"
             )

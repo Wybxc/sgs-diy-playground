@@ -32,7 +32,7 @@ from sgs.simulation.policy_experiment import (
     run_policy_experiment,
     write_policy_experiment_report,
 )
-from sgs.simulation.production import PolicyFactory
+from sgs.simulation.production import DEFAULT_MAX_EFFECTS, PolicyFactory
 from sgs.strategy.content import StrategyLoader
 from sgs.strategy.policies import BeliefStructuredPolicy
 
@@ -118,6 +118,7 @@ def build_report(
     seeds: tuple[int, ...],
     max_phases: int,
     max_actions: int,
+    max_effects: int = DEFAULT_MAX_EFFECTS,
     trace_dir: Path | None = None,
     replay_seed: int | None = None,
 ) -> dict[str, Any]:
@@ -152,6 +153,7 @@ def build_report(
         blocks=blocks,
         max_phases=max_phases,
         max_actions=max_actions,
+        max_effects=max_effects,
         expected_skills={
             MOU_CI: "other",
             BAO_XI: "trigger",
@@ -217,6 +219,7 @@ def main() -> int:
     parser.add_argument("--seeds", type=int, nargs="+", default=list(DEFAULT_SEEDS))
     parser.add_argument("--max-phases", type=int, default=384)
     parser.add_argument("--max-actions", type=int, default=1000)
+    parser.add_argument("--max-effects", type=int, default=DEFAULT_MAX_EFFECTS)
     parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
     parser.add_argument("--replay-seed", type=int, default=None)
     args = parser.parse_args()
@@ -225,6 +228,7 @@ def main() -> int:
         seeds=seeds,
         max_phases=args.max_phases,
         max_actions=args.max_actions,
+        max_effects=args.max_effects,
         trace_dir=args.output_dir / "traces",
         replay_seed=args.replay_seed,
     )

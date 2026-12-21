@@ -25,6 +25,7 @@ from sgs.simulation.development_diagnostics import (
     analyze_trace,
 )
 from sgs.simulation.production import (
+    DEFAULT_MAX_EFFECTS,
     BuiltinPolicy,
     DevelopmentConfig,
     run_development_game,
@@ -75,6 +76,7 @@ class ExperimentSpec:
     skill_modes: Mapping[SkillId | str, SkillMode]
     max_phases: int = 96
     max_actions: int = 600
+    max_effects: int = DEFAULT_MAX_EFFECTS
     policy: BuiltinPolicy = "structured"
     roles: Mapping[PlayerId, Role] | None = None
 
@@ -400,6 +402,7 @@ def run_development_experiment(
                 game_id=f"{spec.experiment_id}-{variant.name}-{seed}",
                 max_phases=spec.max_phases,
                 max_actions=spec.max_actions,
+                max_effects=spec.max_effects,
                 roles=spec.roles,
                 policy=spec.policy,
                 generals=spec.generals,
@@ -493,6 +496,7 @@ def run_development_experiment(
             "generals": list(spec.generals),
             "max_phases": spec.max_phases,
             "max_actions": spec.max_actions,
+            "max_effects": spec.max_effects,
             "policy": spec.policy,
             "roles": None
             if spec.roles is None
@@ -530,7 +534,7 @@ def run_development_experiment(
             "terminal_identity_victory_rate": "identity-victory runs divided by "
             "development-terminal runs; null when no terminal run exists",
             "progress": "mean phases/turns/actions actually executed in analyzed runs; "
-            "capped_stop_reasons distinguishes max_phases from max_actions cuts",
+            "capped_stop_reasons distinguishes max_phases, max_actions and max_effects cuts",
         },
         "variants": variant_reports,
         "comparison": comparison,
@@ -595,7 +599,8 @@ def render_experiment_markdown(report: Mapping[str, Any]) -> str:
         "",
         f"- 种子：{', '.join(str(seed) for seed in config['seeds'])}",
         f"- 策略：`{config['policy']}`",
-        f"- 预算：`max_phases={config['max_phases']}`，`max_actions={config['max_actions']}`",
+        f"- 预算：`max_phases={config['max_phases']}`，`max_actions={config['max_actions']}`，"
+        f"`max_effects={config.get('max_effects', '未记录')}`",
         f"- 八席武将：{', '.join(config['generals'])}",
         "",
         "## 内容版本与运行状态",

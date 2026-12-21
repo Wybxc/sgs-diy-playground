@@ -14,7 +14,7 @@ from typing import Any, Literal, cast
 
 from sgs.contracts.ids import PlayerId
 from sgs.contracts.trace import SCHEMA_VERSION, TraceDocument
-from sgs.effects import Completed, Terminated
+from sgs.effects import Completed, StepBudgetExceeded, Terminated
 from sgs.engine.errors import DecisionRejectedError
 from sgs.engine.randomness import SeededChanceOracle
 from sgs.engine.runtime import GameRuntime
@@ -47,6 +47,7 @@ type RunStatus = Literal[
 ]
 type PolicyFactory = Callable[[str, PlayerId, int], Policy]
 type BuiltinPolicy = Literal["uniform", "structured"]
+DEFAULT_MAX_EFFECTS = 50_000
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,6 +58,7 @@ class DevelopmentConfig:
     game_id: str = "standard-military-development"
     max_phases: int = 200
     max_actions: int = 500
+    max_effects: int = DEFAULT_MAX_EFFECTS
     roles: Mapping[PlayerId, Role] | None = None
     policy: BuiltinPolicy = "uniform"
     generals: tuple[str, ...] | None = None
@@ -66,11 +68,12 @@ class DevelopmentConfig:
             ("seed", self.seed),
             ("max_phases", self.max_phases),
             ("max_actions", self.max_actions),
+            ("max_effects", self.max_effects),
         ):
             if isinstance(value, bool) or not isinstance(value, int):
                 raise ValueError(f"{label} must be an integer")
-        if self.max_phases <= 0 or self.max_actions <= 0:
-            raise ValueError("phase and action caps must be positive")
+        if self.max_phases <= 0 or self.max_actions <= 0 or self.max_effects <= 0:
+            raise ValueError("phase, action and effect budgets must be positive")
         if not isinstance(self.game_id, str) or not self.game_id.strip():
             raise ValueError("game_id must be a non-empty string")
         if self.policy not in {"uniform", "structured"}:
@@ -89,6 +92,7 @@ class DevelopmentConfig:
             "seats": 8,
             "max_phases": self.max_phases,
             "max_actions": self.max_actions,
+            "max_effects": self.max_effects,
             "policy": self.policy,
             "generals": None if self.generals is None else list(self.generals),
             "roles": None
@@ -145,6 +149,7 @@ class DevelopmentConfig:
                 game_id=document.game_id,
                 max_phases=scenario["max_phases"],
                 max_actions=scenario["max_actions"],
+                max_effects=scenario.get("max_effects", DEFAULT_MAX_EFFECTS),
                 roles=roles,
                 policy=cast(BuiltinPolicy, raw_policy),
                 generals=generals,
@@ -194,6 +199,7 @@ def _content_manifest(bundle: ContentBundle) -> dict[str, Any]:
 
 def _recorded_scenario_matches(recorded: Mapping[str, Any], config: DevelopmentConfig) -> bool:
     comparable = {key: value for key, value in recorded.items() if key != "content"}
+    comparable.setdefault("max_effects", DEFAULT_MAX_EFFECTS)
     return comparable == config.scenario()
 
 
@@ -349,7 +355,11 @@ def run_development_game(
     status: RunStatus
     error_message: str | None = None
     try:
-        driven = run_rule_program(runtime, _execute(runtime, config))
+        driven = run_rule_program(
+            runtime,
+            _execute(runtime, config),
+            max_steps=config.max_effects,
+        )
         if isinstance(driven, Terminated):
             if runtime.terminal is None:
                 raise RuntimeError("terminal result is missing from the runtime")
@@ -398,6 +408,28 @@ def run_development_game(
             "victory": _victory_value(loop_result.victory),
             "draw": _draw_value(loop_result.draw),
         }
+    except StepBudgetExceeded:
+        problems = runtime.state.invariant_violations()
+        if problems:
+            status = "simulation-error"
+            error_message = "state invariants violated after effect budget: " + "; ".join(problems)
+            outcome = {"status": status, "error": error_message}
+        else:
+            progress = standard_military_state(runtime).loop_progress
+            alive = tuple(player.id for player in runtime.state.players.values() if player.alive)
+            status = "capped"
+            outcome = {
+                "status": status,
+                "stop_reason": "max_effects",
+                "phases_played": progress.phases_played,
+                "turns_started": progress.turns_started,
+                "actions_taken": progress.actions_taken,
+                "alive": [int(player) for player in alive],
+                "victory": None,
+                "draw": None,
+                "effect_budget": config.max_effects,
+                "effects_interpreted": config.max_effects,
+            }
     except DecisionRejectedError as error:
         status = "invalid-policy"
         error_message = f"decision {error.decision_id}: {error.reason}"
@@ -454,6 +486,7 @@ def run_development_batch(
 
 
 __all__ = [
+    "DEFAULT_MAX_EFFECTS",
     "DevelopmentConfig",
     "DevelopmentRun",
     "PolicyFactory",

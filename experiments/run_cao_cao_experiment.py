@@ -23,6 +23,7 @@ from sgs.simulation.development_experiment import (
     run_development_experiment,
     write_experiment_report,
 )
+from sgs.simulation.production import DEFAULT_MAX_EFFECTS
 
 ROOT = Path(__file__).resolve().parents[1]
 DESIGN_DIR = ROOT / "experiments" / "original_designs"
@@ -46,6 +47,7 @@ def build_report(
     seeds: tuple[int, ...],
     max_phases: int,
     max_actions: int,
+    max_effects: int = DEFAULT_MAX_EFFECTS,
     trace_dir: Path | None = None,
 ) -> dict[str, Any]:
     full_source = DESIGN_DIR / "cao_cao.py"
@@ -57,6 +59,7 @@ def build_report(
         skill_modes={SKILL_ID: "other"},
         max_phases=max_phases,
         max_actions=max_actions,
+        max_effects=max_effects,
         policy="structured",
         roles=ROSTER,
     )
@@ -105,12 +108,14 @@ def main() -> int:
     parser.add_argument("--seeds", type=int, nargs="+", default=list(range(1, 9)))
     parser.add_argument("--max-phases", type=int, default=192)
     parser.add_argument("--max-actions", type=int, default=600)
+    parser.add_argument("--max-effects", type=int, default=DEFAULT_MAX_EFFECTS)
     parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
     args = parser.parse_args()
     report = build_report(
         seeds=tuple(args.seeds),
         max_phases=args.max_phases,
         max_actions=args.max_actions,
+        max_effects=args.max_effects,
         trace_dir=args.output_dir / "traces",
     )
     write_experiment_report(
