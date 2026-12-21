@@ -695,7 +695,7 @@
       "constraint": "寒冰剑's optional prevention discards up to two target cards sequentially; if settlement closes or either participant dies during a discard movement event, later discard choices stop and already-completed card movements remain factual.",
       "source_locator": "bahamut-2018.3-16 sn=123 寒冰劍；sn=118 O 即時終局與死者不再參與結算",
       "implementation": [
-        "sgs.rules.standard_military.play:ClosedPlayRules._resolve_hanbing_sword_prevention"
+        "sgs.rules.standard_military.play:_resolve_hanbing_sword_prevention"
       ],
       "evidence_tests": [
         "tests/test_standard_military_hanbing_sword_rules.py::test_hanbing_sword_prevents_damage_and_discards_two_hand_cards_sequentially",
@@ -705,7 +705,7 @@
       "status": "fixed_deviation",
       "note": "The sequential discard loop previously kept requesting the next target card even when the first discard movement event had triggered immediate terminal closure. Each iteration now rechecks terminal closure and both participants' living state before reading cards or asking another choice; a terminal event during the first of two discards leaves only the completed discard in the typed outcome and opens no further decision or event.",
       "remaining": [
-        "Shared same-timing weapon priority and the complete ten-stage damage model remain under timing:damage-windows; this card fix does not freeze those shared interpretations."
+        "The numbered caused❷ stage is now covered by timing:damage-windows; this narrow review tracks only the sequential-discard and terminal-stop behavior of 寒冰剑. Cross-character same-timing category priority remains under timing:trigger-order."
       ]
     },
     {
@@ -848,15 +848,25 @@
     {
       "id": "review.damage-windows",
       "obligation": "timing:damage-windows",
-      "constraint": "Damage proposal edits/prevention precede final amount determination; armor increments then caps apply to the finalized instance; damage.finalized follows final determination; the final value may exceed current health while HP deduction floors at zero; damage.after is emitted after dying for nonterminal death but not after terminal victory, and its health_after/alive facts reflect the post-dying state (for example health 1 after a rescue Peach), not the intermediate pre-rescue zero. Terminal closure during the before window, finalizer, or pre-deduction hook stops HP application, dying and later damage events. If a source or target dies nonterminally during an earlier damage window, the remaining damage timings still occur; an already-dead target takes no further health reduction, opens no new dying flow and no longer contributes armor effects. DamageOutcome.hp_before is read after the editable before window and immediately before actual HP deduction, preserving hp_before - hp_reduced == hp_after_application even if a listener changed health.",
+      "constraint": "The shared damage pipeline publishes settlement-before 1-2, settlement-start 1-3, legacy editable damage.before, caused 1-2, received 1-3, HP deduction with dying insertion, caused-after, received-after (damage.after) and settled. Damage proposal edits/prevention at any pre-finalization window precede final amount determination; equipment hooks apply after author triggers at their numbered stage; armor increments then caps apply at received 2/3; damage.finalized follows final determination; the final value may exceed current health while HP deduction floors at zero; damage.after is emitted after dying for nonterminal death but not after terminal victory, and its health_after/alive facts reflect the post-dying state (for example health 1 after a rescue Peach), not the intermediate pre-rescue zero. Terminal closure during any window stops HP application, dying and later damage events. If a source or target dies nonterminally during an earlier damage window, the remaining damage timings still occur; an already-dead target takes no further health reduction, opens no new dying flow and no longer contributes armor effects. DamageOutcome.hp_before is read after the editable before window and immediately before actual HP deduction, preserving hp_before - hp_reduced == hp_after_application even if a listener changed health.",
       "source_locator": "bahamut-2018.3-16 sn=118 H/J/O 與 sn=120 脚注 31；sn=123 藤甲/白銀獅子/青釭劍",
       "implementation": [
         "sgs.rules.domain.damage:deal_damage",
+        "sgs.rules.domain.damage:_dispatch_pre_finalization_stage",
         "sgs.rules.standard_military.play:resolve_standard_military_damage",
-        "sgs.rules.standard_military.play:_finalize_incoming_damage",
+        "sgs.rules.standard_military.play:_resolve_hanbing_sword_prevention",
+        "sgs.rules.standard_military.basic:_resolve_slash_effect",
+        "sgs.rules.standard_military.capabilities:resolve_incoming_damage_bonus",
+        "sgs.rules.standard_military.capabilities:resolve_incoming_damage_cap",
         "sgs.rules.domain.context_profiles:settlement_is_closed"
       ],
       "evidence_tests": [
+        "tests/test_s0_damage_window_evidence.py::test_plain_damage_emits_all_numbered_windows_around_hp_deduction",
+        "tests/test_s0_damage_window_evidence.py::test_guding_and_vine_effects_apply_at_caused_1_and_received_2",
+        "tests/test_s0_damage_window_evidence.py::test_silver_lion_cap_applies_at_received_3_after_guding_bonus",
+        "tests/test_s0_damage_window_evidence.py::test_qilin_decision_occurs_at_caused_2_before_received_armor_window",
+        "tests/test_s0_damage_window_evidence.py::test_hanbing_prevention_occurs_at_caused_2_after_before_window",
+        "tests/test_s0_damage_window_evidence.py::test_later_numbered_windows_still_emit_after_nonterminal_target_death",
         "tests/test_rule_armor_order.py::test_silver_lion_cap_runs_after_general_before_window_increment",
         "tests/test_rule_armor_order.py::test_disabled_armor_stays_disabled_through_finalization_then_revokes",
         "tests/test_rule_armor_order.py::test_before_window_prevention_skips_armor_increment_and_chain_reset",
@@ -872,8 +882,8 @@
       "status": "fixed_deviation",
       "note": "Armor was previously applied before the general before-window, so a before-window increment could bypass 白银狮子's cap and Qinggang's finalization boundary. The finalizer now runs after that window and before damage.finalized; terminal identity victory prevents damage.after, while nonterminal death still reaches damage.after. DamageOutcome.requested retains the raw input amount. Damage previously reduced health below zero, contradicting sn=118 J and footnote 31; it now floors health at zero and exposes the actual reduction separately as hp_reduced, keeping the finalized value in dealt. For H's nonterminal dead-participant rule, armor finalization now skips a departed target, the core settlement does not deduct or reopen dying for an already-dead target, and both the outer damage.after timing and a dead source's attribution are retained. A nested lethal damage during damage.before is the reproducible production-path counterexample. The damage.after event payload previously reused the intermediate post-application health (0) even after a successful dying rescue made the target alive at 1; it now reads the final post-dying health so Damage.from_event reports a consistent alive/health snapshot.",
       "remaining": [
-        "The ten intermediate historical damage timings are not represented one-to-one; tests only establish the listed narrow constraints.",
-        "Composition with future general skills that modify damage at specific intermediate timings remains to be audited."
+        "Cross-character same-timing category priority belongs to timing:trigger-order; damage-transfer effects (for example 天香) and out-of-pool named skills are explicitly excluded from this obligation.",
+        "Numeric stage events are published on demand when a living grant declares them; legacy traces without such grants retain only damage.before/damage.after and the prevented path."
       ]
     },
     {
@@ -1057,6 +1067,7 @@
         "sgs.rules.standard_military.play:ClosedPlayRules._resolve_qilin_bow_mount_discard"
       ],
       "evidence_tests": [
+        "tests/test_s0_damage_window_evidence.py::test_qilin_decision_occurs_at_caused_2_before_received_armor_window",
         "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_lethal_slash_offers_before_health_deduction_and_discards_mount",
         "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_lethal_decline_is_an_effect_choice_not_a_missing_opportunity",
         "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_does_not_trigger_on_duel_damage",
@@ -1064,9 +1075,9 @@
         "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_offers_and_discards_single_target_mount_after_damage"
       ],
       "status": "fixed_deviation",
-      "note": "The old production Slash path called _resolve_qilin_bow_mount_discard only after _deal_production_damage returned and declined once the target was dead; a 1-health target with a mount therefore got no decision and the mount moved only through death cleanup. The independent 2018 sn=118 H timing table (and the earlier GLTJK 3.0 damage page as a bounded cross-check) places 麒麟弓 at 造成伤害时❷ before target-side windows and HP deduction. Production now offers the decision in the primary damage profile's pre-HP hook, returns the captured result to the existing Slash caller, and records lethal accept/decline before damage.after. Duel damage and chain follow-up damage do not prompt. The shared ten-stage model and same-timing priority are still not frozen.",
+      "note": "The old production Slash path called _resolve_qilin_bow_mount_discard only after _deal_production_damage returned and declined once the target was dead; a 1-health target with a mount therefore got no decision and the mount moved only through death cleanup. The independent 2018 sn=118 H timing table (and the earlier GLTJK 3.0 damage page as a bounded cross-check) places 麒麟弓 at 造成伤害时❷ before target-side windows and HP deduction. Production now offers the decision in the caused❷ stage hook after author triggers, before received armor stages and HP deduction, returns the captured result to the existing Slash caller, and records lethal accept/decline before damage.after. Duel damage and chain follow-up damage do not prompt. Cross-character same-timing category priority remains under timing:trigger-order.",
       "remaining": [
-        "Shared same-timing weapon/skill priority and the complete ten-stage damage model remain under timing:damage-windows; this card evidence addresses the 麒麟弓 stage and its reachable production interactions without freezing that larger model."
+        "This card evidence validates 麒麟弓's caused❷ window and lethal interactions; the complete numbered damage pipeline is recorded in timing:damage-windows, while cross-character same-timing category priority remains under timing:trigger-order."
       ]
     },
     {
@@ -2675,7 +2686,8 @@
       "implementation": [
         "sgs.rules.domain.damage:deal_damage",
         "sgs.rules.standard_military.play:resolve_standard_military_damage",
-        "sgs.rules.standard_military.play:_finalize_incoming_damage",
+        "sgs.rules.standard_military.capabilities:resolve_incoming_damage_bonus",
+        "sgs.rules.standard_military.capabilities:resolve_incoming_damage_cap",
         "sgs.rules.standard_military.play:_leave_chain_before_elemental_deduction"
       ],
       "evidence_tests": [
@@ -2688,11 +2700,10 @@
         "tests/test_rule_damage_health_floor.py::test_chain_propagates_actual_health_reduction_not_damage_value_above_health"
       ],
       "status": "pass_narrow",
-      "note": "The new evidence module derives source constraints without calling the production damage resolver, then runs the shared production resolver through BasicCardRules with real target-deck armor cards and a synthetic armor-disable effect. It confirms before-window edits and prevention precede armor finalization; damage.finalized controls armor-disable revocation; HP never goes negative while the finalized damage fact keeps its larger value; and chain propagation uses actual HP reduction with nonrecursive reset. This is narrow evidence for the listed clauses, not a frozen ten-stage damage model or coverage of all armor, weapon, skill and dying interactions.",
+      "note": "The new evidence module derives source constraints without calling the production damage resolver, then runs the shared production resolver through BasicCardRules with real target-deck armor cards and a synthetic armor-disable effect. It confirms before-window edits and prevention precede armor finalization; damage.finalized controls armor-disable revocation; HP never goes negative while the finalized damage fact keeps its larger value; and chain propagation uses actual HP reduction with nonrecursive reset. The ordered numbered windows and equipment stage hooks are separately bound in tests/test_s0_damage_window_evidence.py under timing:damage-windows; this review remains the narrower finalization/floor/chain oracle.",
       "remaining": [
-        "The historical ten-stage damage timing model and every same-timing skill/card/equipment priority remain unfrozen.",
-        "General prevention/transfer effects, all armor variants, nested dying rescue skills and complex multi-source chain interactions are outside this narrow oracle.",
-        "Other chains, elemental interactions and concurrent WIP armor/card-face changes still require separate source review; none are admitted by this entry."
+        "Damage-transfer effects, out-of-pool armor/skills and cross-character same-timing category priority are outside this narrow oracle; the ordered shared damage pipeline is recorded in timing:damage-windows and timing:trigger-order.",
+        "Nested dying rescue skills and complex multi-source chain interactions remain covered only to the extent listed in the evidence tests."
       ],
       "independent_expectations": [
         {

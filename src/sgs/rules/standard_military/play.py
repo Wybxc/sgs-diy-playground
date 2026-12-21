@@ -16,7 +16,6 @@ admission.
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from typing import Any, ClassVar
 
@@ -63,7 +62,7 @@ from sgs.rules.domain.context_profiles import (
     settlement_is_closed,
     wrap_runtime_context,
 )
-from sgs.rules.domain.damage import DamageProposal, deal_damage
+from sgs.rules.domain.damage import DamageProposal, DamageTiming, deal_damage
 from sgs.rules.domain.recoveryquery import RecoveryContribution, RecoveryQuery
 from sgs.rules.domain.session import RuleSession, ensure_session
 from sgs.rules.sdk.types import ModifierOp
@@ -79,7 +78,6 @@ from .capabilities import (
     equipment_view_as_offers,
     resolve_area_trick_invalidation,
     resolve_equipment_loss,
-    resolve_incoming_damage,
     resolve_incoming_damage_bonus,
     resolve_incoming_damage_cap,
     resolve_slash_invalidation,
@@ -113,10 +111,19 @@ _DISTANCE_LIMITED_TRICKS = frozenset({"顺手牵羊", "兵粮寸断"})
 
 @dataclass(slots=True)
 class _QilinDamageCollector:
-    """One live primary-damage callback's typed Qilin result."""
+    """One live primary-damage callback's weapon-stage observations."""
 
     evaluated: bool = False
     result: CardId | None = None
+    guding_bonus: int = 0
+
+
+@dataclass(slots=True)
+class _HanbingDamageCollector:
+    """One live primary-damage callback's 寒冰剑 prevention result."""
+
+    evaluated: bool = False
+    result: tuple[tuple[CardId, ...], RecoveryOutcome | None] | None = None
 
 
 async def _resolve_post_move_equipment_loss(
@@ -474,64 +481,149 @@ async def resolve_standard_military_damage(
     source_skill: SkillId | None = None,
     source_effect: CardEffectId | None = None,
 ) -> DamageOutcome:
-    """Resolve damage with production armor rules and chained follow-ups.
+    """Resolve damage through the ten-stage damage windows and chain follow-ups.
 
-    Installed as the runtime's full damage resolver so card slices and skill
-    actions share one damage entry. The base ``deal_damage`` operation still
-    handles the typed before/after windows, HP application and dying.
+    The shared domain pipeline publishes ``damage.settlement.before`` (1-2),
+    ``damage.settlement.start`` (1-3), legacy editable ``damage.before``,
+    ``damage.caused`` (1-2, with 古锭刀 at ❶ and 麒麟弓/寒冰剑 at ❷),
+    ``damage.received`` (1-3, with 藤甲 at ❷ and 白银狮子 at ❸),
+    ``damage.caused.after``, ``damage.after`` and ``damage.settled``.
+    ``伤害结算开始前❶`` applies the profile's DamageQuery contributions
+    (for example 裸衣) before the remaining stages.
 
     Enabled armor capabilities contribute their incoming fire bonus and damage
-    cap; disabling armor is persistent rule state queried through the context
-    rather than a resolver flag. The chained status is evaluated when the
-    primary damage reaches HP deduction, after the editable before-window, so
-    a state change in that window determines whether chain is eligible. When
-    ``target`` is chained at that point and the settled outcome is positive
-    fire/thunder damage, the target leaves the chained state before its HP is
-    reduced. After the primary
-    damage settlement ends, the other players chained at that point receive
-    damage equal to the health actually reduced on the triggering victim, with
-    the same nature, ordered from the current turn player around living seats
-    (with the target anchor fallback when no turn player is set). Each chain
-    victim leaves the chained state immediately before its own HP deduction and
-    never propagates again; each uses its own armor validity. Marks not
-    participating in this chain event are not cleared.
+    cap at their numbered received stage. The chained status is evaluated when
+    the primary damage reaches HP deduction, after the received stages, so a
+    state change in an earlier window determines eligibility. After the primary
+    damage settlement ends, other players chained at that point receive damage
+    equal to the health actually reduced on the triggering victim, with the
+    same nature, ordered from the current turn player around living seats.
     """
 
     state = ctx._engine.state
-    amount = _adjust_damage_amount(
-        ctx,
-        source,
-        target,
-        amount,
-        nature=nature,
-        source_skill=source_skill,
-        source_effect=source_effect,
-    )
     chain_triggered = False
     mode_state = optional_standard_military_state(ctx._engine)
     collector = None if mode_state is None else mode_state.qilin_damage_collector
+    hanbing_collector = None if mode_state is None else mode_state.hanbing_damage_collector
+
+    async def adjust_amount(damage_ctx: RuleContext, proposal: DamageProposal) -> DamageProposal:
+        adjusted = _adjust_damage_amount(
+            damage_ctx,
+            source,
+            target,
+            proposal.amount,
+            nature=proposal.nature,
+            source_skill=source_skill,
+            source_effect=source_effect,
+        )
+        return replace(proposal, amount=adjusted)
+
+    async def apply_armor_stage(
+        damage_ctx: RuleContext,
+        damaged: PlayerId,
+        timing: DamageTiming,
+        slot: int,
+        proposal: DamageProposal,
+    ) -> DamageProposal:
+        if timing is not DamageTiming.RECEIVED:
+            return proposal
+        player_state = state.players.get(damaged)
+        if player_state is None or not player_state.alive or player_state.health <= 0:
+            # A character that died in an earlier damage window no longer
+            # supplies armor effects, while later damage timings still exist.
+            return proposal
+        if slot == 2:
+            bonus = resolve_incoming_damage_bonus(damage_ctx, damaged, nature=proposal.nature)
+            if bonus:
+                proposal = replace(proposal, amount=proposal.amount + bonus)
+        elif slot == 3:
+            cap = resolve_incoming_damage_cap(damage_ctx, damaged)
+            if cap is not None:
+                proposal = replace(proposal, amount=min(proposal.amount, cap))
+        return proposal
+
+    async def apply_primary_stage(
+        damage_ctx: RuleContext,
+        timing: DamageTiming,
+        slot: int,
+        proposal: DamageProposal,
+    ) -> DamageProposal:
+        if timing is DamageTiming.RECEIVED:
+            return await apply_armor_stage(damage_ctx, target, timing, slot, proposal)
+        if timing is not DamageTiming.CAUSED:
+            return proposal
+        slash_effect = _is_slash_effect_damage(
+            damage_ctx,
+            source=source,
+            target=target,
+            source_effect=source_effect,
+        )
+        source_state = None if source is None else state.players.get(source)
+        target_state = state.players.get(target)
+        attacker_ready = source_state is not None and source_state.alive and source_state.health > 0
+        target_ready = target_state is not None and target_state.alive and target_state.health > 0
+        weapon: EquippedWeapon | None = None
+        if attacker_ready and source is not None:
+            try:
+                weapon = equipped_production_weapon(state, source)
+            except EquipmentGeometryError:
+                weapon = None
+        if slot == 1:
+            if (
+                slash_effect
+                and attacker_ready
+                and target_ready
+                and weapon is not None
+                and weapon.empty_hand_slash_bonus
+                and not state.hand(target)
+            ):
+                bonus = weapon.empty_hand_slash_bonus
+                if collector is not None:
+                    collector.guding_bonus += bonus
+                proposal = replace(proposal, amount=proposal.amount + bonus)
+            return proposal
+        if slot != 2:
+            return proposal
+        if collector is not None and not collector.evaluated:
+            collector.evaluated = True
+            if (
+                slash_effect
+                and attacker_ready
+                and target_ready
+                and weapon is not None
+                and weapon.discards_mount_on_slash_damage
+            ):
+                collector.result = await _offer_qilin_bow_mount_discard(damage_ctx, source, target)
+        if hanbing_collector is not None and not hanbing_collector.evaluated:
+            hanbing_collector.evaluated = True
+            if (
+                slash_effect
+                and attacker_ready
+                and target_ready
+                and weapon is not None
+                and weapon.prevent_slash_damage_discard_count > 0
+                and source is not None
+            ):
+                prevention = await _resolve_hanbing_sword_prevention(
+                    damage_ctx, source, target, weapon
+                )
+                hanbing_collector.result = prevention
+                if prevention is not None:
+                    proposal = replace(proposal, prevented=True)
+        return proposal
 
     async def leave_chain_before_primary_deduction(
         damage_ctx: RuleContext,
         damaged: PlayerId,
         damage_nature: DamageNature,
-        amount: int,
+        actual: int,
     ) -> None:
         nonlocal chain_triggered
-        if collector is not None:
-            collector.evaluated = True
-            if _is_slash_effect_damage(
-                damage_ctx,
-                source=source,
-                target=target,
-                source_effect=source_effect,
-            ):
-                collector.result = await _offer_qilin_bow_mount_discard(damage_ctx, source, target)
         if damage_nature in (DamageNature.FIRE, DamageNature.THUNDER) and is_chained(
             state, damaged
         ):
             chain_triggered = True
-        await _leave_chain_before_elemental_deduction(damage_ctx, damaged, damage_nature, amount)
+        await _leave_chain_before_elemental_deduction(damage_ctx, damaged, damage_nature, actual)
 
     primary = await deal_damage(
         ctx,
@@ -542,8 +634,9 @@ async def resolve_standard_military_damage(
         card=card,
         source_skill=source_skill,
         source_effect=source_effect,
+        adjust_amount=adjust_amount,
+        on_stage=apply_primary_stage,
         before_health_deduction=leave_chain_before_primary_deduction,
-        finalize_damage=_finalize_incoming_damage,
     )
     if (
         not chain_triggered
@@ -558,6 +651,16 @@ async def resolve_standard_military_damage(
     for other in others:
         if not state.players[other].alive:
             continue
+
+        async def apply_follow_up_stage(
+            damage_ctx: RuleContext,
+            timing: DamageTiming,
+            slot: int,
+            proposal: DamageProposal,
+            damaged: PlayerId = other,
+        ) -> DamageProposal:
+            return await apply_armor_stage(damage_ctx, damaged, timing, slot, proposal)
+
         follow_ups.append(
             await deal_damage(
                 ctx,
@@ -568,8 +671,8 @@ async def resolve_standard_military_damage(
                 card=card,
                 source_skill=source_skill,
                 source_effect=source_effect,
+                on_stage=apply_follow_up_stage,
                 before_health_deduction=_leave_chain_before_elemental_deduction,
-                finalize_damage=_finalize_incoming_damage,
             )
         )
     return replace(primary, follow_up=tuple(follow_ups))
@@ -620,21 +723,6 @@ def _adjust_damage_amount(
     return max(0, adjusted)
 
 
-async def _finalize_incoming_damage(ctx: RuleContext, proposal: DamageProposal) -> int:
-    """Apply enabled armor increments/caps after the general before-window."""
-
-    if not ctx.is_alive(proposal.target):
-        # The dead character has left play (and this slice's death cleanup has
-        # already removed equipment); its armor must not re-enter settlement.
-        return proposal.amount
-    return resolve_incoming_damage(
-        ctx,
-        proposal.target,
-        proposal.amount,
-        nature=proposal.nature,
-    )
-
-
 async def _leave_chain_before_elemental_deduction(
     ctx: RuleContext,
     target: PlayerId,
@@ -665,7 +753,7 @@ def _is_slash_effect_damage(
     try:
         effect = ledger.effect(source_effect)
         use = ledger.use(effect.use)
-    except RuleViolation:
+    except (RuleViolation, ValueError):
         return False
     return (
         effect.target == target
@@ -756,6 +844,86 @@ async def _offer_qilin_bow_mount_discard(
         actor=attacker,
     )
     return chosen
+
+
+async def _resolve_hanbing_sword_prevention(
+    ctx: RuleContext,
+    attacker: PlayerId,
+    target: PlayerId,
+    weapon: EquippedWeapon,
+) -> tuple[tuple[CardId, ...], RecoveryOutcome | None] | None:
+    """Offer 寒冰剑's optional prevention and sequential discards at caused ❷."""
+
+    state = ctx._engine.state
+    if weapon.prevent_slash_damage_discard_count <= 0:
+        return None
+    if not state.hand(target) and not state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)):
+        return None
+    accepted = await ctx.confirm(
+        attacker,
+        "是否发动【寒冰剑】防止此伤害，依次弃置目标两张牌？",
+        reason="standard_military.weapon/hanbing_sword",
+        accept_label="发动寒冰剑",
+        decline_label="不发动",
+    )
+    if not accepted:
+        return None
+    discarded: list[CardId] = []
+    recovery: RecoveryOutcome | None = None
+    count = weapon.prevent_slash_damage_discard_count
+    for index in range(count):
+        if not state.players[attacker].alive or not state.players[target].alive:
+            break
+        held = tuple(state.hand(target))
+        equipped = tuple(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)))
+        if not held and not equipped:
+            break
+        options = tuple(
+            select_hidden_card_option(
+                "目标的一张暗置手牌",
+                card,
+                state=state,
+                card=card,
+                observer=attacker,
+                intent="choose",
+            )
+            for card in held
+        ) + tuple(
+            select_card_option(
+                f"装备区：{describe(state.cards[card])}",
+                card,
+                state=state,
+                card=card,
+                observer=attacker,
+                visibility="public",
+                intent="choose",
+            )
+            for card in equipped
+        )
+        chosen: CardId = await ctx.choose(
+            attacker,
+            Options(f"请选择要弃置的目标第{index + 1}张牌", options),
+            reason="standard_military.weapon/hanbing_sword_choice",
+        )
+        if not (
+            (chosen in held and chosen in state.hand(target))
+            or (
+                chosen in equipped and chosen in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target))
+            )
+        ):
+            msg = "Ice Sword choice no longer selects a card held by the target"
+            raise RuleViolation(msg)
+        recoveries = await _move_cards_with_loss_outcomes(
+            ctx,
+            (chosen,),
+            ZoneRef(ZoneKind.DISCARD),
+            reason="standard_military.weapon/Ice Sword discards target card",
+            actor=attacker,
+        )
+        discarded.append(chosen)
+        if recoveries:
+            recovery = recoveries[-1]
+    return tuple(discarded), recovery
 
 
 async def _move_cards_with_loss_outcomes(
@@ -941,6 +1109,10 @@ class ClosedPlayRules:
         del session
         self.table = TableValidator(runtime, self.violation)
         self._qilin_damage_result: tuple[bool, CardId | None] | None = None
+        self._hanbing_damage_result: (
+            tuple[bool, tuple[tuple[CardId, ...], RecoveryOutcome | None] | None] | None
+        ) = None
+        self._guding_bonus = 0
 
     @property
     def _state(self) -> GameState:
@@ -1115,12 +1287,18 @@ class ClosedPlayRules:
         """Resolve damage and capture any primary-Slash pre-HP weapon trigger."""
 
         self._qilin_damage_result = None
+        self._hanbing_damage_result = None
+        self._guding_bonus = 0
         mode_state = optional_standard_military_state(self.runtime)
         collector = _QilinDamageCollector()
+        hanbing_collector = _HanbingDamageCollector()
         previous = None
+        previous_hanbing = None
         if mode_state is not None:
             previous = mode_state.qilin_damage_collector
             mode_state.qilin_damage_collector = collector
+            previous_hanbing = mode_state.hanbing_damage_collector
+            mode_state.hanbing_damage_collector = hanbing_collector
         try:
             outcome = await self.context.resolve_damage(
                 source,
@@ -1132,13 +1310,27 @@ class ClosedPlayRules:
             )
         except BaseException:
             self._qilin_damage_result = None
+            self._hanbing_damage_result = None
             raise
         finally:
             if mode_state is not None:
                 mode_state.qilin_damage_collector = previous
+                mode_state.hanbing_damage_collector = previous_hanbing
         if collector.evaluated:
             self._qilin_damage_result = (True, collector.result)
+            self._guding_bonus = collector.guding_bonus
+        if hanbing_collector.evaluated:
+            self._hanbing_damage_result = (True, hanbing_collector.result)
         return outcome
+
+    def _consume_hanbing_prevention(
+        self,
+    ) -> tuple[tuple[CardId, ...], RecoveryOutcome | None] | None:
+        captured = self._hanbing_damage_result
+        self._hanbing_damage_result = None
+        if captured is None or not captured[0]:
+            return None
+        return captured[1]
 
     async def _signal_rule_event(
         self,
@@ -1182,97 +1374,6 @@ class ClosedPlayRules:
             weapon_card=weapon_card,
             source_effect=source_effect,
         )
-
-    async def _resolve_hanbing_sword_prevention(
-        self,
-        attacker: PlayerId,
-        target: PlayerId,
-        weapon: EquippedWeapon | None,
-        *,
-        on_prevent: Callable[[], Awaitable[None]] | None = None,
-    ) -> tuple[tuple[CardId, ...], RecoveryOutcome | None] | None:
-        """Offer 寒冰剑's optional damage prevention and sequential discards.
-
-        Returns ``None`` when the weapon lacks the effect, the target has no
-        card in hand or equipment, or the attacker declines. Accepting prevents
-        the entire incoming Slash damage and lets the attacker choose up to
-        the weapon's printed count of target hand/equipment cards one by one,
-        discarding each before the next choice. A chosen 白银狮子 still uses
-        its equipment-loss recovery for the wounded target.
-        """
-
-        if weapon is None or weapon.prevent_slash_damage_discard_count <= 0:
-            return None
-        state = self._state
-        if not state.hand(target) and not state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)):
-            return None
-        accepted = await self.context.confirm(
-            attacker,
-            "是否发动【寒冰剑】防止此伤害，依次弃置目标两张牌？",
-            reason="standard_military.weapon/hanbing_sword",
-            accept_label="发动寒冰剑",
-            decline_label="不发动",
-        )
-        if not accepted:
-            return None
-        if on_prevent is not None:
-            await on_prevent()
-        discarded: list[CardId] = []
-        recovery: RecoveryOutcome | None = None
-        count = weapon.prevent_slash_damage_discard_count
-        for index in range(count):
-            if not state.players[attacker].alive or not state.players[target].alive:
-                break
-            held = tuple(state.hand(target))
-            equipped = tuple(state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target)))
-            if not held and not equipped:
-                break
-            options = tuple(
-                select_hidden_card_option(
-                    "目标的一张暗置手牌",
-                    card,
-                    state=state,
-                    card=card,
-                    observer=attacker,
-                    intent="choose",
-                )
-                for card in held
-            ) + tuple(
-                select_card_option(
-                    f"装备区：{describe(state.cards[card])}",
-                    card,
-                    state=state,
-                    card=card,
-                    observer=attacker,
-                    visibility="public",
-                    intent="choose",
-                )
-                for card in equipped
-            )
-            chosen: CardId = await self.context.choose(
-                attacker,
-                Options(f"请选择要弃置的目标第{index + 1}张牌", options),
-                reason="standard_military.weapon/hanbing_sword_choice",
-            )
-            if not (
-                (chosen in held and chosen in state.hand(target))
-                or (
-                    chosen in equipped
-                    and chosen in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, target))
-                )
-            ):
-                msg = "Ice Sword choice no longer selects a card held by the target"
-                raise self.violation(msg)
-            recoveries = await self._move_cards(
-                (chosen,),
-                ZoneRef(ZoneKind.DISCARD),
-                reason="standard_military.weapon/Ice Sword discards target card",
-                actor=attacker,
-            )
-            discarded.append(chosen)
-            if recoveries:
-                recovery = recoveries[-1]
-        return tuple(discarded), recovery
 
     async def _resolve_guan_shi_axe(
         self,

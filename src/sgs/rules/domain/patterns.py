@@ -207,8 +207,28 @@ def _decode_card_use_opened(event: GameEvent) -> CardUseOpened:
 DAMAGE_BEFORE: EventPattern[DamageProposal] = EventPattern(
     DamageTiming.BEFORE.value, _decode_before
 )
+# The numbered damage-event windows: settlement-before (slots 1-2),
+# settlement-start (1-3), caused (1-2) and received (1-3). Their payloads
+# carry the current immutable proposal plus ``stage`` and ``slot``.
+DAMAGE_SETTLEMENT_BEFORE: EventPattern[DamageProposal] = EventPattern(
+    DamageTiming.SETTLEMENT_BEFORE.value, _decode_before
+)
+DAMAGE_SETTLEMENT_START: EventPattern[DamageProposal] = EventPattern(
+    DamageTiming.SETTLEMENT_START.value, _decode_before
+)
+DAMAGE_CAUSED: EventPattern[DamageProposal] = EventPattern(
+    DamageTiming.CAUSED.value, _decode_before
+)
+DAMAGE_RECEIVED: EventPattern[DamageProposal] = EventPattern(
+    DamageTiming.RECEIVED.value, _decode_before
+)
 # Qualify the final damage.after window from its immutable damage fact.
 DAMAGE_AFTER: EventPattern[Damage] = EventPattern(DamageTiming.AFTER.value, _decode_after)
+# Source-side after window and post-settlement chain-trigger timing.
+DAMAGE_CAUSED_AFTER: EventPattern[Damage] = EventPattern(
+    DamageTiming.CAUSED_AFTER.value, _decode_after
+)
+DAMAGE_SETTLED: EventPattern[Damage] = EventPattern(DamageTiming.SETTLED.value, _decode_after)
 # Phase lifecycle windows carry the public phase event itself for predicates.
 PHASE_BEFORE_START: EventPattern[GameEvent] = EventPattern("phase.before_start", _decode_event)
 PHASE_START: EventPattern[GameEvent] = EventPattern("phase.start", _decode_event)
@@ -283,6 +303,12 @@ __all__ = [
     "CARD_USE_OPENED",
     "DAMAGE_AFTER",
     "DAMAGE_BEFORE",
+    "DAMAGE_CAUSED",
+    "DAMAGE_CAUSED_AFTER",
+    "DAMAGE_RECEIVED",
+    "DAMAGE_SETTLED",
+    "DAMAGE_SETTLEMENT_BEFORE",
+    "DAMAGE_SETTLEMENT_START",
     "DEATH_AFTER",
     "DEATH_BEFORE_LEAVE",
     "DEATH_TIME",

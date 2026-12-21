@@ -78,7 +78,7 @@ coverage of any complete card obligation.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from itertools import combinations
 
@@ -109,7 +109,6 @@ from sgs.rules.domain.rulequery import RuleQuery
 
 from .armor import BaguaJudgment
 from .capabilities import (
-    DAMAGE_PREVENTED,
     SLASH_EVADED,
     SLASH_TARGET_EFFECT_SETTLED,
     resolve_slash_invalidation,
@@ -636,21 +635,18 @@ async def _resolve_slash_effect(
                 evade_requirement=evade_requirement,
             )
     elif invalidated_by is None:
-
-        async def signal_prevented() -> None:
-            await rules._signal_rule_event(
-                DAMAGE_PREVENTED,
-                subject=target,
-                card_use=settlement.use.id,
-                card_effect=effect.id,
-            )
-
-        prevention = await rules._resolve_hanbing_sword_prevention(
+        damage = await rules._deal_production_damage(
             user,
             target,
-            weapon,
-            on_prevent=signal_prevented,
+            amount,
+            nature=nature,
+            card=causal_source_card,
+            source_effect=effect.id,
         )
+        weapon_bonus = rules._guding_bonus
+        if weapon_bonus:
+            damage = replace(damage, requested=damage.requested + weapon_bonus)
+        prevention = rules._consume_hanbing_prevention() if damage.prevented else None
         if prevention is not None:
             discarded_cards, recovery = prevention
             outcome = BasicUseOutcome(
@@ -676,17 +672,6 @@ async def _resolve_slash_effect(
                 evade_requirement=evade_requirement,
             )
         else:
-            weapon_bonus = 0
-            if weapon is not None and weapon.empty_hand_slash_bonus and not state.hand(target):
-                weapon_bonus = weapon.empty_hand_slash_bonus
-            damage = await rules._deal_production_damage(
-                user,
-                target,
-                amount + weapon_bonus,
-                nature=nature,
-                card=causal_source_card,
-                source_effect=effect.id,
-            )
             discarded_mount = await rules._resolve_qilin_bow_mount_discard(
                 user, target, weapon, damage
             )

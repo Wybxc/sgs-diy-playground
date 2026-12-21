@@ -34,9 +34,33 @@ if TYPE_CHECKING:
 
 
 class DamageTiming(StrEnum):
+    SETTLEMENT_BEFORE = "damage.settlement.before"
+    SETTLEMENT_START = "damage.settlement.start"
+    CAUSED = "damage.caused"
     BEFORE = "damage.before"
+    RECEIVED = "damage.received"
     PREVENTED = "damage.prevented"
+    CAUSED_AFTER = "damage.caused.after"
     AFTER = "damage.after"
+    SETTLED = "damage.settled"
+
+
+_PRE_FINALIZATION_TIMINGS = frozenset(
+    {
+        DamageTiming.SETTLEMENT_BEFORE.value,
+        DamageTiming.SETTLEMENT_START.value,
+        DamageTiming.CAUSED.value,
+        DamageTiming.BEFORE.value,
+        DamageTiming.RECEIVED.value,
+    }
+)
+_AFTER_TIMINGS = frozenset(
+    {
+        DamageTiming.CAUSED_AFTER.value,
+        DamageTiming.AFTER.value,
+        DamageTiming.SETTLED.value,
+    }
+)
 
 
 class DamageResolver(Protocol):
@@ -113,6 +137,20 @@ def _payload_suffix(
     return nature, card, skill
 
 
+def _payload_stage_fields(payload: dict[str, Any]) -> tuple[str | None, int | None]:
+    raw_stage = payload.get("stage")
+    if raw_stage is not None and (not isinstance(raw_stage, str) or not raw_stage.strip()):
+        msg = f"damage window has invalid stage {raw_stage!r}"
+        raise RuleViolation(msg)
+    raw_slot = payload.get("slot")
+    if raw_slot is not None and (
+        isinstance(raw_slot, bool) or not isinstance(raw_slot, int) or raw_slot <= 0
+    ):
+        msg = f"damage window has invalid slot {raw_slot!r}"
+        raise RuleViolation(msg)
+    return raw_stage, raw_slot
+
+
 @dataclass(frozen=True, slots=True)
 class DamageProposal:
     """Value snapshot of pending damage; no field can be reassigned."""
@@ -125,6 +163,8 @@ class DamageProposal:
     source_skill: SkillId | None = None
     source_effect: CardEffectId | None = None
     prevented: bool = False
+    stage: str | None = None
+    slot: int | None = None
 
     @classmethod
     def from_payload(cls, payload: dict[str, Any]) -> DamageProposal:
@@ -133,6 +173,7 @@ class DamageProposal:
             msg = f"invalid damage amount {amount!r}"
             raise RuleViolation(msg)
         nature, card, skill = _payload_suffix(payload)
+        stage, slot = _payload_stage_fields(payload)
         return cls(
             source=_payload_source(payload),
             target=PlayerId(_payload_int(payload, "target")),
@@ -141,6 +182,8 @@ class DamageProposal:
             card=card,
             source_skill=skill,
             source_effect=_payload_source_effect(payload),
+            stage=stage,
+            slot=slot,
         )
 
 
@@ -203,6 +246,8 @@ class Damage:
     source_effect: CardEffectId | None = None
     health_after: int | None = None
     target_alive: bool = True
+    stage: str | None = None
+    slot: int | None = None
 
     @classmethod
     def from_event(cls, event: GameEvent) -> Damage:
@@ -210,6 +255,7 @@ class Damage:
         amount = _payload_int(payload, "amount")
         nature, card, skill = _payload_suffix(payload)
         health = payload.get("health_after")
+        stage, slot = _payload_stage_fields(payload)
         return cls(
             source=_payload_source(payload),
             target=PlayerId(_payload_int(payload, "target")),
@@ -220,6 +266,8 @@ class Damage:
             source_effect=_payload_source_effect(payload),
             health_after=health if isinstance(health, int) else None,
             target_alive=bool(payload.get("alive", True)),
+            stage=stage,
+            slot=slot,
         )
 
 
@@ -263,6 +311,70 @@ class DamageOutcome:
     @property
     def target_alive(self) -> bool:
         return self.alive_after_resolution
+
+
+def _damage_payload(
+    proposal: DamageProposal,
+    *,
+    stage: str | None = None,
+    slot: int | None = None,
+) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "source": None if proposal.source is None else int(proposal.source),
+        "target": int(proposal.target),
+        "amount": proposal.amount,
+        "nature": proposal.nature.value,
+        "card": None if proposal.card is None else int(proposal.card),
+        "source_skill": None if proposal.source_skill is None else str(proposal.source_skill),
+    }
+    if proposal.source_effect is not None:
+        payload["source_effect"] = int(proposal.source_effect)
+    if stage is not None:
+        payload["stage"] = stage
+    if slot is not None:
+        payload["slot"] = slot
+    return payload
+
+
+def _has_observable_stage(engine: Any, timing: str) -> bool:
+    checker = getattr(engine.triggers, "has_granted_trigger", None)
+    return callable(checker) and bool(checker(timing, engine.state))
+
+
+async def _dispatch_pre_finalization_stage(
+    ctx: RuleContext,
+    timing: DamageTiming,
+    slot: int,
+    proposal: DamageProposal,
+) -> DamageProposal:
+    """Publish one editable pre-finalization damage stage when observed."""
+
+    engine = ctx._engine
+    if not _has_observable_stage(engine, timing.value):
+        return replace(proposal, stage=None, slot=None)
+    staged = replace(proposal, stage=timing.value, slot=slot)
+    captured = staged
+
+    async def capture(event: GameEvent) -> None:
+        nonlocal captured
+        window = typed_window(event)
+        if not isinstance(window, DamageEditor):
+            msg = f"{timing.value} window is missing its editor"
+            raise RuleViolation(msg)
+        window.close()
+        captured = replace(window.proposal, stage=None, slot=None)
+
+    await engine.dispatch(
+        timing.value,
+        actor=proposal.source,
+        targets=(proposal.target,),
+        source_card=proposal.card,
+        source_skill=proposal.source_skill,
+        summary=(f"{ctx.player_name(proposal.target)} damage {timing.value} slot {slot}"),
+        payload=_damage_payload(staged, stage=timing.value, slot=slot),
+        during=capture,
+    )
+    return captured
 
 
 def damage_channel_cards(
@@ -350,21 +462,31 @@ async def deal_damage(
     card: CardId | None = None,
     source_skill: SkillId | None = None,
     source_effect: CardEffectId | None = None,
+    adjust_amount: (
+        Callable[[RuleContext, DamageProposal], Awaitable[DamageProposal]] | None
+    ) = None,
+    on_stage: (
+        Callable[[RuleContext, DamageTiming, int, DamageProposal], Awaitable[DamageProposal]] | None
+    ) = None,
     before_health_deduction: (
         Callable[[RuleContext, PlayerId, DamageNature, int], Awaitable[None]] | None
     ) = None,
     finalize_damage: (Callable[[RuleContext, DamageProposal], Awaitable[int]] | None) = None,
 ) -> DamageOutcome:
-    """Resolve one damage instance through before, prevention, HP, dying, after.
+    """Resolve one damage instance through the shared damage-event windows.
 
-    ``finalize_damage`` runs after the editable before-window when damage is
-    not prevented, and returns the final nonnegative amount (for example rule
-    profile armor increments/caps). The ``damage.finalized`` rule-event signal
-    follows it. ``requested`` on the outcome keeps the original input amount.
-    ``before_health_deduction`` is an optional rule-profile hook run after the
-    before-window has finalized a positive, unprevented amount and before HP
-    is reduced. It lets a profile change state tied to receiving that damage
-    (for example leaving a chained state) without knowing domain internals.
+    The canonical order is: ``damage.settlement.before`` slots 1/2 (with the
+    profile's ``adjust_amount`` hook after slot 1), ``damage.settlement.start``
+    slots 1/2/3, the legacy editable ``damage.before`` compatibility window,
+    ``damage.caused`` slots 1/2, ``damage.received`` slots 1/2/3, finalization
+    and the ``damage.finalized`` rule-event signal, bounded HP deduction with
+    dying insertion, ``damage.caused.after``, ``damage.after`` (received-after)
+    and ``damage.settled``. New numbered windows are published only while a
+    living grant declares that timing; ``damage.before`` and ``damage.after``
+    retain their established always-published contract. ``on_stage`` lets the
+    profile apply equipment effects after author triggers at that stage.
+    ``finalize_damage`` remains available as a post-received-stage hook and
+    ``before_health_deduction`` runs after finalization and before HP loss.
     """
 
     validate_damage_request(ctx, source, target, amount, nature=nature, card=card)
@@ -373,16 +495,6 @@ async def deal_damage(
         msg = "damage settlement is closed after game termination"
         raise RuleViolation(msg)
     hp_before = engine.player(target).health
-    request_payload: dict[str, Any] = {
-        "source": None if source is None else int(source),
-        "target": int(target),
-        "amount": amount,
-        "nature": nature.value,
-        "card": None if card is None else int(card),
-        "source_skill": None if source_skill is None else str(source_skill),
-    }
-    if source_effect is not None:
-        request_payload["source_effect"] = int(source_effect)
     applied = {
         "dealt": 0,
         "prevented": False,
@@ -391,6 +503,77 @@ async def deal_damage(
         "hp_reduced": 0,
     }
     dying_outcome: DyingOutcome | None = None
+    proposal = DamageProposal(
+        source=source,
+        target=target,
+        amount=amount,
+        nature=nature,
+        card=card,
+        source_skill=source_skill,
+        source_effect=source_effect,
+    )
+
+    def require_proposal(value: Any, label: str) -> DamageProposal:
+        if not isinstance(value, DamageProposal):
+            msg = f"{label} returned {type(value).__name__}, expected DamageProposal"
+            raise RuleViolation(msg)
+        if isinstance(value.amount, bool) or not isinstance(value.amount, int) or value.amount < 0:
+            msg = f"{label} returned invalid damage amount {value.amount!r}"
+            raise RuleViolation(msg)
+        return replace(value, stage=None, slot=None)
+
+    async def finish_prevented(current: DamageProposal) -> None:
+        if source_effect is not None:
+            await ctx.signal_rule_event(
+                RuleEffectEvent("damage.prevented", subject=target, card_effect=source_effect)
+            )
+        applied["prevented"] = True
+        await engine.dispatch(
+            DamageTiming.PREVENTED,
+            actor=source,
+            targets=(target,),
+            source_card=card,
+            source_skill=source_skill,
+            summary=f"{ctx.player_name(target)} 防止了伤害",
+            payload={
+                "target": int(target),
+                "amount": current.amount,
+                "nature": current.nature.value,
+            },
+        )
+
+    def build_outcome() -> DamageOutcome:
+        return DamageOutcome(
+            requested=amount,
+            dealt=int(applied["dealt"]),
+            prevented=bool(applied["prevented"]),
+            nature=nature,
+            hp_before=int(applied["hp_before"]),
+            hp_after_application=int(applied["hp_after_application"]),
+            hp_after_resolution=engine.player(target).health,
+            alive_after_resolution=ctx.is_alive(target),
+            dying=dying_outcome,
+            hp_reduced=int(applied["hp_reduced"]),
+        )
+
+    proposal = await _dispatch_pre_finalization_stage(
+        ctx, DamageTiming.SETTLEMENT_BEFORE, 1, proposal
+    )
+    if not proposal.prevented and adjust_amount is not None:
+        proposal = require_proposal(await adjust_amount(ctx, proposal), "damage amount adjuster")
+    if not proposal.prevented:
+        proposal = await _dispatch_pre_finalization_stage(
+            ctx, DamageTiming.SETTLEMENT_BEFORE, 2, proposal
+        )
+    for slot in (1, 2, 3):
+        if proposal.prevented:
+            break
+        proposal = await _dispatch_pre_finalization_stage(
+            ctx, DamageTiming.SETTLEMENT_START, slot, proposal
+        )
+    if proposal.prevented:
+        await finish_prevented(proposal)
+        return build_outcome()
 
     async def resolve(event: GameEvent) -> None:
         nonlocal dying_outcome
@@ -405,24 +588,36 @@ async def deal_damage(
         applied["hp_after_application"] = health_after_window
         current = window.proposal
         if current.prevented:
-            if source_effect is not None:
-                await ctx.signal_rule_event(
-                    RuleEffectEvent("damage.prevented", subject=target, card_effect=source_effect)
-                )
-            applied["prevented"] = True
-            await engine.dispatch(
-                DamageTiming.PREVENTED,
-                actor=source,
-                targets=(target,),
-                source_card=card,
-                source_skill=source_skill,
-                summary=f"{ctx.player_name(target)} 防止了伤害",
-                payload={
-                    "target": int(target),
-                    "amount": current.amount,
-                    "nature": current.nature.value,
-                },
+            await finish_prevented(current)
+            return
+        for slot in (1, 2):
+            if current.prevented:
+                break
+            current = await _dispatch_pre_finalization_stage(
+                ctx, DamageTiming.CAUSED, slot, current
             )
+            if current.prevented:
+                break
+            if on_stage is not None:
+                current = require_proposal(
+                    await on_stage(ctx, DamageTiming.CAUSED, slot, current),
+                    "damage caused-stage hook",
+                )
+        for slot in (1, 2, 3):
+            if current.prevented:
+                break
+            current = await _dispatch_pre_finalization_stage(
+                ctx, DamageTiming.RECEIVED, slot, current
+            )
+            if current.prevented:
+                break
+            if on_stage is not None:
+                current = require_proposal(
+                    await on_stage(ctx, DamageTiming.RECEIVED, slot, current),
+                    "damage received-stage hook",
+                )
+        if current.prevented:
+            await finish_prevented(current)
             return
         if finalize_damage is not None:
             finalized = await finalize_damage(ctx, current)
@@ -459,21 +654,37 @@ async def deal_damage(
         event.payload["health_after"] = applied["hp_after_application"]
         if engine.player(target).alive and engine.player(target).health <= 0:
             dying_outcome = await ctx.resolve_dying(target, source)
-        after_payload: dict[str, Any] = {
-            "source": None if source is None else int(source),
-            "target": int(target),
-            "amount": actual,
-            "nature": current.nature.value,
-            "card": None if card is None else int(card),
-            "source_skill": None if source_skill is None else str(source_skill),
-            # This timing is after HP deduction and dying resolution, so
-            # the observed health is the post-dying state, not the
-            # intermediate zero before a rescue.
-            "health_after": engine.player(target).health,
-            "alive": engine.player(target).alive,
-        }
-        if source_effect is not None:
-            after_payload["source_effect"] = int(source_effect)
+
+        def after_payload() -> dict[str, Any]:
+            payload: dict[str, Any] = {
+                "source": None if source is None else int(source),
+                "target": int(target),
+                "amount": actual,
+                "nature": current.nature.value,
+                "card": None if card is None else int(card),
+                "source_skill": None if source_skill is None else str(source_skill),
+                # This timing is after HP deduction and dying resolution, so
+                # the observed health is the post-dying state, not the
+                # intermediate zero before a rescue.
+                "health_after": engine.player(target).health,
+                "alive": engine.player(target).alive,
+            }
+            if source_effect is not None:
+                payload["source_effect"] = int(source_effect)
+            return payload
+
+        if _has_observable_stage(engine, DamageTiming.CAUSED_AFTER.value):
+            caused_payload = after_payload()
+            caused_payload["stage"] = DamageTiming.CAUSED_AFTER.value
+            await engine.dispatch(
+                DamageTiming.CAUSED_AFTER,
+                actor=source,
+                targets=(target,),
+                source_card=card,
+                source_skill=source_skill,
+                summary=f"{ctx.player_name(target)} 受到伤害后（来源）",
+                payload=caused_payload,
+            )
         await engine.dispatch(
             DamageTiming.AFTER,
             actor=source,
@@ -481,8 +692,20 @@ async def deal_damage(
             source_card=card,
             source_skill=source_skill,
             summary=f"{ctx.player_name(target)} 受到 {actual} 点伤害",
-            payload=after_payload,
+            payload=after_payload(),
         )
+        if _has_observable_stage(engine, DamageTiming.SETTLED.value):
+            settled_payload = after_payload()
+            settled_payload["stage"] = DamageTiming.SETTLED.value
+            await engine.dispatch(
+                DamageTiming.SETTLED,
+                actor=source,
+                targets=(target,),
+                source_card=card,
+                source_skill=source_skill,
+                summary=f"{ctx.player_name(target)} 伤害结算结束",
+                payload=settled_payload,
+            )
 
     with ctx._resolution_ledger().frame("damage"):
         await engine.dispatch(
@@ -492,35 +715,24 @@ async def deal_damage(
             source_card=card,
             source_skill=source_skill,
             summary=f"{ctx.player_name(target)} 即将受到伤害",
-            payload=request_payload,
+            payload=_damage_payload(proposal),
             during=resolve,
         )
-        return DamageOutcome(
-            requested=amount,
-            dealt=int(applied["dealt"]),
-            prevented=bool(applied["prevented"]),
-            nature=nature,
-            hp_before=int(applied["hp_before"]),
-            hp_after_application=int(applied["hp_after_application"]),
-            hp_after_resolution=engine.player(target).health,
-            alive_after_resolution=ctx.is_alive(target),
-            dying=dying_outcome,
-            hp_reduced=int(applied["hp_reduced"]),
-        )
+        return build_outcome()
 
 
 def typed_window(event: GameEvent) -> WindowContext:
     """Return the reusable typed value for a supported rule window, if any."""
 
-    if event.timing == DamageTiming.BEFORE.value:
+    if event.timing in _PRE_FINALIZATION_TIMINGS:
         if isinstance(event.context, DamageEditor):
             return event.context
         if event.context is not None:
-            msg = "damage.before event has an incompatible domain context"
+            msg = f"{event.timing} event has an incompatible domain context"
             raise RuleViolation(msg)
         editor = DamageEditor(event, DamageProposal.from_payload(event.payload))
         event.context = editor
         return editor
-    if event.timing == DamageTiming.AFTER.value:
+    if event.timing in _AFTER_TIMINGS:
         return Damage.from_event(event)
     return judgment_window(event)

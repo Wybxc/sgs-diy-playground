@@ -28,6 +28,8 @@
 
 若条款是在受到伤害后取得“此伤害管道的牌对应实体牌”，可在 `DAMAGE_AFTER` 处理器中用只读 `self.damage_channel_cards(event)` 检查当前管道牌，并用 `await self.obtain_damage_channel_cards(event, message=...)` 请求取得全部尚在处理区或判定区的实体牌。受信动作只在当前活体 `damage.after` 事实与受伤害者匹配时有效，多材料转化会一次取齐全部材料，已被移走的牌不会被重复取得；共享用牌收尾随后只弃置仍在处理区的剩余材料。标准/標曹操〖奸雄〗与完整曹操定义是公开示例。
 
+需要监听完整伤害事件时，可使用 `DAMAGE_SETTLEMENT_BEFORE`（`slot` 1–2）、`DAMAGE_SETTLEMENT_START`（1–3）、兼容编辑窗 `DAMAGE_BEFORE`、`DAMAGE_CAUSED`（1–2）、`DAMAGE_RECEIVED`（1–3）、`DAMAGE_CAUSED_AFTER`、`DAMAGE_AFTER`（受到伤害后）与 `DAMAGE_SETTLED`（伤害结算结束／连环触发时点）。前五类处理器收到 `DamageEditor`，可用 `event.proposal.stage`／`slot` 区分编号时点并修改或防止伤害；后三类收到只读 `Damage` 事实。编号时点只在存在活跃授予声明该时点时发布（旧轨迹不增加空事件）；同一编号时点先派发作者武将技能触发，再由规则档案执行对应装备效果（例如古锭刀在造成伤害时❶、麒麟弓/寒冰剑在❷、藤甲在受到伤害时❷、白银狮子在❸）。结算结束后的连环节点与伤害值上下界见[巴哈姆特规则核对](references/bahamut-rules.md)。
+
 `ModifierSpec` 既可由静态 `@modifier` 在编译时冻结，也可在已提交技能中通过 `await self.apply_rule_effect(modifier, until=RuleEffectUntil(...))` 应用为有独立身份和撤销时机的临时规则效果。例如摸牌阶段可选 +1 应改变额定摸牌数而不是绕过修正直接多摸牌，使“改为 0”与加法修正继续按统一查询合成。
 
 `@skill.recovery_rule(bonus=..., reason=...)` 接收只读 `RecoveryQuery`，按公开的使用者、受益者、牌名、势力和目的判断是否对一次回复量作加法修正；组合后的实际回复仍由统一恢复操作限制在当前体力上限内。
