@@ -389,6 +389,85 @@ class ObtainHandCard(Action[tuple[CardId, ...]]):
 
 
 @dataclass(frozen=True, slots=True)
+class GiveHandCards(Action[tuple[CardId, ...]]):
+    """Move one or more physical cards from the actor's hand to another role.
+
+    This is a single atomic give operation attributed to the actor's active
+    skill invocation. Cards are taken from the actor's hand at execution time
+    and appended in the declared order to a distinct living recipient's hand;
+    construction, preview and stale or self transfers move nothing.
+    """
+
+    actor: PlayerId
+    recipient: PlayerId
+    cards: tuple[CardId, ...]
+    reason: str = "交给另一名角色手牌"
+    source_skill: SkillId | None = None
+
+    def __post_init__(self) -> None:
+        if self.actor == self.recipient:
+            msg = "give_hand_cards needs a distinct recipient"
+            raise ValueError(msg)
+        if not isinstance(self.cards, tuple) or not self.cards:
+            msg = "give_hand_cards needs a non-empty tuple of physical cards"
+            raise ValueError(msg)
+        if any(
+            isinstance(card, bool) or not isinstance(card, int) or card <= 0 for card in self.cards
+        ):
+            msg = "give_hand_cards cards must be positive card ids"
+            raise ValueError(msg)
+        if len(set(self.cards)) != len(self.cards):
+            msg = "give_hand_cards cannot give the same card twice"
+            raise ValueError(msg)
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("give_hand_cards needs a non-empty reason")
+
+    def _effective_skill(self, ctx: RuleContext | None) -> SkillId | None:
+        if self.source_skill is not None:
+            return self.source_skill
+        return None if ctx is None else ctx._bound_source_skill()
+
+    def _is_available(self, ctx: RuleContext) -> None:
+        state = ctx._engine.state
+        actor = state.players.get(self.actor)
+        if actor is None or not actor.alive:
+            msg = "give_hand_cards needs a living actor"
+            raise RuleViolation(msg)
+        recipient = state.players.get(self.recipient)
+        if recipient is None or not recipient.alive:
+            msg = "give_hand_cards needs a living recipient"
+            raise RuleViolation(msg)
+        hand = set(state.hand(self.actor))
+        missing = tuple(card for card in self.cards if card not in hand)
+        if missing:
+            msg = f"cards {missing!r} are no longer in the actor's hand"
+            raise RuleViolation(msg)
+
+    def describe(self, ctx: RuleContext | None = None) -> ActionView:
+        skill = self._effective_skill(ctx)
+        return ActionView(
+            "give_hand_cards",
+            (
+                ("actor", int(self.actor)),
+                ("recipient", int(self.recipient)),
+                ("card_count", len(self.cards)),
+                ("source_skill", None if skill is None else str(skill)),
+            ),
+        )
+
+    async def _execute(self, ctx: RuleContext) -> tuple[CardId, ...]:
+        self._is_available(ctx)
+        await ctx._engine.move_cards(
+            self.cards,
+            ZoneRef(ZoneKind.HAND, self.recipient),
+            reason=self.reason,
+            actor=self.actor,
+            source_skill=self._effective_skill(ctx),
+        )
+        return self.cards
+
+
+@dataclass(frozen=True, slots=True)
 class RevealHandCard(Action[Card]):
     """Publicly reveal one hand card without moving it.
 

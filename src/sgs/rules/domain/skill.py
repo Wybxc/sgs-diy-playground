@@ -462,6 +462,19 @@ class ReadOnlySkillContext:
         return self._state.players[player].faction or ""
 
     @property
+    def turn_number(self) -> int:
+        self._ensure_open()
+        return int(self._state.turn_number)
+
+    @property
+    def phase_instance(self) -> int:
+        self._ensure_open()
+        if self._runtime is None:
+            msg = "phase_instance query requires a runtime-backed rule binding"
+            raise RuleViolation(msg)
+        return int(self._runtime.phase_instance)
+
+    @property
     def open(self) -> bool:
         grant = self._state.grant_of(self._owner, self._instance)
         return grant is not None and grant.skill == self._skill

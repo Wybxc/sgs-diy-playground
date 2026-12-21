@@ -17,6 +17,7 @@ from generals import (
     HuangGai,
     HuangYueYing,
     HuaTuo,
+    LiuBei,
     LuXun,
     LvBu,
     LvMeng,
@@ -68,6 +69,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
         HuaTuo,
         ZhenJi,
         DiaoChan,
+        LiuBei,
         LvBu,
         MaChao,
         SiMaYi,
@@ -95,6 +97,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
         ("华佗", "standard.hua_tuo", 3),
         ("甄姬", "standard.zhen_ji", 3),
         ("貂蝉", "standard.diao_chan", 3),
+        ("刘备", "standard.liu_bei", 4),
         ("吕布", "standard.lv_bu", 4),
         ("马超", "standard.ma_chao", 4),
         ("司马懿", "standard.si_ma_yi", 3),
@@ -115,7 +118,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
     assert len(bundle.packages) == 1
     assert bundle.packages[0].digest == fixture_digest()
     assert bundle.version.endswith(f"#{fixture_digest()}")
-    assert bundle.packages[0].version == "generals-as-classes-v11"
+    assert bundle.packages[0].version == "generals-as-classes-v12"
 
     skill_ids = {skill.id for skill in bundle.skills}
     for general in classes:
@@ -132,6 +135,7 @@ def test_builtin_generals_are_one_class_each_outside_the_simulator_package() -> 
                     skill.active,
                     skill.target_rules,
                     skill.response_rules,
+                    skill.response_assists,
                     skill.recovery_rules,
                 )
             )
@@ -151,6 +155,7 @@ def test_each_general_module_declares_exactly_one_top_level_general_class() -> N
         "hua_tuo.py",
         "huang_gai.py",
         "huang_yue_ying.py",
+        "liu_bei.py",
         "lu_xun.py",
         "lv_bu.py",
         "lv_meng.py",

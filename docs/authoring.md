@@ -18,6 +18,8 @@
 
 需要让其他角色选择隐藏手牌时，使用绑定的 `select_hidden_hand_card(source, prompt=...)`；它返回规则侧实体 `CardId`，策略只见不含牌面、花色或 ID 的隐藏选项。随后可用 `reveal_hand_card(card, from_player=source, ...)` 和 `obtain_hand_card(card, from_player=source, ...)` 分别展示、获得该牌；两者都经统一解释器复验牌仍在来源手牌、参与者可继续结算后再执行，前一个事件或终局不会被视为后一步已成功。
 
+需要把已选己方手牌交给另一名存活角色时，使用 `await self.give_cards(recipient, cards, message=...)`；它在执行点复验来源手牌、不同接收者与存活状态，以一次原子移牌完成并记当前技能归因。作者的 `self.turn_number`／`self.phase_instance` 为只读的具体回合/阶段游标，可用于每阶段累计等非一次性计数。标准/標刘备〖仁德〗已用该原语实现；同一武将的〖激将〗与完整定义仍待补齐。
+
 需要由技能私有查看牌堆顶并安排去向时，在活动 handler 中调用 `await self.view_deck_top(count, message=...)`，它把当前牌堆顶的 `count` 张经共享摸牌供给规则移入处理区并返回 `CardId` 元组，牌面只对发动者可见；其他角色的生产观察投影不会包含这些私有处理区牌。此后可用 `await self.place_viewed_cards(top=..., bottom=..., message=...)` 按给定顺序放到牌堆顶/底，或用 `await self.give_viewed_cards(((card, recipient), ...), message=...)` 分配给存活角色。牌离开处理区即清除私有视野；其他发动、伪造牌或终局后复用都会在移动前拒绝，牌堆与弃牌堆合计不足时先进入共享平局终局而没有部分移牌。通过 `self.select(select_cards(...))` 可让拥有者只在自己可见的真实牌面中选顶牌或排列顺序；标准/標〖观星〗与〖遗计〗展示这些通用操作的组合。
 
 判定牌默认在 `await self.judge(...)` 的公开 `judgment` 窗口后自动置入弃牌堆。若条款要求判定牌留在公开处理区继续决定归属（如黑色判定牌取得、红色判定牌弃置），可传 `discard_result=False`，再按实时位置通过 `obtain_card(..., from_zone=PublicSourceZone.PROCESSING)` 或 `discard_processing_card(...)` 经统一解释器处理；这些操作仍会复验牌是否尚在处理区，不能把构造时的存在当成执行权限。

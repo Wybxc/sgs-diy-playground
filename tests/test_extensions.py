@@ -40,6 +40,7 @@ def test_builtin_fixture_is_an_immutable_pinned_bundle() -> None:
     assert {skill.id for skill in first.skills} == {
         SkillId("standard.jianxiong"),
         SkillId("standard.hujia"),
+        SkillId("standard.rende"),
         SkillId("standard.wusheng"),
         SkillId("standard.paoxiao"),
         SkillId("standard.kurou"),
@@ -87,6 +88,7 @@ def test_builtin_fixture_is_an_immutable_pinned_bundle() -> None:
         "甄姬",
         "华佗",
         "貂蝉",
+        "刘备",
         "吕布",
         "马超",
         "司马懿",
@@ -104,8 +106,7 @@ def test_builtin_fixture_is_an_immutable_pinned_bundle() -> None:
     }
     assert first.general("关羽").max_health == 4
     assert first.general("曹操").skills == ("standard.jianxiong", "standard.hujia")
-    with pytest.raises(ContentError):
-        first.general("刘备")
+    assert first.general("刘备").skills == ("standard.rende",)
     book = make_rulebook(first)
     assert book.bundle is first
     assert not hasattr(book, "register")

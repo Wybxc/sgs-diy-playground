@@ -202,6 +202,20 @@ class BoundPlayer:
         return self._context.is_current_player(self.id)
 
     @property
+    def turn_number(self) -> int:
+        """Read-only concrete turn counter for phase-scoped bookkeeping."""
+
+        self._context._ensure_open()
+        return int(self._context.turn_number)
+
+    @property
+    def phase_instance(self) -> int:
+        """Read-only concrete phase instance for phase-scoped bookkeeping."""
+
+        self._context._ensure_open()
+        return int(self._context.phase_instance)
+
+    @property
     def players(self) -> tuple[BoundPlayer, ...]:
         """Read-only bound proxies for every seated player in ascending seat order."""
 
@@ -425,6 +439,30 @@ class BoundPlayer:
             actor=self.id,
             cards=selected.cards,
             reason=message,
+        ).bind(context)
+
+    def give_cards(
+        self,
+        recipient: BoundPlayer | PlayerRef,
+        cards: CardId | tuple[CardId, ...],
+        *,
+        message: str = "将手牌交给另一名角色",
+    ) -> BoundAction[tuple[CardId, ...]]:
+        """Lazily transfer selected hand cards to one distinct living role."""
+
+        from .actions import GiveHandCards
+
+        context = self._action_context()
+        normalized = (cards,) if isinstance(cards, int) and not isinstance(cards, bool) else cards
+        if not isinstance(normalized, tuple) or not normalized:
+            msg = "give_cards needs one CardId or a non-empty tuple of CardIds"
+            raise RuleViolation(msg)
+        return GiveHandCards(
+            actor=self.id,
+            recipient=_target_id(recipient),
+            cards=normalized,
+            reason=message,
+            source_skill=self.skill,
         ).bind(context)
 
     def discard_cards(

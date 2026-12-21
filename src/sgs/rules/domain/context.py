@@ -90,6 +90,18 @@ class RuleContext:
     def current_phase(self) -> str | None:
         return self._engine.state.current_phase
 
+    @property
+    def turn_number(self) -> int:
+        """Read-only concrete turn counter for phase-scoped bookkeeping."""
+
+        return self._engine.state.turn_number
+
+    @property
+    def phase_instance(self) -> int:
+        """Read-only concrete phase instance incremented on each phase entry."""
+
+        return self._engine.phase_instance
+
     def is_alive(self, player: PlayerId) -> bool:
         return self._engine.state.players[player].alive
 
@@ -572,6 +584,27 @@ class RuleContext:
         return DrawCards(player=player, count=count, reason=reason, source_skill=source_skill).bind(
             self
         )
+
+    def give_hand_cards(
+        self,
+        actor: PlayerId,
+        recipient: PlayerId,
+        cards: tuple[CardId, ...],
+        *,
+        reason: str,
+        source_skill: SkillId | None = None,
+    ) -> BoundAction[tuple[CardId, ...]]:
+        """Return a lazy atomic hand transfer between two living roles."""
+
+        from .actions import GiveHandCards
+
+        return GiveHandCards(
+            actor=actor,
+            recipient=recipient,
+            cards=cards,
+            reason=reason,
+            source_skill=source_skill,
+        ).bind(self)
 
     async def request_card(self, request: CardRequest) -> CommittedCard | None:
         """Ask one player for an optional matching held physical card response."""
