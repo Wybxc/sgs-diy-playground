@@ -167,7 +167,12 @@ class GameState:
             raise KeyError(msg) from None
 
     def cards_in(self, ref: ZoneRef) -> tuple[CardId, ...]:
-        return tuple(self.zone(ref))
+        try:
+            contents = self.zones[ref]
+        except KeyError:
+            msg = f"unknown zone {ref}"
+            raise KeyError(msg) from None
+        return tuple(contents)
 
     def hand(self, player: PlayerId) -> tuple[CardId, ...]:
         return self.cards_in(ZoneRef(ZoneKind.HAND, player))

@@ -250,6 +250,8 @@ def diff_snapshots(before: Json, after: Json, path: StatePath = ()) -> tuple[Sta
     can be applied sequentially without index drift.
     """
 
+    if before == after:
+        return ()
     if isinstance(before, dict) and isinstance(after, dict):
         operations: list[StateOperation] = []
         for key in dict.fromkeys((*before.keys(), *after.keys())):
