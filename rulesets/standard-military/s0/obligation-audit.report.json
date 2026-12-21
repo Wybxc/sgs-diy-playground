@@ -2,7 +2,7 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4",
-  "policy_digest": "5636980da7e75d6687b91909ab11e0affecaf9571d49a110352b779cdf1e28af",
+  "policy_digest": "70234cd8deb0d09879db886ec0e41b7cfa0ffd7965d9b3727a3e8fdb4a5c9a54",
   "review_map_digest": "b6f9d3627250f040af4f5d6461d490b6343feafc1d0dfd378a06dc48def8c506",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
@@ -1293,6 +1293,86 @@
         "With 诸葛连弩 the usage mark increments for unlimited Slash uses; replacing the crossbow within that same concrete phase restores the ordinary cap against the already-used count, while entering a new concrete play phase starts a new count from zero."
       ]
     },
+    "interp.slash-printed-face-effects": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=121 第五章基本牌【殺】三種實體面（普／火／雷【殺】）",
+          "claim": "The printed Slash faces share the abstract Slash family, but preserve their printed face information: the normal face deals one normal damage, the fire face deals one fire damage and the thunder face deals one thunder damage. During its owner's play phase one physical Slash face is used against one other living character in the user's attack range; the no-corresponding-physical-card variants and other modes are separate labels."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 角色使用牌的流程與目標合法性；sn=118 H 傷害事件",
+          "claim": "A physical Slash use commits its held material, chooses a legal living target in attack range, and settles as a normal card use: the target's before-effect evasion may cancel it, otherwise the printed nature supplies one base damage; the physical card settles to discard only after its use flow."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=121【殺】三實體面；sn=117 使用流程與目標；sn=118 H/J 傷害與扣減體力",
+          "result": "corroborates",
+          "detail": "The basic-card table supplies typed effect natures while the use flow and damage chapter state when target legality, response cancellation, base damage and physical card settlement occur. Reading them together fixes both the typed outcome and the pre-commit legality boundary."
+        }
+      ],
+      "source_fidelity_anchor_count": 1,
+      "exceptions": [
+        "Only the three printed physical faces in the selected identity target deck are covered; material-less, converted, multi-material and other-mode variants follow their granting skill or separate obligation while reusing the same typed use path.",
+        "Wine, equipment ranges, weapon effects, armor invalidation/bonuses, skills and response-count modifiers compose through the shared typed queries/windows and belong to their own obligations; this interpretation fixes the printed Slash face's base nature and base one point of damage.",
+        "The project preserves each printed face as its scenario card label and maps all three to the same Slash-family use-limit key; the distinction is semantic face information, not three unrelated card families."
+      ],
+      "conformance_checks": [
+        "Real production scenarios generate all three printed Slash offers through generate_play_actions, commit the actual physical face, yield exactly one point of normal/fire/thunder damage with the corresponding attribution, discard the spent material and reject wrong phase, wrong face, self/dead/out-of-range targets without state or record changes."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "The same single-hand Slash use produces normal, fire or thunder damage according to the committed physical face while all three increment one shared concrete play-phase Slash count.",
+        "A Slash request outside the user's own play phase, carrying a different physical face, or targeting self, a dead character or a living character outside attack range fails before commitment and changes no card zone, health or trace record."
+      ]
+    },
+    "interp.area-tricks-target-selection-and-effect": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122「過河拆橋」與「順手牽羊」（界限突破/3V3/國-標）",
+          "claim": "Both are ordinary tricks used during the play phase. Dismantle targets another character with at least one card in an area and lets the user discard one card from that character's areas, with no distance limit. Snatch targets another character at distance one who has at least one card in an area and lets the user obtain one card from that character's areas."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 使用流程、區域與普通無懈；sn=118 O 死亡後不再結算；sn=112 專題二逐步執行",
+          "claim": "The committed physical trick is pending in processing and its single target effect passes through the ordinary before-effect nullification window before any area choice occurs. An effective nullification leaves the target's cards unchanged; a nested counter-nullification restores the effect. At effect resolution the chosen card must still exist in a live target's area and is moved as the clause states; if none remain, the choice and move are skipped, and terminal closure absorbs remaining work."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=122「過河拆橋」「順手牽羊」；sn=110「區域」；sn=114 棄置／獲得；sn=117 使用流程與無懈；sn=118 O",
+          "result": "corroborates",
+          "detail": "Cross-reading the card table with zone, discard/obtain, use-window and death clauses supports the live area precondition, hidden/public option boundary, nullification-before-choice order and skip of dead/empty settlement without forcing a replacement target."
+        }
+      ],
+      "source_fidelity_anchor_count": 1,
+      "exceptions": [
+        "The 1V1 Dismantle clause with a distinct equipment-view/hidden-hand choice is a separate printed variant and is excluded from this identity-mode obligation.",
+        "The selected source does not prescribe how a chooser names an unrevealed target hand card; production models hand identities as opaque rule-side options while equipment and judgment cards are public. The choice must not expose hidden card text to another player's observation.",
+        "Other card effects caused by losing the selected card (for example equipment-loss recovery or triggers) follow their own source-attributed rules through the shared move layer; they do not retroactively alter which card this trick chose.",
+        "Converted uses such as skill-provided Dismantle reuse the same trick plan/effect but their material eligibility belongs to the granting skill."
+      ],
+      "conformance_checks": [
+        "Real production paths cover Dismantle and Snatch on hidden hand, equipment and judgment zones; distance-two rejection for Snatch while Dismantle resolves; exact card disposition to discard versus user hand; nullification suppressing the choice; nested counter-nullification restoring it; an emptied target resolving without a choice; and counterfactual mutations of status, movement and closure."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A target at living distance two is a legal Dismantle target but rejected for Snatch before commitment; a nearby target with cards in hand, equipment or judgment is legal for both.",
+        "Choosing one hidden hand card moves only that physical card to discard for Dismantle or to the user's hand for Snatch while all other target cards and the committed trick settle deterministically.",
+        "An effective ordinary Nullify cancels the target effect before any area choice, while an effective counter-nullification restores the choice; if the target somehow has no area card at that point the outcome has no chosen card and no movement."
+      ]
+    },
     "interp.skill-grant-mark-cleanup": {
       "status": "confirmed",
       "basis": [
@@ -1796,46 +1876,46 @@
   "summary": {
     "total": 130,
     "readiness": {
-      "blocked_source": 55,
-      "ready_for_freeze": 75
+      "blocked_source": 50,
+      "ready_for_freeze": 80
     },
     "source_status": {
       "ambiguous": 1,
-      "confirmed": 75,
-      "not_reviewed": 41,
+      "confirmed": 80,
+      "not_reviewed": 36,
       "partial": 13
     },
     "production_status": {
-      "complete": 75,
+      "complete": 80,
       "missing": 25,
-      "not_audited": 16,
+      "not_audited": 11,
       "partial": 14
     },
-    "spec_complete": 75,
+    "spec_complete": 80,
     "interpretation_status": {
-      "confirmed": 79,
-      "not_reviewed": 50,
+      "confirmed": 84,
+      "not_reviewed": 45,
       "provisional": 1
     },
     "interpretation_records": {
-      "confirmed": 43,
+      "confirmed": 45,
       "provisional": 1
     },
     "interpretation_cross_check_kinds": {
       "independent_source": 1,
-      "section_cross_reference": 34,
+      "section_cross_reference": 36,
       "version_comparison": 8,
       "worked_example": 16
     },
     "interpretation_cross_check_results": {
       "clarifies": 1,
-      "corroborates": 51,
+      "corroborates": 53,
       "version_difference_excluded": 7
     },
-    "interpretations_with_source_fidelity_anchor": 43,
+    "interpretations_with_source_fidelity_anchor": 45,
     "interpretations_with_independent_source_cross_check": 9,
-    "production_complete": 75,
-    "full_duty_evidence_entries": 75,
+    "production_complete": 80,
+    "full_duty_evidence_entries": 80,
     "ready_for_freeze_ids": [
       "card-rule:万箭齐发",
       "card-rule:乐不思蜀",
@@ -1848,20 +1928,25 @@
       "card-rule:方天画戟",
       "card-rule:无中生有",
       "card-rule:无懈可击",
+      "card-rule:杀",
       "card-rule:桃",
       "card-rule:桃园结义",
       "card-rule:火攻",
+      "card-rule:火杀",
       "card-rule:爪黄飞电",
       "card-rule:的卢",
       "card-rule:紫骍",
       "card-rule:绝影",
       "card-rule:诸葛连弩",
       "card-rule:赤兔",
+      "card-rule:过河拆桥",
       "card-rule:酒",
       "card-rule:铁索连环",
       "card-rule:闪",
       "card-rule:闪电",
       "card-rule:雌雄双股剑",
+      "card-rule:雷杀",
+      "card-rule:顺手牵羊",
       "card-rule:骅骝",
       "counter:turn-phase-lifecycle",
       "general:std-general-03",
@@ -1923,25 +2008,25 @@
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 55,
-      "evidence:no_independent_oracle": 55,
+      "evidence:no_full_duty_tests": 50,
+      "evidence:no_independent_oracle": 50,
       "interpretation:interp.once-per-game-active-reacquisition:provisional": 1,
-      "interpretation:not_reviewed": 50,
+      "interpretation:not_reviewed": 45,
       "production:missing": 25,
-      "production:not_audited": 16,
+      "production:not_audited": 11,
       "production:partial": 14,
       "source:ambiguous": 1,
-      "source:not_reviewed": 41,
+      "source:not_reviewed": 36,
       "source:partial": 13,
-      "spec_incomplete": 55
+      "spec_incomplete": 50
     }
   },
   "by_kind": {
     "card": {
       "total": 43,
       "readiness": {
-        "blocked_source": 17,
-        "ready_for_freeze": 26
+        "blocked_source": 12,
+        "ready_for_freeze": 31
       }
     },
     "counter": {
@@ -2015,8 +2100,7 @@
       ],
       "total": 21,
       "readiness": {
-        "blocked_source": 5,
-        "ready_for_freeze": 16
+        "ready_for_freeze": 21
       },
       "ready_obligations": [
         "card-rule:万箭齐发",
@@ -2028,13 +2112,18 @@
         "card-rule:南蛮入侵",
         "card-rule:无中生有",
         "card-rule:无懈可击",
+        "card-rule:杀",
         "card-rule:桃",
         "card-rule:桃园结义",
         "card-rule:火攻",
+        "card-rule:火杀",
+        "card-rule:过河拆桥",
         "card-rule:酒",
         "card-rule:铁索连环",
         "card-rule:闪",
-        "card-rule:闪电"
+        "card-rule:闪电",
+        "card-rule:雷杀",
+        "card-rule:顺手牵羊"
       ],
       "candidate_review_count": 9
     },
@@ -3031,29 +3120,41 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=121 第五章基本牌【殺】普【殺】實體面（牌名殺，普通傷害）；sn=117 使用流程；sn=115 出牌階段限一次；sn=118 H/J",
+        "conditions": [
+          "The candidate physical 普【殺】 face belongs to the shared Slash family and deals one normal damage when its effect resolves. Its printed face label is preserved in commitment while the shared Slash use-limit key applies to all three printed Slash faces.",
+          "Before commitment, a play use requires the user's own entered play phase, one held physical 普【殺】, at least one other living target in the user's attack range, and an unused Slash quota for that concrete play phase. Weapon range, Crossbow, Wine, multi-target weapons, armor and skill modifiers compose through typed shared queries and their own obligations.",
+          "A legal use commits the physical card into processing and opens one CardUse/CardEffect settlement. Unless a separate response/invalidation/prevention rule cancels or changes it, the target receives one base point of normal damage attributed to this Slash; the physical card settles to discard after the use flow. Invalid phase, face, user, target or range requests fail before movement, mutation or trace output."
+        ],
+        "exceptions": [
+          "The material-less etc Slash variants and other-mode labels are excluded; converted, multi-material or skill-generated Slash uses reuse the same typed path but their material authorization belongs to the granting skill.",
+          "Wine, weapon effects, armor invalidation/damage changes, Multi-target Fangtian use, alternate evade counts and other skill modifiers are separate obligations; this card obligation fixes the printed 普【殺】 base clause and its interaction boundary.",
+          "In Duel or 南蛮入侵 the Slash is PLAYed as a response rather than actively USE'd; that flow does not consume this card's active play-phase Slash quota."
+        ],
         "notes": [
-          "The full printed text, applicable identity-mode label and interaction scope for this card have not been independently frozen against the selected historical baseline."
+          "New independent source-derived scenarios exercise real generated play actions, parsed commitment, typed normal damage and invalid submissions; existing BasicCardRules and phase-scope tests independently cover the shared three-face quota, Evade cancellation, living-circle range and base Slash material lifecycle."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.slash-printed-face-effects",
+        "interp.slash-phase-limit"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "not_audited",
+        "status": "complete",
         "paths": [
-          "sgs.rules.standard_military.basic",
-          "sgs.rules.standard_military.tricks",
-          "sgs.rules.standard_military.delayed",
-          "sgs.rules.standard_military.play"
+          "sgs.rules.standard_military.basic:SlashCardRule",
+          "sgs.rules.standard_military.basic:slash_nature",
+          "sgs.rules.standard_military.basic:_resolve_slash_effect",
+          "sgs.rules.standard_military.basic:SlashUsePlan",
+          "sgs.rules.domain.cardplay:CommitCard",
+          "sgs.rules.standard_military.actions:generate_play_actions",
+          "sgs.rules.standard_military.usage:use_card"
         ],
-        "remaining": [
-          "Complete the baseline card-face/version adjudication, independent full acceptance conditions and a production-path audit; existing candidate reviews remain narrow."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [
         {
@@ -3068,27 +3169,34 @@
         }
       ],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_basic_play_evidence.py::test_slash_three_printed_faces_full_duty_production_matches_source_oracle",
+          "tests/test_s0_reference_basic_play_evidence.py::test_slash_oracle_rejects_counterfactual_mutations",
+          "tests/test_s0_reference_basic_play_evidence.py::test_slash_phase_scope_and_invalid_requests_fail_without_mutation",
+          "tests/test_standard_military_basic_rules.py::test_physical_slash_faces_commit_once_and_request_typed_base_damage",
+          "tests/test_standard_military_basic_rules.py::test_all_slash_faces_share_turn_limit_which_expires_on_next_turn",
+          "tests/test_standard_military_basic_rules.py::test_declining_actual_evade_retains_hand_and_suffers_damage",
+          "tests/test_standard_military_basic_rules.py::test_target_without_evade_gets_no_decision_and_base_distance_uses_living_circle",
+          "tests/test_standard_military_basic_rules.py::test_illegal_basic_uses_are_rejected_before_movement_and_leave_no_records",
+          "tests/test_slash_phase_scope.py::test_slash_limit_resets_only_on_a_new_concrete_play_phase"
+        ],
+        "oracle": "A test-local SlashObservation oracle derives each printed face's expected commitment, shared Slash-family quota, one point of typed normal/fire/thunder damage, target liveness/range and material settlement from sn=121/sn=115/sn=117/sn=118, then exercises real generated play actions, use_card and invalid submissions; it rejects counterfactual offered-face, damage/nature, health, material, ledger and invariant mutations.",
         "binding": {
           "production_sources": {
+            "src/sgs/rules/domain/cardplay.py": "3c2719b1c647972725d4ae640135b5abdeb1278dca05b50100c511341a5f8555",
+            "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9",
             "src/sgs/rules/standard_military/basic.py": "e2c88151cc93fff3a7243523f01616f03ad015191fa71d9ce5a92f641ea88afc",
-            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
-            "src/sgs/rules/standard_military/play.py": "3f7530ca28260ec39c9c9a27c78b899e719a931cdca73a82c5fd447f532468cc",
-            "src/sgs/rules/standard_military/tricks.py": "898d3fb49674c406c18bde8812d19473b20651cc5c7f99f4d2b7d8dff03f182a"
+            "src/sgs/rules/standard_military/usage.py": "349bca0c8c1e08e24cd34099788700da60d75b9cb436882f7056e212ff55f32d"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_s0_reference_basic_play_evidence.py": "b77e359b3ddbb1844b4ad7f6f1552fd70de7b3a6fb90f96f55278504d8184f76",
+            "tests/test_slash_phase_scope.py": "72f1a48285c66e37e2b15c392aa21ae3e10d0ea88c566b0f679d3eda1d6a87ac",
+            "tests/test_standard_military_basic_rules.py": "c634de5f7daae295006c0c3c475d690f7384be29715aa0b990c01afa9aa2cd17"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:not_audited",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "card-rule:过河拆桥",
@@ -3110,29 +3218,42 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=122「過河拆橋」（界限突破/3V3/國-標）；sn=117 使用流程與目標；sn=114 棄置；sn=112 專題二；sn=118 O",
+        "conditions": [
+          "The identity-mode printed 【过河拆桥】 is an ordinary trick usable during the user's own play phase with no distance limit. Its target must be another living character with at least one card in their hand, equipment or judgment area at use time.",
+          "A legal use commits the physical trick into processing and opens its single target effect. Before the effect takes effect, the shared ordinary 【无懈可击】 chain may cancel it; an effective cancellation performs no area choice and moves no target card, while an odd/even nested counter-chain determines whether the effect proceeds.",
+          "When the effect is reached and user/target remain able to settle, the rule chooser selects one live card from the target's hand, equipment or judgment area (opaque hand identity and public equipment/judgment labels); that chosen card is discarded and all other target cards remain. If no area card remains, no choice/move occurs and the outcome records NO_CARD.",
+          "After the target effect closes, the committed trick settles from processing to discard. A nonterminal dead participant skips later effect steps, while immediate terminal closure absorbs unfinished work. Invalid actor, phase, material, face, self/dead/unknown/no-card target requests fail before commit and leave state/records unchanged."
+        ],
+        "exceptions": [
+          "The separate 1V1 clause with its own view/discard choice structure is excluded.",
+          "Converted view-as uses (such as 奇袭) reuse the same target plan/effect but their material eligibility belongs to the granting skill.",
+          "Loss effects triggered by discarding an equipment card (for example 白银狮子) compose through the shared move layer; they do not change the target-card choice or nullification ordering."
+        ],
         "notes": [
-          "The full printed text, applicable identity-mode label and interaction scope for this card have not been independently frozen against the selected historical baseline."
+          "Independent production tests cover hidden-hand, equipment and judgment choices, nullification/counter-nullification, empty after counter-chain, invalid submissions and counterfactual mutations; existing hand-trick tests independently verify the hidden option boundary and nested chain."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.area-tricks-target-selection-and-effect",
+        "interp.normal-trick-nullification-window"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "not_audited",
+        "status": "complete",
         "paths": [
-          "sgs.rules.standard_military.basic",
-          "sgs.rules.standard_military.tricks",
-          "sgs.rules.standard_military.delayed",
-          "sgs.rules.standard_military.play"
+          "sgs.rules.standard_military.tricks:AreaTargetCardRule",
+          "sgs.rules.standard_military.tricks:AreaTargetCardUsePlan",
+          "sgs.rules.standard_military.tricks:resolve_area_trick",
+          "sgs.rules.standard_military.tricks:choose_target_area_card",
+          "sgs.rules.standard_military.tricks:resolve_nullification",
+          "sgs.rules.domain.carduse:settle_card_use",
+          "sgs.rules.standard_military.usage:use_card"
         ],
-        "remaining": [
-          "Complete the baseline card-face/version adjudication, independent full acceptance conditions and a production-path audit; existing candidate reviews remain narrow."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [
         {
@@ -3148,27 +3269,36 @@
         }
       ],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_basic_play_evidence.py::test_area_tricks_full_duty_production_matches_source_oracle",
+          "tests/test_s0_reference_basic_play_evidence.py::test_area_tricks_oracle_rejects_counterfactual_mutations",
+          "tests/test_s0_reference_basic_play_evidence.py::test_area_tricks_enforce_living_distance_and_reject_invalid_without_mutation",
+          "tests/test_standard_military_hand_tricks.py::test_dismantle_chooses_hidden_target_hand_card_and_discards_only_that_card",
+          "tests/test_standard_military_hand_tricks.py::test_hand_tricks_reject_bad_actor_target_and_physical_card_without_change",
+          "tests/test_standard_military_tricks.py::test_dismantle_discards_one_hidden_target_hand_card_with_identical_labels",
+          "tests/test_standard_military_tricks.py::test_dismantle_nullification_cancels_without_any_hidden_choice",
+          "tests/test_standard_military_tricks.py::test_dismantle_nested_nullification_restores_hidden_choice_and_discard",
+          "tests/test_standard_military_tricks.py::test_dismantle_resolves_with_no_card_when_failed_nullification_emptied_target_hand",
+          "tests/test_standard_military_tricks.py::test_dismantle_can_discard_target_equipment_card_with_public_label",
+          "tests/test_standard_military_tricks.py::test_area_tricks_can_choose_public_judgment_frame_card",
+          "tests/test_standard_military_tricks.py::test_dismantle_after_nullification_exchange_still_selects_remaining_equipment"
+        ],
+        "oracle": "A test-local AreaTrickObservation oracle derives from sn=122/sn=117/sn=114/sn=118 the target-area preconditions, no-distance Dismantle rule, hidden/public choice boundary, discard-only disposition, nullification suppression and NO_CARD behavior; real production cases are checked with exact physical-card zone assertions and reject status, area, choice, movement, nullification and closure mutations.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "e2c88151cc93fff3a7243523f01616f03ad015191fa71d9ce5a92f641ea88afc",
-            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
-            "src/sgs/rules/standard_military/play.py": "3f7530ca28260ec39c9c9a27c78b899e719a931cdca73a82c5fd447f532468cc",
-            "src/sgs/rules/standard_military/tricks.py": "898d3fb49674c406c18bde8812d19473b20651cc5c7f99f4d2b7d8dff03f182a"
+            "src/sgs/rules/domain/carduse.py": "cc29562547ca7860b558e36e48e4089747172ba36bae8d5643ec5847224a4274",
+            "src/sgs/rules/standard_military/tricks.py": "898d3fb49674c406c18bde8812d19473b20651cc5c7f99f4d2b7d8dff03f182a",
+            "src/sgs/rules/standard_military/usage.py": "349bca0c8c1e08e24cd34099788700da60d75b9cb436882f7056e212ff55f32d"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_s0_reference_basic_play_evidence.py": "b77e359b3ddbb1844b4ad7f6f1552fd70de7b3a6fb90f96f55278504d8184f76",
+            "tests/test_standard_military_hand_tricks.py": "731cb30b2ff3c19392f16c09c6f64bbc18d7c4bad02c60311ee056ed55ac0523",
+            "tests/test_standard_military_tricks.py": "49e5a8e907efd6b2be094f722b30dc3e0b2577271d97f6198a7db9646f9cb097"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:not_audited",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "card-rule:闪电",
@@ -3668,53 +3798,73 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=122「順手牽羊」（界限突破/3V3/國-標）；sn=110 距離；sn=117 使用流程與目標；sn=114 獲得；sn=118 O",
+        "conditions": [
+          "The identity-mode printed 【顺手牵羊】 is an ordinary trick usable during the user's own play phase. Its target must be another living character at final directed distance exactly one, with at least one card in their hand, equipment or judgment area at use time.",
+          "A legal use commits the physical trick into processing and opens its single target effect. Before the effect takes effect, the shared ordinary 【无懈可击】 chain may cancel it; an effective cancellation performs no area choice and moves no target card, while a nested counter-chain determines whether the effect proceeds.",
+          "When the effect is reached and user/target remain able to settle, the rule chooser selects one live card from the target's hand, equipment or judgment area (opaque hand identity and public equipment/judgment labels); that chosen card enters the user's hand and all other target cards remain. If no area card remains, no choice/move occurs and the outcome records NO_CARD.",
+          "After the target effect closes, the committed trick settles from processing to discard. A nonterminal dead participant skips later effect steps, while immediate terminal closure absorbs unfinished work. Invalid actor, phase, material, face, self/dead/unknown/no-card/far target requests fail before commit and leave state/records unchanged."
+        ],
+        "exceptions": [
+          "The separate 1V1 clause without the distance-one restriction is excluded.",
+          "Distance is the shared final directed living-seat distance including equipment/skill modifiers, not fixed seat adjacency; such modifiers belong to separate equipment/skill obligations.",
+          "Converted view-as uses reuse the same target plan/effect but their material eligibility belongs to the granting skill; loss effects triggered by the target losing equipment compose through the shared move layer."
+        ],
         "notes": [
-          "The full printed text, applicable identity-mode label and interaction scope for this card have not been independently frozen against the selected historical baseline."
+          "Independent production tests cover hidden-hand, equipment and judgment gains, distance rejection/resolution, nullification/counter-nullification, target hand growth and exact source-card retention; production movement and view boundaries are checked against the independent oracle."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.area-tricks-target-selection-and-effect",
+        "interp.normal-trick-nullification-window"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "not_audited",
+        "status": "complete",
         "paths": [
-          "sgs.rules.standard_military.basic",
-          "sgs.rules.standard_military.tricks",
-          "sgs.rules.standard_military.delayed",
-          "sgs.rules.standard_military.play"
+          "sgs.rules.standard_military.tricks:AreaTargetCardRule",
+          "sgs.rules.standard_military.tricks:AreaTargetCardUsePlan",
+          "sgs.rules.standard_military.tricks:resolve_area_trick",
+          "sgs.rules.standard_military.tricks:choose_target_area_card",
+          "sgs.rules.standard_military.tricks:resolve_nullification",
+          "sgs.rules.domain.carduse:settle_card_use",
+          "sgs.rules.standard_military.usage:use_card"
         ],
-        "remaining": [
-          "Complete the baseline card-face/version adjudication, independent full acceptance conditions and a production-path audit; existing candidate reviews remain narrow."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_basic_play_evidence.py::test_area_tricks_full_duty_production_matches_source_oracle",
+          "tests/test_s0_reference_basic_play_evidence.py::test_area_tricks_oracle_rejects_counterfactual_mutations",
+          "tests/test_s0_reference_basic_play_evidence.py::test_area_tricks_enforce_living_distance_and_reject_invalid_without_mutation",
+          "tests/test_standard_military_hand_tricks.py::test_snatch_chooses_hidden_card_and_appends_actual_gained_card_to_user_hand",
+          "tests/test_standard_military_hand_tricks.py::test_dismantle_allows_distance_two_while_snatch_requires_exactly_one",
+          "tests/test_standard_military_hand_tricks.py::test_hand_tricks_reject_bad_actor_target_and_physical_card_without_change",
+          "tests/test_standard_military_tricks.py::test_snatch_gains_one_hidden_target_hand_card_at_base_distance_one",
+          "tests/test_standard_military_tricks.py::test_snatch_requires_base_distance_one_around_living_circle",
+          "tests/test_standard_military_tricks.py::test_snatch_can_gain_target_equipment_card_when_target_has_no_hand",
+          "tests/test_standard_military_tricks.py::test_area_tricks_can_choose_public_judgment_frame_card"
+        ],
+        "oracle": "A test-local AreaTrickObservation oracle derives from sn=122/sn=110/sn=117/sn=114/sn=118 the final distance-one precondition, living/no-card rejection, hidden/public area choice, chosen-card gain into the user's hand, nullification suppression and counter-nullification restoration; real production settlement is checked and status, area, movement, distance and closure mutations are rejected.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/basic.py": "e2c88151cc93fff3a7243523f01616f03ad015191fa71d9ce5a92f641ea88afc",
-            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
-            "src/sgs/rules/standard_military/play.py": "3f7530ca28260ec39c9c9a27c78b899e719a931cdca73a82c5fd447f532468cc",
-            "src/sgs/rules/standard_military/tricks.py": "898d3fb49674c406c18bde8812d19473b20651cc5c7f99f4d2b7d8dff03f182a"
+            "src/sgs/rules/domain/carduse.py": "cc29562547ca7860b558e36e48e4089747172ba36bae8d5643ec5847224a4274",
+            "src/sgs/rules/standard_military/tricks.py": "898d3fb49674c406c18bde8812d19473b20651cc5c7f99f4d2b7d8dff03f182a",
+            "src/sgs/rules/standard_military/usage.py": "349bca0c8c1e08e24cd34099788700da60d75b9cb436882f7056e212ff55f32d"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_s0_reference_basic_play_evidence.py": "b77e359b3ddbb1844b4ad7f6f1552fd70de7b3a6fb90f96f55278504d8184f76",
+            "tests/test_standard_military_hand_tricks.py": "731cb30b2ff3c19392f16c09c6f64bbc18d7c4bad02c60311ee056ed55ac0523",
+            "tests/test_standard_military_tricks.py": "49e5a8e907efd6b2be094f722b30dc3e0b2577271d97f6198a7db9646f9cb097"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:not_audited",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "card-rule:青龙偃月刀",
@@ -4892,53 +5042,68 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=121 第五章基本牌【殺】火【殺】實體面（牌名殺，火焰傷害）；sn=117 使用流程；sn=115 出牌階段限一次；sn=118 H/I/J",
+        "conditions": [
+          "The candidate physical 火【殺】 face belongs to the shared Slash family and deals one fire damage when its effect resolves. The printed face information remains Fire Slash while the shared Slash use-limit key applies to all three printed Slash faces.",
+          "Before commitment, a play use requires the user's own entered play phase, one held physical 火【殺】, at least one other living target in the user's attack range, and an unused Slash quota for that concrete play phase. Weapon range, Crossbow, Wine, multi-target weapons, fire-related armor and skill modifiers compose through typed shared queries and their own obligations.",
+          "A legal use commits the physical card into processing and opens one CardUse/CardEffect settlement. Unless a separate response/invalidation/prevention/modifier rule changes it, the target receives one base point of fire damage attributed to this Slash; the physical card settles to discard after the use flow. Invalid phase, face, user, target or range requests fail before movement, mutation or trace output."
+        ],
+        "exceptions": [
+          "The material-less etc Slash variants and other-mode labels are excluded; converted, multi-material or skill-generated Slash uses reuse the same typed path but their material authorization belongs to the granting skill.",
+          "Wine, weapon effects, armor invalidation/damage changes including fire-damage amplifiers, chain propagation, multi-target Fangtian use, alternate evade counts and other skill modifiers are separate obligations; this card obligation fixes the printed 火【殺】 base fire clause and its interaction boundary."
+        ],
         "notes": [
-          "The full printed text, applicable identity-mode label and interaction scope for this card have not been independently frozen against the selected historical baseline."
+          "Independent production scenarios verify that the real 火【殺】 printed face produces fire rather than normal damage and retains the shared Slash quota; existing basic/armor/chain tests bind the shared fire interactions."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.slash-printed-face-effects",
+        "interp.slash-phase-limit"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "not_audited",
+        "status": "complete",
         "paths": [
-          "sgs.rules.standard_military.basic",
-          "sgs.rules.standard_military.tricks",
-          "sgs.rules.standard_military.delayed",
-          "sgs.rules.standard_military.play"
+          "sgs.rules.standard_military.basic:SlashCardRule",
+          "sgs.rules.standard_military.basic:slash_nature",
+          "sgs.rules.standard_military.basic:_resolve_slash_effect",
+          "sgs.rules.standard_military.basic:SlashUsePlan",
+          "sgs.rules.domain.cardplay:CommitCard",
+          "sgs.rules.standard_military.actions:generate_play_actions",
+          "sgs.rules.standard_military.usage:use_card"
         ],
-        "remaining": [
-          "Complete the baseline card-face/version adjudication, independent full acceptance conditions and a production-path audit; existing candidate reviews remain narrow."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_basic_play_evidence.py::test_slash_three_printed_faces_full_duty_production_matches_source_oracle",
+          "tests/test_s0_reference_basic_play_evidence.py::test_slash_oracle_rejects_counterfactual_mutations",
+          "tests/test_s0_reference_basic_play_evidence.py::test_slash_phase_scope_and_invalid_requests_fail_without_mutation",
+          "tests/test_standard_military_basic_rules.py::test_physical_slash_faces_commit_once_and_request_typed_base_damage",
+          "tests/test_standard_military_basic_rules.py::test_all_slash_faces_share_turn_limit_which_expires_on_next_turn",
+          "tests/test_slash_phase_scope.py::test_slash_limit_resets_only_on_a_new_concrete_play_phase"
+        ],
+        "oracle": "The test-local SlashObservation oracle maps the committed printed face to sn=121/sn=118 typed fire damage, verifies the one-card commitment and discard through real use_card, shares the concrete play-phase Slash cap with the other faces, and rejects counterfactual normal/thunder nature, damage, health, material, ledger and invariant mutations.",
         "binding": {
           "production_sources": {
+            "src/sgs/rules/domain/cardplay.py": "3c2719b1c647972725d4ae640135b5abdeb1278dca05b50100c511341a5f8555",
+            "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9",
             "src/sgs/rules/standard_military/basic.py": "e2c88151cc93fff3a7243523f01616f03ad015191fa71d9ce5a92f641ea88afc",
-            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
-            "src/sgs/rules/standard_military/play.py": "3f7530ca28260ec39c9c9a27c78b899e719a931cdca73a82c5fd447f532468cc",
-            "src/sgs/rules/standard_military/tricks.py": "898d3fb49674c406c18bde8812d19473b20651cc5c7f99f4d2b7d8dff03f182a"
+            "src/sgs/rules/standard_military/usage.py": "349bca0c8c1e08e24cd34099788700da60d75b9cb436882f7056e212ff55f32d"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_s0_reference_basic_play_evidence.py": "b77e359b3ddbb1844b4ad7f6f1552fd70de7b3a6fb90f96f55278504d8184f76",
+            "tests/test_slash_phase_scope.py": "72f1a48285c66e37e2b15c392aa21ae3e10d0ea88c566b0f679d3eda1d6a87ac",
+            "tests/test_standard_military_basic_rules.py": "c634de5f7daae295006c0c3c475d690f7384be29715aa0b990c01afa9aa2cd17"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:not_audited",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "card-rule:白银狮子",
@@ -5279,53 +5444,68 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=121 第五章基本牌【殺】雷【殺】實體面（牌名殺，雷電傷害）；sn=117 使用流程；sn=115 出牌階段限一次；sn=118 H/I/J",
+        "conditions": [
+          "The candidate physical 雷【殺】 face belongs to the shared Slash family and deals one thunder damage when its effect resolves. The printed face information remains Thunder Slash while the shared Slash use-limit key applies to all three printed Slash faces.",
+          "Before commitment, a play use requires the user's own entered play phase, one held physical 雷【殺】, at least one other living target in the user's attack range, and an unused Slash quota for that concrete play phase. Weapon range, Crossbow, Wine, multi-target weapons, elemental armor and skill modifiers compose through typed shared queries and their own obligations.",
+          "A legal use commits the physical card into processing and opens one CardUse/CardEffect settlement. Unless a separate response/invalidation/prevention/modifier rule changes it, the target receives one base point of thunder damage attributed to this Slash; the physical card settles to discard after the use flow. Invalid phase, face, user, target or range requests fail before movement, mutation or trace output."
+        ],
+        "exceptions": [
+          "The material-less etc Slash variants and other-mode labels are excluded; converted, multi-material or skill-generated Slash uses reuse the same typed path but their material authorization belongs to the granting skill.",
+          "Wine, weapon effects, armor invalidation/damage changes, chain propagation, multi-target Fangtian use, alternate evade counts and other skill modifiers are separate obligations; this card obligation fixes the printed 雷【殺】 base thunder clause and its interaction boundary."
+        ],
         "notes": [
-          "The full printed text, applicable identity-mode label and interaction scope for this card have not been independently frozen against the selected historical baseline."
+          "Independent production scenarios verify that the real 雷【殺】 printed face produces thunder rather than normal/fire damage and retains the shared Slash quota; existing elemental interactions remain separately attributed."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.slash-printed-face-effects",
+        "interp.slash-phase-limit"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "not_audited",
+        "status": "complete",
         "paths": [
-          "sgs.rules.standard_military.basic",
-          "sgs.rules.standard_military.tricks",
-          "sgs.rules.standard_military.delayed",
-          "sgs.rules.standard_military.play"
+          "sgs.rules.standard_military.basic:SlashCardRule",
+          "sgs.rules.standard_military.basic:slash_nature",
+          "sgs.rules.standard_military.basic:_resolve_slash_effect",
+          "sgs.rules.standard_military.basic:SlashUsePlan",
+          "sgs.rules.domain.cardplay:CommitCard",
+          "sgs.rules.standard_military.actions:generate_play_actions",
+          "sgs.rules.standard_military.usage:use_card"
         ],
-        "remaining": [
-          "Complete the baseline card-face/version adjudication, independent full acceptance conditions and a production-path audit; existing candidate reviews remain narrow."
-        ]
+        "remaining": []
       },
       "candidate_reviews": [],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_basic_play_evidence.py::test_slash_three_printed_faces_full_duty_production_matches_source_oracle",
+          "tests/test_s0_reference_basic_play_evidence.py::test_slash_oracle_rejects_counterfactual_mutations",
+          "tests/test_s0_reference_basic_play_evidence.py::test_slash_phase_scope_and_invalid_requests_fail_without_mutation",
+          "tests/test_standard_military_basic_rules.py::test_physical_slash_faces_commit_once_and_request_typed_base_damage",
+          "tests/test_standard_military_basic_rules.py::test_all_slash_faces_share_turn_limit_which_expires_on_next_turn",
+          "tests/test_slash_phase_scope.py::test_slash_limit_resets_only_on_a_new_concrete_play_phase"
+        ],
+        "oracle": "The test-local SlashObservation oracle maps the committed printed face to sn=121/sn=118 typed thunder damage, verifies the one-card commitment and discard through real use_card, shares the concrete play-phase Slash cap with the other faces, and rejects counterfactual normal/fire nature, damage, health, material, ledger and invariant mutations.",
         "binding": {
           "production_sources": {
+            "src/sgs/rules/domain/cardplay.py": "3c2719b1c647972725d4ae640135b5abdeb1278dca05b50100c511341a5f8555",
+            "src/sgs/rules/standard_military/actions.py": "afc0fad594af16d29666d14051a00ddd57d70a3687885ddda1d08cc7fb9d40c9",
             "src/sgs/rules/standard_military/basic.py": "e2c88151cc93fff3a7243523f01616f03ad015191fa71d9ce5a92f641ea88afc",
-            "src/sgs/rules/standard_military/delayed.py": "23c5defd8543fe4425d572530645ef48d6bc352f64d873a26accc30939f0b672",
-            "src/sgs/rules/standard_military/play.py": "3f7530ca28260ec39c9c9a27c78b899e719a931cdca73a82c5fd447f532468cc",
-            "src/sgs/rules/standard_military/tricks.py": "898d3fb49674c406c18bde8812d19473b20651cc5c7f99f4d2b7d8dff03f182a"
+            "src/sgs/rules/standard_military/usage.py": "349bca0c8c1e08e24cd34099788700da60d75b9cb436882f7056e212ff55f32d"
           },
-          "test_sources": {}
+          "test_sources": {
+            "tests/test_s0_reference_basic_play_evidence.py": "b77e359b3ddbb1844b4ad7f6f1552fd70de7b3a6fb90f96f55278504d8184f76",
+            "tests/test_slash_phase_scope.py": "72f1a48285c66e37e2b15c392aa21ae3e10d0ea88c566b0f679d3eda1d6a87ac",
+            "tests/test_standard_military_basic_rules.py": "c634de5f7daae295006c0c3c475d690f7384be29715aa0b990c01afa9aa2cd17"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:not_audited",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "card-rule:铁索连环",
