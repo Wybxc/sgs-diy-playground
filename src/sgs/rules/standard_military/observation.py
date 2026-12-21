@@ -17,13 +17,15 @@ or public-event contract.
 from __future__ import annotations
 
 from sgs.contracts.ids import CardId, PlayerId
-from sgs.contracts.observation import Observation, PlayerView, VisibleCard
+from sgs.contracts.observation import Observation, PlayerView, VisibleCard, VisibleMark
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import GameState, ZoneKind, ZoneRef
+from sgs.rules.domain.marks import SKILL_MARK_NAMESPACE
 from sgs.rules.domain.session import private_card_owner
 from sgs.rules.identity import revealed_roles
 
 from .identity import identity_roster
+from .session_state import delayed_trick_logical_name
 
 _PUBLIC_EVENT_TIMINGS = frozenset(
     {
@@ -58,9 +60,17 @@ _PUBLIC_EVENT_TIMINGS = frozenset(
 )
 
 
-def _visible_card(state: GameState, card: CardId) -> VisibleCard:
+def _visible_card(
+    state: GameState, card: CardId, *, logical_name: str | None = None
+) -> VisibleCard:
     physical = state.cards[card]
-    return VisibleCard(physical.id, physical.name, physical.suit, physical.rank)
+    return VisibleCard(
+        physical.id,
+        physical.name,
+        physical.suit,
+        physical.rank,
+        logical_name=logical_name,
+    )
 
 
 def build_production_observation(runtime: GameRuntime, observer: PlayerId) -> Observation:
@@ -88,6 +98,8 @@ def build_production_observation(runtime: GameRuntime, observer: PlayerId) -> Ob
             for player in state.players.values()
             if player.role is not None and not player.alive
         }
+    from .play import is_chained
+
     views: list[PlayerView] = []
     for player in state.players.values():
         own = player.id == observer
@@ -95,6 +107,19 @@ def build_production_observation(runtime: GameRuntime, observer: PlayerId) -> Ob
         equipment = tuple(
             _visible_card(state, card)
             for card in state.cards_in(ZoneRef(ZoneKind.EQUIPMENT, player.id))
+        )
+        judge = tuple(
+            _visible_card(
+                state,
+                card,
+                logical_name=delayed_trick_logical_name(runtime, card),
+            )
+            for card in state.cards_in(ZoneRef(ZoneKind.JUDGE, player.id))
+        )
+        public_marks = tuple(
+            VisibleMark(namespace, name, value)
+            for (holder, namespace, name), value in sorted(state.marks.items())
+            if holder == player.id and namespace == SKILL_MARK_NAMESPACE and value != 0
         )
         views.append(
             PlayerView(
@@ -106,6 +131,9 @@ def build_production_observation(runtime: GameRuntime, observer: PlayerId) -> Ob
                 hand_count=len(hand),
                 hand=hand if own else None,
                 equipment=equipment,
+                judge=judge,
+                chained=is_chained(state, player.id),
+                public_marks=public_marks,
                 revealed_role=public_roles.get(player.id),
                 faction=player.faction,
                 own_role=player.role if own else None,

@@ -12,6 +12,17 @@ class VisibleCard:
     name: str
     suit: str
     rank: int
+    logical_name: str | None = None
+    """Rule-visible logical name when it differs from the physical face."""
+
+
+@dataclass(frozen=True, slots=True)
+class VisibleMark:
+    """One nonzero public mark value projected onto a player view."""
+
+    namespace: str
+    name: str
+    value: int
 
 
 @dataclass(frozen=True)
@@ -24,6 +35,9 @@ class PlayerView:
     hand_count: int
     hand: tuple[VisibleCard, ...] | None
     equipment: tuple[VisibleCard, ...] = ()
+    judge: tuple[VisibleCard, ...] = ()
+    chained: bool = False
+    public_marks: tuple[VisibleMark, ...] = ()
     revealed_role: str | None = None
     faction: str | None = None
     own_role: str | None = None
