@@ -533,7 +533,11 @@ async def _ask_assistance_helpers(
         )
         if not _response_allowed(ctx, helper_request):
             continue
-        offers = _offers(ctx, helper_request)
+        offers = tuple(
+            offer
+            for offer in _offers(ctx, helper_request)
+            if not ctx.card_use_limit_reached(request.player, offer.name, request.operation)
+        )
         if not offers:
             continue
         source_player, response_to, beneficiary = _public_response_context(ctx, helper_request)
@@ -561,6 +565,9 @@ async def _ask_assistance_helpers(
             continue
         if not isinstance(chosen, _Offer) or chosen not in offers:
             msg = "assisted response no longer selects an offered card"
+            raise RuleViolation(msg)
+        if ctx.card_use_limit_reached(request.player, chosen.name, request.operation):
+            msg = "assisted response exceeds the active per-card-name use limit"
             raise RuleViolation(msg)
         action = CommitAssistedCard(
             user=request.player,
@@ -690,7 +697,11 @@ async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard 
     if not _response_allowed(ctx, request):
         return None
     while True:
-        offers = _offers(ctx, request)
+        offers = tuple(
+            offer
+            for offer in _offers(ctx, request)
+            if not ctx.card_use_limit_reached(request.player, offer.name, request.operation)
+        )
         plans = _assistance_plans(ctx, request)
         if not offers and not plans:
             return None
@@ -728,6 +739,9 @@ async def request_card(ctx: RuleContext, request: CardRequest) -> CommittedCard 
         if isinstance(chosen, _Offer):
             if chosen not in offers:
                 msg = "card response no longer selects an offered physical or converted card"
+                raise RuleViolation(msg)
+            if ctx.card_use_limit_reached(request.player, chosen.name, request.operation):
+                msg = "selected card response exceeds the active per-card-name use limit"
                 raise RuleViolation(msg)
             return await ctx.commit_card(
                 request.player,

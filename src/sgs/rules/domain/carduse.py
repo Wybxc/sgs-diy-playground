@@ -930,6 +930,7 @@ def open_committed_use(
     user: PlayerId,
     *,
     targets: tuple[PlayerId, ...] = (),
+    ignore_use_limit: bool = False,
 ) -> Generator[CardUseSettlement, None, None]:
     """Open a ``card_use`` frame and identity for an already committed card.
 
@@ -946,6 +947,16 @@ def open_committed_use(
         user=user,
         runtime_token=runtime_token,
     )
+    if not ignore_use_limit and ctx.card_use_limit_reached(
+        user,
+        committed.logical.name,
+        committed.logical.operation,
+    ):
+        msg = (
+            f"{committed.logical.name} exceeds the active per-card-name use limit "
+            "in this play phase"
+        )
+        raise RuleViolation(msg)
     with ctx._resolution_ledger().frame("card_use") as frame:
         use = ledger.open_use(
             committed.logical,
@@ -967,12 +978,20 @@ def open_virtual_use(
     user: PlayerId,
     *,
     targets: tuple[PlayerId, ...] = (),
+    ignore_use_limit: bool = False,
 ) -> Generator[CardUse, None, None]:
     """Open a ``card_use`` frame and return the generated virtual ``CardUse``."""
 
     if logical.generated_by is None or logical.materials:
         msg = "a virtual generated use needs generated_by and no physical materials"
         raise ValueError(msg)
+    if not ignore_use_limit and ctx.card_use_limit_reached(
+        user,
+        logical.name,
+        logical.operation,
+    ):
+        msg = f"{logical.name} exceeds the active per-card-name use limit in this play phase"
+        raise RuleViolation(msg)
     ledger = ctx._card_uses_ledger()
     with ctx._resolution_ledger().frame("card_use") as frame:
         use = ledger.open_use(
@@ -998,10 +1017,17 @@ def open_generated_card_use(
     user: PlayerId,
     *,
     targets: tuple[PlayerId, ...] = (),
+    ignore_use_limit: bool = False,
 ) -> Generator[GeneratedCardUseSettlement, None, None]:
     """Open a material-less generated use inside its settlement frame."""
 
-    with open_virtual_use(ctx, logical, user, targets=targets) as use:
+    with open_virtual_use(
+        ctx,
+        logical,
+        user,
+        targets=targets,
+        ignore_use_limit=ignore_use_limit,
+    ) as use:
         yield GeneratedCardUseSettlement(ctx, use)
 
 
@@ -1021,6 +1047,7 @@ async def settle_card_use(
     commit_reason: str | None = None,
     on_commit: Callable[[], None] | None = None,
     view_as_context: ViewAsContext | None = None,
+    ignore_use_limit: bool = False,
 ) -> AsyncGenerator[CardUseSettlement]:
     """Commit one logical card inside an already-open ``card_use`` frame.
 
@@ -1045,6 +1072,9 @@ async def settle_card_use(
         _view_as_context=view_as_context,
     )
     logical = action.preview(ctx)
+    if not ignore_use_limit and ctx.card_use_limit_reached(player, name, operation):
+        msg = f"{name} exceeds the active per-card-name use limit in this play phase"
+        raise RuleViolation(msg)
     ledger = ctx._card_uses_ledger()
     with ctx._resolution_ledger().frame("card_use") as frame:
         use = ledger.open_use(

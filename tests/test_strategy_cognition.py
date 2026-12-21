@@ -986,7 +986,19 @@ def test_guo_jia_production_transfer_activates_stranger_cognition_for_other_gene
         for player, policy in created.items()
     }
     assert recipients_with_evidence[P1]
-    assert recipients_with_evidence[PlayerId(4)]
+    final_state = run.trace.final_state
+    assert isinstance(final_state, dict)
+    final_players = final_state["players"]
+    assert isinstance(final_players, dict)
+    transferred_holders = {
+        PlayerId(int(seat))
+        for seat, player in final_players.items()
+        if seat != "1" and any(grant[1] == str(SHENG_LUN) for grant in player.get("skills", []))
+    }
+    assert transferred_holders, "the fixed development scenario granted 胜论 to another seat"
+    assert any(recipients_with_evidence[player] for player in transferred_holders), (
+        "a transferred holder acted with visible-胜论 cognition evidence"
+    )
     assert sum(bool(items) for items in recipients_with_evidence.values()) >= 2
     for evidence in (item for items in recipients_with_evidence.values() for item in items):
         assert evidence.skill_id == str(SHENG_LUN)

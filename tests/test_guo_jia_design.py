@@ -314,5 +314,8 @@ def test_guo_jia_extension_registers_permanent_grantable_sheng_lun_definition() 
     book = _book()
     definition = book.definition(SHENG_LUN)
     assert definition.display_name == "胜论"
-    assert definition.capabilities == ()
-    assert definition.description.startswith("用户设计草案（未实现自身条款）")
+    assert [type(capability).__name__ for capability in definition.capabilities] == [
+        "ModifierSpec",
+        "ViewAsCapability",
+    ]
+    assert "每种牌名" in definition.description

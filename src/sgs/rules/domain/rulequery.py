@@ -48,6 +48,7 @@ BASE_DRAW_COUNT = 2
 UNLIMITED_ATTACK_RANGE = 1_000_000_000
 BASE_USE_LIMITS: Mapping[str, int] = MappingProxyType({"杀": 1, "酒": 1})
 TRICK_DISTANCE_LIMIT_KEY = "trick_distance_limit"
+PER_NAME_USE_LIMIT_KEY = "per_name_use_limit"
 
 
 class RuleQueryProvider(Protocol):
@@ -58,6 +59,8 @@ class RuleQueryProvider(Protocol):
     def attack_range(self, state: GameState, player: PlayerId) -> int: ...
 
     def use_limit(self, state: GameState, player: PlayerId, name: str) -> int | None: ...
+
+    def per_name_use_limit(self, state: GameState, player: PlayerId) -> int | None: ...
 
     def trick_distance_limit(self, state: GameState, player: PlayerId, name: str) -> int | None: ...
 
@@ -186,6 +189,29 @@ class RuleQuery:
         if self._provider is not None:
             return self._provider.use_limit(self._state, player, name)
         return BASE_USE_LIMITS.get(name)
+
+    def per_name_use_limit(self, player: PlayerId) -> int | None:
+        """Return a shared cap per logical card name in one play phase, or ``None``.
+
+        The cap composes owner-scoped static modifiers (a locked skill may set
+        one) and active temporary rule effects. It is an upper bound for each
+        card name independently, not a shared total across names; actual use
+        history remains in the card-use ledger and is consulted separately.
+        """
+
+        member = self._state.players.get(player)
+        if member is None or not member.alive:
+            msg = f"per-name use limit needs a living player, got {player!r}"
+            raise RuleViolation(msg)
+        if self._provider is None:
+            return None
+        limit = self._provider.per_name_use_limit(self._state, player)
+        if limit is None:
+            return None
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
+            msg = "per-name use limit provider must return a non-negative integer or None"
+            raise RuleViolation(msg)
+        return limit
 
     def trick_distance_limit(self, player: PlayerId, name: str) -> int | None:
         """Return the maximum distance for a distance-restricted trick, or ``None``.
@@ -332,6 +358,7 @@ __all__ = [
     "BASE_ATTACK_RANGE",
     "BASE_DRAW_COUNT",
     "BASE_USE_LIMITS",
+    "PER_NAME_USE_LIMIT_KEY",
     "TRICK_DISTANCE_LIMIT_KEY",
     "UNLIMITED_ATTACK_RANGE",
     "RuleQuery",

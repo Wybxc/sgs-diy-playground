@@ -1,7 +1,7 @@
 """User-authored DIY draft snapshot: 郭嘉（魏，3/3，十胜十败论）.
 
 Source: user-provided Notion design snapshot, read 2026-12-19 17:45 UTC and
-recorded in ``docs/references/user-diy-designs.md``. This module is a partial
+recorded in ``docs/references/user-diy-designs.md``. This module is a
 development implementation, not formal rule coverage.
 
 Implemented from the snapshot:
@@ -11,37 +11,63 @@ Implemented from the snapshot:
   grant and reduce the owner's maximum health by one.
 * 〖遗计〗 end-phase clause: once per scheduler round, explicitly confirm and
   choose a living role holding 〖胜论〗 to receive a queued extra turn.
+* 〖胜论〗 locked clause: while a grant holder is in their own play phase,
+  each logical card name can be used at most once in that concrete phase.
+* 〖胜论〗 second clause: an uninjured grant holder may use two same-suit hand
+  cards as any ordinary trick implemented by the production slice, including
+  converting them into a 〖无懈可击〗 response in a nullification window.
 
 Partial/unimplemented boundary:
 
-* 〖胜论〗 is both an initial skill owned by 郭嘉 and a permanent, grantable
-  data-only skill identity for 〖遗计〗 ownership checks. Its own executable
-  clauses (per-card-name play-phase limit and same-suit two-card conversion to
-  ordinary tricks) are not yet implemented, so owning it currently produces no
-  use options or modifications. It must not be presented as a complete skill.
+* 〖胜论〗 covers the ordinary tricks implemented in this slice; unimplemented
+  ordinary tricks and rule-set version differences remain outside the slice.
+* Interaction between the per-name cap and an unlimited-use modifier (for
+  example 〖咆哮〗 or 【诸葛连弩】) follows the shared modifier composition in
+  this slice; the pending historical interpretation of positive modifier
+  conflicts is not silently resolved by this development example.
 """
 
 from __future__ import annotations
 
-from dataclasses import replace
+from collections.abc import Iterable
 from typing import Any
 
-from sgs.contracts.ids import SkillId
+from sgs.contracts.ids import CardId, SkillId
 from sgs.rules.authoring import (
+    PER_NAME_USE_LIMIT_KEY,
     TURN_END,
     BoundPlayer,
+    CardOperation,
     Exactly,
     General,
+    ModifierOp,
     RuleViolation,
     Skill,
     SkillTag,
+    ViewAsOrigin,
     select,
 )
-from sgs.rules.sdk import ExtensionPackage, SkillDef
+from sgs.rules.sdk import ExtensionPackage, ModifierSpec, VirtualCard
 
 SHENG_LUN = SkillId("diy.user_design.guo_jia.sheng_lun")
 YI_JI = SkillId("diy.user_design.guo_jia.yi_ji")
 _EXTRA_TURN_ROUND_COUNTER = "extra_turn_round_token"
+SHENG_LUN_ORDINARY_TRICKS = frozenset(
+    {
+        "无懈可击",
+        "过河拆桥",
+        "铁索连环",
+        "顺手牵羊",
+        "无中生有",
+        "决斗",
+        "南蛮入侵",
+        "火攻",
+        "五谷丰登",
+        "借刀杀人",
+        "万箭齐发",
+        "桃园结义",
+    }
+)
 
 
 def _event_round_token(event: Any) -> int | None:
@@ -76,11 +102,52 @@ class GuoJia(General):
     faction = "魏"
     max_health = 3
 
+    sheng_lun = Skill(
+        "胜论",
+        id=SHENG_LUN,
+        description="用户设计快照：每种牌名出牌阶段限使用一次；未受伤时两张同花色手牌可当普通锦囊牌使用。",
+        tags=(SkillTag.LOCKED,),
+    )
     yi_ji = Skill(
         "遗计",
         id=YI_JI,
-        description="用户设计草案（部分实现）：授予永久胜论并减体力上限；每轮一次额外回合。",
+        description="用户设计快照：授予永久胜论并减体力上限；每轮一次额外回合。",
     )
+
+    @sheng_lun.modifier()
+    def sheng_lun_use_limit() -> ModifierSpec:
+        return ModifierSpec(
+            key=PER_NAME_USE_LIMIT_KEY,
+            layer=0,
+            priority=0,
+            op=ModifierOp.SET,
+            value=1,
+            reason="胜论：出牌阶段每种牌名限使用一次",
+        )
+
+    @sheng_lun.view_as()
+    def sheng_lun_conversion(self: BoundPlayer, use: str) -> Iterable[VirtualCard]:
+        if use != "play" or not self.alive or self.hp != self.max_hp:
+            return ()
+        context = self.view_as_context
+        if context is None or context.origin is ViewAsOrigin.PROACTIVE:
+            if not self.is_play_phase():
+                return ()
+        elif context.operation is not CardOperation.USE:
+            return ()
+        by_suit: dict[str, list[CardId]] = {}
+        for card in self.hand:
+            by_suit.setdefault(self.card(card).suit, []).append(card)
+        offers: list[VirtualCard] = []
+        for cards in by_suit.values():
+            for first in range(len(cards)):
+                for second in range(first + 1, len(cards)):
+                    materials = (cards[first], cards[second])
+                    offers.extend(
+                        VirtualCard(name=name, materials=materials, use=use)
+                        for name in sorted(SHENG_LUN_ORDINARY_TRICKS)
+                    )
+        return tuple(offers)
 
     @yi_ji.active(
         offer="遗计：令一名未拥有胜论的角色获得胜论，然后减1点体力上限",
@@ -141,23 +208,11 @@ class GuoJia(General):
 
 
 _COMPILED = GuoJia.compile()
-_SHENG_LUN_DEFINITION = SkillDef(
-    id=SHENG_LUN,
-    display_name="胜论",
-    description="用户设计草案（未实现自身条款）：目前仅作为可由遗计永久授予的技能身份。",
-    tags=frozenset({SkillTag.LOCKED}),
-)
 SGS_EXTENSION = ExtensionPackage(
     name="diy.user-design.guo-jia",
-    version="snapshot-2026-12-19-partial.4",
-    skills=(_SHENG_LUN_DEFINITION, *_COMPILED.skills),
-    generals=(
-        replace(
-            _COMPILED.definition,
-            skills=(SHENG_LUN, *_COMPILED.definition.skills),
-            initial_skills=(SHENG_LUN, YI_JI),
-        ),
-    ),
+    version="snapshot-2026-12-19-complete.1",
+    skills=_COMPILED.skills,
+    generals=(_COMPILED.definition,),
 )
 
 __all__ = ["SGS_EXTENSION", "SHENG_LUN", "YI_JI", "GuoJia"]

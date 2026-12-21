@@ -190,11 +190,9 @@ from sgs.rules.domain import (
     RecoveryOutcome,
     ResponsePurpose,
     RuleViolation,
-    ViewAsContext,
     describe,
     notify_card_use_opened,
     open_committed_use,
-    virtual_card_offers,
 )
 from sgs.rules.domain.cardoptions import select_card_option, select_hidden_card_option
 from sgs.rules.domain.deck import ensure_draw_pile
@@ -217,6 +215,7 @@ from .usage import (
     UseCardRequest,
     UsePermission,
     UseWaiver,
+    logical_use_offers,
     recast_card,
     use_card,
 )
@@ -891,7 +890,7 @@ async def resolve_area_response_trick(
     settlement: CardUseSettlement,
     *,
     user: PlayerId,
-    card: CardId,
+    card: CardId | None,
     name: str,
     targets: tuple[PlayerId, ...],
     response_names: frozenset[str],
@@ -1132,7 +1131,7 @@ async def resolve_area_trick(
     settlement: CardUseSettlement,
     *,
     user: PlayerId,
-    card: CardId,
+    card: CardId | None,
     target: PlayerId,
     name: str,
     gain: bool,
@@ -1278,7 +1277,7 @@ class AreaResponseUsePlan:
 
     rules: ClosedPlayRules
     request: UseCardRequest
-    card: CardId
+    card: CardId | None
     name: str
     targets: tuple[PlayerId, ...]
 
@@ -1392,20 +1391,15 @@ class AreaResponseCardRule:
         if actor is None or not actor.alive or actor.health <= 0:
             return ()
         requests: list[UseCardRequest] = []
-        for card in state.hand(player):
-            name = state.cards[card].name
-            if name not in _AREA_RESPONSE_SPECS:
-                continue
-            targets = self._targets(rules, player, name, require=False)
+        for offer in logical_use_offers(rules, player, frozenset(_AREA_RESPONSE_SPECS)):
+            targets = self._targets(rules, player, offer.name, require=False)
             if not targets:
                 continue
             requests.append(
-                UseCardRequest(
-                    user=player,
-                    name=name,
-                    materials=(card,),
-                    targets=targets,
-                    reason=_AREA_RESPONSE_SPECS[name].use_reason,
+                offer.request(
+                    player,
+                    targets,
+                    reason=_AREA_RESPONSE_SPECS[offer.name].use_reason,
                 )
             )
         return tuple(requests)
@@ -1421,12 +1415,8 @@ class AreaResponseCardRule:
             msg = f"{request.name} card use requires the USE operation"
             raise rules.violation(msg)
         rules._require_supported_table()
-        if len(request.materials) != 1:
-            msg = f"{request.name} use needs exactly one physical material"
-            raise rules.violation(msg)
         user = request.user
-        card = request.materials[0]
-        rules._require_play_card(user, card, frozenset((request.name,)))
+        card = rules._require_card_use_source(request, frozenset((request.name,)))
         targets = self._targets(rules, user, request.name, require=True)
         if request.targets != targets:
             msg = (
@@ -1446,7 +1436,7 @@ class AreaTargetCardUsePlan:
 
     rules: ClosedPlayRules
     request: UseCardRequest
-    card: CardId
+    card: CardId | None
     target: PlayerId
     name: str
     gain: bool
@@ -1494,69 +1484,24 @@ class AreaTargetCardRule:
         if not targets:
             return ()
         requests: list[UseCardRequest] = []
-        for card in state.hand(player):
-            name = state.cards[card].name
-            if name not in (DISMANTLE, SNATCH):
-                continue
-            prefix = "Snatch" if name == SNATCH else "Dismantle"
+        for offer in logical_use_offers(rules, player, frozenset((DISMANTLE, SNATCH))):
+            prefix = "Snatch" if offer.name == SNATCH else "Dismantle"
             for target in targets:
-                if name == SNATCH:
+                if offer.name == SNATCH:
                     try:
-                        limit = rules.context.queries.trick_distance_limit(player, name)
+                        limit = rules.context.queries.trick_distance_limit(player, offer.name)
                         distance = rules.context.queries.distance(player, target)
                     except RuleViolation:
                         continue
                     if limit is not None and distance > limit:
                         continue
                 requests.append(
-                    UseCardRequest(
-                        user=player,
-                        name=name,
-                        materials=(card,),
-                        targets=(target,),
+                    offer.request(
+                        player,
+                        (target,),
                         reason=f"standard_military.tricks/{prefix}-use",
                     )
                 )
-        triggers = rules.runtime.triggers
-        if callable(getattr(triggers, "virtual_cards", None)) or callable(
-            getattr(triggers, "virtual_cards_with_context", None)
-        ):
-            for virtual in virtual_card_offers(
-                triggers,
-                state,
-                player,
-                "play",
-                view_as=ViewAsContext.proactive(),
-            ):
-                if (
-                    virtual.name not in (DISMANTLE, SNATCH)
-                    or virtual.source_skill is None
-                    or virtual.source_instance is None
-                ):
-                    continue
-                prefix = "Snatch" if virtual.name == SNATCH else "Dismantle"
-                for target in targets:
-                    if virtual.name == SNATCH:
-                        try:
-                            limit = rules.context.queries.trick_distance_limit(player, virtual.name)
-                            distance = rules.context.queries.distance(player, target)
-                        except RuleViolation:
-                            continue
-                        if limit is not None and distance > limit:
-                            continue
-                    requests.append(
-                        UseCardRequest(
-                            user=player,
-                            name=virtual.name,
-                            materials=virtual.materials,
-                            targets=(target,),
-                            source_skill=virtual.source_skill,
-                            source_instance=virtual.source_instance,
-                            permission=virtual.permission,
-                            rule_effects=virtual.rule_effects,
-                            reason=f"standard_military.tricks/{prefix}-use",
-                        )
-                    )
         return tuple(requests)
 
     def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> AreaTargetCardUsePlan:
@@ -1572,20 +1517,12 @@ class AreaTargetCardRule:
             msg = f"{name} card use requires the USE operation"
             raise rules.violation(msg)
         rules._require_supported_table()
-        if len(request.materials) != 1:
-            msg = f"{name} use needs exactly one physical material"
-            raise rules.violation(msg)
         if len(request.targets) != 1:
             msg = f"{name} must target exactly one other living player"
             raise rules.violation(msg)
         user = request.user
-        card = request.materials[0]
         target = request.targets[0]
-        converted = request.source_skill is not None or request.source_instance is not None
-        if converted:
-            rules._require_converted_play_card(request, frozenset((name,)))
-        else:
-            rules._require_play_card(user, card, frozenset((name,)))
+        card = rules._require_card_use_source(request, frozenset((name,)))
         require_area_trick_target(rules, user, target, "Snatch" if gain else "Dismantle")
         if gain:
             limit = rules.context.queries.trick_distance_limit(user, name)
@@ -1609,7 +1546,7 @@ class FireAttackUsePlan:
 
     rules: ClosedPlayRules
     request: UseCardRequest
-    card: CardId
+    card: CardId | None
     target: PlayerId
 
     @property
@@ -1797,16 +1734,12 @@ class FireAttackCardRule:
         if not targets:
             return ()
         requests: list[UseCardRequest] = []
-        for card in state.hand(player):
-            if state.cards[card].name != FIRE_ATTACK:
-                continue
+        for offer in logical_use_offers(rules, player, frozenset((FIRE_ATTACK,))):
             for target in targets:
                 requests.append(
-                    UseCardRequest(
-                        user=player,
-                        name=FIRE_ATTACK,
-                        materials=(card,),
-                        targets=(target,),
+                    offer.request(
+                        player,
+                        (target,),
                         reason="standard_military.tricks/use-Fire-Attack",
                     )
                 )
@@ -1820,16 +1753,11 @@ class FireAttackCardRule:
             msg = "Fire Attack card use requires the USE operation"
             raise rules.violation(msg)
         rules._require_supported_table()
-        if len(request.materials) != 1:
-            msg = "Fire Attack use needs exactly one physical material"
-            raise rules.violation(msg)
         if len(request.targets) != 1:
             msg = "Fire Attack must target exactly one living player"
             raise rules.violation(msg)
-        user = request.user
-        card = request.materials[0]
         target = request.targets[0]
-        rules._require_play_card(user, card, frozenset((request.name,)))
+        card = rules._require_card_use_source(request, frozenset((request.name,)))
         target_state = rules._state.players.get(target)
         if target_state is None or not target_state.alive or target_state.health <= 0:
             msg = "Fire Attack target must be a living player with positive health"
@@ -1849,7 +1777,7 @@ class HarvestUsePlan:
 
     rules: ClosedPlayRules
     request: UseCardRequest
-    card: CardId
+    card: CardId | None
     targets: tuple[PlayerId, ...]
 
     @property
@@ -1973,15 +1901,12 @@ class HarvestCardRule:
         if not targets:
             return ()
         return tuple(
-            UseCardRequest(
-                user=player,
-                name=HARVEST,
-                materials=(card,),
-                targets=targets,
+            offer.request(
+                player,
+                targets,
                 reason="standard_military.tricks/use-Harvest",
             )
-            for card in state.hand(player)
-            if state.cards[card].name == HARVEST
+            for offer in logical_use_offers(rules, player, frozenset((HARVEST,)))
         )
 
     def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> HarvestUsePlan:
@@ -1992,12 +1917,8 @@ class HarvestCardRule:
             msg = "Harvest card use requires the USE operation"
             raise rules.violation(msg)
         rules._require_supported_table()
-        if len(request.materials) != 1:
-            msg = "Harvest use needs exactly one physical material"
-            raise rules.violation(msg)
         user = request.user
-        card = request.materials[0]
-        rules._require_play_card(user, card, frozenset((request.name,)))
+        card = rules._require_card_use_source(request, frozenset((request.name,)))
         targets = self._living_order(rules, user, require=True)
         if request.targets != targets:
             msg = "Harvest targets must be every living player starting with the user"
@@ -2014,7 +1935,7 @@ class IronChainUsePlan:
 
     rules: ClosedPlayRules
     request: UseCardRequest
-    card: CardId
+    card: CardId | None
     targets: tuple[PlayerId, ...]
 
     @property
@@ -2101,16 +2022,12 @@ class IronChainCardRule:
             for second in range(first + 1, len(candidates))
         )
         requests: list[UseCardRequest] = []
-        for card in state.hand(player):
-            if state.cards[card].name != IRON_CHAIN:
-                continue
+        for offer in logical_use_offers(rules, player, frozenset((IRON_CHAIN,))):
             for targets in target_lists:
                 requests.append(
-                    UseCardRequest(
-                        user=player,
-                        name=IRON_CHAIN,
-                        materials=(card,),
-                        targets=targets,
+                    offer.request(
+                        player,
+                        targets,
                         reason="standard_military.tricks/use-Iron-Chain",
                     )
                 )
@@ -2124,12 +2041,8 @@ class IronChainCardRule:
             msg = "Iron Chain card use requires the USE operation"
             raise rules.violation(msg)
         rules._require_supported_table()
-        if len(request.materials) != 1:
-            msg = "Iron Chain use needs exactly one physical material"
-            raise rules.violation(msg)
         user = request.user
-        card = request.materials[0]
-        rules._require_play_card(user, card, frozenset((request.name,)))
+        card = rules._require_card_use_source(request, frozenset((request.name,)))
         state = rules._state
         targets = request.targets
         if (
@@ -2207,7 +2120,7 @@ class BorrowSwordUsePlan:
 
     rules: ClosedPlayRules
     request: UseCardRequest
-    card: CardId
+    card: CardId | None
     target: PlayerId
     victim: PlayerId
     weapon_card: CardId
@@ -2374,9 +2287,7 @@ class BorrowSwordCardRule:
             if candidate_state.alive and candidate_state.health > 0
         )
         requests: list[UseCardRequest] = []
-        for card in state.hand(player):
-            if state.cards[card].name != BORROW_SWORD:
-                continue
+        for offer in logical_use_offers(rules, player, frozenset((BORROW_SWORD,))):
             for target in living:
                 if self._target_weapon(rules, player, target) is None:
                     continue
@@ -2393,11 +2304,9 @@ class BorrowSwordCardRule:
                     except RuleViolation:
                         continue
                     requests.append(
-                        UseCardRequest(
-                            user=player,
-                            name=BORROW_SWORD,
-                            materials=(card,),
-                            targets=(target,),
+                        offer.request(
+                            player,
+                            (target,),
                             selections=(victim,),
                             reason="standard_military.tricks/use-Borrow-Sword",
                         )
@@ -2412,9 +2321,6 @@ class BorrowSwordCardRule:
             msg = "Borrow Sword card use requires the USE operation"
             raise rules.violation(msg)
         rules._require_supported_table()
-        if len(request.materials) != 1:
-            msg = "Borrow Sword use needs exactly one physical material"
-            raise rules.violation(msg)
         if len(request.targets) != 1:
             msg = "Borrow Sword must target exactly one living player"
             raise rules.violation(msg)
@@ -2422,10 +2328,9 @@ class BorrowSwordCardRule:
             msg = "Borrow Sword must select exactly one victim"
             raise rules.violation(msg)
         user = request.user
-        card = request.materials[0]
         target = request.targets[0]
         victim = request.selections[0]
-        rules._require_play_card(user, card, frozenset((request.name,)))
+        card = rules._require_card_use_source(request, frozenset((request.name,)))
         state = rules._state
         target_state = state.players.get(target)
         if (
@@ -2530,7 +2435,7 @@ class PeachGardenUsePlan:
 
     rules: ClosedPlayRules
     request: UseCardRequest
-    card: CardId
+    card: CardId | None
     targets: tuple[PlayerId, ...]
 
     @property
@@ -2618,15 +2523,12 @@ class PeachGardenCardRule:
         if not targets:
             return ()
         return tuple(
-            UseCardRequest(
-                user=player,
-                name=PEACH_GARDEN,
-                materials=(card,),
-                targets=targets,
+            offer.request(
+                player,
+                targets,
                 reason="standard_military.tricks/use-Peach-Garden",
             )
-            for card in state.hand(player)
-            if state.cards[card].name == PEACH_GARDEN
+            for offer in logical_use_offers(rules, player, frozenset((PEACH_GARDEN,)))
         )
 
     def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> PeachGardenUsePlan:
@@ -2637,12 +2539,8 @@ class PeachGardenCardRule:
             msg = "Peach Garden card use requires the USE operation"
             raise rules.violation(msg)
         rules._require_supported_table()
-        if len(request.materials) != 1:
-            msg = "Peach Garden use needs exactly one physical material"
-            raise rules.violation(msg)
         user = request.user
-        card = request.materials[0]
-        rules._require_play_card(user, card, frozenset((request.name,)))
+        card = rules._require_card_use_source(request, frozenset((request.name,)))
         targets = self._living_order(rules, user)
         if request.targets != targets:
             msg = "Peach Garden targets must be every living player starting with the user"
@@ -2706,7 +2604,7 @@ class DuelUsePlan:
 
     rules: ClosedPlayRules
     request: UseCardRequest
-    card: CardId
+    card: CardId | None
     target: PlayerId
 
     @property
@@ -2832,16 +2730,12 @@ class DuelCardRule:
         if not targets:
             return ()
         requests: list[UseCardRequest] = []
-        for card in state.hand(player):
-            if state.cards[card].name != DUEL:
-                continue
+        for offer in logical_use_offers(rules, player, frozenset((DUEL,))):
             for target in targets:
                 requests.append(
-                    UseCardRequest(
-                        user=player,
-                        name=DUEL,
-                        materials=(card,),
-                        targets=(target,),
+                    offer.request(
+                        player,
+                        (target,),
                         reason="standard_military.tricks/use-Duel",
                     )
                 )
@@ -2858,16 +2752,12 @@ class DuelCardRule:
             msg = "Duel card use requires the USE operation"
             raise rules.violation(msg)
         rules._require_supported_table()
-        if len(request.materials) != 1:
-            msg = "Duel use needs exactly one physical material"
-            raise rules.violation(msg)
         if len(request.targets) != 1:
             msg = "Duel must target exactly one other living player"
             raise rules.violation(msg)
         user = request.user
-        card = request.materials[0]
         target = request.targets[0]
-        rules._require_play_card(user, card, frozenset((request.name,)))
+        card = rules._require_card_use_source(request, frozenset((request.name,)))
         target_state = rules._state.players.get(target)
         if (
             target_state is None
@@ -2930,7 +2820,7 @@ class InsightUsePlan:
 
     rules: ClosedPlayRules
     request: UseCardRequest
-    card: CardId
+    card: CardId | None
 
     @property
     def on_commit(self) -> None:
@@ -2994,15 +2884,12 @@ class InsightCardRule:
         if actor is None or not actor.alive or actor.health <= 0:
             return ()
         return tuple(
-            UseCardRequest(
-                user=player,
-                name=INSIGHT,
-                materials=(card,),
-                targets=(player,),
+            offer.request(
+                player,
+                (player,),
                 reason="standard_military.tricks/use-Insight",
             )
-            for card in state.hand(player)
-            if state.cards[card].name == INSIGHT
+            for offer in logical_use_offers(rules, player, frozenset((INSIGHT,)))
         )
 
     def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> InsightUsePlan:
@@ -3013,15 +2900,10 @@ class InsightCardRule:
             msg = "Insight card use requires the USE operation"
             raise rules.violation(msg)
         rules._require_supported_table()
-        if len(request.materials) != 1:
-            msg = "Insight use needs exactly one physical material"
-            raise rules.violation(msg)
         if request.targets != (request.user,):
             msg = "Insight use must target its user"
             raise rules.violation(msg)
-        user = request.user
-        card = request.materials[0]
-        rules._require_play_card(user, card, frozenset((request.name,)))
+        card = rules._require_card_use_source(request, frozenset((request.name,)))
         return InsightUsePlan(rules, request, card)
 
 

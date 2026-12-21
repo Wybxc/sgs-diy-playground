@@ -18,21 +18,23 @@ share one use identity, resolution-frame, and effect lifecycle.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
 
-from sgs.contracts.ids import CapabilityGrantId, CardId, PlayerId
+from sgs.contracts.ids import CapabilityGrantId, CardId, PlayerId, SkillId
 from sgs.rules.domain import (
     CARD_TARGET_BECOMING_EVENT,
     CARD_TARGET_EVENT,
     LogicalCard,
     RuleEffect,
     RuleViolation,
+    ViewAsContext,
     is_black,
     notify_card_use_opened,
     open_committed_use,
     open_generated_card_use,
     settle_card_use,
+    virtual_card_offers,
 )
 from sgs.rules.domain.carduserequest import (
     CardUseExecution,
@@ -40,6 +42,7 @@ from sgs.rules.domain.carduserequest import (
     GeneratedCardUseExecution,
     UseCardRequest,
     UsePermission,
+    UseRuleEffect,
     UseWaiver,
 )
 from sgs.rules.domain.targetquery import (
@@ -52,6 +55,94 @@ if TYPE_CHECKING:
     from sgs.rules.domain import CardUseSettlement, GeneratedCardUseSettlement
 
     from .play import ClosedPlayRules
+
+
+@dataclass(frozen=True, slots=True)
+class LogicalUseOffer:
+    """One physical or converted logical card offered for play-phase use."""
+
+    name: str
+    materials: tuple[CardId, ...]
+    source_skill: SkillId | None = None
+    source_instance: int | None = None
+    source_equipment: CardId | None = None
+    permission: UsePermission = field(default_factory=UsePermission)
+    rule_effects: tuple[UseRuleEffect, ...] = ()
+
+    def request(
+        self,
+        user: PlayerId,
+        targets: tuple[PlayerId, ...] = (),
+        *,
+        selections: tuple[PlayerId, ...] = (),
+        reason: str,
+        commit_reason: str | None = None,
+    ) -> UseCardRequest:
+        return UseCardRequest(
+            user=user,
+            name=self.name,
+            materials=self.materials,
+            targets=targets,
+            source_skill=self.source_skill,
+            source_instance=self.source_instance,
+            source_equipment=self.source_equipment,
+            permission=self.permission,
+            rule_effects=self.rule_effects,
+            selections=selections,
+            reason=reason,
+            commit_reason=commit_reason,
+        )
+
+
+def logical_use_offers(
+    rules: ClosedPlayRules,
+    player: PlayerId,
+    names: frozenset[str],
+) -> tuple[LogicalUseOffer, ...]:
+    """Collect matching physical hand cards and proactive view-as offers.
+
+    Offers preserve deterministic ordering: physical hand cards first in hand
+    order, then provider offers in rule-source order. Legality, target
+    constraints and commit-time offer revalidation remain with the selected
+    card-use rule and the shared ``CommitCard`` kernel.
+    """
+
+    state = rules._state
+    offers: list[LogicalUseOffer] = [
+        LogicalUseOffer(state.cards[card].name, (card,))
+        for card in state.hand(player)
+        if state.cards[card].name in names
+    ]
+    triggers = rules.runtime.triggers
+    if callable(getattr(triggers, "virtual_cards", None)) or callable(
+        getattr(triggers, "virtual_cards_with_context", None)
+    ):
+        for virtual in virtual_card_offers(
+            triggers,
+            state,
+            player,
+            "play",
+            view_as=ViewAsContext.proactive(),
+        ):
+            if virtual.name not in names:
+                continue
+            if virtual.source_equipment is None:
+                if virtual.source_skill is None or virtual.source_instance is None:
+                    continue
+            elif virtual.source_skill is not None or virtual.source_instance is not None:
+                continue
+            offers.append(
+                LogicalUseOffer(
+                    name=virtual.name,
+                    materials=virtual.materials,
+                    source_skill=virtual.source_skill,
+                    source_instance=virtual.source_instance,
+                    source_equipment=virtual.source_equipment,
+                    permission=virtual.permission,
+                    rule_effects=virtual.rule_effects,
+                )
+            )
+    return tuple(offers)
 
 
 @dataclass(frozen=True, slots=True)
@@ -221,6 +312,7 @@ def plan_card_use(rules: ClosedPlayRules, request: UseCardRequest) -> CardUsePla
         raise rules.violation(msg)
     plan = _rule_for(request.name, rules).plan(rules, request)
     _require_legal_target_rules(rules, request)
+    _require_card_use_limit(rules, request)
     return plan
 
 
@@ -242,7 +334,25 @@ def plan_generated_card_use(
         raise rules.violation(msg)
     plan = planner(rules, request)
     _require_legal_target_rules(rules, request)
+    _require_card_use_limit(rules, request)
     return plan
+
+
+def _require_card_use_limit(rules: ClosedPlayRules, request: UseCardRequest) -> None:
+    """Enforce an active per-card-name play-phase cap before commit."""
+
+    if request.permission.waives(UseWaiver.USE_LIMIT):
+        return
+    if not rules.context.card_use_limit_reached(
+        request.user,
+        request.name,
+        request.operation,
+    ):
+        return
+    limit = rules.context.queries.per_name_use_limit(request.user)
+    detail = "" if limit is None else f" ({limit} per play phase)"
+    msg = f"{request.name} exceeds the active per-card-name use limit{detail}"
+    raise rules.violation(msg)
 
 
 def _require_legal_target_rules(rules: ClosedPlayRules, request: UseCardRequest) -> None:
@@ -487,6 +597,7 @@ async def use_card(
             commit_reason=request.commit_reason,
             on_commit=plan.on_commit,
             view_as_context=request.view_as_context,
+            ignore_use_limit=request.permission.waives(UseWaiver.USE_LIMIT),
         ) as settlement:
             outcome = await _resolve_plan_with_use_effects(
                 rules, request, settlement, plan, invocation
@@ -510,6 +621,7 @@ async def use_card(
         request.committed,
         request.user,
         targets=request.targets,
+        ignore_use_limit=request.permission.waives(UseWaiver.USE_LIMIT),
     ) as settlement:
         if plan.on_commit is not None:
             plan.on_commit()
@@ -548,6 +660,7 @@ async def use_generated_card(
         logical,
         request.user,
         targets=request.targets,
+        ignore_use_limit=request.permission.waives(UseWaiver.USE_LIMIT),
     ) as settlement:
         outcome = await _resolve_generated_plan_with_use_effects(
             rules, request, settlement, plan, invocation

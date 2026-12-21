@@ -24,6 +24,7 @@ from sgs.contracts.ids import CardEffectId, CardId, CardUseId, PlayerId, SkillId
 from sgs.engine.runtime import GameRuntime
 from sgs.engine.state import CardMove, GameState, Placement, ZoneKind, ZoneRef
 from sgs.rules.domain import (
+    PER_NAME_USE_LIMIT_KEY,
     TRICK_DISTANCE_LIMIT_KEY,
     UNLIMITED_ATTACK_RANGE,
     CardFace,
@@ -249,6 +250,7 @@ _NUMERIC_KEY_OPS = {
     HAND_LIMIT_KEY: frozenset({"add", "set", "set_base"}),
     DRAW_COUNT_KEY: frozenset({"add", "set"}),
     TRICK_DISTANCE_LIMIT_KEY: frozenset({"add", "set"}),
+    PER_NAME_USE_LIMIT_KEY: frozenset({"add", "set"}),
     SLASH_EVADE_COUNT_KEY: frozenset({"add", "set"}),
     DUEL_SLASH_COUNT_KEY: frozenset({"add", "set"}),
 }
@@ -339,6 +341,12 @@ def _resolve_numeric_rule(
         return _NumericResolution(max(0, base + adds))
 
     if key == TRICK_DISTANCE_LIMIT_KEY:
+        override = _last_override(terms, "set")
+        if override is not None:
+            return _NumericResolution(max(0, override), overridden=True)
+        return _NumericResolution(max(0, base + adds))
+
+    if key == PER_NAME_USE_LIMIT_KEY:
         override = _last_override(terms, "set")
         if override is not None:
             return _NumericResolution(max(0, override), overridden=True)
@@ -512,6 +520,17 @@ class StandardMilitaryQueryProvider:
             return 0
         if resolution.unlimited or (weapon is not None and weapon.ignores_slash_limit):
             return None
+        return max(0, int(resolution.value))
+
+    def per_name_use_limit(self, state: GameState, player: PlayerId) -> int | None:
+        """Compose an owner-scoped cap for each logical card name, or ``None``."""
+
+        terms = self._numeric_terms(PER_NAME_USE_LIMIT_KEY, 0, state, player)
+        if not terms:
+            return None
+        resolution = _resolve_numeric_rule(PER_NAME_USE_LIMIT_KEY, 0, terms)
+        if resolution.forbidden:
+            return 0
         return max(0, int(resolution.value))
 
     def trick_distance_limit(self, state: GameState, player: PlayerId, name: str) -> int | None:
@@ -1351,6 +1370,31 @@ class ClosedPlayRules:
             msg = f"converted use does not accept the logical card face {face.name!r}"
             raise self.violation(msg)
         return face
+
+    def _require_card_use_source(
+        self, request: UseCardRequest, allowed: frozenset[str]
+    ) -> CardId | None:
+        """Validate a physical or converted use source and return a sole card id.
+
+        Multi-material conversions return ``None``: their physical channel is
+        the complete committed material tuple on the ``CardUse`` identity,
+        not an arbitrary first material.
+        """
+
+        converted = (
+            request.source_skill is not None
+            or request.source_instance is not None
+            or request.source_equipment is not None
+        )
+        if converted:
+            self._require_converted_play_card(request, allowed)
+            return request.materials[0] if len(request.materials) == 1 else None
+        if len(request.materials) != 1:
+            msg = f"{request.name} use needs exactly one physical material"
+            raise self.violation(msg)
+        card = request.materials[0]
+        self._require_play_card(request.user, card, allowed)
+        return card
 
     def _require_committed_materials_in_processing(
         self, committed: CommittedCard, *, label: str

@@ -231,6 +231,50 @@ class RuleContext:
 
         return self.queries.use_limit(player, name)
 
+    def per_name_use_limit(self, player: PlayerId) -> int | None:
+        """Pure shared query for one player's per-card-name play-phase cap."""
+
+        return self.queries.per_name_use_limit(player)
+
+    def card_use_limit_reached(
+        self,
+        player: PlayerId,
+        name: str,
+        operation: CardOperation,
+    ) -> bool:
+        """Whether another formal use of ``name`` exceeds the active name cap.
+
+        The cap is checked only for ``USE`` during ``player``'s own play
+        phase. It counts actual committed ``CardUse`` history in the current
+        concrete play phase, so losing and regaining the granting skill does
+        not erase already-performed uses.
+        """
+
+        from .cardplay import CardOperation
+
+        state = self._engine.state
+        member = state.players.get(player)
+        if member is None or not member.alive:
+            return False
+        if operation is not CardOperation.USE:
+            return False
+        if state.current_player != player or state.current_phase != "play":
+            return False
+        limit = self.queries.per_name_use_limit(player)
+        if limit is None:
+            return False
+        if limit <= 0:
+            return True
+        used = self._card_uses_ledger().uses_in_phase(
+            player=player,
+            turn_number=state.turn_number,
+            phase="play",
+            names=(name,),
+            operation=CardOperation.USE,
+            phase_instance=self.phase_instance,
+        )
+        return len(used) >= limit
+
     def used_in_phase(
         self,
         player: PlayerId,
