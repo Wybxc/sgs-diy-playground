@@ -102,6 +102,7 @@ READY_IDS = {
     "skill:std-general-03:刚烈",
     "skill:std-general-04:突袭",
     "skill:std-general-05:裸衣",
+    "skill:std-general-06:天妒",
     "skill:std-general-07:倾国",
     "skill:std-general-07:洛神",
     "skill:std-general-15:制衡",
@@ -209,7 +210,7 @@ def test_audit_expands_all_130_obligations_and_keeps_formal_gate_blocked() -> No
     assert _read(S0 / "coverage.candidate.json")["entries"] == []
     assert report["summary"]["ready_for_freeze_ids"] == sorted(READY_IDS)
     assert report["summary"]["total"] == 130
-    assert report["summary"]["candidate_reviews_total"] == 73
+    assert report["summary"]["candidate_reviews_total"] == 74
 
 
 def test_ready_evidence_binds_the_actual_source_file_digests() -> None:
@@ -587,8 +588,8 @@ def test_report_separates_source_fidelity_from_conformance_without_changing_gate
 
     assert report["sources"]["bahamut-2018.3-16"]["role"] == "selected-historical-baseline"
     assert report["sources"]["gltjk-3.0-2014"]["version"] == "GLTJK 3.0 (2014-04-11)"
-    assert report["summary"]["interpretation_records"] == {"confirmed": 53, "provisional": 1}
-    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 53
+    assert report["summary"]["interpretation_records"] == {"confirmed": 54, "provisional": 1}
+    assert report["summary"]["interpretations_with_source_fidelity_anchor"] == 54
     assert report["summary"]["interpretations_with_independent_source_cross_check"] == 9
     assert report["summary"]["interpretation_cross_check_results"].get("contradicts", 0) == 0
 

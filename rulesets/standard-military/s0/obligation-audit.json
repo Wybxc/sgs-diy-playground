@@ -2072,6 +2072,45 @@
         "With a black 杀 judgment card, a same-name red 杀 in Sima Yi's hand can be replaced to turn 八卦阵 into a successful virtual Evade; a different-name hand card or a same-name equipment card is not eligible under the selected standard/標 鬼才 wording."
       ]
     },
+    "interp.guo-jia-tiandu": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 魏勢力武將【郭嘉】——早終的先知 體力上限 3（標）天妒",
+          "claim": "In the selected standard/標 Guo Jia entry, 天妒 is an optional post-result judgment trigger: after the result of the owner's own judgment is determined, the owner may obtain that judgment card."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=118 G「判定事件」判定結果確定後❷與判定結算結束；sn=117 牌的獲得、移動與處理區；sn=118 O 即時終局",
+          "claim": "The post-result❷ window lies after the final judgment card and result are determined and before the normal judgment-card discard; a lawful result-window acquisition moves that physical card from processing into the owner's hand, so the later default disposal finds it already moved. Another character's judgment is not the owner's judgment, and a replaced judgment exposes the final card as the judgment card while superseded cards are disposed separately."
+        }
+      ],
+      "exceptions": [
+        "Only standard/標 郭嘉's 天妒 is interpreted and implemented here. The same general's standard/標 遗计, its private top-two processing view/distribution, and the complete general definition remain a separate blocked obligation.",
+        "The skill covers the owner's own judgment only, whether arising directly, from a delayed trick or from a response/equipment judgment such as 八卦阵; another character's judgment does not trigger it. The acquired card is the final determined judgment card, not a card already superseded by a pre-result replacement.",
+        "Acquisition is a real card movement attributed to the skill invocation. Declining, lacking/revoked grant, or a non-owner judgment leaves the normal judgment disposal; a card already moved by another result-window effect fails the live processing-zone revalidation rather than being fabricated."
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=124 標準/標郭嘉天妒；sn=118 G 判定結果確定後❷；sn=117 獲得牌與處理區；sn=118 O 即時終局",
+          "result": "corroborates",
+          "detail": "Reading the labeled general clause with the generic judgment-event sequence places the optional obtain after final result determination and before default discard; the card-move rules identify the final judgment card in processing as the physical card to obtain, and the shared replacement interpretation keeps superseded cards separately disposed."
+        }
+      ],
+      "conformance_checks": [
+        "Real production judgments cover accept moving the final card into the owner's hand and suppressing default discard, decline discarding it, absent grant, another player's judgment, and a pre-result replacement where only the final card is obtained while the original card remains in discard. The oracle checks decision labels/scope, invocation lifecycle, movement after the judgment event, source attribution and final zones, and rejects counterfactual mutations of each."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "On 郭嘉's own judgment, accepting 天妒 leaves the judgment card in 郭嘉's hand and no default discard move occurs; declining leaves it nowhere in hand and moves it to discard.",
+        "When another character is judged, or when 郭嘉 lacks the grant, no 天妒 decision or invocation appears and the judgment card follows ordinary disposal.",
+        "If a pre-result replacement changes the judgment card, 天妒 can obtain only the final card that determines the result; the superseded original card remains in discard."
+      ]
+    },
     "interp.xuchu-luoyi": {
       "status": "confirmed",
       "basis": [
@@ -6002,6 +6041,46 @@
         "tests/test_s0_reference_xuchu_evidence.py::test_xuchu_luoyi_oracle_rejects_counterfactual_mutations"
       ],
       "oracle": "A test-local LuoyiObservation oracle derives expectations from the selected standard/標 text and scenario inputs without calling production helpers: optional activation labels and committed/declined invocation lifecycle, draw count 2→1 versus 2 and actual cards drawn, effect apply/revoke order, this-turn owner Slash (普/火/雷)/Duel damage +1 versus declined, opponent Slash, same-owner 南蛮入侵, turn-end revocation and skill-grant revocation independence, final target health and state invariants. Counterfactual mutations of decision scope, labels, invocation, effect actions, draw count, actual draw, damage, health and invariants are rejected."
+    },
+    "skill:std-general-06:天妒": {
+      "interpretation_refs": ["interp.guo-jia-tiandu"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=124 魏勢力武將【郭嘉】——早終的先知（標）天妒；sn=118 G「判定事件」判定結果確定後❷；sn=117 獲得牌／處理區",
+        "conditions": [
+          "When a judgment for the living owner reaches the post-result window, the skill offers one optional invocation with explicit accept/decline labels attributed to the owner's concrete 天妒 grant. Observing the offer has no card/state side effect.",
+          "Accepting commits the invocation, then requests obtaining the final judgment card from the shared processing zone into the owner's hand. The move occurs after the public judgment result event, is attributed to 天妒, leaves the card in hand and prevents the later default processing-to-discard settlement from finding it there.",
+          "Declining records a declined invocation and changes no card; the final judgment card follows ordinary settlement to discard. If the owner has no 天妒 grant, revoked it, is dead, or the judgment belongs to another character, no 天妒 opportunity is created.",
+          "If a pre-result replacement changed the judgment card, the final replacement card is the one 天妒 can obtain; the superseded original card remains separately discarded and is not misidentified as the obtainable judgment card."
+        ],
+        "exceptions": [
+          "Only standard/標 郭嘉's 天妒 is in this obligation. The standard/標 遗计 clause with private top-two deck processing and distribution is not implemented and keeps general:std-general-06 blocked.",
+          "Post-result judgment triggers outside this reference skill, cross-version wording, and the broader full damage/dying/death timing obligations remain separate.",
+          "A card already removed from processing by another result-window effect is rejected by live zone revalidation; no card is fabricated or moved from an unrelated zone."
+        ],
+        "notes": [
+          "This production path uses the shared typed JUDGMENT_RESULT trigger and ObtainPublicCard(PROCESSING) action; no 郭嘉 branch is added to judgment settlement or card movement. The partial reference class declares only the implemented 天妒 capability, explicitly not claiming 遗计 or a complete 郭嘉 package."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.guo_jia:GuoJia.tiandu",
+          "generals.guo_jia:TIANDU",
+          "sgs.rules.domain.patterns:JUDGMENT_RESULT",
+          "sgs.rules.domain.judgment:perform_judgment_result",
+          "sgs.rules.domain.judgment:Judgment",
+          "sgs.rules.domain.actions:ObtainPublicCard"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_tiandu_evidence.py::test_tiandu_production_scenarios_match_source_oracle",
+        "tests/test_s0_reference_tiandu_evidence.py::test_tiandu_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_tiandu_evidence.py::test_guo_jia_partial_reference_class_compiles_tiandu_without_claiming_yiji"
+      ],
+      "oracle": "A test-local TianduObservation oracle derives expected optional decision labels, committed/declined invocation lifecycle, final judgment-card hand/discard destination, original-card discard after replacement, processing closure, hand size, move-after-judgment order, 天妒 attribution and suppressed default discard directly from sn=124/sn=118/sn=117 scenario conditions. Real production RuleContext.judge/BasicCardRules paths cover accept, decline, absent grant, another owner's judgment and pre-result replacement; counterfactual mutations reject every oracle field."
     },
     "general:std-general-18": {
       "interpretation_refs": ["interp.reference-metadata"],

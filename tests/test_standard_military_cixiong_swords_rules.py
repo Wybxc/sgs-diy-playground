@@ -96,6 +96,7 @@ def test_general_gender_metadata_compiles_and_fixture_generals_have_expected_gen
         "吕布",
         "赵云",
         "许褚",
+        "郭嘉",
     )
     assert all(genders[name] == "male" for name in male_names)
     assert genders["甄姬"] == genders["貂蝉"] == genders["孙尚香"] == "female"
