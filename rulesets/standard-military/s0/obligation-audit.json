@@ -5321,8 +5321,9 @@
         "status": "complete",
         "paths": [
           "sgs.rules.standard_military.play:resolve_standard_military_damage",
+          "sgs.rules.standard_military.play:_resolve_standard_military_damage",
           "sgs.rules.standard_military.play:_offer_qilin_bow_mount_discard",
-          "sgs.rules.standard_military.play:ClosedPlayRules._resolve_qilin_bow_mount_discard",
+          "sgs.rules.standard_military.play:ClosedPlayRules._deal_production_damage",
           "sgs.rules.standard_military.basic:_resolve_slash_effect",
           "sgs.rules.standard_military.geometry:equipped_production_weapon"
         ],

@@ -749,13 +749,15 @@ async def resolve_delayed_trick_judgment(
             and LIGHTNING_MIN_RANK <= judgment.rank <= LIGHTNING_MAX_RANK
         )
         if success:
-            damage = await rules._deal_production_damage(
-                None,
-                player,
-                LIGHTNING_DAMAGE,
-                nature=DamageNature.THUNDER,
-                card=card,
-            )
+            damage = (
+                await rules._deal_production_damage(
+                    None,
+                    player,
+                    LIGHTNING_DAMAGE,
+                    nature=DamageNature.THUNDER,
+                    card=card,
+                )
+            ).outcome
             if card in state.cards_in(ZoneRef(ZoneKind.JUDGE, player)):
                 await rules._move_cards(
                     (card,),

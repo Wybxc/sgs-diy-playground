@@ -695,15 +695,18 @@
       "constraint": "寒冰剑's optional prevention discards up to two target cards sequentially; if settlement closes or either participant dies during a discard movement event, later discard choices stop and already-completed card movements remain factual.",
       "source_locator": "bahamut-2018.3-16 sn=123 寒冰劍；sn=118 O 即時終局與死者不再參與結算",
       "implementation": [
+        "sgs.rules.standard_military.play:_resolve_standard_military_damage",
+        "sgs.rules.standard_military.play:ClosedPlayRules._deal_production_damage",
         "sgs.rules.standard_military.play:_resolve_hanbing_sword_prevention"
       ],
       "evidence_tests": [
+        "tests/test_damage_weapon_capture.py::test_nested_damage_does_not_consume_outer_hanbing_sword_capture",
         "tests/test_standard_military_hanbing_sword_rules.py::test_hanbing_sword_prevents_damage_and_discards_two_hand_cards_sequentially",
         "tests/test_standard_military_hanbing_sword_rules.py::test_hanbing_sword_can_choose_equipment_then_hand_and_triggers_silver_lion_recovery",
         "tests/test_rule_hanbing_sword_terminal.py::test_hanbing_sword_stops_second_choice_after_terminal_in_first_discard"
       ],
       "status": "fixed_deviation",
-      "note": "The sequential discard loop previously kept requesting the next target card even when the first discard movement event had triggered immediate terminal closure. Each iteration now rechecks terminal closure and both participants' living state before reading cards or asking another choice; a terminal event during the first of two discards leaves only the completed discard in the typed outcome and opens no further decision or event.",
+      "note": "The sequential discard loop previously kept requesting the next target card even when the first discard movement event had triggered immediate terminal closure. Each iteration now rechecks terminal closure and both participants' living state before reading cards or asking another choice; a terminal event during the first of two discards leaves only the completed discard in the typed outcome and opens no further decision or event. Weapon observations are per concrete primary-damage call, so nested non-Slash damage cannot consume the outer caused❷ 寒冰剑 prevention.",
       "remaining": [
         "The numbered caused❷ stage is now covered by timing:damage-windows; this narrow review tracks only the sequential-discard and terminal-stop behavior of 寒冰剑. Cross-character same-timing category priority remains under timing:trigger-order."
       ]
@@ -1062,12 +1065,16 @@
       "source_locator": "bahamut-2018.3-16 sn=118 H 傷害事件（造成傷害時❷列出麒麟弓）；sn=123 裝備牌",
       "implementation": [
         "sgs.rules.standard_military.play:resolve_standard_military_damage",
+        "sgs.rules.standard_military.play:_resolve_standard_military_damage",
         "sgs.rules.standard_military.play:_offer_qilin_bow_mount_discard",
         "sgs.rules.standard_military.basic:_resolve_slash_effect",
-        "sgs.rules.standard_military.play:ClosedPlayRules._resolve_qilin_bow_mount_discard"
+        "sgs.rules.standard_military.play:ClosedPlayRules._deal_production_damage"
       ],
       "evidence_tests": [
         "tests/test_s0_damage_window_evidence.py::test_qilin_decision_occurs_at_caused_2_before_received_armor_window",
+        "tests/test_damage_weapon_capture.py::test_nested_damage_does_not_consume_outer_qilin_bow_capture",
+        "tests/test_damage_weapon_capture.py::test_nested_chain_follow_up_damage_keeps_outer_qilin_capture",
+        "tests/test_damage_weapon_capture.py::test_inner_terminal_stops_outer_weapon_activation_without_fake_result",
         "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_lethal_slash_offers_before_health_deduction_and_discards_mount",
         "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_lethal_decline_is_an_effect_choice_not_a_missing_opportunity",
         "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_does_not_trigger_on_duel_damage",
@@ -1075,7 +1082,7 @@
         "tests/test_standard_military_qilin_bow_rules.py::test_qilin_bow_offers_and_discards_single_target_mount_after_damage"
       ],
       "status": "fixed_deviation",
-      "note": "The old production Slash path called _resolve_qilin_bow_mount_discard only after _deal_production_damage returned and declined once the target was dead; a 1-health target with a mount therefore got no decision and the mount moved only through death cleanup. The independent 2018 sn=118 H timing table (and the earlier GLTJK 3.0 damage page as a bounded cross-check) places 麒麟弓 at 造成伤害时❷ before target-side windows and HP deduction. Production now offers the decision in the caused❷ stage hook after author triggers, before received armor stages and HP deduction, returns the captured result to the existing Slash caller, and records lethal accept/decline before damage.after. Duel damage and chain follow-up damage do not prompt. Cross-character same-timing category priority remains under timing:trigger-order.",
+      "note": "The old production Slash path called _resolve_qilin_bow_mount_discard only after _deal_production_damage returned and declined once the target was dead; a 1-health target with a mount therefore got no decision and the mount moved only through death cleanup. The independent 2018 sn=118 H timing table (and the earlier GLTJK 3.0 damage page as a bounded cross-check) places 麒麟弓 at 造成伤害时❷ before target-side windows and HP deduction. Production now offers the decision in the caused❷ stage hook after author triggers, before received armor stages and HP deduction, returns the captured result to the existing Slash caller, and records lethal accept/decline before damage.after. A later review found that session-level collector slots let nested non-Slash damage mark the outer capture evaluated before the primary Slash reached ❷; weapon observations now belong to each concrete damage call and are returned with its outcome, so nested damage, chain follow-up and terminal absorption cannot consume the outer opportunity. Duel damage and chain follow-up damage do not prompt. Cross-character same-timing category priority remains under timing:trigger-order.",
       "remaining": [
         "This card evidence validates 麒麟弓's caused❷ window and lethal interactions; the complete numbered damage pipeline is recorded in timing:damage-windows, while cross-character same-timing category priority remains under timing:trigger-order."
       ]

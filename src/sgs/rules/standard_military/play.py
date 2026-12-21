@@ -95,7 +95,7 @@ from .geometry import (
     printed_mount_kind,
 )
 from .identity import identity_interrupted, identity_victory
-from .session_state import delayed_trick_logical_name, optional_standard_military_state
+from .session_state import delayed_trick_logical_name
 
 CHAIN_NAMESPACE = "standard_military.chain"
 CHAIN_KEY = "chained"
@@ -112,20 +112,24 @@ _DISTANCE_LIMITED_TRICKS = frozenset({"顺手牵羊", "兵粮寸断"})
 
 
 @dataclass(slots=True)
-class _QilinDamageCollector:
-    """One live primary-damage callback's weapon-stage observations."""
+class _DamageWeaponCollector:
+    """Per-primary-damage observations owned by one concrete call."""
 
-    evaluated: bool = False
-    result: CardId | None = None
     guding_bonus: int = 0
+    qilin_evaluated: bool = False
+    discarded_mount: CardId | None = None
+    hanbing_evaluated: bool = False
+    hanbing_prevention: tuple[tuple[CardId, ...], RecoveryOutcome | None] | None = None
 
 
-@dataclass(slots=True)
-class _HanbingDamageCollector:
-    """One live primary-damage callback's 寒冰剑 prevention result."""
+@dataclass(frozen=True, slots=True)
+class _ProductionDamageResult:
+    """Outcome plus primary-Slash weapon observations from one damage call."""
 
-    evaluated: bool = False
-    result: tuple[tuple[CardId, ...], RecoveryOutcome | None] | None = None
+    outcome: DamageOutcome
+    guding_bonus: int
+    discarded_mount: CardId | None
+    hanbing_prevention: tuple[tuple[CardId, ...], RecoveryOutcome | None] | None
 
 
 async def _resolve_post_move_equipment_loss(
@@ -622,12 +626,35 @@ async def resolve_standard_military_damage(
     equal to the health actually reduced on the triggering victim, with the
     same nature, ordered from the current turn player around living seats.
     """
+    return await _resolve_standard_military_damage(
+        ctx,
+        source,
+        target,
+        amount,
+        nature=nature,
+        card=card,
+        source_skill=source_skill,
+        source_effect=source_effect,
+        weapon_collector=None,
+    )
+
+
+async def _resolve_standard_military_damage(
+    ctx: RuleContext,
+    source: PlayerId | None,
+    target: PlayerId,
+    amount: int,
+    *,
+    nature: DamageNature = DamageNature.NORMAL,
+    card: CardId | None = None,
+    source_skill: SkillId | None = None,
+    source_effect: CardEffectId | None = None,
+    weapon_collector: _DamageWeaponCollector | None,
+) -> DamageOutcome:
+    """Shared production damage body with call-local primary-weapon capture."""
 
     state = ctx._engine.state
     chain_triggered = False
-    mode_state = optional_standard_military_state(ctx._engine)
-    collector = None if mode_state is None else mode_state.qilin_damage_collector
-    hanbing_collector = None if mode_state is None else mode_state.hanbing_damage_collector
 
     async def adjust_amount(damage_ctx: RuleContext, proposal: DamageProposal) -> DamageProposal:
         adjusted = _adjust_damage_amount(
@@ -701,14 +728,14 @@ async def resolve_standard_military_damage(
                 and not state.hand(target)
             ):
                 bonus = weapon.empty_hand_slash_bonus
-                if collector is not None:
-                    collector.guding_bonus += bonus
+                if weapon_collector is not None:
+                    weapon_collector.guding_bonus += bonus
                 proposal = replace(proposal, amount=proposal.amount + bonus)
             return proposal
         if slot != 2:
             return proposal
-        if collector is not None and not collector.evaluated:
-            collector.evaluated = True
+        if weapon_collector is not None and not weapon_collector.qilin_evaluated:
+            weapon_collector.qilin_evaluated = True
             if (
                 slash_effect
                 and attacker_ready
@@ -716,9 +743,11 @@ async def resolve_standard_military_damage(
                 and weapon is not None
                 and weapon.discards_mount_on_slash_damage
             ):
-                collector.result = await _offer_qilin_bow_mount_discard(damage_ctx, source, target)
-        if hanbing_collector is not None and not hanbing_collector.evaluated:
-            hanbing_collector.evaluated = True
+                weapon_collector.discarded_mount = await _offer_qilin_bow_mount_discard(
+                    damage_ctx, source, target
+                )
+        if weapon_collector is not None and not weapon_collector.hanbing_evaluated:
+            weapon_collector.hanbing_evaluated = True
             if (
                 slash_effect
                 and attacker_ready
@@ -730,7 +759,7 @@ async def resolve_standard_military_damage(
                 prevention = await _resolve_hanbing_sword_prevention(
                     damage_ctx, source, target, weapon
                 )
-                hanbing_collector.result = prevention
+                weapon_collector.hanbing_prevention = prevention
                 if prevention is not None:
                     proposal = replace(proposal, prevented=True)
         return proposal
@@ -1231,11 +1260,6 @@ class ClosedPlayRules:
         self.context = wrap_runtime_context(runtime)
         del session
         self.table = TableValidator(runtime, self.violation)
-        self._qilin_damage_result: tuple[bool, CardId | None] | None = None
-        self._hanbing_damage_result: (
-            tuple[bool, tuple[tuple[CardId, ...], RecoveryOutcome | None] | None] | None
-        ) = None
-        self._guding_bonus = 0
 
     @property
     def _state(self) -> GameState:
@@ -1418,54 +1442,26 @@ class ClosedPlayRules:
         nature: DamageNature | None = None,
         card: CardId | None = None,
         source_effect: CardEffectId | None = None,
-    ) -> DamageOutcome:
-        """Resolve damage and capture any primary-Slash pre-HP weapon trigger."""
+    ) -> _ProductionDamageResult:
+        """Resolve one primary card damage with call-local weapon capture."""
 
-        self._qilin_damage_result = None
-        self._hanbing_damage_result = None
-        self._guding_bonus = 0
-        mode_state = optional_standard_military_state(self.runtime)
-        collector = _QilinDamageCollector()
-        hanbing_collector = _HanbingDamageCollector()
-        previous = None
-        previous_hanbing = None
-        if mode_state is not None:
-            previous = mode_state.qilin_damage_collector
-            mode_state.qilin_damage_collector = collector
-            previous_hanbing = mode_state.hanbing_damage_collector
-            mode_state.hanbing_damage_collector = hanbing_collector
-        try:
-            outcome = await self.context.resolve_damage(
-                source,
-                target,
-                amount,
-                nature=nature,
-                card=card,
-                source_effect=source_effect,
-            )
-        except BaseException:
-            self._qilin_damage_result = None
-            self._hanbing_damage_result = None
-            raise
-        finally:
-            if mode_state is not None:
-                mode_state.qilin_damage_collector = previous
-                mode_state.hanbing_damage_collector = previous_hanbing
-        if collector.evaluated:
-            self._qilin_damage_result = (True, collector.result)
-            self._guding_bonus = collector.guding_bonus
-        if hanbing_collector.evaluated:
-            self._hanbing_damage_result = (True, hanbing_collector.result)
-        return outcome
-
-    def _consume_hanbing_prevention(
-        self,
-    ) -> tuple[tuple[CardId, ...], RecoveryOutcome | None] | None:
-        captured = self._hanbing_damage_result
-        self._hanbing_damage_result = None
-        if captured is None or not captured[0]:
-            return None
-        return captured[1]
+        collector = _DamageWeaponCollector()
+        outcome = await _resolve_standard_military_damage(
+            self.context,
+            source,
+            target,
+            amount,
+            nature=DamageNature.NORMAL if nature is None else nature,
+            card=card,
+            source_effect=source_effect,
+            weapon_collector=collector,
+        )
+        return _ProductionDamageResult(
+            outcome=outcome,
+            guding_bonus=collector.guding_bonus,
+            discarded_mount=collector.discarded_mount,
+            hanbing_prevention=collector.hanbing_prevention,
+        )
 
     async def _signal_rule_event(
         self,
@@ -1616,38 +1612,6 @@ class ClosedPlayRules:
             and state.players[target].health > 0
         )
         return chosen, (recoveries[-1] if recoveries else None), can_force_damage
-
-    async def _resolve_qilin_bow_mount_discard(
-        self,
-        attacker: PlayerId,
-        target: PlayerId,
-        weapon: EquippedWeapon | None,
-        damage: DamageOutcome | None,
-    ) -> CardId | None:
-        """Return the primary-Slash 麒麟弓 result captured before HP deduction.
-
-        The production damage profile performs the actual optional decision in
-        its pre-HP hook at 造成伤害时❷. This compatibility entry returns that
-        already-validated result to existing Slash callers, including when the
-        lethal damage just killed the target. A direct caller outside that path
-        retains the narrow nonlethal behavior.
-        """
-
-        captured = self._qilin_damage_result
-        if captured is not None:
-            self._qilin_damage_result = None
-            evaluated, result = captured
-            if evaluated:
-                return result
-
-        if (
-            weapon is None
-            or not weapon.discards_mount_on_slash_damage
-            or damage is None
-            or damage.dealt <= 0
-        ):
-            return None
-        return await _offer_qilin_bow_mount_discard(self.context, attacker, target)
 
     async def _move_cards(
         self,

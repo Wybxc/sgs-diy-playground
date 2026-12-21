@@ -26,8 +26,6 @@ class StandardMilitaryState:
     identity_interrupted: bool = False
     delayed_trick_uses: dict[CardId, CardUseId] = field(default_factory=dict)
     delayed_trick_names: dict[CardId, str] = field(default_factory=dict)
-    qilin_damage_collector: Any | None = None
-    hanbing_damage_collector: Any | None = None
     loop_progress: GameLoopProgress = field(default_factory=GameLoopProgress)
 
 

@@ -567,7 +567,7 @@ async def _resolve_slash_effect(
             weapon_bonus = 0
             if weapon is not None and weapon.empty_hand_slash_bonus and not state.hand(target):
                 weapon_bonus = weapon.empty_hand_slash_bonus
-            damage = await rules._deal_production_damage(
+            resolution = await rules._deal_production_damage(
                 user,
                 target,
                 amount + weapon_bonus,
@@ -575,9 +575,8 @@ async def _resolve_slash_effect(
                 card=causal_source_card,
                 source_effect=effect.id,
             )
-            discarded_mount = await rules._resolve_qilin_bow_mount_discard(
-                user, target, weapon, damage
-            )
+            damage = resolution.outcome
+            discarded_mount = resolution.discarded_mount
             outcome = BasicUseOutcome(
                 BasicUseStatus.DAMAGED,
                 user,
@@ -635,7 +634,7 @@ async def _resolve_slash_effect(
                 evade_requirement=evade_requirement,
             )
     elif invalidated_by is None:
-        damage = await rules._deal_production_damage(
+        resolution = await rules._deal_production_damage(
             user,
             target,
             amount,
@@ -643,10 +642,11 @@ async def _resolve_slash_effect(
             card=causal_source_card,
             source_effect=effect.id,
         )
-        weapon_bonus = rules._guding_bonus
+        damage = resolution.outcome
+        weapon_bonus = resolution.guding_bonus
         if weapon_bonus:
             damage = replace(damage, requested=damage.requested + weapon_bonus)
-        prevention = rules._consume_hanbing_prevention() if damage.prevented else None
+        prevention = resolution.hanbing_prevention if damage.prevented else None
         if prevention is not None:
             discarded_cards, recovery = prevention
             outcome = BasicUseOutcome(
@@ -672,9 +672,7 @@ async def _resolve_slash_effect(
                 evade_requirement=evade_requirement,
             )
         else:
-            discarded_mount = await rules._resolve_qilin_bow_mount_discard(
-                user, target, weapon, damage
-            )
+            discarded_mount = resolution.discarded_mount
             outcome = BasicUseOutcome(
                 BasicUseStatus.DAMAGED,
                 user,

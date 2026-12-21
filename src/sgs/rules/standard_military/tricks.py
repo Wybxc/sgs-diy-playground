@@ -858,14 +858,16 @@ async def resolve_duel_slashes(
                     state, other
                 ):
                     return tuple(played), None
-                damage = await rules._deal_production_damage(
-                    other,
-                    responder,
-                    1,
-                    nature=DamageNature.NORMAL,
-                    card=card,
-                    source_effect=source_effect,
-                )
+                damage = (
+                    await rules._deal_production_damage(
+                        other,
+                        responder,
+                        1,
+                        nature=DamageNature.NORMAL,
+                        card=card,
+                        source_effect=source_effect,
+                    )
+                ).outcome
                 return tuple(played), damage
             rules._require_committed_materials_in_processing(response, label="Duel Slash")
             materials = response.logical.materials
@@ -1013,14 +1015,16 @@ async def resolve_area_response_trick(
                     )
                 )
                 continue
-            damage = await rules._deal_production_damage(
-                user,
-                target,
-                1,
-                nature=DamageNature.NORMAL,
-                card=card,
-                source_effect=effect.id,
-            )
+            damage = (
+                await rules._deal_production_damage(
+                    user,
+                    target,
+                    1,
+                    nature=DamageNature.NORMAL,
+                    card=card,
+                    source_effect=effect.id,
+                )
+            ).outcome
             results.append(
                 _AreaTargetResult(target, effect, canceled=False, damage=damage, bagua=bagua)
             )
@@ -1744,14 +1748,16 @@ class FireAttackUsePlan:
                                 if not _is_living_positive(state, target):
                                     status = TrickUseStatus.UNAVAILABLE
                                 else:
-                                    damage = await rules._deal_production_damage(
-                                        user,
-                                        target,
-                                        1,
-                                        nature=DamageNature.FIRE,
-                                        card=self.card,
-                                        source_effect=effect.id,
-                                    )
+                                    damage = (
+                                        await rules._deal_production_damage(
+                                            user,
+                                            target,
+                                            1,
+                                            nature=DamageNature.FIRE,
+                                            card=self.card,
+                                            source_effect=effect.id,
+                                        )
+                                    ).outcome
                                     status = TrickUseStatus.DAMAGED
                         outcome = FireAttackUseOutcome(
                             status,
