@@ -229,6 +229,7 @@ def trace_scalar_metrics(document: TraceDocument) -> dict[str, dict[str, int]]:
             "visible_options_total": int(agency["option_space"]["total_visible_options"]),
         },
         "complexity": {
+            "resolution_nodes": int(complexity["resolution_nodes"]),
             "events": int(complexity["events"]),
             "decisions": int(complexity["decisions"]),
             "resolutions": int(complexity["resolutions"]),
@@ -1179,10 +1180,14 @@ def _complexity_metrics(
         open_resolutions: list[ResolutionId] = []
         max_depth = 0
         nested_resolutions = 0
+        resolution_nodes = 0
+        resolution_node_kinds: Counter[str] = Counter()
         for record in document.records:
             if not isinstance(record, ResolutionRecord):
                 continue
             if record.action == "opened":
+                resolution_nodes += 1
+                resolution_node_kinds[record.frame_kind] += 1
                 if record.parent is not None:
                     nested_resolutions += 1
                 open_resolutions.append(record.resolution_id)
@@ -1202,6 +1207,8 @@ def _complexity_metrics(
             "resolutions": sum(
                 1 for item in document.records if isinstance(item, ResolutionRecord)
             ),
+            "resolution_nodes": resolution_nodes,
+            "resolution_node_kinds": dict(sorted(resolution_node_kinds.items())),
             "nested_resolutions": nested_resolutions,
             "max_resolution_depth": max_depth,
             "invocations": sum(
@@ -1223,6 +1230,7 @@ def _complexity_metrics(
             "chances",
             "state_records",
             "resolutions",
+            "resolution_nodes",
             "nested_resolutions",
             "max_resolution_depth",
             "invocations",
@@ -1251,6 +1259,7 @@ def _complexity_metrics(
             "chances",
             "state_records",
             "resolutions",
+            "resolution_nodes",
             "nested_resolutions",
             "max_resolution_depth",
             "invocations",
@@ -1276,6 +1285,41 @@ def _complexity_metrics(
         "per_run": per_run,
         "aggregate": analyzed,
         "aggregate_by_status": summary_by_status,
+        "metric_scope": {
+            "semantic_execution": {
+                "resolution_nodes": (
+                    "opened unconditional rule settlement frames; independent of whether a "
+                    "no-op trigger listener is installed"
+                ),
+                "resolution_node_kinds": (
+                    "opened semantic frames by frame_kind (card_use, card_effect, damage, "
+                    "dying, death, recovery, judgment, ...)"
+                ),
+            },
+            "dispatch_and_interaction": {
+                "events": (
+                    "recorded EventRecords including sparse timing windows that are dispatched "
+                    "only while a matching listener is installed; compare only with identical "
+                    "instrumentation or use as dispatch-volume diagnostics"
+                ),
+                "invocations": (
+                    "recorded skill activation lifecycle records; varies with installed skills "
+                    "and dispatched observation windows"
+                ),
+            },
+            "decision_load": {
+                "decisions": "actual requested choices; a no-effect observer should not add any",
+            },
+            "trace_volume": {
+                "records": "total saved trace records",
+                "state_records": "structured state patches",
+                "chances": "recorded random draws",
+                "resolutions": "opened plus closed resolution records",
+                "nested_resolutions": "opened resolution frames below another frame",
+                "max_resolution_depth": "maximum simultaneously open resolution frames",
+                "rule_effect_records": "persistent rule-effect apply/revoke records",
+            },
+        },
         "timing": {
             "wall_time_available": False,
             "reason": "semantic traces do not record implementation-dependent wall-clock time",
@@ -1915,6 +1959,9 @@ def analyze_traces(
             "failed runs are reported separately and never counted as wins or losses",
             "target share, alive rates and response rates are descriptive proxies, "
             "not design verdicts",
+            "recorded events and skill invocations include selectively dispatched sparse "
+            "windows and no-effect listeners; compare them only under the same installed "
+            "content/instrumentation, while opened resolution frames are unconditional",
             "wall-clock time is not present in semantic traces",
             "formal admission cannot be inferred from trace headers or status labels; "
             "non-development declarations remain unverified and are reported as unadmitted",
@@ -2154,6 +2201,9 @@ def render_trace_report_markdown(report: Mapping[str, Any]) -> str:
             "## 复杂度与异常定位",
             "",
             f"- 概括：{report['complexity']['aggregate']}",
+            "- 口径：`resolution_nodes` 为无条件记录的语义结算帧（按 `frame_kind` 细分），"
+            "不受仅观察/空监听技能影响；`events`、`invocations` 和 `records` 为已落迹的"
+            "调度/轨迹量，稀疏时机仅在存在监听器时派发，跨安装内容比较时须固定仪表口径。",
             f"- 墙钟时间：不可用（{report['complexity']['timing']['reason']}）",
             f"- 异常数量：{len(report['anomalies'])}",
         ]
