@@ -196,7 +196,10 @@ def _parser() -> argparse.ArgumentParser:
         "--general",
         dest="generals",
         action="append",
-        help="assign one general to each of the eight seats (repeat exactly eight times)",
+        help=(
+            "assign one general by stable id or unique display name to each of the eight "
+            "seats (repeat exactly eight times)"
+        ),
     )
     run.add_argument(
         "--extension",
@@ -418,6 +421,7 @@ def _run_command(args: argparse.Namespace) -> int:
                 "records": len(item.trace.records),
                 "decisions": len(item.trace.decisions),
                 "outcome": item.trace.outcome,
+                "general_ids": item.trace.scenario.get("general_ids"),
                 "trace_path": trace_path,
                 "policy_telemetry": telemetry,
             }

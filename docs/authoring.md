@@ -6,6 +6,8 @@
 
 武将以 `General` 类定义元数据与命名的 `Skill`。触发技、主动技、视为牌和规则修正由作者 SDK 表达；结算逻辑通过普通 Python 与 `async def`，借助角色绑定的 `BoundPlayer` 请求类型化领域效果。
 
+每个武将的稳定身份是 `GeneralDef.id`，显示名 `name` 只供展示。不同扩展（例如标准武将与用户原创同名武将）可以定义相同显示名，只要稳定 ID 不同；内部阵容、观察投影、策略推荐和实验记录均以稳定 ID 绑定。`ContentBundle.general_by_id(id)` 只按 ID 查找，`ContentBundle.general(ref)` 先按 ID 精确匹配，已有名称仅在只命中一名武将时兼容；同名多定义必须显式使用稳定 ID，名称查询会列出候选 ID 并失败。`DevelopmentConfig.generals` 与 CLI `--general` 均接受稳定 ID 或唯一显示名，生产轨迹会在 `scenario.generals` 记录显示名、在 `scenario.general_ids` 记录逐席稳定 ID，重放配置优先读取稳定 ID，旧轨迹缺少该字段时仍按唯一显示名兼容解析。
+
 作者不手写技能使用日志：机会、提交/拒绝、进入、完成/失败/终止由框架自动写入 `InvocationRecord`，领域效果、决策和随机记录带同一 `invocation_id`。视为牌只在实际提交时记录，持续修正只在 `RuleEffectRecord` 应用/撤销时记录；只读资格查询不产生发动。
 
 触发条款用 `activation=TriggerActivation.MANDATORY` 声明强制发动，可用 `limit=OncePerGame()` 声明每局限次；框架在 handler 执行前自动提交并计次，不询问是否发动，但 handler 内仍可进行合法选择。普通触发默认可选，作者以 `invoke` 询问接受或拒绝，拒绝不扣次。`SkillTag.LOCKED` 只分类规则内容，不把整个技能变成强制；觉醒技触发则须以 `TriggerActivation.MANDATORY` 和 `OncePerGame()` 编译。

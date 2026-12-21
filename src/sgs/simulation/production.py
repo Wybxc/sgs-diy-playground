@@ -24,7 +24,7 @@ from sgs.rules.domain import RuleViolation
 from sgs.rules.domain.interpreter import run_rule_program
 from sgs.rules.identity import Role, Victory
 from sgs.rules.outcome import GameDraw
-from sgs.rules.sdk import ContentBundle, ContentRegistry, RuleBook
+from sgs.rules.sdk import ContentBundle, ContentRegistry, GeneralDef, RuleBook
 from sgs.rules.standard_military import BASELINE, build_target_deck
 from sgs.rules.standard_military.identity import setup_identity_game
 from sgs.rules.standard_military.loop import GameLoopResult, run_game
@@ -80,9 +80,9 @@ class DevelopmentConfig:
             raise ValueError("policy must be 'uniform' or 'structured'")
         if self.generals is not None:
             if not isinstance(self.generals, tuple) or len(self.generals) != 8:
-                raise ValueError("generals must be null or a tuple of eight general names")
-            if any(not isinstance(name, str) or not name.strip() for name in self.generals):
-                raise ValueError("every assigned general name must be a non-empty string")
+                raise ValueError("generals must be null or a tuple of eight general references")
+            if any(not isinstance(ref, str) or not ref.strip() for ref in self.generals):
+                raise ValueError("every assigned general reference must be a non-empty string")
 
     def scenario(self) -> dict[str, Any]:
         return {
@@ -95,6 +95,7 @@ class DevelopmentConfig:
             "max_effects": self.max_effects,
             "policy": self.policy,
             "generals": None if self.generals is None else list(self.generals),
+            "general_ids": None,
             "roles": None
             if self.roles is None
             else {
@@ -132,15 +133,33 @@ class DevelopmentConfig:
             else:
                 raise ValueError("roles must be a mapping or null")
             raw_generals = scenario.get("generals")
+            raw_general_ids = scenario.get("general_ids")
             generals: tuple[str, ...] | None
-            if raw_generals is None:
-                generals = None
-            elif isinstance(raw_generals, list) and all(
-                isinstance(name, str) for name in raw_generals
-            ):
-                generals = tuple(raw_generals)
+            if "general_ids" in scenario:
+                if raw_generals is None and raw_general_ids is None:
+                    generals = None
+                elif (
+                    isinstance(raw_generals, list)
+                    and len(raw_generals) == 8
+                    and all(isinstance(name, str) and name.strip() for name in raw_generals)
+                    and isinstance(raw_general_ids, list)
+                    and len(raw_general_ids) == 8
+                    and all(isinstance(item, str) and item.strip() for item in raw_general_ids)
+                ):
+                    generals = tuple(raw_general_ids)
+                else:
+                    raise ValueError(
+                        "generals and general_ids must both be eight-string lists or null"
+                    )
             else:
-                raise ValueError("generals must be a list of strings or null")
+                if raw_generals is None:
+                    generals = None
+                elif isinstance(raw_generals, list) and all(
+                    isinstance(name, str) for name in raw_generals
+                ):
+                    generals = tuple(raw_generals)
+                else:
+                    raise ValueError("generals must be a list of strings or null")
             raw_policy = scenario.get("policy", "uniform")
             if raw_policy not in {"uniform", "structured"}:
                 raise ValueError("policy must be 'uniform' or 'structured'")
@@ -197,10 +216,31 @@ def _content_manifest(bundle: ContentBundle) -> dict[str, Any]:
     }
 
 
-def _recorded_scenario_matches(recorded: Mapping[str, Any], config: DevelopmentConfig) -> bool:
+def _resolve_generals(
+    config: DevelopmentConfig, bundle: ContentBundle
+) -> tuple[GeneralDef, ...] | None:
+    if config.generals is None:
+        return None
+    return tuple(bundle.general(reference) for reference in config.generals)
+
+
+def _scenario_for(
+    config: DevelopmentConfig,
+    generals: tuple[GeneralDef, ...] | None,
+) -> dict[str, Any]:
+    scenario = config.scenario()
+    if generals is not None:
+        scenario["generals"] = [general.name for general in generals]
+        scenario["general_ids"] = [general.id for general in generals]
+    return scenario
+
+
+def _recorded_scenario_matches(recorded: Mapping[str, Any], expected: Mapping[str, Any]) -> bool:
     comparable = {key: value for key, value in recorded.items() if key != "content"}
     comparable.setdefault("max_effects", DEFAULT_MAX_EFFECTS)
-    return comparable == config.scenario()
+    if "general_ids" not in comparable:
+        comparable["general_ids"] = expected.get("general_ids")
+    return comparable == expected
 
 
 def _runtime(
@@ -208,10 +248,11 @@ def _runtime(
     policies: Mapping[PlayerId, Policy],
     replay: TraceDocument | None,
     content: ContentBundle,
+    general_defs: tuple[GeneralDef, ...] | None,
 ):
     rules = RuleBook(content)
     cards = build_target_deck()
-    if config.generals is None:
+    if general_defs is None:
         players = tuple(
             PlayerState(PlayerId(seat), f"seat-{seat}", seat, health=4, max_health=4)
             for seat in range(1, 9)
@@ -219,8 +260,7 @@ def _runtime(
     else:
         assigned: list[PlayerState] = []
         next_instance = 1
-        for seat, name in enumerate(config.generals, start=1):
-            general = content.general(name)
+        for seat, general in enumerate(general_defs, start=1):
             skills = []
             for skill in general.initial_skills:
                 skills.append(SkillGrant(next_instance, skill))
@@ -336,13 +376,17 @@ def run_development_game(
     policies = {
         PlayerId(seat): factory(config.game_id, PlayerId(seat), config.seed) for seat in range(1, 9)
     }
+    general_defs = _resolve_generals(config, bundle)
+    scenario = _scenario_for(config, general_defs)
     if replay is not None and (
         replay.game_id != config.game_id
         or replay.seed != config.seed
-        or not _recorded_scenario_matches(replay.scenario, config)
+        or not _recorded_scenario_matches(replay.scenario, scenario)
     ):
         raise ReplayMismatch("development replay config does not match the recorded scenario")
-    runtime, _rules, recorder, oracle, playback = _runtime(config, policies, replay, bundle)
+    runtime, _rules, recorder, oracle, playback = _runtime(
+        config, policies, replay, bundle, general_defs
+    )
     initial_state = runtime.state.snapshot()
     if replay is not None:
         if replay.rules_version != runtime.rules_version:
@@ -445,7 +489,6 @@ def run_development_game(
         error_message = f"{type(error).__name__}: {error}"
         outcome = {"status": status, "error": error_message}
 
-    scenario = config.scenario()
     scenario["content"] = _content_manifest(bundle)
     trace = TraceDocument(
         game_id=config.game_id,

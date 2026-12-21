@@ -423,6 +423,7 @@ def run_development_experiment(
                     "error": run.error,
                     "rules_version": run.trace.rules_version,
                     "policies": dict(run.trace.policies),
+                    "general_ids": run.trace.scenario.get("general_ids"),
                     "trace_path": trace_path,
                     "outcome": run.trace.outcome,
                     "diagnostic": _diagnostic_with_flat_endpoint(diagnostic),

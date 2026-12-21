@@ -66,11 +66,36 @@ class ContentBundle:
         msg = f"skill {skill} is not provided by the selected extensions"
         raise ContentError(msg)
 
-    def general(self, name: str) -> GeneralDef:
+    def general_by_id(self, general_id: str) -> GeneralDef:
+        """Resolve one general strictly by its stable ``GeneralDef.id``."""
+
+        if not isinstance(general_id, str) or not general_id.strip():
+            raise ContentError("general id must be a non-empty string")
         for definition in self.generals:
-            if definition.name == name:
+            if definition.id == general_id:
                 return definition
-        msg = f"general {name!r} is not provided by the selected extensions"
+        msg = f"general id {general_id!r} is not provided by the selected extensions"
+        raise ContentError(msg)
+
+    def general(self, reference: str) -> GeneralDef:
+        """Resolve a stable id or a display name that identifies one general."""
+
+        if not isinstance(reference, str) or not reference.strip():
+            raise ContentError("general reference must be a non-empty string")
+        for definition in self.generals:
+            if definition.id == reference:
+                return definition
+        matches = [definition for definition in self.generals if definition.name == reference]
+        if len(matches) == 1:
+            return matches[0]
+        if len(matches) > 1:
+            ids = ", ".join(sorted(definition.id for definition in matches))
+            msg = (
+                f"general display name {reference!r} is ambiguous among multiple "
+                f"definitions; use a stable general id: {ids}"
+            )
+            raise ContentError(msg)
+        msg = f"general {reference!r} is not provided by the selected extensions"
         raise ContentError(msg)
 
     @property
@@ -107,10 +132,6 @@ class ContentRegistry:
         if len(skill_ids) != len(set(skill_ids)):
             msg = f"{package.name}: duplicate skill id inside package"
             raise ContentError(msg)
-        general_names = [general.name for general in package.generals]
-        if len(general_names) != len(set(general_names)):
-            msg = f"{package.name}: duplicate general name inside package"
-            raise ContentError(msg)
         general_ids = [general.id for general in package.generals]
         if len(general_ids) != len(set(general_ids)):
             msg = f"{package.name}: duplicate general id inside package"
@@ -144,7 +165,6 @@ class ContentRegistry:
         generals: list[GeneralDef] = []
         cards: list[str] = []
         skill_owner: dict[SkillId, str] = {}
-        general_names: set[str] = set()
         general_ids: set[str] = set()
         for name, (package, digest) in sorted(self._items.items()):
             for requirement in package.requires:
@@ -169,13 +189,9 @@ class ContentRegistry:
                 skill_owner[definition.id] = name
                 skills.append(definition)
             for general in package.generals:
-                if general.name in general_names or general.id in general_ids:
-                    msg = (
-                        f"general {general.name!r} ({general.id}) "
-                        "is provided by multiple extensions"
-                    )
+                if general.id in general_ids:
+                    msg = f"general id {general.id!r} is provided by multiple extensions"
                     raise ContentError(msg)
-                general_names.add(general.name)
                 general_ids.add(general.id)
                 generals.append(general)
             cards.extend(f"{name}:{card}" for card in package.cards)

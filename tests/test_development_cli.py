@@ -44,6 +44,8 @@ def test_config_rebuilds_from_trace_document_including_roles_generals_and_policy
         PlayerId(7): Role.REBEL,
         PlayerId(8): Role.RENEGADE,
     }
+    content = _content()
+    general_id = content.general("孙权").id
     config = DevelopmentConfig(
         seed=19,
         game_id="config-roundtrip",
@@ -51,13 +53,14 @@ def test_config_rebuilds_from_trace_document_including_roles_generals_and_policy
         max_actions=10,
         roles=roles,
         policy="structured",
-        generals=("孙权",) * 8,
+        generals=(general_id,) * 8,
     )
-    content = _content()
 
     result = run_development_game(config, content=content)
 
     assert DevelopmentConfig.from_document(result.trace) == config
+    assert result.trace.scenario["generals"] == ["孙权"] * 8
+    assert result.trace.scenario["general_ids"] == [general_id] * 8
     assert result.trace.scenario["content"] == {
         "version": content.version,
         "packages": [{"name": "test.development-cli", "version": "1", "digest": "b" * 64}],
@@ -68,6 +71,15 @@ def test_config_rebuilds_from_trace_document_including_roles_generals_and_policy
         scenario={**result.trace.scenario, "content": "empty-general-package"},
     )
     assert run_development_game(config, content=content, replay=legacy) == result
+    legacy_names = replace(
+        result.trace,
+        scenario={
+            key: value for key, value in result.trace.scenario.items() if key != "general_ids"
+        },
+    )
+    legacy_config = DevelopmentConfig.from_document(legacy_names)
+    assert legacy_config.generals == ("孙权",) * 8
+    assert run_development_game(legacy_config, content=content, replay=legacy_names) == result
 
 
 def test_cli_batch_writes_trace_and_summary_and_replays_consistently(
@@ -179,6 +191,7 @@ def test_cli_records_effect_budget_cut_and_replays_without_counting_as_failure(
     assert summary["counts"] == {"capped": 1}
     run = summary["runs"][0]
     assert run["status"] == "capped"
+    assert run["general_ids"] is None
     assert run["outcome"]["stop_reason"] == "max_effects"
     assert run["outcome"]["effect_budget"] == 10
     assert run["outcome"]["effects_interpreted"] == 10

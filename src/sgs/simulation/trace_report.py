@@ -305,6 +305,35 @@ def _player_names(document: TraceDocument) -> dict[int, str]:
     return names
 
 
+def _player_general_ids(document: TraceDocument) -> dict[int, str]:
+    """Prefer the public stable general id, falling back for legacy traces."""
+
+    names = _player_names(document)
+    general_ids = dict(names)
+    assigned_ids = document.scenario.get("general_ids")
+    if isinstance(assigned_ids, list):
+        for seat, general_id in enumerate(assigned_ids, start=1):
+            if isinstance(general_id, str) and general_id.strip():
+                general_ids[seat] = general_id
+    for state in (document.initial_state, document.final_state):
+        if not isinstance(state, dict):
+            continue
+        players = state.get("players")
+        if not isinstance(players, dict):
+            continue
+        for raw_id, raw in players.items():
+            if not isinstance(raw_id, str) or not isinstance(raw, dict):
+                continue
+            try:
+                player_id = int(raw_id)
+            except ValueError:
+                continue
+            general_id = raw.get("general_id")
+            if isinstance(general_id, str) and general_id.strip():
+                general_ids[player_id] = general_id
+    return general_ids
+
+
 def _player_roles(document: TraceDocument) -> dict[int, str]:
     """Resolve final role per seat from explicit scenario or state snapshots."""
 
@@ -1261,14 +1290,14 @@ def _win_rate_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
     status_counts = Counter(_status(document) for document in documents)
     for document in documents:
         status = _status(document)
-        names = _player_names(document)
+        general_ids = _player_general_ids(document)
         roles = _player_roles(document)
         if status not in _SUCCESS_STATUSES:
             continue
         winners = _winner_ids(document) if status in _TERMINAL_STATUSES else None
         for seat in sorted(roles):
             role = roles[seat]
-            general = names.get(seat, f"seat-{seat}")
+            general = general_ids.get(seat, f"seat-{seat}")
             if status in _TERMINAL_STATUSES:
                 if winners is None:
                     if _draw(document) is not None:
@@ -1447,7 +1476,7 @@ def _survival_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
     deaths: Counter[str] = Counter()
     for document in documents:
         status = _status(document)
-        names = _player_names(document)
+        general_ids = _player_general_ids(document)
         alive = _outcome(document).get("alive")
         alive_ids = (
             {int(item) for item in alive if isinstance(item, int) and not isinstance(item, bool)}
@@ -1457,11 +1486,11 @@ def _survival_metrics(documents: Sequence[TraceDocument]) -> dict[str, Any]:
         if status in _SUCCESS_STATUSES:
             _health, _max, death_delta, _roles = _state_totals(document)
             for seat, count in death_delta.items():
-                deaths[names.get(seat, str(seat))] += count
+                deaths[general_ids.get(seat, str(seat))] += count
         if alive_ids is None or status not in _SUCCESS_STATUSES:
             continue
-        for seat in set(names) | alive_ids:
-            general = names.get(seat, str(seat))
+        for seat in set(general_ids) | alive_ids:
+            general = general_ids.get(seat, str(seat))
             bucket = (
                 terminal_alive[general] if status in _TERMINAL_STATUSES else capped_alive[general]
             )
@@ -1646,6 +1675,7 @@ def _dataset_provenance(documents: Sequence[TraceDocument]) -> dict[str, Any]:
     budget_groups: dict[tuple[int | None, int | None, int | None], list[str]] = defaultdict(list)
     policy_counts: Counter[str] = Counter()
     general_groups: dict[str, list[str]] = defaultdict(list)
+    general_id_groups: dict[str, list[str]] = defaultdict(list)
     role_groups: dict[str, list[str]] = defaultdict(list)
     for document in documents:
         scenario = document.scenario
@@ -1660,6 +1690,9 @@ def _dataset_provenance(documents: Sequence[TraceDocument]) -> dict[str, Any]:
             policy_counts["unknown"] += 1
         general_groups[
             json.dumps(scenario.get("generals"), ensure_ascii=False, sort_keys=True)
+        ].append(document.game_id)
+        general_id_groups[
+            json.dumps(scenario.get("general_ids"), ensure_ascii=False, sort_keys=True)
         ].append(document.game_id)
         role_groups[json.dumps(scenario.get("roles"), ensure_ascii=False, sort_keys=True)].append(
             document.game_id
@@ -1702,6 +1735,7 @@ def _dataset_provenance(documents: Sequence[TraceDocument]) -> dict[str, Any]:
         "budgets": budgets,
         "declared_policies": dict(sorted(policy_counts.items())),
         "general_assignments": grouped_payload(general_groups, "generals"),
+        "general_id_assignments": grouped_payload(general_id_groups, "general_ids"),
         "role_assignments": grouped_payload(role_groups, "roles"),
     }
 

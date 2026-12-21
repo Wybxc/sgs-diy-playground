@@ -773,6 +773,7 @@ def run_policy_experiment(
                     "error": run.error,
                     "rules_version": run.trace.rules_version,
                     "policy_versions": dict(run.trace.policies),
+                    "general_ids": run.trace.scenario.get("general_ids"),
                     "policy_telemetry": telemetry_summary,
                     "legality": {
                         "accepted_decisions": accepted,

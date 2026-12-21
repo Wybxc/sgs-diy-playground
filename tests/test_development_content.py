@@ -82,7 +82,7 @@ def test_development_run_assigns_generals_uses_skills_and_replays_pinned_content
     assert run_development_game(config, content=content, replay=result.trace) == result
 
 
-def test_general_assignment_requires_matching_content_and_exact_eight_names() -> None:
+def test_general_assignment_requires_matching_content_and_exact_eight_references() -> None:
     missing = DevelopmentConfig(
         game_id="missing-general",
         max_phases=1,
@@ -91,7 +91,7 @@ def test_general_assignment_requires_matching_content_and_exact_eight_names() ->
     with pytest.raises(ContentError, match="not provided"):
         run_development_game(missing)
 
-    with pytest.raises(ValueError, match="eight general names"):
+    with pytest.raises(ValueError, match="eight general references"):
         DevelopmentConfig(generals=("孙权",) * 7)
     with pytest.raises(ValueError, match="non-empty string"):
         DevelopmentConfig(generals=("孙权",) * 7 + ("  ",))

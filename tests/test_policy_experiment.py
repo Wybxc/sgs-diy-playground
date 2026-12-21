@@ -510,13 +510,16 @@ def test_policy_experiment_supports_mixed_roster_and_per_general_recommendations
         f"+bundle:{bundle.fingerprint[:12]}" in version
         for version in run["policy_versions"].values()
     )
-    assert set(observed["trace_analysis"]["win_rates"]["by_general"]) == {"曹操", "董卓"}
+    assert set(observed["trace_analysis"]["win_rates"]["by_general"]) == {
+        general_ids_by_seat[PlayerId(1)],
+        general_ids_by_seat[PlayerId(5)],
+    }
     assert set(observed["trace_analysis"]["win_rates"]["by_seat"]) == {
         str(seat) for seat in range(1, 9)
     }
     markdown = render_policy_experiment_markdown(report)
-    assert "| recommended_mixed | general | 曹操 |" in markdown
-    assert "| recommended_mixed | general | 董卓 |" in markdown
+    assert f"| recommended_mixed | general | {general_ids_by_seat[PlayerId(1)]} |" in markdown
+    assert f"| recommended_mixed | general | {general_ids_by_seat[PlayerId(5)]} |" in markdown
     assert (
         observed["trace_analysis"]["win_rates"]["marginal_baseline"]["pooled_seat_terminal_samples"]
         == 8

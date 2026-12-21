@@ -26,7 +26,7 @@ uv run python -m sgs.simulation.development_cli --help
 
 `run` 支持重复提供 `--seed`、指定 `--max-phases`、`--max-actions` 和全局 `--max-effects`、`--trace-dir`、`--summary`。`max_effects` 统计整局同一 Driver 解释的 Effect 请求（含嵌套结算，不在子程序重置）；耗尽时记为 `capped`、停止原因 `max_effects`，不当作失败或胜负，且重新解释前已关闭全部帧。不重复使用同一批次中的 seed，避免冲突。内置基线为 `uniform` 和 `structured`，通过 `--policy` 选择。
 
-通过 `--extension <path>` 加载受信规则模块，使用 `--general` 指定八席武将。通过 `--strategy <path>` 加载策略包，`--strategy-policy` 控制应用方式：
+通过 `--extension <path>` 加载受信规则模块，使用 `--general` 指定八席武将的稳定 `GeneralDef.id` 或唯一显示名；同一扩展环境存在同名不同定义时必须使用稳定 ID，否则显式报歧义。运行清单与轨迹同时记录显示名和逐席 `general_ids`，重放、策略推荐和报告归因按稳定 ID。通过 `--strategy <path>` 加载策略包，`--strategy-policy` 控制应用方式：
 
 - `recommended`：使用匹配武将的作者推荐策略；未匹配座位使用 `--policy`。
 - `cognitive`：通用结构化认知策略。
