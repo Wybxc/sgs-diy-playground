@@ -8,16 +8,17 @@ from typing import Any, cast
 import pytest
 
 from sgs.contracts.choice import ChoiceView, Selection, pick
-from sgs.contracts.ids import PlayerId, SkillId
+from sgs.contracts.ids import CardId, PlayerId, SkillId
 from sgs.contracts.observation import DecisionRequest, Observation
 from sgs.contracts.trace import InvocationRecord
-from sgs.engine.state import ZoneKind, ZoneRef
+from sgs.engine.state import Card, ZoneKind, ZoneRef
 from sgs.rules.authoring import (
     DAMAGE_AFTER,
     BoundPlayer,
     Damage,
     General,
     OncePerTurn,
+    Skill,
     trigger,
 )
 from sgs.rules.domain import (
@@ -27,6 +28,8 @@ from sgs.rules.domain import (
     RuleViolation,
     SkillContext,
 )
+from sgs.rules.domain.cardplay import CardOperation
+from sgs.rules.domain.cardrequest import CardRequest
 from sgs.rules.sdk import (
     ONCE_PER_TURN_COUNTER,
     ContentRegistry,
@@ -292,3 +295,96 @@ def test_mandatory_trigger_commits_before_running_effects() -> None:
         if isinstance(record, InvocationRecord) and record.skill == skill
     ]
     assert stages == ["opportunity", "started", "committed", "completed"]
+
+
+def test_uncommitted_trigger_cannot_open_committed_response_assistance_scope() -> None:
+    outer = SkillId("test.invocation_commit_permissions.assist_outer")
+    assist = SkillId("test.invocation_commit_permissions.assist")
+    decisions: list[tuple[PlayerId, str]] = []
+
+    def choose(
+        _observation: Observation,
+        request: DecisionRequest,
+        view: ChoiceView,
+    ) -> Selection:
+        decisions.append((request.context.player, request.context.reason))
+        assert view.kind == "optional"
+        assert len(view.children) == 1 and len(view.children[0].options) == 1
+        return Selection(
+            "some",
+            items=(pick(view.children[0].options[0].handle),),
+        )
+
+    class AssistingProbe(General):
+        id = "test.invocation_commit_permissions.assisting_probe"
+        name = "assisting-probe"
+        faction = "test"
+        max_health = 4
+
+        assistance = Skill("协助探针", id=assist, description="测试响应协助")
+
+        @assistance.response_assist(
+            names=("闪",),
+            operations=(CardOperation.PLAY,),
+            reason="测试响应协助",
+        )
+        def allow(
+            self: BoundPlayer,
+            helper: BoundPlayer,
+            request: CardRequest,
+        ) -> bool:
+            del request
+            return helper.id == P1
+
+        @trigger(
+            outer,
+            "uncommitted assistance request",
+            DAMAGE_AFTER.where(lambda self, event: event.target == self.id),
+        )
+        async def watch(self: BoundPlayer, event: Damage) -> None:
+            del event
+            context = cast(SkillContext, self._context)
+            await context.request_card(
+                CardRequest(
+                    player=self.id,
+                    names=frozenset({"闪"}),
+                    operation=CardOperation.PLAY,
+                    prompt="是否提供响应牌？",
+                    options_prompt="选择响应牌",
+                    label_prefix="提供",
+                    reason="测试未提交请求协助",
+                )
+            )
+
+    runtime, _rules, recorder = build_runtime(
+        generals=("commit-bystander", "assisting-probe"),
+        cards=(
+            Card(CardId(1), "闪", "heart", 2),
+            Card(CardId(2), "杀", "spade", 7),
+        ),
+        hands={1: (1,), 2: (2,)},
+        policies={
+            P1: ScriptedPolicy(choose),
+            P2: ScriptedPolicy(choose),
+        },
+        bundle=_bundle(AssistingProbe, Bystander),
+    )
+
+    with pytest.raises(RuleViolation, match="before commit"):
+        drive(runtime, RuleContext.wrap(runtime).damage(P1, P2, 1))
+
+    assert runtime.state.players[P2].health == 3
+    assert runtime.state.hand(P1) == (CardId(1),)
+    assert runtime.state.cards_in(ZoneRef(ZoneKind.PROCESSING)) == ()
+    assert decisions == [(P2, "测试未提交请求协助")]
+    stages = [
+        record.status
+        for record in recorder.ordered()
+        if isinstance(record, InvocationRecord) and record.skill == outer
+    ]
+    assert stages == ["opportunity", "started", "failed"]
+    assert not [
+        record
+        for record in recorder.ordered()
+        if isinstance(record, InvocationRecord) and record.skill == assist
+    ]

@@ -164,6 +164,15 @@ class RuleInterpreter:
                     runtime.require_committed_invocation(type(effect).__name__)
                 except ValueError as error:
                     raise RuleViolation(str(error)) from error
+            elif isinstance(effect, RunCommittedInvocationEffect):
+                # Starting a nested committed handler is infrastructure work,
+                # not a way for an offered/declined outer invocation to gain
+                # formal-effect permission. Root card rules may still open
+                # assistance invocations when no outer skill scope is active.
+                try:
+                    runtime.require_committed_invocation("starting a nested committed invocation")
+                except ValueError as error:
+                    raise RuleViolation(str(error)) from error
             return self._interpret_trusted(effect)
 
     def _interpret_trusted(self, effect: Any) -> Immediate[Any] | Delegate[Any] | Stop[Any]:
