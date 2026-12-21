@@ -35,7 +35,13 @@ if TYPE_CHECKING:
     from .carduserequest import UseCardRequest
     from .damage import DamageNature, DamageOutcome, DamageResolver
     from .dying import DirectDeathOutcome, DyingOutcome
-    from .effects import ApplyRuleEffect, RevokeRuleEffect, SignalRuleEventEffect, UseCardEffect
+    from .effects import (
+        ApplyRuleEffect,
+        GrantTemporarySkillEffect,
+        RevokeRuleEffect,
+        SignalRuleEventEffect,
+        UseCardEffect,
+    )
     from .recovery import RecoveryOutcome
     from .resolution import ResolutionLedger
     from .responsequery import ResponsePurpose
@@ -154,6 +160,16 @@ class RuleContext:
             return False
         normalized = SkillId(skill)
         return any(grant.skill == normalized for grant in member.skills)
+
+    def has_skill_definition(self, skill: SkillId | str) -> bool:
+        """Whether the configured rule source defines ``skill`` by stable id."""
+
+        if not isinstance(skill, str) or not skill.strip():
+            msg = f"invalid skill id {skill!r}"
+            raise RuleViolation(msg)
+        from .rulequery import skill_definition_available
+
+        return skill_definition_available(self._engine.triggers, SkillId(skill))
 
     def is_play_phase(self, player: PlayerId) -> bool:
         state = self._engine.state
@@ -352,6 +368,52 @@ class RuleContext:
             modifier,
             correlation_use,
             correlation_effect,
+            conditions,
+            _origin=self._engine._effect_origin,
+        )
+
+    def grant_temporary_skill_effect(
+        self,
+        player: PlayerId,
+        skill: SkillId,
+        *,
+        source: str,
+        until: RuleEffectUntil | tuple[RuleEffectUntil, ...],
+    ) -> GrantTemporarySkillEffect:
+        """Return an interpreter request granting a skill with expiry effects."""
+
+        from sgs.contracts.ids import CapabilityGrantId
+
+        from .effects import GrantTemporarySkillEffect
+        from .errors import RuleViolation
+        from .ruleeffects import RuleEffectUntil
+
+        self._ensure_open()
+        if player not in self._engine.state.players:
+            msg = f"unknown temporary-skill player {player!r}"
+            raise RuleViolation(msg)
+        if not isinstance(skill, str) or not skill.strip():
+            msg = f"invalid skill id {skill!r}"
+            raise RuleViolation(msg)
+        try:
+            normalized_source = CapabilityGrantId(source)
+        except (TypeError, ValueError) as error:
+            raise RuleViolation(str(error)) from error
+        if isinstance(until, RuleEffectUntil):
+            conditions: tuple[RuleEffectUntil, ...] = (until,)
+        elif (
+            isinstance(until, tuple)
+            and until
+            and all(isinstance(item, RuleEffectUntil) for item in until)
+        ):
+            conditions = until
+        else:
+            msg = "temporary skill expiry needs one or more RuleEffectUntil conditions"
+            raise RuleViolation(msg)
+        return GrantTemporarySkillEffect(
+            player,
+            SkillId(skill),
+            str(normalized_source),
             conditions,
             _origin=self._engine._effect_origin,
         )

@@ -167,11 +167,13 @@ from .responsequery import (
 )
 from .reveal import reveal_hand_card
 from .ruleeffects import (
+    AfterDamageRecovery,
     CapabilityCategory,
     DamageContribution,
     DamageQuery,
     DamageRuleModifier,
     DisableCapabilities,
+    ExpireSkillGrant,
     NumericModifierContribution,
     NumericRuleModifier,
     ResponseRuleModifier,
@@ -281,6 +283,7 @@ __all__ = [
     "TURN_END",
     "UNLIMITED_ATTACK_RANGE",
     "ActionOption",
+    "AfterDamageRecovery",
     "AtLeast",
     "AtMost",
     "Between",
@@ -330,6 +333,7 @@ __all__ = [
     "DyingResolver",
     "EventPattern",
     "Exactly",
+    "ExpireSkillGrant",
     "GeneratedCardUseExecution",
     "GeneratedCardUseSettlement",
     "GiveHandCards",

@@ -24,7 +24,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import TYPE_CHECKING, ClassVar, Literal
+from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
 from sgs.contracts.ids import (
     CapabilityGrantId,
@@ -275,6 +275,61 @@ class NumericRuleModifier:
 
 
 @dataclass(frozen=True, slots=True)
+class ExpireSkillGrant:
+    """Expire one concrete temporary skill grant when this effect is revoked."""
+
+    instance: int
+    skill: SkillId
+    kind: ClassVar[str] = "expire_skill_grant"
+
+    def __post_init__(self) -> None:
+        if (
+            isinstance(self.instance, bool)
+            or not isinstance(self.instance, int)
+            or self.instance <= 0
+        ):
+            msg = f"expiring skill grant instance must be positive, got {self.instance!r}"
+            raise ValueError(msg)
+        if not isinstance(self.skill, str) or not self.skill.strip():
+            msg = "expiring skill grant needs a non-empty SkillId"
+            raise ValueError(msg)
+
+
+@dataclass(frozen=True, slots=True)
+class AfterDamageRecovery:
+    """Recover health after a matching actual damage event on the subject.
+
+    ``amount=None`` recovers up to the damage fact's final amount; an integer
+    recovers that fixed positive amount. A one-shot effect is revoked when the
+    matching damage settles, even if the subject is already at full health or
+    dead and no health can be restored. The caller's effect lifetime is
+    otherwise controlled by its ``RuleEffectUntil`` milestones.
+    """
+
+    amount: int | None = None
+    when: Callable[[Any], bool] | None = None
+    one_shot: bool = True
+    reason: str = ""
+    kind: ClassVar[str] = "after_damage_recovery"
+
+    def __post_init__(self) -> None:
+        if self.amount is not None and (
+            isinstance(self.amount, bool) or not isinstance(self.amount, int) or self.amount <= 0
+        ):
+            msg = "after-damage recovery amount must be a positive integer or None"
+            raise ValueError(msg)
+        if self.when is not None and not callable(self.when):
+            msg = "after-damage recovery condition must be callable or None"
+            raise ValueError(msg)
+        if not isinstance(self.one_shot, bool):
+            msg = "after-damage recovery one_shot must be a bool"
+            raise ValueError(msg)
+        if not isinstance(self.reason, str):
+            msg = "after-damage recovery reason must be a string"
+            raise ValueError(msg)
+
+
+@dataclass(frozen=True, slots=True)
 class NumericModifierContribution:
     """One source-attributed numeric contribution from an active rule effect."""
 
@@ -297,6 +352,8 @@ type RuleModifier = (
     | ResponseRuleModifier
     | TargetRuleModifier
     | DamageRuleModifier
+    | AfterDamageRecovery
+    | ExpireSkillGrant
     | NumericRuleModifier
 )
 
@@ -415,6 +472,8 @@ class RuleEffectLedger:
                 ResponseRuleModifier,
                 TargetRuleModifier,
                 DamageRuleModifier,
+                AfterDamageRecovery,
+                ExpireSkillGrant,
                 NumericRuleModifier,
             ),
         ):
@@ -650,6 +709,24 @@ class RuleEffectLedger:
         contributions.sort(key=lambda contribution: contribution.order_key)
         return tuple(contributions)
 
+    def after_damage_recoveries(self, *, subject: PlayerId, damage: Any) -> tuple[RuleEffect, ...]:
+        """Return matching one-shot/general recovery effects in effect-id order."""
+
+        matches = [
+            effect
+            for effect in self._active.values()
+            if effect.subject == subject
+            and isinstance(effect.modifier, AfterDamageRecovery)
+            and effect.correlation_use is None
+            and (
+                effect.correlation_effect is None
+                or effect.correlation_effect == damage.source_effect
+            )
+            and (effect.modifier.when is None or bool(effect.modifier.when(damage)))
+        ]
+        matches.sort(key=lambda effect: int(effect.id))
+        return tuple(matches)
+
 
 def rule_effect_ledger(runtime: GameRuntime) -> RuleEffectLedger:
     """Return the persistent rule-effect ledger owned by the game session."""
@@ -660,11 +737,13 @@ def rule_effect_ledger(runtime: GameRuntime) -> RuleEffectLedger:
 
 
 __all__ = [
+    "AfterDamageRecovery",
     "CapabilityCategory",
     "DamageContribution",
     "DamageQuery",
     "DamageRuleModifier",
     "DisableCapabilities",
+    "ExpireSkillGrant",
     "NumericModifierContribution",
     "NumericRuleModifier",
     "ResponseRuleModifier",

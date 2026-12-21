@@ -76,6 +76,8 @@ uv run python -m sgs.simulation.development_cli compare \
 
 ## 可运行示例
 
+原创曹操〖献刀〗引用标准〖奸雄〗定义；从 CLI 加载该规则时同时传入 `--extension generals --extension experiments/original_designs/cao_cao.py`，并用稳定 ID `diy.user_design.cao_cao` 选择角色（标准与原创曹操同场时显示名“曹操”会按设计报歧义）。未加载提供 `standard.jianxiong` 的规则包时〖献刀〗不会被提供，不会伪造技能。
+
 ```sh
 uv run python experiments/run_cao_cao_experiment.py
 uv run python experiments/run_strategy_comparison.py

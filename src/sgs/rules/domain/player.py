@@ -329,6 +329,12 @@ class BoundPlayer:
             raise RuleViolation(msg)
         return self._context.has_skill(self.id, SkillId(skill))
 
+    def skill_available(self, skill: SkillId | str) -> bool:
+        """Whether the selected content bundle defines ``skill`` by stable id."""
+
+        self._context._ensure_open()
+        return bool(self._context.has_skill_definition(skill))
+
     @property
     def gender(self) -> str | None:
         """Read-only ``male``/``female`` metadata for this role, if known."""
@@ -825,8 +831,19 @@ class BoundPlayer:
 
         return self._action_context().revoke_rule_effect(effect)
 
-    async def grant_skill(self, skill: SkillId | str) -> int:
-        """Grant one content-defined skill to this actor and return its instance."""
+    async def grant_skill(
+        self,
+        skill: SkillId | str,
+        *,
+        until: RuleEffectUntil | tuple[RuleEffectUntil, ...] | None = None,
+    ) -> int:
+        """Grant one content-defined skill and return its instance.
+
+        Supplying ``until`` makes the grant temporary: its own grant instance
+        and source attribution are real, and a companion persistent rule
+        effect revokes only that instance when a matching semantic milestone
+        is signaled.
+        """
 
         context = self._action_context()
         if not self.alive:
@@ -839,7 +856,17 @@ class BoundPlayer:
         lookup = getattr(context._engine.triggers, "definition", None)
         if callable(lookup):
             lookup(normalized)
-        return await context._engine.grant_skill_effect(self.id, normalized)
+        if until is None:
+            return await context._engine.grant_skill_effect(self.id, normalized)
+        source = (
+            f"skill:{context.skill}#instance:{context.instance}@invocation:{context.invocation}"
+        )
+        return await context.grant_temporary_skill_effect(
+            self.id,
+            normalized,
+            source=source,
+            until=until,
+        )
 
     async def revoke_skill(
         self, instance: int | SkillId | str, *, message: str = "失去技能"

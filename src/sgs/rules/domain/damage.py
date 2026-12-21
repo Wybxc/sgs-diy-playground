@@ -26,7 +26,7 @@ from sgs.engine.state import ZoneKind
 from .context_profiles import settlement_is_closed
 from .errors import RuleViolation
 from .judgment import Judgment, JudgmentProposal, judgment_window
-from .ruleeffects import RuleEffectEvent
+from .ruleeffects import AfterDamageRecovery, RuleEffectEvent
 
 if TYPE_CHECKING:
     from .context import RuleContext
@@ -694,6 +694,18 @@ async def deal_damage(
             summary=f"{ctx.player_name(target)} 受到 {actual} 点伤害",
             payload=after_payload(),
         )
+        damage_fact = Damage(
+            source=source,
+            target=target,
+            amount=actual,
+            nature=current.nature,
+            card=card,
+            source_skill=source_skill,
+            source_effect=source_effect,
+            health_after=engine.player(target).health,
+            target_alive=engine.player(target).alive,
+        )
+        await _apply_after_damage_recoveries(ctx, damage_fact)
         if _has_observable_stage(engine, DamageTiming.SETTLED.value):
             settled_payload = after_payload()
             settled_payload["stage"] = DamageTiming.SETTLED.value
@@ -736,3 +748,42 @@ def typed_window(event: GameEvent) -> WindowContext:
     if event.timing in _AFTER_TIMINGS:
         return Damage.from_event(event)
     return judgment_window(event)
+
+
+def _skill_from_rule_effect_source(source: str) -> SkillId | None:
+    """Recover the originating skill id from canonical ``skill:`` sources."""
+
+    if not source.startswith("skill:"):
+        return None
+    marker = source.find("#")
+    raw = source[len("skill:") :] if marker < 0 else source[len("skill:") : marker]
+    if not raw.strip():
+        return None
+    return SkillId(raw)
+
+
+async def _apply_after_damage_recoveries(ctx: RuleContext, damage: Damage) -> None:
+    """Consume and apply matching after-damage recovery rule effects."""
+
+    engine = ctx._engine
+    for effect in ctx.rule_effects.after_damage_recoveries(
+        subject=damage.target,
+        damage=damage,
+    ):
+        modifier = effect.modifier
+        if not isinstance(modifier, AfterDamageRecovery):
+            continue
+        if modifier.one_shot:
+            await ctx.revoke_rule_effect(effect)
+        player = engine.player(damage.target)
+        if not player.alive or player.health >= player.max_health:
+            continue
+        amount = damage.amount if modifier.amount is None else modifier.amount
+        if amount <= 0:
+            continue
+        await ctx.recover_health(
+            damage.target,
+            amount,
+            reason=modifier.reason or "受到伤害后回复体力",
+            source_skill=_skill_from_rule_effect_source(str(effect.source)),
+        )

@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from sgs.contracts.ids import CardEffectId, CardUseId, InvocationId, PlayerId
+from sgs.contracts.ids import CardEffectId, CardUseId, InvocationId, PlayerId, SkillId
 from sgs.effects import Effect
 
 from .carduserequest import CardUseExecution, GeneratedCardUseExecution, UseCardRequest
@@ -25,6 +25,17 @@ class ApplyRuleEffect(Effect[RuleEffect]):
     modifier: RuleModifier
     correlation_use: CardUseId | None
     correlation_effect: CardEffectId | None
+    until: tuple[RuleEffectUntil, ...]
+    _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class GrantTemporarySkillEffect(Effect[int]):
+    """Grant one real skill instance and register its three-phase expiration."""
+
+    player: PlayerId
+    skill: SkillId
+    source: str
     until: tuple[RuleEffectUntil, ...]
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
@@ -54,4 +65,10 @@ class UseCardEffect(Effect[CardUseExecution[Any] | GeneratedCardUseExecution[Any
     _origin: object = field(default_factory=_new_origin, repr=False, compare=False)
 
 
-__all__ = ["ApplyRuleEffect", "RevokeRuleEffect", "SignalRuleEventEffect", "UseCardEffect"]
+__all__ = [
+    "ApplyRuleEffect",
+    "GrantTemporarySkillEffect",
+    "RevokeRuleEffect",
+    "SignalRuleEventEffect",
+    "UseCardEffect",
+]

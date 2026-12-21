@@ -15,9 +15,9 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import Protocol
+from typing import Any, Protocol
 
-from sgs.contracts.ids import PlayerId
+from sgs.contracts.ids import PlayerId, SkillId
 from sgs.engine.state import GameState
 
 from .errors import RuleViolation
@@ -49,6 +49,22 @@ UNLIMITED_ATTACK_RANGE = 1_000_000_000
 BASE_USE_LIMITS: Mapping[str, int] = MappingProxyType({"杀": 1, "酒": 1})
 TRICK_DISTANCE_LIMIT_KEY = "trick_distance_limit"
 PER_NAME_USE_LIMIT_KEY = "per_name_use_limit"
+
+
+def skill_definition_available(triggers: Any, skill: SkillId) -> bool:
+    """Whether the selected rule source can resolve ``skill`` by stable id."""
+
+    skills = getattr(triggers, "skills", None)
+    if isinstance(skills, dict):
+        return skill in skills
+    lookup = getattr(triggers, "definition", None)
+    if not callable(lookup):
+        return False
+    try:
+        lookup(skill)
+    except Exception:
+        return False
+    return True
 
 
 class RuleQueryProvider(Protocol):

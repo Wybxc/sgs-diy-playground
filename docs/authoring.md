@@ -36,6 +36,8 @@
 
 `ModifierSpec` 既可由静态 `@modifier` 在编译时冻结，也可在已提交技能中通过 `await self.apply_rule_effect(modifier, until=RuleEffectUntil(...))` 应用为有独立身份和撤销时机的临时规则效果。官方数值键不是通用 `set/add` 流：`distance` 支持 `ADD` 与 `SET`（“视为 X”覆盖加法），`attack_range` 支持 `ADD` 与 `UNLIMITED`，`hand_limit` 区分 `SET_BASE`（“为 X”）、`ADD` 与 `SET`（“视为 X”），`draw_count` 的 `SET 0` 覆盖加法；`strike_limit` 支持 `ADD`/`SET`/`UNLIMITED`，所有键均以 `PROHIBIT` 表示独立禁止。`PER_NAME_USE_LIMIT_KEY` 是单独的 owner-scoped 牌名限次键（`SET 1` 表示拥有者于自己具体出牌阶段每种逻辑牌名各最多正式 `USE` 一次）：`RuleQuery.per_name_use_limit` 返回组合后的额度，`RuleContext.card_use_limit_reached` 将其与实际 `CardUse` 历史比较，额度不因技能撤销/重新授予而重置，`PLAY` 不计入；`UseWaiver.USE_LIMIT` 的受信请求显式豁免仍会跳过该检查。静态规则作用于授予拥有者，临时效果作用于 `subject`；`RuleQuery` 在所有对应键上合并二者并保持只读，作者不应在技能内直接读写修正后的裸数值。
 
+需要让技能授予具有独立到期时机时，使用 `await target.grant_skill(skill_id, until=RuleEffectUntil(TURN_END.timing, subject=self.id))`：它创建一个真实 `SkillGrant` 实例（参与触发、视为牌、主动技与规则修正，并保留实例身份与来源标记清理），同时登记伴随的到期规则效果；匹配的语义里程碑只撤销该实例，不影响同名永久授予。`until.subject` 是里程碑事件主体（例如当前回合行动者）；不要把它与效果实际作用的 `target` 混为一谈。`AfterDamageRecovery(amount=None, one_shot=True, when=..., reason=...)` 是通用规则效果修饰器，可作为 `apply_rule_effect(..., until=...)` 的 `target` 效果独立于技能授予存在；在常规 `damage.after` 触发之后、`damage.settled` 之前，对匹配的实际伤害以等量（或固定值）回复，`one_shot=True` 时消费并撤销该效果；零伤害/防止伤害不触发也不消费，实际伤害发生时目标已死亡或满体力则消费而不回复。依据来源技能可从效果来源自动提取并记入 `healed` 事件。需要通过标准或其他扩展技能稳定 ID 检查依赖定义是否已装入当前内容集时，使用只读 `self.skill_available(skill_id)`；未提供定义时应隐藏依赖该定义的能力而不是伪造技能。
+
 `@skill.recovery_rule(bonus=..., reason=...)` 接收只读 `RecoveryQuery`，按公开的使用者、受益者、牌名、势力和目的判断是否对一次回复量作加法修正；组合后的实际回复仍由统一恢复操作限制在当前体力上限内。
 
 牌正式提交后、进入目标效果结算前，每个仍存活目标经过 `CARD_TARGET` 窗口；公开载荷含牌名、黑色标记、来源与具体 `CardUseId`。作者可用 `@skill.trigger(CARD_TARGET.where(...), limit=...)` 响应“成为目标后”，并在实时复验后通过 `self.select(select_cards(...))` 与 `self.discard_cards(...)` 选择并弃置自己手牌或装备区牌，再请求统一伤害等效果。多来源嵌套若使目标离开存活状态，后续机会与目标效果不再对其生效。
@@ -58,7 +60,7 @@
 
 `ExtensionPackage.from_generals` 可导出规则内容。阅读以下真实示例：
 
-- [曹操](../experiments/original_designs/cao_cao.py)：获得装备、装备转化、用牌实例绑定效果。
+- [曹操](../experiments/original_designs/cao_cao.py)：获得装备、装备转化、用牌实例绑定效果、临时技能授予与独立一次性伤害后回复（需同时加载提供标准〖奸雄〗的参考包）。
 - [董卓](../experiments/original_designs/dong_zhuo.py)：觉醒、技能授予与撤销、体力上限与响应规则。
 - [郭嘉](../experiments/original_designs/guo_jia.py)：永久技能授予与额外回合。
 

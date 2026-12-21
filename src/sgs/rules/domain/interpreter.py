@@ -85,9 +85,15 @@ from .carduserequest import (
 )
 from .context import RuleContext
 from .context_profiles import current_profiles
-from .effects import ApplyRuleEffect, RevokeRuleEffect, SignalRuleEventEffect, UseCardEffect
+from .effects import (
+    ApplyRuleEffect,
+    GrantTemporarySkillEffect,
+    RevokeRuleEffect,
+    SignalRuleEventEffect,
+    UseCardEffect,
+)
 from .errors import RuleViolation
-from .ruleeffects import rule_effect_ledger
+from .ruleeffects import ExpireSkillGrant, rule_effect_ledger
 from .vitality import HEALTH_CHANGED_EVENT
 
 _TRUSTED_ACTION_TYPES = frozenset(
@@ -220,6 +226,27 @@ class RuleInterpreter:
             return Immediate(None)
         if isinstance(effect, GrantSkillEffect):
             return Immediate(runtime.grant_skill(effect.player, effect.skill))
+        if isinstance(effect, GrantTemporarySkillEffect):
+            member = runtime.state.players.get(effect.player)
+            if member is None or not member.alive:
+                msg = f"living player {effect.player!r} is required for a temporary skill grant"
+                raise RuleViolation(msg)
+            instance = runtime.grant_skill(effect.player, effect.skill)
+            try:
+                rule_effect_ledger(runtime).apply(
+                    source=effect.source,
+                    subject=effect.player,
+                    modifier=ExpireSkillGrant(instance=instance, skill=effect.skill),
+                    until=effect.until,
+                )
+            except Exception:
+                runtime.revoke_skill(
+                    effect.player,
+                    instance,
+                    reason="rollback temporary skill expiry setup",
+                )
+                raise
+            return Immediate(instance)
         if isinstance(effect, RevokeSkillEffect):
             runtime.revoke_skill(effect.player, effect.instance, reason=effect.reason)
             return Immediate(None)

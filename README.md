@@ -57,9 +57,9 @@ uv run python -m sgs.simulation.development_cli replay \
 
 | 武将 | 机制示例 | 程序 |
 | --- | --- | --- |
-| 曹操 | 装备获取、视为用牌、规则豁免 | [规则](experiments/original_designs/cao_cao.py) · [策略](experiments/original_designs/cao_cao_strategy.py) |
+| 曹操 | 装备获取、视为用牌、临时技能授予、一次性受伤回复 | [规则](experiments/original_designs/cao_cao.py) · [策略](experiments/original_designs/cao_cao_strategy.py) |
 | 董卓 | 觉醒、技能替换、响应限制 | [规则](experiments/original_designs/dong_zhuo.py) · [策略](experiments/original_designs/dong_zhuo_strategy.py) |
-| 郭嘉 | 技能授予、体力上限、额外回合 | [规则](experiments/original_designs/guo_jia.py) · [策略](experiments/original_designs/guo_jia_strategy.py) |
+| 郭嘉 | 牌名限次、双牌转化、技能授予、额外回合 | [规则](experiments/original_designs/guo_jia.py) · [策略](experiments/original_designs/guo_jia_strategy.py) |
 
 编写扩展请阅读 [规则与策略作者指南](docs/authoring.md)。扩展以受信 Python 代码在进程内运行，不是不可信代码的安全沙箱。
 

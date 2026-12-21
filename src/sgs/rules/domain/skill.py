@@ -563,6 +563,19 @@ class ReadOnlySkillContext:
         normalized = SkillId(skill)
         return any(grant.skill == normalized for grant in member.skills)
 
+    def has_skill_definition(self, skill: SkillId | str) -> bool:
+        """Whether the current rule source defines ``skill`` by stable id."""
+
+        self._ensure_open()
+        if not isinstance(skill, str) or not skill.strip():
+            msg = f"invalid skill id {skill!r}"
+            raise RuleViolation(msg)
+        if self._runtime is None:
+            return False
+        from .rulequery import skill_definition_available
+
+        return skill_definition_available(self._runtime.triggers, SkillId(skill))
+
     def is_play_phase(self, player: PlayerId) -> bool:
         self._ensure_open()
         state = self._state
