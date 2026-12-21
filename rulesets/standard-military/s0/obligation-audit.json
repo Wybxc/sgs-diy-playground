@@ -2072,6 +2072,45 @@
         "With a black 杀 judgment card, a same-name red 杀 in Sima Yi's hand can be replaced to turn 八卦阵 into a successful virtual Evade; a different-name hand card or a same-name equipment card is not eligible under the selected standard/標 鬼才 wording."
       ]
     },
+    "interp.daqiao-guose-conversion": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126 吳勢力武將【大喬】——矜持之花 體力上限 3（標）國色",
+          "claim": "In the selected standard/標 Da Qiao entry, 国色 lets the owner change the physical-card selection standard for a declared use of Indulgence to one of the owner's own diamond cards."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 使用牌的實體轉換與陳述使用；sn=122【樂不思蜀】；sn=115 出牌階段與延時錦囊",
+          "claim": "A converted delayed trick is declared with its logical name while consuming the substituted physical diamond material; once placed in a judge zone it must retain the delayed-trick identity 乐不思蜀 for duplicate checks, table validation and later judge-phase settlement rather than reverting to the physical material's printed name."
+        }
+      ],
+      "exceptions": [
+        "Only standard/標 国色 is interpreted; standard/標 流离 and the complete 大乔 general definition remain a separate blocked obligation.",
+        "The material must be a diamond card in the owner's hand or equipment zone and must not simply be a physical 乐不思蜀 already converted into itself; heart/spade/club cards are not offered. The skill does not change Indulgence's targets, distance, judgment suit or duration.",
+        "The converted trick's logical identity is durably recorded with its placement and follows the card through judge-zone placement and judgment; duplicate 乐不思蜀 targeting checks use that logical identity, and revocation stops new conversions without rewriting an already placed card."
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126 標準/標大喬國色；sn=117 實體牌轉換／使用流程；sn=122 樂不思蜀；sn=115 出牌階段",
+          "result": "corroborates",
+          "detail": "Reading 国色's declared-use conversion with the shared logical-card use flow and the delayed-trick text confirms that a diamond card becomes the physical material of a logical 乐不思蜀 use and that the placed delayed trick is still 乐不思蜀 for later judge-phase processing."
+        }
+      ],
+      "conformance_checks": [
+        "Real production paths cover diamond hand and diamond equipment conversion through offer generation and use_card placement, durable logical identity in the judge zone and later resolve_judge_phase judgment, duplicate-target suppression, heart/spade/club non-offer, revoked grant and a forged non-diamond conversion rejected before any state or trace mutation. The independent oracle checks every observation field and rejects counterfactual mutations."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A diamond hand card or diamond weapon can be declared as 乐不思蜀, placed in a target's judge zone and later resolved whose DelayedTrickResolution.name is 乐不思蜀 while the physical diamond card goes to discard; a heart card is never offered for conversion.",
+        "After a converted 乐不思蜀 is in a target's judge zone, a second converted 乐不思蜀 to that same target is not offered and a forged non-diamond conversion is rejected without moving the card or changing trace records.",
+        "The table remains structurally valid with a converted diamond card in the judge zone, and judging it uses 乐不思蜀's heart-avoiding skip behavior rather than treating the physical card face as a basic card."
+      ]
+    },
     "interp.zhuge-liang-kongcheng": {
       "status": "confirmed",
       "basis": [
@@ -6159,6 +6198,46 @@
         "tests/test_s0_reference_kongcheng_evidence.py::test_zhuge_liang_partial_reference_class_compiles_kongcheng_without_claiming_guanxing"
       ],
       "oracle": "A test-local KongChengObservation oracle derives expected eligible card names, direct rejection outcomes, pure RuleQuery results and contribution source/reason from the selected sn=125/sn=117/sn=121 conditions and scenario inputs. Real production action generation, direct use_card submissions and RuleQuery.can_target cover empty-hand blocked, equipment-only blocked, nonempty-hand allowed, revoked-grant allowed and other-owner allowed; counterfactual mutations reject every oracle field."
+    },
+    "skill:std-general-20:国色": {
+      "interpretation_refs": ["interp.daqiao-guose-conversion"],
+      "baseline": {
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【大喬】——矜持之花（標）國色；sn=117 實體轉換與使用；sn=122【樂不思蜀】",
+        "conditions": [
+          "When standard/標 大乔 holds the concrete 国色 grant and has a diamond card in hand or equipment, proactive play-phase proposals include a converted logical 乐不思蜀 use using that diamond card as its material; heart, spade and club cards produce no conversion, and a physical 乐不思蜀 is not duplicated by converting itself.",
+          "Committing a converted use follows the shared use_card path: the diamond material is moved through processing, the CardUse logical name is 乐不思蜀 with 国色 as its source skill/instance, and the card is placed in the chosen legal other living target's judge zone. The judge-zone card retains logical identity 乐不思蜀 for table validation, duplicate-target suppression and later judge-phase settlement.",
+          "Judging a converted 乐不思蜀 uses the ordinary Indulgence suit rule and later settles the physical diamond card to discard; revoking 国色 suppresses future converted offers, and a forged non-diamond conversion request fails before state or trace mutation."
+        ],
+        "exceptions": [
+          "Only standard/標 国色 is implemented. The standard/標 流离 target-transfer clause and the complete 大乔 general definition remain blocked.",
+          "Equipment materials are limited to the owner's supported equipment zone; cards in judge/discard/processing or another player's zones are not eligible materials, and the conversation does not alter Indulgence's target count/distance restrictions."
+        ],
+        "notes": [
+          "Delayed-trick placement stores the logical delayed-trick name alongside the placement use, so converted delayed tricks do not revert to the physical material's name during table validation, duplicate checks or judge-phase resolution. This is a shared delayed-trick contract rather than a 大乔-specific judgment branch."
+        ]
+      },
+      "spec_complete": true,
+      "production": {
+        "status": "complete",
+        "paths": [
+          "generals.da_qiao:DaQiao.guose",
+          "generals.da_qiao:GUOSE",
+          "sgs.rules.standard_military.delayed:DelayedTrickCardRule.propose",
+          "sgs.rules.standard_military.delayed:DelayedTrickCardRule.plan",
+          "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
+          "sgs.rules.standard_military.session_state:delayed_trick_logical_name",
+          "sgs.rules.standard_military.play:TableValidator.validate",
+          "sgs.rules.domain.cardplay:virtual_card_offers"
+        ],
+        "remaining": []
+      },
+      "full_duty_tests": [
+        "tests/test_s0_reference_daqiao_guose_evidence.py::test_guose_production_scenarios_match_source_oracle",
+        "tests/test_s0_reference_daqiao_guose_evidence.py::test_guose_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_daqiao_guose_evidence.py::test_daqiao_partial_reference_class_compiles_guose_without_claiming_liuli"
+      ],
+      "oracle": "A test-local GuoseObservation oracle derives expected converted target/material offers, committed DelayedTrickUseOutcome status, logical CardUse name/source skill, judge-zone owner, table validity, duplicate-offer suppression, later judgment name/skip/discard and forged-conversion zero-mutation rejection from the source text and scenario inputs. Real action generation, use_card, delayed placement, judge phase and table validation cover diamond hand/equipment conversions, non-diamond negatives, revoked grants and duplicate target negatives; every oracle field is mutated and rejected."
     },
     "general:std-general-18": {
       "interpretation_refs": ["interp.reference-metadata"],

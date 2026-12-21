@@ -60,11 +60,14 @@ from sgs.rules.domain import (
     DamageOutcome,
     LogicalCard,
     RuleViolation,
+    ViewAsContext,
     describe,
+    virtual_card_offers,
 )
 from sgs.rules.domain.judgment import perform_judgment_result
 
 from .play import ClosedPlayRules
+from .session_state import delayed_trick_logical_name
 from .tricks import NullificationUse, resolve_nullification
 from .usage import UseCardRequest
 
@@ -182,16 +185,17 @@ class DelayedTrickResolution:
         return self.judgment is None
 
 
-def _judge_has(state: GameState, player: PlayerId, name: str) -> bool:
+def _judge_has(rules: ClosedPlayRules, player: PlayerId, name: str) -> bool:
     return any(
-        state.cards.get(card) is not None and state.cards[card].name == name
-        for card in state.cards_in(ZoneRef(ZoneKind.JUDGE, player))
+        delayed_trick_logical_name(rules.runtime, card) == name
+        for card in rules._state.cards_in(ZoneRef(ZoneKind.JUDGE, player))
     )
 
 
-def _next_legal_lightning_target(state: GameState, origin: PlayerId) -> PlayerId | None:
+def _next_legal_lightning_target(rules: ClosedPlayRules, origin: PlayerId) -> PlayerId | None:
     """Return the next living positive player without 闪电 in seat order."""
 
+    state = rules._state
     living = tuple(
         member.id
         for member in sorted(state.players.values(), key=lambda item: item.seat)
@@ -205,7 +209,7 @@ def _next_legal_lightning_target(state: GameState, origin: PlayerId) -> PlayerId
     for target in ordered:
         if target == origin:
             continue
-        if not _judge_has(state, target, LIGHTNING):
+        if not _judge_has(rules, target, LIGHTNING):
             return target
     return None
 
@@ -228,12 +232,20 @@ def _delayed_trick_uses(runtime: Any) -> dict[CardId, CardUseId]:
     return standard_military_state(runtime).delayed_trick_uses
 
 
-def _remember_delayed_use(runtime: Any, card: CardId, use_id: CardUseId) -> None:
+def _remember_delayed_use(runtime: Any, card: CardId, use_id: CardUseId, logical_name: str) -> None:
     _delayed_trick_uses(runtime)[card] = use_id
+    from .session_state import standard_military_state
+
+    standard_military_state(runtime).delayed_trick_names[card] = logical_name
 
 
 def _forget_delayed_use(runtime: Any, card: CardId) -> None:
     _delayed_trick_uses(runtime).pop(card, None)
+    from .session_state import optional_standard_military_state
+
+    mode = optional_standard_military_state(runtime)
+    if mode is not None:
+        mode.delayed_trick_names.pop(card, None)
 
 
 def _delayed_effect_use(rules: ClosedPlayRules, card: CardId, player: PlayerId) -> CardUse:
@@ -261,7 +273,7 @@ def _delayed_effect_use(rules: ClosedPlayRules, card: CardId, player: PlayerId) 
         player,
         targets=(player,),
     )
-    mapping[card] = use.id
+    _remember_delayed_use(rules.runtime, card, use.id, face.name)
     return use
 
 
@@ -328,7 +340,7 @@ class DelayedTrickUsePlan:
             target_state is None
             or not target_state.alive
             or target_state.health <= 0
-            or _judge_has(rules._state, target, self.spec.name)
+            or _judge_has(rules, target, self.spec.name)
         ):
             await rules._discard_committed(
                 settlement.committed,
@@ -375,7 +387,7 @@ class DelayedTrickUsePlan:
                 nullifications=nullifications,
                 destination=None,
             )
-        _remember_delayed_use(rules.runtime, card, settlement.use.id)
+        _remember_delayed_use(rules.runtime, card, settlement.use.id, settlement.use.logical.name)
         return DelayedTrickUseOutcome(
             status=DelayedTrickUseStatus.PLACED,
             user=user,
@@ -397,7 +409,7 @@ def _other_living_target(
     if target == user or member is None or not member.alive or member.health <= 0:
         msg = f"{spec.reason_prefix} target must be another living player with positive health"
         raise rules.violation(msg)
-    if _judge_has(state, target, spec.name):
+    if _judge_has(rules, target, spec.name):
         msg = f"{spec.reason_prefix} target already has {spec.name} in their judge zone"
         raise rules.violation(msg)
 
@@ -408,7 +420,7 @@ def _self_lightning_target(
     if target != user:
         msg = "Lightning must target its user"
         raise rules.violation(msg)
-    if _judge_has(rules._state, user, spec.name):
+    if _judge_has(rules, user, spec.name):
         msg = f"{spec.reason_prefix} user already has {spec.name} in their judge zone"
         raise rules.violation(msg)
 
@@ -432,7 +444,7 @@ class DelayedTrickCardRule:
             if spec is None:
                 continue
             if spec.is_lightning:
-                if not _judge_has(state, player, name):
+                if not _judge_has(rules, player, name):
                     requests.append(
                         UseCardRequest(
                             user=player,
@@ -446,7 +458,7 @@ class DelayedTrickCardRule:
             for target, target_state in state.players.items():
                 if target == player or not target_state.alive or target_state.health <= 0:
                     continue
-                if _judge_has(state, target, name):
+                if _judge_has(rules, target, name):
                     continue
                 if spec.name == SUPPLY_SHORTAGE:
                     try:
@@ -465,6 +477,62 @@ class DelayedTrickCardRule:
                         reason=f"standard_military.delayed/use-{spec.reason_prefix}",
                     )
                 )
+        triggers = rules.runtime.triggers
+        if callable(getattr(triggers, "virtual_cards", None)) or callable(
+            getattr(triggers, "virtual_cards_with_context", None)
+        ):
+            for virtual in virtual_card_offers(
+                triggers,
+                state,
+                player,
+                "play",
+                view_as=ViewAsContext.proactive(),
+            ):
+                spec = DELAYED_TRICK_SPECS.get(virtual.name)
+                if spec is None or virtual.source_skill is None or virtual.source_instance is None:
+                    continue
+                if spec.is_lightning:
+                    if not _judge_has(rules, player, virtual.name):
+                        requests.append(
+                            UseCardRequest(
+                                user=player,
+                                name=virtual.name,
+                                materials=virtual.materials,
+                                targets=(player,),
+                                source_skill=virtual.source_skill,
+                                source_instance=virtual.source_instance,
+                                permission=virtual.permission,
+                                rule_effects=virtual.rule_effects,
+                                reason=(f"standard_military.delayed/use-{spec.reason_prefix}"),
+                            )
+                        )
+                    continue
+                for target, target_state in state.players.items():
+                    if target == player or not target_state.alive or target_state.health <= 0:
+                        continue
+                    if _judge_has(rules, target, virtual.name):
+                        continue
+                    if spec.name == SUPPLY_SHORTAGE:
+                        try:
+                            limit = rules.context.queries.trick_distance_limit(player, virtual.name)
+                            distance = rules.context.queries.distance(player, target)
+                        except RuleViolation:
+                            continue
+                        if limit is not None and distance > limit:
+                            continue
+                    requests.append(
+                        UseCardRequest(
+                            user=player,
+                            name=virtual.name,
+                            materials=virtual.materials,
+                            targets=(target,),
+                            source_skill=virtual.source_skill,
+                            source_instance=virtual.source_instance,
+                            permission=virtual.permission,
+                            rule_effects=virtual.rule_effects,
+                            reason=f"standard_military.delayed/use-{spec.reason_prefix}",
+                        )
+                    )
         return tuple(requests)
 
     def plan(self, rules: ClosedPlayRules, request: UseCardRequest) -> DelayedTrickUsePlan:
@@ -494,7 +562,11 @@ class DelayedTrickCardRule:
         user = request.user
         card = request.materials[0]
         target = request.targets[0]
-        rules._require_play_card(user, card, frozenset((request.name,)))
+        converted = request.source_skill is not None or request.source_instance is not None
+        if converted:
+            rules._require_converted_play_card(request, frozenset((request.name,)))
+        else:
+            rules._require_play_card(user, card, frozenset((request.name,)))
         if spec.is_lightning:
             _self_lightning_target(rules, user, target, spec)
         else:
@@ -525,12 +597,12 @@ async def resolve_delayed_trick_judgment(
     if face is None or card not in state.cards_in(ZoneRef(ZoneKind.JUDGE, player)):
         msg = "delayed-trick judgment requires a card in the player's judge zone"
         raise rules.violation(msg)
-    spec = DELAYED_TRICK_SPECS.get(face.name)
+    effect_use = _delayed_effect_use(rules, card, player)
+    spec = DELAYED_TRICK_SPECS.get(effect_use.logical.name)
     if spec is None:
-        msg = f"this slice does not implement delayed trick {face.name!r}"
+        msg = f"this slice does not implement delayed trick {effect_use.logical.name!r}"
         raise rules.violation(msg)
     ledger = rules.context._card_uses_ledger()
-    effect_use = _delayed_effect_use(rules, card, player)
     with (
         rules.context._resolution_ledger().frame("card_effect") as frame,
         ledger.effect_scope(effect_use, target=player, order=0, resolution=frame.id) as effect,
@@ -552,7 +624,7 @@ async def resolve_delayed_trick_judgment(
     if canceled:
         moved_to: PlayerId | None = None
         if spec.is_lightning:
-            moved_to = _next_legal_lightning_target(state, player)
+            moved_to = _next_legal_lightning_target(rules, player)
             if moved_to is None:
                 await rules._discard(
                     card,
@@ -575,7 +647,9 @@ async def resolve_delayed_trick_judgment(
                     actor=player,
                 )
                 if _lightning_reaches_judge_zone(state, card, moved_to):
-                    _remember_delayed_use(rules.runtime, card, effect_use.id)
+                    _remember_delayed_use(
+                        rules.runtime, card, effect_use.id, effect_use.logical.name
+                    )
                     summary = f"【{spec.name}】被【无懈可击】抵消，移动到下一名合法目标"
                 else:
                     _forget_delayed_use(rules.runtime, card)
@@ -686,7 +760,7 @@ async def resolve_delayed_trick_judgment(
             _forget_delayed_use(rules.runtime, card)
             summary = f"【{spec.name}】判定为{describe(judgment)}，造成{damage.dealt}点雷电伤害"
         else:
-            moved_to = _next_legal_lightning_target(state, player)
+            moved_to = _next_legal_lightning_target(rules, player)
             if moved_to is None:
                 await rules._discard(
                     card,
@@ -703,7 +777,9 @@ async def resolve_delayed_trick_judgment(
                     actor=player,
                 )
                 if _lightning_reaches_judge_zone(state, card, moved_to):
-                    _remember_delayed_use(rules.runtime, card, effect_use.id)
+                    _remember_delayed_use(
+                        rules.runtime, card, effect_use.id, effect_use.logical.name
+                    )
                     summary = f"【{spec.name}】判定为{describe(judgment)}，移动到下一名合法目标"
                 else:
                     _forget_delayed_use(rules.runtime, card)

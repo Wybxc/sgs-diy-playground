@@ -4040,6 +4040,79 @@
           "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
         }
       }
+    },
+    {
+      "id": "review.daqiao-guose-conversion",
+      "obligation": "skill:std-general-20:国色",
+      "constraint": "For standard/標 大乔, 国色 converts an owned diamond hand or equipment card into the physical material of a logical 乐不思蜀 use; the converted card commits and enters the target's judge zone, keeps logical 乐不思蜀 identity for table/duplicate checks and later judgment, suppresses non-diamond/revoked/duplicate offers, and rejects forged requests before mutation.",
+      "source_locator": "bahamut-2018.3-16 sn=126 吳勢力武將【大喬】——矜持之花（標）國色；sn=117 實體轉換與使用流程；sn=122【樂不思蜀】；sn=115 出牌階段",
+      "implementation": [
+        "generals.da_qiao:DaQiao.guose",
+        "generals.da_qiao:GUOSE",
+        "sgs.rules.standard_military.delayed:DelayedTrickCardRule.propose",
+        "sgs.rules.standard_military.delayed:DelayedTrickCardRule.plan",
+        "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
+        "sgs.rules.standard_military.session_state:delayed_trick_logical_name",
+        "sgs.rules.standard_military.play:TableValidator.validate",
+        "sgs.rules.domain.cardplay:virtual_card_offers"
+      ],
+      "evidence_tests": [
+        "tests/test_s0_reference_daqiao_guose_evidence.py::test_guose_production_scenarios_match_source_oracle",
+        "tests/test_s0_reference_daqiao_guose_evidence.py::test_guose_oracle_rejects_counterfactual_mutations",
+        "tests/test_s0_reference_daqiao_guose_evidence.py::test_daqiao_partial_reference_class_compiles_guose_without_claiming_liuli"
+      ],
+      "status": "pass_narrow",
+      "note": "Production action generation and use_card exercise the compiled partial DaQiao class through the shared view-as conversion and delayed-trick paths. The independent oracle checks converted targets/materials, commit status, logical CardUse name/source skill, judge-zone ownership, duplicate suppression, table validity, later judgment name/skip/discard, forged request rejection with zero state/trace mutation and invariants; counterfactual mutations reject every field.",
+      "remaining": [
+        "Only standard/標 国色 is implemented; standard/標 流离 and the complete Da Qiao general definition remain blocked.",
+        "Other versions of 国色 and other view-as delayed-trick conversions are outside this narrow pass.",
+        "The historical baseline and candidate manifests remain unfrozen; this pass does not admit standard-military."
+      ],
+      "independent_expectations": [
+        {
+          "id": "GS1",
+          "statement": "A diamond hand card or diamond equipment card produces a 国色-attributed converted 乐不思蜀 offer; committing it passes through processing into the target's judge zone with logical CardUse name 乐不思蜀 and source skill standard.guose, while the physical diamond material remains a factual move."
+        },
+        {
+          "id": "GS2",
+          "statement": "A converted 乐不思蜀 in the judge zone participates in table validation and duplicate-target suppression under its logical name; later judge-phase resolution reads the delayed-trick spec 乐不思蜀 and disposes the physical diamond card normally according to its judgment."
+        },
+        {
+          "id": "GS3",
+          "statement": "Non-diamond cards, a revoked grant, a target already holding 乐不思蜀, and a forged conversion request using a heart card create no converted offer or commit; forged requests fail before state or trace mutation."
+        }
+      ],
+      "counterfactual_mutations": [
+        {
+          "id": "GSM1",
+          "mutation": "omit diamond material/source attribution, report the physical material name instead of logical 乐不思蜀, or leave the card in hand/processing",
+          "violates": ["GS1"]
+        },
+        {
+          "id": "GSM2",
+          "mutation": "treat a converted judge-zone card as its physical card name for table validation or judgment, or offer a duplicate Indulgence to the same target",
+          "violates": ["GS2"]
+        },
+        {
+          "id": "GSM3",
+          "mutation": "offer conversion for heart/spade/club cards, allow conversion without the grant, or accept a forged heart-card request with state/trace mutation",
+          "violates": ["GS3"]
+        }
+      ],
+      "evidence_verification": {
+        "test_module": "tests/test_s0_reference_daqiao_guose_evidence.py",
+        "oracle": "test-local GuoseObservation oracle derives expected offers, conversion attribution, judge-zone identity, duplicate suppression, later judgement and rejection behavior from the selected source and scenario inputs; real production paths and counterfactual mutations verify every field",
+        "counterfactual_witnesses": [
+          "wrong_material_source_or_zone_after_commit",
+          "physical_name_leak_in_table_duplicate_or_judgment",
+          "non_diamond_revoked_duplicate_or_forged_mutation"
+        ],
+        "admission": {
+          "status": "blocked",
+          "formal_covered": false,
+          "reason": "ruleset remains candidate-not-locked; candidate evidence does not change the 130-required/0-covered admission report"
+        }
+      }
     }
   ],
   "open_issues": [

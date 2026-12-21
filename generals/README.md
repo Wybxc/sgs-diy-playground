@@ -39,7 +39,7 @@ class Example(General):
 
 这是接口示意，`example.*` 不是内置内容。`Skill(name, *, id=None, description="", tags=())` 的显示名必填，稳定 `id` 可选（缺省编译为 `<武将id>.<属性名>`）；`description` 是作者技能描述，`tags` 只接受 `SkillTag` 值。标签只是冻结的规则分类元数据，`LOCKED` 并不会让框架自动选择、提交或扣次；强制发动、次数与决定能否取消是分开的规则维度。编译输出 `SkillDef(id, display_name, description, tags, capabilities)`（`name` 是 `display_name` 的读写别名属性），其中 `capabilities` 按声明顺序保存触发/修正/视为/主动各项，旧的分类查询属性从同一元组派生。一个 `Skill` 只能绑定一个类属性，不能跨类/别名复用或在类创建后追加方法；同 `id` 的冲突显示名或两个 `Skill` 声明会在编译时拒绝。
 
-单能力文件可使用下表的独立装饰器简写。同 `id` 的简写与一个 `Skill` 对象可在迁移期合并，元数据取 `Skill`。二十一名内置武将现均以 `Skill` 对象 + 对应 `@*_skill.trigger()/view_as()/modifier()/active()/target_rule()` 声明，稳定 ID 与夹具行为不变。各类能力各有固定契约：
+单能力文件可使用下表的独立装饰器简写。同 `id` 的简写与一个 `Skill` 对象可在迁移期合并，元数据取 `Skill`。二十二名内置武将现均以 `Skill` 对象 + 对应 `@*_skill.trigger()/view_as()/modifier()/active()/target_rule()` 声明，稳定 ID 与夹具行为不变。各类能力各有固定契约：
 
 | 能力（独立简写） | 作者方法 | 运行时授予 |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ class Example(General):
 
 新增一名武将：新建一个模块写一个类，在 `generals/__init__.py` 导入并将类加入 `ExtensionPackage.from_generals(...)` 的清单。装载器只通过包的 `SGS_EXTENSION` 取得编译结果，摘要覆盖本目录全部 `.py`；改类源码就会产生新内容锁。类方法不应把对局数据存进方法 `self`：次数用绑定角色的 grant 作用域计数器/`OncePerTurn`，持续规则用静态修正，临时信息用事件与局部标记。技能应读取实际技能拥有者，而不是假定仍是原始武将。
 
-当前二十一名武将是**开发夹具与参考池类**，只实现下列范围；不是正式规则包或已冻结的完整标准版参考池：
+当前二十二名武将是**开发夹具与参考池类**，只实现下列范围；不是正式规则包或已冻结的完整标准版参考池：
 
 | 类／模块 | 真实武将技能 | 夹具内已实现 | 明确未实现或边界 |
 | --- | --- | --- | --- |
@@ -76,6 +76,7 @@ class Example(General):
 | `XuChu`／`xu_chu.py` | 许褚「裸衣」 | `@trigger(PHASE_START.where(...))` 仅在拥有者自己的摸牌阶段开始可选发动；接受后先应用本阶段额定摸牌数 -1，再应用至回合结束的 `DamageRuleModifier(+1)`，仅对使用者为拥有者且来源效果为【杀】（普/火/雷三面）或【决斗】的伤害生效；拒绝不应用任何修正 | 仅标准/標 可选 -1 摸牌与杀/决斗本回合 +1 伤害条款；界/3V3 跳摸牌亮三牌、1V1 与國-標版本不合并 |
 | `GuoJia`／`guo_jia.py` | 郭嘉「天妒」（部分参考类） | `@trigger(JUDGMENT_RESULT.where(...))` 仅在拥有者自己的判定结果确定后可选发动；接受后经共享 `ObtainPublicCard(PROCESSING)` 取得最终判定牌，默认判定牌弃置因牌已离处理区而跳过；拒绝、无授予与他人判定不发动 | 标准/標〖天妒〗已就绪；标准/標〖遗计〗私有牌堆顶两张处理与分配尚未实现，完整郭嘉定义仍阻塞 |
 | `ZhugeLiang`／`zhuge_liang.py` | 诸葛亮「空城」（部分参考类） | 锁定技 `@target_rule` 经共享 `TargetQuery` 在拥有者没有手牌时禁止其成为逻辑【杀】（普/火/雷三实体面）或【决斗】的合法目标；有至少一张手牌、撤销授予或授予其他角色时不影响该目标 | 标准/標〖空城〗已就绪；标准/標〖观星〗私有牌堆顶查看/重排尚未实现，完整诸葛亮定义仍阻塞 |
+| `DaQiao`／`da_qiao.py` | 大乔「国色」（部分参考类） | `@view_as` 把拥有者手牌或装备区的一张方块牌（非实体【乐不思蜀】）视为逻辑【乐不思蜀】；共享延时锦囊提案/提交与判定阶段通过持久逻辑牌名保留【乐不思蜀】身份，用于判定区验证、重复目标检查与后续判定 | 标准/標〖国色〗已就绪；标准/標〖流离〗目标转移尚未实现，完整大乔定义仍阻塞 |
 | `ZhaoYun`／`zhao_yun.py` | 赵云「龙胆」 | `@view_as` 在主动或受限请求上下文中把【闪】视为普通【杀】使用，并把实体【杀】/【火杀】/【雷杀】视为【闪】打出；复用共享 `SlashCardRule`、`CardRequest` 与 `CommitCard` 归因 | 其他技能、跨版本措辞与正式规则文本 |
 
 已实现的行为只依赖 `sgs.rules.sdk`、`sgs.rules.domain` 与公共 contracts，不直接访问 `GameRuntime`、牌区或事件 payload。编译后的触发与主动 handler 在运行时收到 `BoundPlayer`（实际角色身份 + 当前 `SkillContext` 权限），作者不接收或转发 `SkillContext`。触发与只读绑定可读 `id/name/hp/max_hp/alive/hand/equipment/counter/card/skill`、`is_play_phase()`／`is_current_player()` 与按座次排列的全部角色只读代理 `players`，触发谓词可使用类型化 `DAMAGE_BEFORE`／`DAMAGE_AFTER`／`PHASE_START`／`PHASE_END` 事件模式，行动包括 `damage/recover/draw/discard_hand/discard_selected/judge/confirm/choose_one` 等；`PlayerRef` 是稳定引用，代理不能重绑，Invocation 关闭后读与行动均抛 `InvocationClosedError`。`@view_as` 与 `when` 收到的绑定没有行动权限，只用于同步读查询。

@@ -2,8 +2,8 @@
   "schema": "sgs.s0.obligation-audit-report/3",
   "baseline": "bahamut-2018.3-16",
   "catalog_digest": "3dc39058a34f7a455815e6dc1a208114615b815a3369d33b146df5825247b1e4",
-  "policy_digest": "100d669ba1c7cd1db1137c88d62c44205460887a16f5bbd464d793ec993b71f1",
-  "review_map_digest": "50aab37171dd6d56788a9a027f4cf88500906194d473bb55fb1abd4a7c1f3afd",
+  "policy_digest": "3ec4cf87497bd0dc5923bdbe04509dd11579638372b3360feb43c84bf7c4b8c6",
+  "review_map_digest": "005501d2284e0718ab166855bfe1d33c5db95f6f06f5e95d30322e6302f7f9c0",
   "scope_gaps": [
     "The selected baseline is a cross-version historical compilation; each obligation must name its applicable label or record ambiguity before freeze.",
     "The candidate card catalog still derives 43 card-name obligations from the 2025 160-card candidate list, while the selected-baseline structural target deck contains 161 physical cards including 木牛流马; formal card scope is therefore not frozen.",
@@ -2133,6 +2133,46 @@
         "With a black 杀 judgment card, a same-name red 杀 in Sima Yi's hand can be replaced to turn 八卦阵 into a successful virtual Evade; a different-name hand card or a same-name equipment card is not eligible under the selected standard/標 鬼才 wording."
       ]
     },
+    "interp.daqiao-guose-conversion": {
+      "status": "confirmed",
+      "basis": [
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126 吳勢力武將【大喬】——矜持之花 體力上限 3（標）國色",
+          "claim": "In the selected standard/標 Da Qiao entry, 国色 lets the owner change the physical-card selection standard for a declared use of Indulgence to one of the owner's own diamond cards."
+        },
+        {
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=117 使用牌的實體轉換與陳述使用；sn=122【樂不思蜀】；sn=115 出牌階段與延時錦囊",
+          "claim": "A converted delayed trick is declared with its logical name while consuming the substituted physical diamond material; once placed in a judge zone it must retain the delayed-trick identity 乐不思蜀 for duplicate checks, table validation and later judge-phase settlement rather than reverting to the physical material's printed name."
+        }
+      ],
+      "cross_checks": [
+        {
+          "kind": "section_cross_reference",
+          "source": "bahamut-2018.3-16",
+          "locator": "sn=126 標準/標大喬國色；sn=117 實體牌轉換／使用流程；sn=122 樂不思蜀；sn=115 出牌階段",
+          "result": "corroborates",
+          "detail": "Reading 国色's declared-use conversion with the shared logical-card use flow and the delayed-trick text confirms that a diamond card becomes the physical material of a logical 乐不思蜀 use and that the placed delayed trick is still 乐不思蜀 for later judge-phase processing."
+        }
+      ],
+      "source_fidelity_anchor_count": 1,
+      "exceptions": [
+        "Only standard/標 国色 is interpreted; standard/標 流离 and the complete 大乔 general definition remain a separate blocked obligation.",
+        "The material must be a diamond card in the owner's hand or equipment zone and must not simply be a physical 乐不思蜀 already converted into itself; heart/spade/club cards are not offered. The skill does not change Indulgence's targets, distance, judgment suit or duration.",
+        "The converted trick's logical identity is durably recorded with its placement and follows the card through judge-zone placement and judgment; duplicate 乐不思蜀 targeting checks use that logical identity, and revocation stops new conversions without rewriting an already placed card."
+      ],
+      "conformance_checks": [
+        "Real production paths cover diamond hand and diamond equipment conversion through offer generation and use_card placement, durable logical identity in the judge zone and later resolve_judge_phase judgment, duplicate-target suppression, heart/spade/club non-offer, revoked grant and a forged non-diamond conversion rejected before any state or trace mutation. The independent oracle checks every observation field and rejects counterfactual mutations."
+      ],
+      "open_questions": [],
+      "competing_interpretations": [],
+      "distinguishing_cases": [
+        "A diamond hand card or diamond weapon can be declared as 乐不思蜀, placed in a target's judge zone and later resolved whose DelayedTrickResolution.name is 乐不思蜀 while the physical diamond card goes to discard; a heart card is never offered for conversion.",
+        "After a converted 乐不思蜀 is in a target's judge zone, a second converted 乐不思蜀 to that same target is not offered and a forged non-diamond conversion is rejected without moving the card or changing trace records.",
+        "The table remains structurally valid with a converted diamond card in the judge zone, and judging it uses 乐不思蜀's heart-avoiding skip behavior rather than treating the physical card face as a basic card."
+      ]
+    },
     "interp.zhuge-liang-kongcheng": {
       "status": "confirmed",
       "basis": [
@@ -2297,46 +2337,46 @@
   "summary": {
     "total": 130,
     "readiness": {
-      "blocked_source": 27,
-      "ready_for_freeze": 103
+      "blocked_source": 26,
+      "ready_for_freeze": 104
     },
     "source_status": {
       "ambiguous": 1,
-      "confirmed": 103,
-      "not_reviewed": 16,
+      "confirmed": 104,
+      "not_reviewed": 15,
       "partial": 10
     },
     "production_status": {
-      "complete": 103,
-      "missing": 15,
+      "complete": 104,
+      "missing": 14,
       "not_audited": 1,
       "partial": 11
     },
-    "spec_complete": 103,
+    "spec_complete": 104,
     "interpretation_status": {
-      "confirmed": 106,
-      "not_reviewed": 23,
+      "confirmed": 107,
+      "not_reviewed": 22,
       "provisional": 1
     },
     "interpretation_records": {
-      "confirmed": 55,
+      "confirmed": 56,
       "provisional": 1
     },
     "interpretation_cross_check_kinds": {
       "independent_source": 1,
-      "section_cross_reference": 46,
+      "section_cross_reference": 47,
       "version_comparison": 8,
       "worked_example": 19
     },
     "interpretation_cross_check_results": {
       "clarifies": 1,
-      "corroborates": 66,
+      "corroborates": 67,
       "version_difference_excluded": 7
     },
-    "interpretations_with_source_fidelity_anchor": 55,
+    "interpretations_with_source_fidelity_anchor": 56,
     "interpretations_with_independent_source_cross_check": 9,
-    "production_complete": 103,
-    "full_duty_evidence_entries": 103,
+    "production_complete": 104,
+    "full_duty_evidence_entries": 104,
     "ready_for_freeze_ids": [
       "card-rule:万箭齐发",
       "card-rule:乐不思蜀",
@@ -2428,6 +2468,7 @@
       "skill:std-general-18:苦肉",
       "skill:std-general-19:反间",
       "skill:std-general-19:英姿",
+      "skill:std-general-20:国色",
       "skill:std-general-21:谦逊",
       "skill:std-general-21:连营",
       "skill:std-general-22:枭姬",
@@ -2442,27 +2483,27 @@
       "timing:draw-and-deck-recycle",
       "timing:inserted-and-multi-target"
     ],
-    "candidate_reviews_total": 75,
+    "candidate_reviews_total": 76,
     "candidate_review_statuses": {
       "evidence_insufficient": 1,
       "fixed_deviation": 43,
       "implementation_missing": 1,
-      "pass_narrow": 30
+      "pass_narrow": 31
     },
     "blocker_counts": {
       "Confirm duplicate same-name 无双 composition (two distinct grants: two vs three required responses) against an authorized clarification of the selected historical baseline.": 1,
       "Confirm the exact ordering between card-committed/use trigger windows and the target-specified moment for source-skill loss before the first target effect.": 1,
-      "evidence:no_full_duty_tests": 27,
-      "evidence:no_independent_oracle": 27,
+      "evidence:no_full_duty_tests": 26,
+      "evidence:no_independent_oracle": 26,
       "interpretation:interp.once-per-game-active-reacquisition:provisional": 1,
-      "interpretation:not_reviewed": 23,
-      "production:missing": 15,
+      "interpretation:not_reviewed": 22,
+      "production:missing": 14,
       "production:not_audited": 1,
       "production:partial": 11,
       "source:ambiguous": 1,
-      "source:not_reviewed": 16,
+      "source:not_reviewed": 15,
       "source:partial": 10,
-      "spec_incomplete": 27
+      "spec_incomplete": 26
     }
   },
   "by_kind": {
@@ -2502,8 +2543,8 @@
     "skill": {
       "total": 40,
       "readiness": {
-        "blocked_source": 10,
-        "ready_for_freeze": 30
+        "blocked_source": 9,
+        "ready_for_freeze": 31
       }
     },
     "timing": {
@@ -2651,8 +2692,8 @@
       ],
       "total": 40,
       "readiness": {
-        "blocked_source": 10,
-        "ready_for_freeze": 30
+        "blocked_source": 9,
+        "ready_for_freeze": 31
       },
       "ready_obligations": [
         "skill:std-general-02:反馈",
@@ -2677,6 +2718,7 @@
         "skill:std-general-18:苦肉",
         "skill:std-general-19:反间",
         "skill:std-general-19:英姿",
+        "skill:std-general-20:国色",
         "skill:std-general-21:谦逊",
         "skill:std-general-21:连营",
         "skill:std-general-22:枭姬",
@@ -2686,7 +2728,7 @@
         "skill:std-general-25:离间",
         "skill:std-general-25:闭月"
       ],
-      "candidate_review_count": 9
+      "candidate_review_count": 10
     },
     "shared-turn-trigger": {
       "title": "Shared turn, trigger and card-use lifecycle",
@@ -3028,7 +3070,7 @@
             "src/sgs/rules/domain/cardplay.py": "3c2719b1c647972725d4ae640135b5abdeb1278dca05b50100c511341a5f8555",
             "src/sgs/rules/domain/cardrequest.py": "e54b2e1f4b6cec272152d154f58e58b411421b1fe275bed4ccd6e510cdb17880",
             "src/sgs/rules/standard_military/basic.py": "415ff4e12e948357422aa7ea7508f5fe11b3ff7250f788edfc195ac7cc69b7a6",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {
             "tests/test_s0_basic_card_evidence.py": "3eead8b20f3cea0697acf7bc3babef0f22e8f7f092e100a2ee2539d036bfc6c0",
@@ -3290,7 +3332,7 @@
           "production_sources": {
             "src/sgs/rules/standard_military/basic.py": "415ff4e12e948357422aa7ea7508f5fe11b3ff7250f788edfc195ac7cc69b7a6",
             "src/sgs/rules/standard_military/geometry.py": "3afb1ff08620e68547e5654d5cbdce073d48c7e2b1de825b591c3d64d70ef69f",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {
             "tests/test_s0_reference_weapon_evidence.py": "e0af28f33e7d1809cb46c6c585b170db66aa068ec36f7ce357009c6aa62372fa",
@@ -3449,7 +3491,7 @@
         "oracle": "Independent production observation places Indulgence on another target, checks target judge placement and zero placement decisions, reveals a real deck judgment of heart and non-heart suits, verifies the exact judgment/resolved event identities, compares skip/no-skip polarity with the owner's play phase and scheduler consumption, checks delayed and judgment card discard, and rejects counterfactual placement, judgment, skip, material and closure mutations. Existing production tests cover cancellation, reverse ordering, phase-entry membership, removal/insertion and terminal/death stops.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/delayed.py": "d35e2a23f998d06472f6db47398049964075e529f22d95dae659d62b08e00f09",
+            "src/sgs/rules/standard_military/delayed.py": "c0b4c441ab0f1e086e12c92d4aecd974eeaee67f407a36e934f168e46dc6d4ae",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/tricks.py": "d83af45d2e2af3fb65b196f8ed19175c7ab0eee8d31cf70342ecbd7b52093989"
           },
@@ -3847,7 +3889,7 @@
         "oracle": "Independent source-derived oracles distinguish four Lightning branches: an ordinary play-phase Nullify discards without relocation; a 2–9 spade judgment deals three unsourced thunder damage and discards; a failed judgment relocates to the next legal judge zone; and a judge-phase before-judgment Nullify consumes no deck judgment yet relocates. Production observations check status, damage source/amount/nature, HP, judge-zone ownership, judgment/resolved events, card zones, discard order, and closure, and reject counterfactual mutations including the excluded older broad-relocation behavior. Existing tests cover target legality, destination death revalidation, no legal target, lethal/chained damage and terminal/death stops.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/delayed.py": "d35e2a23f998d06472f6db47398049964075e529f22d95dae659d62b08e00f09",
+            "src/sgs/rules/standard_military/delayed.py": "c0b4c441ab0f1e086e12c92d4aecd974eeaee67f407a36e934f168e46dc6d4ae",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/tricks.py": "d83af45d2e2af3fb65b196f8ed19175c7ab0eee8d31cf70342ecbd7b52093989"
           },
@@ -4181,7 +4223,7 @@
           "production_sources": {
             "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
             "src/sgs/rules/standard_military/capabilities.py": "7665bbfc4c37f3cb8699dd2ad65db397a94a40694cb7b7ceeb1a623398e4be13",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {
             "tests/test_s0_reference_armor_evidence.py": "ff2dd09c974e21d1fc85b57f90c7a17b215c36f70b1335c894f7868ee5f17b50",
@@ -4268,7 +4310,7 @@
           "production_sources": {
             "src/sgs/rules/standard_military/basic.py": "415ff4e12e948357422aa7ea7508f5fe11b3ff7250f788edfc195ac7cc69b7a6",
             "src/sgs/rules/standard_military/geometry.py": "3afb1ff08620e68547e5654d5cbdce073d48c7e2b1de825b591c3d64d70ef69f",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {
             "tests/test_rule_hanbing_sword_terminal.py": "b7c9218fd60478c4236e87ffe81d3b5f3d5a68447a18ce35b2d831ee6167200b",
@@ -4583,7 +4625,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/standard_military/capabilities.py": "7665bbfc4c37f3cb8699dd2ad65db397a94a40694cb7b7ceeb1a623398e4be13",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {
             "tests/test_rule_armor_order.py": "4f4eb979bd18fef56f1c7d5306d40250bb748057c8ab497297834c4f664073c4",
@@ -4824,7 +4866,7 @@
             "src/sgs/rules/standard_military/armor.py": "4437ce421cf49aeb5973baa617394db9eddb11ed7b9cf34a55db4df1a0eb7e24",
             "src/sgs/rules/standard_military/capabilities.py": "7665bbfc4c37f3cb8699dd2ad65db397a94a40694cb7b7ceeb1a623398e4be13",
             "src/sgs/rules/standard_military/equipment.py": "8b30837a917d9502ceaf98a53e3955edcceb382ff763897fa0879a39f3d97b3f",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {}
         }
@@ -4981,7 +5023,7 @@
             "src/sgs/rules/standard_military/basic.py": "415ff4e12e948357422aa7ea7508f5fe11b3ff7250f788edfc195ac7cc69b7a6",
             "src/sgs/rules/standard_military/equipment.py": "8b30837a917d9502ceaf98a53e3955edcceb382ff763897fa0879a39f3d97b3f",
             "src/sgs/rules/standard_military/geometry.py": "3afb1ff08620e68547e5654d5cbdce073d48c7e2b1de825b591c3d64d70ef69f",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {
             "tests/test_s0_weapon_crossbow_cixiong_fangtian_evidence.py": "8ffe365750811f82055e94bd1b66f7e624929454a3dd475924916d7f2f08541e"
@@ -5069,7 +5111,7 @@
           "production_sources": {
             "src/sgs/rules/standard_military/basic.py": "415ff4e12e948357422aa7ea7508f5fe11b3ff7250f788edfc195ac7cc69b7a6",
             "src/sgs/rules/standard_military/geometry.py": "3afb1ff08620e68547e5654d5cbdce073d48c7e2b1de825b591c3d64d70ef69f",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {
             "tests/test_rule_guan_shi_axe_terminal.py": "d4faed6826ee803d60f0a4927ffda103b37150881aad1ed32f364dcc60c0492a",
@@ -5293,7 +5335,7 @@
           "production_sources": {
             "src/sgs/rules/standard_military/basic.py": "415ff4e12e948357422aa7ea7508f5fe11b3ff7250f788edfc195ac7cc69b7a6",
             "src/sgs/rules/standard_military/capabilities.py": "7665bbfc4c37f3cb8699dd2ad65db397a94a40694cb7b7ceeb1a623398e4be13",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {
             "tests/test_s0_reference_armor_evidence.py": "ff2dd09c974e21d1fc85b57f90c7a17b215c36f70b1335c894f7868ee5f17b50",
@@ -5735,7 +5777,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/standard_military/capabilities.py": "7665bbfc4c37f3cb8699dd2ad65db397a94a40694cb7b7ceeb1a623398e4be13",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {
             "tests/test_rule_equipment_revalidation.py": "a2ed858ad2fe5652ad196ad0a98534570b5b39d95b16b23110d312b874ead7b5",
@@ -5812,7 +5854,7 @@
         "binding": {
           "production_sources": {
             "src/sgs/rules/standard_military/capabilities.py": "7665bbfc4c37f3cb8699dd2ad65db397a94a40694cb7b7ceeb1a623398e4be13",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499",
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516",
             "src/sgs/rules/standard_military/tricks.py": "d83af45d2e2af3fb65b196f8ed19175c7ab0eee8d31cf70342ecbd7b52093989"
           },
           "test_sources": {
@@ -5988,7 +6030,7 @@
         "oracle": "Independent production observation places Supply Shortage through the distance-one play entry, checks physical placement and real judgment for both club (no skip) and spade (skip), compares skip scheduling against the owner's draw phase, verifies exact judgment/resolved identities, judgment-then-card discard and ledger closure, and rejects mutations. Boundary production tests cover distance actions, nullification, reverse order, membership changes, loop skip events and terminal/death stops.",
         "binding": {
           "production_sources": {
-            "src/sgs/rules/standard_military/delayed.py": "d35e2a23f998d06472f6db47398049964075e529f22d95dae659d62b08e00f09",
+            "src/sgs/rules/standard_military/delayed.py": "c0b4c441ab0f1e086e12c92d4aecd974eeaee67f407a36e934f168e46dc6d4ae",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
             "src/sgs/rules/standard_military/tricks.py": "d83af45d2e2af3fb65b196f8ed19175c7ab0eee8d31cf70342ecbd7b52093989"
           },
@@ -6255,7 +6297,7 @@
           "production_sources": {
             "src/sgs/rules/standard_military/basic.py": "415ff4e12e948357422aa7ea7508f5fe11b3ff7250f788edfc195ac7cc69b7a6",
             "src/sgs/rules/standard_military/geometry.py": "3afb1ff08620e68547e5654d5cbdce073d48c7e2b1de825b591c3d64d70ef69f",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {
             "tests/test_s0_reference_armor_evidence.py": "ff2dd09c974e21d1fc85b57f90c7a17b215c36f70b1335c894f7868ee5f17b50",
@@ -7063,7 +7105,7 @@
             "src/sgs/rules/domain/actions.py": "b989d81c32c80828b3741095e45fe1ed2d60cb8f1f3fedbf1a62e50ccfca4b04",
             "src/sgs/rules/sdk/registry.py": "2907fa944264f5bb2d16201284e51d636a3dc6baacea3108c46ffff63a3efa59",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {
             "tests/test_s0_reference_zhang_liao_evidence.py": "890cc82dd80bff6d58c5757ba116889d7477f3cf68ddd84c4fc86d18a1459349"
@@ -7126,8 +7168,8 @@
             "generals/xu_chu.py": "b05e6b1ba6749027e41329511b68eb268626d812d4255cd6a56a8fadbf3c8aa9"
           },
           "test_sources": {
-            "tests/test_domain.py": "5fd94077789fe1393befb4ca24612ffb78bd343da11784d8c81078b093a6d3ff",
-            "tests/test_general_classes.py": "27f979cbb01a776879665d78db3cb3e80dd7a3874cce87d194a7b41aba340188",
+            "tests/test_domain.py": "a8579ae7228095c4590a99dc57bc2d46cf5ddda9627d9f72afea673bec6e0b56",
+            "tests/test_general_classes.py": "f08ddaa6ab69d5dbea0ecea32ab9c40347d30821e560f253930a014af9e30027",
             "tests/test_s0_reference_xuchu_evidence.py": "7bb03481bec1fd7218e4407c99ae459e79c855690c9240d7f11ae75ccd059343"
           }
         }
@@ -7214,7 +7256,7 @@
             "src/sgs/rules/domain/ruleeffects.py": "2da8085c3c49aa8d78fd2a5272d456e5afaf2602e10f2566410123027f80b848",
             "src/sgs/rules/standard_military/basic.py": "415ff4e12e948357422aa7ea7508f5fe11b3ff7250f788edfc195ac7cc69b7a6",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499",
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516",
             "src/sgs/rules/standard_military/tricks.py": "d83af45d2e2af3fb65b196f8ed19175c7ab0eee8d31cf70342ecbd7b52093989"
           },
           "test_sources": {
@@ -8049,7 +8091,7 @@
             "generals/zhang_fei.py": "185ef41f9055891cda7affe2681eb350a9e7c33ac77665e0d50d2eb34139e9b2",
             "src/sgs/rules/sdk/registry.py": "2907fa944264f5bb2d16201284e51d636a3dc6baacea3108c46ffff63a3efa59",
             "src/sgs/rules/standard_military/basic.py": "415ff4e12e948357422aa7ea7508f5fe11b3ff7250f788edfc195ac7cc69b7a6",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {
             "tests/test_s0_reference_general_evidence.py": "255a93786fcd0f5c5dcb490cf3ee3cc2cb7b5af105b0b5c562dafe947f063e84"
@@ -8497,7 +8539,7 @@
             "generals/ma_chao.py": "3a2f804223d4b6890923d04c0c9029c9100a059332591cf3377a359cd1bc4b18",
             "src/sgs/rules/sdk/registry.py": "2907fa944264f5bb2d16201284e51d636a3dc6baacea3108c46ffff63a3efa59",
             "src/sgs/rules/standard_military/basic.py": "415ff4e12e948357422aa7ea7508f5fe11b3ff7250f788edfc195ac7cc69b7a6",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {
             "tests/test_s0_reference_ma_chao_evidence.py": "179eada4959742255afe92764a49f375f735c12c21df0d0f6281ee5eae68d03d"
@@ -8789,8 +8831,8 @@
           "production_sources": {
             "generals/huang_yue_ying.py": "ee0518608520d1b2f503ae55533971820985c28f48cf1cddb9a688dea42667ff",
             "src/sgs/rules/domain/rulequery.py": "7570040807eb34a5728ff6d1b9714c6ae6f6ff920d1fa02150cae5a0f1ec7323",
-            "src/sgs/rules/standard_military/delayed.py": "d35e2a23f998d06472f6db47398049964075e529f22d95dae659d62b08e00f09",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499",
+            "src/sgs/rules/standard_military/delayed.py": "c0b4c441ab0f1e086e12c92d4aecd974eeaee67f407a36e934f168e46dc6d4ae",
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516",
             "src/sgs/rules/standard_military/tricks.py": "d83af45d2e2af3fb65b196f8ed19175c7ab0eee8d31cf70342ecbd7b52093989"
           },
           "test_sources": {
@@ -9141,7 +9183,7 @@
           "production_sources": {
             "generals/gan_ning.py": "55d1a73ff6b10216d4e86956baa6b8d3fcdfb30a5db2958239f08adb783fb053",
             "src/sgs/rules/domain/cardplay.py": "3c2719b1c647972725d4ae640135b5abdeb1278dca05b50100c511341a5f8555",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499",
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516",
             "src/sgs/rules/standard_military/tricks.py": "d83af45d2e2af3fb65b196f8ed19175c7ab0eee8d31cf70342ecbd7b52093989",
             "src/sgs/rules/standard_military/usage.py": "09b6ccf15aa0f2f0fec3c9146c413698ba1654401f08f3d1219a445539f51268"
           },
@@ -9517,7 +9559,7 @@
             "src/sgs/rules/sdk/general.py": "176fae9c4e1b0e8ebff7c503e4772ba3b6d79c2536c491fccf6a0e319c8c962d",
             "src/sgs/rules/standard_military/loop.py": "3ca8695c06916d8bf2767bdbc5b7900e13dab01edfed9a1677d6301f9ae08d46",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {
             "tests/test_rule_effects.py": "61bffbfbb50ae6b8ae1c81d591a747efca3e32139a204129c8dae0cc64022cb3",
@@ -9682,43 +9724,74 @@
       ],
       "baseline": {
         "version": "bahamut-2018.3-16",
-        "status": "not_reviewed",
-        "locator": null,
-        "conditions": [],
-        "exceptions": [],
+        "status": "confirmed",
+        "locator": "bahamut-2018.3-16 sn=126 吳勢力武將【大喬】——矜持之花（標）國色；sn=117 實體轉換與使用；sn=122【樂不思蜀】",
+        "conditions": [
+          "When standard/標 大乔 holds the concrete 国色 grant and has a diamond card in hand or equipment, proactive play-phase proposals include a converted logical 乐不思蜀 use using that diamond card as its material; heart, spade and club cards produce no conversion, and a physical 乐不思蜀 is not duplicated by converting itself.",
+          "Committing a converted use follows the shared use_card path: the diamond material is moved through processing, the CardUse logical name is 乐不思蜀 with 国色 as its source skill/instance, and the card is placed in the chosen legal other living target's judge zone. The judge-zone card retains logical identity 乐不思蜀 for table validation, duplicate-target suppression and later judge-phase settlement.",
+          "Judging a converted 乐不思蜀 uses the ordinary Indulgence suit rule and later settles the physical diamond card to discard; revoking 国色 suppresses future converted offers, and a forged non-diamond conversion request fails before state or trace mutation."
+        ],
+        "exceptions": [
+          "Only standard/標 国色 is implemented. The standard/標 流离 target-transfer clause and the complete 大乔 general definition remain blocked.",
+          "Equipment materials are limited to the owner's supported equipment zone; cards in judge/discard/processing or another player's zones are not eligible materials, and the conversation does not alter Indulgence's target count/distance restrictions."
+        ],
         "notes": [
-          "The complete selected-baseline skill text, version label, applicability and interaction clauses have not been independently frozen."
+          "Delayed-trick placement stores the logical delayed-trick name alongside the placement use, so converted delayed tricks do not revert to the physical material's name during table validation, duplicate checks or judge-phase resolution. This is a shared delayed-trick contract rather than a 大乔-specific judgment branch."
         ],
         "blockers": []
       },
-      "spec_complete": false,
-      "interpretation_refs": [],
-      "interpretation_status": "not_reviewed",
+      "spec_complete": true,
+      "interpretation_refs": [
+        "interp.daqiao-guose-conversion"
+      ],
+      "interpretation_status": "confirmed",
       "production": {
-        "status": "missing",
-        "paths": [],
-        "remaining": [
-          "No complete formal production implementation and full-duty evidence cover this reference skill; fixture or SDK examples do not count."
-        ]
+        "status": "complete",
+        "paths": [
+          "generals.da_qiao:DaQiao.guose",
+          "generals.da_qiao:GUOSE",
+          "sgs.rules.standard_military.delayed:DelayedTrickCardRule.propose",
+          "sgs.rules.standard_military.delayed:DelayedTrickCardRule.plan",
+          "sgs.rules.standard_military.delayed:resolve_delayed_trick_judgment",
+          "sgs.rules.standard_military.session_state:delayed_trick_logical_name",
+          "sgs.rules.standard_military.play:TableValidator.validate",
+          "sgs.rules.domain.cardplay:virtual_card_offers"
+        ],
+        "remaining": []
       },
-      "candidate_reviews": [],
+      "candidate_reviews": [
+        {
+          "id": "review.daqiao-guose-conversion",
+          "status": "pass_narrow",
+          "evidence_tests": [
+            "tests/test_s0_reference_daqiao_guose_evidence.py::test_guose_production_scenarios_match_source_oracle",
+            "tests/test_s0_reference_daqiao_guose_evidence.py::test_guose_oracle_rejects_counterfactual_mutations",
+            "tests/test_s0_reference_daqiao_guose_evidence.py::test_daqiao_partial_reference_class_compiles_guose_without_claiming_liuli"
+          ]
+        }
+      ],
       "evidence": {
-        "full_duty_tests": [],
-        "oracle": null,
+        "full_duty_tests": [
+          "tests/test_s0_reference_daqiao_guose_evidence.py::test_guose_production_scenarios_match_source_oracle",
+          "tests/test_s0_reference_daqiao_guose_evidence.py::test_guose_oracle_rejects_counterfactual_mutations",
+          "tests/test_s0_reference_daqiao_guose_evidence.py::test_daqiao_partial_reference_class_compiles_guose_without_claiming_liuli"
+        ],
+        "oracle": "A test-local GuoseObservation oracle derives expected converted target/material offers, committed DelayedTrickUseOutcome status, logical CardUse name/source skill, judge-zone owner, table validity, duplicate-offer suppression, later judgment name/skip/discard and forged-conversion zero-mutation rejection from the source text and scenario inputs. Real action generation, use_card, delayed placement, judge phase and table validation cover diamond hand/equipment conversions, non-diamond negatives, revoked grants and duplicate target negatives; every oracle field is mutated and rejected.",
         "binding": {
-          "production_sources": {},
-          "test_sources": {}
+          "production_sources": {
+            "generals/da_qiao.py": "27de1b9188a4453a93cceb65154feddb9e62f203d105c04756c957ce66c38444",
+            "src/sgs/rules/domain/cardplay.py": "3c2719b1c647972725d4ae640135b5abdeb1278dca05b50100c511341a5f8555",
+            "src/sgs/rules/standard_military/delayed.py": "c0b4c441ab0f1e086e12c92d4aecd974eeaee67f407a36e934f168e46dc6d4ae",
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516",
+            "src/sgs/rules/standard_military/session_state.py": "a6e7dcd1d42df6b6f4c57ae3de91408d29089f85a026713d0961db5287849b89"
+          },
+          "test_sources": {
+            "tests/test_s0_reference_daqiao_guose_evidence.py": "53f560c5a972d2b90a139d80abcb6e53f8adac7114dbfdc0e95f424d053b4025"
+          }
         }
       },
-      "readiness": "blocked_source",
-      "blockers": [
-        "source:not_reviewed",
-        "interpretation:not_reviewed",
-        "spec_incomplete",
-        "production:missing",
-        "evidence:no_full_duty_tests",
-        "evidence:no_independent_oracle"
-      ]
+      "readiness": "ready_for_freeze",
+      "blockers": []
     },
     {
       "obligation_id": "skill:std-general-20:流离",
@@ -10549,7 +10622,7 @@
             "generals/lv_bu.py": "10323ff97eee9815c7ce04fb6f50ded0f8cb45988d9346f41cefb84e673b0b5a",
             "src/sgs/rules/domain/rulequery.py": "7570040807eb34a5728ff6d1b9714c6ae6f6ff920d1fa02150cae5a0f1ec7323",
             "src/sgs/rules/standard_military/basic.py": "415ff4e12e948357422aa7ea7508f5fe11b3ff7250f788edfc195ac7cc69b7a6",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499",
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516",
             "src/sgs/rules/standard_military/tricks.py": "d83af45d2e2af3fb65b196f8ed19175c7ab0eee8d31cf70342ecbd7b52093989"
           },
           "test_sources": {}
@@ -10729,7 +10802,7 @@
             "src/sgs/rules/domain/skill.py": "6ee5b9ac6f5b7d3fe0e186f18f5df02d8c112b320f14b4a69cbf442758414bc4",
             "src/sgs/rules/domain/targetquery.py": "b9b3cc5ab683fdf498d8bbc7303d3a06a8a5a943c1566ab9d95632b6714eccf1",
             "src/sgs/rules/sdk/registry.py": "2907fa944264f5bb2d16201284e51d636a3dc6baacea3108c46ffff63a3efa59",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499",
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516",
             "src/sgs/rules/standard_military/tricks.py": "d83af45d2e2af3fb65b196f8ed19175c7ab0eee8d31cf70342ecbd7b52093989",
             "src/sgs/rules/standard_military/usage.py": "09b6ccf15aa0f2f0fec3c9146c413698ba1654401f08f3d1219a445539f51268"
           },
@@ -11447,7 +11520,7 @@
           "production_sources": {
             "src/sgs/rules/domain/actions.py": "b989d81c32c80828b3741095e45fe1ed2d60cb8f1f3fedbf1a62e50ccfca4b04",
             "src/sgs/rules/domain/judgment.py": "f8726b8012339f3557ac737c91b5242632f998265cf2b64a8034965e1a290de1",
-            "src/sgs/rules/standard_military/delayed.py": "d35e2a23f998d06472f6db47398049964075e529f22d95dae659d62b08e00f09",
+            "src/sgs/rules/standard_military/delayed.py": "c0b4c441ab0f1e086e12c92d4aecd974eeaee67f407a36e934f168e46dc6d4ae",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0"
           },
           "test_sources": {
@@ -11577,7 +11650,7 @@
             "src/sgs/rules/standard_military/capabilities.py": "7665bbfc4c37f3cb8699dd2ad65db397a94a40694cb7b7ceeb1a623398e4be13",
             "src/sgs/rules/standard_military/identity.py": "439ba10ff84fae965c5e956dc4392d82cc87cb6e65e3ffa0fcf59fd0f458b911",
             "src/sgs/rules/standard_military/phases.py": "b4ed2199bdc4822dd20d03b897f83233ee897130a398388f3977f2ad25381ba0",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499",
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516",
             "src/sgs/rules/standard_military/tricks.py": "d83af45d2e2af3fb65b196f8ed19175c7ab0eee8d31cf70342ecbd7b52093989",
             "src/sgs/simulation/production.py": "683877f902c3d9381d523f86792087d2a4ae1b5141a571262a22e11c04ed2e09",
             "src/sgs/simulation/trace_report.py": "de5cd561a35c40d6227d4c3ed398d16ab56a15fb1a974c80ebe365e810ec3c3c"
@@ -11761,8 +11834,8 @@
             "src/sgs/rules/domain/carduse.py": "7a00e9f52a98a25e579cfb3d0cf05094d86b1c67485220c03d939782627b1f0c",
             "src/sgs/rules/domain/resolution.py": "2d63eaedc719b89f3392827ae909a288ffd9d937579e4987fa0c46cfd845fc23",
             "src/sgs/rules/standard_military/basic.py": "415ff4e12e948357422aa7ea7508f5fe11b3ff7250f788edfc195ac7cc69b7a6",
-            "src/sgs/rules/standard_military/delayed.py": "d35e2a23f998d06472f6db47398049964075e529f22d95dae659d62b08e00f09",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499",
+            "src/sgs/rules/standard_military/delayed.py": "c0b4c441ab0f1e086e12c92d4aecd974eeaee67f407a36e934f168e46dc6d4ae",
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516",
             "src/sgs/rules/standard_military/tricks.py": "d83af45d2e2af3fb65b196f8ed19175c7ab0eee8d31cf70342ecbd7b52093989",
             "src/sgs/rules/standard_military/usage.py": "09b6ccf15aa0f2f0fec3c9146c413698ba1654401f08f3d1219a445539f51268"
           },
@@ -12160,7 +12233,7 @@
             "src/sgs/rules/domain/context.py": "e189874f6adfbfc86db8240e39a529307bfdff7a73585488b943e3e4c656472d",
             "src/sgs/rules/domain/damage.py": "fe29116dec35eebf2795f6930c93a088b27415c10f3b0aff46cc194aa8d48e9f",
             "src/sgs/rules/standard_military/capabilities.py": "7665bbfc4c37f3cb8699dd2ad65db397a94a40694cb7b7ceeb1a623398e4be13",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {}
         }
@@ -12603,7 +12676,7 @@
           "production_sources": {
             "src/sgs/rules/domain/context.py": "e189874f6adfbfc86db8240e39a529307bfdff7a73585488b943e3e4c656472d",
             "src/sgs/rules/domain/damage.py": "fe29116dec35eebf2795f6930c93a088b27415c10f3b0aff46cc194aa8d48e9f",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {
             "tests/test_rule_chain_semantics.py": "98d1b1ad4f344f01a389bd8d11a77e39300479d92d808619488d0bd00dcfa671",
@@ -12784,7 +12857,7 @@
           "production_sources": {
             "src/sgs/rules/domain/rulequery.py": "7570040807eb34a5728ff6d1b9714c6ae6f6ff920d1fa02150cae5a0f1ec7323",
             "src/sgs/rules/sdk/registry.py": "2907fa944264f5bb2d16201284e51d636a3dc6baacea3108c46ffff63a3efa59",
-            "src/sgs/rules/standard_military/play.py": "ba0b7ba5bdb734f3f4231d5d7c74ebc8b639101e64a690a9425236b9d56e0499"
+            "src/sgs/rules/standard_military/play.py": "ae39971dcce75b3f70b929f109799788df50642a43155c136c4bb27f43af4516"
           },
           "test_sources": {}
         }

@@ -25,6 +25,7 @@ class StandardMilitaryState:
     identity_victory: Any | None = None
     identity_interrupted: bool = False
     delayed_trick_uses: dict[CardId, CardUseId] = field(default_factory=dict)
+    delayed_trick_names: dict[CardId, str] = field(default_factory=dict)
     qilin_damage_collector: Any | None = None
     loop_progress: GameLoopProgress = field(default_factory=GameLoopProgress)
 
@@ -48,9 +49,22 @@ def optional_standard_military_state(runtime: GameRuntime) -> StandardMilitarySt
     return session.mode_state if isinstance(session.mode_state, StandardMilitaryState) else None
 
 
+def delayed_trick_logical_name(runtime: GameRuntime, card: CardId) -> str | None:
+    """Return a judge-zone card's recorded logical delayed-trick name if any."""
+
+    mode = optional_standard_military_state(runtime)
+    if mode is not None:
+        recorded = mode.delayed_trick_names.get(card)
+        if recorded is not None:
+            return recorded
+    face = runtime.state.cards.get(card)
+    return None if face is None else face.name
+
+
 __all__ = [
     "GameLoopProgress",
     "StandardMilitaryState",
+    "delayed_trick_logical_name",
     "optional_standard_military_state",
     "standard_military_state",
 ]

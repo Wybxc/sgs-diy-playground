@@ -95,7 +95,7 @@ from .geometry import (
     printed_mount_kind,
 )
 from .identity import identity_interrupted, identity_victory
-from .session_state import optional_standard_military_state
+from .session_state import delayed_trick_logical_name, optional_standard_military_state
 
 CHAIN_NAMESPACE = "standard_military.chain"
 CHAIN_KEY = "chained"
@@ -898,13 +898,16 @@ class TableValidator:
             judge_names: list[str] = []
             for card in judge_cards:
                 face = state.cards.get(card)
-                if face is None or face.name not in PRODUCTION_DELAYED_TRICKS:
+                logical_name = (
+                    None if face is None else delayed_trick_logical_name(self.runtime, card)
+                )
+                if logical_name is None or logical_name not in PRODUCTION_DELAYED_TRICKS:
                     msg = (
                         "this production slice does not implement unsupported judgment-area "
                         "cards or removed-zone card behavior"
                     )
                     raise self.violation(msg)
-                judge_names.append(face.name)
+                judge_names.append(logical_name)
             if len(judge_names) != len(set(judge_names)):
                 msg = "a judgment area cannot contain two copies of the same delayed trick"
                 raise self.violation(msg)
