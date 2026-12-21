@@ -1,7 +1,7 @@
 """Fixed-seed development comparison of strategy baselines and cognition ablation.
 
 Usage:
-    uv run python experiments/run_strategy_comparison.py
+    uv run python -m experiments.run_strategy_comparison
 
 All outputs are development-not-admitted. Differences validate tooling and
 policy behavior on this workload, not formal game balance or strength.
@@ -256,9 +256,9 @@ def build_report(
                         Path(raw_path).resolve().relative_to(ROOT.resolve()).as_posix()
                     )
     report["reproduction"] = {
-        "full_experiment_command": "uv run python experiments/run_strategy_comparison.py",
+        "full_experiment_command": "uv run python -m experiments.run_strategy_comparison",
         "single_seed_command_pattern": (
-            "uv run python experiments/run_strategy_comparison.py "
+            "uv run python -m experiments.run_strategy_comparison "
             "--seeds <seed> --output-dir /tmp/strategy-check"
         ),
         "rule_content_source": CAO_SOURCE.relative_to(ROOT).as_posix(),
